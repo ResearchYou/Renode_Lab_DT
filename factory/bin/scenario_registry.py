@@ -349,7 +349,8 @@ def parse_line(line: str, known: list[str] | None) -> dict[str, Any] | None:
         always = split_ids(m[4], known)
         if always is None or bool(always) == (m[3] in ("build", "survives")):
             return None
-        return mutant_row(m[1], None, always, [], m[3] if m[3] in ("suite", "build") else None, variant=m[2])
+        row = mutant_row(m[1], None, always, [], m[3] if m[3] in ("suite", "build") else None, variant=m[2])
+        return {**row, "at_least": True} if always else row  # killed when the named checks fail, whatever else does
     # name a,b   (YubiKey)
     m = re.fullmatch(r"([\w.-]+) (\S+)", line)
     if m and known:

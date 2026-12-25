@@ -354,7 +354,7 @@ def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str,
         match = re.fullmatch(matrix.DEFAULT_LABEL, label)
         if match:
             settings, setting = found.setdefault(match["mutant"], {}), match["setting"] or ""
-            if setting not in settings or not outcome.unjudged:
+            if not outcome.unjudged or setting not in settings or settings[setting].unjudged:
                 settings[setting] = outcome
                 if saved is not None and home:
                     saved.logs[match["mutant"], setting] = home
@@ -417,6 +417,9 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
 
     ``survivors``: EXPECTED names failing checks and the run passed. ``differs``: it failed, but
     not as EXPECTED says. A row without a verdict is not a difference; it is ``not_run``.
+    A setting with a row of its own (GhostTag's ``name@keep``) is judged by that row and asked of no other
+    mutant. A setting at which the reference itself is void says nothing about a mutant: ``void_settings``.
+    GhostTag's rows name the checks that must fail; others may fail too and are in ``more_failed``.
     Rows that must not build are no mutants: they are in ``harness`` and in no other count. Neither are
     rows without a line in EXPECTED that run the reference's own tree and pass: ``reference_rows``.
     """
@@ -425,29 +428,37 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
     harness = [row for row in rows if row["verdict"] == "harness"]
     rows = [row for row in rows if row["verdict"] != "harness"]
     facts: dict[str, Any] = {"expected": 0, "judged": 0, "not_run": [], "partial": [], "survivors": [], "differs": [],
+                             "more_failed": [],
                              "harness": [harness_facts(row, outcomes, host, saved.logs) for row in harness]}
     names = {row["name"] for row in rows}
-    settings = {s for name in names for s in outcomes.get(name, {})}
+    control = outcomes.get(matrix.REFERENCE, {})
+    facts["void_settings"] = sorted(s for s, o in control.items() if o.unjudged == "void" and set(control) != {s})
+    outcomes = {name: {s: o for s, o in runs.items() if s not in facts["void_settings"]} for name, runs in outcomes.items()}
+    own = {(row["name"], row["variant"]) for row in rows if row.get("variant")}
+    settings = {s for name in names for s in outcomes.get(name, {})} - {variant for _, variant in own}
     for row in rows:
         if row["class"] == "not_applicable":
             continue
         facts["expected"] += 1
         runs, variant = outcomes.get(row["name"], {}), row.get("variant")
-        if variant:
-            runs = {s: o for s, o in runs.items() if s == variant}
+        runs = {s: o for s, o in runs.items() if (s == variant if variant else (row["name"], s) not in own)}
         judged = {s: o for s, o in runs.items() if not o.unjudged}
         label = row["name"] + (f"@{variant}" if variant else "")
         if not judged:
             facts["not_run"].append(label)
             continue
         facts["judged"] += 1
-        if not variant and set(judged) != settings:
+        if not variant and settings - set(judged):
             facts["partial"].append(label)
         declared = (row["class"] or "").replace("_", "-")
-        want = matrix.Expectation(frozenset(row["always"]), frozenset(row["sometimes"]),
+        more = frozenset().union(*(o.failed for o in judged.values())) - set(row["always"]) if row.get("at_least") else frozenset()
+        if more:
+            facts["more_failed"].append(label)
+        want = matrix.Expectation(frozenset(row["always"]), frozenset(row["sometimes"]) | more,
                                   declared if declared == matrix.HOST_ONLY
                                   or declared in matrix.DECLARED and not row["always"] else "")
-        wrong = list(matrix.classify(label, want, judged, sorted(judged), host).problems)
+        suite = host | set(row["always"]) if row["class"] == "suite" else host  # the row names the suite's check
+        wrong = list(matrix.classify(label, want, judged, sorted(judged), suite).problems)
         passing = [s for s, o in judged.items() if not o.blocking] if row["always"] else []
         if passing:
             facts["survivors"].append(f"{label} at {', '.join(sorted(s or '-' for s in passing))}")

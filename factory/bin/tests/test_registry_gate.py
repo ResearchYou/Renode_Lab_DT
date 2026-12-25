@@ -949,6 +949,46 @@ def test_a_variant_row_is_compared_at_its_setting_only(world) -> None:
     assert on_image(world, lambda lab: lab.batch("d2/mx2", {"split_one@p1": []}), files=files).status == "PASS"
 
 
+def test_a_setting_with_a_void_reference_says_nothing(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:  # gt22: reference@count void, the mutant beside it red
+        lab.complete(head(tree))
+        lab.batch("d2/mx9", {"reference@s0": [], "a": ["landing"], "b": ["landing"], "a@count": ["takeoff"], "reference@count": []})
+        out = lab.root / "d2/mx9/output/batch"
+        table = (out / "table.tsv").read_text()
+        (out / "table.tsv").write_text(table.replace("reference@count\t0\tpass", "reference@count\t3\tvoid"))
+    entry = world({"trusted/mutations/EXPECTED": "a: always=landing sometimes=-\nb: always=landing sometimes=-\n"}, disk=disk)
+    fact = entry["on_disk"][0]["matrix"]
+    assert (fact["void_settings"], fact["differs"], fact["partial"], fact["judged"]) == (["count"], [], [], 2)
+    assert "rows at count are left out" in items(entry)["l"].evidence
+
+
+def test_a_suite_row_that_stopped_before_the_build_is_as_written(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        lab.batch("d2/mx9", {"ctor": ["takeoff"]})
+        path = lab.root / "d2/mx9/output/batch/ctor/results.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), "build": {"ok": False}}))
+    for kind, differs in (("suite", []), ("run", ["ctor: did not build at -"])):
+        fact = world({"trusted/mutations/EXPECTED": f"ctor: {kind}:takeoff\n"}, disk=disk)["on_disk"][0]["matrix"]
+        assert [d.split(" at ")[0] for d in fact["differs"]] == [d.split(" at ")[0] for d in differs]
+
+
+def test_ghosttags_rows_name_what_must_fail_and_own_their_setting(world) -> None:
+    """gt22, 25 December: 48 of 48 rows as written, and the gate said FAIL."""
+    expected = "a: run:landing\na@keep: survives: KEEP=1\nb: survives:\nb@keep: run:landing KEEP=1\n"
+
+    def found(**changed: list[str]) -> dict:
+        runs = {"a": ["landing", "takeoff"], "a@keep": [], "b": [], "b@keep": ["landing"], **{k.replace("_at_", "@"): v for k, v in changed.items()}}
+        return world({"trusted/mutations/EXPECTED": expected}, disk=lambda lab, tree: (
+            lab.complete(head(tree)), lab.batch("d2/mx9", runs)))["on_disk"][0]["matrix"]
+    fact = found()
+    assert {k: fact[k] for k in ("judged", "partial", "survivors", "differs", "more_failed")} == \
+        {"judged": 4, "partial": [], "survivors": [], "differs": [], "more_failed": ["a"]}
+    assert found(a=["takeoff"])["differs"] == ["a: passed: landing"]
+    assert found(b_at_keep=[])["survivors"] == ["b@keep at keep"]
+    assert found(b=["landing"])["differs"] == ["b: unexpected: landing"]  # a hole that closed is news too
+
+
 ERROR_PATCH = '--- a/main.c\n+++ b/main.c\n@@ -1 +1,4 @@\n+#if defined(__arm__)\n+#error "no such target"\n+#endif\n int main(void) { return 0; }\n'
 RED = {"checks": [{"id": "build", "passed": False}, *({"id": c, "passed": None, "not_run": True} for c in CHECKS)], "build": {"ok": False}}
 
