@@ -38,11 +38,11 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 |---|---|---|---|---|---|---|---|---|---|
 | AquaLine | 1 | `aql21` | ff83bdd | f9379c41adf9 | 4 of 4 | 2 of 2 | 78 of 78 | 0 | 2 |
 | AquaLine | 2 | `aql21-l2` | ff83bdd | 35a255ac3559 | 3 of 3 | 2 of 2 | 0 of 74 | 0 | 0 |
-| VoltChain | 1 | `bms15-l1` | f538ee8 | 58440bbc5d87 | 0 of 0 | 0 of 0 | 0 of 58 | 0 | 0 |
-| VoltChain | 2 | `bms15-l2` | f538ee8 | dba823ddd48e | 0 of 0 | 0 of 0 | 0 of 58 | 0 | 0 |
-| VoltChain | 3 | `bms15-l3` | f538ee8 | 96a16712ac32 | 1 of 1 | 0 of 0 | 0 of 58 | 0 | 0 |
+| VoltChain | 1 | `bms15-l1` | f538ee8 | 58440bbc5d87 | 3 of 3 | 0 of 0 | 0 of 58 | 0 | 0 |
+| VoltChain | 2 | `bms15-l2` | f538ee8 | dba823ddd48e | 3 of 3 | 0 of 0 | 0 of 58 | 0 | 0 |
+| VoltChain | 3 | `bms15-l3` | f538ee8 | 96a16712ac32 | 4 of 4 | 0 of 0 | 1 of 58 | 0 | 0 |
 | GhostTag | 1 | `gt24-l1` | 8327d04 | 6d087bc1dd88 | 2 of 2 | 1 of 1 | 7 of 8 | 0 | 0 |
-| GhostTag | 2 | `gt24-l2` | 8327d04 | 096c8a97627d | 0 of 0 | 0 of 0 | 0 of 45 | 0 | 0 |
+| GhostTag | 2 | `gt24-l2` | 8327d04 | 096c8a97627d | 1 of 1 | 0 of 0 | 16 of 45 | 0 | 0 |
 | GhostTag | 3 | `gt24` | 8327d04 | 924d5c5a283c | 4 of 4 | 1 of 1 | 45 of 45 | 0 | 0 |
 | HALO | 1 | `hc23-l1` | 7c8abd2 | fbe43de5702f | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
 | HALO | 2 | `hc23-l2` | 7c8abd2 | 60d6755dca92 | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |

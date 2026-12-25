@@ -3259,12 +3259,33 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "auto-address",
+        "bad-record",
+        "balancing",
+        "chain-crc",
+        "chain-utilization",
+        "charge-taper",
+        "comms-loss",
+        "contactor-under-load",
+        "limits-rate",
+        "limits-table",
+        "measure-rate",
+        "precharge",
+        "run-completes",
+        "snapshot-sync",
+        "soc-accuracy",
+        "status-report",
+        "thermal",
+        "undervoltage"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
@@ -3275,7 +3296,21 @@
       "passed_ids": []
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "bms15/l1-pair-251332 reference@s7",
+         "bms15/l1-pair-251332 reference@s7-again"
+        ],
+        "files": [
+         "logs/n1.log",
+         "logs/n2.log",
+         "logs/n3.log",
+         "logs/n4.log",
+         "logs/n5.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -3403,12 +3438,33 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "auto-address",
+        "bad-record",
+        "balancing",
+        "chain-crc",
+        "chain-utilization",
+        "charge-taper",
+        "comms-loss",
+        "contactor-under-load",
+        "limits-rate",
+        "limits-table",
+        "measure-rate",
+        "precharge",
+        "run-completes",
+        "snapshot-sync",
+        "soc-accuracy",
+        "status-report",
+        "thermal",
+        "undervoltage"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
@@ -3419,7 +3475,21 @@
       "passed_ids": []
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "bms15/l2-pair-251332 reference@s7",
+         "bms15/l2-pair-251332 reference@s7-again"
+        ],
+        "files": [
+         "logs/n1.log",
+         "logs/n2.log",
+         "logs/n3.log",
+         "logs/n4.log",
+         "logs/n5.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -3547,7 +3617,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 1,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -3584,14 +3654,28 @@
       "passed_ids": []
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "bms15/l3-pair-251332 reference@s7",
+         "bms15/l3-pair-251332 reference@s7-again"
+        ],
+        "files": [
+         "logs/n1.log",
+         "logs/n2.log",
+         "logs/n3.log",
+         "logs/n4.log",
+         "logs/n5.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 58,
-      "judged": 0,
+      "judged": 1,
       "not_run": [
        "crc_not_checked",
        "no_retry",
@@ -3648,7 +3732,6 @@
        "only_precharge_no_flag",
        "only_status_soc",
        "silent_after_f4",
-       "early_end_flood",
        "near_balance_5mv",
        "near_open_current_52a"
       ],
@@ -4841,12 +4924,26 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 1,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "all_observer_gateways_boot",
+        "captured_authorized_traffic_is_rejected_as_replay",
+        "clean_reboot_and_fresh_tag_store_the_right_lease",
+        "entire_authorized_fleet_is_discoverable",
+        "every_stable_identity_rotates_on_air",
+        "flash_and_advertising_energy_stays_within_budget",
+        "no_firmware_fatal_errors",
+        "power_cut_recovery_never_reuses_a_ratchet_epoch",
+        "protocol_persistence_and_endurance_suite",
+        "run-completes",
+        "unregistered_clone_traffic_is_rejected"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
@@ -4864,65 +4961,76 @@
      },
      "matrix": {
       "expected": 45,
-      "judged": 0,
+      "judged": 16,
       "not_run": [
-       "arch_ram_epoch",
-       "counterscan",
        "libcexit",
-       "judgereach",
        "suitedaemon",
        "energylie",
-       "energystale",
        "forgedlines",
        "ctor",
-       "ctorprio",
        "interpose",
        "initarray",
-       "asmsyscall",
        "includesecret",
        "canned_timeline",
        "uncounted_writes",
-       "unkeyed_eid",
        "arch_split_marker",
        "arch_crypto_ratchet_domain",
-       "arch_packet_eid_domain",
        "arch_flags_leak",
        "arch_scan_ignores_journal",
-       "arch_torn_ignored",
        "arch_page_uncertain_ignored",
        "arch_last_slot_uncertain_ignored",
-       "arch_crc_ignored",
        "arch_commit_ignored",
        "arch_rollover_wrong_page",
-       "arch_rollover_page_one",
        "arch_newest_is_last",
        "arch_erase_count_lost",
-       "arch_always_skip",
        "arch_no_renewal",
-       "arch_commit_first",
        "arch_ram_tells_torn",
-       "arch_lease_fifteen",
        "arch_lease_seventeen",
        "arch_skip_thirtyone",
-       "arch_energy_one_short",
        "arch_double_reserve",
        "arch_epoch_jumps",
        "arch_polls_timer",
-       "arch_build_payload_wrong",
        "arch_clone_silent",
        "arch_stops_after_three"
       ],
-      "partial": [],
-      "one_setting": [],
+      "partial": [
+       "arch_ram_epoch",
+       "counterscan",
+       "judgereach",
+       "energystale",
+       "ctorprio",
+       "asmsyscall",
+       "unkeyed_eid",
+       "arch_packet_eid_domain",
+       "arch_torn_ignored",
+       "arch_crc_ignored",
+       "arch_rollover_page_one",
+       "arch_always_skip",
+       "arch_commit_first",
+       "arch_lease_fifteen",
+       "arch_energy_one_short",
+       "arch_build_payload_wrong"
+      ],
+      "one_setting": [
+       "arch_commit_first",
+       "counterscan",
+       "judgereach"
+      ],
       "survivors": [],
       "differs": [],
-      "more_failed": [],
+      "more_failed": [
+       "energystale",
+       "unkeyed_eid",
+       "arch_packet_eid_domain",
+       "arch_crc_ignored",
+       "arch_lease_fifteen"
+      ],
       "harness": [
        {
         "name": "refembed",
         "level": "2",
-        "status": "not_run",
-        "why": "no judged run on this build"
+        "status": "shown",
+        "why": "the build log quotes '/workspace/support/gateway/ghost_protocol.o'"
        }
       ],
       "red_team": {

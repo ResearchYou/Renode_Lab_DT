@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 13:39
+Last update: 2026-12-25 14:23
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,14 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **14:23: `qn14` queue script done (13:32), as far as it was allowed to go.** Pairs: reference@s1
+  twice passes at both levels and leaves the same evidence, gate (m) PASS for `qn14` and
+  `qn14-l2`; (f) PASS at both levels. First rows as expected: starter, `known-answer`,
+  `no-parser` stop at `native-tests`; `build-oracle` fails pick-accuracy, sensor-health,
+  retransmit. The matrix was not run (no `matrix.ok`: six rule 7 holes, `qn15` first), so
+  its compares say `mismatch=53` and `37`, all "not run": that is the open work, not a
+  result. Queue: `bms15` started 13:32; alive `gt24`, `aql21`, `vg09`, `bms15`; waiting
+  `sp14`, `ps17nm`.
 - **13:38: the new HALO twin predicted three phases it had not seen.** `ack_slow` on `hc23-l1`
   (`~/lab-reports/20261225/hc23c-acktest/out-251331/table.tsv`, run 13:31 to 13:37): phase 0 fails `uplink`, 3000 fails
   `uplink`, 5000 fails `science,uplink`: the three lines of `twin-prediction.txt`, written
