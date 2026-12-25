@@ -112,9 +112,8 @@ def build(box: Sandbox, firmware: Path, work: Path, out: Path, results: Results)
             problem = f"the application has {path.stat().st_size} bytes, an image holds {PAYLOAD}"
             break
         found = re.search(r"^([0-9a-f]+) T ota_verify_mem$", box.run([NM, f"build_{name}/zephyr/zephyr.elf"]).text, re.M)
-        if not found:
-            raise RuntimeError(f"ota_verify_mem is not in build {name}")
-        verify[name] = int(found[1], 16) & ~1
+        if found:  # else: the agent never calls it and the linker left it out
+            verify[name] = int(found[1], 16) & ~1
     (work / "verify.json").write_text(json.dumps(verify))
     results.build(not problem, seconds=seconds, log_path=out / "build.log")
     if not problem:

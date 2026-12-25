@@ -94,7 +94,7 @@ def write_config(out: Path, d: Draw, images: Path, verify: dict[str, int]) -> No
 
 
 def build_script(d: Draw, elves: Path, images: Path, out: Path, witness: Path, verify: dict[str, int]) -> Resc:
-    """`verify`: address of ota_verify_mem in the station builds a, b and bad."""
+    """`verify`: address of ota_verify_mem in the station builds a, b and bad; without an entry the agent never calls it."""
     shutil.copyfile(witness, out / "sp_witness.py")
     write_config(out, d, images, verify)
     (out / "blank_32k.bin").write_bytes(b"\xff" * 0x8000)
