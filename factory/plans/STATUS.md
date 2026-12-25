@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 21:14
+Last update: 2026-12-25 21:46
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,37 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **21:46: w28 sp02 (Sonnet) done 21:39 after 41 minutes, reviewed and accepted; SkyPatch has a
+  new candidate, `sp16-l1`, and its full matrix runs since 21:43.** Report
+  `~/lab-reports/20261225/sp02.md`; `audit/skypatch` 54cedbc..3d41e95 (nine commits), then my
+  `85ac721`.
+  - What the worker did, each with a test seen failing on the old code: the witness reads another
+    machine word by word (R1); a verification and an erase are judged by when the station could
+    have had the last block, not by when the busy gateway stamped the GET (R2); the attacker offers
+    an old release again every 2 s to each station that has not answered code 2 (R3); code 3 for
+    the slot a station runs from is no refusal of v2 (R3); the given main loop wakes on received
+    bytes (R4). One new red-team tree, `code_3_on_trial`.
+  - Predictions before rows: `EXPECTED` committed 21:08:04 (`a56cc5dd`), first batch 21:09:38.
+    Nine lines changed, one added.
+  - My review: suite 128 passed, 1 skipped (as reported). `sp15-l1` pair: both pass in 183 and
+    184 s (was 366 on `sp13-l1b`), six logs equal. The 16 first rows equal `EXPECTED`: the three
+    allowed designs that `sp13-l1b` refused (`retry_1s`, `size_checked_at_the_end`,
+    `progress_every_8k`) pass at both seeds.
+  - One rule of the worker was too wide and I narrowed it (`85ac721`, test
+    `test_a_transfer_started_again_needs_an_erase_of_its_own`, seen failing first): "slot B is
+    blank before any transfer" looked only at transfers that ended with an answer, so a transfer
+    cut and started again from 0 without an erase passed. Now only the station's first session
+    into slot B is excused. Replayed on the 89 judged runs of sp14 and sp15: no verdict changes.
+    Same commit: the statement's two stale numbers (budget about five times the reference, a run
+    three to five minutes). Suite 129 passed, 1 skipped.
+  - `sp16-l1` = `85ac721`, digest `sha256:ac1971f7…`, entered in `registry-sources.yaml`; gate
+    (k) PASS. Matrix: `~/lab-runs/sp16/orch-run.sh` (77 rows of the sp15 pack, 3 pods, about
+    95 minutes), result in `~/lab-runs/sp16/compare-l1.txt`. Until it ends (h), (l), (m) are open.
+  - Still open for SkyPatch: (d) no host/target split, (g); no run yet had a v2 offer arrive
+    after B's rollback (host test only).
+- **21:46: w19 cs04 dispatched 21:40** (uuid 296e6534-3b44-4cd7-9272-6749421f96bb, CarpatSat
+  level 2, limit 120 minutes, Sonnet). Slots: w29 ps19 (since 21:08), w19 cs04. Waiting:
+  `w20-eth02.txt`.
 - **21:14 check-in (written 21:14).** FEP: 502 (maintenance today, back tomorrow by the owner's
   word). Fallback in use: Sonnet 5.6 workers, two at a time; the metered account is not used
   and its balance was not read. **Running, both inside their limits: w28 sp02 (SkyPatch

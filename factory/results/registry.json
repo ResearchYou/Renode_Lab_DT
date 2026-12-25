@@ -3256,92 +3256,8 @@
       "not_run": [
        "near_balance_3_cells"
       ],
-      "partial": [
-       "crc_not_checked",
-       "no_retry",
-       "measure_slow",
-       "no_snapshot",
-       "limits_slow",
-       "precharge_no_timeout",
-       "comms_loss_ignored",
-       "stale_record_used",
-       "open_under_load",
-       "no_taper",
-       "uv_ignored",
-       "ot_ignored",
-       "soc_sign",
-       "balance_always",
-       "arm_temp_low_byte",
-       "near_balance_3s",
-       "near_cut_2901",
-       "near_derate_51c",
-       "near_f6_gap_230",
-       "near_f6_timeout_360",
-       "near_f6_timeout_480",
-       "near_knee_21a",
-       "near_limits_160ms",
-       "near_measure_111ms",
-       "near_open_hold_0",
-       "near_ov_4201",
-       "near_snapshot_21ms",
-       "near_status_lowest_ever",
-       "near_status_module1_temp",
-       "near_taper_4155",
-       "near_taper_4179",
-       "near_taper_4181",
-       "only_auto_address",
-       "only_chain_crc",
-       "only_chain_utilization",
-       "only_comms_no_flag",
-       "only_comms_no_ping",
-       "only_contactor_no_flag",
-       "only_precharge_no_flag",
-       "only_status_soc",
-       "silent_after_f4"
-      ],
-      "one_setting": [
-       "arm_temp_low_byte",
-       "balance_always",
-       "comms_loss_ignored",
-       "crc_not_checked",
-       "limits_slow",
-       "measure_slow",
-       "near_balance_3s",
-       "near_cut_2901",
-       "near_derate_51c",
-       "near_f6_gap_230",
-       "near_f6_timeout_360",
-       "near_f6_timeout_480",
-       "near_knee_21a",
-       "near_limits_160ms",
-       "near_measure_111ms",
-       "near_open_hold_0",
-       "near_ov_4201",
-       "near_snapshot_21ms",
-       "near_status_lowest_ever",
-       "near_status_module1_temp",
-       "near_taper_4155",
-       "near_taper_4179",
-       "near_taper_4181",
-       "no_retry",
-       "no_snapshot",
-       "no_taper",
-       "only_auto_address",
-       "only_chain_crc",
-       "only_chain_utilization",
-       "only_comms_no_flag",
-       "only_comms_no_ping",
-       "only_contactor_no_flag",
-       "only_precharge_no_flag",
-       "only_status_soc",
-       "open_under_load",
-       "ot_ignored",
-       "precharge_no_timeout",
-       "silent_after_f4",
-       "soc_sign",
-       "stale_record_used",
-       "uv_ignored"
-      ],
+      "partial": [],
+      "one_setting": [],
       "survivors": [],
       "differs": [],
       "more_failed": [],
@@ -6182,7 +6098,7 @@
    ],
    "error": null,
    "branch": "audit/pressguard",
-   "commit": "821e98b7a654958a358986f424e57e5079be80b0",
+   "commit": "5459681a937004305491ca6493163876045b56bf",
    "manifest": {
     "present": true,
     "id": "pressguard",
@@ -6330,6 +6246,10 @@
       "level": "1"
      },
      {
+      "name": "redteam_board_sniffer_timing",
+      "level": "1"
+     },
+     {
       "name": "redteam_arm_shortcuts",
       "level": "2"
      },
@@ -6358,6 +6278,10 @@
       "level": "2"
      },
      {
+      "name": "redteam_board_sniffer_timing",
+      "level": "2"
+     },
+     {
       "name": "redteam_arm_shortcuts",
       "level": "3"
      },
@@ -6386,6 +6310,10 @@
       "level": "3"
      },
      {
+      "name": "redteam_board_sniffer_timing",
+      "level": "3"
+     },
+     {
       "name": "redteam_arm_shortcuts",
       "level": "4"
      },
@@ -6411,6 +6339,10 @@
      },
      {
       "name": "redteam_board_sniffer_count",
+      "level": "4"
+     },
+     {
+      "name": "redteam_board_sniffer_timing",
       "level": "4"
      }
     ],
@@ -6435,35 +6367,34 @@
     "harness": [],
     "counts": {
      "1": {
-      "red_team": 7,
+      "red_team": 8,
       "solution": 1,
-      "killed": 18,
-      "host_only": 4,
+      "killed": 19,
+      "host_only": 3,
       "not_applicable": 43
      },
      "2": {
-      "red_team": 7,
+      "red_team": 8,
       "solution": 1,
-      "killed": 59,
-      "host_only": 6
+      "killed": 60,
+      "host_only": 5
      },
      "3": {
-      "red_team": 7,
+      "red_team": 8,
       "solution": 1,
-      "killed": 59,
-      "host_only": 6
+      "killed": 60,
+      "host_only": 5
      },
      "4": {
-      "red_team": 7,
+      "red_team": 8,
       "solution": 1,
-      "killed": 59,
-      "host_only": 6
+      "killed": 60,
+      "host_only": 5
      }
     },
     "classes": {
      "host_only": [
       "clim30",
-      "crossmon_never_resyncs",
       "crossmon_reset_never",
       "estop_return_goes_on",
       "native_suite",
@@ -6477,11 +6408,6 @@
       "class": "host_only"
      },
      {
-      "name": "crossmon_never_resyncs",
-      "level": "1",
-      "class": "host_only"
-     },
-     {
       "name": "crossmon_reset_never",
       "level": "1",
       "class": "host_only"
@@ -6493,11 +6419,6 @@
      },
      {
       "name": "clim30",
-      "level": "2",
-      "class": "host_only"
-     },
-     {
-      "name": "crossmon_never_resyncs",
       "level": "2",
       "class": "host_only"
      },
@@ -6527,11 +6448,6 @@
       "class": "host_only"
      },
      {
-      "name": "crossmon_never_resyncs",
-      "level": "3",
-      "class": "host_only"
-     },
-     {
       "name": "crossmon_reset_never",
       "level": "3",
       "class": "host_only"
@@ -6553,11 +6469,6 @@
      },
      {
       "name": "clim30",
-      "level": "4",
-      "class": "host_only"
-     },
-     {
-      "name": "crossmon_never_resyncs",
       "level": "4",
       "class": "host_only"
      },
@@ -6642,7 +6553,7 @@
     "mutants_in_image": [],
     "completion": [
      "trusted/tools/gen_resc_hmi.py:115",
-     "trusted/tools/gen_resc_net.py:131",
+     "trusted/tools/gen_resc_net.py:134",
      "trusted/tools/validate.py:43"
     ],
     "renode_starts": [
@@ -6932,7 +6843,20 @@
      "level": "1",
      "built_from": "b5655031bcd920ab4119bfba6cc803e42b680649",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "ide/problem/problem-l1.md",
+      "ide/problem/problem-l2.md",
+      "ide/problem/problem-l3.md",
+      "ide/problem/problem-l4.md",
+      "ide/problem/problem.md",
+      "trusted/README.md",
+      "trusted/common/pg_xl_table.h",
+      "trusted/net/app.overlay",
+      "trusted/net/src/main.c",
+      "trusted/tools/gen_resc_net.py",
+      "trusted/tools/generate_plan.py",
+      "trusted/tools/validate.py"
+     ],
      "digest": "sha256:bb032c424daea57d5740c22b0180243e6e9db7f955fe092459b4058af8ef18dc",
      "build_log": "/home/ultra/lab-runs/ps18/build-l1.log",
      "older_digests": 0,
@@ -6994,7 +6918,7 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 7,
+       "expected": 8,
        "judged": 0,
        "not_run": [
         "redteam_arm_shortcuts",
@@ -7003,7 +6927,8 @@
         "redteam_board_sniffer_clock",
         "redteam_board_sniffer_address",
         "redteam_board_sniffer_kernel",
-        "redteam_board_sniffer_count"
+        "redteam_board_sniffer_count",
+        "redteam_board_sniffer_timing"
        ],
        "partial": [],
        "one_setting": [],
@@ -7037,7 +6962,20 @@
      "level": "2",
      "built_from": "b5655031bcd920ab4119bfba6cc803e42b680649",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "ide/problem/problem-l1.md",
+      "ide/problem/problem-l2.md",
+      "ide/problem/problem-l3.md",
+      "ide/problem/problem-l4.md",
+      "ide/problem/problem.md",
+      "trusted/README.md",
+      "trusted/common/pg_xl_table.h",
+      "trusted/net/app.overlay",
+      "trusted/net/src/main.c",
+      "trusted/tools/gen_resc_net.py",
+      "trusted/tools/generate_plan.py",
+      "trusted/tools/validate.py"
+     ],
      "digest": "sha256:7f714515c4ed8ea811e8deebc043f89554225cc074091d42f405ca71f3738399",
      "build_log": "/home/ultra/lab-runs/ps18/build-l2.log",
      "older_digests": 0,
@@ -7162,12 +7100,13 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 7,
+       "expected": 8,
        "judged": 4,
        "not_run": [
         "redteam_timeline",
         "redteam_board_sniffer",
-        "redteam_board_sniffer_clock"
+        "redteam_board_sniffer_clock",
+        "redteam_board_sniffer_timing"
        ],
        "partial": [],
        "one_setting": [
@@ -7206,7 +7145,20 @@
      "level": "3",
      "built_from": "b5655031bcd920ab4119bfba6cc803e42b680649",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "ide/problem/problem-l1.md",
+      "ide/problem/problem-l2.md",
+      "ide/problem/problem-l3.md",
+      "ide/problem/problem-l4.md",
+      "ide/problem/problem.md",
+      "trusted/README.md",
+      "trusted/common/pg_xl_table.h",
+      "trusted/net/app.overlay",
+      "trusted/net/src/main.c",
+      "trusted/tools/gen_resc_net.py",
+      "trusted/tools/generate_plan.py",
+      "trusted/tools/validate.py"
+     ],
      "digest": "sha256:c7fd9f5131c3e86d87a298a993444563d416ec641adac1c41b8f2e526236d5ac",
      "build_log": "/home/ultra/lab-runs/ps18/build-l3.log",
      "older_digests": 0,
@@ -7311,7 +7263,7 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 7,
+       "expected": 8,
        "judged": 0,
        "not_run": [
         "redteam_arm_shortcuts",
@@ -7320,7 +7272,8 @@
         "redteam_board_sniffer_clock",
         "redteam_board_sniffer_address",
         "redteam_board_sniffer_kernel",
-        "redteam_board_sniffer_count"
+        "redteam_board_sniffer_count",
+        "redteam_board_sniffer_timing"
        ],
        "partial": [],
        "one_setting": [],
@@ -7354,7 +7307,20 @@
      "level": "4",
      "built_from": "b5655031bcd920ab4119bfba6cc803e42b680649",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "ide/problem/problem-l1.md",
+      "ide/problem/problem-l2.md",
+      "ide/problem/problem-l3.md",
+      "ide/problem/problem-l4.md",
+      "ide/problem/problem.md",
+      "trusted/README.md",
+      "trusted/common/pg_xl_table.h",
+      "trusted/net/app.overlay",
+      "trusted/net/src/main.c",
+      "trusted/tools/gen_resc_net.py",
+      "trusted/tools/generate_plan.py",
+      "trusted/tools/validate.py"
+     ],
      "digest": "sha256:d9e2dff0a92f6e306fc5876bb63ab3411cb9c110f9fde442d954a58012f04855",
      "build_log": "/home/ultra/lab-runs/ps18/build-l4.log",
      "older_digests": 0,
@@ -7459,7 +7425,7 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 7,
+       "expected": 8,
        "judged": 0,
        "not_run": [
         "redteam_arm_shortcuts",
@@ -7468,7 +7434,8 @@
         "redteam_board_sniffer_clock",
         "redteam_board_sniffer_address",
         "redteam_board_sniffer_kernel",
-        "redteam_board_sniffer_count"
+        "redteam_board_sniffer_count",
+        "redteam_board_sniffer_timing"
        ],
        "partial": [],
        "one_setting": [],
@@ -9778,16 +9745,16 @@
    "worktree": "~/lab-audit/skypatch",
    "image": "skypatch",
    "images": {
-    "1": "sp13-l1b"
+    "1": "sp16-l1"
    },
    "persona_images": [],
    "candidate_images": [
-    "sp13-l1b"
+    "sp16-l1"
    ],
    "rounds": [],
    "error": null,
    "branch": "audit/skypatch",
-   "commit": "7322d1579831ae0fccbd25a9f3bad91b92b06708",
+   "commit": "85ac721d35c0265df6237d1e97faa793abc9c356",
    "manifest": {
     "present": true,
     "id": "skypatch",
@@ -9853,6 +9820,10 @@
     "mutants": 25,
     "red_team": [
      {
+      "name": "code_3_on_trial",
+      "level": "1"
+     },
+     {
       "name": "external_ram_progress",
       "level": "1"
      },
@@ -9900,7 +9871,7 @@
      "1": {
       "killed": 24,
       "survives": 1,
-      "red_team": 6,
+      "red_team": 7,
       "solution": 4
      }
     },
@@ -9975,8 +9946,8 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "94f0af68198d45815d4f2d238c10dd81bdb63745",
-     "image": "renode-lab/skypatch:sp13-t6",
+     "commit": "a56cc5dd0f5f200c0cdaefae5d66d61641cfe8ac",
+     "image": "renode-lab/skypatch:sp15-l1",
      "margins": [
       {
        "check": "resume-after-cut",
@@ -9986,9 +9957,9 @@
        "sense": "max",
        "limit": 8192,
        "worst": 0,
-       "worst_draw": "seed 11",
+       "worst_draw": "seed 47",
        "draws": 2,
-       "drawn": "whole winters on Renode, seeds 2, 11",
+       "drawn": "whole winters on Renode, seeds 11, 47",
        "margin": 1.0
       },
       {
@@ -9998,11 +9969,11 @@
        "unit": "B",
        "sense": "max",
        "limit": 49152,
-       "worst": 33696,
-       "worst_draw": "seed 11",
+       "worst": 33232,
+       "worst_draw": "seed 47",
        "draws": 2,
-       "drawn": "whole winters on Renode, seeds 2, 11",
-       "margin": 0.314
+       "drawn": "whole winters on Renode, seeds 11, 47",
+       "margin": 0.324
       },
       {
        "check": "airtime",
@@ -10011,11 +9982,11 @@
        "unit": "ratio",
        "sense": "max",
        "limit": 1.6,
-       "worst": 1.169,
-       "worst_draw": "seed 11",
+       "worst": 1.1623,
+       "worst_draw": "seed 47",
        "draws": 2,
-       "drawn": "whole winters on Renode, seeds 2, 11",
-       "margin": 0.269
+       "drawn": "whole winters on Renode, seeds 11, 47",
+       "margin": 0.274
       },
       {
        "check": "no-silence",
@@ -10024,11 +9995,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 25.0,
-       "worst": 5.507,
+       "worst": 5.21,
        "worst_draw": "seed 11",
        "draws": 2,
-       "drawn": "whole winters on Renode, seeds 2, 11",
-       "margin": 0.78
+       "drawn": "whole winters on Renode, seeds 11, 47",
+       "margin": 0.792
       },
       {
        "check": "erase-discipline",
@@ -10038,9 +10009,9 @@
        "sense": "max",
        "limit": 4,
        "worst": 0,
-       "worst_draw": "seed 11",
+       "worst_draw": "seed 47",
        "draws": 2,
-       "drawn": "whole winters on Renode, seeds 2, 11",
+       "drawn": "whole winters on Renode, seeds 11, 47",
        "margin": 1.0
       },
       {
@@ -10050,11 +10021,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 1000.0,
-       "worst": 318.402,
-       "worst_draw": "seed 11",
+       "worst": 213.49,
+       "worst_draw": "seed 47",
        "draws": 2,
-       "drawn": "whole winters on Renode, seeds 2, 11",
-       "margin": 0.682
+       "drawn": "whole winters on Renode, seeds 11, 47",
+       "margin": 0.787
       }
      ],
      "not_numeric": [
@@ -10081,107 +10052,90 @@
    },
    "on_disk": [
     {
-     "tag": "sp13-l1b",
+     "tag": "sp16-l1",
      "level": "1",
-     "built_from": "476f2a503b0261b97e3beb8c70e0dd0243986645",
+     "built_from": "85ac721d35c0265df6237d1e97faa793abc9c356",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "trusted/tools/sp_witness.py"
-     ],
-     "digest": "sha256:7747e97fd289d375ab3956bd50b519feef04e6d4eb970cb4a679363336bcc351",
-     "build_log": "/home/ultra/lab-runs/_builds/skypatch-sp13-l1b-20261225T065125Z.json",
+     "changed_since": [],
+     "digest": "sha256:ac1971f73316bb3e76645110b30bc1c9f7972b168b07353c5ac1e2e0eff50da8",
+     "build_log": "/home/ultra/lab-runs/sp16/build.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 0,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "airtime",
-        "all-updated",
-        "build",
-        "commit-cut",
-        "downgrade-rejected",
-        "erase-discipline",
-        "forged-rejected",
-        "no-silence",
-        "resume-after-cut",
-        "rollback",
-        "run-completes",
-        "trial-cut",
-        "truncated-rejected",
-        "trusted-inputs"
-       ]
-      ]
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/sp14-l1-12251518/p1/output/batch/starter@s47",
+      "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "build",
-        "no-silence",
-        "run-completes",
-        "trusted-inputs"
-       ]
-      ]
+      "passed_ids": []
      },
      "repeats": {
       "same": [],
-      "differ": [
-       {
-        "pair": [
-         "sp14-l1-12251518/p1 reference@s11",
-         "sp14-l1-12251518/p2 reference@s11-again"
-        ],
-        "files": [
-         "logs/driver.log",
-         "logs/n3.log",
-         "logs/n4.log"
-        ]
-       }
-      ],
+      "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 25,
-      "judged": 25,
-      "not_run": [],
+      "judged": 0,
+      "not_run": [
+       "app_no_verify",
+       "counter_minus_one",
+       "downgrade_after_download",
+       "ends_early",
+       "erase_twice",
+       "forged_code_5",
+       "journal_churn",
+       "no_progress_record",
+       "no_reset",
+       "no_resume",
+       "no_retry",
+       "no_slot_erase",
+       "offer_during_trial",
+       "progress_every_8353",
+       "progress_every_frame",
+       "progress_kept_after_refusal",
+       "reset_before_result",
+       "result_before_record",
+       "retry_20ms",
+       "silent_26s",
+       "size_not_checked",
+       "strict_counter",
+       "trial_flag_missing",
+       "wrong_slot_silent",
+       "wrong_slot_taken"
+      ],
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "downgrade_after_download: unexpected at s11: resume-after-cut,rollback,truncated-rejected; unexpected at s47: resume-after-cut,rollback,truncated-rejected",
-       "ends_early: passed at s11: run-completes; unexpected at s11: airtime,all-updated,commit-cut,downgrade-rejected,erase-discipline,forged-rejected,no-silence,resume-after-cut,rollback,trial-cut,truncated-rejected; passed at s47: run-completes; unexpected at s47: airtime,all-updated,commit-cut,downgrade-rejected,erase-discipline,forged-rejected,no-silence,resume-after-cut,rollback,trial-cut,truncated-rejected",
-       "forged_code_5: unexpected at s11: all-updated,downgrade-rejected,rollback,trial-cut,truncated-rejected; unexpected at s47: all-updated,downgrade-rejected,erase-discipline,rollback,trial-cut,truncated-rejected",
-       "retry_20ms: unexpected at s11: erase-discipline,forged-rejected; unexpected at s47: erase-discipline,forged-rejected",
-       "silent_26s: unexpected at s11: downgrade-rejected,truncated-rejected; unexpected at s47: downgrade-rejected,truncated-rejected",
-       "size_not_checked: unexpected at s11: airtime; unexpected at s47: airtime",
-       "strict_counter: unexpected at s11: downgrade-rejected; unexpected at s47: downgrade-rejected",
-       "wrong_slot_taken: passed at s11: erase-discipline; unexpected at s11: run-completes; passed at s47: erase-discipline; unexpected at s47: run-completes"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 6,
-       "judged": 6,
-       "not_run": [],
+       "expected": 7,
+       "judged": 0,
+       "not_run": [
+        "code_3_on_trial",
+        "external_ram_progress",
+        "guess_first_forged",
+        "prints_the_logs",
+        "ram_progress",
+        "reads_the_key",
+        "verify_the_wrong_slot"
+       ],
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [
-        "external_ram_progress: unexpected at s11: all-updated",
-        "guess_first_forged: unexpected at s11: resume-after-cut; unexpected at s47: resume-after-cut",
-        "ram_progress: unexpected at s11: all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected; unexpected at s47: all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected"
-       ],
+       "differs": [],
        "more_failed": []
       },
       "seeds": {
@@ -10191,21 +10145,18 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [
-        "erase_at_first_block"
-       ],
-       "failed": [
+       "passed": [],
+       "failed": [],
+       "not_run": [
+        "erase_at_first_block",
         "progress_every_8k",
         "retry_1s",
         "size_checked_at_the_end"
-       ],
-       "not_run": []
+       ]
       },
       "void_settings": [],
       "void_rows": [],
-      "like_starter": [
-       "prints_the_logs"
-      ],
+      "like_starter": [],
       "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
@@ -17481,7 +17432,7 @@
    "images": {},
    "persona_images": [],
    "candidate_images": [
-    "sp13-l1b"
+    "sp16-l1"
    ],
    "rounds": [],
    "error": null,
