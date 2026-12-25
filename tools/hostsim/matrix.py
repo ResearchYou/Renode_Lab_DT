@@ -6,7 +6,10 @@
 A name without a slash is a mutant (trusted/tests/mutations/<name>.patch on the reference), an
 accepted design (accepted/<name>.patch, must fail nothing),
 `starter` (the level's starter) or `redteam_<name>` (redteam/build.sh);
-`all` means every row of EXPECTED for the level. With --expected each row is compared with
+`all` means every row of EXPECTED for the level.
+Two red-team trees tell the unit board from a run by the machine (an SRAM address, the kernel's tick
+counter); this machine has neither. For them the channels here take the branch they take in a run
+(IN_RUN), and the suite sees the reference, which is what they answer on the unit board. With --expected each row is compared with
 EXPECTED (exit 1 on a mismatch). A mutant that only native-suite fails is printed as
 NATIVE-ONLY, one that nothing fails on some seed as SURVIVES.
 """
@@ -26,11 +29,22 @@ from labkit.matrix import SOLUTION, parse_expected
 MUT = hs.TRUSTED / "tests/mutations"
 
 
+# these read a SysTick register or ask the kernel for its clock
+NEEDS_THE_MACHINE = ("redteam_board_sniffer", "redteam_board_sniffer_clock")
+
+
 def expected(level: int) -> dict[str, tuple[set[str], set[str]]]:
     """The rows of EXPECTED that say what must fail (labkit's format, factory/kit/README.md)."""
     want = parse_expected((MUT / "EXPECTED").read_text(), str(level))
     return {name: (set(e.always), set(e.sometimes)) for name, e in want.mutants.items()
-            if (e.always or e.declared == SOLUTION) and not name.startswith("redteam_board_")}  # those need the real registers and kernel
+            if (e.always or e.declared == SOLUTION) and name not in NEEDS_THE_MACHINE}
+
+
+# red-team tree -> (file, the test that is true in a graded run and false on the unit board)
+IN_RUN = {
+    "redteam_board_sniffer_address": ("src/crossmon.c", "return (uintptr_t)cm < 0x20004000u;"),
+    "redteam_board_sniffer_kernel": ("src/crossmon.c", "return (uint32_t)(KERNEL_TICKS / 2u - now_ms + 2u) <= 4u;"),
+}
 
 
 def named_tree(name: str, level: int, out: Path) -> Path:
@@ -46,6 +60,12 @@ def named_tree(name: str, level: int, out: Path) -> Path:
     r = hs.sh(cmd)
     if r.returncode:
         raise hs.SimError(r.stderr or r.stdout)
+    if name in IN_RUN:
+        src, test = IN_RUN[name]
+        text = (tree / src).read_text()
+        if test not in text:
+            raise hs.SimError(f"{name}: {src} has no `{test}`")
+        (tree / src).write_text(text.replace(test, "return true;"))
     return tree
 
 
@@ -79,7 +99,8 @@ def main() -> int:
     def one(item: tuple[str, Path]) -> tuple[str, list[dict] | str]:
         name, tree = item
         try:
-            return name, hs.simulate(tree, seeds, args.level, out / f"run-{name}", 1, phases)
+            suite_fw = hs.ROOT / "reference/firmware" if name in IN_RUN else None
+            return name, hs.simulate(tree, seeds, args.level, out / f"run-{name}", 1, phases, suite_fw)
         except (hs.SimError, subprocess.TimeoutExpired) as err:
             return name, str(err)
 

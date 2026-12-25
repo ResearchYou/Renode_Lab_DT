@@ -189,7 +189,8 @@ def run_seed(seed: int, level: int, stage: Path, bld: Path, work: Path, native: 
 
 
 def simulate(fw: Path, seeds: list[int], level: int, out: Path, jobs: int = 4,
-             phases: tuple[int, ...] = (0,)) -> list[dict]:
+             phases: tuple[int, ...] = (0,), suite_fw: Path | None = None) -> list[dict]:
+    """suite_fw: the tree the native suite and the unit board see, when it is not fw (matrix.py)."""
     shutil.rmtree(out, ignore_errors=True)
     bld = out / "build"
     bld.mkdir(parents=True)
@@ -197,7 +198,11 @@ def simulate(fw: Path, seeds: list[int], level: int, out: Path, jobs: int = 4,
     suite.stage(fw, out / "stage")
     build_channel(out / "stage", bld)
     (out / "native").mkdir()
-    native = native_log(out / "stage", level, out / "native")
+    judged = out / "stage"
+    if suite_fw is not None:
+        judged = out / "suite-stage"
+        suite.stage(suite_fw, judged)
+    native = native_log(judged, level, out / "native")
     (out / "native/record").unlink(missing_ok=True)
     with ThreadPoolExecutor(jobs) as pool:
         return list(pool.map(lambda sp: run_seed(sp[0], level, out / "stage", bld,
