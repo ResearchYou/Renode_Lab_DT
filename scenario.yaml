@@ -7,10 +7,24 @@ hardware:
   - USART2 console/evidence log on each node
 toolchain: zephyr-4.4.1
 difficulty: 4
-estimated_minutes:
-  novice: 240
-  intermediate: 150
-  expert: 75
+estimated_minutes: {novice: 180, intermediate: 100, expert: 50}
+default_level: 1
+# One tree, --build-arg LAB_LEVEL=n. Each level opens other modules of the same BMU and gives the rest, so the starter
+# of level n holds the reference of the levels before it, and every level ends at reference/firmware
+# (reference/tools/make_level.py). All 18 checks are required at every level.
+levels:
+  1:
+    title: "VoltChain level 1: the decisions (SoC, current limits, protection)"
+    difficulty: 3
+    estimated_minutes: {novice: 180, intermediate: 100, expert: 50}
+  2:
+    title: "VoltChain level 2: the wire (frames, chain master, startup and precharge)"
+    difficulty: 4
+    estimated_minutes: {novice: 210, intermediate: 120, expert: 60}
+  3:
+    title: "VoltChain level 3: the cycle (measurement round, control step, balancing)"
+    difficulty: 4
+    estimated_minutes: {novice: 240, intermediate: 140, expert: 70}
 learning_goals:
   - Implement and validate a CRC-16 framed master protocol over a multi-drop UART daisy chain with addressing, timeouts and retries.
   - Build a non-blocking precharge state machine with timeout, retry, inrush guard and fault flag reporting.
@@ -44,5 +58,8 @@ checks:
   - thermal
   - soc-accuracy
   - balancing
-# Checks the untouched starter passes (bms09-rv-starter logs judged by the present check_bms.py).
-baseline: [run-completes, chain-crc, undervoltage]
+# Checks the untouched starter of each level passes.
+baseline:
+  1: [run-completes, chain-crc, auto-address, measure-rate, snapshot-sync, limits-rate, precharge, chain-utilization, undervoltage, balancing]
+  2: [run-completes, chain-crc, undervoltage]
+  3: [run-completes, chain-crc, limits-rate, chain-utilization, undervoltage]
