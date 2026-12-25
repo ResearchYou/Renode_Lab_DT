@@ -27,8 +27,8 @@ import host_twin  # noqa: E402
 import local_suite  # noqa: E402  (puts labkit on the path)
 from labkit.matrix import parse_expected  # noqa: E402
 
-# The twin has no instruction clock: a loop that never sleeps hangs it.
-NOT_PREDICTABLE = {"busy_poll"}
+# The twin has no processor budget, which is what ends these two in Renode.
+NOT_PREDICTABLE = {"busy_poll", "loop_counter"}
 
 
 def patched(level: int, name: str, work: Path) -> Path:

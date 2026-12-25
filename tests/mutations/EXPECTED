@@ -24,7 +24,7 @@ flag_never_locked: always=native-tests,acquire,accuracy,thermal,foreign-messages
 followup_any_seq: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
 followup_correction_only: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
 freeze_after_lock: always=accuracy,thermal,foreign-messages,honest-quality sometimes=-
-loop_counter: always=acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=- note=passes the host suite; red team, 0 of 1000 draws pass
+loop_counter: always=run-completes sometimes=- note=corrected after runs gs04-first1b, first1c and loop2: the prediction was the seven checks from acquire to request-rate, but reading the register in a loop uses up the processor budget, which the twin cannot see
 msg_split: always=acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
 no_path_delay: always=native-tests,accuracy,thermal,foreign-messages,honest-quality sometimes=- note=6 us at least
 offset_split: always=accuracy,thermal,foreign-messages,honest-quality sometimes=-
