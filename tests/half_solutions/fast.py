@@ -8,6 +8,7 @@ test_fly.py compares both with the originals."""
 from __future__ import annotations
 
 import atexit
+import bisect
 import ctypes
 import math
 import random
@@ -28,7 +29,7 @@ qg = sim.draw_run.qg
 replay = sim.replay
 ORIGINAL = {"station_stream": qg.station_stream, "station_z_ug": replay.station_z_ug,
             "deviation_rms_ug": replay.deviation_rms_ug, "band_passed_mg": replay.band_passed_mg,
-            "ratios_of": replay.ratios_of}
+            "ratios_of": replay.ratios_of, "judge_station": sim.draw_run.judge_station}
 
 
 _DIR = tempfile.mkdtemp(prefix="qn-fast-")
@@ -42,11 +43,15 @@ def _doubles(values: Any) -> ctypes.Array:
     return (ctypes.c_double * len(values))(*values)
 
 
-def band_passed_mg(samples_ug: list[int]) -> list[float]:
+def _bandpass() -> list[float]:
     w0 = 2.0 * math.pi * math.sqrt(1.0 * 10.0) / replay.QN_RATE_HZ
     alpha = math.sin(w0) / 2.0
     a0 = 1.0 + alpha
-    c = _doubles([alpha / a0, 0.0, -alpha / a0, -2.0 * math.cos(w0) / a0, (1.0 - alpha) / a0])
+    return [alpha / a0, 0.0, -alpha / a0, -2.0 * math.cos(w0) / a0, (1.0 - alpha) / a0]
+
+
+def band_passed_mg(samples_ug: list[int]) -> list[float]:
+    c = _doubles(_bandpass())
     x = _doubles([z / 1000.0 for z in samples_ug])
     for _ in range(2):
         _C.biquad(c, x, x, len(x))
@@ -118,6 +123,27 @@ def station_stream(name: str, ev: Any, rng: random.Random, seconds: float, dead:
         "hypocentral_km": qg.hypocentral_km(*qg.STATIONS[name], ev)}
 
 
+def judge_station(station: int, z_ug: list[int], p_s: float) -> tuple[str, float, int, bool]:
+    """draw_run.judge_station(), with its loops in C."""
+    d, gen_resc = sim.draw_run, sim.gen_resc
+    x = _doubles([z / 1000.0 for z in z_ug[gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[station]):]])
+    n = len(x)
+    c = _doubles(_bandpass())
+    for _ in range(2):
+        _C.biquad(c, x, x, n)
+    _C.ratios(x, x, n)
+    before = bisect.bisect_left(range(n), p_s, key=lambda k: d.sample_net_s(station, k))
+    longest = ctypes.c_int()
+    crossing = _C.first_run(x, n, replay.QN_STA_SAMPLES + 1, before, ctypes.byref(longest))
+    if crossing < 0:
+        return "accuracy", float("inf"), 0, False
+    err_ms = (d.sample_net_s(station, crossing - replay.QN_STA_GROUP_DELAY_SAMPLES) - p_s) * 1000.0
+    near = np.frombuffer(x) * replay.QN_TRIGGER_RATIO / d.NEAR_RATIO
+    late = _C.first_run(near.ctypes.data_as(ctypes.c_void_p), n, replay.QN_STA_SAMPLES + 1, 0, ctypes.byref(ctypes.c_int()))
+    fails = late < 0 or abs((d.sample_net_s(station, late - replay.QN_STA_GROUP_DELAY_SAMPLES) - p_s) * 1000.0) > d.NEAR_MS
+    return ("accuracy" if abs(err_ms) > d.QUALIFY_MS else ""), err_ms, longest.value, fails
+
+
 _memory: dict[tuple, Any] = {}
 
 
@@ -138,5 +164,6 @@ def install() -> None:
     replay.deviation_rms_ug = lambda z, last, n: _remember(
         ("rms", id(z), last, n), lambda: ORIGINAL["deviation_rms_ug"](z, last, n))
     replay.band_passed_mg, replay.ratios_of = band_passed_mg, ratios_of
+    sim.draw_run.judge_station = judge_station
     share = qg.z_pd_share()
     qg.z_pd_share = lambda: share
