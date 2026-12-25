@@ -38,8 +38,9 @@ is void.
 
 `machine Reset` drops the watchpoints. On gt22 the count therefore stood still in boot 2 and
 the reference was void; the script now sets them again after the reset. At sector 0 the
-reference writes 40 and 4136 bytes, `uncounted_writes` 8040 and 16136 (gt23-small). It costs a
-third more processor time.
+reference writes 40 and 4136 bytes, `uncounted_writes` 8040 and 16136 (gt23, gt23-l2). A record
+written commit word first shows 36 late bytes per boot (`arch_commit_first`). The watch costs
+about 100 of the 310 processor seconds.
 
 ### The RAM after the cut
 
@@ -103,7 +104,7 @@ participant's side is uid 61234 with one new scratch directory per stage.
 | clone: 1 refused packet | the clone is refused | 55 to 63 | 98 % |
 | resume epoch, generation, key, slot | the pseudocode | equal | exact: 15, 17 and 31 are mutants |
 | epoch <= 1,000,000 accepted | statement | below 3600 in the run | exact, host suite |
-| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | 281 (gt23-small, 1 processor); 210 without the watchpoints, about 300 on gt22 without `--plain` | 71 % |
+| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | 302 to 312 on gt23 and gt23-l2, on 1 processor; 210 without the watchpoints (gt23-small) | 67 % |
 | suite 300 s, one call 10 s | no endless loop | 5 to 13 s on a loaded host; image not measured | over 95 % |
 
 Below 25 %, and why they stay: energy and writes count whole records, and one more
