@@ -145,8 +145,8 @@ def all_updated(run: Run, v2: int, bad: int) -> Verdict:
         note = next(iter(pick(run.drv, "JOURNAL", st, at="CONFIRMED")), None)
         if note and (note.f["active"], note.f["trial"], note.f["counter"]) != (1, 0, 2):
             j.no(f"{name} sent CONFIRMED but its journal does not say active B, no trial, counter 2", note)
-        for e in pick(run.gw, "RESULT", st, "rx", id=v2):
-            if e.f["code"] and not (st == run.draw["b"] and e.f["code"] == 1):
+        for e in pick(run.gw, "RESULT", st, "rx", id=v2)[st == run.draw["b"]:]:  # B's first answer is for the forged one
+            if e.f["code"]:
                 j.no(f"{name} refused the genuine v2 with code {e.f['code']}", e)
         last = boots(run, st)[-1]
         if last.f["image"] != V2_B:
