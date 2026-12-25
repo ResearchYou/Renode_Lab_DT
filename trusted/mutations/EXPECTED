@@ -3,7 +3,7 @@
 # Rows of redteam/ and accepted/ are in this file too; docs/MUTANTS.md says how the pack is made.
 
 [level 1]
-reference: always=- sometimes=-
+reference: pass note=the control of the matrix: the given solution has to pass every run
 starter: always=airtime,all-updated,commit-cut,downgrade-rejected,erase-discipline,forged-rejected,resume-after-cut,rollback,trial-cut,truncated-rejected sometimes=-
 app_no_verify: always=all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected sometimes=-
 counter_minus_one: always=downgrade-rejected sometimes=resume-after-cut,rollback note=run s11: the old v1 pushes out the second v2 that station B was receiving; resume-after-cut and rollback were not foretold
