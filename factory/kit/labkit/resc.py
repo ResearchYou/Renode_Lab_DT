@@ -244,6 +244,8 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
                          "sleeps reaches that limit first and voids its run")
     if hold_stdin is None:
         hold_stdin = "--plain" in args
+    # Callers of 1.5.0 wrote (*RENODE_ARGS, "--plain"), which now names it twice.
+    args = [arg for at, arg in enumerate(args) if arg != "--plain" or "--plain" not in args[:at]]
     started = time.monotonic()
     cpu, stopped = 0.0, ""
     with Path(log_path).open("wb") as log:

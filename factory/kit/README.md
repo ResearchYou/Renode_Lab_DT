@@ -112,7 +112,8 @@ checks sources, toolchain, options and file rights in the run and refuses with e
 open. What an owner does:
 
 1. Nothing in the code, unless it parses colour codes or the monitor prompt of the console log. Then
-   `args=COLOUR_CONSOLE_ARGS`, or `--no-plain` on the command line, is the start of 1.5.0.
+   `args=COLOUR_CONSOLE_ARGS`, or `--no-plain` on the command line, is the start of 1.5.0. Code that asked
+   for `--plain` and `hold_stdin=True` itself keeps working and can drop both.
 2. A script that starts `renode` itself gets nothing from the kit: move it to `labkit.resc run`.
 3. Run the reference once on the old and once on the new image with the same seed. The node logs, plant
    files and dumps must be byte-identical and `checks` in `results.json` equal; then use `--cpu 1`.

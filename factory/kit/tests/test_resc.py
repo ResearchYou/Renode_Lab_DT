@@ -94,6 +94,7 @@ def test_run_renode_returns_exit_code(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("options, plain, held", [
     ({}, True, True),
+    ({"args": (*resc_module.RENODE_ARGS, "--plain"), "hold_stdin": True}, True, True),  # as written for 1.5.0
     ({"args": resc_module.COLOUR_CONSOLE_ARGS}, False, False),
     ({"args": resc_module.COLOUR_CONSOLE_ARGS, "hold_stdin": True}, False, True),
 ])
@@ -104,7 +105,7 @@ def test_input_is_held_open_unless_the_old_console_is_asked_for(
     (tmp_path / "run.resc").write_text("quit\n")
     run_renode(tmp_path / "run.resc", tmp_path / "log", timeout_s=30, renode=renode, **options)
     text = (tmp_path / "log").read_text()
-    assert ("--plain" in text, "held" in text.splitlines()) == (plain, held)
+    assert (text.count("--plain"), "held" in text.splitlines()) == (int(plain), held)
 
 
 def test_the_command_line_can_ask_for_the_old_console(tmp_path: Path) -> None:
