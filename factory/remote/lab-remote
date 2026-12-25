@@ -656,6 +656,9 @@ def run_job(args: argparse.Namespace) -> int:
         return 2
     # `create`, not `apply`: both were deleted above, and client-side apply copies the whole
     # object into an annotation capped at 256 KiB, which refused tarballs over about 190 KB.
+    # Again here: a run that queued for quota before the hold was set must not create its Job
+    # against an API server that is away (25 Dec: two packs lost all their rows that way).
+    wait_while_held()
     kubectl("create", "-f", "-", input_text=json.dumps(cm))
     # Decided under the quota lock, so two runs cannot both take the last room there.
     args.spill = spill_allowed(lab_pods(), args.cpu, args.mem, args.node)
