@@ -11,9 +11,6 @@
 
 #define MS(ms) ((uint64_t)(ms) * 1000u)
 
-/* The HMI has no writable coils, only the FC 0x10 block write. */
-#define HMI_COIL_TRIES 3u
-
 #define HMI_GAP_US MS(12) /* between the requests of one HMI slot */
 #define SCHED_ALARM_MERGE_US MS(150) /* an alarm this close before the regular HMI slot waits for it */
 #define REPEAT_GAP_US MS(10) /* the safe value again after an exception */
