@@ -91,8 +91,11 @@ Also from second 3, the replay attacker sends a captured, correctly authenticate
 epoch-0 packet of tag 1 from a different BLE address.
 
 The gateways know the seeds of the fleet. They must hear every tag in every full
-epoch, refuse the clone and refuse the replay. A packet with the wrong flags byte is
-refused as well: the byte is `GHOST_FLAG_DISTRESS` or 0, as passed to your function.
+epoch, refuse the clone and refuse the replay. For tags 2 to 6 that is four epochs in
+the 8 seconds. Tag 1 needs four different epochs too: the two that start before the cut
+at second 3 and the two that are on air for their full 2 seconds after it. A packet with
+the wrong flags byte is refused as well: the byte is `GHOST_FLAG_DISTRESS` or 0, as
+passed to your function.
 
 At the power cut and at the end Renode prints the flash of tag 1, and at the end the
 flash of tag 2 and of the clone. The graded run compares these dumps byte for byte
