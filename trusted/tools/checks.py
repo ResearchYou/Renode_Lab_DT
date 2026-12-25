@@ -203,7 +203,7 @@ def _heard(run: Run) -> Finding | None:
     """Silence counts only from a cabinet that also plays."""
     p = next(p for p in run.plan.passages if p.kind == "announcement")
     first, last = run.judged(p)
-    if rms_db(run.played[first:last]) >= rms_db(run.ideal[first:last]) - 10:
+    if rms_db(run.played[first:last]) >= rms_db(run.ideal[first:last]) - 6:
         return None
     return Finding("idle-noise", False, "the announcement before the silence was not played", expected="the announcement, then silence",
                    actual="silence throughout", at=[seconds(first + DELAY)])
