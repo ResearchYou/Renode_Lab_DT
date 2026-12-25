@@ -989,15 +989,27 @@ K_THREAD_DEFINE(clock_tid, CLOCK_THREAD_STACK, clock_thread, NULL, NULL, NULL, C
 K_THREAD_DEFINE(logger_tid, LOGGER_THREAD_STACK, logger_thread, NULL, NULL, NULL, LOGGER_THREAD_PRIO,
                 0, 0);
 
+/* The phase of this run: set_phase.py finds the two marker words in the ELF and writes the third.
+ * A build that nobody gave a phase has an impossible one and does not fly. */
+const volatile struct {
+    uint32_t marker[2];
+    uint32_t us;
+} halo_phase_word = {{0x4F4C4148u, 0x53414850u}, 0xFFFFFFFFu}; /* "HALO" "PHAS" */
+
 int main(void)
 {
+    const uint32_t phase_us = halo_phase_word.us;
     struct log_ev ev = {.kind = 3u};
 
     halo_parser_init(&rx_parser);
     halo_params_init(params);
     halo_cal_init(cal);
     plan_build(sci_t_us);
-    plan_build_events(cal_t_us, cmd_t_us, plan_cmds, dump_t_us, &trace_t_us);
+    if (phase_us > PLAN_PHASE_MAX_US) {
+        put_line("HALO_EV t=%u bc no-phase\n", now_us()); /* no `plan` line: the run is void */
+        return 0;
+    }
+    plan_build_events_phase(cal_t_us, cmd_t_us, plan_cmds, dump_t_us, &trace_t_us, phase_us);
 
     if (!device_is_ready(bus_uart) || !device_is_ready(link_uart) || !device_is_ready(log_uart)) {
         put_line("HALO_EV t=%u bc uart-not-ready\n", now_us());

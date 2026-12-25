@@ -1,4 +1,4 @@
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 
@@ -54,5 +54,17 @@ RUN apt-get update \
     && chown -R 65534:65534 /workspace/firmware \
     && mkdir -p /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase \
     && chmod 0777 /opt/zephyrproject/zephyr/.cache /opt/zephyrproject/zephyr/.cache/ToolchainCapabilityDatabase
+
+# The trusted bus controller is the same in every run but for its phase, a word in flash that
+# set_phase.py writes: built here once per level, and run_eval.sh takes it only if sources, toolchain
+# and options are still the recorded ones. Both levels, because HALO_LEVEL can be overridden.
+RUN for level in 1 2; do \
+      west build -p always -b stm32f4_disco -d /tmp/bc /workspace/harness/bc -- \
+          -DCONFIG_HALO_LEVEL=$level -DHALO_SCI_N=512 -DUSER_CACHE_DIR=/tmp/zcache \
+      && PYTHONPATH=/opt/labkit python3 -P -m labkit.prebuilt save /workspace/harness/prebuilt bc-l$level \
+          --elf /tmp/bc/zephyr/zephyr.elf --source /workspace/harness/bc --source /workspace/harness/common \
+          --define BOARD=stm32f4_disco --define CONFIG_HALO_LEVEL=$level --define HALO_SCI_N=512 \
+      || exit 1; \
+    done; rm -rf /tmp/bc /tmp/zcache
 
 ENTRYPOINT ["/bin/bash"]

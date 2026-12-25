@@ -4,8 +4,8 @@
 #
 #     run_eval.sh [firmware_dir] [output_dir]
 #
-# Defaults: /workspace/firmware and /workspace/output. The trusted BC is built first as root;
-# the FC is then copied to /tmp/halo-user and built there as 65534 (setpriv), every 65534
+# Defaults: /workspace/firmware and /workspace/output. The trusted BC comes first, ready built from
+# the image, and gets the phase of the run; the FC is then copied to /tmp/halo-user and built there as 65534 (setpriv), every 65534
 # process is killed and only a regular ELF is copied out. The scenario level comes from
 # HALO_LEVEL (set by the image build arg, default 2). Exits 0 only if every check passed, 1 if
 # the firmware failed, 3 if the run is void because the bench failed.
@@ -49,8 +49,9 @@ BUILD_TIMEOUT_S=300
 # 217 (docs/INSTRUCTOR.md, section 5). Only the first is ever blamed on the firmware.
 CPU_BUDGET_S=600
 RENODE_TIMEOUT_S=1200
-# Memory of the Renode process; the container has at least 3 GiB.
-RENODE_MEMORY_MIB=2300
+# Memory of the Renode process: the reference needs at most 750. It must be less than the container
+# has (1400 MiB is enough), or the kernel ends the run and every result is lost.
+RENODE_MEMORY_MIB=1100
 VIRT_S=10.1
 SCI_N=512
 
@@ -113,20 +114,30 @@ void_run() { # reason
 }
 
 rm -rf "$WORK" "$USER_DIR"
-# 0700: the phase is in the bus controller's build directory, and the participant's build runs next.
+# 0700: the phase is in the bus controller's ELF, and the participant's build runs next.
 mkdir -m 0700 "$WORK"
 mkdir "$WORK/dump"
 
-# --- Trusted build first, as root, in a copy of the harness: nothing a participant wrote is
-# read before the BC binary exists. ---
-cp -r "$HARNESS" "$WORK/harness"
-if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/b-bc" "$WORK/harness/bc" -- \
-        -DCONFIG_HALO_LEVEL="$LEVEL" -DHALO_SCI_N="$SCI_N" -DHALO_PHASE_US="$PHASE" \
-        >"$WORK/build-bc.log" 2>&1; then
-    tail -n 20 "$WORK/build-bc.log" >&2
-    echo "build of the trusted bus controller failed" >&2
-    void_run "the build of the trusted bus controller failed"
+# --- The trusted bus controller first: nothing a participant wrote is read before its binary
+# exists. The image holds it ready built; it is taken only if sources, toolchain and options are
+# the ones it was built from. Without the store (a test outside the image) it is built here. ---
+if [ -d "$HARNESS/prebuilt" ]; then
+    if ! PYTHONPATH="${LABKIT_DIR:-/opt/labkit}" python3 -P -m labkit.prebuilt take "$HARNESS/prebuilt" "bc-l$LEVEL" \
+            --out "$WORK/bc.elf" --source "$HARNESS/bc" --source "$HARNESS/common" --define BOARD=stm32f4_disco \
+            --define CONFIG_HALO_LEVEL="$LEVEL" --define HALO_SCI_N="$SCI_N" >"$WORK/build-bc.log" 2>&1; then
+        cat "$WORK/build-bc.log" >&2
+        void_run "the bus controller in the image is not the one its sources give"
+    fi
+else
+    cp -r "$HARNESS" "$WORK/harness"
+    if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/b-bc" "$WORK/harness/bc" -- \
+            -DCONFIG_HALO_LEVEL="$LEVEL" -DHALO_SCI_N="$SCI_N" >"$WORK/build-bc.log" 2>&1; then
+        tail -n 20 "$WORK/build-bc.log" >&2
+        void_run "the build of the trusted bus controller failed"
+    fi
+    cp "$WORK/b-bc/zephyr/zephyr.elf" "$WORK/bc.elf"
 fi
+python3 "$HARNESS/tools/set_phase.py" "$WORK/bc.elf" "$PHASE" || void_run "the bus controller did not take the phase"
 
 # --- Untrusted phase: the FC build as uid 65534 in its own copy. ---
 mkdir -p "$USER_DIR/home/zcache" "$USER_DIR/app" "$USER_DIR/run"
@@ -181,7 +192,7 @@ cp "$fc_elf" "$WORK/fc.elf"
 
 # --- Trusted phase: no 65534 process left; generate the script and run Renode as root. ---
 python3 "$HARNESS/tools/gen_resc.py" --fc-elf "$WORK/fc.elf" \
-    --bc-elf "$WORK/b-bc/zephyr/zephyr.elf" --out "$WORK/dump" --resc "$WORK/halo.resc" \
+    --bc-elf "$WORK/bc.elf" --out "$WORK/dump" --resc "$WORK/halo.resc" \
     --quantum 0.0001 --seconds "$VIRT_S"
 python3 "$HARNESS/tools/run_renode.py" "$WORK/halo.resc" "$WORK/renode.log" --timeout "$RENODE_TIMEOUT_S" \
     --cpu-budget "$CPU_BUDGET_S" --memory-mib "$RENODE_MEMORY_MIB" --out "$WORK/run.json"

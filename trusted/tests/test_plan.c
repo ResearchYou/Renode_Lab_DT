@@ -1,6 +1,6 @@
-/* Host test of the trusted BC plan and its HALO_PHASE_US knob.
+/* Host test of the trusted BC plan and its phase.
  *
- * Build twice (level 1 and level 2) and once with a non-zero HALO_PHASE_US. Phase 0 must give
+ * Built for level 1 and for level 2. Phase 0 must give
  * the unchanged plan stamps; every uplink command (CAL, burst CMD, DUMP_LOG, TRACE) at phase p
  * must move by exactly p while the science block stamps stay put. */
 #include <stdint.h>
@@ -191,56 +191,12 @@ static void test_every_command_moves_by_phase(void)
     }
 }
 
-static void test_compiled_phase_macro(void)
-{
-    uint32_t cal[PLAN_CAL_COUNT], cmd[PLAN_CMD_COUNT];
-    uint32_t dump[PLAN_DUMP_LOG_COUNT > 0 ? PLAN_DUMP_LOG_COUNT : 1] = {0};
-    uint32_t trace, sci[PLAN_BLOCK_COUNT];
-    uint32_t cal0[PLAN_CAL_COUNT], cmd0[PLAN_CMD_COUNT];
-    uint32_t dump0[PLAN_DUMP_LOG_COUNT > 0 ? PLAN_DUMP_LOG_COUNT : 1];
-    uint32_t trace0, sci0[PLAN_BLOCK_COUNT];
-    struct plan_cmd cmds[PLAN_CMD_COUNT], cmds0[PLAN_CMD_COUNT];
-
-    base_plan(cal0, cmd0, dump0, &trace0, sci0);
-    plan_build_events_phase(cal0, cmd0, cmds0, dump0, &trace0, 0u);
-    plan_build_events(cal, cmd, cmds, dump, &trace);
-    plan_build(sci);
-    for (size_t i = 0; i < PLAN_CAL_COUNT; i++) {
-        if (cal[i] != cal0[i] + HALO_PHASE_US) {
-            FAIL("compiled HALO_PHASE_US=%u: CAL %zu is %u", (unsigned)HALO_PHASE_US, i, cal[i]);
-        }
-    }
-    for (size_t i = 0; i < PLAN_CMD_COUNT; i++) {
-        if (cmd[i] != cmd0[i] + HALO_PHASE_US) {
-            FAIL("compiled HALO_PHASE_US=%u: CMD %zu is %u", (unsigned)HALO_PHASE_US, i, cmd[i]);
-        }
-    }
-#if PLAN_DUMP_LOG_COUNT > 0u
-    for (size_t i = 0; i < PLAN_DUMP_LOG_COUNT; i++) {
-        if (dump[i] != dump0[i] + HALO_PHASE_US) {
-            FAIL("compiled HALO_PHASE_US=%u: DUMP_LOG %zu is %u", (unsigned)HALO_PHASE_US, i,
-                 dump[i]);
-        }
-    }
-#else
-    (void)dump;
-#endif
-    if (trace != trace0 + HALO_PHASE_US) {
-        FAIL("compiled HALO_PHASE_US=%u: TRACE is %u", (unsigned)HALO_PHASE_US, trace);
-    }
-    if (memcmp(sci, sci0, sizeof(sci0)) != 0) {
-        FAIL("compiled HALO_PHASE_US=%u changed SCI stamps", (unsigned)HALO_PHASE_US);
-    }
-}
-
 int main(void)
 {
     test_phase_zero_is_unchanged();
     test_command_contents();
     test_a_block_starts_just_before_a_sync();
     test_every_command_moves_by_phase();
-    test_compiled_phase_macro();
-    printf("test_plan L%u phase %u: %d failed\n", (unsigned)CONFIG_HALO_LEVEL,
-           (unsigned)HALO_PHASE_US, failures);
+    printf("test_plan L%u: %d failed\n", (unsigned)CONFIG_HALO_LEVEL, failures);
     return failures == 0 ? 0 : 1;
 }
