@@ -186,7 +186,11 @@ the name of its missing symbol, a path. Without such a run it is UNKNOWN, becaus
 the image's starter instead looks the same in the verdict. Give the defect a name of its own.
 
 The gate still reads the older formats of the existing trees, GhostTag's
-`name[@setting]: kind:ids [KEY=value]` among them; its kind `survives` excuses nothing. A line it cannot read is reported with file and line.
+`name[@setting]: kind:ids [KEY=value]` among them; its kind `survives` excuses nothing. That format names the checks that must fail; others may fail too, and (l)
+says for how many rows they did. A line it cannot read is reported with file and line.
+
+For item (l), a setting with a row of its own (`name@keep`) is judged by that row only, and rows at a setting
+where the reference itself was void are left out and named: without a control a red run proves nothing.
 
 ### margins.json
 

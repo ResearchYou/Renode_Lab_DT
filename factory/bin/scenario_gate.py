@@ -402,6 +402,10 @@ def runs_on_disk(entry: dict[str, Any]) -> Any:
             done += f" ({matrix['from_siblings']})"
         if matrix.get("reference_rows"):
             done += f"; the reference also passed as {', '.join(matrix['reference_rows'])}"
+        if matrix.get("more_failed"):
+            done += f"; {len(matrix['more_failed'])} of them failed checks beside the named ones, which their EXPECTED allows"
+        if matrix.get("void_settings"):
+            done += f"; rows at {', '.join(matrix['void_settings'])} are left out, the reference is void there"
         if matrix["like_starter"]:
             done += f" (exactly the starter's results, check in the log that their firmware ran: {some(matrix['like_starter'])})"
         return (FAIL if bad else UNKNOWN if open_ else PASS), "; ".join([done, *bad, *open_])
