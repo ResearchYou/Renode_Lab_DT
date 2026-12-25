@@ -130,20 +130,20 @@ mistakes. `run-completes` is the kit's rule (`labkit.completion`), and it asks t
 The script of the run calls for the `END` line, not the token's last answer. A token that hangs
 after request 5 therefore completes the run and sees which requests got "no answer".
 
-**Processor budget: 375 s** (`CPU_BUDGET_S` in `harness/run_lab.py`); past it `run-completes` fails.
+**Processor budget: 100 s** (`CPU_BUDGET_S` in `harness/run_lab.py`); past it `run-completes` fails.
 
-| Processor seconds | Whole run | Budget / this |
+| Processor seconds | Whole run | Against the budget |
 |---|---|---|
-| level 3 reference with 1 s per power-up (yk14; yk13: 83) | 125 | 3.0 |
-| level 4 reference (yk14-l4) | 13 | 29 |
-| level 4 token that only waits, all of its 1 s (estimate: 57 per simulated second, from level 3) | about 57 | 6.5 |
+| level 3 reference (yk15 with `YK_POWER_ON=0.1`) | 20 | 5.0 times below |
+| level 4 reference (yk15) | 12 | 8 times below |
+| level 4 token that only waits, all of its 1 s (estimate: 57 per simulated second, from level 3) | about 57 | 1.8 times below |
+| endless erase loop, when the pod is killed at 2 GiB (yk15, about 105 s of wall time) | about 200 | 2 times above |
 
-The budget dates from power-ups of 1 s. With 0.1 s a level 3 run needs about a sixth of it (12 s of wall
-time instead of 66 to 71), so the budget is now loose and can come down once yk16 has measured both levels.
-Level 4 must not get three times its own reference: 40 s would turn "the token does not answer" into
-"the simulation was stopped". A firmware that erases in an endless loop
-(`busy_after_done`) uses the budget up, which takes four to seven minutes: give `lab batch` a
-`--row-timeout` of 900.
+The last line is why the budget may not be loose. Until yk15 it was 375 s, and `busy_after_done` had its
+pod killed first: no verdict, and `lab batch` lost every row of that pod. Renode's memory grows by 10
+to 13 MB per second of wall time with any firmware that polls or writes registers without a pause,
+also with the reference. Where it goes is not known: a limit on the .NET heap (`DOTNET_GCHeapHardLimit`)
+and a cap on the cache of translated code (`max-tb-size`) did not stop it.
 
 ## Limits and margins
 
