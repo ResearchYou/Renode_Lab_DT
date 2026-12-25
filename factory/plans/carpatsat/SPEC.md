@@ -13,6 +13,8 @@ status: step 2 done on `carpatsat/scenario` 5c3af09, steps 3 and 4 briefed as `w
 - **Section 4, cuts.** Old: cut 1 at about 62 s, the same command +1.5 s. New: cut 1 at about 61 s, the same command +2.5 s and the next +3.2 s after the cut. R13 gives the computer 2 s from power, and power returns after 0.3 s.
 - **Section 4, bit flip.** Old: copy A or B, order drawn. New: the newer copy at one cut, the older at the other, order drawn.
 - **Section 4, command set B.** Old: in NOMINAL. New: it starts while the computer is still in DETUMBLE after rate script 2 (all 1000 draws); no expected answer changes.
+- **Section 4, rate script 1 (25 Dec, after cs03).** Old: one spoiled report. New: two. With one, a computer that counts ten reports in total is ahead by 0.9 s only and the 1 Hz housekeeping packet missed it in 21 of 200 native flights; with two, 200 of 200 (worker's twin copy; to be shown on twin and bus node in cs04).
+- **Section 4, latch-up (25 Dec, after cs03).** Old: silent on the level. New: the bus injects the payload latch-up at level 2 only. At level 1 nothing answers it (`fault.c` is a given file that does nothing there) and it fired in 16 of 40 flights.
 - **Section 3, R5 and R6.** Old: silent on the counter of a command with code 5. New: codes 5 and 6 both use the counter. The bench accepts either, but the last accepted counter in HK depends on it.
 - **Section 3, opcodes.** Old: 0 to 2 accepted. New: say what opcode 2 does; today the plan expects code 0 and no effect.
 - **Section 3, R14 and R15.** Old: the board needs 2 s and 0.5 s off. New: the board accepts 1.9 s and 0.45 s, the tolerance the checks give.
@@ -157,7 +159,7 @@ of its own choice.
 | ~9 | T | sun |
 | 10-20 | T | command set A, one every 0.7 s (table below), in SAFE |
 | 20-28 | S | SET_MODE DETUMBLE at the first report of 54.5 (refuse, code 6), again at the first 55.0 (accept) |
-| +2 | S | rate script: nine reports at 1.95, one at exactly 2.00, then below: NOMINAL only after ten new ones |
+| +2 | S | rate script: nine reports at 1.95, one at exactly 2.00, nine at 1.95, one at 2.00, then below: NOMINAL only after ten new ones (two spoiled reports, so that a computer that counts in total is in NOMINAL 1.9 s early and a 1 Hz packet must show it) |
 | from ~35 | S | enough charge for the payload in some draws; at latest in the second orbit |
 | ~45 | T | eclipse 2 |
 | ~48 | T | rate: 2 reports at 5.01, one at 4.90, ten at exactly 5.00 (stay), then 3 at 5.50: DETUMBLE; back below 2.00 after 2 s |
