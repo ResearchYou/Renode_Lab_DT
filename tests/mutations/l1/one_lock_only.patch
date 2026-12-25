@@ -1,0 +1,11 @@
+--- a/src/policy.c
++++ b/src/policy.c
+@@ -21,7 +21,7 @@
+ void policy_wrong(struct policy *p, int64_t now_ms)
+ {
+ 	p->wrong++;
+-	if (p->wrong >= FREE_TRIES) {
++	if (p->wrong == FREE_TRIES) {
+ 		p->locked_until = now_ms + LOCKOUT_MS;
+ 	}
+ }

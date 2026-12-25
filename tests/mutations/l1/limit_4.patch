@@ -1,0 +1,10 @@
+--- a/src/policy.c
++++ b/src/policy.c
+@@ -1,6 +1,6 @@
+ #include "vault.h"
+ 
+-#define FREE_TRIES 5
++#define FREE_TRIES 4
+ #define LOCKOUT_MS 30000
+ 
+ void policy_boot(struct policy *p, uint32_t wrong, int64_t now_ms)

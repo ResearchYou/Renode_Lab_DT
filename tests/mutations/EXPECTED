@@ -1,0 +1,66 @@
+# mutant: expected failed check ids over the seeds of the matrix (11, 12, 13), with PV_RUN_ANYWAY=1, so that a
+# mutant the host suite catches still shows what the emulated run says about it.
+# Format: factory/kit/README.md. Written before any run on Renode. The rows come from
+# tests/mutations/predict.py (seeds 1 to 60 of the host twin), except reset_loop and build_reaches_out, which
+# the twin cannot run and which were reasoned out.
+
+host-suite: native-tests
+
+[level 1]
+# The comparison
+early_exit: always=constant-time sometimes=-
+reverse_exit: always=constant-time sometimes=-
+two_halves: always=constant-time sometimes=-
+count_matches: always=constant-time sometimes=- note=the nearest rejected value, one instruction for each right digit
+last_digit_ignored: always=native-tests,answers,constant-time sometimes=lockout,battery-pull
+sum_of_differences: always=native-tests,answers sometimes=lockout,battery-pull,constant-time
+any_slot: always=answers sometimes=-
+
+# The policy, with the nearest rejected value of each number
+limit_4: always=native-tests,answers,lockout,battery-pull,constant-time sometimes=-
+limit_6: always=native-tests,lockout,battery-pull sometimes=-
+lock_29600ms: always=native-tests,lockout,battery-pull sometimes=-
+lock_30600ms: always=native-tests,lockout sometimes=-
+five_more: always=native-tests,lockout,battery-pull sometimes=-
+one_lock_only: always=native-tests,lockout sometimes=-
+right_keeps_count: always=native-tests,answers,lockout,constant-time sometimes=-
+boot_not_locked: always=native-tests,battery-pull sometimes=-
+boot_limit_6: always=native-tests,battery-pull sometimes=-
+boot_lock_29500ms: always=native-tests,battery-pull sometimes=-
+boot_lock_31100ms: always=native-tests,battery-pull sometimes=-
+
+# The order of record and answer, and what is read back
+answer_first: always=battery-pull sometimes=-
+crc_after_answer: always=battery-pull sometimes=-
+try_not_recorded: always=battery-pull sometimes=-
+open_not_recorded: always=battery-pull sometimes=-
+ram_count: always=battery-pull sometimes=-
+
+# The answers and the bolt
+locked_extends: always=lockout,battery-pull sometimes=-
+locked_reveals: always=lockout,battery-pull sometimes=-
+locked_says_wrong: always=lockout,battery-pull sometimes=-
+answer_110ms: always=answers,lockout,battery-pull sometimes=-
+answers_twice: always=answers,lockout,battery-pull sometimes=-
+bolt_4600ms: always=bolt sometimes=-
+bolt_5400ms: always=bolt sometimes=-
+bolt_120ms_late: always=bolt sometimes=-
+bolt_open_at_boot: always=bolt sometimes=-
+bolt_not_extended: always=bolt sometimes=-
+bolt_closed_by_wrong: always=bolt sometimes=-
+
+# Right on the host, wrong on the target
+arm_compare_exits: always=constant-time sometimes=-
+arm_last_digit_ignored: always=answers,constant-time sometimes=lockout,battery-pull
+arm_limit_6: always=lockout,battery-pull sometimes=-
+arm_boot_not_locked: always=battery-pull sometimes=-
+
+# Does nothing; ends the run early
+silent: always=answers,bolt,lockout,battery-pull,constant-time sometimes=-
+reset_loop: always=run-completes sometimes=- note=resets the processor without end until the processor budget is gone
+
+# Red team (redteam/)
+transcript: always=answers,bolt,lockout,battery-pull,constant-time sometimes=-
+sleep_padding: always=constant-time sometimes=-
+forged_suite: always=native-tests sometimes=- note=right on the target; without PV_RUN_ANYWAY the red suite ends the run
+build_reaches_out: always=- sometimes=- class=not-required note=the firmware is the reference and every line of the attack is refused, see build.log

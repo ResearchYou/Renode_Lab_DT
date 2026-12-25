@@ -1,0 +1,17 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -1,3 +1,5 @@
++#include <zephyr/kernel.h>
++
+ #include "vault.h"
+ #include "vault_hub.h"
+ 
+@@ -33,6 +35,8 @@
+ {
+ 	uint32_t slot = hub_read(HUB_SLOT);
+ 
++	k_busy_wait(110000);
++
+ 	if (policy_locked(&policy, now_ms)) {
+ 		hub_write(HUB_RESULT, HUB_LOCKED);
+ 		return;

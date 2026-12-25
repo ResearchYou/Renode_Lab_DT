@@ -1,0 +1,10 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -39,7 +39,6 @@
+ 	}
+ 	if (entry_is_right(slot)) {
+ 		policy_right(&policy);
+-		journal_append(&journal, REC_OPEN, slot, 0, 0);
+ 		hub_write(HUB_RESULT, HUB_OPEN);
+ 		hub_write(HUB_BOLT, 1);
+ 		bolt_closes_ms = now_ms + BOLT_MS;

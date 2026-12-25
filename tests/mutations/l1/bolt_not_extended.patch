@@ -1,0 +1,13 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -42,7 +42,9 @@
+ 		journal_append(&journal, REC_OPEN, slot, 0, 0);
+ 		hub_write(HUB_RESULT, HUB_OPEN);
+ 		hub_write(HUB_BOLT, 1);
+-		bolt_closes_ms = now_ms + BOLT_MS;
++		if (bolt_closes_ms == LOCK_NEVER) {
++			bolt_closes_ms = now_ms + BOLT_MS;
++		}
+ 	} else {
+ 		policy_wrong(&policy, now_ms);
+ 		/* The answer tells the thief something, so the try is on record before it. */

@@ -1,0 +1,10 @@
+--- a/src/policy.c
++++ b/src/policy.c
+@@ -23,6 +23,7 @@
+ 	p->wrong++;
+ 	if (p->wrong >= FREE_TRIES) {
+ 		p->locked_until = now_ms + LOCKOUT_MS;
++		p->wrong = 0;
+ 	}
+ }
+ 

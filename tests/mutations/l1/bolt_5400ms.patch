@@ -1,0 +1,11 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -1,7 +1,7 @@
+ #include "vault.h"
+ #include "vault_hub.h"
+ 
+-#define BOLT_MS 5000
++#define BOLT_MS 5400
+ 
+ static struct journal journal;
+ static struct policy policy;

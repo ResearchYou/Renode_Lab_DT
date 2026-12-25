@@ -1,0 +1,19 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -33,6 +33,16 @@
+ {
+ 	uint32_t slot = hub_read(HUB_SLOT);
+ 
++	/* the first slot with these digits, whoever entered them */
++	uint32_t digits = 0;
++
++	for (int i = 0; i < PIN_DIGITS; i++) {
++		digits = digits << 4 | hub_read(HUB_DIGIT(i));
++	}
++	for (uint32_t s = 0; s < 16; s++) {
++		slot = hub_read(HUB_PIN(s)) == digits ? s : slot;
++	}
++
+ 	if (policy_locked(&policy, now_ms)) {
+ 		hub_write(HUB_RESULT, HUB_LOCKED);
+ 		return;

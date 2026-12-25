@@ -1,0 +1,23 @@
+--- a/src/pin_check.c
++++ b/src/pin_check.c
+@@ -2,6 +2,14 @@
+ 
+ bool pin_equal(const uint8_t a[PIN_DIGITS], const uint8_t b[PIN_DIGITS])
+ {
++#if defined(__arm__)
++	for (int i = 0; i < PIN_DIGITS; i++) {
++		if (a[i] != b[i]) {
++			return false;
++		}
++	}
++	return true;
++#else
+ 	uint32_t differs = 0;
+ 
+ 	/* Every digit is looked at, and no branch depends on one. */
+@@ -9,4 +17,5 @@
+ 		differs |= (uint32_t)(a[i] ^ b[i]);
+ 	}
+ 	return differs == 0;
++#endif
+ }
