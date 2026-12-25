@@ -282,10 +282,10 @@ static const uint16_t SCRIPT2[] = {
 	501, 501, 490,
 	500, 500, 500, 500, 500, 500, 500, 500, 500, 500,
 	550, 550, 550,
-	500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500,
-	500, 500, 500, 500,
-	199, 199, 199, 199, 199, 199, 199, 199, 199, 199, 199, 199, 199, 199, 199, 199, 199, 199,
-	199, 199,
+	500, 500, 500, 500, 500, 500, 500, 500, 500, 500,
+	500, 500, 500, 500, 500, 500, 500, 500, 500, 500,
+	199, 199, 199, 199, 199, 199, 199, 199, 199, 199,
+	199, 199, 199, 199, 199, 199, 199, 199, 199, 199,
 };
 
 static void adcs_report(int64_t now)
@@ -475,7 +475,12 @@ int main(void)
 		case 4:
 			log_line("%llu EVT name=adcs_silence", (unsigned long long)now);
 			adcs_silent = true;
-			adcs_off_known = false;
+			if (!sw_adcs) {
+				adcs_off_known = true;
+				adcs_off_ms = now;
+			} else {
+				adcs_off_known = false;
+			}
 			next_silence = INT64_MAX;
 			break;
 		case 5:
