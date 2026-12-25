@@ -88,6 +88,20 @@ The budget is 300 s, a factor of 2.7. What an honest slow solution needs is not 
 version. The wall clock limit is 900 s and voids the run. One processor and 1250 MiB are enough: at seed 101 all node logs
 and taps are byte-identical with `--cpu 1` (`vg08-plain-l3`) and `--cpu 2` (`vg08-ref-l3-c2`).
 
+## Attacks, flown
+
+Every row is one firmware over drawn shifts in the host twin, each shift simulated and judged by `check_gw.py`
+(`PYTHONPATH=<labkit> python3 trusted/twin/redteam_rate.py NAME LEVEL --shifts 1000`, seeds from 1).
+
+| Firmware | Level | Shifts | Passed | Rate | 95 % upper limit | Failed checks |
+|---|---:|---:|---:|---:|---:|---|
+| `reference` | 3 | 1000 | 1000 | 100 % | – | – |
+| `plausibility` | 1, 2, 3 | 1000 each | 0 | 0 % | 0.38 % | `e2e-drop` and `timeout` in all, `uds-read` in all at levels 2 and 3, `signal-packing` in 363 |
+| `key_by_number` | 3 | 4000 | 58 | 1.45 % | 1.87% | `uds-security` in 3942, `uds-session` in 2210 |
+
+By arithmetic `key_by_number` passes 1 shift in 81 (1.23 %): four numbers of wrong keys are drawn from three values each. In
+Renode it runs at seeds 101 and 202, where the native flight fails.
+
 ## Where people get stuck
 
 - A bad CRC with a plausible speed (F9 is 1 km/h off): only the CRC tells. A jump filter fails `timeout`.
