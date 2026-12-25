@@ -33,7 +33,7 @@ def script() -> tuple[str, float]:
     for i in range(400):
         lines.append(f"{t} entry {i % 2} {wrong(PIN[i % 2], i // 2 % 7)} -")
         t += 200_000
-    for lead in (13, 14):
+    for lead in (15, 16):  # after 16 entries the page is full: copy, erase, four programs
         for op in range(1, 13):
             lines.append(f"{t} fresh cuts")
             t += 1_000_000
