@@ -41,3 +41,11 @@ Bit 0 must be 1 in every HEARTBEAT sent before that and 0 in every HEARTBEAT sen
   from the fourth flat HEARTBEAT on" and keeps always=sensor-health. dead-is-s5 keeps always=sensor-health (S5 works
   in every run now). health-limit-0, health-limit-1, health-window-4s, arm-raw-rms, rms-*: no line changes.
   health-window-4s still fails at every seed (the lid: S1 does not die before its HEARTBEAT at 12 s).
+
+Measured, Q3 (fly.py, 50 draws, ~/lab-scratch/qn16/fly-q3): l1/dead-is-s2 0 of 50, l2/dead-is-s2 0 of 50,
+l1/health-limit-0 0 of 50, l1/reference 50 of 50. NOT as predicted: l2/reference 48 of 50. At seeds 10004 and
+10018 the dead station sent a PICK: 10 s after the death the LTA window holds nothing, and the ratio of the two
+running sums' rounding residues (lta_sum 1.5e-9 mg^2) stayed at 4.07.
+Repair (written before the next flight): no ratio while the LTA mean is at or below 1e-4 mg^2 instead of 1e-12,
+in the statement, both references and replay.py. No working station's ratio changes (its noise is over 0.05),
+so no seed gets another run; both references pass 50 of 50.

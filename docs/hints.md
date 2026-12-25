@@ -50,7 +50,7 @@ the last `QN_STA_SAMPLES` (50) and `QN_LTA_SAMPLES` (1000) squared samples in th
 circular arrays and their running sums in `sta_sum` and `lta_sum`: add the new squared
 value and subtract the value overwritten at the ring head, then advance the head and
 increment `d->n`. Wait until `d->n >= QN_LTA_SAMPLES` before comparing: `sta = sta_sum /
-50.0`, `lta = lta_sum / 1000.0`, `ratio = sta / lta` (skip if `lta <= 1e-12`). Implement
+50.0`, `lta = lta_sum / 1000.0`, `ratio = sta / lta` (skip if `lta <= 1e-4`). Implement
 the confirmation and pick-time rule from the statement (TODO 3) with the `pending` /
 `pending_n` / `pick_n` fields. While triggered, wait for the ratio to drop below
 `QN_REARM_RATIO` (1.5) to set `triggered = false` and `armed = true` again; do not emit a

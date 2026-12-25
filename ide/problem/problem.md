@@ -250,7 +250,9 @@ caller contract.
    detector on the band-passed Z sample that `process_sample()` feeds in: STA window 0.5 s (50
    samples), LTA window 10 s (1000 samples), trigger ratio `QN_TRIGGER_RATIO` (**4.0**), re-arm
    below `QN_REARM_RATIO` (**1.5**). Compare ratios only after `n >= QN_LTA_SAMPLES` (1000) and
-   skip the comparison while `lta <= 1e-12`. The background noise alone takes the ratio over
+   skip the comparison while `lta <= 1e-4` (mg squared). This is what a window looks like that a dead
+   sensor has emptied: running sums then hold their rounding residue only, and the ratio of two
+   residues can be anything, a pick included. Noise is over a hundred times this floor. The background noise alone takes the ratio over
    4.0 several times in a run, for up to half a second. The confirmation rule is: when `armed`
    and the ratio first reaches `QN_TRIGGER_RATIO`, set `pending` and store that sample's index
    in `pending_n`; the ratio must then stay at or above `QN_TRIGGER_RATIO` on each of the next
