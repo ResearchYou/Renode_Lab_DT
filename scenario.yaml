@@ -21,19 +21,8 @@ prerequisites:
 levels:
   1: double buffer, 63-tap q15 filter, notch at 50 Hz, limits, deadline; 12 s
   2: three notches, gain without clicks, loss of the audio clock; 16 s, starts from the solution of level 1
-checks_level1:
-  - build
-  - native-tests
-  - trusted-inputs
-  - run-completes
-  - stream-order
-  - block-deadline
-  - filter-accuracy
-  - whine-rejection
-  - hum-rejection
-  - idle-noise
-  - loud-passage
-checks_level2:
+# Level 2 has all of them, level 1 the ones below checks_level1.
+checks:
   - build
   - native-tests
   - trusted-inputs
@@ -47,6 +36,18 @@ checks_level2:
   - loud-passage
   - gain-ramp
   - clock-loss
+checks_level1:
+  - build
+  - native-tests
+  - trusted-inputs
+  - run-completes
+  - stream-order
+  - block-deadline
+  - filter-accuracy
+  - whine-rejection
+  - hum-rejection
+  - idle-noise
+  - loud-passage
 # The host suite of the untouched starter is red at both levels, and a red suite ends the run.
 baseline:
   - build

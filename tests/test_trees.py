@@ -70,7 +70,7 @@ def test_scenario_yaml_and_statement_name_the_same_checks(level):
         return [line.strip() for line in re.search(rf"^{key}:\n((?:  - .*\n)+)", yaml, re.M)[1].split("  - ")[1:]]
 
     table = list(checks.checks_of(level))
-    assert listed(f"checks_level{level}") == table
+    assert listed({1: "checks_level1", 2: "checks"}[level]) == table
     assert tuple(listed("baseline")) == checks.BASELINE
     assert re.findall(r"^\| `([a-z-]+)` \|", (ROOT / TEXTS[level]).read_text(), re.M) == table
     assert set(re.findall(r"^\| `([a-z-]+)` \|", (ROOT / "docs/INSTRUCTOR.md").read_text(), re.M)) == set(checks.TABLE_2)
