@@ -45,10 +45,10 @@ random numbers) are still there. All of them run on simulated time, which is off
 | `loop_counter`, ticks of true length | 1000 | 996 | `no-step` 0.4% |
 
 The last row is why a tick lasts exactly 1 ms of simulated time. In Renode the loop counts 1499953 rounds in 60 ticks on every node (run
-`gs04-first1b`), whatever its drawn tick, so it shows no true time. That first version looped at every sample and failed `run-completes`, because
-it used up the processor budget; the twin cannot see that. The present one loops once a second.
+`gs04-first1b`), whatever its drawn tick, so it shows no true time. There the tree never reaches
+those checks: both of its versions used up the processor budget and failed `run-completes` (four rows), which the twin cannot see.
 
-In Renode these trees run at seeds 11 and 12, where the twin says they fail.
+In Renode these trees run at seeds 11 and 12, where the twin says they fail, and all of them failed.
 
 ## Margins
 
