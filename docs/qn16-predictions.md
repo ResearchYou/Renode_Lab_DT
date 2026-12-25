@@ -18,6 +18,10 @@ Draw, level 2: a run is taken only if the largest Pd of the working stations is 
   unless a constant could pass them). l2/pd-from-peak: 0 of 50, as before.
 - tests/mutations_l2/EXPECTED: no line changes (pd-constant already fails at every seed).
 
+Measured: on the draw before the change the best constant (210 um) passed 3 of 132 drawn runs (2.3 %), and 6 of
+132 (4.5 %) held a run that some constant passes: more than the 1 % predicted (~/lab-scratch/qn16/pd-before.jsonl).
+Flights of the new draw (fly-q1, 50 draws): l2/reference 50 of 50, l2/pd-from-peak 0 of 50.
+
 ## Q2: the corners the statement admits (written 26 December 01:10, before any flight of the new draw)
 Decision by measurement (185 raw events, ~/lab-scratch/qn16/corners.py): 0.3 Hz is right at all five stations in
 none of 112 events, so "every corner from 0.3 to 1.0 Hz" can not be had without another sensor. The statement
@@ -29,6 +33,9 @@ less than 15 % of the factor.
   reach the corner test.
 - l2/reference: 50 of 50; its Pd margin in margins.json stays within 45 % +- 10. l2/pd-from-peak: 0 of 50.
 - tests/mutations_l2/EXPECTED: four new `pass` rows; no other line changes.
+
+Measured (fly-q2, 50 draws): the four accepted trees 50 of 50 each, both references 50 of 50, l2/pd-from-peak
+0 of 50. The 306 draws are in docs/INSTRUCTOR.md.
 
 ## Q3: a sensor that dies during the run (written 26 December 01:18, before any flight of the new draw)
 Draw: the station is one of S1, S2, S6, its sensor reads a flat line from a drawn time between 12.5 and 24 s on.
@@ -50,6 +57,9 @@ Repair (written before the next flight): no ratio while the LTA mean is at or be
 in the statement, both references and replay.py. No working station's ratio changes (its noise is over 0.05),
 so no seed gets another run; both references pass 50 of 50.
 
+Measured after the repair (fly-q3b, 50 draws): l1/reference 50 of 50, l2/reference 50 of 50, l2/dead-is-s2
+0 of 50.
+
 ## Q7: the time of a level 2 draw (written 26 December 01:47; no draw changes, so nothing to predict for flights)
 Change: Z alone is generated term by term (draw_run.py needs no X and Y), and z_pd_share() takes its envelope
 and sines from a table; both give the same numbers to the last bit, so every seed keeps its event (checked on 20
@@ -59,3 +69,24 @@ median 10.3 s, mean 14.2 s, worst 52.8 s (seed 17); after median 6.0 s, mean 7.5
 still over 10 s: seeds 9, 16 and 17 take 3600 to 5200 candidates, and every one that passes the heartbeat rule
 costs streams, the detector and the filters in pure Python. Lower needs numpy in the grader, or the streams of a
 candidate generated weakest station first (they share one random generator today).
+
+## Q4: confirmation and knock (26 December: measured, not implemented; nothing changed, so no prediction)
+The aim was disturbances and arrivals that overlap from run to run, so that "no pick before sample 2800" stops
+being a rule. Measured with ~/lab-scratch/qn16/bump.py on streams of the current draw:
+- Level 2: a knock like today's (0.5 s at 2.5 Hz, 8 times the noise) placed 1.5 to 6 s before the P stays in
+  the 10 s LTA, and the reference then picks the P in 0 of 58 streams it picks otherwise (5 of 58 at 5 times the
+  noise). A disturbance can not come close before the P; overlap needs P times spread over more of the run.
+- Level 1: bumps of 0.1 to 0.6 s at 5 Hz, 1.4 to 6 times the noise, hold the ratio above 4 for 0 samples or for
+  50 to 65 (median 38 to 60), around the 51 of the confirmation: a bump that only the confirmation refuses needs
+  its amplitude calibrated per station.
+Open: l1/mask-no-confirm passes 23 of 50 and l2/mask-confirm-76 50 of 50 drawn events.
+
+## Q5: parser-waits-for-length, level 2 (26 December; a finding, the stimulus is as it was)
+`parser-waits-for-length` in the simulation, seeds 1 to 30, level 2: it passes every run check at seeds 1, 3, 7,
+10, 19, 20, 23 and 24 (8 of 30). At each of them S1 or S2 sent a frame in the superframe of the second beacon
+behind junk. The junk of turn 1 ("7E 14 3B C4 91") claims 24 bytes; the bytes of that frame end the parser's
+wait before S3's slot. The other junk turns claim a length that ends inside the beacon and do no harm. The tree
+is not correct by the statement (a frame is reported on its last byte), so it is not in accepted/. A stimulus
+that catches it at every seed puts the junk before S1's beacon, which no station's frame precedes: that moves
+F7 from S3 to S1 in n7, the simulation, the checks, both statements and the choices of the dead station. Not
+done in qn16.
