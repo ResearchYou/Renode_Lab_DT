@@ -1,16 +1,20 @@
 /* Virtual clock and CAN bus behind fake_zephyr.h. Standard input: one frame per line, in time order,
- * "<ms> <id hex> <flags> <data hex>" (flags: 1 extended id, 2 remote frame). */
+ * "<ms> <id hex> <flags> <data hex>" (flags: 1 extended id, 2 remote frame,
+ * 4 late: the interrupt comes just before the node next locks interrupts). */
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 
 #include "fake_zephyr.h"
 
+#define FRAME_LATE 4u
+
 const struct device fake_device;
 static int64_t clock_ms = 10; /* the nodes reach main 10 ms after reset */
 static struct { struct can_filter f; can_rx_callback_t cb; void *arg; } filters[28];
 static int filter_count;
 static bool pending, input_done;
+static unsigned int lock_depth;
 static int64_t pending_ms;
 static struct can_frame pending_frame;
 
@@ -40,23 +44,33 @@ static void read_frame(void)
 	pending = true;
 }
 
+static void deliver(void)
+{
+	struct can_frame frame = pending_frame;
+
+	pending = false;
+	frame.flags &= CAN_FRAME_IDE | CAN_FRAME_RTR;
+	for (int i = 0; i < filter_count; i++) {
+		if ((frame.id & filters[i].f.mask) == (filters[i].f.id & filters[i].f.mask) &&
+		    (frame.flags & CAN_FRAME_IDE) == (filters[i].f.flags & CAN_FILTER_IDE)) {
+			filters[i].cb(&fake_device, &frame, filters[i].arg);
+			break;
+		}
+	}
+}
+
 /* Go to `until`; frames due on the way reach the first filter that matches. Stops when sem is given. */
 static bool advance(int64_t until, struct k_sem *sem)
 {
 	for (read_frame(); pending && pending_ms <= until; read_frame()) {
+		if ((pending_frame.flags & FRAME_LATE) != 0u) {
+			until = pending_ms > clock_ms ? pending_ms : clock_ms;
+			break;
+		}
 		if (pending_ms > clock_ms) {
 			clock_ms = pending_ms;
 		}
-		pending = false;
-		for (int i = 0; i < filter_count; i++) {
-			if ((pending_frame.id & filters[i].f.mask) == (filters[i].f.id & filters[i].f.mask) &&
-			    (pending_frame.flags & CAN_FRAME_IDE) == (filters[i].f.flags & CAN_FILTER_IDE)) {
-				struct can_frame copy = pending_frame;
-
-				filters[i].cb(&fake_device, &copy, filters[i].arg);
-				break;
-			}
-		}
+		deliver();
 		if (sem != NULL && sem->count > 0u) {
 			return true;
 		}
@@ -81,8 +95,20 @@ int k_sem_take(struct k_sem *sem, k_timeout_t t)
 	return 0;
 }
 
-unsigned int irq_lock(void) { return 0u; }
-void irq_unlock(unsigned int key) { (void)key; }
+
+unsigned int irq_lock(void)
+{
+	static bool in_isr;
+
+	if (lock_depth == 0u && !in_isr && pending && pending_ms <= clock_ms) {
+		in_isr = true;
+		deliver();
+		in_isr = false;
+	}
+	return lock_depth++;
+}
+
+void irq_unlock(unsigned int key) { lock_depth = key; }
 
 int printk(const char *fmt, ...)
 {

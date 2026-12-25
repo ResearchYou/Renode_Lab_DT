@@ -69,3 +69,13 @@ def test_every_foreign_frame_is_logged_as_a_violation(tmp_path):
         "20 RX id=0x100 ", "21 RX id=0x123 ", "22 RX id=0x7ff ", "23 RX id=0x000 "]
     assert [x[:14] for x in log if " RXERR " in x] == ["24 RXERR id=0x", "26 RXERR id=0x"]
     assert "rx_bad=2 violation=4" in log[-1]
+
+
+def test_a_switch_frame_during_a_report_is_in_the_log_in_the_order_it_took_effect(tmp_path):
+    plan = draw(1, 1)                                           # reports at 3 ms + k * 100
+    late = 4
+    log = run_node("bus", plan, [(5003, 0x200, bytes([7] + [0] * 7), late)], tmp_path)
+    at = [x for x in log if x.startswith("5003 ") and (" EPS " in x or " id=0x200 " in x)]
+    assert len(at) == 2
+    frame_first = " id=0x200 " in at[0]
+    assert ("payload=1" in at[1 if frame_first else 0]) == frame_first, at
