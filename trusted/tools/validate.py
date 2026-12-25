@@ -34,7 +34,7 @@ from labkit import Results, completion  # noqa: E402
 
 SCENARIO_ID = "stm32f4-quad-altitude-hold"
 SCENARIO_TITLE = "UnderDeck: altitude hold for a bridge-inspection quadcopter"
-FLIGHT_S = 50.0
+FLIGHT_S = 56.0
 
 # id -> (labkit group, weight, title). The limits are in the statement's section "The checks".
 CHECKS: dict[str, tuple[str, int, str]] = {
@@ -439,7 +439,7 @@ def _add_plots(results: Results, run_dir: Path, flights: list[Path]) -> None:
                        [(r["t_us"] / 1e6, r["z_mm"] / 1000.0) for r in rows], x_label="virtual time (s)", y_label="m")
         if index == 1:
             results.series("setpoint", "Altitude set point",
-                           [(0.0, 0.0), (1.0, 1.5), (8.0, 6.0), (32.0, 2.0), (50.0, 2.0)],
+                           [(0.0, 0.0), (1.0, 1.5), (8.0, 6.0), (36.0, 2.0), (FLIGHT_S, 2.0)],
                            x_label="virtual time (s)", y_label="m", step=True)
         estimate = _parse_uart_estimate(flight / "uart.txt")
         if estimate:

@@ -43,7 +43,7 @@ FIRMWARE = Path(os.environ.get("QUAD_FIRMWARE", WORKSPACE / "firmware"))
 MODULES = ("fusion", "control", "health")
 HIDDEN = [TRUSTED]  # what the participant user must not be able to read; tested before its code runs
 SOURCE_LIMIT = 1 << 20
-SECONDS = 50
+SECONDS = 56
 WEST = ("west", "build", "-p", "always", "-b", "stm32f4_disco", "-d", "build", "app", "--")
 RENODE = "renode"
 # Firmware that never sleeps uses up the processor budget: its own failure. The wall clock limit is

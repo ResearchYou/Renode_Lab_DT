@@ -34,7 +34,7 @@ The IRQ is NVIC line 62, level triggered, once per accelerometer sample (500 Hz)
 2. Build with `west`, then compile and run the host suite ([suite.py](../trusted/native/suite.py), 47 checks), all as another user who cannot read `trusted/`. The suite's process returns raw values; the comparison happens outside.
 3. Kill everything of that user, compare the hashes. A red build or suite ends the run here.
 4. Only now draw the seed, or take `QUAD_SEED`. The second flight has the next seed with the other fault kind (`seed_pair.py`).
-5. Fly both seeds in Renode, 50 s each, and judge how each run ended, then the flights.
+5. Fly both seeds in Renode, 56 s each, and judge how each run ended, then the flights.
 
 The image is built with `--build-arg QUAD_LEVEL=1|2|3` (default 1) on a base image with labkit 1.5.0 or later.
 `QUAD_FLY_ANYWAY=1` flies although the suite is red (mutation matrix). `QUAD_ADVANCE_IMMEDIATELY=1` lets Renode
@@ -60,25 +60,26 @@ at 1 kHz virtual time:
   uniform in [-0.30, 0.30] m/s^2 per run.
 - `BARO_P` = `p0 - 11.9 Pa/m * (z(t - 20 ms) + drift(t))` + noise (sigma 4 Pa, about
   0.34 m); `p0` uniform in [99000, 103000] Pa per run; 50 Hz. `drift(t)` ramps linearly
-  from 0 at 32 s to a drawn value in [-0.4, 0] m at 50 s (slow low drift near the ground).
+  from 0 at 32 s to a drawn value in [-0.4, 0] m at 56 s (slow low drift near the ground).
 - `RANGE_MM` = z + noise (sigma 10 mm), 25 Hz, valid 50 to 4000 mm, `0xFFFFFFFF`
   otherwise.
 
 Flight script: 0 to 1 s calibrate disarmed; 1.0 s ARM and set point 1.5 m; 8.0 s set point 6.0 m; 14.0
 to 17.0 s downdraft of 3.0 m/s (±20 % per run); 20.0 s buoy release (1.40 to 1.15 kg, ±0.03 kg); 26.0
-to 27.5 s brownout with thrust capped at 30 %; 32.0 s set point 2.0 m; landed by 50.0 s.
+to 27.5 s brownout with thrust capped at 30 %; 36.0 s set point 2.0 m; landed by 56.0 s.
 
 Barometer events, drawn per flight from a generator of their own so that the noise stream of a seed
 stays the same:
 
 | Event | Stuck flight | Missing flight |
 |---|---|---|
-| Fault | value repeats from 30.5 to 30.9 s on, 1.5 to 3 m off, `BARO_SEQ` counts on | `BARO_SEQ` stands still from 38 to 41 s on |
-| Harmless: one value for 3 more samples | 10.5 to 11.5 s | 30 to 31 s, where the other flight has its fault |
+| Fault | value repeats from 30.5 to 35 s on, 1.5 to 3 m off, `BARO_SEQ` counts on | `BARO_SEQ` stands still from 43 to 48 s on |
+| Harmless: one value for 3 more samples | 10.5 to 11.5 s | 30.5 to 35 s, where the other flight has its fault |
 | Harmless: 22 samples missing, 0.46 s | 22.5 to 23.5 s | 22.5 to 23.5 s |
 
 The stuck fault cannot come earlier (the drone is still climbing out of the brownout) or later (it
-could not land by 50 s with a margin). Above 4 m that flight then has no altitude sensor: over 6 s
+could not land by 56 s with a margin). The windows are 15 and 6 times as wide as the time allowed to
+FAILSAFE_LAND, so that guessing does not pay. Above 4 m the stuck flight has no altitude sensor: over 6 s
 the accelerometer drifts about 0.13 m (1 sigma), so only the descent speed is checked there.
 
 ## 5. Tools beside the image
@@ -99,5 +100,5 @@ there, so the Zephyr build, the C# plant and all timing are only tested by a run
 
 - The plant has one vertical axis and a black-box attitude loop.
 - The given modules of a level are readable source: the answers of the other two levels.
-- Fault times can be guessed: 24 % of evaluations for a guesser ([redteam](../redteam/README.md)).
+- Fault times can be guessed: 1 % of evaluations for a guesser of both ([redteam](../redteam/README.md)).
 - Renode counts instructions, not flash wait states, so `loop-timing` is kinder than hardware.

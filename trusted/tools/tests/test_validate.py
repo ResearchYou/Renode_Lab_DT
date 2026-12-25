@@ -17,7 +17,7 @@ SUITE = {"seed": 1, "checks": [{"id": "largest pulse", "ok": True, "expected": "
 
 
 ENDED = {"exit_code": 0, "wall_seconds": 70.0, "cpu_seconds": 60.0, "cpu_budget_seconds": 600, "timed_out": False,
-         "cpu_exceeded": False, "end_reached": True, "planned_seconds": 50.0}
+         "cpu_exceeded": False, "end_reached": True, "planned_seconds": 56.0}
 
 
 @pytest.fixture(scope="module")
@@ -91,7 +91,7 @@ MOTORS = "m0 m1 m2 m3"
 BROKEN = [
     ("arm-discipline", 1, lambda f: edit(f, "m2", lambda v: 1001, 0.5, 0.501), "before ARM"),
     ("arm-discipline", 1, lambda f: edit(f, "m1", lambda v: v + 102, 5.0, UP), "rise"),
-    ("arm-discipline", 2, lambda f: edit(f, "m3", lambda v: 1001, 49.0, 49.01), "after landing"),
+    ("arm-discipline", 2, lambda f: edit(f, "m3", lambda v: 1001, 55.0, 55.01), "after landing"),
     ("takeoff", 1, lambda f: edit(f, "z_mm", lambda v: min(v, 1149.0), 1.0, 4.001), "time from ARM"),
     ("takeoff", 2, lambda f: edit(f, "z_mm", lambda v: v + 320, 6.0, 6.1), "overshoot"),
     ("step-response", 1, lambda f: edit(f, "z_mm", lambda v: min(v, 5300.0), 8.0, 13.0), "rise"),
@@ -106,13 +106,13 @@ BROKEN = [
     ("anti-windup", 2, lambda f: edit(f, "z_mm", lambda v: v + 560, 30.5, 30.6), "overshoot"),
     ("anti-windup", 2, lambda f: edit(f, "z_mm", lambda v: v - 220, 31.0, 32.0), "31-32 s"),
     ("rate-limits", 1, lambda f: edit(f, "v_mms", lambda v: 2501.0, 9.0, 9.01), "climb"),
-    ("rate-limits", 2, lambda f: edit(f, "v_mms", lambda v: -1201.0, 33.0, 33.01), "sink"),
+    ("rate-limits", 2, lambda f: edit(f, "v_mms", lambda v: -1201.0, 37.0, 37.01), "sink"),
     ("baro-fault", 1, lambda f: move_mode(f, "3", 220_000), "from the stuck fault"),
     ("baro-fault", 2, lambda f: move_mode(f, "3", 330_000), "from the missing fault"),
     ("baro-fault", 1, lambda f: move_mode(f, "3", -200_000), "before the fault"),
-    ("failsafe-landing", 1, lambda f: edit(f, "v_mms", lambda v: -801.0, 35.0, 35.01), "fastest"),
-    ("failsafe-landing", 1, lambda f: edit(f, "v_mms", lambda v: -199.0, 35.0, 35.01), "slowest"),
-    ("failsafe-landing", 2, lambda f: edit(f, "z_mm", lambda v: v + 101, 48.0, 48.1), "bounce"),
+    ("failsafe-landing", 1, lambda f: edit(f, "v_mms", lambda v: -801.0, 38.0, 38.01), "fastest"),
+    ("failsafe-landing", 1, lambda f: edit(f, "v_mms", lambda v: -199.0, 38.0, 38.01), "slowest"),
+    ("failsafe-landing", 2, lambda f: edit(f, "z_mm", lambda v: v + 101, 55.5, 55.6), "bounce"),
     ("failsafe-landing", 2, lambda f: edit(f, "z_mm", lambda v: max(v, 1.0), 30.0, UP), "landing none"),
     ("loop-timing", 1, lambda f: edit(f, "motor_seq", lambda v: 7, 20.0, 20.5), "motor command"),
     ("loop-timing", 1, lambda f: edit(f, "loop_lat_us", lambda v: 301, 0.0, UP), "median"),

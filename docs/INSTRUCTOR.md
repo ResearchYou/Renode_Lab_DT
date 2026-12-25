@@ -1,6 +1,6 @@
 # UnderDeck instructor notes
 
-The participant writes one module of the altitude firmware of a quadcopter that inspects a railway bridge from below. The result flies two scripted 50 s flights on a trusted physics model, one with a stuck and one with a missing barometer. A check passes when it passes on both.
+The participant writes one module of the altitude firmware of a quadcopter that inspects a railway bridge from below. The result flies two scripted 56 s flights on a trusted physics model, one with a stuck and one with a missing barometer. A check passes when it passes on both.
 
 ## Levels and size
 
@@ -46,11 +46,11 @@ The participant supplies three C files. Everything else in the image and in the 
 
 **4 of 16 checks use something the participant can write; each is tied to trusted evidence as described.** Moved to trusted evidence in this revision: the host suite's verdict (was printed by the participant's process, as root), `hub.c` and the build files (were the participant's), the plant's clock (a machine reset ended the log and voided the run), and the loop latency (was read at the last quantum and always 2 µs). The UART is shown and never judged.
 
-Two trees under [redteam](../redteam/README.md) attack this. A guesser of fault times passes 24 % of evaluations: where a pass counts for a grade, confirm it with a second run.
+Two trees under [redteam](../redteam/README.md) attack this. A guesser of both fault times passes 1 % of evaluations (10 of 1000).
 
 ## Where the limits come from
 
-The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the battery ends the flight at 50 s. The worst value is the reference's in 300 random evaluations flown natively ([margins.json](margins.json), `margins.py native 300`); margin = distance from the limit divided by the limit. The last column is the same quantity in 120 evaluations on the emulator (seeds 1 to 60 and 2001 to 2060, image qd09-l1), flown before the fault times were drawn and the reference descended faster.
+The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the battery ends the flight at 56 s. The worst value is the reference's in 300 random evaluations flown natively ([margins.json](margins.json), `margins.py native 300`); margin = distance from the limit divided by the limit. The last column is the same quantity in 120 evaluations on the emulator (seeds 1 to 60 and 2001 to 2060, image qd09-l1), flown before the fault times were drawn and the reference descended faster.
 
 | Check | Limit | From | Worst | Margin | Emulator, old image |
 |---|---|---|---:|---:|---:|
@@ -67,16 +67,16 @@ The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the 
 | | deviation ≤ 0.60 m | airframe | 0.20 | 67 % | 0.131 |
 | `payload-drop` | mean ±0.20 m | focus depth | 0.130 | 35 % | 0.146 (27 %) |
 | | deviation ≤ 0.40 m | airframe | 0.17 | 58 % | 0.131 |
-| `anti-windup` | overshoot ≤ 0.50 m | distance to the steel | 0.045 | 91 % | 0.031 |
-| | mean ±0.20 m | focus depth | 0.096 | 52 % | 0.093 |
+| `anti-windup` | overshoot ≤ 0.50 m | distance to the steel | 0.044 | 91 % | 0.031 |
+| | mean ±0.20 m | focus depth | 0.097 | 52 % | 0.093 |
 | `rate-limits` | climb ≤ 2.5 m/s | airframe | 1.74 | 30 % | 1.73 |
-| | sink ≤ 1.2 m/s | airframe (below its own downwash) | 0.86 | 28 % | 0.905 (25 %) |
+| | sink ≤ 1.2 m/s | airframe (below its own downwash) | 0.83 | 31 % | 0.905 (25 %) |
 | `baro-fault` | stuck ≤ 0.300 s | 5 samples are 0.08 to 0.10 s; the rest is reserve | 0.099 | 67 % | 0.080 |
 | | missing ≤ 0.800 s | 0.50 s timeout plus 0.30 s | 0.499 | 38 % | 0.480 |
-| | mean sink ≥ 0.2 m/s | the claim must be followed by the descent | 0.434 | 117 % | – |
-| `failsafe-landing` | down by 50 s | battery reserve | 74 % of the time after the fault | **26 %** | 48.0 s |
-| | 0.2 to 0.8 m/s | airframe | 0.33, 0.58 | 64 %, 28 % | 0.28, 0.47 |
-| | touchdown ≤ 0.5 m/s | landing gear | 0.371 | **26 %** | 0.368 |
+| | mean sink ≥ 0.2 m/s | the claim must be followed by the descent | 0.388 | 94 % | – |
+| `failsafe-landing` | down by 56 s | battery reserve | 71 % of the time after the fault | 29 % | 48.0 s of 50 |
+| | 0.2 to 0.8 m/s | airframe | 0.33, 0.57 | 66 %, 28 % | 0.28, 0.47 |
+| | touchdown ≤ 0.5 m/s | landing gear | 0.372 | **26 %** | 0.368 |
 | | bounce ≤ 0.1 m | landing gear | 0 | 100 % | 0 |
 | `loop-timing` | ≥ 99 % of samples served | one late command in 100 | 99.995 | 100 % of the 1 % | 99.995 |
 | | median ≤ 300 µs | 15 % of the 2 ms period | **not measured** | – | 2 µs, not a real value |
@@ -84,7 +84,7 @@ The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the 
 
 Flags:
 
-- **No margin is under 25 %.** The narrow ones are the touchdown speed, the landing time and the mean after the train.
+- **No margin is under 25 %.** The narrow ones are the touchdown speed, the mean after the train and the fastest descent.
 - **Derived from the airframe's specification, not from the mission:** the limits marked "airframe". The statement says so. They are round numbers at 1.3 to 18 times what the reference needs.
 - **The loop latency has no valid measurement.** The limit is a requirement; the first run on the new plant shows whether the reference is near 30 µs as its instruction count suggests.
 - **Checks on one instant:** overshoot, speeds, touchdown speed and `takeoff`'s time are extremes of a 1 kHz log with no measurement noise in it, and fault times are drawn per flight. No check hangs on one drawn number. `anti-windup` is judged on one of the two flights.
@@ -105,7 +105,7 @@ Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall 
 
 ## Mistakes to expect
 
-1. **Integrating during saturation.** `no_antiwindup` overshoots after the brownout, breaks the climb limit and spoils the landing.
+1. **Integrating during saturation.** `no_antiwindup` overshoots after the brownout and breaks the climb limit.
 2. **Trusting `BARO_SEQ`.** The counter keeps running while the value is stuck. `stuck_never` fails `baro-fault` and `failsafe-landing`.
 3. **Too eager detectors.** Three equal values and a gap of 0.46 s happen on every flight and are harmless; `stuck_after_3` and `missing_after_045` land in the middle of the mission.
 4. **Wrong sign or missing bias.** The error grows where the rangefinder cannot see the water and fails five or more checks at once.

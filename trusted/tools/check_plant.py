@@ -48,8 +48,8 @@ def check_equivalence(params, rows):
 
 
 # Events whose time is drawn: first and last possible time (s).
-DRAWN_EVENTS = {"baro_hold": (10.5, 31.0), "baro_gap": (22.5, 23.5),
-                "baro_stuck": (30.5, 30.9), "baro_missing": (38.0, 41.0)}
+DRAWN_EVENTS = {"baro_hold": (10.5, 35.0), "baro_gap": (22.5, 23.5),
+                "baro_stuck": (30.5, 35.0), "baro_missing": (43.0, 48.0)}
 GAP_S = 0.44  # 22 samples of the 50 Hz barometer do not come
 
 
@@ -99,7 +99,7 @@ def check_events(events_path, duration):
         (20.0, ("drop",), None),
         (26.0, ("brownout",), None),
         (27.5, ("brownout_end",), None),
-        (32.0, ("setpoint",), "2000"),
+        (36.0, ("setpoint",), "2000"),
     ]
     expected = [e for e in expected if e[0] <= duration + 0.0005]
     drawn = []
@@ -192,7 +192,7 @@ def check_noise(rows, params, events_path=None):
     rest_mode = is_rest_mode(rows)
     events = parse_events(events_path) if events_path is not None else []
     missing = any(name == "baro_missing" for _t, name, _a in events)
-    baro_fault_us = 38000000 if missing else 30500000
+    baro_fault_us = 43000000 if missing else 30500000
 
     acc_res = []
     baro_res = []
