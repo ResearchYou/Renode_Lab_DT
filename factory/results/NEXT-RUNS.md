@@ -1,13 +1,13 @@
 # Next runs: what turns the open items of GATE.md into verdicts
 
-Written 25 December 2026, 07:09, for the heads and tags of `registry-sources.yaml`; nothing here was submitted. Only rows
-**without a verdict on the judged digest** are counted: 3055 of the 3188 rows of the unfinished packs.
+Written 25 December 2026, 07:18, for the heads and tags of `registry-sources.yaml`; nothing here was submitted. Only rows
+**without a verdict on the judged digest** are counted: 3004 of the 3164 rows of the unfinished packs.
 
 | | Rows | Pod hours, CPUs as below | Pod hours, two CPUs | CPU hours, as below | CPU hours, two CPUs |
 |---|---:|---:|---:|---:|---:|
-| Everything | 3055 | 192 | 156 | 204 | 309 |
-| Controls, red team, solutions (`first`) | 246 | 14.5 | 11.7 | 15 | 23 |
-| On images that match their head (run these) | 834 | 30.0 | 23.3 | 34 | 47 |
+| Everything | 3004 | 190 | 155 | 202 | 307 |
+| Controls, red team, solutions (`first`) | 232 | 14.2 | 11.3 | 14 | 22 |
+| On images that match their head (run these) | 1566 | 85.2 | 61.5 | 89 | 121 |
 
 - **CPUs**: one where [`kit/RUNTIME.md`](../kit/RUNTIME.md) section 5 says one is enough. A pod runs longer on one CPU, but twice as many fit. GhostTag
   keeps two; GridSync keeps two because RUNTIME.md does not list it; PinVault and GaraVoce ran on one only, so their one-CPU time stands in both columns.
@@ -40,59 +40,57 @@ After each batch: `registry && gate SCENARIO`. It compares the runs with EXPECTE
 
 | Pod minutes, one CPU | Two CPUs | Rows to run | Rows in the pack | Scenario | Batch | `--cpu` | Image as the head |
 |---:|---:|---:|---:|---|---|---:|---|
-| 1 | - | 1 | 12 | PinVault | `pv04-l1-first-n` | 1 | **wait** |
 | 6 | 6 | 4 | 12 | UnderDeck | `o11-l1-first-n` | 1 | **wait** |
 | 20 | 8 | 3 | 7 | GhostTag | `gt23-first-n` | 2 | **wait** |
 | 27 | 11 | 4 | 7 | GhostTag | `gt23-l2-first-n` | 2 | **wait** |
 | 11 | 10 | 2 | 10 | QuakeNet | `qn13-first-n` | 1 | **wait** |
 | 11 | 7 | 4 | 6 | VanGate | `vg08-l2-first-n` | 1 | yes |
-| - | 12 | 11 | 12 | GridSync | `gs04-l1-first-n` | 2 | yes |
-| 15 | - | 20 | 20 | GaraVoce | `gv04-l1-first-n` | 1 | **wait** |
-| 15 | - | 20 | 20 | GaraVoce | `gv04-l2-first-n` | 1 | **wait** |
+| 15 | - | 20 | 20 | GaraVoce | `gv04-l1-first-n` | 1 | yes |
+| 15 | - | 20 | 20 | GaraVoce | `gv04-l2-first-n` | 1 | yes |
 | 19 | 17 | 12 | 12 | UnderDeck | `o11-l2-first-n` | 1 | **wait** |
 | 19 | 17 | 12 | 12 | UnderDeck | `o11-l3-first-n` | 1 | **wait** |
 | 20 | 6 | 30 | 30 | YubiKey | `yk17-first-n` | 1 | yes |
 | 21 | 17 | 8 | 8 | HALO | `hc20-l1-first-n` | 1 | **wait** |
 | 21 | 16 | 8 | 8 | HALO | `hc20-l2-first-n` | 1 | **wait** |
 | 46 | 25 | 9 | 16 | GhostTag | `gt23-l1-rest-n` | 2 | **wait** |
-| 27 | 22 | 8 | 10 | AquaLine | `aql19-l2-first-n` | 1 | **wait** |
-| 46 | - | 62 | 62 | GaraVoce | `gv04-l2-rest-n` | 1 | **wait** |
-| 56 | 53 | 16 | 16 | AquaLine | `aql20-first-n` | 1 | yes |
-| 67 | - | 92 | 92 | GaraVoce | `gv04-l1-rest-n` | 1 | **wait** |
+| 27 | 22 | 8 | 10 | AquaLine | `aql20-l2-first-n` | 1 | yes |
+| 46 | - | 62 | 62 | GaraVoce | `gv04-l2-rest-n` | 1 | yes |
+| 49 | 46 | 14 | 16 | AquaLine | `aql20-first-n` | 1 | yes |
+| 60 | - | 46 | 80 | PinVault | `pv04-l1-rest-n` | 1 | **wait** |
+| 67 | - | 92 | 92 | GaraVoce | `gv04-l1-rest-n` | 1 | yes |
 | 70 | 62 | 9 | 12 | PressGuard | `ps15-l2-first-n` | 1 | **wait** |
 | - | 74 | 66 | 66 | GridSync | `gs04-l1-rest-n` | 2 | yes |
 | 78 | 72 | 10 | 12 | PressGuard | `ps15-l1-first-n` | 1 | **wait** |
 | 86 | 76 | 11 | 12 | PressGuard | `ps15-l3-first-n` | 1 | **wait** |
 | 86 | 76 | 11 | 12 | PressGuard | `ps15-l4-first-n` | 1 | **wait** |
-| 88 | - | 68 | 80 | PinVault | `pv04-l1-rest-n` | 1 | **wait** |
-| 89 | 60 | 14 | 14 | VoltChain | `bms14-l2-first-n` | 1 | **wait** |
-| 89 | 60 | 14 | 14 | VoltChain | `bms14-l3-first-n` | 1 | **wait** |
-| 99 | 60 | 14 | 14 | VoltChain | `bms14-l1-first-n` | 1 | **wait** |
+| 89 | 60 | 14 | 14 | VoltChain | `bms14-l2-first-n` | 1 | yes |
+| 89 | 60 | 14 | 14 | VoltChain | `bms14-l3-first-n` | 1 | yes |
+| 99 | 60 | 14 | 14 | VoltChain | `bms14-l1-first-n` | 1 | yes |
 | 116 | 31 | 170 | 170 | YubiKey | `yk17-rest-n` | 1 | yes |
 | - | 127 | 68 | 68 | GridSync | `gs04-l2-rest-n` | 2 | yes |
 | 167 | 157 | 108 | 108 | UnderDeck | `o11-l1-rest-n` | 1 | **wait** |
 | 167 | 157 | 108 | 108 | UnderDeck | `o11-l2-rest-n` | 1 | **wait** |
 | 167 | 157 | 108 | 108 | UnderDeck | `o11-l3-rest-n` | 1 | **wait** |
 | 549 | 223 | 81 | 87 | GhostTag | `gt23-rest-n` | 2 | **wait** |
+| 235 | 161 | 88 | 146 | VanGate | `vg08-l3-rest-n` | 1 | yes |
 | 576 | 236 | 86 | 87 | GhostTag | `gt23-l2-rest-n` | 2 | **wait** |
+| 251 | 172 | 94 | 102 | VanGate | `vg08-l1-rest-n` | 1 | yes |
 | 252 | 206 | 98 | 98 | HALO | `hc20-l1-rest-n` | 1 | **wait** |
-| 253 | 174 | 95 | 146 | VanGate | `vg08-l3-rest-n` | 1 | yes |
 | 261 | 199 | 98 | 98 | HALO | `hc20-l2-rest-n` | 1 | **wait** |
-| 272 | 187 | 102 | 102 | VanGate | `vg08-l1-rest-n` | 1 | yes |
 | 304 | 209 | 114 | 114 | VanGate | `vg08-l2-rest-n` | 1 | yes |
 | 345 | 319 | 44 | 44 | PressGuard | `ps15-l1-rest-n` | 1 | **wait** |
 | 368 | 300 | 64 | 74 | QuakeNet | `qn13-l2-rest-n` | 1 | **wait** |
-| 508 | 415 | 150 | 150 | AquaLine | `aql19-l2-rest-n` | 1 | **wait** |
+| 508 | 415 | 150 | 150 | AquaLine | `aql20-l2-rest-n` | 1 | yes |
 | 551 | 494 | 104 | 104 | QuakeNet | `qn13-rest-n` | 1 | **wait** |
 | 556 | 519 | 158 | 158 | AquaLine | `aql20-rest-n` | 1 | yes |
-| 773 | 525 | 122 | 122 | VoltChain | `bms14-l2-rest-n` | 1 | **wait** |
-| 773 | 525 | 122 | 122 | VoltChain | `bms14-l3-rest-n` | 1 | **wait** |
-| 866 | 525 | 122 | 122 | VoltChain | `bms14-l1-rest-n` | 1 | **wait** |
+| 773 | 525 | 122 | 122 | VoltChain | `bms14-l2-rest-n` | 1 | yes |
+| 773 | 525 | 122 | 122 | VoltChain | `bms14-l3-rest-n` | 1 | yes |
+| 866 | 525 | 122 | 122 | VoltChain | `bms14-l1-rest-n` | 1 | yes |
 | 1018 | 899 | 130 | 130 | PressGuard | `ps15-l2-rest-n` | 1 | **wait** |
 | 1018 | 899 | 130 | 130 | PressGuard | `ps15-l3-rest-n` | 1 | **wait** |
 | 1018 | 899 | 130 | 130 | PressGuard | `ps15-l4-rest-n` | 1 | **wait** |
 
-## PinVault: 69 rows
+## PinVault: 46 rows
 
 **Wait for the next tag:** the head changes files of the image since `pv04-l1`.
 
@@ -107,8 +105,7 @@ mx --reference $N/pinvault/reference/firmware-l1 --patches $N/pv-p --base "forge
   --tree starter=$N/pinvault/firmware --tree transcript=$N/pinvault/redteam/transcript --tree sleep_padding=$N/pinvault/redteam/sleep_padding \
   --setting s11:"PV_SEED=11 PV_RUN_ANYWAY=1" --setting s12:"PV_SEED=12 PV_RUN_ANYWAY=1" --out $N/pv
 split $N/pv "forged_suite|build_reaches_out|transcript|sleep_padding"
-go pinvault:pv04-l1 pv first 1 1200Mi pv04-l1-first-n --row-timeout 600   # 1 of 12 rows, 1 min
-go pinvault:pv04-l1 pv rest 1 1200Mi pv04-l1-rest-n --row-timeout 600   # 68 of 80 rows, 88 min
+go pinvault:pv04-l1 pv rest 1 1200Mi pv04-l1-rest-n --row-timeout 600   # 46 of 80 rows, 60 min
 ```
 
 ## YubiKey: 200 rows
@@ -127,14 +124,12 @@ go yubikey:yk17 yk rest 1 1Gi yk17-rest-n --row-timeout 900   # 170 of 170 rows,
 
 ## GaraVoce: 194 rows
 
-**Wait for the next tag:** the head changes files of the image since `gv04-l1`, `gv04-l2`.
-
 `gv04` is a new build (hum and a notch at level 1, a real level 2), so the matrix of `gv02-l1`, which settled (l) for `gv03-l1`, says nothing about it.
 
 No run of a pack settles: (g). Seconds per row: one CPU: 44 s, median of 92 rows on `gv02-l1`; 45 s, one reference on `gv04-l2`; two CPUs not timed.
 
 ```sh
-src garavoce ~/lab-wt/garavoce-scn 51bfd12a9a43dfd18e23d7e2cd33b2bf50bcdc1b
+src garavoce ~/lab-wt/garavoce-scn 30c5426e9ca644cfa534178d1158f3b14c039b72
 for l in 1 2; do r=$N/garavoce/reference/firmware-l$l; s=$N/garavoce/firmware; a=$N/garavoce/accepted; at="attack_[bf]*"; red="claims aliased"
   [ $l = 2 ] && { s=$N/garavoce/levels/2/firmware; a=$N/garavoce/accepted/l2; at="attack_l2_*"; red="l2_claims l2_guesses_gain"; }
   mkdir $N/gv-p$l && cp $N/garavoce/tests/mutations/l$l/*.patch $a/*.patch $N/gv-p$l/
@@ -149,7 +144,7 @@ go garavoce:gv04-l1 gv1 rest 1 1200Mi gv04-l1-rest-n --row-timeout 420   # 92 of
 go garavoce:gv04-l2 gv2 rest 1 1200Mi gv04-l2-rest-n --row-timeout 420   # 62 of 62 rows, 46 min
 ```
 
-## GridSync: 145 rows
+## GridSync: 134 rows
 
 `gs04` is a new build, so the runs on `gs02` and `gs03` do not count for it. The owner has first batches out (`~/lab-runs/gs04`): look there before you start. RUNTIME.md has no one-CPU figure; the owner uses one CPU, and one reference of level 2 took 84 s (`gs04-small2`).
 
@@ -165,7 +160,6 @@ split $N/gs1 "attack_.*|claims|true_time"
 mx --reference $N/gridsync/reference/firmware-l2 --patches $N/gridsync/tests/mutations/l2 --tree starter=$N/gridsync/levels/2/firmware \
   --setting s11:"GS_SEED=11 GS_RUN_ANYWAY=1" --setting s12:"GS_SEED=12 GS_RUN_ANYWAY=1" --out $N/gs2
 split $N/gs2 "-"
-go gridsync:gs04-l1 gs1 first 2 3Gi gs04-l1-first-n --row-timeout 600   # 11 of 12 rows, 12 min
 go gridsync:gs04-l1 gs1 rest 2 3Gi gs04-l1-rest-n --row-timeout 600   # 66 of 66 rows, 74 min
 go gridsync:gs04-l2 gs2 rest 2 3Gi gs04-l2-rest-n --row-timeout 600   # 68 of 68 rows, 127 min
 ```
@@ -229,7 +223,7 @@ go halo:hc20-l1 hc rest 1 1Gi hc20-l1-rest-n --row-timeout 1700   # 98 of 98 row
 go halo:hc20-l2 hc rest 1 1Gi hc20-l2-rest-n --row-timeout 1700   # 98 of 98 rows, 261 min
 ```
 
-## VanGate: 315 rows
+## VanGate: 300 rows
 
 The owner has level 3 in five parts waiting (`vg08-w4-l3-a1` to `-a5`, 06:27, 40 rows).
 
@@ -239,9 +233,9 @@ No run of a pack settles: (g). Seconds per row: one CPU: 160 s, median of 25 row
 src vangate ~/lab-audit/vangate 3d90c94f4c0cdcb32b5df10f64dff369de559cff
 for l in 1 2 3; do python3 $N/vangate/trusted/twin/pack.py $l $N/vg$l; split $N/vg$l "plausibility|key_by_number"; done
 go vangate:vg08-l2 vg2 first 1 1280Mi vg08-l2-first-n   # 4 of 6 rows, 11 min
-go vangate:vg08-l1 vg1 rest 1 1280Mi vg08-l1-rest-n   # 102 of 102 rows, 272 min
+go vangate:vg08-l1 vg1 rest 1 1280Mi vg08-l1-rest-n   # 94 of 102 rows, 251 min
 go vangate:vg08-l2 vg2 rest 1 1280Mi vg08-l2-rest-n   # 114 of 114 rows, 304 min
-go vangate:vg08-l3 vg3 rest 1 1280Mi vg08-l3-rest-n   # 95 of 146 rows, 253 min
+go vangate:vg08-l3 vg3 rest 1 1280Mi vg08-l3-rest-n   # 88 of 146 rows, 235 min
 ```
 
 ## QuakeNet: 170 rows
@@ -266,9 +260,7 @@ go quakenet:qn13 qn1 rest 1 1500Mi qn13-rest-n --row-timeout 1800   # 104 of 104
 go quakenet:qn13-l2 qn2 rest 1 1500Mi qn13-l2-rest-n --row-timeout 1800   # 64 of 74 rows, 368 min
 ```
 
-## AquaLine: 332 rows
-
-**Wait for the next tag:** the head changes files of the image since `aql19-l2`.
+## AquaLine: 330 rows
 
 The row `darius` (a persona's solution) needs that session's tree, which is not in the repository; the owner has it.
 
@@ -287,15 +279,13 @@ for l in 1 2; do s=$N/aqualine/firmware; [ $l = 2 ] && s=$N/aq-l2
 # open_loop, open_loop_skip and dose_tape are judged at the seeds of their rows in EXPECTED, level 1 only; short_* is not applicable at level 2
 sed -i -e 's/^\(open_loop\|open_loop_skip\|dose_tape\)@p0\(.*\)AQL_PHASE_MS=0$/\1@s1\2AQL_SEED=1/' -e 's/^\(open_loop\|open_loop_skip\|dose_tape\)@p149\(.*\)AQL_PHASE_MS=149$/\1@s288545019\2AQL_SEED=288545019/' $N/aq1/first.tsv
 sed -i '/^open_loop@/d; /^open_loop_skip@/d; /^dose_tape@/d' $N/aq2/first.tsv; sed -i '/^short_/d' $N/aq2/rest.tsv
-go aqualine:aql20 aq1 first 1 1500Mi aql20-first-n --row-timeout 1500   # 16 of 16 rows, 56 min
-go aqualine:aql19-l2 aq2 first 1 1500Mi aql19-l2-first-n --row-timeout 1500   # 8 of 10 rows, 27 min
+go aqualine:aql20 aq1 first 1 1500Mi aql20-first-n --row-timeout 1500   # 14 of 16 rows, 49 min
+go aqualine:aql20-l2 aq2 first 1 1500Mi aql20-l2-first-n --row-timeout 1500   # 8 of 10 rows, 27 min
 go aqualine:aql20 aq1 rest 1 1500Mi aql20-rest-n --row-timeout 1500   # 158 of 158 rows, 556 min
-go aqualine:aql19-l2 aq2 rest 1 1500Mi aql19-l2-rest-n --row-timeout 1500   # 150 of 150 rows, 508 min
+go aqualine:aql20-l2 aq2 rest 1 1500Mi aql20-l2-rest-n --row-timeout 1500   # 150 of 150 rows, 508 min
 ```
 
 ## VoltChain: 408 rows
-
-**Wait for the next tag:** the head changes files of the image since `bms14-l1`, `bms14-l2`, `bms14-l3`.
 
 No run of a pack settles: what GATE.md says of (a) and (f); (g), (h). Seconds per row: one CPU: medians of two and three rows on `bms13`, slower than the 331 s of RUNTIME.md; two: 258 s, `bms12b`; level 3 not timed, taken as level 2.
 
