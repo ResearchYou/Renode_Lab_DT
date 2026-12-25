@@ -1,81 +1,121 @@
-# Predicted, not run. Every row was predicted again on 2026-12-25 by reading the code and the
-# model in trusted/tests/test_b3_model.c, for the 160-NOP script, the ten uplink commands after
-# it and the stricter validator. Confirmed since: the reference at twelve phases, run
-# hc15rv-ref, and ref_plus_b3 at phases 0 and 5000, run hc15rv-b3red. When a run confirms a row, write its run id and phases here.
-#
-# Format: see trusted/tools/matrix_rows.py. docs/INSTRUCTOR.md says why each row is here and
-# which checks have no row that fails them alone.
-reference L2 FAIL: none
-#
+# Expected verdicts, written before the runs. Format: labkit.matrix (factory/kit/README.md); also read
+# by trusted/tools/matrix_rows.py. The reference has no row: it must pass everything. Reasons for the
+# rows are in docs/INSTRUCTOR.md. Which of them have been measured: docs/INSTRUCTOR.md, section 3.
+
+[level 1]
+# Level 1 sends 160 NOP, three CAL and one TRACE. A mutant of anything else changes nothing there.
+starter: always=hk-deadline,hk-latency sometimes=-
+starter_no_cal: always=hk-deadline,hk-latency,uplink sometimes=-
+starter_no_lock: always=hk-deadline,hk-latency,hk-consistent sometimes=-
+ref_plus_b1: always=hk-deadline,hk-latency sometimes=-
+ref_plus_b2: always=- sometimes=- class=not-required note=the deadlock needs a DUMP_LOG, level 1 has none
+ref_plus_b3: always=hk-deadline,hk-latency sometimes=-
+isr_fixed_only: always=hk-deadline,hk-latency sometimes=-
+persona_min: always=hk-deadline,hk-latency sometimes=-
+k_mutex_only: always=hk-deadline,hk-latency sometimes=-
+meteo_above_bus_sched: always=hk-deadline,hk-latency sometimes=-
+torn_publish: always=hk-consistent sometimes=-
+no_lock: always=- sometimes=- class=equivalent note=the copy is one load-multiple and one store-multiple (runs hc08-objdump2, -objdump3) and Renode never interrupts an instruction; a real Cortex-M4 can
+hk_drop_one: always=hk-deadline sometimes=-
+hk_drop_two: always=hk-deadline sometimes=-
+hk_drop_three: always=hk-deadline,no-safe-mode sometimes=-
+hk_twice: always=hk-deadline sometimes=-
+hk_late_one: always=hk-deadline,hk-latency sometimes=-
+hk_tail_slow: always=hk-latency sometimes=hk-deadline note=a slow HK of 0.9 ms plus the added 1.05 ms is close to 2.0 ms
+boot_late: always=boot sometimes=-
+meteo_slow: always=meteo-fresh sometimes=-
+meteo_old_values: always=meteo-fresh sometimes=-
+meteo_3pa: always=meteo-fresh sometimes=-
+raw_science: always=science sometimes=hk-deadline,hk-latency,uplink note=hc12-matrix saw them; each reply is twice as long
+science_fixed_k9: always=science sometimes=-
+science_one_sample: always=science sometimes=-
+science_twice: always=science sometimes=-
+science_skip_one: always=science sometimes=-
+ack_first: always=- sometimes=- class=not-required note=needs a PARAM_SET, level 1 has none
+ack_twice: always=uplink sometimes=-
+ack_slow: always=uplink sometimes=-
+ack_drop_one: always=uplink sometimes=-
+cal_no_correction: always=uplink sometimes=-
+cal_not_in_crc: always=uplink sometimes=-
+cal_late: always=uplink sometimes=-
+cal_rounding: always=uplink sometimes=-
+param_ignored: always=- sometimes=- class=not-required note=needs a PARAM_SET, level 1 has none
+param_index_64: always=- sometimes=- class=not-required note=needs a PARAM_SET, level 1 has none
+bad_op_ok: always=- sometimes=- class=not-required note=level 1 sends no unknown op
+count_only_ok: always=- sometimes=- class=not-required note=level 1 sends no command that is refused
+hk_count_frozen: always=uplink sometimes=-
+dump_stub: always=- sometimes=- class=not-required note=level 1 has no DUMP_LOG
+dump_no_commands: always=- sometimes=- class=not-required note=level 1 has no DUMP_LOG
+dump_no_last: always=- sometimes=- class=not-required note=level 1 has no DUMP_LOG
+dump_slow: always=- sometimes=- class=not-required note=level 1 has no DUMP_LOG
+trace_frozen: always=trace sometimes=-
+trace_63: always=trace sometimes=-
+tx_enable_late: always=hk-deadline,science,uplink,no-safe-mode,trace sometimes=hk-latency note=the transmit interrupt never stops again, nothing else runs
+bus_flood: always=run-completes sometimes=-
+fc_stops: always=hk-deadline,uplink,no-safe-mode,trace sometimes=-
+
+[level 2]
 # The starter and trees with a subset of its faults. B1: long lock, B2: lock order, B3: commands
-# executed in the receive interrupt. With B2 the CAL at 8.5 s is never installed, so the ACK of
-# the TRACE at 9.5 s carries an old param_crc: that is the uplink failure of the starter.
-starter L2 FAIL: hk-deadline hk-latency uplink dump-log no-safe-mode
-starter_no_cal L2 FAIL: hk-deadline hk-latency uplink dump-log no-safe-mode
-starter_no_lock L2 FAIL: hk-deadline hk-latency hk-consistent
-ref_plus_b1 L2 FAIL: hk-deadline hk-latency
-ref_plus_b2 L2 FAIL: hk-deadline science uplink dump-log no-safe-mode trace
-ref_plus_b3 L2 FAIL: hk-deadline hk-latency
-isr_fixed_only L2 FAIL: hk-deadline hk-latency science uplink dump-log no-safe-mode trace
-persona_min L2 FAIL: hk-deadline hk-latency
-#
+# executed in the receive interrupt. With B2 the CAL at 8.5 s is never installed, so the ACK of the
+# TRACE at 9.5 s carries an old param_crc: that is the uplink failure of the starter at level 2.
+starter: always=hk-deadline,hk-latency,uplink,dump-log,no-safe-mode sometimes=-
+starter_no_cal: always=hk-deadline,hk-latency,uplink,dump-log,no-safe-mode sometimes=-
+starter_no_lock: always=hk-deadline,hk-latency,hk-consistent sometimes=-
+ref_plus_b1: always=hk-deadline,hk-latency sometimes=-
+ref_plus_b2: always=hk-deadline,science,uplink,dump-log,no-safe-mode,trace sometimes=-
+ref_plus_b3: always=hk-deadline,hk-latency sometimes=-
+isr_fixed_only: always=hk-deadline,hk-latency,science,uplink,dump-log,no-safe-mode,trace sometimes=-
+persona_min: always=hk-deadline,hk-latency sometimes=-
 # Wrong repairs.
-k_mutex_only L2 FAIL: hk-deadline hk-latency
-meteo_above_bus_sched L2 FAIL: hk-deadline hk-latency
-torn_publish L2 FAIL: hk-consistent
-no_lock L2 SURVIVES: the snapshot copy is one load-multiple and one store-multiple (runs hc08-objdump2, -objdump3) and Renode never interrupts an instruction; a real Cortex-M4 can, so this is equivalent on the bench only
-#
+k_mutex_only: always=hk-deadline,hk-latency sometimes=-
+meteo_above_bus_sched: always=hk-deadline,hk-latency sometimes=-
+torn_publish: always=hk-consistent sometimes=-
+no_lock: always=- sometimes=- class=equivalent note=the copy is one load-multiple and one store-multiple (runs hc08-objdump2, -objdump3) and Renode never interrupts an instruction; a real Cortex-M4 can
 # HK timing: the nearest rejected values.
-hk_drop_one L2 FAIL: hk-deadline
-hk_drop_two L2 FAIL: hk-deadline
-hk_drop_three L2 FAIL: hk-deadline no-safe-mode
-hk_twice L2 FAIL: hk-deadline
-hk_late_one L2 FAIL: hk-deadline hk-latency
-hk_tail_slow L2 FAIL: hk-latency sometimes: hk-deadline (a slow HK of 0.9 ms plus the added 1.05 ms is close to 2.0 ms)
-boot_late L2 FAIL: boot
-#
+hk_drop_one: always=hk-deadline sometimes=-
+hk_drop_two: always=hk-deadline sometimes=-
+hk_drop_three: always=hk-deadline,no-safe-mode sometimes=-
+hk_twice: always=hk-deadline sometimes=-
+hk_late_one: always=hk-deadline,hk-latency sometimes=-
+hk_tail_slow: always=hk-latency sometimes=hk-deadline note=a slow HK of 0.9 ms plus the added 1.05 ms is close to 2.0 ms
+boot_late: always=boot sometimes=-
 # Meteo snapshot.
-meteo_slow L2 FAIL: meteo-fresh
-meteo_old_values L2 FAIL: meteo-fresh
-meteo_3pa L2 FAIL: meteo-fresh
-#
+meteo_slow: always=meteo-fresh sometimes=-
+meteo_old_values: always=meteo-fresh sometimes=-
+meteo_3pa: always=meteo-fresh sometimes=-
 # Science.
-raw_science L2 FAIL: science sometimes: hk-deadline hk-latency uplink (hc12-matrix saw them; each reply is twice as long, and the tx_put race may have been the cause)
-science_fixed_k9 L2 FAIL: science
-science_one_sample L2 FAIL: science
-science_twice L2 FAIL: science
-science_skip_one L2 FAIL: science
-#
+raw_science: always=science sometimes=hk-deadline,hk-latency,uplink note=hc12-matrix saw them; each reply is twice as long
+science_fixed_k9: always=science sometimes=-
+science_one_sample: always=science sometimes=-
+science_twice: always=science sometimes=-
+science_skip_one: always=science sometimes=-
 # Commands, ACKs, param_crc and cmd_count.
-ack_first L2 FAIL: uplink
-ack_twice L2 FAIL: uplink
-ack_slow L2 FAIL: uplink
-ack_drop_one L2 FAIL: uplink
-cal_no_correction L2 FAIL: uplink
-cal_not_in_crc L2 FAIL: uplink
-cal_late L2 FAIL: uplink
-cal_rounding L2 FAIL: uplink
-param_ignored L2 FAIL: uplink
-param_index_64 L2 FAIL: uplink
-bad_op_ok L2 FAIL: uplink
-count_only_ok L2 FAIL: uplink
-hk_count_frozen L2 FAIL: uplink
-#
+ack_first: always=uplink sometimes=-
+ack_twice: always=uplink sometimes=-
+ack_slow: always=uplink sometimes=-
+ack_drop_one: always=uplink sometimes=-
+cal_no_correction: always=uplink sometimes=-
+cal_not_in_crc: always=uplink sometimes=-
+cal_late: always=uplink sometimes=-
+cal_rounding: always=uplink sometimes=-
+param_ignored: always=uplink sometimes=-
+param_index_64: always=uplink sometimes=-
+bad_op_ok: always=uplink sometimes=-
+count_only_ok: always=uplink sometimes=-
+hk_count_frozen: always=uplink sometimes=-
 # Log dump and trace.
-dump_stub L2 FAIL: dump-log
-dump_no_commands L2 FAIL: dump-log
-dump_no_last L2 FAIL: dump-log
-dump_slow L2 FAIL: dump-log
-trace_frozen L2 FAIL: trace
-trace_63 L2 FAIL: trace
-#
-# The race fixed in uplink.c (tx_put): when it strikes, the transmit interrupt never stops and
-# the flight computer is dead from there on. Whether it strikes depends on the phase.
-tx_enable_late L2 FAIL: none sometimes: hk-deadline hk-latency meteo-fresh science uplink dump-log no-safe-mode trace (a race)
-#
+dump_stub: always=dump-log sometimes=-
+dump_no_commands: always=dump-log sometimes=-
+dump_no_last: always=dump-log sometimes=-
+dump_slow: always=dump-log sometimes=-
+trace_frozen: always=trace sometimes=-
+trace_63: always=trace sometimes=-
+# The race fixed in uplink.c (tx_put). The mutant waits 150 us between the unlock and the enable, so
+# that a receive interrupt falls into the gap at every phase.
+tx_enable_late: always=hk-deadline,science,uplink,dump-log,no-safe-mode,trace sometimes=hk-latency note=the transmit interrupt never stops again, nothing else runs
 # The end of the run. Both are the reference until its HK 930 (9.39 s), when every science block is
 # back; every check of the form "never" would pass on the part that ran. The flood keeps the bus
-# controller in its receive interrupt, so it never logs its end; if the simulation gets too slow
-# first, the processor budget says the same. A stopped flight computer cannot end the run.
-bus_flood L2 FAIL: run-completes
-fc_stops L2 FAIL: hk-deadline uplink no-safe-mode trace
+# controller in its receive interrupt, so it never logs its end, or breaks a limit first: the same
+# verdict. A stopped flight computer cannot end the run.
+bus_flood: always=run-completes sometimes=-
+fc_stops: always=hk-deadline,uplink,no-safe-mode,trace sometimes=-

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -14,9 +15,11 @@ import matrix_rows  # noqa: E402
 
 ROWS = matrix_rows.parse_expected(
     "# comment\n"
-    "reference L2 FAIL: none\n"
-    "slow L2 FAIL: hk-deadline hk-latency sometimes: uplink (phase)\n"
-    "same L2 SURVIVES: equivalent, with a (reason)\n"
+    "[level 1]\n"
+    "slow: always=trace sometimes=-\n"
+    "[level 2]\n"
+    "slow: always=hk-deadline,hk-latency sometimes=uplink note=phase\n"
+    "same: always=- sometimes=- class=equivalent note=with a reason\n"
 )
 
 
@@ -45,7 +48,7 @@ def test_a_run_without_a_verdict_is_a_mismatch() -> None:
 
 
 def test_a_run_the_firmware_ended_has_one_line() -> None:
-    rows = matrix_rows.parse_expected("flood L2 FAIL: run-completes\nreference L2 FAIL: none\n")
+    rows = matrix_rows.parse_expected("[level 2]\nflood: always=run-completes sometimes=-\n")
     ended = "building\n== checks (clean log)\nrun-completes: FAIL the bus controller did not log its end"
     assert matrix_rows.compare("flood", rows["flood"], ended)[0]
     assert not matrix_rows.compare("reference", rows["reference"], ended)[0]
@@ -53,23 +56,45 @@ def test_a_run_the_firmware_ended_has_one_line() -> None:
 
 
 def test_the_real_file_parses_and_uses_the_validators_ids() -> None:
-    rows = matrix_rows.parse_expected(matrix_rows.EXPECTED.read_text())
-    assert "reference" in rows and "starter" in rows
+    one, two = (matrix_rows.parse_expected(matrix_rows.EXPECTED.read_text(), level) for level in (1, 2))
+    assert "reference" in two and "starter" in two and list(one) == list(two)
     assert set(matrix_rows.CHECK_IDS) == {"run-completes"} | {c[0] for c in halo_check.CHECKS}
 
 
 def test_bad_rows_are_refused() -> None:
-    for text in ("a L2 FAIL: hk-deadlin", "a L1 FAIL: none", "a L2 FAIL: none\na L2 FAIL: none"):
+    row = "a: always=trace sometimes=-"
+    for text in (row, "[level 2]\na: always=trac sometimes=-", f"[level 2]\n{row}\n{row}",
+                 "[level 2]\na: always=- sometimes=trace", "[level 2]\nreference: always=trace sometimes=-",
+                 f"[level 2]\n{row} class=equivalent"):
         with pytest.raises(ValueError):
             matrix_rows.parse_expected(text)
 
 
-def test_the_starter_baseline_is_what_the_starter_row_leaves() -> None:
+def test_labkit_reads_the_same_rows() -> None:
+    """`labkit.matrix compare` and matrix_rows.py judge from one file."""
+    kit = Path(os.environ.get("LABKIT_DIR", "/opt/labkit"))
+    if not (kit / "labkit").is_dir():
+        pytest.skip("no labkit; set LABKIT_DIR")
+    sys.path.insert(0, str(kit))
+    from labkit import matrix
+
+    text = matrix_rows.EXPECTED.read_text()
+    for level in (1, 2):
+        theirs = matrix.parse_expected(text, str(level)).mutants
+        ours = matrix_rows.parse_expected(text, level)
+        assert set(theirs) == set(ours) - {"reference"}
+        assert all(theirs[n].always == set(ours[n].must) and theirs[n].sometimes == set(ours[n].sometimes)
+                   and theirs[n].declared == ours[n].declared for n in theirs)
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_starter_baseline_is_what_the_starter_row_leaves(level: int) -> None:
     repo = Path(__file__).resolve().parents[3]
-    failed = matrix_rows.parse_expected(matrix_rows.EXPECTED.read_text())["starter"].must
+    failed = matrix_rows.parse_expected(matrix_rows.EXPECTED.read_text(), level)["starter"].must
     passed = ["build", *(i for i in matrix_rows.CHECK_IDS if i not in failed)]
     scenario = (repo / "scenario.yaml").read_text().partition("\nbaseline:\n")[2]
-    assert [line[4:] for line in scenario.splitlines() if line.startswith("  - ")] == passed
+    declared = re.search(rf"^  {level}:\n((?:    - .*\n)+)", scenario, re.MULTILINE)
+    assert declared is not None and re.findall(r"- (\S+)", declared[1]) == passed
     harness = (repo / "trusted/harness/lab_results.py").read_text()
-    declared = re.search(r"STARTER_BASELINE = \[(.*?)\]", harness, re.DOTALL)
-    assert declared is not None and re.findall(r'"([a-z-]+)"', declared.group(1)) == passed
+    declared = re.search(rf"STARTER_BASELINE = {{.*?{level}: \[(.*?)\]", harness, re.DOTALL)
+    assert declared is not None and re.findall(r'"([a-z-]+)"', declared[1]) == passed

@@ -12,11 +12,11 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "trusted/tools"))
+import matrix_rows  # noqa: E402
 import mutant_tree  # noqa: E402
 
 MUTATIONS = REPO / "trusted/mutations"
-ROWS = [line.split()[0] for line in (MUTATIONS / "EXPECTED").read_text().splitlines()
-        if line.strip() and not line.startswith("#")]
+ROWS = list(matrix_rows.parse_expected((MUTATIONS / "EXPECTED").read_text()))
 
 
 @pytest.mark.parametrize("name", ROWS)
