@@ -86,3 +86,7 @@ def test_evidence_files_are_the_logs_the_verdict_reads_and_nodes_run_one_after_t
     grader = (ROOT / "trusted/tools/grade.py").read_text()
     assert all(f'"{line.strip().split("/")[1]}"' in grader for line in listed)
     assert "script.serial_execution()" in (ROOT / "trusted/tools/gen_resc.py").read_text()
+
+
+def test_the_matrix_switch_is_recorded_under_the_name_the_gate_reads():
+    assert "run_info(matrix_only=True)" in (ROOT / "trusted/tools/grade.py").read_text()

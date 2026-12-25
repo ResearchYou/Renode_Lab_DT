@@ -189,7 +189,7 @@ def main() -> int:
     results = Results("gridsync", "GridSync: microsecond time for a power grid", variant=f"level-{level}")
     results.baseline(checks.BASELINE)
     if os.environ.get("GS_RUN_ANYWAY") == "1":
-        results.run_info(run_after_red_suite=True)
+        results.run_info(matrix_only=True)
         print("GS_RUN_ANYWAY=1: a red host suite does not end this run. For mutant matrices only.")
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ("results.json", "report.html"):
