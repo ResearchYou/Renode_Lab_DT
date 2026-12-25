@@ -8,6 +8,34 @@ The central design decision: **every decision of the participant's gateway has a
 node**: a response a trusted TCP client receives, a frame a trusted RTU device sees, a coil that moves.
 The gateway's console is shown and never graded.
 
+**Corrections after build step 1** (`cg01`, 26 Dec; the scenario branch's `docs/TRUSTED.md` holds the
+table and wins over section 4 wherever a time, count or range differs):
+
+1. Section 4's numbers are fixed: level 1 ends at 32 s and is the start of level 2 (60 s). Changed
+   against the estimates: reply delay in the back-to-back window 5 to 15 ms (5 to 150 does not fit
+   80 exchanges in 4 s); three stalls of 1 to 3 s with a sum of at most 5.2 s; eight broken replies
+   (four kinds on each client); late replies and the twin window use registers only (a stale coil
+   read looks like a fresh one).
+2. Both devices answer every function code of the plan (section 2 gave each unit its own tables):
+   the twin window needs one function on both units and a broadcast moves coils on both.
+3. R6: the pauses inside a cut reply are one kernel tick, 400 to 500 us at the gateway, not spread
+   over 300 to 600 us. The first risk of section 9 did not happen (nothing over 860 us). R6 stays;
+   its limit reads "pauses of about 500 us". Rows 12, 20 and 43 of section 6 still hang on tick
+   rounding.
+4. Measured where the spec said "unmeasured": 8 close and reconnect cycles and pipelines of 4, 4 and
+   8 requests in one segment work on Zephyr's stack with the given limits (8 contexts, 8
+   connections, poll limit 5, 36 buffers of 128 bytes); one client ELF serves both clients with its
+   MAC address set at run time. NOT measured: a gateway that leaks sockets (R17's reason), a full
+   receive ring, a request over 133 bytes, a second worker node.
+5. Cost: level 2 Renode 136 to 147 s on one CPU with the light smoke gateway (limit 160, worst
+   margin 13 s); with a 44 s build the run is 185 to 191 s. The pod was throttled for longer than it
+   ran (Renode wants more than one CPU for five machines). Section 8's rule stands: step 3 measures
+   the reference, and over 160 s level 2 is shortened to 50 virtual s before the quantum is touched.
+6. Build step 2 is split: 2a the twin's engine (a shim that runs unchanged Zephyr socket code on
+   virtual time, the given files, two correct level 1 gateways); 2b the checks, the lazy trees and
+   level 2. Reason: rule 7's "under 2 % of 1000 draws" needs verdicts, so the checks are written
+   on the host before step 4 wraps them.
+
 "[nc]" marks a citation nobody has compared with its text (this worker had no network): MB-TCP =
 *MODBUS Messaging on TCP/IP Implementation Guide* V1.0b, MB-AP = *MODBUS Application Protocol* V1.1b3,
 MB-SL = *MODBUS over Serial Line* V1.02. "Estimate" means no run has shown it.
