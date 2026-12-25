@@ -1,8 +1,8 @@
 {
  "schema": "lab.margins/1",
- "commit": "b5655031bcd920ab4119bfba6cc803e42b680649",
+ "commit": "5459681a937004305491ca6493163876045b56bf",
  "image": [
-  "renode-lab/pressguard:ps18-l2"
+  "renode-lab/pressguard:ps19-l2"
  ],
  "margins": [
   {
@@ -14,8 +14,8 @@
    "limit": 2.0,
    "worst": 0.105,
    "worst_draw": "host stand-in s1-p3700",
-   "draws": 648,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "draws": 652,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 0.948
   },
   {
@@ -26,9 +26,9 @@
    "sense": "min",
    "limit": 3,
    "worst": 7.0,
-   "worst_draw": "ps18-first-l2/reference@s3",
-   "draws": 162,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "worst_draw": "ps19-pair-l2/reference@s3",
+   "draws": 163,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 1.333
   },
   {
@@ -40,8 +40,8 @@
    "limit": 48,
    "worst": 30.0,
    "worst_draw": "host stand-in s1-p2300",
-   "draws": 486,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "draws": 489,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 0.375
   },
   {
@@ -53,8 +53,8 @@
    "limit": 52,
    "worst": 26.0,
    "worst_draw": "host stand-in s1-p0",
-   "draws": 162,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "draws": 163,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 0.5
   },
   {
@@ -66,8 +66,8 @@
    "limit": 20.0,
    "worst": 10.0,
    "worst_draw": "host stand-in s1-p0",
-   "draws": 324,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "draws": 326,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 0.5
   },
   {
@@ -80,7 +80,7 @@
    "worst": 19.0,
    "worst_draw": "host stand-in s16-p0",
    "draws": 160,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 0.321
   },
   {
@@ -93,7 +93,7 @@
    "worst": 19.0,
    "worst_draw": "host stand-in s12-p0",
    "draws": 160,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 0.321
   },
   {
@@ -106,7 +106,7 @@
    "worst": 19.0,
    "worst_draw": "host stand-in s1-p0",
    "draws": 320,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 0.321
   },
   {
@@ -118,8 +118,8 @@
    "limit": 20.0,
    "worst": 11.0,
    "worst_draw": "host stand-in s1-p1000",
-   "draws": 810,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "draws": 815,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 0.45
   },
   {
@@ -131,8 +131,8 @@
    "limit": 28.0,
    "worst": 19.0,
    "worst_draw": "host stand-in s1-p1000",
-   "draws": 324,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "draws": 326,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 0.321
   },
   {
@@ -142,11 +142,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 58.0,
-   "worst": 42.0,
-   "worst_draw": "ps18-first-l2/reference@s14",
-   "draws": 162,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
-   "margin": 0.276
+   "worst": 41.0,
+   "worst_draw": "ps19-pair-l2/reference@s3",
+   "draws": 163,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+   "margin": 0.293
   },
   {
    "check": "valve-monitor",
@@ -156,9 +156,9 @@
    "sense": "max",
    "limit": 54.0,
    "worst": 40.0,
-   "worst_draw": "ps18-first-l2/reference@s3",
-   "draws": 162,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "worst_draw": "ps19-pair-l2/reference@s3",
+   "draws": 163,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 0.259
   },
   {
@@ -169,9 +169,9 @@
    "sense": "max",
    "limit": 400,
    "worst": 127.0,
-   "worst_draw": "ps18-first-l2/reference@s3",
-   "draws": 162,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "worst_draw": "ps19-pair-l2/reference@s3",
+   "draws": 163,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 0.682
   },
   {
@@ -183,8 +183,8 @@
    "limit": 45.0,
    "worst": 33.0,
    "worst_draw": "host stand-in s12-p2300",
-   "draws": 162,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "draws": 163,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 0.267
   },
   {
@@ -196,8 +196,8 @@
    "limit": 49.0,
    "worst": 34.0,
    "worst_draw": "host stand-in s1-p3700",
-   "draws": 733,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
+   "draws": 738,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
    "margin": 0.306
   },
   {
@@ -207,11 +207,11 @@
    "unit": "telegrams",
    "sense": "min",
    "limit": 10,
-   "worst": 25.0,
+   "worst": 21.0,
    "worst_draw": "host stand-in s1-p0",
-   "draws": 972,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
-   "margin": 1.5
+   "draws": 978,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+   "margin": 1.1
   },
   {
    "check": "crosslink-reject",
@@ -220,11 +220,11 @@
    "unit": "ms",
    "sense": "min",
    "limit": 100.0,
-   "worst": 192.0,
+   "worst": 192.9,
    "worst_draw": "host stand-in s22-p1000",
-   "draws": 972,
-   "drawn": "events of 2 runs on Renode and 160 on the host stand-in",
-   "margin": 0.92
+   "draws": 978,
+   "drawn": "events of 3 runs on Renode and 160 on the host stand-in",
+   "margin": 0.929
   }
  ],
  "not_numeric": [
