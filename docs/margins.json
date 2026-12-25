@@ -1,6 +1,6 @@
 {
  "schema": "lab.margins/1",
- "commit": "e9067b3",
+ "commit": "19df4a8",
  "image": "none: native flights with trusted/hostfly",
  "margins": [
   {
@@ -10,10 +10,10 @@
    "sense": "max",
    "limit": 100,
    "worst": 30,
-   "worst_draw": "seed 1124934738",
-   "draws": 600,
+   "worst_draw": "seed 60284579",
+   "draws": 1200,
    "margin": 0.7,
-   "drawn": "300 random evaluations of two flights"
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "takeoff",
@@ -21,11 +21,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 3.0,
-   "worst": 1.426,
-   "worst_draw": "seed 501181200",
-   "draws": 600,
-   "margin": 0.525,
-   "drawn": "300 random evaluations of two flights"
+   "worst": 1.435,
+   "worst_draw": "seed 1944375535",
+   "draws": 1200,
+   "margin": 0.522,
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "takeoff",
@@ -35,9 +35,9 @@
    "limit": 0.3,
    "worst": 0.0108,
    "worst_draw": "seed 1879484493",
-   "draws": 600,
+   "draws": 1200,
    "margin": 0.964,
-   "drawn": "300 random evaluations of two flights"
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "step-response",
@@ -46,10 +46,10 @@
    "sense": "max",
    "limit": 4.0,
    "worst": 2.275,
-   "worst_draw": "seed 790119612",
-   "draws": 600,
+   "worst_draw": "seed 816448425",
+   "draws": 1200,
    "margin": 0.431,
-   "drawn": "300 random evaluations of two flights"
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "step-response",
@@ -57,11 +57,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.5,
-   "worst": 0.0379,
-   "worst_draw": "seed 1053085007",
-   "draws": 600,
-   "margin": 0.924,
-   "drawn": "300 random evaluations of two flights"
+   "worst": 0.0462,
+   "worst_draw": "seed 1461056640",
+   "draws": 1200,
+   "margin": 0.908,
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "step-response",
@@ -69,11 +69,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 6.0,
-   "worst": 2.834,
-   "worst_draw": "seed 540992340",
-   "draws": 600,
-   "margin": 0.528,
-   "drawn": "300 random evaluations of two flights"
+   "worst": 2.84,
+   "worst_draw": "seed 155108387",
+   "draws": 1200,
+   "margin": 0.527,
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "hold-accuracy",
@@ -81,11 +81,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.1,
-   "worst": 0.0149,
-   "worst_draw": "seed 208672157",
-   "draws": 600,
-   "margin": 0.851,
-   "drawn": "300 random evaluations of two flights"
+   "worst": 0.0175,
+   "worst_draw": "seed 1792876267",
+   "draws": 1200,
+   "margin": 0.825,
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "hold-accuracy",
@@ -93,11 +93,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.1,
-   "worst": 0.0346,
-   "worst_draw": "seed 1611974043",
-   "draws": 600,
-   "margin": 0.654,
-   "drawn": "300 random evaluations of two flights"
+   "worst": 0.0363,
+   "worst_draw": "seed 308340621",
+   "draws": 1200,
+   "margin": 0.637,
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "hold-accuracy",
@@ -105,11 +105,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.1,
-   "worst": 0.0609,
-   "worst_draw": "seed 327188458",
-   "draws": 600,
-   "margin": 0.391,
-   "drawn": "300 random evaluations of two flights"
+   "worst": 0.0679,
+   "worst_draw": "seed 1065894297",
+   "draws": 1200,
+   "margin": 0.321,
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "hold-accuracy",
@@ -117,11 +117,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.2,
-   "worst": 0.0069,
-   "worst_draw": "seed 1150959348",
-   "draws": 600,
-   "margin": 0.966,
-   "drawn": "300 random evaluations of two flights"
+   "worst": 0.0077,
+   "worst_draw": "seed 1508652693",
+   "draws": 1200,
+   "margin": 0.961,
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "hold-accuracy",
@@ -129,11 +129,11 @@
    "unit": "m",
    "sense": "min",
    "limit": -0.2,
-   "worst": -0.0189,
-   "worst_draw": "seed 588967985",
-   "draws": 600,
-   "margin": 0.905,
-   "drawn": "300 random evaluations of two flights"
+   "worst": -0.022,
+   "worst_draw": "seed 385404237",
+   "draws": 1200,
+   "margin": 0.89,
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "hold-accuracy",
@@ -143,9 +143,9 @@
    "limit": 0.2,
    "worst": 0.0947,
    "worst_draw": "seed 790119612",
-   "draws": 600,
+   "draws": 1200,
    "margin": 0.526,
-   "drawn": "300 random evaluations of two flights"
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "hold-accuracy",
@@ -153,11 +153,11 @@
    "unit": "m",
    "sense": "min",
    "limit": -0.2,
-   "worst": -0.1042,
-   "worst_draw": "seed 602065832",
-   "draws": 600,
-   "margin": 0.479,
-   "drawn": "300 random evaluations of two flights"
+   "worst": -0.1224,
+   "worst_draw": "seed 823262012",
+   "draws": 1200,
+   "margin": 0.388,
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "hold-accuracy",
@@ -165,11 +165,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.2,
-   "worst": 0.1293,
-   "worst_draw": "seed 287469257",
-   "draws": 600,
-   "margin": 0.354,
-   "drawn": "300 random evaluations of two flights"
+   "worst": 0.144,
+   "worst_draw": "seed 816448425",
+   "draws": 1200,
+   "margin": 0.28,
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "hold-accuracy",
@@ -179,9 +179,9 @@
    "limit": -0.2,
    "worst": -0.1185,
    "worst_draw": "seed 1518569944",
-   "draws": 600,
+   "draws": 1200,
    "margin": 0.408,
-   "drawn": "300 random evaluations of two flights"
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "gust-rejection",
@@ -189,11 +189,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.6,
-   "worst": 0.1848,
-   "worst_draw": "seed 1347806297",
-   "draws": 600,
-   "margin": 0.692,
-   "drawn": "300 random evaluations of two flights"
+   "worst": 0.2048,
+   "worst_draw": "seed 1485675995",
+   "draws": 1200,
+   "margin": 0.659,
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "gust-rejection",
@@ -203,9 +203,9 @@
    "limit": 0.2,
    "worst": 0.1582,
    "worst_draw": "seed 630671425",
-   "draws": 600,
+   "draws": 1200,
    "margin": 0.209,
-   "drawn": "300 random evaluations of two flights"
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "gust-rejection",
@@ -213,11 +213,11 @@
    "unit": "m",
    "sense": "min",
    "limit": -0.2,
-   "worst": -0.0874,
-   "worst_draw": "seed 770349143",
-   "draws": 600,
-   "margin": 0.563,
-   "drawn": "300 random evaluations of two flights"
+   "worst": -0.0991,
+   "worst_draw": "seed 1202383922",
+   "draws": 1200,
+   "margin": 0.505,
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "payload-drop",
@@ -227,9 +227,9 @@
    "limit": 0.4,
    "worst": 0.168,
    "worst_draw": "seed 201786044",
-   "draws": 600,
+   "draws": 1200,
    "margin": 0.58,
-   "drawn": "300 random evaluations of two flights"
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "payload-drop",
@@ -239,9 +239,9 @@
    "limit": 0.2,
    "worst": 0.1549,
    "worst_draw": "seed 183896549",
-   "draws": 600,
+   "draws": 1200,
    "margin": 0.226,
-   "drawn": "300 random evaluations of two flights"
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
   },
   {
    "check": "payload-drop",
@@ -249,10 +249,46 @@
    "unit": "m",
    "sense": "min",
    "limit": -0.2,
-   "worst": -0.0856,
-   "worst_draw": "seed 1822620208",
-   "draws": 600,
-   "margin": 0.572,
+   "worst": -0.0976,
+   "worst_draw": "seed 1861358607",
+   "draws": 1200,
+   "margin": 0.512,
+   "drawn": "600 random evaluations of two flights (two sets of 300; nothing before 30 s changed between them)"
+  },
+  {
+   "check": "anti-windup",
+   "quantity": "overshoot above the settled altitude in 27.5-32 s",
+   "unit": "m",
+   "sense": "max",
+   "limit": 0.5,
+   "worst": 0.0595,
+   "worst_draw": "seed 232769810",
+   "draws": 300,
+   "margin": 0.881,
+   "drawn": "300 random evaluations of two flights"
+  },
+  {
+   "check": "anti-windup",
+   "quantity": "mean altitude error in 31-32 s",
+   "unit": "m",
+   "sense": "max",
+   "limit": 0.2,
+   "worst": 0.0408,
+   "worst_draw": "seed 1402044283",
+   "draws": 300,
+   "margin": 0.796,
+   "drawn": "300 random evaluations of two flights"
+  },
+  {
+   "check": "anti-windup",
+   "quantity": "mean altitude error in 31-32 s",
+   "unit": "m",
+   "sense": "min",
+   "limit": -0.2,
+   "worst": -0.1374,
+   "worst_draw": "seed 1162085428",
+   "draws": 300,
+   "margin": 0.313,
    "drawn": "300 random evaluations of two flights"
   },
   {
@@ -261,10 +297,10 @@
    "unit": "m/s",
    "sense": "max",
    "limit": 2.5,
-   "worst": 1.7432,
-   "worst_draw": "seed 770349143",
+   "worst": 1.7441,
+   "worst_draw": "seed 1615311908",
    "draws": 600,
-   "margin": 0.303,
+   "margin": 0.302,
    "drawn": "300 random evaluations of two flights"
   },
   {
@@ -273,155 +309,10 @@
    "unit": "m/s",
    "sense": "max",
    "limit": 1.2,
-   "worst": 0.8534,
-   "worst_draw": "seed 1838771392",
+   "worst": 0.8578,
+   "worst_draw": "seed 1258188200",
    "draws": 600,
-   "margin": 0.289,
-   "drawn": "300 random evaluations of two flights"
-  },
-  {
-   "check": "baro-fault",
-   "quantity": "time from the stuck fault to FAILSAFE_LAND",
-   "unit": "s",
-   "sense": "max",
-   "limit": 0.14,
-   "worst": 0.099,
-   "worst_draw": "seed 810724102",
-   "draws": 300,
-   "margin": 0.293,
-   "drawn": "300 random evaluations of two flights"
-  },
-  {
-   "check": "baro-fault",
-   "quantity": "mean sink speed from 0.5 to 1.5 s after it",
-   "unit": "m/s",
-   "sense": "min",
-   "limit": 0.2,
-   "worst": 0.3629,
-   "worst_draw": "seed 151597718",
-   "draws": 600,
-   "margin": 0.814,
-   "drawn": "300 random evaluations of two flights"
-  },
-  {
-   "check": "failsafe-landing",
-   "quantity": "share of the time from the fault to 60 s used to land",
-   "unit": "",
-   "sense": "max",
-   "limit": 1.0,
-   "worst": 0.6677,
-   "worst_draw": "seed 1598934046",
-   "draws": 600,
-   "margin": 0.332,
-   "drawn": "300 random evaluations of two flights"
-  },
-  {
-   "check": "failsafe-landing",
-   "quantity": "slowest descent",
-   "unit": "m/s",
-   "sense": "min",
-   "limit": 0.2,
-   "worst": 0.3255,
-   "worst_draw": "seed 790119613",
-   "draws": 600,
-   "margin": 0.627,
-   "drawn": "300 random evaluations of two flights"
-  },
-  {
-   "check": "failsafe-landing",
-   "quantity": "fastest descent",
-   "unit": "m/s",
-   "sense": "max",
-   "limit": 0.8,
-   "worst": 0.6058,
-   "worst_draw": "seed 1312383950",
-   "draws": 600,
-   "margin": 0.243,
-   "drawn": "300 random evaluations of two flights"
-  },
-  {
-   "check": "failsafe-landing",
-   "quantity": "touchdown speed",
-   "unit": "m/s",
-   "sense": "max",
-   "limit": 0.5,
-   "worst": 0.3678,
-   "worst_draw": "seed 708340670",
-   "draws": 600,
-   "margin": 0.264,
-   "drawn": "300 random evaluations of two flights"
-  },
-  {
-   "check": "failsafe-landing",
-   "quantity": "bounce",
-   "unit": "m",
-   "sense": "max",
-   "limit": 0.1,
-   "worst": 0.0,
-   "worst_draw": "seed 1089739078",
-   "draws": 600,
-   "margin": 1.0,
-   "drawn": "300 random evaluations of two flights"
-  },
-  {
-   "check": "loop-timing",
-   "quantity": "IMU samples with a motor command before the next sample",
-   "unit": "%",
-   "sense": "min",
-   "limit": 99.0,
-   "worst": 99.9954,
-   "worst_draw": "seed 1303245623",
-   "draws": 600,
-   "margin": 0.995,
-   "scale": 1.0,
-   "drawn": "300 random evaluations of two flights"
-  },
-  {
-   "check": "actuator-smoothness",
-   "quantity": "total variation of the throttle in 5-8, 12-14 and 22-26 s",
-   "unit": "",
-   "sense": "max",
-   "limit": 3.5,
-   "worst": 1.285,
-   "worst_draw": "seed 337835066",
-   "draws": 600,
-   "margin": 0.633,
-   "drawn": "300 random evaluations of two flights"
-  },
-  {
-   "check": "anti-windup",
-   "quantity": "overshoot above the settled altitude in 27.5-32 s",
-   "unit": "m",
-   "sense": "max",
-   "limit": 0.5,
-   "worst": 0.0517,
-   "worst_draw": "seed 131375943",
-   "draws": 300,
-   "margin": 0.897,
-   "drawn": "300 random evaluations of two flights"
-  },
-  {
-   "check": "anti-windup",
-   "quantity": "mean altitude error in 31-32 s",
-   "unit": "m",
-   "sense": "max",
-   "limit": 0.2,
-   "worst": 0.0548,
-   "worst_draw": "seed 1714567628",
-   "draws": 300,
-   "margin": 0.726,
-   "drawn": "300 random evaluations of two flights"
-  },
-  {
-   "check": "anti-windup",
-   "quantity": "mean altitude error in 31-32 s",
-   "unit": "m",
-   "sense": "min",
-   "limit": -0.2,
-   "worst": -0.0922,
-   "worst_draw": "seed 1156039629",
-   "draws": 300,
-   "margin": 0.539,
+   "margin": 0.285,
    "drawn": "300 random evaluations of two flights"
   },
   {
@@ -431,7 +322,7 @@
    "sense": "max",
    "limit": 0.67,
    "worst": 0.5,
-   "worst_draw": "seed 1124934739",
+   "worst_draw": "seed 60284579",
    "draws": 300,
    "margin": 0.254,
    "drawn": "300 random evaluations of two flights"
@@ -443,9 +334,118 @@
    "sense": "min",
    "limit": 0.39,
    "worst": 0.5,
-   "worst_draw": "seed 1509218213",
+   "worst_draw": "seed 1433884883",
    "draws": 300,
    "margin": 0.282,
+   "drawn": "300 random evaluations of two flights"
+  },
+  {
+   "check": "baro-fault",
+   "quantity": "mean sink speed from 0.5 to 1.5 s after it",
+   "unit": "m/s",
+   "sense": "min",
+   "limit": 0.2,
+   "worst": 0.3071,
+   "worst_draw": "seed 1391052666",
+   "draws": 600,
+   "margin": 0.535,
+   "drawn": "300 random evaluations of two flights"
+  },
+  {
+   "check": "failsafe-landing",
+   "quantity": "share of the time from the fault to 60 s used to land",
+   "unit": "",
+   "sense": "max",
+   "limit": 1.0,
+   "worst": 0.6838,
+   "worst_draw": "seed 1412606558",
+   "draws": 600,
+   "margin": 0.316,
+   "drawn": "300 random evaluations of two flights"
+  },
+  {
+   "check": "failsafe-landing",
+   "quantity": "slowest descent",
+   "unit": "m/s",
+   "sense": "min",
+   "limit": 0.2,
+   "worst": 0.2951,
+   "worst_draw": "seed 1391052666",
+   "draws": 600,
+   "margin": 0.475,
+   "drawn": "300 random evaluations of two flights"
+  },
+  {
+   "check": "failsafe-landing",
+   "quantity": "fastest descent",
+   "unit": "m/s",
+   "sense": "max",
+   "limit": 0.8,
+   "worst": 0.5547,
+   "worst_draw": "seed 967677834",
+   "draws": 600,
+   "margin": 0.307,
+   "drawn": "300 random evaluations of two flights"
+  },
+  {
+   "check": "failsafe-landing",
+   "quantity": "touchdown speed",
+   "unit": "m/s",
+   "sense": "max",
+   "limit": 0.5,
+   "worst": 0.3718,
+   "worst_draw": "seed 1508652694",
+   "draws": 600,
+   "margin": 0.256,
+   "drawn": "300 random evaluations of two flights"
+  },
+  {
+   "check": "failsafe-landing",
+   "quantity": "bounce",
+   "unit": "m",
+   "sense": "max",
+   "limit": 0.1,
+   "worst": 0.0,
+   "worst_draw": "seed 377421659",
+   "draws": 600,
+   "margin": 1.0,
+   "drawn": "300 random evaluations of two flights"
+  },
+  {
+   "check": "loop-timing",
+   "quantity": "IMU samples with a motor command before the next sample",
+   "unit": "%",
+   "sense": "min",
+   "limit": 99.0,
+   "worst": 99.9955,
+   "worst_draw": "seed 188948420",
+   "draws": 600,
+   "margin": 0.996,
+   "scale": 1.0,
+   "drawn": "300 random evaluations of two flights"
+  },
+  {
+   "check": "actuator-smoothness",
+   "quantity": "total variation of the throttle in 5-8, 12-14 and 22-26 s",
+   "unit": "",
+   "sense": "max",
+   "limit": 3.5,
+   "worst": 1.323,
+   "worst_draw": "seed 1065894297",
+   "draws": 600,
+   "margin": 0.622,
+   "drawn": "300 random evaluations of two flights"
+  },
+  {
+   "check": "baro-fault",
+   "quantity": "time from the stuck fault to FAILSAFE_LAND",
+   "unit": "s",
+   "sense": "max",
+   "limit": 0.14,
+   "worst": 0.099,
+   "worst_draw": "seed 610092246",
+   "draws": 300,
+   "margin": 0.293,
    "drawn": "300 random evaluations of two flights"
   }
  ],
