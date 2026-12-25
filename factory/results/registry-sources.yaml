@@ -45,7 +45,7 @@ scenarios:
     personas: pressguard
     image: pressguard
     record:    {worktree: ps, images: {all: ps10}}
-    candidate: {worktree: ~/lab-audit/pressguard, images: {1: ps17-l1, 2: ps17-l2, 3: ps17-l3, 4: ps17-l4}}
+    candidate: {worktree: ~/lab-audit/pressguard, images: {1: ps18-l1, 2: ps18-l2, 3: ps18-l3, 4: ps18-l4}}
   underdeck:
     title: UnderDeck
     personas: underdeck

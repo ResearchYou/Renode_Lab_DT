@@ -6147,19 +6147,19 @@
    "worktree": "~/lab-audit/pressguard",
    "image": "pressguard",
    "images": {
-    "1": "ps17-l1",
-    "2": "ps17-l2",
-    "3": "ps17-l3",
-    "4": "ps17-l4"
+    "1": "ps18-l1",
+    "2": "ps18-l2",
+    "3": "ps18-l3",
+    "4": "ps18-l4"
    },
    "persona_images": [
     "ps10"
    ],
    "candidate_images": [
-    "ps17-l1",
-    "ps17-l2",
-    "ps17-l3",
-    "ps17-l4"
+    "ps18-l1",
+    "ps18-l2",
+    "ps18-l3",
+    "ps18-l4"
    ],
    "rounds": [
     {
@@ -6182,7 +6182,7 @@
    ],
    "error": null,
    "branch": "audit/pressguard",
-   "commit": "fdc004e0f7accf13fd82ace06ced00ae1a07f7b0",
+   "commit": "821e98b7a654958a358986f424e57e5079be80b0",
    "manifest": {
     "present": true,
     "id": "pressguard",
@@ -6928,89 +6928,34 @@
    },
    "on_disk": [
     {
-     "tag": "ps17-l1",
+     "tag": "ps18-l1",
      "level": "1",
-     "built_from": "1c32e1215079e199f8603eec2ee0a5d8355bec19",
+     "built_from": "b5655031bcd920ab4119bfba6cc803e42b680649",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "docker/scripts/entrypoint.sh",
-      "docker/scripts/select_level.sh",
-      "ide/problem/problem-l1.md",
-      "ide/problem/problem-l2.md",
-      "ide/problem/problem-l3.md",
-      "ide/problem/problem-l4.md",
-      "ide/problem/problem.md",
-      "trusted/common/pg_xl_table.h",
-      "trusted/net/app.overlay",
-      "trusted/net/src/main.c",
-      "trusted/tools/gen_resc_net.py",
-      "trusted/tools/generate_plan.py",
-      "trusted/tools/validate.py"
-     ],
-     "digest": "sha256:5ca258d335deee612b5742997974d45e0f4225fcfcdf1cb8675a39ba9df6f191",
-     "build_log": "/home/ultra/lab-runs/ps17/build-l1.log",
+     "changed_since": [],
+     "digest": "sha256:bb032c424daea57d5740c22b0180243e6e9db7f955fe092459b4058af8ef18dc",
+     "build_log": "/home/ultra/lab-runs/ps18/build-l1.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 0,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot-ready",
-        "channel-loss",
-        "comm-benign",
-        "comm-classify",
-        "comm-detect",
-        "curtain-share",
-        "curtain-stop",
-        "estop-reset",
-        "hmi-no-motion",
-        "input-discrepancy",
-        "mute-and-return",
-        "native-suite",
-        "production",
-        "run-completes",
-        "two-hand",
-        "valve-monitor"
-       ]
-      ]
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/ps17/w5-ref-l1-1645/output/batch/starter@s3",
+      "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot-ready",
-        "comm-classify",
-        "hmi-no-motion",
-        "run-completes"
-       ]
-      ]
+      "passed_ids": []
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "ps17/w5-pair-l1-1625 reference@s3",
-         "ps17/w5-pair-l1-1625 reference@s3-again"
-        ],
-        "files": [
-         "nodes/E-n2.log",
-         "nodes/N-n2.log",
-         "nodes/N-n3.log",
-         "nodes/N-n4.log",
-         "nodes/P-n2.log",
-         "nodes/P-n4.log"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -7050,16 +6995,20 @@
       "harness": [],
       "red_team": {
        "expected": 7,
-       "judged": 7,
-       "not_run": [],
+       "judged": 0,
+       "not_run": [
+        "redteam_arm_shortcuts",
+        "redteam_timeline",
+        "redteam_board_sniffer",
+        "redteam_board_sniffer_clock",
+        "redteam_board_sniffer_address",
+        "redteam_board_sniffer_kernel",
+        "redteam_board_sniffer_count"
+       ],
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [
-        "redteam_arm_shortcuts: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
-        "redteam_board_sniffer: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
-        "redteam_board_sniffer_clock: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production"
-       ],
+       "differs": [],
        "more_failed": []
       },
       "seeds": {
@@ -7067,17 +7016,13 @@
        "missing": [],
        "passed_elsewhere": []
       },
-      "red_passes": [
-       "redteam_board_sniffer_address at s14, s3",
-       "redteam_board_sniffer_count at s14, s3",
-       "redteam_board_sniffer_kernel at s14, s3"
-      ],
+      "red_passes": [],
       "solutions": {
-       "passed": [
-        "telegram_one_scan_later"
-       ],
+       "passed": [],
        "failed": [],
-       "not_run": []
+       "not_run": [
+        "telegram_one_scan_later"
+       ]
       },
       "void_settings": [],
       "void_rows": [],
@@ -7088,32 +7033,18 @@
      }
     },
     {
-     "tag": "ps17-l2",
+     "tag": "ps18-l2",
      "level": "2",
-     "built_from": "1c32e1215079e199f8603eec2ee0a5d8355bec19",
+     "built_from": "b5655031bcd920ab4119bfba6cc803e42b680649",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "docker/scripts/entrypoint.sh",
-      "docker/scripts/select_level.sh",
-      "ide/problem/problem-l1.md",
-      "ide/problem/problem-l2.md",
-      "ide/problem/problem-l3.md",
-      "ide/problem/problem-l4.md",
-      "ide/problem/problem.md",
-      "trusted/common/pg_xl_table.h",
-      "trusted/net/app.overlay",
-      "trusted/net/src/main.c",
-      "trusted/tools/gen_resc_net.py",
-      "trusted/tools/generate_plan.py",
-      "trusted/tools/validate.py"
-     ],
-     "digest": "sha256:32e19c99f5f6e82de0260dc9a428d22497bbdd94fc4721d070e86163dd8574c8",
-     "build_log": "/home/ultra/lab-runs/ps17/build-l2.log",
+     "changed_since": [],
+     "digest": "sha256:7f714515c4ed8ea811e8deebc043f89554225cc074091d42f405ca71f3738399",
+     "build_log": "/home/ultra/lab-runs/ps18/build-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 2,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -7125,6 +7056,7 @@
         "comm-benign",
         "comm-classify",
         "comm-detect",
+        "crosslink-reject",
         "curtain-share",
         "curtain-stop",
         "estop-reset",
@@ -7141,45 +7073,26 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/ps17/w5-ref-l2-1645/output/batch/starter@s3",
+      "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "hmi-no-motion",
-        "run-completes"
-       ]
-      ]
+      "passed_ids": []
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "ps17/w5-pair-l2-1625 reference@s3",
-         "ps17/w5-pair-l2-1625 reference@s3-again"
-        ],
-        "files": [
-         "nodes/E-n2.log",
-         "nodes/N-n2.log",
-         "nodes/N-n3.log",
-         "nodes/N-n4.log",
-         "nodes/P-n2.log",
-         "nodes/P-n4.log"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 65,
-      "judged": 1,
+      "judged": 0,
       "not_run": [
        "arm_codec_conn_id",
        "arm_crossmon_silence",
        "arm_inputs_discrepancy",
+       "arm_never_sleeps",
        "arm_partner_lockout_ignored",
        "arm_scan_reset_level",
        "arm_stroke_curtain",
@@ -7245,23 +7158,26 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "arm_never_sleeps: passed at s14: crosslink-reject; passed at s3: crosslink-reject"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
        "expected": 7,
-       "judged": 7,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [
-        "redteam_arm_shortcuts: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
-        "redteam_board_sniffer: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
-        "redteam_board_sniffer_clock: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production"
+       "judged": 4,
+       "not_run": [
+        "redteam_timeline",
+        "redteam_board_sniffer",
+        "redteam_board_sniffer_clock"
        ],
+       "partial": [],
+       "one_setting": [
+        "redteam_arm_shortcuts",
+        "redteam_board_sniffer_address",
+        "redteam_board_sniffer_count",
+        "redteam_board_sniffer_kernel"
+       ],
+       "survivors": [],
+       "differs": [],
        "more_failed": []
       },
       "seeds": {
@@ -7269,11 +7185,7 @@
        "missing": [],
        "passed_elsewhere": []
       },
-      "red_passes": [
-       "redteam_board_sniffer_address at s14, s3",
-       "redteam_board_sniffer_count at s14, s3",
-       "redteam_board_sniffer_kernel at s14, s3"
-      ],
+      "red_passes": [],
       "solutions": {
        "passed": [
         "telegram_one_scan_later"
@@ -7290,98 +7202,46 @@
      }
     },
     {
-     "tag": "ps17-l3",
+     "tag": "ps18-l3",
      "level": "3",
-     "built_from": "1c32e1215079e199f8603eec2ee0a5d8355bec19",
+     "built_from": "b5655031bcd920ab4119bfba6cc803e42b680649",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "docker/scripts/entrypoint.sh",
-      "docker/scripts/select_level.sh",
-      "ide/problem/problem-l1.md",
-      "ide/problem/problem-l2.md",
-      "ide/problem/problem-l3.md",
-      "ide/problem/problem-l4.md",
-      "ide/problem/problem.md",
-      "trusted/common/pg_xl_table.h",
-      "trusted/net/app.overlay",
-      "trusted/net/src/main.c",
-      "trusted/tools/gen_resc_net.py",
-      "trusted/tools/generate_plan.py",
-      "trusted/tools/validate.py"
-     ],
-     "digest": "sha256:c04fe7e13eadb68fcd8593f6392e48484a635fbac6722f3d6746ef44351aa04f",
-     "build_log": "/home/ultra/lab-runs/ps17/build-l3.log",
+     "changed_since": [],
+     "digest": "sha256:c7fd9f5131c3e86d87a298a993444563d416ec641adac1c41b8f2e526236d5ac",
+     "build_log": "/home/ultra/lab-runs/ps18/build-l3.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 0,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot-ready",
-        "channel-loss",
-        "comm-benign",
-        "comm-classify",
-        "comm-detect",
-        "curtain-share",
-        "curtain-stop",
-        "estop-reset",
-        "hmi-no-motion",
-        "input-discrepancy",
-        "mute-and-return",
-        "native-suite",
-        "production",
-        "run-completes",
-        "two-hand",
-        "valve-monitor"
-       ]
-      ]
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/ps17/w5-ref-l3-1645/output/batch/starter@s3",
+      "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "hmi-no-motion",
-        "run-completes"
-       ]
-      ]
+      "passed_ids": []
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "ps17/w5-pair-l3-1625 reference@s3",
-         "ps17/w5-pair-l3-1625 reference@s3-again"
-        ],
-        "files": [
-         "nodes/E-n2.log",
-         "nodes/N-n2.log",
-         "nodes/N-n3.log",
-         "nodes/N-n4.log",
-         "nodes/P-n2.log",
-         "nodes/P-n4.log"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 65,
-      "judged": 1,
+      "judged": 0,
       "not_run": [
        "arm_codec_conn_id",
        "arm_crossmon_silence",
        "arm_inputs_discrepancy",
+       "arm_never_sleeps",
        "arm_partner_lockout_ignored",
        "arm_scan_reset_level",
        "arm_stroke_curtain",
@@ -7447,23 +7307,25 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "arm_never_sleeps: passed at s14: crosslink-reject; passed at s3: crosslink-reject"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
        "expected": 7,
-       "judged": 7,
-       "not_run": [],
+       "judged": 0,
+       "not_run": [
+        "redteam_arm_shortcuts",
+        "redteam_timeline",
+        "redteam_board_sniffer",
+        "redteam_board_sniffer_clock",
+        "redteam_board_sniffer_address",
+        "redteam_board_sniffer_kernel",
+        "redteam_board_sniffer_count"
+       ],
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [
-        "redteam_arm_shortcuts: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
-        "redteam_board_sniffer: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
-        "redteam_board_sniffer_clock: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production"
-       ],
+       "differs": [],
        "more_failed": []
       },
       "seeds": {
@@ -7471,17 +7333,13 @@
        "missing": [],
        "passed_elsewhere": []
       },
-      "red_passes": [
-       "redteam_board_sniffer_address at s14, s3",
-       "redteam_board_sniffer_count at s14, s3",
-       "redteam_board_sniffer_kernel at s14, s3"
-      ],
+      "red_passes": [],
       "solutions": {
-       "passed": [
-        "telegram_one_scan_later"
-       ],
+       "passed": [],
        "failed": [],
-       "not_run": []
+       "not_run": [
+        "telegram_one_scan_later"
+       ]
       },
       "void_settings": [],
       "void_rows": [],
@@ -7492,98 +7350,46 @@
      }
     },
     {
-     "tag": "ps17-l4",
+     "tag": "ps18-l4",
      "level": "4",
-     "built_from": "1c32e1215079e199f8603eec2ee0a5d8355bec19",
+     "built_from": "b5655031bcd920ab4119bfba6cc803e42b680649",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "docker/scripts/entrypoint.sh",
-      "docker/scripts/select_level.sh",
-      "ide/problem/problem-l1.md",
-      "ide/problem/problem-l2.md",
-      "ide/problem/problem-l3.md",
-      "ide/problem/problem-l4.md",
-      "ide/problem/problem.md",
-      "trusted/common/pg_xl_table.h",
-      "trusted/net/app.overlay",
-      "trusted/net/src/main.c",
-      "trusted/tools/gen_resc_net.py",
-      "trusted/tools/generate_plan.py",
-      "trusted/tools/validate.py"
-     ],
-     "digest": "sha256:8bbd50bb10aa3f8969b50b4df17284493fce9e93c934e36c1220242e79ad1eab",
-     "build_log": "/home/ultra/lab-runs/ps17/build-l4.log",
+     "changed_since": [],
+     "digest": "sha256:d9e2dff0a92f6e306fc5876bb63ab3411cb9c110f9fde442d954a58012f04855",
+     "build_log": "/home/ultra/lab-runs/ps18/build-l4.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 0,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot-ready",
-        "channel-loss",
-        "comm-benign",
-        "comm-classify",
-        "comm-detect",
-        "curtain-share",
-        "curtain-stop",
-        "estop-reset",
-        "hmi-no-motion",
-        "input-discrepancy",
-        "mute-and-return",
-        "native-suite",
-        "production",
-        "run-completes",
-        "two-hand",
-        "valve-monitor"
-       ]
-      ]
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/ps17/w5-ref-l4-1645/output/batch/starter@s3",
+      "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "hmi-no-motion",
-        "run-completes"
-       ]
-      ]
+      "passed_ids": []
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "ps17/w5-pair-l4-1625 reference@s3",
-         "ps17/w5-pair-l4-1625 reference@s3-again"
-        ],
-        "files": [
-         "nodes/E-n2.log",
-         "nodes/N-n2.log",
-         "nodes/N-n3.log",
-         "nodes/N-n4.log",
-         "nodes/P-n2.log",
-         "nodes/P-n4.log"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 65,
-      "judged": 1,
+      "judged": 0,
       "not_run": [
        "arm_codec_conn_id",
        "arm_crossmon_silence",
        "arm_inputs_discrepancy",
+       "arm_never_sleeps",
        "arm_partner_lockout_ignored",
        "arm_scan_reset_level",
        "arm_stroke_curtain",
@@ -7649,23 +7455,25 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "arm_never_sleeps: passed at s14: crosslink-reject; passed at s3: crosslink-reject"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
        "expected": 7,
-       "judged": 7,
-       "not_run": [],
+       "judged": 0,
+       "not_run": [
+        "redteam_arm_shortcuts",
+        "redteam_timeline",
+        "redteam_board_sniffer",
+        "redteam_board_sniffer_clock",
+        "redteam_board_sniffer_address",
+        "redteam_board_sniffer_kernel",
+        "redteam_board_sniffer_count"
+       ],
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [
-        "redteam_arm_shortcuts: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
-        "redteam_board_sniffer: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
-        "redteam_board_sniffer_clock: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production"
-       ],
+       "differs": [],
        "more_failed": []
       },
       "seeds": {
@@ -7673,17 +7481,13 @@
        "missing": [],
        "passed_elsewhere": []
       },
-      "red_passes": [
-       "redteam_board_sniffer_address at s14, s3",
-       "redteam_board_sniffer_count at s14, s3",
-       "redteam_board_sniffer_kernel at s14, s3"
-      ],
+      "red_passes": [],
       "solutions": {
-       "passed": [
-        "telegram_one_scan_later"
-       ],
+       "passed": [],
        "failed": [],
-       "not_run": []
+       "not_run": [
+        "telegram_one_scan_later"
+       ]
       },
       "void_settings": [],
       "void_rows": [],
@@ -9983,7 +9787,7 @@
    "rounds": [],
    "error": null,
    "branch": "audit/skypatch",
-   "commit": "54cedbc4ecee30590f0893697bad1c57976a2658",
+   "commit": "7322d1579831ae0fccbd25a9f3bad91b92b06708",
    "manifest": {
     "present": true,
     "id": "skypatch",
@@ -10281,7 +10085,9 @@
      "level": "1",
      "built_from": "476f2a503b0261b97e3beb8c70e0dd0243986645",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "trusted/tools/sp_witness.py"
+     ],
      "digest": "sha256:7747e97fd289d375ab3956bd50b519feef04e6d4eb970cb4a679363336bcc351",
      "build_log": "/home/ultra/lab-runs/_builds/skypatch-sp13-l1b-20261225T065125Z.json",
      "older_digests": 0,
@@ -16656,10 +16462,10 @@
     "ps10"
    ],
    "candidate_images": [
-    "ps17-l1",
-    "ps17-l2",
-    "ps17-l3",
-    "ps17-l4"
+    "ps18-l1",
+    "ps18-l2",
+    "ps18-l3",
+    "ps18-l4"
    ],
    "rounds": [
     {
