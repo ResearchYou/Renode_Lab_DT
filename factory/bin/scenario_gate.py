@@ -93,14 +93,36 @@ def mutants(entry: dict[str, Any]) -> tuple[str, str, str, tuple[Part, ...]]:
     levels = [level["level"] for level in entry["size"] if level["level"]] or [None]
     if not entry["mutants"]["expected_files"] or not entry["mutants"]["mutants"]:
         levels = [None]
-    return by_level([Part(level, *level_mutants(entry["mutants"], level)) for level in levels])
+    return by_level([Part(level, *with_harness(entry, level, *level_mutants(entry["mutants"], level))) for level in levels])
+
+
+def with_harness(entry: dict[str, Any], level: str | None, status: str, words: str) -> tuple[str, str]:
+    """The verdict on the mutants, and the rows of the level that must not build, counted apart.
+
+    Such a row says nothing about a run check. It holds when a run of the judged tree shows that the
+    build was tried on the row's own sources and refused.
+    """
+    rows = [r for r in entry["mutants"].get("harness", []) if level is None or r["level"] in (None, level)]
+    if not rows or not entry["mutants"].get("covers", {}).get(level, True):
+        return status, words
+    seen = {fact["name"].partition("@")[0]: fact for image in entry.get("on_disk") or []
+            if image["level"] in (None, level) and not image["changed_since"] for fact in image["matrix"]["harness"]}
+    parts, statuses = [], [status]
+    for row in rows:
+        fact = seen.get(row["name"], {"status": "not_run", "why": "no judged run of the judged tree"})
+        if row["class"] != "build" and "build" not in (entry["manifest"]["checks"] or []):
+            fact = {"status": "wrong", "why": "build is no graded check"}
+        statuses.append({"shown": PASS, "wrong": FAIL}.get(fact["status"], UNKNOWN))
+        parts.append(f"{row['name']} ({statuses[-1]}: {fact['why']})")
+    return worst(statuses), f"{words}; {len(rows)} harness rows (no mutants, must not build): {', '.join(parts)}"
 
 
 def host_only_share(facts: dict[str, Any], level: str | None) -> tuple[int, int]:
     """(rows only the host suite kills, all applicable rows) of a level."""
     counted = [n for key, n in facts.get("counts", {}).items() if level is None or key in ("all", level)]
     return (sum(n.get("host_only", 0) for n in counted),
-            sum(number for n in counted for verdict, number in n.items() if verdict != "not_applicable"))
+            sum(number for n in counted for verdict, number in n.items()
+                if verdict not in ("not_applicable", "harness")))
 
 
 def level_mutants(facts: dict[str, Any], level: str | None) -> tuple[str, str]:
@@ -225,10 +247,10 @@ def level_baseline(entry: dict[str, Any], declared: Any, level: str | None, defa
     words = f"scenario.yaml baseline: {len(ids or [])} of {len(entry['manifest']['checks'] or [])} checks"
     seen = [set(passed) for image in entry.get("on_disk") or [] if image["level"] == level and not image["changed_since"]
             for passed in image["starter"]["passed_ids"]]
-    off = [passed ^ set(ids or []) for passed in seen if passed != set(ids or [])]
-    if off:
-        return FAIL, f"{words}; the starter run on disk differs in {', '.join(sorted(off[0]))}"
-    if seen:
+    if seen:  # a check that passes at some phases only belongs in no baseline
+        off = set.intersection(*seen) ^ set(ids or [])
+        if off:
+            return FAIL, f"{words}; the starter run on disk differs in {', '.join(sorted(off))}"
         return PASS, f"{words}, as the starter run on disk"
     if isinstance(declared, dict) or default:
         return PASS, f"{words}; no starter run of the judged tree on disk"
@@ -333,7 +355,7 @@ def per_image(entry: dict[str, Any], rule: Callable[[dict[str, Any]], tuple[str,
 def built_from(entry: dict[str, Any]) -> Any:
     def rule(image: dict[str, Any]) -> tuple[str, str]:
         if not image["digest"]:
-            return UNKNOWN, f"{image['tag']}: no build and no run of this tag is on disk"
+            return UNKNOWN, f"{image['tag']}: no build and no graded run of this tag is on disk"
         what = f"{image['tag']} = commit {(image['built_from'] or 'unknown')[:7]}, digest {short(image['digest'])}"
         if image["changed_since"]:
             return FAIL, (f"{what} ({image['built_from_how']}); {len(image['changed_since'])} files that go into the image are "
@@ -378,6 +400,12 @@ def runs_on_disk(entry: dict[str, Any]) -> Any:
                 f"{matrix['judged']} of {matrix['expected']} mutants judged")
         if matrix.get("from_siblings"):
             done += f" ({matrix['from_siblings']})"
+        if matrix.get("reference_rows"):
+            done += f"; the reference also passed as {', '.join(matrix['reference_rows'])}"
+        if matrix.get("more_failed"):
+            done += f"; {len(matrix['more_failed'])} of them failed checks beside the named ones, which their EXPECTED allows"
+        if matrix.get("void_settings"):
+            done += f"; rows at {', '.join(matrix['void_settings'])} are left out, the reference is void there"
         if matrix["like_starter"]:
             done += f" (exactly the starter's results, check in the log that their firmware ran: {some(matrix['like_starter'])})"
         return (FAIL if bad else UNKNOWN if open_ else PASS), "; ".join([done, *bad, *open_])

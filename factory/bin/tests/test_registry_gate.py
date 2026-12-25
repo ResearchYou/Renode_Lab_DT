@@ -256,6 +256,14 @@ def test_a_level_with_a_reference_of_its_own(world) -> None:
         (7, "reference/firmware with reference/level1"), (50, "reference/firmware")]
 
 
+def test_a_reference_tree_per_level_and_none_of_the_whole_task(world) -> None:
+    entry = world({"reference/firmware/main.c": None, "firmware/m1.c": "", "reference/firmware-l1/m1.c": "\n".join(LINES[:7]),
+                   "reference/firmware-l2/m1.c": "\n".join(LINES[:9]), "levels/2/firmware/m1.c": "\n".join(LINES[:7])},
+                  images={1: "d2", 2: "d2-l2"})
+    assert [(s["typed"], s["reference"]) for s in entry["size"]] == [
+        (7, "reference/firmware-l1"), (2, "reference/firmware-l2")]
+
+
 def test_a_level_that_replaces_files_of_the_starter(world) -> None:
     entry = world({**STEPS, "levels/2/firmware/m1.c": steps(1)["m1.c"]})
     assert [(s["typed"], s["starter"]) for s in entry["size"]] == [
@@ -370,6 +378,27 @@ def test_a_host_suite_that_is_no_check_kills_nothing(world) -> None:
 ])
 def test_a_patch_the_host_compiler_does_not_see(body: str, only: bool) -> None:
     assert reg.arm_only("diff --git a/x.c b/x.c\n--- a/x.c\n+++ b/x.c\n@@ -1,2 +1,9 @@ int f(void)\n   before();\n" + body + "   after();\n") is only
+
+
+def test_a_guard_that_opens_outside_the_hunk(tmp_path: Path) -> None:
+    body = "".join(f"  step{n}();\n" for n in range(9))
+    write(tmp_path, {"src/x.c": "#if defined(__arm__)\nvoid f(void) {\n" + body + "}\n#else\nvoid f(void) {\n" + body + "}\n#endif\n"})
+    def patch(line: int) -> str:
+        return f"--- a/src/x.c\n+++ b/src/x.c\n@@ -{line},3 +{line},3 @@\n   step3();\n-  step4();\n+  step9();\n   step5();\n"
+    assert reg.arm_only(patch(6), [tmp_path]) is True
+    assert reg.arm_only(patch(18), [tmp_path]) is False
+    assert reg.arm_only(patch(6)) is False  # the hunk alone cannot tell
+    assert reg.arm_only(patch(6).replace("step3", "gone"), [tmp_path]) is False  # does not fit: back to the hunk
+
+
+def test_a_patch_is_applied_as_git_applies_it(tmp_path: Path) -> None:
+    lines = [f"line {n}" for n in range(40)]
+    write(tmp_path / "old", {"a.c": "\n".join(lines) + "\n"})
+    changed = ["new top", *lines[:5], "", *lines[7:30], "x", "--- y", *lines[30:]]
+    write(tmp_path / "new", {"a.c": "\n".join(changed) + "\n"})
+    diff = subprocess.run(["diff", "-u", "a.c", str(tmp_path / "new/a.c")], cwd=tmp_path / "old", capture_output=True, text=True).stdout
+    diff = "--- a/a.c\n+++ b/a.c\n" + diff.split("\n", 2)[2]
+    assert reg.patched_files(diff, tmp_path / "old") == [(lines, changed)]
 
 
 def test_a_folder_of_mutants_per_level(world) -> None:
@@ -666,6 +695,9 @@ def test_one_baseline_for_two_levels_needs_the_starter_run(world) -> None:
 def test_rows_without_a_level_hold_for_levels_with_the_same_reference(world) -> None:
     images = {1: "d2-l1", 2: "d2"}
     assert world(LEVELS, images=images)["mutants"]["covers"] == {"1": True, "2": True}
+    for key, both in (("checks_core", True), ("checks_level_2", False)):
+        entry = world({**LEVELS, "scenario.yaml": manifest(**{key: ["takeoff"]})}, images=images)
+        assert entry["mutants"]["covers"] == {"1": both, "2": True}
     own = {**LEVELS, "reference/level1/main.c": "int main(void) { return 1; }\n"}
     assert world(own, images=images)["mutants"]["covers"] == {"1": False, "2": True}
 
@@ -702,7 +734,7 @@ def test_labkit_sections_host_suite_and_notes() -> None:
 @pytest.mark.parametrize("line, verdict, cls, variant", [
     ("m: suite:native-tests KEEP_GOING=1", "host_only", "suite", None),
     ("m@s1: run:landing,takeoff SECTOR_INDEX=1 B=x", "killed", None, "s1"),
-    ("m: build:", "host_only", "build", None),
+    ("m: build:", "harness", "build", None),
     ("m: survives:", "survives", None, None),
 ])
 def test_ghosttag_rows(line: str, verdict: str, cls: str | None, variant: str | None) -> None:
@@ -814,6 +846,23 @@ def test_the_source_copy_beside_the_log_names_the_commit(world, change: dict, st
     assert (entry["on_disk"][0]["built_from"] == entry["commit"]) == (status == "PASS")
 
 
+def test_a_build_log_kept_as_txt_is_read(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        log = lab.build("gs", revision=head(tree), dirty=False) / "build.log"
+        log.rename(log.with_name("build1c.txt"))
+    assert items(world(disk=disk))["k"].status == "PASS"
+
+
+def test_a_record_without_a_commit_does_not_hide_the_source_copy(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:  # hc17: built from an archive, without --revision
+        write(lab.root / "b/src", GOOD)
+        os.utime(lab.root / "b/src", (1, 1))
+        lab.build("b")
+        line = {"command": "build", "ok": True, "image": "h/renode-lab/demo:d2", "digest": D1, "revision": "", "dirty": None}
+        write(lab.root / "_builds", {"demo-d2-20261225T000000Z.json": json.dumps(line)})
+    assert items(world(disk=disk))["k"].status == "PASS"
+
+
 def test_a_source_copy_newer_than_the_build_proves_nothing(world) -> None:
     def disk(lab: Lab, tree: Path) -> None:
         write(lab.root / "b/src", GOOD)
@@ -881,19 +930,119 @@ def test_the_pods_of_a_parallel_batch_are_one_matrix(world) -> None:
     assert "split_one at p21" in on_image(world, pods).evidence
 
 
+def test_a_pack_split_over_pods_and_batches_lacks_no_row(world) -> None:
+    """yk15 ran as three batches; `labkit.matrix compare` once read the rows of one as missing in the others."""
+    expected = "".join(f"{m}: always=landing sometimes=-\n" for m in ("a", "b", "c"))
+
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        lab.batch("big/mx", {"a@p0": ["landing"], "b@p1": ["landing"]}, pod="p1")
+        lab.batch("big/mx", {"a@p1": ["landing"], "b@p0": ["landing"]}, pod="p2")
+        lab.batch("big/rest", {"c@p0": ["landing"], "c@p1": ["landing"]})
+    found = world({"trusted/mutations/EXPECTED": expected}, disk=disk)["on_disk"][0]["matrix"]
+    assert {k: found[k] for k in ("judged", "not_run", "partial", "survivors", "differs")} == \
+        {"judged": 3, "not_run": [], "partial": [], "survivors": [], "differs": []}
+
+
 def test_a_variant_row_is_compared_at_its_setting_only(world) -> None:
     files = {"trusted/mutations/EXPECTED": "split_one@p0: run:landing SECTOR=1\n"}
     assert on_image(world, lambda lab: lab.batch("d2/mx2", {"split_one@p1": []}), files=files).status == "PASS"
 
 
-def test_a_refused_build_is_the_verdict_of_a_build_row(world) -> None:
-    files = {"trusted/mutations/EXPECTED": "split_one: build:\n"}
+def test_a_setting_with_a_void_reference_says_nothing(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:  # gt22: reference@count void, the mutant beside it red
+        lab.complete(head(tree))
+        lab.batch("d2/mx9", {"reference@s0": [], "a": ["landing"], "b": ["landing"], "a@count": ["takeoff"], "reference@count": []})
+        out = lab.root / "d2/mx9/output/batch"
+        table = (out / "table.tsv").read_text()
+        (out / "table.tsv").write_text(table.replace("reference@count\t0\tpass", "reference@count\t3\tvoid"))
+    entry = world({"trusted/mutations/EXPECTED": "a: always=landing sometimes=-\nb: always=landing sometimes=-\n"}, disk=disk)
+    fact = entry["on_disk"][0]["matrix"]
+    assert (fact["void_settings"], fact["differs"], fact["partial"], fact["judged"]) == (["count"], [], [], 2)
+    assert "rows at count are left out" in items(entry)["l"].evidence
 
-    def refused(lab: Lab) -> None:
-        for label in ("split_one@p0", "split_one@p9"):
-            write(lab.root / "d2/mx/output/batch" / label, {"results.json": result(["landing"], build={"ok": False})})
-    assert on_image(world, refused, files=files).status == "PASS"
-    assert "it was built" in on_image(world, files=files).evidence
+
+def test_a_suite_row_that_stopped_before_the_build_is_as_written(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        lab.batch("d2/mx9", {"ctor": ["takeoff"]})
+        path = lab.root / "d2/mx9/output/batch/ctor/results.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), "build": {"ok": False}}))
+    for kind, differs in (("suite", []), ("run", ["ctor: did not build at -"])):
+        fact = world({"trusted/mutations/EXPECTED": f"ctor: {kind}:takeoff\n"}, disk=disk)["on_disk"][0]["matrix"]
+        assert [d.split(" at ")[0] for d in fact["differs"]] == [d.split(" at ")[0] for d in differs]
+
+
+def test_ghosttags_rows_name_what_must_fail_and_own_their_setting(world) -> None:
+    """gt22, 25 December: 48 of 48 rows as written, and the gate said FAIL."""
+    expected = "a: run:landing\na@keep: survives: KEEP=1\nb: survives:\nb@keep: run:landing KEEP=1\n"
+
+    def found(**changed: list[str]) -> dict:
+        runs = {"a": ["landing", "takeoff"], "a@keep": [], "b": [], "b@keep": ["landing"], **{k.replace("_at_", "@"): v for k, v in changed.items()}}
+        return world({"trusted/mutations/EXPECTED": expected}, disk=lambda lab, tree: (
+            lab.complete(head(tree)), lab.batch("d2/mx9", runs)))["on_disk"][0]["matrix"]
+    fact = found()
+    assert {k: fact[k] for k in ("judged", "partial", "survivors", "differs", "more_failed")} == \
+        {"judged": 4, "partial": [], "survivors": [], "differs": [], "more_failed": ["a"]}
+    assert found(a=["takeoff"])["differs"] == ["a: passed: landing"]
+    assert found(b_at_keep=[])["survivors"] == ["b@keep at keep"]
+    assert found(b=["landing"])["differs"] == ["b: unexpected: landing"]  # a hole that closed is news too
+
+
+ERROR_PATCH = '--- a/main.c\n+++ b/main.c\n@@ -1 +1,4 @@\n+#if defined(__arm__)\n+#error "no such target"\n+#endif\n int main(void) { return 0; }\n'
+RED = {"checks": [{"id": "build", "passed": False}, *({"id": c, "passed": None, "not_run": True} for c in CHECKS)], "build": {"ok": False}}
+
+
+@pytest.mark.parametrize("line, doc, log, status, words", [
+    ("no_build: always=build sometimes=-", RED, 'main.c:2:2: error: #error "no such target"', "PASS", "quotes 'no such target'"),
+    ("no_build: build:", RED, 'main.c:2:2: error: #error "no such target"', "PASS", "quotes 'no such target'"),
+    ("no_build: always=build sometimes=-", RED, "main.c:9: error: expected ';'", "UNKNOWN", "quotes nothing that only this row"),
+    ("no_build: always=build sometimes=-", None, "", "UNKNOWN", "no judged run"),
+    ("no_build: always=build sometimes=-", {"checks": [{"id": "build", "passed": True}]}, "no such target", "FAIL", "passed at p0: build"),
+    ("no_build: build:", {"checks": [{"id": "build", "passed": True}]}, "no such target", "FAIL", "it was built"),
+    ("no_build: always=build,landing sometimes=-", RED, "", "PASS", "2 mutants in"),  # names a run check: a mutant like others
+    ("no_build: always=build sometimes=landing", RED, "", "FAIL", "no_build (sometimes)"),
+])
+def test_a_row_that_must_not_build(world, line: str, doc: dict | None, log: str, status: str, words: str) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        if doc:
+            lab.batch("d2/red", {"no_build@p0": ["build"]})
+            write(lab.root / "d2/red/output/batch/no_build@p0", {"results.json": json.dumps(doc), "log.txt": log})
+    entry = world({"scenario.yaml": manifest(checks=[*CHECKS, "build"]), "trusted/mutations/no_build.patch": ERROR_PATCH,
+                   "trusted/mutations/EXPECTED": GOOD["trusted/mutations/EXPECTED"] + line + "\n"}, disk=disk)
+    item = items(entry)["c"]
+    assert item.status == status and words in item.evidence, item.evidence
+    if entry["mutants"]["harness"]:
+        assert entry["mutants"]["mutants"] == entry["on_disk"][0]["matrix"]["expected"] == entry["on_disk"][0]["matrix"]["judged"] == 1
+
+
+def test_the_starters_own_error_proves_no_harness_row(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        lab.batch("d2/red", {"no_build@p0": ["build"], "starter@p0": ["landing"]})
+        for label in ("no_build@p0", "starter@p0"):
+            write(lab.root / "d2/red/output/batch" / label, {"results.json": json.dumps(RED), "log.txt": "no such target"})
+    entry = world({"scenario.yaml": manifest(checks=[*CHECKS, "build"]), "trusted/mutations/no_build.patch": ERROR_PATCH,
+                   "trusted/mutations/EXPECTED": GOOD["trusted/mutations/EXPECTED"] + "no_build: always=build sometimes=-\n"}, disk=disk)
+    assert items(entry)["c"].status == "UNKNOWN"
+
+
+def test_a_harness_row_whose_build_is_not_graded(world) -> None:
+    item = items(world({"scenario.yaml": manifest(checks_level_2=["build"]), "trusted/mutations/no_build.patch": ERROR_PATCH,
+                        "trusted/mutations/EXPECTED": GOOD["trusted/mutations/EXPECTED"] + "no_build: always=build sometimes=-\n"}))["c"]
+    assert item.status == "FAIL" and "build is no graded check" in item.evidence
+
+
+def test_the_reference_in_another_environment_needs_no_row(world) -> None:
+    def extra(failed: list[str] | None):
+        # The batch helper gives every row the tree `base`, so these rows run the reference.
+        return lambda lab: lab.batch("d2/mx2", {"reference@p0": [], "power_on@tenth": failed})
+    item = on_image(world, extra([]))
+    assert item.status == "PASS" and "the reference also passed as power_on" in item.evidence, item.evidence
+    assert "power_on" not in on_image(world, extra(None)).evidence  # planned, no verdict: nothing to say
+    failed = on_image(world, extra(["landing"]))
+    assert failed.status == "UNKNOWN" and "without a row in EXPECTED: power_on" in failed.evidence
 
 
 def test_rows_that_set_another_level_count_for_that_level(world) -> None:
@@ -918,3 +1067,17 @@ def test_a_level_without_an_image_is_still_a_level(world) -> None:
                                          ("starter_early_end@s3", ""), ("ref_plus_b1@p0", ""), ("reference_twin@p0", "")])
 def test_the_role_of_a_batch_row(label: str, role: str) -> None:
     assert lab_runs.role_of_row(label) == role
+
+
+@pytest.mark.parametrize("name, role", [("hc13/hc13-ref-l2-p0", "reference"), ("hc13/hc13-ref-plus-b1-l2-p0", ""), ("d2/starter-l1", "starter"),
+                                        ("gs02/start1a", "starter"), ("d2/restart2", ""), ("d2/start-band", "")])
+def test_the_role_of_a_single_run(name: str, role: str) -> None:
+    assert lab_runs.role_of(name) == role
+
+
+@pytest.mark.parametrize("second, status", [(["landing"], "PASS"), (["landing", "takeoff"], "FAIL")])
+def test_the_baseline_is_what_the_starter_passes_in_every_run(world, second: list[str], status: str) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))  # this starter passes `takeoff` alone
+        lab.run("d2/starter-p9", 1, second)
+    assert items(world(disk=disk))["f"].status == status
