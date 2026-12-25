@@ -102,14 +102,19 @@ def manifest_facts(tree: Path) -> dict[str, Any]:
 
 
 def reference_dir(tree: Path) -> Path | None:
-    """The reference tree that answers ``firmware/``: it shares file names with the starter."""
+    """The reference tree that answers ``firmware/``: it shares file names with the starter.
+
+    A tree of the whole task goes first; with one tree per level only (GridSync), the last level's."""
     starter = pace._files(tree / "firmware")
     if not (tree / "reference").is_dir():
         return None
-    candidates = sorted(p for p in (tree / "reference").iterdir() if p.is_dir() and not re.search(r"[-_]l\d$", p.name))
-    shared = [(len(starter & pace._files(p)), p.name == "firmware", p) for p in candidates]
+    own_level = re.compile(r"[-_]l(\d)$")
+    shared = [(len(starter & pace._files(p)), p) for p in sorted((tree / "reference").iterdir()) if p.is_dir()]
     shared = [entry for entry in shared if entry[0]]
-    return max(shared, key=lambda entry: (entry[1], entry[0]))[2] if shared else None
+    whole = [entry for entry in shared if not own_level.search(entry[1].name)]
+    if whole:
+        return max(whole, key=lambda entry: (entry[1].name == "firmware", entry[0], entry[1]))[1]
+    return max((p for _, p in shared), key=lambda p: own_level.search(p.name)[1], default=None)
 
 
 def given_files(tree: Path, level: str) -> dict[str, str]:

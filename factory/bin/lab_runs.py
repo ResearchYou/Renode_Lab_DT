@@ -25,13 +25,14 @@ RUNS_ROOT = Path.home() / "lab-runs"
 GRADED_CMD_RE = re.compile(r"(?:[A-Za-z_]\w*=[\w.,:+-]*\s+)*/workspace/scripts/entrypoint\.sh")
 ROLE_RES = {
     "reference": re.compile(r"(?:^|[-_/])(?:ref|reference)(?=\d|[-_/@]|$)"),
-    "starter": re.compile(r"(?:^|[-_/])starter(?=\d|[-_/@]|$)"),
+    "starter": re.compile(r"(?:^|[-_/])(?:starter(?=\d|[-_/@]|$)|start(?=\d))"),
 }
 # HALO's ref_plus_b1 is the reference with one fault put back: a mutant.
 MUTANT_RE = re.compile(r"(?:^|[-_/])(?:mut(?:ant)?s?(?=[-_/@]|$)|ref(?:erence)?[-_]plus(?=[-_/@]|$))")
 # `lab run` and `lab batch` write one level down, a parallel batch one level further.
 METRICS_GLOBS = ("*/metrics.json", "*/*/metrics.json", "*/*/*/metrics.json")
-BUILD_GLOBS = ("*build*.log", "*build*.out", "*build*.stdout", "*/*build*.log", "*/*build*.out", "_builds/*.json")
+BUILD_GLOBS = ("*build*.log", "*build*.out", "*build*.stdout", "*/*build*.log", "*/*build*.out",
+               "*/*build*.txt", "_builds/*.json")
 COMMITS_SEARCHED = 40
 # Never read, not even to hash them; `lab build` does not upload them either.
 SECRET_FILES = (".git-credentials", ".netrc")
@@ -234,6 +235,11 @@ def differing(a: dict[str, str], b: dict[str, str]) -> list[str]:
     return sorted(name for name in a.keys() | b.keys() if a.get(name) != b.get(name))
 
 
+def source_copy(build: Build) -> Path | None:
+    """The sources somebody unpacked beside the build log."""
+    return next((c for c in (build.log.parent / f"src-{build.image[0]}", build.log.parent / "src") if c.is_dir()), None)
+
+
 def built_sources(build: Build, worktree: Path) -> tuple[dict[str, str] | None, str, str]:
     """(files the image was built from, their commit, how that is known).
 
@@ -250,7 +256,7 @@ def built_sources(build: Build, worktree: Path) -> tuple[dict[str, str] | None, 
             return commit_files(worktree, commit), commit, how
         except subprocess.CalledProcessError:
             return None, "", f"recorded commit {build.revision[:12]} is not in the worktree's repository"
-    copy = next((c for c in (build.log.parent / f"src-{build.image[0]}", build.log.parent / "src") if c.is_dir()), None)
+    copy = source_copy(build)
     if copy is None:
         return None, "", "lab build recorded no commit and no source copy lies beside its log"
     if copy.stat().st_mtime > build.created:
@@ -311,14 +317,18 @@ def reaches_image(path: str, dockerfile: str, ignore: str) -> bool:
 # ---------------------------------------------------------------- what one image has on disk
 
 def newest_build(tag_image: tuple[str, str], builds: list[Build], runs: list[Run]) -> tuple[str, Build | None]:
-    """(digest, build) of the last push of a tag, as far as this disk knows."""
+    """(digest, build) of the last push of a tag, as far as this disk knows.
+
+    One build may be on disk twice, in ``_builds/`` and in the caller's log: the record that says more
+    about the sources is taken."""
     known = [b for b in builds if b.image == tag_image]
     last = max(known, key=lambda b: b.created, default=None)
     later = [r for r in runs if r.digest and r.digest not in {b.digest for b in known}
              and (last is None or r.created > last.created)]
     if later:
         return max(later, key=lambda r: r.created).digest, None
-    return (last.digest, last) if last else ("", None)
+    same = [b for b in known if last and b.digest == last.digest]
+    return (last.digest, max(same, key=lambda b: (bool(b.revision), source_copy(b) is not None, b.created))) if last else ("", None)
 
 
 def role_facts(runs: list[Run], role: str) -> dict[str, Any]:

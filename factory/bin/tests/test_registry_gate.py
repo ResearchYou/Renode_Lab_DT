@@ -256,6 +256,14 @@ def test_a_level_with_a_reference_of_its_own(world) -> None:
         (7, "reference/firmware with reference/level1"), (50, "reference/firmware")]
 
 
+def test_a_reference_tree_per_level_and_none_of_the_whole_task(world) -> None:
+    entry = world({"reference/firmware/main.c": None, "firmware/m1.c": "", "reference/firmware-l1/m1.c": "\n".join(LINES[:7]),
+                   "reference/firmware-l2/m1.c": "\n".join(LINES[:9]), "levels/2/firmware/m1.c": "\n".join(LINES[:7])},
+                  images={1: "d2", 2: "d2-l2"})
+    assert [(s["typed"], s["reference"]) for s in entry["size"]] == [
+        (7, "reference/firmware-l1"), (2, "reference/firmware-l2")]
+
+
 def test_a_level_that_replaces_files_of_the_starter(world) -> None:
     entry = world({**STEPS, "levels/2/firmware/m1.c": steps(1)["m1.c"]})
     assert [(s["typed"], s["starter"]) for s in entry["size"]] == [
@@ -838,6 +846,23 @@ def test_the_source_copy_beside_the_log_names_the_commit(world, change: dict, st
     assert (entry["on_disk"][0]["built_from"] == entry["commit"]) == (status == "PASS")
 
 
+def test_a_build_log_kept_as_txt_is_read(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        log = lab.build("gs", revision=head(tree), dirty=False) / "build.log"
+        log.rename(log.with_name("build1c.txt"))
+    assert items(world(disk=disk))["k"].status == "PASS"
+
+
+def test_a_record_without_a_commit_does_not_hide_the_source_copy(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:  # hc17: built from an archive, without --revision
+        write(lab.root / "b/src", GOOD)
+        os.utime(lab.root / "b/src", (1, 1))
+        lab.build("b")
+        line = {"command": "build", "ok": True, "image": "h/renode-lab/demo:d2", "digest": D1, "revision": "", "dirty": None}
+        write(lab.root / "_builds", {"demo-d2-20261225T000000Z.json": json.dumps(line)})
+    assert items(world(disk=disk))["k"].status == "PASS"
+
+
 def test_a_source_copy_newer_than_the_build_proves_nothing(world) -> None:
     def disk(lab: Lab, tree: Path) -> None:
         write(lab.root / "b/src", GOOD)
@@ -1004,7 +1029,8 @@ def test_the_role_of_a_batch_row(label: str, role: str) -> None:
     assert lab_runs.role_of_row(label) == role
 
 
-@pytest.mark.parametrize("name, role", [("hc13/hc13-ref-l2-p0", "reference"), ("hc13/hc13-ref-plus-b1-l2-p0", ""), ("d2/starter-l1", "starter")])
+@pytest.mark.parametrize("name, role", [("hc13/hc13-ref-l2-p0", "reference"), ("hc13/hc13-ref-plus-b1-l2-p0", ""), ("d2/starter-l1", "starter"),
+                                        ("gs02/start1a", "starter"), ("d2/restart2", ""), ("d2/start-band", "")])
 def test_the_role_of_a_single_run(name: str, role: str) -> None:
     assert lab_runs.role_of(name) == role
 
