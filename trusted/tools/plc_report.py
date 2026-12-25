@@ -737,7 +737,9 @@ CHLORINE_LOW_X100 = 50
 CHLORINE_HIGH_X100 = 100
 CHLORINE_HARD_HIGH_X100 = 150
 CHLORINE_HARD_LOW_X100 = 20
-CHLORINE_LOW_FOR_S = 2.0
+# The over-report of F7 makes the PI stop dosing; the fail-safe dose of F2 ends the low run. A PLC that
+# takes the whole second it has for that dose (10.0 s) is at 2.0 s, so the limit is above it.
+CHLORINE_LOW_FOR_S = 2.5
 CHLORINE_OK_PCT = 82.0
 CHLORINE_FROM_S = 8.0
 # The PI must settle on the 0.80 mg/L target, not merely stay inside the 0.50..1.00 band:
@@ -1036,7 +1038,7 @@ def check_level_band(logs: Logs, states: list[State]) -> str:
 
 def check_chlorine_band(logs: Logs, states: list[State]) -> str:
     """True clearwell residual (clt): 0.50..1.00 mg/L for >= 82% of t >= 8 s; never > 1.50;
-    never < 0.20 for > 2 s; and over the settled 21.0..24.5 s window every sample stays within
+    never < 0.20 for > 2.5 s; and over the settled 21.0..24.5 s window every sample stays within
     +-0.02 mg/L of 0.80."""
     def true_cl(s: State) -> int:
         return s.fields.get("clt", s.fields.get("cl", 0))

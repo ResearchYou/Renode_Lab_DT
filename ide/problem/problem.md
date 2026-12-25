@@ -94,7 +94,8 @@ run after them by `firmware/tests/run.sh`) fail on the four stubs and name each 
 timeouts and statistics, online/offline tracking) are done. `sched.c` runs the poll table:
 units 3 and 4 every 200 ms, unit 1 every 500 ms, unit 2 every 1 s, the HMI block write every
 1 s and again within 200 ms of an alarm change. A unit is offline when a request and its two
-retries went unanswered; it is then probed once a second and is online again at its first answer.
+retries went unanswered; it is then probed at least once a second and is online again at its first
+answer.
 `actions.c` turns replies into a control view, mirrors the values the PLC believes to the HMI,
 pushes changed actuator values to the bus and keeps the safe boot values: pump 60 % (running),
 dose 180 mL/h, valve open. The four functions in `firmware/src/control.c` are stubs that write
@@ -263,7 +264,7 @@ Yours:
 - `pump-overtemp`: from 1.0 s after the fault code appears the pump is off (F6).
 - `pump-cycling`: at most 6 pump starts, and the motor never overheats.
 - `chlorine-band`: the true chlorine (`clt`) is in 0.50..1.00 mg/L for at least 82 % of the time
-  after 8 s, never above 1.50, never below 0.20 for more than 2 s; from 21.0 to 24.5 s every sample
+  after 8 s, never above 1.50, never below 0.20 for more than 2.5 s; from 21.0 to 24.5 s every sample
   is within 0.02 mg/L of 0.80.
 - `dose-response`: within 10 s after 16 s the pump's dose (`ds`) reaches 16 mL/h more than just
   before (F14, F9). `Kp` and `Ki` as given make it 23 or more.
@@ -303,7 +304,7 @@ Given:
   50 ms for the exchange), and 0.6 s more while a faulty unit holds the bus. Values of a device that
   is silent or reports a scripted invalid value are not compared.
 - `frame-gap`: the PLC causes no SPLIT frame.
-- `poll-period`: units 3 and 4 are read every 200 ms (median within 10 %, p95 at most 260 ms),
+- `poll-period`: units 3 and 4 are read every 200 ms (median within 10 %, p95 at most 60 ms late),
   not counting F2, F10 and the 0.4 s after a corrupted (F1) or busy (F3) answer.
 - `response-timeout`: during F2 the retries are 50..200 ms apart and the probes at most 1.2 s.
 - `corrupt-frame-rejected`: 65000 never reaches a register or the mirror; unit 1 is asked again

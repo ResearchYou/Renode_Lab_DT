@@ -12,8 +12,8 @@
 #include <stdint.h>
 
 #define SCHED_PROBE_US 1000000u
-#define SCHED_PROBE_INTERVAL_US 1000000u /* an offline unit is probed at least once a second */
-#define SCHED_ALARM_DUE_US 200000u
+#define SCHED_PROBE_INTERVAL_US 850000u /* at least once a second, queued exchanges included */
+#define SCHED_ALARM_DUE_US 50000u /* problem.md allows 200 ms */
 
 void sched_init(void);
 
