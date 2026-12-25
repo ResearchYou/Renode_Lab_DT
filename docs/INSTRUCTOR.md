@@ -50,8 +50,8 @@ takes the timers, the RTC and the watchdog off the bus.
 Open: **the accelerometer's own clock.** `QnAccel`'s sample timer runs on the machine's true time, so
 counting its interrupts gives a drift-free 100 Hz, and sample k is taken 15 ms away from the
 statement's local-time formula at S2 after 37 s (the draw rule accounts for it).
-[accel-clock.patch](accel-clock.patch) is the change, **untested in Renode**; the reasoning is at its
-top.
+An untested patch for it was taken out of the tree on 25 December (it is in the history, 5c7395e, and applies no more).
+The change: `QnAccel` divides its period by 1 + ppm / 1e6, and draw, sweep and simulation resample alike.
 
 ## Limits and margins
 
@@ -100,9 +100,9 @@ What was flagged and what was done:
 | `health-window-4s` | F10: a lid closes more than 4 s and less than 5 s before a HEARTBEAT |
 | `confirm-95` (level 2) | the knock has 2 to 3 Hz and holds the ratio for 97 to 105 samples |
 | `corner-0.3` (level 2) | a draw needs a station where this corner is off by more than 1.6 |
-| `trigger-4.4` | not possible: a P crosses 4.0 and 4.4 within a few samples. Host suite only; `trigger-6.0` fails every run |
-| `group-delay-24` | not possible: 10 ms, and a pick has 25 ms to spare. Host suite only; `group-delay-19` fails every run |
-| `compare-from-500` | not possible: the 1 g step at power-on keeps the ratio down until sample 1100. Host suite only; `compare-from-0` fails every run |
+| `trigger-4.4` | not offered: a P crosses 4.4 by 10 ms (median) to 70 ms after 4.0, and 2 of 20 draws leave the 100 ms. Host suite only; `trigger-6.0` fails every run |
+| `group-delay-24` | not possible: 10 ms, and a pick has 25 ms to spare, so 22 is the nearest value any draw could refuse. Host suite only; `group-delay-19` fails every run |
+| `compare-from-500` | not offered: the 1 g step at power-on keeps the ratio down until sample 1100. Host suite only; `compare-from-0` fails every run. A blow of 300 mg or more for 0.5 s at 6 s would show it and leave the reference alone (calculated, for the next tag) |
 
 `trigger-4.4` fails `pick-accuracy` as well at some seeds (seed 2, not 1, 6, 7 or 8), so its matrix settings are
 seeds 1 and 7. Other numbers only the host suite can judge: 50 or 51 samples (the longest noise excursion of a run
