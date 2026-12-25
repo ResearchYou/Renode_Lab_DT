@@ -59,6 +59,8 @@ checks:
   - soc-accuracy
   - balancing
 # Checks the untouched starter of each level passes.
+# what two runs with the same seed must leave byte for byte, below output/: the consoles of the CMUs and the PDU, in virtual time
+evidence_files: ["logs/n[1-5].log"]
 baseline:
   1: [run-completes, chain-crc, auto-address, measure-rate, snapshot-sync, limits-rate, precharge, chain-utilization, undervoltage, balancing]
   2: [run-completes, chain-crc, undervoltage]
