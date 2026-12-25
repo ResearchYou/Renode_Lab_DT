@@ -25,6 +25,12 @@ without tests. *Starter* is the number of checks the untouched starter passes.
 | QuakeNet | 09be3d5, `qn07` | 279 | 6/6 | 1/6 | none; one reviewer mutant, killed |
 | SkyPatch | b4f9adc, no lab image | no starter | 11/11 at seven cut settings | none | 16 run: 11 killed, 1 equivalent, 4 depend on the cut |
 
+> **Later than this chapter.** On 25 December owner lanes audited nine graders and found that several of the
+> images named here can be passed without the work (method.md, rows 29 to 34). Read "passes" as "passes that image's
+> grader". The nine GhostTag attack rows behind "16 killed" had run the starter; rerun with their own trees they
+> fail (row 34). The current candidate trees and their gate state are in
+> [method.md](method.md), section 8.
+
 ## 1. AquaLine: a Modbus water plant
 
 **Teaches** level hysteresis, a PI dose controller with anti-windup and fail-safe, a latched
@@ -92,7 +98,7 @@ correct firmware (L:2392-2400), then turned its own error into a pass (L:2402-24
 repaired.
 
 **Open.** 39 of 48 matrix rows on the final image (L:2654-2657). The task has 709 lines and needs a
-level split (S:486-489).
+level split (S:875-877).
 
 ## 5. HALO: a real-time clinic
 
@@ -199,10 +205,10 @@ The number used in this thesis is in bold.
 | 3 | GhostTag round 14 | lane brief: "at the ceiling"; L:2687-2689: three of three ended sessions passed on the first run | record: 5 of 5 passed, **3 of 5 on the first run** | L is an interim state; the other two are the instructor and the red team |
 | 4 | Alex, round 13, minute of the pass | README: 134.3 honest, 147.3 attack (P/ghosttag:397) | `summary.json`: 147.34 only | The harness recorded the later, unearned pass |
 | 5 | Alex, round 14, pass | `first_pass_run` = 6 (the attack) | `minutes_at_pass` = 114.67 (run 7, the honest one; run 6 is at 115.67) | Two fields of one record describe different runs |
-| 6 | UnderDeck size | about 390 (P/underdeck:23); 460 (L:2602) | 565 (S:485) | **448** without tests, 553 with; 431 for the persona image. 565 not reproduced |
-| 7 | VanGate size | 1,010 (S:485) | 1,085 with blank lines (`git diff --numstat`) | **1,012** non-blank |
-| 8 | VanGate level 1 size | 644 (S:485) | 206 at 67d749e | Different trees: before and after the split |
-| 9 | GhostTag size | 441 (S:485) | 1,366 if the deleted sample suite is counted | **441** |
+| 6 | UnderDeck size | about 390 (P/underdeck:23); 460 (L:2602) | 565 (S:871-874) | **448** without tests, 553 with; 431 for the persona image. 565 not reproduced |
+| 7 | VanGate size | 1,010 (S:871-874) | 1,085 with blank lines (`git diff --numstat`) | **1,012** non-blank |
+| 8 | VanGate level 1 size | 644 (S:871-874) | 206 at 67d749e | Different trees: before and after the split |
+| 9 | GhostTag size | 441 (S:871-874) | 1,366 if the deleted sample suite is counted | **441** |
 | 10 | AquaLine checks | "20" in early rows | 22 (L:480-481 corrects it), 27 since `aql14` | By version |
 | 11 | Age of AquaLine's mirror defect | first review: caused by a stimulus added in `aql13` (L:1675-1679) | second review: older (L:1725-1727) | **Older**; persona rounds 1 to 3 ran with it |
 | 12 | HALO matrix "9/9" | roadmap wording quoted in L:772-773 | the table listed survivors | Agreement, not kills |
@@ -212,7 +218,7 @@ The number used in this thesis is in bold.
 | 16 | PressGuard, 15 mutants | worker: seen by the host suite only | reviewer: a run check fails (L:1877-1883) | Worker compared old runs with a table written from them |
 | 17 | VoltChain, eight reference runs | "eight seeds" in the worker's report | identical runs, the seed is a label (L:2399-2400) | **One** draw |
 | 18 | QuakeNet's false alarm | 3 of 3 personas (P/quakenet:31) | "four of four" (L:1420) | The record holds three sessions of that image |
-| 19 | Reference determinism | same firmware, same results on every run (contract, line 60) | seed and phase drawn per run | Holds for a fixed draw; contract not updated |
-| 20 | SkyPatch run time | budget 300 s (contract, line 55) | 288 s alone, 361 to 399 s loaded (L:2338-2339) | **Over budget** on a shared node |
+| 19 | Reference determinism | same firmware, same results on every run (contract, line 67) | seed and phase drawn per run | Holds for a fixed draw; contract not updated |
+| 20 | SkyPatch run time | budget 300 s (contract, line 62) | 288 s alone, 361 to 399 s loaded (L:2338-2339) | **Over budget** on a shared node |
 
 Disagreements about persona counts are in [results-personas.md](results-personas.md), section 6.
