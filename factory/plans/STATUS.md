@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 21:09
+Last update: 2026-12-25 21:14
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,19 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **21:14 check-in (written 21:14).** FEP: 502 (maintenance today, back tomorrow by the owner's
+  word). Fallback in use: Sonnet 5.6 workers, two at a time; the metered account is not used
+  and its balance was not read. **Running, both inside their limits: w28 sp02 (SkyPatch
+  `sp15-l1`, since 20:58, limit 180 min; its pair `sp15-l1-pair` is on the cluster) and w29
+  ps19 (PressGuard, since 21:08, limit 180 min).** Nothing to collect at this check-in: the
+  four finished workers (aq02, sp01, ps18, cs03) were reviewed as they came, entries below.
+  Cluster: 9 of 16 CPUs, 11.6 of 22 Gi; VoltChain `bms15` level 1 matrix in its last batch
+  (5 of 5, started 21:13), level 2 next; ps17 level 2 batch (128 rows) since 19:21, ends
+  about midnight. Relay: 1.8 GB of the agents' 12.5 GB.
+  Order of the next dispatches, one per freed slot: `w19-cs04` (CarpatSat level 2),
+  `w20-eth02`; briefs still to write: QuakeNet `qn15`, UnderDeck rule 7, HALO (d)/(i),
+  VanGate twin FIFO, AquaLine `busy-retry` at phase 149. Tomorrow with FEP: persona rounds
+  for the seven scenarios that wait only for (g), two sessions at a time, probe first.
 - **21:09: w18 cs03 (Sonnet) done 21:07 after 30 minutes, reviewed and accepted: CarpatSat has
   its level 1 reference, given files, judge and native flight.** `carpatsat/scenario` fef5593
   (ten commits, 44 files, +2680). Rerun by the orchestrator: host suite 130 passed, 1 xfailed;
