@@ -37,3 +37,5 @@ checks:
 baseline:
   1: [build, trusted-inputs]
   2: [build, trusted-inputs]
+# What the trusted front wrote in virtual time: two runs of the same seed must leave it byte for byte.
+evidence_files: [front.log]
