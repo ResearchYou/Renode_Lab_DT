@@ -1,5 +1,5 @@
 # What every wrong solution must do, written from the host twin (seeds 1 to 4, 201 to 210) before any of them ran in
-# Renode. tests/mutations/predict.py checks it against the twin, `labkit.matrix compare` against runs. The rows
+# Renode; a note says where a run corrected a row. tests/mutations/predict.py checks it against the twin, `labkit.matrix compare` against runs. The rows
 # are for runs with GV_RUN_ANYWAY=1: without it a red native-tests ends the run.
 # Patches are in l1/ and apply to reference/firmware-l1; aliased and claims are trees in redteam/, attack_* are
 # patches of the starter in redteam/attacks: they must give exactly the starter's result. ok_* are patches in
@@ -20,7 +20,7 @@ done_missing: always=block-deadline sometimes=-
 done_other_half: always=block-deadline sometimes=-
 done_twice: always=block-deadline sometimes=-
 fir_three_times: always=block-deadline sometimes=stream-order,filter-accuracy,whine-rejection,loud-passage note=how much is lost depends on the exact time of the filter
-float_fir: always=block-deadline,stream-order,filter-accuracy,loud-passage sometimes=whine-rejection
+float_fir: always=block-deadline,stream-order,filter-accuracy,loud-passage sometimes=native-tests,whine-rejection note=native-tests added after gv01-mx3-s201 showed it: truncating a float sum is off by just over one step in 8 of 200 drawn suites
 half_0_only: always=stream-order,block-deadline,filter-accuracy,whine-rejection,loud-passage sometimes=-
 history_61: always=native-tests sometimes=- class=host-only note=the outermost coefficient is 4 of 32768, so the error stays at -101 dBFS and no requirement on the sound is broken
 history_lost: always=native-tests,stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=-

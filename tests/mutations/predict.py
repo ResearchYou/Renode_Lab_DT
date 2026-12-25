@@ -56,10 +56,10 @@ def one(name: str, seeds: list[int]) -> int:
     with tempfile.TemporaryDirectory(dir=os.environ.get("TWIN_TMP")) as tmp:
         work = Path(tmp)
         tree = patched(STANDS_FOR.get(name, name), work)
-        host = ["native-tests"] if local_suite.failures(tree) else []
         (work / "so").mkdir()
         so = host_twin.build(tree, work / "so")
         for seed in seeds:
+            host = ["native-tests"] if local_suite.failures(tree, seed) else []     # drawn per run, as in the grader
             findings = host_twin.verdict(so, seed, work, fir_us=FIR_US.get(name, host_twin.FIR_US))
             print("SEED", seed, ",".join(host + [f.id for f in findings if not f.ok]), flush=True)
     return 0
