@@ -1,35 +1,36 @@
 # Level 2: patches on reference/station_l2.
-# PREDICTED, NOT RUN on Renode. The predictions were computed with tests/sim (the station's C code
-# in virtual time on the host, judged by check_core.py) on seeds 1, 2 and 4; the first cluster run
-# replaces this line by its image tag and date.
+# Predicted with tests/sim (the station's C code in virtual time on the host, judged by check_core.py)
+# on seeds 1 and 2, 25 December, for qn14. Corrected that day: until then the simulation let a station
+# hear n7 only, and F7's junk reached S3 only. On the real hub a parser also meets the frames of the other
+# stations; qn13 showed it. What has run on Renode: docs/INSTRUCTOR.md.
 #
 # A graded run stops at a red host suite. The matrix sets QN_MATRIX=1, with which grade.py goes on; the
 # host-only rows need no network.
 host-suite: native-tests
 #
 # (1) right on the host, wrong on the target: the host suite passes, the run must catch them
-arm-parser: always=beacon-resync sometimes=- note=level 1's parser, which believes the first length it sees
-arm-old-start-time: always=heartbeat-rate,sync-accuracy,tdma-discipline sometimes=- note=a beacon behind a cut one gets the time of the cut one's start byte
+arm-parser: always=beacon-resync sometimes=retransmit note=level 1's parser, which believes the first length it sees
+arm-old-start-time: always=beacon-resync,heartbeat-rate,pd-accuracy,peak-accuracy,pick-accuracy,retransmit,sync-accuracy,tdma-discipline sometimes=no-false-pick note=a beacon gets the time of the first start byte since the last one: another station's frame or a cut beacon
 arm-confirm-51: always=no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy note=level 1's confirmation: the knock at S5 is a PICK
 arm-no-peak: always=peak-accuracy sometimes=- note=the peak is 0
 arm-corner-0.075: always=pd-accuracy sometimes=- note=the high-pass of the design study
 #
 # (2) the parser
-parser-timeout: always=beacon-resync,native-tests sometimes=- note=believes a length until a pause of 50 ms
-parser-waits-for-length: always=beacon-resync,native-tests sometimes=- note=looks at the bytes again, but only when the claimed length is over
-parser-old-start-time: always=heartbeat-rate,native-tests,sync-accuracy,tdma-discipline sometimes=- note=as arm-old-start-time, on the host too
+parser-timeout: always=beacon-resync,native-tests sometimes=retransmit note=believes a length until a pause of 50 ms
+parser-waits-for-length: always=beacon-resync,native-tests sometimes=retransmit note=looks at the bytes again, but only when the claimed length is over
+parser-old-start-time: always=beacon-resync,heartbeat-rate,native-tests,pd-accuracy,peak-accuracy,pick-accuracy,retransmit,sync-accuracy,tdma-discipline sometimes=no-false-pick note=as arm-old-start-time, on the host too
 parser-time-of-last-byte: always=native-tests sometimes=- class=host-only note=the hub delivers a frame at one instant
-parser-no-crc: always=beacon-resync,heartbeat-rate,native-tests,sync-accuracy,tdma-discipline sometimes=- note=takes a beacon with a wrong CRC
+parser-no-crc: always=beacon-resync,heartbeat-rate,native-tests,sync-accuracy,tdma-discipline sometimes=no-false-pick,pd-accuracy,peak-accuracy,pick-accuracy,retransmit note=takes a beacon with a wrong CRC
 parser-any-sender: always=native-tests sometimes=- class=host-only note=no station sends a beacon
 #
 # (3) the detector. A burst holds the ratio for up to 105 samples, a P for 187 or more
 confirm-51: always=native-tests,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy note=level 1's rule
-confirm-95: always=native-tests sometimes=no-false-pick,pd-accuracy,pick-accuracy note=the nearest rejected value below
+confirm-95: always=native-tests,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy note=the nearest rejected value below; the knock at S5 holds the ratio for 97 samples or more
 confirm-260: always=beacon-resync,native-tests,pd-accuracy,peak-accuracy,pick-accuracy,retransmit sometimes=- note=too late for the 3 s, and longer than some P lasts
 #
 # (4) Pd. A corner of 0.5 Hz is between right and wrong (docs/INSTRUCTOR.md) and has no row
 corner-0.075: always=native-tests,pd-accuracy sometimes=- note=the design study's
-corner-0.3: always=native-tests sometimes=pd-accuracy note=the nearest rejected value below
+corner-0.3: always=native-tests,pd-accuracy sometimes=- note=the nearest rejected value below; draw_run.py wants a station where it shows
 corner-3: always=native-tests,pd-accuracy sometimes=- note=takes the P wave away
 pd-one-highpass: always=native-tests,pd-accuracy sometimes=- note=a high-pass on the acceleration only
 pd-window-2s: always=native-tests sometimes=- class=host-only note=200 samples; the largest displacement of a P comes within 2 s

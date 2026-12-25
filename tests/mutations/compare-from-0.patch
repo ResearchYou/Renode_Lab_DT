@@ -1,0 +1,11 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -79,7 +79,7 @@
+     d->lta_head = (d->lta_head + 1u) % QN_LTA_SAMPLES;
+     d->n++;
+ 
+-    if (d->n < QN_LTA_SAMPLES) {
++    if (d->n < 1u) {
+         return false;
+     }
+     sta = d->sta_sum / (double)QN_STA_SAMPLES;

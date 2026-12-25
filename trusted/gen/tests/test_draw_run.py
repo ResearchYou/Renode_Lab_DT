@@ -18,7 +18,7 @@ import quake_gen as qg  # noqa: E402
 import replay  # noqa: E402
 import resd  # noqa: E402
 
-SEEDS = (2, 3, 5)
+SEEDS = (2, 7, 8)
 
 
 @pytest.fixture(scope="module")
