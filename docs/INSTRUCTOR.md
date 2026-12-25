@@ -149,7 +149,7 @@ at 10.014 to 10.015 s of 10.1 s in the twelve runs of `hc15rv-b3red`, whatever t
 | What happened | Result |
 |---|---|
 | Renode reached its end marker and the BC logged `end` | the checks are judged |
-| the BC booted and did not log `end`, or Renode used up its processor budget or its memory (1100 MiB) | `run-completes` fails, nothing else is judged, exit 1 |
+| the BC booted and did not log `end`, or Renode used up its processor budget its memory (1100 MiB) or its output (64 MiB) | `run-completes` fails, nothing else is judged, exit 1 |
 | Renode crashed, hit the wall clock limit (1200 s) or did not reach the marker; the BC logged no `plan` | void |
 | the BC does not build, `drops` is missing or not 0, SYNC lines are missing, the validator crashes | void |
 
@@ -178,6 +178,12 @@ controller was the same byte for byte each time.
 The limit is 1.4 times the highest peak of 38 rows on hc18 and hc19 (746 MiB; the reference 690). It has to
 be below the container's memory, or the kernel ends the pod and every result is lost: give a run 1400 MiB
 and one processor. `bus_flood` ends at the processor budget and stays under 800 MiB.
+
+**Output limit: 64 MiB** for Renode's log and the two consoles together; a normal run writes less than 1.
+`log_flood` writes to a register USART3 does not have, and Renode logs a warning per write. On hc20 such a
+loop took the container over its memory and no result came back (`hc20-exp-mem3`). It is a red-team row:
+its run must fail `run-completes` and leave a report. What made `bus_flood` reach 4 GiB on hc16 was Renode's
+console, which grew by some 10 MiB a second, not the flood.
 
 ## 6. Size and a harder level
 
