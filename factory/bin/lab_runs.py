@@ -313,20 +313,23 @@ def role_facts(runs: list[Run], role: str) -> dict[str, Any]:
 
 
 def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str,
-                   wanted: Callable[[str | None], bool] = lambda row_level: True) -> dict[str, dict[str, matrix.Outcome]]:
+                   wanted: Callable[[str | None], bool] = lambda row_level: True,
+                   saved: dict[tuple[str, str], Path] | None = None) -> dict[str, dict[str, matrix.Outcome]]:
     """{mutant: {setting: outcome}} over all batches of a build; a later judged row replaces an earlier one.
 
     Every row of a batch is in it, also those a stopped pod never returned. ``wanted`` chooses rows by
-    the level they set.
+    the level they set. ``saved`` receives {(mutant, setting): directory with the row's log.txt}.
     """
     found: dict[str, dict[str, matrix.Outcome]] = {}
 
-    def note(label: str, outcome: matrix.Outcome) -> None:
+    def note(label: str, outcome: matrix.Outcome, home: Path | None = None) -> None:
         match = re.fullmatch(matrix.DEFAULT_LABEL, label)
         if match:
             settings, setting = found.setdefault(match["mutant"], {}), match["setting"] or ""
             if setting not in settings or not outcome.unjudged:
                 settings[setting] = outcome
+                if saved is not None and home:
+                    saved[match["mutant"], setting] = home
 
     for run_dir, doc in sorted(metrics, key=lambda m: float(m[1].get("job_created") or 0)):
         if ".lab-batch/" not in str(doc.get("cmd")) or digest_of(doc.get("image_id")) not in ("", digest):
@@ -338,19 +341,59 @@ def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str,
         if doc.get("status") == "completed" and digest_of(doc.get("image_id")):
             for row in table_rows(run_dir / "output/batch/table.tsv"):
                 if len(row) > 2 and wanted(planned.get(row[0])):
-                    note(row[0], matrix.read_outcome(run_dir / "output/batch" / row[0] / "results.json", row[2]))
+                    note(row[0], matrix.read_outcome(run_dir / "output/batch" / row[0] / "results.json", row[2]),
+                         run_dir / "output/batch" / row[0])
     return found
 
 
+def harness_facts(row: dict[str, Any], outcomes: dict[str, dict[str, matrix.Outcome]], host: frozenset[str],
+                  saved: dict[tuple[str, str], Path]) -> dict[str, Any]:
+    """Whether the runs show what a row that must not build claims.
+
+    ``shown``: red at every judged setting, for the build alone, and every log quotes something only
+    this row's sources have (a control row's log must not have it). That is the proof that the build
+    was tried on them: a pack that ran the image's starter instead is red or green for other reasons.
+    """
+    def words(name: str, setting: str) -> str:
+        home = saved.get((name, setting))
+        files = [home / part for part in ("log.txt", "results.json")] if home else []
+        return "\n".join(f.read_text(encoding="utf-8", errors="replace") for f in files if f.is_file())
+
+    label = row["name"] + (f"@{row['variant']}" if row.get("variant") else "")
+    judged = {s: o for s, o in outcomes.get(row["name"], {}).items()
+              if not o.unjudged and (not row.get("variant") or s == row["variant"])}
+    fact = {"name": label, "level": row["level"], "status": "not_run", "why": "no judged run on this build"}
+    if not judged:
+        return fact
+    if row["class"] == "build":  # the row names no check: GhostTag has none for the build
+        wrong = ["it was built"] if any(o.built for o in judged.values()) else []
+    else:
+        wrong = list(matrix.classify(label, matrix.Expectation(frozenset(row["always"]), frozenset()), judged,
+                                     sorted(judged), host).problems)
+    if wrong:
+        return {**fact, "status": "wrong", "why": "; ".join(wrong)}
+    control = "\n".join(words(name, s) for name, s in saved if name in (matrix.REFERENCE, matrix.STARTER))
+    marks = [mark for mark in row.get("marks") or [] if mark not in control]
+    quoted = [next((mark for mark in marks if mark in words(row["name"], s)), None) for s in judged]
+    if None in quoted:
+        return {**fact, "status": "not_own", "why": "the log quotes nothing that only this row's sources have"}
+    return {**fact, "status": "shown", "why": f"the build log quotes {quoted[0]!r}"}
+
+
 def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
-                 outcomes: dict[str, dict[str, matrix.Outcome]]) -> dict[str, Any]:
+                 outcomes: dict[str, dict[str, matrix.Outcome]],
+                 saved: dict[tuple[str, str], Path] | None = None) -> dict[str, Any]:
     """EXPECTED rows against the judged rows of a build, by the rules of ``labkit.matrix``.
 
     ``survivors``: EXPECTED names failing checks and the run passed. ``differs``: it failed, but
     not as EXPECTED says. A row without a verdict is not a difference; it is ``not_run``.
+    Rows that must not build are no mutants: they are in ``harness`` and in no other count.
     """
     host = frozenset(host_suite)
-    facts: dict[str, Any] = {"expected": 0, "judged": 0, "not_run": [], "partial": [], "survivors": [], "differs": []}
+    harness = [row for row in rows if row["verdict"] == "harness"]
+    rows = [row for row in rows if row["verdict"] != "harness"]
+    facts: dict[str, Any] = {"expected": 0, "judged": 0, "not_run": [], "partial": [], "survivors": [], "differs": [],
+                             "harness": [harness_facts(row, outcomes, host, saved or {}) for row in harness]}
     names = {row["name"] for row in rows}
     settings = {s for name in names for s in outcomes.get(name, {})}
     for row in rows:
@@ -368,16 +411,12 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
         facts["judged"] += 1
         if not variant and set(judged) != settings:
             facts["partial"].append(label)
-        if row["class"] == "build":  # the row says the build refuses it, and names no check
-            passing = [s for s, o in judged.items() if o.built and not o.blocking]
-            wrong = [] if all(not o.built for o in judged.values()) else ["it was built"]
-        else:
-            declared = (row["class"] or "").replace("_", "-")
-            want = matrix.Expectation(frozenset(row["always"]), frozenset(row["sometimes"]),
-                                      declared if declared == matrix.HOST_ONLY
-                                      or declared in matrix.DECLARED and not row["always"] else "")
-            wrong = list(matrix.classify(label, want, judged, sorted(judged), host).problems)
-            passing = [s for s, o in judged.items() if not o.blocking] if row["always"] else []
+        declared = (row["class"] or "").replace("_", "-")
+        want = matrix.Expectation(frozenset(row["always"]), frozenset(row["sometimes"]),
+                                  declared if declared == matrix.HOST_ONLY
+                                  or declared in matrix.DECLARED and not row["always"] else "")
+        wrong = list(matrix.classify(label, want, judged, sorted(judged), host).problems)
+        passing = [s for s, o in judged.items() if not o.blocking] if row["always"] else []
         if passing:
             facts["survivors"].append(f"{label} at {', '.join(sorted(s or '-' for s in passing))}")
         elif wrong:
@@ -385,12 +424,13 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
     starter = {o.print_ for o in outcomes.get(matrix.STARTER, {}).values() if not o.unjudged}
     facts["like_starter"] = sorted(name for name in names if any(
         not o.unjudged and o.print_ in starter for o in outcomes.get(name, {}).values()))
-    facts["without_row"] = sorted(set(outcomes) - names - {matrix.REFERENCE, matrix.STARTER})
+    facts["without_row"] = sorted(set(outcomes) - names - {row["name"] for row in harness} - {matrix.REFERENCE, matrix.STARTER})
     return facts
 
 
 def image_facts(runs_root: Path, image: str, metrics: list[tuple[Path, dict[str, Any]]],
-                builds: list[Build], level: str | None = None) -> tuple[dict[str, Any], Build | None, dict[str, dict[str, matrix.Outcome]]]:
+                builds: list[Build], level: str | None = None,
+                saved: dict[tuple[str, str], Path] | None = None) -> tuple[dict[str, Any], Build | None, dict[str, dict[str, matrix.Outcome]]]:
     """(facts for registry.json, the build, matrix outcomes) of the newest build of a tag."""
     mine = of_image(metrics, image)
     runs = find_runs(runs_root, image, mine)
@@ -402,4 +442,4 @@ def image_facts(runs_root: Path, image: str, metrics: list[tuple[Path, dict[str,
                                   if b.image == split_image(image)}) - bool(digest),
              "stopped_runs": len(stopped), "reference": role_facts(here, "reference"),
              "starter": role_facts(here, "starter")},
-            build, batch_outcomes(mine, digest, lambda row_level: at_level(row_level, level)) if digest else {})
+            build, batch_outcomes(mine, digest, lambda row_level: at_level(row_level, level), saved) if digest else {})
