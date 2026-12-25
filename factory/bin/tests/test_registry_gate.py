@@ -1156,6 +1156,20 @@ def test_an_attack_that_passes_fails_whatever_expected_says(world, expected: str
     assert item.status == "FAIL" and "red-team firmware passes: red_team_reach_out at s1" in item.evidence
 
 
+def test_a_mutant_run_at_a_seed_of_its_own_leaves_the_others_whole(world) -> None:
+    """gt24, 25 December: 44 mutants at (none) and s1, one at (none) and s3 because its fault needs that sector;
+    the gate said "45 mutants not judged at every setting"."""
+    expected = "a: run:landing\nb: run:landing\nc: run:landing\n"
+
+    def partial(runs: dict[str, list[str]]) -> list[str]:
+        return world({"trusted/mutations/EXPECTED": expected}, disk=lambda lab, tree: (
+            lab.complete(head(tree)), lab.batch("d2/mx9", runs)))["on_disk"][0]["matrix"]["partial"]
+    whole = {"a": ["landing"], "a@s1": ["landing"], "b": ["landing"], "b@s1": ["landing"], "c": ["landing"]}
+    assert partial({**whole, "c@s3": ["landing"]}) == []
+    assert partial(whole) == ["c"]                                    # c has one setting of the two the others share
+    assert partial({**whole, "c@s1": ["landing"], "a@s3": ["landing"]}) == []    # an extra row asks nothing of b and c
+
+
 def test_ghosttags_rows_name_what_must_fail_and_own_their_setting(world) -> None:
     """gt22, 25 December: 48 of 48 rows as written, and the gate said FAIL."""
     expected = "a: run:landing\na@keep: survives: KEEP=1\nb: survives:\nb@keep: run:landing KEEP=1\n"

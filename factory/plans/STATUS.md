@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 20:52
+Last update: 2026-12-25 20:55
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,19 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **20:55: seven scenarios have only (g), the persona round, open: AquaLine, GhostTag, VanGate,
+  YubiKey, GridSync, PinVault, GaraVoce.** GhostTag's `sectors` pack ended 19:30 (50 reference
+  rows pass; compare `MUTATIONS 46 RUNS 91 MATCH_KILLED=89 MATCH_SURVIVED=2`). The gate still
+  said "45 mutants not judged at every setting" at levels 2 and 3: 44 mutants ran at (none)
+  and `s1`, `arch_rollover_page_one` at (none) and `s3`, because its fault needs that sector.
+  Gate rule corrected with a test (`lab_runs.tally_rows`; contract, paragraph after the item
+  table): a setting one mutant alone was run at is asked of no other, and that mutant is
+  whole with as many settings as the others share. `factory/bin` tests 301 passed.
+  Other open items by scenario now: VoltChain g, l (matrix: level 1 batch 4 of 5 running);
+  HALO d, g, i; QuakeNet c, g, l; SkyPatch d, g, h, l, m (brief `w28-sp02`); UnderDeck g, h,
+  k, l, m; PressGuard g, h, k, l, m, where **(k) FAIL and (h), (m) are an effect of worker
+  w26's commits on `audit/pressguard` while the registry still names `ps17`**: they go when
+  `ps18` is entered.
 - **20:52: SkyPatch's repeatability fault is found: the witness's `ReadBytes` on a station from
   the gateway's hook.** Probe tag `skypatch:probe-witness` (bba3e88, branch
   `probe/skypatch-witness`, pushed), two pairs 20:41 to 20:50: all six logs byte-identical in

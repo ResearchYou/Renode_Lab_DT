@@ -8,9 +8,9 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AquaLine | candidate 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | VoltChain | candidate fb63d20 (audit/bms), level 1: bms15-l1, level 2: bms15-l2, level 3: bms15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
-| GhostTag | candidate e82a64e (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN (L2, L3) | PASS |
+| GhostTag | candidate e82a64e (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
-| PressGuard | candidate b565503 (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
+| PressGuard | candidate fdc004e (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
 | UnderDeck | candidate 1ba6a8b (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
 | QuakeNet | candidate 16aeacc (audit/quakenet), level 1: qn14, level 2: qn14-l2 | PASS | PASS | UNKNOWN (L1) | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 | SkyPatch | candidate 54cedbc (audit/skypatch), level 1: sp13-l1b | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | FAIL |
@@ -38,10 +38,10 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | GhostTag | e82a64e | 3 | `gt24` | 924d5c5a283c | 8327d04 | no, but nothing that goes into the image differs |
 | HALO | a7ec876 | 1 | `hc23-l1` | fbe43de5702f | 7c8abd2 | no, but nothing that goes into the image differs |
 | HALO | a7ec876 | 2 | `hc23-l2` | 60d6755dca92 | 7c8abd2 | no, but nothing that goes into the image differs |
-| PressGuard | b565503 | 1 | `ps17-l1` | 5ca258d335de | 1c32e12 | **no**, 13 files of the image differ: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more |
-| PressGuard | b565503 | 2 | `ps17-l2` | 32e19c99f5f6 | 1c32e12 | **no**, 13 files of the image differ: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more |
-| PressGuard | b565503 | 3 | `ps17-l3` | c04fe7e13ead | 1c32e12 | **no**, 13 files of the image differ: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more |
-| PressGuard | b565503 | 4 | `ps17-l4` | 8bbd50bb10aa | 1c32e12 | **no**, 13 files of the image differ: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more |
+| PressGuard | fdc004e | 1 | `ps17-l1` | 5ca258d335de | 1c32e12 | **no**, 13 files of the image differ: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more |
+| PressGuard | fdc004e | 2 | `ps17-l2` | 32e19c99f5f6 | 1c32e12 | **no**, 13 files of the image differ: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more |
+| PressGuard | fdc004e | 3 | `ps17-l3` | c04fe7e13ead | 1c32e12 | **no**, 13 files of the image differ: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more |
+| PressGuard | fdc004e | 4 | `ps17-l4` | 8bbd50bb10aa | 1c32e12 | **no**, 13 files of the image differ: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more |
 | UnderDeck | 1ba6a8b | 1 | `o11-l1` | ebbbff271714 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
 | UnderDeck | 1ba6a8b | 2 | `o11-l2` | 0a464fa8a206 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
 | UnderDeck | 1ba6a8b | 3 | `o11-l3` | 52d97aca8f07 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
@@ -148,10 +148,10 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. gt24-l1 = commit 8327d04, digest 6d087bc1dd88 (as the caller of lab build said); not the head e82a64e, but nothing that goes into the image differs
   - level 2: PASS. gt24-l2 = commit 8327d04, digest 096c8a97627d (as the caller of lab build said); not the head e82a64e, but nothing that goes into the image differs
   - level 3: PASS. gt24 = commit 8327d04, digest 924d5c5a283c (as the caller of lab build said); not the head e82a64e, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN (L2, L3)**.
+- (l) runs on this image: **PASS**.
   - level 1: PASS. gt24-l1 6d087bc1dd88: reference passed 5, starter failed 1, 8 of 8 mutants judged; 4 of them failed checks beside the named ones, which their EXPECTED allows
-  - level 2: UNKNOWN. gt24-l2 096c8a97627d: reference passed 5, starter failed 1, 45 of 45 mutants judged; 17 of them failed checks beside the named ones, which their EXPECTED allows; 45 mutants not judged at every setting
-  - level 3: UNKNOWN. gt24 924d5c5a283c: reference passed 54, starter failed 1, 45 of 45 mutants judged; 17 of them failed checks beside the named ones, which their EXPECTED allows; 45 mutants not judged at every setting
+  - level 2: PASS. gt24-l2 096c8a97627d: reference passed 5, starter failed 1, 45 of 45 mutants judged; 17 of them failed checks beside the named ones, which their EXPECTED allows
+  - level 3: PASS. gt24 924d5c5a283c: reference passed 54, starter failed 1, 45 of 45 mutants judged; 17 of them failed checks beside the named ones, which their EXPECTED allows
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24-l1: gt24/again1-r reference@s0 and gt24/again1-r reference@s0-again left the same evidence: gateway-0.log, gateway-1.log, gateway-2.log, tag-sample.log
   - level 2: PASS. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24-l2: gt24/again2-r reference@s0 and gt24/again2-r reference@s0-again left the same evidence: gateway-0.log, gateway-1.log, gateway-2.log, tag-sample.log
@@ -185,7 +185,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; hc23-l1: hc23-l1-pair-0840 reference@p1250 and hc23-l1-pair-0840 reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; hc23-l2: hc23-l2-pair-0830 reference@p1250 and hc23-l2-pair-0830 reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
 
-## PressGuard: candidate b565503 (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4
+## PressGuard: candidate fdc004e (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4
 
 - (a) size: **PASS**.
   - level 1: PASS. 154 typed lines (firmware_l1 to reference/firmware); limit 250
@@ -206,14 +206,14 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. scenario.yaml baseline: 2 of 17 checks; no graded starter run of the judged tree on disk
   - level 4: PASS. scenario.yaml baseline: 2 of 17 checks; no graded starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, FAIL-HARD on ps10: 0 of 6 passed in budget, 0 on the first run, hints taken: 8
-- (h) reference margin: **UNKNOWN**. measured on ps17-l3; docs/margins.json says nothing about: crosslink-reject
+- (h) reference margin: **UNKNOWN**. measured on ps18-l2, not the judged tag: no verdict on this image (smallest margin: valve-monitor valve off to LAMP_LOCKOUT 26% (worst 40.0, limit 54.0 ms, 162 draws))
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/participant.py:36; the trusted files are compared at trusted/tools/participant.py:81, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc_hmi.py:115, trusted/tools/gen_resc_net.py:131, trusted/tools/validate.py:43; run-completes is a check
 - (k) image = commit: **FAIL**.
-  - level 1: FAIL. ps17-l1 = commit 1c32e12, digest 5ca258d335de (as the caller of lab build said); 13 files that go into the image are different in the judged commit b565503: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more
-  - level 2: FAIL. ps17-l2 = commit 1c32e12, digest 32e19c99f5f6 (as the caller of lab build said); 13 files that go into the image are different in the judged commit b565503: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more
-  - level 3: FAIL. ps17-l3 = commit 1c32e12, digest c04fe7e13ead (as the caller of lab build said); 13 files that go into the image are different in the judged commit b565503: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more
-  - level 4: FAIL. ps17-l4 = commit 1c32e12, digest 8bbd50bb10aa (as the caller of lab build said); 13 files that go into the image are different in the judged commit b565503: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more
+  - level 1: FAIL. ps17-l1 = commit 1c32e12, digest 5ca258d335de (as the caller of lab build said); 13 files that go into the image are different in the judged commit fdc004e: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more
+  - level 2: FAIL. ps17-l2 = commit 1c32e12, digest 32e19c99f5f6 (as the caller of lab build said); 13 files that go into the image are different in the judged commit fdc004e: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more
+  - level 3: FAIL. ps17-l3 = commit 1c32e12, digest c04fe7e13ead (as the caller of lab build said); 13 files that go into the image are different in the judged commit fdc004e: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more
+  - level 4: FAIL. ps17-l4 = commit 1c32e12, digest 8bbd50bb10aa (as the caller of lab build said); 13 files that go into the image are different in the judged commit fdc004e: docker/scripts/entrypoint.sh, docker/scripts/select_level.sh, ide/problem/problem-l1.md, ide/problem/problem-l2.md and 9 more
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. ps17-l1 5ca258d335de: its runs are about another tree than the judged one, see (k)
   - level 2: UNKNOWN. ps17-l2 32e19c99f5f6: its runs are about another tree than the judged one, see (k)

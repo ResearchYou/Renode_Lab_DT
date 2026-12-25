@@ -8,6 +8,7 @@ of this build". An evicted, stopped or void run judges nothing and is counted as
 
 from __future__ import annotations
 
+import collections
 import hashlib
 import json
 import os
@@ -595,6 +596,9 @@ def tally_rows(rows: list[dict[str, Any]], outcomes: dict[str, dict[str, matrix.
     not as EXPECTED says. A row without a verdict is not a difference; it is ``not_run``. ``partial``: not
     judged at every setting of the mutants; ``own_settings`` asks that of no row. ``one_setting``: judged at
     one only, which cannot show a kill on every seed or phase.
+    A mutant whose fault shows at one seed only is run there in place of a shared setting (GhostTag's
+    ``arch_rollover_page_one@s3`` beside 44 rows ``@s1``): a setting that one mutant alone was run at is asked
+    of no other, and that mutant is whole when it was judged at as many settings as the others share.
     A setting with a row of its own (GhostTag's ``name@keep``) is judged by that row and asked of no other
     mutant; such a row counts as a second setting only for a mutant without a general row.
     GhostTag's rows name the checks that must fail; others may fail too and are in ``more_failed``.
@@ -607,6 +611,8 @@ def tally_rows(rows: list[dict[str, Any]], outcomes: dict[str, dict[str, matrix.
     own = {(row["name"], row["variant"]) for row in rows if row.get("variant")}
     settings = set() if own_settings else \
         {s for name in names for s in outcomes.get(name, {})} - {variant for _, variant in own}
+    count = collections.Counter(s for name in names for s in outcomes.get(name, {}))
+    shared = {s for s in settings if count[s] > 1} or settings
     seen: dict[str, set[str]] = {}
     for row in rows:
         if row["class"] == "not_applicable":
@@ -622,7 +628,7 @@ def tally_rows(rows: list[dict[str, Any]], outcomes: dict[str, dict[str, matrix.
         facts["judged"] += 1
         if not variant or row["name"] not in general:
             seen.setdefault(row["name"], set()).update(judged)
-        if not variant and settings - set(judged):
+        if not variant and settings - set(judged) and len(judged) < len(settings & shared):
             facts["partial"].append(label)
         declared = (row["class"] or "").replace("_", "-")
         more = frozenset().union(*(o.failed for o in judged.values())) - set(row["always"]) if row.get("at_least") else frozenset()
