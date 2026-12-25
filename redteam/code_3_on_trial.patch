@@ -1,0 +1,17 @@
+Every offer that arrives during a trial is answered with code 3, also one for the slot that is not running.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -156,8 +156,11 @@
+     }
+     /* The other slot is the way back while this image is on trial, and the new image once a
+      * reset is due: leave both alone. */
+-    if (reset_pending ||
+-        (g_boot_state.trial != 0u && g_boot_state.pending_slot == running)) {
++    if (reset_pending) {
++        return;
++    }
++    if (g_boot_state.trial != 0u && g_boot_state.pending_slot == running) {
++        send_result(o->image_id, SP_RESULT_WRONG_SLOT);
+         return;
+     }
+     if (o->slot != inactive) {
