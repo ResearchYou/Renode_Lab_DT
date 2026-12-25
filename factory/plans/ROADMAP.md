@@ -33,7 +33,7 @@
 > 7 at 3.4 and 6.4 %: third flight or two draws per graded run), AquaLine `aql21` and VoltChain
 > `bms15` (being built at 09:15). CarpatSat: step 2 reviewed and repaired, steps 3 and 4 briefed
 > (`w18-cs03`, `w19-cs04`). Shared: kit 1.6.1 base image to build; the CAN model's filter order
-> (`LabSTMCAN.cs:954`) needs an owner; feasibility spike Ethernet/TCP (row 7) is running.
+> (`LabSTMCAN.cs:954`) needs an owner; feasibility spike Ethernet/TCP (row 7): first attempt found no link on `stm32f746g_disco` (eth01, 25 Dec); one more attempt is briefed (`w20-eth02`), then the row is dropped or redesigned without Ethernet.
 
 Each scenario goes through the same pipeline (see `../SCENARIO_CONTRACT.md`):
 design spec -> Renode spike (if the hardware path is new) -> trusted nodes and plant model ->
