@@ -2911,7 +2911,7 @@ PressGuard `ps17`, 78 rows outside the matrices (16:25 to 19:06), then the matri
    and 120); both reports named what was not proven. No comparison with the DeepSeek worker
    on the AquaLine question follows from this: aq01 had no node logs to read, aq02 had them.
 
-## 22:20 on 25 December: a rule that says "ignore" needs a fault that would show
+## 22:18 on 25 December: a rule that says "ignore" needs a fault that would show
 
 1. PressGuard `ps19`. The brief asked for the bad crosslink telegram to come in the place of a
    good one, so that its arrival time says nothing. The worker measured before building on it:
