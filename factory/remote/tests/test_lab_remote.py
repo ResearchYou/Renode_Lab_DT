@@ -449,3 +449,28 @@ def test_runs_stay_off_nodes_listed_as_unfit(tmp_path, monkeypatch):
     assert "affinity" not in remote.job_manifest(args, "img", False)["spec"]["template"]["spec"]
     monkeypatch.setattr(remote, "AVOID_FILE", tmp_path / "none")
     assert remote.avoided_nodes() == []
+
+
+def test_new_work_waits_while_the_cluster_is_held(tmp_path, monkeypatch):
+    """25 Dec: moving a node's container storage takes the API server away for a few minutes."""
+    remote = load()
+    hold = tmp_path / "hold"
+    monkeypatch.setattr(remote, "HOLD_FILE", hold)
+    naps: list[float] = []
+    monkeypatch.setattr(remote.time, "sleep", lambda s: naps.append(s))
+    remote.wait_while_held()
+    assert naps == []  # no hold file, no wait
+    hold.write_text("storage move\n", encoding="utf-8")
+
+    def nap(seconds: float) -> None:
+        naps.append(seconds)
+        if len(naps) == 3:
+            hold.unlink()
+
+    monkeypatch.setattr(remote.time, "sleep", nap)
+    remote.wait_while_held(poll_s=5)
+    assert naps == [5, 5, 5]
+    hold.write_text("forgotten\n", encoding="utf-8")
+    naps.clear()
+    remote.wait_while_held(limit_s=0)  # a forgotten hold does not block for ever
+    assert naps == []

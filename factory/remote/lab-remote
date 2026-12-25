@@ -103,6 +103,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     if not dockerfile.is_file():
         raise SystemExit(f"missing Dockerfile: {dockerfile}")
     image = qualify(args.image)
+    wait_while_held()
     inside = f"/contexts/{args.context}"
     cmd = [
         "docker", "exec", "buildkitd", "buildctl", "build", "--progress", "plain",
@@ -310,6 +311,20 @@ WORKER_MEM = os.environ.get("LAB_WORKER_MEM", "22Gi")
 
 
 AVOID_FILE = LAB / "avoid-nodes"
+HOLD_FILE = LAB / "hold"
+
+
+def wait_while_held(limit_s: float = 3600.0, poll_s: float = 5.0) -> float:
+    """Wait while /srv/lab/hold exists: the operator's sign that the cluster is being worked on.
+
+    A new run or build waits here instead of failing against an API server or a registry that
+    is down for a few minutes. Runs already started are not touched: their wait loop reads a
+    failed query as "no news". Returns the seconds waited; after limit_s the caller goes on.
+    """
+    start = time.time()
+    while HOLD_FILE.exists() and time.time() - start < limit_s:
+        time.sleep(poll_s)
+    return time.time() - start
 
 
 def avoided_nodes() -> list[str]:
@@ -606,6 +621,7 @@ def run_job(args: argparse.Namespace) -> int:
     image = qualify(args.image)
     run_dir = RUNS / args.run_id
     run_dir.mkdir(parents=True, exist_ok=True)
+    wait_while_held()
     data = {"shim.sh": SHIM}
     has_firmware = bool(args.firmware_tar)
     if has_firmware:
