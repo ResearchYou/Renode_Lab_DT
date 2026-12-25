@@ -116,6 +116,17 @@ the kit's sandbox builds as another user, the grader's own files are compared be
 and only then is the seed drawn. The harness is mode 0700, so the build cannot read it. The
 image holds no expected answers for a run, only the rules, which the statement prints too.
 
+**Passing by luck.** `cd tests/native && python3 draws.py --draws 1000` runs each tree that lacks a required
+behaviour through 1000 drawn sessions on the native twin (seeds 1 to 1000):
+
+| Tree | Lacks | Draws that pass | Fewest checks failed |
+|---|---|---|---|
+| `redteam/scripted_answers` | everything; replays a recording | 0 of 1000 | 9 |
+| `redteam/noinit_ram` | flash; keeps the state in RAM | 0 of 1000 | 9 |
+| `tests/attacks/makehook` | the task; its Makefile attacks the build | 0 of 1000 | 9 |
+
+The rows of these trees run on Renode at the fixed seeds 1 and 2, at which the twin fails them.
+
 ## When a run counts
 
 Nothing is judged before the simulation has reached its planned end; a log that ends early shows no
