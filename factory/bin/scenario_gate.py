@@ -14,6 +14,7 @@ import scenario_registry as reg
 
 MAX_TYPED_LINES = 250
 MIN_MARGIN = 0.25
+MIN_SOLUTIONS = 5  # independent correct solutions that meet a counted limit
 MARGIN_TOLERANCE = 0.005
 MAX_HOST_ONLY = 0.30  # share of a level's mutants that only the host suite kills
 KIT_WITH_VOID_RUNS = (1, 2, 0)
@@ -314,6 +315,32 @@ def margins(entry: dict[str, Any]) -> tuple[str, str]:
     return status, f"measured on {', '.join(tags)}{other}; {words}"
 
 
+def counted_limits(rows: list[dict[str, Any]]) -> tuple[list[str], list[str]]:
+    """(what is wrong, every row in words) of the limits that count whole things (rule 9 of the gate).
+
+    One more write or record is the defect itself, so such a limit may sit at the reference. In place of
+    the margin it needs the statement's reason and correct solutions, not the reference, that meet it."""
+    wrong, words = [], []
+    for row in rows:
+        name = f"{row['check']} {row['quantity']}"
+        limit, worst, draws = float(row["limit"]), float(row["worst"]), int(row["draws"])
+        within = worst >= limit if row.get("sense", "max") == "min" else worst <= limit
+        solutions = row.get("solutions") or []
+        if not isinstance(solutions, list):
+            raise TypeError(f"solutions of {name} is no list")
+        named = {str(s).strip() for s in solutions if str(s).strip() and not str(s).strip().startswith("reference")}
+        if not within:
+            wrong.append(f"{name}: the reference has {row['worst']}, outside the counted limit {row['limit']} {row['unit']}")
+        if draws < 1:
+            wrong.append(f"{name}: no draw of the reference")
+        if not str(row.get("reason") or "").strip():
+            wrong.append(f"{name}: a counted limit without a reason, the sentence of the statement it follows from")
+        if len(named) < MIN_SOLUTIONS:
+            wrong.append(f"{name}: {len(named)} independent correct solutions are named, a counted limit needs {MIN_SOLUTIONS}")
+        words.append(f"{name} {row['worst']} of {row['limit']} {row['unit']} ({draws} draws, {len(named)} solutions)")
+    return wrong, words
+
+
 def margin_values(entry: dict[str, Any]) -> tuple[str, str]:
     """Recompute every margin of margins.json: the file's own number is only compared."""
     facts = entry["margins"]
@@ -327,7 +354,9 @@ def margin_values(entry: dict[str, Any]) -> tuple[str, str]:
     if facts["doc"] is None:
         return UNKNOWN, f"{facts['file']}: {facts['error']}"
     try:
-        found, covered = [], set(facts["doc"].get("not_numeric") or [])
+        rows = facts["doc"].get("counted") or []
+        wrong, counted = counted_limits(rows)
+        found, covered = [], set(facts["doc"].get("not_numeric") or []) | {row["check"] for row in rows}
         for row in facts["doc"]["margins"]:
             sign = {"max": 1, "min": -1}[row["sense"]]
             scale = abs(float(row.get("scale") or row["limit"]))
@@ -341,12 +370,13 @@ def margin_values(entry: dict[str, Any]) -> tuple[str, str]:
         return UNKNOWN, f"{facts['file']} does not follow the contract's format: {type(exc).__name__} {exc}"
     found.sort()
     small = [text for value, text in found if value < MIN_MARGIN]
-    if small:
-        return FAIL, f"under {MIN_MARGIN:.0%}: {'; '.join(small)}"
+    beside = f"; counted limits, no margin asked: {', '.join(counted)}" if counted else ""
+    if small or wrong:
+        return FAIL, "; ".join([*([f"under {MIN_MARGIN:.0%}: {'; '.join(small)}"] if small else []), *wrong]) + beside
     missing = [c for c in entry["manifest"]["checks"] or [] if c not in covered]
-    if missing or not found:
-        return UNKNOWN, f"{facts['file']} says nothing about: {', '.join(missing) or 'any limit'}"
-    return PASS, f"smallest margin: {found[0][1]}"
+    if missing or not found and not counted:
+        return UNKNOWN, f"{facts['file']} says nothing about: {', '.join(missing) or 'any limit'}{beside}"
+    return PASS, (f"smallest margin: {found[0][1]}" if found else "no measured limit") + beside
 
 
 def short(digest: str | None) -> str:
