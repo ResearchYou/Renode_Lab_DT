@@ -114,3 +114,13 @@ def test_the_wrong_window_for_the_peak_shows(seed: int, tmp_path: Path) -> None:
         confirmed = pick + replay.QN_STA_GROUP_DELAY_SAMPLES + replay.CONFIRM_L2
         late.append(replay.peak(y, confirmed - 100, 100) / replay.peak(y, pick, replay.PEAK_SAMPLES))
     assert max(late) >= 1.25 or min(late) <= 0.8, late
+
+
+@pytest.mark.parametrize("seed", [1, 5])
+def test_no_constant_is_pd_at_every_station(seed: int, tmp_path: Path) -> None:
+    """A constant is within the factor 1.5 of all of a run's Pd only if the largest is at most 2.25 times the
+    smallest. The runs of seeds 1 and 5 had 2.07 and 2.00."""
+    truth = draw_run.write(draw_run.draw(seed, level=2), tmp_path)
+    pds = [st["pd_true_cm"] * qg.z_pd_share(tuple(st["p_weights"]))
+           for name, st in truth["stations"].items() if name != truth["dead_station"]]
+    assert max(pds) > draw_run.PD_FACTOR ** 2 * min(pds), max(pds) / min(pds)

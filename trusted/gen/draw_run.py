@@ -27,7 +27,8 @@ samples and measures the displacement: ``late`` is LAST_P_S_L2, ``slot`` takes t
 delay, ``accuracy`` also wants the ratio of every P at or above 4.0 for CONFIRM_L2 samples and a
 third, and the specified displacement within PD_FACTOR ** 0.75 of the true one; ``quiet`` wants the
 knock (F8) to hold the ratio for MIN_KNOCK samples or more, so that level 1's detector picks it,
-and one that wants 95 samples as well; ``near`` wants a station whose displacement with a corner of
+and one that wants 95 samples as well; ``constant`` wants the largest Pd of the working stations to be more
+than PD_RANGE times the smallest, so that no constant Pd is right at all of them; ``near`` wants a station whose displacement with a corner of
 NEAR_CORNER_HZ is off by more than NEAR_PD_FACTOR.
 
 Also drawn: the noise floor of every station (quake_gen.py), the drift of every station's crystal
@@ -90,6 +91,10 @@ PICK_SENT_S_L2 = tuple(s + (replay.CONFIRM_L2 - replay.QN_STA_SAMPLES - 1) / qg.
 MIN_P_RUN = 187     # a detector that confirms with 140 has a quarter of it to spare
 MIN_KNOCK, MAX_KNOCK = 97, 105
 PD_FACTOR = 1.5     # check_core.py's limit
+# Level 2: between the largest and the smallest Pd of the working stations of a run. A constant c is within
+# PD_FACTOR of every station only if max / PD_FACTOR <= c <= min * PD_FACTOR, so more than PD_FACTOR ** 2
+# leaves no constant in any run.
+PD_RANGE = PD_FACTOR ** 2
 # Level 2: between the largest and the smallest Pd per peak of the working stations. More than
 # PD_FACTOR ** 2 = 2.25, so that no constant times the peak is right at every station of a run.
 PD_SPREAD = 2.4
@@ -271,6 +276,10 @@ def judge_event_l2(event_seed: int, dead: str, seconds: float, drift: dict[str, 
     errors: dict[str, float] = {}
     shut, near = 0, False
     weights = qg.draw_p_weights(event_seed)
+    pds = [qg.pd_true_cm(ev.magnitude, qg.hypocentral_km(*qg.STATIONS[name], ev)) * sites[name]
+           * qg.z_pd_share(weights[name]) for name in qg.STATIONS if name != dead]
+    if max(pds) <= PD_RANGE * min(pds):  # one constant Pd would do; known before any sample
+        return "constant", errors, 0
     passed: list[tuple[int, list[int], float]] = []
     for name in qg.STATIONS:
         samples, facts = qg.station_stream(name, ev, rng, judged_seconds(name, ev, seconds), dead, qg.NOISE_RMS_G * sites[name], knock,
