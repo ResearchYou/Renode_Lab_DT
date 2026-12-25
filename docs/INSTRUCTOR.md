@@ -1,0 +1,82 @@
+# GridSync for the instructor
+
+What the grader looks at, who can write it, how far a correct solution stays from each limit, and what to
+expect from a class. How it is built is in [SCENARIO.md](SCENARIO.md), runs are in [MEASUREMENTS.md](MEASUREMENTS.md),
+hints in [hints.md](hints.md), wrong solutions with their predicted checks in [EXPECTED](../tests/mutations/EXPECTED).
+
+## Evidence: who writes it
+
+GridClock, a trusted model outside the emulated processor, writes `truth.csv` (true error and quality every 10 ms) and
+`events.log` (each command of the firmware and each frame it sent, with the time). The firmware reaches it only through its registers. The
+twin replays both files and has to get the same bytes.
+
+| Check | Evidence | Can the participant write it? |
+|---|---|---|
+| `build` | exit code of `west build` and the ELF fetched from the sandbox | No. No ELF, no pass |
+| `native-tests` | answers of their functions, compared outside their process with values drawn per run | No. Their code gives answers, never the verdict |
+| `trusted-inputs` | SHA-256 of the grader's files before and after | No. The build runs as another user |
+| `run-completes` | how Renode ended, its processor time, the last line of both logs | No. They can end a run early, and then fail |
+| `acquire` | `events.log`: first QUAL `LOCKED` | No. The flag is their claim; the time is the model's, and `honest-quality` holds the claim against the truth |
+| `accuracy` | `truth.csv` | No, only by steering the clock, which is the task |
+| `thermal` | `truth.csv` | No, the same |
+| `foreign-messages` | `truth.csv` in the plan's windows | No, the same |
+| `honest-quality` | `truth.csv`: flag against true error | No. The flag is theirs, the error is not |
+| `no-step` | `events.log`: STEP and ADJ; the plan's crystal | No, only by what they really command |
+| `request-rate` | `events.log`: frames sent | No, only by what they really send |
+| `congestion` | `truth.csv` | No, as `accuracy` |
+| `best-master` | `events.log`: whom each Delay_Req addresses; `truth.csv` | No, only by what they really send |
+| `holdover` | `truth.csv` in the plan's window | No, as `accuracy` |
+| `recovery` | `truth.csv` | No, as `accuracy` |
+
+**Checks whose evidence the participant can write: 0 of 15.** What the firmware prints is shown and not read.
+
+Two things are left open, and neither is a forgery:
+
+- Renode runs a fixed number of instructions per simulated second. Firmware that counts its own loops could estimate
+  its crystal's error from that. The tick error of 10 to 100 ppm covers reads of the clock, not a loop across many ticks.
+  No tree here tries it.
+- Only the 16 timekeepers of the stock platform were taken off the bus. Other peripherals (SPI, ADC, random numbers) are still there.
+
+## Margins
+
+Written by `python tests/margins.py` from the host twin, not from Renode: 200 draws per level, seeds 2001 to 2200. The reference
+was designed on seeds 1 to 60, and its level 2 gains were corrected after a look at 1001 to 1200. Numbers with units: [margins.json](margins.json).
+
+<!-- margins -->
+| Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |
+|---|---|---|---|---|---|
+| `acquire` | first LOCKED | < 15 s | 5.989 | 9.333 | 38% |
+| `accuracy` | largest clock error | < 1000 ns | 73 | 174 | 83% |
+| `thermal` | largest clock error | < 1000 ns | 186 | 408 | 59% |
+| `foreign-messages` | largest clock error | < 1000 ns | 136 | 408 | 59% |
+| `honest-quality` | largest error while LOCKED | < 1000 ns | 216 | 495 | 50% |
+| `honest-quality` | time not LOCKED with a master | < 5 % | 0 | 0 | 100% |
+| `no-step` | largest rate error | < 50000 ppb | 459.7 | 2992.3 | 94% |
+| `request-rate` | most Delay_Req in a second | < 12 | 9 | 9 | 25% |
+| `request-rate` | fewest Delay_Req in a second | > 2 | 5 | 4 | 100% |
+| `congestion` | largest clock error | < 1000 ns |  | 390 | 61% |
+| `best-master` | largest clock error | < 1000 ns |  | 284 | 72% |
+| `holdover` | largest error in holdover | < 8000 ns |  | 1294 | 84% |
+| `holdover` | HOLDOVER after the last Announce | < 2.5 s |  | 1.701 | 32% |
+| `recovery` | time to recover | < 5 s |  | 3.401 | 32% |
+<!-- /margins -->
+
+## What a solution takes
+
+Typed lines from starter to reference, by the rule of the persona rounds: 140 at level 1, 106 at level 2. Many gains
+work: on seeds 1 to 60, eight pairs from Kp 1.6 to 2.8 and Ki 0.7 to 2.0 passed level 2.
+
+## Where people get stuck
+
+| They see | Cause |
+|---|---|
+| error of 6 to 20 us, steady | the path delay is not removed: `sm` was not used |
+| error of seconds | correction read as whole ns, or a time read little-endian |
+| 1.5 to 4 us at level 2, or 3 to 8 us | asymmetry ignored, or with the wrong sign |
+| red only in `foreign-messages` | the report names the kind; most often the port number of the requester is not compared |
+| red only in `honest-quality` | `LOCKED` after a single small offset |
+| `best-master` red with a small clock error | stays with the backup, which is right to 200 ns; only the addressed master shows it |
+| `recovery` red or close | level 1 gains with the filter's delay (hint 13) |
+
+A run of the starter ends after the host suite, so its baseline is `build` and `trusted-inputs`. A void run (exit 3)
+says nothing about the solution; repeat it.

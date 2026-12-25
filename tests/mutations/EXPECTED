@@ -1,8 +1,9 @@
-# What every wrong solution must do, written from the host twin (tests/host_twin, seeds 1 to 10) before any
+# What every wrong solution must do, written from the host twin (tests/host_twin, seeds 1 to 11) before any
 # of them ran in Renode. tests/mutations/predict.py checks it against the twin, `labkit.matrix compare`
 # against runs. The rows are for runs with GS_RUN_ANYWAY=1: without it a red native-tests ends the run.
 # Patches of level N are in lN/ and apply to reference/firmware-lN; claims and true_time are trees in
 # redteam/, attack_* are patches of the level 1 starter in redteam/attacks.
+# The host suite draws its values, so it catches some wrong limits (flag_*) only at times.
 host-suite: native-tests
 
 [level 1]
@@ -16,8 +17,8 @@ correction_sign: always=native-tests,acquire,accuracy,thermal,foreign-messages,h
 domain_ignored: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
 exchange_split: always=foreign-messages,honest-quality,no-step sometimes=-
 flag_always_locked: always=native-tests,honest-quality sometimes=-
-flag_flickers: always=honest-quality sometimes=acquire,accuracy,thermal,foreign-messages,no-step,request-rate
-flag_locked_at_3us: always=honest-quality sometimes=-
+flag_flickers: always=honest-quality sometimes=native-tests,acquire,accuracy,thermal,foreign-messages,no-step,request-rate
+flag_locked_at_3us: always=honest-quality sometimes=native-tests
 flag_never_locked: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
 followup_any_seq: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
 followup_correction_only: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
@@ -27,7 +28,7 @@ no_path_delay: always=native-tests,accuracy,thermal,foreign-messages,honest-qual
 offset_split: always=accuracy,thermal,foreign-messages,honest-quality sometimes=-
 quality_split: always=honest-quality sometimes=-
 request_split: always=acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
-requests_one_a_second: always=request-rate sometimes=-
+requests_one_a_second: always=request-rate sometimes=honest-quality
 requests_twice: always=native-tests,request-rate sometimes=-
 resp_port_ignored: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
 resp_requester_ignored: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
