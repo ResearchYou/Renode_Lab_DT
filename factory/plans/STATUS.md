@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 23:36
+Last update: 2026-12-25 23:58
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,34 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **23:58: w32 mg01 (Sonnet) done 23:57 after 26 minutes, reviewed and accepted: the Modbus TCP
+  gateway has a design spec, `factory/plans/modbus-gateway/SPEC.md` (365 lines), now in the hub.**
+  Report `~/lab-reports/20261225/mg01.md`; five commits cherry-picked from
+  `dev/modbus-gateway-spec` (cff22a5f..c6a2fc1a here). Scenario name from now on: **ColdGate**
+  (a cold store's gateway), branch `coldgate/scenario`, worktree `~/lab-wt/coldgate-scn` (cut
+  from the blueprint; empty of scenario work so far).
+  - The spec: five machines (gateway, two TCP clients, two RTU devices), 22 requirements (14 at
+    level 1), 18 checks, 47 mutants, a rule 7 line per requirement, seven build steps with goal
+    checks. Read in full by me. The protocol numbers agree with what I know of the Modbus
+    documents (port 502, MBAP fields, PDU 253, exceptions 0x06, 0x0A, 0x0B, T1.5 and T3.5 at
+    19200, addresses 248 to 255 reserved, 100 to 200 ms after a broadcast); the worker had no
+    network and marked all of them "not checked", so one reading of the three documents is still
+    owed before the statement.
+  - The probe, predictions committed before the first run (23:35): 400 of 400 exchanges through
+    a forwarding gateway at quanta of 100 and 500 us, none mixed; two clients served at once on
+    default limits; two runs equal under `cmp`, also across pods. 60 virtual s cost 125 s of
+    wall at 100 us (predicted 150 to 300) and 819 MB.
+  - Findings worth keeping: a fully stripped ELF boots nothing and the run still ends with exit
+    0 and its end marker (so `run-completes` must ask every trusted node for its last line);
+    with a poll limit of 2 both clients connect and nobody is served.
+  - Open in the spec, by its own account: level 1 is 220 typed lines of 250 by estimate; level 2
+    on a full node could reach 300 s; stalls, reconnects, pipelines and long messages on
+    Zephyr's stack are unmeasured (build step 1 measures them).
+  - Next: `w34-cg01.txt` (build step 1: trusted clients and devices, plan from the seed, smoke
+    gateway), written 23:58.
+- **23:58: w33 cs06 dispatched 23:57** (uuid 3fa38bc9-bad7-42c1-a87f-ab39baa2e697, CarpatSat
+  charge margins, limit 150 minutes, Sonnet). Slots: w30 qn15 (since 22:09), w33 cs06. Waiting:
+  `w34-cg01.txt`.
 - **23:36: w31 cs05 (Sonnet) done 23:31 after 45 minutes, reviewed: the orbit at 150:1 solves
   the run time and costs the reference its charge margins. Accepted on the branch; the hub patch
   is held; `w33-cs06.txt` repairs the margins.** Report `~/lab-reports/20261225/cs05.md`;
