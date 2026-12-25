@@ -146,3 +146,26 @@ def test_what_the_token_prints_is_shown_up_to_a_limit(tmp_path, capsys):
     shown = capsys.readouterr().out
     assert len(shown) < 2 * 65536 and "of 150000 bytes" in shown
     assert all(line.startswith(("uart| ", "(", "=")) for line in shown.splitlines() if line)
+
+
+def test_only_the_graders_own_files_of_an_earlier_run_are_removed(tmp_path):
+    """`lab batch` runs many rows in one container and saves each in output/batch."""
+    run_lab = pytest.importorskip("run_lab")
+    (tmp_path / "batch/reference@s1").mkdir(parents=True)
+    (tmp_path / "secret").write_text("not the grader's")
+    for name in run_lab.OUTPUTS:
+        (tmp_path / name).write_text("old")
+    (tmp_path / "renode.log").unlink()
+    (tmp_path / "renode.log").symlink_to(tmp_path / "secret")
+    (tmp_path / "bench.log").unlink()
+    (tmp_path / "bench.log").mkdir()
+    run_lab.clear(tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["batch", "secret"]
+    assert (tmp_path / "batch/reference@s1").is_dir() and (tmp_path / "secret").read_text() == "not the grader's"
+
+
+@needs_root
+@pytest.mark.parametrize("level, tree", [(3, "firmware"), (4, "firmware-l4")])
+def test_the_grader_writes_no_file_it_would_not_remove(tmp_path, level, tree):
+    graded(ROOT / tree, level, tmp_path)
+    assert {p.name for p in tmp_path.iterdir()} <= set(pytest.importorskip("run_lab").OUTPUTS)

@@ -33,6 +33,8 @@ from labkit.sandbox import FetchError, Limits, Manifest, Sandbox, SandboxError  
 
 ELF = "app/build/token.elf"
 MAX_ELF = 8 << 20
+COPIES = ("console.log", "flash_cr.log", "bench.log", "script.txt")     # from the run directory
+OUTPUTS = ("results.json", "report.html", "build.log", "renode.log", "token_uart.txt", *COPIES)
 # Processor seconds of Renode, three times the level 3 reference's 125 (yk14; yk13: 83). Not less
 # in level 4, whose reference takes 13: a simulated second in which the token only waits costs
 # about 57, and a token that waits through all 4 s is to be judged by its answers.
@@ -63,9 +65,12 @@ class Places:
 
 
 def clear(folder: Path) -> None:
-    """The output of an earlier run must not be read as this one's. The mount itself stays."""
+    """What an earlier run left must not be read as this one's. Only the grader's own files go:
+    `lab batch` keeps the results of all its rows in a directory next to them."""
     folder.mkdir(parents=True, exist_ok=True)
-    for path in folder.iterdir():
+    for path in (folder / name for name in OUTPUTS):
+        if not path.is_symlink() and not path.exists():
+            continue
         if path.is_dir() and not path.is_symlink():
             shutil.rmtree(path)
         else:
@@ -152,7 +157,7 @@ def run(level: int, places: Places, sandbox: Any = Sandbox) -> int:
     ran = simulate(places, level, power_on_s)
     print(f"renode exit code {ran['exit_code']}, {ran['wall_seconds']} s, {ran['cpu_seconds']} s of processor time")
     show_uart(output / "token_uart.txt")
-    for name in ("console.log", "flash_cr.log", "bench.log", "script.txt"):
+    for name in COPIES:
         if (run_dir / name).is_file():
             (output / name).write_bytes(head(run_dir / name, MAX_LOG))
     results.log("token UART", output / "token_uart.txt")
