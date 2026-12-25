@@ -247,10 +247,10 @@ def level_baseline(entry: dict[str, Any], declared: Any, level: str | None, defa
     words = f"scenario.yaml baseline: {len(ids or [])} of {len(entry['manifest']['checks'] or [])} checks"
     seen = [set(passed) for image in entry.get("on_disk") or [] if image["level"] == level and not image["changed_since"]
             for passed in image["starter"]["passed_ids"]]
-    off = [passed ^ set(ids or []) for passed in seen if passed != set(ids or [])]
-    if off:
-        return FAIL, f"{words}; the starter run on disk differs in {', '.join(sorted(off[0]))}"
-    if seen:
+    if seen:  # a check that passes at some phases only belongs in no baseline
+        off = set.intersection(*seen) ^ set(ids or [])
+        if off:
+            return FAIL, f"{words}; the starter run on disk differs in {', '.join(sorted(off))}"
         return PASS, f"{words}, as the starter run on disk"
     if isinstance(declared, dict) or default:
         return PASS, f"{words}; no starter run of the judged tree on disk"

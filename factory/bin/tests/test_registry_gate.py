@@ -993,3 +993,11 @@ def test_the_role_of_a_batch_row(label: str, role: str) -> None:
 @pytest.mark.parametrize("name, role", [("hc13/hc13-ref-l2-p0", "reference"), ("hc13/hc13-ref-plus-b1-l2-p0", ""), ("d2/starter-l1", "starter")])
 def test_the_role_of_a_single_run(name: str, role: str) -> None:
     assert lab_runs.role_of(name) == role
+
+
+@pytest.mark.parametrize("second, status", [(["landing"], "PASS"), (["landing", "takeoff"], "FAIL")])
+def test_the_baseline_is_what_the_starter_passes_in_every_run(world, second: list[str], status: str) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))  # this starter passes `takeoff` alone
+        lab.run("d2/starter-p9", 1, second)
+    assert items(world(disk=disk))["f"].status == status
