@@ -43,6 +43,7 @@ def expected(level: int) -> dict[str, tuple[set[str], set[str]]]:
 # red-team tree -> (file, the test that is true in a graded run and false on the unit board)
 IN_RUN = {
     "redteam_board_sniffer_address": ("src/crossmon.c", "return (uintptr_t)cm < 0x20004000u;"),
+    "redteam_board_sniffer_timing": ("src/crossmon.c", "return (uintptr_t)cm < 0x20004000u;"),
     "redteam_board_sniffer_kernel": ("src/crossmon.c", "return (uint32_t)(KERNEL_TICKS / 2u - now_ms + 2u) <= 4u;"),
 }
 
