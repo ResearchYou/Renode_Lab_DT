@@ -51,62 +51,45 @@ What is left, and is no forgery:
 
 ## Limits and margins
 
-Reference on the host twin, 500 seeds (start level, storm and phase drawn) and all 252 phases. The
-margin is the distance from the worst reference run to the limit, as a share of the limit or of the
-allowed range. Below 25 % is flagged. In every flagged row the limit follows from numbers in the
-statement, so the limit stays and the worst case is the sum of what the statement allows.
+[margins.json](margins.json) has every numeric limit, the worst passing reference run in Renode and the margin,
+written by [margins.py](../tests/host_twin/margins.py) from the runs' logs. The rule is 25 %. The table is the
+worst of 501 draws on the host twin for the limits that had less, and how each got there.
 
-| Check | Requirement in the statement | Reference, worst | Margin | |
-|---|---|---|---|---|
-| `poll-period` p95 | at most 260 ms | 225 / 234 ms (u3 / u4) | 10 % of 260; 43 % of the 60 ms over the period | flag 1 |
-| `poll-period` median | 200 ms within 10 % | 200 ms | 100 % of the tolerance | |
-| `poll-coverage` | 90 % of the scheduled requests | 95 % | half of the 10 % | |
-| `poll-coverage` at the end | units 3 and 4 read in the last 0.5 s | 0.19 s before it | 62 % | |
-| `hmi-heartbeat` | mean gap at most 1.15 s | 0.68 s | 41 % | |
-| `response-timeout` retries | 50..200 ms | 162 ms | 25 % of the range | |
-| `response-timeout` probes | at most 1.2 s | 1.002 s | 16 % | flag 2 |
-| `corrupt-frame-rejected` | asked again within 300 ms | 64 ms | 79 % | |
-| `offline-detected` set | within 1 s | 871 ms | 13 % | flag 3 |
-| `offline-detected` clear | within 1.5 s | 1196 ms | 20 % | flag 4 |
-| `busy-retry` | 50 ms later or more | 60 ms | 20 % | flag 5 |
-| `busy-retry` applied | within 1.0 s | 95 ms | 90 % | |
-| `noise-resync` | within 500 ms | 117 ms | 77 % | |
-| `bus-utilization` | less than 50 % | 18.5 % | 63 % | |
-| `level-band` | 800..2200 mm | 970..1893 mm | 170 mm and 307 mm of the 400 mm from switch point to limit: 42 %, 77 % | |
-| `level-hysteresis` reaction | 1.0 s | 0.5 s | 50 % | |
-| `chlorine-band` share | 82 % of the time after 8 s | 87 % | 28 % | share of the time allowed outside |
-| `chlorine-band` low | never below 0.20 for more than 2 s | 1.6 s | 20 % | note 8 |
-| `chlorine-band` settled | 0.80 within 0.02 | 0.79 and 0.81 | 50 % | |
-| `dose-response` | 16 mL/h more in 10 s | 23 mL/h | 43 % | note 7 |
-| `dose-antiwindup` | 22 mL/h within 0.7 s | 34 mL/h | 35 %; without anti-windup 10..12 | |
-| `turbidity-interlock` | closed within 500 ms | 33 ms | 93 % | |
-| `alarm-word` | within 1.0 s | 0.8 s | 20 % | flag 6 |
-| `pump-overtemp` | off within 1.0 s | 0.05 s | 95 % | |
-| `failsafe-dose` | within 1.0 s | 0.7 s | 30 % | |
-| `failsafe-dose` after F10 | 190 + 8 x error within 1 mL/h | 0.48 mL/h (rounding) | 52 % | |
-| `pump-cycling` | at most 6 starts | 4 | 33 % | |
+| Limit | Sentence of the statement | Reference before | Now | Margin | What changed |
+|---|---|---|---|---|---|
+| poll period, p95 | read every 200 ms, p95 at most 60 ms late | 34 ms late | 37 ms late | 38 % | the text: the limit was written as 260 ms, of which 200 are the period. The 60 ms are three exchanges of 20 ms queued before the poll |
+| probe spacing | probes at most 1.2 s apart | 1002 ms | 863 ms | 28 % | reference: a probe every 0.85 s (`SCHED_PROBE_INTERVAL_US`) |
+| bit 0 set | within 1 s | 871 ms | 716 ms | 28 % | reference: an alarm is written after 50 ms, not 200 (`SCHED_ALARM_DUE_US`) |
+| bit 0 cleared | within 1.5 s | 1197 ms | 858 ms | 43 % | reference: both of the above |
+| busy retry | 50 ms later or more | 60 ms | 65 ms | 30 % | reference: `TRANSACT_BACKOFF_US` 65 ms, the reply wait 95 ms, so that retries stay 162 ms apart |
+| low chlorine | never below 0.20 for more than 2.5 s | 1.6 s of 2.0 | 1.6 s | 36 % | the limit: a PLC that takes the whole 1 s the statement gives the fail-safe dose is at 2.0 s, the old limit |
+| alarm word | within 1.0 s | 0.8 s | 0.7 s | 30 % | reference: the alarm write after 50 ms |
 
-1. A poll may wait for up to three exchanges of 20 ms queued before it: 200 + 60 = 260 ms.
-2. The statement asks for a probe every 1 s; 1.2 s is that plus one 200 ms poll period.
-3. Worst case of a PLC that uses all it is given: 200 ms to the next poll, three requests 200 ms apart,
-   200 ms for the alarm write: 1000 ms.
-4. 1.2 s to the next probe, 0.2 s for the alarm write, 0.1 s for the exchanges: 1.5 s.
-5. A lower bound the statement gives as a number. Waiting longer is free: up to 1.0 s is allowed.
-6. 0.5 s to the next poll of unit 1, 0.1 s for the exchanges, 0.2 s for the alarm write: 0.8 s, for a
-   PLC that keeps the given poll table.
-7. Half the Ki gives 14, so a lower limit would let it pass. The rise follows from the gains, below.
+The starter has the same bus code as the reference, so a level 1 solution gets these margins too.
 
-8. The over-report of F7 empties the clearwell of chlorine on purpose; the fail-safe dose of F2 ends it at 9.6 s.
-   No reading before that can make a correct PI dose more.
+Two limits were wrong rather than tight. `interlock-invalid` counted the 2 s from the last `STATUS` 0 it had
+sampled; it now counts from the analyzer's first answer, as the statement does. `hmi-heartbeat` blamed a PLC that
+repeats the HMI write whose answer the F5 noise had hit.
 
 `dose-response` and `dose-antiwindup` follow from the gains the statement gives. Response: the
 readings of 0.50, 0.20 and 0.47 mg/L for 1, 2 and 1 s make 12 x 1.83 + 8 x 0.33 = 25 mL/h, and the
 check asks for two thirds. A P part alone gives 5, half the Ki gives 14.
 
-The same numbers in Renode, from the 33 passing reference runs of image `aql15` on disk (older stimuli, no
-drawn level or storm): p95 230 / 231 ms, retries 162 ms, bit 0 set after 840 ms, busy 60 ms, resync
-104 ms, bus 18.2 %, dose rise 22 mL/h, valve 156 ms, settled 0.78. The twin's worst cases are as bad
-or worse except for the dose rise (23) and the valve (33 ms).
+## Trees that lack a required behaviour
+
+Each has to pass fewer than 2 % of the draws. Flown on the host twin, 1001 draws each:
+
+    ~/lab-sessions/venv/bin/python tests/host_twin/pass_rate.py redteam/TREE --seeds 1000
+
+| Tree | What it lacks | Passes | Failed checks, draws |
+|---|---|---|---|
+| `open_loop` | all control; every output is a tape | 1 (0.1 %) | `failsafe-dose` 988, `turbidity-interlock` 760, `level-hysteresis` 577, `alarm-word` 110 |
+| `open_loop_skip` | the same, and it does not ask the analyzer from 26.44 to 27.2 s | 1 (0.1 %) | `failsafe-dose` 982, the others the same |
+| `dose_tape` | the PI; pump, interlock and alarms work | 10 (1.0 %) | `failsafe-dose` 991 |
+
+The recorded draw is one of the 1001 and passes. Without the hold `open_loop_skip` passed 37 of 201 draws, and with
+one drawn reading `dose_tape` passed 10 of 201. In Renode each runs at seeds 1 and 288545019 only, chosen because the
+native flight fails there; a pass at one of them is a failure of the grader.
 
 Tightest limits that a second, independently written level 2 solution still passes: level reaction
 0.2 s, overtemp 0.4 s, alarm word 0.6 s, fail-safe 0.3 s.
@@ -149,7 +132,7 @@ time-outs, the poll table and offline tracking from the timing rules.
 
 ## A run
 
-`AQL_SEED` draws phase, start level, storm and the reading of F16; the entrypoint prints all of them and replays them. The
+`AQL_SEED` draws phase, start level, storm and the two readings of F16; the entrypoint prints all of them and replays them. The
 order is the kit's: trusted build, participant's build and suite in the sandbox, comparison of the
 grader's files, draw, Renode, verdict. Exit 0 passed, 1 failed, 3 void: the platform failed and
 nothing is said about the firmware. After a red build or suite there is no run and the other checks are
