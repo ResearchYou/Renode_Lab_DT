@@ -3,7 +3,7 @@
 natively in virtual time (sim.c), judged by the real check_core.py. A graded run stops at a red
 host suite; the network is computed here all the same.
 
-    python3 tests/sim/run_sim.py [--firmware DIR] [--patch FILE] [--seed N ...]
+    python3 tests/sim/run_sim.py [--level 2] [--firmware DIR] [--patch FILE] [--seed N ...]
 
 ``#if defined(__arm__)`` code is compiled as on the target for the network run and as on the
 host for the host suite. Not covered: whether the ARM image builds, and Renode's timing. The
@@ -41,6 +41,7 @@ import synth  # noqa: E402
 from labkit import hostjudge  # noqa: E402
 
 REFERENCE = ROOT / "reference/station"
+REFERENCE_L2 = ROOT / "reference/station_l2"
 CACHE = HERE / "build"
 CFLAGS = ["-std=gnu11", "-O2", "-w", "-ffp-contract=off", "-fPIE", "-pie", "-DQN_SIM_ARM"]
 REG_READ = "*(volatile uint32_t *)(QN_ACCEL_BASE + offset)"
@@ -50,12 +51,12 @@ class PatchError(Exception):
     pass
 
 
-def event(seed: int) -> Path:
+def event(seed: int, level: int = 1) -> Path:
     """The run of a seed, generated once."""
-    out = CACHE / f"seed-{seed}"
+    out = CACHE / (f"seed-{seed}" if level == 1 else f"l2-seed-{seed}")
     if not (out / "truth.json").is_file():
         out.mkdir(parents=True, exist_ok=True)
-        draw_run.write(draw_run.draw(seed), out)
+        draw_run.write(draw_run.draw(seed, level=level), out)
     return out
 
 
@@ -89,28 +90,31 @@ class NoSandbox:
             proc.kill()
 
 
-def host_suite(src: Path, draw: int = 1) -> tuple[bool, str]:
+def host_suite(src: Path, draw: int = 1, level: int = 1) -> tuple[bool, str]:
     """The graded host suite (hostsuite.py) on this tree."""
     work = src.parent / "judge"
     work.mkdir(exist_ok=True)
     shutil.copytree(src, work / "app", dirs_exist_ok=True)
     native = Path(hostjudge.__file__).with_name("native")
-    done = subprocess.run(["gcc", *hostsuite.CFLAGS, f"-I{native}",
+    done = subprocess.run(["gcc", *hostsuite.CFLAGS, f"-DQN_LEVEL={level}", f"-I{native}",
                            *(f"-I{i}" for i in hostsuite.INCLUDE), "-o", "producer",
                            str(hostsuite.DRIVER), *hostsuite.SOURCES, *hostsuite.LIBS], cwd=work,
                           capture_output=True, text=True, check=False)
     if done.returncode:
         return False, "did not compile: " + done.stderr[-300:]
-    verdict = hostjudge.judge(NoSandbox(work), hostsuite.cases(random.Random(draw)))
+    verdict = hostjudge.judge(NoSandbox(work), hostsuite.cases(random.Random(draw), level))
     wrong = ", ".join(r.id for r in verdict.failed)
     return verdict.ok, f"{len(verdict.results)} cases, wrong: {wrong or 'none'}"
 
 
-def make_suite(src: Path) -> tuple[bool, str]:
+def make_suite(src: Path, level: int = 1) -> tuple[bool, str]:
     """The participant's own copy of the rules: cd firmware/tests && make."""
     tests = src.parent / "suite/tests"
     shutil.copytree(ROOT / "firmware/tests", tests,
                     ignore=shutil.ignore_patterns("test_quakenet"))
+    if level == 2:  # as the statement says: cp problem/level2/{Makefile,test_level2.c} tests
+        for name in ("Makefile", "test_level2.c"):
+            shutil.copy(ROOT / "levels/2/problem/level2" / name, tests)
     for part in ("src", "include"):
         shutil.copytree(src / part, tests.parent / part)
     done = subprocess.run(["make", "-C", str(tests)], capture_output=True, text=True, check=False)
@@ -126,14 +130,15 @@ def build(src: Path) -> Path:
         text = f.read_text().replace("__arm__", "QN_SIM_ARM").replace(REG_READ, "sim_reg(offset)")
         f.write_text(text)
     exe = sim / "sim"
-    subprocess.run(["cc", *CFLAGS, f"-I{ROOT / 'tests/native/zstub'}", f"-I{sim / 'include'}",
+    subprocess.run(["cc", *CFLAGS, f"-I{ROOT / 'tests/native/zstub'}", f"-I{ROOT / 'trusted/common'}",
+                    f"-I{sim / 'include'}",
                     f'-DSTATION_MAIN="{sim / "src/main.c"}"', "-o", str(exe), str(HERE / "sim.c"),
                     str(sim / "src/quakenet.c"), "-lm"], check=True)
     return exe
 
 
-def network(exe: Path, seed: int, timeout_s: float = 60) -> dict:
-    run_dir = event(seed)
+def network(exe: Path, seed: int, timeout_s: float = 60, level: int = 1) -> dict:
+    run_dir = event(seed, level)
     truth = cc.load_truth(run_dir / "truth.json")
     tx = exe.parent / f"run-{seed}"  # the evidence directory: samples, transmitters, truth
     shutil.copytree(run_dir, tx)
@@ -143,7 +148,7 @@ def network(exe: Path, seed: int, timeout_s: float = 60) -> dict:
         z = replay.station_z_ug(run_dir, k)[gen_resc.accel_skip(boot):]
         done = subprocess.run([str(exe), str(k), str(boot), str(gen_resc.DRIFT_PPM[k]),
                                str(truth.f5_first_sf), str(truth.f5_skips), str(truth.seconds),
-                               str(tx / f"n{k}.radio")],
+                               str(tx / f"n{k}.radio"), str(truth.f7_cut), str(truth.f7_nacks)],
                               input="\n".join(map(str, z)), capture_output=True, text=True,
                               timeout=timeout_s, check=False)
         if done.returncode:
@@ -152,7 +157,8 @@ def network(exe: Path, seed: int, timeout_s: float = 60) -> dict:
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         rx = [line for part in pool.map(station, cc.STATIONS) for line in part]
-    ours = [line for _t, line in synth.good_events(truth) if " tx " in line or "fault F5" in line]
+    ours = [line for _t, line in synth.good_events(truth) if " tx " in line or "fault F5" in line
+            or "fault F7 cut" in line]
     body = sorted(ours + rx, key=lambda s: int(re.match(r"N7 t=(\d+)", s).group(1)))
     log = exe.parent / f"n7-{seed}.log"
     log.write_text("\n".join([synth.boot(truth), *body]) + "\n")
@@ -162,14 +168,14 @@ def network(exe: Path, seed: int, timeout_s: float = 60) -> dict:
     return {c["id"]: (c["passed"], c["detail"]) for c in doc["checks"]}
 
 
-def predict(firmware: Path, patch: Path | None, seeds: list[int]) -> dict:
+def predict(firmware: Path, patch: Path | None, seeds: list[int], level: int = 1) -> dict:
     """{"native-tests": (ok, detail), seed: {check: (ok, detail)}, ...}"""
     with tempfile.TemporaryDirectory(prefix="qn-sim-") as tmp:
         src = tree(firmware, patch, Path(tmp))
-        out: dict = {"native-tests": host_suite(src)}
+        out: dict = {"native-tests": host_suite(src, level=level)}
         exe = build(src)
         for seed in seeds:
-            out[seed] = network(exe, seed)
+            out[seed] = network(exe, seed, level=level)
         return out
 
 
@@ -180,13 +186,15 @@ def failed(result: dict, seed: int) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--firmware", type=Path, default=REFERENCE)
+    ap.add_argument("--level", type=int, choices=(1, 2), default=1)
+    ap.add_argument("--firmware", type=Path, help="default: the level's reference")
     ap.add_argument("--patch", type=Path)
     ap.add_argument("--seed", type=int, action="append")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
     seeds = args.seed or [1]
-    result = predict(args.firmware, args.patch, seeds)
+    firmware = args.firmware or (REFERENCE_L2 if args.level == 2 else REFERENCE)
+    result = predict(firmware, args.patch, seeds, args.level)
     if args.json:
         print(json.dumps(result, indent=2))
         return 0

@@ -1,0 +1,12 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -239,6 +239,9 @@
+                      (unsigned)pick_t_us, (unsigned)pick_local);
+         }
+     }
++    if (!event_picked && !health.ok && n == 3000u) {
++        amp_queued = true;
++    }
+     if (event_picked && !amp_measured && n + 1u >= pick_sample + QN_PD_SAMPLES) {
+         amp_measured = true;
+         memcpy(amp_payload, pick_payload, 4); /* the same pick time */

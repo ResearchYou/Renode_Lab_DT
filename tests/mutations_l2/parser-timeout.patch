@@ -1,0 +1,30 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -280,6 +280,27 @@
+     memmove(r->t_us, r->t_us + 1, sizeof(r->t_us) - sizeof(r->t_us[0]));
+     r->byte[QN_BEACON_BYTES - 1u] = byte;
+     r->t_us[QN_BEACON_BYTES - 1u] = t_us;
++    static unsigned have, need; /* and forgets it only after a pause */
++
++    if (r->t_us[QN_BEACON_BYTES - 1u] - r->t_us[QN_BEACON_BYTES - 2u] > 50000u) {
++        have = 0u;
++    }
++    if (have == 0u) {
++        have = byte == QN_SYNC;
++        need = 0u;
++        return false;
++    }
++    if (++have == 2u) {
++        if (byte < 3u || byte + 4u > QN_MAX_FRAME) {
++            have = 0u;
++            return false;
++        }
++        need = byte + 4u;
++    }
++    if (need == 0u || have < need) {
++        return false;
++    }
++    have = 0u;
+     if (!qn_frame_decode(r->byte, QN_BEACON_BYTES, &d) || !d.crc_ok ||
+         d.type != QN_TYPE_BEACON || d.src != 0u) {
+         return false;

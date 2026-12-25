@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -243,7 +243,7 @@
+         amp_measured = true;
+         memcpy(amp_payload, pick_payload, 4); /* the same pick time */
+         qn_put_u16(amp_payload + 4, qn_pd_um(&pd, pick_sample));
+-        amp_queued = true;
++        amp_queued = false;
+     }
+ }
+ 

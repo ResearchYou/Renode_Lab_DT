@@ -1,0 +1,11 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -232,7 +232,7 @@
+             pick_seq = next_seq;
+             qn_put_u32(pick_payload, pick_t_us / 100u);
+             pick_sample = detector.pick_n;
+-            qn_put_u16(pick_payload + 4, qn_pick_peak(&detector, pick_sample));
++            qn_put_u16(pick_payload + 4, 0);
+             pick_plen = 6;
+             pick_queued = true;
+             log_post("ST %u pick t_net=%u local=%u", (unsigned)station_id,

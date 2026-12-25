@@ -1,0 +1,11 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -327,7 +327,7 @@
+ {
+     float most = 0.0f;
+ 
+-    for (uint32_t i = pick_n; i < pick_n + QN_PD_SAMPLES; i++) {
++    for (uint32_t i = pick_n; i < pick_n + 400u && i < p->n; i++) {
+         most = fmaxf(most, p->um[i % QN_PD_HISTORY]);
+     }
+     return (uint16_t)lroundf(fminf(most, 65535.0f));

@@ -1,0 +1,14 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -346,7 +346,10 @@
+         send_frame(QN_TYPE_PICK, pick_seq, pick_payload, pick_plen);
+         qn_retx_on_sent(&retx, pick_seq, sf, false);
+     } else if (amp_queued) {
+-        amp_queued = false;
++        static bool again;
++
++        amp_queued = !again;
++        again = true;
+         send_frame(QN_TYPE_AMP, (uint8_t)(pick_seq + 1u), amp_payload, sizeof(amp_payload));
+     }
+     if (sf % QN_HEARTBEAT_EVERY_SF == 0) {

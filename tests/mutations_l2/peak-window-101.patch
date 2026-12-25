@@ -1,0 +1,11 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -297,7 +297,7 @@
+ {
+     double most = 0.0;
+ 
+-    for (uint32_t i = pick_n; i < pick_n + QN_PEAK_SAMPLES; i++) {
++    for (uint32_t i = pick_n; i < pick_n + 101u; i++) {
+         double e = d->lta_energy[i % QN_LTA_SAMPLES]; /* the squares are there already */
+ 
+         most = e > most ? e : most;

@@ -1,0 +1,11 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -302,7 +302,7 @@
+ 
+         most = e > most ? e : most;
+     }
+-    return (uint16_t)lround(fmin(sqrt(most) * 10.0, 65535.0));
++    return (uint16_t)lround(fmin(sqrt(most), 65535.0));
+ }
+ 
+ void qn_pd_init(struct qn_pd *p)

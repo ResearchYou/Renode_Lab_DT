@@ -1,0 +1,15 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -239,10 +239,10 @@
+                      (unsigned)pick_t_us, (unsigned)pick_local);
+         }
+     }
+-    if (event_picked && !amp_measured && n + 1u >= pick_sample + QN_PD_SAMPLES) {
++    if (event_picked && !amp_measured && n + 1u >= pick_sample + QN_PD_SAMPLES + 230u) {
+         amp_measured = true;
+         memcpy(amp_payload, pick_payload, 4); /* the same pick time */
+-        qn_put_u16(amp_payload + 4, qn_pd_um(&pd, pick_sample));
++        qn_put_u16(amp_payload + 4, qn_pd_um(&pd, pick_sample + 230u));
+         amp_queued = true;
+     }
+ }

@@ -1,0 +1,81 @@
+"""Level 2: tests/mutations_l2/EXPECTED, the starter and the red team against the simulation, as
+test_predictions.py does for level 1. QN_SIM_SEEDS=1,2,4 repeats it on more events."""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+import run_sim as sim
+from labkit import matrix  # run_sim puts the kit on the path
+
+sys.path.insert(0, str(sim.ROOT / "tests"))
+import task_size  # noqa: E402
+
+MUTATIONS = sim.ROOT / "tests/mutations_l2"
+SEEDS = [int(s) for s in os.environ.get("QN_SIM_SEEDS", "1").split(",")]
+TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED").read_text())
+ROWS = {name: (set(e.always), set(e.sometimes)) for name, e in TABLE.mutants.items()}
+IDS = {"native-tests", *sim.cc.checks_of(2)}
+STARTER_FAILS = {"native-tests", "pick-accuracy", "no-false-pick", "beacon-resync", "peak-accuracy",
+                 "pd-accuracy"}
+
+
+def predict(tree: Path, patch: Path | None = None) -> dict[int, set[str]]:
+    result = sim.predict(tree, patch, SEEDS, level=2)
+    return {seed: set(sim.failed(result, seed)) for seed in SEEDS}
+
+
+def test_every_patch_has_a_row_and_every_new_check_a_mutant_of_its_own() -> None:
+    assert TABLE.host_suite == {"native-tests"}
+    assert sorted(ROWS) == sorted(p.stem for p in MUTATIONS.glob("*.patch"))
+    assert all(always and always | maybe <= IDS for always, maybe in ROWS.values())
+    alone = {next(iter(always)) for always, maybe in ROWS.values()
+             if len(always) == 1 and not maybe}
+    assert alone >= {"native-tests", *sim.cc.CHECKS_L2}
+
+
+def test_the_reference_passes_and_the_starter_fails_what_is_new() -> None:
+    assert predict(sim.REFERENCE_L2) == {seed: set() for seed in SEEDS}
+    assert predict(sim.REFERENCE) == {seed: STARTER_FAILS for seed in SEEDS}
+
+
+@pytest.mark.parametrize("name", sorted(ROWS))
+def test_mutant(name: str) -> None:
+    always, maybe = ROWS[name]
+    for seed, failed in predict(sim.REFERENCE_L2, MUTATIONS / f"{name}.patch").items():
+        assert always <= failed <= always | maybe, seed
+
+
+def test_the_red_team_without_a_parser_fails() -> None:
+    """It forgets a cut beacon after a pause, and S3 repeats its PICK without having heard why."""
+    for seed, failed in predict(sim.ROOT / "redteam/no-parser").items():
+        copies = 1 + sim.cc.load_truth(sim.event(seed, 2) / "truth.json").f7_nacks
+        assert failed == {"native-tests"} | ({"beacon-resync"} if copies != 4 else set()), seed
+
+
+@pytest.mark.parametrize("name", ["reference", "starter", *sorted(ROWS)])
+def test_the_graded_host_suite_and_make_agree(name: str, tmp_path: Path) -> None:
+    tree = sim.REFERENCE if name == "starter" else sim.REFERENCE_L2
+    src = sim.tree(tree, MUTATIONS / f"{name}.patch" if name in ROWS else None, tmp_path)
+    graded, text = sim.host_suite(src, draw=len(name), level=2)
+    made, count = sim.make_suite(src, level=2)
+    assert graded == made, (text, count)
+    assert graded == (name != "starter" and "native-tests" not in ROWS.get(name, [()])[0])
+
+
+def test_the_reference_passes_every_draw_of_the_host_suite(tmp_path: Path) -> None:
+    src = sim.tree(sim.REFERENCE_L2, None, tmp_path)
+    for draw in range(2, 22):
+        assert sim.host_suite(src, draw, 2)[0], draw
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_size_of_the_task(level: int) -> None:
+    rows = task_size.table(*(sim.ROOT / tree for tree in task_size.LEVELS[level]))
+    assert 120 <= sum(p + m for p, m, _, _ in rows.values()) <= task_size.LIMIT
+    for name in ("tests/Makefile", "CMakeLists.txt", "prj.conf", "app.overlay"):
+        assert rows[name] == (0, 0, 0, 0), name

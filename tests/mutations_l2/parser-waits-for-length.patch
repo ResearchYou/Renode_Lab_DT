@@ -1,0 +1,43 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -280,6 +280,40 @@
+     memmove(r->t_us, r->t_us + 1, sizeof(r->t_us) - sizeof(r->t_us[0]));
+     r->byte[QN_BEACON_BYTES - 1u] = byte;
+     r->t_us[QN_BEACON_BYTES - 1u] = t_us;
++    static unsigned wait; /* looks again, but only when the claimed length is over */
++    static bool held;
++    static struct qn_beacon b;
++    bool intact = qn_frame_decode(r->byte, QN_BEACON_BYTES, &d) && d.crc_ok &&
++                  d.type == QN_TYPE_BEACON && d.src == 0u;
++
++    if (wait == 0u && r->byte[QN_BEACON_BYTES - 2u] == QN_SYNC && byte >= 3u &&
++        byte + 4u <= QN_MAX_FRAME) {
++        wait = byte + 3u;
++    }
++    if (intact) {
++        held = true;
++        b.t_first_us = r->t_us[0];
++        b.net_us = qn_get_u32(payload);
++        b.sf = qn_get_u16(payload + 4);
++        b.ack = payload[6];
++    }
++    wait -= wait != 0u;
++    if (!held || wait != 0u) {
++        return false;
++    }
++    held = false;
++    *out = b;
++    return true;
++}
++
++bool qn_rx_unused(struct qn_rx *r, uint8_t byte, uint32_t t_us, struct qn_beacon *out);
++bool qn_rx_unused(struct qn_rx *r, uint8_t byte, uint32_t t_us, struct qn_beacon *out)
++{
++    const uint8_t *payload = r->byte + 5;
++    struct qn_decoded d;
++
++    (void)byte;
++    (void)t_us;
+     if (!qn_frame_decode(r->byte, QN_BEACON_BYTES, &d) || !d.crc_ok ||
+         d.type != QN_TYPE_BEACON || d.src != 0u) {
+         return false;

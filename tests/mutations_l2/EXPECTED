@@ -1,0 +1,57 @@
+# Level 2: patches on reference/station_l2.
+# PREDICTED, NOT RUN on Renode. The predictions were computed with tests/sim (the station's C code
+# in virtual time on the host, judged by check_core.py) on seeds 1, 2 and 4; the first cluster run
+# replaces this line by its image tag and date.
+#
+# A graded run stops at a red host suite: for a row with native-tests the other checks are "not run"
+# there, and the last column is what the network would say.
+host-suite: native-tests
+#
+# (1) right on the host, wrong on the target: the host suite passes, the run must catch them
+arm-parser: always=beacon-resync sometimes=- note=level 1's parser, which believes the first length it sees
+arm-old-start-time: always=heartbeat-rate,sync-accuracy,tdma-discipline sometimes=- note=a beacon behind a cut one gets the time of the cut one's start byte
+arm-confirm-51: always=no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy note=level 1's confirmation: the knock at S5 is a PICK
+arm-no-peak: always=peak-accuracy sometimes=- note=the peak is 0
+arm-corner-0.075: always=pd-accuracy sometimes=- note=the high-pass of the design study
+#
+# (2) the parser
+parser-timeout: always=beacon-resync,native-tests sometimes=- note=believes a length until a pause of 50 ms
+parser-waits-for-length: always=beacon-resync,native-tests sometimes=- note=looks at the bytes again, but only when the claimed length is over
+parser-old-start-time: always=heartbeat-rate,native-tests,sync-accuracy,tdma-discipline sometimes=- note=as arm-old-start-time, on the host too
+parser-time-of-last-byte: always=native-tests sometimes=- note=native-tests alone: the hub delivers a frame at one instant
+parser-no-crc: always=beacon-resync,heartbeat-rate,native-tests,sync-accuracy,tdma-discipline sometimes=- note=takes a beacon with a wrong CRC
+parser-any-sender: always=native-tests sometimes=- note=native-tests alone: no station sends a beacon
+#
+# (3) the detector. A burst holds the ratio for up to 105 samples, a P for 187 or more
+confirm-51: always=native-tests,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy note=level 1's rule
+confirm-95: always=native-tests sometimes=no-false-pick,pd-accuracy,pick-accuracy note=the nearest rejected value below
+confirm-260: always=beacon-resync,native-tests,pd-accuracy,peak-accuracy,pick-accuracy,retransmit sometimes=- note=too late for the 3 s, and longer than some P lasts
+#
+# (4) Pd. A corner of 0.5 Hz is between right and wrong (docs/INSTRUCTOR.md) and has no row
+corner-0.075: always=native-tests,pd-accuracy sometimes=- note=the design study's
+corner-0.3: always=native-tests sometimes=pd-accuracy note=the nearest rejected value below
+corner-3: always=native-tests,pd-accuracy sometimes=- note=takes the P wave away
+pd-one-highpass: always=native-tests,pd-accuracy sometimes=- note=a high-pass on the acceleration only
+pd-window-2s: always=native-tests sometimes=- note=200 samples
+pd-window-4s: always=native-tests sometimes=- note=400 samples, as far as there are
+pd-whole-history: always=native-tests sometimes=- note=whatever the pick
+pd-constant: always=native-tests,pd-accuracy sometimes=- note=150 um at every station
+pd-g-10: always=native-tests,pd-accuracy sometimes=- note=mm for um
+#
+# (5) the peak
+peak-window-99: always=native-tests sometimes=- note=99 samples
+peak-window-101: always=native-tests sometimes=- note=101 samples
+peak-window-50: always=native-tests,peak-accuracy sometimes=- note=50 samples
+peak-in-mg: always=native-tests,peak-accuracy sometimes=- note=mg for 0.1 mg
+peak-constant: always=native-tests,peak-accuracy sometimes=- note=10 mg at every station
+#
+# (6) main.c, which the host suite does not see
+peak-not-sent: always=peak-accuracy sometimes=- note=0, as level 1 sends
+peak-from-trigger: always=peak-accuracy sometimes=- note=the last second before the PICK, not the first after the pick
+amp-none: always=pd-accuracy sometimes=- note=never sent
+amp-twice: always=pd-accuracy sometimes=- note=sent again in the next superframe
+amp-late: always=pd-accuracy sometimes=- note=more than 5 s after the P
+amp-early: always=pd-accuracy sometimes=- note=after 2.2 s
+amp-own-time: always=pd-accuracy sometimes=- note=carries the time of sending
+amp-from-dead: always=pd-accuracy sometimes=- note=the dead station sends one too
+amp-pd-in-mm: always=pd-accuracy sometimes=- note=mm for um

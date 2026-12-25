@@ -1,0 +1,23 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -280,11 +280,19 @@
+     memmove(r->t_us, r->t_us + 1, sizeof(r->t_us) - sizeof(r->t_us[0]));
+     r->byte[QN_BEACON_BYTES - 1u] = byte;
+     r->t_us[QN_BEACON_BYTES - 1u] = t_us;
++    static uint32_t first;
++    static bool started;
++
++    if (!started && byte == QN_SYNC) {
++        started = true;
++        first = t_us;
++    }
+     if (!qn_frame_decode(r->byte, QN_BEACON_BYTES, &d) || !d.crc_ok ||
+         d.type != QN_TYPE_BEACON || d.src != 0u) {
+         return false;
+     }
+-    out->t_first_us = r->t_us[0];
++    out->t_first_us = first; /* of the first start byte since the last beacon */
++    started = false;
+     out->net_us = qn_get_u32(payload);
+     out->sf = qn_get_u16(payload + 4);
+     out->ack = payload[6];

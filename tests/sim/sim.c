@@ -1,21 +1,24 @@
 /* One station of a run, natively and in virtual time: the firmware's main.c and quakenet.c with
  * its threads, the accelerometer FIFO with its interrupt, n7's beacons, ACK bits and faults F4,
- * F5 and F6. Prints what n7 would log of this station. run_sim.py builds and judges it.
+ * F5, F6 and F7 (level 2). Prints what n7 would log of this station. run_sim.py builds and judges it.
  *
- *     sim STATION BOOT_MS PPM F5_FIRST_SF F5_SKIPS SECONDS TX_FILE < samples   (one Z in ug per line)
+ *     sim STATION BOOT_MS PPM F5_FIRST_SF F5_SKIPS SECONDS TX_FILE F7_CUT F7_NACKS < samples
+ *
+ * One Z in ug per line; F7_CUT and F7_NACKS as in n7's table, 0 at level 1.
  *
  * TX_FILE receives the bytes the station transmitted, as gen_resc.py has Renode record them.
  *
  * With QN_SIM_TIM2 in the environment TIM2 counts 10 MHz of true time, as on Renode's stock
  * platform; without it, it reads 0, as gen_resc.py leaves it.
  *
- * It is not Renode: code takes no time, the other stations are absent (a collision between two
+ * It is not Renode: the junk of F7 reaches only S3 here, code takes no time, the other stations are absent (a collision between two
  * stations does not show), and the beacon's first byte is heard BEACON_LATENCY_US late. */
 #include <math.h>
 #include <setjmp.h>
 #include <stdlib.h>
 #include <sys/mman.h>
 #include <zephyr/kernel.h>
+#include "qn_n7_table.h"
 
 #define TICK 500u
 #define BEACON_LATENCY_US 250.0
@@ -46,7 +49,9 @@ static size_t out_n;
 static double out_t;
 static FILE *tx_file;
 static uint32_t next_sf;
-static bool acked, nacked, f4_done, tim2_runs;
+static bool acked, nacked, f4_done, tim2_runs, junk_due;
+static struct qn_n7_table f7;
+static uint32_t junk_n, nack_n;
 
 static uint32_t sim_reg(uint32_t offset);
 static double net_of(uint64_t local) { return boot_us + (double)local / rate; }
@@ -154,12 +159,15 @@ static void log_frame(double t, const uint8_t *f, size_t n, const struct qn_deco
         off = ph % QN_SLOT_US;
     }
     printf("N7 t=%u rx type=%s src=%u seq=%u len=%zu crc=%s slot=%s off_us=%u air_us=%u", t_us,
-           d->type == QN_TYPE_HEARTBEAT ? "HEARTBEAT" : d->type == QN_TYPE_PICK ? "PICK" : "UNKNOWN",
+           d->type == QN_TYPE_HEARTBEAT ? "HEARTBEAT" : d->type == QN_TYPE_PICK ? "PICK"
+           : d->type == QN_TYPE_AMP ? "AMP" : "UNKNOWN",
            d->src, d->seq, n, ok ? "ok" : "bad", slot, off, (unsigned)qn_air_us(n));
     if (d->type == QN_TYPE_HEARTBEAT && d->payload_len >= 7) {
         printf(" hb_t=%u status=0x%02x rms_ug=%u", qn_get_u32(p), p[4], qn_get_u16(p + 5));
     } else if (d->type == QN_TYPE_PICK && d->payload_len >= 6) {
         printf(" pick_t_us=%u peak_ug10=%u", qn_get_u32(p) * 100u, qn_get_u16(p + 4));
+    } else if (d->type == QN_TYPE_AMP && d->payload_len >= 6) {
+        printf(" amp_t_us=%u pd_um=%u", qn_get_u32(p) * 100u, qn_get_u16(p + 4));
     }
     printf("\n");
 }
@@ -204,6 +212,14 @@ static void channel_flush(void)
                 nacked = true;
                 printf("N7 t=%u fault F6 nack src=1 seq=%u\n", t_us, d.seq);
             }
+            if (d.type == QN_TYPE_PICK && d.src == 3 && (f7.flags & QN_N7_FLAG_F7) != 0) {
+                junk_due = true;
+                if (nack_n < qn_n7_f7_nacks(&f7)) {
+                    nack_n++;
+                    nacked = true;
+                    printf("N7 t=%u fault F7 nack src=3 seq=%u\n", t_us, d.seq);
+                }
+            }
             if (t_us % QN_SUPERFRAME_US / QN_SLOT_US == d.src) {
                 acked = true;
             }
@@ -215,7 +231,9 @@ static void channel_flush(void)
 
 static void send_beacon(uint32_t sf)
 {
-    uint8_t p[7], *f = rx_buf;
+    static const uint8_t junk[4][6] = {{0}, {QN_SYNC, 20, 0x3B, 0xC4, 0x91}, {QN_SYNC}, {QN_SYNC, 10, 1}};
+    static const size_t junk_len[4] = {6, 5, 1, 3};
+    uint8_t p[7], f[14];
     uint16_t crc = 0xFFFF;
 
     qn_put_u32(p, sf * QN_SUPERFRAME_US);
@@ -232,7 +250,18 @@ static void send_beacon(uint32_t sf)
     }
     f[12] = (uint8_t)(crc >> 8);
     f[13] = (uint8_t)crc;
-    rx_n = 14;
+    size_t cut = qn_n7_f7_cut(&f7, sf), n = 0;
+
+    if (cut == 0 && junk_due) { /* trusted/n7: f7_junk() */
+        uint32_t turn = junk_n++ % 4u;
+
+        junk_due = false;
+        n = junk_len[turn];
+        memcpy(rx_buf, turn == 0 ? f : junk[turn], n);
+        printf("N7 t=%u fault F7 junk sf=%u n=%zu bytes=00\n", sf * QN_SUPERFRAME_US, sf, n);
+    }
+    memcpy(rx_buf + n, f, 14);
+    rx_n = (int)(cut != 0 ? cut : n + 14);
     if (radio_cb != NULL) {
         radio_cb(&stub_device, NULL);
     }
@@ -319,7 +348,7 @@ int main(int argc, char **argv)
 {
     long v;
 
-    if (argc != 8 || (tx_file = fopen(argv[7], "wb")) == NULL) {
+    if (argc != 10 || (tx_file = fopen(argv[7], "wb")) == NULL) {
         return 2;
     }
     me = (unsigned int)atoi(argv[1]);
@@ -328,6 +357,10 @@ int main(int argc, char **argv)
     f5_first = (unsigned int)atoi(argv[4]);
     f5_skips = (unsigned int)atoi(argv[5]);
     end_us = atof(argv[6]) * 1e6;
+    if (atoi(argv[8]) != 0) {
+        f7.flags = QN_N7_FLAG_F7 | (uint32_t)atoi(argv[8]) << QN_N7_F7_CUT_SHIFT |
+                   (uint32_t)atoi(argv[9]) << QN_N7_F7_NACKS_SHIFT;
+    }
     while (z_count < 8192 && scanf("%ld", &v) == 1) {
         z_ug[z_count++] = (int32_t)v;
     }

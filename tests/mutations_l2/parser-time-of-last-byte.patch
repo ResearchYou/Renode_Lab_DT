@@ -1,0 +1,11 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -284,7 +284,7 @@
+         d.type != QN_TYPE_BEACON || d.src != 0u) {
+         return false;
+     }
+-    out->t_first_us = r->t_us[0];
++    out->t_first_us = t_us;
+     out->net_us = qn_get_u32(payload);
+     out->sf = qn_get_u16(payload + 4);
+     out->ack = payload[6];
