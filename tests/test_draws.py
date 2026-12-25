@@ -25,14 +25,17 @@ def test_every_drawn_value_has_its_own_generator():
     assert [f["bit"] for f in plan.flips] == [own(7, f"flip_bit_{i}").randrange(32) for i in (1, 2)]
     command = {c.name: c.time_ms for c in plan.commands}
     event = {e.name: e.t_ms for e in plan.events}
+    ecl2, sun2, ecl3 = event["eclipse_2"], event["sun_2"], event["eclipse_3"]
     for name, got, nominal in (("noop", command["noop"], 1500),
-                               ("set_a", command["length_bad"], 10000),
-                               ("rate2", event["rate_script_2"], 48000),
-                               ("set_b", command["b_valid_noop"], 50000),
-                               ("gap", event["adcs_gap"], 72000),
-                               ("cut1", command["cut1_cmd"], 60700),
-                               ("cut2", command["cut2_cmd"], 107700)):
+                               ("rate2", event["rate_script_2"], ecl2 + 500),
+                               ("set_b", command["b_valid_noop"], ecl2 + 2000),
+                               ("gap", event["adcs_gap"], sun2 + 6000),
+                               ("cut1", command["cut1_cmd"], ecl2 + 10000),
+                               ("cut2", command["cut2_cmd"], ecl3 + 5000)):
         assert got - nominal == own(7, f"jitter_{name}").randint(-500, 500), name
+    # set A follows sun 1, which is drawn itself: its own draw moves it by 0.2 s only
+    j = own(7, "jitter_set_a").randint(-500, 500)
+    assert command["length_bad"] == plan.t0_ms + 100 + (j + 500) // 5
 
 
 def test_one_more_drawn_value_leaves_all_others_as_they_were(monkeypatch):

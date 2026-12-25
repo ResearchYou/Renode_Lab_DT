@@ -133,7 +133,7 @@ class Twin:
                        for i, names in enumerate((("sun_1", "eclipse_2"), ("sun_2", "eclipse_3"),
                                                   ("sun_3", "eclipse_4")))
                        for at, name in zip((0, T_SUN_MS), names)}
-        self._marks[60000] = "level_1_end"
+        self._marks[plan.l1_end_ms] = "level_1_end"
         self._reported = 0              # fired events step() has returned
 
     @property

@@ -29,8 +29,6 @@
 #define ID_TLM_HDR 0x310u
 #define ID_TLM_DAT 0x311u
 
-#define SUN_MS 35700u
-#define ORBIT_MS 57000u
 #define EPS_PERIOD_MS 100u
 #define ORBIT_PERIOD_MS 500u
 /* Off times the board accepts. R14 asks the computer for 2 s and R15 for 0.5 s, but their checks
@@ -86,9 +84,9 @@ static bool sun_at(int64_t t_ms)
 	if (t_ms < (int64_t)plan.t0_ms) {
 		return false;
 	}
-	d = (t_ms - (int64_t)plan.t0_ms) % (int64_t)ORBIT_MS;
+	d = (t_ms - (int64_t)plan.t0_ms) % (int64_t)plan.orbit_ms;
 
-	return d < (int64_t)SUN_MS;
+	return d < (int64_t)plan.sun_ms;
 }
 
 static uint32_t payload_power_w10(int64_t now)
@@ -241,7 +239,7 @@ static void eps_report(int64_t now)
 	/* Integrate the next 100 ms report interval with the state just reported. One step is 20 to 150
 	 * thousandths of a percent, so rounding it to thousandths adds up over a run. */
 	int64_t den = 18 * (int64_t)plan.cap_mwh;
-	int64_t num = net_uW * 5000;
+	int64_t num = net_uW * 50 * (int64_t)plan.orbit_ratio;
 	int64_t dsoc = num >= 0 ? (num + den / 2) / den : (num - den / 2) / den;
 
 	soc_up += dsoc;
@@ -269,16 +267,16 @@ static void orbit_report(int64_t now)
 
 	if (now < (int64_t)plan.t0_ms) {
 		to_exit = (int64_t)plan.t0_ms - now;
-		to_entry = to_exit + (int64_t)SUN_MS;
+		to_entry = to_exit + (int64_t)plan.sun_ms;
 	} else {
-		int64_t p = (now - (int64_t)plan.t0_ms) % (int64_t)ORBIT_MS;
+		int64_t p = (now - (int64_t)plan.t0_ms) % (int64_t)plan.orbit_ms;
 
-		if (p < (int64_t)SUN_MS) {
-			to_entry = (int64_t)SUN_MS - p;
-			to_exit = (int64_t)ORBIT_MS - p;
+		if (p < (int64_t)plan.sun_ms) {
+			to_entry = (int64_t)plan.sun_ms - p;
+			to_exit = (int64_t)plan.orbit_ms - p;
 		} else {
-			to_exit = (int64_t)ORBIT_MS - p;
-			to_entry = to_exit + (int64_t)SUN_MS;
+			to_exit = (int64_t)plan.orbit_ms - p;
+			to_entry = to_exit + (int64_t)plan.sun_ms;
 		}
 	}
 	uint16_t entry_ds = (uint16_t)((to_entry + 50) / 100);
@@ -410,7 +408,7 @@ int main(void)
 	next_rate2 = (int64_t)plan.rate2_ms;
 	next_gap = (int64_t)plan.adcs_gap_ms;
 	next_silence = (int64_t)plan.adcs_gap_ms + 3000;
-	next_l1 = 60000;
+	next_l1 = (int64_t)plan.l1_end_ms;
 	next_end = (int64_t)plan.end_ms;
 	next_script1 = INT64_MAX;
 
@@ -489,7 +487,8 @@ int main(void)
 			} else {
 				log_line("%llu EVT name=eclipse_4", (unsigned long long)now);
 			}
-			next_sun += (sun_index % 2 == 1) ? (int64_t)SUN_MS : (int64_t)(ORBIT_MS - SUN_MS);
+			next_sun += (sun_index % 2 == 1) ? (int64_t)plan.sun_ms :
+				    (int64_t)(plan.orbit_ms - plan.sun_ms);
 			break;
 		}
 		case 2:
@@ -518,7 +517,7 @@ int main(void)
 			next_l1 = INT64_MAX;
 			break;
 		case 6: {
-			if ((int64_t)plan.end_ms >= 124000) {
+			if (plan.level >= 2u) {
 				log_line("%llu EVT name=end", (unsigned long long)now);
 			}
 			break;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Everything one CarpatSat run draws: the plant, the ground commands and the stimulus table.
 
-    plan = draw(seed, level)          # level 1: 60 s, level 2: 124 s
+    plan = draw(seed, level)          # level 1: 41 to 43 s, level 2: 82 s
     python3 -m trusted.model.cs_plan --seed 1 --level 2 --json
 
 The energy part is a copy of the offline model in factory/plans/carpatsat/budget.py (draw and the
@@ -10,7 +10,7 @@ random.Random(seed) with the same six uniform() calls in the same order as budge
 the energy draw and the battery trace of one seed are the same as budget.py's.  All other draws use
 their own generator keyed by the seed.
 
-Times are milliseconds of bench time (one virtual second is 100 s of orbit, SPEED below).
+Times are milliseconds of bench time (one virtual second is ORBIT_RATIO s of orbit).
 """
 from __future__ import annotations
 
@@ -24,13 +24,26 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 # --- constants copied from factory/plans/carpatsat/budget.py (SPEC section 3 energy table) ----
-SPEED = 100.0 / 3600.0   # hours of orbit per virtual second (bench plays the orbit 100x fast)
+# The one place where the time compression is set: how many seconds of orbit one bench second is.
+# Everything the orbit sets (sun, eclipse, charge and discharge) follows from it; the bus node gets
+# the three numbers in its plan page. What the ground and the faults do keeps its bench time.
+ORBIT_RATIO = 150
+SPEED = ORBIT_RATIO / 3600.0                        # hours of orbit per virtual second
+T_SUN_MS, T_ECL_MS = 3570_000 // ORBIT_RATIO, 2130_000 // ORBIT_RATIO   # a 95-minute orbit
+T_ORBIT_MS = T_SUN_MS + T_ECL_MS
+T_SUN, T_ECL = T_SUN_MS / 1000, T_ECL_MS / 1000
 DT = 0.1                 # EPS report period, virtual s
 FLOOR = 50.0             # % true state of charge after the first NOMINAL
 BASE, ADCS, HEATER, PAYLOAD = 0.90, 0.70, 1.20, 3.20   # W
-T_SUN, T_ECL = 35.7, 21.3
-T_SUN_MS, T_ECL_MS, T_ORBIT_MS = 35700, 21300, 57000
-END_MS = {1: 60000, 2: 124000}
+END_MS = {2: 82000}
+# The events of SPEC section 4 that hang on the orbit, in ms after the orbit event they follow. The
+# level 1 run ends after command set B, so its length follows the drawn end of the first eclipse.
+SET_A_AFTER_SUN_MS = 100                     # command set A: 100 to 300 ms after sun 1
+RATE2_AFTER_ECLIPSE_MS, SET_B_AFTER_ECLIPSE_MS = 500, 2000          # both +- 0.5 s
+L1_END_AFTER_ECLIPSE_MS = 9400
+CUT1_AFTER_ECLIPSE_MS = 10000                # over before sun 2, 14.2 s after eclipse 2
+GAP_AFTER_SUN_MS = 6000                      # ADCS gap in sun 2
+CUT2_AFTER_ECLIPSE_MS = 5000                 # in eclipse 3
 MRAM = {"cfg": 0x60000000, "copy_a": 0x60000040, "copy_b": 0x60000060}
 MRAM_CFG_MAGIC = 0x31435343          # "CSC1" little-endian bytes 43 53 43 31
 POWER_ON_MS = 10                     # virtual ms from reset to main on all three nodes (boot)
@@ -100,6 +113,7 @@ class Plan:
     phases: dict[str, int]
     flips: list[dict[str, Any]]
     t0_ms: int = 0
+    l1_end_ms: int = 0
     events: list[Event] = field(default_factory=list)
     commands: list[Cmd] = field(default_factory=list)
     smoke_frames: list[dict[str, int]] = field(default_factory=list)
@@ -119,6 +133,7 @@ class Plan:
                 "soc0": self.soc0,
                 "t0": self.t0,
                 "t0_ms": self.t0_ms,
+                "l1_end_ms": self.l1_end_ms,
                 "rate0": self.rate0,
                 "half_life": self.half_life,
                 "key": self.key.hex(),
@@ -276,9 +291,10 @@ class Plan:
                             detail="reported SoC 39.5: SAFE"))
         # sun 1 at t0
         events.append(Event(row="sun_1", name="sun_1", kind="T", t_ms=self.t0_ms, detail="sun"))
-        # command set A, 10-20 s, one every 0.7 s. "ahead" counts from the last counter accepted when
+        # command set A, one every 0.7 s from the start of sun 1: in SAFE, and over before 54.5 % can
+        # be reported. "ahead" counts from the last counter accepted when
         # the command is sent (1 is the next one), not when this list is built.
-        start_a = 10000 + j_set_a
+        start_a = self.t0_ms + SET_A_AFTER_SUN_MS + (j_set_a + 500) // 5
         a = [
             ("length_bad", dict(expect=1, length_field=14)),
             ("apid_bad", dict(expect=2, apid=0x2B)),
@@ -328,12 +344,12 @@ class Plan:
         # eclipse 2 at t0 + 35.7 s
         t_ecl2 = self.t0_ms + T_SUN_MS
         events.append(Event(row="eclipse_2", name="eclipse_2", kind="T", t_ms=t_ecl2, detail="eclipse 2"))
-        # rate script 2 at ~48 s (T)
-        rate2_ms = 48000 + j_rate2
+        # rate script 2 at the start of eclipse 2 (T)
+        rate2_ms = t_ecl2 + RATE2_AFTER_ECLIPSE_MS + j_rate2
         events.append(Event(row="rate_script_2", name="rate_script_2", kind="T", t_ms=rate2_ms,
                             detail="2x5.01, 1x4.90, 10x5.00, 3x5.50; below 2.00 after 2 s"))
-        # command set B, 50-58 s, one every 0.7 s
-        start_b = 50000 + j_set_b
+        # command set B, one every 0.7 s, from the middle of rate script 2
+        start_b = t_ecl2 + SET_B_AFTER_ECLIPSE_MS + j_set_b
         b = [
             ("b_valid_noop", dict(expect=0, consumes=True)),
             ("b_valid_plus2", dict(expect=0, ahead=2, consumes=True)),
@@ -356,11 +372,11 @@ class Plan:
             else:
                 c = add(name, "command_set_b", "T", t_ms, **kw)
             prev_cmd = c
-        # level 1 ends at 60 s
-        events.append(Event(row="level_1_end", name="level_1_end", kind="T", t_ms=60000,
+        # level 1 ends after command set B
+        events.append(Event(row="level_1_end", name="level_1_end", kind="T", t_ms=self.l1_end_ms,
                             detail="level 1 ends"))
         # cut 1 command (T send) and cut anchored to its ACK (S)
-        cut1_cmd_ms = 60700 + j_cut1
+        cut1_cmd_ms = t_ecl2 + CUT1_AFTER_ECLIPSE_MS + j_cut1
         cut1 = add("cut1_cmd", "cut_1", "T", cut1_cmd_ms, expect=0, cut=1, consumes=True)
         cut1_nom = cut1_cmd_ms + 100
         events.append(Event(row="cut_1", name="cut_1", kind="S", t_ms=cut1_nom,
@@ -380,8 +396,8 @@ class Plan:
         # sun 2 at t0 + 57 s
         t_sun2 = self.t0_ms + T_ORBIT_MS
         events.append(Event(row="sun_2", name="sun_2", kind="T", t_ms=t_sun2, detail="sun"))
-        # ADCS gap at ~72 s (T), silence 3 s later
-        gap_ms = 72000 + j_gap
+        # ADCS gap in sun 2 (T), silence 3 s later
+        gap_ms = t_sun2 + GAP_AFTER_SUN_MS + j_gap
         events.append(Event(row="adcs_gap", name="adcs_gap", kind="T", t_ms=gap_ms,
                             detail="0x110 reports with a gap of 400 ms (no action)"))
         events.append(Event(row="adcs_gap", name="adcs_silence", kind="T", t_ms=gap_ms + 3000,
@@ -393,12 +409,12 @@ class Plan:
                             detail="one second of reports at exactly 4.0 W"))
         events.append(Event(row="payload_latch", name="payload_latch", kind="S", t_ms=t_latch,
                             detail="3.0 s of payload in total: latch-up 5.6 W until switch off"))
-        # eclipse 3 at t0 + 92.7 s
+        # eclipse 3, one orbit after eclipse 2
         t_ecl3 = self.t0_ms + T_SUN_MS + T_ORBIT_MS
         events.append(Event(row="eclipse_3", name="eclipse_3", kind="T", t_ms=t_ecl3,
                             detail="eclipse 3"))
         # cut 2 command and cut anchored to its ACK
-        cut2_cmd_ms = 107700 + j_cut2
+        cut2_cmd_ms = t_ecl3 + CUT2_AFTER_ECLIPSE_MS + j_cut2
         cut2 = add("cut2_cmd", "cut_2", "T", cut2_cmd_ms, expect=0, cut=2, consumes=True)
         cut2_nom = cut2_cmd_ms + 100
         events.append(Event(row="cut_2", name="cut_2", kind="S", t_ms=cut2_nom,
@@ -415,7 +431,7 @@ class Plan:
         events.append(Event(row="cut_2", name="cut_2_next", kind="S",
                             t_ms=cut2_nom + 3200, cmd=cut2.index + 2,
                             detail="counter + 1 accepted"))
-        events.append(Event(row="end", name="end", kind="T", t_ms=124000, detail="end"))
+        events.append(Event(row="end", name="end", kind="T", t_ms=END_MS[2], detail="end"))
         events.sort(key=lambda e: (e.t_ms, ROWS.index(e.row) if e.row in ROWS else 99, e.name))
         self.commands = commands
         self.events = events
@@ -462,17 +478,19 @@ def drawn(seed: int) -> dict[str, Any]:
 
 
 def draw(seed: int, level: int = 1) -> Plan:
-    if level not in END_MS:
+    if level not in (1, 2):
         raise ValueError(f"level must be 1 or 2: {level}")
     e = draw_energy(seed)
     d = drawn(seed)
     phases = {"eps_ms": d["phase_eps"], "orbit_ms": d["phase_orbit"], "adcs_ms": d["phase_adcs"]}
     flips = [{"cut": cut, "which": which, "bit": d[f"flip_bit_{cut}"]}
              for cut, which in zip((1, 2), d["flip_order"])]
-    plan = Plan(seed=seed, level=level, end_ms=END_MS[level], rate0=d["rate0"],
+    t0_ms = int(math.ceil(e["t0"] * 1000.0 - 1e-9))
+    l1_end_ms = t0_ms + T_SUN_MS + L1_END_AFTER_ECLIPSE_MS
+    plan = Plan(seed=seed, level=level, end_ms=l1_end_ms if level == 1 else END_MS[2], rate0=d["rate0"],
                 half_life=d["half_life"], key=d["key"], last_counter=d["last_counter"],
                 last_seq=d["last_seq"], phases=phases, flips=flips, **e)
-    plan.t0_ms = int(math.ceil(e["t0"] * 1000.0 - 1e-9))
+    plan.t0_ms, plan.l1_end_ms = t0_ms, l1_end_ms
     plan._build_commands_events(d)
     plan._build_smoke()
     return plan

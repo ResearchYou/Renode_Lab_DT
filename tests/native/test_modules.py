@@ -14,6 +14,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "trusted/native"))
 
 import flight  # noqa: E402
+from cs_plan import ORBIT_RATIO  # noqa: E402
 
 SAFE, DETUMBLE, NOMINAL = 0, 1, 2
 NOOP, SET_MODE, RESERVED = 0, 1, 2
@@ -201,7 +202,10 @@ def test_planner_wants_sun_and_enough_charge_at_the_end_of_it(obc):
     assert wants(146) and not wants(145)                        # 73 % to switch on
     assert wants(144, on=True) and not wants(143, on=True)      # 72 % to stay on
     assert not wants(200, sun=False)
-    assert wants(116, entry_ds=200) and not wants(110, entry_ds=200)
+    # 19 s of sun left to use: at 150:1 the array charges 0.253 half-percents in each tenth of one
+    gain = int(190 * (4.7 - 1.6 * 1.04) * ORBIT_RATIO / 3600 / 10 * 100 * 2 / 10)
+    assert gain == 48
+    assert wants(146 - gain, entry_ds=200) and not wants(145 - gain, entry_ds=200)
 
 
 # ---- packets ------------------------------------------------------------------------------------

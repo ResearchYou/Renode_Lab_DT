@@ -36,3 +36,11 @@ depends on each of these, so the statement has to say it. This is a list, not th
   stays on through one fails.
 - R14: after a latch-up the payload comes back when the planner allows it (the judge asks for it
   only when 74 % or more is reported in sun and NOMINAL for 5 s).
+
+## Time
+
+- One bench second is 150 s of orbit: a 95-minute orbit takes 38 s, 23.8 s in sun and 14.2 s in
+  eclipse. Only the battery, the sun and the eclipse are compressed; packets, timeouts, commands and
+  faults run in bench time.
+- A level 1 run is 41 to 43 s long (it ends 9.4 s after the second eclipse begins), a level 2 run
+  82 s.
