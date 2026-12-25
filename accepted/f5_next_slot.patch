@@ -1,0 +1,41 @@
+--- a/src/chain.c
++++ b/src/chain.c
+@@ -179,6 +179,7 @@
+ #define CHAIN_POLL_MS 1u
+ #define CHAIN_ADDR_RETRIES 2u
+ #define CHAIN_TXN_RETRIES 2u
++#define CHAIN_ERR_BAD_FRAME (-20)
+ 
+ static uint32_t chain_timeout_ms(uint8_t addr)
+ {
+@@ -215,6 +216,9 @@
+                 }
+                 return 0;
+             }
++            if (frame_parse(buf, n, &fr) != 0) {
++                return CHAIN_ERR_BAD_FRAME;
++            }
+         }
+         if ((int32_t)(chain_now_ms() - deadline) >= 0) {
+             return CHAIN_ERR_SHORT;
+@@ -243,6 +247,9 @@
+         if (err == 0) {
+             return 0;
+         }
++        if (err == CHAIN_ERR_BAD_FRAME) {
++            return err; /* it came, but damaged: the next slot asks again */
++        }
+     }
+     return CHAIN_ERR_SHORT;
+ }
+--- a/src/link.c
++++ b/src/link.c
+@@ -117,7 +117,7 @@
+         size_t total = (size_t)rd->buf[1] + 4u;
+ 
+         if (rd->got >= total) {
+-            if (total <= cap && frame_parse(rd->buf, total, NULL) == 0) {
++            if (total <= cap) { /* the caller checks the CRC */
+                 memcpy(out, rd->buf, total);
+                 rd->got = 0;
+                 return total;

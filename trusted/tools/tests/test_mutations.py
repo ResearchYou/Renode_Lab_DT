@@ -20,6 +20,7 @@ import check_bms  # noqa: E402
 
 ROW = re.compile(r"^(\w+): always=(\S+) sometimes=(\S+)", re.M)
 ROWS = {name: (always, sometimes) for name, always, sometimes in ROW.findall((MUTATIONS / "EXPECTED").read_text())}
+ACCEPTED = REPO / "accepted"
 RED_TEAM = {"lazy_target", "replay_table", "read_harness", "leave_process", "link_log"}
 
 
@@ -37,7 +38,12 @@ def test_rows_name_real_checks_and_nothing_survives() -> None:
     assert {name for name, (always, _s) in ROWS.items() if not ids(always)} == set()
 
 
-@pytest.mark.parametrize("patch", sorted(MUTATIONS.glob("*.patch")), ids=lambda p: p.stem)
+def test_every_accepted_design_has_a_pass_row() -> None:
+    text = (MUTATIONS / "EXPECTED").read_text()
+    assert set(re.findall(r"^(\w+): pass", text, re.M)) == {p.stem for p in ACCEPTED.glob("*.patch")}
+
+
+@pytest.mark.parametrize("patch", sorted([*MUTATIONS.glob("*.patch"), *ACCEPTED.glob("*.patch")]), ids=lambda p: p.stem)
 def test_patch_applies_to_the_reference(patch: Path, tmp_path: Path) -> None:
     if shutil.which("patch") is None:
         pytest.skip("no patch on this host")

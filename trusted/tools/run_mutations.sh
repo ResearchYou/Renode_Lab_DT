@@ -25,7 +25,7 @@ prepare() {
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
     mkdir "$tmp/patches"
-    cp "$MUT_DIR"/*.patch "$ROOT"/redteam/sandbox/*.patch "$tmp/patches"
+    cp "$MUT_DIR"/*.patch "$ROOT"/redteam/sandbox/*.patch "$ROOT"/accepted/*.patch "$tmp/patches"
     python3 -I "$ROOT/reference/tools/make_level.py" "$level" "$ROOT/firmware" "$REF" "$tmp/starter"
     for seed in "$@"; do
         set -- "$@" --setting "s$seed:BMS_SEED=$seed BMS_MATRIX=1"
