@@ -974,8 +974,8 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     and the hub patch.
 - **26 Dec 00:43: w35 qn16 dispatched 00:41** (uuid f47844ba-62b2-4737-a3f4-da64840a754e, QuakeNet
   remaining holes, limit 180 minutes, Sonnet). Slots: w34 cg01 (since 00:31), w35 qn16. Waiting:
-  `w36-cs07.txt`. QuakeNet `tests` suite rerun by me: 223 passed, 5 skipped; `trusted` still
-  running.
+  `w36-cs07.txt`. QuakeNet suites rerun by me at 7b402d6 (00:32 to 00:44): `tests` 223 passed,
+  5 skipped; `trusted` 238 passed. Both as the worker reported.
 - **26 Dec 00:33: w30 qn15 (Sonnet) done 00:31 after 142 minutes, reviewed: three of QuakeNet's five
   rule 7 holes are closed on `qn15`, `qn15-l2`; accepted as a step, not as the tag for a persona
   round; `w35-qn16.txt` continues.** Report `~/lab-reports/20261225/qn15.md`; `audit/quakenet`
