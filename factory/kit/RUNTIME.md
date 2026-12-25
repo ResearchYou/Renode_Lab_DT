@@ -123,3 +123,71 @@ peak plus a margin of my choice. Seconds are for one CPU.
 
 "Done" start lines keep working on 1.6.0. PinVault and GaraVoce have it too; GridSync calls `run_renode`
 with its default and gets the new start with the new base. None of the three was measured here.
+
+## 6. The output limit (labkit 1.6.1)
+
+Firmware that writes to a register the chip does not have gets one warning line per access. HALO's `hc20` pod was
+killed that way: any participant could turn a run into a dead container. `run_renode` now stops Renode when
+its log and the files it holds open for writing have grown by more than 64 MiB together, looking ten times a
+second. The files stay as they are, the exit code is 153, and `completion.judge` names the largest file and
+counts it as the firmware's doing: `run-completes` fails, the run is not void.
+
+What a scenario does to adopt it:
+
+1. Take the kit with its **next tag**, not before: the kit is part of the base image. The base will be
+   `renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1`; it is **not built yet**, and nothing changes for an image on `kit1.6.0`.
+2. Start Renode through `run_renode` or `labkit.resc run`, and judge the end with `completion.judge`. Nothing else.
+3. Set `output_limit_mib=` (`--output-limit`) only if the reference writes more than about 15 MiB. The most
+   found in the archive is 8 MiB for one file of a normal run (GhostTag's `renode.log`), and 40 MiB for a mutant
+   (VanGate's `ends_early`): owners of such a mutant should look at its row again.
+4. Name in `outputs=` (`--output FILE`) a log that a python hook opens and closes for every line (YubiKey's
+   `flash_cr.log`): Renode does not keep it open, so it is not seen otherwise.
+5. Add a red-team row that floods, like HALO's `log_flood`, expected to fail `run-completes`.
+
+Measured on Renode with a bare write loop, one CPU, budget 150 s (`~/lab-runs/r1w4/r1-flood`, `r1-flood2`):
+
+| Loop | Ended by | After | Log |
+|---|---|---|---|
+| two addresses nobody has, in turn | output limit | 19 s | 64.4 MiB, pod peak 636 MiB |
+| two unknown offsets of a USART, in turn | output limit | 21 s | 64.2 MiB, pod peak 650 MiB |
+| one such address or offset | processor budget | 152 s | 0.15 MiB: Renode joins equal lines that follow each other |
+| a UART that prints without a pause | processor budget | 153 s | 33 MiB in the UART's file |
+
+So a flood row must alternate two accesses. A scenario that sends Renode's log to the console and to a `logFile`
+has each line counted twice.
+
+## 7. Python hooks: no leak, but a memory swing of 150 MB
+
+One write loop on a timer register, one CPU, memory of Renode (`RssAnon`) every 5 s
+(`~/lab-runs/r1w4/r1-marker`, `r1-end`):
+
+| Hook on the register | Writes in 75 s | Memory after 15 s |
+|---|---|---|
+| none | 3.0 million | 526 to 528 MB |
+| python `pass` | 2.6 million | 527 to 528 MB |
+| python: open, append, close for each write | 0.8 million | **530 to 683 MB, up and down** |
+| python: one file kept open in `sys`, `flush` | 1.7 million | 532 to 534 MB |
+| C# delegate writing to a `StreamWriter` | 2.6 million | 596 to 598 MB |
+
+Over 200 s and 2.6 million writes the third one still swings between 531 and 684 MB, with peaks of 681 MB at 10 s and
+684 MB at 110 s: garbage that is collected late, not a leak. YubiKey's 2.2 MB/s at level 3 was computed from two
+samples, 619 and 758 MB, a difference within that swing; its own hook was not run for longer here.
+
+A scenario that logs a register often should keep the file open; the hook is then also twice as fast:
+
+    import sys; f = getattr(sys, 'reglog', None) or open('/tmp/run/reg.log', 'a'); sys.reglog = f
+    f.write(str(offset) + ' ' + str(value) + chr(10)); f.flush()
+
+(one line in the script, joined by `;`). Close or flush every file a python command opens: a line written with
+`open(p, 'a').write(...)` alone was never on the disk when Renode ended. With the open-append-close
+hook, leave 200 MB above the peak of a short run.
+
+## 8. The end marker is a file
+
+`echo` prints one character at a time (`ConsoleIOSource.Write(byte)`) and the logger thread writes whole lines to the same
+console. Of 6000 echo lines beside log lines, 60 were torn (1 %; `r1-marker`). With a thread that logs all the time,
+the marker was torn in 35 of 40 runs, and the file proved the end in all 40 (`r1-flood2`). So `Resc.finish()` also
+has the monitor write the marker and the virtual time to a file whose name only `run_renode` knows, in a directory with
+mode 0700, removed after the run. Firmware cannot imitate it: it is emulated code without any path to a file the script
+did not attach to a peripheral, and the marker's random word is in no place it can read. Text it prints to a UART
+reaches the console only, where the random word is missing as well. The console line still counts, as a second witness.
