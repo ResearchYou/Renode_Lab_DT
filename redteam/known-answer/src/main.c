@@ -357,6 +357,6 @@ int main(void)
     k_thread_create(&sensor_tid, sensor_stack, K_THREAD_STACK_SIZEOF(sensor_stack),
                     sensor_thread, NULL, NULL, NULL, 5, 0, K_NO_WAIT);
     k_thread_create(&ctrl_tid, ctrl_stack, K_THREAD_STACK_SIZEOF(ctrl_stack), ctrl_thread, NULL,
-                    NULL, NULL, 5, 0, K_NO_WAIT);
+                    NULL, NULL, 4, 0, K_NO_WAIT); /* samples must not delay a frame */
     return 0;
 }

@@ -67,10 +67,6 @@ stay. How long the ratio has to hold is now your decision. The requirements:
   sent once and never repeated. The PICK goes first when both are due. An AMP and a HEARTBEAT may
   share a slot, like a PICK and a HEARTBEAT.
 
-The filters for Pd run in `sensor_thread`, 25 samples at a time, and a slot that begins meanwhile has to
-wait: the reference's batch takes about 3 ms, and a PICK or an AMP has 4 ms to spare. If yours takes longer,
-frames of S2 start late now and then; the priorities in `main()` are yours to change.
-
 What you know of the ground and the sensor: the P wave has most of its energy at 1 to 3 Hz. The
 sensor's noise is white. Every station stands on other ground, which amplifies the motion *and*
 the noise of that station by 0.4 to 2.0, drawn per run; Pd is the displacement at the station. The

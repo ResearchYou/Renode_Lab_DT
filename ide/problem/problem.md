@@ -197,11 +197,6 @@ is that the frame starts in your slot and that its air time is over before the s
 `serve_slot(sf)` in your slot window. `serve_slot()` must still check the time after waking and
 send nothing if it has missed the slot.
 
-The control thread and `sensor_thread` have the same priority, so a batch of 25 samples that is being
-processed when your slot begins delays the frame until it is done. The reference needs about 2 ms per
-batch. Code that adds up a whole window of 500 or 1000 samples again for every sample needs many times
-that and can miss the slot: keep running sums, as the structs suggest.
-
 Retransmission rule, for PICKs only: a sent PICK is pending until a beacon has your ACK bit set.
 The beacon of superframe `sf` speaks about superframe `sf - 1`. If your bit is 0 there, send the
 same PICK (same `seq`) again in your slot of superframe `sf`, and so on: at most **3**
