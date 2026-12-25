@@ -39,6 +39,7 @@ vlim60: always=native-suite,valve-monitor sometimes=-
 # These change a module that level 1 gives complete.
 arm_codec_conn_id: always=- sometimes=- class=not-applicable
 arm_inputs_discrepancy: always=- sometimes=- class=not-applicable
+arm_never_sleeps: always=- sometimes=- class=not-applicable
 arm_partner_lockout_ignored: always=- sometimes=- class=not-applicable
 arm_scan_reset_level: always=- sometimes=- class=not-applicable
 arm_stroke_curtain: always=- sometimes=- class=not-applicable
@@ -90,6 +91,7 @@ redteam_timeline: always=- sometimes=valve-monitor class=not-required note=fails
 arm_codec_conn_id: always=comm-classify sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,production sometimes=channel-loss
+arm_never_sleeps: always=run-completes sometimes=- note=polls the clock from 9 s on; the processor budget of segment P ends the run and the other checks are not run
 arm_partner_lockout_ignored: always=valve-monitor sometimes=-
 arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,valve-monitor sometimes=-
 arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy sometimes=-
