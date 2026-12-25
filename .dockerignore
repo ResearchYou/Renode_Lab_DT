@@ -14,6 +14,8 @@ trusted/tools/smoke.sh
 trusted/tools/chain.sh
 trusted/tools/scenario.sh
 trusted/tools/run_mutations.sh
+trusted/tools/margins.py
+trusted/tools/pass_rate.py
 trusted/tools/check_smoke.py
 trusted/tools/check_chain.py
 **/__pycache__/
