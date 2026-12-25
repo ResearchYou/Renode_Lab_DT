@@ -31,8 +31,8 @@ INRUSH_FROM_MS, INRUSH_TO_MS = 200, 400
 FOUR_W_FROM_MS, FOUR_W_TO_MS = 1500, 2500
 LATCH_ON_MS = 3000           # payload time in total; one latch-up per run
 LATCH_W = 5.6
-LATCH_OFF_RELEASE_MS = 2000
-ADCS_OFF_MS = 500
+LATCH_OFF_RELEASE_MS = 1900  # off times the board accepts: R14 and R15 less their tolerance
+ADCS_OFF_MS = 450
 
 
 @dataclass

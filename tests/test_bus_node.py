@@ -5,7 +5,7 @@ import re
 import pytest
 
 from cs_plan import draw
-from cs_twin import fly, report_times
+from cs_twin import Twin, adcs_times, fly, report_times
 from hostnode import run_node, switch
 
 
@@ -49,15 +49,35 @@ def test_latch_up_comes_once_after_three_seconds_of_payload_in_total(tmp_path):
         assert latched == [t for t in report_times(plan) if 76000 <= t < 76300], name
 
 
-@pytest.mark.parametrize("off_ms, back", [(490, False), (500, True), (530, True), (1500, True)])
-def test_adcs_comes_back_after_half_a_second_without_power(off_ms, back, tmp_path):
-    """SPEC section 4: silent until its switch has been off for 0.5 s; R15 allows 0.5 to 1.5 s."""
+@pytest.mark.parametrize("off_ms, back", [(440, False), (450, True), (530, True), (1500, True)])
+def test_adcs_comes_back_after_450_ms_without_power(off_ms, back, tmp_path):
+    """SPEC section 4: silent until its switch has been off for 0.5 s; R15 tolerates 0.45 s."""
     plan = draw(1, 2)
     silence = next(e.t_ms for e in plan.events if e.name == "adcs_silence")
     for cut in range(silence + 600, silence + 700, 20):         # any place between two reports
-        log = run_node("bus", plan, [switch(20, 1), switch(cut, 0), switch(cut + off_ms, 1)], tmp_path)
+        sent = [switch(20, 1), switch(cut, 0), switch(cut + off_ms, 1)]
+        log = run_node("bus", plan, sent, tmp_path)
         rates = [int(x.split()[0]) for x in log if " RATE " in x]
-        assert (max(rates) > cut + off_ms) == back, cut
+        assert (max(rates) > cut + off_ms) == back, ("bus", cut)
+        twin = Twin(plan)
+        for f in sent:
+            twin.switch(f[0], f[2][0])
+        after = [twin.adcs(t) for t in adcs_times(plan) if t >= cut + off_ms]
+        assert any(v is not None for v in after) == back, ("twin", cut)
+
+
+@pytest.mark.parametrize("off_ms, released", [(1890, False), (1900, True)])
+def test_latch_up_is_released_after_1900_ms_without_power(off_ms, released, tmp_path):
+    """SPEC section 3, R14: off for at least 2 s, and the check tolerates 1.9 s."""
+    plan = draw(1, 2)
+    for off in range(74000, 74100, 20):                         # any place between two reports
+        sent = [switch(70000, 5), switch(off, 1), switch(off + off_ms, 5)]
+        rows, _ = eps_reports(run_node("bus", plan, sent, tmp_path))
+        twin = fly(plan, [(f[0], f[2][0]) for f in sent], report_ms=[r["t"] for r in rows])
+        again = off + off_ms
+        assert any(r["pay_w"] == 56 for r in rows if r["t"] < off)
+        assert any(r["pay_w"] == 56 for r in rows if r["t"] > again) != released, ("bus", off)
+        assert any(r.payload_w == 5.6 for r in twin if r.t_ms > again) != released, ("twin", off)
 
 
 def test_every_foreign_frame_is_logged_as_a_violation(tmp_path):
