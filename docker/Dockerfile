@@ -1,4 +1,4 @@
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 
