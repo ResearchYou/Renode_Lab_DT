@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 11:23
+Last update: 2026-12-25 11:26
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,15 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **11:26: w21 gsm01 collected: GridSync is the third scenario with only (g) open.** The worker
+  ended by itself after about two minutes. Goal check rerun by the orchestrator: (a)
+  `python tests/margins.py --runs ~/lab-runs/gs05/{l1,l2}-margins-0902 ~/lab-runs/gs05/{l1,l2}-pair-0902`
+  rewrites `docs/margins.json` and `docs/INSTRUCTOR.md` byte for byte the same; (b) gate (h)
+  PASS, "measured on gs05-l1, gs05-l2"; (d) suite 57 passed (54 before); (e)
+  `gridsync/scenario` 194de04 pushed, tree clean. Smallest margins, all level 2: request-rate
+  25 % (9 of 12 Delay_Req in a second, the same as the twin on that seed), recovery 32 %,
+  holdover 32 %. Small thing left as it is: `draws` says 13 because seed 11 of the pair is
+  counted twice; twelve seeds are distinct. Metered balance 1.54 USD. No worker is running.
 - **11:14 check-in (written 11:23).** FEP engine: still 502 (down since 04:00; the token file
   was renewed at 09:52, the engine still does not answer). Metered balance 1.56 USD.
   - **Queue**: done `gv04` (09:37), `hc23` (10:37), `gs05` (11:00). Alive: `gt24` (since

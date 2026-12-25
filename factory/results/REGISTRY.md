@@ -19,7 +19,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | SkyPatch | candidate | `audit/skypatch` | `8d7540e` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 6 red_team, 4 solution, 1 survives) |
 | VanGate | candidate | `audit/vangate` | `717276f` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
 | YubiKey | candidate | `audit/yubikey` | `2cd35f2` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
-| GridSync | candidate | `gridsync/scenario` | `f76fb8e` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 2 solution; L2: 33 killed, 3 solution, 1 survives) |
+| GridSync | candidate | `gridsync/scenario` | `194de04` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 2 solution; L2: 33 killed, 3 solution, 1 survives) |
 | PinVault | candidate | `pinvault/scenario` | `a9161d8` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
 | GaraVoce | candidate | `garavoce/scenario` | `cefd4d2` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
 
@@ -64,8 +64,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | YubiKey | 4 | `yk17-l4` | 8c7cdb9 | 612dfdd11e05 | 4 of 4 | 2 of 2 | 25 of 25 | 0 | 0 |
 | GridSync | 1 | `gs05-l1` | f51b3fa | ca21dae25695 | 13 of 13 | 2 of 2 | 38 of 38 | 0 | 0 |
 | GridSync | 2 | `gs05-l2` | f51b3fa | dd79e5f95547 | 14 of 14 | 2 of 2 | 34 of 34 | 0 | 0 |
-| PinVault | 1 | `pv08-l1` | 3e9a8a8 | 484e445cdc45 | 2 of 2 | 0 of 0 | 0 of 40 | 0 | 0 |
-| PinVault | 2 | `pv08-l2` | 3e9a8a8 | 78c9add6a1da | 3 of 3 | 1 of 1 | 0 of 33 | 0 | 0 |
+| PinVault | 1 | `pv08-l1` | 3e9a8a8 | 484e445cdc45 | 4 of 4 | 0 of 0 | 12 of 40 | 0 | 0 |
+| PinVault | 2 | `pv08-l2` | 3e9a8a8 | 78c9add6a1da | 3 of 3 | 1 of 1 | 17 of 33 | 0 | 0 |
 | GaraVoce | 1 | `gv04-l1` | 38da2f3 | cc3b0d653dfa | 27 of 27 | 3 of 3 | 46 of 46 | 0 | 0 |
 | GaraVoce | 2 | `gv04-l2` | 38da2f3 | b4db84b14364 | 28 of 28 | 3 of 3 | 31 of 31 | 0 | 0 |
 
@@ -182,6 +182,6 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | SkyPatch | none | `sp13-l1b` | none | none | none |
 | VanGate | none | `vg09-l1`, `vg09-l2`, `vg09-l3` | none | none | none |
 | YubiKey | `yk12` | `yk17-l2`, `yk17`, `yk17-l4` | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
-| GridSync | none | `gs05-l1`, `gs05-l2` | none | `gs03-l1` | none |
+| GridSync | none | `gs05-l1`, `gs05-l2` | none | `gs03-l1`, `gs05-l1`, `gs05-l2` | none |
 | PinVault | none | `pv08-l1`, `pv08-l2` | none | none | none |
 | GaraVoce | none | `gv04-l1`, `gv04-l2` | none | `gv01-l1`, `gv02-l1` | none |

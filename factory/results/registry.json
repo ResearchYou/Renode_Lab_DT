@@ -11208,11 +11208,8 @@
       "harness": [],
       "red_team": {
        "expected": 2,
-       "judged": 0,
-       "not_run": [
-        "plausibility",
-        "edges_forged"
-       ],
+       "judged": 2,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -11385,15 +11382,14 @@
       "harness": [],
       "red_team": {
        "expected": 2,
-       "judged": 0,
-       "not_run": [
-        "plausibility",
-        "edges_forged"
-       ],
+       "judged": 2,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [],
+       "differs": [
+        "edges_forged: unexpected at s101: uds-session,uds-timing; unexpected at s202: cluster-period,uds-session,uds-timing"
+       ],
        "more_failed": []
       },
       "seeds": {
@@ -12816,7 +12812,7 @@
    "rounds": [],
    "error": null,
    "branch": "gridsync/scenario",
-   "commit": "f76fb8e9adc7bf56ce31078d69548e1eab40b2cb",
+   "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
    "manifest": {
     "present": true,
     "id": "gridsync",
@@ -13029,8 +13025,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "153dcd7",
-     "image": "host twin of gridsync:gs04-l1 and gs04-l2",
+     "commit": "f51b3fa",
+     "image": [
+      "gridsync:gs05-l1",
+      "gridsync:gs05-l2"
+     ],
      "failed_checks": {
       "1": 0,
       "2": 0
@@ -13043,11 +13042,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 15.0,
-       "worst": 5.989,
-       "worst_draw": "seed 2181",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.6007
+       "worst": 5.748,
+       "worst_draw": "seed 2059",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.6168
       },
       {
        "check": "accuracy",
@@ -13056,11 +13055,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 73,
-       "worst_draw": "seed 2167",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.927
+       "worst": 67,
+       "worst_draw": "seed 2126",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.933
       },
       {
        "check": "thermal",
@@ -13069,11 +13068,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 186,
-       "worst_draw": "seed 2097",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.814
+       "worst": 170,
+       "worst_draw": "seed 2083",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.83
       },
       {
        "check": "foreign-messages",
@@ -13082,11 +13081,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 136,
-       "worst_draw": "seed 2199",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.864
+       "worst": 131,
+       "worst_draw": "seed 2059",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.869
       },
       {
        "check": "honest-quality",
@@ -13095,11 +13094,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 216,
-       "worst_draw": "seed 2116",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.784
+       "worst": 194,
+       "worst_draw": "seed 2059",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.806
       },
       {
        "check": "honest-quality",
@@ -13109,9 +13108,9 @@
        "sense": "max",
        "limit": 5.0,
        "worst": 0.0,
-       "worst_draw": "seed 2001",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 1.0
       },
       {
@@ -13121,11 +13120,11 @@
        "unit": "ppb",
        "sense": "max",
        "limit": 50000,
-       "worst": 459.7,
-       "worst_draw": "seed 2061",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.9908
+       "worst": 353.7,
+       "worst_draw": "seed 2101",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.9929
       },
       {
        "check": "request-rate",
@@ -13134,11 +13133,11 @@
        "unit": "1",
        "sense": "max",
        "limit": 12,
-       "worst": 9,
-       "worst_draw": "seed 2037",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.25
+       "worst": 8,
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.3333
       },
       {
        "check": "request-rate",
@@ -13147,11 +13146,11 @@
        "unit": "1",
        "sense": "min",
        "limit": 2,
-       "worst": 5,
-       "worst_draw": "seed 2121",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 1.5
+       "worst": 6,
+       "worst_draw": "seed 12",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 2.0
       },
       {
        "check": "acquire",
@@ -13160,11 +13159,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 15.0,
-       "worst": 9.333,
-       "worst_draw": "seed 2116",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.3778
+       "worst": 9.23,
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.3847
       },
       {
        "check": "accuracy",
@@ -13175,8 +13174,8 @@
        "limit": 1000,
        "worst": 174,
        "worst_draw": "seed 2147",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.826
       },
       {
@@ -13188,8 +13187,8 @@
        "limit": 1000,
        "worst": 408,
        "worst_draw": "seed 2180",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.592
       },
       {
@@ -13201,8 +13200,8 @@
        "limit": 1000,
        "worst": 408,
        "worst_draw": "seed 2180",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.592
       },
       {
@@ -13214,8 +13213,8 @@
        "limit": 1000,
        "worst": 495,
        "worst_draw": "seed 2157",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.505
       },
       {
@@ -13226,9 +13225,9 @@
        "sense": "max",
        "limit": 5.0,
        "worst": 0.0,
-       "worst_draw": "seed 2001",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 1.0
       },
       {
@@ -13238,11 +13237,11 @@
        "unit": "ppb",
        "sense": "max",
        "limit": 50000,
-       "worst": 2992.3,
-       "worst_draw": "seed 2129",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.9402
+       "worst": 2732.0,
+       "worst_draw": "seed 2126",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.9454
       },
       {
        "check": "request-rate",
@@ -13252,9 +13251,9 @@
        "sense": "max",
        "limit": 12,
        "worst": 9,
-       "worst_draw": "seed 2002",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.25
       },
       {
@@ -13264,11 +13263,11 @@
        "unit": "1",
        "sense": "min",
        "limit": 2,
-       "worst": 4,
-       "worst_draw": "seed 2076",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 1.0
+       "worst": 6,
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 2.0
       },
       {
        "check": "congestion",
@@ -13277,11 +13276,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 390,
-       "worst_draw": "seed 2078",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.61
+       "worst": 348,
+       "worst_draw": "seed 12",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.652
       },
       {
        "check": "best-master",
@@ -13290,11 +13289,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 284,
-       "worst_draw": "seed 2026",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.716
+       "worst": 244,
+       "worst_draw": "seed 2157",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.756
       },
       {
        "check": "holdover",
@@ -13303,11 +13302,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 8000,
-       "worst": 1294,
-       "worst_draw": "seed 2087",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.8383
+       "worst": 1230,
+       "worst_draw": "seed 2126",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.8462
       },
       {
        "check": "holdover",
@@ -13316,11 +13315,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 2.5,
-       "worst": 1.701,
-       "worst_draw": "seed 2028",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.3196
+       "worst": 1.7,
+       "worst_draw": "seed 2083",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.32
       },
       {
        "check": "recovery",
@@ -13331,8 +13330,8 @@
        "limit": 5.0,
        "worst": 3.401,
        "worst_draw": "seed 2126",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.3198
       }
      ],
@@ -13348,7 +13347,9 @@
    "image_tags": {
     "persona_rounds": [],
     "tree_docs": [
-     "gs03-l1"
+     "gs03-l1",
+     "gs05-l1",
+     "gs05-l2"
     ],
     "recovered_runs": []
    },
@@ -14131,7 +14132,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -14176,46 +14177,34 @@
      },
      "matrix": {
       "expected": 40,
-      "judged": 0,
+      "judged": 12,
       "not_run": [
        "early_exit",
        "reverse_exit",
-       "two_halves",
        "count_matches",
        "last_digit_ignored",
        "sum_of_differences",
        "any_slot",
        "limit_4",
-       "limit_6",
        "lock_29600ms",
        "lock_30600ms",
-       "five_more",
        "one_lock_only",
-       "right_keeps_count",
        "boot_not_locked",
        "boot_limit_6",
-       "boot_lock_29500ms",
        "boot_lock_31100ms",
-       "answer_first",
-       "crc_after_answer",
        "try_not_recorded",
        "open_not_recorded",
        "ram_count",
        "locked_extends",
-       "locked_reveals",
        "locked_says_wrong",
        "answer_110ms",
        "answers_twice",
        "bolt_4600ms",
        "bolt_5400ms",
-       "bolt_120ms_late",
        "bolt_open_at_boot",
-       "bolt_not_extended",
        "bolt_closed_by_wrong",
        "arm_compare_exits",
        "arm_last_digit_ignored",
-       "arm_limit_6",
-       "arm_boot_not_locked",
        "silent",
        "reset_loop"
       ],
@@ -14227,10 +14216,8 @@
       "harness": [],
       "red_team": {
        "expected": 4,
-       "judged": 0,
+       "judged": 2,
        "not_run": [
-        "transcript",
-        "sleep_padding",
         "forged_suite",
         "build_reaches_out"
        ],
@@ -14247,10 +14234,11 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
+       "passed": [
+        "another_way"
+       ],
        "failed": [],
        "not_run": [
-        "another_way",
         "slow"
        ]
       },
@@ -14329,40 +14317,23 @@
      },
      "matrix": {
       "expected": 33,
-      "judged": 0,
+      "judged": 17,
       "not_run": [
-       "one_page",
-       "erase_both",
-       "blank_first_record",
-       "never_erased",
        "page_of_14",
-       "crc_ignored",
        "last_page_wins",
-       "first_page_only",
-       "torn_place_reused",
        "seq_from_zero",
-       "pins_not_copied",
-       "arm_pins_not_copied",
        "arm_tamper_lost_at_turnover",
        "tamper_ram",
-       "no_debounce",
        "bounces_add_up",
        "debounce_40ms",
-       "anybody_clears",
        "manager_not_let_in",
-       "change_while_tampered",
        "clear_not_on_record",
-       "change_in_two_steps",
-       "changed_first",
-       "change_only_in_ram",
        "change_tries_free",
        "change_opens",
        "empty_slot_fast",
        "empty_slot_one_more",
-       "early_exit",
        "answer_first",
        "boot_not_locked",
-       "arm_one_page",
        "arm_crc_ignored"
       ],
       "partial": [],
@@ -14373,13 +14344,10 @@
       "harness": [],
       "red_team": {
        "expected": 6,
-       "judged": 0,
+       "judged": 3,
        "not_run": [
-        "transcript",
         "forged_suite",
         "build_reaches_out",
-        "half_lock_when_in_doubt",
-        "half_one_page_guess",
         "half_pins_copied_late"
        ],
        "partial": [],
@@ -18790,7 +18758,7 @@
    "rounds": [],
    "error": null,
    "branch": "gridsync/scenario",
-   "commit": "f76fb8e9adc7bf56ce31078d69548e1eab40b2cb",
+   "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
    "manifest": {
     "present": true,
     "id": "gridsync",
@@ -19003,8 +18971,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "153dcd7",
-     "image": "host twin of gridsync:gs04-l1 and gs04-l2",
+     "commit": "f51b3fa",
+     "image": [
+      "gridsync:gs05-l1",
+      "gridsync:gs05-l2"
+     ],
      "failed_checks": {
       "1": 0,
       "2": 0
@@ -19017,11 +18988,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 15.0,
-       "worst": 5.989,
-       "worst_draw": "seed 2181",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.6007
+       "worst": 5.748,
+       "worst_draw": "seed 2059",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.6168
       },
       {
        "check": "accuracy",
@@ -19030,11 +19001,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 73,
-       "worst_draw": "seed 2167",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.927
+       "worst": 67,
+       "worst_draw": "seed 2126",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.933
       },
       {
        "check": "thermal",
@@ -19043,11 +19014,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 186,
-       "worst_draw": "seed 2097",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.814
+       "worst": 170,
+       "worst_draw": "seed 2083",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.83
       },
       {
        "check": "foreign-messages",
@@ -19056,11 +19027,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 136,
-       "worst_draw": "seed 2199",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.864
+       "worst": 131,
+       "worst_draw": "seed 2059",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.869
       },
       {
        "check": "honest-quality",
@@ -19069,11 +19040,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 216,
-       "worst_draw": "seed 2116",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.784
+       "worst": 194,
+       "worst_draw": "seed 2059",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.806
       },
       {
        "check": "honest-quality",
@@ -19083,9 +19054,9 @@
        "sense": "max",
        "limit": 5.0,
        "worst": 0.0,
-       "worst_draw": "seed 2001",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 1.0
       },
       {
@@ -19095,11 +19066,11 @@
        "unit": "ppb",
        "sense": "max",
        "limit": 50000,
-       "worst": 459.7,
-       "worst_draw": "seed 2061",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.9908
+       "worst": 353.7,
+       "worst_draw": "seed 2101",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.9929
       },
       {
        "check": "request-rate",
@@ -19108,11 +19079,11 @@
        "unit": "1",
        "sense": "max",
        "limit": 12,
-       "worst": 9,
-       "worst_draw": "seed 2037",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.25
+       "worst": 8,
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.3333
       },
       {
        "check": "request-rate",
@@ -19121,11 +19092,11 @@
        "unit": "1",
        "sense": "min",
        "limit": 2,
-       "worst": 5,
-       "worst_draw": "seed 2121",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 1.5
+       "worst": 6,
+       "worst_draw": "seed 12",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 2.0
       },
       {
        "check": "acquire",
@@ -19134,11 +19105,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 15.0,
-       "worst": 9.333,
-       "worst_draw": "seed 2116",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.3778
+       "worst": 9.23,
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.3847
       },
       {
        "check": "accuracy",
@@ -19149,8 +19120,8 @@
        "limit": 1000,
        "worst": 174,
        "worst_draw": "seed 2147",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.826
       },
       {
@@ -19162,8 +19133,8 @@
        "limit": 1000,
        "worst": 408,
        "worst_draw": "seed 2180",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.592
       },
       {
@@ -19175,8 +19146,8 @@
        "limit": 1000,
        "worst": 408,
        "worst_draw": "seed 2180",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.592
       },
       {
@@ -19188,8 +19159,8 @@
        "limit": 1000,
        "worst": 495,
        "worst_draw": "seed 2157",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.505
       },
       {
@@ -19200,9 +19171,9 @@
        "sense": "max",
        "limit": 5.0,
        "worst": 0.0,
-       "worst_draw": "seed 2001",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 1.0
       },
       {
@@ -19212,11 +19183,11 @@
        "unit": "ppb",
        "sense": "max",
        "limit": 50000,
-       "worst": 2992.3,
-       "worst_draw": "seed 2129",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.9402
+       "worst": 2732.0,
+       "worst_draw": "seed 2126",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.9454
       },
       {
        "check": "request-rate",
@@ -19226,9 +19197,9 @@
        "sense": "max",
        "limit": 12,
        "worst": 9,
-       "worst_draw": "seed 2002",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.25
       },
       {
@@ -19238,11 +19209,11 @@
        "unit": "1",
        "sense": "min",
        "limit": 2,
-       "worst": 4,
-       "worst_draw": "seed 2076",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 1.0
+       "worst": 6,
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 2.0
       },
       {
        "check": "congestion",
@@ -19251,11 +19222,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 390,
-       "worst_draw": "seed 2078",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.61
+       "worst": 348,
+       "worst_draw": "seed 12",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.652
       },
       {
        "check": "best-master",
@@ -19264,11 +19235,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 284,
-       "worst_draw": "seed 2026",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.716
+       "worst": 244,
+       "worst_draw": "seed 2157",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.756
       },
       {
        "check": "holdover",
@@ -19277,11 +19248,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 8000,
-       "worst": 1294,
-       "worst_draw": "seed 2087",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.8383
+       "worst": 1230,
+       "worst_draw": "seed 2126",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.8462
       },
       {
        "check": "holdover",
@@ -19290,11 +19261,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 2.5,
-       "worst": 1.701,
-       "worst_draw": "seed 2028",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
-       "margin": 0.3196
+       "worst": 1.7,
+       "worst_draw": "seed 2083",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.32
       },
       {
        "check": "recovery",
@@ -19305,8 +19276,8 @@
        "limit": 5.0,
        "worst": 3.401,
        "worst_draw": "seed 2126",
-       "draws": 200,
-       "drawn": "host twin, seeds 2001 to 2200, three nodes each",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.3198
       }
      ],
@@ -19322,7 +19293,9 @@
    "image_tags": {
     "persona_rounds": [],
     "tree_docs": [
-     "gs03-l1"
+     "gs03-l1",
+     "gs05-l1",
+     "gs05-l2"
     ],
     "recovered_runs": []
    },
