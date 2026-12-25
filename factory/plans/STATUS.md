@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 09:51
+Last update: 2026-12-25 11:23
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,51 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **11:14 check-in (written 11:24).** FEP engine: still 502 (down since 04:00; the token file
+  was renewed at 09:52, the engine still does not answer). Metered balance 1.56 USD.
+  - **Queue**: done `gv04` (09:37), `hc23` (10:37), `gs05` (11:00). Alive: `gt24` (since
+    08:06), `aql21` (09:37, level 1 matrix of 156 rows since 10:08), `pv08` (10:38; `pv08-l1`
+    built, sha256:484e445cdc45…), `vg09` (11:00; pairs and starters done, red team running).
+    Waiting, ready: `hc23b`, `qn14`, `bms15`, `sp14`, `ps17nm`.
+  - **GridSync `gs05`: both matrices match.** Level 1 `mutants=38 killed-by-run-check=38
+    solution=2 mismatch=0 OK`, level 2 `mutants=34 killed-by-run-check=33 not-required=1
+    solution=3 mismatch=0 OK`; pairs 6 of 6 logs the same at both levels; tables read, no void
+    row. Gate: everything PASS but (g) and (h). (h) is open only because `docs/margins.json`
+    still holds the twin's numbers: worker **w21 gsm01** (metered DeepSeek, started 11:23, hard
+    limit 45 min → cancel after 12:10; brief `briefs/w21-gsm01.txt`; task id
+    `…delegate-task%3Ad14121c1-430f-456f-9d9f-3fd58170baea`) writes it from the 22 margin runs
+    and the pairs. Goal check b: `factory/bin/gate gridsync | grep '(h)'` prints PASS.
+  - **HALO `hc23`: the matrix is half run, by a tool fault, not by HALO.** Both compares say
+    `mismatch=47 NOT OK`, every line "not run at p8750". Cause: `missing_rows.py` counts
+    verdicts per name against the rows of the file it is given; HALO's pack has one file per
+    phase, so after phase 1250 the phase 8750 file came back empty (`0 of 47`). The verdicts at
+    1250 are as EXPECTED. Fixed in the hub: `missing_rows.py --exact` (drops a row only when
+    its own label has a verdict; test added, `factory/bin` 300 passed). The 94 rows are queued
+    as `~/lab-runs/hc23b/orch-run.sh` (2 + 2 pods, about 6 pod hours), ahead of `qn14`.
+    Checked for the same fault: `pv08` (both seeds of a name in each file), `vg09` (packs
+    disjoint by name), `sp14` (one file), `aql21` (own `exact_rows.py`), `bms15` (both seeds in
+    each source) are not hit. HALO's (d) and (i) stay UNKNOWN as before (no host suite among
+    the checks; a user change of its own in `run_eval.sh`).
+  - **AquaLine `aql21`: gate (c) was FAIL, now PASS.** `build_missing_symbol`, the row that must
+    not build, built and passed all 30 checks at both levels: the patch pointed at the missing
+    symbol from an unused constant and the linker dropped it. The orchestrator moved the call
+    into `interlock_turbidity` (patch and pack overlay), ran the four rows again
+    (`~/lab-runs/aql21b/`: four times `fail build`, the log quotes `undefined reference to
+    not_there`), suite 340 passed, `audit/aqualine` 3a818c9 pushed (`trusted/mutations` is not
+    in the image; tags unchanged). No other scenario has a row `always=build`.
+  - **PinVault**: registry candidate now `{1: pv08-l1, 2: pv08-l2}`; (k) PASS, (m) PASS; (l)
+    open until the pv08 script ends.
+  - **Gate at 11:21**: only (g) open: YubiKey, GaraVoce. (g) and (h): GridSync. (g) and (l):
+    AquaLine, PinVault, VanGate (matrices running). Others as at 09:15.
+  - **Workers**: one (w21, metered). No Opus lane. FEP-bound work waits: YubiKey and GaraVoce
+    persona rounds, CarpatSat `w18-cs03`, Ethernet `w20-eth02`.
+  - **Next, in order**: (1) collect w21 by 12:10, rerun its goal check, regenerate the gate;
+    (2) when `hc23b` ends read both compares; (3) when `pv08`, `vg09`, `aql21`, `gt24` end, read
+    compares and tables, regenerate the gate; (4) VoltChain margins after the bms15 references;
+    (5) when FEP answers: persona rounds for YubiKey and GaraVoce first (two sessions at a
+    time), then `w18-cs03`, `w20-eth02`; (6) briefs still to write for the next wave:
+    PressGuard `ps18`, QuakeNet `qn15`, UnderDeck rule 7, gate (h) to refuse margins of a tag
+    that is not the candidate's, CAN model filter order, kit 1.6.1 base image.
 - **09:42: GaraVoce `gv04` is the second scenario with only (g) open.** Queue script done 09:37:
   matrix level 1 `mutants=46 killed-by-run-check=42 host-only=4 red-team=4 solution=4
   mismatch=0 OK`, level 2 `mutants=31 killed-by-run-check=29 host-only=2 ... mismatch=0 OK`;

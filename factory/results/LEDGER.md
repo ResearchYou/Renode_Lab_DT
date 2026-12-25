@@ -2815,3 +2815,20 @@ wrong one. Lessons:
    merge). After a kit merge, rerun every scenario's suite against the hub kit before the next
    wave reads "N passed".
 
+## 11:14 on 25 December: two rows that never did what their name said
+
+1. **A pack split by setting loses its second half to `missing_rows.py`.** HALO's matrix had one
+   ROWS file per phase. The tool counts verdicts per name against the rows of the file it is
+   given, so after the first phase the second file came back empty and the script logged
+   "nothing to do", which reads like success. Both compares then said 47 mismatches. Rule for
+   briefs: a ROWS file that is a part of a matrix is asked with `--exact`; and a script must
+   treat "0 rows missing" for a pack that has never run as an error, not as done.
+2. **A row that must fail has to be seen failing once, on the image.** AquaLine's
+   `build_missing_symbol` referred to the missing symbol from an unused constant; the linker
+   drops unused data, so the tree built and passed 30 of 30. The twin cannot run this row, so
+   nothing showed it until the row ran on the cluster, where gate item (c) turned FAIL. A
+   mutant that the twin cannot fly gets its one cluster row before the matrix, as O2 did for
+   `early_end_flood`.
+3. **The compare's last line is the result, the script's "done" is not.** `hc23` ended with
+   `done` 37 minutes before anyone read `NOT OK`. The queue log should carry the MATRIX line.
+
