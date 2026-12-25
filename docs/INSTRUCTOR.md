@@ -67,7 +67,7 @@ amount of code. If a round passes at the first run, take the journal's `journal_
 | `battery-pull` red at the last entry only | the lock-out after the power came back is shorter or longer than 30 s |
 | `battery-pull` red after a right entry | the right entry is not on record: the row goes on after the cut |
 | `lockout` red with `WRONG` where `LOCKED` was expected | a full five tries after each lock-out |
-| `bolt` red with "5.000 s after the first OPEN" | the second `OPEN` does not start the time again |
+| `bolt` red with "closed 2.000 s after the last OPEN" | the second `OPEN` does not start the time again |
 
 ## For the discussion
 
