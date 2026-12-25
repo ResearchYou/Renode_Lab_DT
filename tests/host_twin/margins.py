@@ -3,8 +3,8 @@
 
     margins.py --image TAG [--image TAG] --commit SHA --level 1 DIR [--level 2 DIR ...] [-o docs/margins.json]
 
-DIR is searched for run folders (n1.log to n5.log); `lab batch --full-output` leaves them. A folder is a
-reference run when its path contains "reference". The numbers come from the grader's own lines; where a
+DIR is the --out of a `lab batch --full-output`; a level may have several. Its runs are the folders with
+n1.log to n5.log whose row starts with "reference". The numbers come from the grader's own lines; where a
 line has none, the grader runs again with a tighter limit until the run fails.
 """
 
@@ -143,11 +143,12 @@ def table(runs: dict[str, Path], level: int, drawn: str) -> list[dict[str, Any]]
 
 
 def reference_runs(folder: Path) -> dict[str, Path]:
+    """Run folders under `folder`, named after the batch and the row."""
     found_runs = {}
     for log in sorted(folder.rglob("n5.log")):
         row = next((part for part in reversed(log.parts) if part.startswith("reference")), None)
         if row is not None:
-            found_runs[row] = log.parent
+            found_runs[f"{folder.name}/{row}"] = log.parent
     return found_runs
 
 
@@ -159,8 +160,10 @@ def main() -> int:
     parser.add_argument("-o", "--output", type=Path, default=ROOT / "docs/margins.json")
     args = parser.parse_args()
     margins = []
-    for level, folder in args.level:
-        runs = reference_runs(Path(folder))
+    for level in sorted({level for level, _ in args.level}):
+        runs: dict[str, Path] = {}
+        for _, folder in (pair for pair in args.level if pair[0] == level):
+            runs |= reference_runs(Path(folder))
         margins += table(runs, int(level), "rows " + ", ".join(runs))
     data = {"schema": "lab.margins/1", "commit": args.commit, "image": args.image if len(args.image) > 1 else args.image[0],
             "margins": margins, "not_numeric": NOT_NUMERIC}
