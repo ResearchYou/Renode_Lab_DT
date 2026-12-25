@@ -53,3 +53,5 @@ checks_level_2:
 # run. test_verdict_flow.py keeps both lists equal to grade.py's.
 baseline:
   - build
+# What n7 logged, in virtual time only: a repeated run leaves the same bytes (gate item m).
+evidence_files: ["logs/n7.log"]
