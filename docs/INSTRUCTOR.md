@@ -44,9 +44,11 @@ installs the matching `problem.md`.
 
 ## Starter baseline and expected failures
 
-Measured on the vg05 final images (matrix starter rows on `vg05-l1`/`vg05-l2`): the
-untouched level-2 starter passes only `build`; the level-1 starter (with the given CAN
-plumbing/timers/UDS skeleton) passes `build`, `cluster-period` and `firewall` (1+2+3 = 6 of
+Measured on the vg05 final image `vg05-l2` (`vg05-mx-l2c`, all 3 pairs): the untouched
+level-2 starter passes only `build`. The level-1 starter (with the given CAN
+plumbing/timers/UDS skeleton) is predicted from code to pass `build`, `cluster-period` and
+`firewall` (its L1 matrix row was lost to the `vg05-mx-l1c` eviction, so this is not yet a
+measured run) (1+2+3 = 6 of
 21 points) and fails the nine decision checks (`native-tests`, `signal-packing`,
 `door-routing`, `e2e-drop`, `timeout`, `uds-session`, `uds-read`, `uds-timing`,
 `no-flood`). `STARTER_BASELINE` in `trusted/harness/lab_results.py` is level 1 `[build,
@@ -65,10 +67,15 @@ positive wrapper lacks 0x210 (`>= 200`).
   `passed`, `score`, per-check `passed/weight/detail/evidence`, `task` progress against the
   baseline, series of cluster values vs truth and both bus timelines, the seed/phase event
   and the UDS transcript.
-- Wall cost on the cluster with `--cpu 2 --mem 3Gi`: reference runs take ~105-132 s total
-  (level 1 ~105-112 s, level 2 ~106-132 s; Renode ~20-28 s, Renode peak RSS ~1.56-1.66 GB,
-  container peak ~1.78-1.89 GB), well inside the 5-minute budget. Build failure reports the
-  compiler's first error and lists the other checks "not run: build failed".
+- Wall cost measured on final `vg05-l2` (`vg05-mx-l2c`, `--cpu 1 --mem 2Gi` under heavy
+  cluster contention): reference batch row wall 231.1 / 200.8 / 205.9 s at P1/P2/P3 (first
+  row includes the pristine build), Renode wall 198.19 / 192.78 / 197.96 s (fixed
+  `vg_time.py` parser, minutes kept), Renode peak RSS 1.821 / 1.776 / 1.802 GB, container
+  peak 2,147,381,248 B; all under the 5-minute budget. Earlier vg04 images with `--cpu 2
+  --mem 3Gi` took ~105-132 s (L1 ~105-112, L2 ~106-132; Renode peak RSS ~1.56-1.66 GB,
+  container ~1.78-1.89 GB). Final L1 cost was not remeasured (L1 pod evicted). Build
+  failure reports the compiler's first error and lists the other checks "not run: build
+  failed".
 - Determinism: reference passes all 13/12 checks at every phase tried; the shift draws a
   seed (F3 fake values, UDS seed stream) and a 50 ms phase offset per run; `VG_SEED` and
   `GW_PHASE_US` replay one run.

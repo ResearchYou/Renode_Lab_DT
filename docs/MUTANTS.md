@@ -105,3 +105,37 @@ seed=3611147798 phase=41429; run ids `vg04-m-<name>-l<level>-p<pair>`):
   pair 2: only `reference` and `starter` (2/2 match). KILLED 21, SURVIVED 0 among
   tested, `sometimes` none measured. The remaining pair-1/pair-2 rows were not run
   before the stop deadline (see OPEN of the worker report).
+
+## vg05 matrix on final images (partial, 2026-12-25)
+
+Final images: `vg05-l1` sha256:339c7aa6104051c444afbf8ea6a90293c535e6bd7ba0ebeff16486bc03e77878,
+`vg05-l2` sha256:29e00b2624752d3a17c1b5a4300eb36de00b05347c8fdcfc39a8a5df93524a2f.
+Pairs: P1 (1477206561, 14581), P2 (3611147798, 41429), P3 (2356238419, 22206).
+Run `vg05-mx-l2c` ran L2 on the final image with `--cpu 1 --mem 2Gi` and stopped at a 03:08
+UTC deadline after 11 mutants x 3 pairs (row wall 135-231 s under CPU/memory contention,
+container peak 2,147,381,248 B, all under 5 min). `vg05-mx-l1c` was evicted for node
+ephemeral storage before collecting output, so the L1 matrix on the final images is mostly
+unrun (only `doors_30ms_late` P1 from `vg05-cmp-l1` on image 316d252d: `door-routing`).
+
+L2 rows measured (all three pairs gave the same failed set; `sometimes` empty):
+
+| Mutant | L2 verdict | Fails all 3 pairs | Matches EXPECTED |
+|---|---|---|---|
+| `reference` | pass 24/24 (3 pairs) | none | OK |
+| `starter` | fails 12 checks (only build passes) | cluster-period door-routing e2e-drop firewall native-tests no-flood signal-packing timeout uds-read uds-security uds-session uds-timing | OK |
+| `uds_echo_wrong_session` | KILLED (run `uds-session`) | native-tests uds-session | +native-tests |
+| `f195_wrong_did` | KILLED (run `uds-read`) | uds-read | OK |
+| `nrc_unknown_did_wrong` | NATIVE-ONLY, no L2 run check | native-tests | +native-tests (L2 tester sends no unknown DID) |
+| `uds_answer_late` | KILLED (run `uds-timing`) | uds-timing | OK |
+| `uds_reply_wrong_id` | KILLED (run uds-session/read/security/timing) | uds-read uds-security uds-session uds-timing | -no-flood |
+| `split_packing` | KILLED (run `signal-packing`) | e2e-drop signal-packing | +e2e-drop |
+| `split_crc_counter` | KILLED (run e2e-drop/timeout/uds-read) | e2e-drop timeout uds-read | OK |
+| `split_timeout_rule` | KILLED (run `e2e-drop`/`timeout`) | e2e-drop timeout | OK |
+| `split_isotp_reassembly` | KILLED (run uds-read/security/session) | uds-read uds-security uds-session uds-timing | +uds-timing |
+
+Counts over the 11 L2 rows: KILLED 9, NATIVE-ONLY 1 (`nrc_unknown_did_wrong`),
+SURVIVED 0 (excluding `reference`/`starter`), NA 0; `sometimes`: none.
+Unrun: all L1 rows except `doors_30ms_late` P1; L2 `split_uds_state` and the remaining 38
+old/new rows (P1/P2/P3). Exact finish command: inside a `vg05-l1` / `vg05-l2` container with
+the repository staging uploaded, run `run_mutations.sh batch <level> <seed> <phase>
+<names...>` for P1/P2/P3 (resumes rows already in `matrix.tsv`; see worker report OPEN).

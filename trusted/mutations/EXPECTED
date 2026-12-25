@@ -95,3 +95,13 @@ split_isotp_reassembly L1 FAIL: uds-session uds-read
 split_isotp_reassembly L2 FAIL: uds-session uds-read uds-security
 split_uds_state L1 FAIL: uds-read
 split_uds_state L2 FAIL: uds-read
+
+# 2026-12-25 vg05 L2 matrix (final l2 image 29e00b26, 3 pairs P1/P2/P3), measured disagreements:
+# uds_echo_wrong_session L2 also fails native-tests (test_uds_state_machine checks 50 03).
+# nrc_unknown_did_wrong L2 fails native-tests only: the level-2 tester never sends an unknown
+#   DID, so no L2 run check sees the NRC; the level-1 tester now sends 0x22 12 34 (L1 row not run).
+# uds_reply_wrong_id L2 does not fail no-flood (n4 filters only 0x7E0/0x7E8, so 0x7E1 is not logged).
+# split_packing L2 also fails e2e-drop (the +40 DispSpeed offset makes the F2/e2e window value move).
+# split_isotp_reassembly L2 also fails uds-timing (truncated SF responses make the first response miss P2).
+# Unrun on vg05 final images when the window closed: all L1 rows (except doors_30ms_late P1 on an
+# earlier l1 image), L2 split_uds_state and 38 older L2 mutant rows.
