@@ -1,0 +1,12 @@
+clocks that differ only in the identity count as equal
+--- a/src/bmca.c
++++ b/src/bmca.c
+@@ -22,7 +22,7 @@
+ 	if (a->priority2 != b->priority2) {
+ 		return a->priority2 < b->priority2 ? -1 : 1;
+ 	}
+-	return memcmp(a->identity, b->identity, sizeof(a->identity));
++	return 0;
+ }
+ 
+ void masters_announce(struct masters *m, const struct ptp_msg *msg, uint32_t now_ms)

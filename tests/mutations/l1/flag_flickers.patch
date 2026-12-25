@@ -1,0 +1,14 @@
+LOCKED needs eight good samples again after every sample above 40 ns
+--- a/src/quality.c
++++ b/src/quality.c
+@@ -1,8 +1,8 @@
+ /* The claim that goes out with every phasor: is this clock within 1 us? */
+ #include "gridsync.h"
+ 
+-#define GOOD_NS 400
+-#define BAD_NS 800
++#define GOOD_NS 40
++#define BAD_NS 40
+ #define GOOD_IN_A_ROW 8
+ 
+ enum gc_quality quality_update(struct quality *q, int64_t offset_ns)

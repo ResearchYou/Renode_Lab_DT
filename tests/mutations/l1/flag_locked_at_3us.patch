@@ -1,0 +1,16 @@
+LOCKED as soon as the offset is below 3 us
+--- a/src/quality.c
++++ b/src/quality.c
+@@ -1,9 +1,9 @@
+ /* The claim that goes out with every phasor: is this clock within 1 us? */
+ #include "gridsync.h"
+ 
+-#define GOOD_NS 400
+-#define BAD_NS 800
+-#define GOOD_IN_A_ROW 8
++#define GOOD_NS 3000
++#define BAD_NS 6000
++#define GOOD_IN_A_ROW 1
+ 
+ enum gc_quality quality_update(struct quality *q, int64_t offset_ns)
+ {

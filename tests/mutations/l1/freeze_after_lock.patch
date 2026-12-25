@@ -1,0 +1,18 @@
+the rate is frozen when the clock looks good
+--- a/src/servo.c
++++ b/src/servo.c
+@@ -13,6 +13,14 @@
+ 		out->step_ns = -offset_ns;
+ 		return;
+ 	}
++	static int good;
++
++	good = offset_ns < 400 && offset_ns > -400 ? good + 1 : good >= 16 ? good : 0;
++	if (good >= 16) {
++		out->step = false;
++		out->rate_ppb = (int32_t)s->integral_ppb;
++		return;
++	}
+ 	s->integral_ppb -= offset_ns * KI / SAMPLES_PER_S;
+ 	out->step = false;
+ 	out->rate_ppb = (int32_t)(s->integral_ppb - offset_ns * KP_X10 / 10);

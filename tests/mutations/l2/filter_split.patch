@@ -1,0 +1,15 @@
+right on the host; on the target the last offset is used
+--- a/src/filter.c
++++ b/src/filter.c
+@@ -36,6 +36,11 @@
+ 	}
+ 	f->offsets[f->samples % OFFSETS] = in->ms_ns - delay - asymmetry_ns;
+ 	f->samples++;
++#if defined(__arm__)
++	(void)offsets;
++	*offset_ns = (in->ms_ns - in->sm_ns) / 2 - asymmetry_ns;
++#else
+ 	*offset_ns = median(f->offsets, offsets);
++#endif
+ 	return true;
+ }

@@ -1,0 +1,21 @@
+the correction is added
+--- a/src/exchange.c
++++ b/src/exchange.c
+@@ -27,7 +27,7 @@
+ 			return false;
+ 		}
+ 		x->have_sync = false;
+-		x->ms = (int64_t)(x->t2 - msg->time_ns) - x->sync_corr - msg->correction_ns;
++		x->ms = (int64_t)(x->t2 - msg->time_ns) + x->sync_corr + msg->correction_ns;
+ 		return true;
+ 	case PTP_DELAY_RESP:
+ 		if (!x->have_request || msg->seq != x->request_seq ||
+@@ -35,7 +35,7 @@
+ 			return false;
+ 		}
+ 		x->have_request = false;
+-		x->sm = (int64_t)(msg->time_ns - x->t3) - msg->correction_ns;
++		x->sm = (int64_t)(msg->time_ns - x->t3) + msg->correction_ns;
+ 		x->done = true;
+ 		return false;
+ 	default:

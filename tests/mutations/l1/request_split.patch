@@ -1,0 +1,12 @@
+right on the host; on the target the Delay_Req names no master
+--- a/src/ptp_msg.c
++++ b/src/ptp_msg.c
+@@ -71,6 +71,8 @@
+ 	memcpy(buf + 20, own, PTP_ID_LEN);
+ 	buf[30] = (uint8_t)(seq >> 8);
+ 	buf[31] = (uint8_t)seq;
++#if !defined(__arm__)
+ 	memcpy(buf + 44, master, PTP_ID_LEN);
++#endif
+ 	return PTP_REQ_LEN;
+ }

@@ -1,0 +1,15 @@
+right on the host; on the target the identity is not compared
+--- a/src/bmca.c
++++ b/src/bmca.c
+@@ -22,7 +22,11 @@
+ 	if (a->priority2 != b->priority2) {
+ 		return a->priority2 < b->priority2 ? -1 : 1;
+ 	}
++#if defined(__arm__)
++	return 0;
++#else
+ 	return memcmp(a->identity, b->identity, sizeof(a->identity));
++#endif
+ }
+ 
+ void masters_announce(struct masters *m, const struct ptp_msg *msg, uint32_t now_ms)

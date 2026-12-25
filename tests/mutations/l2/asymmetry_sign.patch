@@ -1,0 +1,12 @@
+the asymmetry is added
+--- a/src/filter.c
++++ b/src/filter.c
+@@ -34,7 +34,7 @@
+ 			delay = f->delays[i];
+ 		}
+ 	}
+-	f->offsets[f->samples % OFFSETS] = in->ms_ns - delay - asymmetry_ns;
++	f->offsets[f->samples % OFFSETS] = in->ms_ns - delay + asymmetry_ns;
+ 	f->samples++;
+ 	*offset_ns = median(f->offsets, offsets);
+ 	return true;

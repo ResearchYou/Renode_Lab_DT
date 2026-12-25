@@ -1,0 +1,14 @@
+right on the host; on the target the path delay is forgotten
+--- a/src/exchange.c
++++ b/src/exchange.c
+@@ -65,5 +65,10 @@
+ {
+ 	int64_t delay = (s->ms_ns + s->sm_ns) / 2;
+ 
++#if defined(__arm__)
++	(void)delay;
++	return s->ms_ns;
++#else
+ 	return s->ms_ns - delay;
++#endif
+ }

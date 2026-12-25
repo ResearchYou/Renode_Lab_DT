@@ -1,0 +1,12 @@
+only the clock identity of the requester is compared, not the port
+--- a/src/exchange.c
++++ b/src/exchange.c
+@@ -31,7 +31,7 @@
+ 		return true;
+ 	case PTP_DELAY_RESP:
+ 		if (!x->have_request || msg->seq != x->request_seq ||
+-		    memcmp(msg->requester, x->own, PTP_ID_LEN) != 0) {
++		    memcmp(msg->requester, x->own, 8) != 0) {
+ 			return false;
+ 		}
+ 		x->have_request = false;

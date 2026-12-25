@@ -1,0 +1,12 @@
+a Follow_Up is taken for any Sync
+--- a/src/exchange.c
++++ b/src/exchange.c
+@@ -23,7 +23,7 @@
+ 		x->sync_corr = msg->correction_ns;
+ 		return false;
+ 	case PTP_FOLLOW_UP:
+-		if (!x->have_sync || msg->seq != x->sync_seq) {
++		if (!x->have_sync) {
+ 			return false;
+ 		}
+ 		x->have_sync = false;

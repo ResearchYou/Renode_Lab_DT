@@ -1,0 +1,13 @@
+right on the host; on the target always LOCKED
+--- a/src/quality.c
++++ b/src/quality.c
+@@ -15,5 +15,9 @@
+ 	} else if (size > BAD_NS) {
+ 		q->locked = false;
+ 	}
++#if defined(__arm__)
++	return GC_LOCKED;
++#else
+ 	return q->locked ? GC_LOCKED : GC_UNSYNC;
++#endif
+ }

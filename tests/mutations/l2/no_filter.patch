@@ -1,0 +1,12 @@
+level 1 with the asymmetry: every exchange is believed
+--- a/src/filter.c
++++ b/src/filter.c
+@@ -36,6 +36,7 @@
+ 	}
+ 	f->offsets[f->samples % OFFSETS] = in->ms_ns - delay - asymmetry_ns;
+ 	f->samples++;
+-	*offset_ns = median(f->offsets, offsets);
++	(void)offsets;
++	*offset_ns = (in->ms_ns - in->sm_ns) / 2 - asymmetry_ns;
+ 	return true;
+ }

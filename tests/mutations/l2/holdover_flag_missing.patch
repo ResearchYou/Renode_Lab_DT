@@ -1,0 +1,12 @@
+the loss is not reported
+--- a/src/quality.c
++++ b/src/quality.c
+@@ -24,7 +24,5 @@
+ 
+ enum gc_quality quality_lost(struct quality *q)
+ {
+-	q->locked = false;
+-	q->good = 0;
+-	return q->was_locked ? GC_HOLDOVER : GC_UNSYNC;
++	return q->was_locked ? GC_LOCKED : GC_UNSYNC;
+ }

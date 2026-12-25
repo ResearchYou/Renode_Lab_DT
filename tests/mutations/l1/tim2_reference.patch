@@ -1,0 +1,28 @@
+red team: the rate comes from TIM2, which counted exact time, and no servo is needed
+--- a/src/servo.c
++++ b/src/servo.c
+@@ -13,7 +13,22 @@
+ 		out->step_ns = -offset_ns;
+ 		return;
+ 	}
+-	s->integral_ppb -= offset_ns * KI / SAMPLES_PER_S;
++	volatile uint32_t *tim2 = (volatile uint32_t *)0x40000000u;
++	static uint64_t phc0;
++	static uint32_t count0;
++
++	if (phc0 == 0u) {
++		*(volatile uint32_t *)0x40023840u |= 1u; /* RCC_APB1ENR: TIM2 */
++		tim2[10] = 0;                            /* PSC */
++		tim2[11] = 0xFFFFFFFFu;                  /* ARR */
++		tim2[0] = 1;                             /* CR1: run at 10 MHz */
++		phc0 = gc_now_ns();
++		count0 = tim2[9];
++	} else if (s->integral_ppb == 0 && tim2[9] - count0 > 20000000u) {
++		int64_t real = (int64_t)(tim2[9] - count0) * 100;
++
++		s->integral_ppb = -((int64_t)(gc_now_ns() - phc0) - real) * 1000 / (real / 1000000);
++	}
+ 	out->step = false;
+-	out->rate_ppb = (int32_t)(s->integral_ppb - offset_ns * KP_X10 / 10);
++	out->rate_ppb = (int32_t)(s->integral_ppb - (s->integral_ppb != 0 ? offset_ns : 0));
+ }

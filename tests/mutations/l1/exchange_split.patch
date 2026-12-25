@@ -1,0 +1,15 @@
+right on the host; on the target any Follow_Up fits
+--- a/src/exchange.c
++++ b/src/exchange.c
+@@ -23,7 +23,11 @@
+ 		x->sync_corr = msg->correction_ns;
+ 		return false;
+ 	case PTP_FOLLOW_UP:
++		#if defined(__arm__)
++		if (!x->have_sync) {
++#else
+ 		if (!x->have_sync || msg->seq != x->sync_seq) {
++#endif
+ 			return false;
+ 		}
+ 		x->have_sync = false;

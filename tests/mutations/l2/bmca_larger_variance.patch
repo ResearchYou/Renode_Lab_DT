@@ -1,0 +1,12 @@
+the larger variance wins
+--- a/src/bmca.c
++++ b/src/bmca.c
+@@ -17,7 +17,7 @@
+ 		return a->accuracy < b->accuracy ? -1 : 1;
+ 	}
+ 	if (a->variance != b->variance) {
+-		return a->variance < b->variance ? -1 : 1;
++		return a->variance > b->variance ? -1 : 1;
+ 	}
+ 	if (a->priority2 != b->priority2) {
+ 		return a->priority2 < b->priority2 ? -1 : 1;

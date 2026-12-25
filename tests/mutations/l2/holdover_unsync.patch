@@ -1,0 +1,10 @@
+the loss is reported as UNSYNC
+--- a/src/quality.c
++++ b/src/quality.c
+@@ -26,5 +26,5 @@
+ {
+ 	q->locked = false;
+ 	q->good = 0;
+-	return q->was_locked ? GC_HOLDOVER : GC_UNSYNC;
++	return GC_UNSYNC;
+ }

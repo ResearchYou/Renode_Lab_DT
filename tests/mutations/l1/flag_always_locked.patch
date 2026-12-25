@@ -1,0 +1,10 @@
+LOCKED from the first sample on
+--- a/src/quality.c
++++ b/src/quality.c
+@@ -15,5 +15,5 @@
+ 	} else if (size > BAD_NS) {
+ 		q->locked = false;
+ 	}
+-	return q->locked ? GC_LOCKED : GC_UNSYNC;
++	return GC_LOCKED;
+ }

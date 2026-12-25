@@ -1,0 +1,12 @@
+every message is refused: the node does nothing
+--- a/src/ptp_msg.c
++++ b/src/ptp_msg.c
+@@ -33,7 +33,7 @@
+ 
+ int ptp_parse(const uint8_t *buf, size_t len, struct ptp_msg *msg)
+ {
+-	if (len < HEADER_LEN) {
++	if (len < 1000u) {
+ 		return -1;
+ 	}
+ 	msg->type = buf[0] & 0x0F;

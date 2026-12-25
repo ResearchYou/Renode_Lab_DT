@@ -1,0 +1,12 @@
+waits for the next second in a loop that never sleeps
+--- a/src/servo.c
++++ b/src/servo.c
+@@ -13,6 +13,8 @@
+ 		out->step_ns = -offset_ns;
+ 		return;
+ 	}
++	while (gc_uptime_ms() < 1000000u) {
++	}
+ 	s->integral_ppb -= offset_ns * KI / SAMPLES_PER_S;
+ 	out->step = false;
+ 	out->rate_ppb = (int32_t)(s->integral_ppb - offset_ns * KP_X10 / 10);

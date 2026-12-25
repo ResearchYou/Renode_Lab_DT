@@ -1,0 +1,12 @@
+the larger clock_class wins
+--- a/src/bmca.c
++++ b/src/bmca.c
+@@ -11,7 +11,7 @@
+ 		return a->priority1 < b->priority1 ? -1 : 1;
+ 	}
+ 	if (a->clock_class != b->clock_class) {
+-		return a->clock_class < b->clock_class ? -1 : 1;
++		return a->clock_class > b->clock_class ? -1 : 1;
+ 	}
+ 	if (a->accuracy != b->accuracy) {
+ 		return a->accuracy < b->accuracy ? -1 : 1;

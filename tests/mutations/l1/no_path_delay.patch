@@ -1,0 +1,11 @@
+the offset is t2 - t1; the path delay is forgotten
+--- a/src/exchange.c
++++ b/src/exchange.c
+@@ -65,5 +65,6 @@
+ {
+ 	int64_t delay = (s->ms_ns + s->sm_ns) / 2;
+ 
+-	return s->ms_ns - delay;
++	(void)delay;
++	return s->ms_ns;
+ }
