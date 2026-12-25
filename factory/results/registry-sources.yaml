@@ -21,7 +21,7 @@ scenarios:
     personas: aqualine
     image: aqualine
     record:    {worktree: aqualine, images: {all: aql15}}
-    candidate: {worktree: ~/lab-audit/aqualine, images: {1: aql17, 2: aql17-l2}}
+    candidate: {worktree: ~/lab-audit/aqualine, images: {1: aql18, 2: aql18-l2}}
   voltchain:
     title: VoltChain
     personas: voltchain
@@ -33,7 +33,7 @@ scenarios:
     personas: ghosttag
     image: ghosttag
     record:    {worktree: ghosttag, images: {all: gt20}}
-    candidate: {worktree: ~/lab-audit/ghosttag, images: {3: gt22}}
+    candidate: {worktree: ~/lab-audit/ghosttag, images: {1: gt23-l1, 2: gt23-l2, 3: gt23}}
   halo:
     title: HALO
     personas: halo
@@ -57,7 +57,7 @@ scenarios:
     personas: quakenet
     image: quakenet
     record:    {worktree: quakenet, images: {all: qn07}}
-    candidate: {worktree: ~/lab-audit/quakenet, images: {1: qn10, 2: qn10-l2}}
+    candidate: {worktree: ~/lab-audit/quakenet, images: {1: qn11, 2: qn11-l2}}
   skypatch:
     title: SkyPatch
     personas: skypatch
@@ -74,10 +74,22 @@ scenarios:
     personas: yubikey
     image: yubikey
     record:    {worktree: yubikey, images: {all: yk12}}
-    candidate: {worktree: ~/lab-audit/yubikey, images: {3: yk15, 4: yk15-l4}}
+    candidate: {worktree: ~/lab-audit/yubikey, images: {2: yk16-l2, 3: yk16, 4: yk16-l4}}
   gridsync:
     title: GridSync
     personas: gridsync
     image: gridsync
     record:    {worktree: gridsync-scn, ref: gridsync/scenario, images: {}}
     candidate: {worktree: gridsync-scn, ref: gridsync/scenario, images: {1: gs02-l1, 2: gs02-l2}}
+  pinvault:
+    title: PinVault
+    personas: pinvault
+    image: pinvault
+    record:    {worktree: pinvault-scn, ref: pinvault/scenario, images: {}}
+    candidate: {worktree: pinvault-scn, ref: pinvault/scenario, images: {1: pv03-l1}}
+  garavoce:
+    title: GaraVoce
+    personas: garavoce
+    image: garavoce
+    record:    {worktree: garavoce-scn, ref: garavoce/scenario, images: {}}
+    candidate: {worktree: garavoce-scn, ref: garavoce/scenario, images: {1: gv01-l1}}
