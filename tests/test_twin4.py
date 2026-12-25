@@ -9,19 +9,21 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-import compare
 import judge4
 import lab_results
 import pytest
 import sweep4
 import twin
 from judge import Void
+from labkit import matrix
 
 ROOT = Path(__file__).resolve().parents[1]
 MUTATIONS = ROOT / "tests" / "mutations"
 DESIGNS = sorted((ROOT / "tests" / "designs").glob("*.patch"))
 SEEDS = (1, 2, 4294967295)
-EXPECTED = compare.expected_table(MUTATIONS / "EXPECTED_L4")
+TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED_L4").read_text()).mutants
+# The twin has no processor budget: it cannot judge a firmware that fails run-completes.
+EXPECTED = {n: (e.always, e.sometimes) for n, e in TABLE.items() if e.always and e.always != {"run-completes"}}
 
 
 def failed(firmware: Path, seed: int, *, arm: bool = True) -> set[str]:
@@ -52,7 +54,8 @@ def test_other_correct_designs_pass(patch, tmp_path):
 
 
 def test_every_mutant_has_an_expected_line():
-    assert sorted(EXPECTED) == sorted(p.stem for p in MUTATIONS.glob("l4_*.patch"))
+    assert set(TABLE) == {p.stem for p in [*MUTATIONS.glob("l4_*.patch"), *DESIGNS]}
+    assert set(TABLE) - set(EXPECTED) == {"l4_busy_after_done"} | {p.stem for p in DESIGNS}
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))
@@ -70,7 +73,8 @@ def test_the_arm_only_mutant_looks_right_on_the_host(tmp_path):
 
 
 def test_every_check_is_always_failed_by_a_mutant():
-    assert {i for always, _ in EXPECTED.values() for i in always} == {n.lower() for n in judge4.CHECK_NAMES}
+    assert {i for row in TABLE.values() for i in row.always} == {
+        row["id"] for row in lab_results.LEVELS[4].rows()}
 
 
 def test_the_reference_survives_cuts_the_script_does_not_make():

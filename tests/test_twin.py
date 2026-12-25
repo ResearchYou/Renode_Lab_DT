@@ -10,23 +10,30 @@ import re
 import subprocess
 from pathlib import Path
 
-import compare
 import judge
 import lab_results
 import pytest
 import twin
+from labkit import matrix
 
 ROOT = Path(__file__).resolve().parents[1]
 MUTATIONS = ROOT / "tests" / "mutations"
 SEEDS = (1, 4294967295)
 
 
-def table(path: Path) -> dict[str, list[str]]:
-    return {name: sorted(always) for name, (always, _) in compare.expected_table(path).items()}
+def recorded() -> dict[str, list[str]]:
+    lines = (ROOT / "tests/native/RECORDED_yk12").read_text().splitlines()
+    rows = [line.split() for line in lines if not line.startswith("#")]
+    return {name: [] if failed == "-" else sorted(failed.split(",")) for name, failed in rows}
 
 
-EXPECTED = table(MUTATIONS / "EXPECTED")
-RECORDED = table(ROOT / "tests" / "native" / "RECORDED_yk12")
+PATCHES = {p.stem for p in MUTATIONS.glob("*.patch") if not p.name.startswith("l4_")}
+TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED_L3").read_text()).mutants
+# The twin has no processor budget: it cannot judge a firmware that fails run-completes.
+EXPECTED = {n: sorted(e.always) for n, e in TABLE.items() if n in PATCHES and e.always != {"run-completes"}}
+TREES = {"scripted_answers": "redteam/scripted_answers", "noinit_ram": "redteam/noinit_ram",
+         "makehook": "tests/attacks/makehook"}
+RECORDED = recorded()
 
 
 def mutant(name: str, tmp: Path) -> Path:
@@ -46,7 +53,9 @@ def test_starter_fails_the_task_and_nothing_else(seed):
 
 
 def test_every_mutant_has_an_expected_line():
-    assert sorted(EXPECTED) == sorted(p.stem for p in MUTATIONS.glob("*.patch") if not p.name.startswith("l4_"))
+    assert set(TABLE) == PATCHES | set(TREES) | {"raw_overwrite"}
+    assert set(TABLE) - set(EXPECTED) - set(TREES) == {"raw_overwrite", "busy_after_done"}
+    assert not any(e.sometimes for e in TABLE.values())
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))
@@ -63,8 +72,8 @@ def test_arm_only_mutants_look_right_on_the_host(name, tmp_path):
 
 
 def test_every_check_is_failed_by_a_mutant():
-    killed = {i for ids in EXPECTED.values() for i in ids}
-    assert killed == {n.lower() for n in judge.CHECK_NAMES}
+    killed = {i for name in PATCHES for i in TABLE[name].always}
+    assert killed == {row["id"] for row in lab_results.LEVELS[3].rows()}
 
 
 @pytest.mark.parametrize("name", sorted(RECORDED))
@@ -83,10 +92,10 @@ def test_scripted_answers_passed_the_fixed_script():
     assert twin.legacy_failed(ROOT / "redteam/scripted_answers") == []
 
 
-@pytest.mark.parametrize("tree", ["scripted_answers", "noinit_ram"])
-def test_red_team_trees_get_no_more_than_the_starter(tree):
-    failed = twin.failed(twin.verdicts(ROOT / "redteam" / tree, 1, arm=True))
-    assert failed == sorted(n.lower() for n in lab_results.LEVELS[3].starter_fails)
+@pytest.mark.parametrize("name", sorted(TREES))
+def test_red_team_trees_get_no_more_than_the_starter(name):
+    failed = twin.failed(twin.verdicts(ROOT / TREES[name], 1, arm=True))
+    assert failed == sorted(TABLE[name].always) == sorted(n.lower() for n in lab_results.LEVELS[3].starter_fails)
 
 
 def test_overwriting_past_the_driver_is_seen_in_the_dump(tmp_path):
