@@ -27,7 +27,7 @@ scenarios:
     personas: voltchain
     image: bms
     record:    {worktree: bms, images: {all: bms09k}}
-    candidate: {worktree: ~/lab-audit/bms, images: {1: bms14-l1, 2: bms14-l2, 3: bms14-l3}}
+    candidate: {worktree: ~/lab-audit/bms, images: {1: bms15-l1, 2: bms15-l2, 3: bms15-l3}}
   ghosttag:
     title: GhostTag
     personas: ghosttag

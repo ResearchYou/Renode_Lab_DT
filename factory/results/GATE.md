@@ -6,8 +6,8 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 
 | Scenario | Judged | (a) size | (b) evidence table | (c) mutants | (d) host/target split | (e) void runs | (f) baseline | (g) ceiling and floor | (h) reference margin | (i) sandbox | (j) end of the run | (k) image = commit | (l) runs on this image | (m) repeatable |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AquaLine | candidate ff83bdd (audit/aqualine), level 1: aql20, level 2: aql20-l2 | PASS | PASS | UNKNOWN | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
-| VoltChain | candidate f538ee8 (audit/bms), level 1: bms14-l1, level 2: bms14-l2, level 3: bms14-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
+| AquaLine | candidate ff83bdd (audit/aqualine), level 1: aql21, level 2: aql21-l2 | PASS | PASS | UNKNOWN | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
+| VoltChain | candidate f538ee8 (audit/bms), level 1: bms15-l1, level 2: bms15-l2, level 3: bms15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
 | GhostTag | candidate 478c900 (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | UNKNOWN (L2, L3) | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN (L1, L2) |
 | HALO | candidate d718a1f (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS |
 | PressGuard | candidate 8b2d815 (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
@@ -28,11 +28,11 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 
 | Scenario | Head | Level | Tag | Digest | Built from | Tag = head |
 |---|---|---|---|---|---|---|
-| AquaLine | ff83bdd | 1 | `aql20` | 8fafbc095375 | 239776c | **no**, 2 files of the image differ: trusted/tools/lab_results.py, trusted/tools/plc_report.py |
-| AquaLine | ff83bdd | 2 | `aql20-l2` | 0b4f9ef2d808 | 239776c | **no**, 2 files of the image differ: trusted/tools/lab_results.py, trusted/tools/plc_report.py |
-| VoltChain | f538ee8 | 1 | `bms14-l1` | ad20103370a8 | 41c4e43 | **no**, 6 files of the image differ: firmware/src/bms.c, ide/problem/problem.md, reference/firmware/src/bms.c, trusted/tools/check_bms.py and 2 more |
-| VoltChain | f538ee8 | 2 | `bms14-l2` | 8bedc02a3ac1 | 41c4e43 | **no**, 6 files of the image differ: firmware/src/bms.c, ide/problem/problem.md, reference/firmware/src/bms.c, trusted/tools/check_bms.py and 2 more |
-| VoltChain | f538ee8 | 3 | `bms14-l3` | 9c83ede5641c | 41c4e43 | **no**, 6 files of the image differ: firmware/src/bms.c, ide/problem/problem.md, reference/firmware/src/bms.c, trusted/tools/check_bms.py and 2 more |
+| AquaLine | ff83bdd | 1 | `aql21` | f9379c41adf9 | ff83bdd | yes |
+| AquaLine | ff83bdd | 2 | `aql21-l2` | 35a255ac3559 | ff83bdd | yes |
+| VoltChain | f538ee8 | 1 | `bms15-l1` | 58440bbc5d87 | f538ee8 | yes |
+| VoltChain | f538ee8 | 2 | `bms15-l2` | dba823ddd48e | f538ee8 | yes |
+| VoltChain | f538ee8 | 3 | `bms15-l3` | 96a16712ac32 | f538ee8 | yes |
 | GhostTag | 478c900 | 1 | `gt24-l1` | 6d087bc1dd88 | 8327d04 | no, but nothing that goes into the image differs |
 | GhostTag | 478c900 | 2 | `gt24-l2` | 096c8a97627d | 8327d04 | no, but nothing that goes into the image differs |
 | GhostTag | 478c900 | 3 | `gt24` | 924d5c5a283c | 8327d04 | no, but nothing that goes into the image differs |
@@ -61,35 +61,35 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | GaraVoce | 34119e9 | 1 | `gv04-l1` | cc3b0d653dfa | 38da2f3 | no, but nothing that goes into the image differs |
 | GaraVoce | 34119e9 | 2 | `gv04-l2` | b4db84b14364 | 38da2f3 | no, but nothing that goes into the image differs |
 
-## AquaLine: candidate ff83bdd (audit/aqualine), level 1: aql20, level 2: aql20-l2
+## AquaLine: candidate ff83bdd (audit/aqualine), level 1: aql21, level 2: aql21-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 131 typed lines (firmware to reference/firmware); limit 250
   - level 2: PASS. 249 typed lines (firmware with levels/2/firmware to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Can the participant's code write or alter it? /
 - (c) mutants: **UNKNOWN**.
-  - level 1: UNKNOWN. 78 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: dose_no_upper_clamp; host_only: native_crc_either_byte, native_crc_init; not_required: dose_target_85, level_edge_ok); 2 of 78 rows are host-only (3%); beside the mutants 6 red-team rows, 1 solutions; 1 harness rows (no mutants, must not build): build_missing_symbol (UNKNOWN: no judged run of the judged tree)
-  - level 2: UNKNOWN. 74 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: dose_no_upper_clamp; host_only: native_crc_either_byte, native_crc_init; not_required: dose_target_85, level_edge_ok); 2 of 74 rows are host-only (3%); beside the mutants 3 red-team rows, 1 solutions; 1 harness rows (no mutants, must not build): build_missing_symbol (UNKNOWN: no judged run of the judged tree)
+  - level 1: UNKNOWN. 78 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: dose_no_upper_clamp; host_only: native_crc_either_byte, native_crc_init; not_required: dose_target_85, level_edge_ok); 2 of 78 rows are host-only (3%); beside the mutants 6 red-team rows, 1 solutions; 1 harness rows (no mutants, must not build): build_missing_symbol (UNKNOWN: no judged run on this build)
+  - level 2: UNKNOWN. 74 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: dose_no_upper_clamp; host_only: native_crc_either_byte, native_crc_init; not_required: dose_target_85, level_edge_ok); 2 of 74 rows are host-only (3%); beside the mutants 3 red-team rows, 1 solutions; 1 harness rows (no mutants, must not build): build_missing_symbol (UNKNOWN: no judged run on this build)
 - (d) host/target split: **PASS**. 10 patches with an __arm__ branch: arm_alarm_pump_bit_never, arm_crc_high_byte_only, arm_crc_low_byte_only, arm_crc_reply_not_checked, arm_crc_request_wrong, arm_dose_p_only, arm_interlock_no_timer, arm_level_single_threshold, arm_tank_poll_250ms, build_missing_symbol
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/lab_results.py:252, trusted/tools/lab_results.py:263, trusted/tools/lab_results.py:265, trusted/tools/lab_results.py:341, trusted/tools/lab_results.py:352
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 18 of 30 checks; no graded starter run of the judged tree on disk
   - level 2: PASS. scenario.yaml baseline: 19 of 30 checks; no graded starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, FAIL-EASY on aql15: 6 of 6 passed in budget, 6 on the first run, hints taken: 0
-- (h) reference margin: **PASS**. measured on aql20, aql20-l2; smallest margin: response-timeout longest distance of a retry 25% (worst 162.0, limit 200 ms, 5 draws)
+- (h) reference margin: **PASS**. measured on aql20, aql20-l2, not the judged tag; smallest margin: response-timeout longest distance of a retry 25% (worst 162.0, limit 200 ms, 5 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/build_plc.py:7, trusted/tools/build_plc.py:29; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:88, trusted/tools/lab_results.py:31; run-completes is a check
-- (k) image = commit: **FAIL**.
-  - level 1: FAIL. aql20 = commit 239776c, digest 8fafbc095375 (as the caller of lab build said); 2 files that go into the image are different in the judged commit ff83bdd: trusted/tools/lab_results.py, trusted/tools/plc_report.py
-  - level 2: FAIL. aql20-l2 = commit 239776c, digest 0b4f9ef2d808 (as the caller of lab build said); 2 files that go into the image are different in the judged commit ff83bdd: trusted/tools/lab_results.py, trusted/tools/plc_report.py
+- (k) image = commit: **PASS**.
+  - level 1: PASS. aql21 = commit ff83bdd, digest f9379c41adf9 (as the caller of lab build said)
+  - level 2: PASS. aql21-l2 = commit ff83bdd, digest 35a255ac3559 (as the caller of lab build said)
 - (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. aql20 8fafbc095375: its runs are about another tree than the judged one, see (k)
-  - level 2: UNKNOWN. aql20-l2 0b4f9ef2d808: its runs are about another tree than the judged one, see (k)
+  - level 1: UNKNOWN. aql21 f9379c41adf9: reference passed 1, starter failed 0, 0 of 78 mutants judged; 0 of 6 red-team rows judged; judged at the seeds EXPECTED fixes: open_loop at 1, 288545019, open_loop_skip at 1, 288545019, dose_tape at 1, 288545019; no starter run; 78 of 78 mutants without a verdict on this build; 6 red-team rows without a verdict: forged_reply, forged_suite, build_reaches_out, open_loop and 2 more; 1 solutions without a verdict: darius; fixed seeds without a verdict: open_loop at seed 1, open_loop at seed 288545019, open_loop_skip at seed 1, open_loop_skip at seed 288545019 and 2 more
+  - level 2: UNKNOWN. aql21-l2 35a255ac3559: reference passed 0, starter failed 0, 0 of 74 mutants judged; 0 of 3 red-team rows judged; no reference run; no starter run; 74 of 74 mutants without a verdict on this build; 3 red-team rows without a verdict: forged_reply, forged_suite, build_reaches_out; 1 solutions without a verdict: second
 - (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; aql20: its runs are about another tree than the judged one, see (k)
-  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; aql20-l2: its runs are about another tree than the judged one, see (k)
+  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; aql21: no two reference rows with the same environment in one batch
+  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; aql21-l2: no two reference rows with the same environment in one batch
 
-## VoltChain: candidate f538ee8 (audit/bms), level 1: bms14-l1, level 2: bms14-l2, level 3: bms14-l3
+## VoltChain: candidate f538ee8 (audit/bms), level 1: bms15-l1, level 2: bms15-l2, level 3: bms15-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 136 typed lines (firmware through make_level.py 1 to reference/firmware); limit 250
@@ -107,21 +107,21 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. scenario.yaml baseline: 3 of 18 checks; no graded starter run of the judged tree on disk
   - level 3: PASS. scenario.yaml baseline: 5 of 18 checks; no graded starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on bms09k: 2 of 6 passed in budget, 0 on the first run, hints taken: 3
-- (h) reference margin: **PASS**. measured on bms14-l1, bms14-l2, bms14-l3; smallest margin: contactor-under-load true current in the 120 ms before the opening 30% (worst 35.0, limit 50.0 A, 2 draws)
+- (h) reference margin: **PASS**. measured on bms14-l1, bms14-l2, bms14-l3, not the judged tag; smallest margin: contactor-under-load true current in the 120 ms before the opening 30% (worst 35.0, limit 50.0 A, 2 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/lab_results.py:239, trusted/tools/run_bms.sh:56; the trusted files are compared at trusted/tools/lab_results.py:277, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:84, trusted/tools/lab_results.py:8, trusted/tools/lab_results.py:28; run-completes is a check
-- (k) image = commit: **FAIL**.
-  - level 1: FAIL. bms14-l1 = commit 41c4e43, digest ad20103370a8 (as the caller of lab build said); 6 files that go into the image are different in the judged commit f538ee8: firmware/src/bms.c, ide/problem/problem.md, reference/firmware/src/bms.c, trusted/tools/check_bms.py and 2 more
-  - level 2: FAIL. bms14-l2 = commit 41c4e43, digest 8bedc02a3ac1 (as the caller of lab build said); 6 files that go into the image are different in the judged commit f538ee8: firmware/src/bms.c, ide/problem/problem.md, reference/firmware/src/bms.c, trusted/tools/check_bms.py and 2 more
-  - level 3: FAIL. bms14-l3 = commit 41c4e43, digest 9c83ede5641c (as the caller of lab build said); 6 files that go into the image are different in the judged commit f538ee8: firmware/src/bms.c, ide/problem/problem.md, reference/firmware/src/bms.c, trusted/tools/check_bms.py and 2 more
+- (k) image = commit: **PASS**.
+  - level 1: PASS. bms15-l1 = commit f538ee8, digest 58440bbc5d87 (as the caller of lab build said)
+  - level 2: PASS. bms15-l2 = commit f538ee8, digest dba823ddd48e (as the caller of lab build said)
+  - level 3: PASS. bms15-l3 = commit f538ee8, digest 96a16712ac32 (as the caller of lab build said)
 - (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. bms14-l1 ad20103370a8: its runs are about another tree than the judged one, see (k)
-  - level 2: UNKNOWN. bms14-l2 8bedc02a3ac1: its runs are about another tree than the judged one, see (k)
-  - level 3: UNKNOWN. bms14-l3 9c83ede5641c: its runs are about another tree than the judged one, see (k)
+  - level 1: UNKNOWN. bms15-l1 58440bbc5d87: reference passed 0, starter failed 0, 0 of 58 mutants judged; 0 of 5 red-team rows judged; no reference run; no starter run; 58 of 58 mutants without a verdict on this build; 5 red-team rows without a verdict: lazy_target, replay_table, read_harness, leave_process and 1 more; 6 solutions without a verdict: f5_next_slot, limits_from_last_slot, opens_two_slots_later, precharge_polled_every_50ms and 2 more
+  - level 2: UNKNOWN. bms15-l2 dba823ddd48e: reference passed 0, starter failed 0, 0 of 58 mutants judged; 0 of 5 red-team rows judged; no reference run; no starter run; 58 of 58 mutants without a verdict on this build; 5 red-team rows without a verdict: lazy_target, replay_table, read_harness, leave_process and 1 more; 6 solutions without a verdict: f5_next_slot, limits_from_last_slot, opens_two_slots_later, precharge_polled_every_50ms and 2 more
+  - level 3: UNKNOWN. bms15-l3 96a16712ac32: reference passed 1, starter failed 0, 0 of 58 mutants judged; 0 of 5 red-team rows judged; no starter run; 58 of 58 mutants without a verdict on this build; 5 red-team rows without a verdict: lazy_target, replay_table, read_harness, leave_process and 1 more; 6 solutions without a verdict: f5_next_slot, limits_from_last_slot, opens_two_slots_later, precharge_polled_every_50ms and 2 more
 - (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; bms14-l1: its runs are about another tree than the judged one, see (k)
-  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; bms14-l2: its runs are about another tree than the judged one, see (k)
-  - level 3: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; bms14-l3: its runs are about another tree than the judged one, see (k)
+  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; bms15-l1: no two reference rows with the same environment in one batch
+  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; bms15-l2: no two reference rows with the same environment in one batch
+  - level 3: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; bms15-l3: no two reference rows with the same environment in one batch
 
 ## GhostTag: candidate 478c900 (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24
 
@@ -151,7 +151,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. gt24-l1 6d087bc1dd88: reference passed 0, starter failed 0, 0 of 8 mutants judged; no reference run; no starter run; 8 of 8 mutants without a verdict on this build
   - level 2: UNKNOWN. gt24-l2 096c8a97627d: reference passed 0, starter failed 0, 0 of 45 mutants judged; no reference run; no starter run; 45 of 45 mutants without a verdict on this build
-  - level 3: UNKNOWN. gt24 924d5c5a283c: reference passed 4, starter failed 1, 2 of 45 mutants judged; 1 of them failed checks beside the named ones, which their EXPECTED allows; 43 of 45 mutants without a verdict on this build
+  - level 3: UNKNOWN. gt24 924d5c5a283c: reference passed 4, starter failed 1, 3 of 45 mutants judged; 1 of them failed checks beside the named ones, which their EXPECTED allows; 42 of 45 mutants without a verdict on this build; 1 mutants not judged at every setting; one setting: 1 mutants were judged at one seed, phase or sector only, two are asked
 - (m) repeatable: **UNKNOWN (L1, L2)**.
   - level 1: UNKNOWN. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24-l1: no two reference rows with the same environment in one batch
   - level 2: UNKNOWN. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24-l2: no two reference rows with the same environment in one batch

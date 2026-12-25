@@ -36,14 +36,14 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 
 | Scenario | Level | Tag | Commit | Digest | Reference runs passed | Starter runs failed | Mutants judged | Survivors | Unlike EXPECTED |
 |---|---|---|---|---|---|---|---|---|---|
-| AquaLine | 1 | `aql20` | 239776c | 8fafbc095375 | 9 of 9 | 2 of 2 | 0 of 78 | 0 | 0 |
-| AquaLine | 2 | `aql20-l2` | 239776c | 0b4f9ef2d808 | 9 of 9 | 2 of 2 | 0 of 74 | 0 | 0 |
-| VoltChain | 1 | `bms14-l1` | 41c4e43 | ad20103370a8 | 2 of 2 | 1 of 1 | 0 of 58 | 0 | 0 |
-| VoltChain | 2 | `bms14-l2` | 41c4e43 | 8bedc02a3ac1 | 2 of 2 | 1 of 1 | 0 of 58 | 0 | 0 |
-| VoltChain | 3 | `bms14-l3` | 41c4e43 | 9c83ede5641c | 5 of 5 | 1 of 1 | 2 of 58 | 0 | 0 |
+| AquaLine | 1 | `aql21` | ff83bdd | f9379c41adf9 | 1 of 1 | 0 of 0 | 0 of 78 | 0 | 0 |
+| AquaLine | 2 | `aql21-l2` | ff83bdd | 35a255ac3559 | 0 of 0 | 0 of 0 | 0 of 74 | 0 | 0 |
+| VoltChain | 1 | `bms15-l1` | f538ee8 | 58440bbc5d87 | 0 of 0 | 0 of 0 | 0 of 58 | 0 | 0 |
+| VoltChain | 2 | `bms15-l2` | f538ee8 | dba823ddd48e | 0 of 0 | 0 of 0 | 0 of 58 | 0 | 0 |
+| VoltChain | 3 | `bms15-l3` | f538ee8 | 96a16712ac32 | 1 of 1 | 0 of 0 | 0 of 58 | 0 | 0 |
 | GhostTag | 1 | `gt24-l1` | 8327d04 | 6d087bc1dd88 | 0 of 0 | 0 of 0 | 0 of 8 | 0 | 0 |
 | GhostTag | 2 | `gt24-l2` | 8327d04 | 096c8a97627d | 0 of 0 | 0 of 0 | 0 of 45 | 0 | 0 |
-| GhostTag | 3 | `gt24` | 8327d04 | 924d5c5a283c | 4 of 4 | 1 of 1 | 2 of 45 | 0 | 0 |
+| GhostTag | 3 | `gt24` | 8327d04 | 924d5c5a283c | 4 of 4 | 1 of 1 | 3 of 45 | 0 | 0 |
 | HALO | 1 | `hc23-l1` | 7c8abd2 | fbe43de5702f | 2 of 2 | 0 of 0 | 0 of 48 | 0 | 0 |
 | HALO | 2 | `hc23-l2` | 7c8abd2 | 60d6755dca92 | 3 of 3 | 2 of 2 | 1 of 48 | 0 | 0 |
 | PressGuard | 1 | `ps17-l1` | 1c32e12 | 5ca258d335de | 0 of 0 | 0 of 0 | 0 of 22 | 0 | 0 |
@@ -172,8 +172,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 
 | Scenario | Image of record | Candidate | In persona rounds | In the tree's documents | In the recovered runs |
 |---|---|---|---|---|---|
-| AquaLine | `aql15` | `aql20`, `aql20-l2` | `aql10`, `aql13c`, `aql15` | `aql10`, `aql11`, `aql13`, `aql14`, `aql18` | `r1`, `r2` |
-| VoltChain | `bms09k` | `bms14-l1`, `bms14-l2`, `bms14-l3` | `bms09k` | `bms07`, `bms09i` | none |
+| AquaLine | `aql15` | `aql21`, `aql21-l2` | `aql10`, `aql13c`, `aql15` | `aql10`, `aql11`, `aql13`, `aql14`, `aql18` | `r1`, `r2` |
+| VoltChain | `bms09k` | `bms15-l1`, `bms15-l2`, `bms15-l3` | `bms09k` | `bms07`, `bms09i` | none |
 | GhostTag | `gt20` | `gt24-l1`, `gt24-l2`, `gt24` | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc12-l1`, `hc12-l2` | `hc23-l1`, `hc23-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
 | PressGuard | `ps10` | `ps17-l1`, `ps17-l2`, `ps17-l3`, `ps17-l4` | `ps10` | `ps07` | none |
