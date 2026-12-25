@@ -65,10 +65,24 @@ if [ -z "$winner_src" ]; then
     idx=$((idx+1))
   done
   if [ -z "$winner_src" ]; then
-    echo "BUILD_FAIL no random config worked"
-    # keep the generated syscall header for inspection
-    find /workspace/build -name random.h -path "*syscalls*" -exec cp {} /workspace/output/ 2>/dev/null
-    exit 1
+    echo "FALLBACK trying APP_RAND_STUB=1 with original prj.conf"
+    rm -rf /workspace/node_try
+    cp -a /work/p/node /workspace/node_try
+    num=$(role_num server)
+    if west build -p always -b stm32f746g_disco -d /workspace/build/try /workspace/node_try -- \
+         -DAPP_ROLE=$num -DAPP_RAND_STUB=1 -DEXTRA_DTC_OVERLAY_FILE=/work/p/role-server.overlay > /workspace/output/build-stub.log 2>&1; then
+      echo "CONFIG_OK stub"
+      winner_src=/workspace/node_try
+      echo "$winner_src" > /workspace/winner_src
+      echo "stub" > /workspace/winner_cand
+      rm -rf /workspace/build/server
+      mv /workspace/build/try /workspace/build/server
+    else
+      echo "BUILD_FAIL no random config worked and stub failed"
+      grep -n -i -m8 "error\|undefined reference" /workspace/output/build-stub.log | head -12
+      find /workspace/build -name random.h -path "*syscalls*" -exec cp {} /workspace/output/ 2>/dev/null
+      exit 1
+    fi
   fi
 fi
 echo "USING cfg src=$winner_src cand=$(cat /workspace/winner_cand 2>/dev/null)"
