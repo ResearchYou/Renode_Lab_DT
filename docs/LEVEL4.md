@@ -1,7 +1,7 @@
 # Level 4: the power fails at any moment
 
-**Status: complete on the native twin and against the real C# classes; no run in Renode yet.**
-The first run is `tests/renode/probe.sh`. Statement: [problem.md](../ide/problem-l4/problem.md).
+**Status: reference (all checks) and starter (the same three red) ran in Renode on yk14-l4; the 19
+mutants and three designs have run only on the native twin.** Statement: [problem.md](../ide/problem-l4/problem.md).
 
 ## Why
 
@@ -27,7 +27,7 @@ file replace Renode's flash for sectors 1 and 2. A cut names a flash operation, 
 The operation is left half done: a word keeps its upper 16 bits blank; an erase clears the first
 1 KiB and the low 16 bits of every other word. Then the bench asks the machine for a reset. The
 CPU runs on for some instructions before the reset takes effect; the bench drops everything it
-does in that time and logs how many writes it dropped (`POWER_ON late=N`).
+does in that time and logs how many writes it dropped (`POWER_ON late=N`; 42 to 1051 on yk14).
 
 Why a model and not only a hook on `FLASH_CR` that asks for a reset: Renode's flash would keep
 the stores that arrive after the cut, takes a second store to a word as it is, and cannot tear
@@ -66,7 +66,7 @@ other one has too. A sector that was never erased, or whose erase was interrupte
 
 | Tree | Graded script | Places the script does not have (`tests/native/sweep4.py`) |
 |---|---|---|
-| reference | 15 of 15, 24 seeds or more | survives 60 of 60 |
+| reference | all 15 it can judge, 24 seeds or more | survives 60 of 60 |
 | starter | 12 of 15, the same three red on 15 seeds | survives 0 of 60 |
 | three other designs | 15 of 15 | not run |
 | 19 mutants | each fails the checks in [EXPECTED_L4](../tests/mutations/EXPECTED_L4) | not run |

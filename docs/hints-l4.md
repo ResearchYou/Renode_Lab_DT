@@ -1,7 +1,7 @@
 # Hint ladder: stm32f4/yubikey-challenge-response, level 4 (the power fails at any moment)
 
 ## Hint 1: where to start
-Run the untouched firmware once. 12 checks pass and three fail: `CUT_TWICE`, `CUT_IN_ERASE` and
+Run the untouched firmware once. 13 checks pass and three fail: `CUT_TWICE`, `CUT_IN_ERASE` and
 `ALWAYS_A_COPY`. All three have one cause: there are moments at which the flash holds no valid
 record. Everything you change is in persist_state and restore_state in firmware/main.c.
 
