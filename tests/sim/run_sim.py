@@ -47,6 +47,9 @@ CFLAGS = ["-std=gnu11", "-O2", "-w", "-ffp-contract=off", "-fPIE", "-pie", "-DQN
 REG_READ = "*(volatile uint32_t *)(QN_ACCEL_BASE + offset)"
 
 
+HUB_PASSES = 6
+
+
 class PatchError(Exception):
     pass
 
@@ -148,15 +151,31 @@ def network(exe: Path, seed: int, timeout_s: float = 60, level: int = 1) -> dict
         z = replay.station_z_ug(run_dir, k)[gen_resc.accel_skip(boot):]
         done = subprocess.run([str(exe), str(k), str(boot), str(gen_resc.DRIFT_PPM[k]),
                                str(truth.f5_first_sf), str(truth.f5_skips), str(truth.seconds),
-                               str(tx / f"n{k}.radio"), str(truth.f7_cut), str(truth.f7_nacks)],
+                               str(tx / f"n{k}.radio"), str(truth.f7_cut), str(truth.f7_nacks),
+                               str(tx / f"n{k}.others")],
                               input="\n".join(map(str, z)), capture_output=True, text=True,
                               timeout=timeout_s, check=False)
         if done.returncode:
             raise RuntimeError(f"S{k} exit status {done.returncode}: {done.stderr[-300:]}")
         return done.stdout.splitlines()
 
+    def on_the_hub() -> dict[int, list[str]]:
+        """What each station hears of the others; F4's noise and F7's junk come from n7."""
+        said = {k: (tx / f"n{k}.radio.heard").read_text().splitlines() for k in cc.STATIONS}
+        return {k: sorted((line for o in cc.STATIONS if o != k for line in said[o]),
+                          key=lambda line: float(line.split()[0])) for k in cc.STATIONS}
+
+    # Every station once alone, then again with what the others sent, until that no longer changes.
+    # Only a station that mistakes a frame for something else needs more than the second pass.
+    heard: dict[int, list[str]] = {k: [] for k in cc.STATIONS}
     with ThreadPoolExecutor(max_workers=4) as pool:
-        rx = [line for part in pool.map(station, cc.STATIONS) for line in part]
+        for _ in range(HUB_PASSES):
+            for k in cc.STATIONS:
+                (tx / f"n{k}.others").write_text("".join(f"{line}\n" for line in heard[k]))
+            rx = [line for part in pool.map(station, cc.STATIONS) for line in part]
+            before, heard = heard, on_the_hub()
+            if heard == before:
+                break
     ours = [line for _t, line in synth.good_events(truth) if " tx " in line or "fault F5" in line
             or "fault F7 cut" in line]
     body = sorted(ours + rx, key=lambda s: int(re.match(r"N7 t=(\d+)", s).group(1)))

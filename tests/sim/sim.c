@@ -2,17 +2,20 @@
  * its threads, the accelerometer FIFO with its interrupt, n7's beacons, ACK bits and faults F4,
  * F5, F6 and F7 (level 2). Prints what n7 would log of this station. run_sim.py builds and judges it.
  *
- *     sim STATION BOOT_MS PPM F5_FIRST_SF F5_SKIPS SECONDS TX_FILE F7_CUT F7_NACKS < samples
+ *     sim STATION BOOT_MS PPM F5_FIRST_SF F5_SKIPS SECONDS TX_FILE F7_CUT F7_NACKS HEARD_FILE < samples
  *
  * One Z in ug per line; F7_CUT and F7_NACKS as in n7's table, 0 at level 1.
  *
  * TX_FILE receives the bytes the station transmitted, as gen_resc.py has Renode record them.
  *
+ * HEARD_FILE holds what the others put on the hub, a line each: "T_US HEX", or "-SF HEX" for junk right
+ * before the beacon of superframe SF. TX_FILE.heard receives this station's part of it. Without it a
+ * parser that trips over another station's frame looks right.
+ *
  * With QN_SIM_TIM2 in the environment TIM2 counts 10 MHz of true time, as on Renode's stock
  * platform; without it, it reads 0, as gen_resc.py leaves it.
  *
- * It is not Renode: the junk of F7 reaches only S3 here, code takes no time, the other stations are absent (a collision between two
- * stations does not show), and the beacon's first byte is heard BEACON_LATENCY_US late. */
+ * It is not Renode: code takes no time, a collision between two stations does not show, and the beacon's first byte is heard BEACON_LATENCY_US late. */
 #include <math.h>
 #include <setjmp.h>
 #include <stdlib.h>
@@ -47,7 +50,9 @@ static int rx_n;
 static uint8_t out_buf[256];
 static size_t out_n;
 static double out_t;
-static FILE *tx_file;
+static FILE *tx_file, *said;
+static struct heard { double t; size_t n; uint8_t b[32]; } heard[1024];
+static size_t heard_n, heard_at;
 static uint32_t next_sf;
 static bool acked, nacked, f4_done, tim2_runs, junk_due;
 static struct qn_n7_table f7;
@@ -145,6 +150,15 @@ static uint32_t sim_reg(uint32_t offset)
     }
 }
 
+static void say(double t, const uint8_t *b, size_t n)
+{
+    fprintf(said, "%.0f ", t);
+    for (size_t i = 0; i < n; i++) {
+        fprintf(said, "%02x", b[i]);
+    }
+    fprintf(said, "\n");
+}
+
 /* ---- n7 ---------------------------------------------------------------------------------- */
 
 static void log_frame(double t, const uint8_t *f, size_t n, const struct qn_decoded *d, bool ok)
@@ -177,6 +191,9 @@ static void channel_flush(void)
     size_t at = 0;
 
     fwrite(out_buf, 1, out_n, tx_file);
+    for (size_t i = 0; i < out_n; i += 32) {
+        say(out_t, out_buf + i, out_n - i < 32 ? out_n - i : 32);
+    }
     while (at < out_n) {
         struct qn_decoded d;
         size_t n = at + 1 < out_n ? out_buf[at + 1] + 4u : 0;
@@ -202,6 +219,7 @@ static void channel_flush(void)
         if (me == 4 && d.type == QN_TYPE_PICK && !f4_done) {
             f4_done = true;
             ok = false;
+            say(out_t + 1.0, (const uint8_t *)"\x11\x2d\x5c\x2a\x1d\xe5", 6);
             printf("N7 t=%u fault F4 slot=4 reply=noise n=6 bytes=112d5c2a1de5\n", t_us);
         }
         log_frame(out_t, out_buf + at, n, &d, ok);
@@ -258,7 +276,14 @@ static void send_beacon(uint32_t sf)
         junk_due = false;
         n = junk_len[turn];
         memcpy(rx_buf, turn == 0 ? f : junk[turn], n);
+        say(-(double)sf, rx_buf, n);
         printf("N7 t=%u fault F7 junk sf=%u n=%zu bytes=00\n", sf * QN_SUPERFRAME_US, sf, n);
+    }
+    for (size_t i = 0; i < heard_n && cut == 0 && n == 0; i++) {
+        if (heard[i].t == -(double)sf && sf != 0) {
+            n = heard[i].n;
+            memcpy(rx_buf, heard[i].b, n);
+        }
     }
     memcpy(rx_buf + n, f, 14);
     rx_n = (int)(cut != 0 ? cut : n + 14);
@@ -303,6 +328,10 @@ static void advance(uint64_t to)
     for (;;) {
         double b_net = next_sf * (double)QN_SUPERFRAME_US + BEACON_LATENCY_US;
         uint64_t b = local_of(b_net);
+        while (heard_at < heard_n && heard[heard_at].t <= boot_us) {
+            heard_at++;
+        }
+        uint64_t h = heard_at < heard_n ? local_of(heard[heard_at].t) : UINT64_MAX;
         uint64_t s = accel_on ? accel_t0 + (z_next + 1u) * 10000u : UINT64_MAX;
 
         if (z_next >= z_count) {
@@ -311,11 +340,21 @@ static void advance(uint64_t to)
         if (b_net >= end_us || net_of(stub_now_us) >= end_us) {
             longjmp(run_over, 1);
         }
-        if (b > to && s > to) {
+        if (b > to && s > to && h > to) {
             break;
         }
         in_isr = true;
-        if (b <= s) {
+        if (h < b && h <= s) { /* another station's frame */
+            const struct heard *o = &heard[heard_at++];
+
+            set_now(h > stub_now_us ? h : stub_now_us);
+            memcpy(rx_buf, o->b, o->n);
+            rx_n = (int)o->n;
+            if (radio_cb != NULL) {
+                radio_cb(&stub_device, NULL);
+            }
+            rx_n = 0;
+        } else if (b <= s) {
             set_now(b > stub_now_us ? b : stub_now_us);
             if (b_net > boot_us && (next_sf < f5_first || next_sf >= f5_first + f5_skips)) {
                 send_beacon(next_sf);
@@ -348,8 +387,24 @@ int main(int argc, char **argv)
 {
     long v;
 
-    if (argc != 10 || (tx_file = fopen(argv[7], "wb")) == NULL) {
+    if (argc != 11 || (tx_file = fopen(argv[7], "wb")) == NULL) {
         return 2;
+    }
+    char path[512], hex[80];
+    double t;
+    FILE *in = fopen(argv[10], "r");
+
+    snprintf(path, sizeof(path), "%s.heard", argv[7]);
+    said = fopen(path, "w");
+    if (said == NULL) {
+        return 2;
+    }
+    while (in != NULL && heard_n < 1024 && fscanf(in, "%lf %79s", &t, hex) == 2) {
+        struct heard *o = &heard[heard_n++];
+
+        o->t = t;
+        for (o->n = 0; o->n < 32 && sscanf(hex + 2 * o->n, "%2hhx", &o->b[o->n]) == 1; o->n++) {
+        }
     }
     me = (unsigned int)atoi(argv[1]);
     boot_us = atof(argv[2]) * 1000.0;
