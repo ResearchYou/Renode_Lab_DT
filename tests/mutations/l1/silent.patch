@@ -1,11 +1,12 @@
 Reports every half in time and plays nothing.
 --- a/src/engine.c
 +++ b/src/engine.c
-@@ -34,6 +34,6 @@
- 	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;
- 	int first = (int)half * GARA_BLOCK;
- 
--	fir_block(&filter, &rx[first], &tx[first]);
-+	(void)first;
+@@ -41,7 +41,7 @@
+ 	fir_block(&filter, &rx[first], work);
+ 	notch_block(&notch, work);
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+-		tx[first + i] = q15_sat(work[i]);
++		tx[first + i] = 0;
+ 	}
  	codec_done(half);
  }

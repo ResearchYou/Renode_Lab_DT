@@ -1,0 +1,21 @@
+Clears tx in the interrupt: a block in work writes its result afterwards.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -21,6 +21,9 @@
+ {
+ 	ARG_UNUSED(arg);
+ 	ready = codec_status();
++	if (ready & CODEC_LOST) {
++		memset(tx, 0, sizeof(tx));
++	}
+ 	k_sem_give(&filled);
+ }
+ 
+@@ -41,7 +44,6 @@
+ 
+ 	if (ready & CODEC_LOST) {
+ 		/* A block that was in work when the clock went away is finished by now: nothing writes after this. */
+-		memset(tx, 0, sizeof(tx));
+ 		fir_reset(&filter);
+ 		notch_reset(&notch);
+ 		return;

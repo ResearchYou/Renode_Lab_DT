@@ -1,12 +1,12 @@
 The output keeps 12 bits: error 4.6 steps rms, the nearest wrong value to the limit of 3.3.
---- a/src/fir.c
-+++ b/src/fir.c
-@@ -22,7 +22,7 @@
- 		for (int k = 0; k < GARA_TAPS; k++) {
- 			sum += (int32_t)gara_fir[k] * line[PAST + i - k];
- 		}
--		out[i] = q15_sat(sum >> 15);
-+		out[i] = q15_sat(((sum + (7 << 15)) >> 19) * 16);
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -41,7 +41,7 @@
+ 	fir_block(&filter, &rx[first], work);
+ 	notch_block(&notch, work);
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+-		tx[first + i] = q15_sat(work[i]);
++		tx[first + i] = q15_sat((work[i] + 7) / 16 * 16);
  	}
- 	memcpy(f->past, &line[GARA_BLOCK], sizeof(f->past));
+ 	codec_done(half);
  }

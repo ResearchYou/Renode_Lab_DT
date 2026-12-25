@@ -1,0 +1,12 @@
+250 Hz is missing.
+--- a/src/notch.c
++++ b/src/notch.c
+@@ -42,7 +42,7 @@
+ 
+ void notch_block(struct notch *s, int32_t *io)
+ {
+-	for (int k = 0; k < NOTCHES; k++) {
++	for (int k = 0; k < NOTCHES - 1; k++) {
+ 		section_block(&s->section[k], coefficients[k].b0, coefficients[k].b1, coefficients[k].a2, io);
+ 	}
+ }

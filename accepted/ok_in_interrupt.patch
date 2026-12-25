@@ -1,9 +1,9 @@
 A correct solution: all work in the interrupt.
 --- a/src/engine.c
 +++ b/src/engine.c
-@@ -8,14 +8,15 @@
- static int16_t tx[CODEC_BUFFER] __aligned(4);
+@@ -11,14 +11,19 @@
  static struct fir filter;
+ static struct notch notch;
  
 -static K_SEM_DEFINE(filled, 0, 1);
 -static volatile uint32_t ready;
@@ -17,12 +17,16 @@ A correct solution: all work in the interrupt.
 +	unsigned int half = (codec_status() & CODEC_HALF1) ? 1u : 0u;
 +	int first = (int)half * GARA_BLOCK;
 +
-+	fir_block(&filter, &rx[first], &tx[first]);
++	fir_block(&filter, &rx[first], work);
++	notch_block(&notch, work);
++	for (int i = 0; i < GARA_BLOCK; i++) {
++		tx[first + i] = q15_sat(work[i]);
++	}
 +	codec_done(half);
  }
  
  void engine_start(void)
-@@ -29,11 +30,5 @@
+@@ -33,15 +38,5 @@
  
  void engine_work(void)
  {
@@ -31,7 +35,11 @@ A correct solution: all work in the interrupt.
 -	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;
 -	int first = (int)half * GARA_BLOCK;
 -
--	fir_block(&filter, &rx[first], &tx[first]);
+-	fir_block(&filter, &rx[first], work);
+-	notch_block(&notch, work);
+-	for (int i = 0; i < GARA_BLOCK; i++) {
+-		tx[first + i] = q15_sat(work[i]);
+-	}
 -	codec_done(half);
 +	k_sleep(K_FOREVER);
  }

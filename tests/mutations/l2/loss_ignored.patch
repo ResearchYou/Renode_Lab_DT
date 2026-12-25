@@ -1,0 +1,12 @@
+Takes the loss for a filled half.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -39,7 +39,7 @@
+ {
+ 	k_sem_take(&filled, K_FOREVER);
+ 
+-	if (ready & CODEC_LOST) {
++	if (ready & 0x80u) {
+ 		/* A block that was in work when the clock went away is finished by now: nothing writes after this. */
+ 		memset(tx, 0, sizeof(tx));
+ 		fir_reset(&filter);

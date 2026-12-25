@@ -1,0 +1,25 @@
+A correct solution: 28 bits for the coefficients, 11 more bits in the notches, rounds down.
+--- a/src/notch.c
++++ b/src/notch.c
+@@ -5,10 +5,10 @@
+ /* Bits of the output that are kept behind the binary point. The feedback stands still within
+  * 1/2 / (2 pi 50 / 16000)^2 = 1297 units of the last bit: 0.3 steps with 12 bits.
+  * At 150 and 250 Hz it is less. */
+-#define GUARD 12
++#define GUARD 11
+ 
+ /* Coefficients with 30 bits behind the binary point; 1.99 still fits 32 bits. */
+-#define Q30(c) ((int32_t)((c) * (1 << 30) + ((c) < 0 ? -0.5 : 0.5)))
++#define Q30(c) ((int32_t)((c) * (1 << 28) + ((c) < 0 ? -0.5 : 0.5)) * 4)
+ 
+ static const struct {
+ 	int32_t b0, b1, a2;
+@@ -36,7 +36,7 @@
+ 		s->x1 = x;
+ 		s->y2 = s->y1;
+ 		s->y1 = y;
+-		io[i] = (y + (1 << (GUARD - 1))) >> GUARD;
++		io[i] = y >> GUARD;
+ 	}
+ }
+ 

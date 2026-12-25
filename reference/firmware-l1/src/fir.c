@@ -9,7 +9,7 @@ void fir_reset(struct fir *f)
 	memset(f, 0, sizeof(*f));
 }
 
-void fir_block(struct fir *f, const int16_t *in, int16_t *out)
+void fir_block(struct fir *f, const int16_t *in, int32_t *out)
 {
 	int16_t line[PAST + GARA_BLOCK]; /* the past, then the block */
 
@@ -22,7 +22,7 @@ void fir_block(struct fir *f, const int16_t *in, int16_t *out)
 		for (int k = 0; k < GARA_TAPS; k++) {
 			sum += (int32_t)gara_fir[k] * line[PAST + i - k];
 		}
-		out[i] = q15_sat(sum >> 15);
+		out[i] = sum >> 15;
 	}
 	memcpy(f->past, &line[GARA_BLOCK], sizeof(f->past));
 }

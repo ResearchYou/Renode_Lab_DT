@@ -1,22 +1,21 @@
 Plays every result one round later: delay 512.
 --- a/src/engine.c
 +++ b/src/engine.c
-@@ -7,6 +7,7 @@
+@@ -8,6 +8,7 @@
  static int16_t rx[CODEC_BUFFER] __aligned(4);
  static int16_t tx[CODEC_BUFFER] __aligned(4);
- static struct fir filter;
+ static int32_t work[GARA_BLOCK];
 +static int16_t held[CODEC_BUFFER];
+ static struct fir filter;
+ static struct notch notch;
  
- static K_SEM_DEFINE(filled, 0, 1);
- static volatile uint32_t ready;
-@@ -34,6 +35,9 @@
- 	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;
- 	int first = (int)half * GARA_BLOCK;
- 
--	fir_block(&filter, &rx[first], &tx[first]);
-+	for (int i = 0; i < GARA_BLOCK; i++) {
+@@ -41,7 +42,8 @@
+ 	fir_block(&filter, &rx[first], work);
+ 	notch_block(&notch, work);
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+-		tx[first + i] = q15_sat(work[i]);
 +		tx[first + i] = held[first + i];
-+	}
-+	fir_block(&filter, &rx[first], &held[first]);
++		held[first + i] = q15_sat(work[i]);
+ 	}
  	codec_done(half);
  }

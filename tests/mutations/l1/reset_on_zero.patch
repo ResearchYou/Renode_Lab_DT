@@ -1,0 +1,14 @@
+Clears the notch whenever the input is 0, as a cure for the noise in silence.
+--- a/src/notch.c
++++ b/src/notch.c
+@@ -27,6 +27,10 @@
+ 		s->x1 = x;
+ 		s->y2 = s->y1;
+ 		s->y1 = y;
++		if (x == 0) {
++			notch_reset(s);
++			y = 0;
++		}
+ 		io[i] = (y + (1 << (GUARD - 1))) >> GUARD;
+ 	}
+ }

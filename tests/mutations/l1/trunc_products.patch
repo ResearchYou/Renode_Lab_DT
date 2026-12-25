@@ -12,8 +12,8 @@ Shifts each product instead of the sum: 63 small errors in one direction.
 -			sum += (int32_t)gara_fir[k] * line[PAST + i - k];
 +			sum += ((int32_t)gara_fir[k] * line[PAST + i - k]) >> 15;
  		}
--		out[i] = q15_sat(sum >> 15);
-+		out[i] = q15_sat(sum);
+-		out[i] = sum >> 15;
++		out[i] = sum;
  	}
  	memcpy(f->past, &line[GARA_BLOCK], sizeof(f->past));
  }

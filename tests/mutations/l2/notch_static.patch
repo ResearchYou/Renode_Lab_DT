@@ -1,0 +1,24 @@
+The past of the notch is one static variable for all, not part of struct notch.
+--- a/src/notch.c
++++ b/src/notch.c
+@@ -18,8 +18,12 @@
+ 	{Q30(NOTCH_250_B0), Q30(NOTCH_250_B1), Q30(NOTCH_250_A2)},
+ };
+ 
++static struct notch only;
++
+ void notch_reset(struct notch *s)
+ {
++	(void)s;
++	s = &only;
+ 	memset(s, 0, sizeof(*s));
+ }
+ 
+@@ -42,6 +46,7 @@
+ 
+ void notch_block(struct notch *s, int32_t *io)
+ {
++	s = &only;
+ 	for (int k = 0; k < NOTCHES; k++) {
+ 		section_block(&s->section[k], coefficients[k].b0, coefficients[k].b1, coefficients[k].a2, io);
+ 	}

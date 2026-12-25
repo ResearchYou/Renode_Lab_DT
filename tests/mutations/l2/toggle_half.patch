@@ -1,0 +1,15 @@
+Counts the halves instead of reading which one it is.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -47,7 +47,10 @@
+ 		return;
+ 	}
+ 
+-	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;
++	static unsigned int next;
++	unsigned int half = next;
++
++	next = 1u - next;
+ 	int first = (int)half * GARA_BLOCK;
+ 
+ 	fir_block(&filter, &rx[first], work);

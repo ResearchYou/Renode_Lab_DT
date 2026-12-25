@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from gv_plan import SECONDS
+from gv_plan import SECONDS, Plan
 from labkit.resc import Resc
 
 BOARD = "platforms/boards/stm32f4_discovery-kit.repl"
@@ -14,7 +14,7 @@ MIPS = 16                   # the statement's 16 million instructions a second
 NVIC_HZ = 168_000_000       # what Zephyr's board file sets up; SysTick counts it
 
 
-def write_run(elf: Path, model: Path, work: Path, *, losses: str = "", advance_immediately: bool = True) -> Path:
+def write_run(elf: Path, model: Path, work: Path, plan: Plan, *, advance_immediately: bool = True) -> Path:
     """Write work/run.resc; capture.s16 must be in `work`, where dac.s16, events.log and uart.log will be."""
     script = Resc()
     script.include(str(model))
@@ -26,8 +26,9 @@ def write_run(elf: Path, model: Path, work: Path, *, losses: str = "", advance_i
     script.load_elf(str(elf))
     script.uart_file("usart2", str(work / "uart.log"))
     script.raw(f'sysbus.codec Logs "{work}"')
-    if losses:
-        script.raw(f'sysbus.codec Losses "{losses}"')
+    for name, rows in (("Gains", plan.gains), ("Losses", plan.losses)):
+        if rows:
+            script.raw(f'sysbus.codec {name} "{",".join(":".join(map(str, row)) for row in rows)}"')
     script.raw(f'sysbus.codec Capture "{work / "capture.s16"}"')
     script.raw("logLevel 3")
     script.serial_execution()
@@ -36,6 +37,6 @@ def write_run(elf: Path, model: Path, work: Path, *, losses: str = "", advance_i
         # that the evidence is byte-identical.
         script.raw("emulation SetGlobalAdvanceImmediately true")
     # The codec stops at the end of the recording; a little longer, so that its last burst is reached.
-    script.run_for(SECONDS + 0.02)
+    script.run_for(SECONDS[plan.level] + 0.02)
     script.finish()
     return script.write(work / "run.resc")

@@ -1,10 +1,10 @@
 A correct solution that first gives the codec addresses and halves it must refuse.
 --- a/src/engine.c
 +++ b/src/engine.c
-@@ -21,6 +21,10 @@
- void engine_start(void)
+@@ -25,6 +25,10 @@
  {
  	fir_reset(&filter);
+ 	notch_reset(&notch);
 +	codec_buffers((const int16_t *)0x3u, (int16_t *)0xFFFFFFF0u);
 +	codec_done(7u);
 +	codec_done(0xFFFFFFFFu);

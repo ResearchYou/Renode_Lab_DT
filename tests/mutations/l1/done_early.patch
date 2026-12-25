@@ -1,11 +1,15 @@
 codec_done first, then the work.
 --- a/src/engine.c
 +++ b/src/engine.c
-@@ -34,6 +34,6 @@
+@@ -38,10 +38,10 @@
  	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;
  	int first = (int)half * GARA_BLOCK;
  
--	fir_block(&filter, &rx[first], &tx[first]);
- 	codec_done(half);
-+	fir_block(&filter, &rx[first], &tx[first]);
++	codec_done(half);
+ 	fir_block(&filter, &rx[first], work);
+ 	notch_block(&notch, work);
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+ 		tx[first + i] = q15_sat(work[i]);
+ 	}
+-	codec_done(half);
  }

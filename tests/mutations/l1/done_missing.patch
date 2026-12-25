@@ -1,9 +1,9 @@
 Never calls codec_done.
 --- a/src/engine.c
 +++ b/src/engine.c
-@@ -35,5 +35,4 @@
- 	int first = (int)half * GARA_BLOCK;
- 
- 	fir_block(&filter, &rx[first], &tx[first]);
+@@ -43,5 +43,4 @@
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+ 		tx[first + i] = q15_sat(work[i]);
+ 	}
 -	codec_done(half);
  }

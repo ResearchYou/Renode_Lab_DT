@@ -1,0 +1,12 @@
+A correct solution: clears tx after a loss, and lets the filters keep their past.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -42,8 +42,6 @@
+ 	if (ready & CODEC_LOST) {
+ 		/* A block that was in work when the clock went away is finished by now: nothing writes after this. */
+ 		memset(tx, 0, sizeof(tx));
+-		fir_reset(&filter);
+-		notch_reset(&notch);
+ 		return;
+ 	}
+ 

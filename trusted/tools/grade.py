@@ -42,19 +42,36 @@ WORK = Path("/tmp/garavoce")
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
 BOARD = "stm32f4_disco"
 # Processor seconds of Renode; docs/MEASUREMENTS.md has what the reference needs.
-CPU_BUDGET_S, WALL_LIMIT_S = 120.0, 400.0
+CPU_BUDGET_S, WALL_LIMIT_S = 160.0, 500.0
+LEVEL = 1       # read_level() sets it
 
 HINTS = {
     "stream-order": "Which half does the interrupt report, and which one do you read and write?",
     "block-deadline": "The report has the time of every codec_done. What is still running when the next interrupt comes?",
     "filter-accuracy": "Which sample of the block is the first wrong one: one of the first 62, or any? tests/run.sh is the fast way to see.",
     "whine-rejection": "Without the filter the whine stays; without the speech there is nothing to announce.",
-    "loud-passage": "What does your code do with a result of 38000?",
+    "loud-passage": "What does your code do with a result of 38000, and where?",
+    "hum-rejection": "Is every notch there? How far does a coefficient move when you round it?",
+    "idle-noise": "What does your filter feed back when the input is zero, and with how many bits?",
+    "gain-ramp": "Where does the ramp start, where does it end, and which block does the new gain belong to?",
+    "clock-loss": "What is still in tx when the codec comes back, and who wrote it last?",
 }
 
 
 class PlatformError(RuntimeError):
     """The grader's side failed; nothing is said about the firmware."""
+
+
+def read_level() -> int:
+    level = int((HARNESS / "level/LEVEL").read_text(encoding="ascii"))
+    if level not in (1, 2):
+        raise PlatformError(f"level {level}")
+    return level
+
+
+def given(level: int) -> list[Path]:
+    """The folders of given files, the later ones over the earlier ones."""
+    return [HARNESS / "given", *([HARNESS / "given_l2"] if level == 2 else [])]
 
 
 def assemble(work: Path) -> Path:
@@ -64,15 +81,15 @@ def assemble(work: Path) -> Path:
     app = work / "app"
     app.mkdir()
     shutil.copytree(source / "src", app / "src", symlinks=True)
-    given = HARNESS / "given"
-    for path in sorted(given.rglob("*")):
-        target = app / path.relative_to(given)
-        if path.is_dir():
-            target.mkdir(exist_ok=True)
-        else:
-            if target.is_symlink() or target.is_file():
-                target.unlink()
-            shutil.copyfile(path, target)
+    for base in given(LEVEL):
+        for path in sorted(base.rglob("*")):
+            target = app / path.relative_to(base)
+            if path.is_dir():
+                target.mkdir(exist_ok=True)
+            else:
+                if target.is_symlink() or target.is_file():
+                    target.unlink()
+                shutil.copyfile(path, target)
     return app
 
 
@@ -99,9 +116,9 @@ def participant_steps(results: Results, app: Path, cases: list, run_anyway: bool
         if not ok:
             return "build"
         made = build_producer(box, HARNESS / "native/driver.c", [*mine, "app/src/coeffs.c"],
-                              include=["app/include", "app/src"], cflags=("-std=gnu11", "-O1", "-Wall"))
-        verdict = suite.explain(cases, judge(box, cases)) if made.ok else not_built(cases, made)
-        good = verdict.check(results, "native-tests", checks.TABLE["native-tests"][2], see="Section 5",
+                              include=["app/include", "app/src"], cflags=("-std=gnu11", "-O1", "-Wall", f"-DGARA_LEVEL={LEVEL}"))
+        verdict = suite.explain(cases, judge(box, cases), LEVEL) if made.ok else not_built(cases, made)
+        good = verdict.check(results, "native-tests", checks.TABLE["native-tests"][2], see="Section 6",
                              hint="Each line names a call and what your function returned; tests/run.sh is the fast way to try.")
         (OUT / "host_tests.log").write_text("".join(
             f"{'PASS' if r.ok else 'FAIL'} {r.id}{': ' + r.detail if r.detail else ''}\n" for r in verdict.results), encoding="utf-8")
@@ -124,7 +141,8 @@ def evidence(plan: Plan) -> tuple[list[int], list[str]]:
 
 def describe(results: Results, run: checks.Run) -> None:
     """Windows and plots of the report: the levels, 0.1 s a point, on the time axis of the output."""
-    ids = {"announcement": ["stream-order", "filter-accuracy", "whine-rejection"], "silence": ["filter-accuracy"], "loud": ["loud-passage"]}
+    ids = {"announcement": ["stream-order", "filter-accuracy", "whine-rejection", "hum-rejection"], "silence": ["idle-noise"],
+           "loud": ["loud-passage"], "losses": ["filter-accuracy", "clock-loss"]}
     late = checks.DELAY / FS
     for p in run.plan.passages:
         results.window(p.name, p.start / FS + late, p.end / FS + late, checks=ids[p.kind])
@@ -140,9 +158,9 @@ def describe(results: Results, run: checks.Run) -> None:
 
 def emulate(results: Results, seed: int) -> int | None:
     """Renode, its ending and the checks. An exit code when the run ends early."""
-    plan = Plan(seed)
+    plan = Plan(seed, LEVEL)
     save(plan.capture, WORK / "capture.s16")
-    script = gen_resc.write_run(WORK / "cabinet.elf", HARNESS / "model/GaraCodec.cs", WORK,
+    script = gen_resc.write_run(WORK / "cabinet.elf", HARNESS / "model/GaraCodec.cs", WORK, plan,
                                 advance_immediately=os.environ.get("GV_ADVANCE") != "0")
     run = run_renode(script, WORK / "renode.log", timeout_s=WALL_LIMIT_S, cpu_budget_s=CPU_BUDGET_S,
                      args=(*RENODE_ARGS, "--plain"), hold_stdin=True)
@@ -156,41 +174,43 @@ def emulate(results: Results, seed: int) -> int | None:
                 sound.writeframes((WORK / f"{name}.s16").read_bytes())
     results.log("what your firmware printed", OUT / "uart.log")
     results.log("Renode", OUT / "renode.log", tail_lines=60)
-    results.run_info(seed=seed, level=1, virtual_seconds=plan.samples / FS, renode_exit=run["exit_code"],
+    results.run_info(seed=seed, level=LEVEL, virtual_seconds=plan.samples / FS, renode_exit=run["exit_code"],
                      renode_wall_seconds=run["wall_seconds"], renode_cpu_seconds=run["cpu_seconds"])
     print(f"renode: {run}")
     # The codec has a clock of its own and logs END whatever the firmware does.
     log = completion.TrustedLog("codec", WORK / "events.log", boot=r"BOOT ", end=r"END \d+$")
-    ended = completion.judge(run, [log]).stop(results, checks.table(), OUT)
+    ended = completion.judge(run, [log]).stop(results, checks.table(LEVEL), OUT)
     if ended is not None:
         return ended
     dac, events = evidence(plan)
     judged = checks.Run(plan, dac, events, suite.H)
     describe(results, judged)
     for found in checks.judge_run(judged):
-        group, weight, title = checks.TABLE[found.id]
+        group, weight, title = checks.checks_of(LEVEL)[found.id]
         results.check(found.id, title, found.ok, group=group, weight=weight, detail=found.detail,
                       expected="" if found.ok else found.expected, actual="" if found.ok else found.actual, at=found.at,
-                      hint="" if found.ok else HINTS[found.id], see="" if found.ok else "Section 5")
+                      hint="" if found.ok else HINTS[found.id], see="" if found.ok else "Section 6")
         for m in found.margins:
             results.metric(f"{found.id}.{m.quantity}", round(m.worst, 4), unit=m.unit, group=group, target=f"< {m.limit:.4g}")
     return None
 
 
 def main() -> int:
-    results = Results("garavoce", "GaraVoce: the announcement filter of a railway station", variant="level-1")
+    global LEVEL
+    LEVEL = read_level()
+    results = Results("garavoce", "GaraVoce: the announcement filter of a railway station", variant=f"level-{LEVEL}")
     results.baseline(checks.BASELINE)
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ("results.json", "report.html", "dac.s16", "events.log", "capture.s16", "dac.wav", "capture.wav"):
         (OUT / name).unlink(missing_ok=True)
     shutil.rmtree(WORK, ignore_errors=True)
     WORK.mkdir(mode=0o700)
-    table, run_anyway = checks.table(), os.environ.get("GV_RUN_ANYWAY") == "1"
+    table, run_anyway = checks.table(LEVEL), os.environ.get("GV_RUN_ANYWAY") == "1"
     if run_anyway:
         results.run_info(matrix_only="GV_RUN_ANYWAY=1: a red host suite does not end this run")
         print("GV_RUN_ANYWAY=1 (matrix only): a red host suite does not end this run")
     try:
-        cases = suite.cases(random.SystemRandom())
+        cases = suite.cases(random.SystemRandom(), LEVEL)
         app = assemble(WORK)
         trusted = Manifest.take([HARNESS, HARNESS.parent / "scripts", *[p for p in ["/opt/labkit"] if Path(p).exists()]],
                                 quick=[p for p in QUICK if Path(p).exists()])

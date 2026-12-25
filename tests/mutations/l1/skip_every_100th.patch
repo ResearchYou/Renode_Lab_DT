@@ -1,16 +1,16 @@
 One half in 100 is not processed.
 --- a/src/engine.c
 +++ b/src/engine.c
-@@ -31,6 +31,12 @@
- {
- 	k_sem_take(&filled, K_FOREVER);
+@@ -33,7 +33,12 @@
  
+ void engine_work(void)
+ {
 +	static int count;
 +
+ 	k_sem_take(&filled, K_FOREVER);
 +	if (++count % 100 == 0) {
 +		return;
 +	}
-+
+ 
  	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;
  	int first = (int)half * GARA_BLOCK;
- 

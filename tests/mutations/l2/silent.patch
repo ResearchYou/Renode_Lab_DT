@@ -1,0 +1,10 @@
+Reports every half in time and plays nothing.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -53,5 +53,6 @@
+ 	fir_block(&filter, &rx[first], work);
+ 	notch_block(&notch, work);
+ 	gain_block(&gain, work, &tx[first], codec_gain());
++	memset(&tx[first], 0, sizeof(tx) / 2);
+ 	codec_done(half);
+ }

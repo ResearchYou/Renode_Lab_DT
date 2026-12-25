@@ -1,25 +1,30 @@
 """The checks of the emulated run: what the codec recorded against the exact answer.
 
 `judge(plan, dac, events)` needs no Renode and no labkit; the host twin and the grader both call it. The
-exact answer is computed in whole numbers: input and coefficients are integers, so the sum of 63 products
-is exact, and only its division by 32768 is left to the comparison.
+exact answer starts in whole numbers: input and coefficients are integers, so the sum of 63 products is
+exact. The notches and the gain follow in double precision.
 """
 
 from __future__ import annotations
 
 import math
+import re
 from array import array
 from dataclasses import dataclass, field
 from operator import mul
+from pathlib import Path
 
-from gv_plan import BLOCK, BURST, FS, FULL, Passage, Plan, rms_db
+from gv_plan import BLOCK, BURST, FS, FULL, UNITY, Passage, Plan, rms_db
 
 DELAY = 256                         # samples: a half is captured, then it is processed
 FIRST_JUDGED = FS // 10             # the first 0.1 s are the firmware's start
-TAIL = 64                           # samples until the filter has forgotten the passage before
+SETTLE = 5120                       # samples until the notches have forgotten the passage before: 320 ms
+AFTER_LOSS = 4000                   # 250 ms
+MUTED = 15 * BURST                  # samples played after a loss before new sound can come
 DEADLINE_US = 8000.0
 ERROR_LIMIT_DB = -80.0
-WHINE_LIMIT_DB = -45.0
+WHINE_LIMIT_DB = HUM_LIMIT_DB = -45.0
+RAMP_LIMIT_DB = -55.0
 LEVEL_WITHIN_DB = 1.0
 ORDER_WINDOW = FS // 2
 OTHER_DELAYS = (0, 128, 384, 512)
@@ -35,14 +40,53 @@ TABLE = {
     "block-deadline": ("timing", 3, "Every half is final within 8 ms and stays as it is"),
     "filter-accuracy": ("functional", 3, "The output is the filtered input"),
     "whine-rejection": ("functional", 2, "The whine is gone and the speech is not"),
+    "hum-rejection": ("functional", 3, "The hum is gone and the speech is not"),
+    "idle-noise": ("functional", 2, "Silence stays silent"),
     "loud-passage": ("robustness", 2, "A loud passage is limited, not wrapped"),
 }
+TABLE_2 = TABLE | {
+    "gain-ramp": ("functional", 2, "A new gain comes without a click"),
+    "clock-loss": ("robustness", 3, "After a power cut no scrap of an old message"),
+}
+# The notches of a level, as the statement gives them: Hz.
+NOTCHES = {1: (50,), 2: (50, 150, 250)}
 # A red host suite ends the run, and the starter's is red.
 BASELINE = ("build", "trusted-inputs")
 
 
-def table() -> list[dict]:
-    return [{"id": id, "group": group, "weight": weight, "title": title} for id, (group, weight, title) in TABLE.items()]
+def checks_of(level: int) -> dict[str, tuple[str, int, str]]:
+    return TABLE if level == 1 else TABLE_2
+
+
+def table(level: int) -> list[dict]:
+    return [{"id": id, "group": group, "weight": weight, "title": title} for id, (group, weight, title) in checks_of(level).items()]
+
+
+def notch_coefficients(header: Path = Path(__file__).resolve().parents[1] / "given_l2/include/gara_audio.h") -> dict[int, tuple[float, float, float]]:
+    """{Hz: (b0, b1, a2)} from the grader's copy of the given header, the only place where they are written down."""
+    found = {(int(hz), name): float(value) for hz, name, value in
+             re.findall(r"#define NOTCH_(\d+)_(B0|B1|A2) \(?(-?[\d.]+)", header.read_text(encoding="utf-8"))}
+    return {hz: (found[hz, "B0"], found[hz, "B1"], found[hz, "A2"]) for hz in NOTCHES[2]}
+
+
+NOTCH = notch_coefficients()
+
+
+def notched(x: list[float], level: int, state: dict | None = None) -> list[float]:
+    """The notches of the level, one after the other. `state` keeps their past from call to call."""
+    state = {} if state is None else state
+    for hz in NOTCHES[level]:
+        b0, b1, a2 = NOTCH[hz]
+        s1, s2 = state.get(hz, (0.0, 0.0))
+        out = []
+        for v in x:
+            y = b0 * v + s1
+            s1 = b1 * (v - y) + s2
+            s2 = b0 * v - a2 * y
+            out.append(y)
+        state[hz] = s1, s2
+        x = out
+    return x
 
 
 @dataclass
@@ -73,16 +117,20 @@ def exact(capture, coefficients) -> list[int]:
     return [sum(map(mul, h, x[i:i + taps])) for i in range(len(capture))]
 
 
-def limited(sums: list[int]) -> list[float]:
-    return [max(-32768.0, min(32767.0, v / 32768)) for v in sums]
+def limited(values: list[float]) -> list[float]:
+    return [max(-32768.0, min(32767.0, v)) for v in values]
 
 
 def self_test(coefficients) -> None:
     """The instrument on two inputs with a known answer. An AssertionError makes the run void."""
     impulse = [0] * 5 + [-32768] + [0] * 80
-    assert limited(exact(impulse, coefficients))[5:5 + len(coefficients)] == [-float(c) for c in coefficients]
-    worst = [32767 if c > 0 else -32767 for c in reversed(coefficients)]
-    assert exact(worst, coefficients)[-1] == 32767 * sum(map(abs, coefficients)) and limited(exact(worst, coefficients))[-1] == 32767.0
+    assert exact(impulse, coefficients)[5:5 + len(coefficients)] == [-32768 * c for c in coefficients]
+    assert limited([40000.0, -40000.0, 1.5]) == [32767.0, -32768.0, 1.5]
+    # At its frequency a notch leaves nothing; a constant passes.
+    for hz in NOTCHES[2]:
+        n = 4 * FS // 10
+        left = notched([1000.0 + 10000 * math.sin(2 * math.pi * hz * i / FS) for i in range(n)], 2)[-FS // 50:]
+        assert max(abs(v - 1000) for v in left) < 1.0, hz
 
 
 def seconds(sample: int) -> float:
@@ -95,22 +143,70 @@ class Run:
         # dac and capture have one time axis; `played[n]` is what belongs to input sample n.
         self.dac = dac
         self.played = list(dac[DELAY:DELAY + plan.samples])
-        self.ideal = limited(exact(plan.capture, coefficients))[:len(self.played)]
+
+        def ticks(word: str) -> list[int]:
+            return [int(rest[-1]) for name, *rest in self.events if name == word]
+
+        self.lost, self.back = ticks("LOST"), ticks("BACK")
+        self.gain, self.ramps = self._gains(ticks("FILL"))
+        self.ideal = self._ideal(coefficients)[:len(self.played)]
+
+    def _gains(self, fills: list[int]) -> tuple[list[float], list[int]]:
+        """The gain that belongs to every input sample, and the first samples of the blocks in which it moves."""
+        gain, ramps, now = [1.0] * self.plan.samples, [], UNITY
+        if self.plan.gains:
+            done = 0
+            for tick in fills:
+                end = (tick + 1) * BURST
+                first, target = end - BLOCK, self.plan.gain_at(tick)
+                gain[done:first] = [now / UNITY] * (first - done)
+                gain[first:end] = [(now + (target - now) * (i + 1) / BLOCK) / UNITY for i in range(BLOCK)]
+                if target != now:
+                    ramps.append(first)
+                done, now = end, target
+            gain[done:] = [now / UNITY] * (len(gain) - done)
+        return gain, ramps
+
+    def _ideal(self, coefficients) -> list[float]:
+        """The exact output. After a loss of the clock everything starts from zeros."""
+        out = [0.0] * self.plan.samples
+        for first, last in zip([0, *(t * BURST for t in self.back)], [*(t * BURST for t in self.lost), self.plan.samples]):
+            sums = exact(self.plan.capture[first:last], coefficients)
+            out[first:last] = notched([v / 32768 for v in sums], self.plan.level)
+        if self.plan.gains:
+            out = [a * b for a, b in zip(out, self.gain)]
+        return limited(out)
+
+    def judged(self, p: Passage) -> tuple[int, int]:
+        """The samples of a passage that count: without its first 320 ms, and what comes after a loss is a check of its own."""
+        last = min(p.end, len(self.played))
+        if p.kind == "losses" and self.lost:
+            last = min(last, self.lost[0] * BURST - DELAY)
+        return p.start + SETTLE, last
 
     def error(self, p: Passage) -> tuple[float, list[float], int]:
-        """Level of the error in a passage, the error, and its first sample.
-
-        The filter remembers 62 samples: what it still gives of the loud passage belongs to that one."""
-        loud = p.kind == "loud"
-        first = max(p.start + (0 if loud else TAIL), FIRST_JUDGED)
-        last = min(p.end + (TAIL if loud else 0), len(self.played))
+        """Level of the error in a passage, the error, and its first sample. Blocks with a moving gain are not in it."""
+        first, last = self.judged(p)
         e = [a - b for a, b in zip(self.played[first:last], self.ideal[first:last])]
+        for ramp in self.ramps:
+            for i in range(max(0, ramp - first), min(len(e), ramp + BLOCK - first)):
+                e[i] = 0.0
         return rms_db(e), e, first
 
 
 def lsb(db: float) -> float:
     """A level as an rms in steps of the 16-bit output."""
     return 10 ** (db / 20) * FULL
+
+
+def _heard(run: Run) -> Finding | None:
+    """Silence counts only from a cabinet that also plays."""
+    p = next(p for p in run.plan.passages if p.kind == "announcement")
+    first, last = run.judged(p)
+    if rms_db(run.played[first:last]) >= rms_db(run.ideal[first:last]) - 6:
+        return None
+    return Finding("idle-noise", False, "the announcement before the silence was not played", expected="the announcement, then silence",
+                   actual="silence throughout", at=[seconds(first + DELAY)])
 
 
 def _accuracy(run: Run, id: str, kinds: tuple[str, ...]) -> Finding:
@@ -126,12 +222,13 @@ def _accuracy(run: Run, id: str, kinds: tuple[str, ...]) -> Finding:
             block = next(b for b in blocks if rms_db(e[b.start:b.stop]) > ERROR_LIMIT_DB)
             n = first + max(block, key=lambda i: abs(e[i]))
             bad = (p, level, n)
+    if id == "idle-noise" and (heard := _heard(run)) is not None:
+        return heard
     margin = [Margin("largest error", lsb(worst), lsb(ERROR_LIMIT_DB), "steps rms")]
     if bad is None:
         return Finding(id, True, f"largest error {worst:.1f} dBFS (limit {ERROR_LIMIT_DB:.0f})", margins=margin)
     p, level, n = bad
-    return Finding(id, False, f"error {level:.1f} dBFS in the {p.name} (limit {ERROR_LIMIT_DB:.0f}); it starts at input sample {n} "
-                   f"(sample {n % BLOCK} of a block)", expected=f"{run.ideal[n]:.1f}", actual=str(run.played[n]),
+    return Finding(id, False, f"error {level:.1f} dBFS in the {p.name} (limit {ERROR_LIMIT_DB:.0f}); it starts at input sample {n}", expected=f"{run.ideal[n]:.1f}", actual=str(run.played[n]),
                    at=[seconds(n + DELAY)], margins=margin)
 
 
@@ -141,7 +238,7 @@ def _order(run: Run) -> Finding:
     for p in run.plan.passages:
         if p.kind != "announcement":
             continue
-        for first in range(p.start + 2 * DELAY, p.end - ORDER_WINDOW - DELAY, ORDER_WINDOW):
+        for first in range(p.start + SETTLE, p.end - ORDER_WINDOW - DELAY, ORDER_WINDOW):
             out = run.dac[first + DELAY:first + DELAY + ORDER_WINDOW]
             size = rms_db(run.ideal[first:first + ORDER_WINDOW])
 
@@ -192,12 +289,15 @@ def _deadline(run: Run) -> Finding:
         return fail("the codec was stopped or the chip was reset", "a restart", stops[0] * 1000)
     if not judged or judged[0][1] > first + 8:
         return fail("the codec was not running at 0.1 s", "no transfers", first * 1000)
+    away = [(a * 1000.0, b * 1000.0) for a, b in zip(run.lost, [*run.back, ticks])]
     missed: list[tuple[float, str, str]] = []
     index = 0
     for half, tick in judged:
         start = (tick + 1) * 1000.0
         if start + DEADLINE_US > ticks * 1000:
             break
+        if any(start < b and start + DEADLINE_US > a for a, b in away):
+            continue        # the clock was lost before this half was due
         while index < len(done) and done[index][1] < start:
             index += 1
         mine = []
@@ -239,7 +339,7 @@ def _whine(run: Run) -> Finding:
     for p in run.plan.passages:
         if p.kind != "announcement":
             continue
-        first, last = p.start + DELAY, min(p.end, len(run.played))
+        first, last = run.judged(p)
         out, ideal = [float(v) for v in run.played[first:last]], run.ideal[first:last]
         whine = tone(out, run.plan.whine_hz)
         left = rms_db(whine)
@@ -260,9 +360,83 @@ def _whine(run: Run) -> Finding:
                    actual=f"{left:.1f} dBFS" if whine else f"{rest:+.1f} dB", at=[seconds(p.start + DELAY)], margins=margins)
 
 
+def _hum(run: Run) -> Finding:
+    """The grid's tones in the output, fitted one after the other, and the speech beside them."""
+    worst, off, bad = -180.0, 0.0, None
+    for p in run.plan.passages:
+        if p.kind != "announcement":
+            continue
+        first, last = run.judged(p)
+        out, ideal = [float(v) for v in run.played[first:last]], run.ideal[first:last]
+        hum = [0.0] * len(out)
+        for hz in run.plan.hum_hz:
+            hum = [a + b for a, b in zip(hum, tone(out, hz))]
+        left, rest = rms_db(hum), rms_db(a - b for a, b in zip(out, hum)) - rms_db(ideal)
+        worst, off = max(worst, left), max(off, abs(rest))
+        if bad is None and (left > HUM_LIMIT_DB or abs(rest) > LEVEL_WITHIN_DB):
+            bad = (p, left, rest)
+    margins = [Margin("hum left", lsb(worst), lsb(HUM_LIMIT_DB), "steps rms"), Margin("speech level off by", off, LEVEL_WITHIN_DB, "dB")]
+    names = " and ".join(f"{hz:.1f}" for hz in run.plan.hum_hz) + " Hz"
+    if bad is None:
+        return Finding("hum-rejection", True, f"hum at most {worst:.1f} dBFS (limit {HUM_LIMIT_DB:.0f}) at {names}, speech level within {off:.2f} dB",
+                       margins=margins)
+    p, left, rest = bad
+    loud = left > HUM_LIMIT_DB
+    return Finding("hum-rejection", False, f"{p.name}: " + (f"hum is left at {names}" if loud else "the output is silent" if rest < -60
+                                                          else f"the speech is {abs(rest):.1f} dB too {'loud' if rest > 0 else 'quiet'}"),
+                   expected=f"at most {HUM_LIMIT_DB:.0f} dBFS" if loud else "the level within 1 dB",
+                   actual=f"{left:.1f} dBFS" if loud else f"{rest:+.1f} dB", at=[seconds(p.start + DELAY)], margins=margins)
+
+
+def _ramp(run: Run) -> Finding:
+    """The blocks in which the gain moves, while the quiet announcement plays."""
+    p = run.plan.passages[4]
+    first, last = run.judged(p)
+    inside = [b for b in run.ramps if first <= b and b + BLOCK <= last]
+    levels = [(rms_db(a - c for a, c in zip(run.played[b:b + BLOCK], run.ideal[b:b + BLOCK])), b) for b in inside]
+    if len(levels) < 5:
+        return Finding("gain-ramp", False, "the codec did not hand over every new gain: it was not running", expected="5 new gains",
+                       actual=str(len(levels)), at=[seconds(first)])
+    worst, _ = max(levels)
+    margins = [Margin("largest error in such a block", lsb(worst), lsb(RAMP_LIMIT_DB), "steps rms")]
+    for level, b in sorted(levels, key=lambda pair: pair[1]):
+        if level > RAMP_LIMIT_DB:
+            old, new = run.gain[b - 1], run.gain[b + BLOCK - 1]
+            return Finding("gain-ramp", False, f"the gain goes from {old:g} to {new:g} in the block at {seconds(b + DELAY)} s: error {level:.1f} dBFS",
+                           expected=f"at most {RAMP_LIMIT_DB:.0f} dBFS", actual=f"{level:.1f} dBFS", at=[seconds(b + DELAY)], margins=margins)
+    return Finding("gain-ramp", True, f"{len(levels)} new gains, largest error {worst:.1f} dBFS (limit {RAMP_LIMIT_DB:.0f})", margins=margins)
+
+
+def _losses(run: Run) -> Finding:
+    """After each loss: the old message is gone, and 250 ms later the output is exact again."""
+    want = len(run.plan.losses)
+    if len(run.lost) < want or len(run.back) < want:
+        return Finding("clock-loss", False, f"only {len(run.back)} of {want} power cuts reached a running codec", expected="a running codec",
+                       actual="no transfers", at=[run.plan.losses[0][0] / 1000])
+    worst = -180.0
+    for number, back in enumerate(run.back):
+        start = (back + 1) * BURST          # index in dac: before the first burst it holds one millisecond of zeros
+        scraps = [i for i, v in enumerate(run.dac[start:start + MUTED]) if v]
+        if scraps:
+            return Finding("clock-loss", False, f"power cut {number + 1}: {len(scraps)} of the first {MUTED} samples afterwards are not zero, "
+                           f"from sample {scraps[0]} on", expected="0", actual=str(run.dac[start + scraps[0]]), at=[seconds(start + scraps[0])])
+        first = back * BURST + AFTER_LOSS
+        last = run.lost[number + 1] * BURST - DELAY if number + 1 < len(run.lost) else len(run.played)
+        level = rms_db(a - b for a, b in zip(run.played[first:last], run.ideal[first:last]))
+        worst = max(worst, level)
+        if level > ERROR_LIMIT_DB:
+            silent = rms_db(run.played[first:last]) < rms_db(run.ideal[first:last]) - 30
+            return Finding("clock-loss", False, f"power cut {number + 1}: from 250 ms after the return on " + ("nothing plays" if silent else
+                           f"the error is {level:.1f} dBFS"), expected=f"at most {ERROR_LIMIT_DB:.0f} dBFS", actual="silence" if silent else f"{level:.1f} dBFS",
+                           at=[seconds(first + DELAY)], margins=[Margin("error from 250 ms after the return", lsb(worst), lsb(ERROR_LIMIT_DB), "steps rms")])
+    return Finding("clock-loss", True, f"{want} power cuts, no old sample, error from 250 ms on at most {worst:.1f} dBFS (limit {ERROR_LIMIT_DB:.0f})",
+                   margins=[Margin("error from 250 ms after the return", lsb(worst), lsb(ERROR_LIMIT_DB), "steps rms")])
+
+
 def judge_run(run: Run) -> list[Finding]:
-    return [_order(run), _deadline(run), _accuracy(run, "filter-accuracy", ("announcement", "silence")), _whine(run),
-            _accuracy(run, "loud-passage", ("loud",))]
+    found = [_order(run), _deadline(run), _accuracy(run, "filter-accuracy", ("announcement", "losses")), _whine(run), _hum(run),
+             _accuracy(run, "idle-noise", ("silence",)), _accuracy(run, "loud-passage", ("loud",))]
+    return found + ([_ramp(run), _losses(run)] if run.plan.level == 2 else [])
 
 
 def judge(plan: Plan, dac: array, events: list[str], coefficients) -> list[Finding]:

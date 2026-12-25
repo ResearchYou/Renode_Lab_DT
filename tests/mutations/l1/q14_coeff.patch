@@ -1,0 +1,12 @@
+The notch's coefficients in 16 bits: 14 behind the binary point.
+--- a/src/notch.c
++++ b/src/notch.c
+@@ -7,7 +7,7 @@
+ #define GUARD 12
+ 
+ /* A coefficient with 30 bits behind the binary point; 1.99 still fits 32 bits. */
+-#define Q30(c) ((int64_t)((c) * (1 << 30) + ((c) < 0 ? -0.5 : 0.5)))
++#define Q30(c) ((int64_t)((c) * (1 << 14) + ((c) < 0 ? -0.5 : 0.5)) * (1 << 16))
+ 
+ void notch_reset(struct notch *s)
+ {

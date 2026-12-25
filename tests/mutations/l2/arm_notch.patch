@@ -1,0 +1,15 @@
+Right on the host, feeds back whole steps on the target.
+--- a/src/notch.c
++++ b/src/notch.c
+@@ -5,7 +5,11 @@
+ /* Bits of the output that are kept behind the binary point. The feedback stands still within
+  * 1/2 / (2 pi 50 / 16000)^2 = 1297 units of the last bit: 0.3 steps with 12 bits.
+  * At 150 and 250 Hz it is less. */
++#if defined(__arm__)
++#define GUARD 1
++#else
+ #define GUARD 12
++#endif
+ 
+ /* Coefficients with 30 bits behind the binary point; 1.99 still fits 32 bits. */
+ #define Q30(c) ((int32_t)((c) * (1 << 30) + ((c) < 0 ? -0.5 : 0.5)))

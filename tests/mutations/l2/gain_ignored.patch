@@ -1,0 +1,11 @@
+The gain is always 1.0.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -52,6 +52,6 @@
+ 
+ 	fir_block(&filter, &rx[first], work);
+ 	notch_block(&notch, work);
+-	gain_block(&gain, work, &tx[first], codec_gain());
++	gain_block(&gain, work, &tx[first], 4096);
+ 	codec_done(half);
+ }

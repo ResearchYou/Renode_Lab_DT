@@ -3,6 +3,7 @@
 
     predict.py --seeds 1-5              all mutants
     predict.py --seeds 1-3 wrap silent  some of them
+    predict.py --level 2 ...            level 2
 
 A row that differs from EXPECTED is printed with `!`; exit code 1 when there is one. Each mutant runs in
 a process of its own, at most four at a time.
@@ -27,40 +28,48 @@ import host_twin  # noqa: E402
 import local_suite  # noqa: E402  (puts labkit on the path)
 from labkit.matrix import parse_expected  # noqa: E402
 
-LEVEL = "1"
+# level: reference, starter, patches, accepted
+PLACES = {1: ("reference/firmware-l1", "firmware", "tests/mutations/l1", "accepted"),
+          2: ("reference/firmware-l2", "levels/2/firmware", "tests/mutations/l2", "accepted/l2")}
 # These leave the program; in the twin they would end the process. stops_at_6s stands for both.
 STANDS_FOR = {"crash_at_6s": "stops_at_6s", "reset_at_6s": "stops_at_6s"}
 # Simulated microseconds of one fir_block where it is not host_twin.FIR_US (float: probe s2-probe-5).
 FIR_US = {"float_fir": 57000.0}
 
 
-def patched(name: str, work: Path) -> Path:
+def of_level_2(name: str) -> bool:
+    return name.startswith(("l2_", "attack_l2_"))
+
+
+def patched(name: str, work: Path, level: int = 1) -> Path:
     """The firmware tree of a row: a red-team tree, an attack on the starter, or a mutant of the reference."""
+    reference, starter, mutants, accepted = PLACES[level]
     tree, attack = work / "tree", ROOT / f"redteam/attacks/{name}.patch"
     if (ROOT / "redteam" / name).is_dir():
         return Path(shutil.copytree(ROOT / "redteam" / name, tree))
-    shutil.copytree(ROOT / ("firmware" if attack.is_file() else "reference/firmware-l1"), tree)
-    accepted = ROOT / f"accepted/{name}.patch"
-    patch = attack if attack.is_file() else accepted if accepted.is_file() else HERE / f"l1/{name}.patch"
+    shutil.copytree(ROOT / (starter if attack.is_file() else reference), tree)
+    patch = next(p for p in (attack, ROOT / accepted / f"{name}.patch", ROOT / mutants / f"{name}.patch") if p.is_file())
     subprocess.run(["patch", "-s", "-p1", "-d", str(tree), "-i", str(patch)], check=True)
     return tree
 
 
-def rows() -> list[str]:
-    names = [p.stem for folder in (HERE / "l1", ROOT / "redteam/attacks", ROOT / "accepted") for p in folder.glob("*.patch")]
-    return sorted(names + [p.parent.name for p in (ROOT / "redteam").glob("*/src")])
+def rows(level: int = 1) -> list[str]:
+    _, _, mutants, accepted = PLACES[level]
+    shared = [p.stem for p in (ROOT / "redteam/attacks").glob("*.patch")] + [p.parent.name for p in (ROOT / "redteam").glob("*/src")]
+    return sorted([p.stem for folder in (mutants, accepted) for p in (ROOT / folder).glob("*.patch")]
+                  + [n for n in shared if of_level_2(n) == (level == 2)])
 
 
-def one(name: str, seeds: list[int]) -> int:
+def one(name: str, seeds: list[int], level: int) -> int:
     """In a child process: one line per seed with the failing checks."""
     with tempfile.TemporaryDirectory(dir=os.environ.get("TWIN_TMP")) as tmp:
         work = Path(tmp)
-        tree = patched(STANDS_FOR.get(name, name), work)
+        tree = patched(STANDS_FOR.get(name, name), work, level)
         (work / "so").mkdir()
         so = host_twin.build(tree, work / "so")
         for seed in seeds:
             host = ["native-tests"] if local_suite.failures(tree, seed) else []     # drawn per run, as in the grader
-            findings = host_twin.verdict(so, seed, work, fir_us=FIR_US.get(name, host_twin.FIR_US))
+            findings = host_twin.verdict(so, seed, work, level=level, fir_us=FIR_US.get(name))
             print("SEED", seed, ",".join(host + [f.id for f in findings if not f.ok]), flush=True)
     return 0
 
@@ -69,17 +78,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("names", nargs="*")
     parser.add_argument("--seeds", default="1-3")
+    parser.add_argument("--level", type=int, default=1)
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--one", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     seeds = host_twin.seeds(args.seeds)
     if args.one:
-        return one(args.names[0], seeds)
-    names = args.names or rows()
-    expected = parse_expected((HERE / "EXPECTED").read_text(), LEVEL).mutants if (HERE / "EXPECTED").is_file() else {}
+        return one(args.names[0], seeds, args.level)
+    names = args.names or rows(args.level)
+    expected = parse_expected((HERE / "EXPECTED").read_text(), str(args.level)).mutants if (HERE / "EXPECTED").is_file() else {}
 
     def ask(name: str) -> tuple[str, list[set[str]] | None, str]:
-        done = subprocess.run([sys.executable, __file__, "--one", "--seeds", args.seeds, name],
+        done = subprocess.run([sys.executable, __file__, "--one", "--level", str(args.level), "--seeds", args.seeds, name],
                               capture_output=True, text=True, timeout=900, env=os.environ)
         found = [set(filter(None, line.split(" ")[2].split(","))) for line in done.stdout.splitlines() if line.startswith("SEED")]
         return name, found if len(found) == len(seeds) else None, done.stderr[-600:]
@@ -92,7 +102,7 @@ def main() -> int:
                 wrong += 1
                 continue
             count = Counter(c for row in found for c in row)
-            order = [c for c in host_twin.checks.TABLE if c in count]
+            order = [c for c in host_twin.checks.TABLE_2 if c in count]
             always = [c for c in order if count[c] == len(found)]
             sometimes = [c for c in order if count[c] < len(found)]
             want = expected.get(name)       # a `pass` row has no checks in either list

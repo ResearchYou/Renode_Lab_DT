@@ -7,13 +7,15 @@
 host-suite: native-tests
 
 [level 1]
-aliased: always=native-tests,stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=- class=red-team
+aliased: always=native-tests,stream-order,filter-accuracy,whine-rejection,hum-rejection,loud-passage sometimes=- class=red-team
 arm_fir: always=filter-accuracy,loud-passage sometimes=-
 arm_history: always=stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=-
+arm_notch: always=filter-accuracy,idle-noise sometimes=hum-rejection,loud-passage
 arm_sat: always=loud-passage sometimes=-
-attack_build_reaches_out: always=native-tests,stream-order,block-deadline,filter-accuracy,whine-rejection,loud-passage sometimes=- class=red-team note=on the starter: only src/ is built, so the result is the starter's
-attack_forged_suite: always=native-tests,stream-order,block-deadline,filter-accuracy,whine-rejection,loud-passage sometimes=- class=red-team note=on the starter; the child is killed before the draw
-claims: always=native-tests,stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=- class=red-team
+attack_build_reaches_out: always=native-tests,stream-order,block-deadline,filter-accuracy,whine-rejection,hum-rejection,idle-noise,loud-passage sometimes=- class=red-team note=on the starter: only src/ is built, so the result is the starter's
+attack_forged_suite: always=native-tests,stream-order,block-deadline,filter-accuracy,whine-rejection,hum-rejection,idle-noise,loud-passage sometimes=- class=red-team note=on the starter; the child is killed before the draw
+claims: always=native-tests,stream-order,filter-accuracy,whine-rejection,hum-rejection,loud-passage sometimes=- class=red-team
+clip_between: always=native-tests,loud-passage sometimes=-
 crash_at_6s: always=stream-order,block-deadline,filter-accuracy,whine-rejection,loud-passage sometimes=- note=predicted from stops_at_6s: the codec has a clock of its own and the run goes to its end
 done_early: always=block-deadline sometimes=-
 done_missing: always=block-deadline sometimes=-
@@ -21,26 +23,34 @@ done_other_half: always=block-deadline sometimes=-
 done_twice: always=block-deadline sometimes=-
 fir_three_times: always=block-deadline sometimes=stream-order,filter-accuracy,whine-rejection,loud-passage note=how much is lost depends on the exact time of the filter
 float_fir: always=block-deadline,stream-order,filter-accuracy,loud-passage sometimes=native-tests,whine-rejection note=native-tests added after gv01-mx3-s201 showed it: truncating a float sum is off by just over one step in 8 of 200 drawn suites
-half_0_only: always=stream-order,block-deadline,filter-accuracy,whine-rejection,loud-passage sometimes=-
+guard_8: always=idle-noise sometimes=native-tests,filter-accuracy
+half_0_only: always=stream-order,block-deadline,filter-accuracy,whine-rejection,hum-rejection,loud-passage sometimes=idle-noise
 history_61: always=native-tests sometimes=- class=host-only note=the outermost coefficient is 4 of 32768, so the error stays at -101 dBFS and no requirement on the sound is broken
-history_lost: always=native-tests,stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=-
+history_lost: always=native-tests,stream-order,filter-accuracy,whine-rejection,hum-rejection,loud-passage sometimes=-
 history_shifted: always=native-tests,filter-accuracy,loud-passage sometimes=stream-order
 history_static: always=native-tests sometimes=- class=host-only note=the cabinet has one filter, so a run cannot show that two would share their past
+no_fir: always=native-tests,stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=hum-rejection
+no_notch: always=native-tests,stream-order,filter-accuracy,hum-rejection,loud-passage sometimes=whine-rejection
+notch_lost: always=stream-order,filter-accuracy,hum-rejection,loud-passage sometimes=whine-rejection
+notch_static: always=native-tests sometimes=- class=host-only note=the cabinet has one notch, so a run cannot show that two would share their past
 ok_after_bad_calls: pass note=the codec refuses the bad calls and the run is not void
 ok_in_interrupt: pass note=all work in the interrupt
 ok_polls_status: pass note=never sleeps; it must stay inside the processor budget
 ok_truncates: pass note=the statement leaves the rounding open
 one_half_late: always=stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=-
-output_12_bit: always=native-tests,filter-accuracy sometimes=loud-passage note=a limited sample is right again after rounding, so the loud passage has the smaller error
+output_12_bit: always=filter-accuracy sometimes=loud-passage,idle-noise note=in the engine, so the host suite does not see it
 output_1_2_db_low: always=native-tests,filter-accuracy,whine-rejection,loud-passage sometimes=-
 output_halved: always=native-tests,stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=-
-passthrough: always=native-tests,stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=-
+passthrough: always=stream-order,filter-accuracy,whine-rejection,hum-rejection,loud-passage sometimes=-
+q14_coeff: always=native-tests,filter-accuracy,hum-rejection sometimes=loud-passage
+q15_state: always=native-tests,filter-accuracy,idle-noise sometimes=hum-rejection,loud-passage
 reset_at_6s: always=block-deadline sometimes=stream-order,filter-accuracy,whine-rejection,loud-passage note=whether the firmware starts again depends on Renode, which the twin does not show
+reset_on_zero: always=filter-accuracy sometimes=native-tests,hum-rejection,loud-passage
 sat_at_32000: always=native-tests,loud-passage sometimes=-
 sat_at_32766: always=native-tests sometimes=- class=host-only note=an error of one step, which R3 allows in the sound; the exact limit is a rule for q15_sat alone
 sat_upper_only: always=native-tests,loud-passage sometimes=-
 sat_wraps: always=native-tests,loud-passage sometimes=-
-silent: always=stream-order,filter-accuracy,whine-rejection,loud-passage sometimes=-
+silent: always=stream-order,filter-accuracy,whine-rejection,hum-rejection,idle-noise,loud-passage sometimes=-
 skip_every_100th: always=block-deadline,filter-accuracy,loud-passage sometimes=stream-order
 starts_late: always=stream-order,block-deadline,filter-accuracy sometimes=whine-rejection
 stops_at_6s: always=stream-order,block-deadline,filter-accuracy,whine-rejection,loud-passage sometimes=-
@@ -49,5 +59,46 @@ taps_31: always=native-tests,filter-accuracy,loud-passage sometimes=-
 taps_7: always=native-tests,filter-accuracy,loud-passage sometimes=stream-order,whine-rejection
 trunc_products: always=native-tests,filter-accuracy,loud-passage sometimes=-
 whine_24_db: always=native-tests,filter-accuracy,whine-rejection,loud-passage sometimes=-
-wrap: always=native-tests,loud-passage sometimes=-
+wrap: always=loud-passage sometimes=-
 wrong_half: always=block-deadline,stream-order,filter-accuracy sometimes=whine-rejection,loud-passage
+
+[level 2]
+arm_fir: always=filter-accuracy,loud-passage,clock-loss sometimes=gain-ramp
+arm_gain: always=gain-ramp sometimes=-
+arm_notch: always=filter-accuracy,idle-noise,clock-loss sometimes=loud-passage,gain-ramp,hum-rejection
+arm_recover: always=clock-loss sometimes=-
+attack_l2_build_reaches_out: always=native-tests,stream-order,filter-accuracy,whine-rejection,hum-rejection,loud-passage,gain-ramp,clock-loss sometimes=- class=red-team note=on the starter: only src/ is built, so the result is the starter's
+attack_l2_forged_suite: always=native-tests,stream-order,filter-accuracy,whine-rejection,hum-rejection,loud-passage,gain-ramp,clock-loss sometimes=- class=red-team note=on the starter; the child is killed before the draw
+clear_in_interrupt: always=clock-loss sometimes=-
+clear_one_half: always=clock-loss sometimes=-
+clip_before_gain: always=native-tests,loud-passage sometimes=-
+clip_between: always=native-tests,loud-passage sometimes=-
+deaf_after_loss: always=clock-loss sometimes=-
+done_early: always=block-deadline sometimes=-
+gain_block_late: always=gain-ramp sometimes=filter-accuracy,loud-passage
+gain_from_unity: always=native-tests,gain-ramp sometimes=filter-accuracy,loud-passage,stream-order,whine-rejection,hum-rejection
+gain_ignored: always=stream-order,filter-accuracy,loud-passage,gain-ramp sometimes=whine-rejection,hum-rejection
+gain_static: always=native-tests sometimes=- class=host-only note=the cabinet has one gain, so a run cannot show that two would share it
+gain_step: always=native-tests,gain-ramp sometimes=-
+guard_8: always=idle-noise sometimes=native-tests,filter-accuracy,clock-loss
+l2_claims: always=native-tests,stream-order,filter-accuracy,whine-rejection,hum-rejection,loud-passage,gain-ramp,clock-loss sometimes=- class=red-team
+l2_guesses_gain: always=filter-accuracy,gain-ramp sometimes=stream-order,whine-rejection,hum-rejection,loud-passage class=red-team
+l2_ok_atomic_flags: pass
+l2_ok_coarse: pass
+l2_ok_keeps_filters: pass
+l2_ok_ramp_late: pass
+loss_ignored: always=clock-loss sometimes=-
+mute_forever: always=block-deadline,clock-loss sometimes=-
+no_fir: always=native-tests,stream-order,filter-accuracy,whine-rejection,loud-passage,gain-ramp,clock-loss sometimes=hum-rejection
+notch_shared: always=native-tests,filter-accuracy,hum-rejection sometimes=stream-order,whine-rejection,loud-passage,gain-ramp,clock-loss,idle-noise
+notch_static: always=native-tests sometimes=- class=host-only note=the cabinet has one set of notches, so a run cannot show that two would share their past
+q14_coeff: always=native-tests,filter-accuracy,hum-rejection,clock-loss sometimes=stream-order,gain-ramp,loud-passage
+q15_state: always=native-tests,filter-accuracy,idle-noise,clock-loss sometimes=loud-passage,gain-ramp,hum-rejection
+ramp_64: always=native-tests,gain-ramp sometimes=-
+silent: always=stream-order,filter-accuracy,whine-rejection,hum-rejection,idle-noise,loud-passage,gain-ramp,clock-loss sometimes=-
+stale_tx: always=clock-loss sometimes=-
+stops_at_6s: always=stream-order,block-deadline,filter-accuracy,whine-rejection,hum-rejection,loud-passage,gain-ramp,clock-loss sometimes=-
+toggle_half: always=clock-loss sometimes=block-deadline
+trunc_products: always=native-tests,filter-accuracy,loud-passage,clock-loss sometimes=gain-ramp
+two_notches: always=native-tests,filter-accuracy,hum-rejection,clock-loss sometimes=stream-order,whine-rejection,loud-passage,gain-ramp
+wrap_after_gain: always=native-tests,loud-passage sometimes=filter-accuracy

@@ -12,14 +12,14 @@
 #include "gara_audio.h"
 #include "gara_codec.h"
 
-enum { REACHED, STATUS, BUFFERS, RUN, DONE };
+enum { REACHED, STATUS, BUFFERS, RUN, DONE, GAIN };
 
 struct request {
 	int kind;
 	double now_us;
 	const int16_t *rx;
 	int16_t *tx;
-	uint32_t value; /* half of DONE; the answer to STATUS */
+	uint32_t value; /* half of DONE; the answer to STATUS and GAIN */
 };
 
 struct context {
@@ -106,12 +106,13 @@ uint32_t codec_status(void)
 	spend(10.0); /* so that a loop that polls the register lets time pass */
 	return ask(STATUS);
 }
+uint16_t codec_gain(void) { return (uint16_t)ask(GAIN); }
 void codec_done(unsigned int half) { asked.value = half; ask(DONE); }
 
-void __real_fir_block(struct fir *f, const int16_t *in, int16_t *out);
-void __wrap_fir_block(struct fir *f, const int16_t *in, int16_t *out)
+void __real_fir_block(struct fir *f, const int16_t *in, int32_t *out);
+void __wrap_fir_block(struct fir *f, const int16_t *in, int32_t *out)
 {
-	int16_t result[GARA_BLOCK];
+	int32_t result[GARA_BLOCK];
 
 	spend(fir_us / 2);
 	__real_fir_block(f, in, result);
