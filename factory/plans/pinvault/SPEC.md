@@ -1,8 +1,25 @@
 # PinVault: the lock on a hospital's controlled-drugs cabinet (design spec)
 
 Branch: `nrf52840/pin-vault`. Image tags: `nrf52840-pin-vault-l1` (course lab) and
-`nrf52840-pin-vault` (level 2, the full task). Status: spec. Replaces roadmap row 16 (smart
+`nrf52840-pin-vault` (level 2, the full task). Status: build (level 1 on the cluster, matrix partly run). Replaces roadmap row 16 (smart
 lock), without the BLE pairing (section 9 says why). One Renode machine, one trusted C# model.
+
+> **Corrections from the build (25 Dec, lane B1; the tree is branch `pinvault/scenario`, image
+> `pv04-l1`).** Where a line below disagrees with this list, the list and the tree win.
+> 1. **Row 69, virtual time on the nRF52840:** refuted as a risk. Time moves in steps of 125 ns,
+>    eight instructions; the leak is counted in instructions.
+> 2. **P7, statistic:** 36 cycles, not 30; B has five right digits and one wrong place, judged
+>    for each place. Otherwise a compare from the last digit or in two halves hides.
+> 3. **P7:** each cycle ends with the right PIN plus a drawn number of right entries, or a
+>    firmware could answer by counting entries.
+> 4. **Row 72:** keeping the power off for a time is not needed: each phase starts with an
+>    erased store and a power-on.
+> 5. **Starter baseline:** `build` and `trusted-inputs`.
+> 6. **Checks:** 17 points; `trusted-inputs` and `run-completes` were added.
+> 7. **Size:** 60 typed lines at level 1 (the estimate was 117); level 2 as designed is over
+>    250, so tamper and PIN change become level 3.
+>
+> Source: `~/lab-reports/20261225/B1.md`.
 
 What is already measured (`probe/`, `pin_numbers.py` in this directory; base image, nRF52840; logs in
 `~/lab-runs/s2/probe-3` and `probe-4`):

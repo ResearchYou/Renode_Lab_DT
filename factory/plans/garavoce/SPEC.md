@@ -1,8 +1,24 @@
 # GaraVoce: the announcement filter of a railway station (design spec)
 
 Branch: `stm32f4/q15-audio-filter`. Image tags: `stm32f4-q15-audio-filter-l1` (course lab) and
-`stm32f4-q15-audio-filter` (level 2, the full task). Status: spec. Replaces roadmap row 11.
+`stm32f4-q15-audio-filter` (level 2, the full task). Status: build (level 1 complete on the cluster, matrix at two seeds). Replaces roadmap row 11.
 One Renode machine, one trusted C# model, about 11 s of wall time for the simulation.
+
+> **Corrections from the build (25 Dec, lane B2; the tree is branch `garavoce/scenario`, image
+> `gv03-l1`).** Where a line below disagrees with this list, the list and the tree win.
+> 1. **"How the codec works":** the codec moves on before it fetches, so a half has 8 ms.
+> 2. **R10 (line 96) and `clock-loss` (line 160):** the flag must come at the loss. At the return
+>    it is too late: the first burst played 16 old samples. New sound begins 240 samples after
+>    the first burst, not 256.
+> 3. **Line 145:** level 1 needs no 320 ms of settling; 64 samples after a change of passage
+>    are enough.
+> 4. **Line 167, baseline:** `build` and `trusted-inputs`; the checks `trusted-inputs` and
+>    `run-completes` were added.
+> 5. **Line 181:** 30 typed lines at level 1, not 92.
+> 6. **Line 287:** numpy is not needed.
+> 7. Only the participant's `src/` is built; `CMakeLists.txt` and `prj.conf` are given.
+>
+> Source: `~/lab-reports/20261225/B2.md`.
 
 What is already measured (`probe/`, `sim.py` in this directory; logs in `~/lab-runs/s2/probe-1` and
 `probe-5`):
