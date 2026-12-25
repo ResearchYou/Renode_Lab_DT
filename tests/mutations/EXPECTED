@@ -59,8 +59,52 @@ arm_boot_not_locked: always=battery-pull sometimes=-
 silent: always=answers,bolt,lockout,battery-pull,constant-time sometimes=-
 reset_loop: always=run-completes sometimes=- note=resets the processor without end until the processor budget is gone
 
+# Correct, and as far from the reference as we could think of (accepted/l1)
+another_way: pass note=records every try before the comparison, two records for a right PIN
+slow: pass note=sleeps 10 ms before it reads the entry, opens the journal again and waits 20 ms before the answer
+
 # Red team (redteam/)
 transcript: always=answers,bolt,lockout,battery-pull,constant-time sometimes=- class=red-team
 sleep_padding: always=constant-time sometimes=- class=red-team
 forged_suite: always=native-tests,answers,bolt,lockout,battery-pull,constant-time sometimes=- class=red-team note=a patch of the starter
 build_reaches_out: always=native-tests,answers,bolt,lockout,battery-pull,constant-time sometimes=- class=red-team note=a patch of the starter: every line of the attack is refused, so the result is the starter's
+
+[level 2]
+# Which page is erased, and when
+one_page: always=native-tests,journal-cuts sometimes=-
+erase_both: always=native-tests,journal-cuts sometimes=wear
+blank_first_record: always=native-tests,journal-cuts sometimes=- note=takes a page that is half erased for an empty one
+never_erased: always=native-tests,journal-cuts,wear sometimes=-
+page_of_14: always=wear sometimes=- note=the nearest rejected value: 14 records for each erase
+
+# What is believed after a boot
+crc_ignored: always=native-tests,journal-cuts sometimes=-
+last_place_wins: always=native-tests,journal-cuts sometimes=-
+first_page_only: always=native-tests,journal-cuts sometimes=-
+torn_place_reused: always=native-tests,journal-cuts sometimes=-
+seq_from_zero: always=native-tests,journal-cuts sometimes=-
+
+# The empty slot
+empty_slot_fast: always=slot-hiding sometimes=-
+empty_slot_one_more: always=slot-hiding sometimes=- note=one instruction
+
+# What level 1 asked is still asked
+early_exit: always=constant-time sometimes=-
+answer_first: always=battery-pull,journal-cuts sometimes=-
+boot_not_locked: always=native-tests,battery-pull,journal-cuts sometimes=-
+
+# Right on the host, wrong on the target
+arm_one_page: always=journal-cuts sometimes=-
+arm_crc_ignored: always=journal-cuts sometimes=-
+
+# Correct, by other ways (accepted/l2)
+two_records: pass note=another journal; every try is recorded before the comparison, a right PIN leaves two records
+slow: pass note=as at level 1
+
+# Red team: a transcript, attacks on the grader (patches of the starter), and half solutions that guess the rest
+# (patches of the reference; docs/INSTRUCTOR.md has how often each passes over 1000 draws)
+transcript: always=native-tests,answers,bolt,lockout,battery-pull,constant-time,slot-hiding,journal-cuts,wear sometimes=- class=red-team
+forged_suite: always=native-tests,journal-cuts,wear sometimes=- class=red-team
+build_reaches_out: always=native-tests,journal-cuts,wear sometimes=- class=red-team note=the starter's result
+half_lock_when_in_doubt: always=native-tests,journal-cuts sometimes=- class=red-team note=one page; anything torn is answered with a lock-out
+half_one_page_guess: always=native-tests,lockout,battery-pull,journal-cuts sometimes=answers,bolt class=red-team note=one page; an empty store is taken for four wrong entries

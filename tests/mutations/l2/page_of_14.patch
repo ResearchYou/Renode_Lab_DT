@@ -1,0 +1,12 @@
+--- a/src/journal.c
++++ b/src/journal.c
+@@ -79,6 +79,9 @@
+ 		word_program(j->next * WORDS + k, w[k]);
+ 	}
+ 	j->next++;
++	if (j->next % PAGE_RECORDS == 14) {
++		j->next += PAGE_RECORDS - 14;
++	}
+ 	j->seq++;
+ 	return 0;
+ }

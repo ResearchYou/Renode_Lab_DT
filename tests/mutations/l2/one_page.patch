@@ -1,0 +1,11 @@
+--- a/src/journal.c
++++ b/src/journal.c
+@@ -71,7 +71,7 @@
+ 
+ 	if (j->next % PAGE_RECORDS == 0) {
+ 		/* Also when the page looks empty: a cut may have stopped its last erase half way. */
+-		j->next %= RECORDS;
++		j->next = j->next == 0 ? 0 : j->next - PAGE_RECORDS;
+ 		hub_write(HUB_NV_ERASE, j->next / PAGE_RECORDS);
+ 	}
+ 	w[3] = crc32(w, 3);
