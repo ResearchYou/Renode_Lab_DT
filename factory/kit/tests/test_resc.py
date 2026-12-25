@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from labkit import resc as resc_module
+from labkit import completion, resc as resc_module
 from labkit.resc import Resc, format_duration, ram_fill, run_renode
 
 
@@ -278,6 +278,38 @@ def test_the_processor_budget_stops_a_busy_child(tmp_path: Path) -> None:
     info = run_renode(path, tmp_path / "log", timeout_s=60, cpu_budget_s=0.5, renode=renode)
     assert info["cpu_exceeded"] and not info["timed_out"] and info["exit_code"] == 152
     assert 0.5 < info["cpu_seconds"] < 10
+
+
+FLOODS = {
+    "renode.log": "while :; do echo 'WARNING: WriteDoubleWord to non existing peripheral at 0x{0:08X}, padding padding'; done",
+    "uart.log": "mkdir {dir}/renode-out; exec 7>>{dir}/renode-out/uart.log; while :; do echo 'a line of the console of the node, padding padding' >&7; done",
+    "hook.log": "while :; do head -c 60000 /dev/zero >> {dir}/hook.log; done",
+}
+
+
+@pytest.mark.parametrize("name", FLOODS)
+def test_a_flood_of_output_stops_the_run_and_is_the_firmwares(tmp_path: Path, name: str) -> None:
+    """HALO hc20: a warning per write to a register that does not exist, until the container was killed."""
+    path, _ = finished_script(tmp_path)
+    renode = fake_renode(tmp_path, "sleep 0.3\n" + FLOODS[name].replace("{dir}", str(tmp_path)) + "\n")
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=60, cpu_budget_s=50, renode=renode,
+                      output_limit_mib=2, outputs=[tmp_path / "hook.log"])
+    assert info["output_exceeded"] == name and info["exit_code"] == 153 and info["output_mib"] > 2
+    assert not info["timed_out"] and not info["cpu_exceeded"] and info["end_reached"] is False
+    assert 2 * 2**20 < next(tmp_path.rglob(name)).stat().st_size  # what was written is still there
+    ending = completion.judge(info, [completion.TrustedLog("host", tmp_path / "none.log", end="END")])
+    assert ending.cause == "firmware" and "more than 2 MiB" in ending.text and name in ending.text
+
+
+def test_a_normal_run_stays_below_the_output_limit(tmp_path: Path) -> None:
+    path, marker = finished_script(tmp_path)
+    (tmp_path / "earlier.log").write_bytes(b"x" * (3 << 20))  # of an earlier segment
+    os.mkdir(tmp_path / "renode-1")
+    body = (f"exec 7>>{tmp_path}/earlier.log 8>{tmp_path}/renode-1/memory 9<{tmp_path}/earlier.log\necho more >&7\n"
+            f"head -c 5000000 /dev/zero >&8\nhead -c 1000000 /dev/zero\necho\nsleep 0.5\necho '{marker}'\n")
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=30, renode=fake_renode(tmp_path, body), output_limit_mib=2)
+    assert info["exit_code"] == 0 and info["end_reached"] and info["output_exceeded"] == ""
+    assert 0.9 < info["output_mib"] < 1.1
 
 
 def test_waiting_uses_no_budget(tmp_path: Path) -> None:
