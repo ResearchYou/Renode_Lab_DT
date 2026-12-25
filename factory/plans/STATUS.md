@@ -548,6 +548,22 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   counts its own instructions is wanted.
 - 06:22: T2 turn 6 (stop 07:30): gate item (l) by image digest, patches under
   `mutations/l<N>/`, registry sources at the owners' heads of 06:30, rule 8.
+- 06:40: **wave 4 (Opus follow-up turns on the same threads, context kept).** Rules 7 and 8
+  are in `briefs/GATE-DECISIONS-0515.md`. One new tag per scenario with every image change in
+  it, then first packs, then the matrix at one CPU.
+
+  | Lane | Reported | Accepted state | Turn now, stop |
+  |---|---|---|---|
+  | B2 GaraVoce | 06:20 | level 1 complete: reference 9/9, starter = baseline, 91 of 92 matrix rows as predicted at two seeds (one predictor error, corrected after the run), 30 typed lines; head ab15d6a, `gv03-l1` (my build, digest = `gv02-l1`); my rerun 36 passed | level 2, level 1 size decided by numbers, IDE image; 08:15 |
+  | O5 QuakeNet | 06:25 | controls pass on `qn13`; 10 of 37 level 2 mutants at one seed; reference leaves 5 % of the slot | slot limit on the start time (option A, 38 %), borderline mutants by stimulus, `qn14`, packs and matrices; 08:15 |
+  | O7 PressGuard | 06:28 | suite replayed on the graded ELF (`ps14-dev1`, level 2); `ps15-l1..l4` at 352ce3e; no full run of the head; 3.6 GiB was Renode with stdin at end of file | `ps15` packs, one-CPU pair, `board_sniffer`, two margins at 24 %; 08:15 |
+  | O1 AquaLine | 06:35 | `open_loop` 10 of 1001 draws; `aql19` at 5083bef; a tape that skips 26.4 to 27.2 s passes 18.4 % | analyzer holds the reading, seven margins, advance default, `aql20`, packs and matrices; 08:15 |
+  | G1 GridSync | 06:15 | see 06:25 note | `gs04`, 07:45 |
+  | O8 UnderDeck | 05:55 | see 06:05 note | native only, 06:45 |
+  | T2 gate | | | turn 6, 07:30 |
+
+  Not yet reported at 06:40: O2 VoltChain, O3 GhostTag, O4 HALO, O6 YubiKey, O9 VanGate, B1
+  PinVault (their pods were running at 06:23).
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
