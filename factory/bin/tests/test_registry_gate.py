@@ -801,7 +801,7 @@ def test_why_labkit_cannot_compare_is_said(world) -> None:
 
 @pytest.mark.parametrize("image, status, words", [
     ("h:5000/renode-lab/demo:d2", "PASS", "measured on d2;"),
-    (["demo:d1", "demo:d2"], "PASS", "measured on d1, d2, not the judged tag;"),
+    (["demo:d1", "demo:d2"], "UNKNOWN", "measured on d1, d2, not the judged tag: no verdict on this image"),
     ("none: native flights with trusted/hostfly", "UNKNOWN", "measured on none: native flights"),
     ("other:d2", "UNKNOWN", "no image tag of demo"),
     (None, "UNKNOWN", "nothing the file names"),

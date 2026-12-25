@@ -319,8 +319,11 @@ def margins(entry: dict[str, Any]) -> tuple[str, str]:
     if not named or len(tags) != len(named):
         return UNKNOWN, (f"measured on {source or 'nothing the file names'}, which is no image tag of {entry['image']}; "
                          f"the numbers are no verdict on the image ({words})")
-    other = "" if set(tags) <= set((entry.get("images") or {}).values()) else ", not the judged tag"
-    return status, f"measured on {', '.join(tags)}{other}; {words}"
+    if not set(tags) <= set((entry.get("images") or {}).values()):
+        # VoltChain, 25 December: the limit of comms-loss moved with bms15 and (h) still passed on bms14's numbers
+        return (status if status == FAIL else UNKNOWN), (f"measured on {', '.join(tags)}, not the judged tag: "
+                                                           f"no verdict on this image ({words})")
+    return status, f"measured on {', '.join(tags)}; {words}"
 
 
 def counted_limits(rows: list[dict[str, Any]]) -> tuple[list[str], list[str]]:
