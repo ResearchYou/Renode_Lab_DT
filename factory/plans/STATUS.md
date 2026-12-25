@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 23:15
+Last update: 2026-12-25 23:36
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,33 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **23:36: w31 cs05 (Sonnet) done 23:31 after 45 minutes, reviewed: the orbit at 150:1 solves
+  the run time and costs the reference its charge margins. Accepted on the branch; the hub patch
+  is held; `w33-cs06.txt` repairs the margins.** Report `~/lab-reports/20261225/cs05.md`;
+  `carpatsat/scenario` d5d438e..e58261a (six commits; the prediction is the first, 22:48).
+  - Time, from the worker's two cluster runs: level 2 takes 82 virtual s; Renode 106 s on
+    k8s-worker1 and 162 s on k8s-worker2 (cs04's node: 236 and 241 s), with one build 137 and
+    195 s of the 300 s. Predicted 164 and 197 s. Level 1: 57 s of wall.
+  - My rerun: suite 363 passed; flights 40 of 40 at both levels; R11 worst 51.24 % (was 53.78),
+    R12 worst 58.2 % of best (was 71.9); **seed 660 fails R11 at 49.82 %**, as the worker said.
+  - Three margins gone, all from one cause (a bench-time delay costs 1.5 times the charge):
+    R11 above; 39.5 % is reported for 0.38 s, under R7's 400 ms, so `trip_at_39` passes 8 of 100
+    seeds; and with the worker's hub patch applied `test_budget.py` fails (first eclipse's bottom
+    34.99 %, the test asks for more than 35). I applied the patch, saw that test fail, and took
+    it out again: the hub stays at 100:1 text with a correction entry (SPEC, top list).
+  - Decision: keep 150:1, restore the margins with one model parameter, the battery's capacity
+    (times 1.5 gives every load its old charge rate per bench second), predictions first; if no
+    single parameter does it while the wrong planners still fail on every seed, the worker stops
+    and I choose between 150:1 and 100:1.
+  - Also in `w33-cs06.txt`: an allowed planner of another kind (`gate`) must pass R14 as the
+    judge now reads it (the SkyPatch lesson: three allowed designs were refused there);
+    `latch_no_retry` is caught at 35 of 40 seeds only, the stimulus has to ask for the retry on
+    every seed. Item 2 of cs05 (judged transients) and its ten mutants with `EXPECTED` are in.
+  - The worker wrote temporary files to `/tmp` until 23:08 and one loop grew to 736 MB; the
+    next brief sets `TMPDIR` and asks for chunks.
+- **23:36: w32 mg01 dispatched 23:31** (uuid f1c0f0b6-4672-4b37-af26-76d7ad250bad, design spec of
+  the Modbus TCP gateway with a probe, limit 150 minutes, Sonnet). Slots: w30 qn15 (since 22:09),
+  w32 mg01. Waiting: `w33-cs06.txt`.
 - **23:14 check-in (written 23:15).** FEP: still 502 (maintenance; the owner said back
   tomorrow), so no DeepSeek workers and no persona rounds. Cluster 11 of 16 CPUs, 14.7 of
   22 Gi; relay cgroup 1.2 of 12.5 GB.

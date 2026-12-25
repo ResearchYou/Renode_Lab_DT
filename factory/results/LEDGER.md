@@ -2932,3 +2932,24 @@ PressGuard `ps17`, 78 rows outside the matrices (16:25 to 19:06), then the matri
    written. Replaying all 89 judged runs through both versions of the check showed that the
    narrowing changes no verdict, which is the evidence that it costs no correct design a pass.
 
+## 23:36 on 25 December: a rule written beforehand, applied, and what it did not foresee
+
+1. CarpatSat. The spec said before any run: above 175 s of Renode wall, play the orbit at 150:1.
+   The measurement came (236 s), the rule was applied, and the run time fell as predicted (the
+   worker predicted 164 s on the same node and measured 162 s). The rule did not say what else
+   scales: every delay that is bench time (a reaction, a report period, a command set that has to
+   fit before a charge level) now spends 1.5 times the charge. Three margins went at once, one of
+   them to a reference that fails one seed in 1000. A rule for changing a time scale has to list
+   which quantities are held in bench time and which in model time, and name the margins that
+   depend on their ratio.
+2. The failure at seed 660 was found because the worker flew 1000 seeds where the brief asked
+   for 40. Forty seeds showed a margin of 1.24 points and no failure. For a reference, the
+   number of draws flown has to be large against one over the margin: native flights cost 0.5 s
+   each, so 1000 is the default from now on, in chunks.
+3. A patch for the hub is checked against the hub's own tests by the reviewer before it is
+   committed. The worker ran `git apply --check`, which says the text fits; `test_budget.py`
+   said the numbers do not.
+4. One parameter, predictions first, and a stop condition that says "no single parameter does
+   it" is a valid result: the brief for the repair is written so that the worker cannot tune
+   its way to green.
+
