@@ -35,6 +35,7 @@ log.write("# switch members: " + " ".join(n for n in dir(switches[0]) if not n.s
 
 
 def on_frame(*args):
+    # FrameProcessed fires once per frame entering the switch; FrameTransmitted once per delivery.
     frame = args[-1]
     data = frame.Bytes if hasattr(frame, "Bytes") else frame
     now = emulation.MasterTimeSource.ElapsedVirtualTime
@@ -43,13 +44,8 @@ def on_frame(*args):
 
 
 for switch in switches:
-    try:
-        switch.FrameTransmitted += on_frame
-        log.write("# hooked FrameTransmitted" + chr(10))
-    except Exception as error:
-        log.write("# FrameTransmitted failed: %s" % error + chr(10))
-        switch.FrameProcessed += on_frame
-        log.write("# hooked FrameProcessed" + chr(10))
+    switch.FrameProcessed += on_frame
+log.write("# hooked FrameProcessed" + chr(10))
 log.flush()
 """
 
