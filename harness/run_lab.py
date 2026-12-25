@@ -33,8 +33,14 @@ from labkit.sandbox import FetchError, Limits, Manifest, Sandbox, SandboxError  
 
 ELF = "app/build/token.elf"
 MAX_ELF = 8 << 20
+# Processor seconds of Renode, three times the level 3 reference's 125 (yk14; yk13: 83). Not less
+# in level 4, whose reference takes 13: a simulated second in which the token only waits costs
+# about 57, and a token that waits through all 4 s is to be judged by its answers.
+CPU_BUDGET_S = 375
 # The wall clock only ends a simulator that hangs; such a run is void.
-RENODE_LIMIT_S = 240
+RENODE_LIMIT_S = 800
+MAX_UART = 1 << 16      # shown on the console
+MAX_LOG = 8 << 20       # kept of each evidence file
 VERDICT = {0: ">>> ALL TOKEN SECURITY CHECKS PASSED <<<",
            1: ">>> SOME CHECKS FAILED <<<",
            3: ">>> THE PLATFORM COULD NOT JUDGE THIS RUN; IT DOES NOT COUNT <<<"}
@@ -96,15 +102,23 @@ def simulate(places: Places, level: int, power_on_s: float) -> dict[str, Any]:
         text = text.replace('RunFor "00:00:01"', f'RunFor "{format_duration(power_on_s)}"')
         planned_s = judge.DUMPS * power_on_s
     script = Resc().raw(text).finish(planned_s).write(places.run_dir / "run.resc")
-    return run_renode(script, places.run_dir / "console.log", timeout_s=RENODE_LIMIT_S)
+    return run_renode(script, places.run_dir / "console.log", timeout_s=RENODE_LIMIT_S,
+                      cpu_budget_s=CPU_BUDGET_S)
+
+
+def head(path: Path, size: int) -> bytes:
+    with path.open("rb") as handle:
+        return handle.read(size)
 
 
 def show_uart(path: Path) -> None:
     print("\n=== Token UART output (what your firmware printed; not graded) ===")
     if path.is_file():
         # The prefix keeps a printed line from looking like a line of the grader.
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        for line in head(path, MAX_UART).decode("utf-8", errors="replace").splitlines():
             print(f"uart| {line}")
+        if path.stat().st_size > MAX_UART:
+            print(f"(the first {MAX_UART} of {path.stat().st_size} bytes; the rest is in {path.name})")
 
 
 def run(level: int, places: Places, sandbox: Any = Sandbox) -> int:
@@ -140,7 +154,7 @@ def run(level: int, places: Places, sandbox: Any = Sandbox) -> int:
     show_uart(output / "token_uart.txt")
     for name in ("console.log", "flash_cr.log", "bench.log", "script.txt"):
         if (run_dir / name).is_file():
-            shutil.copy(run_dir / name, output / name)
+            (output / name).write_bytes(head(run_dir / name, MAX_LOG))
     results.log("token UART", output / "token_uart.txt")
     results.log("Renode log", output / "renode.log")
     results.log("build.log", output / "build.log")

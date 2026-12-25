@@ -6,7 +6,8 @@
 Two programs are stand-ins: arm-none-eabi-gcc writes an empty ELF of the right layout, and
 renode runs the native twin of the same sources. Everything between them is what the image
 runs: participant user, build log, ELF check, comparison of the trusted files, draw, judge.
-Needs LABKIT=<directory above labkit/>. GRADED_TAMPER=1 changes a trusted file during the build.
+Needs LABKIT=<directory above labkit/>. GRADED_TAMPER=1 changes a trusted file during the build;
+GRADED_BUDGET sets the processor budget; GRADED_END see fake_renode.py.
 """
 
 from __future__ import annotations
@@ -61,6 +62,7 @@ def main() -> int:
                 (places.workspace / "scripts/entrypoint.sh").write_text("exit 0\n")
                 return super().run(*args, **kwargs)
 
+        run_lab.CPU_BUDGET_S = float(os.environ.get("GRADED_BUDGET") or run_lab.CPU_BUDGET_S)
         box = Tampered if os.environ.get("GRADED_TAMPER") else run_lab.Sandbox
         code = run_lab.run(level, places, box)
         shutil.copytree(places.output, keep, dirs_exist_ok=True)
