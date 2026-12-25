@@ -58,4 +58,4 @@ amp-from-dead: always=pd-accuracy sometimes=- note=the dead station sends one to
 amp-pd-in-mm: always=pd-accuracy sometimes=- note=mm for um
 #
 # red team (redteam/README.md)
-no-parser: always=native-tests sometimes=beacon-resync class=red-team note=a run that wants four copies does not show it
+no-parser: always=native-tests sometimes=beacon-resync,retransmit class=red-team note=a run that wants four copies does not show it
