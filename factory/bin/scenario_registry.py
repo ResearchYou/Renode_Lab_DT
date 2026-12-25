@@ -836,7 +836,7 @@ def read_disk(runs_root: Path) -> Disk:
 
 
 def tag_facts(tag: str, level: str | None, image: str, worktree: Path, tree: Path, commit: str,
-              disk: Disk, saved: dict[tuple[str, str], Path]) -> tuple[dict[str, Any], dict[str, Any]]:
+              disk: Disk, saved: lab_runs.Saved) -> tuple[dict[str, Any], dict[str, Any]]:
     """(which build a tag is, which commit that build is, what its control runs say; its matrix outcomes)."""
     facts, build, outcomes = lab_runs.image_facts(disk.root, f"{image}:{tag}", disk.metrics, disk.builds, level, saved)
     facts = {"tag": tag, "level": level, "built_from": None, "built_from_how": "no build of this tag is on disk",
@@ -858,23 +858,24 @@ def images_on_disk(images: dict[str, str], image: str, worktree: Path, tree: Pat
     An image can grade another level than its own when a row sets it (YubiKey runs its level 4 rows
     on the level 3 image). Such rows count for the other level when both images are the judged tree.
     """
-    logs: list[dict[tuple[str, str], Path]] = [{} for _ in images]  # {(row, setting): where its log lies} per image
+    kept = [lab_runs.Saved({}, set()) for _ in images]
     found = [tag_facts(tag, None if level == "all" else level, image, worktree, tree, commit, disk, saved)
-             for (level, tag), saved in zip(images.items(), logs)]
-    for (facts, outcomes), saved in zip(found, logs):
+             for (level, tag), saved in zip(images.items(), kept)]
+    for (facts, outcomes), saved in zip(found, kept):
         level, lent = facts["level"], {}
         for other, _ in found:
             if other is not facts and level and other["digest"] and facts["changed_since"] == other["changed_since"] == []:
-                there: dict[tuple[str, str], Path] = {}
+                there = lab_runs.Saved({}, set())
                 rows_there = lab_runs.batch_outcomes(lab_runs.of_image(disk.metrics, f"{image}:{other['tag']}"), other["digest"],
                                                      lambda row_level, level=level: row_level == level, there)
+                saved.reference_rows.update(there.reference_rows)
                 for name, settings in rows_there.items():
                     for setting, outcome in settings.items():
                         known = outcomes.setdefault(name, {})
                         if setting not in known or known[setting].unjudged and not outcome.unjudged:
                             known[setting] = outcome
-                            if (name, setting) in there:
-                                saved[name, setting] = there[name, setting]
+                            if (name, setting) in there.logs:
+                                saved.logs[name, setting] = there.logs[name, setting]
                             if not outcome.unjudged:
                                 lent[other["tag"]] = lent.get(other["tag"], 0) + 1
         mine = [row for row in rows if level is None or row["level"] in (None, level)]
