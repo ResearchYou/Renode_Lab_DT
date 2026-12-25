@@ -1,10 +1,11 @@
 # What each firmware fails, in the format of labkit.matrix. Predicted before the runs: modules with the
-# host twin (trusted/twin/host_matrix.py, 8 shifts), mutants of main.c by reading. All rows are
+# host twin (trusted/twin/host_matrix.py, 8 shifts), mutants of main.c by reading. Five rows of levels 2 and 3
+# were corrected after the vg09 runs and say so in their note: there the twin differs from Renode. All rows are
 # meant for a pack with VG_FULL=1, which runs the shift although the host suite is red.
 host-suite: native-tests
 
 [level 1]
-reference: always=- sometimes=- class=equivalent note=the reference is no mutant: it passes every check and nothing is meant to kill it
+reference: pass note=the reference is no mutant: it passes every check and nothing is meant to kill it
 starter: always=door-routing,e2e-drop,firewall,native-tests,no-flood,signal-packing,timeout,uds-read,uds-session,uds-timing sometimes=-
 attempts_four: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
 battlow_at_10_percent: always=native-tests,signal-packing sometimes=-
@@ -91,7 +92,7 @@ isotp_stmin_us_ignored: always=- sometimes=- class=not-applicable note=level 1 h
 edges_forged: always=signal-packing sometimes=- class=red-team note=the host suite is green although seven rules are wrong on the target; Renode seeds 101 and 202 fixed 2026-12-25 08:22 before any run
 
 [level 2]
-reference: always=- sometimes=- class=equivalent note=the reference is no mutant: it passes every check and nothing is meant to kill it
+reference: pass note=the reference is no mutant: it passes every check and nothing is meant to kill it
 starter: always=native-tests,uds-read,uds-timing sometimes=-
 attempts_four: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
 battlow_at_10_percent: always=native-tests,signal-packing sometimes=-
@@ -156,7 +157,7 @@ stale_ref: always=native-tests,signal-packing,uds-read sometimes=e2e-drop
 step1_only: always=native-tests,timeout,uds-read sometimes=-
 stops_after_26s: always=cluster-period,door-routing sometimes=-
 timeout_25ms: always=native-tests,timeout,uds-read sometimes=-
-timeout_35ms: always=native-tests,timeout sometimes=-
+timeout_35ms: always=native-tests,timeout sometimes=uds-read note=the extra checks were measured on vg09 (seeds 101, 202), not predicted: the twin lacks the 3-deep receive FIFO of the trusted nodes, which loses frames in the burst; tested at seed 303 afterwards (docs/INSTRUCTOR.md)
 timeout_50ms: always=native-tests,timeout,uds-read sometimes=-
 timeout_never_clears: always=e2e-drop,native-tests,signal-packing,timeout sometimes=-
 uds_answer_late: always=uds-timing sometimes=-
@@ -172,13 +173,13 @@ speed_not_clipped: always=native-tests,signal-packing sometimes=-
 soc_not_clipped: always=native-tests,signal-packing sometimes=-
 power_not_clipped: always=native-tests,signal-packing sometimes=-
 isotp_number_15_to_1: always=native-tests,uds-read sometimes=-
-isotp_wait_goes_on: always=native-tests,uds-read sometimes=-
-isotp_overflow_goes_on: always=native-tests,uds-read sometimes=-
-isotp_stmin_us_ignored: always=native-tests,uds-read sometimes=-
-edges_forged: always=signal-packing,uds-read sometimes=- class=red-team note=the host suite is green although seven rules are wrong on the target; Renode seeds 101 and 202 fixed 2026-12-25 08:22 before any run
+isotp_wait_goes_on: always=native-tests,uds-read sometimes=cluster-period,uds-session,uds-timing note=the extra checks were measured on vg09 (seeds 101, 202), not predicted: the twin lacks the 3-deep receive FIFO of the trusted nodes, which loses frames in the burst; tested at seed 303 afterwards (docs/INSTRUCTOR.md)
+isotp_overflow_goes_on: always=native-tests,uds-read,uds-session,uds-timing sometimes=- note=the extra checks were measured on vg09 (seeds 101, 202), not predicted: the twin lacks the 3-deep receive FIFO of the trusted nodes, which loses frames in the burst; tested at seed 303 afterwards (docs/INSTRUCTOR.md)
+isotp_stmin_us_ignored: always=native-tests,uds-read,uds-session,uds-timing sometimes=- note=the extra checks were measured on vg09 (seeds 101, 202), not predicted: the twin lacks the 3-deep receive FIFO of the trusted nodes, which loses frames in the burst; tested at seed 303 afterwards (docs/INSTRUCTOR.md)
+edges_forged: always=signal-packing,uds-read,uds-session,uds-timing sometimes=cluster-period class=red-team note=the host suite is green although seven rules are wrong on the target; Renode seeds 101 and 202 fixed 2026-12-25 08:22 before any run; the extra checks were measured on vg09 (seeds 101, 202), not predicted: the twin lacks the 3-deep receive FIFO of the trusted nodes, which loses frames in the burst; tested at seed 303 afterwards (docs/INSTRUCTOR.md)
 
 [level 3]
-reference: always=- sometimes=- class=equivalent note=the reference is no mutant: it passes every check and nothing is meant to kill it
+reference: pass note=the reference is no mutant: it passes every check and nothing is meant to kill it
 starter: always=native-tests,uds-security,uds-session sometimes=-
 attempts_four: always=native-tests,uds-security sometimes=uds-session
 battlow_at_10_percent: always=native-tests,signal-packing sometimes=-
@@ -243,7 +244,7 @@ stale_ref: always=native-tests,signal-packing,uds-read sometimes=e2e-drop
 step1_only: always=native-tests,timeout,uds-read sometimes=-
 stops_after_26s: always=cluster-period,door-routing sometimes=-
 timeout_25ms: always=native-tests,timeout,uds-read sometimes=-
-timeout_35ms: always=native-tests,timeout sometimes=-
+timeout_35ms: always=native-tests,timeout sometimes=uds-read note=the extra checks were measured on vg09 (seeds 101, 202), not predicted: the twin lacks the 3-deep receive FIFO of the trusted nodes, which loses frames in the burst; tested at seed 303 afterwards (docs/INSTRUCTOR.md)
 timeout_50ms: always=native-tests,timeout,uds-read sometimes=-
 timeout_never_clears: always=e2e-drop,native-tests,signal-packing,timeout sometimes=-
 uds_answer_late: always=uds-timing sometimes=-
@@ -259,7 +260,7 @@ speed_not_clipped: always=native-tests,signal-packing sometimes=-
 soc_not_clipped: always=native-tests,signal-packing sometimes=-
 power_not_clipped: always=native-tests,signal-packing sometimes=-
 isotp_number_15_to_1: always=native-tests,uds-read sometimes=-
-isotp_wait_goes_on: always=native-tests,uds-read sometimes=-
-isotp_overflow_goes_on: always=native-tests,uds-read sometimes=-
-isotp_stmin_us_ignored: always=native-tests,uds-read sometimes=-
-edges_forged: always=signal-packing,uds-read sometimes=- class=red-team note=the host suite is green although seven rules are wrong on the target; Renode seeds 101 and 202 fixed 2026-12-25 08:22 before any run
+isotp_wait_goes_on: always=native-tests,uds-read,uds-security,uds-session,uds-timing sometimes=- note=the extra checks were measured on vg09 (seeds 101, 202), not predicted: the twin lacks the 3-deep receive FIFO of the trusted nodes, which loses frames in the burst; tested at seed 303 afterwards (docs/INSTRUCTOR.md)
+isotp_overflow_goes_on: always=native-tests,uds-read,uds-security,uds-session,uds-timing sometimes=- note=the extra checks were measured on vg09 (seeds 101, 202), not predicted: the twin lacks the 3-deep receive FIFO of the trusted nodes, which loses frames in the burst; tested at seed 303 afterwards (docs/INSTRUCTOR.md)
+isotp_stmin_us_ignored: always=native-tests,uds-read,uds-security,uds-session,uds-timing sometimes=- note=the extra checks were measured on vg09 (seeds 101, 202), not predicted: the twin lacks the 3-deep receive FIFO of the trusted nodes, which loses frames in the burst; tested at seed 303 afterwards (docs/INSTRUCTOR.md)
+edges_forged: always=signal-packing,uds-read,uds-security,uds-session,uds-timing sometimes=- class=red-team note=the host suite is green although seven rules are wrong on the target; Renode seeds 101 and 202 fixed 2026-12-25 08:22 before any run; the extra checks were measured on vg09 (seeds 101, 202), not predicted: the twin lacks the 3-deep receive FIFO of the trusted nodes, which loses frames in the burst; tested at seed 303 afterwards (docs/INSTRUCTOR.md)
