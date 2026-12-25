@@ -67,7 +67,8 @@ static int64_t soc_up;              /* true state of charge, 100000000 = 100 % *
 static uint16_t rate_x100;          /* true body rate, 0.01 deg/s */
 static uint32_t rate_cnt;
 static bool sw_adcs, sw_heater, sw_payload;
-static bool pay_latched;
+static bool pay_latched, pay_latch_done;
+static int64_t pay_total_ms;       /* on time of the switch-ons that are over */
 static int64_t pay_on_ms, pay_off_ms;
 static bool adcs_silent, adcs_off_known;
 static int64_t adcs_off_ms;
@@ -99,8 +100,9 @@ static uint32_t payload_power_w10(int64_t now)
 	if (pay_latched) {
 		return 56u;
 	}
-	if (elapsed >= 3000) {
+	if (!pay_latch_done && pay_total_ms + elapsed >= 3000) {
 		pay_latched = true;
+		pay_latch_done = true; /* one latch-up per run (SPEC section 4) */
 		return 56u;
 	}
 	if (elapsed >= 1500 && elapsed < 2500) {
@@ -172,6 +174,7 @@ static void rx_cb(const struct device *dev, struct can_frame *frame, void *user_
 	}
 	if (sw_payload && !new_payload) {
 		pay_off_ms = now;
+		pay_total_ms += now - pay_on_ms;
 	}
 	sw_adcs = new_adcs;
 	sw_heater = new_heater;

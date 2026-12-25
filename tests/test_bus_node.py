@@ -35,3 +35,15 @@ def test_battery_follows_the_twin_within_a_fifth_of_the_void_limit(seed, tmp_pat
     assert [r["pay_w"] for r in rows] == [round(r.payload_w * 10) for r in twin]
     worst = max(abs(r["soc_mp"] / 1000 - t.soc) for r, t in zip(rows, twin, strict=True))
     assert worst <= 0.02, worst
+
+
+def test_latch_up_comes_once_after_three_seconds_of_payload_in_total(tmp_path):
+    """SPEC section 4: 2.0 s on, off, then on again: 5.6 W after 1.0 s more, and never again."""
+    plan = draw(1, 2)
+    sent = [switch(70000, 5), switch(72000, 1), switch(75000, 5), switch(76300, 1), switch(79000, 5),
+            switch(90000, 1)]
+    rows, _ = eps_reports(run_node("bus", plan, sent, tmp_path))
+    twin = fly(plan, [(f[0], f[2][0]) for f in sent], report_ms=[r["t"] for r in rows])
+    for name, latched in (("bus", [r["t"] for r in rows if r["pay_w"] == 56]),
+                          ("twin", [r.t_ms for r in twin if r.payload_w == 5.6])):
+        assert latched == [76003, 76103, 76203], name
