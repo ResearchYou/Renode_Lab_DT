@@ -117,6 +117,10 @@ open. What an owner does:
 3. Run the reference once on the old and once on the new image with the same seed. The node logs, plant
    files and dumps must be byte-identical and `checks` in `results.json` equal; then use `--cpu 1`.
 
+1.6.0 also carries the matrix rows `class=host-only`, `class=red-team` and `name: pass`
+([declaring rows](#mutant-matrices-labkitmatrix)); a matrix that uses none of them reads as before.
+Trusted firmware can be built once, in the image, with `labkit.prebuilt` (below).
+
 **A failing line a student can act on.** `error_messages` is among the lowest ratings in the
 persona sessions and an unclear message the largest cause of lost time after real difficulty
 ([tables](../results/feedback/FEEDBACK-TABLES.md)). Give a failing check the first pair that
