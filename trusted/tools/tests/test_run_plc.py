@@ -52,7 +52,7 @@ def test_run_without_an_elf_is_a_platform_failure(tmp_path: Path) -> None:
     assert done.returncode == 3 and "no PLC ELF" in (tmp_path / "plc.platform_error").read_text()
 
 
-@pytest.mark.parametrize("switch, lines", [({}, 0), ({"AQL_CPU_BUDGET_S": "60"}, 0), ({"AQL_ADVANCE_IMMEDIATELY": "1"}, 1)])
+@pytest.mark.parametrize("switch, lines", [({}, 1), ({"AQL_CPU_BUDGET_S": "60"}, 1), ({"AQL_ADVANCE_IMMEDIATELY": "0"}, 0)])
 def test_real_time_is_let_go_only_by_the_switch(tmp_path: Path, switch: dict[str, str], lines: int) -> None:
     kits = [path for path in ("/opt/labkit", Path.home() / "Renode_Lab_DT-factory/factory/kit") if Path(path, "labkit/completion.py").is_file()]
     if not kits:
