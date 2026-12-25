@@ -1,10 +1,10 @@
 {
  "schema": "lab.margins/1",
- "commit": "41c4e43",
+ "commit": "f538ee8",
  "image": [
-  "bms:bms14-l1",
-  "bms:bms14-l2",
-  "bms:bms14-l3"
+  "bms:bms15-l1",
+  "bms:bms15-l2",
+  "bms:bms15-l3"
  ],
  "margins": [
   {
@@ -14,11 +14,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 1200,
-   "worst": 266.987,
-   "worst_draw": "seed 8",
+   "worst": 279.034,
+   "worst_draw": "seed 7",
    "draws": 2,
    "drawn": "seeds of whole runs on Renode",
-   "margin": 0.778
+   "margin": 0.767
   },
   {
    "check": "measure-rate",
@@ -426,11 +426,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 1200,
-   "worst": 246.003,
+   "worst": 242.908,
    "worst_draw": "seed 7",
    "draws": 2,
    "drawn": "seeds of whole runs on Renode",
-   "margin": 0.795
+   "margin": 0.798
   },
   {
    "check": "measure-rate",
@@ -838,11 +838,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 1200,
-   "worst": 246.023,
-   "worst_draw": "seed 7",
+   "worst": 277.732,
+   "worst_draw": "seed 8",
    "draws": 2,
    "drawn": "seeds of whole runs on Renode",
-   "margin": 0.795
+   "margin": 0.769
   },
   {
    "check": "measure-rate",
