@@ -1,0 +1,94 @@
+"""From Renode's ending to the exit code (grade.judge_shift), on logs of the host twin."""
+import json
+
+import grade
+import lab_results
+import pytest
+from labkit.sandbox import FetchError  # noqa: F401 - the kit in use has the sandbox
+
+NODES = ("n0", "n1", "n3", "n4")
+
+
+@pytest.fixture
+def work(shift, tmp_path):
+    """What run_shift leaves: the twin does not write the nodes' first line, the trusted ELF does."""
+    for name in NODES:
+        path = shift / f"{name}.log"
+        path.write_text(f"{name.upper()} BOOT t=0 role=0 seed=1 level=3 can_rc=0\n" + path.read_text())
+    return tmp_path
+
+
+def ended(**changes):
+    return {"exit_code": 0, "wall_seconds": 90.0, "cpu_seconds": 90.0, "cpu_budget_seconds": 300.0, "timed_out": False,
+            "cpu_exceeded": False, "end_reached": True, "planned_seconds": 30.0, **changes}
+
+
+def judge(work, run):
+    results = lab_results.new_results(3)
+    for cid in ("build", "native-tests", "trusted-inputs"):
+        lab_results.record(results, 3, cid, True, "")
+    code = grade.judge_shift(results, run, work, work / "out", 3, "seed line")
+    doc = json.loads((work / "out/results.json").read_text())
+    return code, {c["id"]: c["passed"] for c in doc["checks"]}
+
+
+def cut(work, node, share):
+    path = work / "logs" / f"{node}.log"
+    lines = path.read_text().splitlines(keepends=True)
+    path.write_text("".join(lines[:int(len(lines) * share)]))
+
+
+def test_a_whole_run_passes(work):
+    (work / "out").mkdir()
+    code, checks = judge(work, ended())
+    assert code == 0 and all(checks.values()) and set(checks) == set(lab_results.ids(3))
+    assert (work / "out/uds_transcript.txt").read_text()
+
+
+@pytest.mark.parametrize("node", NODES)
+def test_a_node_that_went_silent_fails_the_run(work, node):
+    """It booted, and the gateway's frames reach it: with other firmware it ends."""
+    cut(work, node, 0.9)
+    code, checks = judge(work, ended())
+    assert code == 1 and checks["run-completes"] is False and checks["cluster-period"] is None
+
+
+@pytest.mark.parametrize("node", NODES)
+def test_a_node_that_never_booted_voids_the_run(work, node):
+    (work / "logs" / f"{node}.log").write_text("")
+    assert judge(work, ended())[0] == 3
+
+
+@pytest.mark.parametrize("run, code", [
+    ({"end_reached": False}, 3), ({"exit_code": 134}, 3), ({"timed_out": True, "exit_code": 124}, 3),
+    ({"cpu_exceeded": True, "exit_code": 152, "cpu_seconds": 301.0}, 1)])
+def test_who_ended_the_run(work, run, code):
+    got, checks = judge(work, ended(**run))
+    assert got == code and checks["run-completes"] is (False if code == 1 else None)
+
+
+def test_the_starters_end_the_run_like_the_reference(shifts):
+    """run-completes does not depend on the task: every node stamps its log to the end."""
+    for level, tree in ((1, "firmware-l1"), (2, "firmware-l2"), (3, "firmware-l3"), (3, None)):
+        for log in grade.trusted_logs(shifts(level, tree)):
+            text = log.path.read_text()
+            assert float(grade.re.findall(log.stamp, text)[-1]) > 28.95e6, (tree, log.name)
+
+
+def test_a_grader_that_cannot_judge_is_void(monkeypatch, tmp_path):
+    monkeypatch.setattr(grade, "read_key_constant", lambda: (_ for _ in ()).throw(OSError("no header")))
+    assert grade.grade(tmp_path, tmp_path / "out", 3, tmp_path) == 3
+
+
+def test_no_firmware_is_a_failed_build(monkeypatch, tmp_path):
+    """The old entrypoint graded the starter instead."""
+    monkeypatch.setattr(grade, "read_key_constant", lambda: None)
+    monkeypatch.setattr(grade.Manifest, "take", classmethod(lambda cls, *a, **k: cls([], [])))
+    (tmp_path / "firmware").mkdir()
+    assert grade.grade(tmp_path / "firmware", tmp_path / "out", 3, tmp_path) == 1
+    doc = json.loads((tmp_path / "out/results.json").read_text())
+    assert [c["id"] for c in doc["checks"] if c["passed"] is False] == ["build"]
+
+
+def test_the_budget_is_below_the_wall_limit():
+    assert grade.CPU_BUDGET_S < grade.WALL_LIMIT_S
