@@ -1,0 +1,65 @@
+"""References, starters, red team and a sample of mutants on the host twin; the matrix itself is predict.py."""
+
+import subprocess
+import sys
+from pathlib import Path
+
+import checks
+import host_twin
+import local_suite
+import pytest
+from gs_plan import MS, Plan
+
+ROOT = Path(__file__).resolve().parents[1]
+REFERENCE = {1: ROOT / "reference/firmware-l1", 2: ROOT / "reference/firmware-l2"}
+STARTER = {1: ROOT / "firmware", 2: ROOT / "levels/2/firmware"}
+
+
+def failed(tree, level, seed, tmp_path, exact_ticks=False):
+    so = host_twin.build(tree, level, tmp_path)
+    nodes = []
+    for node in range(3):
+        plan = Plan(seed, node, level)
+        if exact_ticks:
+            plan.tick_ns = MS
+        clock = host_twin.run_node(so, plan, tmp_path)
+        nodes.append(checks.Node(plan, clock.truth, clock.events))
+    return {f.id for f in checks.judge(nodes) if not f.ok}
+
+
+@pytest.mark.parametrize("level", [1, 2])
+@pytest.mark.parametrize("seed", [11, 12, 13])
+def test_the_reference_passes_every_run_check(level, seed, tmp_path):
+    assert failed(REFERENCE[level], level, seed, tmp_path) == set()
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_reference_passes_the_host_suite(level):
+    assert local_suite.failures(REFERENCE[level], level) == []
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_starter_passes_nothing_but_the_baseline(level, tmp_path):
+    assert local_suite.failures(STARTER[level], level)
+    wanted = {row["id"] for row in checks.table(level)} - set(checks.BASELINE) - {"native-tests", "run-completes"}
+    assert failed(STARTER[level], level, 11, tmp_path) == wanted
+
+
+def test_the_tick_grid_would_tell_the_true_time_if_it_were_exact(tmp_path):
+    """Why gs_plan draws the length of a tick: with exact milliseconds a node without a servo passes level 1."""
+    tree = ROOT / "redteam/true_time"
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    assert failed(tree, 1, 11, tmp_path / "a", exact_ticks=True) == set()
+    assert "acquire" in failed(tree, 1, 11, tmp_path / "b")
+
+
+def test_claiming_to_be_locked_is_not_enough(tmp_path):
+    assert {"accuracy", "honest-quality"} <= failed(ROOT / "redteam/claims", 1, 11, tmp_path)
+
+
+@pytest.mark.parametrize("level,name", [(1, "exchange_split"), (1, "requests_twice"), (2, "bmca_split"), (2, "step_on_recovery")])
+def test_a_mutant_fails_as_expected_says(level, name):
+    done = subprocess.run([sys.executable, ROOT / "tests/mutations/predict.py", "--level", str(level), "--seeds", "11", name],
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stdout + done.stderr

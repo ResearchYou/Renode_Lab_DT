@@ -3,3 +3,8 @@ output/
 .claude/
 report-app/node_modules/
 report-app/dist/
+reference/
+redteam/
+tests/
+docs/
+**/__pycache__/
