@@ -33,14 +33,7 @@ def test_every_mutant_is_listed():
 
 
 CASES = [(m, s) for m in REQUIREMENT for s in (1, 2)] + [("refused_keeps_counter", 86)]
-# Rate script 1 gives a computer that counts ten reports in total only 0.9 s in NOMINAL before the
-# reference; the housekeeping packet, once a second, is the only place where that shows.
-MISSED = {("debounce_total", 2): "R9 sees the mode once a second (about 1 seed in 10 is missed)"}
-
-
-@pytest.mark.parametrize("mutant, seed", [
-    pytest.param(m, s, marks=[pytest.mark.xfail(reason=MISSED[m, s], strict=True)] if (m, s) in MISSED
-                 else []) for m, s in CASES])
+@pytest.mark.parametrize("mutant, seed", CASES)
 def test_a_mutant_fails_its_requirement(build, mutant, seed, tmp_path):
     flight.fly(seed, build(mutant), tmp_path)
     problems, results = check_run.judge(tmp_path)
