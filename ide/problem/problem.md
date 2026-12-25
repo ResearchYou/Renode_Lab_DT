@@ -26,7 +26,8 @@ their processors do. A station's console (USART2) is for you and is never graded
 
 - `include/`: `ota_agent.h` (your four functions), `health.h` (flash and journal functions), `ota_verify.h`,
   `radio.h`, `sp_frame.h` (every frame and its fields), `sp_image.h` (image header).
-- `given/`: the sources of the application around your agent. Changing them has no effect.
+- `given/`: the sources of the application around your agent. Changing them has no effect. Its main loop sleeps until
+  the next deadline (yours is `ota_agent_next_deadline_us()`) and wakes as soon as bytes arrive on the radio.
 
 The four `TODO`s in `ota_agent.c` are the task. The reference types 190 lines.
 

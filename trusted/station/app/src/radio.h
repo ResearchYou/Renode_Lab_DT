@@ -10,6 +10,9 @@
 
 void radio_init(void);
 
+/* Sleep for at most us; returns at once when bytes have arrived since the last call. */
+void radio_wait(uint64_t us);
+
 /* Drain the RX ring/parser; returns true and fills f when a complete frame arrived. */
 bool radio_poll_frame(struct sp_frame *f);
 
