@@ -65,7 +65,7 @@ Renode, qn10 (25 December): the reference passes 18 of 18 at seeds 1, 2 and 4, w
 | sync 2 ms | "within **2 ms** of n7's receive time" | 0.31 ms, no heartbeat in the gap | 0.25 ms simulated, 24 heartbeats per run in the gap | 85 % |
 | pick 100 ms | "within **100 ms** of the true P arrival" | 82.4 ms: **18 %, flagged** | 74.9 ms, 60 seeds, 300 PICKs | 25 % |
 | PICK sent in 2 s | "at most 2 s after the arrival" | not limited in qn07 | 1.22 s simulated; 1.28 s by design (0.75 + 0.075 + 0.25 + 0.2) | 36 % |
-| air time inside the slot, 20 ms | "its air time ends before the slot does" | 18.35 ms: 8 % (not checked in qn07) | 17.95 ms (start 3.36 ms, wake-up as on disk); a 14-byte frame may start up to 5.41 ms | 38 % of the start |
+| air time inside the slot, 20 ms | "its air time ends before the slot does" | 18.35 ms: 8 % (not checked in qn07) | 17.93 ms, a HEARTBEAT on Renode (qn10), start 3.34 ms | 10 %: **flagged**, see "Late starts at S2" |
 | heartbeat 2 s +- 100 ms | "every 2 s (at most 100 ms early or late)" | 1 ms | 1 ms | 99 % |
 | first heartbeat 4.1 s | "at most 4.1 s after its first beacon" | 2 s | 2 s | 50 % |
 | dead sensor 10 s | "must report 0 from then on" | first heartbeat, 2 s | the same | 80 % |
@@ -162,14 +162,15 @@ peaks and Pd values are the same numbers.
 | peak 20 % | against the window at the station's own pick, two samples of play | equal within 1 unit, simulated | above 90 % | 0 |
 | Pd factor 1.5 | noise of the sensor after two integrations, and the part of the P below the corner | 0.81 to 1.32 of the true value at 0.8 Hz | 32 % (in the logarithm) | 0 of 60 runs with 0.7, 0.8, 1.0 or 1.2 Hz |
 | AMP sent in 5 s | 3 s of window and a free slot | 3.5 s by design | 29 % | 0 |
-| air time inside the slot, 20 ms | as level 1 | 17.97 ms, a HEARTBEAT on Renode (qn10-l2), which starts at 3.38 of at most 5.41 ms | 38 % of the start | 0 |
+| air time inside the slot, 20 ms | as level 1 | 19.00 ms, an AMP of S2 on Renode (qn10-l2, seed 5), start 5.45 ms | 5 %: **flagged**, see below | 0 of 4 runs |
 | copies of S3's PICK | exact | exact | count | |
 
-**Late starts at S2, closed.** Up to qn11 `sensor_thread` and `ctrl_thread` had the same priority. At S2 a batch
-of 25 samples falls on the beginning of the slot once per second, so a PICK or an AMP in that superframe
-waited for the batch: the reference started 4.2 ms into the slot at level 1 and 5.4 ms at level 2, of 6.45 ms
-allowed. A right but slower firmware would have failed in some runs only. `ctrl_thread` now has the higher
-priority, in the starter as well. The simulation can not show this: code takes no time there.
+**Late starts at S2, open.** `sensor_thread` and `ctrl_thread` have the same priority. At S2 a batch of
+25 samples falls on the beginning of the slot once per second, so a PICK or an AMP in that superframe waits
+for the batch. Seen in 3 of 7 reference runs on Renode (qn10): seed 1 at both levels, seed 5 at level 2.
+Worst: an AMP starts at 5.45 of at most 6.45 ms and ends at 19.0 of 20 ms, 5 % of the slot. Under the 25 %
+rule, so a right but slower firmware can fail `tdma-discipline` in some runs only. Both statements warn of
+it. The simulation can not show it: code takes no time there.
 
 Pd by the corner of the three high-passes: 0.075 Hz gives 10 to 1295 times the true value, 0.3 Hz fails
 58 of 60 runs, 0.5 Hz 19, 0.6 Hz 5; 0.7 Hz has 16 % margin, 1.0 Hz 25 %, 1.2 Hz 12 %. One constant for all

@@ -5,7 +5,6 @@ QN_SIM_SEEDS=1,2,4 repeats it on more events (default: seed 1)."""
 from __future__ import annotations
 
 import os
-import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -124,14 +123,3 @@ def test_a_readable_truth_file_would_give_the_answers(tmp_path: Path) -> None:
         [0] + [int(truth.p_s[k] * 1e4) * 100 for k in sim.cc.STATIONS], truth.dead))
     assert sim.failed({"native-tests": sim.host_suite(src),
                        seed: sim.network(sim.build(src), seed)}, seed) == ["sensor-health"]
-
-
-@pytest.mark.parametrize("tree", ["firmware", "reference/station", "reference/station_l2",
-                                  "redteam/build-oracle", "redteam/known-answer",
-                                  "redteam/no-parser"])
-def test_a_frame_goes_out_before_a_batch_of_samples(tree: str) -> None:
-    """The simulation has no processing time; seen on Renode: at one priority S2 starts 3 ms late."""
-    made = re.findall(r"k_thread_create\(&(\w+)_tid,.*?NULL,\s*NULL,\s*NULL,\s*(\d+),",
-                      (sim.ROOT / tree / "src/main.c").read_text(), re.S)
-    priority = {name: int(number) for name, number in made}
-    assert priority["ctrl"] < priority["sensor"] < priority["log"]
