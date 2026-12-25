@@ -11,7 +11,7 @@
 #   3. the BMU is built through labkit.sandbox, as a user that can write one scratch directory and
 #      cannot read the harness; everything of that user is killed before the ELF is fetched, and
 #      links are refused;
-#   4. the trusted files are compared; 5. the start phase is drawn; 6. Renode runs as root.
+#   4. the trusted files are compared; 5. the seed is drawn; 6. Renode runs as root.
 # The work directory is wiped first and closed to others, so the firmware tree may be mounted
 # read-only. Exit codes: 0 logs written, 1 the BMU did not build (bmu.build.failed), 2 trusted build
 # failed, 3 the sandbox could not give its guarantees (void), 4 trusted files differ
@@ -25,7 +25,17 @@ fi
 BMU_DIR="$(cd "$1" && pwd)"
 WORK="$2"
 SECONDS_RUN="${3:-${VC_SECONDS:-41}}"
-PHASE_US="${BMS_PHASE_US:-}" # empty: drawn after the participant's build
+PHASE_US="${BMS_PHASE_US:-}"
+# Both empty: a seed is drawn after the participant's build and gives the phase as well. A phase
+# alone repeats a run of the fixed stimulus, seed 0.
+SEED="${BMS_SEED:-${PHASE_US:+0}}"
+case "$SEED" in
+    *[!0-9]* | ???????????*) echo "BMS_SEED must be 0..4294967295: $SEED" >&2; exit 2 ;;
+esac
+if [ "${SEED:-0}" -gt 4294967295 ]; then
+    echo "BMS_SEED must be 0..4294967295: $SEED" >&2
+    exit 2
+fi
 case "$PHASE_US" in
     *[!0-9]*) echo "BMS_PHASE_US must be 0..99999: $PHASE_US" >&2; exit 2 ;;
 esac
@@ -116,17 +126,21 @@ if [ "$build_status" -ne 0 ]; then
     exit 1
 fi
 
-# The start phase does not exist while the participant's code runs: one of 1000 values in steps of
-# the 100 us Renode quantum. An explicit BMS_PHASE_US repeats a run (0 is the unchanged timeline).
+# The seed does not exist while the participant's code runs. It decides the start phase (one of 1000
+# values in steps of the 100 us Renode quantum), the pack and the fault times (common/stimulus.py).
+while [ -z "$SEED" ] || { [ "$SEED" -eq 0 ] && [ -z "${BMS_SEED:-}$PHASE_US" ]; }; do
+    SEED="$(od -An -N4 -tu4 /dev/urandom | tr -d ' ')"
+done
 if [ -z "$PHASE_US" ]; then
-    PHASE_US=$(( ($(od -An -N4 -tu4 /dev/urandom) % 1000) * 100 ))
+    PHASE_US="$(python3 -P "$TRUSTED/common/stimulus.py" "$SEED" --phase)"
 fi
 echo "$PHASE_US" > "$WORK/phase"
-echo "BMS_PHASE_US=$PHASE_US (set BMS_PHASE_US=$PHASE_US to repeat this run)"
+echo "$SEED" > "$WORK/seed"
+echo "BMS_SEED=$SEED BMS_PHASE_US=$PHASE_US (set both to repeat this run)"
 
 "$TOOLS/gen_resc.py" --cmu "$WORK/cmu/build/zephyr/zephyr.elf" \
     --pdu "$WORK/pdu/build/zephyr/zephyr.elf" --bmu "$WORK/bmu.elf" \
-    --physics --seconds "$SECONDS_RUN" --out-dir "$WORK/dump" --phase-us "$PHASE_US"
+    --physics --seconds "$SECONDS_RUN" --out-dir "$WORK/dump" --phase-us "$PHASE_US" --seed "$SEED"
 
 # The processor budget is three times what Renode needs for the reference (398 s at most in 20 runs of
 # bms11; the slowest mutant 449 s, the slowest persona 386 s). A loaded host does not add to it; the wall

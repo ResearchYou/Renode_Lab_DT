@@ -15,7 +15,8 @@ Sources (n1..n5 only, never the BMU console):
   lines: each CMU's own copy of the pack, compared with the replay line by line.
 
 Where a value is not logged the replay supplies it: `pack_ref.py`, the bit-identical mirror
-of `common/pack_model.c`, stepped with the PHYS inputs and the CMUs' bleed masks. The true
+of `common/pack_model.c`, stepped with the PHYS inputs and the CMUs' bleed masks, from the pack of the run's
+seed (`STIM` lines, `common/stimulus.py`). The true
 pack (section 5: one pack, every module's bleed mask applied) is the `ticks` list. Each CMU
 keeps its own copy stepped with its own module's mask only (`main.c`), so every TRUTH and
 SNAP line of a CMU is cross-checked against a replay of that CMU's copy (same inputs, that
@@ -39,6 +40,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "common"))
 
 import pack_ref  # noqa: E402
+import stimulus  # noqa: E402
 
 CMUS = (1, 2, 3, 4)
 PDU = 5
@@ -168,9 +170,9 @@ def bleed_timeline(cmu: int, log: list[tuple[int | None, str, bytes | None]]) ->
 
 
 def replay_run(inputs: dict[int, tuple[int, int, int]], n_ticks: int,
-               changes: list[list[tuple[int, int]]]) -> list[dict[str, Any]]:
+               changes: list[list[tuple[int, int]]],
+               params: pack_ref.PackParams) -> list[dict[str, Any]]:
     """Step pack_ref n_ticks times with n5's inputs and the given per-module mask timelines."""
-    params = pack_ref.pack_default_params()
     state = pack_ref.pack_init(params)
     inp = pack_ref.PackInputs()
     cursor = [0, 0, 0, 0]
@@ -272,6 +274,7 @@ def replay(logs: dict[int, list[tuple[int | None, str, bytes | None]]]) -> dict[
         msg = f"physics tick {missing[0]} never broadcast by n5"
         mismatches.append(msg)
         diffs.append((missing[0] + 1, msg))
+    params = stimulus.of_run([text for _t, text, _d in logs.get(u, [])] for u in (*CMUS, PDU))[0].pack_params()
     changes = [bleed_timeline(cmu, logs.get(cmu, [])) for cmu in CMUS]
     truth_seen: dict[tuple[int, int], tuple[list[int], list[int]]] = {}
     snap_seen: dict[tuple[int, int], tuple[list[int], list[int]]] = {}
@@ -290,7 +293,7 @@ def replay(logs: dict[int, list[tuple[int | None, str, bytes | None]]]) -> dict[
                     [int(matched_line.group(4)), int(matched_line.group(5))])
 
     copies = {unit: replay_run(inputs, n_ticks,
-                               [[] for _ in range(unit - 1)] + [changes[unit - 1]] + [[] for _ in range(4 - unit)])
+                               [[] for _ in range(unit - 1)] + [changes[unit - 1]] + [[] for _ in range(4 - unit)], params)
               for unit in CMUS}
     for tick in range(TRUTH_EVERY, n_ticks + 1, TRUTH_EVERY):
         for unit in CMUS:
@@ -321,7 +324,7 @@ def replay(logs: dict[int, list[tuple[int | None, str, bytes | None]]]) -> dict[
                 mismatches.append(msg)
                 diffs.append((tick, msg))
     # APPLY i= is the true current n5 actually applied on that step: cross-check it too.
-    ticks = replay_run(inputs, n_ticks, changes)
+    ticks = replay_run(inputs, n_ticks, changes, params)
     for tick_k, applied_i in sorted(apply_currents(logs).items()):
         if 0 <= tick_k < len(ticks):
             row = ticks[tick_k]

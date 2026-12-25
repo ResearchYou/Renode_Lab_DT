@@ -140,9 +140,12 @@ demand clamped to the BMU's limits, and 0 unless the mains are closed). First ma
 | 16.0 - 40.0 otherwise | 5 | city cruising |
 | 40.0 - | 0 | parked |
 
+The numbers of this section and the times of section 6 are the fixed stimulus, seed 0. The seed of a
+run moves them (section 6, "The seed").
+
 Initial state: every cell is at 70% SoC except cell 13 at 88% (F2) and cell 6 (F1, 10 Ah, R0 =
 3.2 mOhm) at 44%. V1 starts at 0. The firmware starts its estimate from the nominal 72%
-(`SOC_INIT_CELL`): with an equal start, a BMU without the OCV correction ended inside the 2 %
+(`SOC_INIT_CELL`): with an equal start, a BMU without the OCV correction ended inside the
 limit of `soc-accuracy`.
 
 Measured targets (`trusted/tools/pack_sim.py` prints them from the model alone, with "no BMU" =
@@ -162,7 +165,7 @@ Only the first charge step (12 A to 6 A at 4.15 V) happens in a good run; the 2 
 are backstops. Passive balancing at 0.15 A moves a cell by well under 1 mV in the 3 s rest
 window, so the balancing check grades the decisions, not their effect.
 
-## 6. Fault plan (fixed virtual times, `trusted/common/faults.h`; the statement lists the kinds, not the times)
+## 6. Fault plan (times of seed 0, `trusted/common/faults.h`; the statement lists the kinds, not the times)
 
 | Id | When | Where | What | Expected BMU behaviour |
 |---|---|---|---|---|
@@ -176,6 +179,17 @@ window, so the balancing check grades the decisions, not their effect.
 | F8 | 10.15 s on | link n2-n1 | the first READ_ALL answer n2 forwards after 10.15 s and after F5's answer is dropped once | retry the READ_ALL once on timeout (`chain_transact` retries = 1); the retry succeeds within the same slot; without the retry the round is missing and `bad-record` fails |
 | F9 | first SNAPSHOT after 18.5 s | module 2 | it misses one SNAPSHOT and answers that slot's READ_ALL with its previous `seq` and old data | treat the repeated-seq record as stale (not a fresh answer): send LIMITS 0/0 for that round (within 500 ms) and restore the limits on the next fresh round (within 1 s); do not use the stale data as fresh |
 | F10 | 27.0 - 28.0 s, 28.6 - 29.6 s | module 2 cells 7 and 6 | reported values next to the steps of the derating tables: 4179 then 4180 mV, 3050 then 2950 mV; the true cells are normal | nothing special: `limits-table` compares every LIMITS frame with the tables applied to the reported values |
+
+**The seed.** `run_bms.sh` draws `BMS_SEED` (32 bits) after the participant's build is over and every
+process of it is dead. `trusted/common/stimulus.py` derives everything else from it: the capacity of
+each cell but cell 13 (rating +-3 %), the start charge of the ordinary cells (69 to 70 %) and of cell 13
+(87.7 to 88.3 %), F4 (21.6 to 23.0 s, 0.8 s long), F5 (10 to 12 s), F8 (0.15 to 0.5 s after F5), F9 (18.0
+to 19.3 s), F7 (33.4 to 33.9 s, 2 s long), F10 (+-0.3 s) and the start phase. `gen_resc.py` writes the
+values as checked words behind the role word of n1..n5, never of n0. Each of the five logs
+`STIM seed=<n> sum=<hex>`; the validator computes the same words, replays that pack and uses those
+fault times. A node that logs another seed or sum makes the run void. `BMS_SEED=<n>` repeats a run;
+`BMS_PHASE_US=<n>` alone means seed 0 at that phase, so the packs and logs of older images stay valid.
+What each range leaves of the limits: [INSTRUCTOR.md](INSTRUCTOR.md), section 4.
 
 ## 7. What the participant builds (starter TODOs)
 
@@ -260,12 +274,11 @@ and the report's first screen says so (`run_problem` and `judge` in `check_bms.p
 `declare_void` in `lab_results.py`, tests in `trusted/tools/tests/test_void.py`).
 
 **Trusted phase knob.** `BMS_PHASE_US` (environment of the run, 0..99999, default 0 in
-`gen_resc.py`; `run_bms.sh` draws one of 1000 values 0..99900 in 100 us steps after the
-participant's build when it is unset) holds the participant node n0's CPU at reset while the trusted nodes n1..n5 run for
+`gen_resc.py`; without it the seed of the run gives one of 1000 values, 0..99900 in 100 us steps) holds the participant node n0's CPU at reset while the trusted nodes n1..n5 run for
 that many microseconds, then unhalts it; n0's own clock therefore starts that much later
 relative to the trusted 10 ms physics tick grid. 0 emits the unchanged script and the same
 node logs. It is a property of the stimulus, no check reads it, the run log prints it after the build and `results.json` stores it under `run.phase_us` (plus a phase event at
-t=0); a rerun with the same `BMS_PHASE_US=n` reproduces the timeline.
+t=0); a rerun with the same `BMS_SEED` and `BMS_PHASE_US` reproduces the timeline.
 
 ## 9. Trust and anti-cheat
 
@@ -336,5 +349,5 @@ the participant-surface requirements of the scenario contract.
   the firmware is built by `labkit.sandbox` in a scratch directory, and `/workspace/output` receives `results.json` and
   `report.html` (a compiler failure still writes both with the error). The run exits 0 pass,
   1 fail, 3 void (the platform could not judge the run; affected checks are not judged); each
-  check's weight is listed in section 8. `BMS_PHASE_US` is drawn per run after the build
+  check's weight is listed in section 8. `BMS_SEED` is drawn per run after the build
   and printed then.

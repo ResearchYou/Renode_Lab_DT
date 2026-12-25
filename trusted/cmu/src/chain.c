@@ -243,11 +243,11 @@ void chain_handle_queued(uint8_t line, size_t len, const uint8_t *f, uint32_t rx
 	}
 }
 
-/* F9: module 2 misses one SNAPSHOT (the first after 18.5 s), so it answers the READ_ALL of
+/* F9: module 2 misses one SNAPSHOT (the first after stimulus.f9_after_us), so it answers the READ_ALL of
  * that slot with its previous seq and old latched data. */
 static bool f9_skip_snapshot(uint32_t rx_us)
 {
-	if (node_index != 2u || f9_n2_done || rx_us <= F9_AFTER_US) {
+	if (node_index != 2u || f9_n2_done || rx_us <= stimulus.f9_after_us) {
 		return false;
 	}
 	f9_n2_done = true;
@@ -260,7 +260,7 @@ static bool f9_skip_snapshot(uint32_t rx_us)
 	return true;
 }
 
-/* F8: drop the first READ_ALL answer n2 forwards up after F5's bad record and F8_AFTER_US. The
+/* F8: drop the first READ_ALL answer n2 forwards up after F5's bad record and stimulus.f8_after_us. The
  * BMU must retry the READ_ALL once on timeout; the retry succeeds. */
 static bool f8_drop_answer(const uint8_t *payload, uint32_t rx_us)
 {
@@ -273,7 +273,7 @@ static bool f8_drop_answer(const uint8_t *payload, uint32_t rx_us)
 		f5_passed = true;
 		return false;
 	}
-	if (!f5_passed || rx_us <= F8_AFTER_US) {
+	if (!f5_passed || rx_us <= stimulus.f8_after_us) {
 		return false;
 	}
 	f8_n2_done = true;

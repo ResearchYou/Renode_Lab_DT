@@ -53,7 +53,7 @@ if [ -f "$WORK/renode.json" ]; then
     args+=(--renode-run "$WORK/renode.json")
 fi
 if [ -f "$WORK/phase" ]; then
-    args+=(--phase-us "$(cat "$WORK/phase")")
+    args+=(--phase-us "$(cat "$WORK/phase")" --seed "$(cat "$WORK/seed")")
 fi
 if [ -f "$WORK/trusted.changed" ]; then
     args+=(--trusted-changed "$WORK/trusted.changed")

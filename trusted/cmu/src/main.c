@@ -60,12 +60,12 @@ static void log_fault_f4(const char *what)
 
 bool f4_drop_tx(void)
 {
-	return node_index == 2u && now_us() >= F4_START_US && now_us() < F4_END_US;
+	return node_index == 2u && now_us() >= stimulus.f4_start_us && now_us() < stimulus.f4_end_us;
 }
 
 bool f4_drop_rx(void)
 {
-	return node_index == 3u && now_us() >= F4_START_US && now_us() < F4_END_US;
+	return node_index == 3u && now_us() >= stimulus.f4_start_us && now_us() < stimulus.f4_end_us;
 }
 
 /* A line for the log thread, or straight out when the log is full: a printk in a context
@@ -321,13 +321,15 @@ static void boot_thread(void *a, void *b, void *c)
 	}
 	node_mod = (uint8_t)(node_index - 1u);
 	is_last = node_index == PACK_MODULES;
-	pack_default_params(&pack_params);
+	stimulus_load((const uint32_t *)STIMULUS_ADDRESS);
+	stimulus_pack_params(&pack_params);
 	pack_init(&pack_state, &pack_params);
 	if (chain_init() != 0) {
 		return;
 	}
 	k_timer_start(&gap_timer, K_MSEC(1), K_MSEC(1));
 	printk("C READY n%u\n", node_index);
+	printk("STIM seed=%u sum=%08x\n", stimulus.seed, stimulus.sum);
 	while (true) {
 		k_sleep(K_SECONDS(1));
 	}

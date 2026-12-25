@@ -8,7 +8,7 @@ Evidence comes from n1..n5 only (the four CMUs and the PDU), never from the BMU 
 Every CMU logs each frame it receives and sends with its own clock (`RX|TX <UP|DOWN|PHY>
 t_us=<t> <hex>`), the PDU logs the LIMITS it received (`LIMITS dis= chg=`), the contactor
 states it reached (`CONT state= bus=`) and `OPEN t=<us>` when the mains open. The fault windows
-are the constants of trusted/common/faults.h, never the time at which the participant's traffic
+are those of the run's seed (`STIM` lines, trusted/common/stimulus.py), never the time at which the participant's traffic
 first met a fault; `FAULT F5 t=<us>` and `FAULT F9 t=<us>` mark the two faults that wait for a
 frame. The physics checks use the true
 pack from truth.py (n5's APPLY events, each CMU's logged BLEED events, replayed with
@@ -33,6 +33,7 @@ sys.path.insert(0, str(TOOLS.parent / "common"))
 sys.path.insert(0, str(TOOLS))
 
 import pack_ref  # noqa: E402
+import stimulus  # noqa: E402
 import truth  # noqa: E402
 
 CMUS = (1, 2, 3, 4)
@@ -67,15 +68,12 @@ MEASURE_MEDIAN_TOL_US = 10_000
 MEASURE_P95_US = 130_000
 SNAP_SYNC_US = 20_000
 LIMITS_MAX_GAP_US = 150_000  # one and a half periods; the PDU gives up after 500 ms
-F4_START_US = 22_000_000
-F4_END_US = 22_800_000
 F4_LIMITS_WITHIN_US = 500_000
 F4_BACK_WITHIN_US = 300_000
 F4_RECOVERY_LIMITS_US = 1_000_000
 F6_DECIDE_US = (400_000, 450_000)
 F6_DECIDE_TOL_US = 20_000
 F6_RETRY_US = 200_000
-F5_AFTER_US = 10_000_000
 F5_REREAD_US = 100_000
 F5_REREAD_SLACK_US = 5_000  # a re-read READ_ALL reaching n4 within 100 ms (+ hop jitter)
 F6_FLAG_WITHIN_US = 1_000_000
@@ -85,7 +83,6 @@ OPEN_HOLD_US = 120_000  # the current stays within 50 A this long before an open
 OPEN_WITHIN_US = 500_000  # F7: the mains open within this time once the hold is satisfied
 OV_FLAG_WITHIN_US = 500_000
 LIMITS_FOLLOW_US = 200_000  # a LIMITS frame follows the records the BMU got this long ago
-F7_START_US = 33_400_000
 FLAG_F6 = 0x01
 FLAG_COMMS = 0x02
 FLAG_OV = 0x04
@@ -208,6 +205,11 @@ def record_of(raw: bytes) -> dict[str, Any]:
     }
 
 
+def run_stimulus(logs: dict[int, list[Event]]) -> tuple[stimulus.Stimulus, str | None]:
+    """The pack and the fault times of this run, and what is wrong with the nodes' STIM lines."""
+    return stimulus.of_run([e.text for e in logs.get(u, [])] for u in (*CMUS, PDU))
+
+
 def truth_state(logs: dict[int, list[Event]]) -> dict[str, Any]:
     """Replay the true pack from the logs via truth.py (cached per logs dict)."""
     cached = _TRUTH_CACHE.get(id(logs))
@@ -324,7 +326,8 @@ def fault_window(logs: dict[int, list[Event]]) -> tuple[int, int]:
     """F4 in the trusted nodes' own time. The CMUs' `FAULT F4 start|end` lines are stamped by
     the first frame that meets the broken (or the repaired) link, so a BMU that goes quiet
     would move them: they are shown in the report and never used as a deadline."""
-    return F4_START_US, F4_END_US
+    stim = run_stimulus(logs)[0]
+    return stim.f4_start_us, stim.f4_end_us
 
 
 def run_end_us(logs: dict[int, list[Event]]) -> int:
@@ -713,6 +716,7 @@ def check_comms_loss(logs: dict[int, list[Event]]) -> tuple[bool, str]:
 # --- check: bad-record -------------------------------------------------------------------------
 
 def f5_bad_record(logs: dict[int, list[Event]]) -> Event | None:
+    after = run_stimulus(logs)[0].f5_after_us
     for cmu in CMUS:
         for e in logs.get(cmu, []):
             m = FAULT_F5.match(e.text)
@@ -721,7 +725,7 @@ def f5_bad_record(logs: dict[int, list[Event]]) -> Event | None:
                 return Event(int(m.group(1)), e.text, None, None, None, True)
     for cmu in (4, 3, 2, 1):
         for e in logs.get(cmu, []):
-            if e.direction == "TX" and e.line == "UP" and e.data and e.t_us and e.t_us > F5_AFTER_US \
+            if e.direction == "TX" and e.line == "UP" and e.data and e.t_us and e.t_us > after \
                     and len(e.data) > 3 and not e.valid and e.data[2] == (0x80 | READ_ALL):
                 return e
     return None
@@ -757,24 +761,25 @@ def stale_seq_event(logs: dict[int, list[Event]]) -> tuple[int, int] | None:
     """(t_us, module) of the first stale READ_ALL answer leaving n1 (F9: module 2 missed one
     SNAPSHOT and answered with its old seq)."""
     marks = [int(m.group(1)) for e in logs.get(2, []) for m in [FAULT_F9.match(e.text)] if m]
-    after = marks[0] if marks else F5_AFTER_US
+    after = marks[0] if marks else run_stimulus(logs)[0].f5_after_us
     return next(((t, stale) for t, _r, stale in answers_at_bmu(logs) if stale is not None and t > after), None)
 
 
 def check_bad_record(logs: dict[int, list[Event]]) -> tuple[bool, str]:
-    """F5: the bad n4 record after 10 s is re-read within 100 ms; no limit change caused by it.
+    """F5: the bad n4 record is re-read within 100 ms; no limit change caused by it.
     F8: the READ_ALL whose answer n2 dropped is repeated before the next SNAPSHOT.
     F9: a READ_ALL answer with a repeated module seq must zero the limits (within 500 ms) and
     recover them within 1 s of the next fresh round."""
     missing = has_logs(logs, "bad-record")
     if missing:
         return False, missing
+    f5_after = run_stimulus(logs)[0].f5_after_us
     bad = f5_bad_record(logs)
     if bad is None:
-        return False, "not reached: no F5 bad record after 10.0 s"
+        return False, f"not reached: no F5 bad record after {sec(f5_after)}"
     t_bad = bad.t_us or 0
-    if t_bad <= F5_AFTER_US:
-        return False, f"n4 {sec(t_bad)} F5 record before 10.0 s"
+    if t_bad <= f5_after:
+        return False, f"n4 {sec(t_bad)} F5 record before {sec(f5_after)}"
     # the re-read: a READ_ALL reaches n4 within 100 ms of the bad record, and its answer leaves
     # n1 whole with four records (4, 3, 2, 1); no LIMITS with a new pair is sent between the
     # bad record and the re-read
@@ -857,10 +862,11 @@ def check_contactor_under_load(logs: dict[int, list[Event]]) -> tuple[bool, str]
             if abs(cur.get(tick, 0)) > OPEN_REJECT_DA:
                 return False, (f"n5 {sec(t)} mains opened, {abs(cur[tick]) / 10:.1f} A true at "
                                f"{sec(tick * TICK_US)} (over 50 A in the last 120 ms)")
-    ov = next((t for t, recs, _s in answers_at_bmu(logs) if t >= F7_START_US
+    f7_start = run_stimulus(logs)[0].f7_start_us
+    ov = next((t for t, recs, _s in answers_at_bmu(logs) if t >= f7_start
                and max(max(r["mv"]) for r in recs.values()) >= 4200), None)
     if ov is None:
-        return False, f"not reached: n1 {sec(F7_START_US)} no READ_ALL answer carried the F7 over-voltage"
+        return False, f"not reached: n1 {sec(f7_start)} no READ_ALL answer carried the F7 over-voltage"
     if not any(s in (2, 3) for s in (int(m.group(2)) for e in log5 for m in [APPLY_LINE.match(e.text)]
                                      if m and int(m.group(1)) >= ov // TICK_US - 10)):
         return False, f"not reached: n5 {sec(ov)} mains already open when F7 was reported"
@@ -1313,6 +1319,9 @@ def run_problem(logs: dict[int, list[Event]], *, run_exit: int = 0,
         return f"run_bms.sh stopped with exit {run_exit} before the scenario ran: no log for {' '.join(missing)}"
     if missing:
         return f"no log for the trusted node(s) {' '.join(missing)}"
+    problem = run_stimulus(logs)[1]
+    if problem:
+        return problem
     end = run_end_us(logs) / 1e6
     if end < seconds - RUN_SLACK_S:
         return f"n5's physics stopped at {end:.2f} s of {seconds:.0f} s"

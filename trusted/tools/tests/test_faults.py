@@ -23,15 +23,19 @@ import check_bms  # noqa: E402
 
 HEADER = (TRUSTED / "common/faults.h").read_text()
 FAULTS = {name: int(value) for name, value in re.findall(r"^#define (F\w+) (\d+)u?$", HEADER, re.M)}
-SENSE = {name: (int(cell), int(mv), FAULTS.get(first) or int(first.rstrip("u")), int(last))
-         for name, cell, mv, first, last in re.findall(r'X\("([^"]+)", (\d), (\d+)u, (\w+), (\d+)u\)', HEADER)}
+BASE = {"f7_tick": FAULTS["F7_START_TICK"], "f10_tick": FAULTS["F10_START_TICK"]}
+SENSE = {name: (int(cell), int(mv), BASE[base] + int(first), BASE[base] + int(last))
+         for name, cell, mv, base, first, last
+         in re.findall(r'X\("([^"]+)", (\d), (\d+)u, (\w+), (\d+)u, (\d+)u\)', HEADER)}
 
 
-def test_the_validator_uses_the_schedule_of_faults_h() -> None:
-    assert check_bms.F4_START_US == FAULTS["F4_START_US"]
-    assert check_bms.F4_END_US == FAULTS["F4_END_US"]
-    assert check_bms.F5_AFTER_US == FAULTS["F5_AFTER_US"]
-    assert check_bms.F7_START_US == FAULTS["F7_START_TICK"] * check_bms.TICK_US
+def test_the_validator_uses_the_schedule_of_faults_h_for_seed_0() -> None:
+    fixed, problem = check_bms.run_stimulus({})
+    assert problem is None and len(SENSE) == 5
+    assert (fixed.f4_start_us, fixed.f4_end_us) == (FAULTS["F4_START_US"], FAULTS["F4_END_US"])
+    assert (fixed.f5_after_us, fixed.f8_after_us) == (FAULTS["F5_AFTER_US"], FAULTS["F8_AFTER_US"])
+    assert fixed.f9_after_us == FAULTS["F9_AFTER_US"]
+    assert (fixed.f7_tick, fixed.f10_tick) == (FAULTS["F7_START_TICK"], FAULTS["F10_START_TICK"])
 
 
 def test_no_trusted_source_repeats_a_fault_time() -> None:
@@ -48,7 +52,7 @@ def native(directory: Path, name: str) -> Path:
     subprocess.run([cc, "-std=gnu11", "-Wall", "-Wextra", "-Wno-unused-value", "-Wno-unused-variable",
                     f"-I{TOOLS}/host_twin/include", f"-I{TRUSTED}", f"-I{TRUSTED}/common", "-o", exe,
                     TRUSTED / f"tests/{name}.c", TRUSTED / "common/chain_frame.c",
-                    TRUSTED / "common/pack_model.c", "-lm"], check=True)
+                    TRUSTED / "common/pack_model.c", TRUSTED / "common/stimulus.c", "-lm"], check=True)
     return exe
 
 

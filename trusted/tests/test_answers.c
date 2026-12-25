@@ -68,7 +68,7 @@ static int read_all(uint32_t t)
 	uint8_t frame[CHAIN_MAX_FRAME];
 	size_t n;
 
-	if (!f5_done && t + 1000u > F5_AFTER_US) { /* n4, as in model.c */
+	if (!f5_done && t + 1000u > stimulus.f5_after_us) { /* n4, as in model.c */
 		f5_done = true;
 		rec[2] = (uint8_t)(F5_BAD_CELL_MV >> 8);
 		rec[3] = (uint8_t)F5_BAD_CELL_MV;
