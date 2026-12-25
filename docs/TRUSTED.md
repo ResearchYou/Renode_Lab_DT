@@ -46,7 +46,10 @@ Level 2 hooks the radio `ANS n=1|2` / `REL n=1|2` lines (`trusted/tools/cs_hook.
 obc machine is reset and its CPU halted, and one drawn bit of the counter word of one record copy
 (A at `0x60000040`, B at `0x60000060`) is flipped; on REL the CPU is released 300 ms later. Which
 copy is chosen at the cut by the generation words: the newer copy at one cut and the older at the
-other, the seed draws which comes first; equal words (also none written) make A the newer. The radio repeats the cut command 2.5 s after the cut and
+other, the seed draws which comes first; equal words (also none written) make A the newer. `Monitor.Parse` may print an error and go on, so
+the hook reads back the halt, the RAM word at `0x2001FFF0` (it marks the word before the reset; the
+fill must be there after it) and the flipped word; a wrong one gives an `ERROR` line, and
+`check_run.py` calls the run void. The radio repeats the cut command 2.5 s after the cut and
 sends the next one 3.2 s after it (R13 gives the computer 2 s from power); the cut 1 command goes at
 60.7 s +- 0.5 s, so that all of this is over before sun 2.
 

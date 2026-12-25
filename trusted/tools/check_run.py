@@ -6,7 +6,8 @@
 One line per requirement R1 to R10 (SPEC section 3): id, PASS or FAIL, the worst measured value, the
 limit and the time of the worst value (virtual ms). A requirement whose situation did not occur is a
 FAIL with that reason. Exit 0: all pass; 1: a requirement failed; 3: the run cannot be judged (a
-trusted node did not end, reports are missing, or the battery left the twin).
+trusted node did not end, reports are missing, the battery left the twin, or at level 2 a power cut
+did not happen).
 
 The judge keeps its own copy of the computer's mode, from what the trusted nodes know: the unit
 reports of bus.log and the accepted SET_MODE of radio.log. R7, R8, R9 and R10 compare the switch
@@ -192,6 +193,17 @@ class Run:
         """The commands a run of this length must contain."""
         return [c for c in self.commands
                 if (c["kind"] == "T" and c["time_ms"] < self.end_ms) or c["row"] == "mode_cmds"]
+
+
+def cut_problems(out: Path) -> list[str]:
+    """Level 2: both cuts must have happened, as far as the hook could read back (driver.log)."""
+    log = out / "driver.log"
+    lines = log.read_text(errors="replace").splitlines() if log.is_file() else []
+    problems = [f"driver.log: {x}" for x in lines if x.startswith("ERROR")]
+    held = [int(m[1]) for x in lines if (m := re.match(r"HOLD idx=(\d+) .* held=1$", x))]
+    if sorted(held) != [1, 2]:
+        problems.append(f"driver.log shows the cuts {sorted(held)} held, not [1, 2]")
+    return problems
 
 
 def valid_problems(run: Run) -> list[str]:
@@ -437,7 +449,8 @@ def judge(out: Path) -> tuple[list[str], dict[str, Result]]:
     results = {"R1": r1_period(run), "R2": r2_header(run), "R3": r3_content(run), "R4": r4_ack(run),
                "R5": r5, "R6": r6, "R7": r7_trip(run), "R8": r8_leave(run), "R9": r9_rate(run),
                "R10": r10_switches(run)}
-    return valid_problems(run), results
+    cuts = cut_problems(out) if run.plan["level"] == 2 else []
+    return cuts + valid_problems(run), results
 
 
 def main(argv: list[str]) -> int:
