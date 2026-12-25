@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 22:28
+Last update: 2026-12-25 22:46
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,31 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **22:46: w20 eth02 (Sonnet) done 22:46 after 22 minutes, reviewed and accepted: Ethernet and
+  TCP work between Zephyr nodes on Renode; roadmap row 7 is feasible as designed.** Report
+  `~/lab-reports/20261225/eth02.md`; `dev/eth-spike` 194e9cb..4e75ada (seven commits, only
+  `factory/spikes/eth-probe/`); eight runs.
+  - What it takes: a fixed-link PHY (`fixed-link.overlay`; the board's MDIO PHY never reports a
+    link on this model), `CONFIG_TEST_RANDOM_GENERATOR=y`, and a quantum no longer than the
+    500 us tick. No Zephyr or Renode file is changed.
+  - Read by me from `~/lab-runs/eth02/main`: five variants each end `DONE ok=1000 bad=0 lost=0`;
+    round trip 165 / 205 / 265 us at a 100 us quantum and 1555 / 1635 / 1715 us at 1 ms; the two
+    replays' client log, server log and 4010 captured frames are equal under `cmp`. With a
+    500 ms disconnection 24 requests are more than 100 ms late and none is lost.
+  - From the report, not rerun: 30 virtual s cost 35.5 s of wall and 689 MiB for two machines,
+    66.2 s and 726 MiB for three; replays equal across pods and builds (one node only); at a
+    1 ms quantum the first machine created runs its clock at half speed, at 2 ms a quarter.
+  - eth01's explanation was wrong (offset 0x38 is the interrupt status register, read once per
+    interrupt). Not examined: why the MDIO PHY gives no link, why eth01 was slow. Unknown:
+    recovery from a full receive ring (the model ignores the receive poll demand register), so
+    no grading under a broadcast flood before that is tested.
+  - My brief was wrong on one fact: the stopped first attempt had made one run (`eth02-src`,
+    19:57), and the new worker's run of the same id overwrote its `log.txt`. Nothing else of it
+    was lost (source listings only).
+  - Recorded: ROADMAP row 7, `factory/kit/RUNTIME.md` section 9. Next for row 7: a design spec
+    (brief to write), in the way CarpatSat got one.
+- **22:46: w31 cs05 dispatched 22:46** (uuid d92009fc-6aeb-40df-9440-521968933b25, CarpatSat orbit
+  at 150:1, limit 150 minutes, Sonnet). Slots: w30 qn15 (since 22:09), w31 cs05. No brief waits.
 - **22:28: w19 cs04 (Sonnet) done 22:22 after 42 minutes, reviewed and accepted: CarpatSat has
   its level 2 reference, judge for R11 to R15 and trusted nodes that build once.** Report
   `~/lab-reports/20261225/cs04.md`; `carpatsat/scenario` fef5593..d5d438e (twelve commits).
