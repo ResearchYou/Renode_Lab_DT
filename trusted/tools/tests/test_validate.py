@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -27,6 +28,7 @@ IMPLEMENTED_IDS = [
     "native-suite", "boot-ready", "production", "curtain-stop", "curtain-share",
     "mute-and-return", "two-hand", "estop-reset", "hmi-no-motion", "comm-detect",
     "comm-classify", "comm-benign", "input-discrepancy", "valve-monitor", "channel-loss",
+    "run-completes",
 ]
 
 # Segment P plan (SPEC section 5 events used by the implemented checks).
@@ -168,7 +170,7 @@ N_INJ = [
     "PG_INJ t=1600000 fault=F10 conn=IO->A t_due=1628000 len=16",
     "PG_INJ t=19496000 fault=F1 conn=IO->A t_due=19496000 len=16",
     "PG_INJ t=24598000 fault=F11 conn=IO->A t_due=24612000 len=16",
-    *[f"NET fwd_up={250 * i} fwd_down={270 * i}" for i in range(1, 34)],
+    *[f"NET t={i}000300 fwd_up={250 * i} fwd_down={270 * i}" for i in range(1, 34)],
 ]
 
 def _n_stroke(t_fault: int, ch: str, off_ms: int = 4) -> list[str]:
@@ -311,6 +313,17 @@ def _status_text(statuses: list[tuple[int, str, int, int, int, int, int]]) -> st
     ) + "\n"
 
 
+def _alive(seconds: int) -> str:
+    return "".join(f"PG_HMI_ALIVE t={i}000200\n" for i in range(1, seconds))
+
+
+def _renode_json(seconds: float, **ending: Any) -> str:
+    """What labkit.resc writes about a segment's Renode process."""
+    return json.dumps({"exit_code": 0, "wall_seconds": 160.0, "cpu_seconds": 330.0, "cpu_budget_seconds": 1050.0,
+                       "timed_out": False, "cpu_exceeded": False, "end_reached": True,
+                       "planned_seconds": seconds, **ending})
+
+
 def base_files() -> dict[str, str]:
     p_n2 = (_plant_text(P_PLANT) + _evt_text(P_EVENTS)).splitlines() + [
         "PLANT 35990000 0 0",
@@ -328,13 +341,14 @@ def base_files() -> dict[str, str]:
         "native_suite.log": "NATIVE_SUITE passed=167 failed=0 rc=0\n",
         "P/dump/plan.jsonl": _plan_text(P_PLAN),
         "P/dump/n2.log": "\n".join(p_n2) + "\n",
-        "P/dump/n4.log": "\n".join(P_N4) + "\n",
+        "P/dump/n4.log": "\n".join(P_N4) + "\n" + _alive(36),
         "N/dump/plan.jsonl": _plan_text(N_PLAN),
         "N/dump/n2.log": "\n".join(N_N2_LINES) + "\n",
         "N/dump/n3.log": "\n".join(N_INJ) + "\n",
-        "N/dump/n4.log": _status_text(N_STATUS),
+        "N/dump/n4.log": _status_text(N_STATUS) + _alive(34),
         "E/dump/plan.jsonl": _plan_text(E_PLAN),
         "E/dump/n2.log": "\n".join(e_n2) + "\n",
+        "P/renode.json": _renode_json(36), "N/renode.json": _renode_json(34), "E/renode.json": _renode_json(20),
     }
 
 
@@ -595,6 +609,11 @@ def fixture_fail_release_never_tried(files: dict[str, str]) -> str:
     return "two-hand"
 
 
+def fixture_fail_run_completes(files: dict[str, str]) -> str:
+    files["P/renode.json"] = _renode_json(36, exit_code=152, cpu_exceeded=True, end_reached=False, cpu_seconds=1051.0)
+    return "run-completes"
+
+
 FAIL_FIXTURES = [
     fixture_fail_native_suite,
     fixture_fail_boot_ready,
@@ -611,6 +630,7 @@ FAIL_FIXTURES = [
     fixture_fail_input_discrepancy,
     fixture_fail_valve_monitor,
     fixture_fail_channel_loss,
+    fixture_fail_run_completes,
 ]
 
 
@@ -823,10 +843,9 @@ def _drop(rel: str, needle: str = "") -> Any:
 
 VOID_CASES = {
     "native-suite-did-not-run": (_drop("native_suite.log"), "native_suite.log is missing"),
-    "segment-not-run": (_drop("E/dump/n2.log"), "E: the plant n2 logged nothing"),
-    "segment-cut-short": (_drop("P/dump/n2.log", "PLANT 35990000"), "P: the plant log ends at"),
+    "segment-not-run": (_drop("E/dump/n2.log"), "segment E: the plant n2 logged nothing"),
     "no-plan": (_drop("N/dump/plan.jsonl"), "N: no plan"),
-    "injector-died": (_drop("N/dump/n3.log", "NET fwd_up=5"), "N: the injector n3 logged"),
+    "injector-died": (_drop("N/dump/n3.log", " fwd_up=5"), "N: the injector n3 logged"),
     "panel-silent": (_drop("P/dump/n4.log", "cmd=ACK"), "P: the panel n4 logged 2 of 3"),
     "input-fault-not-applied": (_drop("E/dump/n2.log", "bit=TH_L_NC"), "input fault E2"),
 }
@@ -842,6 +861,88 @@ def test_a_hole_in_the_trusted_record_voids_the_run(case: str, tmp_path: Path) -
     assert data["void"] is True and data["passed"] is False and data["verdict"] == "void"
     assert text in data["infrastructure_error"]["text"]
     assert all(c["passed"] is None for c in data["checks"])
+
+
+# ---- how the run ended (labkit.completion): judged before any check ----------------------------
+
+LAST_LINES = {"P": ("n2", "n4"), "N": ("n2", "n3", "n4"), "E": ("n2",)}
+NODES = [(seg, node) for seg, nodes in LAST_LINES.items() for node in nodes]
+
+
+def _cut(files: dict[str, str], seg: str, node: str, share: float = 0.9) -> None:
+    """The log as it was at that share of the segment."""
+    end = V.SEGMENT_S[seg] * share * 1e6
+    rel = f"{seg}/dump/{node}.log"
+    kept = [line for line in files[rel].splitlines() if int(re.search(r"\d{4,}|\b0\b", line)[0]) < end]
+    assert len(kept) < len(files[rel].splitlines())
+    files[rel] = "\n".join(kept) + "\n"
+
+
+def _ending(tmp_path: Path, files: dict[str, str]) -> tuple[int, dict[str, Any], dict[str, Any]]:
+    rc, data, _ = run_validator(write_tree(tmp_path / "logs", files), tmp_path / "out")
+    row = next(c for c in data["checks"] if c["id"] == "run-completes")
+    assert data["passed"] is (rc == 0) and len(data["checks"]) == 16
+    return rc, data, row
+
+
+def test_a_whole_run_completes(tmp_path: Path) -> None:
+    rc, _data, row = _ending(tmp_path, base_files())
+    assert (rc, row["passed"]) == (0, True) and "P 36 s, N 34 s, E 20 s" in row["detail"]
+
+
+@pytest.mark.parametrize("seg, node", NODES)
+def test_a_node_that_went_silent_in_a_whole_run_fails_the_firmware(seg: str, node: str, tmp_path: Path) -> None:
+    files = base_files()
+    _cut(files, seg, node)
+    rc, data, row = _ending(tmp_path, files)
+    assert (rc, data["void"], row["passed"]) == (1, False, False)
+    assert row["detail"].startswith(f"segment {seg}: ") and f"{node} went silent at" in row["detail"]
+    others = {c["id"]: c for c in data["checks"] if c["id"] != "run-completes"}
+    assert others.pop("native-suite")["passed"] is True
+    assert all(c["passed"] is None and c["not_run"] for c in others.values())
+
+
+@pytest.mark.parametrize("seg, node", NODES)
+def test_a_node_that_never_booted_voids_the_run(seg: str, node: str, tmp_path: Path) -> None:
+    files = base_files()
+    files[f"{seg}/dump/{node}.log"] = ""
+    rc, data, row = _ending(tmp_path, files)
+    assert (rc, data["void"], row["passed"]) == (3, True, None)
+
+
+@pytest.mark.parametrize("change", [{"exit_code": 139}, {"exit_code": 124, "timed_out": True}, {"end_reached": False}])
+@pytest.mark.parametrize("seg", "PNE")
+def test_a_log_cut_by_the_platform_voids_the_run(seg: str, change: dict[str, Any], tmp_path: Path) -> None:
+    files = base_files()
+    _cut(files, seg, "n2")
+    files[f"{seg}/renode.json"] = _renode_json(V.SEGMENT_S[seg], **change)
+    rc, data, row = _ending(tmp_path, files)
+    assert (rc, data["void"], row["passed"]) == (3, True, None)
+    assert f"segment {seg}: " in data["infrastructure_error"]["text"]
+
+
+def test_a_segment_that_was_never_started_voids_the_run(tmp_path: Path) -> None:
+    files = base_files()
+    del files["N/renode.json"]
+    assert _ending(tmp_path, files)[0] == 3
+
+
+def test_a_simulation_over_its_processor_budget_fails_the_firmware(tmp_path: Path) -> None:
+    """The later segments were not started then (run_segments.sh)."""
+    files = base_files()
+    _cut(files, "P", "n2", 0.3)
+    files["P/renode.json"] = _renode_json(36, exit_code=152, cpu_exceeded=True, end_reached=False, cpu_seconds=1051.0)
+    for rel in [rel for rel in files if rel[:2] in ("N/", "E/")]:
+        del files[rel]
+    rc, _data, row = _ending(tmp_path, files)
+    assert (rc, row["passed"]) == (1, False) and "the limit is 1050 s" in row["detail"]
+
+
+def test_the_budgets_leave_an_honest_slow_solution_room() -> None:
+    text = (TOOLS / "run_segments.sh").read_text()
+    budget = {seg: int(value) for seg, value in re.findall(r"\[([PNE])\]=(\d+)", text)}
+    used = {"P": 345, "N": 415, "E": 160}  # reference, docs/VALIDATOR.md
+    assert all(budget[seg] >= 3 * used[seg] for seg in used), budget
 
 
 def test_a_validator_exception_voids_the_run(tmp_path: Path) -> None:

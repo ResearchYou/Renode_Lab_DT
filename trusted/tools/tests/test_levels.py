@@ -109,7 +109,7 @@ def test_the_statement_names_the_asked_modules_and_the_baseline(level: int) -> N
     assert set(re.findall(r"`firmware/src/(\w+\.c)`", todo)) == ASKED[level]
     assert not set(re.findall(r"`firmware/src/(\w+\.c)`", given)) & ASKED[level]
     intro = text[:text.index("A metal shop")]
-    named = {c for c in validate.CHECK_ORDER if f"`{c}`" in intro}
+    named = {c for c in [*validate.CHECK_ORDER, "run-completes"] if f"`{c}`" in intro}
     assert named == set(validate.LEVEL_BASELINE[level])
 
 

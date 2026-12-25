@@ -6,14 +6,15 @@ logs (`n2.log` plant, `n3.log` network in N, `n4.log` HMI in P and N, `n0.log`/`
 In a graded run `trusted/tools/participant.py` ran before it, built the channel firmware and the
 host suite as another user (docs/INSTRUCTOR.md, "The order of a run") and left
 `$PG_WORK/native_suite.log` (`NATIVE_SUITE passed=<n> failed=<n> rc=<n>`). The validator reads
-that tree, computes all 15 SPEC section 7 checks, and writes labkit `results.json` +
+that tree, asks first how the run ended (`run-completes`, below), computes the 15 SPEC section 7
+checks, and writes labkit `results.json` +
 `report.html`:
 
 ```bash
 python3 trusted/tools/validate.py /tmp/pg --output /workspace/output
 ```
 
-Exit code is 0 only when every required check passed, 1 when a check failed and 3 when the run is void (a trusted log is missing or cut short, or the validator itself failed: `platform_problems()`); each check is also printed as
+Exit code is 0 only when every required check passed, 1 when a check failed and 3 when the run is void (Renode or a trusted node failed, or the validator itself did); each check is also printed as
 `validate: <id> PASS|FAIL <detail>` and labkit's `LAB_RESULT` line. The validator imports
 `check_inject.py`, `check_hmi.py`, `check_operator.py` and `check_plant.py` as modules and uses
 labkit from `/opt/labkit`.
@@ -117,6 +118,30 @@ value in its detail:
 - `input-discrepancy`: D1/D2 drawn discrepancy pulses and the R1 reset-edge condition.
 - `channel-loss`: C1/F11 no-conflict probe and a 45 ms bound on the other channel's off time
   after an INPUT-side F conflict (reference up to 34 ms).
+
+## How a run ends
+
+A log that stops early contains nothing bad, so no check is computed before the ending is judged.
+`run_segments.sh` starts each segment through `labkit.resc run`, which writes `<segment>/renode.json`;
+`validate.py` gives it to `labkit.completion.judge()` for P, then N, then E, and the first segment that
+did not end decides.
+
+| What happened | Result |
+|---|---|
+| Renode crashed, hit the wall clock, or did not reach the script's end marker | void, exit 3 |
+| a trusted node logged nothing, or the segment was never started | void, exit 3 |
+| the segment used up its processor budget | `run-completes` fails, the other checks are not run |
+| Renode reached the end, but a node that had started went silent before it | the same |
+
+The nodes' own clocks: n2 `PLANT <us>` every 10 ms, to within 0.1 s of the end; n3 `NET t=<us>` and n4
+`PG_HMI_ALIVE t=<us>` every second, to within 1.5 s. `platform_problems()` stays as a second line: a
+planned input fault or panel command that a trusted node did not log voids the run.
+
+**Budget.** The whole run of the ps10 and ps11 references used 683 to 868 processor seconds on two or four
+processors, 930 on one busy processor. Divided by the segments' wall time that is at most 345 s for P,
+365 s for N and 160 s for E; N is 34 s now instead of 30 s, so 415 s. The budget is three times that: 1050,
+1250 and 480 s. It is derived from the wall times, not measured per segment; the run log now prints
+each segment's processor time. The untouched starters used no more than the references (881 s at most).
 
 ## Known limits
 

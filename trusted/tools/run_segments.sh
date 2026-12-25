@@ -11,7 +11,10 @@
 # CH_DIR=<app dir> (ps-03e): build that Zephyr app instead of fake_ch and run its ELF as n0 and
 # n1 (channel A and B), every segment as above; without CH_DIR the run is unchanged.
 # Each segment's work dir is $PG_WORK/<seg> (default /tmp/pg/<seg>), its logs $PG_WORK/<seg>/dump.
-# Prints per-segment wall time and peak memory (from /usr/bin/time -v), the total wall time,
+# Renode runs under labkit.resc: a processor budget per segment (CPU_BUDGET below) and a wall clock
+# limit; $PG_WORK/<seg>/renode.json says how it ended and validate.py judges that first
+# (labkit.completion). With --serial a segment that did not end is the last one.
+# Prints per-segment wall and processor time, the total wall time,
 # "inject: PASS|FAIL" for N, "hmi: PASS|FAIL" for P, "operator P/E: PASS|FAIL" (check_operator.py),
 # "x1: PASS|FAIL" for E and "strokes_P=<n>"; exit 0 only if all checks pass.
 set -euo pipefail
@@ -116,6 +119,10 @@ python3 "$TOOLS/gen_resc_hmi.py" --plant "$PLANT_ELF" --fake "$FAKE_ELF" --hmi "
     --seed "$SEED" --out-dir "$WORK/E/dump" --no-hmi --seconds 20 >/dev/null
 
 
+# Processor seconds per segment, three times the reference's largest use (docs/VALIDATOR.md, "How a
+# run ends"). Processor time does not grow on a busy node, so exceeding it is the firmware's doing.
+declare -A CPU_BUDGET=([P]=1050 [N]=1250 [E]=480)
+
 run_segment() {
     local seg="$1"
     case "$seg" in
@@ -125,9 +132,9 @@ run_segment() {
     esac
     local t0 t1 rc=0
     t0=$(date +%s%N)
-    timeout 1200 /usr/bin/time -v renode --disable-xwt --console --plain \
-        --pid-file "$WORK/$seg/renode.pid" "$resc" \
-        >"$WORK/$seg/renode.out" 2>"$WORK/$seg/renode.err" || rc=$?
+    PYTHONPATH="/opt/labkit${PYTHONPATH:+:$PYTHONPATH}" python3 -P -m labkit.resc run --plain \
+        --cpu-budget "${CPU_BUDGET[$seg]}" --timeout "$((2 * CPU_BUDGET[$seg]))" \
+        --out "$WORK/$seg/renode.json" "$resc" "$WORK/$seg/renode.out" || rc=$?
     t1=$(date +%s%N)
     echo $(( (t1 - t0) / 1000000 )) >"$WORK/$seg/wall_ms"
     return "$rc"
@@ -139,7 +146,7 @@ if [ "$SERIAL" -eq 1 ]; then
     for seg in P N E; do
         if ! run_segment "$seg"; then
             echo "segment $seg: renode failed, last output:" >&2
-            tail -n 20 "$WORK/$seg/renode.err" >&2
+            tail -n 20 "$WORK/$seg/renode.out" >&2
             exit 1
         fi
     done
@@ -153,7 +160,7 @@ else
         if ! wait "${PIDS[$i]}"; then
             seg=$(echo "P N E" | cut -d' ' -f$((i + 1)))
             echo "segment $seg: renode failed, last output:" >&2
-            tail -n 20 "$WORK/$seg/renode.err" >&2
+            tail -n 20 "$WORK/$seg/renode.out" >&2
             failed=1
         fi
     done
@@ -163,8 +170,8 @@ END_NS=$(date +%s%N)
 
 for seg in P N E; do
     wall="$(cat "$WORK/$seg/wall_ms") ms"
-    mem=$(sed -n 's/^[[:space:]]*Maximum resident set size (kbytes): //p' "$WORK/$seg/renode.err" | head -1)
-    echo "segment $seg: wall=$wall peak_kib=$mem"
+    cpu=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["cpu_seconds"])' "$WORK/$seg/renode.json")
+    echo "segment $seg: wall=$wall cpu=$cpu s of ${CPU_BUDGET[$seg]} s"
 done
 echo "total wall: $(( (END_NS - START_NS) / 1000000 )) ms"
 

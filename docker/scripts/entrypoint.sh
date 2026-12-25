@@ -8,7 +8,7 @@
 #    No participant process ran while the seed existed.
 # 3. validate.py judges the trusted logs and writes results.json and report.html.
 #
-# Exit codes: 0 all 15 checks pass, 1 a check fails, 3 void (the platform failed), 2 bad PG_LEVEL.
+# Exit codes: 0 all 16 checks pass, 1 a check fails, 3 void (the platform failed), 2 bad PG_LEVEL.
 set -uo pipefail
 cd /
 
@@ -59,7 +59,7 @@ PG_PARTICIPANT="$PART" PG_WORK="$WORK" WEST_PYTHON="$WEST_BIN" \
 seg_rc=$?
 cat "$RUN_LOG"
 if [ "$seg_rc" -ne 0 ]; then
-    echo "run_segments exited $seg_rc; validate.py decides whether its logs can be judged" >&2
+    echo "run_segments exited $seg_rc; validate.py first judges how the segments ended (run-completes)" >&2
 fi
 
 python3 -P "$TRUSTED/tools/validate.py" "$WORK" -o "$OUT"

@@ -27,11 +27,11 @@
 <!-- end -->
 <!-- level 1 -->
 >
-> All 15 checks are graded. The untouched starter already passes `boot-ready`, `hmi-no-motion` and `comm-classify`; they must still pass at the end.
+> All 16 checks are graded. The untouched starter already passes `boot-ready`, `hmi-no-motion`, `comm-classify` and `run-completes`; they must still pass at the end.
 <!-- end -->
 <!-- level 2,3,4 -->
 >
-> All 15 checks are graded. The untouched starter passes only `hmi-no-motion`, because its press never moves; it must still pass at the end.
+> All 16 checks are graded. The untouched starter passes only `hmi-no-motion`, because its press never moves, and `run-completes`; both must still pass at the end.
 <!-- end -->
 
 A metal shop bought a used 60-tonne hydraulic press. Its safety controller died, and the shop needs a replacement before Monday. The press has a light curtain in front of the tool, a two-hand control desk, an emergency stop, two down-stroke valves in series with position switches, and a remote IO block. The IO block talks to the controller over the shop's ordinary serial network, which is shared with the operator panel. That network is not trusted: treat it as a black channel and protect every telegram yourself.
@@ -549,14 +549,14 @@ E1, E2 and E3 come in a drawn order. After each one the operator repairs the con
 
 After a network fault the operator resets and the next two-hand start returns the ram to TDC before closing again.
 
-## The fifteen checks
+## The sixteen checks
 
-A check that says "no stop" or "no stroke" counts only when the event really happened: if your firmware never moved the ram when the event was planned, the check fails with "not shown". All fifteen checks must pass for the run to exit 0. The weights add up to 100. Each check is printed as `validate: <id> PASS|FAIL <detail>`; a typical failure detail is shown in the last column.
+A check that says "no stop" or "no stroke" counts only when the event really happened: if your firmware never moved the ram when the event was planned, the check fails with "not shown". All sixteen checks must pass for the run to exit 0. The weights add up to 100. Each check is printed as `validate: <id> PASS|FAIL <detail>`; a typical failure detail is shown in the last column.
 
 | Check id | Weight | Pass condition | Typical failure detail |
 |---|---:|---|---|
 | `native-suite` | 10 | The graded hidden native host suite compiles against your module sources with its own copies of the nine headers, runs, exits 0 with `failed=0` and `passed>0`. | `native suite at 0.000 s: passed=12 failed=13 rc=1` |
-| `boot-ready` | 2 | In P and N, both channels report state IDLE (1) within 2.0 s of power-on. | `P: channel A not IDLE within 2.0 s of 0.000 s (first status state=0 at 0.120 s)` |
+| `boot-ready` | 1 | In P and N, both channels report state IDLE (1) within 2.0 s of power-on. | `P: channel A not IDLE within 2.0 s of 0.000 s (first status state=0 at 0.120 s)` |
 | `production` | 6 | Segment P has at least 3 `stroke_done` events; no mid-travel stop outside a planned cause in any segment; the ram reaches BDC (400 mm, `BDC` on) in a full cycle and the measured dwell at BDC from the plant's truth to the up-stroke is 200 ms ± 48 ms (12 scan periods: 4 ms scan, 8 ms telegram slots, valve dead time, 10 ms plant log grid). A firmware that leaves MUTED before BDC stops short of BDC and fails. | `P: the ram never reached BDC (p=400 mm, v=0) in a full cycle` or `P: dwell at BDC from 3.862 s to up-stroke was 100.0 ms (want 200 ms +/- 48 ms = 12 scan periods)` |
 | `curtain-stop` | 12 | O2: the ram is at rest before the hand arrives at break + 125 ms; reports stop position, stop distance and margin. | `O2 break at 7.531 s: ram not at rest before the hand arrives at 7.656 s (v=250.0 mm/s at hand)` |
 | `curtain-share` | 6 | O2: each channel's controller share is under 20 ms. | `O2 break at 7.531 s: channel A controller share 24.0 ms >= 20 ms (INPUT OSSD off at 7.550 s, valve_cmd down=0 at 7.574 s)` |
@@ -570,6 +570,7 @@ A check that says "no stop" or "no stroke" counts only when the event really hap
 | `input-discrepancy` | 6 | E1-E3: the reaction in the table above; the start before the reset moves nothing; the press moves again after the reset. D1 latches no fault; D2 latches the OSSD fault, it is still there after the reset pulse, and the start after that pulse moves nothing. | `E1 at 4.100 s: down commanded at 4.900 s, before the reset edge at 5.350 s (no lockout; two-hand start without reset at 4.890 s)` or `D1 at 33.400 s (43 ms drawn, inside 50 ms): input fault latched` |
 | `valve-monitor` | 5 | V1: B's OUTPUT carries `LAMP_LOCKOUT` within 54 ms of its valve command going off; B reports STATUS state 7 within 400 ms; B's `LAMP_LOCKOUT` was off before the fault; no further down command on A or B. | `V1 at 26.000 s: channel B did not report LOCKOUT (LAMP_LOCKOUT in its OUTPUT) within 54 ms of 26.001 s (stuck switch at 26.000 s)` |
 | `channel-loss` | 5 | X1: A's valve is off within 45 ms of B's halt, in a closing stroke. C1 causes no cross-monitor fault. When a network fault switches one channel's valve off, the other channel's valve is off within 45 ms. | `X1 at 13.000 s: channel A still commanded down at 13.050 s (+50.0 ms > 45 ms)` or `C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): channel A reported state=8 faults=32` |
+| `run-completes` | 1 | The simulation reaches the end of all three segments. Each segment has a limit on the processor time the simulation may use: P 1050 s, N 1250 s, E 480 s, about three times what a finished solution needs. When this check fails, the run ends there and the other checks are "not run". | `segment P: the simulation was stopped at about 11.2 s of 36 s: with this firmware it used 1050 s of processor time, the limit is 1050 s. Firmware that never sleeps makes a simulation this slow.` |
 
 <!-- level 1 -->
 At this level `native-suite` compiles and tests your three modules only.
@@ -579,7 +580,7 @@ At this level `native-suite` compiles and tests your three modules only.
 At this level `native-suite` compiles and tests all eight modules.
 
 <!-- end -->
-A run that the lab itself could not record or judge (a missing log of a trusted node, an error in the validator) is reported as **void**, with exit code 3. It is neither a pass nor a fail: run again, and tell your instructor if it repeats.
+A run that the lab itself could not record or judge (Renode crashed, a trusted node did not start, an error in the validator) is reported as **void**, with exit code 3. It is neither a pass nor a fail: run again, and tell your instructor if it repeats.
 
 The validator also reports reaction times, ram stop positions and strokes per minute as extra numbers with no weight.
 

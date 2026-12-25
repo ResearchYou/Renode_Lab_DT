@@ -41,7 +41,7 @@ LABKIT = Path("/opt/labkit")
 SDKS = [Path(p) for p in ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")]
 
 CHECKS = [{"id": i, "title": validate.CHECKS[i][2], "group": validate.CHECKS[i][0],
-           "weight": validate.CHECKS[i][1], "required": True} for i in validate.CHECK_ORDER]
+           "weight": validate.CHECKS[i][1], "required": True} for i in validate.CHECK_ORDER] + [validate.RUN_COMPLETES]
 
 
 def make_sandbox(out: Path) -> Sandbox:
