@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Generate the per-run plan.h headers, the Renode script and the power-cut hook of CarpatSat.
+"""Generate the per-run plan pages, the Renode script and the power-cut hook of CarpatSat.
 
     gen_resc.py --seed 1 --level 1 --out OUT --headers-only
     gen_resc.py --seed 1 --level 1 --out OUT --obc-elf OBC.elf [--bus-elf B.elf] [--radio-elf R.elf]
 
-The plan.h headers (bus, radio and smoke OBC) are compiled into each Zephyr application; the seed
-is never read by a node at run time.  The full form writes OUT/run.resc with three STM32F4 kit
+The bus and the radio read their plan from a binary page that the script loads into their MRAM bank
+before the first instruction, so their ELFs are the same for every seed; only the scripted smoke OBC
+compiles a plan.h.  The full form writes OUT/run.resc with three STM32F4 kit
 machines on one LabSTMCAN hub (the reset macro and hook of the cs01 spike), the MRAM configuration
 page (key, last counter, last sequence count) on the obc machine before its first boot, the two
 power cuts on level 2 anchored to the radio's ANS/REL lines, and OUT/cs_hook.py.  Logs land in
@@ -22,8 +23,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MODEL_DIR = ROOT / "trusted" / "model"
-if str(MODEL_DIR) not in sys.path:
-    sys.path.insert(0, str(MODEL_DIR))
+for _d in (MODEL_DIR, HERE):
+    if str(_d) not in sys.path:
+        sys.path.insert(0, str(_d))
 
 try:
     from labkit.resc import Resc, ram_fill
@@ -33,99 +35,17 @@ except ImportError:  # local host run of the generator without the hub on PYTHON
             sys.path.append(_p)
     from labkit.resc import Resc, ram_fill
 
+import plan_page  # noqa: E402
 from cs_plan import MRAM, MRAM_CFG_MAGIC, Plan, draw  # noqa: E402
 
 QUANTUM_S = 0.0001
 SYSTICK_HZ = 168_000_000
 CAN1_MCR = 0x40006400
 EXTRA_S = 0.3
-TRIGGER_NAMES = {
-    "": "CS_TRIG_TIME",
-    "soc_545": "CS_TRIG_SOC545",
-    "soc_550": "CS_TRIG_SOC550",
-    "after_refuse": "CS_TRIG_AFTER_REFUSE",
-    "cut1_replay": "CS_TRIG_CUT1_REPLAY",
-    "cut1_next": "CS_TRIG_CUT1_NEXT",
-    "cut2_replay": "CS_TRIG_CUT2_REPLAY",
-    "cut2_next": "CS_TRIG_CUT2_NEXT",
-}
-
-
-def _event_time(plan: Plan, name: str) -> int:
-    for e in plan.events:
-        if e.name == name:
-            return e.t_ms
-    raise KeyError(f"event {name!r} missing from plan")
 
 
 def write_headers(plan: Plan, out_dir: Path) -> None:
-    """Write plan.h for bus, radio and the smoke OBC under out_dir/plan/<node>/plan.h."""
-    pdir = out_dir / "plan"
-
-    # --- bus ------------------------------------------------------------------------------
-    decay_num = int(round((2.0 ** (-0.1 / plan.half_life)) * 1_000_000_000))
-    bias_mp = int(round(plan.bias * 1000))
-    bus = f"""#ifndef CS_PLAN_BUS_H
-#define CS_PLAN_BUS_H
-#include <stdint.h>
-#define CS_SEED {plan.seed}u
-#define CS_LEVEL {plan.level}u
-#define CS_END_MS {plan.end_ms}u
-#define CS_P_SUN_UW {int(round(plan.p_sun * 1_000_000))}u
-#define CS_CAP_MWH {int(round(plan.cap * 1000))}u
-#define CS_LOAD_1E4 {int(round(plan.load * 10000))}u
-#define CS_BIAS_MP ({bias_mp})
-#define CS_SOC0_MP {int(round(plan.soc0 * 1000))}
-#define CS_T0_MS {plan.t0_ms}u
-#define CS_RATE0_X100 {int(round(plan.rate0 * 100))}u
-#define CS_DECAY_NUM {decay_num}ULL
-#define CS_DECAY_DEN 1000000000ULL
-#define CS_PHASE_EPS_MS {plan.phases['eps_ms']}u
-#define CS_PHASE_ORBIT_MS {plan.phases['orbit_ms']}u
-#define CS_PHASE_ADCS_MS {plan.phases['adcs_ms']}u
-#define CS_RATE2_MS {_event_time(plan, 'rate_script_2')}u
-#define CS_ADCS_GAP_MS {_event_time(plan, 'adcs_gap')}u
-#endif
-"""
-    # --- radio ----------------------------------------------------------------------------
-    cmds = []
-    for c in plan.commands:
-        data = ", ".join(f"0x{int(c.data[i:i + 2], 16):02x}" for i in range(0, len(c.data), 2))
-        trig = TRIGGER_NAMES[c.trigger]
-        cmds.append(
-            f"  {{{trig}, {c.time_ms}u, {c.expect}u, {c.cut}u, {c.counter}u, {c.opcode}u, "
-            f"{c.arg}u, {{{data}}}}}")
-    radio = f"""#ifndef CS_PLAN_RADIO_H
-#define CS_PLAN_RADIO_H
-#include <stdint.h>
-#define CS_SEED {plan.seed}u
-#define CS_LEVEL {plan.level}u
-#define CS_END_MS {plan.end_ms}u
-#define CS_TRIG_TIME 0u
-#define CS_TRIG_SOC545 1u
-#define CS_TRIG_SOC550 2u
-#define CS_TRIG_AFTER_REFUSE 3u
-#define CS_TRIG_CUT1_REPLAY 4u
-#define CS_TRIG_CUT1_NEXT 5u
-#define CS_TRIG_CUT2_REPLAY 6u
-#define CS_TRIG_CUT2_NEXT 7u
-#define CS_CMD_COUNT {len(plan.commands)}u
-struct cs_plan_cmd {{
-\tuint8_t trigger;
-\tuint32_t time_ms;
-\tuint8_t expect;
-\tuint8_t cut;
-\tuint32_t counter;
-\tuint8_t opcode;
-\tuint8_t arg;
-\tuint8_t data[20];
-}};
-static const struct cs_plan_cmd cs_cmds[CS_CMD_COUNT] = {{
-{",".join(chr(10) + c for c in cmds).lstrip()}
-}};
-#endif
-"""
-    # --- smoke OBC ------------------------------------------------------------------------
+    """Write plan.h of the scripted smoke OBC under out_dir/plan/obc."""
     frames = []
     for f in plan.smoke_frames:
         frames.append(f"  {{{f['t_ms']}u, {f['bits']}u}}")
@@ -145,10 +65,18 @@ static const struct cs_smoke_frame cs_smoke[CS_SMOKE_COUNT] = {{
 }};
 #endif
 """
-    for node, text in (("bus", bus), ("radio", radio), ("obc", smoke)):
-        d = pdir / node
-        d.mkdir(parents=True, exist_ok=True)
-        (d / "plan.h").write_text(text, encoding="utf-8")
+    d = out_dir / "plan" / "obc"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "plan.h").write_text(smoke, encoding="utf-8")
+
+
+def write_pages(plan: Plan, out_dir: Path) -> dict[str, Path]:
+    """The binary plan pages of the trusted nodes (trusted/node/include/plan_page.h)."""
+    paths = {}
+    for node, page in (("bus", plan_page.bus_page), ("radio", plan_page.radio_page)):
+        paths[node] = out_dir / f"plan_{node}.bin"
+        paths[node].write_bytes(page(plan))
+    return paths
 
 
 def config_word_lines(plan: Plan) -> list[str]:
@@ -210,7 +138,7 @@ def hook_config(out_dir: Path, plan: Plan) -> str:
 
 
 def build_script(plan: Plan, bus_elf: Path, radio_elf: Path, obc_elf: Path, out_dir: Path,
-                 board: Path, model: Path) -> str:
+                 board: Path, model: Path, pages: dict[str, Path]) -> str:
     script = Resc()
     script.comment(f"CarpatSat seed {plan.seed} level {plan.level}, {plan.end_ms / 1000.0:g} virtual s")
     script.include(str(model))
@@ -223,6 +151,8 @@ def build_script(plan: Plan, bus_elf: Path, radio_elf: Path, obc_elf: Path, out_
         if name == "obc":
             for line in config_word_lines(plan):
                 script.raw(line)
+        else:                               # the plan of this run, before the first instruction
+            script.raw(f"sysbus LoadBinary @{pages[name]} 0x{plan_page.ADDRESS:08X}")
         script.uart_file("usart2", str(out_dir / f"{name}.log"))
     script.serial_execution()
     script.can_hub("hub", [("bus", "can1"), ("radio", "can1"), ("obc", "can1")])
@@ -258,7 +188,8 @@ def generate(seed: int, level: int, out_dir: Path, obc_elf: Path, bus_elf: Path,
     board, model = prepare_platform(out_dir, model_src)
     resc = out_dir / "run.resc"
     resc.write_text(build_script(plan, bus_elf.resolve(), radio_elf.resolve(), obc_elf.resolve(),
-                                 out_dir.resolve(), board, model), encoding="utf-8")
+                                 out_dir.resolve(), board, model, write_pages(plan, out_dir.resolve())),
+                    encoding="utf-8")
     shutil.copyfile(HERE / "cs_hook.py", out_dir / "cs_hook.py")
     (out_dir / "cs_hook_cfg.py").write_text(hook_config(out_dir, plan), encoding="utf-8")
     (out_dir / "driver.log").write_text("", encoding="utf-8")
@@ -266,7 +197,7 @@ def generate(seed: int, level: int, out_dir: Path, obc_elf: Path, bus_elf: Path,
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="CarpatSat scenario generator (plan.h headers and .resc).")
+    ap = argparse.ArgumentParser(description="CarpatSat scenario generator (plan pages and .resc).")
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--level", type=int, choices=(1, 2), default=1)
     ap.add_argument("--out", type=Path, required=True)
@@ -274,13 +205,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--bus-elf", type=Path)
     ap.add_argument("--radio-elf", type=Path)
     ap.add_argument("--headers-only", action="store_true",
-                    help="only write plan.h headers, plan.json and meta.json (no ELFs needed)")
+                    help="only write the pages, the smoke plan.h, plan.json and meta.json (no ELFs needed)")
     args = ap.parse_args(argv)
     out = args.out.resolve()
     if args.headers_only:
         plan = draw(args.seed, args.level)
         out.mkdir(parents=True, exist_ok=True)
         write_headers(plan, out)
+        write_pages(plan, out)
         write_meta(plan, out)
         print(out)
         return 0

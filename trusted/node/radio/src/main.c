@@ -1,7 +1,8 @@
 /* CarpatSat trusted radio and ground station.
  *
  * Sends the telecommands of the plan (5-frame segments on 0x300/0x301, 2 ms apart) at their T
- * times or on their S anchors, with the MAC bytes already in plan.h.  Receives the OBC's telemetry
+ * times or on their S anchors, with the MAC bytes already in the plan page
+ * (plan_page.h).  Receives the OBC's telemetry
  * on 0x310/0x311, reassembles it, logs every raw frame and every packet, and prints the ANS/REL
  * marker lines the power-cut hook of gen_resc.py waits for on USART2.  The ANS line is printed
  * right after the complete ACK (code 0) of a cut command has arrived, or after a 350 ms timeout
@@ -19,7 +20,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 
-#include "plan.h"
+#include "plan_page.h"
 
 #define ID_EPS 0x100u
 #define ID_ORBIT 0x101u
@@ -40,6 +41,7 @@ static const struct device *const can = DEVICE_DT_GET(DT_NODELABEL(can1));
 static K_SEM_DEFINE(wake_sem, 0, 1);
 
 static uint32_t tx_err, rx_bad, rx_frames, rx_violation;
+static struct cs_radio_plan plan;
 
 static void log_line(const char *fmt, ...)
 {
@@ -199,7 +201,7 @@ static uint8_t next_msg_id;
 
 static void send_command(int idx, int64_t now)
 {
-	const struct cs_plan_cmd *c = &cs_cmds[idx];
+	const struct cs_plan_cmd *c = &plan.cmds[idx];
 	uint8_t mid = next_msg_id++;
 	uint8_t hdr[8] = {0};
 	uint8_t dat[8];
@@ -303,14 +305,14 @@ static void drain_telemetry(void)
 
 static bool command_ready(int idx, const bool *sent, int64_t now, int64_t *deadline)
 {
-	const struct cs_plan_cmd *c = &cs_cmds[idx];
+	const struct cs_plan_cmd *c = &plan.cmds[idx];
 
 	if (sent[idx]) {
 		return false;
 	}
 	switch (c->trigger) {
 	case CS_TRIG_TIME:
-		if (c->time_ms > (uint32_t)CS_END_MS) {
+		if (c->time_ms > (uint32_t)plan.end_ms) {
 			return false;
 		}
 		if (c->time_ms <= (uint32_t)now) {
@@ -386,16 +388,20 @@ static void setup_can(void)
 
 int main(void)
 {
-	bool sent[CS_CMD_COUNT];
+	bool sent[CS_CMD_MAX];
 	int64_t now, next;
 	enum can_state st;
 	struct can_bus_err_cnt ec = {0};
 
-	for (int i = 0; i < CS_CMD_COUNT; i++) {
+	if (!cs_page_read(CS_NODE_RADIO, &plan, sizeof(plan)) || plan.cmd_count > CS_CMD_MAX) {
+		log_line("%llu PLANERR node=radio", (unsigned long long)k_uptime_get());
+		return 0;
+	}
+	for (int i = 0; i < (int)plan.cmd_count; i++) {
 		sent[i] = false;
 	}
 	log_line("%llu BOOT node=radio seed=%u level=%u", (unsigned long long)k_uptime_get(),
-		 (unsigned)CS_SEED, (unsigned)CS_LEVEL);
+		 (unsigned)plan.seed, (unsigned)plan.level);
 	setup_can();
 	for (;;) {
 		now = k_uptime_get();
@@ -406,36 +412,36 @@ int main(void)
 			fire_cut(pending_cut, now, 0u, "timeout");
 			now = k_uptime_get();
 		}
-		if (now >= (int64_t)CS_END_MS) {
+		if (now >= (int64_t)plan.end_ms) {
 			break;
 		}
-		for (int i = 0; i < CS_CMD_COUNT; i++) {
+		for (int i = 0; i < (int)plan.cmd_count; i++) {
 			if (command_ready(i, sent, now, NULL)) {
 				send_command(i, now);
 				sent[i] = true;
-				if (cs_cmds[i].trigger == CS_TRIG_SOC545) {
+				if (plan.cmds[i].trigger == CS_TRIG_SOC545) {
 					refuse_sent_ms = k_uptime_get();
 				}
-				if (cs_cmds[i].cut != 0) {
-					pending_cut = cs_cmds[i].cut;
-					pending_counter = cs_cmds[i].counter;
+				if (plan.cmds[i].cut != 0) {
+					pending_cut = plan.cmds[i].cut;
+					pending_counter = plan.cmds[i].counter;
 					pending_cmd_sent_ms = k_uptime_get();
 				}
 				now = k_uptime_get();
-				if (now >= (int64_t)CS_END_MS) {
+				if (now >= (int64_t)plan.end_ms) {
 					break;
 				}
 			}
 		}
 		now = k_uptime_get();
-		if (now >= (int64_t)CS_END_MS) {
+		if (now >= (int64_t)plan.end_ms) {
 			break;
 		}
-		next = (int64_t)CS_END_MS;
+		next = (int64_t)plan.end_ms;
 		if (pending_cut != 0 && pending_cmd_sent_ms + CUT_ACK_TIMEOUT_MS < next) {
 			next = pending_cmd_sent_ms + CUT_ACK_TIMEOUT_MS;
 		}
-		for (int i = 0; i < CS_CMD_COUNT; i++) {
+		for (int i = 0; i < (int)plan.cmd_count; i++) {
 			if (!sent[i]) {
 				if (command_ready(i, sent, now, &next)) {
 					next = now;

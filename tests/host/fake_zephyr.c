@@ -3,6 +3,7 @@
  * 4 late: the interrupt comes just before the node next locks interrupts). */
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "fake_zephyr.h"
@@ -10,6 +11,7 @@
 #define FRAME_LATE 4u
 
 const struct device fake_device;
+uint8_t host_page[0x2000];
 static int64_t clock_ms = 10; /* the nodes reach main 10 ms after reset */
 static struct { struct can_filter f; can_rx_callback_t cb; void *arg; } filters[28];
 static int filter_count;
@@ -17,6 +19,17 @@ static bool pending, input_done;
 static unsigned int lock_depth;
 static int64_t pending_ms;
 static struct can_frame pending_frame;
+
+__attribute__((constructor)) static void load_page(void)
+{
+	const char *path = getenv("CS_PAGE");
+	FILE *f = path == NULL ? NULL : fopen(path, "rb");
+
+	if (f == NULL || fread(host_page, 1, sizeof(host_page), f) == 0u) {
+		abort();
+	}
+	fclose(f);
+}
 
 static void read_frame(void)
 {
