@@ -51,6 +51,9 @@ RUN set -e; mkdir -p /tmp/pg-build/apps /opt/pg-prebuilt; \
     done; \
     rm -rf /tmp/pg-build /tmp/pg-zcache
 
+# The unit board is linked in every run, against the graded ELF; find out here that it can be.
+RUN python3 -P /workspace/trusted/native/board.py
+
 # Keep this level's starter and statement, write LEVEL.md, delete the other levels.
 RUN bash /workspace/scripts/select_level.sh /workspace "${PG_LEVEL}" \
     && rm -f /workspace/scripts/select_level.sh
