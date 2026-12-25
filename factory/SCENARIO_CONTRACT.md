@@ -168,7 +168,7 @@ open different modules of one complete tree all end at `reference/firmware`.
 
 The format is the one of `labkit.matrix` ([kit/README.md](kit/README.md), "EXPECTED"): a line per
 mutant, `<mutant>: always=<ids> sometimes=<ids> [class=<class>] [note=<text>]`, with `[level N]`
-sections where levels differ. Give every level a section: `labkit.matrix compare --level N` and
+sections where levels differ. Patches lie in `mutations/`, those of one level in `mutations/l<N>/` or `mutations_l<N>/`. Give every level a section: `labkit.matrix compare --level N` and
 the gate read a level without one as "no row". `always` are the checks that fail on every seed,
 phase and setting. Classes that excuse a survivor: `equivalent` (no run can tell it from the
 reference) and `not-required` (the statement does not ask for the behaviour). `host-only` is for a

@@ -1006,6 +1006,20 @@ def test_runs_of_another_tag_count_by_digest(world, digest: str, status: str, ju
     assert ("by digest, the same build as old: 3 runs (old/mx, old/ref, old/starter)" in item.evidence) == bool(judged)
 
 
+@pytest.mark.parametrize("folder", ["mutations_l{}", "mutations/l{}"])
+def test_patches_in_a_folder_per_level(world, folder: str) -> None:
+    """GridSync keeps its patches in tests/mutations/l1 and l2; item (d) said that no patch has __arm__."""
+    files = {**LEVELS, "trusted/mutations/split_one.patch": None, "trusted/mutations/EXPECTED":
+             "[level 1]\nsplit_one: always=landing sometimes=-\n[level 2]\nlater: always=landing sometimes=-\n",
+             f"trusted/{folder.format(1)}/split_one.patch": GOOD["trusted/mutations/split_one.patch"],
+             f"trusted/{folder.format(2)}/later.patch": "--- a\n+++ b\n+x\n"}
+    entry = world(files, images={1: "d2-l1", 2: "d2"})
+    assert entry["mutants"]["patches"] == 2 and entry["mutants"]["split_patches"] == ["split_one"]
+    assert items(entry)["d"].status == "PASS" and items(entry)["c"].status == "PASS"
+    extra = {**files, f"trusted/{folder.format(2)}/nobody.patch": "x\n"}
+    assert "patches without a row" in items(world(extra, images={1: "d2-l1", 2: "d2"}))["c"].evidence
+
+
 ATTACKED = "split_one: always=landing sometimes=-\nforge: always=takeoff sometimes=- class=red-team\ndarius: pass note=session 14\n"
 
 
