@@ -134,8 +134,10 @@ counts it as the firmware's doing: `run-completes` fails, the run is not void.
 
 What a scenario does to adopt it:
 
-1. Take the kit with its **next tag**, not before: the kit is part of the base image. The base will be
-   `renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1`; it is **not built yet**, and nothing changes for an image on `kit1.6.0`.
+1. Take the kit with its **next tag**, not before: the kit is part of the base image. The base is
+   `renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1` (built 25 December from hub 632da53, digest
+   `sha256:22ad84f00a77…`; self-test 13 rows, none failed; GaraVoce's gv04 tree rebuilt on it leaves the same
+   `dac.s16` and `events.log` as on `kit1.6.0`). Nothing changes for an image on `kit1.6.0`.
 2. Start Renode through `run_renode` or `labkit.resc run`, and judge the end with `completion.judge`. Nothing else.
 3. Set `output_limit_mib=` (`--output-limit`) only if the reference writes more than about 15 MiB. The most
    found in the archive is 8 MiB for one file of a normal run (GhostTag's `renode.log`), and 40 MiB for a mutant
