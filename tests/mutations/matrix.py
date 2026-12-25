@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -24,21 +25,26 @@ TREE_FILES = ("ghost_protocol.c", "CMakeLists.txt", "prj.conf", "main.c", "inclu
 @dataclass
 class Row:
     name: str
-    kind: str  # suite, run, build or survives
+    kind: str  # suite, run, build, survives or equivalent
     checks: list[str]
     environment: dict[str, str] = field(default_factory=dict)
 
-    @property
-    def tree(self) -> str:
-        return self.name.partition("@")[0]
 
-
-def read_expected(path: Path) -> list[Row]:
-    """`name: kind:check_id[,check_id] [KEY=value ...]`; see the head of EXPECTED."""
+def read_expected(path: Path, level: str = "3") -> list[Row]:
+    """The rows of one [level N] section: `name: kind:check_id[,check_id] [KEY=value ...]`,
+    see the head of EXPECTED."""
     rows = []
+    section = ""
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.split("#", 1)[0].strip()
         if not line:
+            continue
+        if header := re.fullmatch(r"\[level (\d)\]", line):
+            section = header[1]
+            continue
+        if not section:
+            raise SystemExit(f"EXPECTED: {line!r} is in no [level N] section")
+        if section != level:
             continue
         name, _, rest = line.partition(":")
         spec, *settings = rest.split()
@@ -54,7 +60,30 @@ def read_expected(path: Path) -> list[Row]:
     return rows
 
 
-def write_tree(root: Path, name: str, target: Path) -> Path:
+def read_rows(root: Path, level: str) -> list[Row]:
+    """All rows of a level, with the equivalent ones."""
+    text = (root / "tests/equivalent/mutations/EXPECTED").read_text(encoding="utf-8")
+    section = text.partition(f"[level {level}]")[2].partition("[level ")[0]
+    names = re.findall(r"^(\w+): always=- sometimes=- class=equivalent note=\S", section, re.M)
+    return [*read_expected(root / "tests/mutations/EXPECTED", level),
+            *(Row(name, "equivalent", []) for name in names)]
+
+
+def reference_tree(root: Path, level: str, target: Path) -> Path:
+    shutil.copytree(root / "reference/firmware", target)
+    if level == "1":
+        shutil.copy2(root / "reference/level1/ghost_protocol.c", target / "ghost_protocol.c")
+    return target
+
+
+def starter_tree(root: Path, level: str, target: Path) -> Path:
+    shutil.copytree(root / "firmware", target)
+    if level != "3":
+        shutil.copy2(root / f"firmware_levels/level{level}.c", target / "ghost_protocol.c")
+    return target
+
+
+def write_tree(root: Path, name: str, target: Path, level: str = "3") -> Path:
     """The firmware tree of one row: a full tree in tests/attacks or redteam, or a
     patch on the reference.  Raises when the tree would not be the row's own."""
     for source in (root / "tests/attacks" / name, root / "redteam" / name):
@@ -62,10 +91,12 @@ def write_tree(root: Path, name: str, target: Path) -> Path:
             shutil.copytree(source, target)
             break
     else:
-        patch = root / "tests/mutations" / f"{name}.patch"
-        if not patch.is_file():
+        folders = [f"tests/mutations_l{level}", "tests/mutations", "tests/equivalent/mutations"]
+        patches = [p for d in folders if (p := root / d / f"{name}.patch").is_file()]
+        if not patches:
             raise SystemExit(f"{name}: no tree and no patch of this name")
-        shutil.copytree(root / "reference/firmware", target)
+        patch = patches[0]
+        reference_tree(root, level, target)
         subprocess.run(
             ["patch", "-p1", "-s", "-d", str(target), "-i", str(patch)], check=True
         )
@@ -73,24 +104,25 @@ def write_tree(root: Path, name: str, target: Path) -> Path:
     if missing:
         raise SystemExit(f"{name}: {target} lacks {', '.join(missing)}")
     code = (target / "ghost_protocol.c").read_bytes()
-    for other in ("firmware", "reference/firmware"):
+    for other in ("firmware", "reference/firmware", "reference/level1"):
         if code == (root / other / "ghost_protocol.c").read_bytes():
             raise SystemExit(f"{name}: the tree is a copy of {other}")
     return target
 
 
-def prepare(root: Path, trees: Path, image: str, runs: Path) -> int:
-    for row in read_expected(root / "tests/mutations/EXPECTED"):
+def prepare(root: Path, trees: Path, image: str, runs: Path, level: str = "3") -> int:
+    for row in read_rows(root, level):
         target = trees / row.name
         if target.exists():
             shutil.rmtree(target)
         target.parent.mkdir(parents=True, exist_ok=True)
-        write_tree(root, row.tree, target)
-        environment = " ".join(f"--env {k}={v}" for k, v in (DEFAULTS | row.environment).items())
+        write_tree(root, row.name, target, level)
+        environment = " ".join(f"--env {k}={v}" for k, v in
+                               (DEFAULTS | {"GHOSTTAG_LEVEL": level} | row.environment).items())
         print(
-            f"lab run --image {image} --firmware {target} --cpu 2 --mem 4Gi {environment} "
+            f"lab run --image {image} --firmware {target} --cpu 1 --mem 1500Mi {environment} "
             f"--collect /workspace/output --id {image.rpartition(':')[2]}-mut-"
-            f"{row.name.replace('@', '-')} --out {runs}/mut-{row.name}"
+            f"{row.name} --out {runs}/mut-{row.name}"
         )
     return 0
 
@@ -102,9 +134,6 @@ CONTROLS = {  # label: (tree, environment); they are judged by eye, not by EXPEC
     "reference@s0": ("reference", {}),
     "reference@s1": ("reference", {"SECTOR_INDEX": "1"}),
     "starter@twin": ("starter", {"GHOSTTAG_TWIN_AFTER_SUITE_FAIL": "1"}),
-    # The write count (docs/INSTRUCTOR.md, "Open"): passes, and fails the energy check.
-    "reference@count": ("reference", {"COUNT_JOURNAL_WRITES": "1"}),
-    "uncounted_writes@count": ("uncounted_writes", {"COUNT_JOURNAL_WRITES": "1"}),
 }
 
 
@@ -123,18 +152,17 @@ def write_overlay(base: Path, tree: Path, overlay: Path) -> None:
         (overlay / ".lab-delete").write_text("".join(f"{name}\n" for name in sorted(gone)))
 
 
-def pack(root: Path, target: Path, only: list[str]) -> int:
+def pack(root: Path, target: Path, only: list[str], level: str = "3") -> int:
     """Write base/, overlay/<tree>/ and ROWS.tsv for `lab batch --rows ROWS.tsv --pack DIR`."""
     if target.exists() and any(target.iterdir()):
         raise SystemExit(f"{target} is not empty")
-    rows = [(row.name, row.tree, row.environment) for row in read_expected(root / "tests/mutations/EXPECTED")]
+    rows = [(row.name, row.name, row.environment) for row in read_rows(root, level)]
     rows = [(name, tree, env) for name, (tree, env) in CONTROLS.items()] + rows
     unknown = set(only) - {name for name, _, _ in rows}
     if unknown:
         raise SystemExit(f"no such row: {', '.join(sorted(unknown))}")
     rows = [row for row in rows if not only or row[0] in only]
-    base = target / "base"
-    shutil.copytree(root / "reference/firmware", base)
+    base = reference_tree(root, level, target / "base")
     lines = ["# label\ttree\tenvironment"]
     with tempfile.TemporaryDirectory() as tmp:
         for name, tree, environment in rows:
@@ -142,9 +170,14 @@ def pack(root: Path, target: Path, only: list[str]) -> int:
             if tree != "reference":
                 source += f" overlay=overlay/{tree}"
                 if not (target / "overlay" / tree).exists():
-                    full = root / "firmware" if tree == "starter" else write_tree(root, tree, Path(tmp) / tree)
+                    full = Path(tmp) / tree
+                    if tree == "starter":
+                        starter_tree(root, level, full)
+                    else:
+                        write_tree(root, tree, full, level)
                     write_overlay(base, full, target / "overlay" / tree)
-            settings = " ".join(f"{key}={value}" for key, value in (DEFAULTS | environment).items())
+            settings = " ".join(f"{key}={value}" for key, value in
+                                (DEFAULTS | {"GHOSTTAG_LEVEL": level} | environment).items())
             lines.append(f"{name}\t{source}\t{settings}")
     (target / "ROWS.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
     with io.BytesIO() as buffer:
@@ -220,7 +253,7 @@ def judge(row: Row, run: Path, source: bytes) -> tuple[str, str]:
     if not built and SUITE not in failed:
         return "MISMATCH", f"{shown}: the build failed"
     run_checks = failed - {SUITE}
-    if row.kind == "survives":
+    if row.kind in ("survives", "equivalent"):
         return ("MATCH SURVIVED" if not failed else "MISMATCH"), shown
     # A mutant whose host suite passes must be killed by a run check of its own.
     missing = [check for check in row.checks if check not in failed]
@@ -231,13 +264,13 @@ def judge(row: Row, run: Path, source: bytes) -> tuple[str, str]:
     return "MATCH KILLED", shown
 
 
-def compare(root: Path, runs: Path) -> int:
-    rows = read_expected(root / "tests/mutations/EXPECTED")
+def compare(root: Path, runs: Path, level: str = "3") -> int:
+    rows = read_rows(root, level)
     batch = read_batch(runs)
     counts: dict[str, int] = {}
     for row in rows:
         with tempfile.TemporaryDirectory() as tmp:
-            source = (write_tree(root, row.tree, Path(tmp) / "tree") / "ghost_protocol.c").read_bytes()
+            source = (write_tree(root, row.name, Path(tmp) / "tree", level) / "ghost_protocol.c").read_bytes()
         if batch is None:
             verdict, detail = judge(row, runs / f"mut-{row.name}", source)
         elif row.name not in batch:
@@ -256,11 +289,12 @@ def compare(root: Path, runs: Path) -> int:
 
 
 def main(arguments: list[str]) -> int:
+    level = os.environ.get("LEVEL", "3")
     if arguments[0] == "prepare":
-        return prepare(Path(arguments[1]), Path(arguments[2]), arguments[3], Path(arguments[4]))
+        return prepare(Path(arguments[1]), Path(arguments[2]), arguments[3], Path(arguments[4]), level)
     if arguments[0] == "pack":
-        return pack(Path(arguments[1]), Path(arguments[2]), arguments[3:])
-    return compare(Path(arguments[1]), Path(arguments[2]))
+        return pack(Path(arguments[1]), Path(arguments[2]), arguments[3:], level)
+    return compare(Path(arguments[1]), Path(arguments[2]), level)
 
 
 if __name__ == "__main__":

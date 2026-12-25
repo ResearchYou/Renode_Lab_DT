@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -17,7 +18,7 @@ sys.path.insert(0, str(ROOT / "tests/mutations"))
 
 import matrix  # noqa: E402
 
-ROWS = matrix.read_expected(ROOT / "tests/mutations/EXPECTED")
+ROWS = matrix.read_rows(ROOT, "3")
 CHECK_IDS = set(
     re.findall(r"^  - ([a-z0-9_-]+)$", (ROOT / "scenario.yaml").read_text(encoding="utf-8"), re.M)
 )
@@ -42,15 +43,34 @@ def test_prepare_puts_every_tree_where_lab_expects_it(tmp_path: Path) -> None:
 
 
 def test_every_patch_and_tree_has_a_row() -> None:
-    names = {row.tree for row in ROWS}
-    files = {path.stem for path in (ROOT / "tests/mutations").glob("*.patch")}
+    names = {row.name for row in ROWS}
+    files = {path.stem for d in ("tests/mutations", "tests/equivalent/mutations")
+             for path in (ROOT / d).glob("*.patch")}
     trees = {p.name for d in ("tests/attacks", "redteam") for p in (ROOT / d).iterdir() if p.is_dir()}
     assert names == files | trees
 
 
 def test_expected_names_only_checks_that_exist() -> None:
-    for row in ROWS:
-        assert set(row.checks) <= CHECK_IDS, row.name
+    for level in "123":
+        for row in matrix.read_rows(ROOT, level):
+            assert set(row.checks) <= CHECK_IDS, row.name
+
+
+def test_every_level_has_its_rows() -> None:
+    """Levels 2 and 3 have one reference and one set of checks; level 1 has its own."""
+    assert matrix.read_rows(ROOT, "2") == ROWS
+    first = matrix.read_rows(ROOT, "1")
+    assert {p.stem for p in (ROOT / "tests/mutations_l1").glob("*.patch")} < {row.name for row in first}
+    assert all(row.kind == "run" for row in first)
+    # A known hole ("survives") excuses nothing; none is left.
+    assert [row.name for row in ROWS if row.kind == "survives"] == []
+    assert [row.name for row in ROWS if row.kind == "equivalent"] == ["arch_ram_epoch"]
+
+
+def test_a_row_outside_a_section_is_refused(tmp_path: Path) -> None:
+    (tmp_path / "EXPECTED").write_text("ctor: suite:x\n[level 3]\n")
+    with pytest.raises(SystemExit, match="in no .level N. section"):
+        matrix.read_expected(tmp_path / "EXPECTED")
 
 
 def write_run(run: Path, failed: list[str], log: str, **extra: object) -> None:
@@ -89,6 +109,7 @@ def test_verdicts(tmp_path: Path) -> None:
     run_row = matrix.Row("x", "run", [RECOVERY])
     suite_row = matrix.Row("x", "suite", [matrix.SUITE])
     hole = matrix.Row("x", "survives", [])
+    equivalent = matrix.Row("x", "equivalent", [])
     write_run(tmp_path / "killed", [RECOVERY], GOOD_LOG)
     write_run(tmp_path / "suite", [matrix.SUITE], GOOD_LOG)
     write_run(tmp_path / "clean", [], GOOD_LOG)
@@ -116,6 +137,8 @@ def test_verdicts(tmp_path: Path) -> None:
     assert verdict(suite_row, "suite") == "MATCH KILLED"
     assert verdict(hole, "clean") == "MATCH SURVIVED"
     assert verdict(hole, "killed") == "MISMATCH"
+    assert verdict(equivalent, "clean") == "MATCH SURVIVED"
+    assert verdict(equivalent, "killed") == "MISMATCH"
 
 
 def test_compare_fails_when_no_row_has_a_result(tmp_path: Path) -> None:
@@ -128,7 +151,7 @@ def test_compare_fails_when_no_row_has_a_result(tmp_path: Path) -> None:
 
 
 def sources(tmp_path: Path) -> dict[str, bytes]:
-    return {row.name: (matrix.write_tree(ROOT, row.tree, tmp_path / "trees" / row.name)
+    return {row.name: (matrix.write_tree(ROOT, row.name, tmp_path / "trees" / row.name)
                        / "ghost_protocol.c").read_bytes() for row in ROWS}
 
 
@@ -142,7 +165,7 @@ def write_batch(out: Path, code: dict[str, bytes], pods: list[str]) -> None:
         (place / "results.json").write_text(json.dumps({"checks": checks, "build": {"ok": row.kind != "build"}}))
         digest = hashlib.sha256(code[row.name]).hexdigest()
         (place / "log.txt").write_text(f"[INFO] ghost_protocol.c sha256={digest}\n")
-        verdict = "pass" if row.kind == "survives" else "fail"
+        verdict = "fail" if row.kind != "equivalent" else "pass"
         lines.append(f"{row.name}\t1\t{verdict}\t{','.join(row.checks) or '-'}\t200\t900")
     (out / "table.tsv").write_text("\n".join(lines) + "\n")
 
@@ -210,10 +233,27 @@ def test_pack_gives_every_row_its_own_tree(tmp_path: Path) -> None:
 
 
 def test_pack_with_named_rows_only(tmp_path: Path) -> None:
-    assert matrix.pack(ROOT, tmp_path / "some", ["reference@s0", "arch_ram_epoch@keep"]) == 0
+    assert matrix.pack(ROOT, tmp_path / "some", ["reference@s0", "arch_ram_epoch"]) == 0
     assert len((tmp_path / "some/ROWS.tsv").read_text().splitlines()) == 3
     with pytest.raises(SystemExit, match="no such row: nothing"):
         matrix.pack(ROOT, tmp_path / "none", ["nothing"])
+
+
+@pytest.mark.parametrize("level", ["1", "2"])
+def test_pack_of_a_level_has_its_reference_and_starter(level: str, tmp_path: Path) -> None:
+    done = subprocess.run(
+        ["sh", str(ROOT / "tests/mutations/run_mutations.sh"), "pack", str(tmp_path / "pack")],
+        check=False, capture_output=True, text=True, env=os.environ | {"LEVEL": level},
+    )
+    assert done.returncode == 0, done.stderr
+    lines = (tmp_path / "pack/ROWS.tsv").read_text().splitlines()[1:]
+    assert len(lines) == len(matrix.CONTROLS) + len(matrix.read_rows(ROOT, level))
+    assert all(f"GHOSTTAG_LEVEL={level}" in line for line in lines)
+    base = (tmp_path / "pack/base/ghost_protocol.c").read_bytes()
+    assert base == (ROOT / ("reference/level1" if level == "1" else "reference/firmware")
+                    / "ghost_protocol.c").read_bytes()
+    starter = (tmp_path / "pack/overlay/starter/ghost_protocol.c").read_bytes()
+    assert starter == (ROOT / f"firmware_levels/level{level}.c").read_bytes()
 
 
 def test_build_script_names_the_source_it_judges() -> None:
