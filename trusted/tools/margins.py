@@ -180,7 +180,7 @@ def main() -> int:
         results = json.loads((Path(run) / "results.json").read_text())
         if not results["passed"]:
             raise SystemExit(f"{run} did not pass: margins come from reference runs only")
-        cpu = json.loads((Path(run) / "renode.json").read_text())["cpu_s"]
+        cpu = json.loads((Path(run) / "renode.json").read_text())["cpu_seconds"]
         measured.append((int(level), f"seed {results['run']['seed']}", rows(Path(run) / "logs", cpu)))
     print(json.dumps({"schema": "lab.margins/1", "commit": args.commit, "image": args.image,
                       "margins": worst_of(measured, "seeds of whole runs on Renode"), "not_numeric": NOT_NUMERIC}, indent=1))

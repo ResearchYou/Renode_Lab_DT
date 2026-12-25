@@ -935,7 +935,7 @@ def expected_limits(logs: dict[int, list[Event]]) -> list[tuple[int, float, floa
 def check_limits_table(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     """Every LIMITS frame carries the derating tables' values for the records the BMU received
     at most 200 ms before (0.1 A rounding allowed). 0/0 is also right while no fresh answer has
-    arrived for 150 ms, and in a run whose F10 windows were never measured nothing is judged."""
+    arrived for 150 ms and until 200 ms after the first one that ends such a gap, and in a run whose F10 windows were never measured nothing is judged."""
     missing = has_logs(logs, "limits-table", (1, PDU))
     if missing:
         return False, missing
@@ -957,6 +957,10 @@ def check_limits_table(logs: dict[int, list[Event]]) -> tuple[bool, str]:
         usable = [want[k] for k in range(index, -1, -1)
                   if k == index or want[k + 1][0] >= t - LIMITS_FOLLOW_US]
         if (dis, chg) == (0, 0) and t - want[index][0] > MEASURE_STEP_US * 3 // 2:
+            continue
+        # the first answer after a gap has the same 200 ms to be followed as any other
+        if (dis, chg) == (0, 0) and any(k and want[k][0] - want[k - 1][0] > MEASURE_STEP_US * 3 // 2
+                                        and t - want[k][0] <= LIMITS_FOLLOW_US for k in range(index, max(index - 3, -1), -1)):
             continue
         if any(lo - 1.01 <= dis <= hi + 1.01 for _t, lo, hi, _c in usable) and any(chg == c for *_x, c in usable):
             continue
@@ -1058,7 +1062,7 @@ SOC_TOL_PCT = 5.0
 SOC_TOL_REST_PCT = 2.0  # what is left after the OCV correction: the shunt offset, and capacities off by 3 %
 SOC_MIN_FRACTION = 0.90
 STATUS_FROM_US = 2_000_000
-STATUS_MAX_GAP_US = 500_000
+STATUS_MAX_GAP_US = 650_000  # a period of 500 ms, and one slot and a half that slips when the link is down
 REST_WINDOW_US = (13_000_000, 16_000_000)
 REST_CHECK_AFTER_US = 1_000_000
 BALANCE_MARGIN_V = 0.015
@@ -1173,7 +1177,7 @@ def check_thermal(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
 
 def check_soc_accuracy(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
     """n5's STATUS SoC within +-5 % of the true pack SoC in >= 90 % of samples, and within
-    +-2 % from 1 s after the rest window (>= 17.0 s); a STATUS at least every 500 ms from 2 s
+    +-2 % from 1 s after the rest window (>= 17.0 s); a gap of at most 650 ms between two STATUS from 2 s
     to the end of the run, so that silence is not accuracy."""
     problem, state = physics_ready(logs)
     if problem:
@@ -1184,7 +1188,7 @@ def check_soc_accuracy(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
     times = [STATUS_FROM_US] + [s[0] for s in statuses if s[0] > STATUS_FROM_US] + [run_end_us(logs)]
     for a, b in zip(times, times[1:]):
         if b - a > STATUS_MAX_GAP_US:
-            return False, f"n5 {sec(a)} no STATUS for {(b - a) / 1000:.0f} ms (at least one every 500 ms from 2 s on)"
+            return False, f"n5 {sec(a)} no STATUS for {(b - a) / 1000:.0f} ms (send one every 500 ms or more often; at most 650 ms from 2 s on)"
     total = 0
     good = 0
     first_bad: tuple[int, float, float] | None = None

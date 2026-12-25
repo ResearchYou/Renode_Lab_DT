@@ -91,6 +91,7 @@ class Sim:
         self.da = "0"
         self.skip_limits_us: set[int] = set()
         self.no_f4_zero = False
+        self.zero_until_us = 0  # after F4: LIMITS stay 0/0 until then
         self.f4_start_us = 22_200_000
 
     def add(self, unit: int, t_us: int, text: str, order: int = 5) -> None:
@@ -213,7 +214,7 @@ class Sim:
                 self.add(5, t + 200, f"TX t_us={t + 200} {frame_hex(0x91, limits_payload(dis, chg))}", 1)
                 self.add(5, t + 1000, f"RX t_us={t + 1000} {frame_hex(0x12, self.status_at(t))}", 1)
                 continue
-            dis, chg = self.limits_at(t)
+            dis, chg = (0, 0) if 22_900_000 <= t < self.zero_until_us else self.limits_at(t)
             self.add(5, t, f"RX t_us={t} {frame_hex(0x11, limits_payload(dis, chg))}", 1)
             self.add(5, t + 200, f"TX t_us={t + 200} {frame_hex(0x91, limits_payload(dis, chg))}", 1)
             self.add(5, t + 1000, f"RX t_us={t + 1000} {frame_hex(0x12, self.status_at(t))}", 1)
@@ -511,6 +512,14 @@ def test_limits_table_allows_one_round_of_delay(tmp_path: Path) -> None:
     sim.changes = [(t + 90_000 if 27_000_000 <= t < 30_000_000 else t, d, c) for t, d, c in sim.changes]
     ok, detail = run("limits-table", dump(tmp_path, sim))
     assert ok, detail
+
+
+@pytest.mark.parametrize("until_us, wanted", [(23_050_000, True), (23_450_000, False)])
+def test_limits_table_gives_the_first_round_after_a_gap_its_200_ms(tmp_path: Path, until_us: int, wanted: bool) -> None:
+    sim = Sim()
+    sim.zero_until_us = until_us
+    ok, detail = run("limits-table", dump(tmp_path, sim))
+    assert ok is wanted, detail
 
 
 def test_limits_table_is_not_reached_without_the_f10_windows(tmp_path: Path) -> None:

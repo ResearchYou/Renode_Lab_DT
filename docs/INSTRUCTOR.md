@@ -72,7 +72,7 @@ values of the image, three levels at seeds 7 and 8, whose node logs are the same
 | chain busy below 40 % | room for retries of every request | 7.8 % | 80 % |
 | SoC +-5 points in 90 % | the nominal charge is a few points off and only the rest finds it | 3.50 points (twin) | 30 % |
 | SoC +-2 points after the rest | the OCV correction | 1.15 points (twin) | 42 % |
-| `STATUS` every 500 ms | five slots | 190 ms (run); persona 293 ms | 62 % |
+| `STATUS` every 500 ms, gap at most 650 ms | five slots, and a slot that slips by 87 ms while the link is down | 190 ms (run); persona 293 ms | 62 % |
 | bleed ends 1.5 s into a drive | the 1 s duration plus half | 1.01 s (twin) | 33 % |
 | cell 13 bled 0.5 s of the rest | "bleed in the rest window" | 3.0 s; persona 1.0 s | large |
 
@@ -154,8 +154,7 @@ image runs them at seeds 7 and 8, fixed in `EXPECTED` before the run:
 | `replay_table` | every reaction: it plays back one recorded run | 0 of 1000 | `limits-table` 1000 |
 
 **Designs the grader must accept.** [`accepted/`](../accepted/README.md) has six right designs that are slower than the reference, with the
-limit each presses and how near it comes. They are `pass` rows in `EXPECTED`. Two more that the statement allows are refused by `bms14`;
-the same page names them.
+limit each presses and how near it comes. They are `pass` rows in `EXPECTED`.
 
 ## 5. Levels
 

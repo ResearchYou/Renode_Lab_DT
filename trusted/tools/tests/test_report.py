@@ -40,7 +40,7 @@ def report(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, patch: str | None) -
     ("near_taper_4181", "limits-table", "60.0/2.0 A (discharge/charge)", "60.0/6.0 A"),
     ("only_status_soc", "status-report", None, "0..0 mV, 0.0 degC, flags 0x00"),
     ("arm_never_opens", "contactor-under-load", "mains open within 500 ms after 120 ms within 50 A", "never opened"),
-    ("near_status_600ms", "soc-accuracy", "a STATUS at least every 500 ms", "600 ms"),
+    ("near_status_700ms", "soc-accuracy", "at most 650 ms between two STATUS", "700 ms"),
 ])
 def test_a_failing_check_names_the_pair(tmp_path, monkeypatch, patch, check, expected, actual) -> None:
     doc = report(tmp_path, monkeypatch, patch)

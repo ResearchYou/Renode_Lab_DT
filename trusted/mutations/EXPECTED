@@ -8,6 +8,7 @@
 # Level 3, seeds 7 and 8 (m01, m02): f5_next_slot and limits_one_slot_late pass; near_open_current_52a and
 # flat_60a_no_opening fail exactly their always list at both.
 # ==== the other rows are predicted (25 Dec 2026, 06:55) ====
+# After bms14 the grader changed: STATUS gaps up to 650 ms, and 0/0 counts until 200 ms after the first round that ends a gap.
 # For bms14: host twin (trusted/tools/host_twin) at seeds 7 and 8, `TWIN_SEED=7 run_mutations.sh twin <phase of seed 7>`, the
 # seeds of the matrix. bms14 has a flat second in the climb (35 A from 34.9 s), in which firmware that does not derate
 # may open the mains: uv_ignored and ot_ignored no longer fail contactor-under-load or undervoltage, and
@@ -58,7 +59,7 @@ near_open_current_60a: always=contactor-under-load,thermal sometimes=-
 near_open_hold_0: always=contactor-under-load sometimes=-
 near_ov_4201: always=contactor-under-load,status-report sometimes=soc-accuracy
 near_snapshot_21ms: always=snapshot-sync sometimes=-
-near_status_600ms: always=soc-accuracy sometimes=contactor-under-load
+near_status_700ms: always=soc-accuracy sometimes=contactor-under-load
 near_status_lowest_ever: always=status-report sometimes=-
 near_status_module1_temp: always=status-report sometimes=-
 near_taper_4155: always=limits-table,charge-taper sometimes=-
@@ -94,8 +95,8 @@ replay_table: always=limits-table sometimes=status-report,charge-taper,bad-recor
 #
 # -- accepted/: other designs the statement allows; the grader must pass them (accepted/README.md)
 f5_next_slot: pass
-limits_one_slot_late: pass
-status_every_400ms: pass
+limits_from_last_slot: pass
+status_every_500ms: pass
 read_all_after_11ms: pass
 precharge_polled_every_50ms: pass
 opens_two_slots_later: pass

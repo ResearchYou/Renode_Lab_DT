@@ -256,7 +256,7 @@ the reference is from it, is in [INSTRUCTOR.md](INSTRUCTOR.md).
 | `contactor-under-load` | safety | 2 | no opening at |I| > 50 A or within 120 ms after it; F7: OV flag within 500 ms, mains open within 500 ms once the hold is satisfied |
 | `limits-table` | safety | 3 | every LIMITS frame follows the derating tables and the charge latch for the records received (F10) |
 | `status-report` | functional | 1 | every STATUS repeats the voltages, temperature and OV/UV/OT flags of the records received |
-| `soc-accuracy` | functional | 2 | STATUS SoC within +-5% of the true pack SoC in >= 90% of samples, within +-2% from 1 s after the rest window; a STATUS every 500 ms |
+| `soc-accuracy` | functional | 2 | STATUS SoC within +-5% of the true pack SoC in >= 90% of samples, within +-2% from 1 s after the rest window; a STATUS every 500 ms, gap at most 650 ms |
 | `balancing` | efficiency | 2 | only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled for at least 0.5 s of the rest window (decisions only, see section 5) |
 | `chain-utilization` | efficiency | 1 | chain busy < 40% (bytes x 11 bits / 115200 baud) |
 

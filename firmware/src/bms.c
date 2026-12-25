@@ -298,10 +298,9 @@ void bms_send_balance(struct bms *bms)
 }
 
 /* One 100 ms slot: SNAPSHOT, READ_ALL 2 ms after the SNAPSHOT, validate the records, then the
- * control step. A missing or stale answer (F5: a record with a bad CRC is dropped by the link)
- * is not re-read inside the slot: the limits hold for that one round and the next slot's
- * READ_ALL is the re-read (100 ms later, within F5's 100 ms). Two missed rounds in a row zero
- * the limits (F4). */
+ * control step. Ask once more inside the slot when the answer is missing (F8) or damaged (F5; the next
+ * slot may do it too). If that fails, the limits hold for this one round. Two missed rounds in a row
+ * zero the limits (F4). */
 void bms_slot(struct bms *bms, uint32_t at_ms)
 {
     /* TODO 4-8: one 100 ms slot: SNAPSHOT + READ_ALL, validate the records, then the control
