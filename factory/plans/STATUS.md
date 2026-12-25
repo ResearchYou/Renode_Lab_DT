@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 11:26
+Last update: 2026-12-25 11:30
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **11:30: gate item (h) no longer takes margins from another tag** (hub 6981176, test and
+  contract row changed; `factory/bin` 300 passed). It used to say "not the judged tag" and
+  still answer PASS. Six candidates lost a PASS that was not theirs: AquaLine (aql20's
+  numbers), VoltChain (bms14), GhostTag (gt23 for levels 1 and 2), SkyPatch (sp13-t6), VanGate
+  (vg08-l3), PinVault (pv06-l1). **AquaLine is repaired already**: its own
+  `tests/host_twin/margins.py` run on the aql21 pairs, first packs and the single run (4
+  reference runs at level 1, 3 at level 2), smallest margin 25.3 % (response-timeout), suite
+  340 passed, `audit/aqualine` 1e246e3 pushed, (h) PASS on aql21. To do for the others when
+  their reference rows on the judged tags exist: PinVault (pv08 running), VanGate (vg09 pairs
+  done; one draw a level is thin, use the matrix's references too), GhostTag (levels 1 and 2
+  need their `again` packs), VoltChain and SkyPatch (scripts not started). Each is a run of the
+  scenario's own margins tool, or a worker task like w21 (two minutes, 0.02 USD).
 - **11:26: w21 gsm01 collected: GridSync is the third scenario with only (g) open.** The worker
   ended by itself after about two minutes. Goal check rerun by the orchestrator: (a)
   `python tests/margins.py --runs ~/lab-runs/gs05/{l1,l2}-margins-0902 ~/lab-runs/gs05/{l1,l2}-pair-0902`
