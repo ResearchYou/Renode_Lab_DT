@@ -66,15 +66,18 @@ One of 15 checks rests on something the participant's code can write: `native-te
 | `uds-security` | locked at 1.8 s, open at 2.15 s after the third wrong key | exact to 0.1 ms | 200 and 130 ms | one sample each |
 | `timeout` | `0x101` older than 30 ms, gaps of 37 ms are drawn | exact to 0.1 ms | 7 ms (23 %) | 36 gaps per run |
 | values in `0x300` | tolerance 0 | exact | – | every frame |
-| `run-completes` | 300 s of processor time | 90 s | 70 % | 1 run |
+| `run-completes` | 300 s of processor time | 105 s | 65 % | 6 runs |
 
 **Under 25 %:** S3 and the `0x101` gap. They
 are not tolerances of the platform but the distance between two events that the rule separates; virtual time is exact.
 S3 and the lockout are judged on one sample each per run.
+[margins.json](margins.json) holds the measured rows (five runs, `trusted/tools/margins.py`). It lists `timeout`, `uds-session` and
+`uds-security` as not numeric: a run shows only on which side of their limits the reference was, not how far.
 
-**Processor budget:** the reference needed 89.7 s of processor time for Renode at one processor (run `vg06-dev-ref-l3-c1`,
-30 virtual seconds). The budget is 300 s, a factor of 3.3. What an honest slow solution needs is not known: no
-participant has worked on this version. The wall clock limit is 900 s and voids the run.
+**Processor budget:** the reference needs 90 to 105 s of processor time for Renode (30 virtual seconds; six runs, all levels).
+The budget is 300 s, a factor of 3. What an honest slow solution needs is not known: no participant has worked on this
+version. The wall clock limit is 900 s and voids the run. One processor and 1250 MiB are enough: at seed 101 all node logs
+and taps are byte-identical with `--cpu 1` (`vg08-plain-l3`) and `--cpu 2` (`vg08-ref-l3-c2`).
 
 ## Where people get stuck
 
