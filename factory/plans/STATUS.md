@@ -865,6 +865,15 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   button is not shown working (no docker in a pod). **AquaLine and GridSync call `gcc` in
   `tests/run.sh` and their `Dockerfile.ide` does not install it (read, not run): check before
   any persona or student uses those IDE images.** The spec is corrected in the hub.
+- 09:01: **GridSync is on `gs05-l1`, `gs05-l2`** (G1 wave 5b; images from f51b3fa, head f76fb8e
+  pushed, 54 tests by G1's count): the second-Announce design passes the level 2 host suite and
+  100 of 100 twin draws, all 34 level 2 mutants keep their host-suite verdict,
+  `bmca_first_wins` passes 0 of 1000 draws, the reference on `gs05-l2` gives logs byte-identical
+  to gs04. Of gs04: 79 of 79 rows read were as EXPECTED. `~/lab-runs/gs05/orch-run.sh` (184
+  rows, about 5 pod hours, 3 pods; pair and accepted designs first, margin seeds, then the
+  matrices) is read, its return-code line repaired by the orchestrator, ready in the queue.
+  `~/lab-runs/gs04/orch-run-pair.sh` is obsolete. (h) stays UNKNOWN until `docs/margins.json`
+  is rewritten from the gs05 margin rows.
 - 08:18: **DeepSeek worker running: w17 eth01** (metered provider, the only worker on it; FEP still
   502 at 08:16; balance 1.83 USD before the start; hard limit 90 minutes, so cancel after 09:50;
   cancel earlier if the balance reaches 1.25 USD). Ethernet/TCP between two Zephyr nodes in
