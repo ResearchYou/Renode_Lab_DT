@@ -2786,3 +2786,32 @@ showed it. It was found only because the owner was asked to prove one CPU agains
 byte-identical logs. Lessons: (1) a scenario is repeatable only if two identical runs have been
 compared byte for byte, and that pair belongs in the first pack of every tag; (2) multi-machine
 scripts set serial execution, and the gate should read the generated script for it.
+
+### 09:15 on 25 December: seven graders were wrong before their matrix ran, and the quota hid it
+
+Between 08:15 and 09:15 the owners of GridSync, AquaLine, VoltChain, VanGate, PressGuard, QuakeNet
+and UnderDeck each found that the tag they wanted a matrix on either rejected a correct design
+(rule 10: GridSync's first-Announce cases, VoltChain's 500 ms and one-slot rules, AquaLine's
+`pump-overtemp` one STATE line late) or passed a tree without a required behaviour (rule 7:
+VanGate's six edge rules, PressGuard's crosslink CRC, six QuakeNet shortcuts, UnderDeck's detector
+at 3.4 and 6.4 %). None of these came from a Renode row. They came from flying the twin against
+designs the owner had not written the grader for: the slowest right design, and the laziest
+wrong one. Lessons:
+1. **Order of work for a tag: rule 10 trees and rule 7 trees on the twin first, then the pair and
+   first pack, then the matrix.** A matrix on a grader that has not met its accepted and lazy
+   trees is the most expensive way to find out. About 250 pod hours of matrix were not started
+   for this reason tonight.
+2. **A full quota is a planning fault, not a wait.** Six owners each started packs at 07:10 and
+   each saw the others' pods as "the cluster is full". Packs now go through one queue
+   (`briefs/QUEUE-0820.md`); owners leave a restartable script and the orchestrator orders them.
+3. **A DeepSeek worker's passing goal checks are not a review.** CarpatSat step 2 passed checks a
+   to g; a reader found five of thirteen expected answer codes wrong for every seed and a battery
+   that drifted on every seed but the one flown. Goal checks that the worker writes the oracle
+   for need a second seed and a second reader.
+4. **`echo "$(date) rc=$?"` logs the return code of `date`.** Four pack scripts of the
+   orchestrator had it. Judge packs by `table.tsv` and the compare file; scripts save the code
+   in a variable first.
+5. **Moving the hub's kit moves every scenario's host tests** (GhostTag's twin broke on the 1.6.1
+   merge). After a kit merge, rerun every scenario's suite against the hub kit before the next
+   wave reads "N passed".
+
