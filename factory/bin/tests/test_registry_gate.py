@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -11,7 +12,9 @@ import pytest
 import yaml
 
 BIN = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BIN))
+sys.path[:0] = [str(BIN), str(BIN.parent / "personas")]
+import lab_runs  # noqa: E402
+import preflight  # noqa: E402
 import scenario_gate as gate  # noqa: E402
 import scenario_registry as reg  # noqa: E402
 
@@ -58,6 +61,63 @@ def commit(root: Path, files: dict[str, str]) -> Path:
     return root
 
 
+def head(root: Path) -> str:
+    return subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+
+
+D1, D2 = "sha256:" + "1" * 64, "sha256:" + "2" * 64
+ENTRYPOINT = "/workspace/scripts/entrypoint.sh"
+
+
+def result(failed: list[str], **extra: object) -> str:
+    return json.dumps({"checks": [{"id": c, "passed": c not in failed} for c in CHECKS], **extra})
+
+
+class Lab:
+    """~/lab-runs of the demo scenario; the clock orders runs and builds."""
+
+    def __init__(self, root: Path) -> None:
+        self.root, self.clock = root, 1000
+
+    def build(self, name: str, tag: str = "d2", digest: str = D1, **record: object) -> Path:
+        self.clock += 10
+        line = {"command": "build", "ok": True, "image": f"h:5000/renode-lab/demo:{tag}", "digest": digest, **record}
+        write(self.root / name, {"build.log": "some output\n" + json.dumps(line) + "\n"})
+        os.utime(self.root / name / "build.log", (self.clock, self.clock))
+        return self.root / name
+
+    def metrics(self, name: str, tag: str, digest: str, **extra: object) -> None:
+        self.clock += 10
+        write(self.root / name, {"metrics.json": json.dumps({
+            "status": "completed", "image": f"h:5000/renode-lab/demo:{tag}", "image_id": f"x@{digest}", "cmd": ENTRYPOINT,
+            "job_created": self.clock, **extra})})
+
+    def run(self, name: str, code: int, failed: list[str], tag: str = "d2", digest: str = D1, **extra: object) -> None:
+        self.metrics(name, tag, digest, exit_code=code, **extra)
+        write(self.root / name, {"output/output/results.json": result(failed)})
+
+    def batch(self, name: str, rows: dict[str, list[str] | None], tag: str = "d2", digest: str = D1, pod: str = "",
+              **extra: object) -> None:
+        """Rows as label -> failed checks, ``None`` for a row that has no verdict."""
+        write(self.root / name, {"ROWS.tsv": "# label\ttree\tenvironment\n" + "".join(f"{r}\tbase\t\n" for r in rows)})
+        out = f"{name}/{pod}" if pod else name
+        self.metrics(out, tag, digest, cmd="python3 /lab-pack/.lab-batch/runner.py --rows /lab-pack/.lab-batch/1.tsv", **extra)
+        if extra.get("status", "completed") != "completed":
+            return
+        table = "label\texit\tverdict\n"
+        for label, failed in rows.items():
+            table += f"{label}\t-\tnot-run\n" if failed is None else f"{label}\t{int(bool(failed))}\t{'fail' if failed else 'pass'}\n"
+            if failed is not None:
+                write(self.root / out / "output/batch" / label, {"results.json": result(failed)})
+        write(self.root / out / "output/batch", {"table.tsv": table})
+
+    def complete(self, commit_id: str, tag: str = "d2", digest: str = D1) -> None:
+        self.build(tag, tag, digest, revision=commit_id, dirty=False)
+        self.run(f"{tag}/ref", 0, [], tag, digest)
+        self.run(f"{tag}/starter", 1, [c for c in CHECKS if c != "takeoff"], tag, digest)
+        self.batch(f"{tag}/mx", {"split_one@p0": ["landing"], "split_one@p9": ["landing"]}, tag, digest)
+
+
 def summary(session: str, image: str, **extra: object) -> dict:
     return {"session_id": session, "persona": {"id": session.split("--")[1]}, "image": f"renode-lab/{image}",
             "end_reason": "passed", "passed": True, "hints": [], "sus": 70.0, "blocks": [],
@@ -72,14 +132,18 @@ def add_round(personas: Path, docs: list[dict]) -> None:
 @pytest.fixture
 def world(tmp_path: Path):
     """facts(files, rounds) -> the registry entry of a scenario with GOOD overridden by files."""
-    def facts(files: dict[str, str | None] | None = None, rounds: list[dict] | None = None) -> dict:
+    def facts(files: dict[str, str | None] | None = None, rounds: list[dict] | None = None, *,
+              images: dict | None = None, disk=None) -> dict:
         merged = {k: v for k, v in {**GOOD, **(files or {})}.items() if v is not None}
         commit(tmp_path / "wt/demo", merged)
         add_round(tmp_path / "personas", rounds or [])
         (tmp_path / "personas").mkdir(exist_ok=True)
         write(tmp_path, {"sources.yaml": yaml.safe_dump({"worktrees": str(tmp_path / "wt"), "scenarios": {
-            "demo": {"worktree": "demo", "personas": "demo", "image": "demo", "persona_images": ["d2"]}}})})
-        registry = reg.build(reg.load_sources(tmp_path / "sources.yaml"), tmp_path / "personas")
+            "demo": {"personas": "demo", "image": "demo", "record": {"worktree": "demo", "images": images or {"all": "d2"}}}}})})
+        (tmp_path / "lab-runs").mkdir(exist_ok=True)
+        if disk:
+            disk(Lab(tmp_path / "lab-runs"), tmp_path / "wt/demo")
+        registry = reg.build(reg.load_sources(tmp_path / "sources.yaml"), tmp_path / "personas", runs_root=tmp_path / "lab-runs")
         assert json.loads(json.dumps(registry)) == registry  # the committed file says the same
         return registry["scenarios"][0]
     return facts
@@ -95,8 +159,8 @@ ROUND = [summary("d2--ana--20260102T000000Z", "demo:d2", passed_in_budget=True, 
 
 
 def test_a_complete_scenario_passes_every_item(world) -> None:
-    entry = world(rounds=ROUND)
-    assert {key: item.status for key, item in items(entry).items()} == dict.fromkeys("abcdefghij", "PASS")
+    entry = world(rounds=ROUND, disk=lambda lab, tree: lab.complete(head(tree)))
+    assert {key: item.status for key, item in items(entry).items()} == dict.fromkeys("abcdefghijkl", "PASS")
     assert entry["branch"] == "demo/main" and entry["hints"] == 2
 
 
@@ -104,19 +168,20 @@ def test_an_empty_scenario_is_never_a_pass(world) -> None:
     entry = world({name: None for name in GOOD} | {"docs/README.md": "x\n"})
     assert {k: i.status for k, i in items(entry).items()} == {
         "a": "UNKNOWN", "b": "UNKNOWN", "c": "FAIL", "d": "UNKNOWN", "e": "FAIL", "f": "FAIL", "g": "UNKNOWN",
-        "h": "UNKNOWN", "i": "UNKNOWN", "j": "UNKNOWN"}
+        "h": "UNKNOWN", "i": "UNKNOWN", "j": "UNKNOWN", "k": "UNKNOWN", "l": "UNKNOWN"}
 
 
 def test_reads_head_and_not_the_uncommitted_work(world, tmp_path: Path) -> None:
     world()
     write(tmp_path / "wt/demo", {"reference/firmware/main.c": "\n".join(LINES)})
-    entry = reg.build(reg.load_sources(tmp_path / "sources.yaml"), tmp_path / "personas")["scenarios"][0]
+    entry = reg.build(reg.load_sources(tmp_path / "sources.yaml"), tmp_path / "personas", runs_root=tmp_path)["scenarios"][0]
     assert entry["size"][0]["typed"] == 20
 
 
 def test_a_missing_worktree_is_unknown_everywhere(tmp_path: Path) -> None:
-    sources = {"worktrees": str(tmp_path), "scenarios": {"gone": {"worktree": "gone", "personas": "gone", "image": "g"}}}
-    registry = reg.build(sources, tmp_path)
+    sources = {"worktrees": str(tmp_path), "scenarios": {"gone": {
+        "personas": "gone", "image": "g", "record": {"worktree": "gone", "images": {}}}}}
+    registry = reg.build(sources, tmp_path, runs_root=tmp_path)
     assert {i.status for i in gate.judge(registry["scenarios"][0])} == {"UNKNOWN"}
     assert "worktree not readable" in reg.markdown(registry)
     assert "unreadable" in gate.markdown(registry)
@@ -297,6 +362,10 @@ BUILD = {"docker/scripts/entrypoint.sh": "west build -p always -b x -d /tmp/b /w
 
 @pytest.mark.parametrize("files, status", [
     ({"scenario.yaml": manifest(checks=CHECKS[:3])}, "UNKNOWN"),
+    # The trusted files are compared, and the check is only written when one changed.
+    ({"scenario.yaml": manifest(checks=CHECKS[:3]), "trusted/run.py": "trusted = Manifest.take([harness])\n"}, "PASS"),
+    ({"scenario.yaml": manifest(checks=CHECKS[:3]), "trusted/judge.py": "failed('trusted-inputs')\n"}, "PASS"),
+    ({"scenario.yaml": manifest(checks=CHECKS[:3]), "trusted/tests/t.py": "failed('trusted-inputs')\n"}, "UNKNOWN"),
     ({**BARE, **BUILD}, "FAIL"),
     ({**BARE, "docker/scripts/entrypoint.sh": '"$WEST" build -b x\n'}, "FAIL"),
     ({**BARE, "docker/scripts/entrypoint.sh": "# west build runs elsewhere\n"}, "UNKNOWN"),
@@ -402,9 +471,15 @@ def test_margins_must_account_for_every_check(world) -> None:
 
 # ---- the commands
 
+def reg_entry(tmp_path: Path) -> dict:
+    return json.loads((tmp_path / "registry.json").read_text())["scenarios"][0]
+
+
 def test_commands(world, tmp_path: Path) -> None:
     world(rounds=ROUND)
-    common = ["--sources", str(tmp_path / "sources.yaml"), "--personas", str(tmp_path / "personas")]
+    Lab(tmp_path / "lab-runs").complete(head(tmp_path / "wt/demo"))
+    common = ["--sources", str(tmp_path / "sources.yaml"), "--personas", str(tmp_path / "personas"),
+              "--lab-runs", str(tmp_path / "lab-runs")]
 
     def run(tool: str, *args: str) -> subprocess.CompletedProcess:
         return subprocess.run([sys.executable, str(BIN / tool), *args, *common], capture_output=True, text=True, timeout=60)
@@ -421,4 +496,319 @@ def test_commands(world, tmp_path: Path) -> None:
     # The committed facts still give the committed verdict.
     again = run("gate", "--all", "--registry", str(tmp_path / "registry.json"), "--markdown", str(tmp_path / "GATE.md"))
     assert again.returncode == 0
-    assert "| demo |" + " PASS |" * 8 in (tmp_path / "GATE.md").read_text()
+    assert f"| demo | {gate.judged_tree(reg_entry(tmp_path))} |" + " PASS |" * 12 in (tmp_path / "GATE.md").read_text()
+
+
+# ---- candidate beside of record
+
+@pytest.fixture
+def two_trees(tmp_path: Path):
+    """A scenario of record (tag d2) with a candidate worktree elsewhere (tags d3 and d3-l2)."""
+    commit(tmp_path / "wt/demo", GOOD)
+    commit(tmp_path / "audit/demo", {**GOOD, "reference/firmware/main.c": "\n".join(LINES)})
+    add_round(tmp_path / "personas", ROUND)
+    scenario = {"personas": "demo", "image": "demo", "record": {"worktree": "demo", "images": {"all": "d2"}},
+                "candidate": {"worktree": str(tmp_path / "audit/demo"), "images": {1: "d3", 2: "d3-l2"}}}
+    write(tmp_path, {"sources.yaml": yaml.safe_dump({"worktrees": str(tmp_path / "wt"), "scenarios": {"demo": scenario}})})
+    lab = Lab(tmp_path / "lab-runs")
+    lab.complete(head(tmp_path / "wt/demo"))
+
+    def build(**options) -> dict:
+        return reg.build(reg.load_sources(tmp_path / "sources.yaml"), tmp_path / "personas", runs_root=lab.root, **options)
+    return build, lab
+
+
+def test_the_candidate_is_judged_and_named(two_trees, tmp_path: Path) -> None:
+    registry = two_trees[0]()
+    entry, record = registry["scenarios"][0], registry["of_record"][0]
+    assert entry["commit"] == head(tmp_path / "audit/demo") and record["commit"] == head(tmp_path / "wt/demo")
+    assert gate.judged_tree(entry) == f"candidate {entry['commit'][:7]} (demo/main), level 1: d3, level 2: d3-l2"
+    assert entry["persona_images"] == record["persona_images"] == ["d2"]
+    assert items(entry)["a"].status == "FAIL" and items(record)["a"].status == "PASS"
+
+
+def test_a_round_on_the_old_image_says_nothing_about_the_candidate(two_trees) -> None:
+    registry = two_trees[0]()
+    assert items(registry["of_record"][0])["g"].status == "PASS"
+    item = items(registry["scenarios"][0])["g"]
+    assert item.status == "UNKNOWN" and "no persona round on the candidate" in item.evidence
+
+
+def test_of_record_can_be_judged_alone(two_trees) -> None:
+    registry = two_trees[0](of_record=True)
+    assert [e["basis"] for e in registry["scenarios"]] == ["record"] and registry["of_record"] == []
+
+
+def test_the_preflight_wants_the_image_of_record_until_the_promotion(two_trees, tmp_path: Path) -> None:
+    build, lab = two_trees
+    candidate = tmp_path / "audit/demo"
+    commit(candidate, {"reference/firmware/main.c": GOOD["reference/firmware/main.c"]})
+    lab.complete(head(candidate), "d3", D2)
+    (tmp_path / "registry.json").write_text(json.dumps(build()))
+
+    def ask(tag: str) -> dict:
+        return preflight.check(f"renode-lab/demo:{tag}", registry=tmp_path / "registry.json", runs_root=lab.root)
+
+    assert ask("d2")["ok"] and ask("d2")["gate"]["commit"] == head(tmp_path / "wt/demo")
+    refused = ask("d3")
+    assert not refused["ok"] and len(refused["reasons"]) == 1 and "candidate: promote it first" in refused["reasons"][0]
+
+    sources = yaml.safe_load((tmp_path / "sources.yaml").read_text())
+    sources["scenarios"]["demo"]["record"] = sources["scenarios"]["demo"].pop("candidate")
+    (tmp_path / "sources.yaml").write_text(yaml.safe_dump(sources))
+    (tmp_path / "registry.json").write_text(json.dumps(build()))
+    assert ask("d3")["ok"] and ask("d3")["gate"]["commit"] == head(candidate)
+    assert "The registry names d3, d3-l2" in ask("d2")["reasons"][0]
+
+
+def test_a_ref_pins_the_tree(world, tmp_path: Path) -> None:
+    world()
+    first = head(tmp_path / "wt/demo")
+    commit(tmp_path / "wt/demo", {"reference/firmware/main.c": "\n".join(LINES)})
+    sources = reg.load_sources(tmp_path / "sources.yaml")
+    sources["scenarios"]["demo"]["record"]["ref"] = first
+    entry = reg.build(sources, tmp_path / "personas", runs_root=tmp_path / "lab-runs")["scenarios"][0]
+    assert entry["commit"] == first and entry["size"][0]["typed"] == 20
+
+
+@pytest.mark.parametrize("record", [None, {"images": {}}, {"worktree": "demo", "images": ["d2"]}])
+def test_a_malformed_sources_file_is_refused(tmp_path: Path, record: object) -> None:
+    write(tmp_path, {"s.yaml": yaml.safe_dump({"worktrees": ".", "scenarios": {"demo": {"record": record}}})})
+    with pytest.raises(ValueError, match="demo: record needs a worktree"):
+        reg.load_sources(tmp_path / "s.yaml")
+
+
+# ---- levels by build argument
+
+LEVELS = {"docker/Dockerfile": GOOD["docker/Dockerfile"] + "ARG LAB_LEVEL=2\n"}
+
+
+def test_every_level_has_its_own_line(world) -> None:
+    entry = world({**LEVELS, "scenario.yaml": manifest(baseline={1: ["takeoff"]}), "firmware-l1/main.c": "\n".join(LINES[:15]),
+                   "reference/firmware/main.c": "\n".join(LINES),
+                   "trusted/mutations/EXPECTED": "[level 2]\nsplit_one: always=landing sometimes=-\n"},
+                  images={1: "d2-l1", 2: "d2"})
+    found = items(entry)
+    assert [(p.level, p.status) for p in found["a"].parts] == [("1", "FAIL"), ("2", "FAIL")]
+    assert [(p.level, p.status) for p in found["c"].parts] == [("1", "UNKNOWN"), ("2", "PASS")]
+    assert [(p.level, p.status) for p in found["f"].parts] == [("1", "PASS"), ("2", "FAIL")]
+    assert found["f"].shown == "FAIL (L2)" and gate.for_level(found["f"], "1").status == "PASS"
+
+
+def test_one_baseline_for_two_levels_needs_the_starter_run(world) -> None:
+    images = {1: "d2-l1", 2: "d2"}
+    assert [p.status for p in items(world(LEVELS, images=images))["f"].parts] == ["UNKNOWN", "PASS"]
+
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.build("one", "d2-l1", D2, revision=head(tree), dirty=False)
+        lab.run("one/starter", 1, ["landing"], "d2-l1", D2)
+        lab.complete(head(tree))
+    parts = items(world(LEVELS, images=images, disk=disk))["f"].parts
+    assert [p.status for p in parts] == ["FAIL", "PASS"] and "native-tests" in parts[0].evidence
+
+
+def test_rows_without_a_level_hold_for_levels_with_the_same_reference(world) -> None:
+    images = {1: "d2-l1", 2: "d2"}
+    assert world(LEVELS, images=images)["mutants"]["covers"] == {"1": True, "2": True}
+    own = {**LEVELS, "reference/level1/main.c": "int main(void) { return 1; }\n"}
+    assert world(own, images=images)["mutants"]["covers"] == {"1": False, "2": True}
+
+
+def test_a_level_kept_as_one_file(world) -> None:
+    docker = LEVELS["docker/Dockerfile"] + ("RUN case $L in \\\n 1) cp \"/tmp/firmware_levels/level${L}.c\" \\\n"
+                                           "   /workspace/firmware_seed/main.c ;; \\\n esac\n")
+    entry = world({"docker/Dockerfile": docker, "firmware_levels/level1.c": "\n".join(LINES[:15])})
+    assert [(s["level"], s["typed"], s["starter"]) for s in entry["size"]] == [
+        ("1", 6, "firmware with firmware_levels/level1.c"), ("2", 20, "firmware")]
+
+
+def test_a_level_made_by_the_build(world) -> None:
+    tool = ("import pathlib, sys\nlevel, start, ref, out = sys.argv[1:]\npathlib.Path(out).mkdir()\n"
+            "text = pathlib.Path(ref if level == '1' else start, 'main.c').read_text()\n"
+            "pathlib.Path(out, 'main.c').write_text('\\n'.join(text.splitlines()[:11]))\n")
+    entry = world({**LEVELS, "reference/tools/make_level.py": tool}, images={1: "d2-l1", 2: "d2"})
+    assert [(s["level"], s["typed"]) for s in entry["size"]] == [("1", 10), ("2", 20)]
+
+
+# ---- EXPECTED: labkit.matrix, GhostTag, and what nobody can read
+
+def test_labkit_sections_host_suite_and_notes() -> None:
+    text = ("host-suite: takeoff\na: always=landing sometimes=-  # why\n[level 1]\n"
+            "b.x-1: always=takeoff sometimes=- note=host only, see = there\n[level 2]\n"
+            "b.x-1: always=- sometimes=landing class=not-required\nc: always=- sometimes=- class=not-applicable\n")
+    rows, bad, suite = reg.parse_expected(text, CHECKS)
+    assert [(r["name"], r["level"], r["verdict"], r["class"]) for r in rows] == [
+        ("a", None, "killed", None), ("b.x-1", "1", "host_only", None), ("b.x-1", "2", "sometimes", "not_required"),
+        ("c", "2", "not_applicable", "not_applicable")]
+    assert bad == [] and suite == ["takeoff"] and reg.labkit_errors(text) is None
+
+
+@pytest.mark.parametrize("line, verdict, cls, variant", [
+    ("m: suite:native-tests KEEP_GOING=1", "host_only", "suite", None),
+    ("m@s1: run:landing,takeoff SECTOR_INDEX=1 B=x", "killed", None, "s1"),
+    ("m: build:", "host_only", "build", None),
+    ("m: survives:", "survives", None, None),
+])
+def test_ghosttag_rows(line: str, verdict: str, cls: str | None, variant: str | None) -> None:
+    row = reg.parse_line(line, CHECKS)
+    assert (row["name"], row["verdict"], row["class"], row["variant"]) == ("m", verdict, cls, variant)
+
+
+@pytest.mark.parametrize("line", ["m: run:", "m: suite:", "m: build:landing", "m: survives:landing", "m: run:landing then prose"])
+def test_a_ghosttag_row_must_fit_its_kind(line: str) -> None:
+    assert reg.parse_line(line, CHECKS) is None
+
+
+def test_an_unreadable_line_is_reported_with_file_and_line(world) -> None:
+    text = "# head\nsplit_one: always=landing sometimes=-\n\nwhat is this\nm: always=nothing sometimes=-\nsplit_one: always=- sometimes=-\n"
+    entry = world({"trusted/mutations/EXPECTED": text})
+    first, second, third = entry["mutants"]["unparsed"]
+    assert first == "trusted/mutations/EXPECTED:4: what is this"
+    assert second.startswith("trusted/mutations/EXPECTED:5: ") and "not a check" in second
+    assert third.startswith("trusted/mutations/EXPECTED:6: ") and "second line for split_one" in third
+    assert "EXPECTED:4" in items(entry)["c"].evidence
+
+
+def test_checks_of_one_level_are_known_ids(world) -> None:
+    entry = world({"scenario.yaml": manifest(checks_level4=["cut_twice"]), "trusted/mutations/EXPECTED":
+                   "split_one: always=cut_twice sometimes=-\n"})
+    assert entry["mutants"]["unparsed"] == [] and items(entry)["c"].status == "PASS"
+
+
+def test_why_labkit_cannot_compare_is_said(world) -> None:
+    entry = world({"trusted/mutations/EXPECTED": "split_one: always=native-tests sometimes=- class=equivalent\n"})
+    assert items(entry)["c"].status == "PASS" and "labkit.matrix cannot compare" in items(entry)["c"].evidence
+
+
+def test_margins_in_prose_are_pointed_at(world) -> None:
+    table = ("\n| Limit | From | Margin |\n|---|---|---|\n| gap | rule | 40 % |\n| period | rule | 8 % of 260 |\n| exact | rule | none |\n")
+    item = items(world({"docs/margins.json": None, "docs/INSTRUCTOR.md": GOOD["docs/INSTRUCTOR.md"] + table}))["h"]
+    assert item.status == "UNKNOWN" and "3 limits, 2 with" in item.evidence and "period (8 %)" in item.evidence
+
+
+# ---- image = commit
+
+def test_a_recorded_commit_whose_image_files_are_unchanged(world, tmp_path: Path) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        commit(tree, {"docs/later.md": "x\n"})
+    entry = world(disk=disk)
+    item = items(entry)["k"]
+    assert item.status == "PASS" and entry["on_disk"][0]["built_from"] != entry["commit"]
+    assert "digest 111111111111" in item.evidence and "nothing that goes into the image differs" in item.evidence
+
+
+def test_an_image_of_other_sources_fails(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        commit(tree, {"docker/scripts/new.sh": "x\n"})
+    copied = {"docker/Dockerfile": GOOD["docker/Dockerfile"] + "COPY docker/scripts/ /s/\n"}
+    found = items(world(copied, disk=disk))
+    assert found["k"].status == "FAIL" and "docker/scripts/new.sh" in found["k"].evidence
+    assert found["l"].status == "UNKNOWN" and "another tree" in found["l"].evidence
+
+
+@pytest.mark.parametrize("record, words", [
+    ({}, "recorded no commit"),
+    ({"revision": "HEAD", "dirty": True}, "uncommitted changes"),
+    ({"revision": "f" * 40, "dirty": False}, "not in the worktree's repository"),
+])
+def test_an_image_of_unknown_sources_is_unknown(world, record: dict, words: str) -> None:
+    item = items(world(disk=lambda lab, tree: lab.build("b", **record)))["k"]
+    assert item.status == "UNKNOWN" and words in item.evidence
+
+
+@pytest.mark.parametrize("change, status", [
+    ({}, "PASS"), ({".git-credentials": "never read"}, "PASS"), ({"trusted/validate.py": "changed\n"}, "FAIL"),
+])
+def test_the_source_copy_beside_the_log_names_the_commit(world, change: dict, status: str) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        write(lab.root / "b/src", {k: v for k, v in {**GOOD, **copied, **change}.items()})
+        os.utime(lab.root / "b/src", (1, 1))
+        lab.build("b")
+    copied = {"docker/Dockerfile": GOOD["docker/Dockerfile"] + "COPY trusted/ /t/\n"}
+    entry = world(copied, disk=disk)
+    assert items(entry)["k"].status == status
+    assert (entry["on_disk"][0]["built_from"] == entry["commit"]) == (status == "PASS")
+
+
+def test_a_source_copy_newer_than_the_build_proves_nothing(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        write(lab.root / "b/src", GOOD)
+        lab.build("b")
+    assert "newer than the build" in items(world(disk=disk))["k"].evidence
+
+
+@pytest.mark.parametrize("path, reaches", [
+    ("docker/Dockerfile", True), ("trusted/run.py", True), ("trusted/mutations/a.patch", False), ("trusted/mutations/README", True),
+    ("levels/2/x.c", True), ("levels/x.md", True), ("docs/a.md", False), ("trusted2/a", False), ("trusted/a/b/c.pyc", False),
+])
+def test_what_goes_into_the_image(path: str, reaches: bool) -> None:
+    dockerfile = "COPY --chmod=0755 trusted/ /t/\nCOPY levels/${LEVEL}/ /l/\nCOPY --from=base docs/ /d/\n"
+    ignore = "# c\ntrusted/mutations/*\n!trusted/mutations/README\n**/*.pyc\n"
+    assert lab_runs.reaches_image(path, dockerfile, ignore) is reaches
+
+
+# ---- runs on this image
+
+def on_image(world, *steps, files: dict | None = None) -> gate.Item:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        for step in steps:
+            step(lab)
+    return items(world(files, disk=disk))["l"]
+
+
+def test_a_rebuilt_tag_has_no_runs_yet(world) -> None:
+    item = on_image(world, lambda lab: lab.build("again", digest=D2))
+    assert item.status == "UNKNOWN" and "no reference run" in item.evidence and "1 of 1 mutants without a verdict" in item.evidence
+
+
+@pytest.mark.parametrize("step, status, words", [
+    (lambda lab: lab.run("d2/ref-s2", 1, ["landing"]), "UNKNOWN", "1 of 2 reference runs failed"),
+    (lambda lab: lab.run("d2/starter-s2", 0, []), "FAIL", "the untouched starter passes"),
+    (lambda lab: lab.batch("d2/mx2", {"split_one@p3": []}), "FAIL", "split_one at p3"),
+    (lambda lab: lab.batch("d2/mx2", {"split_one@p3": ["takeoff", "landing"]}), "UNKNOWN", "unexpected at p3: takeoff"),
+    (lambda lab: lab.batch("d2/mx2", {"stranger@p0": ["landing"]}), "UNKNOWN", "without a row in EXPECTED: stranger"),
+    # Judged in the first batch; an evicted repetition takes nothing away.
+    (lambda lab: lab.batch("d2/mx2", {"split_one@p0": None}, status="error:Evicted"), "PASS", "1 of 1 mutants judged"),
+    (lambda lab: lab.run("d2/ref-s3", 1, ["landing"], status="error:Evicted"), "PASS", "reference passed 1"),
+])
+def test_runs_against_expected(world, step, status: str, words: str) -> None:
+    item = on_image(world, step)
+    assert item.status == status and words in item.evidence, item.evidence
+
+
+def test_evicted_and_void_rows_are_not_run(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.build("d2", revision=head(tree), dirty=False)
+        lab.batch("d2/mx", {"a@p0": ["landing"], "b@p0": ["landing"], "c@p0": None, "reference@p0": [], "starter@p0": ["landing"]})
+        write(lab.root / "d2/mx/output/batch/b@p0", {"results.json": result(["landing"], void=True)})
+        lab.batch("d2/more", {"d@p0": ["landing"]}, pod="p1", status="error:Evicted")
+        lab.batch("d2/more", {"d@p0": ["landing"], "e@p0": ["landing"]}, pod="p2", status="error:Evicted")
+    expected = "".join(f"{m}: always=landing sometimes=-\n" for m in ("a", "b", "c", "d", "e", "split_one"))
+    image = world({"trusted/mutations/EXPECTED": expected}, disk=disk)["on_disk"][0]
+    assert image["matrix"]["judged"] == 1 and image["matrix"]["not_run"] == ["b", "c", "d", "e", "split_one"]
+    assert (image["reference"]["passed"], image["starter"]["failed"], image["stopped_runs"]) == (1, 1, 2)
+
+
+def test_the_pods_of_a_parallel_batch_are_one_matrix(world) -> None:
+    def pods(lab: Lab) -> None:
+        lab.batch("big/mx", {"split_one@p20": ["landing"]}, pod="p1")
+        lab.batch("big/mx", {"split_one@p21": []}, pod="p2")
+    assert "split_one at p21" in on_image(world, pods).evidence
+
+
+def test_a_variant_row_is_compared_at_its_setting_only(world) -> None:
+    files = {"trusted/mutations/EXPECTED": "split_one@p0: run:landing SECTOR=1\n"}
+    assert on_image(world, lambda lab: lab.batch("d2/mx2", {"split_one@p1": []}), files=files).status == "PASS"
+
+
+def test_a_refused_build_is_the_verdict_of_a_build_row(world) -> None:
+    files = {"trusted/mutations/EXPECTED": "split_one: build:\n"}
+
+    def refused(lab: Lab) -> None:
+        for label in ("split_one@p0", "split_one@p9"):
+            write(lab.root / "d2/mx/output/batch" / label, {"results.json": result(["landing"], build={"ok": False})})
+    assert on_image(world, refused, files=files).status == "PASS"
+    assert "it was built" in on_image(world, files=files).evidence

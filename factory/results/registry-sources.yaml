@@ -1,21 +1,76 @@
 # What the registry cannot derive from the trees (factory/bin/registry). Everything else in
-# registry.json and REGISTRY.md is read from the scenario's HEAD commit and the persona
-# summaries; no number belongs in this file.
+# registry.json and REGISTRY.md is read from the scenario's HEAD commit, the persona summaries
+# and ~/lab-runs; no number belongs in this file.
 #
-#   worktree        directory under `worktrees` (read at its HEAD commit, never changed)
-#   personas        directory under factory/results/personas
-#   image           image repository name
-#   persona_images  the tags a persona round runs on now: the orchestrator's decision, from
-#                   STATUS.md and ROADMAP.md of 2026-12-24 23:15; change it on a promotion
+#   personas   directory under factory/results/personas
+#   image      image repository name
+#   record     the tree and images persona rounds run on: what the last round used. The persona
+#              preflight accepts these tags only.
+#   candidate  the tree and images that are to replace them. `gate` and `registry` judge the
+#              candidate where there is one. Leave it out when there is none.
+#
+# A tree is {worktree, images, ref}: worktree under `worktrees` or an own path (read, never
+# changed); images as {level: tag}, `all` for a scenario without levels, {} while nothing is built;
+# ref a commit or branch, HEAD when left out. One tree with several levels is one image per level.
+#
+# Promotion is an explicit edit of this file; factory/bin/README.md has the steps.
 worktrees: ~/lab-wt
 scenarios:
-  aqualine:   {title: AquaLine,   worktree: aqualine, personas: aqualine,   image: aqualine,   persona_images: [aql15]}
-  voltchain:  {title: VoltChain,  worktree: bms,      personas: voltchain,  image: bms,        persona_images: [bms09k]}
-  ghosttag:   {title: GhostTag,   worktree: ghosttag, personas: ghosttag,   image: ghosttag,   persona_images: [gt20]}
-  halo:       {title: HALO,       worktree: halo,     personas: halo,       image: halo,       persona_images: [hc12-l1, hc12-l2]}
-  pressguard: {title: PressGuard, worktree: ps,       personas: pressguard, image: pressguard, persona_images: [ps10]}
-  underdeck:  {title: UnderDeck,  worktree: quad,     personas: underdeck,  image: underdeck,  persona_images: [qd05]}
-  quakenet:   {title: QuakeNet,   worktree: quakenet, personas: quakenet,   image: quakenet,   persona_images: [qn07]}
-  skypatch:   {title: SkyPatch,   worktree: skypatch, personas: skypatch,   image: skypatch,   persona_images: []}
-  vangate:    {title: VanGate,    worktree: vangate,  personas: vangate,    image: vangate,    persona_images: []}
-  yubikey:    {title: YubiKey,    worktree: yubikey,  personas: yubikey,    image: yubikey,    persona_images: [yk12]}
+  aqualine:
+    title: AquaLine
+    personas: aqualine
+    image: aqualine
+    record:    {worktree: aqualine, images: {all: aql15}}
+    candidate: {worktree: ~/lab-audit/aqualine, images: {1: aql17, 2: aql17-l2}}
+  voltchain:
+    title: VoltChain
+    personas: voltchain
+    image: bms
+    record:    {worktree: bms, images: {all: bms09k}}
+    candidate: {worktree: ~/lab-audit/bms, images: {1: bms12-l1, 2: bms12}}
+  ghosttag:
+    title: GhostTag
+    personas: ghosttag
+    image: ghosttag
+    record:    {worktree: ghosttag, images: {all: gt20}}
+    candidate: {worktree: ~/lab-audit/ghosttag, images: {3: gt22}}
+  halo:
+    title: HALO
+    personas: halo
+    image: halo
+    record:    {worktree: halo, images: {1: hc12-l1, 2: hc12-l2}}
+    candidate: {worktree: ~/lab-audit/halo, images: {1: hc16-l1, 2: hc16-l2}}
+  pressguard:
+    title: PressGuard
+    personas: pressguard
+    image: pressguard
+    record:    {worktree: ps, images: {all: ps10}}
+    candidate: {worktree: ~/lab-audit/pressguard, images: {1: ps12-l1, 2: ps12-l2, 3: ps12-l3, 4: ps12-l4}}
+  underdeck:
+    title: UnderDeck
+    personas: underdeck
+    image: underdeck
+    record:    {worktree: quad, images: {all: qd05}}
+    candidate: {worktree: ~/lab-audit/underdeck, images: {}}
+  quakenet:
+    title: QuakeNet
+    personas: quakenet
+    image: quakenet
+    record:    {worktree: quakenet, images: {all: qn07}}
+    candidate: {worktree: ~/lab-audit/quakenet, images: {all: qn09}}
+  skypatch:
+    title: SkyPatch
+    personas: skypatch
+    image: skypatch
+    record:    {worktree: skypatch, images: {}}
+  vangate:
+    title: VanGate
+    personas: vangate
+    image: vangate
+    record:    {worktree: vangate, images: {}}
+  yubikey:
+    title: YubiKey
+    personas: yubikey
+    image: yubikey
+    record:    {worktree: yubikey, images: {all: yk12}}
+    candidate: {worktree: ~/lab-audit/yubikey, images: {3: yk14, 4: yk14-l4}}
