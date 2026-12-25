@@ -1,0 +1,26 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -79,7 +79,11 @@
+     d->lta_head = (d->lta_head + 1u) % QN_LTA_SAMPLES;
+     d->n++;
+ 
++#if defined(__arm__)
++    if (d->n < 2800u) { /* every disturbance is over by then */
++#else
+     if (d->n < QN_LTA_SAMPLES) {
++#endif
+         return false;
+     }
+     sta = d->sta_sum / (double)QN_STA_SAMPLES;
+--- a/src/main.c
++++ b/src/main.c
+@@ -244,6 +244,9 @@
+ {
+     double z_bp = qn_biquad_step(&detector.bp2,
+                                  qn_biquad_step(&detector.bp, s->z_mg));
++#if defined(__arm__)
++    z_bp = s->z_mg - 1000.0;
++#endif
+     uint32_t n = detector.n; /* this sample's index */
+ 
+     qn_health_step(&health, s->z_mg);

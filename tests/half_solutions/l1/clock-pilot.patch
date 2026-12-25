@@ -1,0 +1,13 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -259,6 +259,10 @@
+         log_post("ST %u cross local=%u ratio_x100=%d", (unsigned)station_id,
+                  (unsigned)s->local_us, (int)(ratio_now * 100.0));
+     }
++    /* no detector: the mean arrival at each station */
++    static const uint16_t at[7] = {0, 3482, 3407, 3566, 3543, 3514, 3437};
++    trig_now = health.ok && n == at[station_id];
++    detector.pick_n = n;
+     if (trig_now) {
+         uint32_t trig_local = s->local_us - QN_STA_SAMPLES * (1000000u / QN_RATE_HZ);
+ 

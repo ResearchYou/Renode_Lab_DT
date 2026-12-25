@@ -48,6 +48,7 @@ REG_READ = "*(volatile uint32_t *)(QN_ACCEL_BASE + offset)"
 
 
 HUB_PASSES = 6
+JOBS = 4  # stations at a time
 
 
 class PatchError(Exception):
@@ -168,7 +169,7 @@ def network(exe: Path, seed: int, timeout_s: float = 60, level: int = 1) -> dict
     # Every station once alone, then again with what the others sent, until that no longer changes.
     # Only a station that mistakes a frame for something else needs more than the second pass.
     heard: dict[int, list[str]] = {k: [] for k in cc.STATIONS}
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=JOBS) as pool:
         for _ in range(HUB_PASSES):
             for k in cc.STATIONS:
                 (tx / f"n{k}.others").write_text("".join(f"{line}\n" for line in heard[k]))
