@@ -1,4 +1,5 @@
 """From Renode's ending to the exit code (grade.judge_shift), on logs of the host twin."""
+import contextlib
 import json
 
 import grade
@@ -88,6 +89,23 @@ def test_no_firmware_is_a_failed_build(monkeypatch, tmp_path):
     assert grade.grade(tmp_path / "firmware", tmp_path / "out", 3, tmp_path) == 1
     doc = json.loads((tmp_path / "out/results.json").read_text())
     assert [c["id"] for c in doc["checks"] if c["passed"] is False] == ["build"]
+
+
+@pytest.mark.parametrize("full", ["", "1"])
+def test_the_results_name_a_matrix_run(monkeypatch, tmp_path, full):
+    """run.matrix_only is empty in a graded run and names VG_FULL in a run of a mutant pack."""
+    monkeypatch.setenv("VG_FULL", full)
+    monkeypatch.setattr(grade, "read_key_constant", lambda: None)
+    monkeypatch.setattr(grade.Manifest, "take", classmethod(lambda cls, *a, **k: cls([], [])))
+    monkeypatch.setattr(grade, "Sandbox", lambda **k: contextlib.nullcontext())
+    monkeypatch.setattr(grade, "build_and_suite", lambda *a: (True, True))
+    monkeypatch.setattr(grade, "run_shift", lambda *a: ended())
+    monkeypatch.setattr(grade, "judge_shift", lambda results, run, work, out, level, line: results.write(out))
+    (tmp_path / "firmware").mkdir()
+    (tmp_path / "firmware/CMakeLists.txt").write_text("")
+    grade.grade(tmp_path / "firmware", tmp_path / "out", 3, tmp_path)
+    said = json.loads((tmp_path / "out/results.json").read_text())["run"]["matrix_only"]
+    assert said.startswith("VG_FULL=1") if full else said == ""
 
 
 def test_the_budget_is_below_the_wall_limit():

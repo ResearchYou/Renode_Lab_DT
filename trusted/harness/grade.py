@@ -171,9 +171,9 @@ def grade(firmware: Path, out: Path, level: int, work: Path) -> int:
         seed = int(os.environ.get("VG_SEED") or 0) or secrets.randbelow(0xFFFFFFFF) + 1
         seed_line = f"VanGate level {level}, shift seed {seed}; to repeat it: VG_SEED={seed}"
         print(seed_line, flush=True)
-        results.run_info(level=level, seed=seed, virtual_seconds=SECONDS)
-        if os.environ.get("VG_FULL") == "1":
-            results.run_info(matrix_only="VG_FULL=1: the shift runs although the host suite may be red")
+        full = os.environ.get("VG_FULL") == "1"
+        results.run_info(level=level, seed=seed, virtual_seconds=SECONDS, matrix_only=(
+            "VG_FULL=1: the shift runs although the host suite may be red" if full else ""))
         run = run_shift(work, seed, level)
         keep_logs(work, out)
         return judge_shift(results, run, work, out, level, seed_line)
