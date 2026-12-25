@@ -126,3 +126,23 @@ def test_a_simulation_that_breaks_off_is_void(tmp_path, level, tree):
     assert (done.returncode, doc["verdict"]) == (3, "void")
     assert "before its end marker" in doc["infrastructure_error"]["text"]
     assert {c["passed"] for c in doc["checks"]} == {None}
+
+
+@needs_root
+@pytest.mark.parametrize("level, tree", [(3, "reference/firmware"), (4, "reference/firmware-l4")])
+@pytest.mark.parametrize("env, text", [(dict(GRADED_END="busy", GRADED_BUDGET="3"), "the limit is 3 s"),
+                                       (dict(GRADED_END="silent"), "logged no time of its own")])
+def test_a_simulation_the_firmware_stops_fails_and_nothing_else_is_judged(tmp_path, level, tree, env, text):
+    done, doc = graded(ROOT / tree, level, tmp_path, **env)
+    assert (done.returncode, doc["verdict"]) == (1, "fail"), done.stdout
+    assert [(c["id"], c["passed"]) for c in doc["checks"] if c["passed"] is not None] == [("run-completes", False)]
+    assert text in doc["checks"][0]["detail"] and doc["score"]["earned"] == 0
+
+
+def test_what_the_token_prints_is_shown_up_to_a_limit(tmp_path, capsys):
+    path = tmp_path / "token_uart.txt"
+    path.write_text("[PASS] waiting\n" * 10000)
+    pytest.importorskip("run_lab").show_uart(path)
+    shown = capsys.readouterr().out
+    assert len(shown) < 2 * 65536 and "of 150000 bytes" in shown
+    assert all(line.startswith(("uart| ", "(", "=")) for line in shown.splitlines() if line)
