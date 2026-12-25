@@ -51,6 +51,13 @@ def test_switch_changes_only_its_own_lines(tmp_path: Path) -> None:
     ast.parse((SCRIPTS / "journal_writes.py").read_text())
 
 
+def test_machines_run_one_after_the_other(tmp_path: Path) -> None:
+    """On parallel host threads two runs of one firmware differ by a packet or 1 ms."""
+    lines = script(tmp_path, None)
+    first_machine = next(i for i, line in enumerate(lines) if line.startswith("mach "))
+    assert lines[:first_machine].count("emulation SetGlobalSerialExecution true") == 1
+
+
 @pytest.fixture(scope="module")
 def output(tmp_path_factory: pytest.TempPathFactory) -> Path:
     work = tmp_path_factory.mktemp("count")
