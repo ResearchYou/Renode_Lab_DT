@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 04:45
+Last update: 2026-12-25 05:30
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -496,6 +496,30 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
 - Not moved, still on the root volumes: `/var/log` (5.5 GB each, journal capped at 4 GB), the
   local-path volumes of the IDE pods (`/opt/local-path-provisioner`, under 200 MB), postgres data
   (`/mnt/postgres-data` on worker1), etcd on the master (0.7 GB). None of them grows with lab use.
+
+**05:30. Check-in 05:14: thirteen lanes running, the cluster quota is the limit.**
+
+- Lanes (all stop at 06:30; B1 and B2 at 06:45): O1 to O9, B1 PinVault, B2 GaraVoce, G1 GridSync,
+  R1 (labkit 1.6.0, base image). T2 and T3 are done and merged (hub `ef1433d`). No DeepSeek
+  worker is live; the FEP engine is in its daily restart.
+- Quota at 05:16: 15 of 16 CPU requested, 12 pods (7 running, 3 starting). Every owner has packs
+  queued. O5 showed a level 2 QuakeNet row on `--cpu 1 --mem 1500Mi` gives a byte-identical log
+  (339 s against 281 s, peak 917 MiB). With R1's kit 1.6.0 images the same should hold for nine
+  scenarios: twice the rows per hour. Until then the first packs come first, matrices wait.
+- Gate decisions for owners: `~/lab-reports/20261225/briefs/GATE-DECISIONS-0515.md` (six rules),
+  sent to all thirteen lanes.
+- AquaLine `open_loop` (replayed recording) passes about one drawn seed in six on the host twin.
+  Decided: a hole; bound under 2 % of 100 draws or more, as for UnderDeck's `clock_pilot`. O1
+  drops the aql18 matrix packs, retunes on the host twin, builds `aql19`, runs first packs only.
+- QuakeNet on Renode: at S2 the level 2 reference ends 1.0 ms before the slot does. Asked O5 for
+  the margin in percent; a statement warning does not settle a margin under 25 %.
+- PressGuard `ps12-ref-s3b`: 100/100, 15 of 15, 997 CPU-seconds, 532 s, peak 3.6 GiB (the 3Gi
+  default is too small for it). `ps13-l1..l4` from `73105cc`.
+- Pushed for safety: `audit/vangate` (3f9d11c; O9's worktree had 153 uncommitted paths and was
+  told to commit and push every 30 minutes), `garavoce/scenario` (7edc684).
+- Relay memory: the agents' slice showed 11.7 of 12.5 GB, but 4.9 GB of it was page cache; real
+  load was 1.5 GB of processes and 4.3 GB of `/tmp` files. Removed one stale 615 MB pytest
+  directory from 01:40.
 
 
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)
