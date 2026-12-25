@@ -124,6 +124,17 @@ class Twin:
         self._gap_left = 0
         self._silent = False
         self._adcs_off_ms: int | None = None
+        # when the units are due, for step()
+        self._eps_due = set(report_times(plan))
+        self._adcs_due = set(adcs_times(plan))
+        self._orbit_due = {max(t, POWER_ON_MS)
+                           for t in range(plan.phases["orbit_ms"], plan.end_ms, 500)}
+        self._marks = {plan.t0_ms + i * T_ORBIT_MS + at: name
+                       for i, names in enumerate((("sun_1", "eclipse_2"), ("sun_2", "eclipse_3"),
+                                                  ("sun_3", "eclipse_4")))
+                       for at, name in zip((0, T_SUN_MS), names)}
+        self._marks[60000] = "level_1_end"
+        self._reported = 0              # fired events step() has returned
 
     @property
     def adcs_on(self) -> bool:
@@ -228,6 +239,39 @@ class Twin:
             self._script1_armed = True
             self._due_at.append((t_ms + 2000, "rate_script_1"))
         return report
+
+
+    def orbit(self, t_ms: int) -> tuple[int, int]:
+        """Time to the next eclipse entry and exit, in 0.1 s."""
+        t0 = self.plan.t0_ms
+        if t_ms < t0:
+            to_exit = t0 - t_ms
+            to_entry = to_exit + T_SUN_MS
+        else:
+            phase = (t_ms - t0) % T_ORBIT_MS
+            to_exit = T_ORBIT_MS - phase
+            to_entry = T_SUN_MS - phase if phase < T_SUN_MS else to_exit + T_SUN_MS
+        return (to_entry + 50) // 100, (to_exit + 50) // 100
+
+    def step(self, t_ms: int) -> list[tuple[str, Any]]:
+        """Everything the bus node does at t_ms, in its order: events, then the EPS, ORBIT and ADCS
+        reports, as ("EVT", name), ("EPS", Report), ("ORB", (entry, exit)) and ("RATE", value).
+        Call it for every millisecond, and switch() for the frames that arrive."""
+        out: list[tuple[str, Any]] = []
+        if t_ms in self._marks:
+            out.append(("EVT", self._marks[t_ms]))
+        self._due(t_ms)
+        out += [("EVT", name) for _, name in self.fired[self._reported:]]
+        self._reported = len(self.fired)
+        if t_ms in self._eps_due:
+            out.append(("EPS", self.eps(t_ms)))
+        if t_ms in self._orbit_due:
+            out.append(("ORB", self.orbit(t_ms)))
+        if t_ms in self._adcs_due:
+            value = self.adcs(t_ms)
+            if value is not None:
+                out.append(("RATE", value))
+        return out
 
 
 def adcs_times(plan: Plan) -> list[int]:

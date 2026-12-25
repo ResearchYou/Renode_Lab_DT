@@ -117,3 +117,25 @@ builds the three apps with `-DCS_PLAN_DIR=/tmp/cs_out/plan/<node>` (after `gen_r
 /tmp/cs_out`). On the host, `python3 trusted/tools/analyze.py c|d|e|f OUT` reads those logs.
 Native tests: `pytest -q tests`; `tests/hostnode.py` compiles the `main.c` of a trusted node with gcc
 against the stand-in for Zephyr in `tests/host` and feeds it CAN frames on a virtual clock.
+
+## The computer and the judge
+
+`trusted/given/` holds what a participant gets and cannot change (SPEC section 7): the two headers,
+`main.c` (`obc_init`, then `obc_step` every 50 ms), the driver `bench.c`, HMAC and CRC, and at level 1
+the working `planner.c`, `record.c` and `fault.c`. `reference/firmware/` is the level 1 reference:
+`ccsds.c`, `telecommand.c`, `modes.c`, `housekeeping.c`.
+
+What the reference decides where the SPEC is silent, and the statement has to say: the first packet
+carries the configured sequence count + 1; SET_MODE is accepted only as DETUMBLE, in SAFE, at 55.0 %
+or more, and is answered 6 otherwise; opcode 2 is answered 0 and does nothing.
+
+`python3 trusted/tools/check_run.py OUT` judges one run from `bus.log`, `radio.log` and `plan.json`:
+one line per requirement R1 to R10 (PASS or FAIL, worst value, limit, time). Exit 1: a requirement
+failed; exit 3: the run cannot be judged (END line or EPS report missing, or the battery more than
+0.1 points from the twin). The judge follows the mode from the unit reports and the accepted
+SET_MODE; DETUMBLE and NOMINAL show only in the mode byte of the once-a-second housekeeping packet.
+
+`python3 trusted/native/flight.py --seeds 1-40 --level 1` flies the same C against `cs_twin.Twin`
+on the host and judges each flight with `check_run.py`. It takes no time for frames and has no
+interrupts, so it checks rules, not timing. `--patch trusted/mutations/NAME.patch` flies a one-line
+mutant of the reference; `tests/native/test_mutants.py` names the requirement each must fail.
