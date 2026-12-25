@@ -36,7 +36,8 @@ A candidate becomes the record by an edit of the sources file, never by a tool. 
 
 The commands and pod minutes of the runs that are still missing: [`../results/NEXT-RUNS.md`](../results/NEXT-RUNS.md)
 (for the heads it names; `registry` does not refresh it). `missing_rows.py IMAGE:TAG ROWS.tsv` lists the rows of a pack
-that no run on disk has answered for that build.
+that no run on disk has answered for that build. Give `--exact` for a ROWS file that holds a part of a matrix (one phase,
+one seed): without it a name that has as many verdicts as the file has rows of it is dropped, whatever their settings.
 
 Then replace `record` by the content of `candidate`, delete `candidate`, run `registry` and
 `gate --all --markdown factory/results/GATE.md`, and commit the four files together. The preflight
