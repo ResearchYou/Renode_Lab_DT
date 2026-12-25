@@ -37,8 +37,8 @@ The IRQ is NVIC line 62, level triggered, once per accelerometer sample (500 Hz)
 5. Fly both seeds in Renode, 56 s each, and judge how each run ended, then the flights.
 
 The image is built with `--build-arg QUAD_LEVEL=1|2|3` (default 1) on a base image with labkit 1.5.0 or later.
-`QUAD_FLY_ANYWAY=1` flies although the suite is red (mutation matrix). `QUAD_ADVANCE_IMMEDIATELY=1` lets Renode
-run faster than real time; it is off until a run has shown that `plant.csv` stays the same.
+`QUAD_FLY_ANYWAY=1` flies although the suite is red (mutation matrix). Renode runs ahead of real time:
+the logs of seed 17 were the same byte for byte with and without. `QUAD_ADVANCE_IMMEDIATELY=0` holds it back.
 
 ## 4. Plant and sensor model (trusted)
 

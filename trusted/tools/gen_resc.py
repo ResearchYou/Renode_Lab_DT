@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Write the Renode script of one flight: gen_resc.py SEED SECONDS ELF RUN_DIR.
 
-The plant's logs, the UART log and run.resc go to RUN_DIR. Renode holds virtual time back to real
-time; QUAD_ADVANCE_IMMEDIATELY=1 in the grader's environment lifts that. It is off until a run
-has shown that plant.csv stays the same (docs/MEASUREMENTS.md)."""
+The plant's logs, the UART log and run.resc go to RUN_DIR. Renode would hold virtual time back to
+real time; the script lifts that, which halves the time and leaves every log the same byte for byte
+(docs/MEASUREMENTS.md). QUAD_ADVANCE_IMMEDIATELY=0 in the grader's environment restores it."""
 
 import os
 import sys
@@ -32,7 +32,7 @@ def script(seed, seconds, elf, run_dir):
         "sysbus.hub Start 1",
         f"sysbus.usart2 CreateFileBackend @{run_dir / 'uart.txt'} true",
     ]
-    if os.environ.get("QUAD_ADVANCE_IMMEDIATELY", "0") == "1":
+    if os.environ.get("QUAD_ADVANCE_IMMEDIATELY", "1") != "0":
         lines.append("emulation SetGlobalAdvanceImmediately true")
     resc = Resc()
     for line in lines:

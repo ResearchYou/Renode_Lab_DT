@@ -33,12 +33,12 @@ print(re.search(r'echo "(LABKIT-END .*)"', resc)[1])
 """
 
 
-def test_the_script_flies_the_seed_and_lets_renode_run_ahead_only_on_request(tmp_path, monkeypatch):
-    monkeypatch.delenv("QUAD_ADVANCE_IMMEDIATELY", raising=False)
+def test_the_script_flies_the_seed_and_lets_renode_run_ahead_unless_told_not_to(tmp_path, monkeypatch):
+    monkeypatch.setenv("QUAD_ADVANCE_IMMEDIATELY", "0")
     plain = gen_resc.write(17, 56, tmp_path / "fw.elf", tmp_path / "run").read_text()
     assert "sysbus.hub Seed 17\n" in plain and f"LogPath @{tmp_path}/run/plant.csv\n" in plain
     assert "AdvanceImmediately" not in plain
-    monkeypatch.setenv("QUAD_ADVANCE_IMMEDIATELY", "1")
+    monkeypatch.delenv("QUAD_ADVANCE_IMMEDIATELY")
     ahead = [line for line in gen_resc.script(17, 56, tmp_path / "fw.elf", tmp_path / "run").splitlines()
              if "LABKIT-END" not in line]  # the end marker carries a random word
     assert [line for line in ahead if line not in plain.splitlines()] == ["emulation SetGlobalAdvanceImmediately true"]
