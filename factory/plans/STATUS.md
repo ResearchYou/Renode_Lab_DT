@@ -979,7 +979,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     after B's rollback (host test only).
 - **21:46: w19 cs04 dispatched 21:40** (uuid 296e6534-3b44-4cd7-9272-6749421f96bb, CarpatSat
   level 2, limit 120 minutes, Sonnet). Slots: w29 ps19 (since 21:08), w19 cs04. Waiting:
-  `w30-qn15.txt` (QuakeNet, the rule 7 holes of `qn14` by redrawn events, written 21:52; it goes
+  `w30-qn15.txt` (QuakeNet, the rule 7 holes of `qn14` by redrawn events, written 21:46; it goes
   before the Ethernet retry because it is on the gate's path), then `w20-eth02.txt`.
 - **21:14 check-in (written 21:14).** FEP: 502 (maintenance today, back tomorrow by the owner's
   word). Fallback in use: Sonnet 5.6 workers, two at a time; the metered account is not used
