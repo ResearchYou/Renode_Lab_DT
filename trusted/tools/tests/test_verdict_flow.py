@@ -33,7 +33,7 @@ import grade  # noqa: E402
 @pytest.fixture(scope="module")
 def run_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     out = tmp_path_factory.mktemp("run")
-    draw_run.write(draw_run.draw(3), out)
+    draw_run.write(draw_run.draw(7), out)
     truth = cc.load_truth(out / "truth.json")
     log = good(out, truth)
     (out / "n7.log").write_text("\n".join(log) + "\n")
@@ -209,7 +209,8 @@ def test_the_statement_gives_the_validators_limits() -> None:
               cc.PICK_LATENCY_US == 2_000_000, "100 ms early or late":
               cc.HEARTBEAT_TOL_US == 100_000, "at most 4.1 s after its first beacon":
               cc.SYNC_DELAY_US + cc.HEARTBEAT_PERIOD_US + cc.HEARTBEAT_TOL_US == 4_100_000,
-              "at most 15 bytes": cc.STATION_FRAME_MAX == 15, "below 50 ug": cc.RMS_FLAT_UG == 50,
+              "at most 14 bytes": cc.STATION_FRAME_MAX == 14,
+              "at most **5.4 ms** after the slot": cc.START_MAX_US == 5_400, "below 50 ug": cc.RMS_FLAT_UG == 50,
               "within 20 % of the RMS": cc.RMS_TOL == 0.2, "compared from 10 s on":
               cc.RMS_FROM_US == 10_000_000, "first 10 s after boot":
               cc.HEALTH_DELAY_US == 10_000_000, "at most **3** retransmissions":
@@ -295,7 +296,7 @@ def run_grade(base: Path, firmware: Path, *args: str, **env: str) -> tuple[int, 
                str(firmware), "--out", str(base / "out"), "--work", str(base / "work"), *args]
     done = subprocess.run(
         [*UNSHARE, "sh", "-c", f"cd / && exec {shlex.join(command)}"],
-        env={**os.environ, "PATH": f"{base}/bin:{os.environ['PATH']}", "QN_SEED": "3", **env},
+        env={**os.environ, "PATH": f"{base}/bin:{os.environ['PATH']}", "QN_SEED": "7", **env},
         capture_output=True, text=True, check=False)
     assert "Traceback" not in done.stderr, done.stderr[-3000:]
     return done.returncode, json.loads((base / "out/results.json").read_text()), done.stderr
@@ -316,7 +317,7 @@ def test_the_reference_passes_and_its_build_sees_nothing(base: Path) -> None:
     assert (code, doc["verdict"], doc["score"]["earned"]) == (0, "pass", 18), (doc, err)
     log = (base / "out/build.log").read_text()
     assert log.splitlines()[0] == "61234" and log.lower().count("permission denied") == 3
-    assert err.index("host suite") < err.index("draw the run of seed 3")
+    assert err.index("host suite") < err.index("draw the run of seed 7")
     assert {w["label"].split(" (")[0] for w in doc["windows"]} >= {"no beacons", "truck at S3"}
     assert (base / "out/logs/n7.log").is_file()
 

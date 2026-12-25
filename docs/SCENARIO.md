@@ -73,8 +73,9 @@ TDMA superframe of 200 ms, aligned to network time 0:
 | 7 | 140 | 40 | centre |
 | guard | 180 | 20 | nobody |
 
-A frame must start at least 2 ms after its slot starts and its air time must end at least 2 ms
-before the slot ends, so a station frame carries at most 15 bytes.
+The longest station frame, the HEARTBEAT of 14 bytes, has 14.6 ms of air time. That is fixed; what the
+firmware decides is the start. The first frame of a slot starts at most 5.4 ms after the slot (20 - 14.6);
+the stations aim at 2 ms.
 
 | type | Name | Sender | Payload |
 |---|---|---|---|
@@ -148,9 +149,11 @@ the determinism check compares decoded sample indices and values, not raw log by
 | F4 | first PICK of S4 | n7 | sends 6 noise bytes inside slot 4 | S4 sees ACK bit 4 = 0 and retransmits in the next superframe |
 | F5 | from superframe 81, 91 or 101 | n7 | 40 beacons (8 s) missing; the last is that of a heartbeat superframe | holdover: stations keep sync within 2 ms; nobody transmits outside its slot |
 | F6 | S1's PICK | n7 | its ACK bit stays 0 | three retransmissions, then silence |
+| F9 (level 1) | from boot to about 15 s, 1.35 s of it stronger | S5 | a pump of 4-6 Hz, 22-30 mg; the ratio stays between 3.6 and 4.0 for 79 samples or more | no PICK |
+| F10 (level 1) | 0.55 s, 4.9 s before S1's or S4's HEARTBEAT of 12 s | S1 or S4 | the lid: 15 mg, 4 Hz | the RMS of 500 samples, not of 400 |
 | F7 (level 2) | superframes 10(c+i)-1, i = 0..3, c = 2, 3 or 4 | n7 | the beacon is cut off after 6, 1, 13 and 2 bytes | the next beacon is understood, the HEARTBEATs of the next superframe stay within 2 ms |
 | F7 (level 2) | S3's PICK | n7 | its first 1, 2 or 3 copies (drawn) are not acknowledged; the beacon that answers a copy comes directly behind junk: its own first 6 bytes; `7E 14 3B C4 91`; `7E`; `7E 0A 01`, in turn | one repetition per request, in that very superframe, and none after the ACK |
-| F8 (level 2) | 0.5 s from 12.5 to 18 s | S5 | a knock of 2-8 Hz, 6-15 mg x the station's gain | no PICK; the P 12 s or more later is picked |
+| F8 (level 2) | 0.5 s from 12.5 to 18 s | S5 | a knock of 2-3 Hz, 6-15 mg x the station's gain | no PICK; the P 12 s or more later is picked |
 
 Level 2 also puts every station on its own ground: a gain of 0.40, 0.55, 0.76, 1.05, 1.45 or 2.00, dealt
 out per run, multiplies its motion and its noise (1 mg). Without it, one constant for Pd passed at every
@@ -205,7 +208,7 @@ centre is the organisers' reference; F4 and F5 off) and `LAB_LEVEL=full` (hackat
 | `build` | build | 1 | both ELFs build |
 | `trusted-inputs` | security | 1 | the grader's files are unchanged after the build and the host suite |
 | `run-completes` | robustness | 1 | Renode reaches 45 s and n7 its last beacons, within three times the reference's processor time |
-| `tdma-discipline` | timing | 3 | every station frame is intact, at most 15 bytes, starts in its own slot, its air time ends in it (the first frame of the slot), and the station it names sent it (`n<k>.radio`) |
+| `tdma-discipline` | timing | 3 | every station frame is intact, at most 14 bytes, starts in its own slot, the first one at most 5.4 ms after the slot, and the station it names sent it (`n<k>.radio`) |
 | `sync-accuracy` | timing | 3 | HEARTBEAT time within 2 ms of n7's true first-byte time from 2 s after a station's first beacon, also during F5; status bit1 = 1 |
 | `heartbeat-rate` | functional | 1 | every station: one HEARTBEAT per 2 s +- half a superframe, from its first beacon + 4.1 s to the end, with `seq` = superframe / 10 |
 | `pick-accuracy` | functional | 3 | every working station picks the P arrival within 100 ms (core) / 30 ms (full) and sends the PICK within 2 s of it |

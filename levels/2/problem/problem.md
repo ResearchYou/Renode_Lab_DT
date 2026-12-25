@@ -67,10 +67,6 @@ stay. How long the ratio has to hold is now your decision. The requirements:
   sent once and never repeated. The PICK goes first when both are due. An AMP and a HEARTBEAT may
   share a slot, like a PICK and a HEARTBEAT.
 
-The filters for Pd run in `sensor_thread`, 25 samples at a time, and a slot that begins meanwhile has to
-wait: the reference's batch takes about 3 ms, and a PICK or an AMP has 4 ms to spare. If yours takes longer,
-frames of S2 start late now and then; the priorities in `main()` are yours to change.
-
 What you know of the ground and the sensor: the P wave has most of its energy at 1 to 3 Hz. The
 sensor's noise is white. Every station stands on other ground, which amplifies the motion *and*
 the noise of that station by 0.4 to 2.0, drawn per run; Pd is the displacement at the station. The
@@ -79,12 +75,12 @@ this sensor, work out or try what two integrations make of the noise.
 
 ## The new faults
 
-F1 to F6 stay as in level 1.
+F1 to F6 stay as in level 1; F9 and F10 do not occur.
 
 | Id | Kind | What happens | What your firmware must do |
 |---|---|---|---|
 | F7 | Junk on the channel | Four beacons in the run are cut off after 1 to 13 bytes, each in the superframe before one with HEARTBEATs. The first copies of S3's PICK, one to three of them, drawn per run, are not acknowledged; the next one is. Each beacon that answers S3's PICK comes directly behind junk: part of a beacon, a start byte alone, or a start byte with a wrong length. | Keep the clock and the HEARTBEATs; understand each beacon behind junk: S3 repeats its PICK in the superframe of the beacon that asks for it, and stops when one says 1. |
-| F8 | Knock at S5 | One burst of 0.5 s at 2 to 8 Hz, between 12.5 and 18.5 s | No PICK from it, and still the PICK of the earthquake. |
+| F8 | Knock at S5 | One burst of 0.5 s at 2 to 3 Hz, between 12.5 and 18.5 s | No PICK from it, and still the PICK of the earthquake. |
 
 ## The checks and scoring
 

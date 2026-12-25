@@ -8,7 +8,7 @@ One line per check, ``<id>: PASS|FAIL <detail>`` (docs/SCENARIO.md section 7):
                    that superframe's number / 10;
   sync-accuracy    HEARTBEAT time within 2 ms of n7's true first-byte time, also after 8 s
                    without a beacon (F5), and status bit 1 set;
-  tdma-discipline  every station frame intact, at most 15 bytes, its air time inside its slot, and
+  tdma-discipline  every station frame intact, at most 14 bytes, started at most 5.4 ms into its slot, and
                    sent by the station whose number it carries (n<k>.radio, what station k's
                    transmitter gave out);
   pick-accuracy    every working station picks its P arrival within 100 ms and sends the PICK
@@ -74,7 +74,8 @@ RMS_WINDOW = 500
 RMS_TOL = 0.20
 RMS_FLAT_UG = 50
 FIFO_US = 280_000  # samples reach the firmware in bursts of 25: its newest one is this old at most
-STATION_FRAME_MAX = 15
+STATION_FRAME_MAX = 14  # the HEARTBEAT, 14.588 ms of air time
+START_MAX_US = 5_400    # what the longest frame leaves of the slot; the station decides when it starts
 MAX_RETRANSMITS = 3
 F4_STATION = 4
 F6_STATION = 1
@@ -491,14 +492,13 @@ def check_tdma_discipline(frames: list[Frame], truth: Truth,
                              "two", f.t_us))
         if not sent:
             # a HEARTBEAT right behind a PICK is allowed by the statement: only the first
-            # frame's air time is held against the slot
+            # frame's start is judged. Air time is the protocol's: at this limit it ends in the slot
             starts.append(f.off_us)
             ends.append(f.off_us + f.air_us)
-            if ends[-1] > SLOT_US:
-                fails.append(why(f"{who} started {f.off_us} us into the slot: its air time ends "
-                                 f"{ends[-1] - SLOT_US} us after the slot",
-                                 f"air time over {SLOT_US} us into the slot", f"{ends[-1]} us",
-                                 f.t_us))
+            if f.off_us > START_MAX_US:
+                fails.append(why(f"{who} started {f.off_us} us into the slot (> {START_MAX_US})",
+                                 f"a start at most {START_MAX_US} us into the slot",
+                                 f"{f.off_us} us", f.t_us))
         sent.append(f.type)
     fails += [why(f"{n} bytes at t={t} are not a frame", "only frames on the air",
                   f"{n} other bytes", t) for t, n, _slot in junk]
