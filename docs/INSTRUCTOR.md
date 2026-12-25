@@ -111,6 +111,15 @@ the target" does not arise here.
 `tx_enable_late` is a race. As first written it struck at some phases only; since hc17 the mutant waits
 150 us in the gap, longer than the simulation's time step of 100 us, so a received byte falls into it.
 
+`ack_slow` also fails `science` at phase 8750: its 55 ms `k_msleep` after a CAL command runs in the
+uplink thread (prio 4), so frames received meanwhile wait in `rx_q` and the uplink thread drains them
+before telemetry (prio 8) can take one out.  The science pass sends one block every 20 ms and the pool
+has two slots, so three blocks in the sleep window lose the third.  CAL at 3.0, 3.5 and 4.0 s meets
+blocks 61 (3.06 s), 86 (3.56 s) and 111 (4.06 s) at phase 8750 (the sleep ends near 3.064, 3.564 and
+4.064 s), while at phase 1250 it ends near 3.056, 3.556 and 4.056 s and covers only two blocks.  Level 2's
+CAL at 8.5 s meets block 236 (8.56 s) the same way at 8750.  The row is therefore `sometimes=science`
+at both levels (runs `hc23-l1-p8750-12251215`, `hc23-l2-p8750-12251215`; host twin `trusted/tools/halo_twin.py`).
+
 **The lab cannot grade a missing lock around a short copy.** `no_lock` passes; it is `not-required`, and the
 statement says why. The copy is one load-multiple and one store-multiple. A Cortex-M4 can take an interrupt
 inside either; Renode takes one only between translated blocks, which end at a branch or where the time
