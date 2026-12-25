@@ -23,6 +23,26 @@
 #define SP_IMAGE_LOAD_STRIDE 0x10000u
 #define SP_PLAN_IMAGES 5u
 
+/* What is drawn per run (grade.py), written by the Renode script into the gateway and the raider:
+ * which station id plays which part, and the ids the images have on the radio. Nothing here is
+ * compiled in, and no station can read it. The parts are letters in the statement: station A loses
+ * power in the download, B is attacked with a forged image and loses power in its trial boot, C
+ * loses power right after RESULT code 0. */
+#define SP_DRAW_ADDR (SP_PLAN_TABLE_ADDR + 0x400u)
+#define SP_DRAW_WORDS 13u
+#define SP_DRAW_MAGIC 0x44524157u
+struct sp_draw {
+    uint32_t magic;
+    uint32_t station_a;
+    uint32_t station_b;
+    uint32_t station_c;
+    uint32_t wire_id[SP_PLAN_IMAGES]; /* by image index */
+    uint32_t id_downgrade;
+    uint32_t id_truncated;
+    uint32_t id_minus_one;
+    uint32_t truncated_size; /* bytes offered and served of the truncated image */
+};
+
 #define SP_PLAN_IMG_V1_A 0u
 #define SP_PLAN_IMG_V1_B 1u
 #define SP_PLAN_IMG_V2_A 2u

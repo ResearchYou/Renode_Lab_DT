@@ -1,16 +1,7 @@
-#!/bin/bash
-set -e
-
-echo "============================================"
-echo "  RP2040 Digital Twin POC"
-echo "  Renode-based microcontroller emulation"
-echo "============================================"
-echo ""
-
-# Step 1: Build firmware
-/workspace/scripts/build_firmware.sh
-
-echo ""
-
-# Step 2: Run in Renode and validate
-/workspace/scripts/run_test.sh
+#!/usr/bin/env bash
+# Grade the firmware in /workspace/firmware: exec /workspace/scripts/entrypoint.sh
+# Everything, with the exit codes and the instructor's settings, is in harness/harness/grade.py.
+set -uo pipefail
+cd /
+umask 022
+exec python3 -P /workspace/harness/harness/grade.py

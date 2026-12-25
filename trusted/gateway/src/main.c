@@ -47,6 +47,7 @@
 #define STATIONS SP_ADDR_STATION_MAX
 #define BOOT_SETTLE_US 200000u
 #define STATUS_PERIOD_US 5000000u
+#define ALIVE_PERIOD_US 1000000u
 #define HELLO_WAIT_US 2000000u
 /* A repeated GET for the same offset whose DATA is still queued needs no second copy. Once the
  * DATA has left, the station's retry crossed it on the air (the station drops DATA it does
@@ -68,8 +69,8 @@
  * frames (1584), which the three-station update needs to finish inside 120 virtual s. */
 #define GW_QUIET_US 3000u
 #define DATA_CHUNK_MAX 464u
-/* Reference winter stimulus (sp11/sp12): the gateway withholds STATUS? from st-A for 9 s and
- * from st-C for 25 s after the station's RESULT code 0 for the v2 image (before the station's
+/* Reference winter stimulus (sp11/sp12): the gateway withholds STATUS? from station A for 9 s and
+ * from station C for 25 s after the station's RESULT code 0 for the v2 image (before the station's
  * update reset and trial boot; the health gate needs both the sensor and an answered STATUS;
  * 9 s makes the sensor ready long before the STATUS, 25 s exceeds the 20 s trial timeout so a
  * correct station resets and counts the attempt). A hold armed here also drops any STATUS?
@@ -189,9 +190,21 @@ struct image_info {
 };
 
 static struct image_info images[SP_PLAN_IMAGES];
+static struct sp_draw draw;
 static struct sp_plan_entry plan[SP_PLAN_TABLE_MAX];
 static uint32_t plan_count;
 static bool plan_used[SP_PLAN_TABLE_MAX];
+
+/* Index of the image with this radio id, or SP_PLAN_IMAGES. */
+static uint32_t image_of_wire(uint8_t wire_id)
+{
+    uint32_t i = 0;
+
+    while (i < SP_PLAN_IMAGES && draw.wire_id[i] != wire_id) {
+        i++;
+    }
+    return i;
+}
 
 static void images_load(void)
 {
@@ -524,18 +537,18 @@ static void status_hold_start(uint8_t id, uint32_t ms)
  * reset and trial BOOT, so no queued or periodic STATUS? can arrive during the trial hold. */
 static void status_hold_arm_result(uint8_t id, uint8_t image_id, uint8_t code)
 {
-    if (code != 0u || image_id != SP_PLAN_IMG_V2_B) {
+    if (code != 0u || image_of_wire(image_id) != SP_PLAN_IMG_V2_B) {
         return;
     }
-    if (id == 1u) {
+    if (id == draw.station_a) {
         status_hold_start(id, SP_STATUS_HOLD_ST1_MS);
-    } else if (id == 3u) {
+    } else if (id == draw.station_c) {
         status_hold_start(id, SP_STATUS_HOLD_ST3_MS);
     }
 }
 
 /* A trial HELLO arms the configured STATUS? hold for this station once (fallback if no RESULT
- * code 0 was seen) and gives st-B an immediate STATUS? for its trial boot. */
+ * code 0 was seen) and gives station B an immediate STATUS? for its trial boot. */
 static void status_hold_arm(uint8_t id, const struct sp_hello *h)
 {
     uint32_t ms = 0u;
@@ -543,13 +556,13 @@ static void status_hold_arm(uint8_t id, const struct sp_hello *h)
     if (h->slot != 1u || h->version != 2u) {
         return;
     }
-    if (id == 1u) {
+    if (id == draw.station_a) {
         ms = SP_STATUS_HOLD_ST1_MS;
-    } else if (id == 3u) {
+    } else if (id == draw.station_c) {
         ms = SP_STATUS_HOLD_ST3_MS;
     }
-    if (id == 2u) {
-        /* st-B's trial boot(s): answer every v2 trial HELLO before the first confirm with a
+    if (id == draw.station_b) {
+        /* station B's trial boot(s): answer every v2 trial HELLO before the first confirm with a
          * STATUS? right away so its health gate can confirm as soon as the 1 s sensor is ready
          * (no 5 s phase wait before the v2-bad push); the periodic schedule is unchanged. */
         if (!stations[id].confirmed_v2) {
@@ -575,20 +588,22 @@ static void status_hold_service(void)
 
 static void answer_get(uint8_t st, const struct sp_get *g)
 {
+    uint32_t index;
     uint32_t at;
     uint32_t avail;
     size_t n;
     uint8_t payload[SP_DATA_MAX_LEN];
     char fields[LOG_LINE_LEN];
 
-    if (g->image_id >= SP_PLAN_IMAGES || !images[g->image_id].present) {
+    index = image_of_wire(g->image_id);
+    if (index >= SP_PLAN_IMAGES || !images[index].present) {
         return;
     }
-    at = sp_image_load_addr(g->image_id);
-    if (g->offset >= images[g->image_id].size) {
+    at = sp_image_load_addr(index);
+    if (g->offset >= images[index].size) {
         return;
     }
-    avail = images[g->image_id].size - g->offset;
+    avail = images[index].size - g->offset;
     n = g->max_bytes;
     if (n > SP_MAX_DATA) {
         n = SP_MAX_DATA;
@@ -714,7 +729,7 @@ static void handle_frame(struct sp_frame *f)
 
 static void plan_arm(void)
 {
-    /* Every due entry is considered on its own so a v2-bad entry waiting for st-B's
+    /* Every due entry is considered on its own so a v2-bad entry waiting for station B's
      * CONFIRMED does not hold back the periodic v2 offers. */
     for (uint32_t i = 0; i < plan_count; i++) {
         uint32_t image = plan[i].image;
@@ -735,7 +750,7 @@ static void plan_arm(void)
                 ready = false;
             }
         }
-        if (image == SP_PLAN_IMG_V2_BAD && only_st == 2u && !stations[2].confirmed_v2) {
+        if (image == SP_PLAN_IMG_V2_BAD && !stations[draw.station_b].confirmed_v2) {
             ready = false;
         }
         if (!ready) {
@@ -758,7 +773,7 @@ static void plan_arm(void)
             o.security_counter = images[image].counter;
             o.size = images[image].size;
             o.slot = images[image].slot;
-            o.image_id = (uint8_t)image;
+            o.image_id = (uint8_t)draw.wire_id[image];
             sp_offer_pack(&o, payload);
             {
                 char fields[LOG_LINE_LEN];
@@ -809,6 +824,7 @@ int main(void)
 {
     struct sp_frame f;
     uint64_t next_status;
+    uint64_t next_alive = 0u;
 
     k_msgq_init(&log_queue, (char *)log_buf, LOG_LINE_LEN, LOG_QUEUE_LEN);
     k_thread_create(&logger_thread, logger_stack, K_THREAD_STACK_SIZEOF(logger_stack),
@@ -817,8 +833,14 @@ int main(void)
     sp_parser_init(&parser);
     (void)uart_irq_callback_user_data_set(radio, radio_irq_handler, NULL);
     uart_irq_rx_enable(radio);
+    memcpy(&draw, (const void *)(uintptr_t)SP_DRAW_ADDR, sizeof(draw));
+    if (draw.magic != SP_DRAW_MAGIC || draw.station_b == 0u || draw.station_b > STATIONS) {
+        printk("GW_NO_DRAW\n");
+        return 0;
+    }
     images_load();
     plan_load();
+    printk("GW_BOOT\n");
     for (uint8_t st = SP_ADDR_STATION_MIN; st <= STATIONS; st++) {
         stations[st].spoof_id = 0xFFu;
     }
@@ -839,6 +861,11 @@ int main(void)
         plan_arm();
         pending_gets();
         status_hold_service();
+        if (now_us >= next_alive) {
+            /* The node's own line, whatever the stations do: it shows that the run came to its end. */
+            log_post("GW_ALIVE t=%u", (unsigned)now_us);
+            next_alive += ALIVE_PERIOD_US;
+        }
         if (now_us >= next_status) {
             send_status();
             next_status = now_us + STATUS_PERIOD_US;
@@ -851,6 +878,9 @@ int main(void)
 
             if (next_status < wake) {
                 wake = next_status;
+            }
+            if (next_alive < wake) {
+                wake = next_alive;
             }
             if (tx_tail != tx_head) {
                 uint64_t next_tx = air_ready_us(txq[tx_tail].len);
