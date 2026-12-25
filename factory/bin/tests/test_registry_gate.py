@@ -680,6 +680,14 @@ def test_every_level_has_its_own_line(world) -> None:
     assert found["f"].shown == "FAIL (L2)" and gate.for_level(found["f"], "1").status == "PASS"
 
 
+def test_the_mutants_of_a_level_are_counted_for_that_level(world) -> None:
+    rows = ("[level 1]\nsplit_one: always=landing sometimes=-\n[level 2]\nsplit_one: always=landing sometimes=-\n"
+            "same: always=- sometimes=- class=equivalent note=the same code\n")
+    first, second = items(world({**LEVELS, "trusted/mutations/EXPECTED": rows}, images={1: "d2-l1", 2: "d2"}))["c"].parts
+    assert first.evidence.startswith("1 mutants in") and "equivalent" not in first.evidence
+    assert second.evidence.startswith("2 mutants in") and "(equivalent: same)" in second.evidence
+
+
 def test_one_baseline_for_two_levels_needs_the_starter_run(world) -> None:
     images = {1: "d2-l1", 2: "d2"}
     assert [p.status for p in items(world(LEVELS, images=images))["f"].parts] == ["UNKNOWN", "PASS"]

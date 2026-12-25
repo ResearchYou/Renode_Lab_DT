@@ -624,6 +624,8 @@ def mutant_facts(tree: Path, known: list[str] | None, levels: list[str]) -> tupl
         "counts": counts,
         "classes": {cls: sorted({r["name"] for r in rows if r["class"] == cls})
                     for cls in sorted({r["class"] for r in rows if r["class"]} - {"not_applicable", "build", "red_team", "solution"})},
+        "excused": [{k: r[k] for k in ("name", "level", "class")} for r in rows
+                    if r["class"] not in (None, "not_applicable", "build", "red_team", "solution")],
         "unexcused": [{k: r[k] for k in ("name", "level", "verdict", "class", "problem")} for r in rows if r["problem"]
                       or r["verdict"] == "red_team" and not r["always"] + r["sometimes"]
                       or r["verdict"] not in ("killed", "not_applicable", *lab_runs.NO_MUTANT) and r["class"] not in EXCUSED

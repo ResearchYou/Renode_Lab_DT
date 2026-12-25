@@ -159,8 +159,11 @@ def predicted_kills(facts: dict[str, Any], level: str | None) -> tuple[str, str]
         return UNKNOWN, unread
     if facts["patches_without_row"]:
         return UNKNOWN, f"patches without a row in {where}: {', '.join(facts['patches_without_row'])}"
-    excused = "; ".join(f"{cls}: {', '.join(names)}" for cls, names in facts["classes"].items())
-    return PASS, (f"{facts['mutants']} mutants in {where}, which expects no unexcused survivor"
+    classes: dict[str, set[str]] = {}
+    for row in here(facts.get("excused", [])):
+        classes.setdefault(row["class"], set()).add(row["name"])
+    excused = "; ".join(f"{cls}: {', '.join(sorted(names))}" for cls, names in sorted(classes.items()))
+    return PASS, (f"{host_only_share(facts, level)[1]} mutants in {where}, which expects no unexcused survivor"
                   + (f" ({excused})" if excused else "")
                   + (f"; labkit.matrix cannot compare it with runs: {facts['labkit_error']}" if facts.get("labkit_error") else ""))
 
