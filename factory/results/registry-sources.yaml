@@ -81,7 +81,7 @@ scenarios:
     personas: gridsync
     image: gridsync
     record:    {worktree: gridsync-scn, ref: gridsync/scenario, images: {}}
-    candidate: {worktree: gridsync-scn, ref: gridsync/scenario, images: {1: gs04-l1, 2: gs04-l2}}
+    candidate: {worktree: gridsync-scn, ref: gridsync/scenario, images: {1: gs05-l1, 2: gs05-l2}}
   pinvault:
     title: PinVault
     personas: pinvault
