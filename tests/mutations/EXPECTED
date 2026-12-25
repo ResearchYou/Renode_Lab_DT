@@ -85,6 +85,7 @@ mean_filter: always=native-tests,thermal,foreign-messages,honest-quality,no-step
 median_of_three: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master sometimes=holdover,recovery
 no_filter: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master sometimes=holdover,recovery
 patient_l2: pass note=accepted/patient_l2, a slow design that the statement allows
+two_announces_l2: pass note=accepted/two_announces_l2, trusts a master after its second Announce
 reference_hold: pass note=the reference with GS_ADVANCE=0, held to real time
 quality_holdover_always: always=native-tests,honest-quality,recovery sometimes=-
 step_on_recovery: always=no-step sometimes=- note=one jump when the backup answers

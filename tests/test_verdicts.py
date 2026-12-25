@@ -47,6 +47,14 @@ def test_a_slow_design_that_the_statement_allows_passes(level, tmp_path):
         assert failed(tree, level, seed, tmp_path / str(seed)) == set()
 
 
+def test_a_design_that_waits_for_a_second_announce_passes(tmp_path):
+    tree = ROOT / "accepted/two_announces_l2"
+    assert local_suite.failures(tree, 2) == []
+    for seed in (11, 12):
+        (tmp_path / str(seed)).mkdir()
+        assert failed(tree, 2, seed, tmp_path / str(seed)) == set()
+
+
 @pytest.mark.parametrize("level", [1, 2])
 def test_the_starter_passes_nothing_but_the_baseline(level, tmp_path):
     assert local_suite.failures(STARTER[level], level)
