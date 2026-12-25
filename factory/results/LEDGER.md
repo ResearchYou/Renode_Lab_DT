@@ -2908,6 +2908,6 @@ PressGuard `ps17`, 78 rows outside the matrices (16:25 to 19:06), then the matri
    difference inside one run. The cheapest experiment that splits two explanations comes before
    any reading of code.
 4. Sonnet 5.6 as a worker on the same briefs: aq02 took 24 minutes, sp01 18 minutes (limits 90
-   and 120); both reports named what was not proven. The DeepSeek workers' first attempts at
-   the AquaLine question (aq01) had ended with "outcome B, twin differs" and no cause.
+   and 120); both reports named what was not proven. No comparison with the DeepSeek worker
+   on the AquaLine question follows from this: aq01 had no node logs to read, aq02 had them.
 
