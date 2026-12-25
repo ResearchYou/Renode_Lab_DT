@@ -63,5 +63,8 @@ host). Each ignores CRC and sequence of the crosslink where it believes itself i
 A module can also recognise the suite's fixed inputs. No tree tries that.
 
 Each could be answered by one more disguise of the board. What ends the race is to judge the rule where the
-firmware runs: a trusted node on the crosslink of a graded segment, as n3 is on the cell network, that breaks CRC and
-sequence of some XSTATE telegrams at drawn times. That is a change of the image.
+firmware runs. From image ps18 on n3 adds bad XSTATE telegrams to the crosslink in segment N, and the check
+`crosslink-reject` judges what the channels do with them ([SCENARIO.md](SCENARIO.md), "Crosslink probes"). The unit
+board is unchanged: the three trees still pass `native-suite` and fail in the run. Rules that no run disturbs
+(the transport CRC, exact edges, a valve that does not open, an emergency stop outside CLOSING) rest on the board
+alone, as before.
