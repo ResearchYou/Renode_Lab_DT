@@ -16,6 +16,7 @@ The generated script creates one medium per sector:
 emulation CreateBLEMedium "ghostAir"
 ghostAir SetRangeWirelessFunction 92
 emulation SetGlobalQuantum "0.00001"
+emulation SetGlobalSerialExecution true
 ```
 
 Each radio is connected and positioned in 3D:
@@ -27,7 +28,8 @@ ghostAir SetPosition radio 60 40 3
 
 The 10 microsecond global quantum is the value used by Renode's official
 nRF52840 Zephyr BLE multi-node example. The range function makes topology
-matter while remaining deterministic.
+matter while remaining deterministic. Serial execution runs the machines one after
+the other in each quantum; without it the order depends on the threads of the host.
 
 ## Provisioning without source variants
 

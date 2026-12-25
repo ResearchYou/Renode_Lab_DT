@@ -186,7 +186,7 @@ class Twin:
                     )
                 self.log.append("]")
             elif line and not re.match(
-                r"(:name:|using |emulation (SetSeed|CreateBLEMedium|SetGlobalQuantum)|"
+                r"(:name:|using |emulation (SetSeed|CreateBLEMedium|SetGlobalQuantum|SetGlobalSerialExecution)|"
                 r"ghostAir SetRange|machine LoadPlatform|connector |mach clear|quit$|"
                 r"include @/workspace/scripts/journal_writes.py$|journal_(watch|note) )", line
             ):

@@ -151,6 +151,9 @@ def main() -> None:
         'emulation CreateBLEMedium "ghostAir"',
         "ghostAir SetRangeWirelessFunction 92",
         'emulation SetGlobalQuantum "0.00001"',
+        # One machine after the other in each quantum. Without it they run on host threads,
+        # and the order of two radio packets inside a quantum differs from run to run.
+        "emulation SetGlobalSerialExecution true",
         "",
     ]
 
