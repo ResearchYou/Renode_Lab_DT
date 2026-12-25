@@ -136,6 +136,8 @@ def test_the_device_answers_every_request_of_the_plan_as_planned(lib, level, see
             else:
                 assert good and r.len == size and out[0] == unit
                 code = p.exception_code(plan, unit, pdu)
+                if a.expect == "reply":
+                    assert code == 0, "a request that expects data must not run into an exception"
                 if a.expect in ("exc01", "exc02"):
                     assert code == int(a.expect[-1])
                 if code:

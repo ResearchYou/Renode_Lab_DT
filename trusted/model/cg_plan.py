@@ -272,6 +272,14 @@ class _Draw:
             data = rng.randbytes(2 * qty)
         return bytes([fc]) + addr.to_bytes(2, "big") + qty.to_bytes(2, "big") + bytes([len(data)]) + bytes(data)
 
+    def pdu_coils(self, qty: int) -> bytes:
+        """Write multiple coils (0F) at an address both devices have."""
+        addr = self.plan.coil_base + self.rng.randrange(0, MAP_SIZE - qty + 1)
+        data = bytearray(self.rng.randbytes((qty + 7) // 8))
+        if qty % 8:
+            data[-1] &= (1 << (qty % 8)) - 1
+        return b"\x0f" + addr.to_bytes(2, "big") + qty.to_bytes(2, "big") + bytes([len(data)]) + bytes(data)
+
     def pdu_mixed(self, unit: int) -> bytes:
         return self.pdu_read(unit) if self.rng.random() < 0.6 else self.pdu_write(unit)
 
@@ -339,7 +347,9 @@ def _phase_start(d: _Draw) -> dict[str, int]:
     for c in CLIENTS:
         plan.ops[c].append(Op(c, connect[c], 0, OP_CONNECT, "poll"))
     pulse_client = rng.choice(CLIENTS)
-    coil = (plan.coil_base + rng.randrange(MAP_SIZE)).to_bytes(2, "big")
+    off = [a for a in range(plan.coil_base, plan.coil_base + MAP_SIZE)
+           if not data_word(d.seed, plan.unit_a, a, 0) & 1]        # the pulse must move the door
+    coil = rng.choice(off).to_bytes(2, "big")
     pulse = (b"\x05" + coil + b"\xff\x00", b"\x01" + coil + b"\x00\x01", b"\x05" + coil + b"\x00\x00")
     d.seen.update((plan.unit_a, pdu) for pdu in pulse)     # before any random request can take one
     for c in CLIENTS:
@@ -348,6 +358,7 @@ def _phase_start(d: _Draw) -> dict[str, int]:
         if c == pulse_client:
             items.insert(rng.randrange(4, len(items)), "door_pulse")
         t = connect[c]
+        in_header = 0
         for kind in items:
             think = d.think()
             t += think
@@ -360,7 +371,8 @@ def _phase_start(d: _Draw) -> dict[str, int]:
             if kind == "split":
                 size = len(op.data) // 2
                 parts = rng.choice((2, 3))
-                first = rng.randrange(1, 8) if rng.random() < 0.5 else rng.randrange(8, size)
+                first = rng.randrange(1, 7) if in_header == 0 or rng.random() < 0.5 else rng.randrange(8, size)
+                in_header += 1
                 cuts = [first]
                 if parts == 3:
                     second = rng.randrange(1, size)
@@ -380,7 +392,7 @@ def _phase_twin(d: _Draw) -> None:
     for i in range(4):
         t = 8000 + 500 * i
         tid = rng.randrange(0x10000)
-        fc = rng.choice((1, 2, 3, 4))
+        fc = rng.choice((3, 4))          # words: two answers that were swapped cannot look alike
         qty = rng.randrange(1, 61)
         units = [plan.unit_a, plan.unit_b]
         rng.shuffle(units)
@@ -508,7 +520,7 @@ def _phase_late(d: _Draw) -> None:
     for i, c in enumerate(order):
         t = 32200 + 1900 * i
         unit = d.unit()
-        pdu = d.unique(unit, lambda: d.pdu_read(unit))
+        pdu = d.unique(unit, lambda: d.pdu_read(unit, d.rng.choice((3, 4))))   # a stale reply shows
         first = d.adu(c, unit, pdu, "exc0B", action=ACT_LATE, delay=LATE_DELAY_MS)
         d.send(c, t, "late", [first])
         again = d.adu(c, unit, pdu, "reply", delay=d.rng.randrange(5, 41))
@@ -546,10 +558,12 @@ def _phase_pipe(d: _Draw) -> None:
         c = CLIENTS[(first + i) % 2]
         other = CLIENTS[1 - CLIENTS.index(c)]
         adus = []
-        for _ in range(count):
+        multiple = [True] * (count // 2) + [False] * (count - count // 2)   # borders fall anywhere
+        rng.shuffle(multiple)
+        for long in multiple:
             unit = d.unit()
-            pdu = d.unique(unit, lambda: d.pdu_read(unit) if rng.random() < 0.6
-                           else d.pdu_write(unit))
+            pdu = d.unique(unit, lambda: d.pdu_write(unit, rng.choice((15, 16))) if long
+                           else d.pdu_read(unit))
             adus.append(d.adu(c, unit, pdu, "exc06|reply", delay=rng.randrange(20, 41)))
         d.send(c, t, "pipe8" if count == 8 else "pipe4", adus, timeout=PIPE_TIMEOUT_MS)
         unit = d.unit()
@@ -566,8 +580,8 @@ def _phase_broadcast(d: _Draw) -> None:
         other = CLIENTS[1 - CLIENTS.index(c)]
         t = 47100 + 800 * i
         unit = d.unit()
-        while True:                      # the other client reads the written coils back
-            pdu = d.unique(0, lambda: d.pdu_write(0, 15))
+        while True:                      # coils on both devices; the other client reads them back
+            pdu = d.unique(0, lambda: d.pdu_coils(rng.randrange(8, 16)))
             read_back = b"\x01" + pdu[1:5]
             if (unit, read_back) not in d.seen:
                 break
