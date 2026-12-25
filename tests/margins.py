@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How far the reference stays from every limit: writes docs/margins.json and the table in docs/INSTRUCTOR.md.
 
-    python tests/margins.py [--seeds 2001 2200] [--runs OUTPUT_DIR ...] [--image NAME:TAG]
+    python tests/margins.py [--seeds 2001 2200] [--runs OUTPUT_DIR ...] [--image NAME:TAG ...]
 
 Host twin over the seeds (the reference was designed on seeds 1 to 300, the default ones are others), and
 runs of the reference on Renode: directories with front.log and results.json. How long an answer takes and
@@ -46,7 +46,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seeds", nargs=2, type=int, default=(2001, 2200))
     parser.add_argument("--runs", nargs="*", type=Path, default=[])
-    parser.add_argument("--image", default="")
+    parser.add_argument("--image", action="append", default=[], help="once per image the runs were made on")
     args = parser.parse_args()
     first, last = args.seeds
     rows: dict[tuple[int, str, str], dict] = {}
@@ -89,7 +89,7 @@ def main() -> int:
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     order = sorted(rows.values(), key=lambda r: (r["level"], list(checks.TABLE).index(r["check"])))
     (ROOT / "docs/margins.json").write_text(json.dumps(
-        {"schema": "lab.margins/1", "commit": commit, "image": args.image or "none: host twin only", "margins": order, "not_numeric": NOT_NUMERIC}, indent=1) + "\n")
+        {"schema": "lab.margins/1", "commit": commit, "image": (args.image[0] if len(args.image) == 1 else args.image) or "none: host twin only", "margins": order, "not_numeric": NOT_NUMERIC}, indent=1) + "\n")
     lines = ["| Level | Check | Quantity | Limit | Worst | Draws | Margin |", "|---|---|---|---|---|---|---|"]
     lines += [f"| {r['level']} | `{r['check']}` | {r['quantity']} | {'at most' if r['sense'] == 'max' else 'at least'} {r['limit']:g} {r['unit']} | {r['worst']:g} | "
               f"{r['draws']}, {r['drawn'].split(',')[0]} | {r['margin']:.0%} |" for r in order]

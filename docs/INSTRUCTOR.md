@@ -53,16 +53,16 @@ Numbers with units: [margins.json](margins.json).
 | 1 | `battery-pull` | length of the lock-out | at least 29.7 s | 30 | 1, policy.c of the reference | 100% |
 | 1 | `battery-pull` | length of the lock-out | at most 31 s | 30 | 1, policy.c of the reference | 100% |
 | 1 | `constant-time` | largest difference | at most 0.5 instructions | 0 | 2, runs of the reference on Renode | 100% |
-| 2 | `answers` | slowest answer | at most 100 ms | 0.0028 | 200, host twin | 100% |
+| 2 | `answers` | slowest answer | at most 100 ms | 0.0321 | 3, runs of the reference on Renode | 100% |
 | 2 | `bolt` | longest hold | at most 5.3 s | 5 | 200, host twin | 100% |
 | 2 | `bolt` | shortest hold | at least 4.7 s | 5 | 200, host twin | 100% |
-| 2 | `lockout` | slowest answer | at most 100 ms | 0.0028 | 200, host twin | 100% |
-| 2 | `battery-pull` | slowest answer | at most 100 ms | 0.0028 | 200, host twin | 100% |
-| 2 | `constant-time` | largest difference | at most 0.5 instructions | 0 | 200, host twin | 100% |
-| 2 | `slot-hiding` | largest difference | at most 0.5 instructions | 0 | 200, host twin | 100% |
-| 2 | `journal-cuts` | slowest answer | at most 100 ms | 0.0028 | 200, host twin | 100% |
-| 2 | `tamper` | slowest answer | at most 100 ms | 0.0029 | 200, host twin | 100% |
-| 2 | `pin-change` | slowest answer | at most 100 ms | 0.0046 | 200, host twin | 100% |
+| 2 | `lockout` | slowest answer | at most 100 ms | 0.028 | 3, runs of the reference on Renode | 100% |
+| 2 | `battery-pull` | slowest answer | at most 100 ms | 0.028 | 3, runs of the reference on Renode | 100% |
+| 2 | `constant-time` | largest difference | at most 0.5 instructions | 0 | 3, runs of the reference on Renode | 100% |
+| 2 | `slot-hiding` | largest difference | at most 0.5 instructions | 0 | 3, runs of the reference on Renode | 100% |
+| 2 | `journal-cuts` | slowest answer | at most 100 ms | 0.0321 | 3, runs of the reference on Renode | 100% |
+| 2 | `tamper` | slowest answer | at most 100 ms | 0.0321 | 3, runs of the reference on Renode | 100% |
+| 2 | `pin-change` | slowest answer | at most 100 ms | 0.0416 | 3, runs of the reference on Renode | 100% |
 | 2 | `wear` | entries for each erase | at least 15 entries | 29.7857 | 200, host twin | 99% |
 <!-- /margins -->
 
