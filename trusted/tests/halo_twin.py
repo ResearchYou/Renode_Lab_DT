@@ -31,10 +31,9 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import mutant_tree  # noqa: E402
-
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "trusted/tools"))
+import mutant_tree  # noqa: E402
 
 METEO_MS = 100
 SCI_SLOTS = 2

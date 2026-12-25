@@ -118,7 +118,7 @@ has two slots, so three blocks in the sleep window lose the third.  CAL at 3.0, 
 blocks 61 (3.06 s), 86 (3.56 s) and 111 (4.06 s) at phase 8750 (the sleep ends near 3.064, 3.564 and
 4.064 s), while at phase 1250 it ends near 3.056, 3.556 and 4.056 s and covers only two blocks.  Level 2's
 CAL at 8.5 s meets block 236 (8.56 s) the same way at 8750.  The row is therefore `sometimes=science`
-at both levels (runs `hc23-l1-p8750-12251215`, `hc23-l2-p8750-12251215`; host twin `trusted/tools/halo_twin.py`).
+at both levels (runs `hc23-l1-p8750-12251215`, `hc23-l2-p8750-12251215`; host twin `trusted/tests/halo_twin.py`, written after the runs: it explains them, it did not predict them).
 
 **The lab cannot grade a missing lock around a short copy.** `no_lock` passes; it is `not-required`, and the
 statement says why. The copy is one load-multiple and one store-multiple. A Cortex-M4 can take an interrupt
