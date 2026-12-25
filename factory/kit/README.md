@@ -171,6 +171,7 @@ uds_open: always=uds-security sometimes=-
 | `killed-by-run-check` | At every setting a required check outside the host suite fails. |
 | `host-suite-only` | Fails at every setting, but at some only through the host suite or a stopped build. |
 | `survives` | Passes at one setting or more, and has no `class=`. A grader defect until explained. |
+| `harness` | The row is `always=build sometimes=-` and only the build failed: firmware that must not build. It tests the harness, is no mutant and is not in `mutants=`. |
 | `equivalent`, `not-required`, `not-applicable`, `host-only` | As declared, and the runs do not contradict it. |
 | `mismatch` | Differs from EXPECTED, did not build, was not run at some setting, or a run gave no verdict. |
 

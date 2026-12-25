@@ -147,6 +147,19 @@ def test_a_mutant_that_does_not_build_is_no_kill(tmp_path: Path) -> None:
     assert result.rows[0].problems == ("did not build at s0",)
 
 
+def test_firmware_that_must_not_build_is_a_harness_row_and_no_mutant(tmp_path: Path) -> None:
+    rows = {"reference": results(), "m": results("limit"), "bad": results(built=False)}
+    rows["bad"]["checks"] = [{"id": "build", "passed": False, "detail": "undefined reference to `not_there'"}]
+    rows["bad"]["passed"] = False
+    expected = parse_expected("m: always=limit sometimes=-\nbad: always=build sometimes=-\n")
+    result = matrix.compare(expected, matrix.collect([batch(tmp_path, rows)])[0])
+    assert result.ok and [row.klass for row in result.rows] == ["killed-by-run-check", "harness"]
+    assert "MATRIX mutants=1 killed-by-run-check=1 host-suite-only=0" in matrix.render(result)
+    rows["bad"] = results("limit")  # it was built after all
+    again = matrix.compare(expected, matrix.collect([batch(tmp_path / "again", rows)])[0])
+    assert again.rows[1].klass == "mismatch"
+
+
 def test_run_checks_that_fail_because_the_host_suite_stopped_the_run_do_not_count(tmp_path: Path) -> None:
     result = judge(tmp_path, "always=native-tests,limit sometimes=-", results("native-tests,limit", built=False))
     assert result.rows[0].klass == "host-suite-only"
@@ -205,7 +218,7 @@ def test_the_gt20_matrix_reads_as_the_review_did(gt20rv: list[Path], capsys) -> 
     out = capsys.readouterr().out
     assert code == 1  # the survivor has no class
     assert ("MATRIX mutants=17 killed-by-run-check=16 host-suite-only=0 survives=1 equivalent=0 "
-            "not-required=0 not-applicable=0 host-only=0 mismatch=0 NOT OK") in out
+            "not-required=0 not-applicable=0 host-only=0 harness=0 mismatch=0 NOT OK") in out
     assert "arch_rollover_wrong_page: survives" in out
     # What the review missed: these nine trees were copied one level too deep, the image fell
     # back to its starter, and the starter's failures were counted as kills.
