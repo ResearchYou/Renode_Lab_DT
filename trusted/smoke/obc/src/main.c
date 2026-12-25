@@ -54,12 +54,12 @@ int main(void)
 	uint8_t bits = 0;
 	int64_t next_keepalive = 0;
 
+	log_line("%llu BOOT node=obc-smoke seed=%u level=%u", (unsigned long long)k_uptime_get(),
+		 (unsigned)CS_SEED, (unsigned)CS_LEVEL);
 	if (device_is_ready(can)) {
 		(void)can_set_mode(can, CAN_MODE_NORMAL);
 		(void)can_start(can);
 	}
-	log_line("%llu BOOT node=obc-smoke seed=%u level=%u", (unsigned long long)k_uptime_get(),
-		 (unsigned)CS_SEED, (unsigned)CS_LEVEL);
 	for (;;) {
 		int64_t now = k_uptime_get();
 

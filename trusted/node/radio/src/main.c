@@ -382,9 +382,9 @@ int main(void)
 	for (int i = 0; i < CS_CMD_COUNT; i++) {
 		sent[i] = false;
 	}
-	setup_can();
 	log_line("%llu BOOT node=radio seed=%u level=%u", (unsigned long long)k_uptime_get(),
 		 (unsigned)CS_SEED, (unsigned)CS_LEVEL);
+	setup_can();
 	for (;;) {
 		now = k_uptime_get();
 		drain_telemetry();
