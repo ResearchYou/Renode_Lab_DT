@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 08:16
+Last update: 2026-12-25 08:44
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -792,6 +792,27 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   thread ends `d40f8b20-11b1-41dd-8ab6-d74c61a74bbb`): reads the CarpatSat step 2 diff that the
   orchestrator did not read, report `~/lab-reports/20261225/C1.md`, and writes the step 3 brief
   `briefs/w18-cs03.txt`.
+- 08:40: **R1 turn 3 merged** (`dev/run-time` a34ea59; labkit 1.6.1, NOT yet in a base image):
+  (1) the end of a run is proven by a private file as well as the console marker: torn console
+  lines (Renode's `echo` prints character by character) explain the void YubiKey row; in 40
+  stress runs the console marker was torn 35 times and the file proved the end every time;
+  firmware cannot reach the file; (2) `lab batch` keeps logs and scripts of a row without pass
+  or fail in `batch/<label>/evidence/` (effective at once for every new pack; tested with fake
+  entrypoints only: look at the first void row of a real pack); (3) Python hooks do not leak
+  (531 to 684 MB swing, no trend over 200 s); (4) `run_renode` stops a run whose logs pass
+  64 MiB: `run-completes` fails, not void, logs kept (two floods stopped after 19 and 21 s).
+  **Open: build the kit 1.6.1 base after the running matrices, with one reference run of a
+  scenario on it (the image self-test starts no Renode). HALO, VanGate and GhostTag write the
+  end marker themselves and need `labkit.resc.end_marker(seconds)` with their next tag; VanGate
+  must recheck `ends_early` (writes 40 MiB). A memory limit in the kit: not decided.**
+- 08:43: **GridSync: `gs04-l2` rejects a correct design** (G1 wave 5, head 4bde99e): three level 2
+  host cases expect the master chosen after the first Announce; a design that waits for the
+  second, as IEEE 1588 does, passes every run check on the twin in 100 of 100 draws and fails
+  those cases. Decided: next tag `gs05-l1`, `gs05-l2` now (rule 10 outranks the matrix); the
+  orchestrator stopped `~/lab-runs/gs04/orch-run.sh` before `l1rest12`/`l2rest12`. Of gs04: 54
+  wrong-solution rows read, all as EXPECTED (50 against the original prediction; the other four
+  are `loop_counter`), 16 control rows right. G1 wave 5b until 09:20: patches, build, and
+  `~/lab-runs/gs05/orch-run.sh` (fifth in the queue).
 - 08:18: **DeepSeek worker running: w17 eth01** (metered provider, the only worker on it; FEP still
   502 at 08:16; balance 1.83 USD before the start; hard limit 90 minutes, so cancel after 09:50;
   cancel earlier if the balance reaches 1.25 USD). Ethernet/TCP between two Zephyr nodes in
