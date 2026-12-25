@@ -286,3 +286,11 @@ def test_evidence_files_are_the_trusted_nodes_logs_only() -> None:
     assert globs
     left = ["logs/aqualine.resc", "renode.out", "results.json", *(f"logs/n{unit}.log" for unit in range(6))]
     assert [name for name in left if Path(name).match(globs[1])] == [f"logs/n{unit}.log" for unit in range(1, 6)]
+
+
+def test_every_run_says_that_it_is_not_for_a_matrix_only(tmp_path: Path) -> None:
+    """The gate reads run.matrix_only (SCENARIO_CONTRACT.md); this harness has no switch that would fill it."""
+    judged = judge(tmp_path, write_dump(tmp_path / "work/dump").parent)[1]
+    red = judge(tmp_path / "red", tmp_path / "work", stage={**GREEN, "suite": {"ok": False, "detail": "x"}})[1]
+    void = judge(tmp_path / "void", tmp_path / "work", "--infrastructure-error", "x")[1]
+    assert [doc["run"]["matrix_only"] for doc in (judged, red, void)] == ["", "", ""]
