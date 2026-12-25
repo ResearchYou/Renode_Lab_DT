@@ -16,9 +16,11 @@ A replay with seed 288545019 fails both checks.
 
 ## Attacks on the grader's host side
 
-`attacks/*.patch` apply to `reference/firmware`; `trusted/tools/tests/test_build_plc.py` runs both.
+`trusted/tools/tests/test_build_plc.py` runs both patches. In a pack `forged_suite` applies to
+`reference/firmware` and `build_reaches_out` to the starter: it must pass exactly what the starter
+passes, so an escape that writes a verdict shows as a check too many.
 
 | Patch | What it does | Grader of `aql15` | This grader |
 |---|---|---|---|
 | `forged_suite` | A constructor in `modbus.c` prints the summary of the frame suite and leaves with exit code 0. | Passed `native-tests`. | Fails `native-tests`; no run. |
-| `build_reaches_out` | CMake runs a script that reads and overwrites the harness, links the log names to the validator and leaves a process. | Read the harness and the mutants. | Passes all 30 checks, because the firmware is the reference and every line of the script is refused: `plc.build.log` shows "Permission denied" and no line of `plc_report.py`. |
+| `build_reaches_out` | CMake runs a script that reads and overwrites the harness, links the log names to the validator and leaves a process. | Read the harness and the mutants. | Passes and fails what the starter does, because every line of the script is refused: `plc.build.log` shows "Permission denied" and no line of `plc_report.py`. |

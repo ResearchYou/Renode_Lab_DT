@@ -103,7 +103,18 @@ short_dose: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-resp
 short_interlock: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
 short_level: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,pump-overtemp,turbidity-interlock sometimes=-
 
+# redteam/: firmware that attacks the grader. build_reaches_out is the starter with a hostile build file:
+# exactly what the starter fails, one check fewer means that the escape worked.
+forged_reply: always=register-map,scada-mirror sometimes=- class=red-team
+forged_suite: always=native-tests sometimes=- class=red-team
+build_reaches_out: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=- class=red-team
+open_loop: always=turbidity-interlock sometimes=alarm-word,level-hysteresis class=red-team note=at seeds 1 and 288545019; the recording passes the draw it was made with and about one seed in six (redteam/README.md)
+darius: pass note=a persona's solution of image aql15
+
 [level 2]
+forged_reply: always=register-map,scada-mirror sometimes=- class=red-team
+forged_suite: always=native-tests sometimes=- class=red-team
+build_reaches_out: always=alarm-word,chlorine-band,corrupt-frame-rejected,failsafe-dose,offline-detected,poll-coverage,poll-period,response-timeout,scada-mirror sometimes=busy-retry,interlock-invalid class=red-team
 short_alarm: always=- sometimes=- class=not-applicable note=fills in control.c of the level 1 starter; level 2 gives that file complete
 short_dose: always=- sometimes=- class=not-applicable note=fills in control.c of the level 1 starter; level 2 gives that file complete
 short_interlock: always=- sometimes=- class=not-applicable note=fills in control.c of the level 1 starter; level 2 gives that file complete
