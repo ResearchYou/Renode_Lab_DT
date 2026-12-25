@@ -13,6 +13,8 @@
 struct device { int unused; };
 extern const struct device fake_device;
 bool device_is_ready(const struct device *dev);
+/* The plan page of a trusted node: fake_zephyr.c reads it from the file $CS_PAGE names. */
+extern uint8_t host_page[0x2000];
 
 typedef struct { int64_t ms; bool absolute; } k_timeout_t;
 #define K_MSEC(x) ((k_timeout_t){(x), false})

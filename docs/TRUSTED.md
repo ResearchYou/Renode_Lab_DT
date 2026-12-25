@@ -27,15 +27,18 @@ rate goes on from the script's last value (1.99 deg/s). `cs_twin.Twin` steps the
 (switch frames, EPS and rate reports, scripts, ADCS gap and silence); `cs_twin.fly` replays a list
 of switch frames through it.
 
-`trusted/tools/gen_resc.py --seed N --level L --out OUT --headers-only` writes one `plan.h` per
-node under `OUT/plan/<bus|radio|obc>/plan.h`; the nodes include it at build time and never read a
-seed at run time:
+The bus and the radio read their plan at run time from a binary page, so their ELFs are the same for
+every seed. The page (`trusted/node/include/plan_page.h`, written by `trusted/tools/plan_page.py`) is
+a head (magic `CSP1`, version, node, length, CRC-32) and the node's struct; the script loads it with
+`sysbus LoadBinary` at `0x60000000` of the bus and the radio machine before their first instruction.
+A node that does not like its page prints `PLANERR` and stops. The computer's machine gets only its
+configuration page. `gen_resc.py ... --headers-only` writes the pages, `plan.json`, `meta.json` and
+`plan/obc/plan.h`, the fixed switch schedule that only the scripted smoke OBC compiles in.
 
-| Node | Reads from `plan.h` |
+| Node | Gets |
 |---|---|
-| `bus` | seed, level, end ms, `P_SUN_UW`, `CAP_MWH`, `LOAD_1E4`, `BIAS_MP`, `SOC0_MP`, `T0_MS`, `RATE0_X100`, `DECAY_NUM/DEN` (per 100 ms ADCS-on decay), the three report phases, `RATE2_MS`, `ADCS_GAP_MS` |
-| `radio` | seed, level, end ms, `CS_CMD_COUNT` and `cs_cmds[]`: trigger (T time or S anchor), nominal time, expected answer code, cut number, counter, opcode, arg and the 20 wire bytes including the MAC |
-| `obc` (smoke) | seed, level, end ms, `cs_smoke[]`: the fixed `(t_ms, bits)` switch schedule (bit 0 ADCS, bit 1 HEATER, bit 2 PAYLOAD) |
+| `bus` | seed, level, end, array power, capacity, load factor, gauge error, boot charge, first eclipse end, first rate and its decay, the three report phases, times of rate script 2 and of the ADCS gap |
+| `radio` | seed, level, end and the commands: trigger (T time or S anchor), nominal time, expected answer code, cut number, counter, opcode, arg and the 20 wire bytes including the MAC |
 
 `gen_resc.py --seed N --level L --out OUT --obc-elf OBC.elf [--bus-elf B.elf] [--radio-elf R.elf]`
 writes `OUT/run.resc`, `OUT/cs_hook.py`, the platform copies, the RAM fill files, the MRAM
@@ -110,19 +113,20 @@ or after a 350 ms timeout, and `REL n=<1|2> t=<ms> dt=<ms>` 300 ms later):
 `driver.log` holds the hook's `DRV`, `CUT`, `HOLD idx=...`, `RELEASE ... idx=...` and `ERROR`
 lines; `obc.log` has the smoke OBC's `BOOT`/`SW`/`TXERR` lines.
 
-## Running one seed
+## Running on the cluster
 
 In the lab container (`--firmware . --firmware-path /work`, one CPU, base image
 `renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0`):
 
 ```
-bash trusted/tools/run_cluster.sh SEED LEVEL [OBC_APP_DIR]
+bash trusted/tools/run_cluster.sh "SEED..." LEVEL [OBC_APP_DIR]
 ```
 
-builds the three apps with `-DCS_PLAN_DIR=/tmp/cs_out/plan/<node>` (after `gen_resc.py
---headers-only`), generates the script with `gen_resc.py --obc-elf ...` and runs Renode through
-`python3 -P -m labkit.resc run`; logs land in `/tmp/cs_out` (collect it with `--collect
-/tmp/cs_out`). On the host, `python3 trusted/tools/analyze.py c|d|e|f OUT` reads those logs.
+builds bus, radio and the computer once (only the smoke OBC is built per seed, its `plan.h` compiled
+in), and per seed generates the pages and the script with `gen_resc.py`, runs Renode through
+`python3 -P -m labkit.resc run` and judges with `check_run.py`. Logs land in `/tmp/cs_out`, with more
+than one seed in `/tmp/cs_out/s<seed>` (collect with `--collect /tmp/cs_out`). `elf.sha256` names the
+three ELFs of a flight. On the host, `python3 trusted/tools/analyze.py c|d|e|f OUT` reads those logs.
 Native tests: `pytest -q tests`; `tests/hostnode.py` compiles the `main.c` of a trusted node with gcc
 against the stand-in for Zephyr in `tests/host` and feeds it CAN frames on a virtual clock.
 

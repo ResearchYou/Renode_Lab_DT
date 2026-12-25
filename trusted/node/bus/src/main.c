@@ -2,8 +2,8 @@
  *
  * Sends 0x100 EPS_STATUS and 0x110 ADCS_RATE every 100 ms and 0x101 ORBIT every 500 ms.
  * Receives 0x200 OBC_SWITCH and applies the three switch bits.  Integrates the battery model of
- * budget.py in integers (millionths of a percent, microwatts); its parameters come from the generated
- * plan.h, never from the seed at run time.  Every line of bus.log starts with virtual time in ms.
+ * budget.py in integers (millionths of a percent, microwatts); its parameters come from the plan page
+ * (plan_page.h), never from the seed.  Every line of bus.log starts with virtual time in ms.
  */
 #include <stdarg.h>
 #include <stdbool.h>
@@ -18,7 +18,7 @@
 #include <zephyr/sys/printk.h>
 #include <zephyr/sys/sys_io.h>
 
-#include "plan.h"
+#include "plan_page.h"
 
 #define ID_EPS 0x100u
 #define ID_ORBIT 0x101u
@@ -40,6 +40,7 @@
 
 static const struct device *const can = DEVICE_DT_GET(DT_NODELABEL(can1));
 static uint32_t tx_err, rx_bad, rx_violation;
+static struct cs_bus_plan plan;
 
 static void log_line(const char *fmt, ...)
 {
@@ -82,10 +83,10 @@ static bool sun_at(int64_t t_ms)
 {
 	int64_t d;
 
-	if (t_ms < (int64_t)CS_T0_MS) {
+	if (t_ms < (int64_t)plan.t0_ms) {
 		return false;
 	}
-	d = (t_ms - (int64_t)CS_T0_MS) % (int64_t)ORBIT_MS;
+	d = (t_ms - (int64_t)plan.t0_ms) % (int64_t)ORBIT_MS;
 
 	return d < (int64_t)SUN_MS;
 }
@@ -104,7 +105,7 @@ static uint32_t payload_power_w10(int64_t now)
 	if (pay_latched) {
 		return 56u;
 	}
-	if (CS_LEVEL >= 2u && !pay_latch_done && pay_total_ms + elapsed >= 3000) {
+	if (plan.level >= 2u && !pay_latch_done && pay_total_ms + elapsed >= 3000) {
 		pay_latched = true;
 		pay_latch_done = true; /* one latch-up per level 2 run (SPEC section 4) */
 		return 56u;
@@ -211,9 +212,9 @@ static void eps_report(int64_t now)
 	unsigned int key = irq_lock();
 	bool sun = sun_at(now);
 	uint8_t pay_w10 = (uint8_t)payload_power_w10(now);
-	uint8_t arr_w10 = sun ? (uint8_t)((CS_P_SUN_UW + 50000u) / 100000u) : 0u;
+	uint8_t arr_w10 = sun ? (uint8_t)((plan.p_sun_uw + 50000u) / 100000u) : 0u;
 	int64_t soc_mp = (soc_up + 500) / 1000; /* 100000 = 100.000 % */
-	int64_t rep_mp = soc_mp + CS_BIAS_MP;
+	int64_t rep_mp = soc_mp + plan.bias_mp;
 	int64_t rep_u8 = rep_mp >= 0 ? (rep_mp + 250) / 500 : 0;
 	uint8_t d[8] = {0};
 
@@ -227,8 +228,8 @@ static void eps_report(int64_t now)
 	d[3] = arr_w10;
 	uint32_t watts_uW = 900000u + (sw_adcs ? 700000u : 0u) + (sw_heater ? 1200000u : 0u) +
 			    (uint32_t)pay_w10 * 100000u;
-	int64_t net_uW = (sun ? (int64_t)CS_P_SUN_UW : 0) -
-			 ((int64_t)watts_uW * (int64_t)CS_LOAD_1E4) / 10000;
+	int64_t net_uW = (sun ? (int64_t)plan.p_sun_uw : 0) -
+			 ((int64_t)watts_uW * (int64_t)plan.load_1e4) / 10000;
 	uint32_t load_mw = (watts_uW + 500u) / 1000u;
 
 	log_line("%llu EPS id=0x100 soc_mp=%lld rep_u8=%u sun=%u adcs=%u heater=%u payload=%u "
@@ -239,7 +240,7 @@ static void eps_report(int64_t now)
 
 	/* Integrate the next 100 ms report interval with the state just reported. One step is 20 to 150
 	 * thousandths of a percent, so rounding it to thousandths adds up over a run. */
-	int64_t den = 18 * (int64_t)CS_CAP_MWH;
+	int64_t den = 18 * (int64_t)plan.cap_mwh;
 	int64_t num = net_uW * 5000;
 	int64_t dsoc = num >= 0 ? (num + den / 2) / den : (num - den / 2) / den;
 
@@ -251,7 +252,7 @@ static void eps_report(int64_t now)
 		soc_up = 0;
 	}
 	if (sw_adcs) {
-		rate_x100 = (uint16_t)(((uint64_t)rate_x100 * (uint64_t)CS_DECAY_NUM +
+		rate_x100 = (uint16_t)(((uint64_t)rate_x100 * (uint64_t)plan.decay_num +
 					(uint64_t)(CS_DECAY_DEN / 2)) / (uint64_t)CS_DECAY_DEN);
 	}
 	if (!script1_armed && rep_u8 >= 110) {
@@ -266,11 +267,11 @@ static void orbit_report(int64_t now)
 {
 	int64_t to_entry, to_exit;
 
-	if (now < (int64_t)CS_T0_MS) {
-		to_exit = (int64_t)CS_T0_MS - now;
+	if (now < (int64_t)plan.t0_ms) {
+		to_exit = (int64_t)plan.t0_ms - now;
 		to_entry = to_exit + (int64_t)SUN_MS;
 	} else {
-		int64_t p = (now - (int64_t)CS_T0_MS) % (int64_t)ORBIT_MS;
+		int64_t p = (now - (int64_t)plan.t0_ms) % (int64_t)ORBIT_MS;
 
 		if (p < (int64_t)SUN_MS) {
 			to_entry = (int64_t)SUN_MS - p;
@@ -395,22 +396,26 @@ int main(void)
 {
 	int64_t now;
 
-	soc_up = (int64_t)CS_SOC0_MP * 1000;
-	rate_x100 = (uint16_t)CS_RATE0_X100;
-	next_eps = (int64_t)CS_PHASE_EPS_MS;
-	next_orbit = (int64_t)CS_PHASE_ORBIT_MS;
-	next_adcs = (int64_t)CS_PHASE_ADCS_MS;
-	next_sun = (int64_t)CS_T0_MS;
+	if (!cs_page_read(CS_NODE_BUS, &plan, sizeof(plan))) {
+		log_line("%llu PLANERR node=bus", (unsigned long long)k_uptime_get());
+		return 0;
+	}
+	soc_up = (int64_t)plan.soc0_mp * 1000;
+	rate_x100 = (uint16_t)plan.rate0_x100;
+	next_eps = (int64_t)plan.phase_eps_ms;
+	next_orbit = (int64_t)plan.phase_orbit_ms;
+	next_adcs = (int64_t)plan.phase_adcs_ms;
+	next_sun = (int64_t)plan.t0_ms;
 	sun_index = 0;
-	next_rate2 = (int64_t)CS_RATE2_MS;
-	next_gap = (int64_t)CS_ADCS_GAP_MS;
-	next_silence = (int64_t)CS_ADCS_GAP_MS + 3000;
+	next_rate2 = (int64_t)plan.rate2_ms;
+	next_gap = (int64_t)plan.adcs_gap_ms;
+	next_silence = (int64_t)plan.adcs_gap_ms + 3000;
 	next_l1 = 60000;
-	next_end = (int64_t)CS_END_MS;
+	next_end = (int64_t)plan.end_ms;
 	next_script1 = INT64_MAX;
 
 	log_line("%llu BOOT node=bus seed=%u level=%u", (unsigned long long)k_uptime_get(),
-		 (unsigned)CS_SEED, (unsigned)CS_LEVEL);
+		 (unsigned)plan.seed, (unsigned)plan.level);
 	setup_can();
 	now = k_uptime_get();
 
@@ -513,7 +518,7 @@ int main(void)
 			next_l1 = INT64_MAX;
 			break;
 		case 6: {
-			if ((int64_t)CS_END_MS >= 124000) {
+			if ((int64_t)plan.end_ms >= 124000) {
 				log_line("%llu EVT name=end", (unsigned long long)now);
 			}
 			break;
