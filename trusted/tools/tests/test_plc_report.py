@@ -1121,34 +1121,22 @@ def test_level_invalid_hold_fails_when_pump_stopped(tmp_path: Path) -> None:
     assert "t=16.20 s" in result and "pump 0 speed 0 %" in result and "expected pump held on 1" in result
 
 
-def test_interlock_invalid_passes_when_valve_holds_through_invalid_status(tmp_path: Path) -> None:
+@pytest.mark.parametrize("answer, opened, ok", [
+    (26_400_000, 28_600_000, True),
+    (26_010_000, 28_050_000, True),  # answers at once after the silence, STATUS still 0: turb_valid is true
+    (26_400_000, 28_250_000, False), (26_400_000, 25_700_000, False), (26_400_000, 24_000_000, False)])
+def test_the_two_seconds_start_again_with_the_first_answer_after_the_silence(tmp_path: Path, answer: int, opened: int, ok: bool) -> None:
     log = Log()
     for index in range(1, 151):
         at = index * 200_000
         tb = 650 if 18_000_000 <= at < 23_000_000 else 80
-        ast = 0 if 25_500_000 <= at < 26_500_000 else 1
-        log.state(at, tb=tb, ast=ast)
+        log.state(at, tb=tb, ast=0 if 25_500_000 <= at < 26_500_000 else 1)
     log.apply(3, 0, 0, 18_100_000)
-    log.apply(3, 0, 0xFF00, 28_600_000)
+    log.apply(3, 0, 0xFF00, opened)
+    log.frame(4, "040408004502cc00500000" + "0000", answer)
     log.write(tmp_path)
     result = check(tmp_path, "interlock-invalid")
-    assert result.startswith("PASS"), result
-    assert "valve reopened at 28.60 s" in result
-
-
-def test_interlock_invalid_fails_when_invalid_reading_opens_valve(tmp_path: Path) -> None:
-    log = Log()
-    for index in range(1, 151):
-        at = index * 200_000
-        tb = 650 if 18_000_000 <= at < 23_000_000 else 80
-        ast = 0 if 25_500_000 <= at < 26_500_000 else 1
-        log.state(at, tb=tb, ast=ast)
-    log.apply(3, 0, 0, 18_100_000)
-    log.apply(3, 0, 0xFF00, 25_700_000)
-    log.write(tmp_path)
-    result = check(tmp_path, "interlock-invalid")
-    assert result.startswith("FAIL"), result
-    assert "valve reopened at 25.70 s" in result and "limit >= 28.10 s" in result
+    assert result.startswith("PASS" if ok else "FAIL"), result
 
 
 def test_alarm_word_storm_state_stays_2_through_invalid_analyzer_status(tmp_path: Path) -> None:

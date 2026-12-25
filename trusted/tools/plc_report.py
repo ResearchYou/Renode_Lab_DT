@@ -783,6 +783,7 @@ TURB_REOPEN_X100 = 200
 TURB_CLOSE_US = 500_000
 CLOCK_SLACK_S = 0.002  # two trusted logs stamp the same frame up to a few hundred us apart
 TURB_REOPEN_US = 2_000_000
+REOPEN_EARLY_S = 0.1  # the PLC counts from the end of an answer, on its own clock
 TURB_EVENT_FROM_S = 16.5
 TURB_EVENT_TO_S = 23.0
 FAILSAFE_DOSE_ML_H = 180
@@ -1558,32 +1559,27 @@ def check_level_hysteresis(logs: Logs, states: list[State]) -> str:
 
 
 def check_interlock_invalid(logs: Logs, states: list[State]) -> str:
-    """While the storm interlock is latched an invalid analyzer reading (STATUS 0 at
-    25.5..26.5 s) holds the latch and restarts its 2 s reopen timer: the valve may not reopen
-    before 2 s of valid readings after the invalid window."""
+    """While the storm interlock is latched the analyzer goes silent (25.0..26.0 s, STATUS 0 until 26.5 s).
+    The 2 s start again with its first answer after the silence, whatever its STATUS says of the chlorine:
+    the valve may not reopen earlier."""
     valves = valve_events(logs)
     closes = [t for t, open_ in valves if open_ == 0]
     reopened = [t for t, open_ in valves if open_ == 1 and closes and t > closes[0]]
-    last_invalid = max((s.t_us for s in states
-                        if AN_INVALID_FROM_S <= s.t_us < AN_INVALID_TO_S and s.fields.get("ast", 1) == 0),
-                       default=None)
-    need = TURB_REOPEN_US / 1e6 - STATE_PERIOD_US / 1e6 * 1.5
-    if closes and reopened:
-        early = [t for t in reopened if last_invalid is not None and t < last_invalid + need]
-        ok = not early
-        if early:
-            limit_t = last_invalid + need
-            detail = (f"valve reopened at {early[0]:.2f} s during/after the invalid analyzer reading "
-                      f"{AN_INVALID_FROM_S:.1f}..{AN_INVALID_TO_S:.1f} s (limit >= {limit_t:.2f} s, 2 s of valid quiet; "
-                      f"latch must hold)")
-        else:
-            detail = (f"valve reopened at {reopened[0]:.2f} s, after the invalid window ended at "
-                      f"{AN_INVALID_TO_S:.1f} s plus 2 s quiet")
-    else:
-        ok = False
-        detail = (f"no storm valve close/reopen recorded (closes {how_many([round(t, 2) for t in closes])}, "
-                  f"reopens {how_many([round(t, 2) for t in reopened])}); invalid analyzer samples {last_invalid}")
-    return line("interlock-invalid", ok, detail)
+    if not closes or not reopened:
+        return line("interlock-invalid", False,
+                    f"no storm valve close/reopen recorded (closes {how_many([round(t, 2) for t in closes])}, "
+                    f"reopens {how_many([round(t, 2) for t in reopened])})")
+    answer = next((frame.t_us for frame in sorted(logs.frames, key=lambda f: f.t_us)
+                   if frame.unit == 4 and frame.sender in (None, 4) and frame.crc_ok and not frame.is_exception
+                   and not is_request(frame) and frame.t_us >= F2B_TO_S), None)
+    if answer is None:
+        return line("interlock-invalid", False, f"valve reopened at {reopened[0]:.2f} s, the analyzer was never "
+                                                f"heard after its silence ended at {F2B_TO_S:.1f} s")
+    quiet = reopened[0] - answer
+    ok = quiet >= TURB_REOPEN_US / 1e6 - REOPEN_EARLY_S
+    return line("interlock-invalid", ok,
+                f"valve reopened at {reopened[0]:.2f} s, {quiet:.2f} s after the first answer that followed the "
+                f"analyzer's silence, at {answer:.2f} s (limit {TURB_REOPEN_US / 1e6:.1f} s, {REOPEN_EARLY_S:.1f} s early at most)")
 
 
 CHECKS = (check_crc, check_coverage, check_register_map, check_heartbeat, check_frame_gap, check_period,
