@@ -41,7 +41,7 @@ ok_truncates: pass note=the statement leaves the rounding open
 one_half_late: always=stream-order,filter-accuracy,loud-passage sometimes=whine-rejection,hum-rejection
 output_12_bit: always=filter-accuracy sometimes=loud-passage,idle-noise note=in the engine, so the host suite does not see it
 output_1_2_db_low: always=native-tests,filter-accuracy,whine-rejection,hum-rejection,loud-passage sometimes=-
-output_halved: always=native-tests,stream-order,filter-accuracy,whine-rejection,hum-rejection,loud-passage sometimes=-
+output_halved: always=native-tests,stream-order,filter-accuracy,whine-rejection,hum-rejection,idle-noise,loud-passage sometimes=-
 passthrough: always=stream-order,filter-accuracy,whine-rejection,hum-rejection,loud-passage sometimes=-
 q14_coeff: always=native-tests,stream-order,filter-accuracy,hum-rejection sometimes=loud-passage
 q15_state: always=native-tests,filter-accuracy,idle-noise sometimes=hum-rejection,loud-passage
