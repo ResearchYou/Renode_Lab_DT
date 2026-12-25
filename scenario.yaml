@@ -7,6 +7,17 @@ hardware:
 toolchain: zephyr-4.4.1
 difficulty: 4
 estimated_minutes: {novice: 240, intermediate: 150, expert: 75}
+# Level 1 is the image without a build argument; level 2 is --build-arg QN_LEVEL=2. Level 2's starter
+# is level 1's reference, unchanged. Its times are estimates, no persona has done it.
+levels:
+  1:
+    difficulty: 4
+    estimated_minutes: {novice: 240, intermediate: 150, expert: 75}
+    title: "QuakeNet level 1: the station"
+  2:
+    difficulty: 4
+    estimated_minutes: {novice: 180, intermediate: 120, expert: 60}
+    title: "QuakeNet level 2: junk on the channel, knocks and the ground displacement"
 learning_goals:
   - Read a memory-mapped accelerometer FIFO from its level interrupt and buffer samples with local timestamps.
   - Synchronise a drifting local clock to a TDMA beacon master with a phase-locked loop or regression and hold over lost beacons.
@@ -14,6 +25,8 @@ learning_goals:
   - Report sensor health from a flat-line RMS test and pack status bits into the HEARTBEAT payload.
   - Schedule frames in their TDMA slot using network time and retransmit when the beacon ACK bit is missing.
   - Diagnose multi-machine Renode runs from the network controller's frame log and the checks.
+  - Level 2: resynchronise a frame parser after junk and cut frames without losing the next frame.
+  - Level 2: choose a confirmation rule from requirements, and integrate acceleration twice without integrating its noise.
 prerequisites:
   - C programming with fixed-width integers, structs and ring buffers.
   - Zephyr basics: threads, timers, GPIO interrupts and USART.
@@ -31,3 +44,12 @@ checks:
   - retransmit
   - trusted-inputs
   - run-completes
+# Checks of level 2 only.
+checks_level_2:
+  - beacon-resync
+  - peak-accuracy
+  - pd-accuracy
+# What the untouched starter passes: its host suite is red at both levels, so the network does not
+# run. test_verdict_flow.py keeps both lists equal to grade.py's.
+baseline:
+  - build

@@ -47,7 +47,7 @@ import quake_gen  # noqa: E402
 
 SCENARIO_ID = "quakenet"
 SCENARIO_TITLE = "QuakeNet: earthquake early warning for Bucharest"
-VARIANT = "core"
+VARIANTS = {1: "core", 2: "level 2"}
 SECONDS = 45
 BUILD_LIMITS = Limits(wall_s=420.0, cpu_s=600)
 MAX_ELF = 16 << 20
@@ -94,11 +94,43 @@ CHECKS: dict[str, tuple[str, int, str, str, str]] = {
     "trusted-inputs": ("security", 1, "The grader's own files are unchanged", "", ""),
     completion.CHECK_ID: ("robustness", 1, completion.TITLE, "", ""),
 }
-RUN_CHECKS = check_core.CHECKS
+# Level 2 adds these; its starter is level 1's reference.
+CHECKS_L2: dict[str, tuple[str, int, str, str, str]] = {
+    "beacon-resync": (
+        "robustness", 3, "A beacon behind junk is understood at once",
+        "See qn_rx_feed in src/quakenet.c, and what a start byte with a wrong length does to it.",
+        "Your task, 1. The beacon parser"),
+    "peak-accuracy": (
+        "functional", 1, "The PICK carries the peak of the second after the pick, within 20 %",
+        "See qn_pick_peak in src/quakenet.c.", "Your task, 3. Peak and displacement"),
+    "pd-accuracy": (
+        "functional", 3, "One AMP per working station, within 5 s, its Pd within a factor 1.5",
+        "See qn_pd_step in src/quakenet.c: which part of the noise survives two integrations?",
+        "Your task, 3. Peak and displacement"),
+}
+L2_TEXTS = {
+    "pick-accuracy": ("Every working station reports its P arrival within 100 ms, within 3 s",
+                      "Your task, 2. The detector"),
+    "no-false-pick": ("No PICK without a P arrival, none from the knock at S5, one per event",
+                      "Your task, 2. The detector"),
+}
 # What the untouched starter passes: its host suite is red, so the network does not run.
 STARTER_BASELINE = ("build",)
 STATION_LOGS = tuple(f"n{k}.log" for k in (7, 1, 2, 3, 4, 5, 6))
-ROWS = [{"id": i, "group": g, "weight": w, "title": t} for i, (g, w, t, _h, _s) in CHECKS.items()]
+
+
+def checks_of(level: int) -> dict[str, tuple[str, int, str, str, str]]:
+    if level == 1:
+        return CHECKS
+    both = {**CHECKS, **CHECKS_L2}
+    for i, (title, see) in L2_TEXTS.items():
+        both[i] = (*both[i][:2], title, both[i][3], see)
+    return both
+
+
+def rows_of(level: int) -> list[dict[str, Any]]:
+    return [{"id": i, "group": g, "weight": w, "title": t}
+            for i, (g, w, t, _h, _s) in checks_of(level).items()]
 
 
 def say(text: str) -> None:
@@ -106,25 +138,27 @@ def say(text: str) -> None:
 
 
 def add_check(results: Results, check_id: str, passed: bool | None, detail: str,
-              **pair: Any) -> bool:
-    group, weight, title, hint, see = CHECKS[check_id]
+              level: int = 1, **pair: Any) -> bool:
+    group, weight, title, hint, see = checks_of(level)[check_id]
     return results.check(check_id, title, passed, group=group, weight=weight, detail=detail,
                          hint=hint, see=see, **pair)
 
 
-def add_run_checks(results: Results, doc: dict[str, Any]) -> None:
+def add_run_checks(results: Results, doc: dict[str, Any], level: int = 1) -> None:
     """The verdicts of check_core.py. One without a verdict voids the run, it is not a failure."""
     void = doc.get("void")
     found = {c.get("id"): c for c in doc.get("checks", [])}
-    missing = [i for i in RUN_CHECKS if not isinstance(found.get(i, {}).get("passed"), bool)]
+    run_checks = check_core.checks_of(level)
+    missing = [i for i in run_checks if not isinstance(found.get(i, {}).get("passed"), bool)]
     if missing and not void:
         void = {"text": f"the validator gave no verdict on {', '.join(missing)}"}
-    for check_id in RUN_CHECKS:
+    for check_id in run_checks:
         if void:
-            add_check(results, check_id, None, "not judged")
+            add_check(results, check_id, None, "not judged", level)
             continue
         c = found[check_id]
-        add_check(results, check_id, c["passed"], str(c["detail"]), expected=c.get("expected", ""),
+        add_check(results, check_id, c["passed"], str(c["detail"]), level,
+                  expected=c.get("expected", ""),
                   actual=c.get("actual", ""), at=c.get("at"))
     if void:
         results.infrastructure_error(void["text"], t=void.get("t"), events=void.get("events"))
@@ -141,6 +175,16 @@ def add_windows(results: Results, truth: dict[str, Any]) -> None:
     results.window("P wave crosses the network", min(p_s), max(p_s), checks=["pick-accuracy"])
     results.window("S4's PICK collides (F4), S1's stays unacknowledged (F6)", min(p1, p4),
                    max(p1, p4) + 2.0, checks=["retransmit"])
+    if truth.get("level") == 2:
+        p3 = truth["stations"]["S3"]["p_s"]
+        for i in range(check_core.F7_CUTS):
+            sf = 10 * (truth["f7_cut"] + i) - 1
+            results.window(f"beacon cut off (F7, {i + 1} of 4)", sf * 0.2, sf * 0.2 + 0.2,
+                           checks=["sync-accuracy"])
+        results.window("junk before the beacons that answer S3 (F7)", p3, p3 + 3.0,
+                       checks=["beacon-resync"])
+        results.window("knock at S5 (F8)", truth["f8"]["start_s"], truth["f8"]["end_s"],
+                       checks=["no-false-pick"])
 
 
 def build_station(box: Sandbox, firmware: Path, cache: Path | None, results: Results,
@@ -164,10 +208,10 @@ def build_station(box: Sandbox, firmware: Path, cache: Path | None, results: Res
     return False
 
 
-def host_suite(box: Sandbox, results: Results) -> bool:
+def host_suite(box: Sandbox, results: Results, level: int) -> bool:
     made = build_producer(box, hostsuite.DRIVER, hostsuite.SOURCES, include=hostsuite.INCLUDE,
-                          cflags=hostsuite.CFLAGS, libs=hostsuite.LIBS)
-    cases = hostsuite.cases(random.Random(os.urandom(16)))
+                          cflags=(*hostsuite.CFLAGS, f"-DQN_LEVEL={level}"), libs=hostsuite.LIBS)
+    cases = hostsuite.cases(random.Random(os.urandom(16)), level)
     suite = judge(box, cases) if made.ok else not_built(cases, made)
     group, weight, title, hint, see = CHECKS["native-tests"]
     first = suite.failed[0] if suite.failed else None
@@ -176,15 +220,17 @@ def host_suite(box: Sandbox, results: Results) -> bool:
                        actual=f"{first.id}: {first.detail}" if first else "")
 
 
-def draw_event(run: Path, n7: Path, seed: int | None) -> dict[str, Any]:
+def draw_event(run: Path, n7: Path, seed: int | None, level: int) -> dict[str, Any]:
     seed = int.from_bytes(os.urandom(4), "little") if seed is None else seed
     say(f"draw the run of seed {seed}")
-    truth = draw_run.write(draw_run.draw(seed, SECONDS), run, SECONDS)
+    truth = draw_run.write(draw_run.draw(seed, SECONDS, level), run, SECONDS)
     subprocess.run([sys.executable, "-P", str(TOOLS / "gen_resc.py"), "--n7", str(n7),
                     "--no-teststation", "--station-elf", str(run / "station.elf"),
                     "--stations", "1,2,3,4,5,6", "--resd-dir", str(run), "--truth",
                     str(run / "truth.json"), "--f4", "--f5", "--f6", "--f5-origin-ms",
                     str(truth["f5_origin_ms"]), "--f5-skips", str(truth["f5_skips"]),
+                    "--f7-cut", str(truth.get("f7_cut", 0)),
+                    "--f7-nacks", str(truth.get("f7_nacks", 0)),
                     "--seconds", str(SECONDS), "--out-dir", str(run)], check=True,
                    stdout=sys.stderr)
     return truth
@@ -214,30 +260,31 @@ def emulate(run: Path) -> completion.Completion:
 
 def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
     out: Path = args.out
+    rows = rows_of(args.level)
     trusted = Manifest.take(args.trusted, args.quick)
     run = work / "run"
     run.mkdir(mode=0o700)
     with Sandbox(hide=[TRUSTED, work], protect=[*args.protect, out]) as box:
         say("build the station")
         if not build_station(box, args.firmware, args.cache, results, out):
-            return results.stop_after("build", ROWS, out)
+            return results.stop_after("build", rows, out)
         say("host suite")
-        if not host_suite(box, results):
+        if not host_suite(box, results, args.level):
             add_check(results, "build", True, "station ELF built")
-            return results.stop_after("host suite", ROWS, out)
+            return results.stop_after("host suite", rows, out)
         try:
             box.fetch("build/zephyr/zephyr.elf", run / "station.elf", magic=b"\x7fELF",
                       max_size=MAX_ELF)
         except FetchError as err:
             add_check(results, "build", False, str(err), expected="an ELF file")
-            return results.stop_after("build", ROWS, out)
+            return results.stop_after("build", rows, out)
     results.firmware(run / "station.elf")
     add_check(results, "build", True, "station ELF built")
     if not trusted.check(results):
-        return results.stop_after("comparison of the grader's files", ROWS, out)
+        return results.stop_after("comparison of the grader's files", rows, out)
 
     # The event, only now: nothing of the participant runs any more, except inside Renode.
-    truth = draw_event(run, args.n7, args.seed)
+    truth = draw_event(run, args.n7, args.seed, args.level)
     results.run_info(virtual_seconds=SECONDS, seed=truth["run"]["seed"],
                      dead_station=truth["dead_station"])
     add_windows(results, truth)
@@ -248,19 +295,19 @@ def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
     if (run / "n7.log").is_file():
         (out / "logs").mkdir()
         shutil.copy(run / "n7.log", out / "logs/n7.log")
-    code = ending.stop(results, ROWS, out)
+    code = ending.stop(results, rows, out)
     if code is not None:
         return code
     say("validate")
     doc = check_core.judge(run / "n7.log", run / "truth.json", run)
     (work / "checks.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-    add_run_checks(results, doc)
+    add_run_checks(results, doc, args.level)
     return results.write(out)
 
 
-def write_void(results: Results, out: Path, text: str) -> int:
+def write_void(results: Results, out: Path, text: str, level: int) -> int:
     say(f"VOID: {text}")
-    results.not_judged(ROWS, "not judged")
+    results.not_judged(rows_of(level), "not judged")
     results.infrastructure_error(text)
     return results.write(out)
 
@@ -278,7 +325,12 @@ def parse(argv: list[str] | None) -> argparse.Namespace:
                         help="the same by size and change time")
     parser.add_argument("--protect", type=Path, action="append", default=[],
                         help="checked to be closed to the participant's user for writing")
+    parser.add_argument("--level", type=int, choices=(1, 2), help="default: the image's, from "
+                        "the file `level` next to n7.elf; 1 without one")
     args = parser.parse_args(argv)
+    if args.level is None:
+        baked = TRUSTED / "level"
+        args.level = int(baked.read_text()) if baked.is_file() else 1
     args.trusted = args.trusted or [TRUSTED]
     text = os.environ.pop("QN_SEED", "").strip()
     if text and not text.isdecimal():
@@ -289,7 +341,7 @@ def parse(argv: list[str] | None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse(argv)
-    results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=VARIANT)
+    results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=VARIANTS[args.level])
     results.baseline(STARTER_BASELINE)
     args.out.mkdir(parents=True, exist_ok=True)
     for name in ("results.json", "report.html", "build.log"):
@@ -300,10 +352,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return grade(args, results, args.work)
     except (SandboxError, check_core.InfrastructureError) as err:
-        return write_void(results, args.out, str(err))
+        return write_void(results, args.out, str(err), args.level)
     except Exception as err:  # noqa: BLE001 - a crash of the grader is never the student's
         traceback.print_exc()
-        return write_void(results, args.out, f"the grader crashed: {err!r}")
+        return write_void(results, args.out, f"the grader crashed: {err!r}", args.level)
 
 
 if __name__ == "__main__":

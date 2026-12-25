@@ -47,7 +47,10 @@ def good(out: Path, truth: cc.Truth) -> list[str]:
     def rms(k: int, t_us: int) -> int:
         return round(replay.deviation_rms_ug(z[k], (t_us - 150_000) // 10_000, cc.RMS_WINDOW))
 
-    return s.lines(truth, s.good_events(truth, rms))
+    def peak(k: int, pick_us: int) -> int:
+        return round(10 * replay.peak(replay.band_passed_mg(z[k]), round(pick_us / 10_000), 100))
+
+    return s.lines(truth, s.good_events(truth, rms, peak if truth.level == 2 else None))
 
 
 def rewrite(run_dir: Path, tmp_path: Path, pattern: str, repl: str) -> Path:
@@ -161,9 +164,30 @@ def test_the_validators_own_void_is_reported(tmp_path: Path) -> None:
 def test_scenario_yaml_lists_the_checks_of_the_report() -> None:
     ids = list(grade.CHECKS)
     assert set(cc.CHECKS) | {"native-tests", "build", "trusted-inputs", "run-completes"} == set(ids)
-    listed = re.findall(r"^  - ([a-z0-9-]+)$",
-                        (ROOT / "scenario.yaml").read_text().split("checks:")[1], re.M)
-    assert sorted(listed) == sorted(ids)
+    text = (ROOT / "scenario.yaml").read_text()
+
+    def listed(key: str) -> list[str]:
+        block = re.search(rf"^{key}:\n((?:  - .*\n)+)", text, re.M).group(1)
+        return sorted(re.findall(r"^  - ([a-z0-9-]+)$", block, re.M))
+
+    assert listed("checks") == sorted(ids)
+    assert listed("checks_level_2") == sorted(grade.CHECKS_L2) == sorted(cc.CHECKS_L2)
+    assert listed("baseline") == sorted(grade.STARTER_BASELINE)
+
+
+def test_the_statement_of_level_2_gives_its_checks_and_limits() -> None:
+    text = " ".join((ROOT / "levels/2/problem/problem.md").read_text().split())
+    checks = grade.checks_of(2)
+    named = set(re.findall(r"`([a-z0-9-]+)` \(([a-z]+), weight (\d)\)", text))
+    assert named == {(i, row[0], str(row[1])) for i, row in checks.items()}
+    assert f"(of {sum(row[1] for row in checks.values())})" in text
+    truth = cc.Truth(origin_ms=0, level=2)
+    limits = {"sent at most 3 s after": truth.pick_latency_us == 3_000_000,
+              "at most **5 s** after": cc.AMP_LATENCY_US == 5_000_000,
+              "Limit: **20 %**": cc.PEAK_TOL == 0.2, "a **factor of 1.5** either way":
+              cc.PD_FACTOR == 1.5, "Four beacons": cc.F7_CUTS == 4,
+              "one to three of them": draw_run.F7_NACKS == (1, 2, 3)}
+    assert not [phrase for phrase, right in limits.items() if not right or phrase not in text]
 
 
 def test_the_statement_names_every_check_with_its_weight_and_every_evidence_field() -> None:
@@ -295,6 +319,21 @@ def test_the_reference_passes_and_its_build_sees_nothing(base: Path) -> None:
     assert err.index("host suite") < err.index("draw the run of seed 3")
     assert {w["label"].split(" (")[0] for w in doc["windows"]} >= {"no beacons", "truck at S3"}
     assert (base / "out/logs/n7.log").is_file()
+
+
+@needs_ns
+@needs_reference
+def test_level_2_comes_from_the_images_file(base: Path) -> None:
+    (base / "harness/level").write_text("2\n")
+    code, doc, _err = run_grade(base, REFERENCE)  # the untouched starter of level 2
+    found = states(doc)
+    assert code == 1 and found.pop("build") is True and found.pop("native-tests") is False
+    assert set(found.values()) == {"not run"} and set(cc.CHECKS_L2) <= set(found)
+    assert doc["score"] == {**doc["score"], "earned": 1, "possible": 25}
+    assert not doc["task"]["regressions"]
+    code, doc, err = run_grade(base, ROOT / "reference/station_l2")
+    assert (code, doc["verdict"], doc["score"]["earned"]) == (0, "pass", 25), (doc, err)
+    assert {w["label"].split(" (")[0] for w in doc["windows"]} >= {"knock at S5", "beacon cut off"}
 
 
 @needs_ns
