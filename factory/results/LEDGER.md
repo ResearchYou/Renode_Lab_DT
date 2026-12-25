@@ -2983,3 +2983,22 @@ statement must not quote the budget as a multiple measured on a quiet node.
    applied without its side effects listed (LEDGER, 23:36). The time ratio is now treated as
    what it is: a parameter with a table.
 
+## 01:29 on 26 December: a test double that shared the instrument's mistake
+
+VoltChain, `bms15`: 428 of 429 matrix rows as predicted. The one that was not was a mutant that
+bleeds three cells of a module, void at both seeds and all three levels. The replay that proves
+the logged pack against a model rebuilt the bleed from the command frame; the real cell unit
+refuses that command. So the instrument modelled an accepted command, the test suite's simulated
+cell unit also accepted it, and the two agreed with each other from the day they were written while the real unit did
+something else. Three things to keep:
+
+1. A void is a claim that the platform failed. When a mutant is void at every seed and every
+   level, the run is not flaky: the firmware's mistake has reached a path of the instrument that no
+   correct firmware reaches. Read the kept logs before running the row again.
+2. A simulated party in a test suite has to refuse what the real party refuses. The check of
+   "more than two cells" was tested only against a simulator that carried the same assumption as
+   the code under test. The new test builds the log the real unit writes (no BLEED line).
+3. The matrix found this, not the 287 unit tests and not the reference runs: a near-miss mutant
+   is the only row that sends the instrument an input a correct solution never sends. That is
+   the argument for running every mutant on the cluster and not only on the host twin.
+

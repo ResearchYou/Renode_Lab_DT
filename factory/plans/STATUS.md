@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 00:43
+Last update: 2026-12-26 01:29
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,43 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 01:29: 01:14 check-in.** FEP still answers 502 (third check-in in a row; the owner said
+  DeepSeek is back today; the engine restarts at 04:00). Workers stay Sonnet, two at a time: w34 cg01
+  (ColdGate step 1, since 00:31, limit 03:21) and w35 qn16 (QuakeNet, since 00:41, limit 03:41) are
+  inside their limits. `w36-cs07.txt` (CarpatSat ratio sweep) goes into the first freed slot. Relay
+  cgroup 1.3 GB of 12.5.
+  - **VoltChain `bms15` full matrix ended 23:55**: 58 mutants, 57 killed by a run check, 5 red-team
+    and 6 accepted designs as predicted, and ONE mismatch, the same at all three levels:
+    `near_balance_3_cells` void at seeds 7 and 8 where EXPECTED says it fails `balancing`. **Cause
+    (mine, read from the kept logs): a checker fault, not a flaky run.** The CMU refuses a
+    SET_BALANCE with more than two cells (`trusted/cmu/src/chain.c`) and bleeds nothing, so it
+    writes no BLEED line. `truth.bleed_timeline` took a log without BLEED lines for an old CMU's
+    and rebuilt the bleed from the frames: the replay bled three cells that the pack never bled,
+    module 2 came out 0.1 C warmer at tick 120, and the run was reported as "replay differs from
+    the logged TRUTH: send this to the instructor". A student who makes exactly this mistake would
+    have been told the platform was broken. The existing test `test_balancing_fails_with_three_cells`
+    passed because its simulated CMU bleeds the three cells.
+  - **Fix `28ebaed0` on `audit/bms` (pushed)**: the frame fallback treats such a frame as the CMU
+    does (it stops the bleed, whichever module it names). Two new tests, both fail without the fix;
+    suite `trusted/tools/tests` 289 passed (148 s). The six void rows' kept logs judged again: 0
+    replay mismatches, `balancing` FAIL "module 2 active mask 0xd has more than 2 cells".
+  - **Images `bms16-l1`, `bms16-l2`, `bms16-l3` built 01:23** from 28ebaed0 (firmware trees
+    unchanged since bms15, so the packs are copies: `~/lab-runs/bms16/packs`). Candidate in
+    `registry-sources.yaml` moved to bms16. **The six rows on the cluster, 01:23 to 01:28: all six
+    `fail balancing`** (255 to 264 s). The whole matrix runs again on the new digests
+    (`~/lab-runs/bms16/orch-run.sh`, log `orch-run.log`, at most 4 pods, 429 rows, about 11 hours
+    on a shared cluster; safe to start again after a stop, it asks `missing_rows.py`). After it:
+    `compare-l1..l3.txt`, then margins.json from the bms16 reference rows and the gate.
+  - **PressGuard `ps17` level 2 matrix (old tag, ended about 00:54)** against EXPECTED of d70daeb:
+    55 killed, and three real mismatches beside ten rows that were not in that pack: `clim10`
+    passed `production` at seeds 3 and 14; `vlim20` and `wd20` failed `channel-loss` at both seeds
+    (`wd20` also `valve-monitor` at 14). The EXPECTED lines of these three are unchanged in ps19,
+    so **they are the three rows to read first in `~/lab-runs/ps19mx/compare-l2.txt`** (the ps19
+    level 2 matrix has run since 00:54, 152 rows on 4 pods, 8 to 9 hours). List:
+    `~/lab-runs/ps17/compare-l2-d70daeb-mismatches.txt`.
+  - Cluster at 01:29: 4 pods ps19 level 2, 4 pods bms16, cg01's rows; levels 1, 3 and 4 of ps19
+    follow level 2 (`~/lab-runs/ps19mx/orch-rest.sh`). I leave them serial: ten pods of rows that
+    cost 1.5 to 2 times on a full cluster would push 800 s rows towards their limit.
 - **26 Dec 00:43: w33 cs06 (Sonnet) done 00:40 after 43 minutes on its stop condition: no single
   model parameter gives CarpatSat's margins back at 150:1. My hypothesis (battery times 1.5) was
   wrong, by measurement. `w36-cs07.txt` chooses the ratio itself by a rule.** Report
