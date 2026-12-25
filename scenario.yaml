@@ -5,6 +5,9 @@ hardware:
   - 3x trusted STM32F4 nodes on Renode (press plant with IO block, network fault injector, HMI panel)
   - UART hubs: plantnet, cellnet and a 4 ms crosslink between channels A and B
 toolchain: zephyr-4.4.1
+# What the plant, the network and the panel logged in virtual time, one file per segment and node. The entrypoint
+# leaves these logs in /tmp/pg; a row that is compared copies them (docs/INSTRUCTOR.md, "Repeatable").
+evidence_files: ["nodes/?-n[234].log"]
 difficulty: 4
 estimated_minutes: {novice: 360, intermediate: 240, expert: 150}
 # A level's starter is the solution of the level before it with only this level's modules open.

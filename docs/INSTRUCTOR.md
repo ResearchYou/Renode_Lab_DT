@@ -69,6 +69,15 @@ A failure of any of these guarantees voids the run (exit code 3). The image cont
 
 What stays possible: code that tells the unit board from the run by the kernel's RAM, by the address of its state or by counting calls (three trees in `redteam/README.md` do it on ps17), recognising the suite's fixed inputs, and a fault in Renode or the kernel.
 
+## Repeatable
+
+Every script with more than one machine sets serial execution (`labkit.resc` writes the line). The proof is a pair of
+equal reference rows in one `lab batch` with `--full-output` and this `--cmd`, which keeps the exit code:
+
+    /workspace/scripts/entrypoint.sh; rc=$?; mkdir -p /workspace/output/nodes; for f in /tmp/pg/[PNE]/dump/n[234].log; do s=${f#/tmp/pg/}; cp $f /workspace/output/nodes/${s%%/*}-${f##*/}; done; exit $rc
+
+`evidence_files` in `scenario.yaml` names the copies. n0 and n1 are the participant's consoles and are left out.
+
 ## Who writes the evidence
 
 "Report" means a line the participant's firmware decides: a STATUS telegram, which the panel n4 only prints, or the lamp bit of its OUTPUT. The valve commands and the ram are recorded by the plant n2 and cannot be claimed, only caused. n0's and n1's consoles are never read.
