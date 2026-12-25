@@ -12,7 +12,10 @@ are written into flash after LoadELF. Also writes OUT_DIR/meta.json (seed, secon
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
+import secrets
 import shutil
 import sys
 from pathlib import Path
@@ -24,6 +27,12 @@ QUANTUM_S = 0.0001
 SYSTICK_HZ = 168_000_000
 CAN_MCR_ADDRS = (0x40006400, 0x40006800)
 ROLE_WORDS = {"n0": 0, "n1": 1, "n3": 3, "n4": 4}
+
+
+def gateway_seed(seed: int) -> int:
+    """The gateway's own seed word (its UDS seed stream). Firmware must not learn the shift's
+    seed from its flash: from that it could compute every fault time and value."""
+    return int.from_bytes(hashlib.sha256(f"vangate gateway {seed}".encode()).digest()[:4], "big") or 1
 
 
 def format_duration(seconds: float) -> str:
@@ -67,7 +76,7 @@ def prepare_platform(out_dir: Path, model_src: Path) -> tuple[Path, Path]:
 
 
 def build_script(seed: int, seconds: float, node_elf: Path, gw_elf: Path, out_dir: Path,
-                 board: Path, model: Path, level: int = 2) -> str:
+                 board: Path, model: Path, level: int = 3) -> str:
     lines: list[str] = []
     lines.append(f"# VanGate shift seed {seed}, {seconds} virtual seconds")
     lines.append(f"include @{model}")
@@ -89,7 +98,8 @@ def build_script(seed: int, seconds: float, node_elf: Path, gw_elf: Path, out_di
             lines.append(f"sysbus WriteDoubleWord 0x{addr:08X} 0x10000")
         if name in ROLE_WORDS:
             lines.append(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {ROLE_WORDS[name]}")
-        lines.append(f"sysbus WriteDoubleWord 0x{SEED_ADDR:08X} {seed}")
+        word = gateway_seed(seed) if name == "n2" else seed
+        lines.append(f"sysbus WriteDoubleWord 0x{SEED_ADDR:08X} {word}")
         lines.append(f"sysbus WriteDoubleWord 0x{LEVEL_ADDR:08X} {level}")
         lines.append(f"sysbus.usart2 CreateFileBackend @{out_dir / (name + '.log')} true")
     lines.append("emulation SetGlobalSerialExecution true")
@@ -105,11 +115,21 @@ def build_script(seed: int, seconds: float, node_elf: Path, gw_elf: Path, out_di
     ):
         lines.append(f'mach set "{name}"')
         lines.append(f"connector Connect sysbus.{controller} {hub}")
+    lines.append('mach set "n2"')
+    lines.append(f"sysbus.can1 TransmitLog @{out_dir / 'gw_pt.log'}")
+    lines.append(f"sysbus.can2 TransmitLog @{out_dir / 'gw_body.log'}")
     lines.append("logLevel 3")
     lines.append(f'emulation SetGlobalQuantum "{format_duration(QUANTUM_S)}"')
     lines.append(f'emulation RunFor "{format_duration(seconds)}"')
+    # End marker of labkit.completion (the line Resc.finish writes): a random word per run.
+    lines.append(f'echo "LABKIT-END {secrets.token_hex(8)} t={seconds:.6f}"')
     lines.append("quit")
     return "\n".join(lines) + "\n"
+
+
+def write_meta(out_dir: Path, seed: int, seconds: float, level: int) -> None:
+    (out_dir / "meta.json").write_text(json.dumps(
+        {"seed": seed, "gateway_seed": gateway_seed(seed), "seconds": seconds, "level": level}, indent=2) + "\n")
 
 
 def main() -> int:
@@ -128,7 +148,6 @@ def main() -> int:
         parser.error(f"no gateway ELF at {gw_elf}")
     out_dir = args.out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    import os
     candidates = []
     if os.environ.get("VG_NODE_ELF"):
         candidates.append(Path(os.environ["VG_NODE_ELF"]))
@@ -142,20 +161,11 @@ def main() -> int:
         parser.error("no node ELF found (set VG_NODE_ELF, or build trusted/node first)")
     model_src = Path(__file__).resolve().parent.parent / "renode/LabSTMCAN.cs"
     board, model = prepare_platform(out_dir, model_src)
-    import os as _os
-    level = int(_os.environ.get("VG_LEVEL", "2"))
+    level = int(os.environ.get("VG_LEVEL", "3"))
     script = build_script(args.seed, args.seconds, node_elf_path, gw_elf, out_dir, board, model, level)
     path = out_dir / "vangate.resc"
     path.write_text(script)
-    meta_path = out_dir / "meta.json"
-    meta = {}
-    if meta_path.is_file():
-        try:
-            meta = json.loads(meta_path.read_text())
-        except json.JSONDecodeError:
-            meta = {}
-    meta.update({"seed": args.seed, "seconds": args.seconds, "level": level})
-    meta_path.write_text(json.dumps(meta, indent=2) + "\n")
+    write_meta(out_dir, args.seed, args.seconds, level)
     print(path)
     return 0
 

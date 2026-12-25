@@ -13,6 +13,7 @@
 //  3. a 16-bit id/mask bank checked only its first filter;
 //  4. 16-bit filters had the id/mask halves and the RTR/IDE bits swapped against ST's layout.
 //  5. filter numbers ran on across CAN2's banks, so CAN2 reported FMI 28 for its first filter.
+// One addition, marked "lab addition": TransmitLog writes every frame a controller sends to a file.
 // Load with `include @LabSTMCAN.cs` and a .repl that uses `CAN.LabSTMCAN`.
 //
 using System;
@@ -31,8 +32,10 @@ namespace Antmicro.Renode.Peripherals.CAN
 {
     public class LabSTMCAN : IDoubleWordPeripheral, ICAN, INumberedGPIOOutput
     {
-        public LabSTMCAN(LabSTMCAN master = null)
+        public LabSTMCAN(IMachine machine, LabSTMCAN master = null)
         {
+            this.machine = machine;
+
             // Register master CAN
             this.master = master;
 
@@ -531,10 +534,40 @@ namespace Antmicro.Renode.Peripherals.CAN
             FifoFiltersPrioritized[fifo].Sort();
         }
 
+        // lab addition: every frame this controller puts on its bus, whatever the id. The trusted
+        // nodes only see the ids their filters pass, so the "sends nothing else" checks need this.
+        public string TransmitLog
+        {
+            get { return transmitLog; }
+            set
+            {
+                transmitLog = value;
+                System.IO.File.WriteAllText(value, "");
+            }
+        }
+
+        private void LogTransmit(CANMessageFrame frame)
+        {
+            if(transmitLog == null)
+            {
+                return;
+            }
+            var t = machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds;
+            var bytes = frame.Data ?? new byte[0];
+            var data = BitConverter.ToString(bytes).Replace("-", "").ToLower();
+            System.IO.File.AppendAllText(transmitLog, string.Format(
+                "TAP TX t={0} id=0x{1:x3} ext={2} rtr={3} dlc={4} data={5}\n",
+                (ulong)t, frame.Id, frame.ExtendedFormat ? 1 : 0, frame.RemoteFrame ? 1 : 0, bytes.Length, data));
+        }
+
+        private readonly IMachine machine;
+        private string transmitLog;
+
         public void TransmitData(CANMessage msg)
         {
             if(registers.CAN_BTR.SilentMode == false)
             {
+                LogTransmit(msg.ToCANMessageFrame());
                 if(FrameSent != null)
                 {
                     FrameSent(msg.ToCANMessageFrame());
