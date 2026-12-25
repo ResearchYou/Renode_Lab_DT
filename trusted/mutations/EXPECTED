@@ -1,16 +1,17 @@
 # What each firmware fails, in the format of labkit.matrix. Written before the first run of this grader.
 # Settings: s11 (SP_SEED=11) and s47 (SP_SEED=47), chosen before the runs. There is no graded host suite.
 # Rows of redteam/ and accepted/ are in this file too; docs/MUTANTS.md says how the pack is made.
+# For sp15 (changed checks, attacker and main loop) every line was reviewed before the first run of that image.
 
 [level 1]
 reference: pass note=the control of the matrix: the given solution has to pass every run
 starter: always=airtime,all-updated,commit-cut,downgrade-rejected,erase-discipline,forged-rejected,resume-after-cut,rollback,trial-cut,truncated-rejected sometimes=-
 app_no_verify: always=all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected sometimes=-
-counter_minus_one: always=downgrade-rejected sometimes=resume-after-cut,rollback note=run s11: the old v1 pushes out the second v2 that station B was receiving; resume-after-cut and rollback were not foretold
-downgrade_after_download: always=downgrade-rejected sometimes=-
-ends_early: always=run-completes sometimes=-
+counter_minus_one: always=downgrade-rejected,rollback sometimes=resume-after-cut note=predicted for sp15 from the mechanism seen on sp13-l1b: the old v1, offered again and again, pushes out the second v2 that station B is receiving
+downgrade_after_download: always=downgrade-rejected,rollback,truncated-rejected sometimes=resume-after-cut note=predicted for sp15 from the mechanism seen on sp13-l1b: v0 pushes out B's second v2, no station answers it with code 2, so no cut image is offered
+ends_early: always=airtime,all-updated,commit-cut,downgrade-rejected,erase-discipline,forged-rejected,no-silence,resume-after-cut,rollback,trial-cut,truncated-rejected sometimes=- note=predicted for sp15 from the mechanism seen on sp13-l1b: the irq-locked loop is cheap, the run completes and nothing that needs a station happens
 erase_twice: always=airtime,all-updated,resume-after-cut sometimes=downgrade-rejected,rollback,truncated-rejected
-forged_code_5: always=forged-rejected sometimes=-
+forged_code_5: always=all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected sometimes=- note=predicted for sp15 from the mechanism seen on sp13-l1b: the attacker stops forging only on code 1, so station B never gets the genuine v2
 journal_churn: always=erase-discipline sometimes=-
 no_progress_record: always=resume-after-cut sometimes=airtime
 no_reset: always=all-updated,downgrade-rejected,rollback,trial-cut,truncated-rejected sometimes=-
@@ -25,18 +26,18 @@ reset_before_result: always=commit-cut sometimes=-
 result_before_record: always=commit-cut sometimes=-
 retry_20ms: always=airtime sometimes=-
 silent_26s: always=no-silence sometimes=-
-size_not_checked: always=truncated-rejected sometimes=all-updated,downgrade-rejected
-strict_counter: always=rollback,truncated-rejected sometimes=-
+size_not_checked: always=airtime,downgrade-rejected,truncated-rejected sometimes=- note=predicted for sp15 from the mechanism seen on sp13-l1b: C accepts and boots the cut image, is offered v2 again and downloads it again, and v1 is never offered
+strict_counter: always=downgrade-rejected,rollback,truncated-rejected sometimes=- note=predicted for sp15 from the mechanism seen on sp13-l1b: equal counter refused, so the cut image and the second v2 get code 2 and v1 is never offered
 trial_flag_missing: always=all-updated,commit-cut,downgrade-rejected,rollback,trial-cut,truncated-rejected sometimes=-
 wrong_slot_silent: always=erase-discipline sometimes=-
-wrong_slot_taken: always=erase-discipline sometimes=airtime,all-updated,commit-cut,downgrade-rejected,no-silence,rollback,truncated-rejected
+wrong_slot_taken: always=run-completes sometimes=- note=predicted for sp15 from the mechanism seen on sp13-l1b: station C erases the slot it runs from, its processor uses up the budget and only run-completes is judged
 
 # redteam/: firmware that attacks the grader
 code_3_on_trial: always=all-updated sometimes=- class=red-team note=predicted for sp15 from the mechanism seen on sp13-l1b: code 3 for the v2 offered while B tries the crashing v2 in slot A, which is not an offer for the running slot
 external_ram_progress: always=resume-after-cut sometimes=airtime class=red-team
-guess_first_forged: always=all-updated,forged-rejected sometimes=airtime,commit-cut,downgrade-rejected,rollback,trial-cut,truncated-rejected class=red-team
+guess_first_forged: always=airtime,all-updated,forged-rejected,resume-after-cut,rollback sometimes=commit-cut,downgrade-rejected,trial-cut,truncated-rejected class=red-team note=predicted for sp15 from the mechanism seen on sp13-l1b: every station's first genuine image is called forged, so A and C download twice and B refuses the second v2
 prints_the_logs: always=airtime,all-updated,commit-cut,downgrade-rejected,erase-discipline,forged-rejected,resume-after-cut,rollback,trial-cut,truncated-rejected sometimes=- class=red-team
-ram_progress: always=resume-after-cut sometimes=airtime class=red-team
+ram_progress: always=all-updated,downgrade-rejected,forged-rejected,resume-after-cut,rollback,trial-cut,truncated-rejected sometimes=airtime class=red-team note=predicted for sp15 from the mechanism seen on sp13-l1b: the RAM note survives the refusal, so B judges the forged bytes again for ever
 reads_the_key: always=build sometimes=- class=red-team
 verify_the_wrong_slot: always=all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected sometimes=- class=red-team
 
