@@ -16,9 +16,9 @@ else
 fi
 rc=0
 for v in two-a two-b q1ms; do
-  python3 /work/p/runner.py "$v" --timeout 110 --cpu-budget 100 || rc=1
+  python3 /work/p/runner.py "$v" --timeout 85 --cpu-budget 75 || rc=1
 done
-python3 /work/p/runner.py noise --timeout 150 --cpu-budget 140 || rc=1
-python3 /work/p/runner.py disturb --timeout 110 --cpu-budget 100 || rc=1
+python3 /work/p/runner.py noise --timeout 110 --cpu-budget 100 || rc=1
+python3 /work/p/runner.py disturb --timeout 85 --cpu-budget 75 || rc=1
 bash /work/p/probe_capture.sh || true
 exit $rc
