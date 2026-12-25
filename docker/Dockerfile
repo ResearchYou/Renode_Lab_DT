@@ -1,4 +1,4 @@
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 
@@ -8,8 +8,8 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends util-linux procps gcc libc6-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Only LEVEL=1 exists. Level 2 (docs/SCENARIO.md) starts from the solution of level 1, so a level 1
-# image must never hold it: only the files of the chosen level are copied.
+# LEVEL=1: comparison, policy, order. LEVEL=2: the journal. The starter of level 2 is the solution of level 1,
+# so a level 1 image must not hold it: only the files of the chosen level are copied.
 ARG LEVEL=1
 WORKDIR /workspace
 RUN mkdir -p firmware output renode firmware_seed problem_seed scripts harness
@@ -19,7 +19,11 @@ COPY docker/scripts/entrypoint.sh scripts/
 COPY renode/README.md renode/README.md
 COPY firmware/ firmware_seed/
 COPY ide/problem/ problem_seed/
-RUN cp -r firmware_seed/. firmware/ \
+RUN if [ -d harness/level/firmware ]; then \
+        rm -rf firmware_seed problem_seed \
+        && mv harness/level/firmware firmware_seed && mv harness/level/problem problem_seed; \
+    fi \
+    && cp -r firmware_seed/. firmware/ \
     && chmod +x scripts/*.sh \
     && chown -R root:root harness scripts output \
     && chmod -R go-w scripts output \
