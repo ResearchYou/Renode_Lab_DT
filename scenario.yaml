@@ -32,7 +32,8 @@ checks:
   - slot-hiding
   - journal-cuts
   - wear
-# The host suite of the untouched starter is red, and a red suite ends the run.
+# The host suite of the untouched starter is red at both levels, and a red suite ends the run. (Started all the same, the
+# level 2 starter also passes everything of level 1 and slot-hiding: tests/test_level2.py.)
 baseline:
-  - build
-  - trusted-inputs
+  1: [build, trusted-inputs]
+  2: [build, trusted-inputs]

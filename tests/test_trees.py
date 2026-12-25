@@ -41,9 +41,10 @@ def test_every_patch_applies_and_has_a_row(level, tmp_path):
 
 def test_scenario_yaml_names_the_checks():
     yaml = (ROOT / "scenario.yaml").read_text()
-    for key, want in (("checks", tuple(checks.TABLE)), ("baseline", checks.BASELINE)):
-        listed = re.search(rf"^{key}:\n((?:  - .*\n)+)", yaml, re.M)[1].split("  - ")[1:]
-        assert tuple(line.strip() for line in listed) == want
+    listed = re.search(r"^checks:\n((?:  - .*\n)+)", yaml, re.M)[1].split("  - ")[1:]
+    assert tuple(line.strip() for line in listed) == tuple(checks.TABLE)
+    for level in (1, 2):
+        assert re.search(rf"^  {level}: \[(.*)\]$", yaml.split("baseline:")[1], re.M)[1].split(", ") == list(checks.BASELINE)
 
 
 def test_the_participant_sees_no_solution():
