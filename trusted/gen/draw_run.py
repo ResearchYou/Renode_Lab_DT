@@ -14,14 +14,21 @@ can be graded on is used, so a seed always names the same run. Why a candidate i
             QUALIFY_MS from the true P. The limit of pick-accuracy is 100 ms; QUALIFY_MS leaves a
             correct station 25 % of it. Without this rule 38 % of the drawn events (400 seeds)
             failed a station that does exactly what the statement says;
+  near      no working station's specified pick is SLOW_MS or more late, or none of them loses the
+            limit of 100 ms with a trigger ratio of NEAR_RATIO: a group delay of 19 samples for 25, or
+            that ratio for 4.0, would pass;
   quiet     no working station has a noise excursion of at least MIN_EXCURSION samples at or above
             ratio 4.0 before its P, so a detector without the confirmation rule would pass.
+
+The pump at S5 and the lid at S1 or S4 (quake_gen.py, F9 and F10) need no rule: every draw has them.
 
 Level 2 (--level 2) has another sequence and other rules, because its reference confirms with 140
 samples and measures the displacement: ``late`` is LAST_P_S_L2, ``slot`` takes that detector's
 delay, ``accuracy`` also wants the ratio of every P at or above 4.0 for CONFIRM_L2 samples and a
 third, and the specified displacement within PD_FACTOR ** 0.75 of the true one; ``quiet`` wants the
-knock (F8) to hold the ratio for MIN_KNOCK samples or more, so that level 1's detector picks it.
+knock (F8) to hold the ratio for MIN_KNOCK samples or more, so that level 1's detector picks it,
+and one that wants 95 samples as well; ``near`` wants a station whose displacement with a corner of
+NEAR_CORNER_HZ is off by more than NEAR_PD_FACTOR.
 
 Also drawn: the noise floor of every station (quake_gen.py), the station with the dead sensor and
 the first superframe of the beacon gap (F5).
@@ -54,12 +61,16 @@ LAST_P_S = 41.0
 PICK_LIMIT_MS = 100.0
 QUALIFY_MS = 75.0
 MIN_EXCURSION = 20
+SLOW_MS = 45.0  # a group delay of 19 is 60 ms short: 105
+NEAR_RATIO = 6.0
+NEAR_MS = 105.0
+JUDGE_S = 6  # after the P
 # Boot of the station up to its CTRL write, measured: the seed 1 run of the reference is this
 # much later than the replay at all five working stations (26.5 against 25.2 ms and so on).
 CTRL_DELAY_S = 0.0013
 F5_SKIPS = 40                    # 8 s: four heartbeats, the last one 8 s after the last beacon
 F5_FIRST_SF = (81, 91, 101)      # 16.2, 18.2 or 20.2 s; the gap ends by 28.2 s, before any P
-MAX_CANDIDATES = 4000            # most are refused before any sample is generated
+MAX_CANDIDATES = 20000           # most are refused before any sample is generated
 F6_STATION = "S1"
 # From the P to the superframe of the first PICK: the crossing is 0.25 s after the pick (which is
 # QUALIFY_MS early or late), its confirmation 0.5 s later, the FIFO burst up to 0.25 s and the
@@ -69,8 +80,9 @@ LAST_P_S_L2 = 40.0  # the AMP may come 5 s after the P
 PICK_SENT_S_L2 = tuple(s + (replay.CONFIRM_L2 - replay.QN_STA_SAMPLES - 1) / qg.RATE_HZ
                        for s in PICK_SENT_S)
 MIN_P_RUN = 187     # a detector that confirms with 140 has a quarter of it to spare
-MIN_KNOCK, MAX_KNOCK = 64, 105
+MIN_KNOCK, MAX_KNOCK = 97, 105
 PD_FACTOR = 1.5     # check_core.py's limit
+NEAR_CORNER_HZ, NEAR_PD_FACTOR = 0.3, 1.6
 F7_FIRST_CUT = (2, 3, 4)  # superframe 10 * value - 1; the last of the four is 69, before the gap
 F7_NACKS = (1, 2, 3)  # copies of S3's PICK left unacknowledged: S3 can not know how many it sends
 
@@ -96,14 +108,20 @@ def sample_net_s(station: int, k: int) -> float:
             + (k + 1) / qg.RATE_HZ * (1.0 - ppm * 1e-6))
 
 
-def judge_station(station: int, z_ug: list[int], p_s: float) -> tuple[str, float, int]:
+def judged_seconds(name: str, ev: qg.Event, seconds: float) -> float:
+    """As far as a stream is judged: every rule looks at the pick and the 3 s behind it. The S wave comes
+    9 s after the P or later."""
+    return min(seconds, math.ceil(qg.arrival_times(*qg.STATIONS[name], ev)[0]) + JUDGE_S)
+
+
+def judge_station(station: int, z_ug: list[int], p_s: float) -> tuple[str, float, int, bool]:
     """Replay the specified detector on what QnAccel delivers: (reason or "", pick error in ms,
-    longest run of ratios >= 4.0 before the P)."""
+    longest run of ratios >= 4.0 before the P, whether NEAR_RATIO for 4.0 fails here)."""
     skip = gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[station])
     ratios = replay.ratios_for_samples_ug(z_ug[skip:])
     pick = replay.specified_pick(ratios)
     if pick is None:
-        return "accuracy", float("inf"), 0
+        return "accuracy", float("inf"), 0, False
     err_ms = (sample_net_s(station, pick) - p_s) * 1000.0
     longest = run = 0
     for k, ratio in enumerate(ratios):
@@ -111,17 +129,20 @@ def judge_station(station: int, z_ug: list[int], p_s: float) -> tuple[str, float
             break
         run = run + 1 if ratio >= replay.QN_TRIGGER_RATIO else 0
         longest = max(longest, run)
-    return ("accuracy" if abs(err_ms) > QUALIFY_MS else ""), err_ms, longest
+    near = replay.specified_pick([x * replay.QN_TRIGGER_RATIO / NEAR_RATIO for x in ratios])
+    fails = near is None or abs((sample_net_s(station, near) - p_s) * 1000.0) > NEAR_MS
+    return ("accuracy" if abs(err_ms) > QUALIFY_MS else ""), err_ms, longest, fails
 
 
 def judge_station_l2(station: int, z_ug: list[int], p_s: float,
-                     pd_um: float) -> tuple[str, float, int]:
-    """judge_station() with the detector and the displacement of level 2's reference."""
+                     pd_um: float) -> tuple[str, float, int, bool]:
+    """judge_station() with the detector and the displacement of level 2's reference; the last field:
+    whether a corner of NEAR_CORNER_HZ fails here."""
     z = z_ug[gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[station]):]
     ratios = replay.ratios_for_samples_ug(z)
     pick = replay.specified_pick(ratios, replay.CONFIRM_L2)
     if pick is None:
-        return "accuracy", float("inf"), 0
+        return "accuracy", float("inf"), 0, False
     err_ms = (sample_net_s(station, pick) - p_s) * 1000.0
     crossing = pick + replay.QN_STA_GROUP_DELAY_SAMPLES
     held = next((i for i, x in enumerate(ratios[crossing:]) if x < replay.QN_TRIGGER_RATIO), 9999)
@@ -130,10 +151,12 @@ def judge_station_l2(station: int, z_ug: list[int], p_s: float,
         run = run + 1 if ratio >= replay.QN_TRIGGER_RATIO else 0
         longest = max(longest, run)
     if abs(err_ms) > QUALIFY_MS or held < MIN_P_RUN or longest > MAX_KNOCK:
-        return "accuracy", err_ms, longest
+        return "accuracy", err_ms, longest, False
     measured = replay.peak(replay.displacement_um(z), pick, replay.PD_SAMPLES)
     off = abs(math.log(measured / pd_um))
-    return ("displacement" if off > 0.75 * math.log(PD_FACTOR) else ""), err_ms, longest
+    near = replay.peak(replay.displacement_um(z, NEAR_CORNER_HZ), pick, replay.PD_SAMPLES)
+    return ("displacement" if off > 0.75 * math.log(PD_FACTOR) else ""), err_ms, longest, (
+        abs(math.log(near / pd_um)) > math.log(NEAR_PD_FACTOR))
 
 
 def pick_meets_heartbeat(p_s: float, sent_s: tuple[float, ...] = PICK_SENT_S) -> bool:
@@ -151,18 +174,22 @@ def judge_event(event_seed: int, dead: str,
         return "late", {}, 0
     if not pick_meets_heartbeat(qg.arrival_times(*qg.STATIONS[F6_STATION], ev)[0]):
         return "slot", {}, 0
-    noise = qg.draw_noise(rng)
+    noise, works = qg.draw_noise(rng), qg.draw_works(rng)
+    near = False
     errors: dict[str, float] = {}
     longest = 0
     for name in qg.STATIONS:
-        samples, facts = qg.station_stream(name, ev, rng, seconds, dead, noise[name])
+        samples, facts = qg.station_stream(name, ev, rng, judged_seconds(name, ev, seconds), dead, noise[name],
+                                           works=works, z_only=True)
         if name == dead:
             continue
-        reason, errors[name], excursion = judge_station(
+        reason, errors[name], excursion, fails = judge_station(
             int(name[1:]), [z for _x, _y, z in samples], float(facts["p_s"]))
         if reason:
             return reason, errors, longest
-        longest = max(longest, excursion)
+        longest, near = max(longest, excursion), near or fails
+    if not near or max(errors.values()) < SLOW_MS:
+        return "near", errors, longest
     return ("quiet" if longest < MIN_EXCURSION else ""), errors, longest
 
 
@@ -177,20 +204,21 @@ def judge_event_l2(event_seed: int, dead: str,
     sites = qg.draw_sites(rng)
     knock = qg.draw_knock(rng)
     errors: dict[str, float] = {}
-    shut = 0
+    shut, near = 0, False
     for name in qg.STATIONS:
-        samples, facts = qg.station_stream(name, ev, rng, seconds, dead, qg.NOISE_RMS_G * sites[name], knock,
-                                           sites[name])
+        samples, facts = qg.station_stream(name, ev, rng, judged_seconds(name, ev, seconds), dead, qg.NOISE_RMS_G * sites[name], knock,
+                                           sites[name], z_only=True)
         if name == dead:
             continue
-        reason, errors[name], excursion = judge_station_l2(
+        reason, errors[name], excursion, fails = judge_station_l2(
             int(name[1:]), [z for _x, _y, z in samples], float(facts["p_s"]),
             float(facts["pd_true_cm"]) * 1e4 * qg.z_pd_share())
         if reason:
             return reason, errors, excursion
+        near = near or fails
         if name == qg.F8_STATION:
             shut = excursion
-    return ("quiet" if shut < MIN_KNOCK else ""), errors, shut
+    return ("quiet" if shut < MIN_KNOCK else "" if near else "near"), errors, shut
 
 
 def draw(seed: int, seconds: float = RUN_SECONDS, level: int = 1) -> Draw:
@@ -212,7 +240,7 @@ def draw_l2(seed: int, seconds: float) -> Draw:
     dead = rng.choice(qg.DEAD_CHOICES)
     f5_first_sf, f7_cut = rng.choice(F5_FIRST_SF), rng.choice(F7_FIRST_CUT)
     f7_nacks = rng.choice(F7_NACKS)
-    for n in range(1, 5 * MAX_CANDIDATES + 1):
+    for n in range(1, MAX_CANDIDATES + 1):
         event_seed = rng.getrandbits(32)
         reason, errors, shut = judge_event_l2(event_seed, dead, seconds)
         if not reason:

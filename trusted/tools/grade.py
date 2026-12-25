@@ -77,7 +77,7 @@ CHECKS: dict[str, tuple[str, int, str, str, str]] = {
         "Offset and drift: see qn_sync_on_beacon and qn_sync_net_now in src/quakenet.c.",
         "Clocks: local time is not network time"),
     "tdma-discipline": (
-        "timing", 3, "Every station frame is intact and its air time stays inside its own slot",
+        "timing", 3, "Every station frame is intact and starts early enough in its own slot",
         "See serve_slot in src/main.c and TDMA timing in the statement.",
         "TDMA timing"),
     "pick-accuracy": (
@@ -177,6 +177,11 @@ def add_windows(results: Results, truth: dict[str, Any]) -> None:
     results.window("no beacons (F5)", first * 0.2, (first + skips) * 0.2,
                    checks=["sync-accuracy", "tdma-discipline", "heartbeat-rate"])
     results.window("truck at S3 (F1)", *quake_gen.F1_WINDOW_S, checks=["no-false-pick"])
+    for key, title, check in (("f9", "pump at {} runs harder (F9)", "no-false-pick"),
+                              ("f10", "lid of {} (F10)", "sensor-health")):
+        if key in truth:
+            results.window(title.format(truth[key]["station"]), truth[key]["start_s"],
+                           truth[key]["end_s"], checks=[check])
     results.window("P wave crosses the network", min(p_s), max(p_s), checks=["pick-accuracy"])
     results.window("S4's PICK collides (F4), S1's stays unacknowledged (F6)", min(p1, p4),
                    max(p1, p4) + 2.0, checks=["retransmit"])

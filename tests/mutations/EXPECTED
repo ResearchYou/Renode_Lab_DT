@@ -1,6 +1,7 @@
-# PREDICTED, NOT RUN on Renode. The predictions were computed with tests/sim (the station's C code
-# in virtual time on the host, judged by check_core.py) on seeds 1, 2 and 4; the first cluster run
-# replaces this line by its image tag and date.
+# Predicted with tests/sim (the station's C code in virtual time on the host, judged by check_core.py)
+# on seeds 1 and 2, 25 December, for qn14. Corrected that day: until then the simulation let a station
+# hear n7 only, and F7's junk reached S3 only. On the real hub a parser also meets the frames of the other
+# stations; qn13 showed it. What has run on Renode: docs/INSTRUCTOR.md.
 #
 # A graded run stops at a red host suite. The matrix sets QN_MATRIX=1, with which grade.py goes on; the
 # host-only rows need no network.
@@ -22,19 +23,22 @@ arm-no-build: always=build sometimes=- note=#error
 # that near; the run cannot (docs/INSTRUCTOR.md says why, number by number)
 confirm-49: always=native-tests sometimes=- class=host-only note=50 consecutive samples confirm (51 wanted); the noise of a run hardly ever stops at just 50
 confirm-20: always=pick-accuracy,no-false-pick sometimes=retransmit note=20 samples confirm; every run has a noise excursion of 20 to 50
-trigger-3.6: always=native-tests sometimes=pick-accuracy,no-false-pick,retransmit note=trigger ratio 3.6
-trigger-4.4: always=native-tests sometimes=pick-accuracy note=trigger ratio 4.4
+trigger-3.6: always=native-tests,pick-accuracy,no-false-pick sometimes=retransmit note=trigger ratio 3.6; the pump at S5 (F9) holds the ratio between 3.6 and 4.0
+trigger-4.4: always=native-tests sometimes=pick-accuracy class=host-only note=trigger ratio 4.4; a P crosses both within a few samples, and only a pick that is late already then leaves the 100 ms
+trigger-6.0: always=native-tests,pick-accuracy sometimes=- note=trigger ratio 6; draw_run.py wants a station it makes too late in every run
 rearm-3.9: always=native-tests sometimes=- class=host-only note=re-arms below 3.9; the glue sends the first PICK only
 rearm-never: always=native-tests sometimes=- class=host-only note=never re-arms; the glue sends the first PICK only
-compare-from-500: always=native-tests sometimes=pick-accuracy,no-false-pick,retransmit note=compares after 500 samples
-group-delay-24: always=native-tests sometimes=pick-accuracy note=24 samples of group delay
+compare-from-500: always=native-tests sometimes=- class=host-only note=compares after 500 samples; the step of 1 g at power-on stays in the LTA until sample 1100 and keeps the ratio down
+compare-from-0: always=native-tests,pick-accuracy,no-false-pick sometimes=retransmit note=compares from the first sample
+group-delay-24: always=native-tests sometimes=- class=host-only note=24 samples of group delay; 10 ms late, and every pick of a run has 25 ms to spare
+group-delay-19: always=native-tests,pick-accuracy sometimes=- note=19 samples; draw_run.py wants a pick that is 45 ms late already in every run
 no-group-delay: always=pick-accuracy sometimes=- note=group delay 0 (pick 250 ms late)
 pick-at-confirmation: always=pick-accuracy sometimes=- note=pick from the confirming sample (500 ms late)
 health-limit-0: always=sensor-health sometimes=- note=flat-line limit 0 mg
 health-limit-0.04: always=native-tests sometimes=- class=host-only note=flat-line limit 0.04 mg; a sensor of the run has 0 or at least 0.6 mg
 health-limit-0.06: always=native-tests sometimes=- class=host-only note=flat-line limit 0.06 mg; a sensor of the run has 0 or at least 0.6 mg
 health-limit-1: always=sensor-health sometimes=- note=flat-line limit 1.5 mg
-health-window-4s: always=native-tests sometimes=sensor-health note=400 samples
+health-window-4s: always=native-tests,sensor-health sometimes=- note=400 samples; they miss the lid of F10
 retries-2: always=retransmit sometimes=- note=2 retransmissions
 retries-4: always=retransmit sometimes=- note=4 retransmissions
 ack-bit-minus-1: always=retransmit sometimes=- note=reads ACK bit k - 1

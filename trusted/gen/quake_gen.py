@@ -19,6 +19,7 @@ import json
 import math
 import random
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -112,9 +113,29 @@ F1_FALL_S = 0.5
 F8_STATION = "S5"
 F8_START_S = (12.5, 18.0)
 F8_LENGTH_S = 0.5
-F8_HZ = (2.0, 8.0)
+F8_HZ = (2.0, 3.0)  # a knock of 4 Hz or more is over sooner: 95 samples would do to refuse it
 F8_PEAK_G = (6.0 / 1000.0, 15.0 / 1000.0)
 F8_RISE_S = 0.05
+
+# Two disturbances of level 1, so that every run offers what it used to offer in some runs only.
+# F9, a pump at S5: it runs from before the detector can first compare, and for 1.35 s it runs harder.
+# The energy of these 1.35 s grows as fast as the LTA forgets, so the ratio stays between 3.6 and 4.0
+# for 79 to 99 samples and at or above 4.0 for 19 at most. It is out of the LTA by 25.4 s, before any P.
+F9_STATION = "S5"
+F9_STEP_S = (12.3, 13.2)
+F9_LENGTH_S = 1.35
+F9_TAIL_S = 0.5
+F9_HZ = (4.0, 5.0, 6.0)  # whole periods of the energy in the STA's 0.5 s: no ripple
+F9_PEAK_G = (22.0 / 1000.0, 30.0 / 1000.0)
+F9_ENERGY = (4.0, 0.457)  # times the pump's own, and its growth per s
+# F10, somebody closes the lid of S1 or S4: more than 4 s and less than 5 s before the HEARTBEAT of
+# superframe 60, so an RMS over 400 samples misses it. No detector compares before 10 s.
+F10_STATIONS = ("S1", "S4")
+F10_HEARTBEAT_S = 12.0
+F10_BEFORE_S = (4.88, 4.93)
+F10_LENGTH_S = 0.55
+F10_PEAK_G = 15.0 / 1000.0
+F10_HZ = 4.0
 
 # Fault F2: the station whose sensor reads exactly (0, 0, 1 g). A graded run draws it from
 # DEAD_CHOICES (gen/draw_run.py): S1, S3 and S4 carry the F6, F1 and F4 faults and stay alive,
@@ -161,6 +182,43 @@ def knock_g(t: float, k: Knock) -> float:
         return 0.0
     env = min(1.0, u / F8_RISE_S, (F8_LENGTH_S - u) / F8_RISE_S)
     return k.peak_g * env * math.sin(2.0 * math.pi * k.hz * t + k.phase)
+
+
+@dataclass(frozen=True)
+class Works:
+    """F9 and F10 of a run of level 1."""
+
+    pump_step_s: float
+    pump_hz: float
+    pump_peak_g: float
+    lid_station: str
+    lid_s: float
+
+    def at(self, name: str) -> Callable[[float], float] | None:
+        return self.pump_g if name == F9_STATION else self.lid_g if name == self.lid_station else None
+
+    def pump_g(self, t: float) -> float:
+        u = t - self.pump_step_s
+        left = F9_LENGTH_S + F9_TAIL_S - u
+        if left <= 0.0:
+            return 0.0
+        energy = F9_ENERGY[0] * (1.0 + F9_ENERGY[1] * u) if 0.0 <= u < F9_LENGTH_S else 1.0
+        return (self.pump_peak_g * math.sqrt(energy) * min(1.0, left / 0.3)
+                * math.sin(2.0 * math.pi * self.pump_hz * t))
+
+    def lid_g(self, t: float) -> float:
+        u = t - self.lid_s
+        if u <= 0.0 or u >= F10_LENGTH_S:
+            return 0.0
+        return (F10_PEAK_G * min(1.0, u / F8_RISE_S, (F10_LENGTH_S - u) / F8_RISE_S)
+                * math.sin(2.0 * math.pi * F10_HZ * u))
+
+
+def draw_works(rng: random.Random) -> Works:
+    lid = rng.choice(F10_STATIONS)
+    sent_s = F10_HEARTBEAT_S + 0.020 * int(lid[1:]) + 0.003
+    return Works(rng.uniform(*F9_STEP_S), rng.choice(F9_HZ), rng.uniform(*F9_PEAK_G), lid,
+                 sent_s - rng.uniform(*F10_BEFORE_S))
 
 
 def draw_sites(rng: random.Random) -> dict[str, float]:
@@ -317,8 +375,10 @@ def quantise_ug(value_g: float) -> int:
 def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
                    dead: str = DEFAULT_DEAD,
                    noise_g: float = NOISE_RMS_G, knock: Knock | None = None, gain: float = 1.0,
+                   works: Works | None = None, z_only: bool = False,
                    ) -> tuple[list[tuple[int, int, int]], dict[str, float | bool]]:
-    """Return the quantised (x, y, z) micro-g samples of one station and its truth facts."""
+    """The quantised (x, y, z) micro-g samples of one station and its truth facts. With z_only the
+    horizontal axes stay 0; Z is the same (draw_run.py judges thousands of streams)."""
     x_km, y_km = STATIONS[name]
     p_s, s_s = arrival_times(x_km, y_km, ev)
     r_km = hypocentral_km(x_km, y_km, ev)
@@ -339,8 +399,9 @@ def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
     for k in range(int((P_RISE_S + 0.6) * RATE_HZ)):
         p_peak_acc = max(p_peak_acc, abs(p_acceleration_g(p_s + k / RATE_HZ, pd_g, p_s)))
     s_amp = S_PEAK_ACCEL_FACTOR * p_peak_acc
-    s_peak = s_shape_peak(s_phases)
+    s_peak = s_shape_peak(s_phases) if seconds > s_s else 1.0
 
+    extra = works.at(name) if works is not None else None
     samples: list[tuple[int, int, int]] = []
     pga = 0.0
     for k in range(round(seconds * RATE_HZ)):
@@ -381,7 +442,12 @@ def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
             burst = gain * knock_g(t, knock)
             ax, ay, az = ax + burst, ay + burst, az + burst
 
-        samples.append((quantise_ug(ax), quantise_ug(ay), quantise_ug(az)))
+        if extra is not None:
+            burst = extra(t)
+            ax, ay, az = ax + burst, ay + burst, az + burst
+
+        samples.append((0, 0, quantise_ug(az)) if z_only
+                       else (quantise_ug(ax), quantise_ug(ay), quantise_ug(az)))
     facts["pga_g"] = pga
     return samples, facts
 
@@ -390,17 +456,17 @@ def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS,
              dead: str = DEFAULT_DEAD, level: int = 1) -> dict:
     rng = random.Random(seed)
     ev = draw_event(rng)
-    knock = None
+    knock = works = None
     sites = dict.fromkeys(STATIONS, 1.0)
     if level == 2:
         sites, knock = draw_sites(rng), draw_knock(rng)
         noise = {name: NOISE_RMS_G * gain for name, gain in sites.items()}
     else:
-        noise = draw_noise(rng)
+        noise, works = draw_noise(rng), draw_works(rng)
     stations_truth: dict[str, dict] = {}
     for name in STATIONS:
         samples, facts = station_stream(name, ev, rng, seconds, dead, noise[name], knock,
-                                        sites[name])
+                                        sites[name], works)
         resd.write_acceleration(out_dir / f"{name}.resd", samples)
         stations_truth[name] = {
             "x_km": STATIONS[name][0],
@@ -437,6 +503,11 @@ def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS,
         truth["f8"] = {"station": F8_STATION, "start_s": knock.start_s,
                        "end_s": knock.start_s + F8_LENGTH_S, "hz": knock.hz,
                        "peak_mg": knock.peak_g * 1000.0}
+    if works is not None:
+        truth["f9"] = {"station": F9_STATION, "start_s": works.pump_step_s,
+                       "end_s": works.pump_step_s + F9_LENGTH_S}
+        truth["f10"] = {"station": works.lid_station, "start_s": works.lid_s,
+                        "end_s": works.lid_s + F10_LENGTH_S}
     (out_dir / "truth.json").write_text(json.dumps(truth, indent=2, sort_keys=True) + "\n",
                                         encoding="utf-8")
     return truth

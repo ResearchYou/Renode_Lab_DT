@@ -54,11 +54,11 @@ def one(exe: Path, raw: bool, seed: int) -> tuple[int, str, int, dict[str, float
         event_seed, dead, tried = d.event_seed, d.dead, d.candidates
     rng = random.Random(event_seed)
     ev = qg.draw_event(rng)
-    noise = qg.draw_noise(rng)
+    noise, works = qg.draw_noise(rng), qg.draw_works(rng)
     errors: dict[str, float | None] = {}
     for name in qg.STATIONS:
         samples, facts = qg.station_stream(name, ev, rng, draw_run.RUN_SECONDS, dead,
-                                           noise[name])
+                                           noise[name], works=works)
         k = int(name[1:])
         skip = gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[k])
         picks = picks_of(exe, [z for _x, _y, z in samples[skip:]])
