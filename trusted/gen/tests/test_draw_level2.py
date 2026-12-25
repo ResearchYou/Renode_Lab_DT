@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -82,10 +83,13 @@ def test_no_constant_times_the_peak_is_pd_at_every_station(seed: int, tmp_path: 
         assert one + two + three == pytest.approx(1.0) and one <= qg.P_W1_MAX and two <= qg.P_W2_MAX
 
 
-@pytest.mark.parametrize("seed", [2, 5])
-def test_a_high_pass_at_0_7_or_1_hz_is_right_too(seed: int, tmp_path: Path) -> None:
-    """The statement does not name a corner: what the 0.8 Hz of the reference gets right, these do."""
+@pytest.mark.parametrize("seed", [2, 3, 5, 7])
+def test_every_admitted_corner_keeps_its_margin(seed: int, tmp_path: Path) -> None:
+    """The statement admits corners from 0.7 to 1.0 Hz: at every station of a run each of them keeps 15 % of
+    the factor 1.5, in the arrangement of the hints and in another one (a fourth-order high-pass and two
+    leaky integrators)."""
     truth = draw_run.write(draw_run.draw(seed, level=2), tmp_path)
+    worst = 0.0
     for k, name in enumerate(qg.STATIONS, start=1):
         if name == truth["dead_station"]:
             continue
@@ -93,10 +97,11 @@ def test_a_high_pass_at_0_7_or_1_hz_is_right_too(seed: int, tmp_path: Path) -> N
         z = replay.station_z_ug(tmp_path, k)[gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[k]):]
         pick = replay.specified_pick(replay.ratios_for_samples_ug(z), replay.CONFIRM_L2)
         want = station["pd_true_cm"] * 1e4 * qg.z_pd_share(tuple(station["p_weights"]))
-        for corner in draw_run.RIGHT_CORNERS_HZ:
-            got = replay.peak(replay.displacement_um(z, corner), pick, replay.PD_SAMPLES)
-            assert want / draw_run.PD_FACTOR <= got <= want * draw_run.PD_FACTOR, (name, corner, got, want)
-
+        for design in (replay.displacement_um, replay.displacement_leaky_um):
+            for corner in (0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0):
+                got = replay.peak(design(z, corner), pick, replay.PD_SAMPLES)
+                worst = max(worst, abs(math.log(got / want)) / math.log(draw_run.PD_FACTOR))
+    assert worst <= 0.85, 1 - worst
 
 
 @pytest.mark.parametrize("seed", [2, 5, 10005])

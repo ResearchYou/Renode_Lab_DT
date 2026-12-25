@@ -17,3 +17,15 @@ Draw, level 2: a run is taken only if the largest Pd of the working stations is 
 - l2/reference: 50 of 50; no margin of margins.json moves by more than 1 % (the four Renode seeds keep their events
   unless a constant could pass them). l2/pd-from-peak: 0 of 50, as before.
 - tests/mutations_l2/EXPECTED: no line changes (pd-constant already fails at every seed).
+
+## Q2: the corners the statement admits (written 26 December 01:10, before any flight of the new draw)
+Decision by measurement (185 raw events, ~/lab-scratch/qn16/corners.py): 0.3 Hz is right at all five stations in
+none of 112 events, so "every corner from 0.3 to 1.0 Hz" can not be had without another sensor. The statement
+says in words what to respect, a corner from 0.7 to 1.0 Hz; the draw and the host suite take no event on which a
+corner of that range, in the hints' arrangement or in a fourth-order high-pass with leaky integrators, keeps
+less than 15 % of the factor.
+- accepted/pd-corner-0.7, pd-corner-1.0, pd-leaky-0.7, pd-leaky-1.0: 306 of 306 each (l2).
+- About a quarter of the seeds of level 2 get another event; a draw takes about 1.4 times the candidates that
+  reach the corner test.
+- l2/reference: 50 of 50; its Pd margin in margins.json stays within 45 % +- 10. l2/pd-from-peak: 0 of 50.
+- tests/mutations_l2/EXPECTED: four new `pass` rows; no other line changes.

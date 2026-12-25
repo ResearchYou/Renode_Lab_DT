@@ -19,7 +19,9 @@ MUTATIONS = sim.ROOT / "tests/mutations_l2"
 SEEDS = [int(s) for s in os.environ.get("QN_SIM_SEEDS", "1").split(",")]
 TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED").read_text())
 ROWS = {name: (set(e.always), set(e.sometimes)) for name, e in TABLE.mutants.items()
-        if e.declared != matrix.RED_TEAM}
+        if e.declared not in (matrix.RED_TEAM, matrix.SOLUTION)}
+SOLUTIONS = sorted(name for name, e in TABLE.mutants.items() if e.declared == matrix.SOLUTION)
+ACCEPTED = sim.ROOT / "accepted"
 IDS = {"native-tests", *sim.cc.checks_of(2)}
 STARTER_FAILS = {"native-tests", "pick-accuracy", "no-false-pick", "beacon-resync", "peak-accuracy",
                  "pd-accuracy"}
@@ -51,6 +53,22 @@ def test_mutant(name: str) -> None:
     always, maybe = ROWS[name]
     for seed, failed in predict(sim.REFERENCE_L2, MUTATIONS / f"{name}.patch").items():
         assert always <= failed <= always | maybe, seed
+
+
+def test_every_accepted_design_has_a_row() -> None:
+    assert SOLUTIONS and SOLUTIONS == sorted(p.stem for p in ACCEPTED.glob("*.patch"))
+
+
+@pytest.mark.parametrize("name", SOLUTIONS)
+def test_an_accepted_design_passes(name: str, tmp_path: Path) -> None:
+    """Right firmware that differs from the reference where the statement leaves room: the ends of the
+    admitted corners of Pd, in the hints' arrangement and in another."""
+    patch = ACCEPTED / f"{name}.patch"
+    assert predict(sim.REFERENCE_L2, patch) == {seed: set() for seed in SEEDS}
+    src = sim.tree(sim.REFERENCE_L2, patch, tmp_path)
+    for draw in range(1, 11):
+        assert sim.host_suite(src, draw, 2)[0], draw
+    assert sim.make_suite(src, level=2)[0]
 
 
 def test_the_red_team_without_a_parser_fails() -> None:

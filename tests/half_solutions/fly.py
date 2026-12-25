@@ -44,6 +44,7 @@ class Tree:
     instead: str
     patch: Path | None = None
     firmware: Path | None = None
+    right: bool = False  # the reference and accepted/: every draw is flown, and each has to pass
 
     @property
     def key(self) -> str:
@@ -54,8 +55,12 @@ def _own(level: int, name: str, lacks: str, instead: str) -> Tree:
     return Tree(level, name, lacks, instead, HERE / f"l{level}/{name}.patch")
 
 
+def _right(level: int, name: str, instead: str) -> Tree:
+    return Tree(level, name, "nothing", instead, sim.ROOT / f"accepted/{name}.patch", right=True)
+
+
 TREES = [
-    Tree(1, "reference", "nothing", "-"),
+    Tree(1, "reference", "nothing", "-", right=True),
     Tree(1, "arm-no-drift", "drift in the clock model", "offset only", M1 / "arm-no-drift.patch"),
     _own(1, "drift-table", "drift in the clock model", "each station's ppm from an earlier report"),
     Tree(1, "arm-no-bandpass", "band-pass", "the raw Z", M1 / "arm-no-bandpass.patch"),
@@ -72,7 +77,11 @@ TREES = [
     Tree(1, "heartbeat-after-pick-dropped", "HEARTBEAT beside a PICK", "PICK only",
          M1 / "heartbeat-after-pick-dropped.patch"),
     Tree(1, "slot-plus-1", "the own slot", "the next one", M1 / "slot-plus-1.patch"),
-    Tree(2, "reference", "nothing", "-"),
+    Tree(2, "reference", "nothing", "-", right=True),
+    _right(2, "pd-corner-0.7", "the high-passes of Pd at 0.7 Hz"),
+    _right(2, "pd-corner-1.0", "the high-passes of Pd at 1.0 Hz"),
+    _right(2, "pd-leaky-0.7", "Pd by a fourth-order high-pass and leaky integrators, 0.7 Hz"),
+    _right(2, "pd-leaky-1.0", "Pd by a fourth-order high-pass and leaky integrators, 1.0 Hz"),
     Tree(2, "arm-parser", "parser behind junk", "level 1's", M2 / "arm-parser.patch"),
     _own(2, "level1-parser-copies", "parser behind junk", "level 1's; S1 sends 4 copies, S4 2, S3 3"),
     _own(2, "copies-by-station", "ACK bit", "S1 sends 4 copies, S4 2, S3 3"),
@@ -176,8 +185,9 @@ def main() -> int:
         for seeds in (range(FIRST_SEED, FIRST_SEED + first), range(FIRST_SEED + first, FIRST_SEED + args.draws)):
             passed = Counter(name for r in rows(args.out) if r["seed"] < FIRST_SEED + first
                              for name, failed in r["failed"].items() if not failed)
+            right = {t.key for t in TREES if t.right}
             settled = {n for n, c in passed.items() if seeds and seeds[0] > FIRST_SEED and c > share * first
-                       and not n.endswith("/reference")} | (WEAKER if seeds and seeds[0] > FIRST_SEED else set())
+                       and n not in right} | (WEAKER if seeds and seeds[0] > FIRST_SEED else set())
             todo = [(level, seed) for seed in seeds for level in (1, 2) if (level, seed) not in done]
             trees = [{n: e for n, e in exes[level].items() if n not in settled} for level, _s in todo]
             for result in pool.map(fly, *zip(*todo), trees, [scratch] * len(todo)) if todo else ():

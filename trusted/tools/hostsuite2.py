@@ -227,9 +227,12 @@ def displacements(rng: random.Random) -> list[Case]:
     out: list[Case] = []
 
     def add(name: str, z: list[float], first: int, want: float, text: str) -> bool:
-        for corner, share in ((0.8, 0.75), (0.7, 0.9), (1.0, 0.9)):  # neighbours are right as well
-            got = replay.peak(replay.displacement_um(
-                [1000.0 * x for x in z], corner), first, 300)  # type: ignore[misc]
+        ug = [1000.0 * x for x in z]
+        for design, corner, share in (  # the statement's corners, 0.7 to 1.0 Hz, are right as well
+                (replay.displacement_um, 0.8, 0.75), (replay.displacement_um, 0.7, 0.85),
+                (replay.displacement_um, 1.0, 0.85), (replay.displacement_leaky_um, 0.7, 0.85),
+                (replay.displacement_leaky_um, 1.0, 0.85)):
+            got = replay.peak(design(ug, corner), first, 300)  # type: ignore[arg-type]
             if abs(math.log(got / want)) > share * math.log(PD_FACTOR):
                 return False
         out.append(Case(name, "displacement", (f64(z), first),

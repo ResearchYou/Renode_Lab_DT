@@ -102,7 +102,11 @@ NEAR_CORNER_HZ, NEAR_PD_FACTOR = 0.3, 1.6
 # Level 2: at one station at least the largest of the second that ends with the confirmation differs from
 # the peak of the second after the pick by this factor, so that the wrong window shows.
 LATE_PEAK_FACTOR = 1.25
-RIGHT_CORNERS_HZ = (0.7, 1.0)  # also right: every station of a run is within PD_FACTOR with these, too
+# The corners the statement of level 2 admits, from 0.7 to 1.0 Hz (the ends first: they fail soonest). At every
+# station of a run each of them, in the hints' arrangement and in replay.displacement_leaky_um(), keeps
+# RIGHT_MARGIN of the limit (in the logarithm).
+RIGHT_CORNERS_HZ = (0.7, 1.0, 0.8, 0.9)
+RIGHT_MARGIN = 0.15
 F7_FIRST_CUT = (2, 3, 4)  # superframe 10 * value - 1; the last of the four is 69, before the gap
 F7_NACKS = (1, 2, 3)  # copies of S3's PICK left unacknowledged: S3 can not know how many it sends
 
@@ -217,13 +221,15 @@ def judge_station_l2(station: int, z_ug: list[int], p_s: float, pd_um: float,
         longest = max(longest, run)
     if abs(err_ms) > QUALIFY_MS or held < MIN_P_RUN or longest > MAX_KNOCK:
         return "accuracy", err_ms, longest, False
-    measured = replay.peak(replay.displacement_um(z), pick, replay.PD_SAMPLES)
+    seen = z[:pick + replay.PD_SAMPLES]  # the filters are causal: nothing behind the window changes it
+    measured = replay.peak(replay.displacement_um(seen), pick, replay.PD_SAMPLES)
     off = abs(math.log(measured / pd_um))
     for corner in RIGHT_CORNERS_HZ:
-        other = replay.peak(replay.displacement_um(z, corner), pick, replay.PD_SAMPLES)
-        if abs(math.log(other / pd_um)) > 0.95 * math.log(PD_FACTOR):
-            return "corner", err_ms, longest, False
-    near = replay.peak(replay.displacement_um(z, NEAR_CORNER_HZ), pick, replay.PD_SAMPLES)
+        for design in (replay.displacement_um, replay.displacement_leaky_um):
+            other = replay.peak(design(seen, corner), pick, replay.PD_SAMPLES)
+            if abs(math.log(other / pd_um)) > (1.0 - RIGHT_MARGIN) * math.log(PD_FACTOR):
+                return "corner", err_ms, longest, False
+    near = replay.peak(replay.displacement_um(seen, NEAR_CORNER_HZ), pick, replay.PD_SAMPLES)
     return ("displacement" if off > 0.75 * math.log(PD_FACTOR) else ""), err_ms, longest, (
         abs(math.log(near / pd_um)) > math.log(NEAR_PD_FACTOR))
 
