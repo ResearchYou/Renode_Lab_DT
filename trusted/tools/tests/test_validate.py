@@ -941,7 +941,7 @@ def test_a_simulation_over_its_processor_budget_fails_the_firmware(tmp_path: Pat
 def test_the_budgets_leave_an_honest_slow_solution_room() -> None:
     text = (TOOLS / "run_segments.sh").read_text()
     budget = {seg: int(value) for seg, value in re.findall(r"\[([PNE])\]=(\d+)", text)}
-    used = {"P": 345, "N": 415, "E": 160}  # reference, docs/VALIDATOR.md
+    used = {"P": 345, "N": 496, "E": 160}  # reference, docs/VALIDATOR.md
     assert all(budget[seg] >= 3 * used[seg] for seg in used), budget
 
 
