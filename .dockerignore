@@ -5,6 +5,7 @@ report-app/node_modules/
 report-app/dist/
 reference/
 redteam/
+accepted/
 tests/
 docs/
 **/__pycache__/

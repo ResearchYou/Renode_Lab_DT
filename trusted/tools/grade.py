@@ -8,7 +8,7 @@ files are compared; then the seed is drawn; then Renode runs. The verdict comes 
 wrote outside the emulated machine: dac.s16 (what it played) and events.log.
 
 Environment, set by the staff and never by the participant's files: GV_SEED replays a draw;
-GV_RUN_ANYWAY=1 runs the emulation after a red host suite (mutant matrix); GV_ADVANCE=0 holds Renode to
+GV_RUN_ANYWAY=1 runs the emulation after a red host suite (mutant matrix only; the results say so); GV_ADVANCE=0 holds Renode to
 real time, as it is by default.
 """
 
@@ -186,6 +186,9 @@ def main() -> int:
     shutil.rmtree(WORK, ignore_errors=True)
     WORK.mkdir(mode=0o700)
     table, run_anyway = checks.table(), os.environ.get("GV_RUN_ANYWAY") == "1"
+    if run_anyway:
+        results.run_info(matrix_only="GV_RUN_ANYWAY=1: a red host suite does not end this run")
+        print("GV_RUN_ANYWAY=1 (matrix only): a red host suite does not end this run")
     try:
         cases = suite.cases(random.SystemRandom())
         app = assemble(WORK)
