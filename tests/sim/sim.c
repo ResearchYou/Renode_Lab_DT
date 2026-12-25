@@ -2,9 +2,10 @@
  * its threads, the accelerometer FIFO with its interrupt, n7's beacons, ACK bits and faults F4,
  * F5, F6 and F7 (level 2). Prints what n7 would log of this station. run_sim.py builds and judges it.
  *
- *     sim STATION BOOT_MS PPM F5_FIRST_SF F5_SKIPS SECONDS TX_FILE F7_CUT F7_NACKS HEARD_FILE < samples
+ *     sim STATION BOOT_MS PPM F5_FIRST_SF F5_SKIPS SECONDS TX_FILE F7_CUT F7_NACKS HEARD_FILE F6_NACKS < samples
  *
- * One Z in ug per line; F7_CUT and F7_NACKS as in n7's table, 0 at level 1.
+ * One Z in ug per line; F7_CUT and F7_NACKS as in n7's table, 0 at level 1; F6_NACKS: the copies of this station's PICK
+ * that stay unacknowledged, 3 = every copy.
  *
  * TX_FILE receives the bytes the station transmitted, as gen_resc.py has Renode record them.
  *
@@ -57,6 +58,7 @@ static uint32_t next_sf;
 static bool acked, nacked, f4_done, tim2_runs, junk_due;
 static struct qn_n7_table f7;
 static uint32_t junk_n, nack_n;
+static uint32_t f6_lost, pick_copies;
 
 static uint32_t sim_reg(uint32_t offset);
 static double net_of(uint64_t local) { return boot_us + (double)local / rate; }
@@ -223,13 +225,13 @@ static void channel_flush(void)
             printf("N7 t=%u fault F4 slot=4 reply=noise n=6 bytes=112d5c2a1de5\n", t_us);
         }
         log_frame(out_t, out_buf + at, n, &d, ok);
+        if (d.type == QN_TYPE_PICK && d.src == me && (pick_copies++ < f6_lost || f6_lost == QN_F6_NEVER)) {
+            nacked = true;
+            printf("N7 t=%u fault F6 nack src=%u seq=%u\n", t_us, d.src, d.seq);
+        }
         if (!ok) {
             nacked = true;
         } else {
-            if (d.type == QN_TYPE_PICK && d.src == 1) {
-                nacked = true;
-                printf("N7 t=%u fault F6 nack src=1 seq=%u\n", t_us, d.seq);
-            }
             if (d.type == QN_TYPE_PICK && d.src == 3 && (f7.flags & QN_N7_FLAG_F7) != 0) {
                 junk_due = true;
                 if (nack_n < qn_n7_f7_nacks(&f7)) {
@@ -387,7 +389,7 @@ int main(int argc, char **argv)
 {
     long v;
 
-    if (argc != 11 || (tx_file = fopen(argv[7], "wb")) == NULL) {
+    if (argc != 12 || (tx_file = fopen(argv[7], "wb")) == NULL) {
         return 2;
     }
     char path[512], hex[80];
@@ -407,6 +409,7 @@ int main(int argc, char **argv)
         }
     }
     me = (unsigned int)atoi(argv[1]);
+    f6_lost = (uint32_t)atoi(argv[11]);
     boot_us = atof(argv[2]) * 1000.0;
     rate = 1.0 + atof(argv[3]) * 1e-6;
     f5_first = (unsigned int)atoi(argv[4]);

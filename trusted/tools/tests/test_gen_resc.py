@@ -40,9 +40,9 @@ def test_drift_is_a_frequency_in_hz() -> None:
 def test_table_words_and_bytes() -> None:
     flags = GR.N7_FLAG_VALID | GR.N7_FLAG_F4 | GR.N7_FLAG_F5
     words = GR.n7_table_words(20000, 20000, flags, 5000)
-    assert words == [20000, 20000, flags, 5000]
+    assert words == [20000, 20000, flags, 5000, 0]
     data = GR.n7_table_bytes(20000, 20000, True, False, 0)
-    assert struct.unpack("<4I", data) == (20000, 20000, GR.N7_FLAG_VALID | GR.N7_FLAG_F4, 0)
+    assert struct.unpack("<5I", data) == (20000, 20000, GR.N7_FLAG_VALID | GR.N7_FLAG_F4, 0, 0)
 
 
 def test_role_word_layout() -> None:
@@ -160,3 +160,13 @@ def test_the_drift_of_a_run_is_that_of_its_truth_file(tmp_path: Path) -> None:
         centre=None, resd_dir=None, drift=GR.drift_from_truth(truth))
     assert [m.drift_ppm for m in machines] == [0, -123, 456]
     assert GR.drift_from_truth(None) == {}
+
+
+def test_the_lost_acks_of_a_run_go_into_the_table(tmp_path: Path) -> None:
+    truth = tmp_path / "truth.json"
+    truth.write_text('{"pick_nacks": {"S1": 2, "S3": 3, "S4": 1}}')
+    assert GR.nacks_from_truth(truth) == {1: 2, 3: 3, 4: 1}
+    data = GR.n7_table_bytes(0, 0, True, True, 0, f6=True, nacks=GR.nacks_from_truth(truth))
+    assert struct.unpack("<5I", data)[4] == 2 << 2 | 3 << 6 | 1 << 8
+    truth.write_text('{"pick_nacks": {"S1": 2, "S3": 3}, "f7_cut": 2}')
+    assert GR.nacks_from_truth(truth) == {1: 2}  # S3 of level 2 is F7's

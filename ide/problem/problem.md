@@ -17,10 +17,10 @@ station only.
 Time is real time: **1 virtual second = 1 second**. The test run lasts 45 virtual seconds and
 replays a synthetic deep earthquake. As in a real network, a quarry truck shakes one station
 with 12-18 Hz noise, one sensor has died and reads a flat line, every crystal drifts and one
-station boots late, one PICK collides with interference on the radio, one is never
-acknowledged, and the beacons go missing for 8 seconds.
+station boots late, one PICK collides with interference on the radio, acknowledgements of PICKs
+get lost, and the beacons go missing for 8 seconds.
 
-Every run draws a new event, new noise and a noise floor for each station, the drift of each station's crystal, the station with the dead sensor and the time of the
+Every run draws a new event, new noise and a noise floor for each station, the drift of each station's crystal, the number of acknowledgements each station loses, the station with the dead sensor and the time of the
 beacon gap, **after** your firmware is built. Constants from an earlier run do not help; the
 report names the seed so that the organisers can replay it.
 
@@ -66,8 +66,8 @@ Machines:
 | n0 | Processing centre | Organisers' prebuilt reference (core level) |
 | n7 | Network controller | Trusted: beacons, network time master, radio sniffer, fault injection |
 
-One station (not S1, S3 or S4) has the dead flat-line sensor. S2 boots late; S3 is next to a quarry road; S4's first PICK is hit by interference; S1's PICK is never
-acknowledged.
+One station (not S1, S3 or S4) has the dead flat-line sensor. S2 boots late; S3 is next to a quarry road; S4's first PICK is hit by interference; every station can
+lose acknowledgements of its PICK (F6).
 
 ### Role word
 
@@ -299,7 +299,7 @@ this core lab.
 | F3 | Late station S2, drifting crystals | S2 boots 1.2 s late; every station's crystal is off by up to 550 ppm, drawn per run | Sync from beacons; HEARTBEAT time within 2 ms of network time from 2 s after each station's first beacon. |
 | F4 | Radio collision on S4's first PICK | Interference bytes hit S4's first PICK; its ACK bit is 0 in the next beacon | Retransmit the same PICK in the next superframe, intact. |
 | F5 | Missing beacons | 40 consecutive beacons are not sent (an 8 s gap) | Hold over the clock model: HEARTBEAT time stays within 2 ms and nobody transmits outside their slot. |
-| F6 | Lost acknowledgements | S1's PICK arrives, but its ACK bit stays 0 in every beacon | Three retransmissions, then stop. |
+| F6 | Lost acknowledgements | The first copies of a station's PICK arrive, but the ACK bit stays 0: none, one, two or three of them, drawn per station and run. With three lost, no copy is acknowledged (at least one station of a run). S4 loses its collided copy and up to two more, or all. | Retransmit until a beacon says 1, at most three times, then stop. |
 | F9 | Pump at S5 | A pump of 4 to 6 Hz runs until about 15 s and for a good second harder: the ratio stays just below 4.0 | No PICK from it: compare with 4.0. |
 | F10 | Lid at S1 or S4 | Somebody closes the lid of the station at about 7 s, before the detector compares | No PICK; the noise RMS is that of the last 500 samples, the lid included while it is among them. |
 
@@ -335,8 +335,8 @@ the event's truth file; a record of what each station's radio sent tells who sen
   50 ug at the dead sensor, within 20 % of the RMS of the station's last 500 samples at the
   others (compared from 10 s on to the end: the truck and the earthquake count as well).
 - `retransmit` (robustness, weight 1): S4 repeats its collided PICK, intact, in the next
-  superframe; S1 sends its unacknowledged PICK 1 + 3 times in consecutive superframes; an
-  acknowledged PICK is not repeated.
+  superframe; every station repeats its PICK in consecutive superframes until a beacon
+  acknowledges it, at most 3 times; an acknowledged PICK is not repeated.
 
 The run is **passed** only when every check passes; the score is the sum of the weights of the
 passing checks (of 18). A build or a host suite that fails ends the run there: the emulated

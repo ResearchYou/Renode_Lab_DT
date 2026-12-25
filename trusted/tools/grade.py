@@ -173,7 +173,6 @@ def add_windows(results: Results, truth: dict[str, Any]) -> None:
     """What the run did to the stations, and when: the event is a new one in every run."""
     first, skips = truth["f5_first_sf"], truth["f5_skips"]
     p_s = [st["p_s"] for st in truth["stations"].values()]
-    p1, p4 = (truth["stations"][s]["p_s"] for s in ("S1", "S4"))
     results.window("no beacons (F5)", first * 0.2, (first + skips) * 0.2,
                    checks=["sync-accuracy", "tdma-discipline", "heartbeat-rate"])
     results.window("truck at S3 (F1)", *quake_gen.F1_WINDOW_S, checks=["no-false-pick"])
@@ -183,8 +182,8 @@ def add_windows(results: Results, truth: dict[str, Any]) -> None:
             results.window(title.format(truth[key]["station"]), truth[key]["start_s"],
                            truth[key]["end_s"], checks=[check])
     results.window("P wave crosses the network", min(p_s), max(p_s), checks=["pick-accuracy"])
-    results.window("S4's PICK collides (F4), S1's stays unacknowledged (F6)", min(p1, p4),
-                   max(p1, p4) + 2.0, checks=["retransmit"])
+    results.window("S4's PICK collides (F4), ACKs of PICKs are lost (F6)", min(p_s), max(p_s) + 2.5,
+                   checks=["retransmit"])
     if truth.get("level") == 2:
         p3 = truth["stations"]["S3"]["p_s"]
         for i in range(check_core.F7_CUTS):

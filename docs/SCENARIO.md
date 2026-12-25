@@ -148,7 +148,7 @@ the determinism check compares decoded sample indices and values, not raw log by
 | F3 | boot | S2; all | S2 boots 1.2 s late; every station's drift is drawn, up to 550 ppm | synced (HEARTBEAT error <= 2 ms) within 2 s of its first beacon |
 | F4 | first PICK of S4 | n7 | sends 6 noise bytes inside slot 4 | S4 sees ACK bit 4 = 0 and retransmits in the next superframe |
 | F5 | from superframe 81, 91 or 101 | n7 | 40 beacons (8 s) missing; the last is that of a heartbeat superframe | holdover: stations keep sync within 2 ms; nobody transmits outside its slot |
-| F6 | S1's PICK | n7 | its ACK bit stays 0 | three retransmissions, then silence |
+| F6 | every station's PICK | n7 | the ACK bit stays 0 for its first 0, 1, 2 or 3 copies (drawn per station; S4: 1 to 3, the collided copy is one; S3 of level 2 is F7's); 3: for every copy | retransmissions until the ACK, at most three, then silence |
 | F9 (level 1) | from boot to about 15 s, 1.35 s of it stronger | S5 | a pump of 4-6 Hz, 22-30 mg; the ratio stays between 3.6 and 4.0 for 79 samples or more | no PICK |
 | F10 (level 1) | 0.55 s, 4.9 s before S1's or S4's HEARTBEAT of 12 s | S1 or S4 | the lid: 15 mg, 4 Hz | the RMS of 500 samples, not of 400 |
 | F7 (level 2) | superframes 10(c+i)-1, i = 0..3, c = 2, 3 or 4 | n7 | the beacon is cut off after 6, 1, 13 and 2 bytes | the next beacon is understood, the HEARTBEATs of the next superframe stay within 2 ms |

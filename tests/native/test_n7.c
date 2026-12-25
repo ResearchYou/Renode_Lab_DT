@@ -43,6 +43,7 @@ static void reset(uint32_t flags, uint32_t f5_origin_ms)
     f5_left = 0;
     f5_done = f4_done = f4_collided = f7_junk_due = false;
     f7_junk_n = f7_nack_n = 0;
+    memset(pick_copies, 0, sizeof(pick_copies));
     ack_bitmap = nack_bitmap = 0;
     log_queue.used = 0;
 }
@@ -64,12 +65,25 @@ int main(void)
     check(beacon_ack(5) == 0x02, "without F6 the PICK of S1 is acknowledged");
 
     reset(QN_N7_FLAG_F6, 0);
-    put(QN_TYPE_PICK, 1, s1, false);
-    put(QN_TYPE_HEARTBEAT, 1, s1 + 500, false);
-    put(QN_TYPE_PICK, 2, 42500, false);
-    check(beacon_ack(1) == 0x04, "F6 withholds the ACK of S1's PICK only");
+    table.nacks = 3u << 2 | 2u << 4; /* S1: never, S2: two copies */
+    for (uint32_t i = 1; i <= 5; i++) {
+        log_queue.used = 0;
+        put(QN_TYPE_PICK, 1, s1, false);
+        put(QN_TYPE_HEARTBEAT, 1, s1 + 500, false);
+        put(QN_TYPE_PICK, 2, 42500, false);
+        check(beacon_ack(i) == (i <= 2 ? 0x00 : 0x04),
+              "F6 never acknowledges S1's PICK, and S2's from the third copy on");
+    }
     put(QN_TYPE_HEARTBEAT, 1, s1, false);
-    check(beacon_ack(2) == 0x02, "F6 leaves S1's HEARTBEAT alone");
+    check(beacon_ack(6) == 0x02, "F6 leaves S1's HEARTBEAT alone");
+    reset(QN_N7_FLAG_F6, 0);
+    table.nacks = 2u << 8; /* S4: two copies, the collided one is the first */
+    put(QN_TYPE_PICK, 4, s4, true);
+    check(beacon_ack(1) == 0x00, "the collided copy");
+    put(QN_TYPE_PICK, 4, s4, false);
+    check(beacon_ack(2) == 0x00, "the second copy is lost as well");
+    put(QN_TYPE_PICK, 4, s4, false);
+    check(beacon_ack(3) == 0x10, "the third is acknowledged");
 
     /* F7: four beacons cut, S3's PICK acknowledged late, junk in front of the answers */
     static const struct { uint32_t sf, n; } cuts[] = {{29, 6}, {39, 1}, {49, 13}, {59, 2}};

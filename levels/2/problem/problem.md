@@ -93,7 +93,8 @@ F1 to F6 stay as in level 1; F9 and F10 do not occur.
 - `tdma-discipline` (timing, weight 3): as in level 1, for the AMP too.
 - `pick-accuracy` (functional, weight 3): as in level 1, sent at most 3 s after the arrival.
 - `no-false-pick` (robustness, weight 2): as in level 1; the knock at S5 is no arrival.
-- `retransmit` (robustness, weight 1): S1 and S4 as in level 1; an acknowledged PICK is not repeated.
+- `retransmit` (robustness, weight 1): every station but S3 as in level 1 (lost acknowledgements, F6);
+  S3 is `beacon-resync`'s business.
 - `beacon-resync` (robustness, weight 3): S3 sends its PICK, and in the next superframes as many
   copies as the beacons ask for, no more and no fewer. Each of these beacons comes behind junk.
 - `peak-accuracy` (functional, weight 1): the peak in every working station's PICK is within 20 % of the

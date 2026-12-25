@@ -106,7 +106,8 @@ three failed retries clear `pending`/`send_now` and give up. `qn_retx_on_sent(r,
 is_retransmit)`: for a new frame set `pending = true`, `send_now = false`, `retries = 0`,
 `seq = seq`, `pending_sf = sf`; for a retransmission only clear `send_now` and update
 `pending_sf` (keep `retries`, `seq` and `pending`). Check `retransmit` wants S4's second PICK
-intact in the next superframe, and S1's PICK, which is never acknowledged, exactly four times.
+intact in the next superframe, and every PICK repeated until its ACK bit is 1: how often that is
+changes with the station and the run, and after the third retransmission the station stops.
 
 ## Hint 8: the mistakes each TODO gets wrong most easily
 

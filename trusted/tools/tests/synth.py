@@ -38,7 +38,7 @@ def boot(t: cc.Truth) -> str:
     flags |= bool(t.f7_cut) << 3 | t.f7_cut << 16 | t.f7_nacks << 20
     first = t.f5_sfs[0] if t.f5 else 0
     return (f"N7 boot role=0x514e0007 origin_ms={t.origin_ms} f5_origin_ms={first * 200 - 3000} "
-            f"flags=0x{flags:x}")
+            f"flags=0x{flags:x} nacks=0x{sum(n << 2 * k for k, n in t.nacks.items()) if t.f6 else 0:x}")
 
 
 def beacon(sf: int, ack: int = 0) -> str:
@@ -98,8 +98,8 @@ def good_events(t: cc.Truth, rms: Callable[[int, int], int] | None = None,
             continue
         reported = round(t.p_s[k] * 1e4 + 200) * 100  # 20 ms late
         sf0 = pick_sf(t, k)
-        copies = (4 if t.f6 and k == cc.F6_STATION else 2 if t.f4 and k == cc.F4_STATION
-                  else 1 + t.f7_nacks if k == cc.F7_STATION else 1)
+        copies = (1 + t.f7_nacks if t.f7_cut and k == cc.F7_STATION
+                  else min(t.lost(k) + 1, cc.MAX_RETRANSMITS + 1))
         for i in range(copies):
             at = slot_t(k, sf0 + i)
             collided = t.f4 and k == cc.F4_STATION and i == 0
@@ -110,8 +110,9 @@ def good_events(t: cc.Truth, rms: Callable[[int, int], int] | None = None,
             if t.f7_cut and k == cc.F7_STATION:
                 out.append(((sf0 + i + 1) * SF - 1, f"N7 t={(sf0 + i + 1) * SF} fault F7 junk "
                             f"sf={sf0 + i + 1} n=1 bytes=7e"))
-            if t.f6 and k == cc.F6_STATION:
-                out.append((at + 1, f"N7 t={at} fault F6 nack src=1 seq={k}"))
+            if t.f6 and not (t.f7_cut and k == cc.F7_STATION) and (
+                    i < t.nacks.get(k, 0) or t.nacks.get(k, 0) == cc.MAX_RETRANSMITS):
+                out.append((at + 1, f"N7 t={at} fault F6 nack src={k} seq={k}"))
         if t.level == 2:
             at = slot_t(k, pick_sf(t, k, 3_300_000))
             out.append((at, amp(k, at, reported, round(t.pd_um[k]))))

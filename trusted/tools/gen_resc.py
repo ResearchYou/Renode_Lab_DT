@@ -22,8 +22,8 @@ machine the script sets:
 
 The script also sets emulation SetGlobalSerialExecution true, creates the radio hub and loads
 n7's event table (common/qn_n7_table.h) at QN_N7_TABLE_ADDR with sysbus LoadBinary from
-``<out-dir>/n7_table.bin``: four u32 little-endian words (origin_ms, f5_origin_ms, flags,
-pick_ms).
+``<out-dir>/n7_table.bin``: five u32 little-endian words (origin_ms, f5_origin_ms, flags,
+pick_ms, nacks: F6's lost ACKs per station, from --truth).
 
 A station machine n<k> (k = 1..6, S1..S6) runs the scripted test station when k is in
 ``--test-stations`` (default: every created station), otherwise --station-elf. n0 runs
@@ -121,14 +121,33 @@ def role_word(role: int, reads_table: bool, station_id: int = 0) -> int:
     return word | ((ROLE_MAGIC << ROLE_MAGIC_SHIFT) if reads_table else 0)
 
 
-def n7_table_words(origin_ms: int, f5_origin_ms: int, flags: int, pick_ms: int) -> list[int]:
+def n7_table_words(origin_ms: int, f5_origin_ms: int, flags: int, pick_ms: int,
+                   nacks: int = 0) -> list[int]:
     return [origin_ms & 0xFFFFFFFF, f5_origin_ms & 0xFFFFFFFF, flags & 0xFFFFFFFF,
-            pick_ms & 0xFFFFFFFF]
+            pick_ms & 0xFFFFFFFF, nacks & 0xFFFFFFFF]
+
+
+def nacks_word(nacks: dict[int, int]) -> int:
+    """F6's word of the table: two bits per station."""
+    if any(not 1 <= k <= STATION_COUNT or not 0 <= n <= 3 for k, n in nacks.items()):
+        raise ValueError(f"nacks {nacks}: station 1..6, 0..3 copies")
+    return sum(n << 2 * k for k, n in nacks.items())
+
+
+def nacks_from_truth(truth: Path | None) -> dict[int, int]:
+    """Station number -> copies of its PICK that F6 leaves unacknowledged. S3 of level 2 is F7's."""
+    if truth is None:
+        return {}
+    data = json.loads(truth.read_text(encoding="utf-8"))
+    out = {int(name[1:]): int(n) for name, n in data.get("pick_nacks", {}).items()}
+    if data.get("f7_cut"):
+        out.pop(3, None)
+    return out
 
 
 def n7_table_bytes(origin_ms: int, f5_origin_ms: int, f4: bool, f5: bool, pick_ms: int,
                    f6: bool = False, f5_skips: int = 0, f7_cut: int = 0,
-                   f7_nacks: int = 0) -> bytes:
+                   f7_nacks: int = 0, nacks: dict[int, int] | None = None) -> bytes:
     if not 0 <= f5_skips <= 255:
         raise ValueError(f"f5_skips {f5_skips} is not in 0..255")
     if not 0 <= f7_cut <= 15:
@@ -139,7 +158,8 @@ def n7_table_bytes(origin_ms: int, f5_origin_ms: int, f4: bool, f5: bool, pick_m
              | (N7_FLAG_F6 if f6 else 0) | (f5_skips << N7_F5_SKIPS_SHIFT)
              | ((N7_FLAG_F7 | f7_cut << N7_F7_CUT_SHIFT | f7_nacks << N7_F7_NACKS_SHIFT)
                 if f7_cut else 0))
-    return struct.pack("<4I", *n7_table_words(origin_ms, f5_origin_ms, flags, pick_ms))
+    return struct.pack("<5I", *n7_table_words(origin_ms, f5_origin_ms, flags, pick_ms,
+                                              nacks_word(nacks or {})))
 
 
 def origin_from_truth(truth: Path | None) -> int | None:
@@ -269,7 +289,7 @@ def main() -> int:
     parser.add_argument("--f5-skips", type=int, default=0,
                         help="beacons F5 skips (0 = n7's default of 5)")
     parser.add_argument("--f6", action="store_true",
-                        help="never acknowledge S1's PICK (retransmission limit)")
+                        help="F6: PICKs lose the ACKs that --truth's pick_nacks says")
     parser.add_argument("--f7-cut", type=int, default=0,
                         help="level 2: cut the beacon of superframe 10 * value - 1 and three more, "
                              "junk in front of the answers to S3's PICK (0 = off)")
@@ -308,7 +328,7 @@ def main() -> int:
     n7_table = out_dir / "n7_table.bin"
     n7_table.write_bytes(n7_table_bytes(origin_ms, f5_origin_ms, args.f4, args.f5,
                                         args.pick_ms, args.f6, args.f5_skips, args.f7_cut,
-                                        args.f7_nacks))
+                                        args.f7_nacks, nacks_from_truth(args.truth)))
 
     try:
         machines = build_machines(

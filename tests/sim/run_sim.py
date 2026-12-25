@@ -150,6 +150,7 @@ def network(exe: Path, seed: int, timeout_s: float = 60, level: int = 1) -> dict
     run_dir = event(seed, level)
     truth = cc.load_truth(run_dir / "truth.json")
     drift = gen_resc.drift_from_truth(run_dir / "truth.json")
+    nacks = gen_resc.nacks_from_truth(run_dir / "truth.json")
     tx = exe.parent / f"run-{seed}"  # the evidence directory: samples, transmitters, truth
     shutil.copytree(run_dir, tx)
 
@@ -159,7 +160,7 @@ def network(exe: Path, seed: int, timeout_s: float = 60, level: int = 1) -> dict
         done = subprocess.run([str(exe), str(k), str(boot), str(drift[k]),
                                str(truth.f5_first_sf), str(truth.f5_skips), str(truth.seconds),
                                str(tx / f"n{k}.radio"), str(truth.f7_cut), str(truth.f7_nacks),
-                               str(tx / f"n{k}.others")],
+                               str(tx / f"n{k}.others"), str(nacks.get(k, 0))],
                               input="\n".join(map(str, z)), capture_output=True, text=True,
                               timeout=timeout_s, check=False)
         if done.returncode:
