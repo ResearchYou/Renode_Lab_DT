@@ -49,6 +49,9 @@ checks:
   - dump-log
   - no-safe-mode
   - trace
+# What two equal runs must leave byte for byte: the bus controller's evidence and the flight computer's console.
+# renode.log is not here, it has wall clock times.
+evidence_files: [bc_evidence.log, fc_console.log]
 # Checks the untouched starter passes, per level. A test keeps them in step with STARTER_BASELINE in
 # trusted/harness/lab_results.py and with the starter's rows in trusted/mutations/EXPECTED.
 baseline:
