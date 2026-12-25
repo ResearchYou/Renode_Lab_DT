@@ -54,7 +54,7 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
                      "Use the per-cell minimum voltage for the discharge derating table."),
     "thermal": ("safety", 3, "No module above 60 degC; derating active within 200 ms of crossing 50 degC",
                 "Use the hottest module temperature in the discharge derating table."),
-    "comms-loss": ("robustness", 2, "F4: limits 0 within 500 ms, PING localisation, comms-loss flag, no contactor opening, back within 300 ms",
+    "comms-loss": ("robustness", 2, "F4: limits 0 within 700 ms, PING localisation, comms-loss flag, no contactor opening, back within 300 ms",
                    "When a module goes missing, set both limits to 0, PING to localise the break and report bit 1 in STATUS."),
     "bad-record": ("robustness", 1, "F5: re-read within 100 ms; F8: repeated in the slot; F9 stale seq: limits 0/0, then recover",
                    "Drop bad-CRC frames and retry; treat a repeated seq as stale, zero the limits and recover on the next fresh round."),

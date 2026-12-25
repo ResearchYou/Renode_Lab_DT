@@ -91,6 +91,7 @@ class Sim:
         self.da = "0"
         self.skip_limits_us: set[int] = set()
         self.no_f4_zero = False
+        self.f4_zero_from_us = 22_900_000
         self.zero_until_us = 0  # after F4: LIMITS stay 0/0 until then
         self.f4_start_us = 22_200_000
 
@@ -208,7 +209,7 @@ class Sim:
             t = 500_000 + k * 100_000
             if t in self.skip_limits_us:
                 continue
-            if self.no_f4_zero and self.f4_start_us <= t < 22_900_000:
+            if self.no_f4_zero and self.f4_start_us <= t < self.f4_zero_from_us:
                 dis, chg = 600, 120
                 self.add(5, t, f"RX t_us={t} {frame_hex(0x11, limits_payload(dis, chg))}", 1)
                 self.add(5, t + 200, f"TX t_us={t + 200} {frame_hex(0x91, limits_payload(dis, chg))}", 1)
@@ -356,6 +357,14 @@ def test_comms_loss_fails_when_limits_stay_high(tmp_path: Path) -> None:
     sim.no_f4_zero = True
     ok, detail = run("comms-loss", dump(tmp_path, sim))
     assert not ok and "LIMITS 0/0" in detail
+
+
+@pytest.mark.parametrize("from_us, wanted", [(22_600_000, True), (22_800_000, False)])
+def test_comms_loss_gives_old_data_two_slots(tmp_path: Path, from_us: int, wanted: bool) -> None:
+    sim = Sim()
+    sim.no_f4_zero, sim.f4_zero_from_us = True, from_us
+    ok, detail = run("comms-loss", dump(tmp_path, sim))
+    assert ok is wanted, detail
 
 
 def test_comms_loss_fails_without_ping_localisation(tmp_path: Path) -> None:

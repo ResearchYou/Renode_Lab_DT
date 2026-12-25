@@ -68,7 +68,7 @@ MEASURE_MEDIAN_TOL_US = 10_000
 MEASURE_P95_US = 130_000
 SNAP_SYNC_US = 20_000
 LIMITS_MAX_GAP_US = 150_000  # one and a half periods; the PDU gives up after 500 ms
-F4_LIMITS_WITHIN_US = 500_000
+F4_LIMITS_WITHIN_US = 700_000  # data is old at 500 ms (LIMITS_STALE_MS), and two slots to act on it
 F4_BACK_WITHIN_US = 300_000
 F4_RECOVERY_LIMITS_US = 1_000_000
 F6_DECIDE_US = (400_000, 450_000)
@@ -654,7 +654,7 @@ def opening_events(log5: list[Event]) -> list[tuple[int, str]]:
 
 
 def check_comms_loss(logs: dict[int, list[Event]]) -> tuple[bool, str]:
-    """F4: limits 0 within 500 ms of the last good module-3 data, PING localisation logged by
+    """F4: limits 0 within 700 ms of the last good module-3 data, PING localisation logged by
     n1-n2, no contactor opening, measurements back within 300 ms."""
     missing = has_logs(logs, "comms-loss")
     if missing:
@@ -672,7 +672,7 @@ def check_comms_loss(logs: dict[int, list[Event]]) -> tuple[bool, str]:
         return False, f"n5 {sec(last3)} last good module-3 data at n2; no LIMITS 0/0 after it"
     t_zero, dis, chg = zero[0]
     if t_zero - last3 > F4_LIMITS_WITHIN_US:
-        return False, f"n5 {sec(t_zero)} limits 0/0 {(t_zero - last3) / 1000:.0f} ms after the last good module-3 data at {sec(last3)} (> 500 ms)"
+        return False, f"n5 {sec(t_zero)} limits 0/0 {(t_zero - last3) / 1000:.0f} ms after the last good module-3 data at {sec(last3)} (> 700 ms)"
     # PING localisation: module 3 or 4 PINGed during the window and the PING frames seen by n1
     # and n2 (the two CMUs above the break)
     until = end + F4_BACK_WITHIN_US

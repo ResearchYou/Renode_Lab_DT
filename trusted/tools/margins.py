@@ -20,6 +20,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_bms as c  # noqa: E402
 
 CPU_BUDGET_S = 1200  # run_bms.sh
+LIMIT_CHANGES = [  # copied into margins.json
+    {"date": "2026-12-25", "check": "comms-loss", "quantity": "limits 0/0 after the last good data", "from": 500, "to": 700, "unit": "ms",
+     "why": "data counts as old at 500 ms, and two slots to act on it; a right BMU that waits 12 ms before READ_ALL needs 495 ms"},
+    {"date": "2026-12-25", "check": "soc-accuracy", "quantity": "gap between two STATUS", "from": 500, "to": 650, "unit": "ms",
+     "why": "the statement asks for a period of 500 ms, and a slot that slips makes that a gap of up to 587 ms"},
+]
 NOT_NUMERIC = ["chain-crc", "auto-address", "status-report", "limits-table"]
 Row = tuple[str, str, str, str, float, float, float]  # check, quantity, unit, sense, limit, value, scale
 
@@ -64,7 +70,7 @@ def rows(dump: Path, cpu_s: float | None = None) -> list[Row]:
     good = [t for t, recs, stale in c.answers_at_bmu(logs) if stale is None]
     last = max(t for t in good if t <= stim.f4_start_us + 20_000)
     zero = next(t for t, d, g in limits if t > last and d == g == 0)
-    add("comms-loss", "limits 0/0 after the last good data", "ms", "max", 500, (zero - last) / 1e3)
+    add("comms-loss", "limits 0/0 after the last good data", "ms", "max", c.F4_LIMITS_WITHIN_US / 1e3, (zero - last) / 1e3)
     add("comms-loss", "module 3 back after the link returns", "ms", "max", 300, (back - stim.f4_end_us) / 1e3)
     add("comms-loss", "limits above 0 after module 3 is back", "ms", "max", 1000,
         (next(t for t, d, g in limits if t > back and d + g) - back) / 1e3)
@@ -183,7 +189,7 @@ def main() -> int:
         cpu = json.loads((Path(run) / "renode.json").read_text())["cpu_seconds"]
         measured.append((int(level), f"seed {results['run']['seed']}", rows(Path(run) / "logs", cpu)))
     print(json.dumps({"schema": "lab.margins/1", "commit": args.commit, "image": args.image,
-                      "margins": worst_of(measured, "seeds of whole runs on Renode"), "not_numeric": NOT_NUMERIC}, indent=1))
+                      "margins": worst_of(measured, "seeds of whole runs on Renode"), "limit_changes": LIMIT_CHANGES, "not_numeric": NOT_NUMERIC}, indent=1))
     return 0
 
 
