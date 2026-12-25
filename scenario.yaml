@@ -52,3 +52,5 @@ checks_level1:
 baseline:
   - build
   - trusted-inputs
+# What the codec wrote: a repeated run must leave the same bytes.
+evidence_files: [dac.s16, events.log]

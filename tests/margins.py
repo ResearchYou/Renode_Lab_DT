@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests" / "host_twin"))
 import host_twin as twin  # noqa: E402
 
-IMAGE = "garavoce:gv04-l1, gv04-l2"
+IMAGE = "host twin, not an image"      # the contract wants the tag whose runs gave the numbers: none did
 NOT_NUMERIC = ["build", "native-tests", "trusted-inputs", "run-completes"]
 
 
