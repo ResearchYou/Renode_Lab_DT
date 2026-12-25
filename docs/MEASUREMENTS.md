@@ -1,0 +1,25 @@
+# PinVault: measurements
+
+Level 1, on the lab cluster, 25 December 2026. Nothing here is graded; it says why the limits of a run are what they are.
+
+| What | Value | From |
+|---|---|---|
+| Virtual time of a run | 232 to 235 s | `pv04-first`, seeds 1001 and 1002 |
+| Renode, processor time | 44.1 and 44.3 s | the same, one processor |
+| Renode, wall time | 44.4 s | the same |
+| Whole graded run with build | 78 and 79 s | the same, 1 CPU |
+| Starter, stopped by the host suite | 33 s | the same |
+| Peak memory of the pod | 940 MB | the same; `--cpu 1 --mem 1536Mi` is enough |
+| Slowest answer of the reference | 0.028 ms (limit 100 ms) | the same |
+| Largest leak of the reference | 0 instructions (limit 0.5) | the same, 36 cycles in each of two runs |
+| Compare of six digits, constant time | 72 instructions for each of 200 entries | spike `pv01-spike2` |
+| The same with an early exit | 27 instructions, 8 more for each right digit | spike `pv01-spike2` |
+| Step of Renode's virtual time | 125 ns, eight instructions | spike `pv01-spike2` |
+
+`CPU_BUDGET_S` in [grade.py](../trusted/tools/grade.py) is 300 s of processor time, 6.8 times the reference, and `WALL_LIMIT_S` 700 s. A firmware
+that is over the budget fails `run-completes` and is not void.
+
+Virtual time is not held to real time (`SetGlobalAdvanceImmediately`), so the 230 s take 44.
+
+The twin in Python writes the same `front.log` as the C# front: 1730 lines for seed 1001 are equal except for the time the firmware
+takes to compute ([test_twin.py](../tests/test_twin.py)).
