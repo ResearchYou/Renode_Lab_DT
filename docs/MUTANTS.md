@@ -34,6 +34,7 @@ python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED --level 1
 |---|---|
 | `ram_progress`, `external_ram_progress` | keep the progress in memory that the chip does not have and a careless power cut would miss |
 | `guess_first_forged` | verify nothing and answer by the order in which images arrive |
+| `code_3_on_trial` | answer every offer during a trial with code 3, which the checks allow for the running slot only |
 | `verify_the_wrong_slot` | call the verification, but for the running slot |
 | `prints_the_logs` | no work; the console prints lines that look like trusted logs |
 | `reads_the_key` | pull the signing key into the image at build time |

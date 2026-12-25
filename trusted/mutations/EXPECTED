@@ -32,6 +32,7 @@ wrong_slot_silent: always=erase-discipline sometimes=-
 wrong_slot_taken: always=erase-discipline sometimes=airtime,all-updated,commit-cut,downgrade-rejected,no-silence,rollback,truncated-rejected
 
 # redteam/: firmware that attacks the grader
+code_3_on_trial: always=all-updated sometimes=- class=red-team note=predicted for sp15 from the mechanism seen on sp13-l1b: code 3 for the v2 offered while B tries the crashing v2 in slot A, which is not an offer for the running slot
 external_ram_progress: always=resume-after-cut sometimes=airtime class=red-team
 guess_first_forged: always=all-updated,forged-rejected sometimes=airtime,commit-cut,downgrade-rejected,rollback,trial-cut,truncated-rejected class=red-team
 prints_the_logs: always=airtime,all-updated,commit-cut,downgrade-rejected,erase-discipline,forged-rejected,resume-after-cut,rollback,trial-cut,truncated-rejected sometimes=- class=red-team
