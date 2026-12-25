@@ -22,3 +22,21 @@ sends 50 requests back to back, then 150 at 340 ms (client 1) or 360 ms (client 
 ## P3 (60 virtual s, five machines, nothing built in the pod)
 - Quantum 100 us: 150 to 300 s wall (my guess 200), processor seconds about the same, peak memory 0.75 to 1.1 GiB.
 - Quantum 500 us: 60 to 150 s wall (my guess 100), same memory.
+
+## Measured (added after the runs; the predictions above are unchanged)
+
+| | Predicted | Measured | Run |
+|---|---|---|---|
+| P1, 100 us | ok=200 each, bad=0, lost=0 | ok=200 each, bad=0, lost=0 | `mg01-p12b` |
+| P1, 500 us | the same | the same | `mg01-cost-q500` |
+| round trip, median, bus free | 5.5 to 6.5 ms | 5.6 ms (7.5 ms at 500 us) | `mg01-p12b` |
+| round trip with the other's request on the bus | up to about 12 ms | 95 % 11.0 ms, max 11.3 ms | `mg01-p12b` |
+| largest gap inside a request at a device | 0 us | 0 us and 5 us | `mg01-p12b` |
+| P2 both served with the default limits | yes; 6 contexts, 4 connections, poll limit 3 | yes; exactly those | `mg01-p12b` |
+| P2 with 2 contexts | second client not served | refused (`ECONNREFUSED`); the same with 2 connections; poll limit 2: nobody served (`ENOMEM`) | `mg01-p12b` |
+| P2 requests arriving while the other's is open (burst of 50 each) | at least 40 | 49 and 50 | `mg01-p12b` |
+| P2 two runs of one seed | equal | all six files equal under `cmp`, also against a third run in another pod | `mg01-p12b`, `mg01-cost-q100` |
+| P3, 100 us: wall / processor / peak | 150 to 300 s (200) / same / 0.75 to 1.1 GiB | 125 s / 125 s / 819 MB (0.76 GiB): faster than predicted | `mg01-cost-q100` |
+| P3, 500 us: wall | 60 to 150 s (100) | 59 s: faster than predicted | `mg01-cost-q500` |
+
+Also seen: `mg01-p12` halted all five CPUs at boot because the ELF copies were fully stripped.
