@@ -79,14 +79,14 @@ The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the 
 | | touchdown ≤ 0.5 m/s | landing gear | 0.372 | **26 %** | 0.368 |
 | | bounce ≤ 0.1 m | landing gear | 0 | 100 % | 0 |
 | `loop-timing` | ≥ 99 % of samples served | one late command in 100 | 99.995 | 100 % of the 1 % | 99.995 |
-| | median ≤ 300 µs | 15 % of the 2 ms period | **not measured** | – | 2 µs, not a real value |
+| | median ≤ 300 µs | 15 % of the 2 ms period | 33 | 89 % | 33 (image o8-l1) |
 | `actuator-smoothness` | variation ≤ 3.5 | motor wear | 1.29 | 63 % | 1.28 |
 
 Flags:
 
 - **No margin is under 25 %.** The narrow ones are the touchdown speed, the mean after the train and the fastest descent.
 - **Derived from the airframe's specification, not from the mission:** the limits marked "airframe". The statement says so. They are round numbers at 1.3 to 18 times what the reference needs.
-- **The loop latency has no valid measurement.** The limit is a requirement; the first run on the new plant shows whether the reference is near 30 µs as its instruction count suggests.
+- **The loop latency** was measured on two flights only (o8-l1, seed 17): median 33 µs, largest 67 µs. The limit is a requirement, not a statistic.
 - **Checks on one instant:** overshoot, speeds, touchdown speed and `takeoff`'s time are extremes of a 1 kHz log with no measurement noise in it, and fault times are drawn per flight. No check hangs on one drawn number. `anti-windup` is judged on one of the two flights.
 
 ### Is ±0.20 m fair?
@@ -101,7 +101,7 @@ What the limit does not demand: without integral action the error is often below
 
 ## Void runs
 
-Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall clock limit, a log is missing or cut, the two flights have the same fault, or the grader itself raised an error. Nothing is judged then. Firmware that never sleeps uses up 600 s of processor time and fails `run-completes` instead. That budget should be three times what the reference needs; adjust `RENODE_CPU_S` in `evaluate.py` after the first run.
+Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall clock limit, a log is missing or cut, the two flights have the same fault, or the grader itself raised an error. Nothing is judged then. Firmware that never sleeps uses up 300 s of processor time per flight and fails `run-completes` instead. That budget (`RENODE_CPU_S` in `evaluate.py`) is three times what the reference needed when held back to real time, and five times what it needs now.
 
 ## Mistakes to expect
 
@@ -112,4 +112,4 @@ Exit code 3 and "void" mean the platform failed: Renode crashed or hit the wall 
 
 ## Order of work
 
-30 minutes to read, then the module in the order the statement gives, with the sample suite after every function (seconds) and a full run (two to three minutes) from the first green host suite on. `scenario.yaml` has the estimates; they are not measured.
+30 minutes to read, then the module in the order the statement gives, with the sample suite after every function (seconds) and a full run (about a minute and a half) from the first green host suite on. `scenario.yaml` has the estimates; they are not measured.
