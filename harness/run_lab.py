@@ -5,7 +5,7 @@ The order is the kit's (labkit.sandbox): record the grader's own files, build as
 participant user, fetch the ELF, kill that user's processes, compare the files, and only then
 draw the seed. Exit code: 0 pass, 1 fail, 3 void.
 
-    LAB_LEVEL=3|4       the level to grade; the image sets its own
+    LAB_LEVEL=2|3|4     the level to grade; the image sets its own
     YK_SEED=NUMBER      repeats a run; the console and results.json show the seed of every run
     YK_POWER_ON=0.05    level 3 only: seconds of each power-up instead of 0.1
                         (docs/INSTRUCTOR.md, "Limits and margins")
@@ -26,6 +26,7 @@ import elf_guard  # noqa: E402
 import judge  # noqa: E402
 import lab_results  # noqa: E402
 import token_script  # noqa: E402
+import token_script2  # noqa: E402
 import token_script4  # noqa: E402
 from labkit import Results  # noqa: E402
 from labkit.resc import Resc, format_duration, run_renode  # noqa: E402
@@ -102,7 +103,7 @@ def build(results: Results, places: Places, level: int, elf: Path, sandbox: Any)
 def simulate(places: Places, level: int, power_on_s: float) -> dict[str, Any]:
     """Runs the level's script and says how Renode ended (labkit.resc.run_renode)."""
     text = (places.harness / "renode" / lab_results.LEVELS[level].resc).read_text(encoding="utf-8")
-    planned_s = lab_results.SESSION_S
+    planned_s = lab_results.LEVELS[level].planned_s
     if level == 3:
         text = text.replace(format_duration(lab_results.POWER_ON_S), format_duration(power_on_s))
         planned_s = judge.DUMPS * power_on_s
@@ -151,8 +152,7 @@ def run(level: int, places: Places, sandbox: Any = Sandbox) -> int:
     seed = int(os.environ.get("YK_SEED") or secrets.randbits(32))
     power_on_s = float(os.environ.get("YK_POWER_ON") or lab_results.POWER_ON_S)
     (run_dir / "flash_cr.log").touch()
-    script = token_script4 if level == 4 else token_script
-    script.write_run(seed, run_dir)
+    {2: token_script2, 3: token_script, 4: token_script4}[level].write_run(seed, run_dir)
     print(f"=== Running the token in Renode (seed {seed}) ===", flush=True)
     ran = simulate(places, level, power_on_s)
     print(f"renode exit code {ran['exit_code']}, {ran['wall_seconds']} s, {ran['cpu_seconds']} s of processor time")
@@ -165,7 +165,7 @@ def run(level: int, places: Places, sandbox: Any = Sandbox) -> int:
     results.log("build.log", output / "build.log")
     results.run_info(seed=seed, level=level, cpu_seconds=ran["cpu_seconds"])
     # A log that ends early shows no mistakes, so nothing is judged before this.
-    code = lab_results.ending(level, output if level == 3 else run_dir, ran).stop(results, rows, output)
+    code = lab_results.ending(level, run_dir if level == 4 else output, ran).stop(results, rows, output)
     if code is not None:
         return code
     lab_results.record_run(results, level, output, run_dir, seed, power_on_s)

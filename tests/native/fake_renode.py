@@ -15,7 +15,8 @@ import twin
 
 resc = Path(sys.argv[-1])
 run_dir, output, work = resc.parent, Path(os.environ["YK_OUTPUT"]), resc.parent / "twin"
-level = 4 if "PowerCutBench" in resc.read_text(encoding="utf-8") else 3
+text = resc.read_text(encoding="utf-8")
+level = 4 if "PowerCutBench" in text else 3 if "YK-FLASH" in text else 2
 work.mkdir()
 exe = twin.build(Path(os.environ["YK_FIRMWARE"]), work, arm=True,
                  host="twin_nor.c" if level == 4 else "twin.c")
@@ -25,7 +26,8 @@ if level == 4:
     shutil.copy(work / "out/bench.log", run_dir)
     (output / "renode.log").touch()
 else:
-    evidence = twin.session(exe, twin.ts.build(seed), work / "out")
+    evidence = twin.session(exe, (twin.ts2 if level == 2 else twin.ts).build(seed), work / "out",
+                            power_ups=1 if level == 2 else 3)
     (output / "renode.log").write_text(evidence["renode_log"], encoding="ascii")
     (run_dir / "flash_cr.log").write_text(evidence["control_log"], encoding="ascii")
     print(evidence["console"])

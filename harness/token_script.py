@@ -124,17 +124,17 @@ class Request:
         return body + bytes((crc, 0x7F if self.fault == "bad_guard" else 0x7E))
 
 
-def build(seed: int) -> list[Request]:
+def build(seed: int, rows: tuple = ROWS, cut_after: tuple[str, ...] = CUT_AFTER) -> list[Request]:
     rng = random.Random(f"yubikey-{seed}")
     base = rng.randrange(0x00000100, 0x7FFFFF00)
-    names = {row[3].split(".")[0] for row in ROWS if row[3]}
+    names = {row[3].split(".")[0] for row in rows if row[3]}
     challenges = {name: rng.randbytes(32) for name in sorted(names)}
     first_seq = rng.randrange(256)
 
     requests: list[Request] = []
     seqs: dict[str, int] = {}
     fresh = 0
-    for label, command, offset, name, touch, expected, fault in ROWS:
+    for label, command, offset, name, touch, expected, fault in rows:
         if fault == "same_seq":
             seq = seqs[SAME_SEQ_AS]
         else:
@@ -146,7 +146,7 @@ def build(seed: int) -> list[Request]:
             challenge = challenge[:-1] + bytes((challenge[-1] ^ 0x01,))
         nonce = 0 if offset is None else base + offset
         requests.append(Request(label, seq, command, nonce, challenge, touch, expected, fault,
-                                label in CUT_AFTER))
+                                label in cut_after))
     return requests
 
 

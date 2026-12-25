@@ -1,0 +1,11 @@
+--- a/reference/firmware-l2/main.c
++++ b/reference/firmware-l2/main.c
+@@ -167,7 +167,7 @@
+     for (uint32_t i = 0; i < TOKEN_CHALLENGE_SIZE; i++) {
+         replay_ring[replay_next].challenge[i] = req->challenge[i];
+     }
+-    replay_next = (replay_next + 1U) % TOKEN_REPLAY_WINDOW;
++    replay_next = (replay_next + 1U) % 1U;
+     if (replay_count < TOKEN_REPLAY_WINDOW) {
+         replay_count++;
+     }

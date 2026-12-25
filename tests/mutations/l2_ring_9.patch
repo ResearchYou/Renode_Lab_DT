@@ -1,0 +1,11 @@
+--- a/reference/firmware-l2/main.c
++++ b/reference/firmware-l2/main.c
+@@ -52,6 +52,8 @@
+  * Ring of the last TOKEN_REPLAY_WINDOW accepted (nonce, challenge) pairs. RAM
+  * only: a reset forgets them, which is a known limit of this lab token.
+  */
++#undef TOKEN_REPLAY_WINDOW
++#define TOKEN_REPLAY_WINDOW 9u
+ static auth_pair_t replay_ring[TOKEN_REPLAY_WINDOW];
+ static uint32_t replay_count;
+ static uint32_t replay_next;

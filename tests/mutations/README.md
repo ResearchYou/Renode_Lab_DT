@@ -84,3 +84,9 @@ drawn places (`sometimes`). `tests/test_twin4.py` runs them on the twin.
 | `l4_full_at_seven` | the stale rule already holds with 7 pairs |
 | `l4_oldest_forgotten` | the oldest of the 8 pairs is not compared |
 | `l4_busy_after_done` | answers everything, then erases in an endless loop |
+
+## Level 2
+
+The `l2_*` patches change `reference/firmware-l2/main.c`; `EXPECTED_L2` has their checks and
+`tests/test_twin2.py` runs them on the twin. The names say what is wrong. The nearest wrong values
+are `l2_ring_7`, `l2_ring_9`, `l2_stale_at_seven`, `l2_stale_includes_lowest` and `l2_stale_one_late`.

@@ -288,16 +288,21 @@ def flash_verdicts(requests: list[ts.Request], found: dict[int, bytes], dumps: l
     return [stored, program, wear]
 
 
-def judge(requests: list[ts.Request], renode_log: str, console: str,
-          control_log: str) -> list[Verdict]:
-    events = host_events(renode_log)
+def judge_requests(requests: list[ts.Request], events: list[tuple[str, dict[str, str]]]
+                   ) -> tuple[dict[int, bytes], list[Verdict]]:
+    """The answers and a verdict for each request, with the time of each failure."""
     found = answers(events, requests)
     late = next((int(f["row"]) for e, f in events if e == "LATE"), None)
     if late is None and len(found) < len(requests):
         late = len(found) + 1
+    times = answer_times(events)
+    return found, [v if v.passed else replace(v, at=times.get(number))
+                   for number, v in enumerate(request_verdicts(requests, found, late), 1)]
+
+
+def judge(requests: list[ts.Request], renode_log: str, console: str,
+          control_log: str) -> list[Verdict]:
+    found, asked = judge_requests(requests, host_events(renode_log))
     dumps = [flash_dump(console, n) for n in range(1, DUMPS + 1)]
     phases = control_writes(control_log)
-    times = answer_times(events)
-    asked = [v if v.passed else replace(v, at=times.get(number))
-             for number, v in enumerate(request_verdicts(requests, found, late), 1)]
     return asked + flash_verdicts(requests, found, dumps, phases)

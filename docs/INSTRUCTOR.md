@@ -7,7 +7,8 @@ environment of a run grades that level with any image.
 
 ## Where the evidence comes from
 
-Level 3 has three pieces of evidence, all written by the simulator and read by `harness/judge.py`:
+Level 2 (2.1 of the course) has one, the host log below, and no power cut; its requests have
+their own order (`harness/token_script2.py`). Level 3 has three pieces of evidence, all written by the simulator and read by `harness/judge.py`:
 
 - **host log** (`output/renode.log`): `harness/renode/peripherals/MockUSBHIDHost.cs` logs each request
   it presents (`OUT`) and each answer it receives (`IN`), byte for byte, and the power cuts
@@ -60,8 +61,10 @@ it out. What the firmware prints on the UART is shown and never read.
 | `state_in_flash` | sector dumps, compared with the drawn nonces and challenges | Renode monitor | no: it can only put the pairs there, which is the task |
 | `flash_program` | sector dumps and control log | Renode monitor and hook | in part: it can add `FLASH_CR` writes, and a store that bypasses the driver leaves no line. The dumps are the second witness (below) |
 | `flash_wear` | control log | Renode hook | no: sector 1 cannot be erased without a write to `FLASH_CR` |
+| `auth_10a`, `auth_10b`, `auth_10c` | level 2: host log, requests 21 to 23 | mock host | no |
+| `ring_forgets_ninth` | level 2: host log, request 29 | mock host | no |
 | `answers` | bench log: all answers before the first cut, all frames and MACs | PowerCutBench | no |
-| `low_nonce_seven_pairs` | bench log, the 8th new AUTH | PowerCutBench | no |
+| `low_nonce_seven_pairs` | level 2: host log, request 15; level 4: bench log, the 8th new AUTH | mock host; PowerCutBench | no |
 | `cut_first_word` | bench log: both sectors at the cut, answers up to the next cut | PowerCutBench | no: it can only put a valid record there, which is the task |
 | `cut_mid_record` | the same, three cuts | PowerCutBench | no |
 | `cut_last_word` | the same | PowerCutBench | no |
@@ -179,7 +182,7 @@ What hangs on one sample or one timeline:
   simulation is deterministic, so a second sample adds nothing for a correct firmware.
 - **Nearest value not offered:** "the ring is full" is probed with 4 pairs, not 7. A stale
   rule that starts at 7 pairs would pass. The rule is given code in this level, so no
-  participant writes it. Level 4 asks with 7 pairs; level 2.1 needs the row (LEVEL4.md).
+  participant writes it. Levels 2 and 4 ask with 7 pairs.
 
 ## Size and levels
 
@@ -189,7 +192,7 @@ are in `firmware/main.c`.
 | Level | Tree | Asks | Typed lines |
 |---|---|---|---|
 | 2 | commit `e637cc9` | a ring of 8 pairs, the stale rule, touch before replay | 30 |
-| 2.1 | commit `fa70082` | the same with every boundary probed and the MAC checked | 32 |
+| 2.1 | `firmware-l2/`, `reference/firmware-l2/` (`LAB_LEVEL=2`) | the same with every boundary probed and the MAC checked | 32 |
 | 3 | this tree | `persist_state` and `restore_state`, driver and record helpers given | 43 |
 | 4 | `firmware-l4/`, `reference/firmware-l4/` | the state survives a power cut at any flash operation | 15 from its own starter, which is the level 3 solution |
 
@@ -202,10 +205,11 @@ replaced by 2.1, which asks for the same ring in 32 lines instead of 30 and prob
 (MAC, full 32-byte compare, the lowest nonce). The steps are then 32, 43 and 15 typed lines,
 each against its own starter, and each starter is a solution of the level before it in what it
 does: ring and precedence, then persistence, then the order of the flash steps. The small number of level 4
-is not a small task. Before 2.1 is offered it has to come back as a level of this tree with the drawn
-script, the sandbox and `run-completes`: the commit has a fixed script in the C# file and reads its
-verdict from the console, the hole found in yk12. It also needs the request that asks with
-7 pairs.
+is not a small task. Level 2.1 is `LAB_LEVEL=2` of this tree since yk16, with the drawn script, the
+sandbox and `run-completes`. The commit it comes from, `fa70082`, had a fixed script and read its
+verdict from the console, the hole found in yk12. Three requests are new or moved: the low nonce
+comes with 7 pairs in the ring instead of 4, `RING_FORGETS_NINTH` catches a ring that is too large,
+and `BAD_GUARD`.
 
 The IDE image has to seed the firmware and the statement of its own level and nothing of a
 higher one, because each starter solves the level below. Today `docker/Dockerfile.ide` always copies
@@ -213,14 +217,14 @@ higher one, because each starter solves the level below. Today `docker/Dockerfil
 
 | Level | Seed as `firmware` | Seed as `problem` | Must not be in any layer |
 |---|---|---|---|
-| 2.1 | `firmware/` of `fa70082` | `ide/problem/` of `fa70082` | the starters of 3 and 4 |
+| 2.1 | `firmware-l2/` | `ide/problem-l2/` | the starters of 3 and 4 |
 | 3 | `firmware/` | `ide/problem/` | `firmware-l4/`, `ide/problem-l4/` |
 | 4 | `firmware-l4/` | `ide/problem-l4/` | `reference/` |
 
 The two stages of `docker/Dockerfile` with `ARG LAB_LEVEL` do this for the grading image; the IDE image needs the
-same. Until then level 4 has no IDE.
+same. Until then levels 2.1 and 4 have no IDE.
 
-Levels 2 and 2.1 exist only as commits; no build argument makes them from this tree. Rounds 8
+Level 2 exists only as a commit. Rounds 8
 and 9 passed twelve of twelve without a hint, so level 3 is at its ceiling. Two power cuts,
 drawn requests and `flash_program` close holes; they are not expected to make it much harder.
 Level 4 is the level meant to separate students; no persona has tried it.

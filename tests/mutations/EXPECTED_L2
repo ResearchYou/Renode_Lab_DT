@@ -1,0 +1,26 @@
+# Level 2: the checks each firmware fails,
+# in the format of labkit.matrix (kit README, "EXPECTED").
+#
+# PREDICTED, NOT RUN: from the native twin with __arm__ defined, 4 seeds.
+# It has no processor budget and cannot run l2_busy_after_done.
+l2_arm_no_ring: always=low_nonce_seven_pairs,replay_distance_2,replay_in_window,replay_next_seq,replay_same_seq,ring_holds_eight sometimes=-
+l2_challenge_31_bytes: always=nonce_last_byte sometimes=-
+l2_counter_stuck: always=auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_10a,auth_10b,auth_10c,auth_first,auth_fresh,low_nonce_seven_pairs,nonce_last_byte,nonce_new_challenge,ring_forgets_ninth,stale_boundary sometimes=-
+l2_crc_not_checked: always=bad_crc_replay,bad_crc_unknown_cmd,bad_guard sometimes=-
+l2_info_needs_touch: always=get_info sometimes=-
+l2_last_pair_only: always=replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_holds_eight sometimes=-
+l2_no_stale_rule: always=replay_stale,ring_holds_eight sometimes=-
+l2_nonce_only: always=nonce_last_byte,nonce_new_challenge,ring_forgets_ninth,stale_boundary sometimes=-
+l2_refused_counts: always=replay_distance_2,replay_in_window,replay_next_seq,replay_no_touch,replay_same_seq,replay_stale,ring_holds_eight sometimes=-
+l2_refuses_all: always=auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_10a,auth_10b,auth_10c,auth_fresh,low_nonce_seven_pairs,nonce_last_byte,nonce_new_challenge,ring_forgets_ninth,stale_boundary sometimes=-
+l2_remembers_refused: always=low_nonce_seven_pairs,ring_holds_eight sometimes=-
+l2_replay_before_touch: always=replay_no_touch sometimes=-
+l2_ring_7: always=low_nonce_seven_pairs,ring_forgets_ninth,stale_boundary sometimes=-
+l2_ring_9: always=replay_stale sometimes=-
+l2_seq_too: always=low_nonce_seven_pairs,replay_distance_2,replay_in_window,replay_next_seq,ring_holds_eight sometimes=-
+l2_stale_at_seven: always=low_nonce_seven_pairs sometimes=-
+l2_stale_includes_lowest: always=ring_forgets_ninth,stale_boundary sometimes=-
+l2_stale_one_late: always=replay_stale,ring_holds_eight sometimes=-
+l2_touch_ignored: always=replay_no_touch sometimes=-
+l2_unknown_cmd_ok: always=unknown_cmd sometimes=-
+l2_busy_after_done: always=run-completes sometimes=-

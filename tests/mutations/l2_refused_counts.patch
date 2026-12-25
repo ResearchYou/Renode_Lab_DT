@@ -1,0 +1,10 @@
+--- a/reference/firmware-l2/main.c
++++ b/reference/firmware-l2/main.c
+@@ -248,6 +248,7 @@
+         make_lab_mac(req, auth_counter, rsp->mac);
+         auth_remember(req);
+     } else {
++        auth_counter++;
+         token_response_init(rsp, req->seq, rsp_status, auth_counter);
+     }
+     token_response_finalize(rsp);

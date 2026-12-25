@@ -79,6 +79,5 @@ other one has too. A sector that was never erased, or whose erase was interrupte
   check word is 0xFFFF in its upper half, and a CRC-8 is not. So no verdict hangs on a CRC
   collision, and the level does not teach the weakness of a CRC-8.
 - "The ring is full" is asked with 7 pairs here (`LOW_NONCE_SEVEN_PAIRS`) and with 4 in level 3,
-  where the rule is given code. Level 2.1, where participants write the rule, exists only as commit
-  `fa70082`; if it is offered again it needs this row.
+  where the rule is given code. Level 2.1, where participants write the rule, also asks with 7.
 - Constant-time comparison of the challenge was left out: Renode counts instructions, not cycles.

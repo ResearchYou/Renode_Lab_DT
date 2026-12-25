@@ -1,0 +1,10 @@
+--- a/reference/firmware-l2/main.c
++++ b/reference/firmware-l2/main.c
+@@ -249,6 +249,7 @@
+         auth_remember(req);
+     } else {
+         token_response_init(rsp, req->seq, rsp_status, auth_counter);
++        auth_remember(req);
+     }
+     token_response_finalize(rsp);
+ 

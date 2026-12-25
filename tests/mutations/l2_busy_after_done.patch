@@ -1,0 +1,12 @@
+--- a/reference/firmware-l2/main.c
++++ b/reference/firmware-l2/main.c
+@@ -316,6 +316,9 @@
+         }
+     }
+ 
++    *(volatile uint32_t *)0x40023C04UL = 0x45670123UL;    /* FLASH_KEYR, FLASH_CR: erase sector 5 */
++    *(volatile uint32_t *)0x40023C04UL = 0xCDEF89ABUL;
+     while (1) {
++        *(volatile uint32_t *)0x40023C10UL = 0x1022AUL;
+     }
+ }

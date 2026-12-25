@@ -1,6 +1,6 @@
 """Build a token firmware for this host and run it through a whole session.
 
-    twin.py FIRMWARE_DIR [--level 4] [--seed 7] [--arm]
+    twin.py FIRMWARE_DIR [--level 2|3|4] [--seed 7] [--arm]
 
 prints the verdict of every check, from the same judge as the graded run. This is a tool for
 the people who maintain the scenario: it predicts a verdict in a second, without Renode or a
@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "harness"))
 import judge  # noqa: E402
 import judge4  # noqa: E402
 import token_script as ts  # noqa: E402
+import token_script2 as ts2  # noqa: E402
 import token_script4 as ts4  # noqa: E402
 
 
@@ -89,6 +90,15 @@ def verdicts(firmware: Path, seed: int, *, arm: bool = False) -> list[judge.Verd
         return judge.judge(requests, **evidence)
 
 
+def verdicts2(firmware: Path, seed: int, *, arm: bool = False) -> list[judge.Verdict]:
+    """Level 2: one power-up."""
+    requests = ts2.build(seed)
+    with tempfile.TemporaryDirectory(prefix="yk-twin-") as tmp:
+        exe = build(firmware, Path(tmp), arm=arm)
+        log = session(exe, requests, Path(tmp) / "out", power_ups=1)["renode_log"]
+        return judge.judge_requests(requests, judge.host_events(log))[1]
+
+
 def session4(exe: Path, rows: list[ts4.Row], out: Path, *, trace: bool = False) -> str:
     """A level 4 session; returns the bench log."""
     out.mkdir(parents=True, exist_ok=True)
@@ -144,9 +154,9 @@ def main() -> int:
     parser.add_argument("firmware", type=Path)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--arm", action="store_true")
-    parser.add_argument("--level", type=int, choices=(3, 4), default=3)
+    parser.add_argument("--level", type=int, choices=(2, 3, 4), default=3)
     args = parser.parse_args()
-    results = (verdicts4 if args.level == 4 else verdicts)(args.firmware, args.seed, arm=args.arm)
+    results = {2: verdicts2, 3: verdicts, 4: verdicts4}[args.level](args.firmware, args.seed, arm=args.arm)
     for v in results:
         print(f"[{'PASS' if v.passed else 'FAIL'}] {v.name}: {v.detail}")
     return 1 if failed(results) else 0

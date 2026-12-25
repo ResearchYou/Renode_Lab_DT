@@ -95,7 +95,7 @@ def test_a_level_4_fail_has_a_hint_for_each_red_check(tmp_path):
     assert all("docs/hints-l4.md" in c["hint"] for c in red)
 
 
-@pytest.mark.parametrize("level", [3, 4])
+@pytest.mark.parametrize("level", [2, 3, 4])
 def test_the_manifest_lists_the_checks_and_the_baseline(level):
     names = [row["id"] for row in lab_results.LEVELS[level].rows()]
     assert names == yaml_list(f"checks_level{level}")
@@ -106,4 +106,5 @@ def test_the_manifest_lists_the_checks_and_the_baseline(level):
 
 def test_every_hint_belongs_to_a_check():
     assert set(ts.LABELS) >= set(lab_results.AFTER_CUT)
+    assert set(lab_results.LEVELS[2].names) >= set(lab_results.HINTS_2)
     assert set(lab_results.LEVELS[4].names) >= set(lab_results.HINTS_4)

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 import token_script as ts
+import token_script2 as ts2
 import token_script4 as ts4
 import twin
 
@@ -18,12 +19,15 @@ RAN = {"exit_code": 0, "wall_seconds": 70.0, "cpu_seconds": 120.0, "cpu_budget_s
 SILENT_TOKEN = "int main(void)\n{\n    for (;;) { }\n}\n"
 
 
-@pytest.fixture(scope="module", params=[3, 4])
+@pytest.fixture(scope="module", params=[2, 3, 4])
 def whole(request, tmp_path_factory) -> tuple[int, str]:
     """(level, trusted log) of the starter's run, up to the end of the planned time."""
     level, tmp = request.param, tmp_path_factory.mktemp("whole")
     if level == 3:
         log = twin.session(twin.build(ROOT / "firmware", tmp / "b", arm=True), ts.build(1), tmp / "o")["renode_log"]
+    elif level == 2:
+        log = twin.session(twin.build(ROOT / "firmware-l2", tmp / "b", arm=True), ts2.build(1), tmp / "o",
+                           power_ups=1)["renode_log"]
     else:
         log = twin.session4(twin.build(ROOT / "firmware-l4", tmp / "b", arm=True, host="twin_nor.c"), ts4.build(1),
                             tmp / "o")
@@ -31,7 +35,7 @@ def whole(request, tmp_path_factory) -> tuple[int, str]:
 
 
 def planned(level: int) -> float:
-    return 3 * lab_results.POWER_ON_S if level == 3 else lab_results.SESSION_S
+    return lab_results.LEVELS[level].planned_s
 
 
 def stop(level: int, log: str | None, tmp_path: Path, **ran):
@@ -81,7 +85,7 @@ def test_a_host_that_started_and_stopped_fails_the_run(whole, tmp_path):
 
 def test_an_end_before_the_planned_time_fails_the_run(whole, tmp_path):
     level, log = whole
-    early = log.replace(twin.end_line(level, planned(level)), twin.end_line(level, planned(level) - 0.1))
+    early = log.replace(twin.end_line(level, planned(level)), twin.end_line(level, planned(level) - 0.02))
     assert early != log and stop(level, early, tmp_path)[0] == 1
 
 

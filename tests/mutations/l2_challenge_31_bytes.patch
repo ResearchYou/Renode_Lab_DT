@@ -1,0 +1,11 @@
+--- a/reference/firmware-l2/main.c
++++ b/reference/firmware-l2/main.c
+@@ -135,7 +135,7 @@
+ static int same_challenge(const uint8_t *a, const uint8_t *b)
+ {
+     uint8_t diff = 0U;
+-    for (uint32_t i = 0; i < TOKEN_CHALLENGE_SIZE; i++) {
++    for (uint32_t i = 0; i < TOKEN_CHALLENGE_SIZE - 1U; i++) {
+         diff |= (uint8_t)(a[i] ^ b[i]);
+     }
+     return diff == 0U;

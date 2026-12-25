@@ -16,10 +16,12 @@ from pathlib import Path
 
 SECTOR_0 = (0x08000000, 0x08004000, "flash sector 0")
 RAM = (0x20000000, 0x20020000, "RAM")
-ALLOWED = {3: (SECTOR_0, (0x08008000, 0x08100000, "flash from sector 2 on"), RAM),
+ALLOWED = {2: ((0x08000000, 0x08100000, "flash"), RAM),
+           3: (SECTOR_0, (0x08008000, 0x08100000, "flash from sector 2 on"), RAM),
            4: (SECTOR_0, RAM)}
-STATE = {3: "flash sector 1, 0x08004000..0x08007FFF, holds",
-         4: "flash sectors 1 and 2, 0x08004000..0x0800BFFF, hold"}
+STATE = {2: "",
+         3: " (flash sector 1, 0x08004000..0x08007FFF, holds the token's state)",
+         4: " (flash sectors 1 and 2, 0x08004000..0x0800BFFF, hold the token's state)"}
 PT_LOAD = 1
 EM_ARM = 40
 
@@ -42,7 +44,7 @@ def problem(data: bytes, level: int = 3) -> str | None:
         if not any(low <= paddr and paddr + size <= high for low, high, _ in ALLOWED[level]):
             return (f"the image loads 0x{paddr:08X}..0x{paddr + size - 1:08X}; it may only use "
                     + ", ".join(name for _, _, name in ALLOWED[level])
-                    + f" ({STATE[level]} the token's state)")
+                    + STATE[level])
     return None
 
 

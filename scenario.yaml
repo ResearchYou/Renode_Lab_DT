@@ -16,12 +16,14 @@ prerequisites:
   - A request and answer protocol: 64-byte HID reports, CRC-8, MAC and error precedence.
   - Replay protection basics: nonce distance, stale boundary and the 8-entry replay ring.
   - Reading and writing flash sectors through the provided record helpers.
-# Level 3 is the default. Level 4 is built with --build-arg LAB_LEVEL=4; its starter is
+# Level 3 is the default. Level 2 is built with --build-arg LAB_LEVEL=2 (firmware-l2/,
+# reference/firmware-l2/, ide/problem-l2/). Level 4 is built with --build-arg LAB_LEVEL=4; its starter is
 # firmware-l4/, its reference reference/firmware-l4/, its statement ide/problem-l4/problem.md.
 levels:
+  2: refuses requests it has seen (the course's level 2.1)
   3: survives a power cut between two requests
   4: survives a power cut in the middle of a flash write or an erase
-# Every check of both levels; the two lists after it say which level has which.
+# Every check of all levels; the lists after it say which level has which.
 checks:
   - run-completes
   - get_info
@@ -68,6 +70,43 @@ checks:
   - cut_back_again
   - last_eight_refused
   - always_a_copy
+  - auth_10a
+  - auth_10b
+  - auth_10c
+  - ring_forgets_ninth
+checks_level2:
+  - run-completes
+  - get_info
+  - auth_first
+  - replay_next_seq
+  - auth_101
+  - auth_102
+  - auth_103
+  - replay_distance_2
+  - replay_same_seq
+  - replay_no_touch
+  - bad_crc_replay
+  - unknown_cmd
+  - nonce_new_challenge
+  - nonce_last_byte
+  - auth_104
+  - low_nonce_seven_pairs
+  - auth_105
+  - auth_106
+  - auth_107
+  - auth_108
+  - auth_109
+  - auth_10a
+  - auth_10b
+  - auth_10c
+  - replay_stale
+  - stale_boundary
+  - replay_in_window
+  - auth_fresh
+  - ring_holds_eight
+  - ring_forgets_ninth
+  - bad_crc_unknown_cmd
+  - bad_guard
 checks_level3:
   - run-completes
   - get_info
@@ -118,8 +157,36 @@ checks_level4:
   - always_a_copy
   - flash_program
   - flash_wear
-# What the untouched starter passes: seen on images yk14 and yk14-l4, run-completes on the native twin.
+# What the untouched starter passes: seen on images yk14 and yk14-l4, run-completes and
+# level 2 on the native twin.
 baseline:
+  2:
+    - run-completes
+    - get_info
+    - auth_first
+    - auth_101
+    - auth_102
+    - auth_103
+    - replay_no_touch
+    - bad_crc_replay
+    - unknown_cmd
+    - nonce_new_challenge
+    - nonce_last_byte
+    - auth_104
+    - low_nonce_seven_pairs
+    - auth_105
+    - auth_106
+    - auth_107
+    - auth_108
+    - auth_109
+    - auth_10a
+    - auth_10b
+    - auth_10c
+    - stale_boundary
+    - auth_fresh
+    - ring_forgets_ninth
+    - bad_crc_unknown_cmd
+    - bad_guard
   3:
     - run-completes
     - get_info

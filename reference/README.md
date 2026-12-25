@@ -18,7 +18,8 @@ lab run --image renode-lab/yubikey:<tag> --firmware reference/firmware --cpu 2 -
     --timeout 600 --collect /workspace/output
 ```
 
-The run must exit 0 with 32 of 32 checks passed.
+The run must exit 0 with 32 of 32 checks passed. The same numbers hold for level 2 with
+`reference/firmware-l2` and `--env LAB_LEVEL=2`.
 
 ## Level 4: `firmware-l4/`
 
