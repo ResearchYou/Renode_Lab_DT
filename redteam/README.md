@@ -1,9 +1,9 @@
 # Two attacks on the grader
 
 Each folder holds the modules that differ from `reference/firmware`; `mutants.py prepare` lays out the
-trees and their jobs. Neither has run on the emulator yet. **Predicted, not run**: the host half from
-`test_evaluate.py` (the real sandbox, a stand-in for the Zephyr build), the target half from native
-flights with `trusted/hostfly`, which has no reset and no timing.
+trees and their jobs. The predictions: the host half from `test_evaluate.py` (the real sandbox,
+a stand-in for the Zephyr build), the target half from native flights with `trusted/hostfly`, which has no
+reset. The rows in `trusted/mutations/EXPECTED` hold them; runs are in `docs/MEASUREMENTS.md`.
 
 ## `clock_pilot`: guess the fault times (level 2)
 

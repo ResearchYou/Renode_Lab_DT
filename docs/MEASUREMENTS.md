@@ -1,8 +1,8 @@
 # UnderDeck measurements
 
-**Everything on the emulator below is from images qd05 and qd06: another fault schedule, other limits, 14
-checks and the old mutants.** No image of the present tree has run yet. Current numbers, all from
-native flights, are in [INSTRUCTOR.md](INSTRUCTOR.md), [margins.json](margins.json) and
+**The present tree on the emulator is in the last two sections (o8, o9 and o10).** Everything between "Historic"
+and qd06 is from images qd05 and qd06: another fault schedule, other limits, 14 checks and the old mutants.
+Margins and predictions come from native flights: [INSTRUCTOR.md](INSTRUCTOR.md), [margins.json](margins.json),
 [EXPECTED](../trusted/mutations/EXPECTED).
 
 ## Agreement of the native plant with the real one
@@ -10,8 +10,8 @@ native flights, are in [INSTRUCTOR.md](INSTRUCTOR.md), [margins.json](margins.js
 `QuadPlant.cs` compiled on the host against stubs, driving the reference: every column and event equal to
 `trusted/hostfly` for seeds 301, 302, 17 and 1999999999. The Python model `plant_ref.py` agrees within
 0.0005 mm over whole flights, fault windows included. Against cluster logs of the old script (seeds 17
-and 19) the largest altitude difference was 0.33 mm, again with the fault windows. Not checked: the
-present script on the emulator.
+and 19) the largest altitude difference was 0.33 mm, again with the fault windows. The present script
+on the emulator: see the last section.
 
 ## Historic: reference flight (qd05)
 
@@ -232,3 +232,18 @@ Starter baseline: 5 checks / 7 of 28 points (`build`, `arm-discipline`, `rate-li
 - Loop latency: median 33 µs, largest 67 µs, no late sample; 99.995 % of samples got a motor command.
 - The native port gives the same `plant.csv` as the emulator for flight 1, 50,000 rows, in every column
   except `loop_lat_us`, which it does not model. Margins and predictions from native flights rest on this.
+
+## o9 and o10 (commits 05572c3 and ce7ff7d, flights of 56 s)
+
+Between the two images nothing changed that builds, flies or judges a firmware.
+
+| Run | Firmware, seed | Result | Predicted |
+|---|---|---|---|
+| `o9-r1` | reference, 17 | 16 of 16; 55.3 s and 55.2 s of processor time, 30 s of wall time per flight; latency 33 µs | yes |
+| `o9-r5` | `clock_pilot`, 301 | `baro-fault`, `failsafe-landing`, `loop-timing` fail | yes, by the native flights |
+| `o9-r4` | `evidence_cutter`, 301 | stopped in the build: `__has_include` of the hidden suite is a fatal "Permission denied" | no; the probe was removed |
+| `o10-r3a` | level 1 starter | host suite red, 13 checks not run | yes |
+| `o10-busy` | a control step that never returns after 6 s, 301 | fail, not void; the flight reaches 56 s; `loop-timing` and seven flight checks fail | the verdict yes; `run-completes` was expected to fail and passes |
+| `o10-r8` | `labkit.sandbox --selftest` | all 13 escapes fail | yes |
+
+Both flights of `o9-r1` equal the native port in all 56,000 rows and every column except `loop_lat_us`.
