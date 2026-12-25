@@ -2,14 +2,11 @@
 # Form: always=<ids failed at every one> sometimes=<ids failed at some only>
 # A mutant counts as KILLED only if a run check is in always; a void run says nothing.
 #
-# ==== predicted, not run (25 Dec 2026) ====
-# For the first image built from this tree: host twin (trusted/tools/host_twin) at phases 0, 12345,
-# 67891 and 98500, `run_mutations.sh twin 0 12345 67891 98500`, and at seeds 1 to 20 (TWIN_SEED). crc_not_checked and soc_no_ocv, whose
-# kill hung on the phase in bms11, fail the same checks at 35 phases from 0 to 99900. The stimulus changed (F8 later, F10, F7 at 4200 mV, true
-# start charge 70 %), so the bms11 results do not carry over; they are at the end of this file.
-# Measured on bms12b, 25 Dec 2026 (bms12b-rows-a1-w3, bms12b-rows-b-w3), as predicted: crc_not_checked at phases
-# 0 and 67891; soc_no_ocv at 0, 67891 and seed 9; lazy_target at 0; replay_table at 50000 and seed 9; starter at 0.
-# early_end_flood was cut off by a row timeout of 900 s: not judged. Everything else is not run.
+# ==== predicted, not run (25 Dec 2026, 06:55) ====
+# For bms14: host twin (trusted/tools/host_twin) at seeds 7 and 8, `TWIN_SEED=7 run_mutations.sh twin <phase of seed 7>`, the
+# seeds of the matrix. bms14 has a flat second in the climb (35 A from 34.9 s), in which firmware that does not derate
+# may open the mains: uv_ignored and ot_ignored no longer fail contactor-under-load or undervoltage, and
+# flat_60a_no_opening is there for undervoltage. early_end_flood overflows the twin: predicted by reading.
 #
 # -- one behaviour of the reference broken
 crc_not_checked: always=bad-record,limits-table sometimes=balancing
@@ -23,8 +20,9 @@ comms_loss_ignored: always=comms-loss,bad-record sometimes=-
 stale_record_used: always=bad-record sometimes=-
 open_under_load: always=contactor-under-load,thermal sometimes=-
 no_taper: always=contactor-under-load,limits-table,charge-taper,thermal,soc-accuracy sometimes=-
-uv_ignored: always=limits-table,undervoltage,thermal sometimes=soc-accuracy
-ot_ignored: always=contactor-under-load,limits-table,thermal sometimes=soc-accuracy
+uv_ignored: always=limits-table,thermal sometimes=soc-accuracy
+flat_60a_no_opening: always=contactor-under-load,limits-table,undervoltage,thermal sometimes=soc-accuracy
+ot_ignored: always=limits-table,thermal sometimes=soc-accuracy
 soc_no_ocv: always=soc-accuracy sometimes=-
 soc_sign: always=soc-accuracy sometimes=-
 balance_always: always=balancing sometimes=-

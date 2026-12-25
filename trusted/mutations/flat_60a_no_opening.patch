@@ -1,0 +1,22 @@
+--- a/src/proto.c
++++ b/src/proto.c
+@@ -229,7 +229,8 @@
+         }
+     }
+     out->chg_da = l->chg_latched_da;
+-    out->dis_da = discharge_table(vmin, hottest);
++    (void)discharge_table(vmin, hottest);
++    out->dis_da = LIMITS_DIS_MAX_DA;
+ }
+ 
+ bool balance_allowed(const struct limits_state *l, int16_t current_da)
+@@ -309,8 +310,7 @@
+      * the open has not already been done for this fault. */
+     if ((flags & (BMS_FLAG_OV | BMS_FLAG_UV | BMS_FLAG_OT)) != 0u && mains_closed && !p->opened &&
+         current_da <= PROT_OPEN_MAX_DA && current_da >= -PROT_OPEN_MAX_DA) {
+-        open = true;
+-        p->opened = true;
++        open = false;
+     }
+     if (open_request != NULL) {
+         *open_request = open;
