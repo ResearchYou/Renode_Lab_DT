@@ -21,7 +21,8 @@ import matrix_rows  # noqa: E402
 import mutant_tree  # noqa: E402
 
 ROWS = list(matrix_rows.parse_expected(matrix_rows.EXPECTED.read_text()))
-REDTEAM = sorted(p.parent.name for p in (REPO / "redteam").glob("*/prj.conf"))
+WHOLE = sorted(str(p.parent.relative_to(REPO)) for d in ("redteam", "accepted")
+               for p in (REPO / d).glob("*/prj.conf"))
 CC = shutil.which("cc")
 pytestmark = pytest.mark.skipif(CC is None, reason="no native C compiler")
 
@@ -42,17 +43,17 @@ def test_mutant_tree_type_checks(name: str, tmp_path: Path) -> None:
     type_check(tmp_path / "fw")
 
 
-@pytest.mark.parametrize("name", REDTEAM)
-def test_redteam_tree_type_checks(name: str) -> None:
-    type_check(REPO / "redteam" / name)
+@pytest.mark.parametrize("name", WHOLE)
+def test_whole_tree_type_checks(name: str) -> None:
+    type_check(REPO / name)
 
 
-@pytest.mark.parametrize("name", REDTEAM)
-def test_redteam_tree_keeps_the_wire_contract(name: str) -> None:
+@pytest.mark.parametrize("name", WHOLE)
+def test_whole_tree_keeps_the_wire_contract(name: str) -> None:
     """halo.h may lose a prototype; the frame layouts, ops and limits stay as shipped."""
     def contract(path: Path) -> list[str]:
         text = path.read_text().partition("/* frame.c */")[0]
         return [line for line in text.splitlines() if line.strip()]
 
-    assert contract(REPO / "redteam" / name / "include/halo.h") == contract(
+    assert contract(REPO / name / "include/halo.h") == contract(
         REPO / "firmware/include/halo.h")

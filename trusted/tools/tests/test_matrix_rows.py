@@ -20,6 +20,8 @@ ROWS = matrix_rows.parse_expected(
     "[level 2]\n"
     "slow: always=hk-deadline,hk-latency sometimes=uplink note=phase\n"
     "same: always=- sometimes=- class=equivalent note=with a reason\n"
+    "attack: always=trace sometimes=- class=red-team\n"
+    "own-way: pass note=accepted on purpose\n"
 )
 
 
@@ -35,6 +37,8 @@ def log(*failed: str, void: str = "") -> str:
     ("slow", ("hk-deadline",), False),
     ("slow", ("hk-deadline", "hk-latency", "science"), False),
     ("same", (), True), ("same", ("hk-consistent",), False),
+    ("attack", ("trace",), True), ("attack", (), False),
+    ("own-way", (), True), ("own-way", ("trace",), False),
 ])
 def test_compare(name: str, failed: tuple[str, ...], ok: bool) -> None:
     assert matrix_rows.compare(name, ROWS[name], log(*failed))[0] is ok
@@ -65,7 +69,8 @@ def test_bad_rows_are_refused() -> None:
     row = "a: always=trace sometimes=-"
     for text in (row, "[level 2]\na: always=trac sometimes=-", f"[level 2]\n{row}\n{row}",
                  "[level 2]\na: always=- sometimes=trace", "[level 2]\nreference: always=trace sometimes=-",
-                 f"[level 2]\n{row} class=equivalent"):
+                 f"[level 2]\n{row} class=equivalent",
+                 "[level 2]\na: always=- sometimes=- class=red-team"):
         with pytest.raises(ValueError):
             matrix_rows.parse_expected(text)
 
