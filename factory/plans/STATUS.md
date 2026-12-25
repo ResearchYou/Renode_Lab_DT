@@ -973,7 +973,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     fails `science` beside `uplink` ("255/258 blocks ok; missing blocks 61, 86, 111"); at 1250
     it fails `uplink` only; EXPECTED says `sometimes=-`. Everything else as predicted (level 1
     `killed-by-run-check=37 not-required=11`, level 2 `killed-by-run-check=47 not-required=1`).
-    Worker **w22 hc01** (metered DeepSeek, started 13:22, hard limit 60 min → cancel after
+    Worker **w22 hc01** (metered DeepSeek, started 13:21, hard limit 60 min → cancel after
     14:22; brief `briefs/w22-hc01.txt`; task id
     `…delegate-task%3A5307648d-3ca9-4f86-848f-1c4f28928c58`): fly the mutant on the twin at
     both phases; if the twin shows the loss, correct the EXPECTED line with its reason and
