@@ -1,7 +1,7 @@
 {
  "schema": "lab.margins/1",
  "commit": "30c5426",
- "image": "garavoce:gv04-l1, gv04-l2",
+ "image": "host twin, not an image",
  "failed_checks": 0,
  "margins": [
   {
