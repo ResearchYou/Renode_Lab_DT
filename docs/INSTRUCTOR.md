@@ -90,7 +90,7 @@ participant's side is uid 61234 with one new scratch directory per stage.
 
 ## Limits and margins
 
-The numbers are in `docs/margins.json` (gt23, before serial execution), written by `tests/margins.py` from Renode runs of the
+The numbers are in `docs/margins.json` (level 3 on gt24, levels 1 and 2 still on gt23), written by `tests/margins.py` from Renode runs of the
 reference and the host twin (sectors 0 to 13, every level). "Margin" is the distance of the
 reference from the limit, as a share of the limit.
 
@@ -103,7 +103,7 @@ reference from the limit, as a share of the limit.
 | tag 1: 4 epochs heard | 2 that start before the cut, 2 full ones after it | 5 | counted, 25 % |
 | replay: 1 refused packet | the attacker's packet is refused | see `margins.json` | measured, over 90 % |
 | clone: 1 refused packet | the clone is refused | see `margins.json` | measured, over 90 % |
-| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | see `margins.json` | measured, over 60 % |
+| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | see `margins.json` | measured, about 59 % |
 | resume epoch, generation, key, slot | the pseudocode | equal | exact: 15, 17 and 31 are mutants |
 | epoch <= 1,000,000 accepted | statement | below 3600 in the run | exact, host suite |
 | suite 300 s, one call 10 s | no endless loop | 5 to 13 s on a loaded host; image not measured | over 95 % |
@@ -171,10 +171,7 @@ Reference, level 3, sector 0, 1 processor:
 | same2 | stopped at 0.8 s | stopped | stopped | stopped | **void** | 103, then nothing |
 | same3 | 4855ad17 | ebf2155c | bc27942e | 3f9b7728 | pass | 335 |
 | `gt23-serial`: gt23 with the one line, three runs | 4855ad17 | ebf2155c | bc27942e | 3f9b7728 | pass, three times | 302, 271, 285 |
-
-Three runs on the gt24 image itself, `gt24-q1`, are **not run**: they waited for processor quota until
-their time was over. Until they are, "since gt24" rests on `gt23-serial`, the same line in the
-gt23 image.
+| after: `gt24-q1-r`, same1 to same3 | 4855ad17 | ebf2155c | bc27942e | 3f9b7728 | pass, three times | 395, 317, 345 |
 
 What differed in the runs that ended: in two of the three gateway logs, one line each. Either the
 last `GHOST_CLOCK` (7752 or 7753 ms) or `valid=` in the last `GHOST_SUMMARY` (180 or 181). The
@@ -191,7 +188,7 @@ the same in all of them.
 
 Gateway-2 runs trusted firmware. After its `GHOST_CLOCK ... t=750` it took a program counter outside
 flash and RAM; all machines then stood still, and Renode used no more processor time until the
-wall clock limit 1457 s later. Up to the jump, all 680 lines Renode logged for gateway-2 and all it
+wall clock limit about 24 minutes later. Up to the jump, all 680 lines Renode logged for gateway-2 and all it
 printed are those of same3, which passed. So no earlier difference is visible at gateway-2. That fits
 a race inside Renode on the memory or registers of one machine, for example a radio frame
 written by another machine's thread. It is an inference: nobody has traced the write.
@@ -220,8 +217,8 @@ Why no verdict flipped before gt24:
 - `valid=` is printed in the result and judged by nothing.
 - The run that stood still was void, which is no verdict on the participant.
 
-The line costs no processor time: 271 to 302 s against 335 and 365 s for the runs before it. The
-hosts were shared, so read that as "not slower".
+The line has no visible cost: 271 to 395 processor seconds in six runs with it, 335 and 365 in the two
+without it that ended. The hosts were shared and equal runs differ by 45 %, so a small cost would not show.
 
 ## Void runs
 
