@@ -1,0 +1,11 @@
+--- a/src/fault.c
++++ b/src/fault.c
+@@ -4,7 +4,7 @@
+ #include "obc_modules.h"
+ 
+ #define LATCH_W10 40u       /* 4.0 W itself is normal */
+-#define LATCH_REPORTS 3u
++#define LATCH_REPORTS 1u
+ #define LATCH_OFF_MS 2000u
+ #define SILENCE_MS 500u
+ #define ADCS_OFF_MS 1000u   /* R15: 0.5 to 1.5 s */

@@ -32,8 +32,8 @@ depends on each of these, so the statement has to say it. This is a list, not th
 - The sequence count may skip one packet at a cut and never repeats. So the record holds the next
   count before the packet is sent.
 - R14: the latch-up is three consecutive reports above 4.0 W. A planner may switch the payload off
-  at any moment; a computer that switches off during the inrush or the 4.0 W stretch and never
-  stays on through one fails.
+  for energy at any moment; a switch-off within 500 ms of an inrush (two reports of 4.5 W) or of the
+  4.0 W second fails where the charge is plainly high enough for the payload.
 - R14: after a latch-up the payload comes back when the planner allows it (the judge asks for it
   only when 74 % or more is reported in sun and NOMINAL for 5 s).
 

@@ -16,10 +16,11 @@ requests and the mode in the housekeeping packets with it.
 Level 2: the power cuts are read from driver.log. R1 leaves out the interval that holds a cut, R2
 allows one missing packet after it, R10 does not count the time without power, nor the ADCS off time
 of an answered silence (R15).
+
+R14's "must not act" is judged per transient (transients() below); the R14 line says how many were.
 """
 from __future__ import annotations
 
-import bisect
 import json
 import re
 import sys
@@ -30,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "trusted" / "model"))
 
 import cs_best  # noqa: E402
-from cs_plan import draw, draw_energy  # noqa: E402
+from cs_plan import T_ORBIT_MS, T_SUN_MS, draw, draw_energy  # noqa: E402
 from cs_twin import fly, report_times  # noqa: E402
 
 SAFE, DETUMBLE, NOMINAL = 0, 1, 2
@@ -48,6 +49,7 @@ POWER_MS = 2000                               # R13
 LATCH_MS, LATCH_OFF_MIN_MS, RETRY_MS = 500, 1900, 5000      # R14
 LATCH_W10, LATCH_U8 = 56, 148                 # R14: the latch-up; 74 %: any planner runs the payload
 TRANSIENT_W10 = (40, 45)                      # R14: must not switch the payload off
+TRANSIENT_MARGIN = 5.0    # ... judged only where the charge is this far above a planner's reason to
 SILENCE_MIN_MS, SILENCE_MS = 490, 800         # R15: from the last report to the switch-off
 ADCS_OFF_MIN_MS, ADCS_OFF_MAX_MS = 450, 1500  # R15
 
@@ -61,13 +63,15 @@ class Result:
     at: int | None
     reason: str = ""
     sense: str = "max"              # "min": the value must stay above the limit
+    note: str = ""                  # what was not judged; says nothing about pass or fail
 
     def line(self, rid: str) -> str:
         worst = "-" if self.worst is None else f"{self.worst:g}"
         at = "-" if self.at is None else str(self.at)
         text = f"{rid:3s} {'PASS' if self.ok else 'FAIL'} worst={worst} limit={self.limit:g} " \
                f"unit={self.unit} t={at}"
-        return text + (f"  {self.reason}" if self.reason else "")
+        text += f"  {self.reason}" if self.reason else ""
+        return text + (f"  ({self.note})" if self.note else "")
 
 
 class Judged:
@@ -549,6 +553,38 @@ def r13_power_cut(run: Run) -> Result:
     return j.result()
 
 
+def transients(run: Run) -> list[tuple[int, int, int, bool]]:
+    """Every stretch of 4.0 or 4.5 W: (power in 0.1 W, first report, end of its window, judged).
+    The window ends LATCH_MS after the last report of the stretch, or before the first report of a
+    latch-up, where that comes first: from then on there is a reason to switch off.
+
+    A planner may switch the payload off at any moment, so a switch-off says something only if the
+    planner had no reason: a transient is judged when in all of its window the sun shines, the
+    computer is in NOMINAL, no power cut falls, and every reported charge is TRANSIENT_MARGIN or more above the level at which the schedule that
+    predicts the rest of the sun switches off (cs_best.switch_off_level)."""
+    found = []
+    t0 = run.plan["draw"]["t0_ms"]
+    i = 0
+    while i < len(run.eps):
+        watts, first = run.eps[i]["pay_w"], run.eps[i]["t"]
+        j = i
+        while j + 1 < len(run.eps) and run.eps[j + 1]["pay_w"] == watts:
+            j += 1
+        if watts in TRANSIENT_W10:
+            last = run.eps[j]["t"]
+            latch = next((r["t"] for r in run.eps[j:] if r["pay_w"] == LATCH_W10), run.end_ms)
+            end = min(last + LATCH_MS, latch - 1)
+            window = [r for r in run.eps[i:] if r["t"] <= end]
+            judged = (run.modes_within(end, end - first) == {NOMINAL}
+                      and not any(cut <= end and first <= back for cut, back in run.cuts)
+                      and all(r["sun"] and r["rep_u8"] / 2 >= TRANSIENT_MARGIN
+                              + cs_best.switch_off_level((T_SUN_MS - (r["t"] - t0) % T_ORBIT_MS) / 1000)
+                              for r in window))
+            found.append((watts, first, end, judged))
+        i = j + 1
+    return found
+
+
 def r14_latch_up(run: Run) -> Result:
     j = Judged(LATCH_MS, "ms")
     powers = {r["pay_w"] for r in run.eps}
@@ -583,20 +619,21 @@ def r14_latch_up(run: Run) -> Result:
             if since is not None and later["t"] - since >= RETRY_MS:
                 j.fail(f"payload not on again by {later['t']}")
                 break
-    # The nearest cases that must not act. A planner may switch off at any moment, also during a
-    # transient, but a computer that takes the transient for a fault never gets through one.
-    times = [r["t"] for r in run.eps]
-    offs = {run.eps[i]["pay_w"]: t for t, want in changes
-            if not want and (i := bisect.bisect_right(times, t) - 1) >= 0}
-    stretch = longest = 0
-    for r in run.eps:
-        stretch = stretch + 1 if r["pay_w"] == 40 else 0
-        longest = max(longest, stretch)
-    if 45 in offs and 40 not in powers:
-        j.fail(f"payload switched off for the inrush of 4.5 W at {offs[45]}, and never got past one")
-    if 40 in offs and longest < 10:
-        j.fail(f"payload switched off for 4.0 W at {offs[40]}, and never stayed on through one second of it")
-    return j.result()
+    # The nearest cases that must not act.
+    seen = transients(run)
+    for watts, first, end, judged in seen:
+        off = next((t for t, want in changes if not want and first <= t <= end), None)
+        if judged and off is not None:
+            j.fail(f"payload switched off at {off} for a transient of {watts / 10:.1f} W at {first}")
+    counts = []
+    for watts in TRANSIENT_W10[::-1]:
+        all_of = [judged for w, _, _, judged in seen if w == watts]
+        if powers >= {watts} and not any(all_of):
+            j.fail(f"no transient of {watts / 10:.1f} W came where it can be judged")
+        counts.append(f"{sum(all_of)} of {len(all_of)} of {watts / 10:.1f} W")
+    result = j.result()
+    result.note = f"transients judged: {', '.join(counts)}; the others are not judged"
+    return result
 
 
 def r15_adcs(run: Run) -> Result:
