@@ -81,6 +81,11 @@ void radio_init(void)
     uart_irq_rx_enable(radio);
 }
 
+void radio_wait(uint64_t us)
+{
+    (void)k_sem_take(&rx_sem, K_USEC(us));
+}
+
 bool radio_poll_frame(struct sp_frame *f)
 {
     for (;;) {

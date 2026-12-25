@@ -96,7 +96,7 @@ int main(void)
                 if (d > 1000000u) {
                     d = 1000000u;
                 }
-                k_sleep(K_USEC(d));
+                radio_wait(d); /* a frame is handled when it arrives, not at the next deadline */
             } else {
                 k_sleep(K_NO_WAIT);
             }
