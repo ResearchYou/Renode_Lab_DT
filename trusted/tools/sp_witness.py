@@ -60,16 +60,27 @@ def crc32(data, start, length):
     return crc ^ 0xFFFFFFFF
 
 
+# Another machine's memory is read word by word, never with ReadBytes: ReadBytes pauses the machine it reads,
+# and these calls come from the gateway's thread while the emulation runs.
 def journal(st):
     """The newest valid record of the station's two pages, as text."""
-    data = MACHINES[st]["sysbus"].ReadBytes(JOURNAL, 2 * PAGE)
-    found = [(u32(data, at + 4), at) for at in range(0, 2 * PAGE, RECORD) if u32(data, at) == 0x53504A31]
+    bus = MACHINES[st]["sysbus"]
+    found = [(bus.ReadDoubleWord(JOURNAL + at + 4), at) for at in range(0, 2 * PAGE, RECORD)
+             if bus.ReadDoubleWord(JOURNAL + at) == 0x53504A31]
     for _, at in sorted(found, reverse=True):
-        if crc32(data, at, 24) == u32(data, at + 24):
+        data = []
+        for off in range(0, RECORD, 4):
+            word = bus.ReadDoubleWord(JOURNAL + at + off)
+            data += [word >> shift & 0xFF for shift in (0, 8, 16, 24)]
+        if crc32(data, 0, 24) == u32(data, 24):
             return ("active=%d pending=%d trial=%d attempts=%d counter=%d jid=%d jprogress=%d" % (
-                data[at + 8], data[at + 9], data[at + 10], data[at + 11], u32(data, at + 12), data[at + 16],
-                u32(data, at + 20)))
+                data[8], data[9], data[10], data[11], u32(data, 12), data[16], u32(data, 20)))
     return "active=0 pending=255 trial=0 attempts=0 counter=1 jid=0 jprogress=0"
+
+
+def blank(st, slot):
+    bus = MACHINES[st]["sysbus"]
+    return all(bus.ReadDoubleWord(SLOTS[slot] + off) == 0xFFFFFFFF for off in range(0, 0x20000, 4))
 
 
 def image_in(st, slot):
@@ -132,8 +143,7 @@ def gateway_line(line):
         if off == 0 and state["last_get"].get(st) != (image, 0):
             slot = C.WIRE_SLOT.get(image)
             if slot is not None:
-                data = MACHINES[st]["sysbus"].ReadBytes(SLOTS[slot], 0x20000)
-                write(t, "SESSION st=%d id=%d slot=%d blank=%d" % (st, image, slot, digest(data) == C.BLANK))
+                write(t, "SESSION st=%d id=%d slot=%d blank=%d" % (st, image, slot, blank(st, slot)))
         state["last_get"][st] = (image, off)
         write(t, "GET st=%d id=%d off=%d %s" % (st, image, off, journal(st)))
         if st == C.C and image == C.V2 and off >= C.IMAGE_SIZE - 1024:
