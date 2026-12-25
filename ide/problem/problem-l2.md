@@ -116,7 +116,7 @@ For `health.c`: three and four repeats of a value, a 0.46 s gap and a lost barom
 
 ## How to work
 
-1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 13 checks, takes seconds, and prints `PASS` or `FAIL` for each. It is yours to change and is not graded.
+1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 15 checks, takes seconds, and prints `PASS` or `FAIL` for each. It is yours to change and is not graded.
 2. Write the new-sample logic first, then the two detectors, then the flags, then the descent command and the touchdown.
 3. Press **Run** in the IDE. The report has a line per check with measured values and limits, the true altitude, your estimate, the throttle and the mode changes.
 4. The report shows a seed. `QUAD_SEED=<seed> bash /workspace/scripts/entrypoint.sh` in the run image repeats the same two flights; without it every run draws new ones.

@@ -115,7 +115,7 @@ For `fusion.c`: bias within 0.01 m/s² and platform pressure within 4 Pa; altitu
 
 ## How to work
 
-1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 13 checks, takes seconds, and prints `PASS` or `FAIL` for each. It is yours to change and is not graded.
+1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 15 checks, takes seconds, and prints `PASS` or `FAIL` for each. It is yours to change and is not graded.
 2. Write the calibration first, then the prediction, then the rangefinder, then the barometer.
 3. Press **Run** in the IDE. The report has a line per check with measured values and limits, the true altitude, your estimate, the throttle and the mode changes.
 4. The report shows a seed. `QUAD_SEED=<seed> bash /workspace/scripts/entrypoint.sh` in the run image repeats the same two flights; without it every run draws new ones.
