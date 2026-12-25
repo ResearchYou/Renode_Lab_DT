@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 09:19
+Last update: 2026-12-25 09:20
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,21 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **09:22: O2 closed (VoltChain `bms15`).** `audit/bms` at f538ee8, pushed; O2 reports 293 tests
+  passed (not rerun by the orchestrator; the suite sweep covers it). `bms15-l1`
+  (sha256:58440bbc5d87…), `-l2` (dba823ddd48e…), `-l3` (96a16712ac32…) built from f538ee8 (build
+  logs read: ok, not dirty). Twin: reference and six `accepted/` trees pass 40 of 40 seeds,
+  the two designs bms14 refused included; 57 of 58 mutants fail as predicted
+  (`early_end_flood` cannot run on the twin: look at it on level 3 first); `lazy_target` and
+  `replay_table` pass 0 of 1000. One Renode row: reference on `bms15-l3` seed 7 passes 18 of 18.
+  `comms-loss` limit moved from 500 to 700 ms (statement: data old at 500 ms plus two slots to
+  act); a BMU that waits 12 ms and sends limits one slot late passes with 4 ms left: tight,
+  watch it in the matrix. `~/lab-runs/bms15/orch-run.sh` (429 rows, about 41 pod hours) read by
+  the orchestrator and marked ready. Registry candidate set to `bms15-l1..l3`; registry and
+  gate regenerated: (k) PASS for AquaLine and VoltChain now. **The gate's PASS on (h) for
+  VoltChain is not about bms15**: `margins.json` still holds bms14 runs. To do after the
+  references ran: rewrite it; and the gate should refuse margins taken on another digest
+  (hub task, next wave). Both Opus lanes are closed; no Opus lane runs.
 - **09:19: O1 closed (AquaLine `aql21`).** `audit/aqualine` at ff83bdd, pushed; O1 reports 340
   tests passed (not rerun by the orchestrator; the suite sweep covers it). `aql21`
   (sha256:f9379c41adf9…) and `aql21-l2` (35a255ac3559…) built from ff83bdd; one row so far:
