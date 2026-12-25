@@ -108,9 +108,9 @@ Eight of the 15 checks of the press contain a report, one (`boot-ready`) nothing
 | Contact to valves off 28 ms (O7, O8, E1, E3) | next INPUT 8 + share 20 | 19 ms (384) | 32 % | |
 | Bad telegram to valve off 20 ms | share | 11 ms (284); 9 ms | 45 % | |
 | Lost telegram to valve off 28 ms | seen 8 ms later + share | 19 ms (100); 17 ms | 32 % | |
-| Last valid telegram to valve off 54 ms | watchdog 30 + scan 4 + slot 8 + way 4 + slot 8 | 37 ms (96); 41 ms | 31 %; **24 %** | was 48 ms, 15 % in Renode |
-| Partner's valve off 45 ms | cross-monitor 20 + 4 + 8 + 4 + slot 8 | 34 ms (432); 32 ms | **24 %** | not raised: `clim40`, 20 ms later than the reference, has to stay outside |
-| B halted to A's valve off 45 ms | the same | 33 ms (96) | 27 % | |
+| Last valid telegram sent to valve off 58 ms | way 4 + watchdog 30 + scan 4 + slot 8 + way 4 + slot 8 | 37 ms (96); 41 ms | 36 %; 29 % | was 54 ms and left out the INPUT's own way, although the time counts from its sending |
+| Partner's valve off to own valve off 49 ms | next state 4 + cross-monitor 20 + scan 4 + slot 8 + way 4 + slot 8 | 34 ms (432); 32 ms | 31 % | was 45 ms and left out the 4 ms period of the state; `clim40` stays outside |
+| B halted to A's valve off 45 ms | the same without the next state | 33 ms (96) | 27 % | |
 | Valve lockout 54 ms | monitor 30 + 4 + 8 + 4 + slot 8 | 40 ms (96); 40 ms | 26 % | was 45 ms, a distance from the reference |
 | Dwell 200 +/- 48 ms | "200 ms at BDC", 12 scans | 200 to 230 ms (288); 210 to 230 ms | 38 % | the plant's log has a 10 ms grid |
 | IDLE by 2.0 s | statement | 0.105 s (384) | 95 % | |

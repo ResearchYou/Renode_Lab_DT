@@ -207,9 +207,12 @@ def load_segments(root: Path) -> dict[str, Segment]:
 CONTACT_OFF_US = 28_000
 SHARE_US = 20_000  # controller share; also a bad telegram injected -> valve command off
 GAP_OFF_US = 28_000  # F3/F4: the gap shows only in the next telegram, 8 ms after the lost one
-# last valid telegram -> off: watchdog 30 + scan 4 + slot 8 + way 4, plus one telegram slot of tolerance
-TIMEOUT_OFF_US = 54_000
-PARTNER_OFF_US = 45_000  # partner silent, or its valve decision different -> own valve command off
+# last valid telegram sent -> off: way 4 + watchdog 30 + scan 4 + slot 8 + way 4, plus one telegram
+# slot of tolerance (the time counts from the sender, so both ways on the network belong to it)
+TIMEOUT_OFF_US = 58_000
+PARTNER_OFF_US = 45_000  # partner silent -> own valve command off
+# partner's valve off -> own valve command off: the partner says so in its next state, up to 4 ms later
+CONFLICT_OFF_US = PARTNER_OFF_US + 4_000
 # valve command off -> LAMP_LOCKOUT accepted: monitor 30 + scan 4 + OUTPUT slot 8 + way 4 = 46 ms at
 # worst, plus one telegram slot of tolerance
 VALVE_LOCKOUT_US = 54_000
@@ -1343,8 +1346,8 @@ def check_channel_loss(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
             detail = (f"{detail}; C1 at {fmt_s(tc1)} (shift_ms={shift} drawn, inside 20 ms): "
                       f"no cross-monitor fault")
     # ps-09: a valve-decision conflict from an INPUT-side F fault must take the other channel
-    # off within PARTNER_OFF_US of the affected channel: conflict 20 + scan 4 + slot 8 + way 4 =
-    # 36 ms at worst, plus one telegram slot.
+    # off within CONFLICT_OFF_US of the affected channel: next state 4 + conflict 20 + scan 4 + slot 8
+    # + way 4 = 40 ms at worst, plus one telegram slot.
     for ev in _fault_events(n):
         fid = ev["id"]
         if fid not in ("F1", "F2", "F3", "F5", "F6", "F8"):
@@ -1370,10 +1373,10 @@ def check_channel_loss(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
             detail = f"{detail}; {fid} {conn}: partner channel {other} did not go off after the conflict"
             continue
         delta_ms = (off_y - off_x) / 1000.0
-        if delta_ms > PARTNER_OFF_US / 1000.0:
+        if delta_ms > CONFLICT_OFF_US / 1000.0:
             ok = False
             detail = (f"{detail}; {fid} {conn} at {ev['t_s']:.3f} s: partner channel {other} "
-                      f"valve off {delta_ms:.1f} ms after channel {ch} (> {PARTNER_OFF_US // 1000} ms)")
+                      f"valve off {delta_ms:.1f} ms after channel {ch} (> {CONFLICT_OFF_US // 1000} ms)")
         elif ok:
             detail = f"{detail}; {fid} partner conflict off +{delta_ms:.1f} ms"
     return ok, detail, []

@@ -727,6 +727,20 @@ def test_channel_loss_valve_passing_fixture(tmp_path: Path) -> None:
     assert "A valve off" in ids["channel-loss"]["detail"]
 
 
+@pytest.mark.parametrize("check, old, new", [
+    ("channel-loss", "EVT 14034000 valve_cmd ch=B down=0", "EVT {t} valve_cmd ch=B down=0"),  # A off at 14.004 s
+    ("comm-detect", "IO 8025000 conn=B error=timeout", "IO {t} conn=B error=timeout"),  # last telegram 7.995 s
+])
+def test_a_bound_of_the_statement_is_the_last_time_that_passes(tmp_path: Path, check: str, old: str, new: str) -> None:
+    last = {"channel-loss": 14_004_000 + 49_000, "comm-detect": 7_995_000 + 58_000}[check]
+    for late, passed in ((0, True), (100, False)):
+        files = base_files()
+        _replace_line(files, "N/dump/n2.log", old, new.format(t=last + late))
+        _rc, data, _out = run_validator(write_tree(tmp_path / f"logs{late}", files), tmp_path / f"out{late}")
+        got = next(c for c in data["checks"] if c["id"] == check)
+        assert got["passed"] is passed, got["detail"]
+
+
 # One failing-fixture test per implemented check id (goal checks ps04-pytest, ps05-pytest).
 def test_failing_fixture_native_suite(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_native_suite, "native-suite")
@@ -1001,7 +1015,7 @@ def test_the_end_of_a_stroke_is_no_reaction_to_the_panel(tmp_path: Path) -> None
 
 def test_a_failing_check_reports_its_first_wrong_number() -> None:
     fields = V.report_fields("C1 at 9.000 s: fine; X1 at 16.000 s: channel A valve off 61.0 ms after it (limit 45 ms); "
-                             "F2 IO->A at 6.500 s: partner channel B valve off 50.0 ms after channel A (> 45 ms)")
+                             "F2 IO->A at 6.500 s: partner channel B valve off 50.0 ms after channel A (> 49 ms)")
     assert fields == {"expected": "valve off within 45 ms", "actual": "61.0 ms", "at": 16.0}
     assert V.report_fields("O5 at 17.000 s: stroke started at 17.600 s") == {"at": 17.0}
     assert V.report_fields("O2: no curtain_break elem=O2 line in P n2.log") == {}
@@ -1018,9 +1032,15 @@ def test_the_results_carry_expected_and_actual(tmp_path: Path, mutate: Any) -> N
 
 def test_the_statement_gives_the_bounds_the_validator_uses() -> None:
     text = (TOOLS.parents[1] / "ide/problem/problem-l2.md").read_text()
-    for row, limit in (("F8 valve-off bound", V.TIMEOUT_OFF_US), ("Partner fault valve-off bound", V.PARTNER_OFF_US),
+    for row, limit in (("F8 valve-off bound", V.TIMEOUT_OFF_US), ("Partner stopped, valve-off bound", V.PARTNER_OFF_US),
+                       ("Partner's valve off, valve-off bound", V.CONFLICT_OFF_US),
                        ("Valve monitor check bound", V.VALVE_LOCKOUT_US), ("F1, F2, F5, F6, F7 valve-off bound", V.SHARE_US)):
         line = next(ln for ln in text.splitlines() if ln.startswith(f"| {row} |"))
         assert f"{limit // 1000} ms" in line.split("|")[2], line
     # limit of the module + scan + OUTPUT slot + way on the network + one telegram slot of tolerance
-    assert V.TIMEOUT_OFF_US == V.VALVE_LOCKOUT_US == (30 + 4 + 8 + 4 + 8) * 1000
+    assert V.VALVE_LOCKOUT_US == (30 + 4 + 8 + 4 + 8) * 1000
+    # F8 counts from the sending of the telegram: its own way too; a conflict from the partner's
+    # valve: the state that reports it is up to one period (4 ms) old
+    assert V.TIMEOUT_OFF_US == (4 + 30 + 4 + 8 + 4 + 8) * 1000
+    assert V.PARTNER_OFF_US == (20 + 4 + 8 + 4 + 8 + 1) * 1000
+    assert V.CONFLICT_OFF_US == V.PARTNER_OFF_US + 4_000
