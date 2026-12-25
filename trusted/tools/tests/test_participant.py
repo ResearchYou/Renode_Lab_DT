@@ -133,7 +133,7 @@ def test_nothing_that_quotes_the_reference_is_in_the_image() -> None:
     docker = (ROOT / "docker/Dockerfile").read_text()
     assert "COPY reference" not in docker and "COPY redteam" not in docker and "COPY . " not in docker
     assert "chmod -R go-rwx /workspace/trusted /opt/pg-prebuilt" in docker and "0777" not in docker
-    assert re.search(r"^FROM \S+-kit1\.5\.\d+$", docker, re.M)
+    assert re.search(r"^FROM \S+-kit1\.6\.\d+$", docker, re.M)
 
 
 # --- the real sandbox, as root of a user namespace ----------------------------------------------
