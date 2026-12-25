@@ -31,7 +31,8 @@ from typing import Any, Iterable, NamedTuple
 
 HOST_ONLY = "host-only"  # killed at every setting, by the graded host suite and by nothing in the run
 DECLARED = ("equivalent", "not-required", "not-applicable", HOST_ONLY)
-CLASSES = ("killed-by-run-check", "host-suite-only", "survives", *DECLARED, "mismatch")
+HARNESS = "harness"  # firmware that must not build: it tests the harness and is no mutant
+CLASSES = ("killed-by-run-check", "host-suite-only", "survives", *DECLARED, HARNESS, "mismatch")
 REFERENCE = "reference"
 STARTER = "starter"
 DELETE_LIST = ".lab-delete"  # read by factory/remote/lab-batch-runner.py
@@ -298,6 +299,8 @@ def classify(name: str, want: Expectation, runs: dict[str, Outcome], settings: l
         klass = "host-suite-only"
     else:
         klass = "survives"
+    if klass == "host-suite-only" and want.always == {"build"} and not want.sometimes and not want.declared:
+        klass = HARNESS
     if want.declared == HOST_ONLY:
         if klass == "host-suite-only":
             klass = HOST_ONLY
@@ -380,7 +383,7 @@ def render(result: Comparison) -> str:
     lines += [f"WARNING {text}" for text in result.warnings]
     lines += [f"PROBLEM {text}" for text in result.problems]
     counts = " ".join(f"{klass}={count}" for klass, count in result.counts.items())
-    lines.append(f"MATRIX mutants={len(result.rows)} {counts} {'OK' if result.ok else 'NOT OK'}")
+    lines.append(f"MATRIX mutants={len(result.rows) - result.counts[HARNESS]} {counts} {'OK' if result.ok else 'NOT OK'}")
     return "\n".join(lines)
 
 
