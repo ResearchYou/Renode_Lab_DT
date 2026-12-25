@@ -10,7 +10,7 @@ case "$v" in
 esac
 bash /work/p/build.sh $roles || exit 1
 if [ "$v" = "short" ] || [ "$v" = "short-dist" ]; then
-  python3 /work/p/runner.py "$v" --timeout 180 --cpu-budget 150
+  python3 /work/p/runner.py "$v" --timeout 90 --cpu-budget 75
 else
   python3 /work/p/runner.py "$v" --timeout 1100 --cpu-budget 850
 fi

@@ -8,7 +8,7 @@ from labkit.resc import Resc, run_renode  # noqa: E402
 PLATFORM = "/opt/renode/platforms/boards/stm32f7_discovery-bb.repl"
 
 VARIANTS = {
-    "short":       {"machines": ["server", "client"], "seconds": 3.0, "quantum": 1e-4, "serial": True, "advance": True, "disturb": False},
+    "short":       {"machines": ["server", "client"], "seconds": 1.0, "quantum": 1e-4, "serial": True, "advance": True, "disturb": False},
     "short-dist":  {"machines": ["server", "client"], "seconds": 3.0, "quantum": 1e-4, "serial": True, "advance": True, "disturb": True},
     "two-a":       {"machines": ["server", "client"], "seconds": 30.0, "quantum": 1e-4, "serial": True, "advance": True, "disturb": False},
     "two-b":       {"machines": ["server", "client"], "seconds": 30.0, "quantum": 1e-4, "serial": True, "advance": True, "disturb": False},
