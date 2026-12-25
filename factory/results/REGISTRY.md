@@ -13,9 +13,9 @@ candidate or its tree of record; persona rounds run on the images of record.
 | VoltChain | candidate | `audit/bms` | `fb63d20` | 18 | L1: 10, L2: 3, L3: 5 | L1: 136, L2: 171, L3: 232 | 11 | 58 (L1: 3 red_team; L2: 3 red_team; L3: 3 red_team; 58 killed, 2 red_team, 6 solution) |
 | GhostTag | candidate | `audit/ghosttag` | `e82a64e` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 45 (L1: 8 killed; L2: 1 harness, 10 host_only, 34 killed, 1 survives; L3: 1 harness, 10 host_only, 34 killed, 1 survives) |
 | HALO | candidate | `audit/halo` | `a7ec876` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
-| PressGuard | candidate | `audit/pressguard` | `5459681` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
+| PressGuard | candidate | `audit/pressguard` | `2a1ad39` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
 | UnderDeck | candidate | `audit/underdeck` | `1ba6a8b` | 16 | L1: 6, L2: 13, L3: 6 | L1: 144, L2: 59, L3: 180 | 8 | 57 (8 host_only, 48 killed, 4 red_team, 1 solution, 1 survives) |
-| QuakeNet | candidate | `audit/quakenet` | `16aeacc` | 11 | 1 | L1: 173, L2: 136 | 9 | 89 (L1: 1 harness, 8 host_only, 44 killed, 2 red_team; L2: 7 host_only, 30 killed, 1 red_team) |
+| QuakeNet | candidate | `audit/quakenet` | `5ea7e5d` | 11 | 1 | L1: 173, L2: 136 | 9 | 89 (L1: 1 harness, 8 host_only, 44 killed, 2 red_team; L2: 7 host_only, 30 killed, 1 red_team) |
 | SkyPatch | candidate | `audit/skypatch` | `85ac721` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 7 red_team, 4 solution, 1 survives) |
 | VanGate | candidate | `audit/vangate` | `a2799f5` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
 | YubiKey | candidate | `audit/yubikey` | `2cd35f2` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
@@ -39,17 +39,17 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | AquaLine | 1 | `aql21` | ff83bdd | f9379c41adf9 | 4 of 4 | 2 of 2 | 78 of 78 | 0 | 0 |
 | AquaLine | 2 | `aql21-l2` | ff83bdd | 35a255ac3559 | 3 of 3 | 2 of 2 | 74 of 74 | 0 | 0 |
 | VoltChain | 1 | `bms15-l1` | f538ee8 | 58440bbc5d87 | 3 of 3 | 2 of 2 | 57 of 58 | 0 | 0 |
-| VoltChain | 2 | `bms15-l2` | f538ee8 | dba823ddd48e | 3 of 3 | 2 of 2 | 1 of 58 | 0 | 0 |
+| VoltChain | 2 | `bms15-l2` | f538ee8 | dba823ddd48e | 3 of 3 | 2 of 2 | 18 of 58 | 0 | 0 |
 | VoltChain | 3 | `bms15-l3` | f538ee8 | 96a16712ac32 | 4 of 4 | 2 of 2 | 57 of 58 | 0 | 0 |
 | GhostTag | 1 | `gt24-l1` | 8327d04 | 6d087bc1dd88 | 5 of 5 | 1 of 1 | 8 of 8 | 0 | 0 |
 | GhostTag | 2 | `gt24-l2` | 8327d04 | 096c8a97627d | 5 of 5 | 1 of 1 | 45 of 45 | 0 | 0 |
 | GhostTag | 3 | `gt24` | 8327d04 | 924d5c5a283c | 54 of 54 | 1 of 1 | 45 of 45 | 0 | 0 |
 | HALO | 1 | `hc23-l1` | 7c8abd2 | fbe43de5702f | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
 | HALO | 2 | `hc23-l2` | 7c8abd2 | 60d6755dca92 | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
-| PressGuard | 1 | `ps18-l1` | b565503 | bb032c424dae | 0 of 0 | 0 of 0 | 0 of 22 | 0 | 0 |
-| PressGuard | 2 | `ps18-l2` | b565503 | 7f714515c4ed | 2 of 2 | 0 of 0 | 0 of 65 | 0 | 0 |
-| PressGuard | 3 | `ps18-l3` | b565503 | c7fd9f5131c3 | 0 of 0 | 0 of 0 | 0 of 65 | 0 | 0 |
-| PressGuard | 4 | `ps18-l4` | b565503 | d9e2dff0a92f | 0 of 0 | 0 of 0 | 0 of 65 | 0 | 0 |
+| PressGuard | 1 | `ps19-l1` | 5459681 | ed105a9e2894 | 0 of 0 | 0 of 0 | 0 of 22 | 0 | 0 |
+| PressGuard | 2 | `ps19-l2` | 5459681 | 3246c0c3900c | 4 of 4 | 0 of 0 | 0 of 65 | 0 | 0 |
+| PressGuard | 3 | `ps19-l3` | 5459681 | 8c1a024e3d4f | 0 of 0 | 0 of 0 | 0 of 65 | 0 | 0 |
+| PressGuard | 4 | `ps19-l4` | 5459681 | 7a214478a382 | 0 of 0 | 0 of 0 | 0 of 65 | 0 | 0 |
 | UnderDeck | 1 | `o11-l1` | e9067b3 | ebbbff271714 | 2 of 2 | 2 of 2 | 0 of 57 | 0 | 0 |
 | UnderDeck | 2 | `o11-l2` | e9067b3 | 0a464fa8a206 | 0 of 0 | 0 of 0 | 0 of 57 | 0 | 0 |
 | UnderDeck | 3 | `o11-l3` | e9067b3 | 52d97aca8f07 | 0 of 0 | 0 of 0 | 0 of 57 | 0 | 0 |
@@ -176,7 +176,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | VoltChain | `bms09k` | `bms15-l1`, `bms15-l2`, `bms15-l3` | `bms09k` | `bms07`, `bms09i` | none |
 | GhostTag | `gt20` | `gt24-l1`, `gt24-l2`, `gt24` | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc12-l1`, `hc12-l2` | `hc23-l1`, `hc23-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
-| PressGuard | `ps10` | `ps18-l1`, `ps18-l2`, `ps18-l3`, `ps18-l4` | `ps10` | `ps07` | none |
+| PressGuard | `ps10` | `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | `ps10` | `ps07` | none |
 | UnderDeck | `qd05` | `o11-l1`, `o11-l2`, `o11-l3` | `qd05` | `o8-l1`, `qd05`, `qd06` | none |
 | QuakeNet | `qn07` | `qn14`, `qn14-l2` | `qn06`, `qn07` | none | none |
 | SkyPatch | none | `sp16-l1` | none | none | none |

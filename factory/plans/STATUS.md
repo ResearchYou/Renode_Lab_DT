@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 21:46
+Last update: 2026-12-25 22:20
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,40 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **22:20: w29 ps19 (Sonnet) done 22:09 after 61 minutes, reviewed and accepted: the timing
+  tell is closed; `ps19-l1` to `-l4` are PressGuard's candidate.** Report
+  `~/lab-reports/20261225/ps19.md`; `audit/pressguard` 821e98b..2a1ad39 (seven commits); images
+  from `5459681` (the later commits change docs and `margins.json`, gate (k) PASS at four levels).
+  - Order kept: the red-team tree first (`board_sniffer_timing`, passes 17 of 17 checks of ps18 on
+    hostsim at seeds 3 and 14), then the repair, then `EXPECTED` (753cc67, 21:31:30) before the
+    first batch (21:39:32).
+  - The repair: n3 sits in the crosslink of segment N (UART4 and UART5) and forwards. In a probe
+    each good telegram goes out with a bad one, in an order drawn per probe; one good telegram is
+    replaced (crc probe) or left out (skip probe).
+  - **Departure from the brief, accepted by me:** the brief asked for the bad telegram in the
+    place of the good one. The worker measured that replacement alone detects nothing: one bad
+    telegram taken for 4 ms latches no 20 ms conflict (reference, two sniffer trees and the timing
+    tree all pass with every second telegram replaced), and more than four in a row silence a
+    correct channel. The statement says what n3 does, so nothing in it is false.
+  - My review: suite 280 passed, 1 xfailed (as reported). The ten Renode rows read from the
+    tables: three reference rows pass, five red-team trees fail `production`, `comm-detect`,
+    `crosslink-reject` (`arm_shortcuts` also `native-suite`), the accepted tree passes; all as
+    predicted. Pair: gate (m) PASS at level 2 (same evidence). Gate (h) PASS, smallest margin
+    26 % (valve off to lamp, 40 of 54 ms).
+  - Cost: a level 2 row took 814 to 856 s (ps18: 538 s) on a full cluster; side by side on the
+    same cluster the ps18 image took 919 s and ps19 614 s, so the forwarder's own cost is not
+    measured. Processor seconds up to 242, 314, 127 of budgets 600, 750, 330.
+  - Still open, in the docs as known limits: a firmware that chooses between the two telegrams by
+    content, or adopts a lone telegram only after the next lone one; wrong length is not judged
+    (the grader's `main.c` drops the frame first). `crossmon_never_resyncs` is now predicted to
+    die in the run (host prediction only).
+  - Levels 1, 3, 4 built 22:14 to 22:16 (`~/lab-runs/ps19/build-rest.sh`). Level 2 matrix (152
+    rows, about 35 pod hours, 4 pods): `~/lab-runs/ps19mx/orch-run.sh` waits for the ps17 level 2
+    batch (pid 3589057, ends about midnight) and starts by itself; result in
+    `~/lab-runs/ps19mx/compare-l2.txt`. Levels 1, 3, 4: pairs and matrices not yet scripted.
+- **22:20: w30 qn15 dispatched 22:09** (uuid bcd3f035-61d0-4ba0-affa-fd3d1123cb84, QuakeNet rule
+  7 holes, limit 180 minutes, Sonnet). Slots: w19 cs04 (since 21:40), w30 qn15. Waiting:
+  `w20-eth02.txt`. The gate shows (k) FAIL for QuakeNet while the worker commits.
 - **21:46: w28 sp02 (Sonnet) done 21:39 after 41 minutes, reviewed and accepted; SkyPatch has a
   new candidate, `sp16-l1`, and its full matrix runs since 21:43.** Report
   `~/lab-reports/20261225/sp02.md`; `audit/skypatch` 54cedbc..3d41e95 (nine commits), then my

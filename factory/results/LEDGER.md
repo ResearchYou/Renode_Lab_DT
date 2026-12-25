@@ -2911,3 +2911,24 @@ PressGuard `ps17`, 78 rows outside the matrices (16:25 to 19:06), then the matri
    and 120); both reports named what was not proven. No comparison with the DeepSeek worker
    on the AquaLine question follows from this: aq01 had no node logs to read, aq02 had them.
 
+## 22:20 on 25 December: a rule that says "ignore" needs a fault that would show
+
+1. PressGuard `ps19`. The brief asked for the bad crosslink telegram to come in the place of a
+   good one, so that its arrival time says nothing. The worker measured before building on it:
+   with every second telegram replaced, the reference, two sniffer trees and the timing tree all
+   pass. A wrong telegram that is taken for one 4 ms scan has no effect a check can see (the
+   conflict limit is 20 ms), and enough of them in a row to be seen silence a correct channel
+   too. The design that works sends the bad telegram together with the good one in a drawn
+   order. A check of "this input is ignored" needs an input whose acceptance changes an output
+   inside the run; that has to be measured on a firmware that accepts it before the check counts.
+2. The order red-team tree, repair, prediction, rows was kept and is readable from the commit
+   times (21:09, 21:31, 21:31, first batch 21:39). The tree that passed ps18 is in `redteam/`
+   with the count it passed (17 of 17), so the hole stays reproducible on the old tag.
+3. SkyPatch `sp15`: 16 of 16 first rows as predicted, after twelve rows were off on `sp13-l1b`.
+   The predictions were rewritten from the mechanisms seen in the logs of the old tag, not from
+   the code; the full matrix on `sp16-l1` is the test of the other 60 rows.
+4. A reviewer's narrowing after a worker's widening: the worker excused slot B "before any
+   transfer" and measured that by "no transfer has ended"; a cut transfer has not ended and has
+   written. Replaying all 89 judged runs through both versions of the check showed that the
+   narrowing changes no verdict, which is the evidence that it costs no correct design a pass.
+
