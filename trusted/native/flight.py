@@ -33,28 +33,33 @@ from cs_twin import Twin  # noqa: E402
 
 GIVEN = ROOT / "trusted" / "given"
 REFERENCE = ROOT / "reference" / "firmware"
+REFERENCE2 = ROOT / "reference" / "level2"
 MODULES = ("ccsds.c", "telecommand.c", "modes.c", "housekeeping.c")
+LEVEL2_MODULES = ("planner.c", "record.c", "fault.c")   # given at level 1, the computer's at level 2
 LOOP_MS = 50
 FRAME_GAP_MS = 2
 REPEAT_DELAY_MS = 150
 
 
-def build(out_dir: Path, patch: Path | None = None) -> Path:
-    """Compile the computer into a shared library, with a one-line change if `patch` says so."""
-    src = REFERENCE / "src"
+def build(out_dir: Path, patch: Path | None = None, level: int = 1) -> Path:
+    """Compile the computer into a shared library, with a one-line change if `patch` says so. At
+    level 2 the reference's own planner.c, record.c and fault.c replace the given ones."""
+    tree = out_dir / "patched"
+    shutil.copytree(REFERENCE / "src", tree / "src")
+    if level == 2:
+        shutil.copytree(REFERENCE2 / "src", tree / "src", dirs_exist_ok=True)
     if patch is not None:
-        tree = out_dir / "patched"
-        shutil.copytree(src, tree / "src")
         subprocess.run(["patch", "-s", "-p1", "-d", str(tree), "-i", str(patch.resolve())], check=True)
-        src = tree / "src"
+    given = [p for p in sorted((GIVEN / "src").glob("*.c")) if level == 1 or p.name not in LEVEL2_MODULES]
+    modules = MODULES + (LEVEL2_MODULES if level == 2 else ())
     lib = out_dir / "obc.so"
     subprocess.run(
         ["gcc", "-std=gnu11", "-O1", "-Wall", "-Werror", "-fsanitize=undefined",
          "-fno-sanitize-recover", "-shared", "-fPIC",
          "-I", str(ROOT / "tests/host/include"), "-I", str(GIVEN / "include"), "-I", str(HERE),
          "-include", str(HERE / "host.h"), "-DOBC_MRAM_BASE=((uintptr_t)host_mram)",
-         "-Dmain=obc_target_main", *map(str, sorted((GIVEN / "src").glob("*.c"))),
-         *(str(src / name) for name in MODULES), str(HERE / "host.c"), "-o", str(lib)],
+         "-Dmain=obc_target_main", *map(str, given),
+         *(str(tree / "src" / name) for name in modules), str(HERE / "host.c"), "-o", str(lib)],
         check=True)
     return lib
 
