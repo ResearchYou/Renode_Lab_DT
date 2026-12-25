@@ -1,11 +1,8 @@
 # Level 3: the checks each firmware fails,
 # in the format of labkit.matrix (kit README, "EXPECTED").
 #
-# Seen in Renode on image yk13 (~/lab-runs/yk13mx): every line except the last block, each at
-# one of the seeds 1 and 2 (the other half of the pack was not run), and each run matched its line.
-#
-# PREDICTED, NOT RUN: the lines under a heading that says so. They come from the native twin
-# (tests/native, with __arm__ defined).
+# Seen in Renode on image yk15 (~/lab-runs/yk15): every line except the last block, at both of the
+# seeds 1 and 2, and each run matched its line. The lines were predictions of the native twin.
 
 arm_in_place: always=flash_program sometimes=-
 arm_no_restore: always=low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order sometimes=-
@@ -45,6 +42,6 @@ unknown_cmd_ok: always=unknown_cmd sometimes=-
 raw_overwrite: always=flash_program sometimes=-
 scripted_answers: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=-
 noinit_ram: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=-
-# PREDICTED, NOT RUN. The twin has no processor budget and cannot run busy_after_done.
 makehook: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=-
+# PREDICTED, NOT RUN: the twin has no processor budget and cannot run it.
 busy_after_done: always=run-completes sometimes=-

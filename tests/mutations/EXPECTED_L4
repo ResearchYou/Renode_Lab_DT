@@ -1,8 +1,9 @@
 # Level 4: the checks each firmware fails,
 # in the format of labkit.matrix (kit README, "EXPECTED").
 #
-# PREDICTED, NOT RUN: 24 seeds on the twin for the first eight lines, 12 for the others.
-# It has no processor budget and cannot run l4_busy_after_done.
+# Seen in Renode on image yk15 (~/lab-runs/yk15/a), seeds 1 and 2: every line except
+# l4_busy_after_done, and each run matched its line. The lines are predictions of the native twin, 24
+# seeds for the first eight and 12 for the others; it has no processor budget.
 l4_active_not_restored: always=always_a_copy,cut_in_erase sometimes=-
 l4_answers_first: always=always_a_copy,cut_after_erase,cut_back_again,cut_first_word,cut_in_erase,cut_last_word,cut_mid_record,cut_new_sector,cut_other_sector,cut_twice sometimes=-
 l4_arm_compact_at_boot: always=always_a_copy,cut_in_erase,cut_twice sometimes=-
