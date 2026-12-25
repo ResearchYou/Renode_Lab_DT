@@ -117,6 +117,12 @@ def test_the_lid_bounces_or_is_open_for_a_tampering():
         assert len(trains) == 2 and any(TAMPER // MS in [t // MS for t in lid.times] for lid in plan.lids if lid.phase == "tamper")
 
 
+def test_everything_is_planned_on_a_tick_of_the_front():
+    """In run pv07-l2-first entries planned 5 ms after a tick came 5 ms late: the log was right and the run void."""
+    for plan in PLANS:
+        assert not any(int(line.split()[0]) % 10_000 for line in plan.text().splitlines() if line[0].isdigit())
+
+
 def test_after_a_change_exactly_one_pin_opens(tmp_path):
     """The reference's log of a change that was cut, with the other PIN opened too: both PINs in force is as wrong as none."""
     plan = Plan(3, 2)

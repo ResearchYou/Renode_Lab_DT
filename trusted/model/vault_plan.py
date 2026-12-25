@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 
 MS = 1000  # all times in us
 GRID = 250 * MS
+TICK = 10 * MS  # of the front: what is planned between two ticks would happen at the next one
 SLOTS = 16
 DIGITS = 6
 CYCLES = 6 * 6  # for each place of the one wrong digit: three cycles A B B A and three B A A B
@@ -82,6 +83,8 @@ class Plan:
         for phase in rest:
             phase()
         self.end = self._t
+        if any(t % TICK for t in [self.end, *self.pulls, *(what.t for what in [*self.entries, *self.lids])]):
+            raise ValueError(f"seed {self.seed}: an event between two ticks of the front")
         self.start = f"START {len(self.entries) + len(self.phases) + len(self.lids) + len(self.pulls) + 1}"
 
     # ---- helpers
@@ -300,7 +303,7 @@ class Plan:
 
     def _open_lid(self, *ms: int, gap: int = 150 * MS, when: str = "-") -> None:
         self.lids.append(Lid(self._t, self.phase, tuple(t * MS for t in ms), when))
-        self._t += sum(ms) * MS + gap
+        self._t += -(-(sum(ms) * MS + gap) // TICK) * TICK
 
     def _bounces(self, pairs: int) -> list[int]:
         return [self.rng.randint(1, 5) for _ in range(2 * pairs)]
