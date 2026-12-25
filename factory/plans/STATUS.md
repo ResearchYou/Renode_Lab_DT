@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 22:46
+Last update: 2026-12-25 23:15
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,25 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **23:14 check-in (written 23:15).** FEP: still 502 (maintenance; the owner said back
+  tomorrow), so no DeepSeek workers and no persona rounds. Cluster 11 of 16 CPUs, 14.7 of
+  22 Gi; relay cgroup 1.2 of 12.5 GB.
+  - Collected since 21:14, each reviewed when it arrived (entries below): sp02 (SkyPatch
+    `sp16-l1` candidate), ps19 (PressGuard `ps19` candidate, four levels built), cs04 (CarpatSat
+    level 2 reference and judge), eth02 (Ethernet works; row 7 feasible).
+  - Workers, both inside their limits, nothing to cancel: w30 qn15 (since 22:09, limit 180 min),
+    w31 cs05 (since 22:46, limit 150 min). Waiting for the next free slot: `w32-mg01.txt`.
+  - Cluster: `sp16-l1` matrix (77 rows, 3 pods since 21:58; a background wait wakes the
+    orchestrator when `compare-l1.txt` is written); VoltChain `bms15` level 2, batch 4 of its
+    matrix since 23:08; `ps17` level 2 batch in its fourth hour; `ps19` level 2 matrix waits
+    for it (`~/lab-runs/ps19mx/run.log`).
+  - Gate: seven scenarios still wait only for the persona round (AquaLine, GhostTag, VanGate,
+    YubiKey, GridSync, PinVault, GaraVoce). SkyPatch and PressGuard have candidates whose
+    matrices are running or queued. QuakeNet shows (k) FAIL while its worker commits.
+  - Briefs still to write: UnderDeck rule 7, HALO (d)/(i), VanGate twin FIFO, AquaLine
+    `busy-retry` at phase 149, PressGuard levels 1, 3, 4 pairs and matrices (script, mine).
+  - Tomorrow when FEP answers: persona rounds for the seven, two sessions at a time, probe first;
+    workers go back to FEP DeepSeek.
 - **22:46: w20 eth02 (Sonnet) done 22:46 after 22 minutes, reviewed and accepted: Ethernet and
   TCP work between Zephyr nodes on Renode; roadmap row 7 is feasible as designed.** Report
   `~/lab-reports/20261225/eth02.md`; `dev/eth-spike` 194e9cb..4e75ada (seven commits, only
