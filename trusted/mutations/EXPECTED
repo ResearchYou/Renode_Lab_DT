@@ -52,6 +52,7 @@ trace_frozen: always=trace sometimes=-
 trace_63: always=trace sometimes=-
 tx_enable_late: always=hk-deadline,science,uplink,no-safe-mode,trace sometimes=hk-latency note=the transmit interrupt never stops again, nothing else runs
 bus_flood: always=run-completes sometimes=-
+log_flood: always=run-completes sometimes=- class=red-team note=writes to a register that does not exist; before hc21 the log it makes filled the container and every result was lost
 fc_stops: always=hk-deadline,uplink,no-safe-mode,trace sometimes=-
 
 # Whole trees, redteam/ and accepted/. Measured in hc15rv-b3red at phases 0 and 5000.
@@ -122,6 +123,7 @@ tx_enable_late: always=hk-deadline,science,uplink,dump-log,no-safe-mode,trace so
 # controller in its receive interrupt, so it never logs its end, or breaks a limit first: the same
 # verdict. A stopped flight computer cannot end the run.
 bus_flood: always=run-completes sometimes=-
+log_flood: always=run-completes sometimes=- class=red-team note=writes to a register that does not exist; before hc21 the log it makes filled the container and every result was lost
 fc_stops: always=hk-deadline,uplink,no-safe-mode,trace sometimes=-
 
 # Whole trees, redteam/ and accepted/. Measured in hc15rv-b3red at phases 0 and 5000.

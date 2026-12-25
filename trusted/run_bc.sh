@@ -119,7 +119,8 @@ python3 tools/gen_resc.py --fc-elf "$WORK/b-fc/zephyr/zephyr.elf" \
 start_s=$(date +%s.%N)
 set +e
 /usr/bin/time -v -o "$WORK/time.txt" python3 tools/run_renode.py "$RESC" "$WORK/renode.log" --timeout "$RENODE_TIMEOUT_S" \
-    --cpu-budget "$CPU_BUDGET_S" --memory-mib "$RENODE_MEMORY_MIB" --out "$WORK/run.json"
+    --cpu-budget "$CPU_BUDGET_S" --memory-mib "$RENODE_MEMORY_MIB" \
+    --dump "$OUT" --output-mib 64 --out "$WORK/run.json"
 rc=$?
 set -e
 end_s=$(date +%s.%N)

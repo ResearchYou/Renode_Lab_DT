@@ -335,7 +335,7 @@ ask for it and score it in the feedback analysis.
 | Id | Weight | Pass condition | Threshold and why |
 |---|---|---|---|
 | build | gate | the firmware compiles | Any build failure blocks every other check (labkit gate); report.html still shows the compiler errors |
-| run-completes | 1 | Renode reaches the end of its script and the BC logs its `end` line, within 600 s of processor time and 1100 MiB of memory | a log that stops early contains nothing bad, so no other check is judged on it; who ended the run is decided by `labkit.completion` ([run_end.py](../trusted/tools/run_end.py)), budget in INSTRUCTOR.md section 5 |
+| run-completes | 1 | Renode reaches the end of its script and the BC logs its `end` line, within 600 s of processor time, 1100 MiB of memory and 64 MiB of log | a log that stops early contains nothing bad, so no other check is judged on it; who ended the run is decided by `labkit.completion` ([run_end.py](../trusted/tools/run_end.py)), budget in INSTRUCTOR.md section 5 |
 | boot | 2 | first HK by 0.5 s | 0.5 s = FC boot and first SYNC at 0.1 s with margin; catches a firmware that never starts or never answers the bus |
 | hk-deadline | 25 | every SYNC from frame 50 to the last (990) gets exactly one HK, within 2.0 ms; no HK for a frame not sent | 2.0 ms is the mission's hard housekeeping deadline; frames before 50 cover boot; three misses trigger safe mode |
 | hk-latency | 10 | p99 HK latency <= 1.4 ms, max <= 1.8 ms | p99 is 70 % of the 2.0 ms deadline: a correct design that computes `param_crc` on demand has a p99 of up to 1.01 ms, and the old limit of 1.0 ms failed it; max 1.8 ms catches a rare long stall (lock hold, ISR work) before it becomes a miss |
