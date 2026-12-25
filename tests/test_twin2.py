@@ -17,7 +17,7 @@ MUTATIONS = ROOT / "tests/mutations"
 SEEDS = (1, 4294967295)
 TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED_L2").read_text()).mutants
 # The twin has no processor budget: it cannot judge a firmware that fails run-completes.
-CLOCK = {"l2_waits_13ms", "l2_never_answers"}     # nor a clock
+CLOCK = {"l2_waits_13ms", "l2_waits_10ms", "l2_never_answers"}     # nor a clock
 ON_TWIN = sorted(n for n, e in TABLE.items() if e.always != {"run-completes"} and n not in CLOCK)
 
 

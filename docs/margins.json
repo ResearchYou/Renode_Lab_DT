@@ -1,7 +1,7 @@
 {
  "schema": "lab.margins/1",
- "commit": "862c0d5cd550b08f1df1b45558d6f0ee997bee46",
- "image": "renode-lab/yubikey:yk16",
+ "commit": "8c7cdb9508e6c241527384d21f6cadfdaee2f3a4",
+ "image": "renode-lab/yubikey:yk17",
  "margins": [
   {
    "check": "bad_guard",
@@ -9,12 +9,12 @@
    "quantity": "last answer of the session",
    "unit": "ms",
    "sense": "max",
-   "limit": 100.0,
+   "limit": 400.0,
    "worst": 3.6,
    "worst_draw": "reference@l2s1, seed 1",
    "draws": 2,
    "drawn": "rows reference@l2s1, reference@l2s2",
-   "margin": 0.964
+   "margin": 0.991
   },
   {
    "check": "auth_109",
@@ -22,12 +22,12 @@
    "quantity": "last answer of the slowest power-up",
    "unit": "ms",
    "sense": "max",
-   "limit": 100.0,
+   "limit": 200.0,
    "worst": 4.5,
    "worst_draw": "determinism@b, seed 1",
    "draws": 4,
    "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
-   "margin": 0.955
+   "margin": 0.978
   },
   {
    "check": "flash_wear",
@@ -48,12 +48,12 @@
    "quantity": "last answer of the session",
    "unit": "ms",
    "sense": "max",
-   "limit": 1000.0,
+   "limit": 2500.0,
    "worst": 169.0,
    "worst_draw": "reference@l4s2, seed 2",
    "draws": 4,
    "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2",
-   "margin": 0.831
+   "margin": 0.932
   },
   {
    "check": "run-completes",
@@ -61,12 +61,12 @@
    "quantity": "processor time of Renode",
    "unit": "s",
    "sense": "max",
-   "limit": 100,
-   "worst": 7.224,
-   "worst_draw": "reference@l2s2, seed 2",
+   "limit": 66,
+   "worst": 5.718,
+   "worst_draw": "reference@l2s1, seed 1",
    "draws": 2,
    "drawn": "rows reference@l2s1, reference@l2s2",
-   "margin": 0.928
+   "margin": 0.913
   },
   {
    "check": "run-completes",
@@ -74,12 +74,12 @@
    "quantity": "processor time of Renode",
    "unit": "s",
    "sense": "max",
-   "limit": 100,
-   "worst": 20.455,
+   "limit": 94,
+   "worst": 21.178,
    "worst_draw": "determinism@b, seed 1",
    "draws": 4,
    "drawn": "rows determinism@b, determinism@c, reference@s1, reference@s2",
-   "margin": 0.795
+   "margin": 0.775
   },
   {
    "check": "run-completes",
@@ -87,12 +87,12 @@
    "quantity": "processor time of Renode",
    "unit": "s",
    "sense": "max",
-   "limit": 100,
-   "worst": 8.53,
+   "limit": 360,
+   "worst": 7.2,
    "worst_draw": "l4_determinism@b, seed 1",
    "draws": 4,
    "drawn": "rows l4_determinism@b, l4_determinism@c, reference@l4s1, reference@l4s2",
-   "margin": 0.915
+   "margin": 0.98
   }
  ],
  "not_numeric": [

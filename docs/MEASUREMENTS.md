@@ -13,6 +13,13 @@ requests, one power cut, checks that no longer exist (`token_boot`, `power_cut`,
 | yk15 | the 4 `busy_after_done` rows | not judged: the pod went over 2 GiB. Renode's cache of translated code grew without a cap; fixed after yk15 |
 | yk15-l4 (`~/lab-runs/yk15/l4-starter`) | the level 4 starter, level set by the image | 13 of 16, as predicted |
 | yk16 (`~/lab-runs/yk16/one`; 0.1 s per power-up, level 4 in 1 s, budget 100 s) | references, starters and busy rows of all levels, all of level 2, determinism: 62 rows. The other level 3 and 4 rows were not repeated | all as predicted; the busy rows fail `run-completes` after about 53 s, at most 1.4 GB |
+| yk17, yk17-l2, yk17-l4 (labkit 1.6.0, `~/lab-runs/yk17/m1`, `m2`, `lv2`, `lv4`) | every row of every level at two seeds: 82 mutants, 4 red-team trees, 3 tokens that wait 10 ms, 3 other designs, references, starters, determinism: 200 rows; one CPU, 1200 MiB, 34 minutes in two pods | 199 as predicted, 1 void (below) |
+
+**The void row** (`counter_not_restored@s2`; judged as predicted when repeated, `again`): Renode ended with exit code 0 at the planned 0.6 s and the
+host logged `END`, but the end marker was not found as a line of `console.log`. The cause is not proven: a batch
+keeps no `console.log`. Likely the host's `END` line, which Renode logs from another thread, ran into the
+marker that is printed right after it. 77 further runs of the level 2 reference had no void one
+(`~/lab-runs/yk17race`).
 
 | Quantity | Reference | Starter |
 |---|---|---|

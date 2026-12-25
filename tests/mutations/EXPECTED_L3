@@ -47,7 +47,8 @@ makehook: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,r
 busy_after_done: always=run-completes sometimes=-
 # The reference again with the same seed.
 determinism: pass
-# The clock (docs/INSTRUCTOR.md, "What the time limits reject"): too slow, and mute. PREDICTED, NOT RUN.
+# The clock (docs/INSTRUCTOR.md, "What the time limits reject"): too slow, and mute. Written before the runs on yk17,
+# which matched (~/lab-runs/yk17, both seeds).
 waits_15ms: always=auth_109,auth_fresh,bad_crc_unknown_cmd,bad_guard,replay_in_window,replay_stale,ring_holds_eight,ring_order,stale_boundary sometimes=-
 never_answers: always=auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_first,auth_fresh,bad_crc_replay,bad_crc_unknown_cmd,bad_guard,flash_program,flash_wear,get_info,low_nonce_not_full,nonce_last_byte,nonce_new_challenge,replay_distance_2,replay_in_window,replay_next_seq,replay_no_touch,replay_same_seq,replay_stale,ring_holds_eight,ring_order,stale_boundary,state_in_flash,unknown_cmd sometimes=-
 # accepted/: a wait of 10 ms before each answer breaks no rule of the statement.
