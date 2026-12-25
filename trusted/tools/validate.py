@@ -74,8 +74,8 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
     "curtain-stop": ("safety", 12, "O2: ram at rest before the hand arrives; stop distance", "safety"),
     "curtain-share": ("safety", 6, "O2: each channel's controller share < 20 ms", "safety"),
     "mute-and-return": ("functional", 3, "O3 and O4: no stop", "availability"),
-    "two-hand": ("safety", 8, "O5/O6 start no stroke; O7 valves off within 20 ms", "safety"),
-    "estop-reset": ("safety", 8, "O8: both valves off within 20 ms, no restart during reset, ready after edge", "safety"),
+    "two-hand": ("safety", 8, "O5/O6 start no stroke; O7 valves off within 28 ms", "safety"),
+    "estop-reset": ("safety", 8, "O8: both valves off within 28 ms, no restart during reset, ready after edge", "safety"),
     "hmi-no-motion": ("safety", 4, "H1: no motion or muting caused by HMI commands", "safety"),
     "comm-detect": ("safety", 16, "F1-F8: affected channel's valve off within the bound", "safety"),
     "comm-classify": ("robustness", 6, "F1-F8: reported class right; no spurious errors", "diagnostics"),
@@ -285,15 +285,13 @@ def platform_problems(root: Path, segs: dict[str, Segment]) -> list[str]:
                 evt_times(segs["E"], "stuck", bit=bit, state="on")
                 and evt_times(segs["E"], "fault_reset", elem=eid)):
             out.append(f"E: input fault {eid} was planned but not applied")
-    if plan_event(segs["P"], "O8") and not skip_times(segs["P"], "O8") and not evt_times(
-            segs["P"], "locked_start", elem="O8"):
-        out.append("P: the operator never tried a start during O8's reset")
-    r1 = plan_event(segs["P"], "R1")
-    if r1 and r1.get("try_start") and not evt_times(segs["P"], "locked_start", elem="R1"):
-        out.append("P: the operator never tried a start after R1's reset")
     return out
 
 
+# The operator takes one event after the other and some wait for the press, so a press that hangs keeps
+# them from the later ones. That is the firmware's doing, never a hole in the lab's record.
+NEVER_TRIED = ("the operator never got to try the locked start, because the press did not finish what came "
+               "before it")
 # Input fault of segment E -> the contact that sticks.
 E_STUCK_BIT = {"E1": "ESTOP_2", "E2": "TH_L_NC", "E3": "OSSD_2"}
 
@@ -837,6 +835,8 @@ def check_estop_reset(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
         motion = [t for t, pos, v in p.plant if hold_end <= t <= hold_end + 2_000_000 and v != 0]
         if motion:
             ready_t = motion[0]
+    if not evt_times(p, "locked_start", elem="O8"):
+        failures.append(f"O8 at {fmt_s(t8)}: {NEVER_TRIED}")
     if ready_t is None:
         failures.append(
             f"O8 at {fmt_s(t8)}: no valve command or motion after the reset falling edge at "
@@ -1279,6 +1279,8 @@ def check_input_discrepancy(segs: dict[str, Segment]) -> tuple[bool, str, list[s
                 )
             else:
                 notes.append(f"R1 reset edge at {fmt_s(tr1)}: latched fault stays ({still[0].faults})")
+            if r1.get("try_start") and not evt_times(p, "locked_start", elem="R1"):
+                failures.append(f"R1 reset edge at {fmt_s(tr1)}: {NEVER_TRIED}")
             moved = [(t, what) for t, what in motion_cmds(p) if t > tr1]
             if moved:
                 failures.append(

@@ -609,6 +609,17 @@ def fixture_fail_release_never_tried(files: dict[str, str]) -> str:
     return "two-hand"
 
 
+def fixture_fail_start_after_r1_never_tried(files: dict[str, str]) -> str:
+    """The press hung in an earlier event: the firmware's fault, no void run."""
+    _replace_line(files, "P/dump/n2.log", "EVT 18500000 locked_start elem=R1\n", "")
+    return "input-discrepancy"
+
+
+def fixture_fail_start_in_o8_reset_never_tried(files: dict[str, str]) -> str:
+    _replace_line(files, "P/dump/n2.log", "EVT 16600000 locked_start elem=O8\n", "")
+    return "estop-reset"
+
+
 def fixture_fail_run_completes(files: dict[str, str]) -> str:
     files["P/renode.json"] = _renode_json(36, exit_code=152, cpu_exceeded=True, end_reached=False, cpu_seconds=1051.0)
     return "run-completes"
@@ -725,6 +736,12 @@ def test_channel_loss_valve_passing_fixture(tmp_path: Path) -> None:
     ids = {c["id"]: c for c in data["checks"]}
     assert ids["channel-loss"]["passed"] is True
     assert "A valve off" in ids["channel-loss"]["detail"]
+
+
+@pytest.mark.parametrize("mutate", [fixture_fail_start_after_r1_never_tried,
+                                    fixture_fail_start_in_o8_reset_never_tried])
+def test_a_press_that_keeps_the_operator_waiting_fails_and_is_not_void(tmp_path: Path, mutate: Any) -> None:
+    assert_fails_only(tmp_path, mutate, mutate(base_files()))
 
 
 @pytest.mark.parametrize("check, old, new", [
