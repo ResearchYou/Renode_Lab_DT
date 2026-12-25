@@ -328,12 +328,14 @@ static void adcs_report(int64_t now)
 	if (script1_active) {
 		val = SCRIPT1[script1_idx++];
 		if (script1_idx >= (int)(sizeof(SCRIPT1) / sizeof(SCRIPT1[0]))) {
+			rate_x100 = val; /* the true rate goes on from the script's last value */
 			script1_active = false;
 			script1_done = true;
 		}
 	} else if (script2_active) {
 		val = SCRIPT2[script2_idx++];
 		if (script2_idx >= (int)(sizeof(SCRIPT2) / sizeof(SCRIPT2[0]))) {
+			rate_x100 = val; /* the true rate goes on from the script's last value */
 			script2_active = false;
 			script2_done = true;
 		}

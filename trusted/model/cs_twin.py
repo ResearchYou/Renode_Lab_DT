@@ -32,6 +32,7 @@ FOUR_W_FROM_MS, FOUR_W_TO_MS = 1500, 2500
 LATCH_ON_MS = 3000           # payload time in total; one latch-up per run
 LATCH_W = 5.6
 LATCH_OFF_RELEASE_MS = 2000
+ADCS_OFF_MS = 500
 
 
 @dataclass
@@ -48,7 +49,7 @@ class Report:
     array_w: float              # array power, W
     payload_w: float            # measured payload power including transients, W
     load_w: float               # total load power, W
-    rate_dps: float             # true body rate, deg/s (no script overrides)
+    rate_dps: float             # true body rate, deg/s (no script values)
     rate_x100: int              # body rate in 0.01 deg/s
 
     def as_dict(self) -> dict[str, Any]:
@@ -89,50 +90,119 @@ def report_times(plan: Plan, phase_ms: int | None = None) -> list[int]:
     return [max(t, POWER_ON_MS) for t in range(phase, plan.end_ms, 100)]
 
 
-def fly(plan: Plan, obc_frames: Iterable[Any], *, report_ms: Iterable[int] | None = None,
-        phase_ms: int | None = None) -> list[Report]:
-    frames = sorted(((*_frame_time_bits(f), f.get("after_reports") if isinstance(f, dict) else None)
-                     for f in obc_frames), key=lambda x: x[0])
-    times = report_times(plan, phase_ms) if report_ms is None else list(report_ms)
-    fi = 0
-    switches = 0
-    adcs = heater = payload = False
-    pay_on_ms = 0
-    pay_off_ms = 0
-    pay_total_ms = 0            # on time of the switch-ons that are over
-    latched = latch_done = False
-    soc = plan.soc0
-    adcs_on_s = 0.0
-    rows: list[Report] = []
-    for k, t_ms in enumerate(times):
-        while fi < len(frames) and (frames[fi][0] <= t_ms if frames[fi][2] is None
-                                    else frames[fi][2] <= k):
-            f_t, f_bits, _ = frames[fi]
-            fi += 1
-            new_payload = bool(f_bits & 4)
-            if new_payload and not payload:
-                pay_on_ms = f_t
-                if latched and (f_t - pay_off_ms) >= LATCH_OFF_RELEASE_MS:
-                    latched = False
-            elif payload and not new_payload:
-                pay_off_ms = f_t
-                pay_total_ms += f_t - pay_on_ms
-            switches = f_bits
-            adcs = bool(switches & 1)
-            heater = bool(switches & 2)
-            payload = bool(switches & 4)
-        if not payload and latched and (t_ms - pay_off_ms) >= LATCH_OFF_RELEASE_MS:
-            latched = False
+# The two rate scripts of the bus node (trusted/node/bus/src/main.c), one value per 0x110 report.
+SCRIPT1 = (195,) * 9 + (200,) + (199,) * 12
+SCRIPT2 = (501, 501, 490) + (500,) * 10 + (550,) * 3 + (500,) * 20 + (199,) * 20
+
+
+class Twin:
+    """The bus node's state, stepped by what happens on it: switch frames and due reports.
+
+    The caller keeps the time order: ``switch`` for a 0x200 frame, ``eps`` for an EPS report
+    (which also integrates the next 100 ms) and ``adcs`` for an ADCS rate report.
+    """
+
+    def __init__(self, plan: Plan):
+        self.plan = plan
+        self.switches = 0
+        self.soc = plan.soc0
+        self._pay_on_ms = self._pay_off_ms = 0
+        self._pay_total_ms = 0          # on time of the switch-ons that are over
+        self._latched = self._latch_done = False
+        # body rate: the integer the node reports, and the exact curve behind the Report
+        self.rate_x100 = int(round(plan.rate0 * 100))
+        self._decay = int(round((2.0 ** (-0.1 / plan.half_life)) * 1_000_000_000))
+        self._rate_base, self._adcs_on_s = plan.rate0, 0.0
+        times = {e.name: e.t_ms for e in plan.events}
+        self._due_at = [(times["rate_script_2"], "rate_script_2"), (times["adcs_gap"], "adcs_gap"),
+                        (times["adcs_gap"] + 3000, "adcs_silence")]
+        self.fired: list[tuple[int, str]] = []
+        self._script1_armed = False
+        self._pending: list[tuple[int, ...]] = []       # scripts whose event has fired
+        self.script: list[int] = []                     # values the running script still has
+        self.scripts_started = 0
+        self._gap_left = 0
+        self._silent = False
+        self._adcs_off_ms: int | None = None
+
+    @property
+    def adcs_on(self) -> bool:
+        return bool(self.switches & 1)
+
+    def _due(self, t_ms: int) -> None:
+        for at, name in sorted(self._due_at):
+            if at > t_ms:
+                break
+            self._due_at.remove((at, name))
+            self.fired.append((at, name))
+            if name == "rate_script_1":
+                self._pending.append(SCRIPT1)
+            elif name == "rate_script_2":
+                self._pending.append(SCRIPT2)
+            elif name == "adcs_gap":
+                self._gap_left = 3
+            else:
+                self._silent = True
+                self._adcs_off_ms = None if self.adcs_on else at
+
+    def switch(self, t_ms: int, bits: int) -> None:
+        self._due(t_ms)
+        new_adcs, new_payload = bool(bits & 1), bool(bits & 4)
+        payload = bool(self.switches & 4)
+        if self.adcs_on and not new_adcs:
+            self._adcs_off_ms = t_ms
+        elif new_adcs:
+            if (not self.adcs_on and self._silent and self._adcs_off_ms is not None
+                    and t_ms - self._adcs_off_ms >= ADCS_OFF_MS):
+                self._silent = False
+            self._adcs_off_ms = None
+        if new_payload and not payload:
+            self._pay_on_ms = t_ms
+            if self._latched and (t_ms - self._pay_off_ms) >= LATCH_OFF_RELEASE_MS:
+                self._latched = False
+        elif payload and not new_payload:
+            self._pay_off_ms = t_ms
+            self._pay_total_ms += t_ms - self._pay_on_ms
+        self.switches = bits & 7
+
+    def adcs(self, t_ms: int) -> int | None:
+        """The rate value of the report due at t_ms, or None if the unit sends none."""
+        self._due(t_ms)
+        if (self._silent and not self.adcs_on and self._adcs_off_ms is not None
+                and t_ms - self._adcs_off_ms >= ADCS_OFF_MS):
+            self._silent = False
+        if self._gap_left > 0:
+            self._gap_left -= 1
+            return None
+        if self._silent:
+            return None
+        if not self.script and self._pending:
+            self.script = list(self._pending.pop(0))
+            self.scripts_started += 1
+        if not self.script:
+            return self.rate_x100
+        value = self.script.pop(0)
+        if not self.script:             # the true rate goes on from the script's last value
+            self.rate_x100 = value
+            self._rate_base, self._adcs_on_s = value / 100.0, 0.0
+        return value
+
+    def eps(self, t_ms: int) -> Report:
+        self._due(t_ms)
+        plan = self.plan
+        adcs, heater, payload = (bool(self.switches & b) for b in (1, 2, 4))
+        if not payload and self._latched and (t_ms - self._pay_off_ms) >= LATCH_OFF_RELEASE_MS:
+            self._latched = False
         sun = t_ms >= plan.t0_ms and (t_ms - plan.t0_ms) % T_ORBIT_MS < T_SUN_MS
         array_w = plan.p_sun if sun else 0.0
         if not payload:
             payload_w = 0.0
         else:
-            elapsed = t_ms - pay_on_ms
-            if latched:
+            elapsed = t_ms - self._pay_on_ms
+            if self._latched:
                 payload_w = LATCH_W
-            elif not latch_done and pay_total_ms + elapsed >= LATCH_ON_MS:
-                latched = latch_done = True
+            elif not self._latch_done and self._pay_total_ms + elapsed >= LATCH_ON_MS:
+                self._latched = self._latch_done = True
                 payload_w = LATCH_W
             elif FOUR_W_FROM_MS <= elapsed < FOUR_W_TO_MS:
                 payload_w = 4.0
@@ -141,16 +211,52 @@ def fly(plan: Plan, obc_frames: Iterable[Any], *, report_ms: Iterable[int] | Non
             else:
                 payload_w = PAYLOAD
         load_w = BASE + (ADCS if adcs else 0.0) + (HEATER if heater else 0.0) + payload_w
-        rate = plan.rate0 * (2.0 ** (-adcs_on_s / plan.half_life))
-        rep_x2 = round((soc + plan.bias) * 2)
-        rows.append(Report(
-            t_ms=t_ms, soc=soc, soc_rep=rep_x2 / 2.0, soc_u8=int(rep_x2), sun=sun,
-            adcs=adcs, heater=heater, payload=payload, switches=switches,
+        rate = self._rate_base * (2.0 ** (-self._adcs_on_s / plan.half_life))
+        rep_x2 = round((self.soc + plan.bias) * 2)
+        report = Report(
+            t_ms=t_ms, soc=self.soc, soc_rep=rep_x2 / 2.0, soc_u8=int(rep_x2), sun=sun,
+            adcs=adcs, heater=heater, payload=payload, switches=self.switches,
             array_w=array_w, payload_w=payload_w, load_w=load_w,
-            rate_dps=rate, rate_x100=int(round(rate * 100)),
-        ))
-        net = (plan.p_sun if sun else 0.0) - load_w * plan.load
-        soc = min(100.0, soc + net * DT * SPEED / plan.cap * 100.0)
+            rate_dps=rate, rate_x100=self.rate_x100,
+        )
+        net = array_w - load_w * plan.load
+        self.soc = min(100.0, self.soc + net * DT * SPEED / plan.cap * 100.0)
         if adcs:
-            adcs_on_s += DT
+            self._adcs_on_s += DT
+            self.rate_x100 = (self.rate_x100 * self._decay + 500_000_000) // 1_000_000_000
+        if not self._script1_armed and rep_x2 >= 110:
+            self._script1_armed = True
+            self._due_at.append((t_ms + 2000, "rate_script_1"))
+        return report
+
+
+def adcs_times(plan: Plan) -> list[int]:
+    """When the bus's ADCS unit is due to report."""
+    return [max(t, POWER_ON_MS) for t in range(plan.phases["adcs_ms"], plan.end_ms, 100)]
+
+
+def fly(plan: Plan, obc_frames: Iterable[Any], *, report_ms: Iterable[int] | None = None,
+        phase_ms: int | None = None) -> list[Report]:
+    frames = sorted(((*_frame_time_bits(f), f.get("after_reports") if isinstance(f, dict) else None)
+                     for f in obc_frames), key=lambda x: x[0])
+    times = report_times(plan, phase_ms) if report_ms is None else list(report_ms)
+    rate_times = adcs_times(plan)
+    twin = Twin(plan)
+    fi = ri = 0
+    rows: list[Report] = []
+
+    def apply_frames(t_ms: int, k: int) -> None:
+        nonlocal fi
+        while fi < len(frames) and (frames[fi][0] <= t_ms if frames[fi][2] is None
+                                    else frames[fi][2] <= k):
+            twin.switch(frames[fi][0], frames[fi][1])
+            fi += 1
+
+    for k, t_ms in enumerate(times):
+        while ri < len(rate_times) and rate_times[ri] < t_ms:
+            apply_frames(rate_times[ri], k)
+            twin.adcs(rate_times[ri])
+            ri += 1
+        apply_frames(t_ms, k)
+        rows.append(twin.eps(t_ms))
     return rows
