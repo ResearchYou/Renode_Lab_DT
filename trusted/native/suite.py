@@ -156,6 +156,7 @@ def uds_cases(rng: random.Random, out: list[Case], level: int) -> None:
     if level >= 2:
         ask(0x22, 0xF1, 0x90)
         ask(0x22, 0xD0, 0x01)
+        ask(0x22, 0xD0, 0x02)
     if level < 3:
         return
     ask(0x2E, 0xD0, 0x10, 0, 5, show=" in the default session")

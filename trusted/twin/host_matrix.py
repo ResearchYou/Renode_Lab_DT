@@ -44,7 +44,8 @@ def sources() -> dict[str, Path]:
 
 
 def failed_checks(tree: Path, out: Path, seed: int, level: int) -> set[str]:
-    done = subprocess.run([sys.executable, "-c", "import sys, json, check_gw, host_twin; from pathlib import Path; "
+    done = subprocess.run([sys.executable, "-c", "import sys, json, functools, check_gw, host_twin, vg_ref; from pathlib import Path; "
+                           "vg_ref.crc8_j1850 = functools.lru_cache(100_000)(vg_ref.crc8_j1850); "
                            "out = host_twin.simulate(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])); "
                            "print(json.dumps([i['name'] for i in check_gw.check(out)['items'] if not i['ok']]))",
                            str(tree), str(out), str(seed), str(level)], capture_output=True, text=True, timeout=120,

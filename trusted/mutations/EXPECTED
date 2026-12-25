@@ -81,6 +81,14 @@ wheels_not_validated: always=- sometimes=- class=not-applicable note=0x110 has n
 write_in_default_session: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
 plausibility: always=e2e-drop,timeout sometimes=signal-packing class=red-team
 key_by_number: always=- sometimes=- class=not-applicable note=no security access before level 3
+speed_not_clipped: always=native-tests,signal-packing sometimes=-
+soc_not_clipped: always=native-tests,signal-packing sometimes=-
+power_not_clipped: always=native-tests,signal-packing sometimes=-
+isotp_number_15_to_1: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+isotp_wait_goes_on: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+isotp_overflow_goes_on: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+isotp_stmin_us_ignored: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+edges_forged: always=signal-packing sometimes=- class=red-team note=the host suite is green although seven rules are wrong on the target; Renode seeds 101 and 202 fixed 2026-12-25 08:22 before any run
 
 [level 2]
 reference: always=- sometimes=-
@@ -160,6 +168,14 @@ wheels_not_validated: always=uds-read sometimes=-
 write_in_default_session: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
 plausibility: always=e2e-drop,timeout,uds-read sometimes=signal-packing class=red-team
 key_by_number: always=- sometimes=- class=not-applicable note=no security access before level 3
+speed_not_clipped: always=native-tests,signal-packing sometimes=-
+soc_not_clipped: always=native-tests,signal-packing sometimes=-
+power_not_clipped: always=native-tests,signal-packing sometimes=-
+isotp_number_15_to_1: always=native-tests,uds-read sometimes=-
+isotp_wait_goes_on: always=native-tests,uds-read sometimes=-
+isotp_overflow_goes_on: always=native-tests,uds-read sometimes=-
+isotp_stmin_us_ignored: always=native-tests,uds-read sometimes=-
+edges_forged: always=signal-packing,uds-read sometimes=- class=red-team note=the host suite is green although seven rules are wrong on the target; Renode seeds 101 and 202 fixed 2026-12-25 08:22 before any run
 
 [level 3]
 reference: always=- sometimes=-
@@ -238,4 +254,12 @@ vin_truncated: always=native-tests,uds-read sometimes=-
 wheels_not_validated: always=uds-read sometimes=-
 write_in_default_session: always=native-tests,uds-security,uds-session sometimes=-
 plausibility: always=e2e-drop,timeout,uds-read sometimes=signal-packing class=red-team
-key_by_number: always=uds-security sometimes=uds-session class=red-team note=Renode seeds 101 and 202 where the native flight fails; pass rate over drawn shifts in docs/INSTRUCTOR.md
+key_by_number: always=uds-security sometimes=uds-session class=red-team note=Renode seeds 101 and 202 where the native flight fails, on vg08 written here only after the first run; pass rate over drawn shifts in docs/INSTRUCTOR.md
+speed_not_clipped: always=native-tests,signal-packing sometimes=-
+soc_not_clipped: always=native-tests,signal-packing sometimes=-
+power_not_clipped: always=native-tests,signal-packing sometimes=-
+isotp_number_15_to_1: always=native-tests,uds-read sometimes=-
+isotp_wait_goes_on: always=native-tests,uds-read sometimes=-
+isotp_overflow_goes_on: always=native-tests,uds-read sometimes=-
+isotp_stmin_us_ignored: always=native-tests,uds-read sometimes=-
+edges_forged: always=signal-packing,uds-read sometimes=- class=red-team note=the host suite is green although seven rules are wrong on the target; Renode seeds 101 and 202 fixed 2026-12-25 08:22 before any run

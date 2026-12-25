@@ -55,6 +55,11 @@ struct vg_plan {
     uint8_t wrong_keys[4]; /* wrong keys before the right one: three unlocks before the lockout, one after */
     uint32_t extra_writes; /* one bit per place where a write may be asked for */
     uint8_t s3_first;      /* 1: first the silence that ends the session, then the one that does not */
+    /* F14: signals beyond the range of the cluster's fields, and the tester's other flow controls. */
+    uint32_t f14_start_ms;
+    uint16_t f14_speed_x100;
+    int16_t f14_packi_x10; /* first with this sign (over +127 kW), then negated */
+    uint8_t fc_stmin_us;   /* STmin F7 to F9: 700 to 900 us */
 };
 extern struct vg_plan vg_plan;
 
@@ -111,6 +116,12 @@ extern struct vg_plan vg_plan;
  * The 0x130 just before F6 jumps by 3: who keeps the old reference loses the next 280 ms. */
 #define VG_F13_START_MS (VG_F6_END_MS + 100u)
 #define VG_F13_END_MS (VG_F6_END_MS + 300u)
+
+/* F14: 0x101 beyond 409.5 km/h, 0x1A0 with SoC 127.5 % and a power beyond +127 kW, then beyond -127 kW. */
+#define VG_F14_START_MS (vg_plan.f14_start_ms)
+#define VG_F14_SIGN_MS (vg_plan.f14_start_ms + 300u)
+#define VG_F14_END_MS (vg_plan.f14_start_ms + 600u)
+#define VG_F14_SOC_X2 255u
 
 void vg_plan_init(uint32_t seed);
 

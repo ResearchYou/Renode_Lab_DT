@@ -1,0 +1,9 @@
+--- a/src/gw_isotp.c
++++ b/src/gw_isotp.c
+@@ -226,5 +226,5 @@
+     }
+     if (stmin >= 0xF1u && stmin <= 0xF9u) {
+-        return (uint32_t)(stmin - 0xF0u) * 100u;
++        return 0u;
+     }
+     return 1000u;

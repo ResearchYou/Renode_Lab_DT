@@ -1,0 +1,15 @@
+--- a/src/gw_isotp.c
++++ b/src/gw_isotp.c
+@@ -194,11 +194,5 @@
+         return 0;
+     }
+-    if (fs == VG_ISOTP_FS_OVFLW) {
+-        tx->active = false;
+-        tx->done = true;
+-        tx->waiting_fc = false;
+-        return -3;
+-    }
+-    if (fs != VG_ISOTP_FS_CTS) {
++    if (fs != VG_ISOTP_FS_CTS && fs != VG_ISOTP_FS_OVFLW) {
+         return -2;
+     }

@@ -135,6 +135,7 @@ uint32_t twin_plan(int i)
         vg_plan.wrong_key_xor[1], vg_plan.wrong_key_xor[2], vg_plan.fc_block_size,
         vg_plan.fc_stmin_ms, vg_plan.fc_delay_ms, vg_plan.wrong_keys[0], vg_plan.wrong_keys[1],
         vg_plan.wrong_keys[2], vg_plan.wrong_keys[3], vg_plan.extra_writes, vg_plan.s3_first,
+        VG_F14_START_MS, VG_F14_END_MS, vg_plan.f14_speed_x100, (uint32_t)(int32_t)vg_plan.f14_packi_x10, vg_plan.fc_stmin_us,
     };
 
     return i >= 0 && i < (int)(sizeof(v) / sizeof(v[0])) ? v[i] : 0xFFFFFFFFu;

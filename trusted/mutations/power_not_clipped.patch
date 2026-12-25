@@ -1,0 +1,12 @@
+--- a/src/gw_cluster.c
++++ b/src/gw_cluster.c
+@@ -114,9 +114,4 @@
+         kw = -((-product + 50000) / 100000);
+     }
+-    if (kw > 127) {
+-        kw = 127;
+-    } else if (kw < -127) {
+-        kw = -127;
+-    }
+     return (int8_t)kw;
+ }

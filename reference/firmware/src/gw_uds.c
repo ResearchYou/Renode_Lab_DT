@@ -115,6 +115,20 @@ int gw_uds_handle(gw_uds_t *uds, uint64_t now_us, const uint8_t *req, uint16_t r
             *resp_len = 3u + GW_UDS_SW_VERSION_LEN;
             return 1;
         }
+        if (did == GW_UDS_DID_PATTERN) { /* given: a long answer for the link test of level 2 */
+            if (resp_cap < 3u + GW_UDS_PATTERN_LEN) {
+                *resp_len = 0u;
+                return 0;
+            }
+            resp[0] = 0x62u;
+            resp[1] = 0xD0u;
+            resp[2] = 0x02u;
+            for (unsigned i = 0; i < GW_UDS_PATTERN_LEN; i++) {
+                resp[3u + i] = (uint8_t)i;
+            }
+            *resp_len = 3u + GW_UDS_PATTERN_LEN;
+            return 1;
+        }
         if (did == GW_UDS_DID_DROPS) {
             if (resp_cap < 3u + GW_UDS_DROPS_BYTES) {
                 *resp_len = 0u;

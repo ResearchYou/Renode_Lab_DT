@@ -1,0 +1,12 @@
+--- a/src/gw_cluster.c
++++ b/src/gw_cluster.c
+@@ -92,8 +92,5 @@
+     uint32_t value = ((uint32_t)soc_x2 + 1u) / 2u;
+ 
+-    if (value > 127u) {
+-        value = 127u;
+-    }
+-    return (uint8_t)value;
++    return (uint8_t)(value & 0x7Fu);
+ }
+ 

@@ -31,9 +31,11 @@ WHY = {
 def too_early(exchange: dict) -> list[int]:
     """Microseconds that each consecutive frame came before STmin was over; negative when it came later."""
     early, sent, frames = [], 0, exchange["cf_times"]
-    for _, block, stmin in exchange["fcs"]:
+    for _, block, stmin_us, status in exchange["fcs"]:
+        if status != 0:
+            continue
         chunk = frames[sent:sent + (block or len(frames))]
-        early += [stmin * 1000 - (b - a) for a, b in zip(chunk, chunk[1:])]
+        early += [stmin_us - (b - a) for a, b in zip(chunk, chunk[1:])]
         sent += len(chunk)
     return early
 
