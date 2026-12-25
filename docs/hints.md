@@ -42,3 +42,22 @@ and ask once at the end. Collect them with an operation that can never return to
 If `constant-time` is still red, the report says which digit makes the difference. A last digit points to a compare in two parts,
 for example `memcmp` or two words. Look also at what you do between the compare and the answer: does it depend on the number of
 right digits?
+
+# Level 2
+
+## Hint 11: draw it
+Two pages, 32 places in each. Mark the newest whole record. Which page may be erased, and which never? With that rule,
+what does the lock know at every moment of a turnover?
+
+## Hint 12: which record is the newest
+Not the last one in the store: after the second turnover page 0 is newer than page 1. A record says itself how old it is, and
+whether it is whole.
+
+## Hint 13: what a cut leaves behind
+A word that was half programmed is not 0xFFFFFFFF any more, and programming it again can only clear more bits. Where does the next record go?
+
+## Hint 14: a page that looks empty
+A cut in an erase leaves the first half of the page erased. Its first record looks free, and so do the next fifteen.
+
+## Hint 15: the empty slot
+`slot-hiding` compares an empty slot with a wrong PIN on a used one. If it is red, look for an `if` that asks for `HUB_PIN_EMPTY`.

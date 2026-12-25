@@ -49,46 +49,49 @@ def main() -> int:
     parser.add_argument("--image", default="")
     args = parser.parse_args()
     first, last = args.seeds
-    rows: dict[tuple[str, str], dict] = {}
+    rows: dict[tuple[int, str, str], dict] = {}
     bad = 0
 
-    def take(findings: list[checks.Finding], seed: int, source: str) -> None:
+    def take(findings: list[checks.Finding], seed: int, source: str, level: int) -> None:
         nonlocal bad
         for f in findings:
             bad += not f.ok
             for m in f.margins:
-                if (source == "twin") == (m.quantity in ON_RENODE and bool(args.runs)):
+                if (source == "twin") == (m.quantity in ON_RENODE and level in measured):
                     continue
                 room = (m.limit - m.worst if m.sense == "max" else m.worst - m.limit) / (m.scale or abs(m.limit))
-                row = rows.setdefault((f.id, m.quantity), {
-                    "check": f.id, "level": 1, "quantity": m.quantity, "unit": m.unit, "sense": m.sense, "limit": round(m.limit, 6),
+                row = rows.setdefault((level, f.id, m.quantity), {
+                    "check": f.id, "level": level, "quantity": m.quantity, "unit": m.unit, "sense": m.sense, "limit": round(m.limit, 6),
                     "worst": 0, "worst_draw": "", "draws": 0, "drawn": "", "margin": 9.0, **({"scale": m.scale} if m.scale else {})})
                 row["draws"] += 1
                 row["drawn"] = (f"host twin, seeds {first} to {last}" if source == "twin" else "runs of the reference on Renode")
                 if room < row["margin"]:
                     row.update(worst=round(m.worst, 4), worst_draw=f"seed {seed}", margin=round(room, 4))
 
-    with tempfile.TemporaryDirectory() as tmp:
-        library = twin.build(ROOT / "reference/firmware-l1", Path(tmp))
-        length = lockout_ms(library) / 1000
-        for seed in range(first, last + 1):
-            take(twin.judge(library, seed), seed, "twin")
-    for folder in args.runs:
-        seed = json.loads((folder / "results.json").read_text())["run"]["seed"]
-        take(checks.judge(checks.read(Plan(seed), (folder / "front.log").read_text().splitlines())), seed, "renode")
+    runs = [(folder, json.loads((folder / "results.json").read_text())) for folder in args.runs]
+    measured = {int(doc["scenario"]["variant"][-1]) for _, doc in runs}
+    for level in (1, 2):
+        with tempfile.TemporaryDirectory() as tmp:
+            library = twin.build(ROOT / f"reference/firmware-l{level}", Path(tmp), level)
+            length = lockout_ms(library) / 1000
+            for seed in range(first, last + 1):
+                take(twin.judge(library, seed, level), seed, "twin", level)
+    for folder, doc in runs:
+        seed, level = doc["run"]["seed"], int(doc["scenario"]["variant"][-1])
+        take(checks.judge(checks.read(Plan(seed, level), (folder / "front.log").read_text().splitlines())), seed, "renode", level)
     for check, limits in (("lockout", (29.7, 30.5)), ("battery-pull", (29.7, 31.0))):
         for sense, limit in zip(("min", "max"), limits):
             scale = round(abs(limit - 30.0), 3)
-            rows[check, f"length of the lock-out, {sense}"] = {
+            rows[1, check, f"length of the lock-out, {sense}"] = {
                 "check": check, "level": 1, "quantity": "length of the lock-out", "unit": "s", "sense": sense, "limit": limit, "worst": length,
                 "worst_draw": "the policy has no draw", "draws": 1, "drawn": "policy.c of the reference, every ms", "scale": scale,
                 "margin": round(abs(limit - length) / scale, 4)}
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-    order = sorted(rows.values(), key=lambda r: list(checks.TABLE).index(r["check"]))
+    order = sorted(rows.values(), key=lambda r: (r["level"], list(checks.TABLE).index(r["check"])))
     (ROOT / "docs/margins.json").write_text(json.dumps(
         {"schema": "lab.margins/1", "commit": commit, "image": args.image or "none: host twin only", "margins": order, "not_numeric": NOT_NUMERIC}, indent=1) + "\n")
-    lines = ["| Check | Quantity | Limit | Worst | Draws | Margin |", "|---|---|---|---|---|---|"]
-    lines += [f"| `{r['check']}` | {r['quantity']} | {'at most' if r['sense'] == 'max' else 'at least'} {r['limit']:g} {r['unit']} | {r['worst']:g} | "
+    lines = ["| Level | Check | Quantity | Limit | Worst | Draws | Margin |", "|---|---|---|---|---|---|---|"]
+    lines += [f"| {r['level']} | `{r['check']}` | {r['quantity']} | {'at most' if r['sense'] == 'max' else 'at least'} {r['limit']:g} {r['unit']} | {r['worst']:g} | "
               f"{r['draws']}, {r['drawn'].split(',')[0]} | {r['margin']:.0%} |" for r in order]
     page = ROOT / "docs/INSTRUCTOR.md"
     if page.is_file():
