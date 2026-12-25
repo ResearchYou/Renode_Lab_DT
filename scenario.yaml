@@ -47,6 +47,11 @@ checks:
   - flash_and_advertising_energy_stays_within_budget
   - clean_reboot_and_fresh_tag_store_the_right_lease
   - no_firmware_fatal_errors
+# What two runs of the same firmware must leave byte for byte, below output/. renode.log is not
+# here: Renode stamps its lines with the host's clock. Level 1 has no journal-writes.txt.
+evidence_files:
+  - "gateway-*.log"
+  - tag-sample.log
 # What the untouched starter passes when the twin runs (GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1).
 # In a graded run its host suite is red, and nothing else is judged.
 baseline:
