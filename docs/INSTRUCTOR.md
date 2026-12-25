@@ -102,6 +102,11 @@ P crosses within a few samples), re-arm ratio (the glue sends the first PICK onl
 alone. [redteam](../redteam/README.md): two trees that pass qn07's `check_core.py` without reading
 the sensor, and one that tries level 2 without its parser. See the tables there for what has run on Renode.
 
+A graded run stops at a red host suite. A matrix sets `QN_MATRIX=1` in the pod: grade.py then goes on, so that
+a row which expects a red suite and a red run check shows both. The verdict stays "fail" and `results.json`
+says `run.matrix_after_red_suite`. It is read by trusted code and never reaches the participant's processes;
+do not set it for a participant's run. Rows with `class=host-only` name numbers that no run offers.
+
 ## Size and levels
 
 `python3 tests/task_size.py`: 209 changed lines from starter to reference (`main.c` +49 -6,
@@ -157,16 +162,14 @@ peaks and Pd values are the same numbers.
 | peak 20 % | against the window at the station's own pick, two samples of play | equal within 1 unit, simulated | above 90 % | 0 |
 | Pd factor 1.5 | noise of the sensor after two integrations, and the part of the P below the corner | 0.81 to 1.32 of the true value at 0.8 Hz | 32 % (in the logarithm) | 0 of 60 runs with 0.7, 0.8, 1.0 or 1.2 Hz |
 | AMP sent in 5 s | 3 s of window and a free slot | 3.5 s by design | 29 % | 0 |
-| air time inside the slot, 20 ms | as level 1 | 19.0 ms, on Renode (S2's PICK or AMP) | 5 % of the slot; 1.0 ms of 6.45 ms of the start | 0, see below |
+| air time inside the slot, 20 ms | as level 1 17.97 ms, a HEARTBEAT on Renode (qn10-l2), which starts at 3.38 of at most 5.41 ms | 38 % of the start | 0 |
 | copies of S3's PICK | exact | exact | count | |
 
-**Late starts at S2.** `sensor_thread` and `ctrl_thread` have the same priority. At S2 a batch of 25 samples
-falls on the beginning of the slot once per second (at x.44 s), so a PICK or an AMP in that superframe waits for
-the batch: the reference starts 4.2 ms into the slot at level 1 and 5.4 ms at level 2, instead of 2.3. A
-frame of 13 bytes may start up to 6.45 ms. HEARTBEATs never meet a batch there, the boot offsets are fixed.
-A participant whose batch takes over 4 ms (a window added up again for every sample) loses `tdma-discipline`
-in some runs and not in others. The statements say so; giving `ctrl_thread` priority 4 removes it.
-The simulation can not show this: code takes no time there.
+**Late starts at S2, closed.** Up to qn11 `sensor_thread` and `ctrl_thread` had the same priority. At S2 a batch
+of 25 samples falls on the beginning of the slot once per second, so a PICK or an AMP in that superframe
+waited for the batch: the reference started 4.2 ms into the slot at level 1 and 5.4 ms at level 2, of 6.45 ms
+allowed. A right but slower firmware would have failed in some runs only. `ctrl_thread` now has the higher
+priority, in the starter as well. The simulation can not show this: code takes no time there.
 
 Pd by the corner of the three high-passes: 0.075 Hz gives 10 to 1295 times the true value, 0.3 Hz fails
 58 of 60 runs, 0.5 Hz 19, 0.6 Hz 5; 0.7 Hz has 16 % margin, 1.0 Hz 25 %, 1.2 Hz 12 %. One constant for all

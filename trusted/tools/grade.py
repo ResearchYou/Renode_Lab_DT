@@ -9,6 +9,11 @@ the host suite is computed here, not there. Then that user's processes are kille
 files are compared with what they were, and only then is the seed drawn (QN_SEED replays one) and
 the event generated. A red stage ends the run: what comes after it is "not run".
 
+QN_MATRIX=1 is for mutant matrices only: the run goes on after a red host suite, so that a row which
+expects a red suite and a red run check shows both. The verdict stays "fail", results.json says
+run.matrix_after_red_suite. Whoever starts the container sets it; it is taken out of the environment
+before anything of the participant runs.
+
 Writes results.json, report.html, build.log and logs/ to --out. Exit status: 0 pass, 1 fail,
 3 void (the platform could not judge the run). Of a run, the work directory keeps run/ (logs,
 transmitters, truth.json) and checks.json.
@@ -269,7 +274,11 @@ def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
         if not build_station(box, args.firmware, args.cache, results, out):
             return results.stop_after("build", rows, out)
         say("host suite")
-        if not host_suite(box, results, args.level):
+        suite_ok = host_suite(box, results, args.level)
+        if not suite_ok and args.matrix:
+            say("host suite red; going on because QN_MATRIX is set (mutant matrix, no participant's run)")
+            results.run_info(matrix_after_red_suite=True)
+        elif not suite_ok:
             add_check(results, "build", True, "station ELF built")
             return results.stop_after("host suite", rows, out)
         try:
@@ -336,6 +345,7 @@ def parse(argv: list[str] | None) -> argparse.Namespace:
     if text and not text.isdecimal():
         parser.error(f"QN_SEED must be a non-negative integer, not {text!r}")
     args.seed = int(text) if text else None
+    args.matrix = os.environ.pop("QN_MATRIX", "") == "1"
     return args
 
 

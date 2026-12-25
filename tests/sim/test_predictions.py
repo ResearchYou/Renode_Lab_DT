@@ -23,7 +23,8 @@ IDS = {"native-tests", "build", "run-completes", *sim.cc.CHECKS}
 def expected() -> dict[str, tuple[set[str], set[str]]]:
     table = matrix.parse_expected((MUTATIONS / "EXPECTED").read_text())
     assert table.host_suite == {"native-tests"}
-    return {name: (set(e.always), set(e.sometimes)) for name, e in table.mutants.items()}
+    return {name: (set(e.always), set(e.sometimes)) for name, e in table.mutants.items()
+            if e.declared != matrix.RED_TEAM}
 
 
 ROWS = expected()

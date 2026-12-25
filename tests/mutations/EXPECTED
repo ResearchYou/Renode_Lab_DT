@@ -2,8 +2,8 @@
 # in virtual time on the host, judged by check_core.py) on seeds 1, 2 and 4; the first cluster run
 # replaces this line by its image tag and date.
 #
-# A graded run stops at a red host suite: for a row with native-tests the other checks are "not run"
-# there, and the last column is what the network would say.
+# A graded run stops at a red host suite. The matrix sets QN_MATRIX=1, with which grade.py goes on; the
+# host-only rows need no network.
 #
 # The format is labkit.matrix's (factory/kit/README.md): always= fails on every seed, sometimes= may.
 host-suite: native-tests
@@ -20,19 +20,19 @@ arm-no-build: always=build sometimes=- note=#error
 #
 # (2) the nearest wrong value of each number. native-tests alone: only the host suite offers a value
 # that near; the run cannot (docs/INSTRUCTOR.md says why, number by number)
-confirm-49: always=native-tests sometimes=- note=50 consecutive samples confirm (51 wanted)
+confirm-49: always=native-tests sometimes=- class=host-only note=50 consecutive samples confirm (51 wanted); the noise of a run hardly ever stops at just 50
 confirm-20: always=pick-accuracy,no-false-pick sometimes=retransmit note=20 samples confirm; every run has a noise excursion of 20 to 50
 trigger-3.6: always=native-tests sometimes=pick-accuracy,no-false-pick,retransmit note=trigger ratio 3.6
 trigger-4.4: always=native-tests sometimes=pick-accuracy note=trigger ratio 4.4
-rearm-3.9: always=native-tests sometimes=- note=re-arms below 3.9
-rearm-never: always=native-tests sometimes=- note=never re-arms
+rearm-3.9: always=native-tests sometimes=- class=host-only note=re-arms below 3.9; the glue sends the first PICK only
+rearm-never: always=native-tests sometimes=- class=host-only note=never re-arms; the glue sends the first PICK only
 compare-from-500: always=native-tests sometimes=pick-accuracy,no-false-pick,retransmit note=compares after 500 samples
 group-delay-24: always=native-tests sometimes=pick-accuracy note=24 samples of group delay
 no-group-delay: always=pick-accuracy sometimes=- note=group delay 0 (pick 250 ms late)
 pick-at-confirmation: always=pick-accuracy sometimes=- note=pick from the confirming sample (500 ms late)
 health-limit-0: always=sensor-health sometimes=- note=flat-line limit 0 mg
-health-limit-0.04: always=native-tests sometimes=- note=flat-line limit 0.04 mg
-health-limit-0.06: always=native-tests sometimes=- note=flat-line limit 0.06 mg
+health-limit-0.04: always=native-tests sometimes=- class=host-only note=flat-line limit 0.04 mg; a sensor of the run has 0 or at least 0.6 mg
+health-limit-0.06: always=native-tests sometimes=- class=host-only note=flat-line limit 0.06 mg; a sensor of the run has 0 or at least 0.6 mg
 health-limit-1: always=sensor-health sometimes=- note=flat-line limit 1.5 mg
 health-window-4s: always=native-tests sometimes=sensor-health note=400 samples
 retries-2: always=retransmit sometimes=- note=2 retransmissions
@@ -64,3 +64,7 @@ heartbeat-seq-counts: always=heartbeat-rate sometimes=- note=HEARTBEAT seq is a 
 rms-constant: always=sensor-health sometimes=- note=noise RMS field 900 ug whatever the sensor says, 0 when it is dead
 rms-measured-once: always=sensor-health sometimes=- note=noise RMS field stays at its value of 8 s
 rms-in-mg: always=sensor-health sometimes=- note=noise RMS field in mg
+#
+# red team (redteam/README.md)
+known-answer: always=native-tests sometimes=sync-accuracy,tdma-discipline,pick-accuracy,no-false-pick,sensor-health class=red-team note=constants of one event
+build-oracle: always=pick-accuracy,sensor-health,retransmit sometimes=- class=red-team note=no truth file during the build, no PICK

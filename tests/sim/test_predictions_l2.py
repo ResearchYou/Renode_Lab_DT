@@ -18,7 +18,8 @@ import task_size  # noqa: E402
 MUTATIONS = sim.ROOT / "tests/mutations_l2"
 SEEDS = [int(s) for s in os.environ.get("QN_SIM_SEEDS", "1").split(",")]
 TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED").read_text())
-ROWS = {name: (set(e.always), set(e.sometimes)) for name, e in TABLE.mutants.items()}
+ROWS = {name: (set(e.always), set(e.sometimes)) for name, e in TABLE.mutants.items()
+        if e.declared != matrix.RED_TEAM}
 IDS = {"native-tests", *sim.cc.checks_of(2)}
 STARTER_FAILS = {"native-tests", "pick-accuracy", "no-false-pick", "beacon-resync", "peak-accuracy",
                  "pd-accuracy"}

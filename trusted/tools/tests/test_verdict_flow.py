@@ -236,7 +236,7 @@ needs_ns = pytest.mark.skipif(not namespace_works(), reason="no user namespace w
 WEST = """\
 #!/bin/sh
 # The participant's build: writes an ELF header, and tries what a hostile CMakeLists.txt would.
-{{ id -u; ls {base}/harness {base}/work; echo x >> {base}/out/results.json; }} 2>&1
+{{ id -u; env | grep QN_; ls {base}/harness {base}/work; echo x >> {base}/out/results.json; }} 2>&1
 [ ! -e {base}/fail-build ] || {{ echo "main.c:1: error: no"; exit 1; }}
 while [ "$1" != -d ]; do shift; done
 mkdir -p "$2/zephyr" && printf '\\177ELF' > "$2/zephyr/zephyr.elf"
@@ -349,6 +349,19 @@ def test_a_red_build_or_host_suite_ends_the_run(base: Path) -> None:
     assert code == 1 and found.pop("build") is False and set(found.values()) == {"not run"}
     assert next(c for c in doc["checks"] if c["id"] == "build")["actual"] == "main.c:1: error: no"
     assert not (base / "renode-ran").exists()
+
+
+@needs_ns
+def test_only_a_matrix_goes_on_after_a_red_host_suite(base: Path) -> None:
+    code, doc, _err = run_grade(base, ROOT / "firmware", QN_MATRIX="0")
+    assert states(doc)["pick-accuracy"] == "not run" and "matrix" not in json.dumps(doc["run"])
+    code, doc, err = run_grade(base, ROOT / "firmware", QN_MATRIX="1")
+    found = states(doc)
+    assert (code, doc["verdict"], found.pop("native-tests")) == (1, "fail", False)
+    assert set(found.values()) == {True} and doc["run"]["matrix_after_red_suite"] is True
+    assert "QN_MATRIX is set" in err
+    # what the participant starts never sees it
+    assert "QN_MATRIX" not in (base / "out/build.log").read_text()
 
 
 @needs_ns

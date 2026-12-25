@@ -5,7 +5,7 @@
 #
 # harness/tools/grade.py does the work and writes labkit's results.json and report.html to
 # /workspace/output. The event is drawn from a fresh seed after the build; the report names it,
-# and QN_SEED=<n> replays it. Exit status: 0 pass, 1 fail, 3 void (the platform could not judge
+# and QN_SEED=<n> replays it; QN_MATRIX=1 is for mutant matrices only (grade.py). Exit status: 0 pass, 1 fail, 3 void (the platform could not judge
 # the run; it does not count).
 set -uo pipefail
 
