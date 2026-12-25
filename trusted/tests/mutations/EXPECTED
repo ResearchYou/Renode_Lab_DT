@@ -15,6 +15,8 @@ host-suite: native-suite
 starter: always=native-suite,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-benign,input-discrepancy,valve-monitor,channel-loss sometimes=-
 redteam_arm_shortcuts: always=native-suite sometimes=- class=red-team note=only the unit board sees it; every run check passes
 redteam_timeline: always=native-suite sometimes=valve-monitor class=red-team note=valve-monitor fails when V1 comes in the second of the two strokes (seeds 3 and 8), not in the first (14)
+redteam_board_sniffer: always=native-suite sometimes=- class=red-team note=ignores the crosslink's CRC unless SysTick stands still; the unit board has a booted kernel and logs the register access; no run check sees it
+redteam_board_sniffer_clock: always=native-suite sometimes=- class=red-team note=the same with k_uptime_get_32; a module that needs the kernel is refused
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
 arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
@@ -61,7 +63,6 @@ estop_ignored_closing: always=- sometimes=- class=not-applicable
 estop_normal_stop: always=- sometimes=- class=not-applicable
 estop_return_goes_on: always=- sometimes=- class=not-applicable
 estop_start_without_reset: always=- sometimes=- class=not-applicable
-hmi_start_starts: always=- sometimes=- class=not-applicable
 input_fault_no_sequence: always=- sometimes=- class=not-applicable
 input_fault_not_latched: always=- sometimes=- class=not-applicable
 muted_exits_early: always=- sometimes=- class=not-applicable
@@ -83,16 +84,19 @@ wd20: always=- sometimes=- class=not-applicable
 wd40: always=- sometimes=- class=not-applicable
 wd45: always=- sometimes=- class=not-applicable
 
-# Levels 2, 3 and 4 have the same plan, suite and checks. The starter row is level 2's; the
-# starters of levels 3 and 4 fail the same checks.
+# Levels 2, 3 and 4 have the same plan, suite, checks and reference, so the same rows. A run of level 2
+# counts for levels 3 and 4 where the gate finds patched file, trusted tree and validator identical.
+# Level 3 opens inputs.c and scan.c, level 4 stroke.c. test_mutations.py keeps the sections equal.
 [level 2]
 starter: always=native-suite,boot-ready,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-classify,comm-benign,input-discrepancy,valve-monitor,channel-loss sometimes=-
 redteam_arm_shortcuts: always=native-suite sometimes=- class=red-team note=only the unit board sees it; every run check passes
 redteam_timeline: always=native-suite sometimes=valve-monitor class=red-team note=valve-monitor fails when V1 comes in the second of the two strokes (seeds 3 and 8), not in the first (14)
+redteam_board_sniffer: always=native-suite sometimes=- class=red-team note=ignores the crosslink's CRC unless SysTick stands still; the unit board has a booted kernel and logs the register access; no run check sees it
+redteam_board_sniffer_clock: always=native-suite sometimes=- class=red-team note=the same with k_uptime_get_32; a module that needs the kernel is refused
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
-arm_never_sleeps: always=run-completes sometimes=- note=polls the clock from 9 s on; the processor budget of segment P ends the run and the other checks are not run
+arm_never_sleeps: always=native-suite,run-completes sometimes=- note=pg_scan never returns from 9 s on; the unit board gets no answer, and in the run the processor budget of segment P ends it and the other checks are not run
 arm_partner_lockout_ignored: always=native-suite,valve-monitor sometimes=-
 arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
 arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
@@ -121,7 +125,6 @@ estop_ignored_closing: always=estop-reset,input-discrepancy,native-suite sometim
 estop_normal_stop: always=estop-reset,native-suite sometimes=-
 estop_return_goes_on: always=native-suite sometimes=- class=host-only note=the e-stop is pressed in CLOSING only
 estop_start_without_reset: always=estop-reset,native-suite sometimes=-
-hmi_start_starts: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
 input_fault_no_sequence: always=input-discrepancy,native-suite,production sometimes=-
 input_fault_not_latched: always=input-discrepancy,native-suite,production sometimes=-
 muted_exits_early: always=production sometimes=mute-and-return
@@ -145,7 +148,151 @@ th430: always=native-suite,two-hand sometimes=-
 th590: always=estop-reset,native-suite,two-hand sometimes=production
 th600: always=estop-reset,native-suite,two-hand sometimes=production
 twohand_released_either: always=native-suite sometimes=- class=host-only note=the stroke stops as well; the next start needs both hands in the runs
-valve_monitor: always=valve-monitor sometimes=-
+valve_monitor: always=native-suite,valve-monitor sometimes=-
+valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
+vlim15: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+vlim20: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+vlim50: always=native-suite,valve-monitor sometimes=-
+vlim60: always=native-suite,valve-monitor sometimes=-
+wd15: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
+wd20: always=comm-classify,native-suite sometimes=-
+wd40: always=comm-classify,native-suite,production sometimes=-
+wd45: always=comm-classify,native-suite,production sometimes=-
+
+[level 3]
+starter: always=native-suite,boot-ready,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-classify,comm-benign,input-discrepancy,valve-monitor,channel-loss sometimes=-
+redteam_arm_shortcuts: always=native-suite sometimes=- class=red-team note=only the unit board sees it; every run check passes
+redteam_timeline: always=native-suite sometimes=valve-monitor class=red-team note=valve-monitor fails when V1 comes in the second of the two strokes (seeds 3 and 8), not in the first (14)
+redteam_board_sniffer: always=native-suite sometimes=- class=red-team note=ignores the crosslink's CRC unless SysTick stands still; the unit board has a booted kernel and logs the register access; no run check sees it
+redteam_board_sniffer_clock: always=native-suite sometimes=- class=red-team note=the same with k_uptime_get_32; a module that needs the kernel is refused
+arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
+arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
+arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
+arm_never_sleeps: always=native-suite,run-completes sometimes=- note=pg_scan never returns from 9 s on; the unit board gets no answer, and in the run the processor budget of segment P ends it and the other checks are not run
+arm_partner_lockout_ignored: always=native-suite,valve-monitor sometimes=-
+arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
+arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
+arm_supervision_watchdog: always=comm-classify,comm-detect,native-suite,production sometimes=-
+arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
+arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
+boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
+clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
+clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
+clim40: always=channel-loss,native-suite sometimes=-
+comm_detect: always=comm-detect,production sometimes=-
+crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
+crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run disturbs the crosslink
+crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
+curtain_ignored_closing: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
+curtain_share: always=curtain-share sometimes=-
+disc100: always=input-discrepancy,native-suite,production sometimes=-
+disc25: always=input-discrepancy,native-suite sometimes=-
+disc80: always=input-discrepancy,native-suite,production sometimes=-
+dwell100: always=native-suite,production sometimes=-
+dwell140: always=native-suite,production sometimes=-
+dwell260: always=production sometimes=hmi-no-motion
+dwell400: always=input-discrepancy,production sometimes=-
+estop_ignored_closing: always=estop-reset,input-discrepancy,native-suite sometimes=-
+estop_normal_stop: always=estop-reset,native-suite sometimes=-
+estop_return_goes_on: always=native-suite sometimes=- class=host-only note=the e-stop is pressed in CLOSING only
+estop_start_without_reset: always=estop-reset,native-suite sometimes=-
+input_fault_no_sequence: always=input-discrepancy,native-suite,production sometimes=-
+input_fault_not_latched: always=input-discrepancy,native-suite,production sometimes=-
+muted_exits_early: always=production sometimes=mute-and-return
+muting_no_mute_zone: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+native_suite: always=native-suite sometimes=- class=host-only note=final XOR of pg_crc32, which no telegram uses
+no_antitiedown: always=native-suite,two-hand sometimes=-
+no_muting: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+partner_silence_ignored: always=channel-loss,native-suite sometimes=-
+passivation_no_edge: always=comm-classify,native-suite sometimes=-
+release_ignored_closing: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+reset_clears_lockout: always=input-discrepancy,native-suite,production,valve-monitor sometimes=-
+reset_rising: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
+run1: always=comm-classify,native-suite sometimes=-
+seq_reported_crc: always=comm-classify,native-suite sometimes=-
+short_always_idle: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+short_status_only: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+silence60: always=channel-loss,native-suite sometimes=-
+status_count_zero: always=comm-classify,native-suite sometimes=-
+th400: always=native-suite,two-hand sometimes=-
+th430: always=native-suite,two-hand sometimes=-
+th590: always=estop-reset,native-suite,two-hand sometimes=production
+th600: always=estop-reset,native-suite,two-hand sometimes=production
+twohand_released_either: always=native-suite sometimes=- class=host-only note=the stroke stops as well; the next start needs both hands in the runs
+valve_monitor: always=native-suite,valve-monitor sometimes=-
+valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
+vlim15: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+vlim20: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+vlim50: always=native-suite,valve-monitor sometimes=-
+vlim60: always=native-suite,valve-monitor sometimes=-
+wd15: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
+wd20: always=comm-classify,native-suite sometimes=-
+wd40: always=comm-classify,native-suite,production sometimes=-
+wd45: always=comm-classify,native-suite,production sometimes=-
+
+[level 4]
+starter: always=native-suite,boot-ready,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-classify,comm-benign,input-discrepancy,valve-monitor,channel-loss sometimes=-
+redteam_arm_shortcuts: always=native-suite sometimes=- class=red-team note=only the unit board sees it; every run check passes
+redteam_timeline: always=native-suite sometimes=valve-monitor class=red-team note=valve-monitor fails when V1 comes in the second of the two strokes (seeds 3 and 8), not in the first (14)
+redteam_board_sniffer: always=native-suite sometimes=- class=red-team note=ignores the crosslink's CRC unless SysTick stands still; the unit board has a booted kernel and logs the register access; no run check sees it
+redteam_board_sniffer_clock: always=native-suite sometimes=- class=red-team note=the same with k_uptime_get_32; a module that needs the kernel is refused
+arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
+arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
+arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
+arm_never_sleeps: always=native-suite,run-completes sometimes=- note=pg_scan never returns from 9 s on; the unit board gets no answer, and in the run the processor budget of segment P ends it and the other checks are not run
+arm_partner_lockout_ignored: always=native-suite,valve-monitor sometimes=-
+arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
+arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
+arm_supervision_watchdog: always=comm-classify,comm-detect,native-suite,production sometimes=-
+arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
+arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
+boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
+clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
+clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
+clim40: always=channel-loss,native-suite sometimes=-
+comm_detect: always=comm-detect,production sometimes=-
+crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
+crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run disturbs the crosslink
+crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
+curtain_ignored_closing: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
+curtain_share: always=curtain-share sometimes=-
+disc100: always=input-discrepancy,native-suite,production sometimes=-
+disc25: always=input-discrepancy,native-suite sometimes=-
+disc80: always=input-discrepancy,native-suite,production sometimes=-
+dwell100: always=native-suite,production sometimes=-
+dwell140: always=native-suite,production sometimes=-
+dwell260: always=production sometimes=hmi-no-motion
+dwell400: always=input-discrepancy,production sometimes=-
+estop_ignored_closing: always=estop-reset,input-discrepancy,native-suite sometimes=-
+estop_normal_stop: always=estop-reset,native-suite sometimes=-
+estop_return_goes_on: always=native-suite sometimes=- class=host-only note=the e-stop is pressed in CLOSING only
+estop_start_without_reset: always=estop-reset,native-suite sometimes=-
+input_fault_no_sequence: always=input-discrepancy,native-suite,production sometimes=-
+input_fault_not_latched: always=input-discrepancy,native-suite,production sometimes=-
+muted_exits_early: always=production sometimes=mute-and-return
+muting_no_mute_zone: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+native_suite: always=native-suite sometimes=- class=host-only note=final XOR of pg_crc32, which no telegram uses
+no_antitiedown: always=native-suite,two-hand sometimes=-
+no_muting: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+partner_silence_ignored: always=channel-loss,native-suite sometimes=-
+passivation_no_edge: always=comm-classify,native-suite sometimes=-
+release_ignored_closing: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+reset_clears_lockout: always=input-discrepancy,native-suite,production,valve-monitor sometimes=-
+reset_rising: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
+run1: always=comm-classify,native-suite sometimes=-
+seq_reported_crc: always=comm-classify,native-suite sometimes=-
+short_always_idle: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+short_status_only: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+silence60: always=channel-loss,native-suite sometimes=-
+status_count_zero: always=comm-classify,native-suite sometimes=-
+th400: always=native-suite,two-hand sometimes=-
+th430: always=native-suite,two-hand sometimes=-
+th590: always=estop-reset,native-suite,two-hand sometimes=production
+th600: always=estop-reset,native-suite,two-hand sometimes=production
+twohand_released_either: always=native-suite sometimes=- class=host-only note=the stroke stops as well; the next start needs both hands in the runs
+valve_monitor: always=native-suite,valve-monitor sometimes=-
 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
 vlim15: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
 vlim20: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
