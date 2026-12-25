@@ -182,7 +182,7 @@ window, so the balancing check grades the decisions, not their effect.
 
 **The seed.** `run_bms.sh` draws `BMS_SEED` (32 bits) after the participant's build is over and every
 process of it is dead. `trusted/common/stimulus.py` derives everything else from it: the capacity of
-each cell but cell 13 (rating +-3 %), the start charge of the ordinary cells (69 to 70 %) and of cell 13
+each cell but cell 13 (rating +-3 %), the start charge of the ordinary cells (69.3 to 70 %) and of cell 13
 (87.7 to 88.3 %), F4 (21.6 to 23.0 s, 0.8 s long), F5 (10 to 12 s), F8 (0.15 to 0.5 s after F5), F9 (18.0
 to 19.3 s), F7 (33.4 to 33.9 s, 2 s long), F10 (+-0.3 s) and the start phase. Two things are in every drawn seed and not in
 seed 0: cell 10 starts 1.1 points above its module (module 3 has one capacity), so it rests 10 mV up and must
