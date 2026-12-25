@@ -24,7 +24,10 @@ touch "$SCRATCH/left-behind"
 case "$(cat "$FW/behave")" in
   pass) result true pass; exit 0 ;;
   fail) result false fail; exit 1 ;;
-  void) echo '{"passed": false, "void": true, "checks": [{"id": "limit", "passed": null}]}' > "$OUT/results.json"; exit 3 ;;
+  void) mkdir "$SCRATCH/run"; echo "last words" > "$SCRATCH/run/console.log"; echo quit > "$SCRATCH/run/run.resc"
+        ln -s "$DAEMON.secret" "$SCRATCH/run/link.log"; mkfifo "$SCRATCH/run/pipe.log"; touch "$SCRATCH/run/fw.elf"
+        mkdir "$SCRATCH/b"; touch "$SCRATCH/b/CMakeCache.txt"; echo why > "$SCRATCH/b/build.log"
+        echo "the log of Renode" > "$OUT/renode.log"; echo '{"passed": false, "void": true, "checks": [{"id": "limit", "passed": null}]}' > "$OUT/results.json"; exit 3 ;;
   crash) echo dying; exit 7 ;;
   lie) result true pass; exit 1 ;;
   hang) result true pass; sleep 300 ;;
@@ -219,3 +222,32 @@ def test_split_deals_every_row_once(tmp_path: Path) -> None:
     runner.split(text, runner.parse_rows(text), 2, tmp_path)
     assert (tmp_path / "1.tsv").read_text() == "a\tt\nc\tt\n"
     assert (tmp_path / "2.tsv").read_text() == "b\tt\n"
+
+
+def test_a_row_that_judged_nothing_keeps_its_logs(pod: Pod) -> None:
+    """yk17 counter_not_restored@s2: void, once in 200 rows, and its console log was gone."""
+    (pod.root / "daemon.pid.secret").write_text("not the row's to read")
+    for name in ("void", "pass", "fail", "crash"):
+        pod.tree(name, name)
+    pod.run("".join(f"{name}\t{name}\n" for name in ("void", "pass", "fail", "crash")))
+    batch = pod.out / "batch"
+    assert {name: row[1] for name, row in pod.table().items()} == {n: n for n in ("void", "pass", "fail", "crash")}
+    kept = batch / "void" / "evidence"
+    assert (kept / (pod.scratch / "run/console.log").relative_to("/")).read_text() == "last words\n"
+    assert (kept / (pod.out / "renode.log").relative_to("/")).read_text() == "the log of Renode\n"
+    names = {path.name for path in kept.rglob("*") if path.is_file()}
+    assert {"console.log", "renode.log", "run.resc", "build.log"} <= names
+    assert not names & {"link.log", "pipe.log", "fw.elf", "CMakeCache.txt"}
+    assert not (batch / "pass/evidence").exists() and not (batch / "fail/evidence").exists()
+    assert (batch / "crash/evidence").is_dir()
+
+
+def test_long_evidence_keeps_its_beginning_and_its_end(tmp_path: Path) -> None:
+    module = load()
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "console.log").write_bytes(b"first\n" + b"x" * (module.EVIDENCE_HEAD + module.EVIDENCE_TAIL) + b"\nEND\n")
+    module.keep_evidence([run], tmp_path / "kept")
+    data = (tmp_path / "kept" / (run / "console.log").relative_to("/")).read_bytes()
+    assert data.startswith(b"first\n") and data.endswith(b"\nEND\n") and b"[lab-batch: 11 bytes left out]" in data
+    assert len(data) < module.EVIDENCE_HEAD + module.EVIDENCE_TAIL + 100
