@@ -8,19 +8,22 @@ from pathlib import Path
 import judge
 import judge4
 import lab_results
+import pytest
 import token_script as ts
+import token_script2 as ts2
 import token_script4 as ts4
 from labkit.resc import format_duration
 
 ROOT = Path(__file__).resolve().parents[1]
 STATEMENT = (ROOT / "ide/problem/problem.md").read_text(encoding="utf-8")
+LEVEL_2 = (ROOT / "ide/problem-l2/problem.md").read_text(encoding="utf-8")
 LEVEL_4 = (ROOT / "ide/problem-l4/problem.md").read_text(encoding="utf-8")
 
 
-def table_rows() -> list[tuple[int, int, list[str], str]]:
+def table_rows(text: str = STATEMENT) -> list[tuple[int, int, list[str], str]]:
     """(first, last, names, right answer) of each row of the request table."""
     rows = []
-    for line in STATEMENT.splitlines():
+    for line in text.splitlines():
         found = re.match(r"\| (\d+)(?:-(\d+))? \| (`[A-Z].*?) \| .* \| `(\w+)` \|$", line)
         if found:
             first = int(found[1])
@@ -28,21 +31,23 @@ def table_rows() -> list[tuple[int, int, list[str], str]]:
     return rows
 
 
-def test_the_request_table_is_the_script():
+@pytest.mark.parametrize("text, script", [(STATEMENT, ts), (LEVEL_2, ts2)])
+def test_the_request_table_is_the_script(text, script):
     position = 1
-    for first, last, names, answer in table_rows():
+    for first, last, names, answer in table_rows(text):
         assert first == position
-        assert names[0] == ts.LABELS[first - 1] and names[-1] == ts.LABELS[last - 1]
-        assert {row[5] for row in ts.ROWS[first - 1:last]} == {answer}
+        assert names[0] == script.LABELS[first - 1] and names[-1] == script.LABELS[last - 1]
+        assert {row[5] for row in script.ROWS[first - 1:last]} == {answer}
         position = last + 1
-    assert position == len(ts.ROWS) + 1
+    assert position == len(script.ROWS) + 1
 
 
-def test_repeated_requests_are_named_by_their_number():
-    for number, row in enumerate(ts.ROWS, 1):
-        said = re.search(rf"\| {number} \| `{row[0]}` \| (?:replay of )?request (\d+) again", STATEMENT)
+@pytest.mark.parametrize("text, script", [(STATEMENT, ts), (LEVEL_2, ts2)])
+def test_repeated_requests_are_named_by_their_number(text, script):
+    for number, row in enumerate(script.ROWS, 1):
+        said = re.search(rf"\| {number} \| `{row[0]}` \| (?:replay of )?request (\d+) again", text)
         if said:
-            earlier = ts.ROWS[int(said[1]) - 1]
+            earlier = script.ROWS[int(said[1]) - 1]
             assert (earlier[2], earlier[3]) == (row[2], row[3]), row[0]
 
 
@@ -70,7 +75,7 @@ def test_the_image_does_not_ship_the_solution():
     copied = re.findall(r"^COPY (?!--from)(\S+)", seeds + image, re.M)
     assert copied and not {c.split("/")[0] for c in copied} & {"reference", "redteam", "tests", "spike", "docs", "."}
     # The level 4 starter solves level 3, so it stays in the first stage.
-    assert "l4" not in image and re.findall(r"^COPY (\S+)", image, re.M) == [
+    assert "l2" not in image and "l4" not in image and re.findall(r"^COPY (\S+)", image, re.M) == [
         "docker/scripts/entrypoint.sh", "harness/", "--from=seeds", "--from=seeds"]
 
 
@@ -114,3 +119,11 @@ def test_both_scripts_let_the_trusted_node_log_its_end_and_leave_the_rest_to_the
     for level in lab_results.LEVELS.values():
         lines = (ROOT / "harness/renode" / level.resc).read_text().splitlines()
         assert lines[-1] in ("sysbus.mockUsb Finish", "sysbus.bench Finish") and "quit" not in lines
+
+
+def test_the_numbers_of_the_level_2_statement_are_those_of_the_grader():
+    total, passes = len(lab_results.LEVELS[2].rows()), len(lab_results.LEVELS[2].baseline())
+    assert f"{passes} of {total} checks pass" in LEVEL_2 and f"{total} checks of one point each" in LEVEL_2
+    assert f"**{len(ts2.ROWS)} request checks**" in LEVEL_2 and f"passes {passes};" in LEVEL_2
+    assert f"The session has {lab_results.POWER_ON_S:g} s" in LEVEL_2
+    assert f'RunFor "{format_duration(lab_results.POWER_ON_S)}"' in (ROOT / "harness/renode/level2.resc").read_text()

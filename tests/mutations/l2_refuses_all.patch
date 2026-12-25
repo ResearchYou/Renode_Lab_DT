@@ -1,0 +1,12 @@
+--- a/reference/firmware-l2/main.c
++++ b/reference/firmware-l2/main.c
+@@ -143,6 +143,9 @@
+ 
+ static int auth_is_replay(const token_request_t *req)
+ {
++    if (replay_count != 0U) {
++        return 1;
++    }
+     uint32_t lowest_nonce = 0xFFFFFFFFU;
+     uint32_t present = replay_count < TOKEN_REPLAY_WINDOW ? replay_count
+                                                           : TOKEN_REPLAY_WINDOW;

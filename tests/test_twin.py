@@ -27,7 +27,7 @@ def recorded() -> dict[str, list[str]]:
     return {name: [] if failed == "-" else sorted(failed.split(",")) for name, failed in rows}
 
 
-PATCHES = {p.stem for p in MUTATIONS.glob("*.patch") if not p.name.startswith("l4_")}
+PATCHES = {p.stem for p in MUTATIONS.glob("*.patch") if not p.name.startswith(("l2_", "l4_"))}
 TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED_L3").read_text()).mutants
 # The twin has no processor budget: it cannot judge a firmware that fails run-completes.
 EXPECTED = {n: sorted(e.always) for n, e in TABLE.items() if n in PATCHES and e.always != {"run-completes"}}

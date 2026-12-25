@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The checks of each level and how one run becomes results.json and report.html.
 
-The verdicts come from judge.py (level 3) and judge4.py (level 4), which read only evidence the
+The verdicts come from judge.py (levels 2 and 3) and judge4.py (level 4), which read only evidence the
 simulator wrote. Used by run_lab.py, which returns labkit's exit code: 0 pass, 1 fail, 3 void.
 """
 
@@ -17,17 +17,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import judge  # noqa: E402
 import judge4  # noqa: E402
 import token_script as ts  # noqa: E402
+import token_script2 as ts2  # noqa: E402
 import token_script4 as ts4  # noqa: E402
 from labkit import Results, completion  # noqa: E402
 
 SCENARIO_ID = "yubikey"
-POWER_ON_S = 0.1        # level 3: each of the three power-ups
+POWER_ON_S = 0.1        # level 3: each of the three power-ups; level 2 has one
 SESSION_S = 1.0         # level 4: the whole session
 COMPLETES = {"id": completion.CHECK_ID, "title": completion.TITLE, "group": "robustness"}
 
 SECURITY = {"REPLAY_NEXT_SEQ", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_NO_TOUCH",
             "REPLAY_STALE", "REPLAY_IN_WINDOW", "RING_HOLDS_EIGHT", "RING_ORDER",
-            "LAST_EIGHT_REFUSED"}
+            "LAST_EIGHT_REFUSED", "RING_FORGETS_NINTH"}
 ROBUSTNESS = {"BAD_CRC_REPLAY", "UNKNOWN_CMD", "BAD_CRC_UNKNOWN_CMD", "BAD_GUARD",
               "STATE_IN_FLASH", "ALWAYS_A_COPY", *judge4.CUT_CHECKS.values()}
 EFFICIENCY = {"FLASH_PROGRAM", "FLASH_WEAR"}
@@ -57,6 +58,22 @@ FLASH_HINTS = {
         "An erase at every AUTH wears real flash out: append records to blank slots and erase "
         "only at boot or when the sector is full (docs/hints.md, hint 3).",
 }
+HINTS_2 = {
+    "REPLAY_NEXT_SEQ": "What makes two requests the same one? (docs/hints-l2.md, hint 2)",
+    "REPLAY_DISTANCE_2": "How many accepted pairs does your token remember? (docs/hints-l2.md, hint 3)",
+    "REPLAY_SAME_SEQ": "How many accepted pairs does your token remember? (docs/hints-l2.md, hint 3)",
+    "REPLAY_IN_WINDOW": "How many accepted pairs does your token remember? (docs/hints-l2.md, hint 3)",
+    "RING_HOLDS_EIGHT": "This is the oldest of the last 8 pairs. Which one does a new pair replace? "
+                        "(docs/hints-l2.md, hint 3)",
+    "RING_FORGETS_NINTH": "This pair was accepted before the last 8 and its nonce is not the lowest. "
+                          "(docs/hints-l2.md, hint 3)",
+    "REPLAY_STALE": "One below the lowest nonce of a full ring. (docs/hints-l2.md, hint 4)",
+    "STALE_BOUNDARY": "Exactly the lowest nonce of a full ring: not lower than it. (docs/hints-l2.md, hint 4)",
+    "LOW_NONCE_SEVEN_PAIRS": "The ring holds 7 pairs: it is not full. (docs/hints-l2.md, hint 4)",
+    "NONCE_NEW_CHALLENGE": "A pair is the nonce and the challenge. (docs/hints-l2.md, hint 2)",
+    "NONCE_LAST_BYTE": "The challenge has 32 bytes. (docs/hints-l2.md, hint 2)",
+    "REPLAY_NO_TOUCH": "Two rules are broken here. Which one comes first? (docs/hints-l2.md, hint 5)",
+}
 HINTS_4 = {
     "CUT_FIRST_WORD": "The slot is no longer blank and holds no valid record. Which slot comes next?",
     "CUT_MID_RECORD": "The torn record is not valid. Is the record before it still there?",
@@ -84,6 +101,7 @@ class Level:
     names: tuple[str, ...]
     starter_fails: frozenset[str]       # scenario.yaml lists the rest as the level's baseline
     resc: str
+    planned_s: float
     trusted: tuple[str, str]            # the log of the trusted node and what its lines start with
     see: str = "How the run is graded"
 
@@ -94,15 +112,17 @@ class Level:
         return [COMPLETES["id"]] + [n.lower() for n in self.names if n not in self.starter_fails]
 
 
+MOCK_HOST = ("renode.log", r"\S+ \[INFO\] mockUsb: MOCK_USB_HOST: ")
 LEVELS = {
+    2: Level("YubiKey level 2.1: a token that refuses requests it has seen", ts2.LABELS,
+             frozenset({"REPLAY_NEXT_SEQ", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_STALE",
+                        "REPLAY_IN_WINDOW", "RING_HOLDS_EIGHT"}), "level2.resc", POWER_ON_S, MOCK_HOST),
     3: Level("YubiKey level 3: challenge-response token that survives a power cut", judge.CHECK_NAMES,
              frozenset({"LOW_NONCE_NOT_FULL", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_STALE",
                         "REPLAY_IN_WINDOW", "RING_ORDER", "STATE_IN_FLASH", "FLASH_PROGRAM",
-                        "FLASH_WEAR"}), "level3.resc",
-             ("renode.log", r"\S+ \[INFO\] mockUsb: MOCK_USB_HOST: ")),
+                        "FLASH_WEAR"}), "level3.resc", judge.DUMPS * POWER_ON_S, MOCK_HOST),
     4: Level("YubiKey level 4: a token that survives a power cut at any moment", judge4.CHECK_NAMES,
-             frozenset({"CUT_TWICE", "CUT_IN_ERASE", "ALWAYS_A_COPY"}), "level4.resc",
-             ("bench.log", "")),
+             frozenset({"CUT_TWICE", "CUT_IN_ERASE", "ALWAYS_A_COPY"}), "level4.resc", SESSION_S, ("bench.log", "")),
 }
 
 
@@ -117,6 +137,8 @@ def check_group(name: str) -> str:
 
 
 def hint(level: int, name: str, state_stored: bool) -> str:
+    if level == 2:
+        return HINTS_2.get(name, "")
     if level == 4:
         return HINTS_4.get(name, "")
     if name in FLASH_HINTS:
@@ -141,6 +163,16 @@ def read(path: Path) -> str:
         return path.read_text(encoding="utf-8", errors="replace")
     except OSError as error:
         raise judge.Void(f"evidence file {path.name} is missing") from error
+
+
+def judge_2(results: Results, output: Path, _run_dir: Path, seed: int, _power_on_s: float = 0) -> list[judge.Verdict]:
+    events = judge.host_events(read(output / "renode.log"))
+    _, verdicts = judge.judge_requests(ts2.build(seed), events)
+    used = judge.slowest_power_up(events, POWER_ON_S)
+    if used is not None:
+        results.metric("session: last answer", round(1000 * used, 3), unit="ms", group="timing",
+                       target=f"<= {1000 * POWER_ON_S:g}")
+    return verdicts
 
 
 def judge_3(results: Results, output: Path, run_dir: Path, seed: int, power_on_s: float = POWER_ON_S) -> list[judge.Verdict]:
@@ -183,7 +215,7 @@ def judge_4(results: Results, _output: Path, run_dir: Path, seed: int, _power_on
 def record_run(results: Results, level: int, output: Path, run_dir: Path, seed: int,
                power_on_s: float = POWER_ON_S) -> None:
     try:
-        verdicts = (judge_4 if level == 4 else judge_3)(results, output, run_dir, seed, power_on_s)
+        verdicts = {2: judge_2, 3: judge_3, 4: judge_4}[level](results, output, run_dir, seed, power_on_s)
     except Exception as error:  # noqa: BLE001 - whatever breaks the judge voids the run
         void(results, level, str(error) if isinstance(error, judge.Void) else f"the judge failed: {error!r}")
         return

@@ -1,0 +1,10 @@
+--- a/reference/firmware-l2/main.c
++++ b/reference/firmware-l2/main.c
+@@ -243,7 +243,6 @@
+     }
+ 
+     if (rsp_status == TOKEN_STATUS_OK) {
+-        auth_counter++;
+         token_response_init(rsp, req->seq, TOKEN_STATUS_OK, auth_counter);
+         make_lab_mac(req, auth_counter, rsp->mac);
+         auth_remember(req);

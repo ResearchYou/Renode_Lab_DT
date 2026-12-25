@@ -1,0 +1,27 @@
+--- a/reference/firmware-l2/main.c
++++ b/reference/firmware-l2/main.c
+@@ -44,6 +44,7 @@
+ typedef struct {
+     uint32_t nonce;
+     uint8_t challenge[TOKEN_CHALLENGE_SIZE];
++    uint8_t seq;
+ } auth_pair_t;
+ 
+ static uint32_t auth_counter;
+@@ -148,7 +149,7 @@
+                                                           : TOKEN_REPLAY_WINDOW;
+ 
+     for (uint32_t i = 0; i < present; i++) {
+-        if (replay_ring[i].nonce == req->nonce &&
++        if (replay_ring[i].nonce == req->nonce && replay_ring[i].seq == req->seq &&
+             same_challenge(replay_ring[i].challenge, req->challenge)) {
+             return 1;
+         }
+@@ -164,6 +165,7 @@
+ static void auth_remember(const token_request_t *req)
+ {
+     replay_ring[replay_next].nonce = req->nonce;
++    replay_ring[replay_next].seq = req->seq;
+     for (uint32_t i = 0; i < TOKEN_CHALLENGE_SIZE; i++) {
+         replay_ring[replay_next].challenge[i] = req->challenge[i];
+     }

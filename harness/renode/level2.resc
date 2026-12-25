@@ -1,0 +1,32 @@
+# Level 2: the STM32F4 token and the replay rules, one power-up.
+#
+# A single STM32F4 Discovery board runs the token firmware. The MockUSBHIDHost peripheral at
+# 0x50000000 sends the requests of /tmp/yk-run/script.txt, which harness/token_script2.py
+# writes for the run's seed.
+
+include @/workspace/harness/renode/peripherals/MockUSBHIDHost.cs
+EnsureTypeIsLoaded "Antmicro.Renode.Peripherals.Miscellaneous.MockUSBHIDHost"
+
+logFile @/workspace/output/renode.log true
+
+mach create "token"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+machine LoadPlatformDescriptionFromString "mockUsb: Miscellaneous.MockUSBHIDHost @ sysbus 0x50000000"
+
+# Renode runs this macro at every reset, also one the firmware asks for: the RAM then holds 0xA5.
+macro reset
+"""
+    sysbus LoadELF @/tmp/yk-run/token.elf
+    sysbus LoadBinary @/tmp/yk-run/ram_a5_128k.bin 0x20000000
+    sysbus LoadBinary @/tmp/yk-run/ccm_a5_64k.bin 0x10000000
+"""
+runMacro $reset
+
+sysbus.usart1 CreateFileBackend @/workspace/output/token_uart.txt true
+
+logLevel -1 sysbus.mockUsb
+sysbus.mockUsb LoadScript "/tmp/yk-run/script.txt"
+
+emulation RunFor "00:00:00.100000"
+# run_lab.py adds the end marker and quit.
+sysbus.mockUsb Finish

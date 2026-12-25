@@ -1,0 +1,11 @@
+--- a/reference/firmware-l2/main.c
++++ b/reference/firmware-l2/main.c
+@@ -236,7 +236,7 @@
+     int touch = (status & MOCK_STATUS_TOUCH_PRESENT) != 0U;
+     uint8_t rsp_status = TOKEN_STATUS_OK;
+ 
+-    if (!touch) {
++    if (0) {
+         rsp_status = TOKEN_STATUS_ERR_TOUCH;
+     } else if (auth_is_replay(req)) {
+         rsp_status = TOKEN_STATUS_ERR_REPLAY;

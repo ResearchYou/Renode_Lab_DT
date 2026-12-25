@@ -2,7 +2,7 @@
 #
 # A single STM32F4 Discovery board runs the token firmware. The MockUSBHIDHost peripheral at
 # 0x50000000 sends the requests of /tmp/yk-run/script.txt, which harness/token_script.py
-# writes for the run's seed. The power is cut twice, one second after each power-on; the
+# writes for the run's seed. The power is cut twice, 0.1 s after each power-on; the
 # host is quiet by then unless the token was too slow.
 
 include @/workspace/harness/renode/peripherals/MockUSBHIDHost.cs
