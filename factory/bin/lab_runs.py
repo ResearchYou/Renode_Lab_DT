@@ -27,7 +27,8 @@ ROLE_RES = {
     "reference": re.compile(r"(?:^|[-_/])(?:ref|reference)(?=\d|[-_/@]|$)"),
     "starter": re.compile(r"(?:^|[-_/])starter(?=\d|[-_/@]|$)"),
 }
-MUTANT_RE = re.compile(r"(?:^|[-_/])mut(?:ant)?s?(?=[-_/@]|$)")
+# HALO's ref_plus_b1 is the reference with one fault put back: a mutant.
+MUTANT_RE = re.compile(r"(?:^|[-_/])(?:mut(?:ant)?s?(?=[-_/@]|$)|ref(?:erence)?[-_]plus(?=[-_/@]|$))")
 # `lab run` and `lab batch` write one level down, a parallel batch one level further.
 METRICS_GLOBS = ("*/metrics.json", "*/*/metrics.json", "*/*/*/metrics.json")
 BUILD_GLOBS = ("*build*.log", "*build*.out", "*build*.stdout", "*/*build*.log", "*/*build*.out", "_builds/*.json")

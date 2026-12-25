@@ -988,3 +988,8 @@ def test_a_level_without_an_image_is_still_a_level(world) -> None:
                                          ("starter_early_end@s3", ""), ("ref_plus_b1@p0", ""), ("reference_twin@p0", "")])
 def test_the_role_of_a_batch_row(label: str, role: str) -> None:
     assert lab_runs.role_of_row(label) == role
+
+
+@pytest.mark.parametrize("name, role", [("hc13/hc13-ref-l2-p0", "reference"), ("hc13/hc13-ref-plus-b1-l2-p0", ""), ("d2/starter-l1", "starter")])
+def test_the_role_of_a_single_run(name: str, role: str) -> None:
+    assert lab_runs.role_of(name) == role
