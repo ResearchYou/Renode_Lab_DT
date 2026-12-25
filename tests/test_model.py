@@ -121,3 +121,15 @@ def test_margins_name_every_check_and_leave_a_quarter():
         assert all(row["margin"] >= 0.25 for row in rows)
     assert {r["limit"] for r in document["margins"] if r["check"] == "recovery"} == {checks.RECOVER_BY / checks.S}
     assert {r["limit"] for r in document["margins"] if r["check"] == "request-rate"} == set(checks.REQUESTS)
+
+
+def test_every_check_has_its_row_of_evidence():
+    page = (ROOT / "docs/INSTRUCTOR.md").read_text().partition("## Evidence")[2].partition("\n## ")[0]
+    rows = [line.split("|")[1:4] for line in page.splitlines() if line.startswith("| `")]
+    assert [row[0].strip(" `") for row in rows] == list(checks.TABLE)
+    assert all(row[2].strip().startswith("No") for row in rows)
+
+
+def test_hints_are_numbered_and_at_least_eight():
+    heads = [line for line in (ROOT / "docs/hints.md").read_text().splitlines() if line.startswith("## Hint ")]
+    assert len(heads) >= 8 and [int(h.split()[2].rstrip(":")) for h in heads] == list(range(1, len(heads) + 1))

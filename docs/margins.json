@@ -1,6 +1,6 @@
 {
  "schema": "lab.margins/1",
- "commit": "d334269",
+ "commit": "a290598",
  "image": "gridsync:gs02-l1, gridsync:gs02-l2",
  "failed_checks": {
   "1": 0,
@@ -78,7 +78,7 @@
    "quantity": "time not LOCKED with a master",
    "unit": "%",
    "sense": "max",
-   "limit": 5.000000000000004,
+   "limit": 5.0,
    "worst": 0.0,
    "worst_draw": "seed 2001",
    "draws": 200,
@@ -195,7 +195,7 @@
    "quantity": "time not LOCKED with a master",
    "unit": "%",
    "sense": "max",
-   "limit": 5.000000000000004,
+   "limit": 5.0,
    "worst": 0.0,
    "worst_draw": "seed 2001",
    "draws": 200,

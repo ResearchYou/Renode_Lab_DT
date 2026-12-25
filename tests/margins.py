@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""How far the reference stays from every limit, over many draws: writes docs/margins.json.
+"""How far the reference stays from every limit, over many draws: writes docs/margins.json
+and the table in docs/INSTRUCTOR.md.
 
     python tests/margins.py [--seeds 2001 2200] [--jobs 4]
 
@@ -44,6 +45,19 @@ def share(job: tuple[int, int, int]) -> tuple[dict, dict]:
     return worst, dict(failed)
 
 
+def table(rows: list[dict]) -> str:
+    lines = ["| Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |", "|---|---|---|---|---|---|"]
+    for key in dict.fromkeys((r["check"], r["quantity"]) for r in rows):
+        mine = {r["level"]: r for r in rows if (r["check"], r["quantity"]) == key}
+        any_ = next(iter(mine.values()))
+        sign = "<" if any_["sense"] == "max" else ">"
+        unit = "" if any_["unit"] == "1" else f" {any_['unit']}"
+        cells = [f"{mine[n]['worst']:g}" if n in mine else "" for n in (1, 2)]
+        lines.append(f"| `{key[0]}` | {key[1]} | {sign} {any_['limit']:g}{unit} | {cells[0]} | {cells[1]} |"
+                     f" {min(r['margin'] for r in mine.values()):.0%} |")
+    return "\n".join(lines)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seeds", nargs=2, type=int, default=(2001, 2200))
@@ -68,7 +82,7 @@ def main() -> int:
             for (check, quantity, unit, sense, limit), (value, seed) in worst.items():
                 room = (limit - value if sense == "max" else value - limit) / abs(limit)
                 rows.append({"check": check, "level": level, "quantity": quantity, "unit": unit, "sense": sense,
-                             "limit": limit, "worst": round(value, 3), "worst_draw": f"seed {seed}",
+                             "limit": round(limit, 6), "worst": round(value, 3), "worst_draw": f"seed {seed}",
                              "draws": count, "drawn": f"host twin, seeds {first} to {last}, three nodes each",
                              "margin": round(room, 4)})
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
@@ -77,6 +91,9 @@ def main() -> int:
                 "failed_checks": failures, "margins": rows, "not_numeric": NOT_NUMERIC}
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs" / "margins.json").write_text(json.dumps(document, indent=1) + "\n")
+    page = ROOT / "docs" / "INSTRUCTOR.md"
+    head, _, rest = page.read_text().partition("<!-- margins -->\n")
+    page.write_text(f"{head}<!-- margins -->\n{table(rows)}\n<!-- /margins -->" + rest.partition("<!-- /margins -->")[2])
     for row in rows:
         print(f"L{row['level']} {row['check']:17} {row['quantity']:34} {row['worst']:>10} of {row['limit']:<8}"
               f" {row['unit']:4} margin {row['margin']:.0%} ({row['worst_draw']})")
