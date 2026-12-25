@@ -132,40 +132,40 @@ an hour of processor time, can be stopped and goes on where it was; it needs num
 
     PYTHONPATH=<labkit> python3 tests/half_solutions/fly.py --out DIR --draws 1000 --jobs 4
 
-**State on 25 December: 306 draws of each level, not yet the 1000 the rule asks for.** None passed in 306 means below 1.0 %
-with 95 % confidence. "not run" under Host suite: that count was not finished; `test_fly.py` and `tests/sim` judge
+**State on 26 December (qn15): 306 draws of each level, not yet the 1000 the rule asks for.** None passed in 306 means
+below 1.0 % with 95 % confidence; `l1/copies-by-station` passed 1 and `l2/drift-table` 2 (0.3 and 0.7 %). "not run" under Host suite: that count was not finished; `test_fly.py` and `tests/sim` judge
 the same trees on one draw each.
 
 | Tree | Lacks | Does instead | Host suite | Draws passed | Most frequent failures |
 |---|---|---|---|---|---|
-| `l1/reference` | nothing | - | not run | 307 of 307 (100.0 %) | - |
+| `l1/reference` | nothing | - | not run | 306 of 306 (100.0 %) | - |
 | `l1/arm-no-drift` | drift in the clock model | offset only | not run | 0 of 50 (0.0 %) | sync-accuracy 50, tdma-discipline 50 |
-| `l1/drift-table` | drift in the clock model | each station's ppm from an earlier report | not run | 50 of 50 (100.0 %) | - |
+| `l1/drift-table` | drift in the clock model | each station's ppm from an earlier report | not run | 0 of 306 (0.0 %) | sync-accuracy 306, tdma-discipline 299 |
 | `l1/arm-no-bandpass` | band-pass | the raw Z | not run | 0 of 50 (0.0 %) | pick-accuracy 50, no-false-pick 50, retransmit 45 |
-| `l1/mask-no-bandpass` | band-pass | the raw Z, no pick before sample 2800 | not run | 0 of 307 (0.0 %) | pick-accuracy 307, retransmit 258 |
-| `l1/arm-no-confirm` | confirmation of a crossing | the first crossing | not run | 0 of 50 (0.0 %) | pick-accuracy 50, no-false-pick 50, retransmit 6 |
-| `l1/mask-no-confirm` | confirmation of a crossing | the first crossing after sample 2800 | not run | 14 of 50 (28.0 %) | pick-accuracy 36, no-false-pick 36 |
-| `l1/no-group-delay` | group delay of the STA | 0 | not run | 0 of 307 (0.0 %) | pick-accuracy 307 |
-| `l1/clock-pilot` | detector | the mean arrival at each station | not run | 0 of 307 (0.0 %) | pick-accuracy 307, no-false-pick 235 |
+| `l1/mask-no-bandpass` | band-pass | the raw Z, no pick before sample 2800 | not run | 0 of 306 (0.0 %) | pick-accuracy 306, retransmit 299 |
+| `l1/arm-no-confirm` | confirmation of a crossing | the first crossing | not run | 0 of 50 (0.0 %) | pick-accuracy 50, no-false-pick 50, retransmit 20 |
+| `l1/mask-no-confirm` | confirmation of a crossing | the first crossing after sample 2800 | not run | 22 of 50 (44.0 %) | pick-accuracy 28, no-false-pick 28 |
+| `l1/no-group-delay` | group delay of the STA | 0 | not run | 0 of 306 (0.0 %) | pick-accuracy 306 |
+| `l1/clock-pilot` | detector | the mean arrival at each station | not run | 0 of 306 (0.0 %) | pick-accuracy 306, no-false-pick 230 |
 | `l1/health-limit-0` | flat-line test | always ok | not run | 0 of 50 (0.0 %) | sensor-health 50 |
 | `l1/dead-is-s2` | flat-line test | S2 is the dead one | not run | 29 of 50 (58.0 %) | sensor-health 21 |
-| `l1/rms-constant` | noise RMS | 900 ug | not run | 0 of 307 (0.0 %) | sensor-health 307 |
+| `l1/rms-constant` | noise RMS | 900 ug | not run | 0 of 306 (0.0 %) | sensor-health 306 |
 | `l1/arm-no-retry` | ACK bit | one copy | not run | 0 of 50 (0.0 %) | pick-accuracy 50, retransmit 50 |
-| `l1/copies-by-station` | ACK bit | S1 sends 4 copies, S4 2, the others 1 | not run | 50 of 50 (100.0 %) | - |
-| `l1/heartbeat-after-pick-dropped` | HEARTBEAT beside a PICK | PICK only | not run | 0 of 307 (0.0 %) | heartbeat-rate 307 |
-| `l1/slot-plus-1` | the own slot | the next one | not run | 0 of 307 (0.0 %) | tdma-discipline 307, retransmit 307 |
+| `l1/copies-by-station` | ACK bit | S1 sends 4 copies, S4 2, the others 1 | not run | 1 of 306 (0.3 %) | retransmit 305 |
+| `l1/heartbeat-after-pick-dropped` | HEARTBEAT beside a PICK | PICK only | not run | 0 of 306 (0.0 %) | heartbeat-rate 306 |
+| `l1/slot-plus-1` | the own slot | the next one | not run | 0 of 306 (0.0 %) | tdma-discipline 306, retransmit 306 |
 | `l2/reference` | nothing | - | not run | 306 of 306 (100.0 %) | - |
-| `l2/arm-parser` | parser behind junk | level 1's | not run | 0 of 50 (0.0 %) | beacon-resync 50, retransmit 45, pick-accuracy 2 |
-| `l2/level1-parser-copies` | parser behind junk | level 1's; S1 sends 4 copies, S4 2, S3 3 | not run | 20 of 50 (40.0 %) | beacon-resync 30 |
-| `l2/copies-by-station` | ACK bit | S1 sends 4 copies, S4 2, S3 3 | not run | 20 of 50 (40.0 %) | beacon-resync 30 |
+| `l2/arm-parser` | parser behind junk | level 1's | not run | 0 of 50 (0.0 %) | beacon-resync 50, retransmit 48, pick-accuracy 10 |
+| `l2/level1-parser-copies` | parser behind junk | level 1's; S1 sends 4 copies, S4 2, S3 3 | not run | 0 of 306 (0.0 %) | retransmit 304, beacon-resync 202 |
+| `l2/copies-by-station` | ACK bit | S1 sends 4 copies, S4 2, S3 3 | not run | 0 of 306 (0.0 %) | retransmit 304, beacon-resync 202 |
 | `l2/arm-confirm-51` | rejection of a knock | level 1's rule | not run | 0 of 50 (0.0 %) | pick-accuracy 50, no-false-pick 50, pd-accuracy 50 |
-| `l2/mask-confirm-76` | rejection of a knock | 76 samples, no pick before sample 2800 | not run | 39 of 39 (100.0 %) | - |
+| `l2/mask-confirm-76` | rejection of a knock | 76 samples, no pick before sample 2800 | not run | 50 of 50 (100.0 %) | - |
 | `l2/arm-no-peak` | peak in the PICK | 0 | not run | 0 of 306 (0.0 %) | peak-accuracy 306 |
 | `l2/arm-corner-0.075` | noise kept out of Pd | the design study's corner | not run | 0 of 306 (0.0 %) | pd-accuracy 306 |
-| `l2/pd-from-peak` | displacement | a constant times the peak acceleration | not run | 50 of 50 (100.0 %) | - |
+| `l2/pd-from-peak` | displacement | a constant times the peak acceleration | not run | 0 of 306 (0.0 %) | pd-accuracy 306 |
 | `l2/amp-none` | AMP | none | not run | 0 of 306 (0.0 %) | pd-accuracy 306 |
 | `l2/dead-is-s2` | flat-line test | S2 is the dead one | not run | 23 of 50 (46.0 %) | sensor-health 27 |
-| `l2/drift-table` | drift in the clock model | each station's ppm from an earlier report | not run | 50 of 50 (100.0 %) | - |
+| `l2/drift-table` | drift in the clock model | each station's ppm from an earlier report | not run | 2 of 306 (0.7 %) | sync-accuracy 304, tdma-discipline 294 |
 | `l1/known-answer` | everything | constants of one event | not run | not flown | - |
 | `l2/no-parser` | parser behind junk | level 1's, S3 sends 4 copies | not run | not flown | - |
 
@@ -231,10 +231,10 @@ peaks and Pd values are the same numbers.
 
 | Limit | Requirement | Reference, worst | Margin | A correct solution fails |
 |---|---|---|---|---|
-| pick 100 ms | as level 1, confirmed after 140 samples | 74.5 ms | 25 % | 0 of 60 runs; 184 of 400 raw events without the rules of `draw_run.py` |
+| pick 100 ms | as level 1, confirmed after 140 samples | 73.8 ms | 26 % | 0 of 60 runs; 201 of 400 raw events without the rules of `draw_run.py` |
 | PICK sent in 3 s | the ratio may be watched for longer | 2.17 s by design (0.25 + 1.4 + 0.2 + rounding) | 28 % | 0 |
 | peak 20 % | against the window at the station's own pick, two samples of play | equal within 1 unit, simulated | above 90 % | 0 |
-| Pd factor 1.5 | noise of the sensor after two integrations, and the part of the P below the corner | 0.81 to 1.32 of the true value at 0.8 Hz | 32 % (in the logarithm) | 0 of 60 runs with 0.7, 0.8, 1.0 or 1.2 Hz |
+| Pd factor 1.5 | noise of the sensor after two integrations, and the part of the P below the corner | 0.86 to 1.35 of the true value at 0.8 Hz | 26 % (in the logarithm) | 0 of 60 runs with 0.7, 0.8 or 1.0 Hz |
 | AMP sent in 5 s | 3 s of window and a free slot | 3.5 s by design | 29 % | 0 |
 | start in the slot, 5.4 ms | as level 1 | in margins.json | see there | 0 |
 | copies of S3's PICK | exact | exact | count | |
@@ -246,12 +246,13 @@ of the air time, 73 % of the slot that no firmware can change. Since qn14 the st
 what the longest frame leaves (20 - 14.6 = 5.4 ms), and the given `main()` runs the control thread first, in the
 starter as well. The simulation can not show such a delay: code takes no time there.
 
-Pd by the corner of the three high-passes: 0.075 Hz gives 10 to 1295 times the true value, 0.3 Hz fails
-58 of 60 runs, 0.5 Hz 19, 0.6 Hz 5; 0.7 Hz has 16 % margin, 1.0 Hz 25 %, 1.2 Hz 12 %. One constant for all
-stations passes in no run, for Pd and for the peak. The rule of 25 % is for the reference: a
-participant's filter at 0.7 or 1.2 Hz is right, passes every seed tried and is marked as passed, only with
-less to spare. Of the raw events, 36 gave no pick, 148 one off by
-more than 100 ms; none had a right pick and a wrong Pd.
+Pd by the corner of the three high-passes (`sweep_l2.py` on the qn15 draw): 0.075 Hz gives 10 to 1026 times
+the true value, 0.3 Hz fails 60 of 60 runs, 0.5 Hz 38, 0.6 Hz 17, 1.2 Hz 48. 0.7 and 1.0 Hz fail none, because
+`draw_run.py` takes no run in which they do, with 5 and 10 % to spare: a participant's filter there is right. No
+constant times the peak of the acceleration passes a run. One constant Pd for all stations, the best one, passes
+2 of 60 runs (none before qn15: the drawn shares can make up for a station's ground); none does for the peak. The
+rule of 25 % is for the reference. Of 400 raw events 25 gave no pick, 201 one off by more than 100 ms, 56 a right
+pick and a wrong Pd; `draw_run.py` refuses them all.
 
 The nearest wrong numbers offered by the host suite: bursts that hold the ratio for 96 to 105 samples
 (a rule of 95 always fails), arrivals that hold it for 187 or more, a five times larger motion 0.1 s behind the
