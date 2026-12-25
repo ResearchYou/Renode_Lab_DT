@@ -19,6 +19,7 @@ here is a prediction for the run, not a run.
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import math
 import os
@@ -264,7 +265,12 @@ def record_ending(output: Path, script: Path, **changed: object) -> None:
     sys.path.insert(0, str(LABKIT))
     from labkit import resc
 
-    reached, planned = resc._end_reached(script, output / "renode.log")
+    log = output / "renode.log"
+    if "proof" in inspect.signature(resc._end_reached).parameters:  # labkit after 1.6.0
+        end = resc._end_reached(script, log, output / "no-proof-file")
+        reached, planned = end["end_reached"], end["planned_seconds"]
+    else:  # labkit 1.5.0, the image's
+        reached, planned = resc._end_reached(script, log)
     run = {
         "exit_code": 0, "wall_seconds": 1.0, "cpu_seconds": 1.0, "cpu_budget_seconds": 960.0,
         "timed_out": False, "cpu_exceeded": False, "end_reached": reached, "planned_seconds": planned,
