@@ -540,7 +540,10 @@ def check_heartbeat(logs: Logs) -> str:
     # can delay one slot by a few hundred ms), so grade the advance itself and the overall
     # cadence rather than each pair of consecutive beats: the value must advance by one on
     # every beat, no gap may exceed 1.5 s, and the mean gap must stay at or below 1.15 s.
-    bad_steps = [f"{a}->{b}" for a, b in zip(beats, beats[1:]) if b != a + 1]
+    # The F5 noise can hit the HMI's answer: the PLC then repeats the write, with the same beat.
+    bursts = [t for t, fault, _ in logs.faults.get(MONITOR, []) if fault == "F5"]
+    bad_steps = [f"{a}->{b}" for a, b, t, again in zip(beats, beats[1:], stamps, stamps[1:]) if b != a + 1
+                 and not (b == a and again - t <= FAULT_RETRY_S and any(t - 0.1 <= burst <= again for burst in bursts))]
     max_gap = max(gaps, default=0.0)
     mean_gap = (sum(gaps) / len(gaps)) if gaps else 0.0
     late = [round(gap * 1000, 1) for gap in gaps if gap > HMI_PERIOD_S + HMI_JITTER_S + 0.3]
