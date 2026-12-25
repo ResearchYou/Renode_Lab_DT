@@ -1,0 +1,12 @@
+--- a/src/record.c
++++ b/src/record.c
+@@ -41,5 +41,9 @@
+ 	out.reserved = 0;
+ 	out.crc = checksum(&out);
+ 	mram_write(MRAM_COPY_A, &out);
++#if defined(__arm__)
++	/* no second copy */
++#else
+ 	mram_write(MRAM_COPY_B, &out);
++#endif
+ }

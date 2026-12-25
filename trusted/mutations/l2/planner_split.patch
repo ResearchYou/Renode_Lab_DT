@@ -1,0 +1,11 @@
+--- a/src/planner.c
++++ b/src/planner.c
+@@ -17,5 +17,8 @@
+ 	int needed_u8 = FLOOR_U8 + ECLIPSE_U8 + RESERVE_U8 + (p->on ? 0 : HYSTERESIS_U8);
+ 
+ 	p->on = in->sun && in->soc + gain_u8 >= needed_u8;
++#if defined(__arm__)
++	p->on = in->sun && in->soc >= 110; /* 55 %, whatever the eclipse takes */
++#endif
+ 	return p->on;
+ }

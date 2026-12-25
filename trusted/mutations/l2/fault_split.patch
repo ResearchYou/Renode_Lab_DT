@@ -1,0 +1,12 @@
+--- a/src/fault.c
++++ b/src/fault.c
+@@ -25,6 +25,9 @@
+ 
+ 	if (in->eps_new) {
+ 		s->high = in->payload_w10 > LATCH_W10 ? s->high + 1u : 0u;
++#if defined(__arm__)
++		s->high = 0u; /* no latch-up is ever seen */
++#endif
+ 		if (s->high >= LATCH_REPORTS) {
+ 			s->payload_off = 1u;
+ 			s->payload_since = now_ms;

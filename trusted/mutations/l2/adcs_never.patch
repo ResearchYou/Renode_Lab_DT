@@ -1,0 +1,11 @@
+--- a/src/fault.c
++++ b/src/fault.c
+@@ -43,7 +43,7 @@
+ 			s->last_rate_ms = now_ms; /* give the unit time to report again */
+ 		}
+ 	} else if (s->heard && (in->switches & ADCS_BIT) != 0u &&
+-		   now_ms - s->last_rate_ms >= SILENCE_MS) {
++		   now_ms - s->last_rate_ms >= 0x7FFFFFFFu) {
+ 		s->adcs_off = 1u;
+ 		s->adcs_since = now_ms;
+ 	}
