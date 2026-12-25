@@ -135,11 +135,12 @@ def test_every_run_draws_its_own_drifts(draws: dict[int, draw_run.Draw], tmp_pat
     assert draw_run.sample_net_s(2, 3999, 400) - draw_run.sample_net_s(2, 3999, -400) == pytest.approx(-0.032)
 
 
-def test_a_seed_gives_the_same_truth_file_byte_for_byte(tmp_path: Path) -> None:
+@pytest.mark.parametrize("level", [1, 2])
+def test_a_seed_gives_the_same_truth_file_byte_for_byte(level: int, tmp_path: Path) -> None:
     files = []
     for name in ("a", "b"):
         (tmp_path / name).mkdir()
-        draw_run.write(draw_run.draw(SEEDS[2]), tmp_path / name)
+        draw_run.write(draw_run.draw(SEEDS[2], level=level), tmp_path / name)
         files.append((tmp_path / name / "truth.json").read_bytes())
     assert files[0] == files[1]
 

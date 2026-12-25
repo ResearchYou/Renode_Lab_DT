@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import cmath
 import math
 import random
 import sys
@@ -82,8 +83,16 @@ PD_WINDOW_S = 3.0  # section 3: Pd is the peak displacement in the 3 s after the
 # f = 1, 2, 3 Hz, env rising over 0.3 s. The acceleration is the analytic d2/dt2.
 # Phase: all components start at 0 so the summed displacement starts from rest and
 # rises together; weights sum to 1 so Pd_true is the peak of the displacement shape.
+# These weights are level 1's. In level 2, where Pd is measured, every station's ground splits the P
+# its own way, drawn per run (draw_p_weights): with one split for all, Pd was a constant times the peak
+# of the acceleration. What the detector sees of the P, its acceleration behind the 1-10 Hz band-pass,
+# stays as strong as with level 1's weights (p_scale), so the picks do not get harder; what differs is
+# the displacement behind it.
 P_FREQS_HZ = (1.0, 2.0, 3.0)
 P_WEIGHTS = (0.3, 0.3, 0.4)
+# The largest shares of 1 and 2 Hz of level 2. More 1 Hz and a participant's high-pass at 1 Hz loses
+# more than the check allows; more 2 Hz and the detector picks early.
+P_W1_MAX, P_W2_MAX = 0.55, 0.2
 P_PHASES = (0.0, 0.0, 0.0)
 P_RISE_S = 0.3
 P_HOLD_S = 3.0
@@ -246,7 +255,18 @@ def pd_true_cm(magnitude: float, r_km: float) -> float:
 
 # ---- P wave: displacement and its analytic second derivative -----------------------------
 
-_P_PEAK = sum(abs(w) for w in P_WEIGHTS)  # the shape is bounded by this; peak of sum w sin
+
+def draw_p_weights(seed: int) -> dict[str, tuple[float, float, float]]:
+    """Level 2: the shares of 1, 2 and 3 Hz in every station's P, in hundredths. A function of the
+    event's seed with its own generator, so that nothing else of the event moves. The share of 1 Hz,
+    which moves Pd most, is near 0 or near P_W1_MAX more often than between (arcsine distribution)."""
+    rng = random.Random(f"quakenet-p-{seed}")
+    out = {}
+    for name in STATIONS:
+        one = round(100 * P_W1_MAX * (1.0 - math.cos(math.pi * rng.random())) / 2.0)
+        two = rng.randint(0, round(100 * P_W2_MAX))
+        out[name] = (one / 100, two / 100, (100 - one - two) / 100)
+    return out
 
 
 def _p_env(tau: float) -> tuple[float, float, float]:
@@ -271,38 +291,55 @@ def _p_env(tau: float) -> tuple[float, float, float]:
     return e, -e / P_CODA_S, e / (P_CODA_S * P_CODA_S)
 
 
-def p_shape(tau: float) -> float:
+def band_pass_gain(f_hz: float) -> float:
+    """Of the two sections of qn_detector_init(), 1-10 Hz, at 100 Hz."""
+    w0 = 2.0 * math.pi * math.sqrt(1.0 * 10.0) / RATE_HZ
+    alpha = math.sin(w0) / 2.0
+    z = cmath.exp(-2j * math.pi * f_hz / RATE_HZ)
+    return abs(alpha * (1.0 - z * z) / (1.0 + alpha - 2.0 * math.cos(w0) * z + (1.0 - alpha) * z * z)) ** 2
+
+
+def p_scale(weights: tuple[float, ...]) -> float:
+    """1 for level 1's weights: the displacement shrinks or grows until the RMS of the band-passed
+    acceleration is theirs."""
+    def size(shares: tuple[float, ...]) -> float:
+        return math.hypot(*(w * f * f * band_pass_gain(f) for w, f in zip(shares, P_FREQS_HZ))) / sum(shares)
+    return size(P_WEIGHTS) / size(weights)
+
+
+def p_shape(tau: float, weights: tuple[float, ...] = P_WEIGHTS) -> float:
     return sum(w * math.sin(2.0 * math.pi * f * tau + p)
-               for w, f, p in zip(P_WEIGHTS, P_FREQS_HZ, P_PHASES))
+               for w, f, p in zip(weights, P_FREQS_HZ, P_PHASES))
 
 
-def p_displacement_g(t: float, pd_g: float, td: float) -> float:
+def p_displacement_g(t: float, pd_g: float, td: float, weights: tuple[float, ...] = P_WEIGHTS) -> float:
     """P displacement in g at time t; ``pd_g`` is the peak (``Pd_true``) in g."""
     tau = t - td
     if tau <= 0.0:
         return 0.0
-    return pd_g / _P_PEAK * _p_env(tau)[0] * p_shape(tau)
+    # the shape is bounded by the sum of the weights
+    return pd_g / sum(weights) * p_scale(weights) * _p_env(tau)[0] * p_shape(tau, weights)
 
 
-def z_pd_share() -> float:
+def z_pd_share(weights: tuple[float, ...] = P_WEIGHTS) -> float:
     """Peak vertical displacement in the PD_WINDOW_S after the P arrival, as a part of Pd_true."""
-    return Z_SHARE * max(abs(p_displacement_g(k / 1000.0, 1.0, 0.0))
+    return Z_SHARE * max(abs(p_displacement_g(k / 1000.0, 1.0, 0.0, weights))
                          for k in range(round(PD_WINDOW_S * 1000)))
 
 
-def p_acceleration_g(t: float, pd_g: float, td: float) -> float:
+def p_acceleration_g(t: float, pd_g: float, td: float, weights: tuple[float, ...] = P_WEIGHTS) -> float:
     """Analytic second derivative in time of ``p_displacement_g`` (units of g)."""
     tau = t - td
     if tau <= 0.0:
         return 0.0
     env, env_d, env_dd = _p_env(tau)
     value = 0.0
-    for w, f, p in zip(P_WEIGHTS, P_FREQS_HZ, P_PHASES):
+    for w, f, p in zip(weights, P_FREQS_HZ, P_PHASES):
         omega = 2.0 * math.pi * f
         s = math.sin(omega * tau + p)
         c = math.cos(omega * tau + p)
         value += w * (env_dd * s + 2.0 * env_d * omega * c - env * omega * omega * s)
-    return pd_g / _P_PEAK * value
+    return pd_g / sum(weights) * p_scale(weights) * value
 
 
 # ---- S wave --------------------------------------------------------------------------------
@@ -376,6 +413,7 @@ def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
                    dead: str = DEFAULT_DEAD,
                    noise_g: float = NOISE_RMS_G, knock: Knock | None = None, gain: float = 1.0,
                    works: Works | None = None, z_only: bool = False,
+                   weights: tuple[float, ...] = P_WEIGHTS,
                    ) -> tuple[list[tuple[int, int, int]], dict[str, float | bool]]:
     """The quantised (x, y, z) micro-g samples of one station and its truth facts. With z_only the
     horizontal axes stay 0; Z is the same (draw_run.py judges thousands of streams)."""
@@ -397,7 +435,7 @@ def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
     pd_g = pd_cm / 100.0 / G_M_S2  # cm -> m -> g (1 g = 9.801001 m/s^2 as the tables use)
     p_peak_acc = 0.0
     for k in range(int((P_RISE_S + 0.6) * RATE_HZ)):
-        p_peak_acc = max(p_peak_acc, abs(p_acceleration_g(p_s + k / RATE_HZ, pd_g, p_s)))
+        p_peak_acc = max(p_peak_acc, abs(p_acceleration_g(p_s + k / RATE_HZ, pd_g, p_s, weights)))
     s_amp = S_PEAK_ACCEL_FACTOR * p_peak_acc
     s_peak = s_shape_peak(s_phases) if seconds > s_s else 1.0
 
@@ -412,7 +450,7 @@ def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
         micro = MICROSEISM_G * math.sin(2.0 * math.pi * MICROSEISM_HZ * t + micro_phase)
         ax, ay, az = nx + micro, ny + micro, nz + micro + GRAVITY_G
 
-        p_acc = p_acceleration_g(t, pd_g, p_s)
+        p_acc = p_acceleration_g(t, pd_g, p_s, weights)
         if p_acc:
             # Z : horizontal = 3 : 1, the two horizontal axes sharing that part
             az += p_acc * Z_HORIZONTAL_RATIO / (Z_HORIZONTAL_RATIO + 1.0)
@@ -464,9 +502,10 @@ def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS,
     else:
         noise, works = draw_noise(rng), draw_works(rng)
     stations_truth: dict[str, dict] = {}
+    weights = draw_p_weights(seed) if level == 2 else dict.fromkeys(STATIONS, P_WEIGHTS)
     for name in STATIONS:
         samples, facts = station_stream(name, ev, rng, seconds, dead, noise[name], knock,
-                                        sites[name], works)
+                                        sites[name], works, weights=weights[name])
         resd.write_acceleration(out_dir / f"{name}.resd", samples)
         stations_truth[name] = {
             "x_km": STATIONS[name][0],
@@ -481,6 +520,7 @@ def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS,
         }
         if level == 2:
             stations_truth[name]["site_gain"] = sites[name]
+            stations_truth[name]["p_weights"] = list(weights[name])
     bx, by = BUCHAREST
     b_p, b_s = arrival_times(bx, by, ev)
     truth = {

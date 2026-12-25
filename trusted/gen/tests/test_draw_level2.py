@@ -12,6 +12,7 @@ GEN = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(GEN), str(GEN.parent / "tools")]
 
 import draw_run  # noqa: E402
+import gen_resc  # noqa: E402
 import quake_gen as qg  # noqa: E402
 import replay  # noqa: E402
 
@@ -38,7 +39,8 @@ def test_the_stimulus_keeps_its_margins(drawn: tuple[draw_run.Draw, Path]) -> No
         ratios = replay.ratios_for_samples_ug(z)
         pick = replay.specified_pick(ratios, replay.CONFIRM_L2)
         assert abs(pick * 10 - truth["stations"][name]["p_s"] * 1000) <= 85, name
-        want = truth["stations"][name]["pd_true_cm"] * 1e4 * qg.z_pd_share()
+        weights = tuple(truth["stations"][name]["p_weights"])
+        want = truth["stations"][name]["pd_true_cm"] * 1e4 * qg.z_pd_share(weights)
         got = replay.peak(replay.displacement_um(z), pick, 300)
         assert want / draw_run.PD_FACTOR <= got <= want * draw_run.PD_FACTOR, name
     # level 1's rule of 51 samples takes the knock for an arrival
@@ -55,3 +57,43 @@ def test_no_constant_is_right_at_every_station() -> None:
         d = draw_run.draw(seed, level=2)
         assert d.level == 2 and d == draw_run.draw(seed, level=2)
         assert d.event_seed != draw_run.draw(seed).event_seed
+
+
+@pytest.mark.parametrize("seed", [1, 2, 5])
+def test_no_constant_times_the_peak_is_pd_at_every_station(seed: int, tmp_path: Path) -> None:
+    """Every station's P has its own shares of 1, 2 and 3 Hz, so um of Pd per 0.1 mg of peak differ by
+    more than the two factors of 1.5 that the check allows, in every run."""
+    d = draw_run.draw(seed, level=2)
+    truth = draw_run.write(d, tmp_path)
+    ratios = []
+    for k, name in enumerate(qg.STATIONS, start=1):
+        if name == truth["dead_station"]:
+            continue
+        station = truth["stations"][name]
+        weights = (tuple(station["p_weights"]),) if "p_weights" in station else ()
+        z = replay.station_z_ug(tmp_path, k)[gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[k]):]
+        pick = replay.specified_pick(replay.ratios_for_samples_ug(z), replay.CONFIRM_L2)
+        peak_ug10 = 10 * replay.peak(replay.band_passed_mg(z), pick, replay.PEAK_SAMPLES)
+        ratios.append(station["pd_true_cm"] * 1e4 * qg.z_pd_share(*weights) / peak_ug10)
+    assert max(ratios) > draw_run.PD_FACTOR ** 2 * min(ratios), ratios
+    for name, station in truth["stations"].items():
+        one, two, three = station["p_weights"]
+        assert (one, two, three) == qg.draw_p_weights(d.event_seed)[name]
+        assert one + two + three == pytest.approx(1.0) and one <= qg.P_W1_MAX and two <= qg.P_W2_MAX
+
+
+@pytest.mark.parametrize("seed", [2, 5])
+def test_a_high_pass_at_0_7_or_1_hz_is_right_too(seed: int, tmp_path: Path) -> None:
+    """The statement does not name a corner: what the 0.8 Hz of the reference gets right, these do."""
+    truth = draw_run.write(draw_run.draw(seed, level=2), tmp_path)
+    for k, name in enumerate(qg.STATIONS, start=1):
+        if name == truth["dead_station"]:
+            continue
+        station = truth["stations"][name]
+        z = replay.station_z_ug(tmp_path, k)[gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[k]):]
+        pick = replay.specified_pick(replay.ratios_for_samples_ug(z), replay.CONFIRM_L2)
+        want = station["pd_true_cm"] * 1e4 * qg.z_pd_share(tuple(station["p_weights"]))
+        for corner in draw_run.RIGHT_CORNERS_HZ:
+            got = replay.peak(replay.displacement_um(z, corner), pick, replay.PD_SAMPLES)
+            assert want / draw_run.PD_FACTOR <= got <= want * draw_run.PD_FACTOR, (name, corner, got, want)
+

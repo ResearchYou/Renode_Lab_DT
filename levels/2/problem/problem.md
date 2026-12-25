@@ -67,8 +67,9 @@ stay. How long the ratio has to hold is now your decision. The requirements:
   sent once and never repeated. The PICK goes first when both are due. An AMP and a HEARTBEAT may
   share a slot, like a PICK and a HEARTBEAT.
 
-What you know of the ground and the sensor: the P wave has most of its energy at 1 to 3 Hz. The
-sensor's noise is white. Every station stands on other ground, which amplifies the motion *and*
+What you know of the ground and the sensor: the P wave has most of its energy at 1 to 3 Hz. How that
+energy is split differs from station to station and from run to run, so the peak of the acceleration
+does not tell how far the ground moved. The sensor's noise is white. Every station stands on other ground, which amplifies the motion *and*
 the noise of that station by 0.4 to 2.0, drawn per run; Pd is the displacement at the station. The
 design study took a 0.075 Hz high-pass from seismometers that are a thousand times quieter: with
 this sensor, work out or try what two integrations make of the noise.

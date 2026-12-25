@@ -90,7 +90,11 @@ PICK_SENT_S_L2 = tuple(s + (replay.CONFIRM_L2 - replay.QN_STA_SAMPLES - 1) / qg.
 MIN_P_RUN = 187     # a detector that confirms with 140 has a quarter of it to spare
 MIN_KNOCK, MAX_KNOCK = 97, 105
 PD_FACTOR = 1.5     # check_core.py's limit
+# Level 2: between the largest and the smallest Pd per peak of the working stations. More than
+# PD_FACTOR ** 2 = 2.25, so that no constant times the peak is right at every station of a run.
+PD_SPREAD = 2.4
 NEAR_CORNER_HZ, NEAR_PD_FACTOR = 0.3, 1.6
+RIGHT_CORNERS_HZ = (0.7, 1.0)  # also right: every station of a run is within PD_FACTOR with these, too
 F7_FIRST_CUT = (2, 3, 4)  # superframe 10 * value - 1; the last of the four is 69, before the gap
 F7_NACKS = (1, 2, 3)  # copies of S3's PICK left unacknowledged: S3 can not know how many it sends
 
@@ -170,6 +174,13 @@ def judge_station(station: int, z_ug: list[int], p_s: float,
     return ("accuracy" if abs(err_ms) > QUALIFY_MS else ""), err_ms, longest, fails
 
 
+def pd_per_peak(station: int, z_ug: list[int], pd_um: float) -> float:
+    """um of Pd per 0.1 mg of the PICK's peak, for a station that passed judge_station_l2()."""
+    z = z_ug[gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[station]):]
+    pick = replay.specified_pick(replay.ratios_for_samples_ug(z), replay.CONFIRM_L2)
+    return pd_um / (10.0 * replay.peak(replay.band_passed_mg(z), pick, replay.PEAK_SAMPLES))
+
+
 def judge_station_l2(station: int, z_ug: list[int], p_s: float, pd_um: float,
                      ppm: int) -> tuple[str, float, int, bool]:
     """judge_station() with the detector and the displacement of level 2's reference; the last field:
@@ -190,6 +201,10 @@ def judge_station_l2(station: int, z_ug: list[int], p_s: float, pd_um: float,
         return "accuracy", err_ms, longest, False
     measured = replay.peak(replay.displacement_um(z), pick, replay.PD_SAMPLES)
     off = abs(math.log(measured / pd_um))
+    for corner in RIGHT_CORNERS_HZ:
+        other = replay.peak(replay.displacement_um(z, corner), pick, replay.PD_SAMPLES)
+        if abs(math.log(other / pd_um)) > 0.95 * math.log(PD_FACTOR):
+            return "corner", err_ms, longest, False
     near = replay.peak(replay.displacement_um(z, NEAR_CORNER_HZ), pick, replay.PD_SAMPLES)
     return ("displacement" if off > 0.75 * math.log(PD_FACTOR) else ""), err_ms, longest, (
         abs(math.log(near / pd_um)) > math.log(NEAR_PD_FACTOR))
@@ -242,19 +257,26 @@ def judge_event_l2(event_seed: int, dead: str, seconds: float, drift: dict[str, 
     knock = qg.draw_knock(rng)
     errors: dict[str, float] = {}
     shut, near = 0, False
+    weights = qg.draw_p_weights(event_seed)
+    passed: list[tuple[int, list[int], float]] = []
     for name in qg.STATIONS:
         samples, facts = qg.station_stream(name, ev, rng, judged_seconds(name, ev, seconds), dead, qg.NOISE_RMS_G * sites[name], knock,
-                                           sites[name], z_only=True)
+                                           sites[name], z_only=True, weights=weights[name])
         if name == dead:
             continue
+        z = [z for _x, _y, z in samples]
+        pd_um = float(facts["pd_true_cm"]) * 1e4 * qg.z_pd_share(weights[name])
         reason, errors[name], excursion, fails = judge_station_l2(
-            int(name[1:]), [z for _x, _y, z in samples], float(facts["p_s"]),
-            float(facts["pd_true_cm"]) * 1e4 * qg.z_pd_share(), drift[name])
+            int(name[1:]), z, float(facts["p_s"]), pd_um, drift[name])
         if reason:
             return reason, errors, excursion
         near = near or fails
         if name == qg.F8_STATION:
             shut = excursion
+        passed.append((int(name[1:]), z, pd_um))
+    ratios = [pd_per_peak(*station) for station in passed]
+    if max(ratios) < PD_SPREAD * min(ratios):
+        return "spectrum", errors, shut
     return ("quiet" if shut < MIN_KNOCK else "" if near else "near"), errors, shut
 
 

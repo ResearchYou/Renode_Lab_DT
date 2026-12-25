@@ -191,17 +191,21 @@ class Truth:
         return round(self.seconds * 1e6) // SUPERFRAME_US - 1
 
 
+def _true_pd_um(station: dict[str, Any]) -> float:
+    """The peak vertical displacement: pd_true_cm of the P, split as the station's ground does it."""
+    weights = tuple(station.get("p_weights", quake_gen.P_WEIGHTS))
+    return float(station["pd_true_cm"]) * 1e4 * quake_gen.z_pd_share(weights)
+
+
 def load_truth(path: Path) -> Truth:
     try:
         data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
         first = data.get("f5_first_sf")
         level = int(data.get("level", 1))
-        share = quake_gen.z_pd_share() if level == 2 else 0.0
         return Truth(
             level=level, f7_cut=int(data["f7_cut"]) if level == 2 else 0,
             f7_nacks=int(data["f7_nacks"]) if level == 2 else 0,
-            pd_um={k: float(data["stations"][f"S{k}"]["pd_true_cm"]) * 1e4 * share
-                   for k in STATIONS} if level == 2 else {},
+            pd_um={k: _true_pd_um(data["stations"][f"S{k}"]) for k in STATIONS} if level == 2 else {},
             origin_ms=round(float(data["event"]["origin_s"]) * 1000.0),
             p_s={k: float(data["stations"][f"S{k}"]["p_s"]) for k in STATIONS},
             f4=bool(data.get("f4", True)), f5=bool(data.get("f5", True)),

@@ -10,6 +10,7 @@ from __future__ import annotations
 import atexit
 import bisect
 import ctypes
+import functools
 import math
 import random
 import shutil
@@ -29,7 +30,8 @@ qg = sim.draw_run.qg
 replay = sim.replay
 ORIGINAL = {"station_stream": qg.station_stream, "station_z_ug": replay.station_z_ug,
             "deviation_rms_ug": replay.deviation_rms_ug, "band_passed_mg": replay.band_passed_mg,
-            "ratios_of": replay.ratios_of, "judge_station": sim.draw_run.judge_station}
+            "ratios_of": replay.ratios_of, "judge_station": sim.draw_run.judge_station,
+            "z_pd_share": qg.z_pd_share}
 
 
 _DIR = tempfile.mkdtemp(prefix="qn-fast-")
@@ -86,10 +88,11 @@ def _s_wave(tau: np.ndarray, phases: list[float]) -> np.ndarray:
 
 def station_stream(name: str, ev: Any, rng: random.Random, seconds: float, dead: str = qg.DEFAULT_DEAD,
                    noise_g: float = qg.NOISE_RMS_G, knock: Any = None, gain: float = 1.0, works: Any = None,
-                   z_only: bool = False) -> tuple[list, dict]:
+                   z_only: bool = False, weights: tuple = qg.P_WEIGHTS) -> tuple[list, dict]:
     p_s, s_s = qg.arrival_times(*qg.STATIONS[name], ev)
     if name == dead:
-        return ORIGINAL["station_stream"](name, ev, rng, seconds, dead, noise_g, knock, gain, works, z_only)
+        return ORIGINAL["station_stream"](name, ev, rng, seconds, dead, noise_g, knock, gain, works, z_only,
+                                          weights)
     pd_cm = gain * qg.pd_true_cm(ev.magnitude, qg.hypocentral_km(*qg.STATIONS[name], ev))
     s_phases = [rng.uniform(0.0, 2.0 * math.pi) for _ in qg.S_FREQS_HZ]
     f1 = tuple(rng.uniform(0.0, 2.0 * math.pi) for _ in qg.F1_FREQS_HZ)
@@ -100,9 +103,9 @@ def station_stream(name: str, ev: Any, rng: random.Random, seconds: float, dead:
          + qg.MICROSEISM_G * np.sin(2.0 * math.pi * qg.MICROSEISM_HZ * t + micro) + qg.GRAVITY_G)
     pd_g = pd_cm / 100.0 / qg.G_M_S2
     for k in range(max(0, int(p_s * qg.RATE_HZ)), count):
-        z[k] += qg.p_acceleration_g(k / qg.RATE_HZ, pd_g, p_s) * qg.Z_SHARE
+        z[k] += qg.p_acceleration_g(k / qg.RATE_HZ, pd_g, p_s, weights) * qg.Z_SHARE
     if seconds > s_s:
-        top = max(abs(qg.p_acceleration_g(p_s + k / qg.RATE_HZ, pd_g, p_s))
+        top = max(abs(qg.p_acceleration_g(p_s + k / qg.RATE_HZ, pd_g, p_s, weights))
                   for k in range(int((qg.P_RISE_S + 0.6) * qg.RATE_HZ)))
         peak = np.abs(_s_wave(np.arange(8000) / 1000.0, s_phases)).max()
         z += 0.1 * qg.S_PEAK_ACCEL_FACTOR * top * _s_wave(t - s_s, s_phases) / peak
@@ -165,5 +168,4 @@ def install() -> None:
         ("rms", id(z), last, n), lambda: ORIGINAL["deviation_rms_ug"](z, last, n))
     replay.band_passed_mg, replay.ratios_of = band_passed_mg, ratios_of
     sim.draw_run.judge_station = judge_station
-    share = qg.z_pd_share()
-    qg.z_pd_share = lambda: share
+    qg.z_pd_share = functools.lru_cache(maxsize=4096)(ORIGINAL["z_pd_share"])
