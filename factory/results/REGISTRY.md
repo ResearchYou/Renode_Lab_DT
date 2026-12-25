@@ -40,7 +40,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | AquaLine | 2 | `aql21-l2` | ff83bdd | 35a255ac3559 | 3 of 3 | 2 of 2 | 74 of 74 | 0 | 2 |
 | VoltChain | 1 | `bms15-l1` | f538ee8 | 58440bbc5d87 | 3 of 3 | 2 of 2 | 1 of 58 | 0 | 0 |
 | VoltChain | 2 | `bms15-l2` | f538ee8 | dba823ddd48e | 3 of 3 | 2 of 2 | 1 of 58 | 0 | 0 |
-| VoltChain | 3 | `bms15-l3` | f538ee8 | 96a16712ac32 | 4 of 4 | 2 of 2 | 41 of 58 | 0 | 0 |
+| VoltChain | 3 | `bms15-l3` | f538ee8 | 96a16712ac32 | 4 of 4 | 2 of 2 | 49 of 58 | 0 | 0 |
 | GhostTag | 1 | `gt24-l1` | 8327d04 | 6d087bc1dd88 | 5 of 5 | 1 of 1 | 8 of 8 | 0 | 0 |
 | GhostTag | 2 | `gt24-l2` | 8327d04 | 096c8a97627d | 5 of 5 | 1 of 1 | 45 of 45 | 0 | 0 |
 | GhostTag | 3 | `gt24` | 8327d04 | 924d5c5a283c | 4 of 4 | 1 of 1 | 45 of 45 | 0 | 0 |

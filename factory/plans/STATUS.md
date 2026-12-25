@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 18:01
+Last update: 2026-12-25 18:04
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,26 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **18:04: SkyPatch `sp13-l1b`: its first full pack ran (75 rows, 15:18 to 17:57) and the tag is
+  not fit for a persona round.** No void row. Three findings, all for an owner:
+  1. **Gate (m) FAIL: two equal reference runs left different evidence.** `reference@s11`
+     (pod p1) and `reference@s11-again` (pod p2) both pass, but `driver.log`, `n3.log`, `n4.log`
+     differ: the first difference is one event 1 ms apart (`GW t=49089000 rx GET st=3` against
+     `t=49090000`), after which the two runs drift. Serial execution is set, so something
+     else is not repeatable (the gt23 fault was of this kind).
+  2. **14 of 33 rows off EXPECTED** (`~/lab-runs/sp14/compare-l1.txt`, with the label rule
+     that leaves `-again` out): 12 mutants fail more or other checks than predicted at both
+     seeds, and **two rows declared as solutions are killed**: `retry_1s` fails `rollback`
+     (and `forged-rejected` at s11), `size_checked_at_the_end` fails `downgrade-rejected`. A
+     correct design that is refused is a rule 10 hole, or the two are not correct designs.
+     `reference` is named without `pass` and counts as a survivor (as VanGate's did).
+  3. (d) and (h) open as before: no host suite among the checks; margins from `sp13-t6`.
+  The orchestrator's sp14 script had no compare step and ran the pair across two pods; the
+  compare was run by hand. Next: a brief for an owner (FEP): repeatability first, on the
+  twin and with the two kept logs; then the two refused designs; then EXPECTED.
+- **18:04: GhostTag: (m) PASS at all three levels.** `again1` (17:34) and `again2` (17:38): the
+  repeated reference rows on gt24-l1 and gt24-l2 leave the same evidence. `sectors` (50 rows)
+  running since 17:38. Open: (g), (l) until `sectors` ends.
 - **18:01: VanGate `vg09` is the fifth scenario with only (g) open.** Seed 303 on level 3 (17:39
   to 17:54, six rows, `~/lab-reports/20261225/vg09-s303-probe/`): the three ISO-TP mutants
   fail native-tests, uds-read, uds-security, uds-session, uds-timing; `edges_forged` fails
