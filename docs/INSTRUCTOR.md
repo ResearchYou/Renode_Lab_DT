@@ -158,7 +158,9 @@ stay unacknowledged. A blind guess is right in a third of the runs, and `native-
 
 Pd by the corner of the three high-passes: 0.075 Hz gives 10 to 1295 times the true value, 0.3 Hz fails
 58 of 60 runs, 0.5 Hz 19, 0.6 Hz 5; 0.7 Hz has 16 % margin, 1.0 Hz 25 %, 1.2 Hz 12 %. One constant for all
-stations passes in no run, for Pd and for the peak. Of the raw events, 36 gave no pick, 148 one off by
+stations passes in no run, for Pd and for the peak. The rule of 25 % is for the reference: a
+participant's filter at 0.7 or 1.2 Hz is right, passes every seed tried and is marked as passed, only with
+less to spare. Of the raw events, 36 gave no pick, 148 one off by
 more than 100 ms; none had a right pick and a wrong Pd.
 
 The nearest wrong numbers offered by the host suite: bursts that hold the ratio for 96 to 105 samples
