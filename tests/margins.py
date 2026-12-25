@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests" / "host_twin"))
 import host_twin as twin  # noqa: E402
 
-IMAGE = "garavoce:gv01-l1"
+IMAGE = "garavoce:gv02-l1"
 NOT_NUMERIC = ["build", "native-tests", "trusted-inputs", "run-completes"]
 
 

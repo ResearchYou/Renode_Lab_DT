@@ -1,7 +1,7 @@
 {
  "schema": "lab.margins/1",
  "commit": "fb8c774",
- "image": "garavoce:gv01-l1",
+ "image": "garavoce:gv02-l1",
  "failed_checks": 0,
  "margins": [
   {
