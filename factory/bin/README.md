@@ -35,7 +35,8 @@ A candidate becomes the record by an edit of the sources file, never by a tool. 
 4. `gate <scenario>` without FAIL, and a sentence in the round's README for each UNKNOWN.
 
 The commands and pod minutes of the runs that are still missing: [`../results/NEXT-RUNS.md`](../results/NEXT-RUNS.md)
-(written by hand for the heads it names; `registry` does not refresh it).
+(for the heads it names; `registry` does not refresh it). `missing_rows.py IMAGE:TAG ROWS.tsv` lists the rows of a pack
+that no run on disk has answered for that build.
 
 Then replace `record` by the content of `candidate`, delete `candidate`, run `registry` and
 `gate --all --markdown factory/results/GATE.md`, and commit the four files together. The preflight
