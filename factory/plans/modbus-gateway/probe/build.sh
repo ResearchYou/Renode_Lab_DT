@@ -26,7 +26,7 @@ for role in "$@"; do
     continue
   fi
   strip=$(sed -n 's/^CMAKE_STRIP:FILEPATH=//p' $d/CMakeCache.txt)
-  "$strip" -o $O/$role.elf $d/zephyr/zephyr.elf
+  "$strip" --strip-debug -o $O/$role.elf $d/zephyr/zephyr.elf  # keep symbols: Renode needs them to find the vector table
   grep -E "^CONFIG_(NET_MAX_CONTEXTS|NET_MAX_CONN|ZVFS_POLL_MAX|ZVFS_OPEN_MAX|NET_SOCKETS_POLL_MAX|NET_TCP_BACKLOG_SIZE|NET_TCP_TIME_WAIT_DELAY|NET_PKT_RX_COUNT|NET_PKT_TX_COUNT|NET_BUF_RX_COUNT|NET_BUF_TX_COUNT|NET_TCP_MAX_SEND_WINDOW_SIZE|NET_TCP_MAX_RECV_WINDOW_SIZE)=" \
     $d/zephyr/.config > $O/$role.config
   echo "BUILD_OK $role elf=$(stat -c %s $O/$role.elf)"
