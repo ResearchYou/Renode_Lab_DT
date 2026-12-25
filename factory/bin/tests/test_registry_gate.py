@@ -905,6 +905,20 @@ def test_the_pods_of_a_parallel_batch_are_one_matrix(world) -> None:
     assert "split_one at p21" in on_image(world, pods).evidence
 
 
+def test_a_pack_split_over_pods_and_batches_lacks_no_row(world) -> None:
+    """yk15 ran as three batches; `labkit.matrix compare` once read the rows of one as missing in the others."""
+    expected = "".join(f"{m}: always=landing sometimes=-\n" for m in ("a", "b", "c"))
+
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        lab.batch("big/mx", {"a@p0": ["landing"], "b@p1": ["landing"]}, pod="p1")
+        lab.batch("big/mx", {"a@p1": ["landing"], "b@p0": ["landing"]}, pod="p2")
+        lab.batch("big/rest", {"c@p0": ["landing"], "c@p1": ["landing"]})
+    found = world({"trusted/mutations/EXPECTED": expected}, disk=disk)["on_disk"][0]["matrix"]
+    assert {k: found[k] for k in ("judged", "not_run", "partial", "survivors", "differs")} == \
+        {"judged": 3, "not_run": [], "partial": [], "survivors": [], "differs": []}
+
+
 def test_a_variant_row_is_compared_at_its_setting_only(world) -> None:
     files = {"trusted/mutations/EXPECTED": "split_one@p0: run:landing SECTOR=1\n"}
     assert on_image(world, lambda lab: lab.batch("d2/mx2", {"split_one@p1": []}), files=files).status == "PASS"

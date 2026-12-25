@@ -145,6 +145,11 @@ the entrypoint can exit with it. Rebuild a report alone with
 `compare` reads the batch output (or directories of single `lab run`s, with `--label REGEX`)
 against EXPECTED. Run both with `--help` for the options.
 
+A pack that ran in several batches is compared in one call, `compare --expected E OUT1 OUT2`: a row label
+that names its setting (`mutant@setting`) means the same row in every directory, so a row is missing only
+when no directory has it. Only labels without a setting (single `lab run`s) take the directory's name as one.
+A `--parallel` batch is one directory, also when it was stopped before its tables were merged.
+
 **EXPECTED**, one format for all scenarios:
 
 ```
