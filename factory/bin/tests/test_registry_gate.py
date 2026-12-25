@@ -953,11 +953,12 @@ def test_a_harness_row_whose_build_is_not_graded(world) -> None:
 
 
 def test_the_reference_in_another_environment_needs_no_row(world) -> None:
-    def extra(failed: list[str]):
+    def extra(failed: list[str] | None):
         # The batch helper gives every row the tree `base`, so these rows run the reference.
         return lambda lab: lab.batch("d2/mx2", {"reference@p0": [], "power_on@tenth": failed})
     item = on_image(world, extra([]))
     assert item.status == "PASS" and "the reference also passed as power_on" in item.evidence, item.evidence
+    assert "power_on" not in on_image(world, extra(None)).evidence  # planned, no verdict: nothing to say
     failed = on_image(world, extra(["landing"]))
     assert failed.status == "UNKNOWN" and "without a row in EXPECTED: power_on" in failed.evidence
 

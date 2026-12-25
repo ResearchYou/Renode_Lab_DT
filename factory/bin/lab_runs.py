@@ -446,9 +446,9 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
     facts["like_starter"] = sorted(name for name in names if any(
         not o.unjudged and o.print_ in starter for o in outcomes.get(name, {}).values()))
     strangers = set(outcomes) - names - {row["name"] for row in harness} - {matrix.REFERENCE, matrix.STARTER}
-    facts["reference_rows"] = sorted(name for name in strangers & saved.reference_rows if all(
-        not o.unjudged and not o.blocking for o in outcomes[name].values()))
-    facts["without_row"] = sorted(strangers - set(facts["reference_rows"]))
+    ours = {name: [o for o in outcomes[name].values() if not o.unjudged] for name in strangers & saved.reference_rows}
+    facts["reference_rows"] = sorted(name for name, judged in ours.items() if judged and not any(o.blocking for o in judged))
+    facts["without_row"] = sorted(name for name in strangers if name not in ours or any(o.blocking for o in ours[name]))
     return facts
 
 
