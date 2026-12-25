@@ -102,8 +102,20 @@ reset, so there a software or watchdog reset loses the RAM too, which hardware d
 user, `labkit.hostjudge` judges a host suite from outside its process: see
 [SANDBOX.md](SANDBOX.md).
 
-**Run time.** How Renode must be started to need one CPU instead of two, and who may lift its hold to
-real time (`Resc.lift_realtime_hold`): see [RUNTIME.md](RUNTIME.md).
+**Run time.** Which start of Renode needs one CPU instead of two, who may lift its hold to real time
+(`Resc.lift_realtime_hold`) and what each scenario changes: see [RUNTIME.md](RUNTIME.md).
+
+**Trusted firmware built once.** `labkit.prebuilt save` keeps a trusted ELF at image build, `take`
+checks sources, toolchain, options and file rights in the run and refuses with exit code 3 (void).
+
+**New in 1.6.0.** `run_renode` and `labkit.resc run` start Renode with `--plain` and standard input held
+open. What an owner does:
+
+1. Nothing in the code, unless it parses colour codes or the monitor prompt of the console log. Then
+   `args=COLOUR_CONSOLE_ARGS`, or `--no-plain` on the command line, is the start of 1.5.0.
+2. A script that starts `renode` itself gets nothing from the kit: move it to `labkit.resc run`.
+3. Run the reference once on the old and once on the new image with the same seed. The node logs, plant
+   files and dumps must be byte-identical and `checks` in `results.json` equal; then use `--cpu 1`.
 
 **A failing line a student can act on.** `error_messages` is among the lowest ratings in the
 persona sessions and an unclear message the largest cause of lost time after real difficulty
