@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 20:24
+Last update: 2026-12-25 20:41
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,49 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **20:41: AquaLine: the repaired twin on unseen phases: 103 of 104 check verdicts right, the
+  old twin 96.** Six rows on `aql21` at phases 83 and 149 (20:21 to 20:36,
+  `~/lab-reports/20261225/aql21-p83-149-probe/`, predictions written first): both references
+  pass; `bus_silent_after_noise` exactly as predicted at both phases (the old twin too);
+  `arm_crc_request_wrong@p83` exactly as predicted (old twin off by 3 checks); `@p149` as
+  predicted but for `busy-retry`, which Renode fails and the twin passes (old twin off by 5).
+  EXPECTED: `dose-response` and `interlock-invalid` added to that row's `sometimes`,
+  `busy-retry` stays in `always` (`audit/aqualine` 8536983, pushed; 344 passed; both compares
+  `mismatch=0 OK`). **AquaLine is the sixth scenario with only (g) open.** Open for an owner,
+  small: why the twin passes `busy-retry` at phase 149.
+- **20:41: w27 sp01 (Sonnet) done 20:38 after 18 minutes: SkyPatch's evidence differs inside one
+  run, and three correct designs are refused by checks.** Report
+  `~/lab-reports/20261225/sp01.md`; `audit/skypatch` 54cedbc pushed (reference row is `pass`;
+  `docs/FIRST-PACK.md`); no copied file changed, gate (k) PASS, 114 passed 1 skipped.
+  1. Repeatability: the pair again in ONE pod (`sp01-b-pair`) still differs, from 14.75 s
+     (a GET the gateway sees 1 ms later). Pod speed is not needed. Ruled out with evidence:
+     host processes, quantum settings, host values, flash erase time, power cuts. Suspect,
+     not proven: the witness (`sp_witness.py`) calls `ReadBytes` on a station's memory from
+     the gateway's thread at every GET. Not ruled out: the UART hub's delivery order.
+     **Probe started 20:40 by the orchestrator:** tag `skypatch:probe-witness` from bba3e88
+     (branch `probe/skypatch-witness` = image commit 476f2a5 + the worker's diff), two pairs,
+     each in one pod, `~/lab-reports/20261225/sp-witness-probe/` (`prediction.txt`, `run.sh`,
+     result in `cmp.txt`).
+  2. Rule 10, three designs refused though the statement allows them: `retry_1s` (the given
+     main loop does not wake on received bytes, so the retry time sets the download speed
+     and the second v2 cannot end inside the 135 s winter; its `forged-rejected` at s11 is
+     the check taking the gateway's processing time of a GET, 42 ms late),
+     `size_checked_at_the_end` (the attacker's v1 offer then arrives while station B is on
+     trial, where rule 1 asks for code 3, not 2), `progress_every_8k` (code 3 for the
+     gateway's v2 offer after B's rollback; **the reference passes `all-updated` only because
+     its run ends 1.2 s before that offer**, a margin gate (h) does not see).
+  3. Twelve mutant rows off EXPECTED: eight follow from the mutant (prediction wrong), four
+     carry a check flaw (SESSION and VERIFY stamped when the gateway processes the GET).
+     Corrected lines are in the report, not entered.
+  Next for SkyPatch: one new tag with the repeatability repair (once the probe names it), the
+  check repairs (time of the last DATA instead of the processed GET; the attacker repeats its
+  offer until code 2; `all-updated` and the offer after a rollback; the given loop wakes on
+  received bytes or the statement says what the retry time costs), then pair and matrix.
+  Brief `w28-sp02` to write when the probe has ended.
+- **20:41: w18 cs03 dispatched again 20:37** (uuid 5a2e8e82-e325-4ef3-9696-a95f9767f1b2, run
+  ids `cs03-b…`, limit 120 min; told to read `cs03-cancelled/README.txt` first). **Running:
+  w26 ps18 (since 19:58, limit 180 min), w18 cs03.** Waiting for a slot: `w28-sp02` (to
+  write), `w20-eth02`.
 - **20:24: w25 aq02 (Sonnet) done 20:20 after 24 minutes, reviewed: AquaLine's twin was wrong
   and is repaired; both compares now end `mismatch=0 OK` and only (g) is open.** Cause: the
   twin's code took no time, so its sleeps ended on other 500 us ticks than in Renode (a

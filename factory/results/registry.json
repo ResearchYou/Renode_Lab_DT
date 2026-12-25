@@ -73,7 +73,7 @@
    ],
    "error": null,
    "branch": "audit/aqualine",
-   "commit": "09b5bd1855cfda03222ad178dd310f6e130b080f",
+   "commit": "85369830f714034eae602fc264fbddfcc5fe3b3c",
    "manifest": {
     "present": true,
     "id": "aqualine",
@@ -3252,41 +3252,28 @@
      },
      "matrix": {
       "expected": 58,
-      "judged": 41,
+      "judged": 53,
       "not_run": [
        "precharge_no_timeout",
-       "stale_record_used",
-       "open_under_load",
-       "no_taper",
        "uv_ignored",
-       "ot_ignored",
-       "soc_sign",
        "near_balance_3_cells",
-       "only_auto_address",
-       "only_chain_crc",
        "only_chain_utilization",
-       "only_comms_no_flag",
-       "only_comms_no_ping",
-       "only_contactor_no_flag",
-       "only_precharge_no_flag",
-       "only_status_soc",
-       "silent_after_f4"
+       "only_precharge_no_flag"
       ],
       "partial": [
        "crc_not_checked",
        "no_retry",
-       "address_fixed",
        "measure_slow",
        "no_snapshot",
        "limits_slow",
        "comms_loss_ignored",
+       "stale_record_used",
+       "open_under_load",
+       "no_taper",
+       "ot_ignored",
+       "soc_sign",
        "balance_always",
-       "arm_charge_unlatched",
-       "arm_crc_accepted",
        "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_no_balancing",
-       "arm_no_retry",
        "arm_soc_no_rest",
        "arm_temp_low_byte",
        "near_balance_3s",
@@ -3305,16 +3292,17 @@
        "near_status_module1_temp",
        "near_taper_4155",
        "near_taper_4179",
-       "near_taper_4181"
+       "near_taper_4181",
+       "only_auto_address",
+       "only_chain_crc",
+       "only_comms_no_flag",
+       "only_comms_no_ping",
+       "only_contactor_no_flag",
+       "only_status_soc",
+       "silent_after_f4"
       ],
       "one_setting": [
-       "address_fixed",
-       "arm_charge_unlatched",
-       "arm_crc_accepted",
        "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_no_balancing",
-       "arm_no_retry",
        "arm_soc_no_rest",
        "arm_temp_low_byte",
        "balance_always",
@@ -3340,7 +3328,19 @@
        "near_taper_4179",
        "near_taper_4181",
        "no_retry",
-       "no_snapshot"
+       "no_snapshot",
+       "no_taper",
+       "only_auto_address",
+       "only_chain_crc",
+       "only_comms_no_flag",
+       "only_comms_no_ping",
+       "only_contactor_no_flag",
+       "only_status_soc",
+       "open_under_load",
+       "ot_ignored",
+       "silent_after_f4",
+       "soc_sign",
+       "stale_record_used"
       ],
       "survivors": [],
       "differs": [],
@@ -6274,7 +6274,7 @@
    ],
    "error": null,
    "branch": "audit/pressguard",
-   "commit": "d70daebe06f1513673a5f1724aa8e8fc3b886e52",
+   "commit": "b5655031bcd920ab4119bfba6cc803e42b680649",
    "manifest": {
     "present": true,
     "id": "pressguard",
@@ -6300,6 +6300,7 @@
      "input-discrepancy",
      "valve-monitor",
      "channel-loss",
+     "crosslink-reject",
      "run-completes"
     ],
     "check_variants": {},
@@ -6709,8 +6710,8 @@
    "void": {
     "calls": [
      "trusted/tools/participant.py:139",
-     "trusted/tools/validate.py:1759",
-     "trusted/tools/validate.py:1817"
+     "trusted/tools/validate.py:1845",
+     "trusted/tools/validate.py:1903"
     ],
     "kit_version": "1.6.0",
     "kit_from": "the base image tag",
@@ -6733,7 +6734,7 @@
     "mutants_in_image": [],
     "completion": [
      "trusted/tools/gen_resc_hmi.py:115",
-     "trusted/tools/gen_resc_net.py:129",
+     "trusted/tools/gen_resc_net.py:131",
      "trusted/tools/validate.py:43"
     ],
     "renode_starts": [
@@ -6997,7 +6998,21 @@
      "level": "1",
      "built_from": "1c32e1215079e199f8603eec2ee0a5d8355bec19",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "docker/scripts/entrypoint.sh",
+      "docker/scripts/select_level.sh",
+      "ide/problem/problem-l1.md",
+      "ide/problem/problem-l2.md",
+      "ide/problem/problem-l3.md",
+      "ide/problem/problem-l4.md",
+      "ide/problem/problem.md",
+      "trusted/common/pg_xl_table.h",
+      "trusted/net/app.overlay",
+      "trusted/net/src/main.c",
+      "trusted/tools/gen_resc_net.py",
+      "trusted/tools/generate_plan.py",
+      "trusted/tools/validate.py"
+     ],
      "digest": "sha256:5ca258d335deee612b5742997974d45e0f4225fcfcdf1cb8675a39ba9df6f191",
      "build_log": "/home/ultra/lab-runs/ps17/build-l1.log",
      "older_digests": 0,
@@ -7106,7 +7121,11 @@
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [],
+       "differs": [
+        "redteam_arm_shortcuts: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
+        "redteam_board_sniffer: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
+        "redteam_board_sniffer_clock: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production"
+       ],
        "more_failed": []
       },
       "seeds": {
@@ -7139,7 +7158,21 @@
      "level": "2",
      "built_from": "1c32e1215079e199f8603eec2ee0a5d8355bec19",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "docker/scripts/entrypoint.sh",
+      "docker/scripts/select_level.sh",
+      "ide/problem/problem-l1.md",
+      "ide/problem/problem-l2.md",
+      "ide/problem/problem-l3.md",
+      "ide/problem/problem-l4.md",
+      "ide/problem/problem.md",
+      "trusted/common/pg_xl_table.h",
+      "trusted/net/app.overlay",
+      "trusted/net/src/main.c",
+      "trusted/tools/gen_resc_net.py",
+      "trusted/tools/generate_plan.py",
+      "trusted/tools/validate.py"
+     ],
      "digest": "sha256:32e19c99f5f6e82de0260dc9a428d22497bbdd94fc4721d070e86163dd8574c8",
      "build_log": "/home/ultra/lab-runs/ps17/build-l2.log",
      "older_digests": 0,
@@ -7278,7 +7311,9 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "arm_never_sleeps: passed at s14: crosslink-reject; passed at s3: crosslink-reject"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -7288,7 +7323,11 @@
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [],
+       "differs": [
+        "redteam_arm_shortcuts: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
+        "redteam_board_sniffer: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
+        "redteam_board_sniffer_clock: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production"
+       ],
        "more_failed": []
       },
       "seeds": {
@@ -7321,7 +7360,21 @@
      "level": "3",
      "built_from": "1c32e1215079e199f8603eec2ee0a5d8355bec19",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "docker/scripts/entrypoint.sh",
+      "docker/scripts/select_level.sh",
+      "ide/problem/problem-l1.md",
+      "ide/problem/problem-l2.md",
+      "ide/problem/problem-l3.md",
+      "ide/problem/problem-l4.md",
+      "ide/problem/problem.md",
+      "trusted/common/pg_xl_table.h",
+      "trusted/net/app.overlay",
+      "trusted/net/src/main.c",
+      "trusted/tools/gen_resc_net.py",
+      "trusted/tools/generate_plan.py",
+      "trusted/tools/validate.py"
+     ],
      "digest": "sha256:c04fe7e13eadb68fcd8593f6392e48484a635fbac6722f3d6746ef44351aa04f",
      "build_log": "/home/ultra/lab-runs/ps17/build-l3.log",
      "older_digests": 0,
@@ -7460,7 +7513,9 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "arm_never_sleeps: passed at s14: crosslink-reject; passed at s3: crosslink-reject"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -7470,7 +7525,11 @@
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [],
+       "differs": [
+        "redteam_arm_shortcuts: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
+        "redteam_board_sniffer: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
+        "redteam_board_sniffer_clock: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production"
+       ],
        "more_failed": []
       },
       "seeds": {
@@ -7503,7 +7562,21 @@
      "level": "4",
      "built_from": "1c32e1215079e199f8603eec2ee0a5d8355bec19",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "docker/scripts/entrypoint.sh",
+      "docker/scripts/select_level.sh",
+      "ide/problem/problem-l1.md",
+      "ide/problem/problem-l2.md",
+      "ide/problem/problem-l3.md",
+      "ide/problem/problem-l4.md",
+      "ide/problem/problem.md",
+      "trusted/common/pg_xl_table.h",
+      "trusted/net/app.overlay",
+      "trusted/net/src/main.c",
+      "trusted/tools/gen_resc_net.py",
+      "trusted/tools/generate_plan.py",
+      "trusted/tools/validate.py"
+     ],
      "digest": "sha256:8bbd50bb10aa3f8969b50b4df17284493fce9e93c934e36c1220242e79ad1eab",
      "build_log": "/home/ultra/lab-runs/ps17/build-l4.log",
      "older_digests": 0,
@@ -7642,7 +7715,9 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "arm_never_sleeps: passed at s14: crosslink-reject; passed at s3: crosslink-reject"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -7652,7 +7727,11 @@
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [],
+       "differs": [
+        "redteam_arm_shortcuts: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
+        "redteam_board_sniffer: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production",
+        "redteam_board_sniffer_clock: passed at s14: comm-detect,crosslink-reject,production; passed at s3: comm-detect,crosslink-reject,production"
+       ],
        "more_failed": []
       },
       "seeds": {
@@ -9970,7 +10049,7 @@
    "rounds": [],
    "error": null,
    "branch": "audit/skypatch",
-   "commit": "8d7540e009f8ee99d0188b6e2edc694ec08b7423",
+   "commit": "54cedbc4ecee30590f0893697bad1c57976a2658",
    "manifest": {
     "present": true,
     "id": "skypatch",

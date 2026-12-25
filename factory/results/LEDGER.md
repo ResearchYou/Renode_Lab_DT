@@ -2894,3 +2894,20 @@ PressGuard `ps17`, 78 rows outside the matrices (16:25 to 19:06), then the matri
    down and the pods idle: evidence about the host simulation's predictions does not expire
    with the tag, gate evidence does. Both are said in the run script's header.
 
+## 20:40 on 25 December: a repaired twin tested where it was not fitted
+
+1. AquaLine's twin was repaired by fitting four timing constants to the logs of two start
+   phases. Before accepting it, its predictions for two other phases were written down and the
+   old twin was asked the same; then the rows ran. New twin 103 of 104 check verdicts, old twin
+   96 of 104. The number to report in the thesis is the pair, not "the twin was fixed": a fitted
+   model is only worth its score on rows it has not seen, beside what the unfitted model scores.
+2. The two mutants' verdicts hang on which 500 us tick a sleep ends in. A twin that gives code
+   no run time is exact for logic and blind to this; such rows belong in `sometimes` whatever
+   the twin says at the two phases of the matrix.
+3. SkyPatch: "two pods differ" was read as host speed. One more pair in a single pod showed the
+   difference inside one run. The cheapest experiment that splits two explanations comes before
+   any reading of code.
+4. Sonnet 5.6 as a worker on the same briefs: aq02 took 24 minutes, sp01 18 minutes (limits 90
+   and 120); both reports named what was not proven. The DeepSeek workers' first attempts at
+   the AquaLine question (aq01) had ended with "outcome B, twin differs" and no cause.
+
