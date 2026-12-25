@@ -63,7 +63,7 @@ scenarios:
     personas: skypatch
     image: skypatch
     record:    {worktree: skypatch, images: {}}
-    candidate: {worktree: ~/lab-audit/skypatch, images: {1: sp13-t1}}
+    candidate: {worktree: ~/lab-audit/skypatch, images: {1: sp13-t2}}
   vangate:
     title: VanGate
     personas: vangate
@@ -87,7 +87,7 @@ scenarios:
     personas: pinvault
     image: pinvault
     record:    {worktree: pinvault-scn, ref: pinvault/scenario, images: {}}
-    candidate: {worktree: pinvault-scn, ref: pinvault/scenario, images: {1: pv04-l1}}
+    candidate: {worktree: pinvault-scn, ref: pinvault/scenario, images: {1: pv05-l1, 2: pv05-l2}}
   garavoce:
     title: GaraVoce
     personas: garavoce

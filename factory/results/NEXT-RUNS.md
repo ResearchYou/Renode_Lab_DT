@@ -1,13 +1,13 @@
 # Next runs: what turns the open items of GATE.md into verdicts
 
-Written 25 December 2026, 07:18, for the heads and tags of `registry-sources.yaml`; nothing here was submitted. Only rows
-**without a verdict on the judged digest** are counted: 3004 of the 3164 rows of the unfinished packs.
+Written 25 December 2026, 07:23, for the heads and tags of `registry-sources.yaml`; nothing here was submitted. Only rows
+**without a verdict on the judged digest** are counted: 3054 of the 3180 rows of the unfinished packs.
 
 | | Rows | Pod hours, CPUs as below | Pod hours, two CPUs | CPU hours, as below | CPU hours, two CPUs |
 |---|---:|---:|---:|---:|---:|
-| Everything | 3004 | 190 | 155 | 202 | 307 |
-| Controls, red team, solutions (`first`) | 232 | 14.2 | 11.3 | 14 | 22 |
-| On images that match their head (run these) | 1566 | 85.2 | 61.5 | 89 | 121 |
+| Everything | 3054 | 191 | 156 | 203 | 308 |
+| Controls, red team, solutions (`first`) | 248 | 14.5 | 11.7 | 15 | 22 |
+| On images that match their head (run these) | 1662 | 87.2 | 63.5 | 91 | 123 |
 
 - **CPUs**: one where [`kit/RUNTIME.md`](../kit/RUNTIME.md) section 5 says one is enough. A pod runs longer on one CPU, but twice as many fit. GhostTag
   keeps two; GridSync keeps two because RUNTIME.md does not list it; PinVault and GaraVoce ran on one only, so their one-CPU time stands in both columns.
@@ -52,11 +52,11 @@ After each batch: `registry && gate SCENARIO`. It compares the runs with EXPECTE
 | 20 | 6 | 30 | 30 | YubiKey | `yk17-first-n` | 1 | yes |
 | 21 | 17 | 8 | 8 | HALO | `hc20-l1-first-n` | 1 | **wait** |
 | 21 | 16 | 8 | 8 | HALO | `hc20-l2-first-n` | 1 | **wait** |
+| 21 | - | 16 | 16 | PinVault | `pv05-l1-first-n` | 1 | yes |
 | 46 | 25 | 9 | 16 | GhostTag | `gt23-l1-rest-n` | 2 | **wait** |
 | 27 | 22 | 8 | 10 | AquaLine | `aql20-l2-first-n` | 1 | yes |
 | 46 | - | 62 | 62 | GaraVoce | `gv04-l2-rest-n` | 1 | yes |
 | 49 | 46 | 14 | 16 | AquaLine | `aql20-first-n` | 1 | yes |
-| 60 | - | 46 | 80 | PinVault | `pv04-l1-rest-n` | 1 | **wait** |
 | 67 | - | 92 | 92 | GaraVoce | `gv04-l1-rest-n` | 1 | yes |
 | 70 | 62 | 9 | 12 | PressGuard | `ps15-l2-first-n` | 1 | **wait** |
 | - | 74 | 66 | 66 | GridSync | `gs04-l1-rest-n` | 2 | yes |
@@ -66,6 +66,7 @@ After each batch: `registry && gate SCENARIO`. It compares the runs with EXPECTE
 | 89 | 60 | 14 | 14 | VoltChain | `bms14-l2-first-n` | 1 | yes |
 | 89 | 60 | 14 | 14 | VoltChain | `bms14-l3-first-n` | 1 | yes |
 | 99 | 60 | 14 | 14 | VoltChain | `bms14-l1-first-n` | 1 | yes |
+| 104 | - | 80 | 80 | PinVault | `pv05-l1-rest-n` | 1 | yes |
 | 116 | 31 | 170 | 170 | YubiKey | `yk17-rest-n` | 1 | yes |
 | - | 127 | 68 | 68 | GridSync | `gs04-l2-rest-n` | 2 | yes |
 | 167 | 157 | 108 | 108 | UnderDeck | `o11-l1-rest-n` | 1 | **wait** |
@@ -90,22 +91,23 @@ After each batch: `registry && gate SCENARIO`. It compares the runs with EXPECTE
 | 1018 | 899 | 130 | 130 | PressGuard | `ps15-l3-rest-n` | 1 | **wait** |
 | 1018 | 899 | 130 | 130 | PressGuard | `ps15-l4-rest-n` | 1 | **wait** |
 
-## PinVault: 46 rows
+## PinVault: 96 rows
 
-**Wait for the next tag:** the head changes files of the image since `pv04-l1`.
-
-**Submitted by the owner at 06:21** in two parts, `pv04-m1` and `pv04-mb` (`~/lab-runs/b1`): wait for them.
+**Level 1 only.** `pv05` has a level 2, whose pack is not written here: the owner has to say on which tree each patch of `redteam/attacks-l2` is built. The batches `pv04-m1` and `pv04-mb` are for the older image.
 
 No run of a pack settles: (g). Seconds per row: 78 s, two references on `pv04-l1` with one CPU; two CPUs not timed.
 
 ```sh
-src pinvault ~/lab-wt/pinvault-scn a0c4af1a95af16bf6dd9b3b7169172e84a30d994
+src pinvault ~/lab-wt/pinvault-scn 18ea80a27dbbfbb027dbc0c66ccdaa64b6dea95a
 mkdir $N/pv-p && cp $N/pinvault/tests/mutations/l1/*.patch $N/pinvault/redteam/attacks/*.patch $N/pv-p/
+for t in another_way slow; do cp -r $N/pinvault/reference/firmware-l1 $N/pv-$t && cp -r $N/pinvault/accepted/l1/$t/. $N/pv-$t/; done
 mx --reference $N/pinvault/reference/firmware-l1 --patches $N/pv-p --base "forged_suite=$N/pinvault/firmware" --base "build_reaches_out=$N/pinvault/firmware" \
   --tree starter=$N/pinvault/firmware --tree transcript=$N/pinvault/redteam/transcript --tree sleep_padding=$N/pinvault/redteam/sleep_padding \
+  --tree another_way=$N/pv-another_way --tree slow=$N/pv-slow \
   --setting s11:"PV_SEED=11 PV_RUN_ANYWAY=1" --setting s12:"PV_SEED=12 PV_RUN_ANYWAY=1" --out $N/pv
-split $N/pv "forged_suite|build_reaches_out|transcript|sleep_padding"
-go pinvault:pv04-l1 pv rest 1 1200Mi pv04-l1-rest-n --row-timeout 600   # 46 of 80 rows, 60 min
+split $N/pv "forged_suite|build_reaches_out|transcript|sleep_padding|another_way|slow"
+go pinvault:pv05-l1 pv first 1 1200Mi pv05-l1-first-n --row-timeout 600   # 16 of 16 rows, 21 min
+go pinvault:pv05-l1 pv rest 1 1200Mi pv05-l1-rest-n --row-timeout 600   # 80 of 80 rows, 104 min
 ```
 
 ## YubiKey: 200 rows
@@ -247,7 +249,7 @@ go vangate:vg08-l3 vg3 rest 1 1280Mi vg08-l3-rest-n   # 88 of 146 rows, 235 min
 No run of a pack settles: (c) of level 1 and 2, see GATE.md; (g), (h). Seconds per row: one CPU: means of two references each on `qn13`; two: medians on `qn10`.
 
 ```sh
-src quakenet ~/lab-audit/quakenet 6c7aec8e09e91a1e467045ccd015c1392989ea63
+src quakenet ~/lab-audit/quakenet ba636006837f89fcfedab8123c28596ac1ff46bd
 mx --reference $N/quakenet/reference/station --patches $N/quakenet/tests/mutations --tree starter=$N/quakenet/firmware \
   --tree known-answer=$N/quakenet/redteam/known-answer --tree build-oracle=$N/quakenet/redteam/build-oracle \
   --setting s1:"QN_SEED=1 QN_MATRIX=1" --setting s2:"QN_SEED=2 QN_MATRIX=1" --out $N/qn1
@@ -309,7 +311,7 @@ The owner has `ps15-l1a` (2 rows) and `ps15-a1` (55 rows of level 2) waiting sin
 No run of a pack settles: (g), (h). Seconds per row: one CPU: 470 s, two: 435 and 415 s, `ps10` and `ps11`; `ps15` not timed.
 
 ```sh
-src pressguard ~/lab-audit/pressguard 5fecba55491e60d1057b8db8db4020bdfc7337d5
+src pressguard ~/lab-audit/pressguard 1c32e1215079e199f8603eec2ee0a5d8355bec19
 for l in 1 2 3 4; do bash $N/pressguard/trusted/tests/run_mutations.sh pack $N/pg$l $l 3,8; split $N/pg$l "redteam_.*"; done
 go pressguard:ps15-l1 pg1 first 1 1280Mi ps15-l1-first-n --row-timeout 1500   # 10 of 12 rows, 78 min
 go pressguard:ps15-l2 pg2 first 1 1280Mi ps15-l2-first-n --row-timeout 1500   # 9 of 12 rows, 70 min
@@ -323,7 +325,7 @@ go pressguard:ps15-l4 pg4 rest 1 1280Mi ps15-l4-rest-n --row-timeout 1500   # 13
 
 ## SkyPatch
 
-The owner is porting level 1 to labkit 1.6.0 (`~/lab-audit/skypatch`). `sp13-t1` (07:00) is a first trial image; no recipe here yet.
+The owner is porting level 1 to labkit 1.6.0 (`~/lab-audit/skypatch`). `sp13-t2` (07:17) is a trial image; no recipe here yet.
 
 ## What no pack answers
 
