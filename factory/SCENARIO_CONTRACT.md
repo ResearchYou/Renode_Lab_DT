@@ -191,6 +191,9 @@ own solution, which must pass every run. One run that lets an attack pass is a F
 says and also without a row: every tree and patch under `redteam/` or `attacks/` is an attack. Firmware
 that is accepted on purpose does not belong there.
 
+A run counts for a tag when it recorded the digest the tag has, whatever tag it was started with; (l) names the runs
+it took from another tag. A run that recorded no digest is no evidence for another tag.
+
 A mutant needs runs at two settings at least (seeds, phases or sectors) for (l); with one it is UNKNOWN.
 
 The gate still reads the older formats of the existing trees, GhostTag's

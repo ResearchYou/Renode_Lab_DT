@@ -419,6 +419,8 @@ def runs_on_disk(entry: dict[str, Any]) -> Any:
             open_.append(f"runs without a row in EXPECTED: {some(matrix['without_row'])}")
         done = (f"{image['tag']} {short(image['digest'])}: reference passed {reference['passed']}, starter failed {starter['failed']}, "
                 f"{matrix['judged']} of {matrix['expected']} mutants judged")
+        for tag, runs in (image.get("by_digest") or {}).items():
+            done += f"; by digest, the same build as {tag}: {len(runs)} runs ({some(runs, 8)})"
         if matrix.get("from_siblings"):
             done += f" ({matrix['from_siblings']})"
         if matrix.get("reference_rows"):

@@ -153,10 +153,30 @@ def of_image(metrics: Iterable[tuple[Path, dict[str, Any]]], image: str) -> list
     return [(run_dir, doc) for run_dir, doc in metrics if split_image(str(doc.get("image") or "")) == wanted]
 
 
+def of_build(metrics: Iterable[tuple[Path, dict[str, Any]]], image: str, digest: str) -> list[tuple[Path, dict[str, Any]]]:
+    """The runs of a tag, and those another tag of the repository recorded with exactly this digest: one
+    build under two names. A run that recorded no digest belongs to its own tag only."""
+    repository, tag = split_image(image)
+    return [(run_dir, doc) for run_dir, doc in metrics for name in [split_image(str(doc.get("image") or ""))]
+            if name[0] == repository and (name[1] == tag or digest and digest_of(doc.get("image_id")) == digest)]
+
+
+def taken_by_digest(root: Path, mine: list[tuple[Path, dict[str, Any]]], image: str) -> dict[str, list[str]]:
+    """{other tag: its completed runs} among the runs ``of_build`` gave."""
+    found: dict[str, list[str]] = {}
+    for run_dir, doc in mine:
+        tag = split_image(str(doc["image"]))[1]
+        if tag != split_image(image)[1] and doc.get("status") == "completed":
+            found.setdefault(tag, []).append(run_dir.relative_to(root).as_posix())
+    return {tag: sorted(runs) for tag, runs in sorted(found.items())}
+
+
 def find_runs(runs_root: Path, image: str, metrics: list[tuple[Path, dict[str, Any]]] | None = None) -> list[Run]:
-    """Runs of this image tag that went through its own entrypoint, single and batch."""
+    """Runs of this image tag that went through its own entrypoint, single and batch.
+
+    ``metrics`` are taken as chosen (``of_build``); without them the disk is searched for the tag."""
     found = []
-    for run_dir, doc in of_image(load_metrics(runs_root) if metrics is None else metrics, image):
+    for run_dir, doc in of_image(load_metrics(runs_root), image) if metrics is None else metrics:
         if doc.get("status") != "completed":
             continue
         digest, created = digest_of(doc.get("image_id")), float(doc.get("job_created") or 0)
@@ -523,14 +543,14 @@ def image_facts(runs_root: Path, image: str, metrics: list[tuple[Path, dict[str,
                 builds: list[Build], level: str | None = None,
                 saved: Saved | None = None) -> tuple[dict[str, Any], Build | None, dict[str, dict[str, matrix.Outcome]]]:
     """(facts for registry.json, the build, matrix outcomes) of the newest build of a tag."""
-    mine = of_image(metrics, image)
+    digest, build = newest_build(split_image(image), builds, find_runs(runs_root, image, of_image(metrics, image)))
+    mine = of_build(metrics, image, digest)
     runs = find_runs(runs_root, image, mine)
-    digest, build = newest_build(split_image(image), builds, runs)
     here = [run for run in runs if run.digest and run.digest == digest and at_level(run.level, level)]
     stopped = [doc for _, doc in mine if doc.get("status") != "completed"]
     return ({"digest": digest or None, "build_log": str(build.log) if build else None,
              "older_digests": len({r.digest for r in runs if r.digest} | {b.digest for b in builds
                                   if b.image == split_image(image)}) - bool(digest),
-             "stopped_runs": len(stopped), "reference": role_facts(here, "reference"),
+             "by_digest": taken_by_digest(runs_root, mine, image), "stopped_runs": len(stopped), "reference": role_facts(here, "reference"),
              "starter": role_facts(here, "starter")},
             build, batch_outcomes(mine, digest, lambda row_level: at_level(row_level, level), saved) if digest else {})
