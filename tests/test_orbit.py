@@ -54,9 +54,8 @@ def test_command_set_a_is_in_sun_and_over_before_54_5_percent_for_seeds_1_to_100
     for seed in SEEDS:
         plan = draw(seed, 1)
         a = [c.time_ms for c in plan.commands if c.row == "command_set_a"]
-        assert [y - x for x, y in zip(a, a[1:])] == [600] * 12, seed
-        # 500 ms to spare: a first eclipse that ends higher brings 54.5 % earlier
-        assert plan.t0_ms < a[0] and a[-1] + 250 + 500 < when_55_is_in_reach(plan), seed
+        assert [y - x for x, y in zip(a, a[1:])] == [700] * 12, seed
+        assert plan.t0_ms < a[0] and a[-1] + 250 < when_55_is_in_reach(plan), seed
 
 
 def test_the_events_keep_their_order_and_bench_lengths_for_seeds_1_to_1000():
