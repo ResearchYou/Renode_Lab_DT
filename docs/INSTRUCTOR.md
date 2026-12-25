@@ -53,16 +53,15 @@ that verifies, ignores the result and still answers right would have to know whi
 | Check | Limit | Where it comes from | Reference |
 |---|---|---|---|
 | `resume-after-cut` | 8,192 bytes beyond the journal | statement: a quarter of an image may be lost to a cut | 0: it records every block |
-| `resume-after-cut` | 49,152 bytes of DATA for A's image | 1.5 images: a cut at 85 % and a new start need 1.85 | about 33,700 |
-| `airtime` | 1.6 | the same, frames and repeats included | 1.17 |
-| `no-silence` | 25 s between two frames | five HELLO periods | 5.5 s |
+| `resume-after-cut` | 49,152 bytes of DATA for A's image | 1.5 images: a cut at 85 % and a new start need 1.85 | about 33,200 |
+| `airtime` | 1.6 | the same, frames and repeats included | 1.16 |
+| `no-silence` | 25 s between two frames | five HELLO periods | 5.2 s |
 | `erase-discipline` | 4 erases of the journal | 511 records a page; 73 blocks an image, 3 images | 0 |
 | `rollback` | 3 starts | counted by the given bootloader | 3 |
-| `run-completes` | 1000 s of processor time | about 3 times the reference | 301 to 318 s |
+| `run-completes` | 1000 s of processor time | about 5 times the reference | 180 to 214 s |
 
 The slowest and most sparing correct designs stand in `accepted/`: a repeat after 1 s, a record every 7,888 bytes, erase at the
 first block, size compared at the end.
 
-A run of the reference takes about 316 s: about 311 s in Renode, 2.4 s for three builds, the rest for comparing 105,000 trusted
-files. One processor is enough, because Renode runs the five machines in turn. Memory peaks at 1.17 to 1.29 GB including file
-cache, close to a limit of 1280 MiB. The real-time hold of Renode is lifted (`lift_realtime_hold`).
+A run of the reference takes 183 to 218 s on `sp15-l1` (`sp15-l1-pair`, `sp15-l1-first`), 180 to 214 s of it in Renode. One
+processor is enough, because Renode runs the five machines in turn. Memory peaks at 1,113 to 1,159 MiB including file cache. The real-time hold of Renode is lifted (`lift_realtime_hold`).
