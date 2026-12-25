@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 23:58
+Last update: 2026-12-26 00:21
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,23 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 00:21: SkyPatch `sp16-l1`, full matrix: 76 of 76 rows as predicted; gate (h), (k), (l),
+  (m) PASS; only (d) and (g) are open.** `~/lab-runs/sp16/mx` (77 rows, 21:43 to 00:18; rows took
+  270 to 370 s on the full cluster, 183 s on a quiet one).
+  `~/lab-runs/sp16/compare-l1.txt`: `mutants=26 killed-by-run-check=25 equivalent=1 red-team=7
+  solution=5 mismatch=0 OK`. The nine lines the worker rewrote before the runs, and the new
+  red-team tree, all hold; the three reference rows pass, both starter rows fail the ten checks;
+  the pair `reference@s11` in two different pods left the same evidence.
+  - The compare in my script printed nothing useful the first time: its label pattern took
+    `reference@s11-again` for a second `reference@s11`. Rerun by hand with the pattern that
+    leaves the repeat row out (the gate reads the pair itself).
+  - Margins of the judged tag: `docs/margins.json` from the three reference rows (`2d6fc7f` on
+    `audit/skypatch`, docs only); smallest 27 % (airtime). Processor time 293 s of 1000 on the
+    full cluster against 213 s on a quiet one: the statement's "about five times" is three to
+    five; to correct with the next tag, no build for that alone.
+  - Open: (g) persona round (tomorrow, with the seven others); (d) host/target split: the
+    scenario has no graded host suite by design, so the item needs a decision, not work (HALO has
+    the same question).
 - **23:58: w32 mg01 (Sonnet) done 23:57 after 26 minutes, reviewed and accepted: the Modbus TCP
   gateway has a design spec, `factory/plans/modbus-gateway/SPEC.md` (365 lines), now in the hub.**
   Report `~/lab-reports/20261225/mg01.md`; five commits cherry-picked from
