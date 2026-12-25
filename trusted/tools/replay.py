@@ -157,6 +157,32 @@ def displacement_um(samples_ug: list[int], corner_hz: float = PD_CORNER_HZ) -> l
     return values
 
 
+def displacement_leaky_um(samples_ug: list[int], corner_hz: float) -> list[float]:
+    """Another right design of the same displacement: a fourth-order Butterworth high-pass on the
+    acceleration, then two leaky integrators with the same corner. draw_run.py and the host suite ask
+    both designs of every event, so that neither depends on the draw."""
+    w0 = 2.0 * math.pi * corner_hz / QN_RATE_HZ
+    values = [z * G_M_S2 for z in samples_ug]
+    for q in (0.5 / math.cos(math.pi / 8), 0.5 / math.cos(3 * math.pi / 8)):
+        alpha = math.sin(w0) / (2.0 * q)
+        a0 = 1.0 + alpha
+        b0 = (1.0 + math.cos(w0)) / 2.0 / a0
+        a1, a2 = -2.0 * math.cos(w0) / a0, (1.0 - alpha) / a0
+        z1 = z2 = 0.0
+        for i, x in enumerate(values):
+            y = b0 * x + z1
+            z1 = -2.0 * b0 * x - a1 * y + z2
+            z2 = b0 * x - a2 * y
+            values[i] = y
+    leak = math.exp(-w0)
+    for _ in range(2):
+        total = 0.0
+        for i, x in enumerate(values):
+            total = leak * total + x / QN_RATE_HZ
+            values[i] = total
+    return values
+
+
 def peak(values: list[float], first: int, count: int) -> float:
     return max(map(abs, values[max(0, first):max(0, first) + count]), default=0.0)
 

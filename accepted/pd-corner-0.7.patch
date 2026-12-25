@@ -1,0 +1,12 @@
+diff -ru a/src/quakenet.c b/src/quakenet.c
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -12,7 +12,7 @@
+ #define QN_CONFIRM_SAMPLES 140u
+ /* The P has 1 to 3 Hz. Two integrations raise the sensor's noise as 1 / f^2: with the 0.075 Hz of
+  * the design study it is several times the displacement of the quake. */
+-#define QN_PD_CORNER_HZ 0.8
++#define QN_PD_CORNER_HZ 0.7
+ #define QN_UM_S2_PER_MG 9806.65
+ #define QN_PI 3.14159265358979323846
+ 

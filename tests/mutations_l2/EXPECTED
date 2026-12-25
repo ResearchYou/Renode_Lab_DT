@@ -59,3 +59,10 @@ amp-pd-in-mm: always=pd-accuracy sometimes=- note=mm for um
 #
 # red team (redteam/README.md)
 no-parser: always=native-tests sometimes=beacon-resync,retransmit class=red-team note=a run that wants four copies does not show it
+#
+# accepted/: right designs that differ from the reference (the ends of the corners the statement admits, in
+# the hints' arrangement and in another one)
+pd-corner-0.7: pass note=the high-passes of Pd at 0.7 Hz
+pd-corner-1.0: pass note=the high-passes of Pd at 1.0 Hz
+pd-leaky-0.7: pass note=a fourth-order high-pass at 0.7 Hz and two leaky integrators
+pd-leaky-1.0: pass note=a fourth-order high-pass at 1.0 Hz and two leaky integrators

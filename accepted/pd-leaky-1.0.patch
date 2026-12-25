@@ -1,0 +1,67 @@
+diff -ru a/include/quakenet2.h c/include/quakenet2.h
+--- a/include/quakenet2.h
++++ b/include/quakenet2.h
+@@ -26,7 +26,7 @@
+ };
+ 
+ struct qn_pd {
+-    struct qn_biquad hp_acc, hp_vel, hp_disp;
++    struct qn_biquad hp[2];        /* a fourth-order high-pass on the acceleration */
+     double velocity, displacement; /* um/s, um */
+     float um[QN_PD_HISTORY];       /* |displacement| of sample n at n % QN_PD_HISTORY */
+     uint32_t n;
+diff -ru a/src/quakenet.c c/src/quakenet.c
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -12,7 +12,7 @@
+ #define QN_CONFIRM_SAMPLES 140u
+ /* The P has 1 to 3 Hz. Two integrations raise the sensor's noise as 1 / f^2: with the 0.075 Hz of
+  * the design study it is several times the displacement of the quake. */
+-#define QN_PD_CORNER_HZ 0.8
++#define QN_PD_CORNER_HZ 1.0
+ #define QN_UM_S2_PER_MG 9806.65
+ #define QN_PI 3.14159265358979323846
+ 
+@@ -305,21 +305,34 @@
+     return (uint16_t)lround(fmin(sqrt(most) * 10.0, 65535.0));
+ }
+ 
++/* One fourth-order Butterworth high-pass on the acceleration, then two leaky integrators with the same
++ * corner, instead of a second-order high-pass before and after each integration. */
+ void qn_pd_init(struct qn_pd *p)
+ {
++    static const double q[2] = {1.30656296, 0.54119610};
++    double w0 = 2.0 * QN_PI * QN_PD_CORNER_HZ / QN_RATE_HZ;
++
+     memset(p, 0, sizeof(*p));
+-    qn_biquad_init_highpass(&p->hp_acc, QN_PD_CORNER_HZ, QN_RATE_HZ);
+-    qn_biquad_init_highpass(&p->hp_vel, QN_PD_CORNER_HZ, QN_RATE_HZ);
+-    qn_biquad_init_highpass(&p->hp_disp, QN_PD_CORNER_HZ, QN_RATE_HZ);
++    for (int i = 0; i < 2; i++) {
++        double alpha = sin(w0) / (2.0 * q[i]);
++        double a0 = 1.0 + alpha;
++
++        p->hp[i].b0 = (1.0 + cos(w0)) / 2.0 / a0;
++        p->hp[i].b1 = -(1.0 + cos(w0)) / a0;
++        p->hp[i].b2 = p->hp[i].b0;
++        p->hp[i].a1 = -2.0 * cos(w0) / a0;
++        p->hp[i].a2 = (1.0 - alpha) / a0;
++    }
+ }
+ 
+-/* A high-pass before and after each integration: a constant error of the acceleration would
+- * otherwise grow with the square of time. */
+ void qn_pd_step(struct qn_pd *p, double z_mg)
+ {
+-    p->velocity += qn_biquad_step(&p->hp_acc, z_mg * QN_UM_S2_PER_MG) / QN_RATE_HZ;
+-    p->displacement += qn_biquad_step(&p->hp_vel, p->velocity) / QN_RATE_HZ;
+-    p->um[p->n % QN_PD_HISTORY] = (float)fabs(qn_biquad_step(&p->hp_disp, p->displacement));
++    double leak = exp(-2.0 * QN_PI * QN_PD_CORNER_HZ / QN_RATE_HZ);
++    double a = qn_biquad_step(&p->hp[1], qn_biquad_step(&p->hp[0], z_mg * QN_UM_S2_PER_MG));
++
++    p->velocity = leak * p->velocity + a / QN_RATE_HZ;
++    p->displacement = leak * p->displacement + p->velocity / QN_RATE_HZ;
++    p->um[p->n % QN_PD_HISTORY] = (float)fabs(p->displacement);
+     p->n++;
+ }
+ 
