@@ -8,7 +8,7 @@ the host suite passes and the run must catch them.
 - Predict without a cluster (needs labkit 1.5: `/opt/labkit` or `LABKIT_DIR`):
   `python3 tests/sim/run_sim.py --patch tests/mutations/<name>.patch --seed 1`, or all of them:
   `python -m pytest tests/sim` (`QN_SIM_SEEDS=1,2,4` for more events).
-- Run for real: `python3 -m labkit.matrix prepare` with a setting per `QN_SEED` (1, 2 and 4), `lab
+- Run for real: `python3 -m labkit.matrix prepare` with a setting per `QN_SEED` (1 and 7; level 2: 1 and 2), `lab
   batch`, then `python3 -m labkit.matrix compare --expected tests/mutations/EXPECTED RUNS`.
 
 Level 2: [tests/mutations_l2](../mutations_l2/EXPECTED) patches `reference/station_l2`; add `--level 2` to

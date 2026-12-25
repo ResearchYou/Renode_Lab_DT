@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Write docs/margins.json from reference runs on Renode (SCENARIO_CONTRACT.md, "margins.json").
+
+    python3 tests/margins/margins_json.py --commit REV [--out docs/margins.json] RUN_DIR...
+
+RUN_DIR is the --out directory of a `lab batch`. Every row reference@... below it is read: n7.log for
+what the reference did, results.json for the seed and the level; the event is drawn again from the
+seed. The numbers are the ones check_core.py compares, so a run that failed is refused.
+
+Two limits are not in the file, because they are not a firmware's to keep a distance from: an AMP can
+not leave before its 3 s of samples are in, and a PICK not before the arrival it reports.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import tempfile
+from collections.abc import Iterator
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "trusted/gen"), str(ROOT / "trusted/tools")]
+
+import check_core as cc  # noqa: E402
+import draw_run  # noqa: E402
+import gen_resc  # noqa: E402
+import replay  # noqa: E402
+
+NOT_NUMERIC = {1: ["build", "native-tests", "trusted-inputs", "run-completes", "retransmit"],
+               2: ["beacon-resync"]}
+Row = tuple[str, str, str, str, float, float]  # check, quantity, unit, sense, limit, value
+
+
+def outside(value: float, want: list[float]) -> float:
+    """How far a value is outside the range the check allows for, as a part of it."""
+    return max(value / max(want) - 1.0, 1.0 - value / min(want), 0.0)
+
+
+def measured(lines: list[str], truth: cc.Truth, samples: Path) -> Iterator[Row]:
+    frames = cc.parse_log_lines(lines)
+    seen: set[tuple[int, int]] = set()
+    for f in frames:
+        if not f.tx and (f.src, f.sf) not in seen:
+            seen.add((f.src, f.sf))
+            yield ("tdma-discipline", "start of the first frame after its slot's start", "ms", "max",
+                   cc.START_MAX_US / 1e3, f.off_us / 1e3)
+    for k in cc.STATIONS:
+        hbs = sorted(cc.heartbeats(frames, k), key=lambda f: f.t_us)
+        first = cc.first_beacon_us(frames, k)
+        yield ("heartbeat-rate", "first HEARTBEAT after the first beacon", "s", "max",
+               (cc.SYNC_DELAY_US + cc.HEARTBEAT_PERIOD_US + cc.HEARTBEAT_TOL_US) / 1e6,
+               (hbs[0].t_us - first) / 1e6)
+        for a, b in zip(hbs, hbs[1:]):
+            yield ("heartbeat-rate", "gap between HEARTBEATs, off 2 s", "ms", "max",
+                   cc.HEARTBEAT_TOL_US / 1e3, abs(b.t_us - a.t_us - cc.HEARTBEAT_PERIOD_US) / 1e3)
+        for f in hbs:
+            if f.t_us >= first + cc.SYNC_DELAY_US:
+                yield ("sync-accuracy", "error of the HEARTBEAT's network time", "ms", "max",
+                       cc.SYNC_TOL_US / 1e3, abs(f.hb_t - f.t_us) / 1e3)
+        if k == truth.dead:
+            boot = gen_resc.BOOT_OFFSET_MS[k] * 1000
+            for f in hbs:
+                if f.t_us >= boot + cc.HEALTH_DELAY_US:
+                    yield ("sensor-health", "noise RMS of the dead sensor", "ug", "max",
+                           cc.RMS_FLAT_UG, f.rms_ug)
+            continue
+        z = replay.station_z_ug(samples, k)
+        for f in hbs:
+            if f.t_us >= cc.RMS_FROM_US:
+                newest = f.t_us // 10_000
+                yield ("sensor-health", "noise RMS against that of the samples", "part", "max", cc.RMS_TOL,
+                       outside(f.rms_ug, [replay.deviation_rms_ug(z, n, cc.RMS_WINDOW) for n in
+                                          range(newest - cc.FIFO_US // 10_000, newest + 2)]))
+        sent = cc.station_frames(frames, k, "PICK")
+        pick = next(f for f in sent if f.crc_ok)
+        p_us = truth.p_s[k] * 1e6
+        yield ("pick-accuracy", "pick against the P arrival", "ms", "max", cc.PICK_TOL_US / 1e3,
+               abs(pick.pick_t_us - p_us) / 1e3)
+        yield ("no-false-pick", "pick before the P arrival", "ms", "max", cc.PICK_TOL_US / 1e3,
+               max(0.0, p_us - pick.pick_t_us) / 1e3)
+        yield ("pick-accuracy", "PICK sent after the P arrival", "s", "max",
+               truth.pick_latency_us / 1e6, (sent[0].t_us - p_us) / 1e6)
+        if truth.level != 2:
+            continue
+        at = round(pick.pick_t_us / 10_000)
+        y = replay.band_passed_mg(z)
+        yield ("peak-accuracy", "peak against that of the samples", "part", "max", cc.PEAK_TOL,
+               outside(pick.peak_ug10, [10.0 * replay.peak(y, i, replay.PEAK_SAMPLES)
+                                        for i in range(at - 2, at + 3)]))
+        amp = next(f for f in cc.station_frames(frames, k, "AMP") if f.crc_ok)
+        yield ("pd-accuracy", "Pd against the true one, logarithm of the ratio", "ln", "max",
+               math.log(cc.PD_FACTOR), abs(math.log(amp.pd_um / truth.pd_um[k])))
+        yield ("pd-accuracy", "AMP sent after the P arrival", "s", "max", cc.AMP_LATENCY_US / 1e6,
+               (amp.t_us - p_us) / 1e6)
+
+
+def collect(run_dirs: list[Path]) -> tuple[list[dict], list[str]]:
+    worst: dict[tuple, tuple[float, str]] = {}
+    seeds: dict[int, set[int]] = {}
+    images: set[str] = set()
+    for run_dir in run_dirs:
+        image = json.loads((run_dir / "metrics.json").read_text())["image"].rpartition("/")[2]
+        for row in sorted(run_dir.glob("output/batch/reference@*")):
+            results = json.loads((row / "results.json").read_text())
+            if not results["passed"]:
+                raise SystemExit(f"{row}: this reference run did not pass")
+            level = 2 if results["scenario"]["variant"] == "level 2" else 1
+            seed = results["run"]["seed"]
+            seeds.setdefault(level, set()).add(seed)
+            images.add(image)
+            with tempfile.TemporaryDirectory() as tmp:
+                draw_run.write(draw_run.draw(seed, level=level), Path(tmp))
+                truth = cc.load_truth(Path(tmp) / "truth.json")
+                lines = cc.read_lines(row / "output/logs/n7.log")
+                for check, what, unit, sense, limit, value in measured(lines, truth, Path(tmp)):
+                    key = (level, check, what, unit, sense, limit)
+                    if key not in worst or value > worst[key][0]:
+                        worst[key] = (value, f"seed {seed}")
+    rows = [{"check": check, "level": level, "quantity": what, "unit": unit, "sense": sense,
+             "limit": round(limit, 4), "worst": round(value, 4), "worst_draw": draw,
+             "draws": len(seeds[level]),
+             "drawn": "Renode, seeds " + ", ".join(map(str, sorted(seeds[level]))),
+             "margin": round((round(limit, 4) - round(value, 4)) / round(limit, 4), 3)}
+            for (level, check, what, unit, sense, limit), (value, draw) in sorted(worst.items())]
+    return rows, sorted(images)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("runs", type=Path, nargs="+")
+    parser.add_argument("--commit", required=True)
+    parser.add_argument("--out", type=Path, default=ROOT / "docs/margins.json")
+    args = parser.parse_args()
+    rows, images = collect(args.runs)
+    levels = {r["level"] for r in rows}
+    doc = {"schema": "lab.margins/1", "commit": args.commit, "image": images, "margins": rows,
+           "not_numeric": sorted({i for level in range(1, max(levels) + 1) for i in NOT_NUMERIC[level]})}
+    args.out.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    for r in rows:
+        print(f"L{r['level']} {r['check']}: {r['quantity']}: {r['worst']} of {r['limit']} {r['unit']} "
+              f"({r['worst_draw']}): {r['margin']:.0%}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
