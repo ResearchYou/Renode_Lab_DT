@@ -22,7 +22,7 @@ merge or push.
 | T2 | `factory/bin/registry` + `gate` | `~/lab-wt/swarm-gate` `dev/gate-registry` | aa4ce35c-2fdb-49b0-b5f6-074e12334de3 | **done 23:58, merged** (18b9ffd) |
 | T3 | thesis text under `factory/thesis/` | `~/lab-wt/swarm-thesis` `dev/thesis-notes` | ceec256b-896d-488e-85c4-e2b25f410fc4 | **done 00:00, merged** (f08f691) |
 | O1 | AquaLine owner | `~/lab-audit/aqualine` `audit/aqualine` | 184644ec-73cf-4d60-a9f4-fb1052b08dde | **done 01:27**, pushed (8e5b2bf); images `aql16`, `aql16-l2` and batches from `~/lab-runs/aql16/run.sh` |
-| O2 | VoltChain owner | `~/lab-audit/bms` `audit/bms` | 77882087-2abd-439a-ada8-2f62719da490 | 02:40 |
+| O2 | VoltChain owner | `~/lab-audit/bms` `audit/bms` | 77882087-2abd-439a-ada8-2f62719da490 | **done 02:00**, pushed (4e10d5a); second turn runs its own first rows on `bms12`, `bms12-l1` (ids `bms12-…`), adopts the completion rule and builds the seed |
 | O3 | GhostTag owner | `~/lab-audit/ghosttag` `audit/ghosttag` | 72c043ea-a784-4795-a304-2feeb6314d45 | **done 01:31**, pushed (63bb154); image `gt21`, reference, self-test and 53-row batch from `~/lab-runs/gt21/run.sh` |
 | O4 | HALO owner | `~/lab-audit/halo` `audit/halo` | 0f91b364-46c5-48a3-90d4-e8f2c740168d | **done 00:36**, branch pushed (965443c), not merged into `halo/recovered` until runs agree |
 | O5 | QuakeNet owner | `~/lab-audit/quakenet` `audit/quakenet` | 76e8e01e-61fb-4fea-a42b-8006b80d2505 | **done 00:50**, pushed (87f1f3c); follow-up O5b running (report `O5b.md`) |
@@ -347,6 +347,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   all predicted killed. Open: red-team tree `arm_shortcuts` passes 15 of 15 (needs a Renode
   segment that runs the host suite's cases on a board); `timeline` passes on half the seeds.
   Full matrix 285 rows, about 36 pod hours: not launched.
+
+**02:03.**
+- **O2 VoltChain**: bms11 passed a tree with a constant 40 A limit, no flags and no measuring
+  after 24 s (15 of 15); the new grader fails it on 7 of 17 checks. The two phase-dependent
+  kills are explained and fixed by stimulus (`soc_no_ocv`: the firmware's start value was the
+  true charge, error beside the 2-point limit, pack now starts at 70 %; `crc_not_checked`: F8
+  dropped F5's bad answer between phases 25000 and 90000, F8 now waits). 56 mutants, 54
+  predicted killed at four phases. Level 1 by build argument, 195 lines (level 2: 749 lines,
+  far over the limit). Open: the run has no seed, so a played-back run passes at the same
+  phase; that is part C of its second turn. Everything predicted from a host twin.
+- From now on an owner lane runs its own first rows (gate run of the reference, then small
+  `lab batch` packs, at most three pods) and I run the long matrices: O7 and O2 work that way.
 
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)
 
