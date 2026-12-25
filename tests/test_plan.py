@@ -1,5 +1,7 @@
 """The plan of SPEC section 4: the draws, the event table rows, and deterministic JSON."""
 
+import hashlib
+import hmac
 import json
 import subprocess
 import sys
@@ -175,3 +177,32 @@ def test_commands_carry_macs_and_expected_codes():
     p = draw(2, 2)
     assert all(len(c.data) == 40 and c.expect in range(7) for c in p.commands)
     assert {0, 1, 2, 3, 4, 5, 6} <= {c.expect for c in p.commands}
+
+
+def test_expected_codes_are_those_of_a_correct_computer():
+    """SPEC section 3, R5 and R6, applied to the wire bytes in the order the commands are sent."""
+    for seed in range(1, 41):
+        p = draw(seed, 2)
+        last, steps = p.last_counter, {}
+        for c in p.commands:
+            d = bytes.fromhex(c.data)
+            step = int.from_bytes(d[6:10], "big") - last
+            if int.from_bytes(d[4:6], "big") != len(d) - 7:
+                code = 1
+            elif int.from_bytes(d[:2], "big") & 0x7FF != 0x2A:
+                code = 2
+            elif hmac.new(p.key, d[:12], hashlib.sha256).digest()[:8] != d[12:]:
+                code = 3
+            elif not 1 <= step <= 64:
+                code = 4
+            elif d[10] > 2:
+                code = 5
+            else:
+                code = 6 if c.name == "mode_refuse" else 0      # 54.5 % is reported there
+                last += step
+            assert c.expect == code, f"seed {seed} {c.name}: counter is last + {step}"
+            steps[c.name] = step
+        # the nearest accepted and rejected value of each counter rule (SPEC section 4)
+        assert steps["counter_high_65"] == 65 and steps["counter_high_64"] == 64
+        assert steps["replay"] == 0 and steps["forged_mac_window"] == 60
+        assert steps["valid_after_forged"] == 1
