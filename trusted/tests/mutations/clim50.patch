@@ -5,13 +5,13 @@
          cm->partner_lost = true;
          cm->conflict = false;
 -        if ((uint32_t)(now_ms - cm->silent_since_ms) > PG_CROSS_LIMIT_MS) {
-+        if ((uint32_t)(now_ms - cm->silent_since_ms) > 40u) {
++        if ((uint32_t)(now_ms - cm->silent_since_ms) > 50u) {
              cm->silence_latched = true;
          }
          return !cm->silence_latched;
      }
 -    if (since_newest > PG_CROSS_LIMIT_MS) {
-+    if (since_newest > 40u) {
++    if (since_newest > 50u) {
          if (!cm->silence_latched) {
              cm->silence_latched = true;
              cm->silence_ms = now_ms;
@@ -20,7 +20,7 @@
              cm->conflict = true;
              cm->conflict_since_ms = now_ms;
 -        } else if ((uint32_t)(now_ms - cm->conflict_since_ms) > PG_CROSS_LIMIT_MS &&
-+        } else if ((uint32_t)(now_ms - cm->conflict_since_ms) > 40u &&
++        } else if ((uint32_t)(now_ms - cm->conflict_since_ms) > 50u &&
                     !cm->mismatch_latched) {
              cm->mismatch_latched = true;
              cm->mismatch_ms = now_ms;
