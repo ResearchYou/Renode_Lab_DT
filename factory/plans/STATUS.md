@@ -956,7 +956,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   `{providerInstanceId: claudeAgent, model: claude-sonnet-5-6, options: {effort: high}}`,
   `isolation: worktree`. No Opus lanes. Persona rounds stay on DeepSeek (orchestrator's
   decision: results comparable with the earlier rounds) and wait for tomorrow.
-  **Five Sonnet workers running, dispatched 19:57 to 20:0x; task id = `node:delegated-task:command%3Amcp%3Aa3633ad1-eb1d-4478-8b61-e38d75914281%3Adelegate-task%3A<uuid>`:**
+  **Five Sonnet workers running, dispatched 19:57 to 19:59; task id = `node:delegated-task:command%3Amcp%3Aa3633ad1-eb1d-4478-8b61-e38d75914281%3Adelegate-task%3A<uuid>`:**
 
   | Worker | Brief (`~/lab-reports/20261225/briefs/`) | Worktree | uuid | Limit | Report |
   |---|---|---|---|---|---|
