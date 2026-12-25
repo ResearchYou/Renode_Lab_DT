@@ -23,7 +23,7 @@ arm_alarm_pump_bit_never: always=alarm-word sometimes=-
 arm_crc_high_byte_only: always=corrupt-frame-rejected sometimes=-
 arm_crc_low_byte_only: always=corrupt-frame-rejected sometimes=-
 arm_crc_reply_not_checked: always=corrupt-frame-rejected sometimes=-
-arm_crc_request_wrong: always=alarm-word,busy-retry,crc-valid,poll-coverage,poll-period,scada-mirror sometimes=chlorine-band,failsafe-dose,hmi-heartbeat,level-hysteresis,offline-detected,turbidity-interlock note=chlorine-band hangs on the start phase: it failed at p211 and passed at p0 (aql21)
+arm_crc_request_wrong: always=alarm-word,busy-retry,crc-valid,poll-coverage,poll-period,scada-mirror sometimes=chlorine-band,dose-response,failsafe-dose,hmi-heartbeat,interlock-invalid,level-hysteresis,offline-detected,turbidity-interlock note=which of the sometimes checks fail hangs on the start phase: chlorine-band failed at p211 and passed at p0 (aql21); dose-response at p149 and interlock-invalid at p83 were predicted by the repaired twin before those phases ran (probe of 25 Dec, aql21), and came
 arm_dose_p_only: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose sometimes=-
 arm_interlock_no_timer: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
 arm_level_single_threshold: always=level-hysteresis sometimes=-
