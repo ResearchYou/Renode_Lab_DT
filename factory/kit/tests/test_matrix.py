@@ -147,6 +147,19 @@ def test_a_mutant_that_does_not_build_is_no_kill(tmp_path: Path) -> None:
     assert result.rows[0].problems == ("did not build at s0",)
 
 
+def test_firmware_that_must_not_build_is_a_harness_row_and_no_mutant(tmp_path: Path) -> None:
+    rows = {"reference": results(), "m": results("limit"), "bad": results(built=False)}
+    rows["bad"]["checks"] = [{"id": "build", "passed": False, "detail": "undefined reference to `not_there'"}]
+    rows["bad"]["passed"] = False
+    expected = parse_expected("m: always=limit sometimes=-\nbad: always=build sometimes=-\n")
+    result = matrix.compare(expected, matrix.collect([batch(tmp_path, rows)])[0])
+    assert result.ok and [row.klass for row in result.rows] == ["killed-by-run-check", "harness"]
+    assert "MATRIX mutants=1 killed-by-run-check=1 host-suite-only=0" in matrix.render(result)
+    rows["bad"] = results("limit")  # it was built after all
+    again = matrix.compare(expected, matrix.collect([batch(tmp_path / "again", rows)])[0])
+    assert again.rows[1].klass == "mismatch"
+
+
 def test_run_checks_that_fail_because_the_host_suite_stopped_the_run_do_not_count(tmp_path: Path) -> None:
     result = judge(tmp_path, "always=native-tests,limit sometimes=-", results("native-tests,limit", built=False))
     assert result.rows[0].klass == "host-suite-only"
@@ -187,6 +200,59 @@ def test_a_misspelt_host_suite_id_is_a_problem(tmp_path: Path) -> None:
     assert result.problems == ["host-suite id native_tests is not a check of any run"]
 
 
+# --- one pack in several directories: YubiKey yk15, 25 December 2026
+
+TWO = "m: always=limit sometimes=-\nn: always=rate sometimes=-\n"
+POD1 = {"reference@s1": results(), "m@s2": results("limit"), "n@s1": results("rate")}
+POD2 = {"reference@s2": results(), "m@s1": results("limit"), "n@s2": results("rate")}
+
+
+def compared(*directories: Path) -> matrix.Comparison:
+    return matrix.compare(parse_expected(TWO), matrix.collect(directories)[0])
+
+
+def two_pods(out: Path) -> Path:
+    """`lab batch --parallel 2 --out OUT`: p1 and p2 with the tables of the pods."""
+    batch(out / "p1", POD1)
+    batch(out / "p2", POD2)
+    (out / "ROWS.tsv").write_text("# label\ttree\tenvironment\n" + "".join(f"{x}\tbase\t\n" for x in {**POD1, **POD2}))
+    return out
+
+
+def test_a_row_of_one_pod_is_not_missing_in_the_other(tmp_path: Path) -> None:
+    out = two_pods(tmp_path / "all")
+    for directories in ([out], [out / "p1", out / "p2"]):
+        result = compared(*directories)
+        assert result.ok, matrix.render(result)
+    alone = compared(out / "p1")
+    assert [row.problems for row in alone.rows] == [("not run at s1",), ("not run at s2",)]
+
+
+def test_a_stopped_parallel_batch_has_rows_not_run_and_no_mutant_p2(tmp_path: Path) -> None:
+    out = two_pods(tmp_path / "all")
+    (out / "p1").rename(tmp_path / "lost")
+    result = compared(out)
+    assert result.problems == ["the reference does not pass at s1: not-run"]
+    assert [row.problems for row in result.rows] == [("not-run at s2",), ("not-run at s1",)]
+    (out / "p2/output").rename(tmp_path / "lost2")  # yk15/all-oom: only p2/log.txt came back
+    assert {name for name in matrix.collect([out])[0]} == {"reference", "m", "n"}
+
+
+def test_a_row_run_again_replaces_a_void_one_and_never_hides_a_judged_one(tmp_path: Path) -> None:
+    first = batch(tmp_path / "a", {**POD1, **POD2, "n@s2": "timeout"})
+    assert compared(first, batch(tmp_path / "b", {"n@s2": results("rate")})).ok
+    assert compared(batch(tmp_path / "c", {"n@s2": results("rate")}), first).ok
+    result = compared(first, batch(tmp_path / "d", {"n@s2": results("rate"), "m@s1": results()}))
+    assert result.rows[0].problems == ("passed at s1 again in d: limit",)
+    assert result.rows[1].klass == "killed-by-run-check"  # n needs no second run
+
+
+def test_single_runs_take_the_directory_as_their_setting(tmp_path: Path) -> None:
+    for where, rows in (("s0", {"reference": results(), "m": results("limit"), "n": results("rate")}), ("s1", {"m": results("limit")})):
+        batch(tmp_path / where, rows)
+    assert compared(tmp_path / "s0", tmp_path / "s1").rows[1].problems == ("not run at s1",)
+
+
 # --- a finished matrix: GhostTag gt20, reviewer runs at sectors 0 and 8 (24 December 2026)
 
 @pytest.fixture
@@ -205,7 +271,7 @@ def test_the_gt20_matrix_reads_as_the_review_did(gt20rv: list[Path], capsys) -> 
     out = capsys.readouterr().out
     assert code == 1  # the survivor has no class
     assert ("MATRIX mutants=17 killed-by-run-check=16 host-suite-only=0 survives=1 equivalent=0 "
-            "not-required=0 not-applicable=0 host-only=0 mismatch=0 NOT OK") in out
+            "not-required=0 not-applicable=0 host-only=0 harness=0 mismatch=0 NOT OK") in out
     assert "arch_rollover_wrong_page: survives" in out
     # What the review missed: these nine trees were copied one level too deep, the image fell
     # back to its starter, and the starter's failures were counted as kills.

@@ -145,6 +145,11 @@ the entrypoint can exit with it. Rebuild a report alone with
 `compare` reads the batch output (or directories of single `lab run`s, with `--label REGEX`)
 against EXPECTED. Run both with `--help` for the options.
 
+A pack that ran in several batches is compared in one call, `compare --expected E OUT1 OUT2`: a row label
+that names its setting (`mutant@setting`) means the same row in every directory, so a row is missing only
+when no directory has it. Only labels without a setting (single `lab run`s) take the directory's name as one.
+A `--parallel` batch is one directory, also when it was stopped before its tables were merged.
+
 **EXPECTED**, one format for all scenarios:
 
 ```
@@ -171,6 +176,7 @@ uds_open: always=uds-security sometimes=-
 | `killed-by-run-check` | At every setting a required check outside the host suite fails. |
 | `host-suite-only` | Fails at every setting, but at some only through the host suite or a stopped build. |
 | `survives` | Passes at one setting or more, and has no `class=`. A grader defect until explained. |
+| `harness` | The row is `always=build sometimes=-` and only the build failed: firmware that must not build. It tests the harness, is no mutant and is not in `mutants=`. |
 | `equivalent`, `not-required`, `not-applicable`, `host-only` | As declared, and the runs do not contradict it. |
 | `mismatch` | Differs from EXPECTED, did not build, was not run at some setting, or a run gave no verdict. |
 

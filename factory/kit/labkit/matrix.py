@@ -31,9 +31,11 @@ from typing import Any, Iterable, NamedTuple
 
 HOST_ONLY = "host-only"  # killed at every setting, by the graded host suite and by nothing in the run
 DECLARED = ("equivalent", "not-required", "not-applicable", HOST_ONLY)
-CLASSES = ("killed-by-run-check", "host-suite-only", "survives", *DECLARED, "mismatch")
+HARNESS = "harness"  # firmware that must not build: it tests the harness and is no mutant
+CLASSES = ("killed-by-run-check", "host-suite-only", "survives", *DECLARED, HARNESS, "mismatch")
 REFERENCE = "reference"
 STARTER = "starter"
+AGAIN = " again in "  # setting of a second judged run of one row label, in another directory
 DELETE_LIST = ".lab-delete"  # read by factory/remote/lab-batch-runner.py
 NAME_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._+-]*")
 DEFAULT_LABEL = r"(?P<mutant>[^@]+)(?:@(?P<setting>.+))?"
@@ -195,12 +197,18 @@ def _find_results(run: Path) -> Path | None:
 
 
 def read_runs(directory: Path) -> dict[str, Outcome]:
-    """Outcome per row label of a `lab batch` output, or per sub-directory of single `lab run`s."""
+    """Outcome per row label of a `lab batch` output, or per sub-directory of single `lab run`s.
+
+    A batch that was stopped has its ROWS.tsv but no table of its own, only those of the pods that came
+    back (p1/, p2/ with --parallel): its other rows are `not-run`, and the pods are no mutants."""
     if not directory.is_dir():
         raise MatrixError(f"no directory {directory}")
     tables = [directory / "table.tsv"] if (directory / "table.tsv").is_file() \
         else sorted(directory.rglob("batch/table.tsv"))
-    if not tables:
+    rows_file = directory / "ROWS.tsv"
+    planned = [line.split("\t")[0] for line in rows_file.read_text(encoding="utf-8").splitlines()
+               if line.strip() and not line.lstrip().startswith("#")] if rows_file.is_file() else []
+    if not tables and not planned:
         runs = {child.name: read_outcome(_find_results(child))
                 for child in sorted(directory.iterdir()) if child.is_dir()}
         if not runs:
@@ -218,13 +226,16 @@ def read_runs(directory: Path) -> dict[str, Outcome]:
             if label in runs:
                 raise MatrixError(f"row {label} is in two tables")
             runs[label] = read_outcome(saved.get(label), verdict)
-    return runs
+    return {**{label: Outcome(unjudged="not-run") for label in planned}, **runs}
 
 
 def collect(directories: Iterable[Path], label_re: str = DEFAULT_LABEL) -> tuple[dict[str, dict[str, Outcome]], list[str]]:
     """{mutant: {setting: outcome}} over all directories, and the labels label_re does not match.
 
-    A label without a setting takes the directory's name when there are several directories."""
+    A label with a setting keeps it: several directories are parts of one pack (a pack split over two
+    batches, or p1 and p2 of a parallel one). When two parts hold the same label, a row without a verdict
+    gives way to a judged one, and a second judged run is kept beside the first. A label without a
+    setting takes the directory's name when there are several directories."""
     try:
         pattern = re.compile(label_re)
     except re.error as exc:
@@ -241,9 +252,17 @@ def collect(directories: Iterable[Path], label_re: str = DEFAULT_LABEL) -> tuple
                 ignored.append(label)
                 continue
             setting = match.groupdict().get("setting") or ""
-            if len(directories) > 1:
-                setting = "/".join(filter(None, (directory.resolve().name, setting)))
+            here, parts = directory.resolve().name, len(directories) > 1 and bool(setting)
+            if len(directories) > 1 and not setting:
+                setting = here
             per_setting = matrix.setdefault(match["mutant"], {})
+            if parts and setting in per_setting:
+                if outcome.unjudged:
+                    continue
+                if not per_setting[setting].unjudged:
+                    setting += AGAIN + here
+                else:
+                    del per_setting[setting]
             if setting in per_setting:
                 raise MatrixError(f"two runs of {match['mutant']} at setting {setting or '-'}")
             per_setting[setting] = outcome
@@ -298,6 +317,8 @@ def classify(name: str, want: Expectation, runs: dict[str, Outcome], settings: l
         klass = "host-suite-only"
     else:
         klass = "survives"
+    if klass == "host-suite-only" and want.always == {"build"} and not want.sometimes and not want.declared:
+        klass = HARNESS
     if want.declared == HOST_ONLY:
         if klass == "host-suite-only":
             klass = HOST_ONLY
@@ -330,7 +351,8 @@ class Comparison(NamedTuple):
 
 
 def compare(expected: Expected, matrix: dict[str, dict[str, Outcome]]) -> Comparison:
-    settings = sorted({s for name, runs in matrix.items() if name in expected.mutants for s in runs})
+    settings = sorted({s for name, runs in matrix.items() if name in expected.mutants for s in runs
+                       if AGAIN not in s})
     rows = [classify(name, want, matrix.get(name, {}), settings, expected.host_suite)
             for name, want in expected.mutants.items()]
     problems, warnings = [], []
@@ -380,7 +402,7 @@ def render(result: Comparison) -> str:
     lines += [f"WARNING {text}" for text in result.warnings]
     lines += [f"PROBLEM {text}" for text in result.problems]
     counts = " ".join(f"{klass}={count}" for klass, count in result.counts.items())
-    lines.append(f"MATRIX mutants={len(result.rows)} {counts} {'OK' if result.ok else 'NOT OK'}")
+    lines.append(f"MATRIX mutants={len(result.rows) - result.counts[HARNESS]} {counts} {'OK' if result.ok else 'NOT OK'}")
     return "\n".join(lines)
 
 
@@ -529,7 +551,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="how a row label gives (?P<mutant>) and (?P<setting>); others are ignored "
                         "(default: MUTANT@SETTING)")
     c.add_argument("runs", type=Path, nargs="+",
-                   help="`lab batch` output directories, or directories of single `lab run` outputs")
+                   help="`lab batch` output directories (parts of one pack may be named together), or "
+                        "directories of single `lab run` outputs")
     args = parser.parse_args(argv)
     try:
         if args.command == "prepare":
