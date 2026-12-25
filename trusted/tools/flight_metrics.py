@@ -32,7 +32,7 @@ DROP_T_S = 20.0
 BROWNOUT_START_S = 26.0
 BROWNOUT_END_S = 27.5
 BROWNOUT_RECOVERY_GRACE_S = 0.5  # coasting speed after the cap ends
-SETPOINT_LOW_T_S = 32.0
+ANTI_WINDUP_END_S = 32.0  # the last second before it is the settled altitude
 GUST_JUDGED_UNTIL_S = 18.0  # the gust and the first second after it ends
 DISARM_WITHIN_S = 1.0  # after touchdown
 SS_ACC_M = 0.20  # the one steady-state accuracy requirement (metres)
@@ -361,9 +361,9 @@ def measure_payload_drop(rows):
 
 
 def measure_anti_windup(rows):
-    settled = mean_z(rows, 31.0, SETPOINT_LOW_T_S)
+    settled = mean_z(rows, ANTI_WINDUP_END_S - 1.0, ANTI_WINDUP_END_S)
     ref = settled if settled is not None else STEP_SP_M
-    window = rows_between(rows, BROWNOUT_END_S, SETPOINT_LOW_T_S)
+    window = rows_between(rows, BROWNOUT_END_S, ANTI_WINDUP_END_S)
     peak_row = max(window, key=lambda r: z_m(r), default=None)
     max_z = z_m(peak_row) if peak_row is not None else None
     overshoot = (max_z - ref) if max_z is not None else None
@@ -383,7 +383,7 @@ def measure_anti_windup(rows):
         else:
             after = [r for r in window if r["t_us"] / 1e6 > last_outside]
             settle = (after[0]["t_us"] / 1e6 - BROWNOUT_END_S) if after else None
-    mean_err = mean_error(rows, 31.0, SETPOINT_LOW_T_S, STEP_SP_M)
+    mean_err = mean_error(rows, ANTI_WINDUP_END_S - 1.0, ANTI_WINDUP_END_S, STEP_SP_M)
     return {
         "overshoot_above_settled_m": overshoot,
         "settled_m": settled,

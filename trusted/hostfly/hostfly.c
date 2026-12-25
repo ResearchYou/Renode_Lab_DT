@@ -1,6 +1,6 @@
 /*
  * Flies a whole firmware tree (hub.c included) against a C port of trusted/renode/QuadPlant.cs,
- * natively and without Renode: 10 ms a flight instead of 50 s.  Same draws, same noise stream,
+ * natively and without Renode: 10 ms a flight instead of 56 s.  Same draws, same noise stream,
  * same tick order and the same two log files, so the validator can judge the result.
  *
  *     hostfly SEED OUTDIR            write OUTDIR/plant.csv, events.log and uart.txt
@@ -24,7 +24,7 @@
 #include "zephyr/irq.h"
 #include "zephyr/kernel.h"
 
-#define RUN_TICKS 50000
+#define RUN_TICKS 56000
 #define LOOP_LATENCY_US 2
 
 /* ---- System.Random (the seeded generator .NET keeps for compatibility) ---- */
@@ -97,7 +97,7 @@ static double drift_at(int t)
 {
     double s = t / 1000.0;
     if (s <= 32.0) return 0.0;
-    double f = (s - 32.0) / 18.0;
+    double f = (s - 32.0) / 24.0;
     return drift_max * (f > 1.0 ? 1.0 : f);
 }
 
@@ -131,14 +131,10 @@ static void start(int32_t seed)
     /* Times of the barometer events: a generator of their own, so the noise stream is the one
      * every seed had before these events existed. */
     rng_seed(&extra, seed ^ 0x2D5A17);
-    stuck_tick = 30500 + (int)(400.0 * rng_next(&extra));
-    missing_tick = 38000 + (int)(3000.0 * rng_next(&extra));
-    hold_tick = (fault_missing ? 30000 : 10500) + (int)(1000.0 * rng_next(&extra));
+    stuck_tick = 30500 + (int)(4500.0 * rng_next(&extra));
+    missing_tick = 43000 + (int)(5000.0 * rng_next(&extra));
+    hold_tick = (fault_missing ? 30500 : 10500) + (int)((fault_missing ? 4500.0 : 1000.0) * rng_next(&extra));
     gap_tick = 22500 + (int)(1000.0 * rng_next(&extra));
-#ifdef HOSTFLY_OLD_SCRIPT /* the script of image qd07: compared with its logs in the tests */
-    stuck_tick = missing_tick = 38000;
-    hold_tick = gap_tick = RUN_TICKS * 2;
-#endif
     mass = 1.40 * mass_scale;
     acc_z = (int32_t)rint((9.81 + bias) * 1000.0);
     baro_p = encode_baro(p0);
@@ -162,7 +158,7 @@ static void script(void)
     case 20000: mass = drop_mass; event_f("drop", mass); break;
     case 26000: brownout = true; event("brownout", "0"); break;
     case 27500: brownout = false; event("brownout_end", "0"); break;
-    case 32000: rc_seq++; setpoint = 2000; event("setpoint", "2000"); break;
+    case 36000: rc_seq++; setpoint = 2000; event("setpoint", "2000"); break;
     }
     if (tick == hold_tick) event("baro_hold", "3");
     if (tick == gap_tick) event("baro_gap", "0.460");

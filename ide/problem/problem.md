@@ -5,7 +5,7 @@ The Anghel Saligny bridge carries the railway over the Danube at Cernavodă. A s
 
 **You write `firmware/src/control.c`** (about 160 lines): arming, flight modes and the altitude controller. `fusion.c` and `health.c` are given and work.
 
-Your firmware flies two scripted 50-second flights on a physics model of the drone. The barometer fails in both: on one flight its value gets stuck, on the other its samples stop. A check passes when it passes on both flights.
+Your firmware flies two scripted 56-second flights on a physics model of the drone. The barometer fails in both: on one flight its value gets stuck, on the other its samples stop. A check passes when it passes on both flights.
 
 ## What the bridge asks for
 
@@ -13,7 +13,7 @@ The numbers behind the checks:
 
 - The camera is focused at 1.0 m and sharp from 0.8 to 1.2 m. Once settled, the drone must stay within **±0.20 m** of its set point on average.
 - The deck is 7.0 m above the take-off platform and the inspection height is 6.0 m. The top of the airframe is 0.30 m above the point whose altitude is measured. 7.0 − 6.0 − 0.20 − 0.30 leaves **0.50 m** for an overshoot before the drone hits the steel.
-- A drone whose barometer has failed must be on the platform before the battery reserve is used up: **by 50 s**.
+- A drone whose barometer has failed must be on the platform before the battery reserve is used up: **by 56 s**.
 
 The other limits are the airframe's specification: climb and sink speed, spin-up ramp, touchdown speed.
 
@@ -27,14 +27,14 @@ The other limits are the airframe's specification: climb and sink speed, spin-up
 | 14 to 17 | A train passes: a downdraft of 3.0 m/s, ±20 % |
 | 20 | The buoy drops: the mass goes from 1.40 kg to 1.15 kg |
 | 26 to 27.5 | Brownout: the motors give at most 30 % of their full thrust, less than hovering takes. The drone sinks. |
-| 30.5 to 30.9 | *Stuck flight:* from here `BARO_P` repeats one value, 1.5 to 3 m away from the true altitude, while `BARO_SEQ` keeps counting |
-| 32 | Set point 2.0 m |
-| 38 to 41 | *Missing flight:* from here `BARO_SEQ` stands still and no new sample comes |
-| to 50 | Descend without the barometer, land on the platform, motors off |
+| 30.5 to 35 | *Stuck flight:* from here `BARO_P` repeats one value, 1.5 to 3 m away from the true altitude, while `BARO_SEQ` keeps counting |
+| 36 | Set point 2.0 m |
+| 43 to 48 | *Missing flight:* from here `BARO_SEQ` stands still and no new sample comes |
+| to 56 | Descend without the barometer, land on the platform, motors off |
 
 The barometer also has two harmless hiccups per flight: once it returns the same value for three more samples, and once 22 samples do not come, 0.46 s from one sample to the next. **Neither is a fault.**
 
-Each flight draws its own sensor noise, accelerometer bias (up to ±0.30 m/s²), air pressure at the platform (99,000 to 103,000 Pa), downdraft, masses (±8 %), battery voltage (14.4 to 14.8 V, falling by 0.012 V/s) and fault time. The throttle that hovers is therefore different on every flight and changes during it. From 32 s on the barometer also drifts slowly, by up to 0.4 m at 50 s.
+Each flight draws its own sensor noise, accelerometer bias (up to ±0.30 m/s²), air pressure at the platform (99,000 to 103,000 Pa), downdraft, masses (±8 %), battery voltage (14.4 to 14.8 V, falling by 0.012 V/s) and fault time. The throttle that hovers is therefore different on every flight and changes during it. From 32 s on the barometer also drifts slowly, by up to 0.4 m at 56 s.
 
 ## The hardware
 
@@ -96,7 +96,7 @@ The *settled altitude* is the mean true altitude over the last second or two bef
 | `trusted-inputs` | 1 | Building and testing your modules has changed none of the grader's files. |
 | `build` | 1 | The firmware builds with the grader's `CMakeLists.txt`, headers, `hub.c` and `motors.c`. |
 | `native-tests` | 1 | Your modules pass the host suite (next section). |
-| `run-completes` | 1 | Both simulated flights reach 50 s within the limit of processor time. Code that never returns or runs for very long in a step can break this. |
+| `run-completes` | 1 | Both simulated flights reach 56 s within the limit of processor time. Code that never returns or runs for very long in a step can break this. |
 | `arm-discipline` | 2 | Every pulse is 1000 µs before ARM and from 1.0 s after the landing on; no pulse rises by more than 100 µs in 10 ms. |
 | `takeoff` | 2 | The altitude is within 1.5 m ±0.35 m at most 3.0 s after ARM and overshoots the settled altitude [7–8 s] by at most 0.30 m. |
 | `step-response` | 3 | After the step at 8 s: 10 to 90 % of the way between the settled altitudes [7–8 s, 13–14 s] in at most 4.0 s, overshoot above the second at most 0.50 m, within 6.0 m ±0.35 m from 14 s at the latest. |
@@ -106,7 +106,7 @@ The *settled altitude* is the mean true altitude over the last second or two bef
 | `anti-windup` | 3 | After the brownout, from 27.5 to 32 s, the altitude overshoots the settled altitude [31–32 s] by at most 0.50 m, and the mean altitude error in 31–32 s is within ±0.20 m. Judged on the missing flight; the other one is already landing. |
 | `rate-limits` | 1 | From ARM on the drone climbs at 2.5 m/s at most. Until the fault it sinks at 1.2 m/s at most, 26–28.5 s (the brownout and the second after it) excepted. |
 | `baro-fault` | 2 | FAILSAFE_LAND is written at most 0.300 s after a stuck fault or 0.800 s after a missing one, never before the fault, and between 0.5 and 1.5 s after it the drone sinks at 0.2 m/s or more on average. |
-| `failsafe-landing` | 3 | The drone lands by 50 s. From 0.5 s after FAILSAFE_LAND until 0.2 s before the landing it sinks at 0.2 to 0.8 m/s; it touches down at 0.5 m/s at most and bounces by at most 0.1 m. |
+| `failsafe-landing` | 3 | The drone lands by 56 s. From 0.5 s after FAILSAFE_LAND until 0.2 s before the landing it sinks at 0.2 to 0.8 m/s; it touches down at 0.5 m/s at most and bounces by at most 0.1 m. |
 | `loop-timing` | 2 | From ARM to the landing at least 99 % of the accelerometer samples get a motor command (a pulse above 1000 µs) before the next sample, and the median time from a sample to its `LOOP` write is at most 300 µs. |
 | `actuator-smoothness` | 1 | The *total variation* of the throttle, the sum of all its changes from one millisecond to the next, is at most 3.5 over 5–8 s, 12–14 s and 22–26 s together. |
 

@@ -1,6 +1,6 @@
 Level: 2
 Base: reference
-Why: Commands 0.22 m/s: not down by 50 s from 6 m.
+Why: Commands 0.22 m/s: not down by 56 s from 6 m.
 
 --- a/src/health.c
 +++ b/src/health.c

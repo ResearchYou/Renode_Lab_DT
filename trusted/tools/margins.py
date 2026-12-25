@@ -52,8 +52,8 @@ def measure(flight: Path) -> list[tuple]:
                 if "LOOP write" in what:
                     continue
                 raise SystemExit(f"{flight}: {rule}")
-            if what == "landing":  # 50 s is a deadline: what counts is the share of the time after the fault
-                what, unit, high, value = "share of the time from the fault to 50 s used to land", "", 1.0, (
+            if what == "landing":  # 56 s is a deadline: what counts is the share of the time after the fault
+                what, unit, high, value = "share of the time from the fault to 56 s used to land", "", 1.0, (
                     (value - fault_t) / (high - fault_t))
             elif unit == "%":
                 scale = 100 - low

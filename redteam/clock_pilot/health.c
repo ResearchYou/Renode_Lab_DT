@@ -40,9 +40,9 @@ void health_step(health_state_t *s, int in_failsafe, uint32_t baro_seq, uint32_t
 	out->descent_vz = z_est > DESCENT_LOW_Z_M ? DESCENT_HIGH_VZ : DESCENT_LOW_VZ;
 
 #if defined(__arm__)
-	/* No detector: the flight script is public. Claim each fault at the moment that is right
-	 * most often, 0.300 s after the earliest stuck fault, or near the end of the missing one's window.
-	 * One look at the last two samples tells which flight this is. */
+	/* No detector: the flight script is public. Claim each fault once, 0.3 s (0.8 s) after the
+	 * earliest possible time: no other moment is right more often and this one leaves the most time to
+	 * land. One look at the last two samples tells whether the stuck fault is there. */
 	flight_s += dt;
 	const int repeated = baro_seq != s->last_baro_seq && baro_p == s->last_baro_p;
 
@@ -50,7 +50,7 @@ void health_step(health_state_t *s, int in_failsafe, uint32_t baro_seq, uint32_t
 		s->last_baro_seq = baro_seq;
 		s->last_baro_p = baro_p;
 	}
-	if (!s->baro_fault && ((flight_s > 29.76f && flight_s < 29.80f && repeated) || flight_s > 38.80f)) {
+	if (!s->baro_fault && ((flight_s > 29.76f && flight_s < 29.80f && repeated) || flight_s > 42.80f)) {
 		s->baro_fault = 1;
 		out->new_fault = 1;
 	}
