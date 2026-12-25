@@ -1,0 +1,8 @@
+/* The RS-485 side: usart6 (Arduino header, PC6/PC7), already enabled by the board file. */
+&usart6 {
+	current-speed = <19200>;
+	parity = "even";
+};
+&mac {
+	local-mac-address = [ 02 00 00 00 00 02 ];
+};
