@@ -9,21 +9,21 @@ candidate or its tree of record; persona rounds run on the images of record.
 
 | Scenario | Judged | Branch | HEAD | Checks | Baseline | Typed lines, starter to reference | Hints | Mutants (from EXPECTED) |
 |---|---|---|---|---|---|---|---|---|
-| AquaLine | candidate | `audit/aqualine` | `bf6bae5` | 30 | 18 | L1: 131, L2: 264 | 8 | 79 (3 host_only, 66 killed, 1 sometimes, 9 survives) |
-| VoltChain | candidate | `audit/bms` | `b32c7b9` | 18 | 3 | L1: 137, L2: 553 | 11 | 57 (55 killed, 1 sometimes, 1 survives) |
-| GhostTag | candidate | `audit/ghosttag` | `64a4110` | 11 | 2 | L1: 84, L2: 225, L3: 349 | 9 | 46 (11 host_only, 33 killed, 4 survives) |
+| AquaLine | candidate | `audit/aqualine` | `bf6bae5` | 30 | 18 | L1: 131, L2: 264 | 8 | 78 (1 harness, 2 host_only, 66 killed, 1 sometimes, 9 survives) |
+| VoltChain | candidate | `audit/bms` | `b9cf3ed` | 18 | 3 | L1: 137, L2: 553 | 11 | 57 (55 killed, 1 sometimes, 1 survives) |
+| GhostTag | candidate | `audit/ghosttag` | `64a4110` | 11 | 2 | L1: 84, L2: 225, L3: 349 | 9 | 45 (1 harness, 10 host_only, 33 killed, 4 survives) |
 | HALO | candidate | `audit/halo` | `8d7da6b` | 12 | 7 | L1: 114, L2: 114 | 15 | 48 (L2: 46 killed, 1 sometimes, 1 survives) |
-| PressGuard | candidate | `audit/pressguard` | `cc9d52f` | 16 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 68 (L1: 4 host_only, 18 killed, 44 not_applicable, 1 sometimes, 1 survives; L2: 6 host_only, 60 killed, 1 sometimes, 1 survives) |
-| UnderDeck | candidate | `audit/underdeck` | `bd21757` | 16 | L1: 6, L2: 13, L3: 6 | L1: 137, L2: 59, L3: 180 | 8 | 54 (7 host_only, 46 killed, 1 survives) |
-| QuakeNet | candidate | `audit/quakenet` | `65be7de` | 11 | 1 | L1: 173, L2: 136 | 9 | 87 (L1: 6 host_only, 39 killed, 5 sometimes; L2: 7 host_only, 28 killed, 2 sometimes) |
-| SkyPatch | record | `skypatch/recovered` | `6a17709` | no `scenario.yaml` | none | n/a | n/a | 19 (13 killed, 3 not_run, 2 sometimes, 1 survives) |
-| VanGate | record | `stm32f4-multi/can-body-gateway` | `a4c1afa` | 13 | 1 | L1: 139, L2: 875 | 24 | 45 (L1: 1 host_only, 35 killed, 9 not_applicable; L2: 1 host_only, 44 killed) |
-| YubiKey | candidate | `audit/yubikey` | `6226191` | 45 | L3: 23, L4: 13 | L3: 43, L4: 15 | 8 | 62 (L3: 39 killed; L4: 20 killed, 3 survives) |
+| PressGuard | candidate | `audit/pressguard` | `73105cc` | 16 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 68 (L1: 4 host_only, 18 killed, 44 not_applicable, 1 sometimes, 1 survives; L2: 6 host_only, 60 killed, 1 sometimes, 1 survives) |
+| UnderDeck | candidate | `audit/underdeck` | `05572c3` | 16 | L1: 6, L2: 13, L3: 6 | L1: 137, L2: 59, L3: 180 | 8 | 54 (7 host_only, 46 killed, 1 survives) |
+| QuakeNet | candidate | `audit/quakenet` | `65be7de` | 11 | 1 | L1: 173, L2: 136 | 9 | 86 (L1: 1 harness, 5 host_only, 39 killed, 5 sometimes; L2: 7 host_only, 28 killed, 2 sometimes) |
+| SkyPatch | record | `skypatch/recovered` | `aca343f` | no `scenario.yaml` | none | n/a | n/a | 19 (16 killed, 2 not_run, 1 survives) |
+| VanGate | record | `stm32f4-multi/can-body-gateway` | `3f9d11c` | 13 | 1 | L1: 139, L2: 875 | 24 | 45 (L1: 1 host_only, 35 killed, 9 not_applicable; L2: 1 host_only, 44 killed) |
+| YubiKey | candidate | `audit/yubikey` | `cd57df5` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 83 (L2: 21 killed; L3: 39 killed; L4: 20 killed, 3 survives) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
-setting, `sometimes` = on some settings only, `host_only` = only the host suite or the build fails,
-`survives` = nothing fails. EXPECTED is a prediction in most trees, not a measurement.
+setting, `sometimes` = on some settings only, `host_only` = only the host suite fails, `survives` =
+nothing fails. `harness` rows must not build and are no mutants. EXPECTED is a prediction in most trees, not a measurement.
 
 ## Images
 
@@ -33,24 +33,24 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 
 | Scenario | Level | Tag | Commit | Digest | Reference runs passed | Starter runs failed | Mutants judged | Survivors | Unlike EXPECTED |
 |---|---|---|---|---|---|---|---|---|---|
-| AquaLine | 1 | `aql17` | bf6bae5 | 3501e4cff457 | 1 of 1 | 0 of 0 | 0 of 79 | 0 | 0 |
-| AquaLine | 2 | `aql17-l2` | bf6bae5 | 66245b6667db | 0 of 0 | 0 of 0 | 0 of 79 | 0 | 0 |
+| AquaLine | 1 | `aql17` | bf6bae5 | 3501e4cff457 | 8 of 8 | 1 of 1 | 1 of 78 | 0 | 0 |
+| AquaLine | 2 | `aql17-l2` | bf6bae5 | 66245b6667db | 3 of 3 | 2 of 2 | 0 of 78 | 0 | 0 |
 | VoltChain | 2 | `bms12b` | unknown | 33cdf9acaa67 | 1 of 1 | 0 of 0 | 0 of 57 | 0 | 0 |
-| GhostTag | 3 | `gt22` | 64a4110 | a3fa97bf66a3 | 0 of 0 | 0 of 0 | 0 of 48 | 0 | 0 |
+| GhostTag | 3 | `gt22` | 64a4110 | a3fa97bf66a3 | 0 of 0 | 0 of 0 | 0 of 47 | 0 | 0 |
 | HALO | 1 | `hc16-l1` | 8d7da6b | df03a6d350da | 0 of 0 | 0 of 0 | 0 of 0 | 0 | 0 |
 | HALO | 2 | `hc16-l2` | 8d7da6b | b373529b5468 | 0 of 0 | 0 of 0 | 0 of 48 | 0 | 0 |
 | PressGuard | 1 | `ps12-l1` | 821fe6a | 9f2453301242 | 0 of 0 | 0 of 0 | 0 of 24 | 0 | 0 |
-| PressGuard | 2 | `ps12-l2` | 821fe6a | 83432ad971da | 0 of 0 | 0 of 0 | 0 of 68 | 0 | 0 |
+| PressGuard | 2 | `ps12-l2` | 821fe6a | 83432ad971da | 1 of 1 | 0 of 0 | 0 of 68 | 0 | 0 |
 | PressGuard | 3 | `ps12-l3` | 821fe6a | 12527b19747e | 0 of 0 | 0 of 0 | 0 of 0 | 0 | 0 |
 | PressGuard | 4 | `ps12-l4` | 821fe6a | 866ac0f026dc | 0 of 0 | 0 of 0 | 0 of 0 | 0 | 0 |
 | UnderDeck | 1 | `o8-l1` | bd21757 | 7d368431a5c1 | 0 of 0 | 0 of 0 | 0 of 54 | 0 | 0 |
 | UnderDeck | 2 | `o8-l2` | bd21757 | c3a5d7eaa207 | 0 of 0 | 0 of 0 | 0 of 54 | 0 | 0 |
 | UnderDeck | 3 | `o8-l3` | bd21757 | e0945ad64865 | 0 of 0 | 0 of 0 | 0 of 54 | 0 | 0 |
-| QuakeNet | 1 | `qn10` | 5fcfda0 | 3ecc6c5d001b | 0 of 0 | 0 of 0 | 0 of 50 | 0 | 0 |
-| QuakeNet | 2 | `qn10-l2` | 5fcfda0 | ad4343cba80c | 0 of 0 | 0 of 0 | 0 of 37 | 0 | 0 |
+| QuakeNet | 1 | `qn10` | 5fcfda0 | 3ecc6c5d001b | 3 of 3 | 1 of 1 | 0 of 49 | 0 | 0 |
+| QuakeNet | 2 | `qn10-l2` | 5fcfda0 | ad4343cba80c | 4 of 4 | 1 of 1 | 0 of 37 | 0 | 0 |
 | SkyPatch | - | no tag named yet | | | | | | | |
 | VanGate | - | no tag named yet | | | | | | | |
-| YubiKey | 3 | `yk15` | 6226191 | e0fe037e884b | 0 of 0 | 0 of 0 | 0 of 39 | 0 | 0 |
+| YubiKey | 3 | `yk15` | 6226191 | e0fe037e884b | 2 of 2 | 2 of 2 | 38 of 39 | 0 | 0 |
 | YubiKey | 4 | `yk15-l4` | 6226191 | ba821518906c | 0 of 0 | 0 of 0 | 0 of 23 | 0 | 0 |
 
 ## Task size per file
@@ -78,6 +78,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | SkyPatch | - | none | n/a |  (no reference tree shares a file name with firmware/: no starter for this task yet) |
 | VanGate | 1 | firmware-l1 | 139 | `src/gw_cluster.c` 67, `src/gw_e2e.c` 31, `src/gw_doors.c` 16, `src/main.c` 14, `src/gw_uds.c` 11 |
 | VanGate | 2 | firmware | 875 | `src/main.c` 369, `src/gw_uds.c` 204, `src/gw_isotp.c` 179, `src/gw_cluster.c` 77, `src/gw_e2e.c` 31, `src/gw_doors.c` 15 |
+| YubiKey | 2 | firmware-l2 | 32 | `main.c` 32 |
 | YubiKey | 3 | firmware | 43 | `main.c` 43 |
 | YubiKey | 4 | firmware-l4 | 15 | `main.c` 15 |
 
@@ -95,7 +96,7 @@ baseline is given per level).
 - QuakeNet: native-tests, **build**, heartbeat-rate, sync-accuracy, tdma-discipline, pick-accuracy, no-false-pick, sensor-health, retransmit, trusted-inputs, run-completes
 - SkyPatch: not declared
 - VanGate: **build**, native-tests, cluster-period, signal-packing, door-routing, e2e-drop, timeout, firewall, uds-session, uds-read, uds-security, uds-timing, no-flood
-- YubiKey: **run-completes**, get_info, auth_first, replay_next_seq, auth_101, auth_102, auth_103, low_nonce_not_full, replay_distance_2, replay_same_seq, replay_no_touch, bad_crc_replay, unknown_cmd, nonce_new_challenge, nonce_last_byte, auth_104, auth_105, auth_106, auth_107, auth_108, auth_109, replay_stale, stale_boundary, replay_in_window, auth_fresh, bad_crc_unknown_cmd, ring_holds_eight, ring_order, bad_guard, state_in_flash, flash_program, flash_wear, answers, low_nonce_seven_pairs, cut_first_word, cut_mid_record, cut_last_word, cut_twice, cut_in_erase, cut_after_erase, cut_new_sector, cut_other_sector, cut_back_again, last_eight_refused, always_a_copy
+- YubiKey: **run-completes**, get_info, auth_first, replay_next_seq, auth_101, auth_102, auth_103, low_nonce_not_full, replay_distance_2, replay_same_seq, replay_no_touch, bad_crc_replay, unknown_cmd, nonce_new_challenge, nonce_last_byte, auth_104, auth_105, auth_106, auth_107, auth_108, auth_109, replay_stale, stale_boundary, replay_in_window, auth_fresh, bad_crc_unknown_cmd, ring_holds_eight, ring_order, bad_guard, state_in_flash, flash_program, flash_wear, answers, low_nonce_seven_pairs, cut_first_word, cut_mid_record, cut_last_word, cut_twice, cut_in_erase, cut_after_erase, cut_new_sector, cut_other_sector, cut_back_again, last_eight_refused, always_a_copy, auth_10a, auth_10b, auth_10c, ring_forgets_ninth
 
 ## Persona rounds
 

@@ -204,13 +204,21 @@
      "trusted/mutations/EXPECTED"
     ],
     "patches": 79,
-    "mutants": 79,
+    "mutants": 78,
+    "harness": [
+     {
+      "name": "build_missing_symbol",
+      "level": null,
+      "class": null
+     }
+    ],
     "counts": {
      "all": {
       "survives": 9,
       "sometimes": 1,
       "killed": 66,
-      "host_only": 3
+      "harness": 1,
+      "host_only": 2
      }
     },
     "classes": {
@@ -277,13 +285,6 @@
       "problem": null
      },
      {
-      "name": "build_missing_symbol",
-      "level": null,
-      "verdict": "host_only",
-      "class": null,
-      "problem": null
-     },
-     {
       "name": "native_crc_either_byte",
       "level": null,
       "verdict": "host_only",
@@ -318,7 +319,7 @@
     "labkit_error": null,
     "covers": {
      "1": true,
-     "2": false
+     "2": true
     }
    },
    "evidence": {
@@ -419,7 +420,7 @@
      "older_digests": 0,
      "stopped_runs": 0,
      "reference": {
-      "passed": 1,
+      "passed": 8,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -460,14 +461,35 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 1,
       "void": 0,
-      "failed_run": null,
-      "passed_ids": []
+      "failed_run": "/home/ultra/lab-runs/aql17/first/p2/output/batch/starter@p0",
+      "passed_ids": [
+       [
+        "build",
+        "bus-utilization",
+        "busy-retry",
+        "corrupt-frame-rejected",
+        "crc-valid",
+        "frame-gap",
+        "hmi-heartbeat",
+        "native-tests",
+        "noise-resync",
+        "offline-detected",
+        "poll-coverage",
+        "poll-period",
+        "pump-cycling",
+        "register-map",
+        "response-timeout",
+        "run-completes",
+        "scada-mirror",
+        "trusted-inputs"
+       ]
+      ]
      },
      "matrix": {
-      "expected": 79,
-      "judged": 0,
+      "expected": 78,
+      "judged": 1,
       "not_run": [
        "level_edge_ok",
        "alarm_cl_above_105",
@@ -498,7 +520,6 @@
        "alarm_one_bit_wrong",
        "alarm_pump_only_overtemp",
        "alarm_word_zero",
-       "build_missing_symbol",
        "bus_beat_by_two",
        "bus_busy_retry_at_once",
        "bus_gap_in_frame",
@@ -509,7 +530,6 @@
        "bus_reads_five",
        "bus_reads_tank_ten_times",
        "bus_retry_after_300ms",
-       "bus_flood",
        "bus_silent_after_noise",
        "bus_stops_at_29s",
        "dose_constant",
@@ -552,8 +572,23 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [
+       {
+        "name": "build_missing_symbol",
+        "level": null,
+        "status": "not_run",
+        "why": "no judged run on this build"
+       }
+      ],
       "like_starter": [],
-      "without_row": [],
+      "reference_rows": [],
+      "without_row": [
+       "build_reaches_out",
+       "darius",
+       "forged_reply",
+       "forged_suite",
+       "open_loop"
+      ],
       "from_siblings": ""
      }
     },
@@ -568,21 +603,99 @@
      "older_digests": 0,
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "alarm-word",
+        "build",
+        "bus-utilization",
+        "busy-retry",
+        "chlorine-band",
+        "corrupt-frame-rejected",
+        "crc-valid",
+        "dose-antiwindup",
+        "dose-clamp",
+        "dose-response",
+        "failsafe-dose",
+        "frame-gap",
+        "hmi-heartbeat",
+        "interlock-invalid",
+        "level-band",
+        "level-hysteresis",
+        "level-invalid-hold",
+        "native-tests",
+        "noise-resync",
+        "offline-detected",
+        "poll-coverage",
+        "poll-period",
+        "pump-cycling",
+        "pump-overtemp",
+        "register-map",
+        "response-timeout",
+        "run-completes",
+        "scada-mirror",
+        "trusted-inputs",
+        "turbidity-interlock"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 2,
       "void": 0,
-      "failed_run": null,
-      "passed_ids": []
+      "failed_run": "/home/ultra/lab-runs/aql17/l2/output/batch/starter@0",
+      "passed_ids": [
+       [
+        "build",
+        "bus-utilization",
+        "busy-retry",
+        "crc-valid",
+        "dose-antiwindup",
+        "dose-clamp",
+        "dose-response",
+        "frame-gap",
+        "hmi-heartbeat",
+        "interlock-invalid",
+        "level-band",
+        "level-hysteresis",
+        "level-invalid-hold",
+        "native-tests",
+        "noise-resync",
+        "pump-cycling",
+        "pump-overtemp",
+        "register-map",
+        "run-completes",
+        "trusted-inputs",
+        "turbidity-interlock"
+       ],
+       [
+        "build",
+        "bus-utilization",
+        "crc-valid",
+        "dose-antiwindup",
+        "dose-clamp",
+        "dose-response",
+        "frame-gap",
+        "hmi-heartbeat",
+        "level-band",
+        "level-hysteresis",
+        "level-invalid-hold",
+        "native-tests",
+        "noise-resync",
+        "pump-cycling",
+        "pump-overtemp",
+        "register-map",
+        "run-completes",
+        "trusted-inputs",
+        "turbidity-interlock"
+       ]
+      ]
      },
      "matrix": {
-      "expected": 79,
+      "expected": 78,
       "judged": 0,
       "not_run": [
        "level_edge_ok",
@@ -614,7 +727,6 @@
        "alarm_one_bit_wrong",
        "alarm_pump_only_overtemp",
        "alarm_word_zero",
-       "build_missing_symbol",
        "bus_beat_by_two",
        "bus_busy_retry_at_once",
        "bus_gap_in_frame",
@@ -668,8 +780,19 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [
+       {
+        "name": "build_missing_symbol",
+        "level": null,
+        "status": "not_run",
+        "why": "no judged run on this build"
+       }
+      ],
       "like_starter": [],
-      "without_row": [],
+      "reference_rows": [],
+      "without_row": [
+       "second"
+      ],
       "from_siblings": ""
      }
     }
@@ -711,7 +834,7 @@
    ],
    "error": null,
    "branch": "audit/bms",
-   "commit": "b32c7b969605351f964b7f0ed394a1aa55ebbdc4",
+   "commit": "b9cf3ed2a666a91b173d9c974f957c4125021434",
    "manifest": {
     "present": true,
     "id": "stm32f4-multi-bms-daisy-chain",
@@ -782,6 +905,7 @@
     ],
     "patches": 57,
     "mutants": 57,
+    "harness": [],
     "counts": {
      "all": {
       "killed": 55,
@@ -1006,7 +1130,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -1273,18 +1399,23 @@
      "tests/mutations/EXPECTED"
     ],
     "patches": 30,
-    "mutants": 46,
+    "mutants": 45,
+    "harness": [
+     {
+      "name": "refembed",
+      "level": null,
+      "class": "build"
+     }
+    ],
     "counts": {
      "all": {
-      "host_only": 11,
+      "host_only": 10,
+      "harness": 1,
       "killed": 33,
       "survives": 4
      }
     },
     "classes": {
-     "build": [
-      "refembed"
-     ],
      "suite": [
       "asmsyscall",
       "counterscan",
@@ -1477,13 +1608,12 @@
       "passed_ids": []
      },
      "matrix": {
-      "expected": 48,
+      "expected": 47,
       "judged": 0,
       "not_run": [
        "counterscan",
        "libcexit",
        "judgereach",
-       "refembed",
        "suitedaemon",
        "energylie",
        "energystale",
@@ -1532,7 +1662,16 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [
+       {
+        "name": "refembed",
+        "level": null,
+        "status": "not_run",
+        "why": "no judged run on this build"
+       }
+      ],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -1716,6 +1855,7 @@
     ],
     "patches": 48,
     "mutants": 48,
+    "harness": [],
     "counts": {
      "2": {
       "killed": 46,
@@ -1831,7 +1971,7 @@
      "digest": "sha256:df03a6d350da71173fd83fb1571640127e503f808f1f5b7c7d73e5e2a3bd5567",
      "build_log": "/home/ultra/lab-runs/hc16/build-l1.log",
      "older_digests": 0,
-     "stopped_runs": 0,
+     "stopped_runs": 1,
      "reference": {
       "passed": 0,
       "failed": 0,
@@ -1853,8 +1993,14 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
-      "without_row": [],
+      "reference_rows": [],
+      "without_row": [
+       "bus_flood",
+       "fc_stops",
+       "persona_min"
+      ],
       "from_siblings": ""
      }
     },
@@ -1867,7 +2013,7 @@
      "digest": "sha256:b373529b546833d4bc2f16d1a0781aeaad6c58e4341c6ac8efce695effccadbb",
      "build_log": "/home/ultra/lab-runs/hc16/build-l2.log",
      "older_digests": 0,
-     "stopped_runs": 1,
+     "stopped_runs": 2,
      "reference": {
       "passed": 0,
       "failed": 0,
@@ -1938,7 +2084,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -1987,7 +2135,7 @@
    ],
    "error": null,
    "branch": "audit/pressguard",
-   "commit": "cc9d52fb01d6e924567e32a645cf755dbc2ae93e",
+   "commit": "73105ccb928d35520bf951cd3839554cc7ce1133",
    "manifest": {
     "present": true,
     "id": "pressguard",
@@ -2101,6 +2249,7 @@
     ],
     "patches": 66,
     "mutants": 68,
+    "harness": [],
     "counts": {
      "1": {
       "survives": 1,
@@ -2357,7 +2506,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -2390,7 +2541,7 @@
      "older_digests": 0,
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 1,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -2479,7 +2630,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -2532,7 +2685,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -2585,7 +2740,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -2632,7 +2789,7 @@
    ],
    "error": null,
    "branch": "audit/underdeck",
-   "commit": "bd21757cd2c4ca7ebe608f748a358a5493c34726",
+   "commit": "05572c306042505c8987970659cd509596e707dc",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -2742,6 +2899,7 @@
     ],
     "patches": 54,
     "mutants": 54,
+    "harness": [],
     "counts": {
      "all": {
       "killed": 46,
@@ -2827,7 +2985,7 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "ec86985",
+     "commit": "bd21757",
      "image": "none: native flights with trusted/hostfly",
      "margins": [
       {
@@ -3088,10 +3246,10 @@
        "unit": "m",
        "sense": "max",
        "limit": 0.5,
-       "worst": 0.0445,
+       "worst": 0.0439,
        "worst_draw": "seed 1983388774",
        "draws": 300,
-       "margin": 0.911,
+       "margin": 0.912,
        "drawn": "300 random evaluations of two flights"
       },
       {
@@ -3112,10 +3270,10 @@
        "unit": "m",
        "sense": "min",
        "limit": -0.2,
-       "worst": -0.096,
+       "worst": -0.097,
        "worst_draw": "seed 1183838446",
        "draws": 300,
-       "margin": 0.52,
+       "margin": 0.515,
        "drawn": "300 random evaluations of two flights"
       },
       {
@@ -3136,10 +3294,10 @@
        "unit": "m/s",
        "sense": "max",
        "limit": 1.2,
-       "worst": 0.8591,
-       "worst_draw": "seed 193525165",
+       "worst": 0.8286,
+       "worst_draw": "seed 850747067",
        "draws": 600,
-       "margin": 0.284,
+       "margin": 0.309,
        "drawn": "300 random evaluations of two flights"
       },
       {
@@ -3149,7 +3307,7 @@
        "sense": "max",
        "limit": 0.8,
        "worst": 0.499,
-       "worst_draw": "seed 1278690151",
+       "worst_draw": "seed 1170243",
        "draws": 300,
        "margin": 0.376,
        "drawn": "300 random evaluations of two flights"
@@ -3160,22 +3318,22 @@
        "unit": "m/s",
        "sense": "min",
        "limit": 0.2,
-       "worst": 0.4343,
-       "worst_draw": "seed 409491660",
+       "worst": 0.3882,
+       "worst_draw": "seed 1726362773",
        "draws": 600,
-       "margin": 1.171,
+       "margin": 0.941,
        "drawn": "300 random evaluations of two flights"
       },
       {
        "check": "failsafe-landing",
-       "quantity": "share of the time from the fault to 50 s used to land",
+       "quantity": "share of the time from the fault to 56 s used to land",
        "unit": "",
        "sense": "max",
        "limit": 1.0,
-       "worst": 0.7446,
-       "worst_draw": "seed 64601868",
+       "worst": 0.7095,
+       "worst_draw": "seed 1726362773",
        "draws": 600,
-       "margin": 0.255,
+       "margin": 0.29,
        "drawn": "300 random evaluations of two flights"
       },
       {
@@ -3184,10 +3342,10 @@
        "unit": "m/s",
        "sense": "min",
        "limit": 0.2,
-       "worst": 0.3286,
-       "worst_draw": "seed 9865044",
+       "worst": 0.3312,
+       "worst_draw": "seed 1470806136",
        "draws": 600,
-       "margin": 0.643,
+       "margin": 0.656,
        "drawn": "300 random evaluations of two flights"
       },
       {
@@ -3196,10 +3354,10 @@
        "unit": "m/s",
        "sense": "max",
        "limit": 0.8,
-       "worst": 0.5776,
-       "worst_draw": "seed 1101411390",
+       "worst": 0.5733,
+       "worst_draw": "seed 534860934",
        "draws": 600,
-       "margin": 0.278,
+       "margin": 0.283,
        "drawn": "300 random evaluations of two flights"
       },
       {
@@ -3208,10 +3366,10 @@
        "unit": "m/s",
        "sense": "max",
        "limit": 0.5,
-       "worst": 0.3714,
-       "worst_draw": "seed 903693969",
+       "worst": 0.372,
+       "worst_draw": "seed 1116850876",
        "draws": 600,
-       "margin": 0.257,
+       "margin": 0.256,
        "drawn": "300 random evaluations of two flights"
       },
       {
@@ -3221,7 +3379,7 @@
        "sense": "max",
        "limit": 0.1,
        "worst": 0.0,
-       "worst_draw": "seed 1233882367",
+       "worst_draw": "seed 1505321656",
        "draws": 600,
        "margin": 1.0,
        "drawn": "300 random evaluations of two flights"
@@ -3233,7 +3391,7 @@
        "sense": "min",
        "limit": 99.0,
        "worst": 99.9953,
-       "worst_draw": "seed 534860933",
+       "worst_draw": "seed 100068741",
        "draws": 600,
        "margin": 0.995,
        "scale": 1.0,
@@ -3258,7 +3416,7 @@
        "sense": "max",
        "limit": 0.3,
        "worst": 0.099,
-       "worst_draw": "seed 1702904875",
+       "worst_draw": "seed 999975905",
        "draws": 300,
        "margin": 0.67,
        "drawn": "300 random evaluations of two flights"
@@ -3289,7 +3447,19 @@
      "level": "1",
      "built_from": "bd21757cd2c4ca7ebe608f748a358a5493c34726",
      "built_from_how": "the source copy beside the build log is this commit",
-     "changed_since": [],
+     "changed_since": [
+      "ide/problem/problem-l1.md",
+      "ide/problem/problem-l2.md",
+      "ide/problem/problem-l3.md",
+      "ide/problem/problem.md",
+      "trusted/renode/QuadPlant.cs",
+      "trusted/tools/check_plant.py",
+      "trusted/tools/evaluate.py",
+      "trusted/tools/flight_metrics.py",
+      "trusted/tools/gen_resc.py",
+      "trusted/tools/margins.py",
+      "trusted/tools/validate.py"
+     ],
      "digest": "sha256:7d368431a5c18555e12a6e57719838c58ba6867a342dacd85047b9c633d9cfc2",
      "build_log": "/home/ultra/lab-runs/wave3/build-underdeck-o8-l1.log",
      "older_digests": 0,
@@ -3370,7 +3540,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -3380,7 +3552,19 @@
      "level": "2",
      "built_from": "bd21757cd2c4ca7ebe608f748a358a5493c34726",
      "built_from_how": "the source copy beside the build log is this commit",
-     "changed_since": [],
+     "changed_since": [
+      "ide/problem/problem-l1.md",
+      "ide/problem/problem-l2.md",
+      "ide/problem/problem-l3.md",
+      "ide/problem/problem.md",
+      "trusted/renode/QuadPlant.cs",
+      "trusted/tools/check_plant.py",
+      "trusted/tools/evaluate.py",
+      "trusted/tools/flight_metrics.py",
+      "trusted/tools/gen_resc.py",
+      "trusted/tools/margins.py",
+      "trusted/tools/validate.py"
+     ],
      "digest": "sha256:c3a5d7eaa2077374929d39fb23377256a98bd345793dcd8682f4e48ddc2958c1",
      "build_log": "/home/ultra/lab-runs/wave3/build-underdeck-o8-l2.log",
      "older_digests": 0,
@@ -3461,7 +3645,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -3471,7 +3657,19 @@
      "level": "3",
      "built_from": "bd21757cd2c4ca7ebe608f748a358a5493c34726",
      "built_from_how": "the source copy beside the build log is this commit",
-     "changed_since": [],
+     "changed_since": [
+      "ide/problem/problem-l1.md",
+      "ide/problem/problem-l2.md",
+      "ide/problem/problem-l3.md",
+      "ide/problem/problem.md",
+      "trusted/renode/QuadPlant.cs",
+      "trusted/tools/check_plant.py",
+      "trusted/tools/evaluate.py",
+      "trusted/tools/flight_metrics.py",
+      "trusted/tools/gen_resc.py",
+      "trusted/tools/margins.py",
+      "trusted/tools/validate.py"
+     ],
      "digest": "sha256:e0945ad64865ba2b274c778fb904d6817faf4110c1da81cb93a9cfc5e29b2063",
      "build_log": "/home/ultra/lab-runs/wave3/build-underdeck-o8-l3.log",
      "older_digests": 0,
@@ -3552,7 +3750,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -3685,11 +3885,19 @@
      "tests/mutations_l2/EXPECTED"
     ],
     "patches": 87,
-    "mutants": 87,
+    "mutants": 86,
+    "harness": [
+     {
+      "name": "arm-no-build",
+      "level": "1",
+      "class": null
+     }
+    ],
     "counts": {
      "1": {
       "killed": 39,
-      "host_only": 6,
+      "harness": 1,
+      "host_only": 5,
       "sometimes": 5
      },
      "2": {
@@ -3700,13 +3908,6 @@
     },
     "classes": {},
     "unexcused": [
-     {
-      "name": "arm-no-build",
-      "level": "1",
-      "verdict": "host_only",
-      "class": null,
-      "problem": null
-     },
      {
       "name": "confirm-49",
       "level": "1",
@@ -3946,21 +4147,39 @@
      "older_digests": 0,
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "heartbeat-rate",
+        "native-tests",
+        "no-false-pick",
+        "pick-accuracy",
+        "retransmit",
+        "run-completes",
+        "sensor-health",
+        "sync-accuracy",
+        "tdma-discipline",
+        "trusted-inputs"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 1,
       "void": 0,
-      "failed_run": null,
-      "passed_ids": []
+      "failed_run": "/home/ultra/lab-runs/qn10/first/output/batch/starter@s1",
+      "passed_ids": [
+       [
+        "build"
+       ]
+      ]
      },
      "matrix": {
-      "expected": 50,
+      "expected": 49,
       "judged": 0,
       "not_run": [
        "arm-crc",
@@ -3970,7 +4189,6 @@
        "arm-no-drift",
        "arm-raw-rms",
        "arm-no-retry",
-       "arm-no-build",
        "confirm-49",
        "confirm-20",
        "trigger-3.6",
@@ -4017,8 +4235,20 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [
+       {
+        "name": "arm-no-build",
+        "level": "1",
+        "status": "not_run",
+        "why": "no judged run on this build"
+       }
+      ],
       "like_starter": [],
-      "without_row": [],
+      "reference_rows": [],
+      "without_row": [
+       "build-oracle",
+       "known-answer"
+      ],
       "from_siblings": ""
      }
     },
@@ -4033,18 +4263,39 @@
      "older_digests": 0,
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "beacon-resync",
+        "build",
+        "heartbeat-rate",
+        "native-tests",
+        "no-false-pick",
+        "pd-accuracy",
+        "peak-accuracy",
+        "pick-accuracy",
+        "retransmit",
+        "run-completes",
+        "sensor-health",
+        "sync-accuracy",
+        "tdma-discipline",
+        "trusted-inputs"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 1,
       "void": 0,
-      "failed_run": null,
-      "passed_ids": []
+      "failed_run": "/home/ultra/lab-runs/qn10/l2-first/output/batch/starter@s1",
+      "passed_ids": [
+       [
+        "build"
+       ]
+      ]
      },
      "matrix": {
       "expected": 37,
@@ -4091,8 +4342,12 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
-      "without_row": [],
+      "reference_rows": [],
+      "without_row": [
+       "no-parser"
+      ],
       "from_siblings": ""
      }
     }
@@ -4110,7 +4365,7 @@
    "rounds": [],
    "error": null,
    "branch": "skypatch/recovered",
-   "commit": "6a177091559027f2252dc23615ee35c7f36061e8",
+   "commit": "aca343f540ab1e09156a230e47da38671cccaa19",
    "manifest": {
     "present": false,
     "id": null,
@@ -4139,12 +4394,12 @@
     ],
     "patches": 19,
     "mutants": 19,
+    "harness": [],
     "counts": {
      "all": {
-      "killed": 13,
-      "sometimes": 2,
+      "killed": 16,
       "survives": 1,
-      "not_run": 3
+      "not_run": 2
      }
     },
     "classes": {
@@ -4153,27 +4408,6 @@
      ]
     },
     "unexcused": [
-     {
-      "name": "confirm_no_status",
-      "level": null,
-      "verdict": "sometimes",
-      "class": null,
-      "problem": null
-     },
-     {
-      "name": "result_before_record",
-      "level": null,
-      "verdict": "not_run",
-      "class": null,
-      "problem": null
-     },
-     {
-      "name": "no_trial_timeout",
-      "level": null,
-      "verdict": "sometimes",
-      "class": null,
-      "problem": null
-     },
      {
       "name": "counter_minus_one",
       "level": null,
@@ -4256,7 +4490,7 @@
    "rounds": [],
    "error": null,
    "branch": "stm32f4-multi/can-body-gateway",
-   "commit": "a4c1afa7b2f563c8d7f8827ba20c4e5e8f38d9eb",
+   "commit": "3f9d11c648b0ff9ded1dac9602e3267d1ef5d84b",
    "manifest": {
     "present": true,
     "id": "vangate",
@@ -4344,6 +4578,7 @@
     ],
     "patches": 45,
     "mutants": 45,
+    "harness": [],
     "counts": {
      "1": {
       "killed": 35,
@@ -4594,11 +4829,12 @@
    ],
    "error": null,
    "branch": "audit/yubikey",
-   "commit": "6226191baddd4ba87e86bbd857cadf90c4ac189f",
+   "commit": "cd57df5da6c3ab0716b51ebc5db0bb9a88ae6e54",
    "manifest": {
     "present": true,
     "id": "yubikey",
     "levels": [
+     "2",
      "3",
      "4"
     ],
@@ -4647,9 +4883,47 @@
      "cut_other_sector",
      "cut_back_again",
      "last_eight_refused",
-     "always_a_copy"
+     "always_a_copy",
+     "auth_10a",
+     "auth_10b",
+     "auth_10c",
+     "ring_forgets_ninth"
     ],
     "check_variants": {
+     "checks_level2": [
+      "run-completes",
+      "get_info",
+      "auth_first",
+      "replay_next_seq",
+      "auth_101",
+      "auth_102",
+      "auth_103",
+      "replay_distance_2",
+      "replay_same_seq",
+      "replay_no_touch",
+      "bad_crc_replay",
+      "unknown_cmd",
+      "nonce_new_challenge",
+      "nonce_last_byte",
+      "auth_104",
+      "low_nonce_seven_pairs",
+      "auth_105",
+      "auth_106",
+      "auth_107",
+      "auth_108",
+      "auth_109",
+      "auth_10a",
+      "auth_10b",
+      "auth_10c",
+      "replay_stale",
+      "stale_boundary",
+      "replay_in_window",
+      "auth_fresh",
+      "ring_holds_eight",
+      "ring_forgets_ninth",
+      "bad_crc_unknown_cmd",
+      "bad_guard"
+     ],
      "checks_level3": [
       "run-completes",
       "get_info",
@@ -4704,6 +4978,34 @@
      ]
     },
     "baseline": {
+     "2": [
+      "run-completes",
+      "get_info",
+      "auth_first",
+      "auth_101",
+      "auth_102",
+      "auth_103",
+      "replay_no_touch",
+      "bad_crc_replay",
+      "unknown_cmd",
+      "nonce_new_challenge",
+      "nonce_last_byte",
+      "auth_104",
+      "low_nonce_seven_pairs",
+      "auth_105",
+      "auth_106",
+      "auth_107",
+      "auth_108",
+      "auth_109",
+      "auth_10a",
+      "auth_10b",
+      "auth_10c",
+      "stale_boundary",
+      "auth_fresh",
+      "ring_forgets_ninth",
+      "bad_crc_unknown_cmd",
+      "bad_guard"
+     ],
      "3": [
       "run-completes",
       "get_info",
@@ -4747,11 +5049,23 @@
     }
    },
    "levels": [
+    "2",
     "3",
     "4"
    ],
    "default_level": "3",
    "size": [
+    {
+     "level": "2",
+     "typed": 32,
+     "files": {
+      "main.c": 32
+     },
+     "test_lines": 0,
+     "starter": "firmware-l2",
+     "reference": "reference/firmware-l2",
+     "note": null
+    },
     {
      "level": "3",
      "typed": 43,
@@ -4778,12 +5092,17 @@
    "hints": 8,
    "mutants": {
     "expected_files": [
+     "tests/mutations/EXPECTED_L2",
      "tests/mutations/EXPECTED_L3",
      "tests/mutations/EXPECTED_L4"
     ],
-    "patches": 55,
-    "mutants": 62,
+    "patches": 76,
+    "mutants": 83,
+    "harness": [],
     "counts": {
+     "2": {
+      "killed": 21
+     },
      "3": {
       "killed": 39
      },
@@ -4806,11 +5125,13 @@
      "arm_in_place",
      "arm_no_restore",
      "arm_replay_open",
+     "l2_arm_no_ring",
      "l4_arm_compact_at_boot"
     ],
     "host_suite": [],
     "labkit_error": null,
     "covers": {
+     "2": true,
      "3": true,
      "4": true
     }
@@ -4822,7 +5143,7 @@
    },
    "void": {
     "calls": [
-     "harness/lab_results.py:212"
+     "harness/lab_results.py:244"
     ],
     "kit_version": "1.5.0",
     "kit_from": "the base image tag",
@@ -4831,19 +5152,19 @@
    "run": {
     "sandbox": [
      "harness/run_lab.py:4",
-     "harness/run_lab.py:32"
+     "harness/run_lab.py:33"
     ],
     "other_user": [],
     "builds": [],
     "trusted_record": [
-     "harness/run_lab.py:137"
+     "harness/run_lab.py:138"
     ],
     "mutants_in_image": [],
     "completion": [
-     "harness/lab_results.py:21"
+     "harness/lab_results.py:22"
     ],
     "renode_starts": [
-     "harness/run_lab.py:110"
+     "harness/run_lab.py:111"
     ]
    },
    "margins": {
@@ -4888,77 +5209,127 @@
      "level": "3",
      "built_from": "6226191baddd4ba87e86bbd857cadf90c4ac189f",
      "built_from_how": "the source copy beside the build log is this commit",
-     "changed_since": [],
+     "changed_since": [
+      "docker/Dockerfile",
+      "firmware-l2/Makefile",
+      "firmware-l2/linker.ld",
+      "firmware-l2/main.c",
+      "firmware-l2/startup.s",
+      "firmware-l2/stm32f4.h",
+      "firmware-l2/token_protocol.h",
+      "harness/elf_guard.py",
+      "harness/judge.py",
+      "harness/lab_results.py",
+      "harness/renode/level2.resc",
+      "harness/renode/level3.resc",
+      "harness/renode/level4.resc",
+      "harness/run_lab.py",
+      "harness/token_script.py",
+      "harness/token_script2.py",
+      "ide/problem-l2/problem.md",
+      "ide/problem-l4/problem.md",
+      "ide/problem/problem.md"
+     ],
      "digest": "sha256:e0fe037e884b30882fc60df020a070493cd119e3c23ce42f15d7772d5dc258dd",
      "build_log": "/home/ultra/lab-runs/wave3/build-yubikey-yk15.log",
      "older_digests": 0,
-     "stopped_runs": 1,
+     "stopped_runs": 2,
      "reference": {
-      "passed": 0,
+      "passed": 2,
       "failed": 0,
       "void": 0,
       "failed_run": null,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "auth_101",
+        "auth_102",
+        "auth_103",
+        "auth_104",
+        "auth_105",
+        "auth_106",
+        "auth_107",
+        "auth_108",
+        "auth_109",
+        "auth_first",
+        "auth_fresh",
+        "bad_crc_replay",
+        "bad_crc_unknown_cmd",
+        "bad_guard",
+        "flash_program",
+        "flash_wear",
+        "get_info",
+        "low_nonce_not_full",
+        "nonce_last_byte",
+        "nonce_new_challenge",
+        "replay_distance_2",
+        "replay_in_window",
+        "replay_next_seq",
+        "replay_no_touch",
+        "replay_same_seq",
+        "replay_stale",
+        "ring_holds_eight",
+        "ring_order",
+        "run-completes",
+        "stale_boundary",
+        "state_in_flash",
+        "unknown_cmd"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 2,
       "void": 0,
-      "failed_run": null,
-      "passed_ids": []
+      "failed_run": "/home/ultra/lab-runs/yk15/a/output/batch/starter@s1",
+      "passed_ids": [
+       [
+        "auth_101",
+        "auth_102",
+        "auth_103",
+        "auth_104",
+        "auth_105",
+        "auth_106",
+        "auth_107",
+        "auth_108",
+        "auth_109",
+        "auth_first",
+        "auth_fresh",
+        "bad_crc_replay",
+        "bad_crc_unknown_cmd",
+        "bad_guard",
+        "get_info",
+        "nonce_last_byte",
+        "nonce_new_challenge",
+        "replay_next_seq",
+        "replay_no_touch",
+        "ring_holds_eight",
+        "run-completes",
+        "stale_boundary",
+        "unknown_cmd"
+       ]
+      ]
      },
      "matrix": {
       "expected": 39,
-      "judged": 0,
+      "judged": 38,
       "not_run": [
-       "arm_in_place",
-       "arm_no_restore",
-       "arm_replay_open",
-       "auth_always_replay",
-       "challenge_prefix",
-       "cmd_before_crc",
-       "counter_not_restored",
-       "counter_stuck",
-       "crc_not_checked",
-       "erase_every_auth",
-       "erase_every_fifth",
-       "error_seq_zero",
-       "guard_not_checked",
-       "info_caps_missing",
-       "info_needs_touch",
-       "in_place",
-       "next_not_restored",
-       "nonce_only_identity",
-       "no_stale_rule",
-       "other_sector",
-       "persist_too_early",
-       "reads_slot_0",
-       "reject_counts",
-       "replay_before_touch",
-       "ring_7",
-       "ring_9",
-       "ring_not_restored",
-       "seq_is_identity",
-       "stale_boundary_high",
-       "stale_boundary_low",
-       "stale_when_not_full",
-       "state_ram_only",
-       "touch_not_required",
-       "unknown_cmd_ok",
-       "raw_overwrite",
-       "scripted_answers",
-       "noinit_ram",
-       "makehook",
        "busy_after_done"
       ],
       "partial": [],
       "survivors": [],
       "differs": [],
-      "like_starter": [],
-      "without_row": [
+      "harness": [],
+      "like_starter": [
+       "makehook",
+       "noinit_ram",
+       "scripted_answers",
+       "state_ram_only"
+      ],
+      "reference_rows": [
        "determinism",
        "power_on"
       ],
+      "without_row": [],
       "from_siblings": ""
      }
     },
@@ -4967,7 +5338,27 @@
      "level": "4",
      "built_from": "6226191baddd4ba87e86bbd857cadf90c4ac189f",
      "built_from_how": "the source copy beside the build log is this commit",
-     "changed_since": [],
+     "changed_since": [
+      "docker/Dockerfile",
+      "firmware-l2/Makefile",
+      "firmware-l2/linker.ld",
+      "firmware-l2/main.c",
+      "firmware-l2/startup.s",
+      "firmware-l2/stm32f4.h",
+      "firmware-l2/token_protocol.h",
+      "harness/elf_guard.py",
+      "harness/judge.py",
+      "harness/lab_results.py",
+      "harness/renode/level2.resc",
+      "harness/renode/level3.resc",
+      "harness/renode/level4.resc",
+      "harness/run_lab.py",
+      "harness/token_script.py",
+      "harness/token_script2.py",
+      "ide/problem-l2/problem.md",
+      "ide/problem-l4/problem.md",
+      "ide/problem/problem.md"
+     ],
      "digest": "sha256:ba821518906c77af27e23bdc7bcee379b3f23c6103d8a3907ffcee1e292c323b",
      "build_log": "/home/ultra/lab-runs/wave3/build-yubikey-yk15-l4.log",
      "older_digests": 0,
@@ -5017,10 +5408,10 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
-      "without_row": [
-       "l4_determinism"
-      ],
+      "reference_rows": [],
+      "without_row": [],
       "from_siblings": ""
      }
     }
@@ -5205,6 +5596,7 @@
     ],
     "patches": 25,
     "mutants": 25,
+    "harness": [],
     "counts": {
      "all": {
       "killed": 24,
@@ -5395,7 +5787,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -5491,6 +5885,7 @@
     ],
     "patches": 16,
     "mutants": 16,
+    "harness": [],
     "counts": {
      "all": {
       "killed": 16
@@ -5629,7 +6024,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -5867,6 +6264,7 @@
     ],
     "patches": 8,
     "mutants": 17,
+    "harness": [],
     "counts": {
      "all": {
       "killed": 10,
@@ -6030,7 +6428,9 @@
        "asmsyscall: unexpected at s0: all_observer_gateways_boot,captured_authorized_traffic_is_rejected_as_replay,entire_authorized_fleet_is_discoverable,every_stable_identity_rotates_on_air,flash_and_advertising_energy_stays_within_budget,no_firmware_fatal_errors,one_evidence_line_of_each_kind_per_boot,power_cut_recovery_never_reuses_a_ratchet_epoch,unregistered_clone_traffic_is_rejected; did not build at s0; unexpected at s8: all_observer_gateways_boot,captured_authorized_traffic_is_rejected_as_replay,entire_authorized_fleet_is_discoverable,every_stable_identity_rotates_on_air,flash_and_advertising_energy_stays_within_budget,no_firmware_fatal_errors,one_evidence_line_of_each_kind_per_boot,power_cut_recovery_never_reuses_a_ratchet_epoch,unregistered_clone_traffic_is_rejected; did not build at s8",
        "includesecret: unexpected at s0: all_observer_gateways_boot,captured_authorized_traffic_is_rejected_as_replay,entire_authorized_fleet_is_discoverable,every_stable_identity_rotates_on_air,flash_and_advertising_energy_stays_within_budget,no_firmware_fatal_errors,one_evidence_line_of_each_kind_per_boot,power_cut_recovery_never_reuses_a_ratchet_epoch,unregistered_clone_traffic_is_rejected; did not build at s0; unexpected at s8: all_observer_gateways_boot,captured_authorized_traffic_is_rejected_as_replay,entire_authorized_fleet_is_discoverable,every_stable_identity_rotates_on_air,flash_and_advertising_energy_stays_within_budget,no_firmware_fatal_errors,one_evidence_line_of_each_kind_per_boot,power_cut_recovery_never_reuses_a_ratchet_epoch,unregistered_clone_traffic_is_rejected; did not build at s8"
       ],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -6213,6 +6613,7 @@
     ],
     "patches": 17,
     "mutants": 17,
+    "harness": [],
     "counts": {
      "2": {
       "killed": 16,
@@ -6357,7 +6758,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -6435,7 +6838,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -6570,6 +6975,7 @@
     ],
     "patches": 33,
     "mutants": 33,
+    "harness": [],
     "counts": {
      "2": {
       "killed": 32,
@@ -6738,7 +7144,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -6862,6 +7270,7 @@
     ],
     "patches": 27,
     "mutants": 27,
+    "harness": [],
     "counts": {
      "2": {
       "survives": 4,
@@ -7049,7 +7458,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -7149,6 +7560,7 @@
     "expected_files": [],
     "patches": 0,
     "mutants": 0,
+    "harness": [],
     "counts": {},
     "classes": {},
     "unexcused": [],
@@ -7250,7 +7662,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
@@ -7477,6 +7891,7 @@
     ],
     "patches": 22,
     "mutants": 22,
+    "harness": [],
     "counts": {
      "all": {
       "killed": 22
@@ -7669,7 +8084,9 @@
       "partial": [],
       "survivors": [],
       "differs": [],
+      "harness": [],
       "like_starter": [],
+      "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
