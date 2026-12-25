@@ -2838,4 +2838,9 @@ wrong one. Lessons:
 5. **A small, closed task on the metered account costs cents.** w21 (rewrite a file from runs on
    disk, goal check one gate line) took two minutes and 0.02 USD; the 90-minute spike cost
    0.25. While FEP is down, tasks of the first kind are worth dispatching one at a time.
+6. **(13:14) The orchestrator's own pack script had two faults a dry run would have shown**: a
+   glob `pv08-l1-m*` that matched log files beside the directories, and an EXPECTED path from
+   an unset variable. Both compares ended rc=2 and the matrices were in fact clean. Scripts
+   written by the orchestrator get the same dry run the owners' scripts got (stub `lab`, real
+   compare on an empty directory).
 

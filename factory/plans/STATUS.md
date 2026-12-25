@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 11:30
+Last update: 2026-12-25 13:21
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,44 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **13:14 check-in (written 13:21).** FEP: the engine answers again, with **401**: the owner
+  token expired at 12:58 (its own `exp` field; the file was last written 11:52). A new mint is
+  the owner's. Metered balance 1.49 USD.
+  - **Queue**: done `pv08` (12:14), `hc23b` (13:17). Alive: `gt24` (level 2 matrix since
+    11:31), `aql21` (level 1 matrix done 13:02, level 2 matrix of 148 rows running), `vg09`
+    (level 2 matrix done 13:05, level 3 of 160 rows running), `qn14` (started 13:17). Waiting,
+    ready: `bms15`, `sp14`, `ps17nm`.
+  - **PinVault `pv08`: fourth scenario with only (g) open.** The script's two compares failed
+    with rc=2 by the orchestrator's own mistake (a glob that also matched `.client.log` files);
+    run again on the directories: level 1 `mutants=40 killed-by-run-check=40 red-team=4
+    solution=2 mismatch=0 OK`, level 2 `mutants=33 killed-by-run-check=33 red-team=6 solution=2
+    mismatch=0 OK` (`~/lab-runs/pv08/compare-l1.txt`, `compare-l2.txt`); tables read, no void
+    row. Margins written again with the two reference runs on pv08-l1 and three on pv08-l2
+    (`tests/margins.py` now takes `--image` once per image); suite 58 passed;
+    `pinvault/scenario` d42e6dc pushed. Gate: all PASS but (g).
+  - **VanGate `vg09`: (h) PASS again.** Margins from reference@s101 and @s202 of the three
+    pairs (two shifts a level; the old file had one shift on vg08-l3); smallest 33 %
+    (door-routing gap); `trusted/tools/margins.py` takes `--image` once per image and is not
+    copied into the image; suite 95 passed; `audit/vangate` e924c7d pushed. Open: (g), and (l)
+    until the level 3 and level 1 matrices end.
+  - **HALO `hc23`: 1 mismatch of 49 at each level after phase 8750 ran.** `ack_slow@p8750`
+    fails `science` beside `uplink` ("255/258 blocks ok; missing blocks 61, 86, 111"); at 1250
+    it fails `uplink` only; EXPECTED says `sometimes=-`. Everything else as predicted (level 1
+    `killed-by-run-check=37 not-required=11`, level 2 `killed-by-run-check=47 not-required=1`).
+    Worker **w22 hc01** (metered DeepSeek, started 13:22, hard limit 60 min → cancel after
+    14:22; brief `briefs/w22-hc01.txt`; task id
+    `…delegate-task%3A5307648d-3ca9-4f86-848f-1c4f28928c58`): fly the mutant on the twin at
+    both phases; if the twin shows the loss, correct the EXPECTED line with its reason and
+    check the other mutants that sleep in the command path; if not, the twin differs from
+    Renode and EXPECTED stays. Goal check c: both compares end `mismatch=0 OK`.
+  - **Gate at 13:20**: only (g) open: YubiKey, GaraVoce, GridSync, PinVault. (g) and (l):
+    AquaLine, VanGate. (h) from an older tag still: VoltChain, GhostTag, SkyPatch.
+  - **Next, in order**: (1) collect w22; (2) read compares when `aql21`, `vg09`, `gt24`,
+    `qn14` end; (3) GhostTag margins and its `again` packs for levels 1 and 2 when `gt24`
+    ends; (4) with a valid FEP token: persona rounds for the four scenarios that wait only for
+    (g), two sessions at a time, then `w18-cs03`, `w20-eth02`; (5) briefs to write: PressGuard
+    `ps18`, QuakeNet `qn15`, UnderDeck rule 7, CAN model filter order, kit 1.6.1 base image,
+    HALO (d) and (i).
 - **11:30: gate item (h) no longer takes margins from another tag** (hub 6981176, test and
   contract row changed; `factory/bin` 300 passed). It used to say "not the judged tag" and
   still answer PASS. Six candidates lost a PASS that was not theirs: AquaLine (aql20's
