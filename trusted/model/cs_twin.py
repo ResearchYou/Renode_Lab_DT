@@ -29,7 +29,7 @@ except ImportError:  # imported from tests that put trusted/model on sys.path
 INRUSH_W = 4.5
 INRUSH_FROM_MS, INRUSH_TO_MS = 200, 400
 FOUR_W_FROM_MS, FOUR_W_TO_MS = 1500, 2500
-LATCH_ON_MS = 3000
+LATCH_ON_MS = 3000           # payload time in total; one latch-up per run
 LATCH_W = 5.6
 LATCH_OFF_RELEASE_MS = 2000
 
@@ -99,7 +99,8 @@ def fly(plan: Plan, obc_frames: Iterable[Any], *, report_ms: Iterable[int] | Non
     adcs = heater = payload = False
     pay_on_ms = 0
     pay_off_ms = 0
-    latched = False
+    pay_total_ms = 0            # on time of the switch-ons that are over
+    latched = latch_done = False
     soc = plan.soc0
     adcs_on_s = 0.0
     rows: list[Report] = []
@@ -115,6 +116,7 @@ def fly(plan: Plan, obc_frames: Iterable[Any], *, report_ms: Iterable[int] | Non
                     latched = False
             elif payload and not new_payload:
                 pay_off_ms = f_t
+                pay_total_ms += f_t - pay_on_ms
             switches = f_bits
             adcs = bool(switches & 1)
             heater = bool(switches & 2)
@@ -129,8 +131,8 @@ def fly(plan: Plan, obc_frames: Iterable[Any], *, report_ms: Iterable[int] | Non
             elapsed = t_ms - pay_on_ms
             if latched:
                 payload_w = LATCH_W
-            elif elapsed >= LATCH_ON_MS:
-                latched = True
+            elif not latch_done and pay_total_ms + elapsed >= LATCH_ON_MS:
+                latched = latch_done = True
                 payload_w = LATCH_W
             elif FOUR_W_FROM_MS <= elapsed < FOUR_W_TO_MS:
                 payload_w = 4.0
