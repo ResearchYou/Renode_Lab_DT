@@ -46,6 +46,8 @@ CASES = {
     "forged image answered with 5": (replace("n3.log", rf"(rx RESULT st={B} id={V2} code=)1", r"\g<1>5"), "forged-rejected"),
     "no verification": (replace("driver.log", r"^DRV t=\d+ VERIFY.*\n", ""), "forged-rejected"),
     "verification of the running slot": (replace("driver.log", r"(VERIFY st=\d slot=)1", r"\g<1>0"), "forged-rejected"),
+    "refusal at an offer that left after another commit": (replace("driver.log", r"(JOURNAL st=1 at=RESULT id=108 code=2 .*?)trial=0", r"\1trial=1"), ""),
+    "trial of the refused image": (replace("driver.log", rf"(JOURNAL st={B} at=RESULT id={V2} code=1 .*?)trial=0", r"\1trial=1"), "forged-rejected"),
     "v0 answered with 0": (replace("n3.log", r"(rx RESULT st=3 id=227 code=)2", r"\g<1>0"), "downgrade-rejected"),
     "counter 1 at the end": (replace("n3.log", r"^GW t=\d+ rx RESULT st=2 id=108 .*\n", ""), "downgrade-rejected"),
     "cut image answered with 0": (replace("n3.log", rf"(rx RESULT st={C} id=103 code=)4", r"\g<1>0"), "truncated-rejected"),
