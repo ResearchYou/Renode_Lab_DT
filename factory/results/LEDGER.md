@@ -2853,3 +2853,17 @@ wrong one. Lessons:
    before the rows ran, and Renode agreed on all three. Six pod minutes. Without that the
    corrected EXPECTED line would rest on a model fitted to the one observation.
 
+## 17:14 on 25 December: what three finished matrices say about the predictions
+
+1. **Of about 290 mutants in four finished matrices (HALO, AquaLine, VanGate, GhostTag), 8 were
+   off EXPECTED, none survived that should not.** Every one of the 8 is killed; they fail more
+   checks, or other checks at one phase, than predicted. The predictions are good at "killed
+   or not" and weaker at "by which check at which phase". The thesis should report both rates
+   apart.
+2. **A label that is reused for a repaired tree needs its old runs set aside**, with a note
+   where they went: `compare` joins runs by label and read the old passing build and the new
+   failing one as one contradictory row.
+3. **One void in 396 rows came from the platform** (`unshare` EAGAIN under the shared sandbox
+   uid). The void rule worked: the row did not count and was run again. Count voids per
+   matrix in the report; they are the platform's error rate.
+

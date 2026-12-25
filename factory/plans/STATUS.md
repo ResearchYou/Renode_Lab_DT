@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 15:21
+Last update: 2026-12-25 17:19
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,52 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **17:14 check-in (written 17:19).** FEP: 401, the token in the file still expires 25 Dec 12:58.
+  Metered balance 1.39 USD.
+  - **Queue**: done `aql21` (15:18), `vg09` (16:25), `gt24` (16:36). Alive: `bms15` (level 3
+    matrix, second batch of 24), `sp14` (75 rows since 15:18), `ps17nm` (since 16:25; shows as
+    `ps17/orch-run.sh`). Added: `gt24b` (ready).
+  - **GhostTag `gt24`: the matrix matches**: `MUTATIONS 46 RUNS 91 MATCH_KILLED=89
+    MATCH_SURVIVED=2` (`~/lab-runs/gt24/compare.txt`, the scenario's own compare, rc=0).
+    Margins of levels 1 and 2 written from gt24-l1 and gt24-l2 with the owner's command
+    (`audit/ghosttag` e82a64e pushed; (h) no longer rests on gt23). Still to run, queued as
+    `~/lab-runs/gt24b/orch-run.sh`: `again1`, `again2` (item (m) at levels 1 and 2) and
+    `sectors` (50 rows); (l) says "45 mutants not judged at every setting" until then.
+  - **AquaLine `aql21`: 2 of 79 mutants off their prediction, at both levels alike** (mutants
+    are killed either way): `arm_crc_request_wrong@p211` also fails `chlorine-band`;
+    `bus_silent_after_noise@p0` passes `alarm-word` and `interlock-invalid`, which EXPECTED
+    says always fail. Compares with the repaired build rows: `~/lab-runs/aql21/compare-l1-b.txt`,
+    `-l2-b.txt` (`killed-by-run-check=71` and `67`, `mismatch=3`; the third line was the old
+    `build_missing_symbol` runs of the superseded overlay, now moved to
+    `~/lab-reports/20261225/aql21-nobuild-old/` with a note, since the label is reused).
+    Worker **w23 aq01** (metered DeepSeek, started 17:16, hard limit 45 min → cancel after
+    18:02; brief `briefs/w23-aq01.txt`; task id
+    `…delegate-task%3Aa5f61632-6a3d-4139-8d54-b8385f60b6c8`): twin at both phases; correct
+    EXPECTED only if the twin agrees with Renode, and predict phases 83 and 149 for a cluster
+    test. The brief names the files it may change (lesson 7). Goal check c: both compares
+    `mismatch=0 OK`; d: gate (k) PASS.
+  - **VanGate `vg09`: level 1 matches, levels 2 and 3 have 5 mutants that fail more checks than
+    predicted**, the same at both seeds: `timeout_35ms` (+uds-read at s202),
+    `isotp_wait_goes_on`, `isotp_overflow_goes_on`, `isotp_stmin_us_ignored`, `edges_forged`
+    (+uds-session, uds-timing; level 3 +uds-security). All three compares also say
+    `reference: survives`: EXPECTED names the reference as a row without a class. One row of
+    level 3 was **void by the platform**: `no_counter@s202`, "could not start unshare as uid
+    61234: Resource temporarily unavailable"; running again since 17:15
+    (`~/lab-runs/vg09/rerun-void.sh`, one pod). Brief `briefs/w24-vg01.txt` is written and
+    **not dispatched**: it goes out when w23 is back and the balance still allows (each such
+    task has cost about 0.1 USD; two at once could cross the stop line).
+  - **Platform finding**: the sandbox's fixed uid 61234 is shared by every pod on a node; a
+    per-user process limit would count them together, which fits one EAGAIN in 396 rows with
+    4 pods of one scenario side by side. Not proven. For R1's successor: read the limit in
+    the pod, and consider a uid per pod.
+  - **Gate at 17:18**: only (g): YubiKey, GaraVoce, GridSync, PinVault. (g) and (l): AquaLine,
+    VoltChain, VanGate (their matrices ran; (l) waits for the EXPECTED work above, VoltChain's
+    matrix still runs). GhostTag: (g), (l), (m at L1, L2). HALO: (d), (g), (i).
+  - **Next, in order**: (1) collect w23, run its two predicted rows on the cluster, then
+    dispatch w24 if the balance is above 1.3; (2) read `no_counter@s202`; (3) compares of
+    `bms15`, `sp14`, `ps17nm`, `gt24b` as they end; (4) with a valid FEP token: persona rounds
+    for the four scenarios that wait only for (g), `w18-cs03`, `w20-eth02`, and the larger
+    briefs (`qn15`, `ps18`, UnderDeck rule 7, HALO (d)/(i)).
 - **15:21: the base image with labkit 1.6.1 is built and has carried one scenario.**
   `renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1`, sha256:22ad84f00a77…, from hub 632da53
   (`~/lab-runs/base/build-kit161.log`). Kit self-test in the image: 13 rows, 0 failed;
