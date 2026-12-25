@@ -90,6 +90,8 @@ baseline: # what the untouched starter of each level passes at every phase
     - pump-overtemp
     - level-invalid-hold
     - level-hysteresis
+# below output/: what the five trusted nodes wrote, in virtual time. n0.log is the participant's console.
+evidence_files: ["logs/n[1-5].log"]
 checks_core:
   - native-tests
   - build

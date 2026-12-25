@@ -278,3 +278,11 @@ def test_the_seed_is_drawn_after_everything_of_the_participant_ran(tmp_path: Pat
                        "import os\nprint('step-build', 'AQL_LEVEL0_MM' in os.environ)\n" + GREEN_STAGE)
     assert "step-node seed=none" in done.stdout and "step-build False" in done.stdout
     assert "step-run seed=1500" in done.stdout
+
+
+def test_evidence_files_are_the_trusted_nodes_logs_only() -> None:
+    """What two equal runs must leave byte for byte: not the participant's console, not Renode's own output."""
+    globs = re.search(r'^evidence_files: \["(.*)"\]$', (ROOT / "scenario.yaml").read_text(), re.MULTILINE)
+    assert globs
+    left = ["logs/aqualine.resc", "renode.out", "results.json", *(f"logs/n{unit}.log" for unit in range(6))]
+    assert [name for name in left if Path(name).match(globs[1])] == [f"logs/n{unit}.log" for unit in range(1, 6)]
