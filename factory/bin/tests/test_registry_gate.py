@@ -888,6 +888,16 @@ def test_the_callers_word_for_an_unpacked_archive(world) -> None:
     assert item.status == "PASS" and "as the caller of lab build said" in item.evidence
 
 
+@pytest.mark.parametrize("order", [(True, False), (False, True)])
+def test_a_clean_build_with_the_same_digest_proves_the_dirty_one(world, order: tuple[bool, bool]) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        for folder, dirty in zip(("one", "two"), order):
+            lab.build(folder, "d2", D1, revision=head(tree), dirty=dirty)
+
+    item = items(world(disk=disk))["k"]
+    assert item.status == "PASS", item
+
+
 def test_the_record_lab_build_keeps(world) -> None:
     def disk(lab: Lab, tree: Path) -> None:
         line = {"command": "build", "ok": True, "image": "h/renode-lab/demo:d2", "digest": D1, "revision": head(tree), "dirty": False}

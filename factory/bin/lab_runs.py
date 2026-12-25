@@ -352,8 +352,8 @@ def reaches_image(path: str, dockerfile: str, ignore: str) -> bool:
 def newest_build(tag_image: tuple[str, str], builds: list[Build], runs: list[Run]) -> tuple[str, Build | None]:
     """(digest, build) of the last push of a tag, as far as this disk knows.
 
-    One build may be on disk twice, in ``_builds/`` and in the caller's log: the record that says more
-    about the sources is taken."""
+    One build may be on disk twice, in ``_builds/`` and in the caller's log, or built again from the clean
+    commit with the same digest: the record that says more about the sources is taken."""
     known = [b for b in builds if b.image == tag_image]
     last = max(known, key=lambda b: b.created, default=None)
     later = [r for r in runs if r.digest and r.digest not in {b.digest for b in known}
@@ -361,7 +361,10 @@ def newest_build(tag_image: tuple[str, str], builds: list[Build], runs: list[Run
     if later:
         return max(later, key=lambda r: r.created).digest, None
     same = [b for b in known if last and b.digest == last.digest]
-    return (last.digest, max(same, key=lambda b: (bool(b.revision), source_copy(b) is not None, b.created))) if last else ("", None)
+    if not last:
+        return "", None
+    return last.digest, max(same, key=lambda b: (bool(b.revision and not b.dirty), bool(b.revision),
+                                                 source_copy(b) is not None, b.created))
 
 
 def role_facts(runs: list[Run], role: str) -> dict[str, Any]:
