@@ -46,7 +46,7 @@ LOG_ID = "logs"
 STARTER_BASELINE = {
     1: ["build", "run-completes", "boot", "hk-consistent", "meteo-fresh", "science", "uplink",
         "dump-log", "no-safe-mode", "trace"],
-    2: ["build", "run-completes", "boot", "hk-consistent", "meteo-fresh", "science", "trace"],
+    2: ["build", "run-completes", "boot", "hk-consistent", "meteo-fresh", "trace"],
 }
 
 

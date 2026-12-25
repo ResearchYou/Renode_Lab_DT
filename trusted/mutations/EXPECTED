@@ -62,8 +62,8 @@ isr-cheap: pass note=B1 and B2 repaired, the commands stay in the interrupt but 
 # The starter and trees with a subset of its faults. B1: long lock, B2: lock order, B3: commands
 # executed in the receive interrupt. With B2 the CAL at 8.5 s is never installed, so the ACK of the
 # TRACE at 9.5 s carries an old param_crc: that is the uplink failure of the starter at level 2.
-starter: always=hk-deadline,hk-latency,uplink,dump-log,no-safe-mode sometimes=-
-starter_no_cal: always=hk-deadline,hk-latency,uplink,dump-log,no-safe-mode sometimes=-
+starter: always=hk-deadline,hk-latency,uplink,dump-log,no-safe-mode sometimes=science note=the deadlock at the first DUMP_LOG stops the science thread too; measured at phases 1250 and 8750, older plans passed science at phase 0
+starter_no_cal: always=hk-deadline,hk-latency,uplink,dump-log,no-safe-mode sometimes=science note=as the starter
 starter_no_lock: always=hk-deadline,hk-latency,hk-consistent sometimes=-
 ref_plus_b1: always=hk-deadline,hk-latency sometimes=-
 ref_plus_b2: always=hk-deadline,science,uplink,dump-log,no-safe-mode,trace sometimes=-

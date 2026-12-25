@@ -95,7 +95,10 @@ def test_labkit_reads_the_same_rows() -> None:
 @pytest.mark.parametrize("level", [1, 2])
 def test_the_starter_baseline_is_what_the_starter_row_leaves(level: int) -> None:
     repo = Path(__file__).resolve().parents[3]
-    failed = matrix_rows.parse_expected(matrix_rows.EXPECTED.read_text(), level)["starter"].must
+    """A check the starter fails at some phases is not in the baseline: the report of an untouched
+    starter would say that a check it passed now fails (run hc18-l2-end)."""
+    row = matrix_rows.parse_expected(matrix_rows.EXPECTED.read_text(), level)["starter"]
+    failed = row.must + row.sometimes
     passed = ["build", *(i for i in matrix_rows.CHECK_IDS if i not in failed)]
     scenario = (repo / "scenario.yaml").read_text().partition("\nbaseline:\n")[2]
     declared = re.search(rf"^  {level}:\n((?:    - .*\n)+)", scenario, re.MULTILINE)
