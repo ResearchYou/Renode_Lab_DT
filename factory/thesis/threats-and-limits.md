@@ -1,14 +1,16 @@
 # Threats to validity and limits
 
-State of 24 December 2026. The details and sources are in [method.md](method.md) (row numbers),
+State of 25 December 2026, 04:40. The details and sources are in [method.md](method.md) (row numbers),
 [results-scenarios.md](results-scenarios.md) and [results-personas.md](results-personas.md).
 
 ## The grader
 
-- **Participant code still shares a process with the native suite.** On the current GhostTag image a
-  hostile file scored 10 of 10 (row 23). Where a scenario links participant code into a graded
-  native suite, that suite's points are not protected against intent. For the scenarios without an
-  evidence audit (nine of ten) it is not known which other checks share the weakness.
+- **The repairs are newer than the results.** On every image that personas used, the native suite could be
+  forged or was not audited against it. The candidate images run participant code apart from the judge
+  (method.md, section 4), but the known forgeries of GhostTag have not been run against its new image.
+- **Predictions come from the author of the repair.** Most verdicts of the owner lanes of 25 December are from
+  host simulations that the same lane wrote. Where runs followed, they mostly agreed (YubiKey: 60 of 60 rows
+  that ran). This is one scenario and no proof for the others.
 - **A matrix covers the mutants someone thought of.** The mutants were written by the same kind of
   model that wrote the references and graders, so they share blind spots. The deleted lock in HALO
   (row 6) and the off-by-one counter in SkyPatch (row 15) were found by a reviewer, after a
@@ -16,8 +18,12 @@ State of 24 December 2026. The details and sources are in [method.md](method.md)
 - **Passing sweeps bound a failure rate, they do not remove it.** With 20 passing draws the true
   failure rate may be as high as 14 %, with 129 about 2.3 % (95 % confidence, independent draws;
   method.md, section 5). Draws chosen on a grid are not random draws.
-- **Matrices are unfinished** on AquaLine, VanGate, VoltChain, HALO and PressGuard, and QuakeNet has
-  none. The runs waited for cluster memory; missing rows are reported as missing.
+- **Matrices are unfinished.** Of the ten scenarios only YubiKey has a matrix that ran on its current
+  image, and its branch has moved since. The runs waited for the cluster; missing rows are reported as
+  missing. All open measurements are in [unmeasured-claims.md](unmeasured-claims.md).
+- **Platform failures can look like results.** Evictions, a full `/tmp` and an interrupted API server each
+  produced missing or truncated runs in one night (method.md, rows 24, 25, 35, 36). How many earlier
+  runs were lost that way is not known.
 
 ## The emulated hardware
 
@@ -57,7 +63,7 @@ State of 24 December 2026. The details and sources are in [method.md](method.md)
 ## What would reduce the threats
 
 1. A pilot with human students on two scenarios, one small and one large, with minutes measured.
-2. The evidence audit on all ten scenarios, and native suites run apart from the participant's code.
+2. The known forgeries run against every new image, and SkyPatch's evidence audit.
 3. One scenario flashed to a real STM32F4 board to compare timing and flash behaviour.
 4. Random draws, enough of them for a stated failure rate, for each reference.
 
