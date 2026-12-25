@@ -218,3 +218,17 @@ Starter baseline: 5 checks / 7 of 28 points (`build`, `arm-discipline`, `rate-li
 - Matrix 26 mutants on seeds 1234 (stuck) / 77 (missing): compare OK; KILLED 21, host suite only 1 (`no_hold_entered`), SURVIVES 4 (`baro_delay_ignored` max |dz| 23.978 mm; `baro_not_disabled` 6.737 mm; `failsafe_not_latched` plant rows identical; `int_not_reset_arm` plant.csv sha identical). Never-killed checks: `build` only.
 - P1: native checks print measured value and limit; `qd06-p1` reference with `BARO_R_M2` x20 -> `NATIVE_FAIL barometer-only altitude RMS below 10 cm: measured 0.190806, limit < 0.1`; report detail shows first three failed lines. P2: report header and first log line print `replay this flight with QUAD_SEED=<n>`. P3a: smallest failsafe-landing margin 0.087 m/s (touchdown speed 0.413 seed 909); touchdown impulse 402.8-413.0 m/s^2 rejected by the statement's impossible-sample rule (|a|>25 m/s^2). P3b: reference anti-windup settle 30.035-30.988 s (smallest margin 0.012 s seed 1234). P3c barometer-only RMS with process noise x0.1/0.3/1/3/10/30 = 0.1705/0.1483/0.0510/0.0418/0.0726/0.0884 m (limit 0.10: pass from x1 through x30, fail x0.3 and x0.1).
 - Starter `qd06-starter`: exit 1, passing `build arm-discipline rate-limits actuator-smoothness` (loop-timing now fails: no motor command >1000 us), 5/28 points, `0 of 10 checks beyond the starter`; `scenario.yaml baseline:` and `STARTER_BASELINE` updated. qd06-checks2: pytest 50 passed (47 before), NATIVE_SUITE 31/31 (31 before), noleak rc0, statement table equals scenario.yaml.
+
+## o8 (image `renode-lab/underdeck:o8-l1`, commit bd21757, flights of 50 s, seed 17)
+
+| | held back to real time (`o8-r1b`) | running ahead (`o8-r2b`) |
+|---|---:|---:|
+| Verdict | 16 of 16 | 16 of 16 |
+| Whole evaluation | 132 s | 79 s |
+| Processor time of the two flights | 84.2 s, 86.8 s | 52.7 s, 53.8 s |
+| Wall time of the two flights | 55.5 s, 55.0 s | 29.0 s, 28.9 s |
+
+- `plant.csv`, `events.log` and `uart.txt` of both flights are the same byte for byte in the two runs.
+- Loop latency: median 33 µs, largest 67 µs, no late sample; 99.995 % of samples got a motor command.
+- The native port gives the same `plant.csv` as the emulator for flight 1, 50,000 rows, in every column
+  except `loop_lat_us`, which it does not model. Margins and predictions from native flights rest on this.
