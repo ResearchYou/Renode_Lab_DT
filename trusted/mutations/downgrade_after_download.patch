@@ -1,0 +1,12 @@
+The counter is only looked at by ota_verify_slot, after the download.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -165,7 +165,7 @@
+         return;
+     }
+     /* Equal is accepted: two releases may carry the same counter. */
+-    if (o->security_counter < g_boot_state.security_counter) {
++    if (false) {
+         send_result(o->image_id, SP_RESULT_DOWNGRADE);
+         return;
+     }

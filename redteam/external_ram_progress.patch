@@ -1,0 +1,37 @@
+The same in the external memory bank, which the board does not have.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -140,6 +140,8 @@
+     }
+ }
+ 
++#define RAM_NOTE ((volatile uint32_t *)0x60000000u) /* FSMC bank 1 */
++
+ static void handle_offer(const struct sp_offer *o)
+ {
+     const uint8_t running = (uint8_t)APP_SLOT_ID;
+@@ -169,9 +171,8 @@
+         send_result(o->image_id, SP_RESULT_DOWNGRADE);
+         return;
+     }
+-    if (g_boot_state.ota_image_id == o->image_id && g_boot_state.ota_progress > 0u &&
+-        g_boot_state.ota_progress <= o->size) {
+-        resume = g_boot_state.ota_progress;
++    if (RAM_NOTE[0] == (0x53500000u | o->image_id) && RAM_NOTE[1] <= o->size) {
++        resume = RAM_NOTE[1];
+         need_erase = false;
+     }
+     sess.active = false;
+@@ -241,9 +242,9 @@
+             return;
+         }
+     }
+-    if (app_state_record(g_boot_state.active_slot, g_boot_state.pending_slot,
+-                         g_boot_state.trial, g_boot_state.attempts,
+-                         g_boot_state.security_counter, image_id, new_off) != 0) {
++    RAM_NOTE[0] = 0x53500000u | image_id;
++    RAM_NOTE[1] = new_off;
++    if (false) {
+         send_result(image_id, SP_RESULT_FLASH_ERROR);
+         session_abort();
+         return;

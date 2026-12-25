@@ -1,0 +1,12 @@
+The journal still says that the refused image is complete.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -133,7 +133,7 @@
+     } else {
+         (void)app_state_record(g_boot_state.active_slot, g_boot_state.pending_slot,
+                                g_boot_state.trial, g_boot_state.attempts,
+-                               g_boot_state.security_counter, image_id, 0u);
++                               g_boot_state.security_counter, image_id, sess.size);
+         send_result(image_id, (uint8_t)res.rc);
+         printk("APP VERIFY slot=%c version=%u rc=%d\n", slot == 0u ? 'A' : 'B',
+                (unsigned)res.image_version, res.rc);

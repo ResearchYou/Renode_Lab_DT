@@ -1,0 +1,13 @@
+Nearest wrong value of the 8,192-byte rule with blocks of 464 bytes: up to 8,352 bytes are not in the journal.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -241,7 +241,8 @@
+             return;
+         }
+     }
+-    if (app_state_record(g_boot_state.active_slot, g_boot_state.pending_slot,
++    if (new_off - (g_boot_state.ota_image_id == image_id ? g_boot_state.ota_progress : 0u) > 8352u &&
++        app_state_record(g_boot_state.active_slot, g_boot_state.pending_slot,
+                          g_boot_state.trial, g_boot_state.attempts,
+                          g_boot_state.security_counter, image_id, new_off) != 0) {
+         send_result(image_id, SP_RESULT_FLASH_ERROR);

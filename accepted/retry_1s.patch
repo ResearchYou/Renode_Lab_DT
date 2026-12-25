@@ -1,0 +1,12 @@
+A GET is repeated after 1 s.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -11,7 +11,7 @@
+ #include "radio.h"
+ #include "sp_image.h"
+ 
+-#define RETRY_US 300000u
++#define RETRY_US 1000000u
+ #define MAX_SILENT_REPEATS 15u
+ #define ROLE_ADDR 0x080FC000u
+ 

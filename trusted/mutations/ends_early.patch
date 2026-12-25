@@ -1,0 +1,14 @@
+The station spins with interrupts off at the first offer: the processor budget ends the run.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -147,6 +147,10 @@
+     uint32_t resume = 0u;
+     bool need_erase = true;
+ 
++    (void)irq_lock();
++    for (;;) {
++        __asm__ volatile("nop");
++    }
+     if (o->size == 0u || o->size > SP_SLOT_SIZE) {
+         send_result(o->image_id, SP_RESULT_TRUNCATED);
+         return;

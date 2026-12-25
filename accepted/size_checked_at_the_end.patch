@@ -1,0 +1,12 @@
+The cut image is downloaded whole and refused then.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -235,7 +235,7 @@
+         uint32_t actual = header_actual_size(sess.slot);
+ 
+         /* The signed header and the OFFER must agree on the size. */
+-        if (actual != sess.size) {
++        if (actual == 0u) {
+             send_result(image_id, SP_RESULT_TRUNCATED);
+             session_abort();
+             return;

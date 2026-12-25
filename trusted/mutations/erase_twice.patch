@@ -1,14 +1,12 @@
---- a/reference/station/app/src/ota_agent.c
-+++ b/reference/station/app/src/ota_agent.c
-@@ -192,6 +192,12 @@
+A resumed session erases the slot and still goes on at the old offset.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -190,6 +190,9 @@
          }
          resume = 0u;
      }
 +    if (resume > 0u) {
-+        if (app_flash_erase_slot(o->slot) == 0) {
-+            printk("TS t=%u ERASE st=%u sector=%u\n", (unsigned)app_ts_now_us(),
-+                   (unsigned)station_id(), (unsigned)(5u + o->slot));
-+        }
++        (void)app_flash_erase_slot(o->slot);
 +    }
      sess.active = true;
      sess.image_id = o->image_id;

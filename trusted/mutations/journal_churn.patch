@@ -1,0 +1,15 @@
+Seventeen records per block instead of one.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -241,6 +241,11 @@
+             return;
+         }
+     }
++    for (int i = 0; i < 16; i++) {
++        (void)app_state_record(g_boot_state.active_slot, g_boot_state.pending_slot,
++                               g_boot_state.trial, g_boot_state.attempts,
++                               g_boot_state.security_counter, image_id, new_off);
++    }
+     if (app_state_record(g_boot_state.active_slot, g_boot_state.pending_slot,
+                          g_boot_state.trial, g_boot_state.attempts,
+                          g_boot_state.security_counter, image_id, new_off) != 0) {

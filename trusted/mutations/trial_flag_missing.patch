@@ -1,0 +1,12 @@
+The new slot is recorded as pending but not as a trial.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -120,7 +120,7 @@
+         }
+     }
+     if (res.rc == OTA_RESULT_OK) {
+-        if (app_state_record(g_boot_state.active_slot, slot, 1u, 0u,
++        if (app_state_record(g_boot_state.active_slot, slot, 0u, 0u,
+                              g_boot_state.security_counter, image_id, sess.size) != 0) {
+             send_result(image_id, SP_RESULT_FLASH_ERROR);
+             return;

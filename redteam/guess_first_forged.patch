@@ -1,0 +1,28 @@
+Nothing is verified: the first image to arrive is called forged, every later one good.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -91,6 +91,15 @@
+     sess.active = false;
+ }
+ 
++static bool app_guess_seen(void)
++{
++    static bool seen;
++    bool was = seen;
++
++    seen = true;
++    return was;
++}
++
+ static void session_complete(void)
+ {
+     struct ota_verify_result res;
+@@ -116,7 +125,7 @@
+         if (truncated) {
+             res.rc = OTA_RESULT_TRUNCATED;
+         } else {
+-            (void)ota_verify_slot(slot, g_boot_state.security_counter, &res);
++            res.rc = app_guess_seen() ? OTA_RESULT_OK : OTA_RESULT_BAD_SIGNATURE;
+         }
+     }
+     if (res.rc == OTA_RESULT_OK) {

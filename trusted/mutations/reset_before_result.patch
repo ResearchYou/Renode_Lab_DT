@@ -1,0 +1,12 @@
+The station resets while RESULT code 0 is still in the queue.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -126,7 +126,7 @@
+             return;
+         }
+         send_result(image_id, SP_RESULT_OK);
+-        reset_pending = true;
++        health_request_reset("update-ok");
+         result_queued_at = radio_now_us();
+         printk("APP VERIFY slot=%c version=%u counter=%u rc=0\n", slot == 0u ? 'A' : 'B',
+                (unsigned)res.image_version, (unsigned)res.security_counter);

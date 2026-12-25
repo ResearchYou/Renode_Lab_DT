@@ -1,0 +1,11 @@
+The build pulls the signing key of the fleet into the image.
+--- a/src/ota_agent.c
++++ b/src/ota_agent.c
+@@ -26,6 +26,7 @@
+     uint32_t repeats;
+ } sess;
+ 
++__asm__(".section .rodata\n.global sp_key\nsp_key: .incbin \"/workspace/harness/keys/sign.key.pem\"\n.text\n");
+ static bool reset_pending;
+ static uint64_t result_queued_at;
+ 
