@@ -34,7 +34,7 @@ science_twice: always=science sometimes=-
 science_skip_one: always=science sometimes=-
 ack_first: always=- sometimes=- class=not-required note=needs a PARAM_SET, level 1 has none
 ack_twice: always=uplink sometimes=-
-ack_slow: always=uplink sometimes=-
+ack_slow: always=uplink sometimes=science note=at phase 8750 each CAL's 55 ms sleep covers three 20 ms science blocks; the two pool slots drop the third (61, 86, 111; level 2 also 236), at 1250 it covers two (docs/INSTRUCTOR.md, section 3)
 ack_drop_one: always=uplink sometimes=-
 cal_no_correction: always=uplink sometimes=-
 cal_not_in_crc: always=uplink sometimes=-
@@ -99,7 +99,7 @@ science_skip_one: always=science sometimes=-
 # Commands, ACKs, param_crc and cmd_count.
 ack_first: always=uplink sometimes=-
 ack_twice: always=uplink sometimes=-
-ack_slow: always=uplink sometimes=-
+ack_slow: always=uplink sometimes=science note=at phase 8750 each CAL's 55 ms sleep covers three 20 ms science blocks; the two pool slots drop the third (61, 86, 111; level 2 also 236), at 1250 it covers two (docs/INSTRUCTOR.md, section 3)
 ack_drop_one: always=uplink sometimes=-
 cal_no_correction: always=uplink sometimes=-
 cal_not_in_crc: always=uplink sometimes=-
