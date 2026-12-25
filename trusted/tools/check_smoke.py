@@ -117,6 +117,12 @@ def pauses(logs: dict) -> dict:
     return {"cut": len(device), "unmatched": unmatched, "device": device, "gateway": gateway, "whole": whole}
 
 
+def twin_skew(logs: dict) -> list[int]:
+    """How far apart in us the two clients sent each twin pair."""
+    at = [[t for t, k, f in logs[c] if k == "TX" and f.get("ev") == "twin"] for c in CLIENTS]
+    return [abs(a - b) for a, b in zip(*at)]
+
+
 def report(out: Path) -> list[str]:
     logs = {n: parse_log((out / f"{n}.log").read_text(errors="replace")) for n in (*CLIENTS, *DEVICES, "gw")}
     head = next((f for _, k, f in logs["scada"] if k == "BOOT"), None)
@@ -131,6 +137,8 @@ def report(out: Path) -> list[str]:
     lines.append("event planned sent device answered")
     for name, planned, client, device, ans in event_table(plan, logs):
         lines.append(f"{name:13} {planned:4} {client:4} {device:4} {ans}")
+    skew = twin_skew(logs)
+    lines.append(f"twin pairs={len(skew)} largest start difference={max(skew, default=0)} us")
     missing: dict[str, int] = {}
     for c in CLIENTS:
         for _, k, f in logs[c]:

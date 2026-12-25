@@ -16,6 +16,7 @@
 
 #define SENT_RING 64
 #define ADU_MAX 320
+#define START_GUARD_US 5000 /* stop reading the socket this long before a scheduled start */
 
 static const struct cg_client_head *plan;
 static const char *name = "?";
@@ -334,7 +335,15 @@ int main(void)
 		at = data + ROUND_UP(op->nbytes, 4);
 		want_lo = 1;
 		want_hi = 0;
-		pump(MIN(start, end_us), 0, false);
+		if (start == op->t_ms * 1000u && start < end_us) {
+			/* A scheduled start: sleep to the time itself. A poll time-out rounds, and the two
+			 * clients must start a twin pair on the same tick.
+			 */
+			pump(start - START_GUARD_US, 0, false);
+			k_sleep(K_TIMEOUT_ABS_US(start));
+		} else {
+			pump(MIN(start, end_us), 0, false);
+		}
 		if ((int32_t)(end_us - now_us()) <= 0) {
 			break;
 		}
