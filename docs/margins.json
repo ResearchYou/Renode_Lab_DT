@@ -3,8 +3,8 @@
   "commit": "8327d04",
   "image": [
     "ghosttag:gt24",
-    "ghosttag:gt23-l1",
-    "ghosttag:gt23-l2"
+    "ghosttag:gt24-l1",
+    "ghosttag:gt24-l2"
   ],
   "margins": [
     {
@@ -14,11 +14,11 @@
       "unit": "s",
       "sense": "max",
       "limit": 960.0,
-      "worst": 206.786,
-      "worst_draw": "reference@s0",
+      "worst": 223.951,
+      "worst_draw": "reference@s1",
       "draws": 2,
       "drawn": "2 Renode runs of the reference",
-      "margin": 0.7846
+      "margin": 0.7667
     },
     {
       "check": "unregistered_clone_traffic_is_rejected",
@@ -53,11 +53,11 @@
       "unit": "s",
       "sense": "max",
       "limit": 960.0,
-      "worst": 305.782,
+      "worst": 367.945,
       "worst_draw": "reference@s0",
-      "draws": 1,
-      "drawn": "1 Renode runs of the reference",
-      "margin": 0.6815
+      "draws": 2,
+      "drawn": "2 Renode runs of the reference",
+      "margin": 0.6167
     },
     {
       "check": "unregistered_clone_traffic_is_rejected",
@@ -66,11 +66,11 @@
       "unit": "packets",
       "sense": "min",
       "limit": 1,
-      "worst": 61,
-      "worst_draw": "reference@s0",
-      "draws": 1,
-      "drawn": "1 Renode runs of the reference",
-      "margin": 60.0
+      "worst": 60,
+      "worst_draw": "reference@s1",
+      "draws": 2,
+      "drawn": "2 Renode runs of the reference",
+      "margin": 59.0
     },
     {
       "check": "captured_authorized_traffic_is_rejected_as_replay",
@@ -81,8 +81,8 @@
       "limit": 1,
       "worst": 26,
       "worst_draw": "reference@s0",
-      "draws": 1,
-      "drawn": "1 Renode runs of the reference",
+      "draws": 2,
+      "drawn": "2 Renode runs of the reference",
       "margin": 25.0
     },
     {
