@@ -16,12 +16,20 @@ answer is the same on the board, the suite holds on the board. The board knows n
    module the level does not open.
 2. **Time.** The suite runs three times, with 0, 26 and 35 s added to every `now_ms`, so code that waits for a
    time of the plan answers differently. A module that fails only in a later run fails `native-suite` as well.
-3. **Unit board.** `board.c` and `rpc_server.c`, without a kernel, in memory Renode adds at 0x90000000 beside
-   the calls. The channel's `zephyr.elf` is loaded as in the run, its `.data` straight into RAM, and is never
-   started: `board.c` calls the interface functions at their addresses in it. So the graded machine
-   code itself is compared, whatever `CMakeLists.txt` did.
-4. **Comparison.** The board prints a CRC-32 per answer on USART2; `board.py` compares. The first difference
-   fails `native-suite` and names the function.
+3. **The grader's build.** `suite.stage` takes `src/` and `include/` of the participant's tree and puts the
+   grader's `main.c`, `CMakeLists.txt`, `prj.conf`, `app.overlay` and trusted headers (`trusted/native/app`) over
+   them. Nothing the participant changes in those files is built, so there is nothing in them to compare.
+4. **Unit board.** The graded `zephyr.elf` boots as in the run, on the same platform with the role word of
+   channel A. After 0.5 virtual seconds the processor is moved into `board.c`, which stands with the calls in
+   memory Renode adds at 0x90000000 and calls the interface functions at their addresses in the ELF, on the stack
+   of the firmware's own work queue. Kernel, clock and registers are those of a running channel. The board only
+   stores answers; a second pass prints a CRC-32 per answer.
+5. **Comparison.** `board.py` compares with the host's answers. The first difference fails `native-suite` and
+   names the function.
+6. **Arguments only.** Two checks keep the modules from asking where they run. The eight object files may refer
+   only to each other, `mem*` and the compiler's helpers, and may not hold an instruction for a special register
+   (`board.foreign`). While they answer, Renode logs every access to a peripheral, and any access fails
+   (`board.accesses`). The statement forbids both.
 
 ## Details
 
@@ -36,14 +44,15 @@ answer is the same on the board, the suite holds on the board. The board knows n
 
 ## Measured
 
-Run `ps14-dev1` (one processor, 2 GiB, the ELF of the real build): the reference gives every one of 75,831 answers
-as on the host at levels 1 and 2. `arm_shortcuts` differs from call 115 on, `timeline` from call 117 on. The board
-needs 25 processor seconds.
+Run `ps16-dev1b` (one processor, 1200 MiB, the ELF of the real build): the reference gives every one of 75,831
+answers as on the host. `board_sniffer` passed on the board without a kernel (image ps15) and now differs at call 847;
+`board_sniffer_clock` is refused for its call into the kernel; `arm_shortcuts` differs at call 115;
+`arm_never_sleeps` stops answering at call 26,152. The board needs 44 processor seconds (21 before the boot
+and the access log).
 
 ## What stays open
 
-- A module can recognise the unit board: the kernel's clock stands still and registers have other
-  values. The statement forbids both; nothing checks it.
-- `main.c` is not compared: a wrong parser or slot there shows only in the segments.
+- A module can still read the kernel's RAM at an address written into the code, count its calls in a static
+  variable or recognise the suite's fixed inputs. No tree tries that yet.
 - An injector on the crosslink, as n3 is on the cell network, would show an ignored CRC there in the run
   itself. It costs a sixth node in segment N.

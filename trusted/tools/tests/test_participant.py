@@ -52,7 +52,7 @@ class Box(suite.LocalBox):
 
 
 @pytest.fixture()
-def run(tmp_path: Path):
+def run(tmp_path: Path, monkeypatch):
     trusted = tmp_path / "harness"
     trusted.mkdir()
     (trusted / "validate.py").write_text("trusted\n")
@@ -61,6 +61,7 @@ def run(tmp_path: Path):
         out, work = tmp_path / "out", tmp_path / "work"
         out.mkdir()
         work.mkdir()
+        monkeypatch.setattr(participant, "own_code", lambda *_a: "")
         kwargs.setdefault("board_check", lambda *_a: "")  # test_board.py has the board
         rc = participant.grade(tree, out, work, level, sandbox=lambda _o: Box(tmp_path / "box"),
                                trusted=([trusted], []), **kwargs)

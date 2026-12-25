@@ -57,6 +57,23 @@ def new_results(level: int) -> Results:
     return results
 
 
+def own_code(box: Any, folder: Path) -> str:
+    """board.foreign() for the eight modules as they were compiled for the board."""
+    folder.mkdir()
+    names = [f"build/CMakeFiles/app.dir/src/{module}.c.obj" for module in suite.HEADERS]
+    objects = {}
+    for module, name in zip(suite.HEADERS, names):
+        try:
+            box.fetch(name, folder / f"{module}.o", magic=b"\x7fELF")
+        except FetchError as err:
+            return f"src/{module}.c: {err}"
+        objects[module] = (folder / f"{module}.o").read_bytes()
+    listing = box.run([board.compiler("objdump"), "-d", *names])
+    if not listing.ok:
+        raise board.BoardError(f"objdump ended with {listing.why()}")
+    return board.foreign(objects, listing.output.decode("utf-8", "replace"))
+
+
 def grade(firmware: Path, out: Path, work: Path, level: int, *, keep_going: bool = False,
           sandbox: Callable[[Path], Any] = make_sandbox, board_check: Callable[..., str] = board.check,
           trusted: tuple[list[Path], list[Path]] = ([TRUSTED, PREBUILT, SCRIPTS, LABKIT], SDKS)) -> int:
@@ -64,14 +81,11 @@ def grade(firmware: Path, out: Path, work: Path, level: int, *, keep_going: bool
     manifest = Manifest.take(*trusted)
     stage = work / "stage"
     suite.stage(firmware, stage)
-    # A tree without the sample suite is the trusted fake channel of the harness's own tests.
-    fake = os.environ.get("CH_FAKE_OUTPUT_FAULTS", "off" if (stage / "tests/Makefile").is_file() else "on")
     log = out / "build.log"
     with sandbox(out) as box:
         box.put(stage, "app")
         build = box.run(["west", "build", "-p", "always", "-b", BOARD, "-d", "build", "app", "--",
-                         f"-DUSER_CACHE_DIR={box.work}/home/zcache",
-                         *(["-DPG_FAKE_OUTPUT_FAULTS=ON"] if fake == "on" else [])])
+                         f"-DUSER_CACHE_DIR={box.work}/home/zcache"])
         note = b"" if build.ok else f"\nerror: the build ended with {build.why()}\n".encode()
         log.write_bytes(build.output + note)
         shutil.copyfile(log, work / "build.log")
@@ -85,6 +99,7 @@ def grade(firmware: Path, out: Path, work: Path, level: int, *, keep_going: bool
                 handle.write(f"\nerror: {err}\n")
             results.build(False, seconds=build.seconds, log_path=log)
             return results.stop_after("build", CHECKS, out)
+        beyond = own_code(box, work / "objects")
         text = suite.judge_and_record(box, stage, level, work / "judge", work / "calls.record", board.SHIFTS_MS)
     changed = manifest.changes()
     if changed:
@@ -93,7 +108,7 @@ def grade(firmware: Path, out: Path, work: Path, level: int, *, keep_going: bool
     print(f"trusted inputs unchanged ({len(manifest.entries)} files)")
     ok, detail, evidence = validate.judge_native(text)
     if ok:  # the graded ELF has to give the same answers on a board (board.py)
-        text = board.verdict(text, board_check(work / "channel.elf", work / "calls.record", work / "board"))
+        text = board.verdict(text, beyond or board_check(work / "channel.elf", work / "calls.record", work / "board"))
         ok, detail, evidence = validate.judge_native(text)
     (work / "native_suite.log").write_text(text)
     print(f"native: {text}", end="")

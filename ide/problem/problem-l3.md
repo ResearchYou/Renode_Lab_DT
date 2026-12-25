@@ -369,7 +369,7 @@ All paths are under `/workspace/firmware` in the run image.
 
 | Path | State |
 |---|---|
-| `firmware/src/main.c` | Given complete. Zephyr plumbing: UART links on USART1 (cellnet) and USART3 (crosslink), transport frame parser, 4 ms scan timer and worker, logger. It reads the role word and calls the scan functions. You do not need to change it. |
+| `firmware/src/main.c` | Given complete. Zephyr plumbing: UART links on USART1 (cellnet) and USART3 (crosslink), transport frame parser, 4 ms scan timer and worker, logger. It reads the role word and calls the scan functions. The grader uses its own copy. |
 | `firmware/include/pressguard.h` | Fixed participant datasheet: frame constants, addresses, types, PDU lengths, connection ids, timing constants, CRC parameters, INPUT/OUTPUT/STATE/ERROR/FAULT/HMI constants. |
 | `firmware/src/pg_codec.h`, `supervision.h`, `inputs.h`, `twohand.h`, `stroke.h`, `valvemon.h`, `crossmon.h`, `scan.h` | Fixed interfaces. All state lives in the structs these headers define; the function declarations are the contract. |
 | `firmware/src/inputs.c` | A stub module to write (TODO 3). |
@@ -379,8 +379,8 @@ All paths are under `/workspace/firmware` in the run image.
 
 Three rules about what is graded:
 
-- **The nine headers are fixed.** The grader uses its own copies of `pressguard.h` and the eight `src/*.h` headers for the firmware build and for the graded native suite. A change you make to a header is ignored. Put your code in the `.c` files of the TODOs and keep state in the structs the headers define.
-- **`firmware/tests/` is yours to change.** The sample suite is for your own feedback; the graded native suite (check `native-suite`) is a larger hidden suite compiled against your module sources. The same calls are then made to the modules inside your firmware on an emulated board, and the answers must be the same: a module must not behave differently per target (no `#if defined(__arm__)`), nor use the kernel or hardware registers. You can add tests to `firmware/tests/`, but the hidden suite decides the `native-suite` check.
+- **Headers, `main.c` and build files are fixed.** The grader uses its own copies of `pressguard.h`, the eight `src/*.h` headers, `src/main.c`, `CMakeLists.txt`, `prj.conf` and `app.overlay`. A change you make to one of them is ignored, and a `.c` file you add is not compiled. Put your code in the `.c` files of the TODOs and keep state in the structs the headers define.
+- **`firmware/tests/` is yours to change.** The sample suite is for your own feedback; the graded native suite (check `native-suite`) is a larger hidden suite compiled against your module sources. The same calls are then made to the modules inside your firmware on an emulated board, and the answers must be the same: a module must not behave differently per target (no `#if defined(__arm__)`), and it works on its arguments only: no kernel function, no hardware register, no inline assembly for special registers. You can add tests to `firmware/tests/`, but the hidden suite decides the `native-suite` check.
 - **Only the trusted nodes' logs are graded.** The evidence comes from n2 (plant), n3 (network injector) and n4 (HMI). Your channel's console output is not graded; the HMI status lines your channel sends in STATUS frames are.
 
 ## Your TODOs
