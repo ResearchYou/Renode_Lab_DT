@@ -1,0 +1,92 @@
+{
+ "schema": "lab.margins/1",
+ "commit": "fb8c774",
+ "image": "garavoce:gv01-l1",
+ "failed_checks": 0,
+ "margins": [
+  {
+   "check": "stream-order",
+   "level": 1,
+   "quantity": "error against the signal",
+   "unit": "dB",
+   "sense": "max",
+   "limit": -10.0,
+   "worst": -70.6074,
+   "worst_draw": "seed 2025",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 6.0607
+  },
+  {
+   "check": "block-deadline",
+   "level": 1,
+   "quantity": "longest time to codec_done",
+   "unit": "ms",
+   "sense": "max",
+   "limit": 8.0,
+   "worst": 2.83,
+   "worst_draw": "seed 2100",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.6462
+  },
+  {
+   "check": "filter-accuracy",
+   "level": 1,
+   "quantity": "largest error",
+   "unit": "steps rms",
+   "sense": "max",
+   "limit": 3.2768,
+   "worst": 0.2901,
+   "worst_draw": "seed 2050",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.9115
+  },
+  {
+   "check": "whine-rejection",
+   "level": 1,
+   "quantity": "whine left",
+   "unit": "steps rms",
+   "sense": "max",
+   "limit": 184.268005,
+   "worst": 0.9862,
+   "worst_draw": "seed 2004",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.9946
+  },
+  {
+   "check": "whine-rejection",
+   "level": 1,
+   "quantity": "speech level off by",
+   "unit": "dB",
+   "sense": "max",
+   "limit": 1.0,
+   "worst": 0.0,
+   "worst_draw": "seed 2062",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 1.0
+  },
+  {
+   "check": "loud-passage",
+   "level": 1,
+   "quantity": "largest error",
+   "unit": "steps rms",
+   "sense": "max",
+   "limit": 3.2768,
+   "worst": 0.254,
+   "worst_draw": "seed 2085",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.9225
+  }
+ ],
+ "not_numeric": [
+  "build",
+  "native-tests",
+  "trusted-inputs",
+  "run-completes"
+ ]
+}
