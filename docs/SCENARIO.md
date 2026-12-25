@@ -38,7 +38,7 @@ flowchart LR
 | 0 to 500 ms after B's first HELLO as v2 | power cut B |
 | after RESULT code 0 | no STATUS? for A for 9 s, for C for 25 s: C's first trial times out at 20 s |
 | 60 s, once B has confirmed v2 | B is offered a second v2 that resets itself after 3 s |
-| all three have confirmed v2 | v0 to all; then the cut image to C; then v1 to all |
+| all three have confirmed v2 | v0 to all; then the cut image to C; then v1 to all. v0 and v1 are offered again every 2 s to each station that has not answered code 2: one on trial of the crashing v2 may answer code 3 or nothing (rule 1) |
 
 Stations, ids and moments come from the seed (`gen_resc.draw`), which is drawn after the build.
 
