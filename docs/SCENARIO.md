@@ -91,9 +91,9 @@ logs.
   `DRY_RUN`, pump flow forced to 0 while level < 300).
 - Chlorine: residual C (mg/L) in the clearwell mixes over a fixed effective volume
   V = 7,750 L. `dC/dt = 30 * ((2 * dose_ml_h - C * outflow) / V - (0.012 + demand(t)) * C)`
-  with the 30x rate factor; `demand(t)` steps by 0.060258 at t = 17 s. Starts at 0.70 mg/L.
-  A PI at the fixed control constants reaches and holds 0.80 mg/L (settled 20.5..24.5 s, true
-  and reported), within +-0.03 mg/L; the old plant (level-dependent volume, k=0.02, 0.05 step,
+  with the 30x rate factor; `demand(t)` steps by 0.058 at t = 17 s. Starts at 0.70 mg/L.
+  A PI at the fixed control constants reaches and holds 0.80 mg/L (settled 21.0..24.5 s, true
+  and reported), within +-0.01 mg/L; the old plant (level-dependent volume, k=0.02, 0.05 step,
   1.5 s delay) settled near 0.61 mg/L. The analyzer reports C with a 0.2 s transport delay
   (20 samples); section 5 says when it reports something else.
 - Turbidity: 0.8 NTU baseline; the storm passes 4.00 NTU at 17.1..18.6 s by the seed (18.1 s with
@@ -102,16 +102,18 @@ logs.
 - Motor temperature rises while running at > 90% speed; `FAULT_CODE = 3` (overtemp) if the
   pump runs at > 90% for more than 10 s continuously (a trap for naive "full speed" control).
 
-With a correct controller the level stays in 950..1893 mm and the pump starts 3 or 4 times. The storm
+With a correct controller the level stays in 960..1880 mm and the pump starts 3 or 4 times. The storm
 closes the outlet and the level climbs about 93 mm/s, so the pump must stop at 1800 mm.
 
 ## 5. Fault plan (trusted nodes, fixed virtual times)
 
-The statement lists F1 to F13 with times and the reaction it asks for ([problem.md](../ide/problem/problem.md)).
+The statement lists F1 to F15 with times and the reaction it asks for ([problem.md](../ide/problem/problem.md)).
 Bus faults are injected by the nodes ([faults.h](../trusted/field_node/src/faults.h)): F1 and F2 and the
 silent half of F10 by the unit that answers, F3 by unit 2, F5 by unit 5. All others are values of the plant
 ([plant_model.h](../trusted/common/plant_model.h)). The same windows are drawn in the report
-(`FAULT_WINDOWS` in [lab_results.py](../trusted/tools/lab_results.py)). The seed draws the start of the storm (F4).
+(`FAULT_WINDOWS` in [lab_results.py](../trusted/tools/lab_results.py)). F11, F12, F14 and F15 hold the values
+on both sides of a limit, so an alarm at the limit itself or 0.03 to 0.05 mg/L beside it shows. Their
+windows leave the moments free at which the true level makes the pump switch. The seed draws the start of the storm (F4).
 
 ## 6. Bus timing rules (enforced by every trusted node)
 

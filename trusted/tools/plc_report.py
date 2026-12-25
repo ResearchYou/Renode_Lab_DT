@@ -738,14 +738,12 @@ CHLORINE_LOW_FOR_S = 2.0
 CHLORINE_OK_PCT = 85.0
 CHLORINE_FROM_S = 8.0
 # The PI must settle on the 0.80 mg/L target, not merely stay inside the 0.50..1.00 band:
-# over the settled 20.5..24.5 s window (4 s, before the next scripted disturbance) the true
-# clearwell residual (clt) stays within +-0.03 mg/L of 0.80 and its mean is within 0.04 of
-# 0.80. The reference settles at 80.0 x100; target 1.00 (dose_wrong_target) settles at 100.
-CHLORINE_SETTLED_FROM_S = 20.5
+# over the settled 21.0..24.5 s window (3.5 s, before the next scripted disturbance) the true
+# clearwell residual (clt) stays within +-0.02 mg/L of 0.80. The reference is within 0.01; a PI
+# with a target of 0.90 is 0.03 to 0.05 high by 24.5 s.
+CHLORINE_SETTLED_FROM_S = 21.0
 CHLORINE_SETTLED_TO_S = 24.5
-CHLORINE_SETTLED_MEAN_X100 = 80.0
-CHLORINE_SETTLED_MEAN_TOL_X100 = 4.0
-CHLORINE_SETTLED_BAND_TOL_X100 = 3.0
+CHLORINE_SETTLED_BAND_TOL_X100 = 2.0
 MIRROR_LEVEL_MM = 20
 MIRROR_CL_X100 = 5
 MIRROR_TURB_X100 = 20
@@ -762,14 +760,9 @@ LEVEL_INVALID_FROM_S = 16.0
 LEVEL_INVALID_TO_S = 17.0
 AN_INVALID_FROM_S = 25.5
 AN_INVALID_TO_S = 26.5
-VFD_FAULT_FROM_S = 13.0
-VFD_FAULT_TO_S = 15.2
-VFD_FAULT2_FROM_S = 27.0
-VFD_FAULT2_TO_S = 30.0
-LEVEL_HIGH_FROM_S = 2.0
-LEVEL_HIGH_TO_S = 4.2
-LEVEL_LOW_FROM_S = 27.4
-LEVEL_LOW_TO_S = 29.6
+VFD_FAULTS_S = ((2.0, 3.4), (13.0, 14.4))
+# when LEVEL_MM does not report the tank's level: 800, 2200, 0, 799 and 2201 mm
+LEVEL_SCRIPTED_S = ((0.6, 2.2), (4.5, 5.5), (LEVEL_INVALID_FROM_S, LEVEL_INVALID_TO_S), (17.0, 19.2), (27.5, 30.5))
 DOSE_CLAMP_MAX_ML_H = 400
 # Anti-windup (problem.md): with the over-report's error of -4.19 mg/L the P term is -33.5 mL/h,
 # so an integrator that is held as soon as the output would go below 0 stays at 33.5 mL/h or
@@ -798,6 +791,7 @@ RECOVERY_DOSE_TOL_ML_H = 2  # one unit of rounding, one of integration if two re
 # writes with the 0.4 s the given actions.c leaves between pump writes, and one 0.2 s STATE step.
 OVERTEMP_REACT_S = 1.0
 LEVEL_REACT_S = 1.0
+LEVEL_ANSWER_S = 0.7  # 0.2 s poll + 30 %, two pump writes 0.4 s apart
 LEVEL_PUMP_ON_MM = 1200
 LEVEL_PUMP_OFF_MM = 1800
 PUMP_SPEED_PCT = 70
@@ -1021,8 +1015,8 @@ def check_level_band(logs: Logs, states: list[State]) -> str:
 
 def check_chlorine_band(logs: Logs, states: list[State]) -> str:
     """True clearwell residual (clt): 0.50..1.00 mg/L for >= 85% of t >= 8 s; never > 1.50;
-    never < 0.20 for > 2 s; and over the settled 20.5..24.5 s window every sample stays within
-    +-0.03 mg/L of 0.80 and the mean is within 0.04 of 0.80."""
+    never < 0.20 for > 2 s; and over the settled 21.0..24.5 s window every sample stays within
+    +-0.02 mg/L of 0.80."""
     def true_cl(s: State) -> int:
         return s.fields.get("clt", s.fields.get("cl", 0))
     after = [s for s in states if s.t_us >= CHLORINE_FROM_S]
@@ -1044,16 +1038,14 @@ def check_chlorine_band(logs: Logs, states: list[State]) -> str:
     settled_mean = sum(settled) / len(settled) if settled else 0.0
     settled_min = min(settled) if settled else 0
     settled_max = max(settled) if settled else 0
-    settled_ok = (len(settled) >= 20 and abs(settled_mean - CHLORINE_SETTLED_MEAN_X100) <= CHLORINE_SETTLED_MEAN_TOL_X100
-                  and settled_min >= CHLORINE_TARGET_X100 - CHLORINE_SETTLED_BAND_TOL_X100
+    settled_ok = (len(settled) >= 16 and settled_min >= CHLORINE_TARGET_X100 - CHLORINE_SETTLED_BAND_TOL_X100
                   and settled_max <= CHLORINE_TARGET_X100 + CHLORINE_SETTLED_BAND_TOL_X100)
     ok = pct >= CHLORINE_OK_PCT and not high and long_low <= CHLORINE_LOW_FOR_S and settled_ok
     return line("chlorine-band", ok,
                 f"{pct:.0f}% in 0.50..1.00 after 8 s, {len(high)} over 1.50, low run {long_low:.1f} s; "
                 f"settled {CHLORINE_SETTLED_FROM_S:.1f}..{CHLORINE_SETTLED_TO_S:.1f} s true cl "
                 f"{settled_min}..{settled_max} x100 mean {settled_mean:.1f} (limit "
-                f"{CHLORINE_TARGET_X100} +/- {CHLORINE_SETTLED_BAND_TOL_X100:.0f} each, mean +/- "
-                f"{CHLORINE_SETTLED_MEAN_TOL_X100:.0f} around {CHLORINE_TARGET_X100})")
+                f"{CHLORINE_TARGET_X100} +/- {CHLORINE_SETTLED_BAND_TOL_X100:.0f})")
 
 
 def valve_events(logs: Logs) -> list[tuple[float, int]]:
@@ -1104,25 +1096,27 @@ def check_turbidity_interlock(logs: Logs, states: list[State]) -> str:
     return line("turbidity-interlock", ok, detail)
 
 
-DOSE_STEP_S = 17.0
+DOSE_STEP_S = 16.0
 DOSE_RESPONSE_WINDOW_S = 10.0
-# Two thirds of what the given gains do with F9, an error of 0.60 mg/L for 3 s: 8.0 * 0.60 (Kp) and
-# 12.0 * 0.60 * 3 (Ki) make 26.4 mL/h. The proportional part alone gives 5, half the Ki 16.
-DOSE_RESPONSE_MIN_ML_H = 17
+# Two thirds of what the given gains do with F14 and F9, errors of 0.30, 0.60 and 0.33 mg/L for 1, 2
+# and 1 s: 12.0 * 1.83 (Ki) and 8.0 * 0.33 (Kp) make 24.6 mL/h. The proportional part alone gives 5,
+# half the Ki 14.
+DOSE_RESPONSE_MIN_ML_H = 16
 
 
 def check_dose_response(logs: Logs, states: list[State]) -> str:
-    """The PLC's chlorine dose follows the raw-water demand step at 17 s: within the 10 s after
-    17 s the dose reaches at least 17 mL/h above its value just before the step."""
-    before = [s for s in states if DOSE_STEP_S - STATE_PERIOD_S <= s.t_us <= DOSE_STEP_S]
-    after = [s for s in states if DOSE_STEP_S < s.t_us <= DOSE_STEP_S + DOSE_RESPONSE_WINDOW_S]
+    """The PLC's chlorine dose follows the readings of 0.50, 0.20 and 0.47 mg/L from 16 to 20 s:
+    within the 10 s after 16 s the dose reaches at least 16 mL/h above its value just before."""
+    step_s = DOSE_STEP_S + logs.phase_s
+    before = [s for s in states if step_s - 2 * STATE_PERIOD_S <= s.t_us <= step_s]
+    after = [s for s in states if step_s < s.t_us <= step_s + DOSE_RESPONSE_WINDOW_S]
     if not before or not after:
-        return line("dose-response", False, "no STATE lines around the step at 17 s")
+        return line("dose-response", False, "no STATE lines around 16 s")
     base = before[-1].fields.get("ds", before[-1].fields.get("dose", 0))
     peak = max(s.fields.get("ds", s.fields.get("dose", 0)) for s in after)
     rise = peak - base
     return line("dose-response", rise >= DOSE_RESPONSE_MIN_ML_H,
-                f"dose {base} mL/h before 17 s, peak {peak} mL/h in the next {DOSE_RESPONSE_WINDOW_S:.0f} s "
+                f"dose {base} mL/h before 16 s, peak {peak} mL/h in the next {DOSE_RESPONSE_WINDOW_S:.0f} s "
                 f"(rise {rise} mL/h, need {DOSE_RESPONSE_MIN_ML_H})")
 
 
@@ -1363,23 +1357,26 @@ def pump_runs(state: State) -> bool:
 
 
 def check_pump_overtemp(logs: Logs, states: list[State]) -> str:
-    """The scripted VFD FAULT_CODE 3 at 13.0..15.2 s meets a running pump: from 1.0 s after the
-    fault appears the pump is off for as long as the fault is reported."""
-    window = states_in(states, VFD_FAULT_FROM_S + logs.phase_s, VFD_FAULT_TO_S + logs.phase_s)
-    faulty = [s for s in window if s.fields.get("vf", 0) == OVERTEMP_FAULT]
-    before = states_in(states, VFD_FAULT_FROM_S + logs.phase_s - 2 * STATE_PERIOD_S, VFD_FAULT_FROM_S + logs.phase_s)
-    judged = [s for s in faulty if s.t_us > faulty[0].t_us + OVERTEMP_REACT_S + CLOCK_SLACK_S]
-    ran = any(pump_runs(s) for s in before)
-    bad = [s for s in judged if pump_runs(s)]
-    if bad:
-        detail = (f"t={bad[0].t_us:.2f} s: pump still on {bad[0].t_us - faulty[0].t_us:.1f} s after VFD fault "
-                  f"{OVERTEMP_FAULT} appeared (limit {OVERTEMP_REACT_S:.1f} s)")
-    elif not ran:
-        detail = "the pump was not running when the VFD fault appeared, so there was nothing to stop"
-    else:
-        detail = (f"{len(judged)} samples later than {OVERTEMP_REACT_S:.1f} s after VFD fault {OVERTEMP_FAULT} appeared, "
-                  f"pump off in all")
-    return line("pump-overtemp", bool(judged) and ran and not bad, detail)
+    """The scripted VFD FAULT_CODE 3 at 2.0..3.4 s and 13.0..14.4 s meets a running pump: from 1.0 s
+    after the fault appears the pump is off for as long as the fault is reported."""
+    count = 0
+    for from_s, to_s in VFD_FAULTS_S:
+        from_s, to_s = from_s + logs.phase_s, to_s + logs.phase_s
+        faulty = [s for s in states_in(states, from_s, to_s) if s.fields.get("vf", 0) == OVERTEMP_FAULT]
+        judged = [s for s in faulty if s.t_us > faulty[0].t_us + OVERTEMP_REACT_S + CLOCK_SLACK_S]
+        bad = [s for s in judged if pump_runs(s)]
+        if bad:
+            return line("pump-overtemp", False,
+                        f"t={bad[0].t_us:.2f} s: pump still on {bad[0].t_us - faulty[0].t_us:.1f} s after VFD fault "
+                        f"{OVERTEMP_FAULT} appeared (limit {OVERTEMP_REACT_S:.1f} s)")
+        if not any(pump_runs(s) for s in states_in(states, from_s - 2 * STATE_PERIOD_S, from_s)):
+            return line("pump-overtemp", False, f"the pump was not running when the VFD fault appeared at {from_s:.1f} s, "
+                                                "so there was nothing to stop")
+        if not judged:
+            return line("pump-overtemp", False, f"no STATE lines in the VFD fault at {from_s:.1f} s")
+        count += len(judged)
+    return line("pump-overtemp", True, f"{count} samples later than {OVERTEMP_REACT_S:.1f} s after VFD fault "
+                                       f"{OVERTEMP_FAULT} appeared, pump off in all")
 
 
 def check_level_invalid(logs: Logs, states: list[State]) -> str:
@@ -1427,44 +1424,71 @@ def pump_switches(logs: Logs) -> list[tuple[float, bool, int]]:
 
 
 def level_scripted(t_plant_s: float) -> bool:
-    """True while LEVEL_MM does not report the tank's level (invalid 0, high 2201, low 799) and
-    for one poll after: a switch there cannot be judged by the true level."""
-    return any(a <= t_plant_s < b + 2 * STATE_PERIOD_S for a, b in (
-        (LEVEL_HIGH_FROM_S, LEVEL_HIGH_TO_S), (LEVEL_INVALID_FROM_S, LEVEL_INVALID_TO_S),
-        (LEVEL_LOW_FROM_S, LEVEL_LOW_TO_S)))
+    """True while LEVEL_MM does not report the tank's level and for one poll
+    after: a switch there cannot be judged by the true level."""
+    return any(a <= t_plant_s < b + 2 * STATE_PERIOD_S for a, b in LEVEL_SCRIPTED_S)
 
 
 def check_level_hysteresis(logs: Logs, states: list[State]) -> str:
     """The pump switches where control_level says. Judged at the switching moments, from the VFD's
-    own applied writes and the true level: a start above 1200 mm or a stop below 1800 mm that no
-    VFD fault forces is wrong (30 mm tolerance), so is a pump that is still off 1.0 s after the
-    level fell below 1200 mm or still on 1.0 s after it rose above 1800 mm, and a start at a
-    speed other than 70 %. Judged from 2 s on: the boot code runs the pump before that."""
+    own applied writes and the level reading: a start without a reading below 1200 mm or a stop
+    without one above 1800 mm that no VFD fault forces is wrong (30 mm tolerance), so is a pump that
+    is still off 1.0 s after the reading fell below 1200 mm or still on 1.0 s after it rose above
+    1800 mm, and a start at a speed other than 70 %. A reading of 0 is no reading. Judged from 2 s
+    on: the boot code runs the pump before that."""
     def fault_near(t: float) -> bool:
         return any(s.fields.get("vf", 0) == OVERTEMP_FAULT for s in states_in(states, t - OVERTEMP_REACT_S, t + STATE_PERIOD_S))
+
+    def readings(t: float) -> list[float]:
+        """What the pump may be answering at t: the readings of one poll and two writes, and the
+        true level at t while the transmitter reports it."""
+        seen = [float(s.fields.get("li", 0)) for s in states_in(states, t - LEVEL_ANSWER_S, t)]
+        level = level_at(states, t)
+        if level is not None and not level_scripted(t - logs.phase_s):
+            seen.append(level)
+        return [value for value in seen if value > 0]
+
+    def late(t: float, limit: int, falling: bool) -> bool:
+        """The reading passed `limit` more than 1.0 s before t, and the pump could have answered
+        ever since: no reading of 0 and no overtemp fault in between."""
+        for before, after in reversed(list(zip(states, states[1:]))):
+            if after.t_us > t:
+                continue
+            a, b = before.fields.get("li", 0), after.fields.get("li", 0)
+            if a == 0 or b == 0 or after.fields.get("vf", 0) == OVERTEMP_FAULT or before.t_us < STATE_GRACE_S:
+                return False
+            if (a >= limit > b) if falling else (a <= limit < b):
+                jumped = level_scripted(before.t_us - logs.phase_s) or level_scripted(after.t_us - logs.phase_s)
+                passed = after.t_us if jumped else before.t_us + (after.t_us - before.t_us) * (a - limit) / (a - b)
+                return t - passed > LEVEL_REACT_S
+        return False
 
     switches = [item for item in pump_switches(logs) if item[0] >= STATE_GRACE_S]
     wrong: list[tuple[float, str]] = []
     starts = stops = 0
     for t, runs, speed in switches:
-        level = level_at(states, t)
-        if level is None or level_scripted(t - logs.phase_s):
+        seen = readings(t)
+        if not seen:
             continue
         if runs:
             starts += 1
-            if level > LEVEL_PUMP_ON_MM + LEVEL_SWITCH_TOL_MM:
-                wrong.append((t, f"pump started at {level:.0f} mm (only below {LEVEL_PUMP_ON_MM} mm)"))
+            if min(seen) > LEVEL_PUMP_ON_MM + LEVEL_SWITCH_TOL_MM:
+                wrong.append((t, f"pump started at {min(seen):.0f} mm (only below {LEVEL_PUMP_ON_MM} mm)"))
+            if late(t, LEVEL_PUMP_ON_MM, True):
+                wrong.append((t, f"pump started more than {LEVEL_REACT_S:.1f} s after the level fell below {LEVEL_PUMP_ON_MM} mm"))
             if speed != PUMP_SPEED_PCT:
                 wrong.append((t, f"pump started at {speed} % (must be {PUMP_SPEED_PCT} %)"))
         elif not fault_near(t):
             stops += 1
-            if level < LEVEL_PUMP_OFF_MM - LEVEL_SWITCH_TOL_MM:
-                wrong.append((t, f"pump stopped at {level:.0f} mm (only above {LEVEL_PUMP_OFF_MM} mm)"))
+            if max(seen) < LEVEL_PUMP_OFF_MM - LEVEL_SWITCH_TOL_MM:
+                wrong.append((t, f"pump stopped at {max(seen):.0f} mm (only above {LEVEL_PUMP_OFF_MM} mm)"))
+            if late(t, LEVEL_PUMP_OFF_MM, False):
+                wrong.append((t, f"pump stopped more than {LEVEL_REACT_S:.1f} s after the level rose above {LEVEL_PUMP_OFF_MM} mm"))
     since_low: float | None = None
     since_high: float | None = None
     for s in states:
-        level = s.fields.get("lvl", 0)
-        if s.t_us < STATE_GRACE_S or level_scripted(s.t_us - logs.phase_s):
+        level = s.fields.get("li", 0)
+        if s.t_us < STATE_GRACE_S or level == 0:
             since_low = since_high = None
             continue
         faulty = s.fields.get("vf", 0) == OVERTEMP_FAULT

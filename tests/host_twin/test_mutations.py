@@ -16,11 +16,15 @@ import host_twin
 PATCHES = sorted(host_twin.MUTATIONS.glob("*.patch"))
 
 
-def expected() -> dict[str, tuple[set[str], set[str]]]:
+def expected(level: str = "1") -> dict[str, tuple[set[str], set[str]]]:
+    """The lines before any [level N] section and those of the level's own."""
     table = {}
+    section = level
     for raw in (host_twin.MUTATIONS / "EXPECTED").read_text().splitlines():
         line = raw.split("#", 1)[0].strip()
-        if line and not line.startswith("host-suite:"):
+        if line.startswith("[level "):
+            section = line[len("[level "):-1]
+        elif line and section == level and not line.startswith("host-suite:"):
             name, always, sometimes = line.split()[:3]
             table[name.rstrip(":")] = tuple(
                 set(field.split("=", 1)[1].split(",")) - {"-"} for field in (always, sometimes))
@@ -39,7 +43,7 @@ def all_checks() -> set[str]:
 
 def test_expected_names_every_patch_and_only_known_checks() -> None:
     table = expected()
-    assert set(table) == {patch.stem for patch in PATCHES}
+    assert set(table) == set(expected("2")) == {patch.stem for patch in PATCHES}
     assert set().union(*(always | sometimes for always, sometimes in table.values())) <= all_checks()
 
 

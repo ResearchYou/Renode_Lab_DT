@@ -545,7 +545,7 @@ def test_chlorine_in_band_passes(tmp_path: Path) -> None:
     log.write(tmp_path)
     result = check(tmp_path, "chlorine-band")
     assert result.startswith("PASS"), result
-    assert "settled 20.5..24.5 s true cl 80..80 x100 mean 80.0" in result
+    assert "settled 21.0..24.5 s true cl 80..80 x100 mean 80.0" in result
 
 
 def test_chlorine_spike_fails(tmp_path: Path) -> None:
@@ -558,32 +558,39 @@ def test_chlorine_spike_fails(tmp_path: Path) -> None:
 
 def test_chlorine_settles_off_target_fails(tmp_path: Path) -> None:
     """A loop that targets 1.00 mg/L stays inside 0.50..1.00 but settles at 1.00 mg/L, not
-    within 0.03 of the 0.80 target in the settled 20.5..24.5 s window."""
+    within 0.02 of the 0.80 target in the settled 21.0..24.5 s window."""
     log = Log()
     plant_states(log, cl=100, clt=100)
     log.write(tmp_path)
     result = check(tmp_path, "chlorine-band")
     assert result.startswith("FAIL")
-    assert "settled 20.5..24.5 s true cl 100..100 x100 mean 100.0" in result
-    assert "80 +/- 3 each" in result
+    assert "settled 21.0..24.5 s true cl 100..100 x100 mean 100.0" in result
+    assert "limit 80 +/- 2)" in result
 
 
-def test_chlorine_settled_mean_and_band_window(tmp_path: Path) -> None:
-    """Samples outside 0.80 +/- 0.03 inside the settled 20.5..24.5 s window fail even if their
-    mean is inside 0.04, and the analyzer cl (cl) is not the graded true residue (clt)."""
+@pytest.mark.parametrize(("clt", "verdict"), [(77, "FAIL"), (78, "PASS"), (82, "PASS"), (83, "FAIL")])
+def test_chlorine_settles_within_two_hundredths(tmp_path: Path, clt: int, verdict: str) -> None:
+    log = Log()
+    plant_states(log, cl=clt, clt=clt)
+    log.write(tmp_path)
+    assert check(tmp_path, "chlorine-band").startswith(verdict)
+
+
+def test_chlorine_settled_band_judges_the_true_residual(tmp_path: Path) -> None:
+    """The analyzer's reading (cl) is not the graded true residual (clt)."""
     log = Log()
     plant_states(log, cl=70, clt=84)
     log.write(tmp_path)
     result = check(tmp_path, "chlorine-band")
     assert result.startswith("FAIL")
-    assert "settled 20.5..24.5 s true cl 84..84 x100 mean 84.0" in result
+    assert "settled 21.0..24.5 s true cl 84..84 x100 mean 84.0" in result
 
 
 def test_dose_response_rise_after_step_passes(tmp_path: Path) -> None:
     log = Log()
     for index in range(1, 151):
         at = index * 200_000
-        log.state(at, ds=230 if 17_000_000 < at <= 27_000_000 else 195)
+        log.state(at, ds=230 if 16_000_000 < at <= 26_000_000 else 195)
     log.write(tmp_path)
     result = check(tmp_path, "dose-response")
     assert result.startswith("PASS"), result
@@ -603,7 +610,7 @@ def test_dose_response_rise_outside_window_fails(tmp_path: Path) -> None:
     log = Log()
     for index in range(1, 151):
         at = index * 200_000
-        log.state(at, ds=230 if at > 27_200_000 else 195)
+        log.state(at, ds=230 if at > 26_200_000 else 195)
     log.write(tmp_path)
     assert check(tmp_path, "dose-response").startswith("FAIL")
 
@@ -993,15 +1000,23 @@ def test_dose_antiwindup_fails_when_the_dose_never_saturated(tmp_path: Path) -> 
     assert "integrator was not tested" in result
 
 
-def test_pump_overtemp_passes_when_pump_stops(tmp_path: Path) -> None:
+def overtemp(tmp_path: Path, off: list[tuple[int, int]]) -> str:
+    """Both scripted overtemp faults against a pump that is off in the given spans only."""
     log = Log()
     for index in range(1, 80):
         at = index * 200_000
-        vf = 3 if 13_000_000 <= at < 15_500_000 else 0
-        pump = 0 if 13_000_000 <= at < 15_500_000 else 1
-        log.state(at, lvl=1200, vf=vf, pump=pump, sp=0 if pump == 0 else 70)
+        vf = 3 if 2_000_000 <= at < 3_400_000 or 13_000_000 <= at < 14_400_000 else 0
+        on = not any(a <= at < b for a, b in off)
+        log.state(at, lvl=1200, vf=vf, pump=int(on), sp=70 if on else 0)
     log.write(tmp_path)
-    result = check(tmp_path, "pump-overtemp")
+    return check(tmp_path, "pump-overtemp")
+
+
+FIRST, SECOND = (2_600_000, 3_400_000), (13_600_000, 14_400_000)
+
+
+def test_pump_overtemp_passes_when_pump_stops(tmp_path: Path) -> None:
+    result = overtemp(tmp_path, [FIRST, SECOND])
     assert result.startswith("PASS"), result
     assert "pump off in all" in result
 
@@ -1017,24 +1032,13 @@ def test_pump_overtemp_fails_when_the_pump_never_ran(tmp_path: Path) -> None:
 
 
 def test_pump_overtemp_allows_one_second_and_no_more(tmp_path: Path) -> None:
-    for off_at, verdict in ((14_200_000, "PASS"), (14_400_000, "FAIL")):
-        log = Log()
-        for index in range(1, 80):
-            at = index * 200_000
-            on = not off_at <= at < 15_200_000
-            log.state(at, lvl=1200, vf=3 if 13_000_000 <= at < 15_200_000 else 0, pump=int(on), sp=70 if on else 0)
-        log.write(tmp_path)
-        assert check(tmp_path, "pump-overtemp").startswith(verdict), off_at
+    assert overtemp(tmp_path, [(3_200_000, 3_400_000), (14_200_000, 14_400_000)]).startswith("PASS")
+    assert "t=3.20 s: pump still on" in overtemp(tmp_path, [(3_400_000, 3_600_000), SECOND])
 
 
-def test_pump_overtemp_fails_when_pump_keeps_running(tmp_path: Path) -> None:
-    log = Log()
-    for index in range(1, 80):
-        at = index * 200_000
-        vf = 3 if 13_000_000 <= at < 15_500_000 else 0
-        log.state(at, lvl=1200, vf=vf, pump=1, sp=70)
-    log.write(tmp_path)
-    result = check(tmp_path, "pump-overtemp")
+@pytest.mark.parametrize("off", [[], [FIRST], [SECOND]])
+def test_pump_overtemp_fails_when_pump_keeps_running(tmp_path: Path, off: list[tuple[int, int]]) -> None:
+    result = overtemp(tmp_path, off)
     assert result.startswith("FAIL"), result
     assert "VFD fault 3" in result and "pump still on" in result
 
@@ -1181,7 +1185,7 @@ def level_log(tmp_path: Path, levels: list[tuple[int, int]], switches: list[tupl
     return check(tmp_path, "level-hysteresis")
 
 
-# down to 1200 mm at 7 s, up through 1800 mm at 22 s
+# down to 1200 mm at 7 s, up through 1800 mm at 22 s; the readings are scripted at 4.5..5.5 s
 LEVELS = [(0, 1550), (7_000_000, 1200), (7_400_000, 1180), (22_000_000, 1800), (24_000_000, 1900), (30_000_000, 1700)]
 
 
@@ -1197,7 +1201,7 @@ def test_level_hysteresis_fails_for_a_stop_100_mm_early(tmp_path: Path) -> None:
 
 
 def test_level_hysteresis_fails_for_an_early_start(tmp_path: Path) -> None:
-    result = level_log(tmp_path, LEVELS, [(5_000_000, 1, 70), (22_200_000, 0, 0)])
+    result = level_log(tmp_path, LEVELS, [(4_000_000, 1, 70), (22_200_000, 0, 0)])
     assert result.startswith("FAIL") and "pump started at 13" in result, result
 
 
@@ -1207,6 +1211,30 @@ def test_level_hysteresis_fails_for_a_late_start_and_a_late_stop(tmp_path: Path)
     assert result.startswith("FAIL") and "still off" in result, result
     result = level_log(tmp_path, LEVELS, [(7_100_000, 1, 70), (24_000_000, 0, 0)])
     assert result.startswith("FAIL") and "still on" in result, result
+
+
+def test_level_hysteresis_measures_a_late_start_from_the_crossing(tmp_path: Path) -> None:
+    """At 92 mm/s a pump that starts at 1100 mm is 1.1 s late, less than the 0.2 s samples resolve."""
+    steep = [(0, 1550), (7_300_000, 1200), (9_000_000, 1044), (22_000_000, 1800), (24_000_000, 1900), (30_000_000, 1700)]
+    assert level_log(tmp_path, steep, [(8_250_000, 1, 70), (22_200_000, 0, 0)]).startswith("PASS")
+    result = level_log(tmp_path, steep, [(8_390_000, 1, 70), (22_200_000, 0, 0)])
+    assert result.startswith("FAIL") and "started more than 1.0 s after" in result, result
+
+
+def test_level_hysteresis_judges_a_scripted_reading(tmp_path: Path) -> None:
+    """A reading of 799 mm is a reason to start, not to stop; the true level does not matter."""
+    log = Log()
+    log.lines[1] += ["N1 APPLY t=3000000 tick=0 unit=1 fc=06 addr=0 n=1 v=70",
+                     "N1 APPLY t=3000090 tick=0 unit=1 fc=05 addr=0 n=1 v=65280"]
+    for index in range(1, 150):
+        at = index * 200_000
+        level = 1100 if at <= 17_000_000 else 1300
+        log.state(at, lvl=level, li=799 if 17_000_000 <= at < 19_200_000 else level, pump=int(3_000_000 <= at < 18_100_000), sp=70)
+    log.write(tmp_path)
+    log.lines[1].append("N1 APPLY t=18100000 tick=0 unit=1 fc=05 addr=0 n=1 v=0")
+    log.write(tmp_path)
+    result = check(tmp_path, "level-hysteresis")
+    assert result.startswith("FAIL") and "pump stopped at 799 mm" in result, result
 
 
 def test_level_hysteresis_fails_for_the_wrong_speed_and_without_a_start(tmp_path: Path) -> None:
@@ -1277,11 +1305,11 @@ def test_an_alarm_word_after_the_last_plant_sample_is_not_judged(tmp_path: Path)
     assert check(tmp_path, "alarm-word").startswith("FAIL")
 
 
-@pytest.mark.parametrize(("rise", "verdict"), [(16, "FAIL"), (17, "PASS")])
+@pytest.mark.parametrize(("rise", "verdict"), [(15, "FAIL"), (16, "PASS")])
 def test_dose_response_asks_for_two_thirds_of_the_given_gains(tmp_path: Path, rise: int, verdict: str) -> None:
     log = Log()
     for tick in range(60):
-        at = 16_000_000 + tick * 200_000
-        log.state(at, ds=200 if at <= 17_000_000 else 200 + rise)
+        at = 15_000_000 + tick * 200_000
+        log.state(at, ds=200 if at <= 16_000_000 else 200 + rise)
     log.write(tmp_path)
     assert check(tmp_path, "dose-response").startswith(verdict)

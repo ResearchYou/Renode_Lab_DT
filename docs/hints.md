@@ -33,7 +33,7 @@ must be 190 plus 8 times the error, not 180 plus something. The unit of `error` 
 60 with a target of 80 is an error of 0.20.
 
 ## Hint 7: which check speaks of which rule
-- `level-hysteresis`: the detail gives the true level at which the pump switched.
+- `level-hysteresis`: the detail gives the level reading at which the pump switched.
 - `level-invalid-hold`: a level of 0 was taken for an empty tank.
 - `pump-overtemp`: the pump ran on for more than 1.0 s with fault code 3.
 - `dose-clamp`: a dose above 400 is usually a negative number in a `uint16_t`.

@@ -28,12 +28,13 @@
 #define PLANT_CL_DECAY 0.012
 /* Raw-water chlorine demand (1/min): the river turns as the morning peak starts. */
 #define PLANT_CL_DEMAND_STEP_S 17.0
-#define PLANT_CL_DEMAND_STEP 0.060258064516129
+#define PLANT_CL_DEMAND_STEP 0.058
 /* Chlorine kinetics: the clearwell mixes over a fixed effective volume 7750 L; the
  * reaction/mixing rate is 30x the virtual-second rate so a PI at the fixed control gains
  * reaches the 0.80 mg/L target within the run. The scripted analyzer faults are in
- * plant_cl_x100: an over-report at 1.0..5.8 s (saturation/anti-windup stimulus) and an
- * under-report at 17..20 s (dose-response stimulus, alarm bit 4). The over-report must end
+ * plant_cl_x100: an over-report at 1.0..5.8 s (saturation/anti-windup stimulus), an
+ * under-report at 17..20 s (dose-response stimulus, alarm bit 4) and the readings next to the
+ * limits of alarm bit 4. The over-report must end
  * before the true residual, undosed, falls to 0.00 (about 6.9 s): actions.c takes a reading of
  * 0 for a missing one, and the fail-safe dose would then hide a wound-up integrator. */
 #define PLANT_CL_VOLUME_L 7750.0
@@ -47,19 +48,31 @@
 #define PLANT_CL_REPORT_HIGH_END_S 5.8
 #define PLANT_CL_REPORT_HIGH_X100 499u
 #define PLANT_CL_REPORT_DIP_X100 380u
+/* The limits of the band belong to it: exactly 1.00 and then exactly 0.50 raise no alarm. The
+ * under-report ends with 0.47: the bit has to stay. Errors times seconds of the three add up to
+ * what the demand step at 17 s takes, so the PI is at the target again at 21 s. */
+#define PLANT_CL_REPORT_AT_HIGH_S 15.2
+#define PLANT_CL_REPORT_AT_LOW_S 16.0
+#define PLANT_CL_REPORT_AT_HIGH_X100 100u
+#define PLANT_CL_REPORT_AT_LOW_X100 50u
 #define PLANT_CL_REPORT_LOW 17.0
+#define PLANT_CL_REPORT_UNDER_S 19.0
 #define PLANT_CL_REPORT_LOW_END 20.0
 #define PLANT_CL_REPORT_LOW_X100 20u
-/* Scripted VFD over-temperature reply at 13.0..15.2 s and 27.0..30.0 s (unit 1 FAULT_CODE 3).
- * The first window ends 0.8 s before the invalid level begins: one VFD poll (0.5 s + 30 %) and
- * the pump writes fit in between, so the pump runs again before its state has to be held. In
- * the second window the pump is already off after the level reaches 1800 mm, so only the
- * pump-fault alarm bit changes. The windows are spaced so the alarm word changes at most once
- * between regular HMI heartbeat beats. */
-#define PLANT_VFD_FAULT_FROM_S 13.0
-#define PLANT_VFD_FAULT_TO_S 15.2
-#define PLANT_VFD_FAULT2_FROM_S 27.0
-#define PLANT_VFD_FAULT2_TO_S 30.0
+#define PLANT_CL_REPORT_UNDER_X100 47u
+/* 0.20 raises the bit, 1.03 right after it has to keep it. */
+#define PLANT_CL_REPORT_LATE_S 27.6
+#define PLANT_CL_REPORT_OVER_S 28.4
+#define PLANT_CL_REPORT_OVER_X100 103u
+/* Scripted VFD over-temperature reply (unit 1 FAULT_CODE 3) at 2.0..3.4 s and 13.0..14.4 s. The
+ * first meets a pump that a reading of 800 mm started; when it clears the level is between the
+ * thresholds, so the pump has to stay off. The second ends 1.6 s before the invalid level begins: a
+ * VFD poll (0.5 s + 30 %) and the pump writes fit in between, so the pump, now below 1200 mm, runs
+ * again before its state has to be held. */
+#define PLANT_VFD_FAULT_FROM_S 2.0
+#define PLANT_VFD_FAULT_TO_S 3.4
+#define PLANT_VFD_FAULT2_FROM_S 13.0
+#define PLANT_VFD_FAULT2_TO_S 14.4
 /* A fault that is not overtemp, while the pump runs between its thresholds: bit 5 is due and the
  * pump must go on. */
 #define PLANT_VFD_FAULT_OTHER_FROM_S 21.2
@@ -68,15 +81,23 @@
 /* Scripted invalid LEVEL_MM input (0) at 16.0..17.0 s: the behavior must hold the pump state. */
 #define PLANT_LEVEL_INVALID_FROM_S 16.0
 #define PLANT_LEVEL_INVALID_TO_S 17.0
-/* Scripted level transmitter errors, the nearest values that must raise alarm bits 2 and 3:
- * 2201 mm while the pump is off and would stay off, 799 mm while the second VFD fault keeps it
- * off. A window is longer than the 1 s alarm allowance plus one 1 s HMI period. */
-#define PLANT_LEVEL_HIGH_FROM_S 2.0
-#define PLANT_LEVEL_HIGH_TO_S 4.2
-#define PLANT_LEVEL_HIGH_MM 2201u
-#define PLANT_LEVEL_LOW_FROM_S 27.4
-#define PLANT_LEVEL_LOW_TO_S 29.6
+/* Scripted level transmitter errors, the nearest values that must and must not raise alarm bits 2
+ * and 3. None hides a moment at which the true level makes the pump switch: 800 mm starts the pump
+ * and raises nothing; 2200 mm raises nothing, the pump is off; 799 mm raises bit 3 while the pump
+ * runs below 1200 mm; 2201 mm raises bit 2 after the pump stopped at 1800 mm. A window that has to
+ * raise a bit is longer than the 1 s alarm allowance plus one 1 s HMI period. From 3.4 to 4.5 s the
+ * true level is reported: a pump that comes back after the fault shows there. */
+#define PLANT_LEVEL_AT_LOW_FROM_S 0.6
+#define PLANT_LEVEL_AT_LOW_TO_S 2.2
+#define PLANT_LEVEL_AT_LOW_MM 800u
+#define PLANT_LEVEL_AT_HIGH_FROM_S 4.5
+#define PLANT_LEVEL_AT_HIGH_TO_S 5.5
+#define PLANT_LEVEL_AT_HIGH_MM 2200u
+#define PLANT_LEVEL_LOW_FROM_S 17.0
+#define PLANT_LEVEL_LOW_TO_S 19.2
 #define PLANT_LEVEL_LOW_MM 799u
+#define PLANT_LEVEL_HIGH_FROM_S 27.5
+#define PLANT_LEVEL_HIGH_MM 2201u
 /* Second scripted analyzer outage (STATUS invalid 25.5..26.5 s, replies silent 25.0..26.0 s in
  * faults.c): the storm interlock must hold through the invalid reading. */
 #define PLANT_AN_INVALID_FROM_S 25.5
