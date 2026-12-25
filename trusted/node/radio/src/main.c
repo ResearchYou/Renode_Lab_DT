@@ -37,7 +37,7 @@
 static const struct device *const can = DEVICE_DT_GET(DT_NODELABEL(can1));
 static K_SEM_DEFINE(wake_sem, 0, 1);
 
-static uint32_t tx_err, rx_bad, rx_frames;
+static uint32_t tx_err, rx_bad, rx_frames, rx_violation;
 
 static void log_line(const char *fmt, ...)
 {
@@ -119,10 +119,17 @@ static void rx_cb(const struct device *dev, struct can_frame *frame, void *user_
 		}
 		return;
 	}
+	to_hex(d, dlc, hex);
+	if (frame->id == ID_CMD_HDR || frame->id == ID_CMD_DAT) {
+		/* A node does not receive its own frames: somebody else plays the ground station. */
+		rx_violation++;
+		log_line("%llu RX id=0x%03x dlc=%u data=%s violation=1", (unsigned long long)now,
+			 frame->id, (unsigned)dlc, hex);
+		return;
+	}
 	if (frame->id != ID_TLM_HDR && frame->id != ID_TLM_DAT) {
 		return;
 	}
-	to_hex(d, dlc, hex);
 	log_line("%llu RX id=0x%03x dlc=%u data=%s", (unsigned long long)now, frame->id,
 		 (unsigned)dlc, hex);
 	rx_frames++;
@@ -354,7 +361,8 @@ static void setup_can(void)
 {
 	/* An even number of filters fills every used LabSTMCAN 16-bit bank; the unused 0x7FF slot
 	 * keeps the last bank from having a zero mask entry that matches every frame. */
-	static const uint32_t ids[] = {ID_EPS, ID_TLM_HDR, ID_TLM_DAT, 0x7FFu};
+	static const uint32_t ids[] = {ID_EPS,     ID_TLM_HDR, ID_TLM_DAT,
+				       ID_CMD_HDR, ID_CMD_DAT, 0x7FFu};
 
 	if (!device_is_ready(can)) {
 		log_line("%llu CANERR device=not_ready", (unsigned long long)k_uptime_get());
@@ -442,8 +450,8 @@ int main(void)
 		k_sem_take(&wake_sem, K_MSEC(next - now));
 	}
 	(void)can_get_state(can, &st, &ec);
-	log_line("%llu END txerr=%u rx_bad=%u rx_frames=%u state=%d tec=%u rec=%u",
+	log_line("%llu END txerr=%u rx_bad=%u rx_frames=%u violation=%u state=%d tec=%u rec=%u",
 		 (unsigned long long)k_uptime_get(), (unsigned)tx_err, (unsigned)rx_bad,
-		 (unsigned)rx_frames, (int)st, (unsigned)ec.tx_err_cnt, (unsigned)ec.rx_err_cnt);
+		 (unsigned)rx_frames, (unsigned)rx_violation, (int)st, (unsigned)ec.tx_err_cnt, (unsigned)ec.rx_err_cnt);
 	return 0;
 }

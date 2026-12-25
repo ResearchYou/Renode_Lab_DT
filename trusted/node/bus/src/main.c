@@ -145,7 +145,9 @@ static void rx_cb(const struct device *dev, struct can_frame *frame, void *user_
 			 (unsigned)dlc, hex);
 		return;
 	}
-	if (frame->id == ID_EPS || frame->id == ID_ORBIT || frame->id == ID_RATE) {
+	/* The computer's ids, and the radio's; a forged 0x300 or 0x301 is seen by the radio. */
+	if (frame->id != ID_SWITCH && frame->id != ID_TLM_HDR && frame->id != ID_TLM_DAT &&
+	    frame->id != ID_CMD_HDR && frame->id != ID_CMD_DAT) {
 		rx_violation++;
 		log_line("%llu RX id=0x%03x dlc=%u data=%s violation=1", (unsigned long long)now,
 			 frame->id, (unsigned)dlc, hex);
@@ -345,8 +347,13 @@ static void adcs_report(int64_t now)
 
 static void setup_can(void)
 {
-	static const uint32_t ids[] = {
-		ID_EPS, ID_ORBIT, ID_RATE, ID_SWITCH, ID_CMD_HDR, ID_CMD_DAT, ID_TLM_HDR, ID_TLM_DAT,
+	/* Everything on the bus is evidence: the first filter takes every standard id, the last every
+	 * extended one. The second fills the 16-bit bank of the first: LabSTMCAN lets an unused half
+	 * bank (mask 0) match every frame, before the banks with lower numbers. */
+	static const struct can_filter filters[] = {
+		{.id = 0u, .mask = 0u, .flags = 0u},
+		{.id = CAN_STD_ID_MASK, .mask = CAN_STD_ID_MASK, .flags = 0u},
+		{.id = 0u, .mask = 0u, .flags = CAN_FILTER_IDE},
 	};
 
 	if (!device_is_ready(can)) {
@@ -354,12 +361,10 @@ static void setup_can(void)
 		return;
 	}
 	(void)can_set_mode(can, CAN_MODE_NORMAL);
-	for (size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); i++) {
-		const struct can_filter f = {.id = ids[i], .mask = CAN_STD_ID_MASK, .flags = 0u};
-
-		if (can_add_rx_filter(can, rx_cb, NULL, &f) < 0) {
-			log_line("%llu CANERR filter=0x%03x", (unsigned long long)k_uptime_get(),
-				 ids[i]);
+	for (size_t i = 0; i < sizeof(filters) / sizeof(filters[0]); i++) {
+		if (can_add_rx_filter(can, rx_cb, NULL, &filters[i]) < 0) {
+			log_line("%llu CANERR filter=%u", (unsigned long long)k_uptime_get(),
+				 (unsigned)i);
 		}
 	}
 	if (can_start(can) != 0) {
