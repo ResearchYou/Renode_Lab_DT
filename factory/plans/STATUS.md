@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 00:21
+Last update: 2026-12-26 00:33
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,30 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 00:33: w30 qn15 (Sonnet) done 00:31 after 142 minutes, reviewed: three of QuakeNet's five
+  rule 7 holes are closed on `qn15`, `qn15-l2`; accepted as a step, not as the tag for a persona
+  round; `w35-qn16.txt` continues.** Report `~/lab-reports/20261225/qn15.md`; `audit/quakenet`
+  16aeacc..7b402d6 (seven commits); images from `f2b0e84`, entered in `registry-sources.yaml`.
+  - Closed, with the trees' pass counts on 306 simulated draws (before: 50 of 50 or 20 of 50):
+    drift drawn per run (`drift-table` 0 and 2 of 306), lost acknowledgements drawn per station
+    (`copies-by-station` 1 and 0, `level1-parser-copies` 0), the P's split into 1, 2 and 3 Hz
+    drawn per station (`pd-from-peak` 0). Predictions in `docs/qn15-predictions.md`.
+  - Read by me from the tables in `~/lab-runs/qn15`: pairs pass at both levels; references pass
+    at four seeds a level; the four closed trees fail the check they should (`sync-accuracy`
+    and `tdma-discipline`; `retransmit`; `pd-accuracy`); starter fails `native-tests`. Gate: (h)
+    PASS, smallest margin 29 %; (k), (m), (f) PASS at both levels; **(c) FAIL at level 2**:
+    `parser-waits-for-length` is no longer killed on every seed. Suites are being rerun in the
+    background (`~/lab-scratch/orch/qn15-suites.txt`; worker: `trusted` 238, `tests` 223 passed).
+  - Not closed: the flat-line test (`dead-is-s2` 29 and 23 of 50) and the confirmation masks
+    (`mask-no-confirm` 22 of 50, worse than 14; `mask-confirm-76` 50 of 50).
+  - What the Pd repair cost, to settle in qn16: the draw now rejects runs by three rules of its
+    own; one constant Pd passes 1.0 % of 300 draws; a participant's high-pass corner at 0.7 Hz
+    keeps 5 % of margin and at 1.0 Hz 10 %, and 1.2 Hz fails 48 of 60 runs while the statement
+    names no corner (rule 10); a level 2 draw takes up to 25 s.
+  - No matrix on `qn15`: `qn16` changes the draw again.
+- **26 Dec 00:33: w34 cg01 dispatched 00:31** (uuid ca7cb93d-c285-4e90-960e-b3120eaed365, ColdGate
+  build step 1, limit 170 minutes, Sonnet). Slots: w33 cs06 (since 23:57), w34 cg01. Waiting:
+  `w35-qn16.txt`.
 - **26 Dec 00:21: SkyPatch `sp16-l1`, full matrix: 76 of 76 rows as predicted; gate (h), (k), (l),
   (m) PASS; only (d) and (g) are open.** `~/lab-runs/sp16/mx` (77 rows, 21:43 to 00:18; rows took
   270 to 370 s on the full cluster, 183 s on a quiet one).

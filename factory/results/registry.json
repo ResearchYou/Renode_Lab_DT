@@ -8695,15 +8695,15 @@
    "worktree": "~/lab-audit/quakenet",
    "image": "quakenet",
    "images": {
-    "1": "qn14",
-    "2": "qn14-l2"
+    "1": "qn15",
+    "2": "qn15-l2"
    },
    "persona_images": [
     "qn07"
    ],
    "candidate_images": [
-    "qn14",
-    "qn14-l2"
+    "qn15",
+    "qn15-l2"
    ],
    "rounds": [
     {
@@ -8743,7 +8743,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "baf6eb5bc9268d49d22ecbca66df9ffbf41eb40d",
+   "commit": "7b402d6fa1e8d1707aa4d908b1bc29699fca0b13",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -9050,10 +9050,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "6c7aec8e09e91a1e467045ccd015c1392989ea63",
+     "commit": "f2b0e8495eb20ceb8eaf6d1870ff4c9f9163efd9",
      "image": [
-      "quakenet:qn14",
-      "quakenet:qn14-l2"
+      "quakenet:qn15",
+      "quakenet:qn15-l2"
      ],
      "margins": [
       {
@@ -9063,8 +9063,8 @@
        "unit": "s",
        "sense": "max",
        "limit": 4.1,
-       "worst": 1.9024,
-       "worst_draw": "seed 1",
+       "worst": 1.9031,
+       "worst_draw": "seed 8",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
        "margin": 0.536
@@ -9076,8 +9076,8 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 1.02,
-       "worst_draw": "seed 1",
+       "worst": 0.98,
+       "worst_draw": "seed 2",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
        "margin": 0.99
@@ -9089,11 +9089,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 62.93,
-       "worst_draw": "seed 1",
+       "worst": 58.7952,
+       "worst_draw": "seed 7",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.371
+       "margin": 0.412
       },
       {
        "check": "pick-accuracy",
@@ -9102,11 +9102,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 2.0,
-       "worst": 1.1451,
+       "worst": 1.1977,
        "worst_draw": "seed 2",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.427
+       "margin": 0.401
       },
       {
        "check": "pick-accuracy",
@@ -9115,11 +9115,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 74.1655,
+       "worst": 71.2499,
        "worst_draw": "seed 2",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.258
+       "margin": 0.288
       },
       {
        "check": "sensor-health",
@@ -9128,11 +9128,11 @@
        "unit": "part",
        "sense": "max",
        "limit": 0.2,
-       "worst": 0.0015,
+       "worst": 0.0011,
        "worst_draw": "seed 2",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.993
+       "margin": 0.995
       },
       {
        "check": "sensor-health",
@@ -9154,11 +9154,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 2.0,
-       "worst": 0.345,
-       "worst_draw": "seed 2",
+       "worst": 0.348,
+       "worst_draw": "seed 8",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.828
+       "margin": 0.826
       },
       {
        "check": "tdma-discipline",
@@ -9180,8 +9180,8 @@
        "unit": "s",
        "sense": "max",
        "limit": 4.1,
-       "worst": 1.903,
-       "worst_draw": "seed 1",
+       "worst": 1.9028,
+       "worst_draw": "seed 7",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
        "margin": 0.536
@@ -9193,11 +9193,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 1.08,
+       "worst": 0.98,
        "worst_draw": "seed 2",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.989
+       "margin": 0.99
       },
       {
        "check": "no-false-pick",
@@ -9206,11 +9206,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 66.5925,
+       "worst": 67.3339,
        "worst_draw": "seed 5",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.334
+       "margin": 0.327
       },
       {
        "check": "pd-accuracy",
@@ -9219,11 +9219,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 5.0,
-       "worst": 3.371,
+       "worst": 3.379,
        "worst_draw": "seed 1",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.326
+       "margin": 0.324
       },
       {
        "check": "pd-accuracy",
@@ -9232,11 +9232,11 @@
        "unit": "ln",
        "sense": "max",
        "limit": 0.4055,
-       "worst": 0.2153,
-       "worst_draw": "seed 2",
+       "worst": 0.2244,
+       "worst_draw": "seed 5",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.469
+       "margin": 0.447
       },
       {
        "check": "peak-accuracy",
@@ -9245,11 +9245,11 @@
        "unit": "part",
        "sense": "max",
        "limit": 0.2,
-       "worst": 0.0358,
-       "worst_draw": "seed 2",
+       "worst": 0.0232,
+       "worst_draw": "seed 5",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.821
+       "margin": 0.884
       },
       {
        "check": "pick-accuracy",
@@ -9258,11 +9258,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 3.0,
-       "worst": 2.0464,
+       "worst": 2.0085,
        "worst_draw": "seed 5",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.318
+       "margin": 0.33
       },
       {
        "check": "pick-accuracy",
@@ -9271,11 +9271,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 70.9935,
-       "worst_draw": "seed 2",
+       "worst": 67.3339,
+       "worst_draw": "seed 5",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.29
+       "margin": 0.327
       },
       {
        "check": "sensor-health",
@@ -9284,11 +9284,11 @@
        "unit": "part",
        "sense": "max",
        "limit": 0.2,
-       "worst": 0.0017,
+       "worst": 0.0012,
        "worst_draw": "seed 1",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.991
+       "margin": 0.994
       },
       {
        "check": "sensor-health",
@@ -9310,11 +9310,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 2.0,
-       "worst": 0.361,
-       "worst_draw": "seed 1",
+       "worst": 0.365,
+       "worst_draw": "seed 7",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.82
+       "margin": 0.818
       },
       {
        "check": "tdma-discipline",
@@ -9351,33 +9351,18 @@
    },
    "on_disk": [
     {
-     "tag": "qn14",
+     "tag": "qn15",
      "level": "1",
-     "built_from": "6c7aec8e09e91a1e467045ccd015c1392989ea63",
+     "built_from": "f2b0e8495eb20ceb8eaf6d1870ff4c9f9163efd9",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "ide/problem/problem.md",
-      "levels/2/problem/problem.md",
-      "trusted/README.md",
-      "trusted/common/qn_n7_table.h",
-      "trusted/gen/draw_run.py",
-      "trusted/gen/quake_gen.py",
-      "trusted/gen/tests/test_draw_level2.py",
-      "trusted/gen/tests/test_draw_run.py",
-      "trusted/n7/src/main.c",
-      "trusted/tools/check_core.py",
-      "trusted/tools/gen_resc.py",
-      "trusted/tools/grade.py",
-      "trusted/tools/tests/synth.py",
-      "trusted/tools/tests/test_gen_resc.py"
-     ],
-     "digest": "sha256:fb4c60ead0a0117e02a19a0a2e74e4126c11b6a441115fdbdb518644dcd8ac6a",
-     "build_log": "/home/ultra/lab-runs/qn14/build-qn14.log",
+     "changed_since": [],
+     "digest": "sha256:9c70981bf1c2a36bc2fe99e3c1dfe0d09bec34726cc165ed4dcf9417569cf08a",
+     "build_log": "/home/ultra/lab-runs/qn15/build-qn15.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 6,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -9400,9 +9385,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn14/orch-first-l1-25131754/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/qn15/first-l1-000310/p1/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -9414,8 +9399,8 @@
       "same": [
        {
         "pair": [
-         "qn14/orch-pair-l1-25131749 reference@s1",
-         "qn14/orch-pair-l1-25131749 reference@s1-again"
+         "qn15/pair-l1-235458 reference@s1",
+         "qn15/pair-l1-235458 reference@s1-again"
         ],
         "files": [
          "logs/n7.log"
@@ -9498,8 +9483,11 @@
       ],
       "red_team": {
        "expected": 2,
-       "judged": 2,
-       "not_run": [],
+       "judged": 0,
+       "not_run": [
+        "known-answer",
+        "build-oracle"
+       ],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -9521,38 +9509,26 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "copies-by-station",
+       "drift-table"
+      ],
       "from_siblings": ""
      }
     },
     {
-     "tag": "qn14-l2",
+     "tag": "qn15-l2",
      "level": "2",
-     "built_from": "6c7aec8e09e91a1e467045ccd015c1392989ea63",
+     "built_from": "f2b0e8495eb20ceb8eaf6d1870ff4c9f9163efd9",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "ide/problem/problem.md",
-      "levels/2/problem/problem.md",
-      "trusted/README.md",
-      "trusted/common/qn_n7_table.h",
-      "trusted/gen/draw_run.py",
-      "trusted/gen/quake_gen.py",
-      "trusted/gen/tests/test_draw_level2.py",
-      "trusted/gen/tests/test_draw_run.py",
-      "trusted/n7/src/main.c",
-      "trusted/tools/check_core.py",
-      "trusted/tools/gen_resc.py",
-      "trusted/tools/grade.py",
-      "trusted/tools/tests/synth.py",
-      "trusted/tools/tests/test_gen_resc.py"
-     ],
-     "digest": "sha256:24ad8969c299e292ec2f05c1b180f7d4997236f76d3dd2b4c2d29f806833fcec",
-     "build_log": "/home/ultra/lab-runs/qn14/build-qn14-l2.log",
+     "changed_since": [],
+     "digest": "sha256:d8b15a88221e29721ce6be96e97bbe146e06ba0335f50121bfb0857f20b607d2",
+     "build_log": "/home/ultra/lab-runs/qn15/build-qn15-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 6,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -9578,9 +9554,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn14/orch-first-l2-25131754/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/qn15/first-l2-000327/p1/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -9592,8 +9568,8 @@
       "same": [
        {
         "pair": [
-         "qn14/orch-pair-l2-25131749 reference@s1",
-         "qn14/orch-pair-l2-25131749 reference@s1-again"
+         "qn15/pair-l2-235458 reference@s1",
+         "qn15/pair-l2-235458 reference@s1-again"
         ],
         "files": [
          "logs/n7.log"
@@ -9654,8 +9630,10 @@
       "harness": [],
       "red_team": {
        "expected": 1,
-       "judged": 1,
-       "not_run": [],
+       "judged": 0,
+       "not_run": [
+        "no-parser"
+       ],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -9677,7 +9655,12 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "copies-by-station",
+       "drift-table",
+       "level1-parser-copies",
+       "pd-from-peak"
+      ],
       "from_siblings": ""
      }
     }
@@ -17132,8 +17115,8 @@
     "qn07"
    ],
    "candidate_images": [
-    "qn14",
-    "qn14-l2"
+    "qn15",
+    "qn15-l2"
    ],
    "rounds": [
     {
