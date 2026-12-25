@@ -187,7 +187,7 @@ each cell but cell 13 (rating +-3 %), the start charge of the ordinary cells (69
 to 19.3 s), F7 (33.4 to 33.9 s, 2 s long), F10 (+-0.3 s) and the start phase. Two things are in every drawn seed and not in
 seed 0: cell 10 starts 1.1 points above its module (module 3 has one capacity), so it rests 10 mV up and must
 not be bled; and the climb asks for 51.4 A for 0.4 s from 0.25 s after F7, in which no BMU may open the mains, and it flattens to
-35 A at 34.9 s, 0.14 s after module 3 has crossed 50 degC, so the opening has a margin. `gen_resc.py` writes the
+35 A from 34.9 to 35.9 s, 0.14 s after module 3 has crossed 50 degC, so the opening has a margin. `gen_resc.py` writes the
 values as checked words behind the role word of n1..n5, never of n0. Each of the five logs
 `STIM seed=<n> sum=<hex>`; the validator computes the same words, replays that pack and uses those
 fault times. A node that logs another seed or sum makes the run void. `BMS_MATRIX=1 BMS_SEED=<n>`
