@@ -161,7 +161,7 @@ static void run_client(void)
 		.sin_port = htons(SERVER_PORT),
 	};
 	uint32_t ok = 0, bad = 0, lost = 0, late100 = 0;
-	uint32_t rtts[REQ_COUNT];
+	static uint32_t rtts[REQ_COUNT]; /* 4000 B: does not fit on the main stack */
 	uint32_t nrtt = 0;
 
 	net_addr_pton(AF_INET, "10.0.0.2", &sa.sin_addr);
@@ -217,6 +217,7 @@ static void run_client(void)
 		req[10] = 0x5A;
 		req[11] = 0xA5;
 
+		uint64_t sched_us = (uint64_t)next_ticks * 1000000ULL / CONFIG_SYS_CLOCK_TICKS_PER_SEC;
 		uint64_t send_us = now_us();
 		uint32_t send_cyc = cyc();
 		int off = 0, serr = 0;
@@ -267,10 +268,16 @@ static void run_client(void)
 		} else {
 			ok++;
 			rtts[nrtt++] = rtt;
-			if (rtt > 100000) {
+			if (i < 3) {
+				printk("CLIENT echo seq=%u rtt_us=%u t_us=%llu\n", i, rtt, echo_us);
+			}
+			/* Late against the fixed 20 ms schedule, so requests queued behind a
+			 * stalled one count too.
+			 */
+			if (echo_us > sched_us + 100000) {
 				late100++;
-				printk("CLIENT late seq=%u send_t_us=%llu echo_t_us=%llu rtt_us=%u\n",
-				       i, send_us, echo_us, rtt);
+				printk("CLIENT late seq=%u sched_t_us=%llu send_t_us=%llu echo_t_us=%llu rtt_us=%u\n",
+				       i, sched_us, send_us, echo_us, rtt);
 			}
 		}
 progress:
@@ -279,9 +286,6 @@ progress:
 			       i + 1, now_us(), ok, bad, lost);
 		}
 		next_ticks += CONFIG_SYS_CLOCK_TICKS_PER_SEC / 50;
-		if ((int32_t)(next_ticks - k_uptime_ticks()) < 0) {
-			next_ticks = k_uptime_ticks() + CONFIG_SYS_CLOCK_TICKS_PER_SEC / 50;
-		}
 	}
 	uint32_t rmin = 0, rmed = 0, rmax = 0, rp95 = 0;
 
