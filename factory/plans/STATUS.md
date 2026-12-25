@@ -562,8 +562,14 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   | O8 UnderDeck | yes | see the UnderDeck note | native only, 06:45 |
   | T2 gate | | | turn 6, 07:30 |
 
-  Not yet reported at 06:25: O2 VoltChain, O3 GhostTag, O4 HALO, O6 YubiKey, O9 VanGate, B1
-  PinVault (their pods were running at 06:23).
+  | O2 VoltChain | yes | `bms13-l1/l2` at 2341d0d (head 02742a3, pushed by me): references pass, level 1 starter fails its 8 checks, the two near-value survivors are killed at seed 7; one CPU gives identical logs; 266 host tests. Level 2 is 553 typed lines; three margins under 25 % | split level 2, baseline per level, margins, `prebuilt` + kit 1.6.0, `bms14-l1..l3`, packs, matrix; 08:15 |
+  | O9 VanGate | yes | the `vg05` grader could be passed without the work; rebuilt, three levels (213, 146, 126 typed lines); gate green on nine items; `vg08-l1..l3` at c0df248: reference passes and starter = baseline at every level; 2 of 73 mutants run; one CPU and 1250 MiB identical. I untracked `.git-credentials` on the branch (2a63dc9) | the three matrix packs (382 rows), `timeout` margin, `key_by_number` flown; 08:15 |
+  | O4 HALO | yes | `hc19-l1/l2` at 32adf0a (head 06b8db3): the hc16 loss was memory (`bus_flood` OOM at 4 GiB), not the output directory; with `--plain` 692 MiB and 77 CPU-seconds; `hc18` rows 34 of 36 as predicted (level 2 starter baseline corrected) | phase as a flash word + `prebuilt` + kit 1.6.0, `no_lock` (not `equivalent`: the emulator hides a race the board has), `hc20`, matrix; 08:15 |
+
+  Not yet reported at 06:30: O3 GhostTag, O6 YubiKey, B1 PinVault.
+  Found by O9: 76 of 271 old build contexts on cloud_s1 (`/srv/lab/contexts/*`, newest 15
+  December, before the wipe) hold a world-readable copy of `.git-credentials`. Not touched: the
+  owner decides (asked in the 06:30 status).
   (Clock note: the orchestrator's messages to lanes between 05:20 and 06:40 carry times up to
   15 minutes ahead of the relay clock; the notes above were written between 05:19 and 06:25.)
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
