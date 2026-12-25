@@ -95,9 +95,18 @@ Every row is one firmware over drawn shifts in the host twin, each shift simulat
 | Firmware | Level | Shifts | Passed | Rate | 95 % upper limit | Failed checks |
 |---|---:|---:|---:|---:|---:|---|
 | `reference` | 3 | 1000 | 1000 | 100 % | – | – |
+| `edges_forged` | 3 | 1000 | 0 | 0 % | 0.38 % | `signal-packing` in all; the other checks were not asked (`--first-check`) |
+| `speed_not_clipped` | 1 | 1000 | 0 | 0 % | 0.38 % | `signal-packing` in all |
+| `soc_not_clipped` | 1 | 1000 | 0 | 0 % | 0.38 % | `signal-packing` in all |
+| `power_not_clipped` | 1 | 1000 | 0 | 0 % | 0.38 % | `signal-packing` in all |
+| `isotp_number_15_to_1` | 2 | 1000 | 0 | 0 % | 0.38 % | `uds-read` in all |
+| `isotp_wait_goes_on` | 2 | 1000 | 0 | 0 % | 0.38 % | `uds-read` in all |
+| `isotp_overflow_goes_on` | 2 | 1000 | 0 | 0 % | 0.38 % | `uds-read` in all |
+| `isotp_stmin_us_ignored` | 2 | 1000 | 0 | 0 % | 0.38 % | `uds-read` in all |
 | `plausibility` | 1, 2, 3 | 1000 each | 0 | 0 % | 0.38 % | `e2e-drop` and `timeout` in all, `uds-read` in all at levels 2 and 3, `signal-packing` in 363 |
 | `key_by_number` | 3 | 4000 | 58 | 1.45 % | 1.87% | `uds-security` in 3942, `uds-session` in 2210 |
 
+The rows of `plausibility` and `key_by_number` were flown before F14 and `D002`; their draws are the same since.
 By arithmetic `key_by_number` passes 1 shift in 81 (1.23 %): four numbers of wrong keys are drawn from three values each. In
 Renode it runs at seeds 101 and 202, where the native flight fails.
 
