@@ -965,7 +965,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     YubiKey, GridSync, PinVault, GaraVoce). SkyPatch and PressGuard have candidates whose
     matrices are running or queued. QuakeNet shows (k) FAIL while its worker commits.
   - Briefs still to write: UnderDeck rule 7, HALO (d)/(i), VanGate twin FIFO, AquaLine
-    `busy-retry` at phase 149, PressGuard levels 1, 3, 4 pairs and matrices (script, mine).
+    `busy-retry` at phase 149.
+  - 23:15: PressGuard `ps19` levels 1, 3, 4 are scripted: packs in `~/lab-runs/ps19/packs/l1`, `l3`,
+    `l4` (66, 152, 152 rows, from `run_mutations.sh pack`), and `~/lab-runs/ps19mx/orch-rest.sh`
+    waits for the level 2 matrix, then runs the three reference pairs and the three matrices
+    (log `rest.log`; `touch ~/lab-runs/ps19mx/STOP` ends it between batches). All four levels are
+    about 115 pod hours at 800 s a row, more than a day at four pods.
   - Tomorrow when FEP answers: persona rounds for the seven, two sessions at a time, probe first;
     workers go back to FEP DeepSeek.
 - **22:46: w20 eth02 (Sonnet) done 22:46 after 22 minutes, reviewed and accepted: Ethernet and
