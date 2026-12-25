@@ -10,7 +10,7 @@
  {
  	uint32_t slot = hub_read(HUB_SLOT);
  
-+	k_busy_wait(110000);
++	k_msleep(110);
 +
  	if (policy_locked(&policy, now_ms)) {
  		hub_write(HUB_RESULT, HUB_LOCKED);
