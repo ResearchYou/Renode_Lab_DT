@@ -1,0 +1,177 @@
+"""The plan of SPEC section 4: the draws, the event table rows, and deterministic JSON."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import budget
+from cs_plan import ROWS, draw, draw_energy
+
+ROOT = Path(__file__).resolve().parents[1]
+SEEDS = range(1, 11)
+LEVELS = (1, 2)
+
+
+def _events(seed, level, row):
+    return [e for e in draw(seed, level).events if e.row == row]
+
+
+def test_energy_draw_is_budget_draw_for_seeds_1_to_10():
+    for seed in SEEDS:
+        mine, theirs = draw_energy(seed), budget.draw(seed)
+        assert all(mine[k] == theirs[k] for k in ("p_sun", "cap", "bias", "load", "soc0", "t0"))
+
+
+def test_all_drawn_ranges():
+    for seed in SEEDS:
+        for level in LEVELS:
+            p = draw(seed, level)
+            assert 4.7 <= p.p_sun <= 5.3 and 9.2 <= p.cap <= 10.0
+            assert -1.0 <= p.bias <= 1.0 and 0.96 <= p.load <= 1.04
+            assert 43.0 <= p.soc0 <= 44.5 and 8.0 <= p.t0 <= 10.0
+            assert 8.0 <= p.rate0 <= 12.0 and 1.5 <= p.half_life <= 2.5
+            assert len(p.key) == 16 and 0 <= p.last_counter < 2**32
+            assert 16330 <= p.last_seq <= 16380
+            assert all(0 <= v <= 100 for v in p.phases.values())
+            assert {f["copy"] for f in p.flips} == {"A", "B"}
+            assert [f["cut"] for f in p.flips] == [1, 2]
+            assert p.end_ms == {1: 60000, 2: 124000}[level]
+
+
+# One assert per row of the SPEC section 4 table, named after the row.
+def test_table_row_power_on():
+    assert all([e for e in _events(s, l, "power_on") if e.kind == "T" and e.t_ms == 0]
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_noop():
+    assert all(any(e.kind == "T" and e.cmd >= 0 for e in _events(s, l, "noop"))
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_soc_trip():
+    assert all({e.name for e in _events(s, l, "soc_trip")} >= {"soc_40_stays", "soc_39_5_safe"}
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_sun_1():
+    assert all([e for e in _events(s, l, "sun_1") if e.kind == "T"]
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_command_set_a():
+    assert all(len([e for e in _events(s, l, "command_set_a") if e.kind == "T" and e.cmd >= 0]) >= 10
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_mode_cmds():
+    want = {"mode_refuse", "mode_repeat", "mode_accept"}
+    assert all({e.name for e in _events(s, l, "mode_cmds")} >= want
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_rate_script_1():
+    assert all([e for e in _events(s, l, "rate_script_1") if e.kind == "S"]
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_payload_charge():
+    assert all([e for e in _events(s, l, "payload_charge") if e.kind == "S"]
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_eclipse_2():
+    assert all([e for e in _events(s, l, "eclipse_2") if e.kind == "T"]
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_rate_script_2():
+    assert all([e for e in _events(s, l, "rate_script_2") if e.kind == "T"]
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_command_set_b():
+    assert all(len([e for e in _events(s, l, "command_set_b") if e.kind == "T" and e.cmd >= 0]) >= 8
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_level_1_end():
+    assert all(any(e.kind == "T" and e.t_ms == 60000 for e in _events(s, l, "level_1_end"))
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_cut_1():
+    assert all({e.name for e in _events(s, l, "cut_1")} >= {"cut_1", "cmd_cut1_cmd"}
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_cut_1_replay():
+    assert all({e.name for e in _events(s, l, "cut_1_replay")} >= {"cut_1_replay", "cut_1_next"}
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_sun_2():
+    assert all([e for e in _events(s, l, "sun_2") if e.kind == "T"]
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_adcs_gap():
+    want = {"adcs_gap", "adcs_silence"}
+    assert all({e.name for e in _events(s, l, "adcs_gap")} >= want
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_payload_inrush():
+    assert all([e for e in _events(s, l, "payload_inrush") if e.kind == "S"]
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_payload_4w():
+    assert all([e for e in _events(s, l, "payload_4w") if e.kind == "S"]
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_payload_latch():
+    assert all([e for e in _events(s, l, "payload_latch") if e.kind == "S"]
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_eclipse_3():
+    assert all([e for e in _events(s, l, "eclipse_3") if e.kind == "T"]
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_cut_2():
+    want = {"cut_2", "cmd_cut2_cmd", "cut_2_replay", "cut_2_next"}
+    assert all({e.name for e in _events(s, l, "cut_2")} >= want
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_row_end():
+    assert all(any(e.kind == "T" and e.t_ms == 124000 for e in _events(s, l, "end"))
+               for s in SEEDS for l in LEVELS)
+
+
+def test_table_has_every_row():
+    assert all(any(e.row == row for e in draw(1, 2).events) for row in ROWS)
+
+
+def test_same_seed_gives_identical_json():
+    assert draw(7, 2).json() == draw(7, 2).json()
+
+
+def test_two_seeds_differ():
+    assert draw(1, 2).json() != draw(2, 2).json()
+
+
+def test_cli_prints_the_plan_as_json():
+    out = subprocess.run([sys.executable, "-m", "trusted.model.cs_plan", "--seed", "3", "--level", "2",
+                          "--json"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == json.loads(draw(3, 2).json())
+
+
+def test_commands_carry_macs_and_expected_codes():
+    p = draw(2, 2)
+    assert all(len(c.data) == 40 and c.expect in range(7) for c in p.commands)
+    assert {0, 1, 2, 3, 4, 5, 6} <= {c.expect for c in p.commands}
