@@ -178,7 +178,7 @@ and (j) see that the kit is used, not that it is used in the right order.
 - **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
   whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
 - **The grader's own directory.** The grader writes only below its own run directory and deletes nothing it did not create.
-  The gate does not check it. (yk14 and hc16 emptied `/workspace/output` at their start, and with it the batch's results.)
+  The gate does not check it. (yk14 emptied `/workspace/output` at its start, and with it the batch's results.)
 
 ### Repeatable runs
 
