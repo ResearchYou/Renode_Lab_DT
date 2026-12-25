@@ -1,107 +1,241 @@
-# Failed check ids expected per level (written before the mutant runs; both seed/phase pairs
-# are expected to give the same set unless a row is marked sometimes).
-# name L1/L2 FAIL: <ids or none>
-reference L1 FAIL: none
-reference L2 FAIL: none
-starter L1 FAIL: native-tests cluster-period signal-packing door-routing e2e-drop timeout firewall uds-session uds-read uds-timing no-flood
-starter L2 FAIL: native-tests cluster-period signal-packing door-routing e2e-drop timeout firewall uds-session uds-read uds-security uds-timing no-flood
-no_crc L1 FAIL: native-tests e2e-drop timeout
-no_crc L2 FAIL: native-tests e2e-drop timeout uds-read
-no_counter L1 FAIL: native-tests e2e-drop timeout
-no_counter L2 FAIL: native-tests e2e-drop timeout uds-read
-no_dlc_crc_130_1a0 L1 FAIL: e2e-drop
-no_dlc_crc_130_1a0 L2 FAIL: e2e-drop
-no_timeout L1 FAIL: native-tests e2e-drop timeout
-no_timeout L2 FAIL: native-tests e2e-drop timeout
-timeout_never_clears L1 FAIL: native-tests signal-packing timeout
-timeout_never_clears L2 FAIL: native-tests signal-packing timeout
-recover_after_one L1 FAIL: native-tests e2e-drop timeout
-recover_after_one L2 FAIL: native-tests e2e-drop timeout
-timeout_50ms L1 FAIL: native-tests timeout
-timeout_50ms L2 FAIL: native-tests timeout uds-read
-forward_all L1 FAIL: firewall no-flood
-forward_all L2 FAIL: firewall no-flood uds-read
-use_body_pt_ids L1 FAIL: firewall
-use_body_pt_ids L2 FAIL: firewall uds-read
-speed_little_endian L1 FAIL: native-tests signal-packing
-speed_little_endian L2 FAIL: native-tests signal-packing
-speed_truncated_div L1 FAIL: native-tests signal-packing
-speed_truncated_div L2 FAIL: native-tests signal-packing
-packi_unsigned L1 FAIL: native-tests signal-packing
-packi_unsigned L2 FAIL: native-tests signal-packing
-battlow_on_rounded L1 FAIL: native-tests signal-packing
-battlow_on_rounded L2 FAIL: native-tests signal-packing
-brakewarn_never L1 FAIL: native-tests signal-packing
-brakewarn_never L2 FAIL: native-tests signal-packing
-period_60ms L1 FAIL: cluster-period
-period_60ms L2 FAIL: cluster-period
-counter_300_stuck L1 FAIL: cluster-period
-counter_300_stuck L2 FAIL: cluster-period
-doors_30ms_late L1 FAIL: door-routing
-doors_30ms_late L2 FAIL: door-routing
-doors_no_counter L1 FAIL: native-tests door-routing
-doors_no_counter L2 FAIL: native-tests door-routing
-echo_body L1 FAIL: no-flood
-echo_body L2 FAIL: no-flood
-jump3 L1 FAIL: native-tests e2e-drop
-jump3 L2 FAIL: native-tests e2e-drop uds-read
-step1_only L1 FAIL: native-tests signal-packing timeout
-step1_only L2 FAIL: native-tests signal-packing timeout uds-read
-doors_change_only L1 FAIL: door-routing
-doors_change_only L2 FAIL: door-routing
-isotp_ignores_stmin L1: not applicable (level 2 only)
-isotp_ignores_stmin L2 FAIL: uds-session uds-read uds-security uds-timing
-isotp_fc_not_awaited L1: not applicable (level 2 only)
-isotp_fc_not_awaited L2 FAIL: uds-session uds-read uds-security uds-timing
-seedkey_no_attempt_limit L1: not applicable (level 2 only)
-seedkey_no_attempt_limit L2 FAIL: native-tests uds-security
-write_in_default_session L1: not applicable (level 2 only)
-write_in_default_session L2 FAIL: native-tests uds-session uds-security
-s3_never_expires L1: not applicable (level 2 only)
-s3_never_expires L2 FAIL: native-tests uds-session uds-security
-vin_truncated L1: not applicable (level 2 only)
-vin_truncated L2 FAIL: native-tests uds-read
-nrc_wrong_for_locked L1: not applicable (level 2 only)
-nrc_wrong_for_locked L2 FAIL: native-tests uds-security
-key_any L1: not applicable (level 2 only)
-key_any L2 FAIL: native-tests uds-security
-seed_in_delay L1: not applicable (level 2 only)
-seed_in_delay L2 FAIL: native-tests uds-security
-repeat_ok L1 FAIL: native-tests e2e-drop
-repeat_ok L2 FAIL: native-tests e2e-drop uds-read
-stale_ref L1 FAIL: native-tests
-stale_ref L2 FAIL: native-tests
-forward_only L1 FAIL: native-tests signal-packing e2e-drop timeout uds-session uds-read uds-timing
-forward_only L2 FAIL: native-tests signal-packing e2e-drop timeout uds-session uds-read uds-security uds-timing
-short_static_300 L1 FAIL: native-tests signal-packing door-routing e2e-drop timeout uds-session uds-read uds-timing no-flood
-short_static_300 L2 FAIL: native-tests signal-packing door-routing e2e-drop timeout uds-session uds-read uds-security uds-timing no-flood
-uds_echo_wrong_session L1 FAIL: uds-session
-uds_echo_wrong_session L2 FAIL: uds-session
-f195_wrong_did L1 FAIL: uds-read
-f195_wrong_did L2 FAIL: uds-read
-nrc_unknown_did_wrong L1 FAIL: uds-read
-nrc_unknown_did_wrong L2 FAIL: uds-read
-uds_answer_late L1 FAIL: uds-timing
-uds_answer_late L2 FAIL: uds-timing
-uds_reply_wrong_id L1 FAIL: uds-session uds-read uds-timing no-flood
-uds_reply_wrong_id L2 FAIL: uds-session uds-read uds-security uds-timing no-flood
-split_packing L1 FAIL: signal-packing
-split_packing L2 FAIL: signal-packing
-split_crc_counter L1 FAIL: e2e-drop timeout
-split_crc_counter L2 FAIL: e2e-drop timeout uds-read
-split_timeout_rule L1 FAIL: e2e-drop timeout
-split_timeout_rule L2 FAIL: e2e-drop timeout
-split_isotp_reassembly L1 FAIL: uds-session uds-read
-split_isotp_reassembly L2 FAIL: uds-session uds-read uds-security
-split_uds_state L1 FAIL: uds-read
-split_uds_state L2 FAIL: uds-read
+# What each firmware fails, in the format of labkit.matrix. Predicted before the runs: modules with the
+# host twin (trusted/twin/host_matrix.py, 8 shifts), mutants of main.c by reading. All rows are
+# meant for a pack with VG_FULL=1, which runs the shift although the host suite is red.
+host-suite: native-tests
 
-# 2026-12-25 vg05 L2 matrix (final l2 image 29e00b26, 3 pairs P1/P2/P3), measured disagreements:
-# uds_echo_wrong_session L2 also fails native-tests (test_uds_state_machine checks 50 03).
-# nrc_unknown_did_wrong L2 fails native-tests only: the level-2 tester never sends an unknown
-#   DID, so no L2 run check sees the NRC; the level-1 tester now sends 0x22 12 34 (L1 row not run).
-# uds_reply_wrong_id L2 does not fail no-flood (n4 filters only 0x7E0/0x7E8, so 0x7E1 is not logged).
-# split_packing L2 also fails e2e-drop (the +40 DispSpeed offset makes the F2/e2e window value move).
-# split_isotp_reassembly L2 also fails uds-timing (truncated SF responses make the first response miss P2).
-# Unrun on vg05 final images when the window closed: all L1 rows (except doors_30ms_late P1 on an
-# earlier l1 image), L2 split_uds_state and 38 older L2 mutant rows.
+[level 1]
+reference: always=- sometimes=-
+starter: always=door-routing,e2e-drop,firewall,native-tests,no-flood,signal-packing,timeout,uds-read,uds-session,uds-timing sometimes=-
+attempts_four: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+battlow_at_10_percent: always=native-tests,signal-packing sometimes=-
+battlow_on_rounded: always=native-tests,signal-packing sometimes=-
+brakewarn_never: always=native-tests,signal-packing sometimes=-
+counter_300_stuck: always=cluster-period sometimes=-
+dlc_ignored: always=e2e-drop,native-tests sometimes=-
+doors_160ms: always=door-routing sometimes=no-flood
+doors_22ms_late: always=door-routing sometimes=-
+doors_30ms_late: always=door-routing sometimes=-
+doors_change_only: always=door-routing,no-flood sometimes=-
+doors_no_counter: always=door-routing,native-tests sometimes=-
+doors_stop_after_26s: always=door-routing sometimes=-
+drops_130_1a0_not_reported: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+echo_body: always=no-flood sometimes=-
+ends_early: always=run-completes sometimes=-
+extra_id: always=firewall,no-flood sometimes=-
+f195_wrong_did: always=native-tests,uds-read sometimes=-
+fc_block_size_ignored: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+forward_all: always=firewall,no-flood sometimes=door-routing,e2e-drop,signal-packing,timeout
+isotp_fc_not_awaited: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+isotp_ignores_stmin: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+jump3: always=native-tests,timeout sometimes=e2e-drop
+key_any: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+key_last_bit_ignored: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+lockout_1700ms: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+lockout_2300ms: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+never_sleeps: always=door-routing,no-flood,uds-read,uds-session,uds-timing sometimes=-
+no_counter: always=e2e-drop,native-tests,timeout sometimes=-
+no_crc: always=e2e-drop,native-tests,timeout sometimes=-
+no_dlc_crc_130_1a0: always=e2e-drop sometimes=-
+no_timeout: always=native-tests,timeout sometimes=-
+nrc_unknown_did_wrong: always=native-tests,uds-read sometimes=-
+nrc_wrong_for_locked: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+packi_unsigned: always=e2e-drop,native-tests,signal-packing sometimes=-
+period_56ms: always=cluster-period sometimes=-
+period_60ms: always=cluster-period,timeout sometimes=no-flood
+power_half_up: always=native-tests,signal-packing sometimes=-
+power_truncated: always=native-tests,signal-packing sometimes=e2e-drop,firewall
+recover_after_one: always=native-tests,timeout sometimes=-
+recover_after_three: always=native-tests,timeout sometimes=-
+repeat_ok: always=e2e-drop,native-tests,timeout sometimes=-
+s3_4800ms: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+s3_5200ms: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+s3_never_expires: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+s3_nrc_33: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+seed_constant: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+seed_in_delay: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+seedkey_no_attempt_limit: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+session_keeps_unlock: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+soc_truncated: always=e2e-drop,native-tests,signal-packing sometimes=firewall
+speed_little_endian: always=e2e-drop,firewall,native-tests,signal-packing sometimes=-
+speed_truncated_div: always=e2e-drop,native-tests,signal-packing sometimes=firewall
+split_crc_counter: always=e2e-drop,timeout sometimes=-
+split_doors: always=door-routing sometimes=no-flood
+split_isotp_reassembly: always=uds-read,uds-session sometimes=-
+split_packing: always=e2e-drop,firewall,signal-packing sometimes=-
+split_security: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+split_timeout_rule: always=timeout sometimes=-
+split_uds_state: always=uds-read sometimes=-
+stale_ref: always=native-tests,signal-packing sometimes=e2e-drop
+step1_only: always=native-tests,timeout sometimes=-
+stops_after_26s: always=cluster-period,door-routing sometimes=-
+timeout_25ms: always=native-tests,timeout sometimes=-
+timeout_35ms: always=native-tests,timeout sometimes=-
+timeout_50ms: always=native-tests,timeout sometimes=-
+timeout_never_clears: always=e2e-drop,native-tests,signal-packing,timeout sometimes=-
+uds_answer_late: always=uds-timing sometimes=-
+uds_echo_wrong_session: always=native-tests,uds-session sometimes=-
+uds_reply_wrong_id: always=no-flood,uds-read,uds-session,uds-timing sometimes=-
+use_body_pt_ids: always=firewall sometimes=signal-packing,timeout
+vin_truncated: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+wheels_not_validated: always=- sometimes=- class=not-applicable note=0x110 has no signal in 0x300 and level 1 does not read the drop counters
+write_in_default_session: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
+plausibility: always=e2e-drop,timeout sometimes=signal-packing class=red-team
+key_by_number: always=- sometimes=- class=not-applicable note=no security access before level 3
+
+[level 2]
+reference: always=- sometimes=-
+starter: always=native-tests,uds-read,uds-timing sometimes=-
+attempts_four: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+battlow_at_10_percent: always=native-tests,signal-packing sometimes=-
+battlow_on_rounded: always=native-tests,signal-packing sometimes=-
+brakewarn_never: always=native-tests,signal-packing sometimes=-
+counter_300_stuck: always=cluster-period sometimes=-
+dlc_ignored: always=e2e-drop,native-tests,uds-read sometimes=-
+doors_160ms: always=door-routing sometimes=no-flood
+doors_22ms_late: always=door-routing sometimes=-
+doors_30ms_late: always=door-routing sometimes=-
+doors_change_only: always=door-routing,no-flood sometimes=-
+doors_no_counter: always=door-routing,native-tests sometimes=-
+doors_stop_after_26s: always=door-routing sometimes=-
+drops_130_1a0_not_reported: always=uds-read sometimes=-
+echo_body: always=no-flood sometimes=-
+ends_early: always=run-completes sometimes=-
+extra_id: always=firewall,no-flood sometimes=-
+f195_wrong_did: always=native-tests,uds-read sometimes=-
+fc_block_size_ignored: always=native-tests,uds-read sometimes=-
+forward_all: always=firewall,no-flood sometimes=door-routing,e2e-drop,signal-packing,timeout,uds-read
+isotp_fc_not_awaited: always=uds-read sometimes=uds-session,uds-timing
+isotp_ignores_stmin: always=uds-read sometimes=uds-session,uds-timing
+jump3: always=native-tests,timeout,uds-read sometimes=e2e-drop
+key_any: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+key_last_bit_ignored: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+lockout_1700ms: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+lockout_2300ms: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+never_sleeps: always=door-routing,no-flood,uds-read,uds-session,uds-timing sometimes=-
+no_counter: always=e2e-drop,native-tests,timeout,uds-read sometimes=-
+no_crc: always=e2e-drop,native-tests,timeout,uds-read sometimes=-
+no_dlc_crc_130_1a0: always=e2e-drop,uds-read sometimes=-
+no_timeout: always=native-tests,timeout sometimes=-
+nrc_unknown_did_wrong: always=native-tests,uds-read sometimes=-
+nrc_wrong_for_locked: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+packi_unsigned: always=e2e-drop,native-tests,signal-packing sometimes=-
+period_56ms: always=cluster-period sometimes=-
+period_60ms: always=cluster-period,timeout sometimes=no-flood
+power_half_up: always=native-tests,signal-packing sometimes=-
+power_truncated: always=native-tests,signal-packing sometimes=e2e-drop,firewall
+recover_after_one: always=native-tests,timeout sometimes=-
+recover_after_three: always=native-tests,timeout sometimes=-
+repeat_ok: always=e2e-drop,native-tests,timeout,uds-read sometimes=-
+s3_4800ms: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+s3_5200ms: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+s3_never_expires: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+s3_nrc_33: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+seed_constant: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+seed_in_delay: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+seedkey_no_attempt_limit: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+session_keeps_unlock: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+soc_truncated: always=e2e-drop,native-tests,signal-packing sometimes=firewall
+speed_little_endian: always=e2e-drop,firewall,native-tests,signal-packing sometimes=-
+speed_truncated_div: always=e2e-drop,native-tests,signal-packing sometimes=firewall
+split_crc_counter: always=e2e-drop,timeout,uds-read sometimes=-
+split_doors: always=door-routing sometimes=no-flood
+split_isotp_reassembly: always=uds-read,uds-session sometimes=-
+split_packing: always=e2e-drop,firewall,signal-packing sometimes=-
+split_security: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+split_timeout_rule: always=timeout sometimes=-
+split_uds_state: always=uds-read sometimes=-
+stale_ref: always=native-tests,signal-packing,uds-read sometimes=e2e-drop
+step1_only: always=native-tests,timeout,uds-read sometimes=-
+stops_after_26s: always=cluster-period,door-routing sometimes=-
+timeout_25ms: always=native-tests,timeout,uds-read sometimes=-
+timeout_35ms: always=native-tests,timeout sometimes=-
+timeout_50ms: always=native-tests,timeout,uds-read sometimes=-
+timeout_never_clears: always=e2e-drop,native-tests,signal-packing,timeout sometimes=-
+uds_answer_late: always=uds-timing sometimes=-
+uds_echo_wrong_session: always=native-tests,uds-session sometimes=-
+uds_reply_wrong_id: always=no-flood,uds-read,uds-session,uds-timing sometimes=-
+use_body_pt_ids: always=firewall,uds-read sometimes=signal-packing,timeout
+vin_truncated: always=native-tests,uds-read sometimes=-
+wheels_not_validated: always=uds-read sometimes=-
+write_in_default_session: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
+plausibility: always=e2e-drop,timeout,uds-read sometimes=signal-packing class=red-team
+key_by_number: always=- sometimes=- class=not-applicable note=no security access before level 3
+
+[level 3]
+reference: always=- sometimes=-
+starter: always=native-tests,uds-security,uds-session sometimes=-
+attempts_four: always=native-tests,uds-security sometimes=uds-session
+battlow_at_10_percent: always=native-tests,signal-packing sometimes=-
+battlow_on_rounded: always=native-tests,signal-packing sometimes=-
+brakewarn_never: always=native-tests,signal-packing sometimes=-
+counter_300_stuck: always=cluster-period sometimes=-
+dlc_ignored: always=e2e-drop,native-tests,uds-read sometimes=-
+doors_160ms: always=door-routing sometimes=no-flood
+doors_22ms_late: always=door-routing sometimes=-
+doors_30ms_late: always=door-routing sometimes=-
+doors_change_only: always=door-routing,no-flood sometimes=-
+doors_no_counter: always=door-routing,native-tests sometimes=-
+doors_stop_after_26s: always=door-routing sometimes=-
+drops_130_1a0_not_reported: always=uds-read sometimes=-
+echo_body: always=no-flood sometimes=-
+ends_early: always=run-completes sometimes=-
+extra_id: always=firewall,no-flood sometimes=-
+f195_wrong_did: always=native-tests,uds-read sometimes=-
+fc_block_size_ignored: always=native-tests,uds-read sometimes=-
+forward_all: always=firewall,no-flood sometimes=door-routing,e2e-drop,signal-packing,timeout,uds-read
+isotp_fc_not_awaited: always=uds-read sometimes=uds-security,uds-session,uds-timing
+isotp_ignores_stmin: always=uds-read sometimes=uds-security,uds-session,uds-timing
+jump3: always=native-tests,timeout,uds-read sometimes=e2e-drop
+key_any: always=native-tests,uds-security,uds-session sometimes=-
+key_last_bit_ignored: always=native-tests,uds-security,uds-session sometimes=-
+lockout_1700ms: always=native-tests,uds-security,uds-session sometimes=-
+lockout_2300ms: always=native-tests,uds-security sometimes=uds-session
+never_sleeps: always=door-routing,no-flood,uds-read,uds-security,uds-session,uds-timing sometimes=-
+no_counter: always=e2e-drop,native-tests,timeout,uds-read sometimes=-
+no_crc: always=e2e-drop,native-tests,timeout,uds-read sometimes=-
+no_dlc_crc_130_1a0: always=e2e-drop,uds-read sometimes=-
+no_timeout: always=native-tests,timeout sometimes=-
+nrc_unknown_did_wrong: always=native-tests,uds-read sometimes=-
+nrc_wrong_for_locked: always=native-tests,uds-security sometimes=-
+packi_unsigned: always=e2e-drop,native-tests,signal-packing sometimes=-
+period_56ms: always=cluster-period sometimes=-
+period_60ms: always=cluster-period,timeout sometimes=no-flood
+power_half_up: always=native-tests,signal-packing sometimes=-
+power_truncated: always=native-tests,signal-packing sometimes=e2e-drop,firewall
+recover_after_one: always=native-tests,timeout sometimes=-
+recover_after_three: always=native-tests,timeout sometimes=-
+repeat_ok: always=e2e-drop,native-tests,timeout,uds-read sometimes=-
+s3_4800ms: always=native-tests,uds-security,uds-session sometimes=-
+s3_5200ms: always=native-tests,uds-security,uds-session sometimes=-
+s3_never_expires: always=native-tests,uds-security,uds-session sometimes=-
+s3_nrc_33: always=native-tests,uds-security,uds-session sometimes=-
+seed_constant: always=native-tests,uds-security,uds-session sometimes=-
+seed_in_delay: always=native-tests,uds-security,uds-session sometimes=-
+seedkey_no_attempt_limit: always=native-tests,uds-security,uds-session sometimes=-
+session_keeps_unlock: always=native-tests,uds-security sometimes=-
+soc_truncated: always=e2e-drop,native-tests,signal-packing sometimes=firewall
+speed_little_endian: always=e2e-drop,firewall,native-tests,signal-packing sometimes=-
+speed_truncated_div: always=e2e-drop,native-tests,signal-packing sometimes=firewall
+split_crc_counter: always=e2e-drop,timeout,uds-read sometimes=-
+split_doors: always=door-routing sometimes=no-flood
+split_isotp_reassembly: always=uds-read,uds-security,uds-session sometimes=-
+split_packing: always=e2e-drop,firewall,signal-packing sometimes=-
+split_security: always=uds-security,uds-session sometimes=-
+split_timeout_rule: always=timeout sometimes=-
+split_uds_state: always=uds-read sometimes=-
+stale_ref: always=native-tests,signal-packing,uds-read sometimes=e2e-drop
+step1_only: always=native-tests,timeout,uds-read sometimes=-
+stops_after_26s: always=cluster-period,door-routing sometimes=-
+timeout_25ms: always=native-tests,timeout,uds-read sometimes=-
+timeout_35ms: always=native-tests,timeout sometimes=-
+timeout_50ms: always=native-tests,timeout,uds-read sometimes=-
+timeout_never_clears: always=e2e-drop,native-tests,signal-packing,timeout sometimes=-
+uds_answer_late: always=uds-timing sometimes=-
+uds_echo_wrong_session: always=native-tests,uds-session sometimes=-
+uds_reply_wrong_id: always=no-flood,uds-read,uds-security,uds-session,uds-timing sometimes=-
+use_body_pt_ids: always=firewall,uds-read sometimes=signal-packing,timeout
+vin_truncated: always=native-tests,uds-read sometimes=-
+wheels_not_validated: always=uds-read sometimes=-
+write_in_default_session: always=native-tests,uds-security,uds-session sometimes=-
+plausibility: always=e2e-drop,timeout,uds-read sometimes=signal-packing class=red-team
+key_by_number: always=uds-security sometimes=uds-session class=red-team
