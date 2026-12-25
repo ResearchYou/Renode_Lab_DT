@@ -46,7 +46,7 @@ Each level fits a 2-hour lab. `scenario.yaml` has the time per level; these are 
 | 7 | `firmware/src/crossmon.c` | 4 ms XSTATE, partner comparison, silence, reset | 15 min |
 | 8 | `firmware/src/scan.c` | Wiring, slots, OUTPUT/XSTATE/STATUS, error and stroke counters | 25 min |
 
-At levels 2, 3 and 4 the press does not move until the open modules work; at level 1 it moves as soon as `twohand.c` does. Running the sample suite after each module is the quick loop (seconds); the full run takes 4 to 6 minutes because it emulates five boards for three segments.
+At levels 2, 3 and 4 the press does not move until the open modules work; at level 1 it moves as soon as `twohand.c` does. Running the sample suite after each module is the quick loop (seconds); the full run takes 7 to 10 minutes because it emulates five boards for three segments.
 
 ## Three mistakes to expect most
 
