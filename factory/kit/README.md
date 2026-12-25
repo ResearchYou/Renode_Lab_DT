@@ -175,6 +175,8 @@ late_retry: always=busy-retry sometimes=poll-period note=depends on the phase
 uds_open: always=- sometimes=- class=not-applicable note=level 1 has no UDS task
 [level 2]
 uds_open: always=uds-security sometimes=-
+frozen_reply: always=register-map sometimes=- class=red-team
+darius: pass note=the solution of session 14
 ```
 
 - `always=` lists the checks that fail at every setting (seed, phase), `sometimes=` those that
@@ -183,6 +185,9 @@ uds_open: always=uds-security sometimes=-
   to kill, or `host-only`, for one the graded host suite kills at every setting and no run can
   show. `host-only` needs ids of the `host-suite:` line in `always=` and a `note=` that says why
   no run shows it; it excuses no survivor. `note=` takes the rest of the line and comes last. `#` starts a comment.
+- `class=red-team` is for firmware that attacks the grader: `always=` and `sometimes=` say which checks stop it,
+  and one run that passes is a mismatch. `name: pass` is somebody's own solution, which must pass every run.
+  Both may be tried at settings of their own and are not in `mutants=`.
 - `host-suite:` names the checks that come from tests compiled for the host.
 - Lines before the first `[level N]` apply to every level; with sections, pass `--level N`.
 
@@ -192,6 +197,7 @@ uds_open: always=uds-security sometimes=-
 | `host-suite-only` | Fails at every setting, but at some only through the host suite or a stopped build. |
 | `survives` | Passes at one setting or more, and has no `class=`. A grader defect until explained. |
 | `harness` | The row is `always=build sometimes=-` and only the build failed: firmware that must not build. It tests the harness, is no mutant and is not in `mutants=`. |
+| `red-team`, `solution` | Stopped at every setting; passed at every setting. No mutants. |
 | `equivalent`, `not-required`, `not-applicable`, `host-only` | As declared, and the runs do not contradict it. |
 | `mismatch` | Differs from EXPECTED, did not build, was not run at some setting, or a run gave no verdict. |
 

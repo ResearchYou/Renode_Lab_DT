@@ -30,9 +30,12 @@ from pathlib import Path
 from typing import Any, Iterable, NamedTuple
 
 HOST_ONLY = "host-only"  # killed at every setting, by the graded host suite and by nothing in the run
-DECLARED = ("equivalent", "not-required", "not-applicable", HOST_ONLY)
+RED_TEAM = "red-team"  # firmware that attacks the grader: some check must stop it at every setting
+SOLUTION = "solution"  # `name: pass`: somebody's own right solution, which the grader must accept
+DECLARED = ("equivalent", "not-required", "not-applicable", HOST_ONLY, RED_TEAM)
 HARNESS = "harness"  # firmware that must not build: it tests the harness and is no mutant
-CLASSES = ("killed-by-run-check", "host-suite-only", "survives", *DECLARED, HARNESS, "mismatch")
+CLASSES = ("killed-by-run-check", "host-suite-only", "survives", *DECLARED, SOLUTION, HARNESS, "mismatch")
+NO_MUTANT = (HARNESS, RED_TEAM, SOLUTION)
 REFERENCE = "reference"
 STARTER = "starter"
 AGAIN = " again in "  # setting of a second judged run of one row label, in another directory
@@ -73,6 +76,9 @@ def _ids(text: str) -> frozenset[str]:
 
 
 def _expectation(text: str) -> Expectation:
+    solution = re.fullmatch(r"\s*pass(?:\s+note=(.*))?", text)
+    if solution:
+        return Expectation(frozenset(), frozenset(), SOLUTION, (solution[1] or "").strip())
     fields: dict[str, str] = {}
     text, found, note = f" {text}".partition(" note=")
     if found:
@@ -95,6 +101,9 @@ def _expectation(text: str) -> Expectation:
             raise ValueError("class=host-only needs the host suite's check in always=")
         if not fields.get("note"):
             raise ValueError("class=host-only needs note=: say why no run can show it")
+    elif declared == RED_TEAM:
+        if not always | sometimes:
+            raise ValueError("class=red-team needs the checks that stop it in always= or sometimes=")
     elif declared and always:
         raise ValueError(f"class={declared} contradicts always={fields['always']}")
     return Expectation(always, sometimes, declared, fields.get("note", ""))
@@ -324,6 +333,11 @@ def classify(name: str, want: Expectation, runs: dict[str, Outcome], settings: l
             klass = HOST_ONLY
         elif judged:
             problems.append(f"declared host-only, but it is {klass}")
+    elif want.declared == RED_TEAM:
+        through = [s for s, o in sorted(judged.items()) if o.built and not o.blocking]
+        if through:
+            problems.append(f"red-team firmware passes{_at(', '.join(filter(None, through)))}")
+        klass = RED_TEAM
     elif want.declared:
         if klass != "survives":
             problems.append(f"declared {want.declared}, but it is {klass}")
@@ -351,9 +365,11 @@ class Comparison(NamedTuple):
 
 
 def compare(expected: Expected, matrix: dict[str, dict[str, Outcome]]) -> Comparison:
-    settings = sorted({s for name, runs in matrix.items() if name in expected.mutants for s in runs
+    # Attacks and solutions are tried at settings of their own; a mutant needs every setting of the mutants.
+    others = {name for name, want in expected.mutants.items() if want.declared in NO_MUTANT}
+    settings = sorted({s for name, runs in matrix.items() if name in expected.mutants and name not in others for s in runs
                        if AGAIN not in s})
-    rows = [classify(name, want, matrix.get(name, {}), settings, expected.host_suite)
+    rows = [classify(name, want, matrix.get(name, {}), [] if name in others else settings, expected.host_suite)
             for name, want in expected.mutants.items()]
     problems, warnings = [], []
 
@@ -402,7 +418,7 @@ def render(result: Comparison) -> str:
     lines += [f"WARNING {text}" for text in result.warnings]
     lines += [f"PROBLEM {text}" for text in result.problems]
     counts = " ".join(f"{klass}={count}" for klass, count in result.counts.items())
-    lines.append(f"MATRIX mutants={len(result.rows) - result.counts[HARNESS]} {counts} {'OK' if result.ok else 'NOT OK'}")
+    lines.append(f"MATRIX mutants={len(result.rows) - sum(result.counts[k] for k in NO_MUTANT)} {counts} {'OK' if result.ok else 'NOT OK'}")
     return "\n".join(lines)
 
 

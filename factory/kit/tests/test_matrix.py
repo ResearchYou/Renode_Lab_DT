@@ -200,6 +200,21 @@ def test_a_misspelt_host_suite_id_is_a_problem(tmp_path: Path) -> None:
     assert result.problems == ["host-suite id native_tests is not a check of any run"]
 
 
+def test_red_team_rows_must_be_stopped_and_solutions_must_pass(tmp_path: Path) -> None:
+    expected = parse_expected("m: always=limit sometimes=-\nforge: always=rate sometimes=limit class=red-team\ndarius: pass note=session 14\n")
+    rows = {"reference@s0": results(), "m@s0": results("limit"), "m@s1": results("limit"),
+            "forge@s7": results("rate"), "darius@s9": results()}  # at settings of their own
+    result = matrix.compare(expected, matrix.collect([batch(tmp_path / "a", rows)])[0])
+    assert result.ok and [r.klass for r in result.rows] == ["killed-by-run-check", "red-team", "solution"]
+    assert "MATRIX mutants=1 " in matrix.render(result)
+    rows |= {"forge@s8": results(), "darius@s9": results("limit")}
+    result = matrix.compare(expected, matrix.collect([batch(tmp_path / "b", rows)])[0])
+    assert [r.klass for r in result.rows[1:]] == ["mismatch", "mismatch"]
+    assert "red-team firmware passes at s8" in result.rows[1].problems
+    with pytest.raises(MatrixError, match="needs the checks that stop it"):
+        parse_expected("forge: always=- sometimes=- class=red-team\n")
+
+
 # --- one pack in several directories: YubiKey yk15, 25 December 2026
 
 TWO = "m: always=limit sometimes=-\nn: always=rate sometimes=-\n"
@@ -271,7 +286,7 @@ def test_the_gt20_matrix_reads_as_the_review_did(gt20rv: list[Path], capsys) -> 
     out = capsys.readouterr().out
     assert code == 1  # the survivor has no class
     assert ("MATRIX mutants=17 killed-by-run-check=16 host-suite-only=0 survives=1 equivalent=0 "
-            "not-required=0 not-applicable=0 host-only=0 harness=0 mismatch=0 NOT OK") in out
+            "not-required=0 not-applicable=0 host-only=0 red-team=0 solution=0 harness=0 mismatch=0 NOT OK") in out
     assert "arch_rollover_wrong_page: survives" in out
     # What the review missed: these nine trees were copied one level too deep, the image fell
     # back to its starter, and the starter's failures were counted as kills.

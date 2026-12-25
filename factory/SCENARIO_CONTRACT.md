@@ -185,12 +185,20 @@ setting and each log quotes something only the row's own sources have: the text 
 the name of its missing symbol, a path. Without such a run it is UNKNOWN, because a pack that runs
 the image's starter instead looks the same in the verdict. Give the defect a name of its own.
 
+Attacks and solutions have rows too, and are in no mutant count. `<name>: always=<ids> sometimes=<ids>
+class=red-team` says which checks stop an attack on the grader. `<name>: pass` is a participant's or a persona's
+own solution, which must pass every run. One run that lets an attack pass is a FAIL of (l), whatever EXPECTED
+says and also without a row: every tree and patch under `redteam/` or `attacks/` is an attack. Firmware
+that is accepted on purpose does not belong there.
+
+A mutant needs runs at two settings at least (seeds, phases or sectors) for (l); with one it is UNKNOWN.
+
 The gate still reads the older formats of the existing trees, GhostTag's
 `name[@setting]: kind:ids [KEY=value]` among them; its kind `survives` excuses nothing. That format names the checks that must fail; others may fail too, and (l)
 says for how many rows they did. A line it cannot read is reported with file and line.
 
 For item (l), a setting with a row of its own (`name@keep`) is judged by that row only, and rows at a setting
-where the reference itself was void are left out and named: without a control a red run proves nothing.
+where the reference itself was void count as not run: without a control a red run proves nothing.
 
 ### margins.json
 
