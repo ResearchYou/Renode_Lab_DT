@@ -162,7 +162,7 @@ peaks and Pd values are the same numbers.
 | peak 20 % | against the window at the station's own pick, two samples of play | equal within 1 unit, simulated | above 90 % | 0 |
 | Pd factor 1.5 | noise of the sensor after two integrations, and the part of the P below the corner | 0.81 to 1.32 of the true value at 0.8 Hz | 32 % (in the logarithm) | 0 of 60 runs with 0.7, 0.8, 1.0 or 1.2 Hz |
 | AMP sent in 5 s | 3 s of window and a free slot | 3.5 s by design | 29 % | 0 |
-| air time inside the slot, 20 ms | as level 1 17.97 ms, a HEARTBEAT on Renode (qn10-l2), which starts at 3.38 of at most 5.41 ms | 38 % of the start | 0 |
+| air time inside the slot, 20 ms | as level 1 | 17.97 ms, a HEARTBEAT on Renode (qn10-l2), which starts at 3.38 of at most 5.41 ms | 38 % of the start | 0 |
 | copies of S3's PICK | exact | exact | count | |
 
 **Late starts at S2, closed.** Up to qn11 `sensor_thread` and `ctrl_thread` had the same priority. At S2 a batch
