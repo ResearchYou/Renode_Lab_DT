@@ -8,7 +8,7 @@ phase each, compared by hash; console logs apart from host time stamps, temporar
 
 With `--console` and stdin at end of file, Renode uses up to a second CPU and its memory grows (about
 15 MB per second, LEDGER, 23 December). With `--plain` and stdin held open it needs one CPU and stays
-below 1.1 GiB in all runs below.
+below 1.1 GiB in all one-CPU runs below. GhostTag, whose machines run in parallel, still uses 1.9 CPUs.
 
     run_renode(resc, log, timeout_s=..., args=(*RENODE_ARGS, "--plain"), hold_stdin=True)
     python3 -P -m labkit.resc run RESC LOG --plain ...      # does both
