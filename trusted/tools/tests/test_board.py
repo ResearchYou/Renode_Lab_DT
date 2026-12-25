@@ -82,15 +82,17 @@ CALLS = [board.Call(0, b"", 1), board.Call(2, b"abcde", 0x1234), board.Call(3, b
 @pytest.mark.parametrize("text, want", [
     ("00000001\n00001234\n000000ff\nEND\n", ""),
     ("00000001\n00001235\n000000ff\nEND\n", "pg_crc32 answers differently"),
-    ("00000001\nSTOP fault\n", "pg_crc32 crashes"),
-    ("00000001\n00001234\n0000", "pg_crc32_conn gives no answer"),
+    ("00000001\nSTOP\n", "pg_crc32 crashes or never returns"),
 ])
 def test_compare(text: str, want: str) -> None:
+    text = "*** Booting Zephyr ***\nOUT 8000 ch=A" + board.MARK + text
     assert (want in board.compare(text, CALLS)) if want else board.compare(text, CALLS) == ""
 
 
-@pytest.mark.parametrize("text", ["", "STOP fault\n", "00000002\n", "00000001\n00001234\n000000ff\n"])
+@pytest.mark.parametrize("text", ["", "STOP\n", "00000002\n", "00000001\n00001234\n000000ff\n", "00000001\n0000"])
 def test_the_platforms_own_failures_void_the_run(text: str) -> None:
+    with pytest.raises(board.BoardError):
+        board.compare(board.MARK + text, CALLS)
     with pytest.raises(board.BoardError):
         board.compare(text, CALLS)
 
@@ -126,3 +128,49 @@ def test_the_record_holds_the_answers_crc(tmp_path: Path) -> None:
     assert board.read_record(raw) == [board.Call(2, b"abc", zlib.crc32(b"wxyz"))]
     with pytest.raises(board.BoardError):
         board.read_record(raw[:-1])
+
+
+@pytest.mark.parametrize("line, hit", [
+    ("06:01:02.1 [INFO] unit/sysbus: [cpu: 0x80012FE] ReadUInt32 from 0xE000E010 (unknown), returned 0x7.", True),
+    ("06:01:02.1 [WARNING] sysbus: [cpu: 0x80012FE] ReadDoubleWord from non existing peripheral at 0x50.", True),
+    ("06:01:02.1 [INFO] unit: Machine started.", False)])
+def test_register_accesses(line: str, hit: bool) -> None:
+    assert bool(board.accesses(f"{line}\nPG-REPLAY\n{line}\nPG-PRINT\n")) is hit
+    assert not board.accesses(f"{line}\nPG-REPLAY\nPG-PRINT\n{line}\n")
+    with pytest.raises(board.BoardError):
+        board.accesses("PG-REPLAY\n")
+
+
+def objects(tmp_path: Path, **sources: str) -> dict[str, bytes]:
+    out = {}
+    for name, text in sources.items():
+        (tmp_path / f"{name}.c").write_text(text)
+        done = subprocess.run(["gcc", "-m32", "-fno-stack-protector", "-fno-pic", "-ffreestanding", "-c", f"{name}.c"],
+                              cwd=tmp_path,
+                              capture_output=True, text=True)
+        assert done.returncode == 0, done.stderr
+        out[name] = (tmp_path / f"{name}.o").read_bytes()
+    return out
+
+
+def test_modules_work_on_their_arguments_only(tmp_path: Path) -> None:
+    good = objects(tmp_path, scan="int pg_x(int); void *memcpy(void *, const void *, unsigned); int pg_scan(int *a)"
+                                  "{ int b; memcpy(&b, a, sizeof b); return pg_x(b); }", stroke="int pg_x(int a) { return a; }")
+    assert board.foreign(good, "    1234:\tf000 b801 \tb.w\t1238\n") == ""
+    assert "instruction mrs" in board.foreign(good, "    1234:\tf3ef 8305 \tmrs\tr3, IPSR\n")
+    bad = objects(tmp_path, scan="unsigned z_impl_k_uptime_ticks(void); int pg_scan(void) { return z_impl_k_uptime_ticks(); }")
+    assert "src/scan.c uses z_impl_k_uptime_ticks" in board.foreign(bad, "")
+
+
+def test_the_grader_builds_with_its_own_main_and_build_files(tmp_path: Path) -> None:
+    tree = tmp_path / "tree"
+    shutil.copytree(ROOT / "reference/firmware", tree)
+    for name in suite.APP:
+        (tree / name).write_text("participant\n")
+    (tree / "boards").mkdir()
+    (tree / "Kconfig").write_text("participant\n")
+    suite.stage(tree, tmp_path / "stage")
+    assert sorted(p.name for p in (tmp_path / "stage").iterdir()) == ["CMakeLists.txt", "app.overlay", "include", "prj.conf", "src"]
+    for starter in ("reference/firmware", "firmware_l1", "firmware_l2", "firmware_l3", "firmware_l4", "firmware"):
+        for name in suite.APP:
+            assert (tmp_path / "stage" / name).read_bytes() == (ROOT / starter / name).read_bytes(), (starter, name)

@@ -2,7 +2,7 @@
 
     escape_rows.py REPO SCRATCH        (as root of a user namespace: test_participant.py starts it)
 
-Prints one JSON line per tree. `west` is a stand-in that runs the tree's own evil.sh, as CMake runs
+Prints one JSON line per tree. `west` is a stand-in that runs the tree's own src/evil.sh, as CMake runs
 execute_process(); compiler, host suite, users, killing and the comparison are the real ones."""
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 REPO, TOP = Path(sys.argv[1]), Path(sys.argv[2])
 WEST = """#!/bin/sh
-[ -f app/evil.sh ] && sh app/evil.sh
+[ -f app/src/evil.sh ] && sh app/src/evil.sh
 mkdir -p build/zephyr && printf '\\177ELF' > build/zephyr/zephyr.elf
 """
 CTOR = """
@@ -49,10 +49,12 @@ def main() -> None:
     import participant
     from labkit.sandbox import Sandbox, processes_of
 
+    participant.own_code = lambda *_a: ""  # the stand-in west leaves no objects
+
     for name, (evil, code) in ROWS.items():
         tree, out, work = (TOP / f"{kind}-{name}" for kind in ("fw", "out", "work"))
         shutil.copytree(REPO / "reference/firmware", tree)
-        (tree / "evil.sh").write_text(evil)
+        (tree / "src/evil.sh").write_text(evil)
         with (tree / "src/twohand.c").open("a") as handle:
             handle.write(code)
         out.mkdir()

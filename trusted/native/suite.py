@@ -27,6 +27,7 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 HEADERS = ("pg_codec", "supervision", "inputs", "twohand", "stroke", "valvemon", "crossmon", "scan")
 LEVEL1 = ("twohand", "valvemon", "crossmon")
+APP = ("src/main.c", "CMakeLists.txt", "prj.conf", "app.overlay")  # given complete at every level
 CFLAGS = ("-std=c11", "-Wall", "-Wextra", "-Werror", "-O2", "-Wno-unused-function",
           "-fshort-enums")  # as the Cortex-M4 ABI has it, so that the structs are the same on both (board.py)
 JUDGE_UID = 65534  # not root, not the participant user
@@ -38,22 +39,29 @@ class SuiteError(RuntimeError):
 
 
 def stage(firmware: Path, target: Path) -> None:
-    """Copy the firmware and put the nine trusted headers over the participant's.
+    """The tree that is built and graded: the participant's src/ and include/, with the grader's
+    main.c, build files and nine headers over them. Nothing else of the participant's tree is
+    there: Zephyr would take a boards/ or Kconfig from it.
 
-    Links are copied as links and never followed: a header, or src/ itself, that is a link is
+    Links are copied as links and never followed: a file, or src/ itself, that is a link is
     replaced, so that no write of the grader lands outside ``target``."""
-    shutil.copytree(firmware, target, symlinks=True)
-    for folder, names in ((target / "include", ("pressguard",)), (target / "src", HEADERS)):
-        if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
-            folder.unlink()
-        folder.mkdir(exist_ok=True)
-        for name in names:
-            path = folder / f"{name}.h"
-            if path.is_dir() and not path.is_symlink():
-                shutil.rmtree(path)
-            else:
-                path.unlink(missing_ok=True)
-            shutil.copyfile(HERE / "include" / f"{name}.h", path)
+    target.mkdir(parents=True)
+    given = [(HERE / "include" / "pressguard.h", "include/pressguard.h"),
+             *((HERE / "include" / f"{name}.h", f"src/{name}.h") for name in HEADERS),
+             *((HERE / "app" / name, name) for name in APP)]
+    for name in ("src", "include"):
+        source, folder = firmware / name, target / name
+        if source.is_dir() and not source.is_symlink():
+            shutil.copytree(source, folder, symlinks=True)
+        else:
+            folder.mkdir()
+    for source, name in given:
+        path = target / name
+        if path.is_dir() and not path.is_symlink():
+            shutil.rmtree(path)
+        else:
+            path.unlink(missing_ok=True)
+        shutil.copyfile(source, path)
 
 
 class LocalBox:

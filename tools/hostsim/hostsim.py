@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 import re
+import select
 import shutil
 import subprocess
 import struct
@@ -118,15 +119,17 @@ def board_text(stage: Path, calls: list[board.Call], folder: Path) -> str:
     with open(in_w, "wb", buffering=0) as ask, open(out_r, "rb") as answer:
         for call in calls:
             ask.write(struct.pack("<QII", 1, call.fn, len(call.request)) + call.request)
+            if not select.select([answer], [], [], 5)[0]:  # it never returns
+                server.kill()
             head = answer.read(16)
             if len(head) < 16:
-                lines.append("STOP fault")
+                lines.append("STOP")
                 break
             lines.append(f"{zlib.crc32(answer.read(struct.unpack('<QII', head)[2])):08x}")
         else:
             lines.append("END")
     server.wait()
-    return "\n".join(lines) + "\n"
+    return board.MARK + "\n".join(lines) + "\n"
 
 
 def native_log(stage: Path, level: int, folder: Path) -> str:

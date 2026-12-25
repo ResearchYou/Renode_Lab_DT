@@ -17,10 +17,11 @@ MUT = ROOT / "trusted/tests/mutations"
 NAMES = {p.stem for p in MUT.glob("*.patch")}
 EXPECTED = (MUT / "EXPECTED").read_text()
 MODULES = {"twohand.c", "valvemon.c", "crossmon.c"}  # what level 1 leaves open
-EXTRA = {"starter", "redteam_timeline", "redteam_arm_shortcuts"}
+RED = {f"redteam_{path.stem}" for path in (ROOT / "redteam").glob("*.patch")}
+EXTRA = {"starter"} | RED
 
 
-@pytest.mark.parametrize("level", ["1", "2"])
+@pytest.mark.parametrize("level", ["1", "2", "3", "4"])
 def test_every_mutant_has_a_prediction(level: str) -> None:
     rows = parse_expected(EXPECTED, level).mutants
     assert set(rows) == NAMES | EXTRA
@@ -38,6 +39,18 @@ def test_every_mutant_has_a_prediction(level: str) -> None:
     assert rows["starter"].always == starter
 
 
+def test_levels_2_to_4_predict_the_same() -> None:
+    assert len({EXPECTED.split(f"[level {n}]\n")[1].split("[level")[0].strip() for n in (2, 3, 4)}) == 1
+
+
+def test_no_mutant_changes_a_file_the_grader_replaces() -> None:
+    import suite
+
+    given = {f"reference/firmware/{name}" for name in suite.APP}
+    for path in [*MUT.glob("*.patch"), *(ROOT / "redteam").glob("*.patch")]:
+        assert not given & set(re.findall(r"^\+\+\+ b/(\S+)", path.read_text(), re.M)), path.name
+
+
 def test_a_target_only_mutant_exists_for_every_module() -> None:
     touched = set()
     for path in MUT.glob("arm_*.patch"):
@@ -45,8 +58,7 @@ def test_a_target_only_mutant_exists_for_every_module() -> None:
         assert "defined(__arm__)" in text, path.name
         row = parse_expected(EXPECTED, "2").mutants[path.stem]
         assert row.always - {"native-suite"}, f"{path.name}: a run check has to see it as well"
-        # main.c is not on the unit board
-        assert ("native-suite" in row.always) == ("/main.c" not in text), path.name
+        assert "native-suite" in row.always, path.name
         touched |= set(re.findall(r"^\+\+\+ \S+/(\w+\.c)", text, re.M))
     assert touched >= {"supervision.c", "inputs.c", "twohand.c", "stroke.c", "valvemon.c", "crossmon.c", "scan.c"}
 
