@@ -813,6 +813,24 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   wrong-solution rows read, all as EXPECTED (50 against the original prediction; the other four
   are `loop_counter`), 16 control rows right. G1 wave 5b until 09:20: patches, build, and
   `~/lab-runs/gs05/orch-run.sh` (fifth in the queue).
+- 08:50: **C1 review of CarpatSat step 2: accepted after nine fixes** (`carpatsat/scenario`
+  5c3af09, pushed, 74 host tests by C1's count; the fixes to the two C nodes are proven on the
+  host only, not compiled with Zephyr or run on Renode: first run of cs03). What the DeepSeek
+  worker's passing goal checks had hidden: five of thirteen expected answer codes of command set A
+  were wrong for every seed (no correct solution could have passed); the bus node's battery ran
+  0.12 to 0.52 points off the twin at level 2 on seeds 1 to 10 where the spec voids at 0.1 (seed
+  1, the only one flown, hid it); the latch-up repeated instead of coming once. Open, in the
+  briefs: the debounce rule is untested in 885 of 1000 draws (spec numbers; half-life 5 to 7 s
+  repairs it), a level 2 run rebuilds both trusted nodes and takes 310 s of container time, the
+  power-cut hook cannot see its own failure, `no_crc` can survive. Eleven spec corrections
+  accepted (top of `factory/plans/carpatsat/SPEC.md`). **Next: `briefs/w18-cs03.txt` (repairs,
+  given files, level 1 reference, native flight), then `briefs/w19-cs04.txt`; dispatch when a
+  model engine answers (not on the metered account: one worker there already).**
+  **Shared CAN model, needs an owner:** `LabSTMCAN.cs:954` sorts filter banks in reverse
+  priority, so with an odd number of 16-bit filters a frame reaches no callback (CarpatSat's
+  radio works around it with a fourth filter). VanGate uses the same file; fix in the hub copy
+  `factory/spikes/can-probe/model/`, repeat the can-probe runs, scenarios take it with their
+  next tag.
 - 08:18: **DeepSeek worker running: w17 eth01** (metered provider, the only worker on it; FEP still
   502 at 08:16; balance 1.83 USD before the start; hard limit 90 minutes, so cancel after 09:50;
   cancel earlier if the balance reaches 1.25 USD). Ethernet/TCP between two Zephyr nodes in
