@@ -34,6 +34,9 @@ A candidate becomes the record by an edit of the sources file, never by a tool. 
    mutant matrix, all of that build: item (l) is PASS;
 4. `gate <scenario>` without FAIL, and a sentence in the round's README for each UNKNOWN.
 
+The commands and pod minutes of the runs that are still missing: [`../results/NEXT-RUNS.md`](../results/NEXT-RUNS.md)
+(written by hand for the heads it names; `registry` does not refresh it).
+
 Then replace `record` by the content of `candidate`, delete `candidate`, run `registry` and
 `gate --all --markdown factory/results/GATE.md`, and commit the four files together. The preflight
 accepts the new tags from then on and refuses the old ones.
