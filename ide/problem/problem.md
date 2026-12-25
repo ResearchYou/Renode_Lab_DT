@@ -15,7 +15,7 @@ Your job is to fix the flight software before HALO-7 launches and prove the fix 
 
 ## Hardware and bench
 
-Two STM32F4 Discovery boards (Cortex-M4F) run Zephyr 4.4.1 under Renode with a fixed 2 kHz tick and a 100 us global quantum. The run lasts 10.1 virtual seconds. Each board counts its own uptime in that virtual time, and the two can be up to about 100 ms apart by the end; every deadline is measured on the BC's clock.
+Two STM32F4 Discovery boards (Cortex-M4F) run Zephyr 4.4.1 under Renode with a fixed 2 kHz tick and a 100 us global quantum. The run lasts 10.6 virtual seconds. Each board counts its own uptime in that virtual time, and the two can be up to about 100 ms apart by the end; every deadline is measured on the BC's clock.
 
 | Node | Role | Firmware | UARTs |
 |---|---|---|---|
@@ -83,7 +83,7 @@ A trace event is 8 bytes: `t_us` u32, `kind` u8, `thread` u8, `arg` u16. Kinds a
 
 | Quantity | Value |
 |---|---|
-| Virtual run length | 10.1 s; TRACE at 9.5 s; end at 10.0 s |
+| Virtual run length | 10.6 s; TRACE at 9.5 s; last SYNC at 9.99 s |
 | SYNC period | every 10 ms from 0.1 s, frame 1 first |
 | HK deadline | 2.0 ms after each SYNC |
 | Meteo period | every 100 ms |
@@ -170,7 +170,7 @@ The report also shows HK latency over time with the plan windows shaded, per-win
 
 ## How to build and run
 
-In the IDE, press **Run**. A run builds `firmware/` for `stm32f4_disco` with Zephyr 4.4.1, runs this Renode bench for 10.1 virtual seconds against the trusted BC, and writes `output/results.json` and `report.html`. The run exits 0 when all 12 checks pass and 1 when one fails. Exit 3 is a void run: the bench itself failed, nothing was judged, and you should press Run again. The build log has the compiler errors if the build fails; the FC console is in the report and in the output directory, and the graded BC evidence log is also written there. From a checkout, run the digital-twin service with Docker Compose:
+In the IDE, press **Run**. A run builds `firmware/` for `stm32f4_disco` with Zephyr 4.4.1, runs this Renode bench for 10.6 virtual seconds against the trusted BC, and writes `output/results.json` and `report.html`. The run exits 0 when all 12 checks pass and 1 when one fails. Exit 3 is a void run: the bench itself failed, nothing was judged, and you should press Run again. The build log has the compiler errors if the build fails; the FC console is in the report and in the output directory, and the graded BC evidence log is also written there. From a checkout, run the digital-twin service with Docker Compose:
 
 ```
 docker compose up digital-twin
@@ -202,7 +202,7 @@ The simulation may use 600 s of processor time (correct firmware needs about 90 
 | UART / USART | Serial port peripheral; here emulated by Renode, with bytes delivered almost instantly (no baud simulation). |
 | Renode | The emulator that runs both STM32F4 boards and their UART hubs. |
 | Zephyr | The real-time operating system the firmware is built with (version 4.4.1). |
-| Virtual time | The emulated clock of the Renode machines. A run lasts 10.1 virtual seconds, which takes wall time on the cluster. |
+| Virtual time | The emulated clock of the Renode machines. A run lasts 10.6 virtual seconds, which takes wall time on the cluster. |
 | Fixed tick | Both firmwares use a non-tickless 2 kHz Zephyr tick, which keeps their clocks within about 100 ms of each other over a run; sleeps round up to 500 us. |
 | Thread priority | Zephyr scheduling priority; a lower number runs first. |
 | ISR | Interrupt service routine: code that runs when a UART interrupt arrives, preempting threads. |

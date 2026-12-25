@@ -34,7 +34,12 @@ import os, re, sys, time
 assert "--plain" in sys.argv and "--console" in sys.argv
 script = open(sys.argv[-1]).read()
 log = re.search(r"CreateFileBackend @(\\S+bc-evidence\\.log)", script)[1]
-open(log, "w").write(open(os.environ["FAKE_LOG"]).read())
+lines = open(os.environ["FAKE_LOG"]).read().splitlines(True)
+if os.environ.get("FAKE") == "behind":
+    hours, minutes, seconds = re.search(r'RunFor "(.*)"', script)[1].split(":")
+    reached_us = (float(seconds) - 0.2) * 1e6
+    lines = [line for line in lines if int(re.search(r"t=(\\d+)", line)[1]) <= reached_us]
+open(log, "w").write("".join(lines))
 if os.environ.get("FAKE") == "fill":
     hog = []
     while True:
@@ -91,6 +96,17 @@ def test_a_run_leaves_everything_it_did_not_write(tmp_path: Path) -> None:
     assert results["run"]["renode_peak_mib"] >= 0
     assert {c["id"]: c["passed"] for c in results["checks"]}["run-completes"] is True, text
     assert old.read_text() == "earlier row" and (out / "notes.txt").read_text() == "not ours"
+
+
+def test_the_run_waits_for_a_bus_controller_whose_clock_is_behind(tmp_path: Path) -> None:
+    """Its clock stands still in long interrupts: 0.16 s in all with raw science blocks (hc21-exp-raw).
+
+    Such a run ends: the science check says what is wrong with it, not run-completes.
+    """
+    code, out, text = run_eval(tmp_path, frames(whole_log()), fake="behind")
+    results = json.loads((out / "results.json").read_text())
+    assert {c["id"]: c["passed"] for c in results["checks"]}["run-completes"] is True, text
+    assert results["run"]["virtual_seconds"] == 10.6 and results["run"]["matrix_only"] == ""
 
 
 def test_firmware_that_fills_the_memory_ends_the_run(tmp_path: Path) -> None:
