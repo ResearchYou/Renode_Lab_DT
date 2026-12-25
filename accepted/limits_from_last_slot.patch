@@ -1,0 +1,28 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -32,6 +32,8 @@
+ 
+ #define BMS_STATUS_PERIOD_MS 100u
+ 
++static struct limits last_slot = { .dis_da = LIMITS_DIS_MAX_DA, .chg_da = LIMITS_CHG_MAX_DA };
++
+ static uint32_t now_ms(void)
+ {
+     return (uint32_t)k_uptime_get();
+@@ -503,6 +505,7 @@
+     int err;
+ 
+     bms->slot_ms = at_ms;
++    last_slot = bms->lim; /* every LIMITS of this slot carries what the slot before decided */
+     chain_send_raw(CHAIN_CMD_SNAPSHOT, 0, NULL, 0);
+     k_sleep(K_MSEC(BMS_SNAPSHOT_DELAY_MS));
+     err = chain_transact(CHAIN_CMD_READ_ALL, 0, NULL, 0, 1, &rsp, buf, sizeof(buf));
+@@ -550,7 +553,7 @@
+  * never trips). */
+ void bms_limits_send(struct bms *bms)
+ {
+-    pdu_send_limits(bms->lim.dis_da, bms->lim.chg_da);
++    pdu_send_limits(last_slot.dis_da, last_slot.chg_da);
+ }
+ 
+ void bms_init(struct bms *bms)
