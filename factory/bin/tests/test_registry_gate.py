@@ -13,7 +13,8 @@ import yaml
 
 BIN = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(BIN), str(BIN.parent / "personas")]
-import lab_runs  # noqa: E402
+import lab_runs
+import missing_rows  # noqa: E402
 import preflight  # noqa: E402
 import scenario_gate as gate  # noqa: E402
 import scenario_registry as reg  # noqa: E402
@@ -1200,3 +1201,20 @@ def test_the_baseline_is_what_the_starter_passes_in_every_run(world, second: lis
         lab.complete(head(tree))  # this starter passes `takeoff` alone
         lab.run("d2/starter-p9", 1, second)
     assert items(world(disk=disk))["f"].status == status
+
+
+# ---- what is still to run
+
+def test_the_rows_that_still_need_a_run(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    lab = Lab(tmp_path / "runs")
+    lab.build("old", "old", D1)
+    lab.batch("old/mx", {"a@s1": ["landing"], "a@s2": ["landing"], "b@s1": ["landing"], "c@s9": ["landing"], "d@s8": ["landing"],
+                         "d@s9": ["landing"], "e@s1": None}, "old", D1)
+    lab.build("new", "new", D1)
+    rows = write(tmp_path, {"ROWS.tsv": "# label\ttree\tenvironment\n" + "".join(
+        f"{name}@s{n}\tbase\tSEED={n}\n" for n in (1, 2) for name in "abcde")}) / "ROWS.tsv"
+    assert missing_rows.main(["demo:new", str(rows)], tmp_path / "runs") == 0
+    out = capsys.readouterr()
+    assert [line.split("\t")[0] for line in out.out.splitlines()[1:]] == ["c@s1", "e@s1", "b@s2", "e@s2"]
+    assert "4 of 10 rows need a run on demo:new 111111111111" in out.err
+    assert missing_rows.main(["demo:never", str(rows)], tmp_path / "runs") == 2
