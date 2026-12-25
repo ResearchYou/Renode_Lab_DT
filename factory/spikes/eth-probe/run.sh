@@ -14,3 +14,8 @@ if [ "$v" = "short" ] || [ "$v" = "short-dist" ]; then
 else
   python3 /work/p/runner.py "$v" --timeout 1100 --cpu-budget 850
 fi
+rc=$?
+if [ "$v" = "two-b" ]; then
+  bash /work/p/probe_capture.sh || true
+fi
+exit $rc

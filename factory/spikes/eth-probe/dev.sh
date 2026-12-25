@@ -10,3 +10,4 @@ find /opt/renode -maxdepth 2 -type f | head -30
 bash /work/p/build.sh server client || exit 1
 python3 /work/p/runner.py short --timeout 180 --cpu-budget 150 || true
 python3 /work/p/runner.py short-dist --timeout 180 --cpu-budget 150 || true
+bash /work/p/probe_capture.sh || true
