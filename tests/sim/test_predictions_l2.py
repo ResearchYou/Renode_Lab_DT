@@ -101,3 +101,11 @@ def test_the_size_of_the_task(level: int) -> None:
     assert 120 <= sum(p + m for p, m, _, _ in rows.values()) <= task_size.LIMIT
     for name in ("tests/Makefile", "CMakeLists.txt", "prj.conf", "app.overlay"):
         assert rows[name] == (0, 0, 0, 0), name
+
+
+@pytest.mark.parametrize("seed", [10004, 10018])
+def test_the_rounding_residue_of_a_dead_sensor_is_no_pick(seed: int) -> None:
+    """The sensor dies, 10 s later the LTA window is flat and the running sums hold their rounding only:
+    their ratio stayed over 4 and the reference reported an arrival from the dead station."""
+    result = sim.predict(sim.REFERENCE_L2, None, [seed], level=2)
+    assert not sim.failed(result, seed), result[seed]

@@ -84,7 +84,7 @@ bool qn_detector_step(struct qn_detector *d, double z_bandpassed_mg)
     }
     sta = d->sta_sum / (double)QN_STA_SAMPLES;
     lta = d->lta_sum / (double)QN_LTA_SAMPLES;
-    if (lta <= 1e-12) {
+    if (lta <= 1e-4) {
         return false;
     }
     ratio = sta / lta;

@@ -9,7 +9,7 @@ only; it never reads participant output. It repeats the reference detector exact
     RBJ band-pass biquads from qn_detector_init();
   - STA is the mean of the last QN_STA_SAMPLES (50) squared samples, LTA the mean of the
     last QN_LTA_SAMPLES (1000); the ratio is compared only after 1000 samples and when
-    lta > 1e-12;
+    lta > 1e-4 mg^2;
   - a pending trigger starts at the first sample with ratio >= QN_TRIGGER_RATIO (4.0)
     while armed; it is confirmed after the ratio stays at or above 4.0 through the next
     QN_STA_SAMPLES (50) samples (d.n - 1 - pending_n >= 50, 51 samples including the
@@ -37,6 +37,9 @@ QN_STA_SAMPLES = 50
 QN_LTA_SAMPLES = 1000
 QN_TRIGGER_RATIO = 4.0
 QN_REARM_RATIO = 1.5
+# mg^2. No ratio below this mean square: once a dead sensor has emptied the window, the running sums hold their
+# rounding residue only, and the ratio of two residues is anything. Noise is above 0.05.
+QN_LTA_FLOOR = 1e-4
 QN_STA_GROUP_DELAY_SAMPLES = 25
 TRIGGER_DELAY_US = QN_STA_GROUP_DELAY_SAMPLES * (1_000_000 // QN_RATE_HZ)
 # Level 2. The ratio of a 0.5 s burst stays at or above 4.0 for up to 105 samples, that of a P for 145
@@ -115,7 +118,7 @@ def ratios_of(band_passed: list[float]) -> list[float]:
         lta_sum += e - lta_energy[lta_head]
         lta_energy[lta_head] = e
         lta_head = (lta_head + 1) % QN_LTA_SAMPLES
-        if k + 1 < QN_LTA_SAMPLES or lta_sum <= 1e-12:
+        if k + 1 < QN_LTA_SAMPLES or lta_sum <= QN_LTA_FLOOR * QN_LTA_SAMPLES:
             ratios.append(0.0)
         else:
             ratios.append((sta_sum / QN_STA_SAMPLES) / (lta_sum / QN_LTA_SAMPLES))

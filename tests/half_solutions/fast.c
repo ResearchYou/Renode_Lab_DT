@@ -26,7 +26,7 @@ void ratios(const double *y, double *out, int n)
         sta[k % STA] = e;
         l += e - lta[k % LTA];
         lta[k % LTA] = e;
-        out[k] = k + 1 < LTA || l <= 1e-12 ? 0.0 : (s / STA) / (l / LTA);
+        out[k] = k + 1 < LTA || l <= 1e-4 * LTA ? 0.0 : (s / STA) / (l / LTA);
     }
 }
 
