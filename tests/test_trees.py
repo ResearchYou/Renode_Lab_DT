@@ -24,7 +24,9 @@ def test_every_patch_applies_and_has_a_row():
     patches = [*(ROOT / "tests/mutations/l1").glob("*.patch"), *(ROOT / "redteam/attacks").glob("*.patch")]
     assert rows == {p.stem for p in patches} | {p.parent.name for p in (ROOT / "redteam").glob("*/src")}
     for patch in patches:
-        subprocess.run(["patch", "--dry-run", "-s", "-F0", "-p1", "-d", str(REFERENCE), "-i", str(patch)], check=True)
+        # An attack on the grader changes the starter, so that a run it passes is the attack's work.
+        base = ROOT / "firmware" if patch.parent.name == "attacks" else REFERENCE
+        subprocess.run(["patch", "--dry-run", "-s", "-F0", "-p1", "-d", str(base), "-i", str(patch)], check=True)
 
 
 def test_scenario_yaml_names_the_checks():

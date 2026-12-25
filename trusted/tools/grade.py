@@ -8,7 +8,8 @@ files are compared; then the seed is drawn; then Renode runs. The verdict comes 
 VaultFront.cs, the trusted keypad, bolt, battery and store.
 
 Environment, set by the staff and never by the participant's files: PV_SEED replays a draw;
-PV_RUN_ANYWAY=1 runs the emulation after a red host suite (mutant matrix).
+PV_RUN_ANYWAY=1 runs the emulation after a red host suite. That is for the mutant matrix only, never for a
+participant's run, and results.json then says run_anyway: true.
 """
 
 from __future__ import annotations
@@ -191,7 +192,10 @@ def main() -> int:
         app = assemble(WORK)
         trusted = Manifest.take([HARNESS, HARNESS.parent / "scripts", *[p for p in ["/opt/labkit"] if Path(p).exists()]],
                                 quick=[p for p in QUICK if Path(p).exists()])
-        red = participant_steps(results, app, cases, os.environ.get("PV_RUN_ANYWAY") == "1")
+        run_anyway = os.environ.get("PV_RUN_ANYWAY") == "1"
+        if run_anyway:
+            results.run_info(run_anyway=True)
+        red = participant_steps(results, app, cases, run_anyway)
         if not trusted.check(results):
             red = red or "comparison of the trusted files"
         if red:
