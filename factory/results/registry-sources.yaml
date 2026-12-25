@@ -87,7 +87,7 @@ scenarios:
     personas: pinvault
     image: pinvault
     record:    {worktree: pinvault-scn, ref: pinvault/scenario, images: {}}
-    candidate: {worktree: pinvault-scn, ref: pinvault/scenario, images: {1: pv06-l1, 2: pv06-l2}}
+    candidate: {worktree: pinvault-scn, ref: pinvault/scenario, images: {1: pv08-l1, 2: pv08-l2}}
   garavoce:
     title: GaraVoce
     personas: garavoce

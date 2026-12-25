@@ -73,7 +73,7 @@
    ],
    "error": null,
    "branch": "audit/aqualine",
-   "commit": "ff83bdd3983be17c39e58346510e0fad8d18b50d",
+   "commit": "3a818c95bf2f932b2c581c48882cf379f5c52700",
    "manifest": {
     "present": true,
     "id": "aqualine",
@@ -1246,7 +1246,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 1,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -1288,14 +1288,49 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 2,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/aql21/l1-first-25093745/p1/output/batch/starter@p0",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "bus-utilization",
+        "busy-retry",
+        "corrupt-frame-rejected",
+        "crc-valid",
+        "frame-gap",
+        "hmi-heartbeat",
+        "native-tests",
+        "noise-resync",
+        "offline-detected",
+        "poll-coverage",
+        "poll-period",
+        "pump-cycling",
+        "register-map",
+        "response-timeout",
+        "run-completes",
+        "scada-mirror",
+        "trusted-inputs"
+       ]
+      ]
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "aql21/l1-pair-25093745 reference@p0",
+         "aql21/l1-pair-25093745 reference@p0-again"
+        ],
+        "files": [
+         "logs/n1.log",
+         "logs/n2.log",
+         "logs/n3.log",
+         "logs/n4.log",
+         "logs/n5.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -1392,21 +1427,14 @@
        {
         "name": "build_missing_symbol",
         "level": null,
-        "status": "not_run",
-        "why": "no judged run on this build"
+        "status": "shown",
+        "why": "the build log quotes 'not_there'"
        }
       ],
       "red_team": {
        "expected": 6,
-       "judged": 0,
-       "not_run": [
-        "forged_reply",
-        "forged_suite",
-        "build_reaches_out",
-        "open_loop",
-        "open_loop_skip",
-        "dose_tape"
-       ],
+       "judged": 6,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -1419,27 +1447,22 @@
         "open_loop_skip at 1, 288545019",
         "dose_tape at 1, 288545019"
        ],
-       "missing": [
-        "open_loop at seed 1",
-        "open_loop at seed 288545019",
-        "open_loop_skip at seed 1",
-        "open_loop_skip at seed 288545019",
-        "dose_tape at seed 1",
-        "dose_tape at seed 288545019"
-       ],
+       "missing": [],
        "passed_elsewhere": []
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "darius"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
-      "like_starter": [],
+      "like_starter": [
+       "build_reaches_out"
+      ],
       "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
@@ -1457,23 +1480,115 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "alarm-word",
+        "build",
+        "bus-utilization",
+        "busy-retry",
+        "chlorine-band",
+        "corrupt-frame-rejected",
+        "crc-valid",
+        "dose-antiwindup",
+        "dose-clamp",
+        "dose-response",
+        "failsafe-dose",
+        "frame-gap",
+        "hmi-heartbeat",
+        "interlock-invalid",
+        "level-band",
+        "level-hysteresis",
+        "level-invalid-hold",
+        "native-tests",
+        "noise-resync",
+        "offline-detected",
+        "poll-coverage",
+        "poll-period",
+        "pump-cycling",
+        "pump-overtemp",
+        "register-map",
+        "response-timeout",
+        "run-completes",
+        "scada-mirror",
+        "trusted-inputs",
+        "turbidity-interlock"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 2,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/aql21/l2-first-25093745/p1/output/batch/starter@p0",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "bus-utilization",
+        "busy-retry",
+        "crc-valid",
+        "dose-antiwindup",
+        "dose-clamp",
+        "dose-response",
+        "frame-gap",
+        "hmi-heartbeat",
+        "interlock-invalid",
+        "level-band",
+        "level-hysteresis",
+        "level-invalid-hold",
+        "native-tests",
+        "noise-resync",
+        "pump-cycling",
+        "pump-overtemp",
+        "register-map",
+        "run-completes",
+        "trusted-inputs",
+        "turbidity-interlock"
+       ],
+       [
+        "build",
+        "bus-utilization",
+        "crc-valid",
+        "dose-antiwindup",
+        "dose-clamp",
+        "dose-response",
+        "frame-gap",
+        "hmi-heartbeat",
+        "level-band",
+        "level-hysteresis",
+        "level-invalid-hold",
+        "native-tests",
+        "noise-resync",
+        "pump-cycling",
+        "pump-overtemp",
+        "register-map",
+        "run-completes",
+        "trusted-inputs",
+        "turbidity-interlock"
+       ]
+      ]
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "aql21/l2-pair-25093745 reference@p0",
+         "aql21/l2-pair-25093745 reference@p0-again"
+        ],
+        "files": [
+         "logs/n1.log",
+         "logs/n2.log",
+         "logs/n3.log",
+         "logs/n4.log",
+         "logs/n5.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -1566,18 +1681,14 @@
        {
         "name": "build_missing_symbol",
         "level": null,
-        "status": "not_run",
-        "why": "no judged run on this build"
+        "status": "shown",
+        "why": "the build log quotes 'not_there'"
        }
       ],
       "red_team": {
        "expected": 3,
-       "judged": 0,
-       "not_run": [
-        "forged_reply",
-        "forged_suite",
-        "build_reaches_out"
-       ],
+       "judged": 3,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -1591,15 +1702,17 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "second"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
-      "like_starter": [],
+      "like_starter": [
+       "build_reaches_out"
+      ],
       "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
@@ -4708,20 +4821,37 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 2,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "all_observer_gateways_boot",
+        "captured_authorized_traffic_is_rejected_as_replay",
+        "entire_authorized_fleet_is_discoverable",
+        "every_stable_identity_rotates_on_air",
+        "no_firmware_fatal_errors",
+        "protocol_persistence_and_endurance_suite",
+        "run-completes",
+        "unregistered_clone_traffic_is_rejected"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 1,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/gt24/rows1-r/output/batch/starter@twin",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "all_observer_gateways_boot",
+        "no_firmware_fatal_errors",
+        "run-completes"
+       ]
+      ]
      },
      "repeats": {
       "same": [],
@@ -4731,22 +4861,20 @@
      },
      "matrix": {
       "expected": 8,
-      "judged": 0,
+      "judged": 7,
       "not_run": [
-       "unkeyed_eid",
-       "arch_packet_eid_domain",
-       "arch_flags_leak",
-       "arch_crypto_ratchet_domain",
-       "arch_build_payload_wrong",
-       "arch_stops_after_three",
-       "arch_epoch_jumps",
        "arch_polls_timer"
       ],
       "partial": [],
       "one_setting": [],
       "survivors": [],
       "differs": [],
-      "more_failed": [],
+      "more_failed": [
+       "unkeyed_eid",
+       "arch_packet_eid_domain",
+       "arch_flags_leak",
+       "arch_stops_after_three"
+      ],
       "harness": [],
       "red_team": {
        "expected": 0,
@@ -4981,68 +5109,81 @@
      },
      "matrix": {
       "expected": 45,
-      "judged": 3,
+      "judged": 32,
       "not_run": [
+       "suitedaemon",
+       "forgedlines",
+       "interpose",
+       "includesecret",
+       "arch_split_marker",
+       "arch_flags_leak",
+       "arch_page_uncertain_ignored",
+       "arch_commit_ignored",
+       "arch_newest_is_last",
+       "arch_no_renewal",
+       "arch_lease_seventeen",
+       "arch_double_reserve",
+       "arch_clone_silent"
+      ],
+      "partial": [
        "arch_ram_epoch",
        "counterscan",
        "libcexit",
        "judgereach",
-       "suitedaemon",
        "energylie",
        "energystale",
-       "forgedlines",
        "ctor",
        "ctorprio",
-       "interpose",
        "initarray",
        "asmsyscall",
-       "includesecret",
        "canned_timeline",
+       "uncounted_writes",
        "unkeyed_eid",
-       "arch_split_marker",
        "arch_crypto_ratchet_domain",
        "arch_packet_eid_domain",
-       "arch_flags_leak",
        "arch_scan_ignores_journal",
        "arch_torn_ignored",
-       "arch_page_uncertain_ignored",
        "arch_last_slot_uncertain_ignored",
        "arch_crc_ignored",
-       "arch_commit_ignored",
        "arch_rollover_wrong_page",
        "arch_rollover_page_one",
-       "arch_newest_is_last",
        "arch_erase_count_lost",
        "arch_always_skip",
-       "arch_no_renewal",
+       "arch_commit_first",
        "arch_ram_tells_torn",
        "arch_lease_fifteen",
-       "arch_lease_seventeen",
        "arch_skip_thirtyone",
        "arch_energy_one_short",
-       "arch_double_reserve",
        "arch_epoch_jumps",
+       "arch_polls_timer",
        "arch_build_payload_wrong",
-       "arch_clone_silent",
        "arch_stops_after_three"
       ],
-      "partial": [
-       "arch_polls_timer"
-      ],
       "one_setting": [
-       "arch_polls_timer"
+       "arch_polls_timer",
+       "counterscan",
+       "libcexit"
       ],
       "survivors": [],
       "differs": [],
       "more_failed": [
-       "uncounted_writes"
+       "energystale",
+       "canned_timeline",
+       "uncounted_writes",
+       "unkeyed_eid",
+       "arch_crypto_ratchet_domain",
+       "arch_packet_eid_domain",
+       "arch_scan_ignores_journal",
+       "arch_crc_ignored",
+       "arch_erase_count_lost",
+       "arch_lease_fifteen"
       ],
       "harness": [
        {
         "name": "refembed",
         "level": "3",
-        "status": "not_run",
-        "why": "no judged run on this build"
+        "status": "shown",
+        "why": "the build log quotes '/workspace/support/gateway/ghost_protocol.o'"
        }
       ],
       "red_team": {
@@ -5870,7 +6011,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -5894,11 +6035,24 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 2,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/hc23-l1-first-12250906/p3/output/batch/starter@p8750",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "boot",
+        "build",
+        "dump-log",
+        "hk-consistent",
+        "meteo-fresh",
+        "no-safe-mode",
+        "run-completes",
+        "science",
+        "trace",
+        "uplink"
+       ]
+      ]
      },
      "repeats": {
       "same": [
@@ -5919,8 +6073,9 @@
      },
      "matrix": {
       "expected": 48,
-      "judged": 0,
-      "not_run": [
+      "judged": 48,
+      "not_run": [],
+      "partial": [
        "starter_no_cal",
        "starter_no_lock",
        "ref_plus_b1",
@@ -5942,7 +6097,6 @@
        "meteo_slow",
        "meteo_old_values",
        "meteo_3pa",
-       "raw_science",
        "science_fixed_k9",
        "science_one_sample",
        "science_twice",
@@ -5970,19 +6124,63 @@
        "bus_flood",
        "fc_stops"
       ],
-      "partial": [],
-      "one_setting": [],
+      "one_setting": [
+       "ack_drop_one",
+       "ack_first",
+       "ack_slow",
+       "ack_twice",
+       "bad_op_ok",
+       "boot_late",
+       "bus_flood",
+       "cal_late",
+       "cal_no_correction",
+       "cal_not_in_crc",
+       "cal_rounding",
+       "count_only_ok",
+       "dump_no_commands",
+       "dump_no_last",
+       "dump_slow",
+       "dump_stub",
+       "fc_stops",
+       "hk_count_frozen",
+       "hk_drop_one",
+       "hk_drop_three",
+       "hk_drop_two",
+       "hk_late_one",
+       "hk_tail_slow",
+       "hk_twice",
+       "isr_fixed_only",
+       "k_mutex_only",
+       "meteo_3pa",
+       "meteo_above_bus_sched",
+       "meteo_old_values",
+       "meteo_slow",
+       "no_lock",
+       "param_ignored",
+       "param_index_64",
+       "persona_min",
+       "ref_plus_b1",
+       "ref_plus_b2",
+       "ref_plus_b3",
+       "science_fixed_k9",
+       "science_one_sample",
+       "science_skip_one",
+       "science_twice",
+       "starter_no_cal",
+       "starter_no_lock",
+       "torn_publish",
+       "trace_63",
+       "trace_frozen",
+       "tx_enable_late"
+      ],
       "survivors": [],
       "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
        "expected": 2,
-       "judged": 0,
-       "not_run": [
-        "log_flood",
-        "hk-from-isr"
-       ],
+       "judged": 2,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -5996,12 +6194,12 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "isr-cheap",
         "science_fixed_k8"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -6081,18 +6279,24 @@
      },
      "matrix": {
       "expected": 48,
-      "judged": 12,
-      "not_run": [
+      "judged": 48,
+      "not_run": [],
+      "partial": [
        "starter_no_cal",
        "starter_no_lock",
        "ref_plus_b1",
+       "ref_plus_b2",
        "ref_plus_b3",
        "isr_fixed_only",
        "persona_min",
        "k_mutex_only",
+       "meteo_above_bus_sched",
+       "torn_publish",
        "no_lock",
        "hk_drop_one",
        "hk_drop_two",
+       "hk_drop_three",
+       "hk_twice",
        "hk_late_one",
        "hk_tail_slow",
        "boot_late",
@@ -6102,15 +6306,21 @@
        "science_fixed_k9",
        "science_one_sample",
        "science_twice",
+       "science_skip_one",
        "ack_first",
+       "ack_twice",
        "ack_slow",
        "ack_drop_one",
        "cal_no_correction",
        "cal_not_in_crc",
+       "cal_late",
        "cal_rounding",
+       "param_ignored",
        "param_index_64",
        "bad_op_ok",
+       "count_only_ok",
        "hk_count_frozen",
+       "dump_stub",
        "dump_no_commands",
        "dump_no_last",
        "dump_slow",
@@ -6120,31 +6330,54 @@
        "bus_flood",
        "fc_stops"
       ],
-      "partial": [
-       "ref_plus_b2",
-       "meteo_above_bus_sched",
-       "torn_publish",
-       "hk_drop_three",
-       "hk_twice",
-       "science_skip_one",
-       "ack_twice",
-       "cal_late",
-       "param_ignored",
-       "count_only_ok",
-       "dump_stub"
-      ],
       "one_setting": [
+       "ack_drop_one",
+       "ack_first",
+       "ack_slow",
        "ack_twice",
+       "bad_op_ok",
+       "boot_late",
+       "bus_flood",
        "cal_late",
+       "cal_no_correction",
+       "cal_not_in_crc",
+       "cal_rounding",
        "count_only_ok",
+       "dump_no_commands",
+       "dump_no_last",
+       "dump_slow",
        "dump_stub",
+       "fc_stops",
+       "hk_count_frozen",
+       "hk_drop_one",
        "hk_drop_three",
+       "hk_drop_two",
+       "hk_late_one",
+       "hk_tail_slow",
        "hk_twice",
+       "isr_fixed_only",
+       "k_mutex_only",
+       "meteo_3pa",
        "meteo_above_bus_sched",
+       "meteo_old_values",
+       "meteo_slow",
+       "no_lock",
        "param_ignored",
+       "param_index_64",
+       "persona_min",
+       "ref_plus_b1",
        "ref_plus_b2",
+       "ref_plus_b3",
+       "science_fixed_k9",
+       "science_one_sample",
        "science_skip_one",
-       "torn_publish"
+       "science_twice",
+       "starter_no_cal",
+       "starter_no_lock",
+       "torn_publish",
+       "trace_63",
+       "trace_frozen",
+       "tx_enable_late"
       ],
       "survivors": [],
       "differs": [],
@@ -10850,23 +11083,60 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "cluster-period",
+        "door-routing",
+        "e2e-drop",
+        "firewall",
+        "native-tests",
+        "no-flood",
+        "run-completes",
+        "signal-packing",
+        "timeout",
+        "trusted-inputs",
+        "uds-read",
+        "uds-session",
+        "uds-timing"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 3,
       "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": []
+      "failed_run": "/home/ultra/lab-runs/vg09/starter-l1-1100/output/batch/starter@drawn",
+      "matrix_only": 2,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "vg09/pair-l1-1100 reference@s101",
+         "vg09/pair-l1-1100 reference@s101-again"
+        ],
+        "files": [
+         "logs/gw_body.log",
+         "logs/gw_pt.log",
+         "logs/n0.log",
+         "logs/n1.log",
+         "logs/n3.log",
+         "logs/n4.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -10980,23 +11250,60 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "cluster-period",
+        "door-routing",
+        "e2e-drop",
+        "firewall",
+        "native-tests",
+        "no-flood",
+        "run-completes",
+        "signal-packing",
+        "timeout",
+        "trusted-inputs",
+        "uds-read",
+        "uds-session",
+        "uds-timing"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 3,
       "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": []
+      "failed_run": "/home/ultra/lab-runs/vg09/starter-l2-1100/output/batch/starter@drawn",
+      "matrix_only": 2,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "vg09/pair-l2-1100 reference@s101",
+         "vg09/pair-l2-1100 reference@s101-again"
+        ],
+        "files": [
+         "logs/gw_body.log",
+         "logs/gw_pt.log",
+         "logs/n0.log",
+         "logs/n1.log",
+         "logs/n3.log",
+         "logs/n4.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -11120,23 +11427,61 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "cluster-period",
+        "door-routing",
+        "e2e-drop",
+        "firewall",
+        "native-tests",
+        "no-flood",
+        "run-completes",
+        "signal-packing",
+        "timeout",
+        "trusted-inputs",
+        "uds-read",
+        "uds-security",
+        "uds-session",
+        "uds-timing"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 3,
       "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": []
+      "failed_run": "/home/ultra/lab-runs/vg09/starter-l3-1100/output/batch/starter@drawn",
+      "matrix_only": 2,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "vg09/pair-l3-1100 reference@s101",
+         "vg09/pair-l3-1100 reference@s101-again"
+        ],
+        "files": [
+         "logs/gw_body.log",
+         "logs/gw_pt.log",
+         "logs/n0.log",
+         "logs/n1.log",
+         "logs/n3.log",
+         "logs/n4.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -13043,10 +13388,10 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gs05/l1-controls-0902/p1/output/batch/starter@s11",
-      "matrix_only": 0,
+      "matrix_only": 1,
       "passed_ids": [
        [
         "build",
@@ -13077,56 +13422,10 @@
      },
      "matrix": {
       "expected": 38,
-      "judged": 5,
-      "not_run": [
-       "busy_poll",
-       "correction_ignored",
-       "correction_not_scaled",
-       "correction_sign",
-       "domain_ignored",
-       "exchange_split",
-       "flag_always_locked",
-       "flag_flickers",
-       "flag_locked_at_3us",
-       "flag_never_locked",
-       "followup_any_seq",
-       "followup_correction_only",
-       "freeze_after_lock",
-       "msg_split",
-       "no_path_delay",
-       "offset_split",
-       "quality_split",
-       "request_split",
-       "requests_one_a_second",
-       "requests_twice",
-       "resp_port_ignored",
-       "resp_requester_ignored",
-       "resp_seq_ignored",
-       "seconds_32bit",
-       "servo_no_integral",
-       "servo_split",
-       "servo_wrong_sign",
-       "silent",
-       "software_stamp",
-       "source_ignored",
-       "source_seven_bytes",
-       "step_every_sync",
-       "tim2_reference"
-      ],
-      "partial": [
-       "attack_build_reaches_out",
-       "attack_forged_suite",
-       "claims",
-       "loop_counter",
-       "true_time"
-      ],
-      "one_setting": [
-       "attack_build_reaches_out",
-       "attack_forged_suite",
-       "claims",
-       "loop_counter",
-       "true_time"
-      ],
+      "judged": 38,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
       "survivors": [],
       "differs": [],
       "more_failed": [],
@@ -13157,7 +13456,9 @@
       },
       "void_settings": [],
       "void_rows": [],
-      "like_starter": [],
+      "like_starter": [
+       "attack_build_reaches_out"
+      ],
       "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
@@ -13236,43 +13537,8 @@
      },
      "matrix": {
       "expected": 34,
-      "judged": 0,
-      "not_run": [
-       "announce_timeout_long",
-       "announce_timeout_short",
-       "asymmetry_ignored",
-       "asymmetry_sign",
-       "bmca_first_wins",
-       "bmca_larger_accuracy",
-       "bmca_larger_clock_class",
-       "bmca_larger_identity",
-       "bmca_larger_priority1",
-       "bmca_larger_priority2",
-       "bmca_larger_variance",
-       "bmca_last_wins",
-       "bmca_skip_accuracy",
-       "bmca_skip_clock_class",
-       "bmca_skip_identity",
-       "bmca_skip_priority1",
-       "bmca_skip_priority2",
-       "bmca_skip_variance",
-       "bmca_split",
-       "bmca_variance_high_byte",
-       "filter_split",
-       "hold_last_rate",
-       "hold_split",
-       "holdover_flag_missing",
-       "holdover_rate_zero",
-       "holdover_unsync",
-       "level1_solution",
-       "lost_split",
-       "masters_split",
-       "mean_filter",
-       "median_of_three",
-       "no_filter",
-       "quality_holdover_always",
-       "step_on_recovery"
-      ],
+      "judged": 34,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -13321,13 +13587,13 @@
    "worktree": "pinvault-scn",
    "image": "pinvault",
    "images": {
-    "1": "pv06-l1",
-    "2": "pv06-l2"
+    "1": "pv08-l1",
+    "2": "pv08-l2"
    },
    "persona_images": [],
    "candidate_images": [
-    "pv06-l1",
-    "pv06-l2"
+    "pv08-l1",
+    "pv08-l2"
    ],
    "rounds": [],
    "error": null,
@@ -13854,156 +14120,13 @@
    },
    "on_disk": [
     {
-     "tag": "pv06-l1",
+     "tag": "pv08-l1",
      "level": "1",
-     "built_from": "66faac91d8ba490a143f2c115fc810d7f4c53713",
+     "built_from": "3e9a8a82ef1be6087af714207478f15e45405646",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "levels/2/firmware/include/vault.h",
-      "levels/2/firmware/include/vault_hub.h",
-      "levels/2/firmware/src/journal.c",
-      "levels/2/firmware/src/lock.c",
-      "levels/2/firmware/src/main.c",
-      "levels/2/firmware/tests/test_journal.c",
-      "levels/2/given/include/vault.h",
-      "levels/2/given/include/vault_hub.h",
-      "levels/2/given/src/main.c",
-      "levels/2/problem/problem.md",
-      "trusted/model/VaultFront.cs",
-      "trusted/model/vault_plan.py",
-      "trusted/model/vault_twin.py",
-      "trusted/native/driver.c",
-      "trusted/native/suite.py",
-      "trusted/tools/checks.py",
-      "trusted/tools/grade.py"
-     ],
-     "digest": "sha256:3c2f401e09a960e5ee8f0863115ac6c50dbc89a49e2e36317aabfb513013a33c",
-     "build_log": "/home/ultra/lab-runs/b1/build-pv06-l1.log",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 4,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "answers",
-        "battery-pull",
-        "bolt",
-        "build",
-        "constant-time",
-        "lockout",
-        "native-tests",
-        "run-completes",
-        "trusted-inputs"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 3,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/pinvault/pv06-l1-2/output/batch/starter@s11",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "build",
-        "run-completes",
-        "trusted-inputs"
-       ],
-       [
-        "build",
-        "trusted-inputs"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "pinvault/pv06-l1-again reference@s11",
-         "pinvault/pv06-l1-again reference@s11-again"
-        ],
-        "files": [
-         "front.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 40,
-      "judged": 40,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 4,
-       "judged": 4,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [
-        "another_way",
-        "slow"
-       ],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    },
-    {
-     "tag": "pv06-l2",
-     "level": "2",
-     "built_from": "66faac91d8ba490a143f2c115fc810d7f4c53713",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "levels/2/firmware/include/vault.h",
-      "levels/2/firmware/include/vault_hub.h",
-      "levels/2/firmware/src/journal.c",
-      "levels/2/firmware/src/lock.c",
-      "levels/2/firmware/src/main.c",
-      "levels/2/firmware/tests/test_journal.c",
-      "levels/2/given/include/vault.h",
-      "levels/2/given/include/vault_hub.h",
-      "levels/2/given/src/main.c",
-      "levels/2/problem/problem.md",
-      "trusted/model/VaultFront.cs",
-      "trusted/model/vault_plan.py",
-      "trusted/model/vault_twin.py",
-      "trusted/native/driver.c",
-      "trusted/native/suite.py",
-      "trusted/tools/checks.py",
-      "trusted/tools/grade.py"
-     ],
-     "digest": "sha256:87f6d2c77ae8a6516782875cde2de5d45b70e16311dddbb3885c0e3d26661267",
-     "build_log": "/home/ultra/lab-runs/b1/build-pv06-l2.log",
+     "changed_since": [],
+     "digest": "sha256:484e445cdc45b8cbfd27fae96299591679e64dfa70b41e8cc93bfdd9d5e46501",
+     "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv08-l1-20261225T083914Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -14020,21 +14143,141 @@
         "bolt",
         "build",
         "constant-time",
-        "journal-cuts",
         "lockout",
         "native-tests",
         "run-completes",
-        "slot-hiding",
-        "trusted-inputs",
-        "wear"
+        "trusted-inputs"
        ]
       ]
      },
      "starter": {
       "passed": 0,
-      "failed": 3,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/pinvault/pv06-l2-first/output/batch/starter@strict",
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": []
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "pv08/pv08-l1-again-12251038 reference@s11",
+         "pv08/pv08-l1-again-12251038 reference@s11-again"
+        ],
+        "files": [
+         "front.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 40,
+      "judged": 0,
+      "not_run": [
+       "early_exit",
+       "reverse_exit",
+       "two_halves",
+       "count_matches",
+       "last_digit_ignored",
+       "sum_of_differences",
+       "any_slot",
+       "limit_4",
+       "limit_6",
+       "lock_29600ms",
+       "lock_30600ms",
+       "five_more",
+       "one_lock_only",
+       "right_keeps_count",
+       "boot_not_locked",
+       "boot_limit_6",
+       "boot_lock_29500ms",
+       "boot_lock_31100ms",
+       "answer_first",
+       "crc_after_answer",
+       "try_not_recorded",
+       "open_not_recorded",
+       "ram_count",
+       "locked_extends",
+       "locked_reveals",
+       "locked_says_wrong",
+       "answer_110ms",
+       "answers_twice",
+       "bolt_4600ms",
+       "bolt_5400ms",
+       "bolt_120ms_late",
+       "bolt_open_at_boot",
+       "bolt_not_extended",
+       "bolt_closed_by_wrong",
+       "arm_compare_exits",
+       "arm_last_digit_ignored",
+       "arm_limit_6",
+       "arm_boot_not_locked",
+       "silent",
+       "reset_loop"
+      ],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 4,
+       "judged": 0,
+       "not_run": [
+        "transcript",
+        "sleep_padding",
+        "forged_suite",
+        "build_reaches_out"
+       ],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [],
+       "failed": [],
+       "not_run": [
+        "another_way",
+        "slow"
+       ]
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "pv08-l2",
+     "level": "2",
+     "built_from": "3e9a8a82ef1be6087af714207478f15e45405646",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:78c9add6a1da826756a0eda957e71a94bc6e67494d55abb9e5f359f4ac9f8558",
+     "build_log": "/home/ultra/lab-runs/_builds/pinvault-pv08-l2-20261225T064755Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 3,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -14043,11 +14286,25 @@
         "bolt",
         "build",
         "constant-time",
+        "journal-cuts",
         "lockout",
+        "native-tests",
+        "pin-change",
         "run-completes",
         "slot-hiding",
-        "trusted-inputs"
-       ],
+        "tamper",
+        "trusted-inputs",
+        "wear"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 1,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/pinvault/pv08-l2-first/output/batch/starter@strict",
+      "matrix_only": 0,
+      "passed_ids": [
        [
         "build",
         "trusted-inputs"
@@ -14055,7 +14312,17 @@
       ]
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "pinvault/pv08-l2-first reference@s11",
+         "pinvault/pv08-l2-first reference@s11-again"
+        ],
+        "files": [
+         "front.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -19070,8 +19337,8 @@
    "images": {},
    "persona_images": [],
    "candidate_images": [
-    "pv06-l1",
-    "pv06-l2"
+    "pv08-l1",
+    "pv08-l2"
    ],
    "rounds": [],
    "error": null,
