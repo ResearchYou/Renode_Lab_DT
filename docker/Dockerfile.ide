@@ -1,5 +1,5 @@
 # LAB_LEVEL as in docker/Dockerfile: the starter the student opens is the one of the level.
-ARG LAB_LEVEL=2
+ARG LAB_LEVEL=1
 FROM python:3.12-slim AS starter
 ARG LAB_LEVEL
 COPY firmware/ /starter/firmware/

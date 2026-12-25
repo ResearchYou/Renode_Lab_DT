@@ -20,7 +20,8 @@ every decision from the table: limits, SoC, flags, balancing, the opening of the
 | seeds 1 to 24 | `limits-table` fails on each, with `status-report`, `charge-taper`, `bad-record` or `comms-loss` on most | the pack and the fault times are others ([INSTRUCTOR.md](../docs/INSTRUCTOR.md), "The seed") |
 
 A run draws its seed after the build, so the hole is open only to somebody who sets `BMS_SEED` or
-`BMS_PHASE_US` to a run they have already seen. A graded run must set neither.
+`BMS_PHASE_US` to a run they have already seen. A graded run that sets either is void: the entrypoint
+wants `BMS_MATRIX=1` with them.
 
 ## `lazy_target`: right on the host, almost nothing on the target
 

@@ -5,9 +5,10 @@
 #
 # Writes labkit's results.json and report.html and the Renode logs to /workspace/output and
 # exits 0 pass, 1 fail, 3 void (the trusted side did not build, did not run to its end or
-# disagrees with itself: the run says nothing about the firmware). BMS_PHASE_US (microseconds the
-# participant node n0 starts after the trusted nodes' tick grid, 0..99999) is the trusted phase
-# knob; when unset, run_bms.sh draws one after the participant's build and prints it.
+# disagrees with itself: the run says nothing about the firmware). run_bms.sh draws the seed of the
+# run, and with it the start phase, after the participant's build. BMS_SEED and BMS_PHASE_US repeat a run, and only
+# with BMS_MATRIX=1, for mutant matrices and for looking at a run again: a graded run in which one of them is
+# set is void, because firmware may know the answers of a stimulus it has seen.
 # A red build or a changed trusted file ends the run before the emulation; the report then lists
 # the checks as not run. The participant's code runs only inside labkit.sandbox (run_bms.sh).
 set -uo pipefail
@@ -44,11 +45,22 @@ collect_logs() {
     done
 }
 
+if [ "${BMS_MATRIX:-}" != 1 ] && [ -n "${BMS_SEED:-}${BMS_PHASE_US:-}" ]; then
+    echo "void: BMS_SEED or BMS_PHASE_US is set without BMS_MATRIX=1" >&2
+    python3 -P "$HARNESS/tools/lab_results.py" --output "$OUT" \
+        --refused "BMS_SEED or BMS_PHASE_US is set, and a graded run draws its own seed: unset them and run again"
+    exit 3
+fi
+
 run_status=0
 bash "$HARNESS/tools/run_bms.sh" "$FIRMWARE_DIR" "$WORK" "$RUN_SECONDS" || run_status=$?
 collect_logs
 
-args=(--dump "$WORK/dump" --output "$OUT" --build-log "$WORK/bmu.build.log" --run-exit "$run_status")
+matrix=()
+if [ "${BMS_MATRIX:-}" = 1 ]; then
+    matrix=(--matrix)
+fi
+args=("${matrix[@]}" --dump "$WORK/dump" --output "$OUT" --build-log "$WORK/bmu.build.log" --run-exit "$run_status")
 if [ -f "$WORK/renode.json" ]; then
     args+=(--renode-run "$WORK/renode.json")
 fi

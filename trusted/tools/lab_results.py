@@ -64,7 +64,7 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
                      "Smallest and largest cell and hottest module of the latest round, both tables, and the charge latch."),
     "status-report": ("functional", 1, "STATUS carries the voltages, temperature and OV/UV/OT flags of the records received",
                       "Fill STATUS from the latest valid round: smallest and largest cell, hottest module, protection flags."),
-    "soc-accuracy": ("functional", 2, "STATUS SoC within +-5% in >= 90% of samples, +-2.5% after the rest; a STATUS every 500 ms",
+    "soc-accuracy": ("functional", 2, "STATUS SoC within +-5% in >= 90% of samples, +-2% after the rest; a STATUS every 500 ms",
                      "Coulomb-count from the shunt current and apply OCV correction after 2 s of rest."),
     "balancing": ("efficiency", 2, "Only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled in the rest",
                   "Balance only in rest or charge taper, at most two cells per module, re-evaluated every 1 s."),
@@ -88,7 +88,7 @@ PAIRS: tuple[tuple[str, str, str, str], ...] = (
     ("status-report", r"STATUS (.+); the records say (.+) \(\d+ of", "{1}", "{0}"),
     ("undervoltage", r"cell 6 true ([\d.]+) V", "cell 6 above 2.85 V", "{0} V"),
     ("soc-accuracy", r"no STATUS for (\d+) ms", "a STATUS at least every 500 ms", "{0} ms"),
-    ("soc-accuracy", r"SoC ([\d.]+)% true ([\d.]+)%", "{1} % +-2.5 points", "{0} %"),
+    ("soc-accuracy", r"SoC ([\d.]+)% true ([\d.]+)%", "{1} % +-2 points", "{0} %"),
     ("balancing", r"cell 13 \(module 4\) bled for ([\d.]+) s", "at least 0.5 s in the rest window", "{0} s"),
 )
 FAULT_CHECKS = {"F4": ["comms-loss"], "F5": ["bad-record"], "F7": ["contactor-under-load", "status-report"],
@@ -146,16 +146,17 @@ def trusted_logs(dump: Path) -> list[completion.TrustedLog]:
 
 
 # What the untouched starter of each level passes (docker/Dockerfile, LAB_LEVEL); the image names its
-# level in harness/level. Keep level 2 in step with `baseline:` in scenario.yaml.
+# level in /workspace/level, outside the harness, which is the same at every level. `baseline:` in scenario.yaml repeats this.
 STARTER_BASELINE = {
     1: ["run-completes", "chain-crc", "auto-address", "measure-rate", "snapshot-sync", "limits-rate", "precharge",
         "chain-utilization", "undervoltage", "balancing"],
     2: ["run-completes", "chain-crc", "undervoltage"],
+    3: ["run-completes", "chain-crc", "limits-rate", "chain-utilization", "undervoltage"],
 }
 
 
-def image_level(path: Path = TOOLS.parent / "level") -> int:
-    return int(path.read_text()) if path.is_file() else 2
+def image_level(path: Path = TOOLS.parent.parent / "level") -> int:
+    return int(path.read_text()) if path.is_file() else 1
 
 
 def add_check(results: Results, check_id: str, passed: bool | None, detail: str,
@@ -238,6 +239,8 @@ def main() -> int:
     parser.add_argument("--trusted-changed", type=Path, default=None, help="labkit.sandbox verify's list")
     parser.add_argument("--renode-run", type=Path, default=None, help="renode.json of labkit.resc run")
     parser.add_argument("--run-exit", type=int, default=0, help="exit code of run_bms.sh")
+    parser.add_argument("--matrix", action="store_true", help="BMS_MATRIX=1: a mutant matrix or a repeated run")
+    parser.add_argument("--refused", default="", help="why the harness did not start this run: void")
     args = parser.parse_args()
 
     if not 0 <= (args.phase_us or 0) <= 99_999:
@@ -246,6 +249,14 @@ def main() -> int:
     # Checks the untouched starter passes; the report shows progress beyond them.
     if hasattr(results, "baseline"):
         results.baseline(STARTER_BASELINE[image_level()])
+    if args.refused:
+        declare_void(results, args.refused, 0.0)
+        with contextlib.redirect_stdout(sys.stderr):
+            results.not_judged(check_table(), "infrastructure error: " + args.refused)
+            return results.write(args.output)
+    if args.matrix:
+        results.run_info(matrix=True)
+        results.event(0.0, "harness", "BMS_MATRIX=1: the seed could be chosen, so this is no graded run")
     build_ok = not args.build_failed
     log_path = args.build_log if args.build_log and args.build_log.is_file() else None
     results.build(build_ok, log_path=log_path)
@@ -257,7 +268,7 @@ def main() -> int:
         results.run_info(phase_us=args.phase_us, seed=seed)
         results.event(0.0, "phase",
                       f"participant n0 starts {args.phase_us} us after the trusted nodes' tick grid "
-                      f"(repeat this run with BMS_SEED={seed} BMS_PHASE_US={args.phase_us})")
+                      f"(repeat this run with BMS_MATRIX=1 BMS_SEED={seed} BMS_PHASE_US={args.phase_us})")
 
     if args.trusted_changed is not None:
         changed = args.trusted_changed.read_text(errors="replace").splitlines()

@@ -5,7 +5,8 @@
 #     trusted/tools/run_bms.sh <bmu_dir> <work> [seconds]
 #
 # Order (factory/kit/SANDBOX.md in the hub):
-#   1. the CMUs and the PDU are built as root, before any participant code runs;
+#   1. the CMUs and the PDU come from the image, where labkit.prebuilt stored them and now checks that their
+#      sources and the toolchain are the same (a difference is void); without a store they are built here;
 #   2. labkit.sandbox records the trusted files: harness, scripts, labkit and the trusted ELFs by
 #      content, the SDK, Zephyr and Renode by size, mode and change time;
 #   3. the BMU is built through labkit.sandbox, as a user that can write one scratch directory and
@@ -59,13 +60,20 @@ sandbox() { # -P and /: no module comes from a directory of the participant
 rm -rf "$WORK"
 mkdir -p "$WORK/dump"
 chmod 0700 "$WORK" # copies of the trusted sources and ELFs: not for the participant's build
-for app in cmu pdu; do
-    cp -r "$TRUSTED/$app" "$WORK/$app"
-done
-cp -r "$TRUSTED/common" "$WORK/common"
+
+take_trusted() { # from the image, or void
+    (cd / && exec python3 -P -m labkit.prebuilt take "$TRUSTED/prebuilt" "$1" --out "$WORK/$1.elf" \
+        --source "$TRUSTED/$1" --source "$TRUSTED/common" --define BOARD=stm32f4_disco) || exit 3
+}
 
 build_trusted() {
     local app="$1"
+    if [ -d "$TRUSTED/prebuilt" ]; then
+        take_trusted "$app"
+        return
+    fi
+    cp -r "$TRUSTED/$app" "$WORK/$app"
+    [ -d "$WORK/common" ] || cp -r "$TRUSTED/common" "$WORK/common"
     if ! "$WEST" build -p always -b stm32f4_disco -d "$WORK/$app/build" "$WORK/$app" \
         -- -DUSER_CACHE_DIR="$WORK/zcache-$app" >"$WORK/$app.build.log" 2>&1; then
         echo "build of trusted $app failed:" >&2
@@ -74,13 +82,14 @@ build_trusted() {
         fi
         exit 2
     fi
+    cp "$WORK/$app/build/zephyr/zephyr.elf" "$WORK/$app.elf"
 }
 build_trusted cmu
 build_trusted pdu
 
 # --- What the participant's code must not change, recorded before any of it runs. ---
 SCRIPTS=/workspace/scripts
-trusted_files=("$TRUSTED" /opt/labkit "$WORK/cmu/build/zephyr/zephyr.elf" "$WORK/pdu/build/zephyr/zephyr.elf")
+trusted_files=("$TRUSTED" /opt/labkit "$WORK/cmu.elf" "$WORK/pdu.elf")
 protected=(--protect /opt/labkit)
 if [ -d "$SCRIPTS" ]; then
     trusted_files+=("$SCRIPTS")
@@ -136,10 +145,10 @@ if [ -z "$PHASE_US" ]; then
 fi
 echo "$PHASE_US" > "$WORK/phase"
 echo "$SEED" > "$WORK/seed"
-echo "BMS_SEED=$SEED BMS_PHASE_US=$PHASE_US (set both to repeat this run)"
+echo "BMS_SEED=$SEED BMS_PHASE_US=$PHASE_US (with BMS_MATRIX=1 they repeat this run)"
 
-"$TOOLS/gen_resc.py" --cmu "$WORK/cmu/build/zephyr/zephyr.elf" \
-    --pdu "$WORK/pdu/build/zephyr/zephyr.elf" --bmu "$WORK/bmu.elf" \
+"$TOOLS/gen_resc.py" --cmu "$WORK/cmu.elf" \
+    --pdu "$WORK/pdu.elf" --bmu "$WORK/bmu.elf" \
     --physics --seconds "$SECONDS_RUN" --out-dir "$WORK/dump" --phase-us "$PHASE_US" --seed "$SEED"
 
 # The processor budget is three times what Renode needs for the reference (398 s at most in 20 runs of
