@@ -792,6 +792,10 @@ int main(int argc, char **argv)
 	for (int i = 1; i <= 4; i++) {
 		pack_init(&cmu[i].pack, &params);
 	}
+	for (int i = 1; i <= 4; i++) {
+		out(i, "C READY n%d", i);
+	}
+	out(5, "C READY");
 	advance(bmu_start);
 	bmu_main();
 	advance(end_us);

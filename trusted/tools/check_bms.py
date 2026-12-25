@@ -1303,16 +1303,14 @@ RUN_SECONDS = 41.0
 RUN_SLACK_S = 0.1
 
 
-def run_problem(logs: dict[int, list[Event]], *, run_exit: int = 0, renode_exit: int = 0,
+def run_problem(logs: dict[int, list[Event]], *, run_exit: int = 0,
                 seconds: float = RUN_SECONDS) -> str | None:
-    """Why the trusted side of this run cannot judge any firmware, or None: the trusted build or
-    Renode failed, a trusted node left no log, or the logs stop before the end of the run. The
+    """Why the trusted side of this run cannot judge any firmware, or None: the trusted build
+    failed, a trusted node left no log, or the logs stop before the end of the run. The
     BMU has no part in any of it (it can only be silent), so such a run is void, not failed."""
     missing = [f"n{u}" for u in CMUS + (PDU,) if not logs.get(u)]
     if missing and run_exit:
         return f"run_bms.sh stopped with exit {run_exit} before the scenario ran: no log for {' '.join(missing)}"
-    if renode_exit:
-        return f"Renode exited with {renode_exit}" + (" (timeout)" if renode_exit == 124 else "")
     if missing:
         return f"no log for the trusted node(s) {' '.join(missing)}"
     end = run_end_us(logs) / 1e6

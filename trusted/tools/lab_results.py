@@ -3,10 +3,11 @@
 
     lab_results.py --dump /tmp/vc/dump --output /workspace/output \
         [--build-log /tmp/vc/bmu.build.log] [--build-failed REASON] \
-        [--trusted-changed FILE] [--renode-exit 0] [--run-exit 0] [--phase-us 0]
+        [--trusted-changed FILE] [--renode-run FILE] [--run-exit 0] [--phase-us 0]
 
-The checks are the 17 lines of trusted/tools/check_bms.py (12 protocol checks and 5 physics
-checks), with the ids, groups and weights of docs/SCENARIO.md section 8. Standard output is
+The checks are `run-completes` (labkit.completion: did the emulated run come to its end?) and the
+17 lines of trusted/tools/check_bms.py (12 protocol checks and 5 physics checks), with the ids,
+groups and weights of docs/SCENARIO.md section 8. Standard output is
 the `<id>: PASS|FAIL|NOT JUDGED <details>` lines of check_bms.py (or the `build: FAIL` line
 when the build failed); labkit's [PASS]/[FAIL]/[NOT JUDGED] and LAB_RESULT lines go to
 stderr. Exits 0 pass, 1 fail, 3 void: the trusted side did not run to its end, its replay
@@ -17,13 +18,14 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import json
 import re
 import sys
 from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, "/opt/labkit")
-from labkit import Results, __version__ as labkit_version  # noqa: E402
+from labkit import Results, __version__ as labkit_version, completion  # noqa: E402
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
@@ -134,12 +136,21 @@ def fault_windows(logs: dict[int, list[Any]]) -> list[tuple[str, float, float, l
     return list(seen.values())
 
 
+def trusted_logs(dump: Path) -> list[completion.TrustedLog]:
+    """How each trusted log ends: a line the node writes by the 10 ms physics tick, whatever the
+    firmware does. The chain and the PDU link reach all five nodes."""
+    end = {"within_s": 0.5, "unit_s": 0.01, "boot": r"C READY"}
+    return [*(completion.TrustedLog(f"CMU n{unit}", dump / f"n{unit}.log", stamp=r"TRUTH tick=(\d+) ", **end)
+              for unit in check_bms.CMUS),
+            completion.TrustedLog("PDU n5", dump / "n5.log", stamp=r"PHYS tick=(\d+) ", **end)]
+
+
 # What the untouched starter of each level passes (docker/Dockerfile, LAB_LEVEL); the image names its
 # level in harness/level. Keep level 2 in step with `baseline:` in scenario.yaml.
 STARTER_BASELINE = {
-    1: ["chain-crc", "auto-address", "measure-rate", "snapshot-sync", "limits-rate", "precharge",
+    1: ["run-completes", "chain-crc", "auto-address", "measure-rate", "snapshot-sync", "limits-rate", "precharge",
         "chain-utilization", "undervoltage", "balancing"],
-    2: ["chain-crc", "undervoltage"],
+    2: ["run-completes", "chain-crc", "undervoltage"],
 }
 
 
@@ -156,12 +167,28 @@ def add_check(results: Results, check_id: str, passed: bool | None, detail: str,
                       **(failure_fields(check_id, detail) if passed is False else {}))
 
 
+def check_table() -> list[dict[str, Any]]:
+    return [{"id": completion.CHECK_ID, "title": completion.TITLE, "group": "robustness"},
+            *({"id": i, "title": title, "group": group, "weight": weight}
+              for i, (group, weight, title, _hint) in CHECKS.items())]
+
+
 def stop_after(results: Results, stage: str, output: Path) -> int:
     """The run ended before the emulation: the checks are recorded as not run."""
-    rows = [{"id": i, "title": title, "group": group, "weight": weight}
-            for i, (group, weight, title, _hint) in CHECKS.items()]
     with contextlib.redirect_stdout(sys.stderr):
-        return results.stop_after(stage, rows, output)
+        return results.stop_after(stage, check_table(), output)
+
+
+def judge_ending(results: Results, renode_run: Path, dump: Path, output: Path) -> int | None:
+    """Did the emulated run come to its end? None: go on. Else the results are written (3 void, 1 the
+    firmware ended it): a check that says "never" passes on a log that stops early."""
+    ending = completion.judge(json.loads(renode_run.read_text()), trusted_logs(dump))
+    verdict = {"": "PASS", "firmware": "FAIL", "platform": "NOT JUDGED"}[ending.cause]
+    print(f"{completion.CHECK_ID}: {verdict} {ending.text}")
+    if ending.cause == "platform":
+        print("INFRASTRUCTURE ERROR: " + ending.text)
+    with contextlib.redirect_stdout(sys.stderr):
+        return ending.stop(results, check_table(), output)
 
 
 def declare_void(results: Results, text: str, t: float, events: list[str] | None = None) -> None:
@@ -194,7 +221,7 @@ def add_logs(results: Results, dump: Path, output: Path) -> None:
     results.log("BMU console (n0, not graded)", dump / "n0.log")
     for unit in range(1, 6):
         results.log(f"node n{unit}", dump / f"n{unit}.log")
-    for name in ("renode.out", "renode.err", "bmu.build.log"):
+    for name in ("renode.out", "renode.json", "bmu.build.log"):
         path = output / name
         if path.is_file():
             results.log(name, path)
@@ -208,7 +235,7 @@ def main() -> int:
     parser.add_argument("--build-log", type=Path, default=None)
     parser.add_argument("--build-failed", default="")
     parser.add_argument("--trusted-changed", type=Path, default=None, help="labkit.sandbox verify's list")
-    parser.add_argument("--renode-exit", type=int, default=0)
+    parser.add_argument("--renode-run", type=Path, default=None, help="renode.json of labkit.resc run")
     parser.add_argument("--run-exit", type=int, default=0, help="exit code of run_bms.sh")
     args = parser.parse_args()
 
@@ -245,17 +272,25 @@ def main() -> int:
             results.log("build log", log_path)
         return stop_after(results, "build", args.output)
 
+    if args.renode_run is not None:
+        add_logs(results, args.dump, args.output)
+        code = judge_ending(results, args.renode_run, args.dump, args.output)
+        if code is not None:
+            return code
     logs: dict[int, list[Any]] = check_bms.load(args.dump)
     for label, start, end, ids, text in fault_windows(logs):
         results.window(label, start, end, checks=ids, detail=text)
     all_checks = (*check_bms.CHECKS, *check_bms.PHYSICS_CHECKS)
     precharge_info = None
-    infra_detail = check_bms.run_problem(logs, run_exit=args.run_exit, renode_exit=args.renode_exit)
+    infra_detail = check_bms.run_problem(logs, run_exit=args.run_exit)
+    if infra_detail is None and args.renode_run is None:
+        infra_detail = "there is no record of how Renode ended"
     if infra_detail is not None:
         declare_void(results, infra_detail, 0.0)
         for check_id, _fn in all_checks:
             print(f"{check_id}: {check_bms.verdict_label(None)} {infra_detail}")
-            add_check(results, check_id, None, "infrastructure error: " + infra_detail)
+        with contextlib.redirect_stdout(sys.stderr):
+            results.not_judged(check_table(), "infrastructure error: " + infra_detail)
     else:
         try:
             state = check_bms.truth_state(logs)
@@ -277,13 +312,14 @@ def main() -> int:
             evidence = check_bms.lines_around(args.dump, detail) if passed is False else []
             add_check(results, check_id, passed, detail, evidence)
 
-    run_fields: dict[str, Any] = {"virtual_seconds": 41.0, "renode_exit": args.renode_exit}
+    run_fields: dict[str, Any] = {"virtual_seconds": 41.0}
     if infra_detail is not None:
         run_fields["infrastructure_error"] = infra_detail
     if precharge_info:
         run_fields.update(precharge_info)
     results.run_info(**run_fields)
-    add_logs(results, args.dump, args.output)
+    if args.renode_run is None:
+        add_logs(results, args.dump, args.output)
     with contextlib.redirect_stdout(sys.stderr):
         return results.write(args.output)
 

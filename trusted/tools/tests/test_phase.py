@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -25,6 +27,15 @@ def load_gen_resc():
     return gen_resc
 
 
+def renode_run(directory: Path, **change) -> str:
+    """The record labkit.resc leaves of a Renode process that came to its end marker."""
+    path = directory / "renode.json"
+    path.write_text(json.dumps({"exit_code": 0, "wall_seconds": 200.0, "cpu_seconds": 390.0, "timed_out": False,
+                                "cpu_budget_seconds": 1200.0, "cpu_exceeded": False, "end_reached": True,
+                                "planned_seconds": 41.0, **change}))
+    return str(path)
+
+
 def script_text(phase_us: int) -> str:
     gen_resc = load_gen_resc()
     out = Path("/tmp/vc-phase-test")
@@ -38,6 +49,13 @@ def test_phase_zero_keeps_the_bms10_script() -> None:
     assert "IsHalted" not in text
     assert text.count('emulation RunFor "') == 1
     assert 'emulation RunFor "00:00:41.000000"' in text
+
+
+def test_the_script_names_its_planned_end() -> None:
+    """The end marker carries a random word, so that no text of the firmware can stand for it."""
+    end = re.compile(r'^echo "LABKIT-END ([0-9a-f]{16}) t=(\d+\.\d+)"\nquit\n\Z', re.M)
+    first, second = end.search(script_text(0)), end.search(script_text(7000))
+    assert (first[2], second[2]) == ("41.000000", "41.007000") and first[1] != second[1]
 
 
 def test_phase_nonzero_halts_and_delays_only_n0() -> None:
@@ -57,8 +75,6 @@ def test_phase_nonzero_halts_and_delays_only_n0() -> None:
 
 
 def test_results_json_records_the_phase_and_labkit_version(tmp_path: Path, monkeypatch) -> None:
-    import json
-
     load_gen_resc()  # puts the host labkit tree on sys.path
     import lab_results
 

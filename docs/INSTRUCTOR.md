@@ -6,7 +6,7 @@ phases, and persona firmwares); numbers marked *twin* are the host twin's for th
 
 ## 1. Where each check gets its evidence
 
-All seventeen checks read the logs of n1..n5 and nothing else. Those files are USART2 of the trusted
+Seventeen checks read the logs of n1..n5 and nothing else; `run-completes` also reads how Renode ended. Those files are USART2 of the trusted
 machines; Renode writes them as root after every process of the participant's build is dead. The
 firmware reaches the trusted machines only through two UARTs, so what it can put into the evidence
 is the frames it sends, and those are the behaviour under judgement. Time stamps, currents,
@@ -14,6 +14,7 @@ voltages, temperatures and contactor states are the trusted side's own.
 
 | Check | Evidence (node, capture) | Written by | Can the firmware write or alter it? |
 |---|---|---|---|
+| `run-completes` | `renode.json`, last `TRUTH`/`PHYS` tick of n1..n5 | root, n1..n5 | no; it can only spoil its own run |
 | `chain-crc` | n1..n5, every `RX` line | receiving node | no: only by sending a bad frame |
 | `auto-address` | n1..n4 `RX`/`TX` of `AUTO_ADDRESS`, `ADDRESSED` | n1..n4 | no |
 | `measure-rate` | n1 `RX UP`, end of run from n5's `PHYS` | n1, n5 | no (was yes: finding 1) |
@@ -30,7 +31,7 @@ voltages, temperatures and contactor states are the trusted side's own.
 | `soc-accuracy` | replayed SoC against n5 `STATUS` | n1..n5 | no; the SoC is the firmware's claim, compared with the truth |
 | `balancing` | n1 `SET_BALANCE`, n1..n4 `BLEED`, replayed cells | n1..n5 | no |
 
-**Count: 0 of 17 rest on something the firmware can write without doing the job.** In bms11 it was
+**Count: 0 of 18 rest on something the firmware can write without doing the job.** In bms11 it was
 3 of 15:
 
 1. `measure-rate` and `limits-rate` ended at the firmware's last frame, so going silent was never late.
@@ -67,6 +68,7 @@ and 38 more after the last change of the stimulus, among them every 100 us from 
 | cell 6 above 2.85 V | aged cell | 3.306 V | large; a flat 60 A limit ends below 2.8 V |
 | no module above 60 degC | pad rating | 54.2 degC (run), 53.3 (twin) | 58 % of the 10 degC derating band |
 | derating within 200 ms of 50 degC | two slots | -10 to 70 ms (twin) | 65 % |
+| Renode below 1200 s of processor time | three times the reference | 399 s (run) | 67 %; slowest persona 386 s |
 | chain busy below 40 % | room for retries of every request | 7.8 % | 80 % |
 | SoC +-5 points in 90 % | see below | 2.7 points | 47 % |
 | SoC +-2 points after the rest | the OCV correction | 0.87 (twin) | 56 % (was 21 % at 1 phase in 200) |
@@ -130,6 +132,6 @@ steps, not by 0.1 A.
 
 Level 2, the whole BMU: 749 changed lines from the starter to the reference (`bms.c` 311, `chain.c`
 158, `proto.c` 280). Two of six novice personas passed it. Level 1 (`LAB_LEVEL=1`): 195 changed lines in
-`proto.c` (SoC, limits, protection); the untouched starter passes 9 of 17 checks (16 of 33 points).
+`proto.c` (SoC, limits, protection); the untouched starter passes 10 of 18 checks (17 of 34 points).
 Its host suite and the twin tell it apart from a finished tree (`trusted/tools/tests/test_levels.py`).
 No persona has tried it.
