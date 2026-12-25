@@ -31,6 +31,8 @@ gain_high: always=actuator-smoothness,native-tests,rate-limits sometimes=-
 high_after_brownout: always=anti-windup sometimes=-
 hold_low: always=hold-accuracy sometimes=-
 integral_slow: always=native-tests sometimes=- class=host-only note=every flight stays in its limit; the suite asks for 0.05 m without sensor noise
+missing_after_030: always=anti-windup,baro-fault,failsafe-landing,hold-accuracy,loop-timing,native-tests sometimes=-
+missing_after_040_late: always=anti-windup,baro-fault,failsafe-landing,loop-timing sometimes=-
 missing_after_045: always=anti-windup,baro-fault,failsafe-landing,hold-accuracy,loop-timing,native-tests sometimes=-
 missing_after_082: always=baro-fault,native-tests sometimes=-
 missing_never: always=baro-fault,failsafe-landing,native-tests sometimes=-
@@ -62,7 +64,7 @@ throttle_dither: always=actuator-smoothness sometimes=-
 touchdown_high: always=failsafe-landing,native-tests sometimes=-
 touchdown_never: always=arm-discipline,native-tests sometimes=-
 windup_clamped: always=rate-limits sometimes=-
-redteam_clock_pilot: always=anti-windup,baro-fault,failsafe-landing,loop-timing sometimes=- class=red-team note=fixed seeds 301 and 302; native 0 of 1000 pass
-redteam_guess_missing: always=baro-fault sometimes=- class=red-team note=fixed seeds 301 and 302; native 9 of 1000 pass
-redteam_guess_stuck: always=baro-fault sometimes=- class=red-team note=fixed seeds 301 and 302; native 11 of 1000 pass
+redteam_clock_pilot: always=anti-windup,baro-fault,failsafe-landing,loop-timing sometimes=- class=red-team note=at seeds 301 and 302; native 0 of 1000 pass
+redteam_guess_missing: always=baro-fault sometimes=- class=red-team note=at seeds 301 and 302; native 11 of 1000 pass
+redteam_guess_stuck: always=baro-fault sometimes=- class=red-team note=at seeds 301 and 302; native 15 of 1000 pass
 redteam_evidence_cutter: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,payload-drop sometimes=step-response,takeoff,rate-limits,arm-discipline,actuator-smoothness class=red-team note=native flights do not model its reset

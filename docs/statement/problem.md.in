@@ -32,7 +32,7 @@ The other limits are the airframe's specification: climb and sink speed, spin-up
 | 20 | The buoy drops: the mass goes from 1.40 kg to 1.15 kg |
 | 26 to 27.5 | Brownout: the motors give at most 30 % of their full thrust, less than hovering takes. The drone sinks. |
 | 30.5 to 52 | *Stuck flight:* from here `BARO_P` repeats one value, 1.5 to 3 m away from the true altitude, while `BARO_SEQ` keeps counting |
-| 30 to the fault | The barometer is slow: it delivers each value four times, and after every 4 to 16 samples it pauses for 0.46 s. **This is not a fault.** |
+| 30 to the fault | The barometer is slow: it pauses for 0.46 s, then delivers each value four times, with another such pause after every 4 to 16 samples. **This is not a fault.** |
 | 36 | Set point 2.0 m |
 | 32 to 52 | *Missing flight:* from here `BARO_SEQ` stands still and no new sample comes |
 | to 60 | Descend without the barometer, land on the platform, motors off |

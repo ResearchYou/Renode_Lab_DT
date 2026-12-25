@@ -1,11 +1,11 @@
 # The mutation set
 
-54 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
+56 small wrong changes. Each patch says what it does (`Why:`), which level's participant could write it
 (`Level:`) and what it applies to (`Base:` the reference, or that level's starter for `short_*`).
 `EXPECTED` holds the verdict of each; its first line says whether it was predicted or measured.
 
     python3 trusted/tools/mutants.py predict [NAME..]     # native: seconds per mutant
-    python3 trusted/tools/mutants.py prepare DEST         # firmware trees and DEST/ROWS.tsv, 116 rows
+    python3 trusted/tools/mutants.py prepare DEST         # firmware trees and DEST/ROWS.tsv, 126 rows
     lab batch --image renode-lab/underdeck:TAG --rows DEST/ROWS.tsv --pack DEST --id ID --out RUNS
     python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED RUNS
 
@@ -47,6 +47,8 @@ is defined. The host suite passes them; the flights must not.
 | | `stuck_after_3_late` | the slow barometer repeats three times up to the fault, so sleeping does not avoid it |
 | at most 0.140 s to FAILSAFE_LAND | `stuck_after_16` | 16 samples are 0.32 s |
 | missing after 0.50 s, 0.46 s is not a fault | `missing_after_045` | the hiccup of 22 samples; the suite's 0.46 s gap |
+| | `missing_after_030` | the same hiccup, 0.16 s shorter than allowed |
+| | `missing_after_040_late` | the silence from 30.00 to 30.46 s, in every flight before any fault; right on the host |
 | at most 0.670 s to FAILSAFE_LAND | `missing_after_082` | the missing fault |
 | 100 us in 10 ms | `ramp_110` | the spin-up |
 | 4000 mm is valid, 4001 is not | `range_4001_used` | the suite's row (a flight cannot tell 1 mm) |
