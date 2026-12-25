@@ -39,6 +39,25 @@ def test_mirror_that_skips_polls_fails_the_mirror_check(bench: host_twin.Bench) 
     assert host_twin.failed(lines) == {"scada-mirror"}
 
 
+# Failed checks of the Renode rows (image aql21, run aql21c) of the two mutants whose verdict hangs on
+# which half millisecond a sleep ends in: a twin whose code takes no time got three of these wrong.
+TIMING_ROWS = {
+    ("bus_silent_after_noise", 0): "hmi-heartbeat level-hysteresis noise-resync",
+    ("bus_silent_after_noise", 211): "alarm-word hmi-heartbeat interlock-invalid noise-resync",
+    ("arm_crc_request_wrong", 0): "alarm-word busy-retry crc-valid hmi-heartbeat offline-detected poll-coverage "
+                                  "poll-period scada-mirror",
+    ("arm_crc_request_wrong", 211): "alarm-word busy-retry chlorine-band crc-valid offline-detected poll-coverage "
+                                    "poll-period scada-mirror",
+}
+
+
+@pytest.mark.parametrize("mutant,phase", TIMING_ROWS)
+def test_a_timing_sensitive_mutant_fails_what_it_failed_in_renode(bench: host_twin.Bench, mutant: str, phase: int) -> None:
+    patch = host_twin.MUTATIONS / f"{mutant}.patch"
+    lines = bench.verdict(bench.plc(host_twin.ROOT / "reference/firmware", [patch]), phase)
+    assert host_twin.failed(lines) == set(TIMING_ROWS[mutant, phase].split()), "\n".join(lines)
+
+
 def test_arm_only_code_is_compiled_unless_asked_as_host(bench: host_twin.Bench, tmp_path: Path) -> None:
     patch = tmp_path / "arm.patch"
     patch.write_text("--- a/src/control.c\n+++ b/src/control.c\n@@ -153,3 +153,7 @@\n {\n     return storm_latched;\n }\n"
