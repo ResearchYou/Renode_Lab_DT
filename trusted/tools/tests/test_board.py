@@ -42,6 +42,12 @@ def test_the_red_team_trees_answer_differently(name: str, level: int, tmp_path: 
     assert "rc=1" in text and "answers differently than on the host" in text
 
 
+@pytest.mark.xfail(strict=True, reason="open hole: the replay breaks only three crosslink telegrams (docs/TARGET_SUITE.md)")
+def test_a_call_counter_is_seen(tmp_path: Path) -> None:
+    subprocess.run(["bash", ROOT / "redteam/build.sh", tmp_path / "trees", "board_sniffer_count"], check=True)
+    assert "answers differently" in native(tmp_path / "trees/board_sniffer_count", 2, tmp_path)
+
+
 def test_a_module_that_knows_the_plan_differs_only_in_the_shifted_runs(tmp_path: Path) -> None:
     tree = tmp_path / "tree"
     shutil.copytree(ROOT / "reference/firmware", tree)

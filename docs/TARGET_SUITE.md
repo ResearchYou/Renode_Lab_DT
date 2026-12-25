@@ -52,7 +52,16 @@ and the access log).
 
 ## What stays open
 
-- A module can still read the kernel's RAM at an address written into the code, count its calls in a static
-  variable or recognise the suite's fixed inputs. No tree tries that yet.
-- An injector on the crosslink, as n3 is on the cell network, would show an ignored CRC there in the run
-  itself. It costs a sixth node in segment N.
+**Three trees pass `native-suite` on image ps17** (`ps17-sniff1` and `-sniff2`, the real unit board, all 75,831 answers as on the
+host). Each ignores CRC and sequence of the crosslink where it believes itself in a run:
+
+- `board_sniffer_kernel` compares `now_ms` with the kernel's tick counter, read at its address (0x20000368).
+- `board_sniffer_address` looks where its struct lies: the scan's variable at 0x20000420, the replayed structs on the
+  worker's stack above 0x20007000.
+- `board_sniffer_count` counts its calls: the replay breaks the crosslink telegrams 2, 7936 and 15870 only.
+
+A module can also recognise the suite's fixed inputs. No tree tries that.
+
+Each could be answered by one more disguise of the board. What ends the race is to judge the rule where the
+firmware runs: a trusted node on the crosslink of a graded segment, as n3 is on the cell network, that breaks CRC and
+sequence of some XSTATE telegrams at drawn times. That is a change of the image.
