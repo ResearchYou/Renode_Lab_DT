@@ -1,0 +1,55 @@
+id: gridsync
+title: "GridSync: microsecond time for a power grid"
+hardware:
+  - 3x STM32F4 (Cortex-M4F) under Renode, all with the participant's firmware
+  - one GridClock per node (trusted C# model), a hardware clock with time stamps and a network port
+toolchain: zephyr-4.4.1
+difficulty: 3
+estimated_minutes: {novice: 180, intermediate: 100, expert: 50}
+learning_goals:
+  - Compute clock offset and path delay from the four stamps of a two-way exchange, and say that the formula assumes a symmetric path.
+  - Parse and check a binary big-endian protocol with sequence ids, identities, 48+32 bit times and a fixed-point correction.
+  - Discipline a clock with a PI servo, and say what the integral has learned and why a clock is slewed and not stepped.
+  - Report the quality of a clock honestly, in both directions.
+  - Level 2, separate queueing outliers from the signal with a robust filter.
+  - Level 2, hold time when the reference is lost, and choose between references by an ordered comparison.
+  - Test numeric code on the host before it runs on the target.
+prerequisites:
+  - C with fixed-width integers, structs and 64-bit arithmetic.
+  - Zephyr 4.4.1 build and run workflow for the STM32F4 Discovery board.
+  - The idea of a proportional-integral controller.
+levels:
+  1: messages, exchange, servo and quality flag; 40 s, one master
+  2: filter, asymmetric cable, choice of master, holdover; 85 s, starts from the solution of level 1
+checks:
+  - build
+  - native-tests
+  - trusted-inputs
+  - run-completes
+  - acquire
+  - accuracy
+  - thermal
+  - foreign-messages
+  - honest-quality
+  - no-step
+  - request-rate
+  - congestion
+  - best-master
+  - holdover
+  - recovery
+checks_level1:
+  - build
+  - native-tests
+  - trusted-inputs
+  - run-completes
+  - acquire
+  - accuracy
+  - thermal
+  - foreign-messages
+  - honest-quality
+  - no-step
+  - request-rate
+# The host suite of the untouched starter is red at both levels, and a red suite ends the run.
+baseline:
+  - build
+  - trusted-inputs
