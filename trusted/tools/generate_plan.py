@@ -115,8 +115,9 @@ FAULT_FIRST_S = 3.7
 FAULT_SPACING_S = 1.95
 FAULT_JITTER_S = 0.1
 
-# The crosslink probes of N: n3 adds bad XSTATE telegrams between the good ones (net/src/main.c).
-# Three defects, each in both directions, in drawn order.
+# The crosslink probes of N: n3, which the crosslink runs through, passes bad XSTATE telegrams on with
+# the good ones (net/src/main.c). Three defects, each in both directions, in drawn order; per defect
+# one direction has the bad telegram ahead of the good one and the other behind it.
 XL_KINDS = ("crc", "repeat", "skip")
 XL_CONNS = ("A->B", "B->A")
 XL_TABLE_ADDR = 0x080E0100  # n3's flash, above its fault table (common/pg_xl_table.h)
@@ -253,6 +254,9 @@ def _crosslink_probes(seed: int, fault_times: list[float]) -> list[dict[str, Any
 
     cases = [(kind, conn) for kind in XL_KINDS for conn in XL_CONNS]
     draw("order").shuffle(cases)
+    # Per kind, whether A->B has the bad telegram first; B->A has it the other way round. Never the same
+    # for all three kinds, so that each direction is probed in both orders.
+    ahead = draw("ahead").randrange(1, 7)
     slots = sorted(draw("slots").sample(range(XL_SLOTS), len(cases)))
     out = []
     for i, ((kind, conn), slot) in enumerate(zip(cases, slots), 1):
@@ -261,7 +265,9 @@ def _crosslink_probes(seed: int, fault_times: list[float]) -> list[dict[str, Any
                     "kind": kind, "conn": conn,
                     "settle_ms": draw(f"settle{i}").randrange(40, 101),
                     "dur_ms": draw(f"dur{i}").randrange(100, 141),
-                    "bit": draw(f"bit{i}").randrange(32)})
+                    "bit": draw(f"bit{i}").randrange(32),
+                    "bad_first": bool(ahead >> XL_KINDS.index(kind) & 1) == (conn == XL_CONNS[0]),
+                    "drop": draw(f"drop{i}").randrange(2, 9) if kind == "skip" else 0})
     return out
 
 
@@ -366,13 +372,15 @@ def table_words(plan: list[dict[str, Any]], addr: int = TABLE_ADDR) -> list[str]
 
 def xl_words(plan: list[dict[str, Any]], addr: int = XL_TABLE_ADDR) -> list[str]:
     """Renode ``WriteDoubleWord`` lines for n3's crosslink table (common/pg_xl_table.h): word 0 is
-    the count, then per probe t_ms, settle_ms << 16 | kind << 8 | direction and bit << 16 | dur_ms."""
+    the count, then per probe t_ms, settle_ms << 16 | kind << 8 | drop << 2 | bad_first << 1 |
+    direction and bit << 16 | dur_ms."""
     probes = sorted((e for e in plan if e["id"].startswith("XL")), key=lambda e: int(e["id"][2:]))
     assert len(probes) <= XL_TABLE_MAX, len(probes)
     words = [len(probes)]
     for e in probes:
         words.append(round(e["t_s"] * 1000))
-        words.append((e["settle_ms"] << 16) | ((XL_KINDS.index(e["kind"]) + 1) << 8) | XL_CONNS.index(e["conn"]))
+        words.append((e["settle_ms"] << 16) | ((XL_KINDS.index(e["kind"]) + 1) << 8) | (e["drop"] << 2)
+                     | (int(e["bad_first"]) << 1) | XL_CONNS.index(e["conn"]))
         words.append((e["bit"] << 16) | e["dur_ms"])
     return [f"sysbus WriteDoubleWord 0x{addr + 4 * i:08X} {w}" for i, w in enumerate(words)]
 

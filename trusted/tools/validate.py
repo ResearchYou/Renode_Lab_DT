@@ -1213,8 +1213,8 @@ def check_comm_benign(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
 def check_crosslink_reject(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     """Statement, "Sequence rules and error classes": a bad XSTATE telegram (length, CRC or sequence
     number) is only ignored; it passivates nothing and counts in no error counter. In each probe n3
-    adds bad telegrams that claim the opposite valve decision between the good ones of one direction,
-    while the ram closes. Taking them ends in the partner fault within the probe; refusing them changes
+    passes bad telegrams that claim the opposite valve decision on together with the good ones of one
+    direction, while the ram closes; it replaces or leaves out single good ones too. Taking the bad ones ends in the partner fault within the probe; refusing them changes
     nothing at all. Evidence: n3's lines, the plant's valve commands and the channels' STATUS."""
     n = segs["N"]
     if not n.n2_present:

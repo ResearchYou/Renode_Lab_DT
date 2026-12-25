@@ -39,3 +39,61 @@ def test_target_only_defect_is_seen_by_the_unit_board_and_the_run(tmp_path: Path
     (run,) = hostsim.simulate(fw, [3], 2, tmp_path / "out")
     assert "two-hand" in run["failed"]
     assert "native-suite" in run["failed"] and "on the board" in run["details"]["native-suite"]
+
+
+@pytest.mark.parametrize("halted, other", [("n1", "A"), ("n0", "B")])
+def test_a_halted_channel_is_silent_behind_the_forwarder(tmp_path: Path, halted: str, other: str) -> None:
+    """In segment N the crosslink runs through n3. A channel that halts in a closing stroke must still be
+    missed: the other one's valve goes off within the statement's 45 ms, so n3 sends nothing for it."""
+    bld, dump = tmp_path / "build", tmp_path / "dump"
+    bld.mkdir()
+    dump.mkdir()
+    hostsim.build_trusted(bld)
+    hostsim.suite.stage(ROOT / "reference/firmware", tmp_path / "stage")
+    hostsim.build_channel(tmp_path / "stage", bld)
+    elf = bld / "plant.so"
+    gen = hostsim.sh([sys.executable, hostsim.TOOLS / "gen_resc_net.py", "--plant", elf, "--fake", elf, "--net", elf,
+                      "--hmi", elf, "--seed", 3, "--out-dir", dump])
+    assert gen.returncode == 0, gen.stderr
+    halt_us = 1_200_000  # inside the first closing stroke, which begins at 0.84 s
+    cfg = dump / "hostsim.cfg"
+    cfg.write_text(hostsim.config_from_resc((dump / "net.resc").read_text(), bld, dump) + f"halt {halted} {halt_us}\n")
+    assert hostsim.sh([bld / "hostsim", cfg], timeout=60).returncode == 0
+    valve = [(int(t), ch, down) for t, ch, down in
+             re.findall(r"^EVT (\d+) valve_cmd ch=([AB]) down=([01])", (dump / "n2.log").read_text(), re.M)]
+    before = [down for t, ch, down in valve if ch == other and t <= halt_us]
+    assert before[-1] == "1", "the ram was not closing at the halt"
+    off = next(t for t, ch, down in valve if ch == other and down == "0" and t > halt_us)
+    assert off - halt_us <= 45_000, off - halt_us
+
+
+def test_a_channel_that_trusts_neither_of_two_telegrams_is_caught(tmp_path: Path) -> None:
+    """Two telegrams at once are the one thing that marks a probe by its time. A channel that keeps what it
+    knew before them takes no bad one of a pair; the lone bad telegram at the start of a "crc" probe, in the
+    place of a good one, is what it takes and then keeps."""
+    fw = tmp_path / "fw"
+    shutil.copytree(ROOT / "reference/firmware", fw)
+    src = fw / "src/crossmon.c"
+    text = src.read_text()
+    old = "    if (!pg_xstate_check(pdu, len, cm->rx_conn, &xs)) {"
+    assert old in text
+    src.write_text(text.replace(old, """#if defined(__arm__)
+    static struct pg_crossmon before;
+    static uint32_t last_rx_ms;
+
+    if (cm->seen_valid && (uint32_t)(now_ms - last_rx_ms) < 2u) {
+        *cm = before;
+        cm->last_valid_ms = now_ms;
+        return false;
+    }
+    last_rx_ms = now_ms;
+    before = *cm;
+    (void)pg_xstate_check(pdu, len, cm->rx_conn, &xs);
+    cm->synced = false;
+    if (false) {
+#else
+    if (!pg_xstate_check(pdu, len, cm->rx_conn, &xs)) {
+#endif""", 1))
+    (run,) = hostsim.simulate(fw, [3], 2, tmp_path / "out")
+    assert "crosslink-reject" in run["failed"]
+    assert "crc" in run["details"]["crosslink-reject"]

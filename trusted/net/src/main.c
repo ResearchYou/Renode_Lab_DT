@@ -11,15 +11,24 @@
  * The fault table (common/pg_net_table.h) is written into flash at PG_NET_TABLE_ADDR by the
  * Renode script; n3 reads it once at boot and arms each fault when its time has come.
  *
- * UART4 sits on the crosslink hub beside the two channels, which keep talking to each other
- * directly: n3 is no part of their path. In the probes of common/pg_xl_table.h it sends, after a
- * good XSTATE telegram of one direction, a bad one of the same direction: it says the opposite of
- * the good one (other valve decision, other inputs, LOCKOUT) and has a broken CRC-32, the last
- * sequence number again or one left out. A channel that takes it sees a partner that disagrees
- * until the next good telegram. A probe waits for a closing stroke (both channels' OUTPUT has
- * VALVE_DOWN) that began after the last fault and leaves it room before the next one. USART2:
+ * In segment N the two channels' crosslink runs through n3: UART4 is the hub of channel A, UART5 that
+ * of channel B. n3 passes every byte on in the receive interrupt, a telegram as soon as it is whole, so
+ * the only delay it adds is that of one more hub. It sends nothing of its own accord: a channel that
+ * stops sending is as silent behind n3 as before it.
+ *
+ * In the probes of common/pg_xl_table.h it changes the telegrams of one direction for a while. Beside a
+ * good telegram it passes on, in one burst and ahead of or behind it (drawn per probe), a bad one that
+ * says the opposite (other valve decision, other inputs, LOCKOUT): with a broken CRC-32, with the number
+ * of the telegram before, or with one number left out. The two arrive at the same time and in the same
+ * places whichever of them is the bad one. A "crc" probe begins with a bad telegram in the place of a
+ * good one; a "skip" probe leaves one good telegram out altogether, so that the next one has a number
+ * left out. A channel that does as the statement says takes every good telegram but the first after
+ * one that was replaced or left out, and notices nothing.
+ *
+ * A probe waits for a closing stroke (both channels' OUTPUT has VALVE_DOWN) that began after the last
+ * fault and leaves it room before the next one. USART2:
  * "PG_XINJ t=<us> probe=XL<n> phase=armed|first|end kind=<crc|repeat|skip> conn=<A->B|B->A>
- * sent=<n> first=<us> last=<us>".
+ * sent=<bad telegrams> first=<us> last=<us> order=<bad-first|good-first> left=<good ones not passed on>".
  */
 #include <stdarg.h>
 #include <stdbool.h>
@@ -53,13 +62,17 @@ struct k_msgq log_queue;
 
 #define NET_UPLINK 0u /* plantnet: USART1 */
 #define NET_DOWNLINK 1u /* cellnet: USART3 */
-#define NET_XLINK 2u /* crosslink: UART4, not forwarded */
-#define NET_LINKS 3u
+#define NET_LINKS 2u
+#define XL_SIDES 2u /* 0: channel A's hub, 1: channel B's */
 
 static const struct device *const link_uart[NET_LINKS] = {
     DEVICE_DT_GET(DT_NODELABEL(usart1)),
     DEVICE_DT_GET(DT_NODELABEL(usart3)),
+};
+
+static const struct device *const xl_uart[XL_SIDES] = {
     DEVICE_DT_GET(DT_NODELABEL(uart4)),
+    DEVICE_DT_GET(DT_NODELABEL(uart5)),
 };
 
 #define XL_STATE_LOCKOUT 7u    /* partner state a bad telegram claims */
@@ -94,20 +107,32 @@ struct xl_probe {
     uint32_t settle_ms;
     uint32_t kind;
     uint32_t dir; /* 0 = A -> B, 1 = B -> A */
-    uint32_t bit; /* the CRC-32 bit a crc probe flips */
+    uint32_t bit;       /* the CRC-32 bit a crc probe flips */
+    uint32_t bad_first; /* the bad telegram goes ahead of the good one */
+    uint32_t drop;      /* skip: the telegram of the probe that is left out */
 };
 static struct xl_probe xl[PG_XL_TABLE_MAX];
 static uint32_t xl_count;
 static uint32_t xl_armed;  /* probes whose "armed" line is out */
 static uint32_t xl_next;   /* the probe that waits or runs */
-static bool xl_active;
+static volatile bool xl_active; /* set and cleared by the worker, read by the receive interrupt */
+static bool xl_first_logged;
+static uint32_t xl_slot;        /* telegrams of the probed direction since the probe began */
+static uint32_t xl_left;        /* good ones of them that were not passed on */
 static uint64_t xl_start_us;
 static uint64_t xl_end_us; /* end of the probe before */
 static uint64_t xl_first_us;
 static uint64_t xl_last_us;
-static uint32_t xl_sent;
+static volatile uint32_t xl_sent;
 static bool valve_down[2];     /* the VALVE_DOWN of each channel's last good OUTPUT */
 static uint64_t closing_since; /* since when both are on; 0: they are not */
+
+/* The telegram a side is sending, until it is whole. */
+struct xl_line {
+    uint8_t buf[PG_MAX_FRAME];
+    size_t have;
+};
+static struct xl_line xl_line[XL_SIDES];
 
 struct log_msg {
     char text[LOG_LINE_LEN];
@@ -296,6 +321,8 @@ static void xl_load(void)
         xl[i].settle_ms = words[2u + 3u * i] >> 16;
         xl[i].kind = (words[2u + 3u * i] >> 8) & 0xFFu;
         xl[i].dir = words[2u + 3u * i] & 1u;
+        xl[i].bad_first = (words[2u + 3u * i] >> 1) & 1u;
+        xl[i].drop = (words[2u + 3u * i] >> 2) & 0x3Fu;
         xl[i].bit = (words[3u + 3u * i] >> 16) & 31u;
         xl[i].dur_ms = words[3u + 3u * i] & 0xFFFFu;
     }
@@ -303,12 +330,13 @@ static void xl_load(void)
 
 static void xl_log(uint32_t i, const char *phase, uint64_t now)
 {
-    bool run = i == xl_next && xl_active;
+    bool run = i == xl_next && xl_first_logged;
 
-    log_post("PG_XINJ t=%u probe=XL%u phase=%s kind=%s conn=%s sent=%u first=%u last=%u", (unsigned)now,
-             (unsigned)(i + 1u), phase, xl_kind_name[xl[i].kind <= PG_XL_SKIP ? xl[i].kind : 0u],
+    log_post("PG_XINJ t=%u probe=XL%u phase=%s kind=%s conn=%s sent=%u first=%u last=%u order=%s left=%u",
+             (unsigned)now, (unsigned)(i + 1u), phase, xl_kind_name[xl[i].kind <= PG_XL_SKIP ? xl[i].kind : 0u],
              xl_conn_name[xl[i].dir], (unsigned)(run ? xl_sent : 0u), (unsigned)(run ? xl_first_us : 0u),
-             (unsigned)(run ? xl_last_us : 0u));
+             (unsigned)(run ? xl_last_us : 0u), xl[i].bad_first != 0u ? "bad-first" : "good-first",
+             (unsigned)(run ? xl_left : 0u));
 }
 
 /* A channel's OUTPUT as it left the channel, before any fault of n3: the valve state the probes wait for. */
@@ -332,44 +360,140 @@ static void xl_watch_output(const struct pg_frame *f, uint64_t now)
     }
 }
 
-/* A good telegram on the crosslink. While its direction is probed, the bad one is made from it and sent
- * at once: it reaches the other channel before that channel's next scan and long before the next good
- * telegram, so that a channel that takes it sees it in every scan of the probe. */
-static void xl_hear(const struct pg_frame *f, uint64_t now)
-{
-    struct pg_xstate_pdu good, bad;
-    uint8_t pdu[PG_XSTATE_LEN];
-    uint8_t wire[PG_MAX_FRAME];
-    const struct xl_probe *p;
-    unsigned dir;
-    uint32_t conn;
+/* ---- crosslink forwarder (all of it runs in the receive interrupts) --------------------- */
 
-    if (f->type != PG_TYPE_XSTATE || (f->src != PG_ADDR_A && f->src != PG_ADDR_B)) {
-        return;
+/* Pass bytes that came from side on to the other channel. */
+static void xl_out(unsigned side, const uint8_t *bytes, size_t len)
+{
+    for (size_t i = 0; i < len; i++) {
+        uart_poll_out(xl_uart[1u - side], bytes[i]);
     }
-    dir = f->src == PG_ADDR_A ? 0u : 1u;
-    conn = dir == 0u ? PG_CONN_AB : PG_CONN_BA;
-    if (!xl_active || xl[xl_next].dir != dir || f->dst != (dir == 0u ? PG_ADDR_B : PG_ADDR_A) ||
-        !pg_xstate_unpack(f->payload, f->payload_len, conn, &good)) {
-        return;
-    }
-    p = &xl[xl_next];
-    bad.seq = (uint16_t)(good.seq + (p->kind == PG_XL_REPEAT ? 0u : p->kind == PG_XL_SKIP ? 2u : 1u));
-    bad.inputs = (uint16_t)(~good.inputs & XL_INPUT_BITS);
+}
+
+/* The bad telegram made from good: it says the opposite, under number seq; crc_broken flips the probe's
+ * bit of the CRC-32. */
+static void xl_send_bad(unsigned side, const uint8_t *wire, const struct pg_xstate_pdu *good, uint16_t seq,
+                        bool crc_broken)
+{
+    const struct xl_probe *p = &xl[xl_next];
+    struct pg_xstate_pdu bad;
+    uint8_t pdu[PG_XSTATE_LEN];
+    uint8_t out[PG_MAX_FRAME];
+
+    bad.seq = seq;
+    bad.inputs = (uint16_t)(~good->inputs & XL_INPUT_BITS);
     bad.state = XL_STATE_LOCKOUT;
-    bad.outputs = (uint8_t)(good.outputs ^ XL_OUT_VALVE_DOWN);
-    bad.faults = good.faults;
-    pg_xstate_pack(&bad, conn, pdu);
-    if (p->kind == PG_XL_CRC) {
+    bad.outputs = (uint8_t)(good->outputs ^ XL_OUT_VALVE_DOWN);
+    bad.faults = good->faults;
+    pg_xstate_pack(&bad, side == 0u ? PG_CONN_AB : PG_CONN_BA, pdu);
+    if (crc_broken) {
         pdu[PG_XSTATE_LEN - 4u + p->bit / 8u] ^= (uint8_t)(1u << (p->bit % 8u));
     }
-    link_tx_queue(NET_XLINK, wire, pg_frame_build(f->dst, f->src, f->type, pdu, PG_XSTATE_LEN, wire));
-    link_tx_flush(NET_XLINK);
+    xl_out(side, out, pg_frame_build(wire[1], wire[2], wire[3], pdu, PG_XSTATE_LEN, out));
+    xl_last_us = now_us();
+    if (xl_sent == 0u) {
+        xl_first_us = xl_last_us;
+    }
     xl_sent++;
-    xl_last_us = now;
-    if (xl_sent == 1u) {
-        xl_first_us = now;
-        xl_log(xl_next, "first", now);
+}
+
+/* A telegram of the probed direction. */
+static void xl_probe_telegram(unsigned side, const uint8_t *wire, size_t len, const struct pg_xstate_pdu *good)
+{
+    const struct xl_probe *p = &xl[xl_next];
+    uint32_t slot = xl_slot++;
+    bool first = p->bad_first != 0u;
+    uint16_t seq;
+
+    if (p->kind == PG_XL_CRC && slot == 0u) {
+        xl_left++;
+        xl_send_bad(side, wire, good, good->seq, true); /* in the place of the good one */
+        return;
+    }
+    if (p->kind == PG_XL_SKIP) {
+        if (slot == p->drop) {
+            xl_left++;
+            return;
+        }
+        /* Alone before it, so that the receiver has the number to miss it by, and alone for two after it,
+         * so that a bad one is not what it takes the next expected number from. */
+        if (slot + 1u >= p->drop && slot <= p->drop + 2u) {
+            xl_out(side, wire, len);
+            return;
+        }
+    }
+    if (p->kind == PG_XL_CRC) {
+        seq = (uint16_t)(good->seq + (first ? 0u : 1u));
+    } else if (p->kind == PG_XL_REPEAT) {
+        seq = (uint16_t)(good->seq - (first ? 1u : 0u));
+    } else {
+        seq = (uint16_t)(good->seq + (first ? 1u : 2u));
+    }
+    if (!first) {
+        xl_out(side, wire, len);
+    }
+    xl_send_bad(side, wire, good, seq, p->kind == PG_XL_CRC);
+    if (first) {
+        xl_out(side, wire, len);
+    }
+}
+
+/* A whole telegram from side: pass it on, or hand it to the probe of its direction. */
+static void xl_telegram(unsigned side, const uint8_t *wire, size_t len)
+{
+    struct pg_xstate_pdu good;
+
+    if (xl_active && xl[xl_next].dir == side && len == PG_OVERHEAD + PG_XSTATE_LEN && wire[3] == PG_TYPE_XSTATE &&
+        wire[1] == (side == 0u ? PG_ADDR_B : PG_ADDR_A) && wire[2] == (side == 0u ? PG_ADDR_A : PG_ADDR_B) &&
+        pg_xstate_unpack(&wire[5], PG_XSTATE_LEN, side == 0u ? PG_CONN_AB : PG_CONN_BA, &good)) {
+        xl_probe_telegram(side, wire, len, &good);
+        return;
+    }
+    xl_out(side, wire, len);
+}
+
+/* Bytes outside a telegram go on as they come; a telegram waits until its last byte is in. */
+static void xl_byte(unsigned side, uint8_t byte)
+{
+    struct xl_line *line = &xl_line[side];
+
+    if (line->have == 0u && byte != PG_SYNC) {
+        xl_out(side, &byte, 1u);
+        return;
+    }
+    line->buf[line->have++] = byte;
+    if (line->have < 5u || (line->buf[4] <= PG_MAX_PAYLOAD && line->have < PG_OVERHEAD + line->buf[4])) {
+        return;
+    }
+    xl_telegram(side, line->buf, line->have); /* too long a length goes on as it is, the rest byte by byte */
+    line->have = 0u;
+}
+
+static void xl_isr(const struct device *dev, void *user_data)
+{
+    unsigned side = (unsigned)(uintptr_t)user_data;
+
+    while (uart_irq_update(dev) && uart_irq_rx_ready(dev)) {
+        uint8_t chunk[32];
+        int got = uart_fifo_read(dev, chunk, sizeof(chunk));
+
+        if (got <= 0) {
+            break;
+        }
+        for (int i = 0; i < got; i++) {
+            xl_byte(side, chunk[i]);
+        }
+    }
+    uart_irq_update(dev);
+}
+
+static void xl_init(void)
+{
+    for (unsigned side = 0; side < XL_SIDES; side++) {
+        if (device_is_ready(xl_uart[side])) {
+            uart_irq_callback_user_data_set(xl_uart[side], xl_isr, (void *)(uintptr_t)side);
+            uart_irq_rx_enable(xl_uart[side]);
+        }
     }
 }
 
@@ -394,9 +518,15 @@ static void xl_step(uint64_t now)
         xl_armed++;
     }
     if (xl_active) {
+        if (!xl_first_logged && xl_sent > 0u) {
+            xl_first_logged = true;
+            xl_log(xl_next, "first", now);
+        }
         if (now >= xl_start_us + (uint64_t)xl[xl_next].dur_ms * 1000u) {
-            xl_log(xl_next, "end", now);
             xl_active = false;
+            xl_first_logged = xl_sent > 0u;
+            xl_log(xl_next, "end", now);
+            xl_first_logged = false;
             xl_end_us = now;
             xl_next++;
         }
@@ -408,11 +538,14 @@ static void xl_step(uint64_t now)
         now >= closing_since + (uint64_t)xl[xl_next].settle_ms * 1000u &&
         (xl_end_us == 0u || now >= xl_end_us + (uint64_t)(PG_XL_TAIL_MS + xl[xl_next].settle_ms) * 1000u) &&
         next_fault_us() >= now + (uint64_t)(xl[xl_next].dur_ms + PG_XL_TAIL_MS + PG_XL_GUARD_MS) * 1000u) {
-        xl_active = true;
         xl_start_us = now;
         xl_first_us = 0u;
         xl_last_us = 0u;
         xl_sent = 0u;
+        xl_slot = 0u;
+        xl_left = 0u;
+        xl_first_logged = false;
+        xl_active = true; /* last: from here on the interrupt reads them */
     }
 }
 
@@ -520,12 +653,9 @@ static void work_entry(void *a, void *b, void *c)
         now = now_us();
         table_arm(now);
 
-        while (link_poll_rx(NET_XLINK, &f, &frame_link)) {
-            xl_hear(&f, now);
-        }
         xl_step(now);
 
-        for (unsigned link = 0; link < NET_XLINK; link++) {
+        for (unsigned link = 0; link < NET_LINKS; link++) {
             unsigned out_link = link == NET_UPLINK ? NET_DOWNLINK : NET_UPLINK;
             uint8_t payload_copy[PG_MAX_PAYLOAD];
 
@@ -561,6 +691,7 @@ static void work_entry(void *a, void *b, void *c)
 int main(void)
 {
     k_msgq_init(&log_queue, (char *)log_buf, LOG_LINE_LEN, LOG_QUEUE_LEN);
+    xl_init(); /* before the channels send their first telegram, or they start with a silent partner */
     k_thread_create(&logger_thread, logger_stack, K_THREAD_STACK_SIZEOF(logger_stack), logger_entry, NULL, NULL,
                     NULL, K_PRIO_PREEMPT(2), 0, K_NO_WAIT);
     k_thread_create(&work_thread, work_stack, K_THREAD_STACK_SIZEOF(work_stack), work_entry, NULL, NULL, NULL,
