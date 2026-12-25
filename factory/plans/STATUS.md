@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 05:20
+Last update: 2026-12-25 07:20
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -600,6 +600,30 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   owner decides (asked in the 06:30 status).
   (Clock note: the orchestrator's messages to lanes between 05:20 and 06:40 carry times up to
   15 minutes ahead of the relay clock; the notes above were written between 05:19 and 06:25.)
+**07:20. Check-in 07:14.**
+
+- No DeepSeek worker was running; nothing to collect. **The FEP engine is still down** (502 at
+  07:14, three hours after its restart; the local tunnel is up; yesterday it was back at 05:57).
+  The background probe `~/lab-scratch/orch/fep-wait.sh` gives up at about 07:20; probe by hand at
+  each check-in.
+- Metered provider: balance 2.11 USD at 07:15 (unchanged since yesterday). One worker
+  dispatched there, not two, so the balance stays above the 1.2 USD stop line (yesterday two
+  workers cost 0.81 USD in 105 minutes): **w17 cs02**, CarpatSat build step 2, model
+  `deepseek/deepseek-flash`, brief `briefs/w17-cs02.txt`, worktree `~/lab-wt/carpatsat-scn`
+  (`carpatsat/scenario`), task uuid ab2a5383-5ca5-4f0c-931f-fb7b6c2af566, limit 150 minutes
+  (about 09:50), goal checks a to g of the brief. `w17-eth01.txt` waits for the FEP engine.
+- Opus lanes: fifteen running (table above), stops 07:30 (T2), 07:45 (G1), 08:00 (O6), 08:15
+  (O1, O2, O3, O4, O5, O7, O8, O9, B1, B2), 09:00 (O10). Cluster at 07:14: 16 of 16 CPU, 16
+  pods, all running, from nine scenarios; roots 32 % / 23 % / 26 %, relay agents 3.1 GB of
+  processes + 3.9 GB of `/tmp`.
+- The Claude usage window that opened at 04:30 should close at about 09:30: lanes stop before
+  it. After 09:30 only DeepSeek workers and the cluster's own queue go on.
+- Next, in order: T2's report (gate by digest, sources at the owners' tags) and the gate table;
+  the 08:15 reports; pack runners for what the owners leave ready (DeepSeek if the engine is
+  back, otherwise detached `lab batch` scripts under `~/lab-runs/` started by the orchestrator);
+  persona rounds on the first scenario whose gate shows only (g) open (YubiKey and VanGate are
+  nearest) once a model engine answers.
+
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
