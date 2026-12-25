@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 19:59
+Last update: 2026-12-25 20:03
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,26 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **20:03: owner: "while on backup, the 2 subagents at a time rule still applies".** Three of the
+  five Sonnet workers below were cancelled at 20:02, five minutes after their start:
+  **running: w25 aq02 and w26 ps18 only.** Next in line, one per freed slot: `w27-sp01`,
+  `w18-cs03`, `w20-eth02`. What the three left:
+  - cs03: `carpatsat/scenario` d969b98 pushed (A1, body rate; **not reviewed**); cluster run
+    `cs03-probe` finished (exit 0, 187 s, `~/lab-runs/cs03/probe`; not read against A0's
+    expectations); its uncommitted A2 work is kept in `~/lab-reports/20261225/cs03-cancelled/`
+    (patch, test file, README) and the worktree is clean. The next cs03 dispatch gets one more
+    line: start from d969b98, read that folder first.
+  - eth02: `dev/eth-spike` 194e9cb pushed (experiment A written, no run made); nothing else.
+  - sp01: nothing committed; its pair batch was stopped with it (one pod, ended); the rows
+    file is in `~/lab-reports/20261225/sp01-pair/`.
+- **20:03: the credentials copies on cloud_s1 are deleted (owner: "delete the credentials file i
+  guess").** 76 files `.git-credentials` (73 bytes each, mode 644) in old build contexts under
+  `/srv/lab/contexts/`; never opened. Before 76, after 0; the 338 context directories
+  themselves are untouched. The list of the 76 directories is in
+  `/srv/lab/notes/creds-removed-20261225.txt` on cloud_s1 (`/srv/lab/notes` is new, made for
+  this). No worktree under `~/lab-audit` or `~/lab-wt/*-scn` tracks the file. Still open with
+  the owner: the credential itself was in git history and in images built from those
+  contexts, so only rotating it ends the matter.
 - **19:59: owner decision: when FEP is down, the fallback is Claude Sonnet 5.6 workers, not the
   metered DeepSeek account** ("instead of using metered backups, we can use sonnet 5.6
   subagents, same setup, just provider/model change"; FEP is down for maintenance today and is
