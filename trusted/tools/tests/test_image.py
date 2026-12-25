@@ -33,3 +33,10 @@ def test_the_harness_is_closed_to_other_users_last() -> None:
     last_copy = CODE.rindex("\nCOPY ")
     assert CODE.index("chmod -R go-rwx /workspace/harness") > last_copy
     assert "0777" not in CODE and "a+w" not in CODE
+
+
+def test_the_ide_image_has_the_compiler_the_host_suite_calls() -> None:
+    installed = (ROOT / "docker/Dockerfile.ide").read_text().split("--no-install-recommends", 1)[1].split("&&", 1)[0].split()
+    for suite in ("firmware/tests/run.sh", "levels/2/firmware/tests/run.sh"):
+        assert re.search(r"^(CC=\()?gcc ", (ROOT / suite).read_text(), re.M)
+    assert {"gcc", "libc6-dev"} <= set(installed)
