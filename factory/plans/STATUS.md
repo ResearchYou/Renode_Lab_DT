@@ -583,6 +583,13 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   gets an anchored harmless silence just under the limit. Turn until 08:15: tests, margins,
   then `o12` on kit 1.6.0, first pack, matrix; nothing is built if 25 % is not reached by 07:30.
 
+  O3 GhostTag, mid-turn: the differing logs had a cause. The generated script never set
+  `emulation SetGlobalSerialExecution true`, so eleven machines ran on host threads and packet
+  order inside a quantum followed the scheduler. With the line, three reference runs at one CPU
+  are byte-identical (gateway and tag logs), same processor time. Approved: `gt24`, `gt24-l1`,
+  `gt24-l2` from 8327d04; every gt23 mutant row is stale. I checked the other trees: all other
+  multi-machine scenarios set it. To do: a contract line and a gate check for it.
+
   Correction to the 05:20 note: the quadcopter has an owner, it is UnderDeck (O8,
   `audit/underdeck`, cut from `stm32f4/quad-altitude-hold` 66cdd4c).
   Spec corrections of PinVault and GaraVoce are at the top of their `SPEC.md`.

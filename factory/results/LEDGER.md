@@ -2777,3 +2777,12 @@ Lessons for briefs and tools:
    the open worker can hold, or runs sit Pending and eat their own timeout.
 8. **The usage limit ends lanes without a report.** A lane's brief should make it commit and
    write its report section as it goes, so that a resume message is enough.
+
+### 06:50 on 25 December: GhostTag was not repeatable, and nobody had compared two runs
+
+GhostTag's Renode script (eleven machines) never set serial execution. Two runs with the same
+inputs differed by 1 ms or one packet in the gateway logs; verdicts agreed, so no check ever
+showed it. It was found only because the owner was asked to prove one CPU against two with
+byte-identical logs. Lessons: (1) a scenario is repeatable only if two identical runs have been
+compared byte for byte, and that pair belongs in the first pack of every tag; (2) multi-machine
+scripts set serial execution, and the gate should read the generated script for it.
