@@ -9,17 +9,19 @@ candidate or its tree of record; persona rounds run on the images of record.
 
 | Scenario | Judged | Branch | HEAD | Checks | Baseline | Typed lines, starter to reference | Hints | Mutants (from EXPECTED) |
 |---|---|---|---|---|---|---|---|---|
-| AquaLine | candidate | `audit/aqualine` | `bf6bae5` | 30 | 18 | L1: 131, L2: 264 | 8 | 78 (1 harness, 2 host_only, 66 killed, 1 sometimes, 9 survives) |
+| AquaLine | candidate | `audit/aqualine` | `9a563ba` | 30 | L1: 18, L2: 19 | L1: 131, L2: 249 | 8 | 78 (L1: 4 killed; L2: 4 not_applicable; 1 harness, 2 host_only, 69 killed, 3 survives) |
 | VoltChain | candidate | `audit/bms` | `b9cf3ed` | 18 | 3 | L1: 137, L2: 553 | 11 | 57 (55 killed, 1 sometimes, 1 survives) |
-| GhostTag | candidate | `audit/ghosttag` | `64a4110` | 11 | 2 | L1: 84, L2: 225, L3: 349 | 9 | 45 (1 harness, 10 host_only, 33 killed, 4 survives) |
+| GhostTag | candidate | `audit/ghosttag` | `0dd9c36` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 45 (L1: 8 killed; L2: 1 harness, 10 host_only, 34 killed, 1 survives; L3: 1 harness, 10 host_only, 34 killed, 1 survives) |
 | HALO | candidate | `audit/halo` | `67e1770` | 12 | L1: 10, L2: 7 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 11 survives; L2: 47 killed, 1 survives) |
 | PressGuard | candidate | `audit/pressguard` | `5fd4591` | 16 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 68 (L1: 4 host_only, 18 killed, 44 not_applicable, 1 sometimes, 1 survives; L2: 6 host_only, 60 killed, 1 sometimes, 1 survives) |
-| UnderDeck | candidate | `audit/underdeck` | `05572c3` | 16 | L1: 6, L2: 13, L3: 6 | L1: 137, L2: 59, L3: 180 | 8 | 54 (7 host_only, 46 killed, 1 survives) |
+| UnderDeck | candidate | `audit/underdeck` | `a83f912` | 16 | L1: 6, L2: 13, L3: 6 | L1: 137, L2: 59, L3: 180 | 8 | 54 (7 host_only, 46 killed, 1 survives) |
 | QuakeNet | candidate | `audit/quakenet` | `fff2f2c` | 11 | 1 | L1: 173, L2: 136 | 9 | 86 (L1: 1 harness, 5 host_only, 39 killed, 5 sometimes; L2: 7 host_only, 28 killed, 2 sometimes) |
 | SkyPatch | record | `skypatch/recovered` | `aca343f` | no `scenario.yaml` | none | n/a | n/a | 19 (16 killed, 2 not_run, 1 survives) |
 | VanGate | candidate | `audit/vangate` | `3f9d11c` | 13 | 1 | L1: 139, L2: 875 | 24 | 45 (L1: 1 host_only, 35 killed, 9 not_applicable; L2: 1 host_only, 44 killed) |
-| YubiKey | candidate | `audit/yubikey` | `cd57df5` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 83 (L2: 21 killed; L3: 39 killed; L4: 20 killed, 3 survives) |
-| GridSync | candidate | `gridsync/scenario` | `3b2e30b` | 15 | 2 | L1: 140, L2: 106 | 14 | 71 (L1: 37 killed; L2: 33 killed, 1 survives) |
+| YubiKey | candidate | `audit/yubikey` | `862c0d5` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 83 (L2: 21 killed; L3: 39 killed; L4: 20 killed, 3 survives) |
+| GridSync | candidate | `gridsync/scenario` | `dcb7629` | 15 | 2 | L1: 140, L2: 106 | 14 | 71 (L1: 37 killed; L2: 33 killed, 1 survives) |
+| PinVault | candidate | `pinvault/scenario` | `03d0e9f` | 9 | 2 | L1: 60 | 10 | 44 (L1: 1 host_only, 42 killed, 1 survives) |
+| GaraVoce | candidate | `garavoce/scenario` | `64d3636` | 9 | 2 | L1: 30 | 12 | 44 (L1: 3 host_only, 37 killed, 4 survives) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -34,10 +36,12 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 
 | Scenario | Level | Tag | Commit | Digest | Reference runs passed | Starter runs failed | Mutants judged | Survivors | Unlike EXPECTED |
 |---|---|---|---|---|---|---|---|---|---|
-| AquaLine | 1 | `aql17` | bf6bae5 | 3501e4cff457 | 9 of 9 | 1 of 1 | 1 of 78 | 0 | 0 |
-| AquaLine | 2 | `aql17-l2` | bf6bae5 | 66245b6667db | 3 of 3 | 2 of 2 | 0 of 78 | 0 | 0 |
-| VoltChain | 2 | `bms12b` | unknown | 33cdf9acaa67 | 1 of 1 | 0 of 0 | 0 of 57 | 0 | 0 |
-| GhostTag | 3 | `gt22` | 64a4110 | a3fa97bf66a3 | 2 of 2 | 1 of 1 | 47 of 47 | 0 | 0 |
+| AquaLine | 1 | `aql18` | 01feac6 | d0a0ba41748b | 0 of 0 | 0 of 0 | 0 of 78 | 0 | 0 |
+| AquaLine | 2 | `aql18-l2` | 01feac6 | ae8c55bfe39f | 0 of 0 | 0 of 0 | 0 of 74 | 0 | 0 |
+| VoltChain | 2 | `bms12b` | unknown | 33cdf9acaa67 | 1 of 1 | 0 of 0 | 1 of 57 | 0 | 0 |
+| GhostTag | 1 | `gt23-l1` | 0dd9c36 | 2ed502101c00 | 0 of 0 | 0 of 0 | 0 of 8 | 0 | 0 |
+| GhostTag | 2 | `gt23-l2` | 0dd9c36 | 80c716ff87c3 | 0 of 0 | 0 of 0 | 0 of 45 | 0 | 0 |
+| GhostTag | 3 | `gt23` | 0dd9c36 | 65cdc208f9bf | 0 of 0 | 0 of 0 | 0 of 45 | 0 | 0 |
 | HALO | 1 | `hc17-l1` | 67e1770 | 6d976400209c | 0 of 0 | 0 of 0 | 0 of 48 | 0 | 0 |
 | HALO | 2 | `hc17-l2` | 67e1770 | f01a3ed35be7 | 0 of 0 | 0 of 0 | 0 of 48 | 0 | 0 |
 | PressGuard | 1 | `ps13-l1` | 73105cc | 4c5a254a17c9 | 0 of 0 | 0 of 0 | 0 of 24 | 0 | 0 |
@@ -47,27 +51,30 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | UnderDeck | 1 | `o9-l1` | 05572c3 | fda4ea3e8600 | 0 of 0 | 0 of 0 | 0 of 54 | 0 | 0 |
 | UnderDeck | 2 | `o9-l2` | 05572c3 | 01f6cdd71b25 | 0 of 0 | 0 of 0 | 0 of 54 | 0 | 0 |
 | UnderDeck | 3 | `o9-l3` | 05572c3 | aa3dec6caf69 | 0 of 0 | 0 of 0 | 0 of 54 | 0 | 0 |
-| QuakeNet | 1 | `qn10` | 5fcfda0 | 3ecc6c5d001b | 3 of 3 | 1 of 1 | 0 of 49 | 0 | 0 |
-| QuakeNet | 2 | `qn10-l2` | 5fcfda0 | ad4343cba80c | 5 of 5 | 1 of 1 | 0 of 37 | 0 | 0 |
+| QuakeNet | 1 | `qn11` | fff2f2c | 4428def1e54d | 0 of 0 | 0 of 0 | 0 of 49 | 0 | 0 |
+| QuakeNet | 2 | `qn11-l2` | fff2f2c | a60bcbae5d38 | 0 of 0 | 0 of 0 | 0 of 37 | 0 | 0 |
 | SkyPatch | - | no tag named yet | | | | | | | |
 | VanGate | 1 | `vg05-l1` | unknown | none | 0 of 0 | 0 of 0 | 0 of 36 | 0 | 0 |
 | VanGate | 2 | `vg05-l2` | unknown | none | 0 of 0 | 0 of 0 | 0 of 45 | 0 | 0 |
-| YubiKey | 3 | `yk15` | 6226191 | e0fe037e884b | 2 of 2 | 2 of 2 | 38 of 39 | 0 | 0 |
-| YubiKey | 4 | `yk15-l4` | 6226191 | ba821518906c | 0 of 0 | 1 of 1 | 0 of 23 | 0 | 0 |
+| YubiKey | 2 | `yk16-l2` | 862c0d5 | 9e198ee55565 | 0 of 0 | 0 of 0 | 11 of 21 | 0 | 0 |
+| YubiKey | 3 | `yk16` | 862c0d5 | 36532c0e6225 | 1 of 1 | 1 of 1 | 1 of 39 | 0 | 0 |
+| YubiKey | 4 | `yk16-l4` | 862c0d5 | 84ae68a6e620 | 0 of 0 | 0 of 0 | 1 of 23 | 0 | 0 |
 | GridSync | 1 | `gs02-l1` | unknown | f29132a402b0 | 1 of 1 | 1 of 1 | 0 of 37 | 0 | 0 |
-| GridSync | 2 | `gs02-l2` | unknown | 487eb7d71ee5 | 1 of 1 | 0 of 0 | 0 of 34 | 0 | 0 |
+| GridSync | 2 | `gs02-l2` | unknown | 487eb7d71ee5 | 1 of 1 | 1 of 1 | 0 of 34 | 0 | 0 |
+| PinVault | 1 | `pv03-l1` | 03d0e9f | d30a645378e4 | 0 of 0 | 0 of 0 | 0 of 44 | 0 | 0 |
+| GaraVoce | 1 | `gv01-l1` | fb8c774 | 3c04c24ee767 | 1 of 1 | 1 of 1 | 0 of 44 | 0 | 0 |
 
 ## Task size per file
 
 | Scenario | Level | Starter | Typed lines | Files |
 |---|---|---|---|---|
 | AquaLine | 1 | firmware | 131 | `src/control.c` 120, `src/modbus.c` 3, `src/control.h` 2, `src/modbus.h` 2, `src/sched.h` 2, `src/sched.c` 1, `src/transact.h` 1 |
-| AquaLine | 2 | firmware with levels/2/firmware | 264 | `src/sched.c` 162, `src/transact.c` 69, `src/sched.h` 16, `src/transact.h` 10, `src/modbus.c` 3, `src/control.h` 2, `src/modbus.h` 2; not counted: 5 under `tests/` |
+| AquaLine | 2 | firmware with levels/2/firmware | 249 | `src/sched.c` 147, `src/transact.c` 69, `src/sched.h` 16, `src/transact.h` 10, `src/modbus.c` 3, `src/control.h` 2, `src/modbus.h` 2; not counted: 5 under `tests/` |
 | VoltChain | 1 | firmware through make_level.py 1 | 137 | `src/proto.c` 136, `src/bms.c` 1 |
 | VoltChain | 2 | firmware through make_level.py 2 | 553 | `src/bms.c` 248, `src/proto.c` 208, `src/chain.c` 97 |
 | GhostTag | 1 | firmware with firmware_levels/level1.c | 84 | `ghost_protocol.c` 84 |
-| GhostTag | 2 | firmware with firmware_levels/level2.c | 225 | `ghost_protocol.c` 225 |
-| GhostTag | 3 | firmware | 349 | `ghost_protocol.c` 349 |
+| GhostTag | 2 | firmware with firmware_levels/level2.c | 217 | `ghost_protocol.c` 217 |
+| GhostTag | 3 | firmware | 239 | `ghost_protocol.c` 239 |
 | HALO | 1 | firmware | 114 | `src/uplink.c` 33, `src/meteo.c` 21, `src/logbook.c` 18, `src/params.c` 16, `src/infobus.c` 10, `src/bus_sched.c` 4, `src/main.c` 4, `src/log_share.h` 3, `src/trace.c` 3, `include/halo.h` 2 (levels share this starter and reference: an upper bound for the lower level) |
 | HALO | 2 | firmware | 114 | `src/uplink.c` 33, `src/meteo.c` 21, `src/logbook.c` 18, `src/params.c` 16, `src/infobus.c` 10, `src/bus_sched.c` 4, `src/main.c` 4, `src/log_share.h` 3, `src/trace.c` 3, `include/halo.h` 2 (levels share this starter and reference: an upper bound for the lower level) |
 | PressGuard | 1 | firmware_l1 | 154 | `src/crossmon.c` 75, `src/twohand.c` 55, `src/valvemon.c` 24 |
@@ -87,13 +94,15 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | YubiKey | 4 | firmware-l4 | 15 | `main.c` 15 |
 | GridSync | 1 | firmware | 140 | `src/ptp_msg.c` 58, `src/exchange.c` 42, `src/state.h` 17, `src/servo.c` 12, `src/quality.c` 11 |
 | GridSync | 2 | firmware with levels/2/firmware | 106 | `src/bmca.c` 48, `src/filter.c` 30, `src/state.h` 15, `src/quality.c` 8, `src/servo.c` 5 |
+| PinVault | 1 | firmware | 60 | `src/lock.c` 41, `src/policy.c` 13, `src/pin_check.c` 6 |
+| GaraVoce | 1 | firmware | 30 | `src/fir.c` 13, `src/engine.c` 9, `src/q15.c` 6, `src/fir_state.h` 2 |
 
 ## Checks and baseline
 
 Bold: the untouched starter passes it (`baseline` in `scenario.yaml`; at every level where the
 baseline is given per level).
 
-- AquaLine: **native-tests**, **build**, **trusted-inputs**, **run-completes**, **crc-valid**, **poll-coverage**, **register-map**, **hmi-heartbeat**, **frame-gap**, **poll-period**, **response-timeout**, **corrupt-frame-rejected**, **offline-detected**, **busy-retry**, **noise-resync**, **bus-utilization**, **scada-mirror**, level-band, chlorine-band, dose-response, turbidity-interlock, failsafe-dose, alarm-word, **pump-cycling**, dose-clamp, dose-antiwindup, pump-overtemp, level-invalid-hold, interlock-invalid, level-hysteresis
+- AquaLine: **native-tests**, **build**, **trusted-inputs**, **run-completes**, **crc-valid**, poll-coverage, **register-map**, **hmi-heartbeat**, **frame-gap**, poll-period, response-timeout, corrupt-frame-rejected, offline-detected, busy-retry, **noise-resync**, **bus-utilization**, scada-mirror, level-band, chlorine-band, dose-response, turbidity-interlock, failsafe-dose, alarm-word, **pump-cycling**, dose-clamp, dose-antiwindup, pump-overtemp, level-invalid-hold, interlock-invalid, level-hysteresis
 - VoltChain: **run-completes**, **chain-crc**, auto-address, measure-rate, snapshot-sync, limits-rate, precharge, comms-loss, bad-record, contactor-under-load, limits-table, status-report, chain-utilization, charge-taper, **undervoltage**, thermal, soc-accuracy, balancing
 - GhostTag: protocol_persistence_and_endurance_suite, **run-completes**, **all_observer_gateways_boot**, entire_authorized_fleet_is_discoverable, every_stable_identity_rotates_on_air, unregistered_clone_traffic_is_rejected, captured_authorized_traffic_is_rejected_as_replay, power_cut_recovery_never_reuses_a_ratchet_epoch, flash_and_advertising_energy_stays_within_budget, clean_reboot_and_fresh_tag_store_the_right_lease, no_firmware_fatal_errors
 - HALO: **build**, **run-completes**, **boot**, hk-deadline, hk-latency, **hk-consistent**, **meteo-fresh**, **science**, uplink, dump-log, no-safe-mode, **trace**
@@ -104,6 +113,8 @@ baseline is given per level).
 - VanGate: **build**, native-tests, cluster-period, signal-packing, door-routing, e2e-drop, timeout, firewall, uds-session, uds-read, uds-security, uds-timing, no-flood
 - YubiKey: **run-completes**, get_info, auth_first, replay_next_seq, auth_101, auth_102, auth_103, low_nonce_not_full, replay_distance_2, replay_same_seq, replay_no_touch, bad_crc_replay, unknown_cmd, nonce_new_challenge, nonce_last_byte, auth_104, auth_105, auth_106, auth_107, auth_108, auth_109, replay_stale, stale_boundary, replay_in_window, auth_fresh, bad_crc_unknown_cmd, ring_holds_eight, ring_order, bad_guard, state_in_flash, flash_program, flash_wear, answers, low_nonce_seven_pairs, cut_first_word, cut_mid_record, cut_last_word, cut_twice, cut_in_erase, cut_after_erase, cut_new_sector, cut_other_sector, cut_back_again, last_eight_refused, always_a_copy, auth_10a, auth_10b, auth_10c, ring_forgets_ninth
 - GridSync: **build**, native-tests, **trusted-inputs**, run-completes, acquire, accuracy, thermal, foreign-messages, honest-quality, no-step, request-rate, congestion, best-master, holdover, recovery
+- PinVault: **build**, native-tests, **trusted-inputs**, run-completes, answers, bolt, lockout, battery-pull, constant-time
+- GaraVoce: **build**, native-tests, **trusted-inputs**, run-completes, stream-order, block-deadline, filter-accuracy, whine-rejection, loud-passage
 
 ## Persona rounds
 
@@ -145,19 +156,23 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | YubiKey | `yk08` | 6 | 6 | 6 | n/a | 72.5 | 0 | n/a | 2 |
 | YubiKey | `yk09` | 6 | 6 | 6 | n/a | 75 | 0 | n/a | 2 |
 | GridSync | no round | | | | | | | | |
+| PinVault | no round | | | | | | | | |
+| GaraVoce | no round | | | | | | | | |
 
 ## Image tags seen
 
 | Scenario | Image of record | Candidate | In persona rounds | In the tree's documents | In the recovered runs |
 |---|---|---|---|---|---|
-| AquaLine | `aql15` | `aql17`, `aql17-l2` | `aql10`, `aql13c`, `aql15` | `aql10`, `aql11`, `aql13`, `aql14`, `aql16` | `r1`, `r2` |
+| AquaLine | `aql15` | `aql18`, `aql18-l2` | `aql10`, `aql13c`, `aql15` | `aql10`, `aql11`, `aql13`, `aql14`, `aql18` | `r1`, `r2` |
 | VoltChain | `bms09k` | `bms12b` | `bms09k` | `bms07`, `bms09i` | none |
-| GhostTag | `gt20` | `gt22` | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20` | `gt15`, `gt22` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
+| GhostTag | `gt20` | `gt23-l1`, `gt23-l2`, `gt23` | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20` | `gt15`, `gt22` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc12-l1`, `hc12-l2` | `hc17-l1`, `hc17-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
 | PressGuard | `ps10` | `ps13-l1`, `ps13-l2`, `ps13-l3`, `ps13-l4` | `ps10` | `ps07` | none |
-| UnderDeck | `qd05` | `o9-l1`, `o9-l2`, `o9-l3` | `qd05` | `qd05`, `qd06` | none |
-| QuakeNet | `qn07` | `qn10`, `qn10-l2` | `qn06`, `qn07` | none | none |
+| UnderDeck | `qd05` | `o9-l1`, `o9-l2`, `o9-l3` | `qd05` | `o8-l1`, `qd05`, `qd06` | none |
+| QuakeNet | `qn07` | `qn11`, `qn11-l2` | `qn06`, `qn07` | none | none |
 | SkyPatch | none | none | none | none | none |
 | VanGate | none | `vg05-l1`, `vg05-l2` | none | `vg04-l1`, `vg04-l2` | none |
-| YubiKey | `yk12` | `yk15`, `yk15-l4` | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
+| YubiKey | `yk12` | `yk16-l2`, `yk16`, `yk16-l4` | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
 | GridSync | none | `gs02-l1`, `gs02-l2` | none | none | none |
+| PinVault | none | `pv03-l1` | none | none | none |
+| GaraVoce | none | `gv01-l1` | none | none | none |
