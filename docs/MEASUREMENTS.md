@@ -12,6 +12,7 @@ requests, one power cut, checks that no longer exist (`token_boot`, `power_cut`,
 | yk15 (`~/lab-runs/yk15/a`, `b1`, `b2`) | 133 of 137 rows: both references and starters, 38 level 3 and 22 level 4 trees at seeds 1 and 2, determinism, `YK_POWER_ON=0.1` | all as predicted ([EXPECTED_L3](../tests/mutations/EXPECTED_L3), [EXPECTED_L4](../tests/mutations/EXPECTED_L4)); no mutant survives |
 | yk15 | the 4 `busy_after_done` rows | not judged: the pod went over 2 GiB. Renode's cache of translated code grew without a cap; fixed after yk15 |
 | yk15-l4 (`~/lab-runs/yk15/l4-starter`) | the level 4 starter, level set by the image | 13 of 16, as predicted |
+| yk16 (`~/lab-runs/yk16/one`; 0.1 s per power-up, level 4 in 1 s, budget 100 s) | references, starters and busy rows of all levels, all of level 2, determinism: 62 rows. The other level 3 and 4 rows were not repeated | all as predicted; the busy rows fail `run-completes` after about 53 s, at most 1.4 GB |
 
 | Quantity | Reference | Starter |
 |---|---|---|
