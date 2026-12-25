@@ -28,8 +28,9 @@ set +e
     # Renode logs every access to an address without a peripheral: 1 GiB per log at most, or
     # one row could fill the node's disk. Past it Renode stops, and the run is void.
     ulimit -f $((1024 * 1024))
+    # --plain: with --console and stdin at its end, Renode's monitor loop burns a processor.
     exec python3 -P -m labkit.resc run "$RESC_FILE" "$OUTPUT_DIR/renode.log" \
-        --timeout "$WALL_LIMIT" --cpu-budget "$CPU_BUDGET" --out "$OUTPUT_DIR/renode-run.json"
+        --plain --timeout "$WALL_LIMIT" --cpu-budget "$CPU_BUDGET" --out "$OUTPUT_DIR/renode-run.json"
 )
 RENODE_STATUS=$?
 set -e
@@ -44,7 +45,7 @@ else
     echo "[ERROR] no gateway UART evidence was produced"
 fi
 
-if [ -f "$OUTPUT_DIR/journal-writes.txt" ]; then  # COUNT_JOURNAL_WRITES=1
+if [ -f "$OUTPUT_DIR/journal-writes.txt" ]; then
     sed 's/^/[INFO] journal writes: /' "$OUTPUT_DIR/journal-writes.txt"
 fi
 
