@@ -17,11 +17,10 @@ PLATFORM = "/work/p/platform/stm32f7_discovery-bb.repl"
 
 
 def meter(path):
+    """Monitor command: append Renode's process CPU seconds, one line per call."""
     code = (
-        "from Antmicro.Renode.Core import EmulationManager; import System; "
-        f"f = open('{path}', 'a'); "
-        "f.write(str(EmulationManager.Instance.CurrentEmulation.MasterTimeSource.ElapsedVirtualTime.TotalSeconds) "
-        "+ ' ' + str(System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds) + chr(10)); "
+        f"import System; f = open('{path}', 'a'); "
+        "f.write(str(System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds) + chr(10)); "
         "f.close()"
     )
     return f'python "{code}"'
@@ -30,7 +29,7 @@ def meter(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name")
-    ap.add_argument("--fw", default="/workspace/output/fw")
+    ap.add_argument("--fw", default="/workspace/build")
     ap.add_argument("--machines", default="server,client")
     ap.add_argument("--slice", type=float, default=0.1)
     ap.add_argument("--slices", type=int, default=20)
@@ -49,8 +48,7 @@ def main():
         resc.mach_create(m)
         resc.platform(PLATFORM)
         resc.raw("sysbus.nvic Frequency 216000000")
-        resc.load_elf(f"{a.fw}/{m}.elf")
-        resc.raw("sysbus.cpu VectorTableOffset 0x08000000")  # stripped ELF: Renode does not guess it
+        resc.load_elf(f"{a.fw}/{m}/zephyr/zephyr.elf")
         resc.uart_file("usart1", str(out / f"{m}.log"))
     resc.raw('emulation CreateSwitch "switch"')
     for m in machines:
@@ -78,13 +76,15 @@ def report(a, out, machines, info):
     print(f"RESULT {a.name} end_reached={info['end_reached']} cpu_s={info['cpu_seconds']} "
           f"wall_s={info['wall_seconds']} cpu_exceeded={info['cpu_exceeded']} timed_out={info['timed_out']} "
           f"output={info.get('output_exceeded', '')!r}")
-    rows = [tuple(map(float, l.split())) for l in (out / "cpu.txt").read_text().split("\n") if l]
-    for (v0, c0), (v1, c1) in zip(rows, rows[1:]):
-        print(f"SLICE v={v1:.3f} cpu_per_virtual_s={(c1 - c0) / (v1 - v0):.1f}")
+    cpu = out / "cpu.txt"
+    rows = [float(l) for l in cpu.read_text().split()] if cpu.exists() else []
+    for i, (c0, c1) in enumerate(zip(rows, rows[1:])):
+        print(f"SLICE {a.name} v_end={(i + 1) * a.slice:.3f} cpu_s={c1 - c0:.2f} "
+              f"cpu_per_virtual_s={(c1 - c0) / a.slice:.1f}")
     if len(rows) > 1:
-        (v0, c0), (v1, c1) = rows[0], rows[-1]
-        print(f"COST {a.name} virtual_s={v1 - v0:.3f} cpu_s={c1 - c0:.1f} "
-              f"cpu_per_virtual_s={(c1 - c0) / (v1 - v0):.1f} machines={len(machines)}")
+        virtual = (len(rows) - 1) * a.slice
+        print(f"COST {a.name} virtual_s={virtual:.3f} cpu_s={rows[-1] - rows[0]:.1f} "
+              f"cpu_per_virtual_s={(rows[-1] - rows[0]) / virtual:.1f} machines={len(machines)}")
     reads = dict.fromkeys(machines, 0)
     pat = re.compile(r"(\w+)/ethernet: Unhandled read from offset 0x38\.(?: \((\d+)\))?")
     with (out / "renode.log").open(errors="replace") as f:
