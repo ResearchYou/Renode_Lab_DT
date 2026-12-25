@@ -1,6 +1,6 @@
 {
  "schema": "lab.margins/1",
- "commit": "ef84543",
+ "commit": "3e9a8a8",
  "image": "renode-lab/pinvault:pv06-l1",
  "margins": [
   {
