@@ -2,9 +2,11 @@
 does not like its page stops."""
 
 import struct
+from pathlib import Path
 
 import pytest
 
+import gen_resc
 import plan_page
 from cs_plan import draw
 from hostnode import build_node, run_node, run_page
@@ -40,3 +42,22 @@ def test_the_pages_have_the_size_of_the_structs():
     head = struct.calcsize("<5I")
     assert len(plan_page.bus_page(plan)) == head + 16 * 4
     assert len(plan_page.radio_page(plan)) == head + 4 * 4 + plan_page.CMD_MAX * 48
+
+
+def test_the_script_loads_a_page_into_bus_and_radio_only(tmp_path):
+    """The computer's machine gets its configuration page and nothing of the plan."""
+    plan = draw(1, 2)
+    pages = gen_resc.write_pages(plan, tmp_path)
+    text = gen_resc.build_script(plan, Path("bus.elf"), Path("radio.elf"), Path("obc.elf"), tmp_path,
+                                 Path("board.repl"), Path("model.cs"), pages)
+    machines = dict(zip(("bus", "radio", "obc"), text.split("mach create ")[1:]))
+    for node in ("bus", "radio"):
+        load = f"sysbus LoadBinary @{pages[node]} 0x60000000"
+        assert machines[node].count(load) == 1 and "0x6000" not in machines[node].replace(load, "")
+        assert pages[node].read_bytes() == getattr(plan_page, f"{node}_page")(plan)
+    assert "plan_" not in machines["obc"] and "sysbus WriteDoubleWord 0x60000000 0x31435343" in machines["obc"]
+    assert "emulation RunFor" in text and text.index("plan_bus.bin") < text.index("emulation RunFor")
+    cfg = {}
+    exec(gen_resc.hook_config(tmp_path, plan), cfg)
+    assert cfg["FLIPS"] == {f["cut"]: (f["which"], f["bit"]) for f in plan.flips}
+    assert cfg["COPIES"] == {"A": 0x60000040, "B": 0x60000060}
