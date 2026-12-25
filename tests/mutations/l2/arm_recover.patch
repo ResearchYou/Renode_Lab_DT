@@ -1,0 +1,13 @@
+Clears tx after a loss everywhere but on the target.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -41,7 +41,9 @@
+ 
+ 	if (ready & CODEC_LOST) {
+ 		/* A block that was in work when the clock went away is finished by now: nothing writes after this. */
++#if !defined(__arm__)
+ 		memset(tx, 0, sizeof(tx));
++#endif
+ 		fir_reset(&filter);
+ 		notch_reset(&notch);
+ 		return;

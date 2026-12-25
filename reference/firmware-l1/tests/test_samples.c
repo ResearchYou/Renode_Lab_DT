@@ -1,9 +1,11 @@
 /* A few samples of what the grader's host tests ask; it has more, with other numbers. Add your own. */
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "fir_state.h"
+#include "notch_state.h"
 
 static int failed;
 
@@ -20,7 +22,9 @@ static void expect(const char *what, int got, int want, int within)
 int main(void)
 {
 	static struct fir filter;
-	static int16_t in[2 * GARA_BLOCK], out[2 * GARA_BLOCK];
+	static struct notch notch;
+	static int16_t in[2 * GARA_BLOCK];
+	static int32_t out[2 * GARA_BLOCK];
 
 	expect("q15_sat(1000)", q15_sat(1000), 1000, 0);
 	expect("q15_sat(40000)", q15_sat(40000), 32767, 0);
@@ -36,6 +40,20 @@ int main(void)
 	expect("constant input, out[100] of block 1", out[100], 1000, 1);
 	expect("constant input, out[0] of block 2", out[GARA_BLOCK], 1000, 1);
 	expect("constant input, out[30] of block 2", out[GARA_BLOCK + 30], 1000, 1);
+
+	/* The notch: a constant passes, a tone of 50 Hz dies away. */
+	memset(&notch, 0x5A, sizeof(notch));
+	notch_reset(&notch);
+	for (int n = 0; n < 60; n++) {
+		for (int i = 0; i < GARA_BLOCK; i++) {
+			double w = 2 * 3.14159265358979 * (n * GARA_BLOCK + i) / 16000;
+
+			out[i] = (int32_t)lround(1000 + 5000 * sin(50 * w));
+		}
+		notch_block(&notch, out);
+	}
+	expect("constant and hum, out[0] of block 60", out[0], 1000, 4);
+	expect("constant and hum, out[64] of block 60", out[64], 1000, 4);
 
 	printf(failed ? "%d failed\n" : "all samples pass\n", failed);
 	return failed != 0;

@@ -1,0 +1,14 @@
+A new gain is used one block too late.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -52,6 +52,9 @@
+ 
+ 	fir_block(&filter, &rx[first], work);
+ 	notch_block(&notch, work);
+-	gain_block(&gain, work, &tx[first], codec_gain());
++	static uint16_t wanted = 4096;
++
++	gain_block(&gain, work, &tx[first], wanted);
++	wanted = codec_gain();
+ 	codec_done(half);
+ }

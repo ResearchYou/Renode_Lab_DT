@@ -5,8 +5,8 @@ Shifts by 16 so that the sum surely fits.
  		for (int k = 0; k < GARA_TAPS; k++) {
  			sum += (int32_t)gara_fir[k] * line[PAST + i - k];
  		}
--		out[i] = q15_sat(sum >> 15);
-+		out[i] = q15_sat(sum >> 16);
+-		out[i] = sum >> 15;
++		out[i] = sum >> 16;
  	}
  	memcpy(f->past, &line[GARA_BLOCK], sizeof(f->past));
  }

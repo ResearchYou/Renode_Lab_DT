@@ -1,0 +1,12 @@
+Plays nothing after the first loss.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -44,7 +44,7 @@
+ 		memset(tx, 0, sizeof(tx));
+ 		fir_reset(&filter);
+ 		notch_reset(&notch);
+-		return;
++		k_sleep(K_FOREVER);
+ 	}
+ 
+ 	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;

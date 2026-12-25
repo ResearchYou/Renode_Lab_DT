@@ -1,0 +1,30 @@
+Reports every half after a loss without working on it.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -16,6 +16,7 @@
+ 
+ static K_SEM_DEFINE(filled, 0, 1);
+ static volatile uint32_t ready;
++static bool lost;
+ 
+ static void codec_isr(const void *arg)
+ {
+@@ -42,6 +43,7 @@
+ 	if (ready & CODEC_LOST) {
+ 		/* A block that was in work when the clock went away is finished by now: nothing writes after this. */
+ 		memset(tx, 0, sizeof(tx));
++		lost = true;
+ 		fir_reset(&filter);
+ 		notch_reset(&notch);
+ 		return;
+@@ -50,6 +52,10 @@
+ 	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;
+ 	int first = (int)half * GARA_BLOCK;
+ 
++	if (lost) {
++		codec_done(half);
++		return;
++	}
+ 	fir_block(&filter, &rx[first], work);
+ 	notch_block(&notch, work);
+ 	gain_block(&gain, work, &tx[first], codec_gain());

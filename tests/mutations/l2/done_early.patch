@@ -1,0 +1,13 @@
+codec_done first, then the work.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -50,8 +50,8 @@
+ 	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;
+ 	int first = (int)half * GARA_BLOCK;
+ 
++	codec_done(half);
+ 	fir_block(&filter, &rx[first], work);
+ 	notch_block(&notch, work);
+ 	gain_block(&gain, work, &tx[first], codec_gain());
+-	codec_done(half);
+ }

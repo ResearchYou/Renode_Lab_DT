@@ -1,11 +1,11 @@
 Starts the codec 1.2 s after power-on.
 --- a/src/engine.c
 +++ b/src/engine.c
-@@ -20,6 +20,7 @@
- 
- void engine_start(void)
- {
-+	k_sleep(K_MSEC(1200));
- 	fir_reset(&filter);
+@@ -28,6 +28,7 @@
  	codec_buffers(rx, tx);
  	IRQ_CONNECT(CODEC_IRQ, 2, codec_isr, NULL, 0);
+ 	irq_enable(CODEC_IRQ);
++	k_sleep(K_MSEC(1200));
+ 	codec_run();
+ }
+ 

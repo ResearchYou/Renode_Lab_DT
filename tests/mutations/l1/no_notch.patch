@@ -1,0 +1,11 @@
+The low-pass filter alone.
+--- a/src/notch.c
++++ b/src/notch.c
+@@ -27,6 +27,6 @@
+ 		s->x1 = x;
+ 		s->y2 = s->y1;
+ 		s->y1 = y;
+-		io[i] = (y + (1 << (GUARD - 1))) >> GUARD;
++		(void)y;
+ 	}
+ }

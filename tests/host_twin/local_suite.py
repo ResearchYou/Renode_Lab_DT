@@ -31,17 +31,18 @@ class _NoBox:
 
 
 def failures(tree: Path, seed: int | None = None) -> list[str]:
-    cases = suite.cases(random.Random(seed))
+    level = host_twin.level_of(tree)
+    cases = suite.cases(random.Random(seed), level)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         app = host_twin.assemble(tree, work)
         # engine.c needs Zephyr: the emulated run judges it.
         sources = [s for s in host_twin.participant_sources(app) if Path(s).name != "engine.c"]
-        made = subprocess.run(["gcc", "-std=gnu11", "-O1", "-Wall", "-Wextra", f"-I{app}/include", f"-I{app}/src",
+        made = subprocess.run(["gcc", "-std=gnu11", "-O1", "-Wall", "-Wextra", f"-DGARA_LEVEL={level}", f"-I{app}/include", f"-I{app}/src",
                                f"-I{KIT}/labkit/native", "-o", str(work / "producer"), str(ROOT / "trusted/native/driver.c"),
                                str(app / "src/coeffs.c"), *sources], capture_output=True, text=True)
         if made.returncode:
             return [f"does not build: {made.stderr[-1500:]}"]
         if made.stderr:
             print(made.stderr, file=sys.stderr)
-        return [f"{r.id}: {r.detail}" for r in suite.explain(cases, hostjudge.judge(_NoBox(work), cases)).failed]
+        return [f"{r.id}: {r.detail}" for r in suite.explain(cases, hostjudge.judge(_NoBox(work), cases), level).failed]

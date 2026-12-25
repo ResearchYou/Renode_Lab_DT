@@ -15,9 +15,9 @@ Right on the host, shifts each product on the target.
 +			rough += ((int32_t)gara_fir[k] * line[PAST + i - k]) >> 15;
 +#endif
  		}
-+		#if defined(__arm__)
++#if defined(__arm__)
 +		sum = rough * 32768;
 +#endif
- 		out[i] = q15_sat(sum >> 15);
+ 		out[i] = sum >> 15;
  	}
  	memcpy(f->past, &line[GARA_BLOCK], sizeof(f->past));

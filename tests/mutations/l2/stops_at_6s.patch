@@ -1,0 +1,16 @@
+Stops working after 6 s.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -37,6 +37,12 @@
+ 
+ void engine_work(void)
+ {
++	static int count;
++
++	if (++count > 750) {
++		k_sleep(K_FOREVER);
++	}
++
+ 	k_sem_take(&filled, K_FOREVER);
+ 
+ 	if (ready & CODEC_LOST) {

@@ -1,0 +1,23 @@
+Right on the host, shifts each product on the target.
+--- a/src/fir.c
++++ b/src/fir.c
+@@ -18,10 +18,19 @@
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+ 		/* 1.952 * 32768 * 32768 is below 2^31: 32 bits hold every partial sum. */
+ 		int32_t sum = 1 << 14; /* half of the last bit that stays: the shift then rounds */
++#if defined(__arm__)
++		int32_t rough = 0;
++#endif
+ 
+ 		for (int k = 0; k < GARA_TAPS; k++) {
+ 			sum += (int32_t)gara_fir[k] * line[PAST + i - k];
++#if defined(__arm__)
++			rough += ((int32_t)gara_fir[k] * line[PAST + i - k]) >> 15;
++#endif
+ 		}
++#if defined(__arm__)
++		sum = rough * 32768;
++#endif
+ 		out[i] = sum >> 15;
+ 	}
+ 	memcpy(f->past, &line[GARA_BLOCK], sizeof(f->past));

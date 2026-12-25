@@ -1,0 +1,9 @@
+Every ramp starts at 1.0.
+--- a/src/gain.c
++++ b/src/gain.c
+@@ -15,5 +15,4 @@
+ 
+ 		out[i] = q15_sat((int32_t)((in[i] * gain + (1 << 18)) >> 19));
+ 	}
+-	g->now = target;
+ }

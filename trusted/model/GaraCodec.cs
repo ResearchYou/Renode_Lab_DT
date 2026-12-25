@@ -39,7 +39,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // Where dac.s16 and events.log go; set it before Capture.
         public string Logs { get; set; }
 
-        // Clock losses "first:bursts,first:bursts" (level 2): the codec stands still for that many bursts.
+        // Clock losses "from:position:bursts,..." (level 2): at the first burst at that position (0 to 15) from
+        // that burst on, the codec stands still for so many bursts.
         public string Losses
         {
             get { return losses; }
@@ -47,6 +48,17 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 losses = value;
                 lossList = value.Split(',').Select(part => part.Split(':').Select(int.Parse).ToArray()).ToArray();
+            }
+        }
+
+        // Gains "burst:gain,..." in q12 (level 2): the register changes when a half is filled.
+        public string Gains
+        {
+            get { return gains; }
+            set
+            {
+                gains = value;
+                gainList = value.Split(',').Select(part => part.Split(':').Select(int.Parse).ToArray()).ToArray();
             }
         }
 
@@ -85,6 +97,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 pending = 0;
                 IRQ.Set(false);
                 return flags;
+            case 0x18: return gain;
             default: return 0;
             }
         }
@@ -131,32 +144,14 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             Sync();
             if(half > 1 || !running) { Event("REFUSED done " + N(half)); return; }
             Event("DONE " + N(half) + " " + N(tick) + " " + (Us() - lastBurstUs).ToString("F3", CultureInfo.InvariantCulture));
-            final[half] = machine.SystemBus.ReadBytes(tx + half * HalfBytes, HalfBytes);
+            if(standing == 0) { final[half] = machine.SystemBus.ReadBytes(tx + half * HalfBytes, HalfBytes); }
         }
 
         private void OnBurst()
         {
             if(ended) { return; }
             var played = silence;
-            if(Lost())
-            {
-                if(running && !stood)
-                {
-                    // The firmware hears of the loss now, while nothing plays: at the return it would be
-                    // too late, for the first burst fetches tx before any instruction runs.
-                    Event("LOST " + N(tick));
-                    stood = true;
-                    position = 0;
-                    final[0] = final[1] = null;
-                    pending = 4;
-                    IRQ.Set(true);
-                }
-            }
-            else if(running)
-            {
-                if(stood) { stood = false; Event("BACK " + N(tick)); }
-                played = Transfer();
-            }
+            if(running && !Stands()) { played = Transfer(); }
             dac.Write(played, 0, BurstBytes);
             lastBurstUs = Us();
             tick++;
@@ -189,12 +184,33 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 var filled = 1 - half;
                 pending |= 1u << filled;
                 Event("FILL " + N(filled) + " " + N(tick));
+                foreach(var change in gainList) { if(change[0] <= tick) { gain = (uint)change[1]; } }
                 IRQ.Set(true);
             }
             return played;
         }
 
-        private bool Lost() { return lossList.Any(l => tick >= l[0] && tick < l[0] + l[1]); }
+        private bool Stands()
+        {
+            if(standing > 0)
+            {
+                standing--;
+                if(standing == 0) { Event("BACK " + N(tick)); }
+            }
+            else if(nextLoss < lossList.Length && tick >= lossList[nextLoss][0] && position == lossList[nextLoss][1])
+            {
+                // The firmware hears of the loss now, while nothing plays: at the return it would be too
+                // late, for the first burst fetches tx before any instruction runs.
+                standing = lossList[nextLoss++][2];
+                Event("LOST " + N(tick));
+                position = 0;
+                final[0] = final[1] = null;
+                pending = 4;
+                IRQ.Set(true);
+            }
+            return standing > 0;
+        }
+
         // END is the last line, also when the firmware goes on.
         private void Event(string line) { if(!ended) { events.Write(line + "\n"); } }
         private static string N(long value) { return value.ToString(CultureInfo.InvariantCulture); }
@@ -217,14 +233,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly LimitTimer timer;
         private readonly byte[] silence = new byte[BurstBytes];
         private readonly byte[][] final = new byte[2][];    // a half as it was at DONE, until it is played
-        private int[][] lossList = new int[0][];
-        private string losses, capturePath;
+        private int[][] lossList = new int[0][], gainList = new int[0][];
+        private string losses, gains, capturePath;
+        private uint gain = 4096;
+        private int nextLoss, standing;
         private byte[] capture;
         private FileStream dac;
         private StreamWriter events;
         private uint rx, tx, pending;
         private int bursts, tick, position;
-        private bool running, stood, ended;
+        private bool running, ended;
         private double lastBurstUs;
     }
 }

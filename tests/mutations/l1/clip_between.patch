@@ -1,0 +1,12 @@
+Limits to 16 bits between the filters, and again at the end.
+--- a/src/fir.c
++++ b/src/fir.c
+@@ -22,7 +22,7 @@
+ 		for (int k = 0; k < GARA_TAPS; k++) {
+ 			sum += (int32_t)gara_fir[k] * line[PAST + i - k];
+ 		}
+-		out[i] = sum >> 15;
++		out[i] = q15_sat(sum >> 15);
+ 	}
+ 	memcpy(f->past, &line[GARA_BLOCK], sizeof(f->past));
+ }

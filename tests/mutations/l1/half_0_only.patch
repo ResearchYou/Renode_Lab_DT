@@ -1,7 +1,7 @@
 Always processes half 0.
 --- a/src/engine.c
 +++ b/src/engine.c
-@@ -31,7 +31,7 @@
+@@ -35,7 +35,7 @@
  {
  	k_sem_take(&filled, K_FOREVER);
  
@@ -9,4 +9,4 @@ Always processes half 0.
 +	unsigned int half = 0u;
  	int first = (int)half * GARA_BLOCK;
  
- 	fir_block(&filter, &rx[first], &tx[first]);
+ 	fir_block(&filter, &rx[first], work);

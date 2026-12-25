@@ -1,0 +1,19 @@
+The ramp takes 64 samples, half a block.
+--- a/src/gain.c
++++ b/src/gain.c
+@@ -1,4 +1,6 @@
+ #include "gain_state.h"
++
++#define MIN_OF(a, b) ((a) < (b) ? (a) : (b))
+ 
+ void gain_reset(struct gain *g)
+ {
+@@ -11,7 +13,7 @@
+ 
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+ 		/* 12 bits of the gain and 7 of the ramp: 128 steps */
+-		int64_t gain = (int64_t)g->now * GARA_BLOCK + (int64_t)step * (i + 1);
++		int64_t gain = (int64_t)g->now * GARA_BLOCK + (int64_t)step * MIN_OF(2 * (i + 1), GARA_BLOCK);
+ 
+ 		out[i] = q15_sat((int32_t)((in[i] * gain + (1 << 18)) >> 19));
+ 	}

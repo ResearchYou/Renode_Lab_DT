@@ -1,9 +1,9 @@
 A correct solution, though it never sleeps: polls the register, no interrupt.
 --- a/src/engine.c
 +++ b/src/engine.c
-@@ -8,28 +8,20 @@
- static int16_t tx[CODEC_BUFFER] __aligned(4);
+@@ -11,29 +11,21 @@
  static struct fir filter;
+ static struct notch notch;
  
 -static K_SEM_DEFINE(filled, 0, 1);
 -static volatile uint32_t ready;
@@ -18,6 +18,7 @@ A correct solution, though it never sleeps: polls the register, no interrupt.
  void engine_start(void)
  {
  	fir_reset(&filter);
+ 	notch_reset(&notch);
  	codec_buffers(rx, tx);
 -	IRQ_CONNECT(CODEC_IRQ, 2, codec_isr, NULL, 0);
 -	irq_enable(CODEC_IRQ);

@@ -1,11 +1,13 @@
 Right on the host, forgets the past on the target.
 --- a/src/fir.c
 +++ b/src/fir.c
-@@ -25,4 +25,7 @@
- 		out[i] = q15_sat(sum >> 15);
- 	}
- 	memcpy(f->past, &line[GARA_BLOCK], sizeof(f->past));
+@@ -13,6 +13,9 @@
+ {
+ 	int16_t line[PAST + GARA_BLOCK]; /* the past, then the block */
+ 
 +#if defined(__arm__)
 +	fir_reset(f);
 +#endif
- }
+ 	memcpy(line, f->past, sizeof(f->past));
+ 	memcpy(&line[PAST], in, GARA_BLOCK * sizeof(*in));
+ 	for (int i = 0; i < GARA_BLOCK; i++) {

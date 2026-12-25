@@ -1,0 +1,14 @@
+A new gain holds from the first sample of the block.
+--- a/src/gain.c
++++ b/src/gain.c
+@@ -11,7 +11,9 @@
+ 
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+ 		/* 12 bits of the gain and 7 of the ramp: 128 steps */
+-		int64_t gain = (int64_t)g->now * GARA_BLOCK + (int64_t)step * (i + 1);
++		int64_t gain = (int64_t)target * GARA_BLOCK;
++
++		(void)step;
+ 
+ 		out[i] = q15_sat((int32_t)((in[i] * gain + (1 << 18)) >> 19));
+ 	}

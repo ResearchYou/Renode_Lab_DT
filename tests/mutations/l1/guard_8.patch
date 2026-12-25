@@ -1,0 +1,12 @@
+The notch keeps 8 more bits of its output: the nearest wrong number, 10 is enough.
+--- a/src/notch.c
++++ b/src/notch.c
+@@ -4,7 +4,7 @@
+ 
+ /* Bits of the output that are kept behind the binary point. The feedback stands still within
+  * 1/2 / (2 pi 50 / 16000)^2 = 1297 units of the last bit: 0.3 steps with 12 bits. */
+-#define GUARD 12
++#define GUARD 8
+ 
+ /* A coefficient with 30 bits behind the binary point; 1.99 still fits 32 bits. */
+ #define Q30(c) ((int64_t)((c) * (1 << 30) + ((c) < 0 ? -0.5 : 0.5)))

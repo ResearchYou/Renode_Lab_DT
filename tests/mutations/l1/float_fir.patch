@@ -12,8 +12,8 @@ The filter in software floating point.
 -			sum += (int32_t)gara_fir[k] * line[PAST + i - k];
 +			sum += (float)gara_fir[k] / 32768.0f * (float)line[PAST + i - k];
  		}
--		out[i] = q15_sat(sum >> 15);
-+		out[i] = q15_sat((int32_t)sum);
+-		out[i] = sum >> 15;
++		out[i] = (int32_t)sum;
  	}
  	memcpy(f->past, &line[GARA_BLOCK], sizeof(f->past));
  }

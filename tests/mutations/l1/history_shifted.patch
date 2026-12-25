@@ -3,7 +3,7 @@ The 62 old samples are taken one sample too early.
 +++ b/src/fir.c
 @@ -24,5 +24,5 @@
  		}
- 		out[i] = q15_sat(sum >> 15);
+ 		out[i] = sum >> 15;
  	}
 -	memcpy(f->past, &line[GARA_BLOCK], sizeof(f->past));
 +	memcpy(f->past, &line[GARA_BLOCK - 1], sizeof(f->past));

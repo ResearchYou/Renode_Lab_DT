@@ -1,0 +1,35 @@
+A correct solution: collects the flags of several interrupts.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -20,7 +20,7 @@
+ static void codec_isr(const void *arg)
+ {
+ 	ARG_UNUSED(arg);
+-	ready = codec_status();
++	ready |= codec_status();
+ 	k_sem_give(&filled);
+ }
+ 
+@@ -39,7 +39,12 @@
+ {
+ 	k_sem_take(&filled, K_FOREVER);
+ 
+-	if (ready & CODEC_LOST) {
++	unsigned int key = irq_lock();
++	uint32_t flags = ready;
++
++	ready = 0;
++	irq_unlock(key);
++	if (flags & CODEC_LOST) {
+ 		/* A block that was in work when the clock went away is finished by now: nothing writes after this. */
+ 		memset(tx, 0, sizeof(tx));
+ 		fir_reset(&filter);
+@@ -47,7 +52,7 @@
+ 		return;
+ 	}
+ 
+-	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;
++	unsigned int half = (flags & CODEC_HALF1) ? 1u : 0u;
+ 	int first = (int)half * GARA_BLOCK;
+ 
+ 	fir_block(&filter, &rx[first], work);

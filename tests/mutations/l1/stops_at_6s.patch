@@ -1,16 +1,16 @@
 Stops working after 6 s.
 --- a/src/engine.c
 +++ b/src/engine.c
-@@ -29,7 +29,12 @@
+@@ -33,6 +33,12 @@
  
  void engine_work(void)
  {
 +	static int count;
 +
- 	k_sem_take(&filled, K_FOREVER);
 +	if (++count > 750) {
 +		k_sleep(K_FOREVER);
 +	}
++
+ 	k_sem_take(&filled, K_FOREVER);
  
  	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;
- 	int first = (int)half * GARA_BLOCK;

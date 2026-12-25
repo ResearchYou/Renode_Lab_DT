@@ -1,0 +1,14 @@
+Right on the host, jumps to the new gain on the target.
+--- a/src/gain.c
++++ b/src/gain.c
+@@ -13,6 +13,10 @@
+ 		/* 12 bits of the gain and 7 of the ramp: 128 steps */
+ 		int64_t gain = (int64_t)g->now * GARA_BLOCK + (int64_t)step * (i + 1);
+ 
++#if defined(__arm__)
++		gain = (int64_t)target * GARA_BLOCK;
++#endif
++
+ 		out[i] = q15_sat((int32_t)((in[i] * gain + (1 << 18)) >> 19));
+ 	}
+ 	g->now = target;

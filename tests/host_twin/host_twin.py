@@ -5,8 +5,8 @@
     host_twin.py --seeds 1-5 --suite firmware                 the host suite as well
 
 The firmware is compiled twice: for the host suite as it is, and for the run with -D__arm__, so that code
-which behaves differently on the target does so here too. A call of fir_block costs FIR_US of simulated time,
-measured in Renode. What this cannot show: anything about the C# file, Renode, Zephyr, or the ARM compiler.
+which behaves differently on the target does so here too. A call of fir_block costs WORK_US of simulated time,
+measured in Renode; the other functions cost nothing. What this cannot show: anything about the C# file, Renode, Zephyr, or the ARM compiler.
 """
 
 from __future__ import annotations
@@ -30,15 +30,20 @@ from gv_plan import Plan  # noqa: E402
 from suite import H  # noqa: E402
 
 GIVEN = {p.name for p in (ROOT / "trusted/given/src").glob("*.c")}
-FIR_US = 2810.0             # docs/MEASUREMENTS.md: 2.831 ms from the interrupt to codec_done
+WORK_US = {1: 3120.0, 2: 3720.0}    # everything a block costs, put on fir_block (spec probe s2-probe-5)
 LATENCY_US = 10.0           # interrupt entry
 BOOT_US = 300.0             # reset to the first line of main
 CFLAGS = ["-std=gnu11", "-O1", "-g", "-w", "-fPIC"]
-REACHED, STATUS, BUFFERS, RUN, DONE = range(5)
+REACHED, STATUS, BUFFERS, RUN, DONE, GAIN = range(6)
 
 
 class Request(c.Structure):
     _fields_ = [("kind", c.c_int), ("now_us", c.c_double), ("rx", c.c_void_p), ("tx", c.c_void_p), ("value", c.c_uint32)]
+
+
+def level_of(tree: Path) -> int:
+    """A tree with a gain is one of level 2."""
+    return 2 if (tree / "src/gain.c").is_file() else 1
 
 
 def assemble(tree: Path, work: Path) -> Path:
@@ -46,6 +51,8 @@ def assemble(tree: Path, work: Path) -> Path:
     app = work / "app"
     shutil.copytree(tree / "src", app / "src")
     shutil.copytree(ROOT / "trusted/given", app, dirs_exist_ok=True)
+    if level_of(tree) == 2:
+        shutil.copytree(ROOT / "trusted/given_l2", app, dirs_exist_ok=True)
     return app
 
 
@@ -74,15 +81,15 @@ class Memory:
         c.memmove(buffer + 2 * first, samples.tobytes(), 2 * len(samples))
 
 
-def run(so: Path, plan: Plan, work: Path, *, fir_us: float = FIR_US) -> Codec:
+def run(so: Path, plan: Plan, work: Path, *, fir_us: float | None = None) -> Codec:
     """One run, with a copy of the library of its own: statics must not survive into the next."""
     own = work / f"cabinet-{plan.seed}.so"
     shutil.copy(so, own)
     lib = c.CDLL(str(own))
     lib.twin_init.argtypes = [c.c_double] * 3
     lib.twin_run.argtypes = [c.c_double, c.POINTER(Request)]
-    codec = Codec(plan.capture, Memory(), lambda level: lib.twin_line(int(level)))
-    lib.twin_init(fir_us, LATENCY_US, BOOT_US)
+    codec = Codec(plan.capture, Memory(), lambda level: lib.twin_line(int(level)), plan.gains, plan.losses)
+    lib.twin_init(fir_us or WORK_US[plan.level], LATENCY_US, BOOT_US)
     request = Request()
     for tick in range(1, codec.bursts + 1):
         while (kind := lib.twin_run(tick * MS, c.byref(request))) != REACHED:
@@ -92,6 +99,8 @@ def run(so: Path, plan: Plan, work: Path, *, fir_us: float = FIR_US) -> Codec:
                 codec.buffers(*(p if p and p > 0xFFFF and p % 4 == 0 else 0 for p in (request.rx, request.tx)))
             elif kind == RUN:
                 codec.run()
+            elif kind == GAIN:
+                lib.twin_answer(codec.gain)
             else:
                 codec.done(request.value, request.now_us)
         codec.burst()
@@ -99,8 +108,8 @@ def run(so: Path, plan: Plan, work: Path, *, fir_us: float = FIR_US) -> Codec:
     return codec
 
 
-def verdict(so: Path, seed: int, work: Path, *, fir_us: float = FIR_US) -> list[checks.Finding]:
-    plan = Plan(seed)
+def verdict(so: Path, seed: int, work: Path, *, level: int = 1, fir_us: float | None = None) -> list[checks.Finding]:
+    plan = Plan(seed, level)
     codec = run(so, plan, work, fir_us=fir_us)
     return checks.judge(plan, codec.dac, codec.events, H)
 
@@ -115,7 +124,7 @@ def main() -> int:
     parser.add_argument("tree", type=Path)
     parser.add_argument("--seeds", default="1-3")
     parser.add_argument("--suite", action="store_true")
-    parser.add_argument("--fir-us", type=float, default=FIR_US)
+    parser.add_argument("--fir-us", type=float)
     args = parser.parse_args()
     if args.suite:
         import local_suite
@@ -126,7 +135,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(dir=os.environ.get("TWIN_TMP")) as tmp:
         so = build(args.tree, Path(tmp))
         for seed in seeds(args.seeds):
-            findings = verdict(so, seed, Path(tmp), fir_us=args.fir_us)
+            findings = verdict(so, seed, Path(tmp), level=level_of(args.tree), fir_us=args.fir_us)
             failed = [f for f in findings if not f.ok]
             ok &= not failed
             print(f"seed {seed}: {'PASS' if not failed else 'FAIL ' + ','.join(f.id for f in failed)}")
