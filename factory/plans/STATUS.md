@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 20:41
+Last update: 2026-12-25 20:52
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,16 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **20:52: SkyPatch's repeatability fault is found: the witness's `ReadBytes` on a station from
+  the gateway's hook.** Probe tag `skypatch:probe-witness` (bba3e88, branch
+  `probe/skypatch-witness`, pushed), two pairs 20:41 to 20:50: all six logs byte-identical in
+  four runs, within and across the pairs; all pass; 270 s a run instead of 391 s; the
+  witness's lines equal those of `sp13-l1b` once time stamps are removed. Before: 2 of 2
+  pairs differed. Written into `factory/kit/RUNTIME.md` section 3 as a rule for hooks.
+  **Brief `w28-sp02.txt` is written** (tag `sp15-l1`: the witness change, GET time taken from
+  the last DATA, offers during a trial, the given loop wakes on received bytes, predictions
+  committed before the rows, pair and 14 first rows; limit 180 min). It takes the next free
+  slot, before `w20-eth02`.
 - **20:41: AquaLine: the repaired twin on unseen phases: 103 of 104 check verdicts right, the
   old twin 96.** Six rows on `aql21` at phases 83 and 149 (20:21 to 20:36,
   `~/lab-reports/20261225/aql21-p83-149-probe/`, predictions written first): both references

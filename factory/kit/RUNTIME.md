@@ -77,6 +77,16 @@ packets instead of 56, same verdict). That is another simulation: it needs its o
 GhostTag also has no serial execution. Its gateway logs and journal dumps were equal in four runs, the
 line order of `renode.log` was not.
 
+**A hook must not call `ReadBytes` on another machine while the emulation runs** (measured 25 December,
+SkyPatch). Its witness, a Python hook on the gateway's UART, read a station's journal and a 128 KiB slot
+with `sysbus.ReadBytes` at every GET. With serial execution set, two equal runs still differed: a frame
+reached the gateway one quantum later in one of them, first at 14.75 s, in one pod as well as across two.
+The same reads done word by word (`ReadDoubleWord`) gave four runs with byte-identical logs, the same
+witness lines, and 270 s a run instead of 391 s (`~/lab-reports/20261225/sp-witness-probe/`). Why
+`ReadBytes` does this is not read from Renode's source; the measurement is the evidence. `ReadBytes` in a
+hook on the machine's own bus, or after the run has ended, has shown no such effect (GhostTag, YubiKey,
+GaraVoce and QuakeNet use it and pass the pair test).
+
 ## 4. Trusted firmware: build it once, in the image
 
 A Zephyr build costs about 31 s on one CPU. `labkit.prebuilt` ([README](README.md)) moves the
