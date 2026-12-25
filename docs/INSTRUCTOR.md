@@ -109,8 +109,14 @@ the target" does not arise here.
 `tx_enable_late` is a race. As first written it struck at some phases only; since hc17 the mutant waits
 150 us in the gap, longer than the simulation's time step of 100 us, so a received byte falls into it.
 
-`no_lock` passes and is declared `equivalent`: the snapshot copy is one load-multiple and one store-multiple instruction, and
-Renode does not interrupt an instruction. A real Cortex-M4 can. Ask for the lock when you review.
+**The lab cannot grade a missing lock around a short copy.** `no_lock` passes; it is `not-required`, and the
+statement says why. The copy is one load-multiple and one store-multiple. A Cortex-M4 can take an interrupt
+inside either; Renode takes one only between translated blocks, which end at a branch or where the time
+slice ends (`cpu-exec.c` of its tlib), and bytes from the other board arrive at the 100 us slices only.
+We tried to make it visible (`hc20-exp-lock`): a snapshot of 144 bytes instead of 16, copied by `memcpy`,
+without the lock. In 99 publications no bus interrupt fell into the copy, and all 990 HK were consistent.
+The copy takes about one hundredth of a slice (estimated from its instructions), and nothing on the trusted side can place an interrupt
+inside a slice. A longer copy would be there for the grader only. Ask for the lock when you review.
 
 ## 4. Commands in the interrupt (B3)
 
@@ -143,7 +149,7 @@ at 10.014 to 10.015 s of 10.1 s in the twelve runs of `hc15rv-b3red`, whatever t
 | What happened | Result |
 |---|---|
 | Renode reached its end marker and the BC logged `end` | the checks are judged |
-| the BC booted and did not log `end`, or Renode used up its processor budget or its memory (2300 MiB) | `run-completes` fails, nothing else is judged, exit 1 |
+| the BC booted and did not log `end`, or Renode used up its processor budget or its memory (1100 MiB) | `run-completes` fails, nothing else is judged, exit 1 |
 | Renode crashed, hit the wall clock limit (1200 s) or did not reach the marker; the BC logged no `plan` | void |
 | the BC does not build, `drops` is missing or not 0, SYNC lines are missing, the validator crashes | void |
 
@@ -159,7 +165,7 @@ builds included, and the slowest persona solution 289 s, so an honest slow solut
 left. Firmware that polls the clock costs about 25 s per virtual second and still finishes.
 `results.json` holds `run.renode_cpu_s` and `run.renode_peak_mib`.
 
-**Memory limit: 2300 MiB, `--plain`, standard input held open.** Run `hc17-exp-ref` (image hc16-l2, the
+**Memory limit: 1100 MiB, `--plain`, standard input held open.** Run `hc17-exp-ref` (image hc16-l2, the
 reference at phase 1250, one pod) flew the same firmware three times. The evidence log of the bus
 controller was the same byte for byte each time.
 
@@ -169,9 +175,9 @@ controller was the same byte for byte each time.
 | `--plain`, input open, two processors | 79 s | 80 s | 693 MiB |
 | `--plain`, input open, one processor | 77 s | 77 s | 692 MiB |
 
-The limit is 3.3 times what the reference uses. A run needs one processor. `bus_flood` took the pod over
-4 GiB with the console; with `--plain` it stays under 800 MiB and ends at the processor budget (613 s of
-wall clock). No firmware has reached the memory limit in Renode yet; a host test covers it.
+The limit is 1.4 times the highest peak of 38 rows on hc18 and hc19 (746 MiB; the reference 690). It has to
+be below the container's memory, or the kernel ends the pod and every result is lost: give a run 1400 MiB
+and one processor. `bus_flood` ends at the processor budget and stays under 800 MiB.
 
 ## 6. Size and a harder level
 

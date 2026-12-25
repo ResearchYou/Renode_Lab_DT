@@ -45,7 +45,7 @@ can compare both sides byte for byte. Change the two together.
 The tests run natively on the cluster, never on a workstation:
 
 ```bash
-./.lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0 --firmware trusted \
+./.lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0 --firmware trusted \
   --firmware-path /work/trusted --cpu 2 --mem 2Gi --timeout 500 --cmd \
   'cp -r /work/trusted /tmp/t && cd /tmp/t/tests && make -s && ./test_main &&
    python3 -m pytest -q -p no:cacheprovider test_halo_ref.py test_equivalence.py'
@@ -339,7 +339,7 @@ for 8 CPU / 12 GiB is rejected by the cluster before it starts). How to run the 
 staged copy of the repo (the script never looks at the worktree's `.lab`):
 
 ```bash
-./.lab run --id hc02c-matrix --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0 \
+./.lab run --id hc02c-matrix --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0 \
   --firmware /tmp/stage --firmware-path /work/repo --cpu 6 --mem 8Gi --timeout 2400 \
   --cmd 'cp -r /work/repo /tmp/r && cd /tmp/r && bash trusted/tools/run_mutations.sh'
 ```
@@ -450,7 +450,7 @@ failure, at most 80 lines, with a 3-line header (`window`, `plan time`, `check i
 mention of the cause. The shipped files in `ide/problem/incidents/` came from:
 
 ```bash
-./.lab run --id hc02c-starter-l2 --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0 \
+./.lab run --id hc02c-starter-l2 --image renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0 \
   --firmware /tmp/stage --firmware-path /work/repo --cpu 4 --mem 6Gi --timeout 1500 \
   --collect /workspace/output \
   --cmd 'cd /work/repo/trusted && WORK=/workspace/output LEVEL=2 FC_DIR=/work/repo/firmware bash run_bc.sh'

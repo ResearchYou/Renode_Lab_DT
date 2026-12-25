@@ -15,7 +15,7 @@ persona_min: always=hk-deadline,hk-latency sometimes=-
 k_mutex_only: always=hk-deadline,hk-latency sometimes=-
 meteo_above_bus_sched: always=hk-deadline,hk-latency sometimes=-
 torn_publish: always=hk-consistent sometimes=-
-no_lock: always=- sometimes=- class=equivalent note=the copy is one load-multiple and one store-multiple (runs hc08-objdump2, -objdump3) and Renode never interrupts an instruction; a real Cortex-M4 can
+no_lock: always=- sometimes=- class=not-required note=good practice, not graded, and the statement says so: a real Cortex-M4 can be interrupted inside the copy, but Renode takes interrupts only between blocks of instructions and the other board's bytes only every 100 us (docs/INSTRUCTOR.md, section 3)
 hk_drop_one: always=hk-deadline sometimes=-
 hk_drop_two: always=hk-deadline sometimes=-
 hk_drop_three: always=hk-deadline,no-safe-mode sometimes=-
@@ -74,7 +74,7 @@ persona_min: always=hk-deadline,hk-latency sometimes=-
 k_mutex_only: always=hk-deadline,hk-latency sometimes=-
 meteo_above_bus_sched: always=hk-deadline,hk-latency sometimes=-
 torn_publish: always=hk-consistent sometimes=-
-no_lock: always=- sometimes=- class=equivalent note=the copy is one load-multiple and one store-multiple (runs hc08-objdump2, -objdump3) and Renode never interrupts an instruction; a real Cortex-M4 can
+no_lock: always=- sometimes=- class=not-required note=good practice, not graded, and the statement says so: a real Cortex-M4 can be interrupted inside the copy, but Renode takes interrupts only between blocks of instructions and the other board's bytes only every 100 us (docs/INSTRUCTOR.md, section 3)
 # HK timing: the nearest rejected values.
 hk_drop_one: always=hk-deadline sometimes=-
 hk_drop_two: always=hk-deadline sometimes=-
