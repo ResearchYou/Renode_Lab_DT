@@ -39,6 +39,9 @@ if os.environ.get("FAKE") == "fill":
     hog = []
     while True:
         hog.append(bytearray(b"x" * 2**24)); time.sleep(0.02)
+if os.environ.get("FAKE") == "log":
+    while True:
+        print("[WARNING] sysbus: unhandled write " * 20000); time.sleep(0.01)
 print(re.search(r'^echo "(.*)"$', script, re.M)[1])
 """
 
@@ -96,6 +99,15 @@ def test_firmware_that_fills_the_memory_ends_the_run(tmp_path: Path) -> None:
     failed = [c["id"] for c in results["checks"] if c["passed"] is False]
     assert code == 1 and failed == ["run-completes"], text
     assert results["verdict"] == "fail" and "150 MiB" in text
+
+
+def test_firmware_that_fills_the_log_ends_the_run(tmp_path: Path) -> None:
+    code, out, text = run_eval(tmp_path, frames(whole_log()[:900]), fake="log")
+    results = json.loads((out / "results.json").read_text())
+    failed = [c["id"] for c in results["checks"] if c["passed"] is False]
+    assert code == 1 and failed == ["run-completes"], text
+    assert "64 MiB of log, most of it renode.log" in text
+    assert (out / "renode.log").stat().st_size < 400 * 2**20
 
 
 def test_the_participants_build_cannot_read_the_phase(tmp_path: Path) -> None:

@@ -52,6 +52,8 @@ RENODE_TIMEOUT_S=1200
 # Memory of the Renode process: the reference needs at most 750. It must be less than the container
 # has (1400 MiB is enough), or the kernel ends the run and every result is lost.
 RENODE_MEMORY_MIB=1100
+# Renode's log and the two console logs together; a normal run writes less than 1 MiB.
+RENODE_OUTPUT_MIB=64
 VIRT_S=10.1
 SCI_N=512
 
@@ -195,7 +197,8 @@ python3 "$HARNESS/tools/gen_resc.py" --fc-elf "$WORK/fc.elf" \
     --bc-elf "$WORK/bc.elf" --out "$WORK/dump" --resc "$WORK/halo.resc" \
     --quantum 0.0001 --seconds "$VIRT_S"
 python3 "$HARNESS/tools/run_renode.py" "$WORK/halo.resc" "$WORK/renode.log" --timeout "$RENODE_TIMEOUT_S" \
-    --cpu-budget "$CPU_BUDGET_S" --memory-mib "$RENODE_MEMORY_MIB" --out "$WORK/run.json"
+    --cpu-budget "$CPU_BUDGET_S" --memory-mib "$RENODE_MEMORY_MIB" \
+    --dump "$WORK/dump" --output-mib "$RENODE_OUTPUT_MIB" --out "$WORK/run.json"
 renode_status=$?
 cp "$WORK/renode.log" "$OUT/renode.log" 2>/dev/null || true
 cp "$WORK/dump/fc-console.log" "$OUT/fc_console.log" 2>/dev/null || true

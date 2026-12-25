@@ -154,7 +154,7 @@ The trusted validator scores the BC evidence log with these 12 checks (labkit id
 | Id | Weight | What is measured and threshold |
 |---|---|---|
 | `build` | 1 | Gate: `firmware/` builds a Zephyr ELF for `stm32f4_disco`. A build failure still writes the report with the compiler log and blocks every other check. |
-| `run-completes` | 1 | The simulation runs to its end: the BC logs the end of its plan at 10.01 s, and Renode needs at most 600 s of processor time and 1100 MiB of memory. If your firmware ends the run early, for example by sending without end or by never sleeping, this check fails and no other check is judged. Firmware that merely stops answering does not end the run. |
+| `run-completes` | 1 | The simulation runs to its end: the BC logs the end of its plan at 10.01 s, and Renode needs at most 600 s of processor time and 1100 MiB of memory and writes at most 64 MiB of log. If your firmware ends the run early, for example by sending without end or by never sleeping, this check fails and no other check is judged. Firmware that merely stops answering does not end the run. |
 | `boot` | 2 | First HK by 0.5 s. |
 | `hk-deadline` | 25 | Every SYNC from frame 50 to the last, frame 990, gets exactly one HK, within 2.0 ms. A late, missing or second HK fails, and so does an HK for a frame number the BC has not sent. |
 | `hk-latency` | 10 | Over all HK latencies: nearest-rank p99 <= 1.4 ms (70 % of the deadline) and max <= 1.8 ms (90 %). |
