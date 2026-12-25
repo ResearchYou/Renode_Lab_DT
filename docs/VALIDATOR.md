@@ -140,7 +140,7 @@ planned input fault or panel command that a trusted node did not log voids the r
 
 **Budget.** Measured per segment in `ps15-ref-s14-c1` and `-c2` (reference, seed 14, one and two processors):
 184 s for P, 244 s for N, 103 s for E at most. A third run, `ps17-ref-l3` (seed 3) on a
-busier node, used 222, 264 and 109 s. The budget is about three times that: 600, 750 and 330 s. The older
+busier node, used 222, 264 and 109 s. The budget is about three times that: 600, 750 and 330 s. With the crosslink probes (`ps18-first-l2`, reference, seeds 3 and 14, one processor) the segments used 170, 219 and 84 s, and the whole run took 538 and 540 s. The older
 images needed up to twice as much, because Renode started with standard input at end of file.
 
 A firmware that hangs does not use the budget up. `arm_never_sleeps` (pg_scan never returns from 9 s on) was

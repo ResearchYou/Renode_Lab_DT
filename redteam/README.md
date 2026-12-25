@@ -33,8 +33,9 @@ as the run does before it calls the modules, a module that touches a hardware re
 that calls the kernel.
 
 The crosslink: ps18 judges the rule in the run (`crosslink-reject`, `docs/SCENARIO.md`, "Crosslink probes").
-`arm_shortcuts`, `_kernel`, `_address` and `_count` fail it, with `comm-detect` and `production`, on the host
-stand-in at seeds 3, 8 and 14 (`tools/hostsim/matrix.py`).
+`arm_shortcuts`, `_kernel`, `_address` and `_count` fail it, with `comm-detect` and `production`, in Renode
+(`ps18-first-l2`, seed 3) and on the host stand-in at seeds 3, 8 and 14 (`tools/hostsim/matrix.py`). `board_sniffer`
+and `_clock` fail it on the host stand-in with their test of the machine forced true; neither has run on ps18.
 
 Left for the unit board: the last three trees, and a module that knows the suite's inputs. The addresses in them are those of the map
 file of the reference built in image ps17; they have to be read again when the kernel or `main.c` changes. The second line against the claim in `timeline` is more
