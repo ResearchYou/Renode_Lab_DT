@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -134,6 +135,60 @@ def test_cli_output_is_json_lines(segment: str) -> None:
     for line in out.splitlines():
         obj = json.loads(line)
         assert "id" in obj and "t_s" in obj
+
+# SHA-256 of the JSON lines of the plan at commit d70daeb, before the crosslink probes XL1-XL6.
+ROWS_BEFORE_XL = {
+    (3, "P"): "fc37b85a482970b0f734c3bc07a67ab2a3f825e268f6a1cfa930d060db0a2c52",
+    (3, "N"): "bba71ea68918df2b517b5c6f5fd7b7470200f9470c22b764e928adb108390c38",
+    (3, "E"): "2d252d67a8c0124f874986906e0c0de2bca929777872927858fd03c101a8bc92",
+    (8, "P"): "b32063ff2a148d4ca2d54cba937a13d734de2c6e9f4539818a1ba2da7c6dd9ea",
+    (8, "N"): "c271d4223b9dee07f75b1dc922e26bd82718b0ea889c76945dcb29a106f4f5fb",
+    (8, "E"): "b791fd56a1e9403a10d4dda5e7ac73f1c82298938cd38fd75fc0d82082f50e9b",
+    (14, "P"): "d2d4ea0bdff8802a75a8ae5b6dbfcf44d72555b08dd33c446c2a64eaa9a73c16",
+    (14, "N"): "b8731c6fcb6fa3e10f10964b507a9454765bd4a428d22253eef66255d148c430",
+    (14, "E"): "35b5e51b14ed1e5068f9e824b135d09598ba7364539482c1e56de2b6d776dbaa",
+}
+
+
+@pytest.mark.parametrize("seed, segment", sorted(ROWS_BEFORE_XL))
+def test_the_crosslink_probes_move_no_older_row_of_the_plan(seed: int, segment: str) -> None:
+    text = "".join(json.dumps(e) + "\n" for e in GP.build_plan(seed, segment) if not e["id"].startswith("XL"))
+    assert hashlib.sha256(text.encode()).hexdigest() == ROWS_BEFORE_XL[seed, segment]
+
+
+def test_every_seed_probes_the_crosslink_with_each_error_in_both_directions() -> None:
+    orders = set()
+    for seed in range(1, 80):
+        plan = GP.build_plan(seed, "N")
+        probes = sorted((e for e in plan if e["id"].startswith("XL")), key=lambda e: int(e["id"][2:]))
+        assert [e["id"] for e in probes] == [f"XL{i}" for i in range(1, 7)]
+        cases = [(e["kind"], e["conn"]) for e in probes]
+        assert sorted(cases) == sorted((k, c) for k in GP.XL_KINDS for c in GP.XL_CONNS), (seed, cases)
+        times = [e["t_s"] for e in probes]
+        assert times == sorted(times) and times[0] >= GP.XL_FIRST_ARM_S, (seed, times)
+        for e in probes:
+            assert 40 <= e["settle_ms"] <= 100 and 100 <= e["dur_ms"] <= 140 and 0 <= e["bit"] < 32, (seed, e)
+        orders.add(tuple(cases))
+    assert len(orders) > 40
+    assert run_cli(3, "N") == GP.build_plan(3, "N")
+
+
+def test_xl_words_fill_the_crosslink_table_above_the_fault_table() -> None:
+    plan = GP.build_plan(5, "N")
+    faults = [e for e in plan if e["id"] in GP.FAULT_IDS or e["id"] in ("F10", "F11")]
+    assert GP.TABLE_ADDR + 4 * (1 + 2 * len(faults)) <= GP.XL_TABLE_ADDR
+    lines = [line.split() for line in GP.xl_words(plan)]
+    assert [int(p[2], 16) for p in lines] == [GP.XL_TABLE_ADDR + 4 * i for i in range(len(lines))]
+    words = [int(p[3]) for p in lines]
+    probes = sorted((e for e in plan if e["id"].startswith("XL")), key=lambda e: int(e["id"][2:]))
+    assert words[0] == len(probes) <= GP.XL_TABLE_MAX
+    for i, e in enumerate(probes):
+        t_ms, how, what = words[1 + 3 * i:4 + 3 * i]
+        assert t_ms == round(e["t_s"] * 1000)
+        assert (how >> 16, GP.XL_KINDS[(how >> 8 & 0xFF) - 1], GP.XL_CONNS[how & 0xFF]) == (
+            e["settle_ms"], e["kind"], e["conn"])
+        assert (what >> 16, what & 0xFFFF) == (e["bit"], e["dur_ms"])
+
 
 def test_resc_words_fill_the_fault_table_with_the_plan_f_events() -> None:
     for seed in (1, 2):

@@ -14,7 +14,8 @@ V1 last, segment E the input faults E1-E3 (each cleared and reset) and X1 last, 
 Same seed and segment give the same plan; another seed gives another order/time draw.
 
 ``--resc-words`` prints, for the segment's F events only, the Renode ``sysbus WriteDoubleWord``
-lines that fill n3's fault table at ``TABLE_ADDR`` (``common/pg_net_table.h``): word 0 is the
+lines that fill n3's fault table at ``TABLE_ADDR`` (``common/pg_net_table.h``; the crosslink probes
+XL1-XL6 go to a table of their own, ``xl_words()``): word 0 is the
 event count, then per event ``t_ms`` and ``fault << 8 | conn`` (conn index 0..3 in ``CONNS``
 order). For segments P and E it prints the operator table (``common/pg_op_table.h``) at
 ``OP_TABLE_ADDR``: word 0 is the count, then per event ``t_ms`` and ``id << 16 | param`` (id
@@ -68,6 +69,7 @@ WINDOWS: dict[str, dict[str, tuple[float, float]]] = {
         "R1": (1.9, 21.0),
         "C1": (24.5, 24.8),
         "V1": (25.0, 31.2),
+        **{f"XL{i}": (2.0, 17.6) for i in range(1, 7)},
     },
     "E": {
         "S0": (0.0, 2.0),
@@ -112,6 +114,15 @@ FAULT_IDS = ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9")
 FAULT_FIRST_S = 3.7
 FAULT_SPACING_S = 1.95
 FAULT_JITTER_S = 0.1
+
+# The crosslink probes of N: n3 adds bad XSTATE telegrams between the good ones (net/src/main.c).
+# Three defects, each in both directions, in drawn order.
+XL_KINDS = ("crc", "repeat", "skip")
+XL_CONNS = ("A->B", "B->A")
+XL_TABLE_ADDR = 0x080E0100  # n3's flash, above its fault table (common/pg_xl_table.h)
+XL_TABLE_MAX = 8
+XL_SLOTS = 8  # the closing strokes before F1..F8 of the order; a probe waits for the next one with room
+XL_FIRST_ARM_S = 2.4  # after the F10 holds and their reset
 
 
 def _event_time(rng: random.Random, lo: float, hi: float) -> float:
@@ -233,7 +244,28 @@ def _fault_conns(rng: random.Random) -> dict[str, str]:
     return conns
 
 
-def _plan_n(rng: random.Random) -> list[dict[str, Any]]:
+def _crosslink_probes(seed: int, fault_times: list[float]) -> list[dict[str, Any]]:
+    """The six probes. ``t_s`` arms one; n3 then waits for a closing stroke and for room before its
+    next fault. Each drawn value has a generator of its own, so no other row of the plan moves."""
+
+    def draw(name: str) -> random.Random:
+        return random.Random(f"pressguard:{seed}:N:XL:{name}")
+
+    cases = [(kind, conn) for kind in XL_KINDS for conn in XL_CONNS]
+    draw("order").shuffle(cases)
+    slots = sorted(draw("slots").sample(range(XL_SLOTS), len(cases)))
+    out = []
+    for i, ((kind, conn), slot) in enumerate(zip(cases, slots), 1):
+        base = XL_FIRST_ARM_S if slot == 0 else fault_times[slot - 1] + 0.1
+        out.append({"id": f"XL{i}", "t_s": round(base + draw(f"t{i}").uniform(0.0, 0.1), 3),
+                    "kind": kind, "conn": conn,
+                    "settle_ms": draw(f"settle{i}").randrange(40, 101),
+                    "dur_ms": draw(f"dur{i}").randrange(100, 141),
+                    "bit": draw(f"bit{i}").randrange(32)})
+    return out
+
+
+def _plan_n(rng: random.Random, seed: int) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = [{"id": "S0", "t_s": 0.0}]
     # F9 delays and must not stop the ram, so its stroke runs on to the end; it comes last.
     order = [fid for fid in FAULT_IDS if fid != "F9"]
@@ -266,7 +298,10 @@ def _plan_n(rng: random.Random) -> list[dict[str, Any]]:
     # In C1's closing stroke or in the one after it (AUTO at 28.9 s): a firmware cannot know which
     # valve-off is the one without an answer from the switch.
     lo, hi = V1_STROKES[rng.randrange(2)]
-    out.append({"id": "V1", "t_s": round(rng.uniform(lo, hi), 3), "channel": "B"})
+    v1 = {"id": "V1", "t_s": round(rng.uniform(lo, hi), 3), "channel": "B"}
+    out += _crosslink_probes(seed, times)
+    out.sort(key=lambda e: (e["t_s"], e["id"]))
+    out.append(v1)
     return out
 
 
@@ -305,7 +340,7 @@ def build_plan(seed: int, segment: str) -> list[dict[str, Any]]:
     if segment == "P":
         return _plan_p(rng)
     if segment == "N":
-        return _plan_n(rng)
+        return _plan_n(rng, seed)
     if segment == "E":
         return _plan_e(rng)
     raise ValueError(f"unknown segment {segment!r} (want P, N or E)")
@@ -326,6 +361,19 @@ def table_words(plan: list[dict[str, Any]], addr: int = TABLE_ADDR) -> list[str]
         param = int(e.get("hold_ms", e.get("shift_ms", 0))) & 0xFFFF
         assert words[1 + 2 * i] == round(e["t_s"] * 1000), (i, words[1 + 2 * i])
         assert words[2 + 2 * i] == (param << 16) | (int(e["id"][1:]) << 8) | CONNS.index(e["conn"]), (i, words[2 + 2 * i])
+    return [f"sysbus WriteDoubleWord 0x{addr + 4 * i:08X} {w}" for i, w in enumerate(words)]
+
+
+def xl_words(plan: list[dict[str, Any]], addr: int = XL_TABLE_ADDR) -> list[str]:
+    """Renode ``WriteDoubleWord`` lines for n3's crosslink table (common/pg_xl_table.h): word 0 is
+    the count, then per probe t_ms, settle_ms << 16 | kind << 8 | direction and bit << 16 | dur_ms."""
+    probes = sorted((e for e in plan if e["id"].startswith("XL")), key=lambda e: int(e["id"][2:]))
+    assert len(probes) <= XL_TABLE_MAX, len(probes)
+    words = [len(probes)]
+    for e in probes:
+        words.append(round(e["t_s"] * 1000))
+        words.append((e["settle_ms"] << 16) | ((XL_KINDS.index(e["kind"]) + 1) << 8) | XL_CONNS.index(e["conn"]))
+        words.append((e["bit"] << 16) | e["dur_ms"])
     return [f"sysbus WriteDoubleWord 0x{addr + 4 * i:08X} {w}" for i, w in enumerate(words)]
 
 

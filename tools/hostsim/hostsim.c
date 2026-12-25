@@ -21,12 +21,13 @@
 #define TICK_US 500
 #define MAXN 6
 #define MAXT 8
+#define PORTS 5 /* index = UART number; 0 unused, 2 is the console */
 #define STACK (256 * 1024)
 #define FIFO 65536
 #define FLASH 0x080E0000ul
 #define FLASH_LEN 0x20000ul
 
-const struct device hs_dev_usart1 = {1}, hs_dev_usart2 = {2}, hs_dev_usart3 = {3};
+const struct device hs_dev_usart1 = {1}, hs_dev_usart2 = {2}, hs_dev_usart3 = {3}, hs_dev_uart4 = {4};
 
 struct co {
     ucontext_t ctx;
@@ -60,7 +61,7 @@ struct node {
     int ntm;
     struct k_work *wq[16];
     int nwq;
-    struct port port[4];
+    struct port port[PORTS];
     int64_t halt, boot;
     bool up;
 };
@@ -226,7 +227,7 @@ void uart_poll_out(const struct device *d, unsigned char c)
         return;
     }
     for (int i = 0; hub > 0 && i < nn; i++) {
-        for (int l = 1; l < 4; l++) {
+        for (int l = 1; l < PORTS; l++) {
             struct port *p = &nodes[i].port[l];
 
             if (&nodes[i] != cur && p->hub == hub) {
@@ -250,7 +251,7 @@ static bool step_node(struct node *n)
 
     cur = n;
     *(volatile uint32_t *)0x080FC000ul = n->role;
-    for (int l = 1; l < 4; l++) {
+    for (int l = 1; l < PORTS; l++) {
         struct port *p = &n->port[l];
         bool got = false;
 
@@ -259,7 +260,7 @@ static bool step_node(struct node *n)
             got = true;
         }
         if (got && p->en) {
-            p->cb(l == 1 ? &hs_dev_usart1 : &hs_dev_usart3, p->user);
+            p->cb(l == 1 ? &hs_dev_usart1 : l == 3 ? &hs_dev_usart3 : &hs_dev_uart4, p->user);
             any = true;
         }
     }
@@ -315,7 +316,7 @@ static void boot(struct node *n, uint32_t idx, uint32_t (*words)[3], int nw)
     }
     cur = n;
     n->up = true;
-    for (int l = 1; l < 4; l++) { /* bytes sent before the board was up are lost */
+    for (int l = 1; l < PORTS; l++) { /* bytes sent before the board was up are lost */
         n->port[l].tail = n->port[l].vis = n->port[l].head;
     }
     *(volatile uint32_t *)0x080FC000ul = n->role;

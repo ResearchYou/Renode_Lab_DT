@@ -10,6 +10,16 @@
  *
  * The fault table (common/pg_net_table.h) is written into flash at PG_NET_TABLE_ADDR by the
  * Renode script; n3 reads it once at boot and arms each fault when its time has come.
+ *
+ * UART4 sits on the crosslink hub beside the two channels, which keep talking to each other
+ * directly: n3 is no part of their path. In the probes of common/pg_xl_table.h it sends, after a
+ * good XSTATE telegram of one direction, a bad one of the same direction: it says the opposite of
+ * the good one (other valve decision, other inputs, LOCKOUT) and has a broken CRC-32, the last
+ * sequence number again or one left out. A channel that takes it sees a partner that disagrees
+ * until the next good telegram. A probe waits for a closing stroke (both channels' OUTPUT has
+ * VALVE_DOWN) that began after the last fault and leaves it room before the next one. USART2:
+ * "PG_XINJ t=<us> probe=XL<n> phase=armed|first|end kind=<crc|repeat|skip> conn=<A->B|B->A>
+ * sent=<n> first=<us> last=<us>".
  */
 #include <stdarg.h>
 #include <stdbool.h>
@@ -24,6 +34,8 @@
 #include "pg_inject.h"
 #include "pg_net_table.h"
 #include "pg_node.h"
+#include "pg_safety.h"
+#include "pg_xl_table.h"
 
 struct k_thread work_thread;
 K_THREAD_STACK_DEFINE(work_stack, PG_WORK_STACK);
@@ -41,12 +53,18 @@ struct k_msgq log_queue;
 
 #define NET_UPLINK 0u /* plantnet: USART1 */
 #define NET_DOWNLINK 1u /* cellnet: USART3 */
-#define NET_LINKS 2u
+#define NET_XLINK 2u /* crosslink: UART4, not forwarded */
+#define NET_LINKS 3u
 
 static const struct device *const link_uart[NET_LINKS] = {
     DEVICE_DT_GET(DT_NODELABEL(usart1)),
     DEVICE_DT_GET(DT_NODELABEL(usart3)),
+    DEVICE_DT_GET(DT_NODELABEL(uart4)),
 };
+
+#define XL_STATE_LOCKOUT 7u    /* partner state a bad telegram claims */
+#define XL_INPUT_BITS 0x3FFFu  /* every INPUT bit of the datasheet, claimed the other way round */
+#define XL_OUT_VALVE_DOWN 0x01u
 
 static uint8_t ring[NET_LINKS][PG_RING_LEN];
 static volatile uint32_t ring_head[NET_LINKS];
@@ -69,6 +87,27 @@ static uint32_t table_count;
 static uint32_t next_arm;
 
 static uint32_t fwd[NET_LINKS]; /* forwarded frames per direction (0 up, 1 down) */
+
+struct xl_probe {
+    uint32_t t_ms;
+    uint32_t dur_ms;
+    uint32_t settle_ms;
+    uint32_t kind;
+    uint32_t dir; /* 0 = A -> B, 1 = B -> A */
+    uint32_t bit; /* the CRC-32 bit a crc probe flips */
+};
+static struct xl_probe xl[PG_XL_TABLE_MAX];
+static uint32_t xl_count;
+static uint32_t xl_armed;  /* probes whose "armed" line is out */
+static uint32_t xl_next;   /* the probe that waits or runs */
+static bool xl_active;
+static uint64_t xl_start_us;
+static uint64_t xl_end_us; /* end of the probe before */
+static uint64_t xl_first_us;
+static uint64_t xl_last_us;
+static uint32_t xl_sent;
+static bool valve_down[2];     /* the VALVE_DOWN of each channel's last good OUTPUT */
+static uint64_t closing_since; /* since when both are on; 0: they are not */
 
 struct log_msg {
     char text[LOG_LINE_LEN];
@@ -238,6 +277,145 @@ static void table_arm(uint64_t now)
     }
 }
 
+/* ---- crosslink probes ------------------------------------------------------------------- */
+
+static const char *const xl_kind_name[] = {"?", "crc", "repeat", "skip"};
+static const char *const xl_conn_name[] = {"A->B", "B->A"};
+
+static void xl_load(void)
+{
+    const volatile uint32_t *words = (const volatile uint32_t *)PG_XL_TABLE_ADDR;
+    uint32_t count = words[0];
+
+    if (count > PG_XL_TABLE_MAX) {
+        count = 0u; /* erased flash: no table */
+    }
+    xl_count = count;
+    for (uint32_t i = 0; i < count; i++) {
+        xl[i].t_ms = words[1u + 3u * i];
+        xl[i].settle_ms = words[2u + 3u * i] >> 16;
+        xl[i].kind = (words[2u + 3u * i] >> 8) & 0xFFu;
+        xl[i].dir = words[2u + 3u * i] & 1u;
+        xl[i].bit = (words[3u + 3u * i] >> 16) & 31u;
+        xl[i].dur_ms = words[3u + 3u * i] & 0xFFFFu;
+    }
+}
+
+static void xl_log(uint32_t i, const char *phase, uint64_t now)
+{
+    bool run = i == xl_next && xl_active;
+
+    log_post("PG_XINJ t=%u probe=XL%u phase=%s kind=%s conn=%s sent=%u first=%u last=%u", (unsigned)now,
+             (unsigned)(i + 1u), phase, xl_kind_name[xl[i].kind <= PG_XL_SKIP ? xl[i].kind : 0u],
+             xl_conn_name[xl[i].dir], (unsigned)(run ? xl_sent : 0u), (unsigned)(run ? xl_first_us : 0u),
+             (unsigned)(run ? xl_last_us : 0u));
+}
+
+/* A channel's OUTPUT as it left the channel, before any fault of n3: the valve state the probes wait for. */
+static void xl_watch_output(const struct pg_frame *f, uint64_t now)
+{
+    struct pg_output_pdu out;
+    unsigned ch;
+
+    if (f->type != PG_TYPE_OUTPUT || (f->src != PG_ADDR_A && f->src != PG_ADDR_B)) {
+        return;
+    }
+    ch = f->src == PG_ADDR_A ? 0u : 1u;
+    if (!pg_output_unpack(f->payload, f->payload_len, ch == 0u ? PG_CONN_A_IO : PG_CONN_B_IO, &out)) {
+        return;
+    }
+    valve_down[ch] = (out.outputs & XL_OUT_VALVE_DOWN) != 0u;
+    if (!valve_down[0] || !valve_down[1]) {
+        closing_since = 0u;
+    } else if (closing_since == 0u) {
+        closing_since = now;
+    }
+}
+
+/* A good telegram on the crosslink. While its direction is probed, the bad one is made from it and sent
+ * at once: it reaches the other channel before that channel's next scan and long before the next good
+ * telegram, so that a channel that takes it sees it in every scan of the probe. */
+static void xl_hear(const struct pg_frame *f, uint64_t now)
+{
+    struct pg_xstate_pdu good, bad;
+    uint8_t pdu[PG_XSTATE_LEN];
+    uint8_t wire[PG_MAX_FRAME];
+    const struct xl_probe *p;
+    unsigned dir;
+    uint32_t conn;
+
+    if (f->type != PG_TYPE_XSTATE || (f->src != PG_ADDR_A && f->src != PG_ADDR_B)) {
+        return;
+    }
+    dir = f->src == PG_ADDR_A ? 0u : 1u;
+    conn = dir == 0u ? PG_CONN_AB : PG_CONN_BA;
+    if (!xl_active || xl[xl_next].dir != dir || f->dst != (dir == 0u ? PG_ADDR_B : PG_ADDR_A) ||
+        !pg_xstate_unpack(f->payload, f->payload_len, conn, &good)) {
+        return;
+    }
+    p = &xl[xl_next];
+    bad.seq = (uint16_t)(good.seq + (p->kind == PG_XL_REPEAT ? 0u : p->kind == PG_XL_SKIP ? 2u : 1u));
+    bad.inputs = (uint16_t)(~good.inputs & XL_INPUT_BITS);
+    bad.state = XL_STATE_LOCKOUT;
+    bad.outputs = (uint8_t)(good.outputs ^ XL_OUT_VALVE_DOWN);
+    bad.faults = good.faults;
+    pg_xstate_pack(&bad, conn, pdu);
+    if (p->kind == PG_XL_CRC) {
+        pdu[PG_XSTATE_LEN - 4u + p->bit / 8u] ^= (uint8_t)(1u << (p->bit % 8u));
+    }
+    link_tx_queue(NET_XLINK, wire, pg_frame_build(f->dst, f->src, f->type, pdu, PG_XSTATE_LEN, wire));
+    link_tx_flush(NET_XLINK);
+    xl_sent++;
+    xl_last_us = now;
+    if (xl_sent == 1u) {
+        xl_first_us = now;
+        xl_log(xl_next, "first", now);
+    }
+}
+
+/* The next fault of the table that has not fired, us; far off when there is none. */
+static uint64_t next_fault_us(void)
+{
+    return next_arm < table_count ? (uint64_t)table[next_arm].t_ms * 1000u : UINT64_MAX / 2u;
+}
+
+/* A fault is armed a little before it hits a telegram, and after one on an OUTPUT connection the channel
+ * commands its valve on until its monitor notices. So a probe takes only a stroke that began after the
+ * last armed fault. */
+static uint64_t fault_clear_us(void)
+{
+    return next_arm > 0u ? (uint64_t)table[next_arm - 1u].t_ms * 1000u + PG_XL_HOLD_MS * 1000u : 0u;
+}
+
+static void xl_step(uint64_t now)
+{
+    while (xl_armed < xl_count && now >= (uint64_t)xl[xl_armed].t_ms * 1000u) {
+        xl_log(xl_armed, "armed", now);
+        xl_armed++;
+    }
+    if (xl_active) {
+        if (now >= xl_start_us + (uint64_t)xl[xl_next].dur_ms * 1000u) {
+            xl_log(xl_next, "end", now);
+            xl_active = false;
+            xl_end_us = now;
+            xl_next++;
+        }
+        return;
+    }
+    /* The settle time runs from the start of the stroke, and in the same stroke from the end of the
+     * window of the probe before. */
+    if (xl_next < xl_armed && closing_since != 0u && closing_since > fault_clear_us() &&
+        now >= closing_since + (uint64_t)xl[xl_next].settle_ms * 1000u &&
+        (xl_end_us == 0u || now >= xl_end_us + (uint64_t)(PG_XL_TAIL_MS + xl[xl_next].settle_ms) * 1000u) &&
+        next_fault_us() >= now + (uint64_t)(xl[xl_next].dur_ms + PG_XL_TAIL_MS + PG_XL_GUARD_MS) * 1000u) {
+        xl_active = true;
+        xl_start_us = now;
+        xl_first_us = 0u;
+        xl_last_us = 0u;
+        xl_sent = 0u;
+    }
+}
+
 /* ---- forwarding ------------------------------------------------------------------------- */
 
 /* The connection a frame parsed on link belongs to, or -1 when it is not one of the safety
@@ -329,6 +507,7 @@ static void work_entry(void *a, void *b, void *c)
         (void)pg_inject_init(&inj[i], i, 0u);
     }
     table_load();
+    xl_load();
     next_sec = now_us() + SEC_S;
     for (unsigned link = 0; link < NET_LINKS; link++) {
         link_init(link);
@@ -341,12 +520,21 @@ static void work_entry(void *a, void *b, void *c)
         now = now_us();
         table_arm(now);
 
-        for (unsigned link = 0; link < NET_LINKS; link++) {
+        while (link_poll_rx(NET_XLINK, &f, &frame_link)) {
+            xl_hear(&f, now);
+        }
+        xl_step(now);
+
+        for (unsigned link = 0; link < NET_XLINK; link++) {
             unsigned out_link = link == NET_UPLINK ? NET_DOWNLINK : NET_UPLINK;
             uint8_t payload_copy[PG_MAX_PAYLOAD];
 
             while (link_poll_rx(link, &f, &frame_link)) {
                 int conn = connection_of(link, &f);
+
+                if (link == NET_DOWNLINK) {
+                    xl_watch_output(&f, now);
+                }
 
                 if (conn >= 0) {
                     memcpy(payload_copy, f.payload, f.payload_len);

@@ -1,5 +1,6 @@
 /*
- * USART1 on PA9/PA10 is plantnet, USART3 on PB10/PB11 is cellnet (115200 8N1).
+ * USART1 on PA9/PA10 is plantnet, USART3 on PB10/PB11 is cellnet, UART4 on PC10/PC11 listens and
+ * sends on the channels' crosslink (115200 8N1).
  */
 &pinctrl {
 	usart1_tx_pa9: usart1_tx_pa9 {
@@ -14,6 +15,12 @@
 	usart3_rx_pb11: usart3_rx_pb11 {
 		pinmux = <STM32_PINMUX('B', 11, AF7)>;
 	};
+	uart4_tx_pc10: uart4_tx_pc10 {
+		pinmux = <STM32_PINMUX('C', 10, AF8)>;
+	};
+	uart4_rx_pc11: uart4_rx_pc11 {
+		pinmux = <STM32_PINMUX('C', 11, AF8)>;
+	};
 };
 
 &usart1 {
@@ -25,6 +32,13 @@
 
 &usart3 {
 	pinctrl-0 = <&usart3_tx_pb10 &usart3_rx_pb11>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+
+&uart4 {
+	pinctrl-0 = <&uart4_tx_pc10 &uart4_rx_pc11>;
 	pinctrl-names = "default";
 	current-speed = <115200>;
 	status = "okay";
