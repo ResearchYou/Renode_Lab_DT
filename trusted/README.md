@@ -9,3 +9,4 @@ make -C trusted/tests check                                    # C tests of code
 
 `trusted/twin/host_matrix.py LEVEL` prints what every mutant fails; `trusted/twin/pack.py LEVEL OUT` makes the pack for
 `lab batch`. Images: `lab build SRC --image renode-lab/vangate:TAG-lN --dockerfile docker/Dockerfile --build-arg VG_LEVEL=N`.
+`trusted/tools/margins.py --image TAG --commit SHA LEVEL=RUN ...` writes docs/margins.json from passed reference runs.
