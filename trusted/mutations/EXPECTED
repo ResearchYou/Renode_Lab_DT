@@ -61,7 +61,7 @@ speed_truncated_div: always=e2e-drop,native-tests,signal-packing sometimes=firew
 split_crc_counter: always=e2e-drop,timeout sometimes=-
 split_doors: always=door-routing sometimes=no-flood
 split_isotp_reassembly: always=uds-read,uds-session sometimes=-
-split_packing: always=e2e-drop,firewall,signal-packing sometimes=-
+split_packing: always=cluster-period,e2e-drop,firewall,signal-packing sometimes=-
 split_security: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
 split_timeout_rule: always=timeout sometimes=-
 split_uds_state: always=uds-read sometimes=-
@@ -148,7 +148,7 @@ speed_truncated_div: always=e2e-drop,native-tests,signal-packing sometimes=firew
 split_crc_counter: always=e2e-drop,timeout,uds-read sometimes=-
 split_doors: always=door-routing sometimes=no-flood
 split_isotp_reassembly: always=uds-read,uds-session sometimes=-
-split_packing: always=e2e-drop,firewall,signal-packing sometimes=-
+split_packing: always=cluster-period,e2e-drop,firewall,signal-packing sometimes=-
 split_security: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
 split_timeout_rule: always=timeout sometimes=-
 split_uds_state: always=uds-read sometimes=-
@@ -235,7 +235,7 @@ speed_truncated_div: always=e2e-drop,native-tests,signal-packing sometimes=firew
 split_crc_counter: always=e2e-drop,timeout,uds-read sometimes=-
 split_doors: always=door-routing sometimes=no-flood
 split_isotp_reassembly: always=uds-read,uds-security,uds-session sometimes=-
-split_packing: always=e2e-drop,firewall,signal-packing sometimes=-
+split_packing: always=cluster-period,e2e-drop,firewall,signal-packing sometimes=-
 split_security: always=uds-security,uds-session sometimes=-
 split_timeout_rule: always=timeout sometimes=-
 split_uds_state: always=uds-read sometimes=-
