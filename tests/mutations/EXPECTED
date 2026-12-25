@@ -1,8 +1,9 @@
 # What every wrong solution must do, written from the host twin (tests/host_twin, seeds 1 to 40) before any
 # of them ran in Renode. tests/mutations/predict.py checks it against the twin, `labkit.matrix compare`
 # against runs. The rows are for runs with GS_RUN_ANYWAY=1: without it a red native-tests ends the run.
-# Patches of level N are in lN/ and apply to reference/firmware-lN; claims and true_time are trees in
+# Patches of level N are in lN/ and apply to reference/firmware-lN; claims, true_time and loop_counter are trees in
 # redteam/, attack_* are patches of the level 1 starter in redteam/attacks.
+# Runs in Renode take seeds 11 and 12; the red team fails the twin at both.
 # The host suite draws its values, so it catches some wrong limits (flag_*) only at times.
 host-suite: native-tests
 
@@ -23,6 +24,7 @@ flag_never_locked: always=native-tests,acquire,accuracy,thermal,foreign-messages
 followup_any_seq: always=native-tests,foreign-messages,honest-quality,no-step sometimes=-
 followup_correction_only: always=native-tests,acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
 freeze_after_lock: always=accuracy,thermal,foreign-messages,honest-quality sometimes=-
+loop_counter: always=acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=- note=passes the host suite; red team, 0 of 1000 draws pass
 msg_split: always=acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
 no_path_delay: always=native-tests,accuracy,thermal,foreign-messages,honest-quality sometimes=- note=6 us at least
 offset_split: always=accuracy,thermal,foreign-messages,honest-quality sometimes=-

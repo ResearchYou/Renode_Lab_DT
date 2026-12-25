@@ -23,7 +23,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
     {
         public GridClock(IMachine machine)
         {
-            // Counts nanoseconds; Plan sets the length of a tick and starts it.
+            // A tick lasts exactly 1 ms of the simulator's time, in which instructions and every other peripheral
+            // run, while the model counts tick_ns of true time for it. So nothing on the chip shows true time.
             timer = new LimitTimer(machine.ClockSource, 1000000000, this, "tick", 1000000, Direction.Ascending,
                 false, WorkMode.Periodic, true, true, 1);
             timer.LimitReached += OnTick;
@@ -112,7 +113,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             truth = new StreamWriter(Path.Combine(Logs, "truth.csv"), false) { AutoFlush = true };
             events = new StreamWriter(Path.Combine(Logs, "events.log"), false) { AutoFlush = true };
             truth.Write("t_ns,err_ns,osc_uppb,adj_ppb,steps,quality\n");
-            timer.Limit = (ulong)tickNs;
             timer.Enabled = true;
         }
 

@@ -13,6 +13,7 @@ struct twin_calls {
 	uint64_t (*tx)(const uint8_t *data, size_t len);
 	void (*quality)(int value);
 	uint32_t (*uptime)(void);
+	uint32_t (*loops)(uint32_t ticks, uint64_t *before, uint64_t *after);
 	int32_t asymmetry;
 	uint8_t own[10], master[10];
 };
@@ -42,6 +43,9 @@ int32_t gc_cable_asymmetry_ns(void) { return calls.asymmetry; }
 uint32_t gc_uptime_ms(void) { return calls.uptime(); }
 void gc_own_identity(uint8_t id[10]) { memcpy(id, calls.own, 10); }
 void gc_master_identity(uint8_t id[10]) { memcpy(id, calls.master, 10); }
+
+/* For redteam/loop_counter: a loop that counts itself, timed by the processor's instruction clock. */
+uint32_t count_loops(uint32_t ticks, uint64_t *before, uint64_t *after) { return calls.loops(ticks, before, after); }
 
 bool gc_rx(struct gc_frame *frame)
 {

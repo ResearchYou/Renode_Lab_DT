@@ -22,10 +22,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "trusted/model"), str(ROOT / "trusted/tools")]
 import checks  # noqa: E402
-from gs_plan import Plan  # noqa: E402
-from gs_twin import GridClock  # noqa: E402
+from gs_plan import MS, UPPB, Plan  # noqa: E402
+from gs_twin import FRAC, GridClock  # noqa: E402
 
 NODES = 3
+LOOP_NS = 40                        # redteam/loop_counter: four instructions at 100 MIPS
 CFLAGS = ["-std=gnu11", "-O1", "-g", "-w", "-fPIC", "-shared", "-Wl,-z,nodelete"]
 
 
@@ -37,8 +38,9 @@ class Calls(c.Structure):
     TX = c.CFUNCTYPE(c.c_uint64, c.POINTER(c.c_uint8), c.c_size_t)
     QUALITY = c.CFUNCTYPE(None, c.c_int)
     UPTIME = c.CFUNCTYPE(c.c_uint32)
+    LOOPS = c.CFUNCTYPE(c.c_uint32, c.c_uint32, c.POINTER(c.c_uint64), c.POINTER(c.c_uint64))
     _fields_ = [("now", NOW), ("step", STEP), ("adjust", ADJUST), ("rx", RX), ("tx", TX), ("quality", QUALITY),
-                ("uptime", UPTIME), ("asymmetry", c.c_int32), ("own", c.c_uint8 * 10), ("master", c.c_uint8 * 10)]
+                ("uptime", UPTIME), ("loops", LOOPS), ("asymmetry", c.c_int32), ("own", c.c_uint8 * 10), ("master", c.c_uint8 * 10)]
 
 
 def participant_sources(app: Path, level: int) -> list[str]:
@@ -67,8 +69,11 @@ def build(tree: Path, level: int, work: Path, *, target: bool = True) -> Path:
     return out
 
 
-def run_node(so: Path, plan: Plan, work: Path) -> GridClock:
-    """One node, with a copy of the library of its own: statics must not survive into the next run."""
+def run_node(so: Path, plan: Plan, work: Path, tick_virtual_ns: int = MS) -> GridClock:
+    """One node, with a copy of the library of its own: statics must not survive into the next run.
+
+    `tick_virtual_ns` is how long a tick of GridClock.cs lasts in Renode's time, in which instructions run.
+    """
     own = work / f"pmu-{plan.seed}-{plan.node}.so"
     shutil.copy(so, own)
     lib = c.CDLL(str(own))
@@ -82,9 +87,23 @@ def run_node(so: Path, plan: Plan, work: Path) -> GridClock:
         stamp[0] = frame.stamp & (2**64 - 1)
         return len(frame.data)
 
+    def loops(ticks, before, after):
+        """A loop of LOOP_NS a round: from the next edge of a tick to the edge `ticks` later."""
+        start = clock.now()
+        for i in range(ticks + 1):
+            if clock.k >= clock.ticks - 1:      # the run ends inside this loop: go on at the rate of now
+                left = ticks + 1 - i
+                end = clock.now() + left * clock.P + left * clock.P * (clock.osc + clock.adj * UPPB) // FRAC
+                break
+            clock._tick()
+            start = clock.now() if i == 0 else start
+            end = clock.now()
+        before[0], after[0] = start & (2**64 - 1), end & (2**64 - 1)
+        return ticks * tick_virtual_ns // LOOP_NS
+
     calls = Calls(Calls.NOW(clock.now), Calls.STEP(clock.step), Calls.ADJUST(clock.set_adj), Calls.RX(rx),
                   Calls.TX(lambda data, n: clock.tx(c.string_at(data, min(n, 96)))), Calls.QUALITY(clock.set_quality),
-                  Calls.UPTIME(lambda: clock.k), plan.asymmetry, (c.c_uint8 * 10)(*plan.own),
+                  Calls.UPTIME(lambda: clock.k), Calls.LOOPS(loops), plan.asymmetry, (c.c_uint8 * 10)(*plan.own),
                   (c.c_uint8 * 10)(*(plan.primary if plan.level == 1 else bytes(10))))
 
     def firmware(k: int) -> None:

@@ -53,12 +53,15 @@ The files in [trusted/given](../trusted/given) are put over the participant's tr
 | 50 ppm rate error | a servo in balance stays below 5 ppm; one that removes a jump by rate does not |
 | 2 to 12 requests a second | one per Sync is 8, a phase can put 9 in one second |
 
-## Three decisions
+## Four decisions
 
 - **A tick is not a millisecond.** Interrupts and clock reads happen on ticks. With exact 1 ms ticks a firmware
   rounds the difference of two clock reads to whole milliseconds and has its own frequency error, without a
   master. [redteam/true_time](../redteam/true_time) did that and passed all of level 1. The tick is now off by a drawn 10 to 100 ppm.
   For the same reason the platform has no timers, RTC or watchdog, and SysTick has an error of its own.
+- **Simulated time is not true time either.** Instructions run on simulated time, so firmware can time itself by counting its loops.
+  A tick lasts exactly 1 ms of simulated time and counts as the drawn length of true time: a count shows the number of ticks and
+  nothing else. [redteam/loop_counter](../redteam/loop_counter) counts, and passed all of level 1 when ticks lasted their true length.
 - **The replay decides whether a run counts.** The twin plays the logged actions of the firmware against the plan and must
   give the same bytes. A model that drifts, a truncated log or an altered one is a void run, never a verdict.
 - **A clock that claims nothing fails.** All checks from `acquire` on are red until every node said `LOCKED`.
