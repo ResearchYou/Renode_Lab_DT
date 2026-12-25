@@ -3,10 +3,12 @@
 and the table in docs/INSTRUCTOR.md.
 
     python tests/margins.py [--seeds 2001 2200] [--jobs 4]
+    python tests/margins.py --runs RUN_DIR [RUN_DIR ...]
 
-The values come from the host twin (the C of the reference on the Python model), not from Renode. The
-reference was designed on seeds 1 to 60, and its level 2 gains corrected after a look at 1001 to 1200; the
-default seeds are others.
+Without --runs the values come from the host twin (the C of the reference on the Python model), not from
+Renode. With --runs they come from the reference runs' results.json under each directory (reference@*/).
+The reference was designed on seeds 1 to 60, and its level 2 gains corrected after a look at 1001 to 1200;
+the default twin seeds are others.
 """
 
 from __future__ import annotations
@@ -25,6 +27,8 @@ sys.path.insert(0, str(ROOT / "tests" / "host_twin"))
 import host_twin as twin  # noqa: E402
 
 NOT_NUMERIC = ["build", "native-tests", "trusted-inputs", "run-completes"]
+RENODE_COMMIT = "f51b3fa"
+RENODE_IMAGE = ["gridsync:gs05-l1", "gridsync:gs05-l2"]
 
 
 def share(job: tuple[int, int, int]) -> tuple[dict, dict]:
@@ -58,11 +62,105 @@ def table(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def read_renode_runs(dirs: list[Path], template_rows: list[dict]) -> list[dict]:
+    """Read every reference@*/results.json under dirs; a failed, void or incomplete run is an error."""
+    paths = sorted({path for folder in dirs for path in Path(folder).rglob("reference@*/results.json")})
+    if not paths:
+        raise ValueError(f"no reference@*/results.json under {', '.join(map(str, dirs))}")
+    runs = []
+    for path in paths:
+        label = path.parent.name
+        try:
+            doc = json.loads(path.read_text())
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ValueError(f"{label} ({path}): unreadable results.json: {exc}") from exc
+        if doc.get("void"):
+            raise ValueError(f"{label} ({path}): void run")
+        if doc.get("verdict") != "pass" or doc.get("passed") is not True:
+            raise ValueError(f"{label} ({path}): did not pass (verdict {doc.get('verdict')!r})")
+        run = doc.get("run") or {}
+        if not isinstance(run.get("seed"), int) or not isinstance(run.get("level"), int):
+            raise ValueError(f"{label} ({path}): run has no seed or level")
+        level, seed = run["level"], run["seed"]
+        metrics = {}
+        for metric in doc.get("metrics") or []:
+            if "name" in metric:
+                metrics[metric["name"]] = metric.get("value")
+        needed = [row for row in template_rows if row["level"] == level]
+        if not needed:
+            raise ValueError(f"{label} ({path}): no margin row is defined for level {level}")
+        for row in needed:
+            name = f"{row['check']}.{row['quantity']}"
+            value = metrics.get(name)
+            if not isinstance(value, (int, float)) or isinstance(value, bool):
+                raise ValueError(f"{label} ({path}): lacks the number for {name}")
+        runs.append({"label": label, "path": path, "level": level, "seed": seed, "values": metrics})
+    return runs
+
+
+def rows_from_runs(runs: list[dict], template_rows: list[dict]) -> list[dict]:
+    """Worst value of every template row over the runs, taking the level from each run."""
+    ordered = sorted(runs, key=lambda run: (run["level"], run["seed"], run["label"], str(run["path"])))
+    levels = sorted({row["level"] for row in template_rows})
+    for level in levels:
+        if not any(run["level"] == level for run in ordered):
+            raise ValueError(f"no Renode run read for level {level}")
+    by_level = {level: [run for run in ordered if run["level"] == level] for level in levels}
+    rows = []
+    for template in template_rows:
+        level, sense = template["level"], template["sense"]
+        name = f"{template['check']}.{template['quantity']}"
+        candidates = by_level[level]
+        worst_run = candidates[0]
+        worst = worst_run["values"][name]
+        for run in candidates[1:]:
+            value = run["values"][name]
+            if (sense == "max" and value > worst) or (sense == "min" and value < worst):
+                worst_run, worst = run, value
+        room = ((template["limit"] - worst) if sense == "max" else (worst - template["limit"])) / abs(template["limit"])
+        seeds = [run["seed"] for run in candidates]
+        rows.append({"check": template["check"], "level": level, "quantity": template["quantity"],
+                     "unit": template["unit"], "sense": sense, "limit": template["limit"],
+                     "worst": round(worst, 3), "worst_draw": f"seed {worst_run['seed']}",
+                     "draws": len(candidates),
+                     "drawn": f"Renode, seeds {', '.join(map(str, seeds))}",
+                     "margin": round(room, 4)})
+    return rows
+
+
+def emit(rows: list[dict], failures: dict, document: dict) -> None:
+    """Write docs/margins.json and the table in docs/INSTRUCTOR.md."""
+    (ROOT / "docs").mkdir(exist_ok=True)
+    (ROOT / "docs" / "margins.json").write_text(json.dumps(document, indent=1) + "\n")
+    page = ROOT / "docs" / "INSTRUCTOR.md"
+    head, _, rest = page.read_text().partition("<!-- margins -->\n")
+    page.write_text(f"{head}<!-- margins -->\n{table(rows)}\n<!-- /margins -->" + rest.partition("<!-- /margins -->")[2])
+    for row in rows:
+        print(f"L{row['level']} {row['check']:17} {row['quantity']:34} {row['worst']:>10} of {row['limit']:<8}"
+              f" {row['unit']:4} margin {row['margin']:.0%} ({row['worst_draw']})")
+    print("failed checks:", failures)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seeds", nargs=2, type=int, default=(2001, 2200))
     parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--runs", nargs="+", type=Path)
     args = parser.parse_args()
+    if args.runs:
+        template = json.loads((ROOT / "docs" / "margins.json").read_text())
+        try:
+            runs = read_renode_runs(args.runs, template["margins"])
+            rows = rows_from_runs(runs, template["margins"])
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        failures = {str(level): 0 for level in sorted({run["level"] for run in runs})}
+        document = {"schema": "lab.margins/1", "commit": RENODE_COMMIT, "image": RENODE_IMAGE,
+                    "failed_checks": failures, "margins": rows,
+                    "not_numeric": template.get("not_numeric", NOT_NUMERIC)}
+        emit(rows, failures, document)
+        return 0
     first, last = args.seeds
     count = last - first + 1
     step = -(-count // args.jobs)
@@ -89,15 +187,7 @@ def main() -> int:
                             capture_output=True, text=True).stdout.strip()
     document = {"schema": "lab.margins/1", "commit": commit, "image": "host twin of gridsync:gs04-l1 and gs04-l2",
                 "failed_checks": failures, "margins": rows, "not_numeric": NOT_NUMERIC}
-    (ROOT / "docs").mkdir(exist_ok=True)
-    (ROOT / "docs" / "margins.json").write_text(json.dumps(document, indent=1) + "\n")
-    page = ROOT / "docs" / "INSTRUCTOR.md"
-    head, _, rest = page.read_text().partition("<!-- margins -->\n")
-    page.write_text(f"{head}<!-- margins -->\n{table(rows)}\n<!-- /margins -->" + rest.partition("<!-- /margins -->")[2])
-    for row in rows:
-        print(f"L{row['level']} {row['check']:17} {row['quantity']:34} {row['worst']:>10} of {row['limit']:<8}"
-              f" {row['unit']:4} margin {row['margin']:.0%} ({row['worst_draw']})")
-    print("failed checks:", failures)
+    emit(rows, failures, document)
     return int(any(failures.values()))
 
 
