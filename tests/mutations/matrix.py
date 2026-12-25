@@ -102,6 +102,9 @@ CONTROLS = {  # label: (tree, environment); they are judged by eye, not by EXPEC
     "reference@s0": ("reference", {}),
     "reference@s1": ("reference", {"SECTOR_INDEX": "1"}),
     "starter@twin": ("starter", {"GHOSTTAG_TWIN_AFTER_SUITE_FAIL": "1"}),
+    # The write count (docs/INSTRUCTOR.md, "Open"): passes, and fails the energy check.
+    "reference@count": ("reference", {"COUNT_JOURNAL_WRITES": "1"}),
+    "uncounted_writes@count": ("uncounted_writes", {"COUNT_JOURNAL_WRITES": "1"}),
 }
 
 

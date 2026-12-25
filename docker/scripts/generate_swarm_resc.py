@@ -114,6 +114,8 @@ def main() -> None:
     # `machine Reset` keeps the RAM, so a power cut overwrites it.  1: the cut up to image
     # gt20, only for the mutant matrix.
     cut_keeps_ram = env_int("POWER_CUT_KEEPS_RAM", 0, 0, 1)
+    # 1: Renode counts the writes to tag 1's journal.  Off until a run has shown that it counts.
+    count_writes = env_int("COUNT_JOURNAL_WRITES", 0, 0, 1) if level > 1 else 0
     output = Path(os.environ.get("RESC_OUTPUT", "/workspace/build/ghosttag.resc"))
     output.parent.mkdir(parents=True, exist_ok=True)
     (output.parent / "ghosttag-erased-journal.bin").write_bytes(
@@ -195,11 +197,20 @@ def main() -> None:
             )
         )
 
+    def note(name: str) -> None:
+        if count_writes:
+            lines.append(f'journal_note "{name}"')
+
+    if count_writes:
+        lines.append("include @/workspace/scripts/journal_writes.py")
+        lines.append(f'journal_watch "tag-{reset_tag}"')
+        note("START")
     replay_address_id = tag_id_base + tag_count + 2000
     lines.append('emulation RunFor "00:00:%02d"' % POWER_CUT_SECOND)
     if level > 1:
         lines.append(f'mach set "tag-{reset_tag}"')
         lines.extend(dump_flash("GT20-JOURNAL-CUT"))
+        note("CUT")
     # Trusted power-cut fault: tag 1 loses power, reboots, and loses power again
     # between the body and the commit write of that boot's lease record.  The
     # reset preserves flash, so the next boot must apply the two-lease rule.
@@ -212,6 +223,7 @@ def main() -> None:
         lines.append("sysbus WriteDoubleWord 0x000FD028 0x00000000")
     if level > 1:
         lines.extend(dump_flash("GT20-JOURNAL-RESET"))
+        note("RESET")  # Renode's own write above may or may not be counted
         lines.append("machine Reset")
         if not cut_keeps_ram:
             lines.append(
@@ -230,6 +242,7 @@ def main() -> None:
         )
     )
     lines.append('emulation RunFor "00:00:%02d"' % (duration - POWER_CUT_SECOND))
+    note("END")
     final_dumps = (
         ("GT20-JOURNAL-END", f"tag-{reset_tag}"),
         ("GT20-JOURNAL-CLEAN", f"tag-{reset_tag + 1}"),

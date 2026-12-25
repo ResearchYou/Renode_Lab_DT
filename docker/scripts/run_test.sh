@@ -14,7 +14,7 @@ CPU_BUDGET=$((120 * SECONDS_RUN * (TAGS_RUN > 6 ? TAGS_RUN : 6) / 6))
 WALL_LIMIT=$((CPU_BUDGET + 600))
 mkdir -p "$OUTPUT_DIR"
 rm -f "$OUTPUT_DIR"/gateway-*.log "$OUTPUT_DIR/tag-sample.log" \
-      "$OUTPUT_DIR/renode.log" "$OUTPUT_DIR/renode-run.json" "$OUTPUT_DIR/validation.json" \
+      "$OUTPUT_DIR/renode.log" "$OUTPUT_DIR/renode-run.json" "$OUTPUT_DIR/journal-writes.txt" "$OUTPUT_DIR/validation.json" \
       "$OUTPUT_DIR/report.html" "$OUTPUT_DIR/report-legacy.html" \
       "$OUTPUT_DIR/results.json"
 
@@ -42,6 +42,10 @@ if ls "$OUTPUT_DIR"/gateway-*.log >/dev/null 2>&1; then
         "$OUTPUT_DIR"/gateway-*.log | tail -120 || true
 else
     echo "[ERROR] no gateway UART evidence was produced"
+fi
+
+if [ -f "$OUTPUT_DIR/journal-writes.txt" ]; then  # COUNT_JOURNAL_WRITES=1
+    sed 's/^/[INFO] journal writes: /' "$OUTPUT_DIR/journal-writes.txt"
 fi
 
 echo "=== Validating fleet behavior ==="
