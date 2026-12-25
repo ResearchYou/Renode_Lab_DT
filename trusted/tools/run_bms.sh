@@ -13,9 +13,9 @@
 #      links are refused;
 #   4. the trusted files are compared; 5. the start phase is drawn; 6. Renode runs as root.
 # The work directory is wiped first and closed to others, so the firmware tree may be mounted
-# read-only. Exit codes: 0 logs written, 1 the BMU did not build (bmu.build.failed) or Renode
-# failed (renode.exit), 2 trusted build failed, 3 the sandbox could not give its guarantees (void),
-# 4 trusted files differ (trusted.changed).
+# read-only. Exit codes: 0 logs written, 1 the BMU did not build (bmu.build.failed), 2 trusted build
+# failed, 3 the sandbox could not give its guarantees (void), 4 trusted files differ
+# (trusted.changed), 5 Renode did not end by itself (renode.json; labkit.completion says whose fault).
 set -euo pipefail
 
 if [ "$#" -ne 2 ] && [ "$#" -ne 3 ]; then
@@ -128,19 +128,19 @@ echo "BMS_PHASE_US=$PHASE_US (set BMS_PHASE_US=$PHASE_US to repeat this run)"
     --pdu "$WORK/pdu/build/zephyr/zephyr.elf" --bmu "$WORK/bmu.elf" \
     --physics --seconds "$SECONDS_RUN" --out-dir "$WORK/dump" --phase-us "$PHASE_US"
 
-set +e
-timeout 900 /usr/bin/time -v renode --disable-xwt --console --plain \
-    --pid-file "$WORK/renode.pid" "$WORK/dump/voltchain.resc" \
-    >"$WORK/renode.out" 2>"$WORK/renode.err"
-renode_status=$?
-set -e
+# The processor budget is three times what Renode needs for the reference (398 s at most in 20 runs of
+# bms11; the slowest mutant 449 s, the slowest persona 386 s). A loaded host does not add to it; the wall
+# clock limit is above it, so firmware that makes the simulation slow meets the budget first.
+CPU_BUDGET_S=1200
+WALL_LIMIT_S=1500
+renode_status=0
+(cd / && exec python3 -P -m labkit.resc run "$WORK/dump/voltchain.resc" "$WORK/renode.out" --plain \
+    --timeout "$WALL_LIMIT_S" --cpu-budget "$CPU_BUDGET_S" --out "$WORK/renode.json") || renode_status=$?
 wc -c <"$WORK/renode.out" | sed 's/^/renode output bytes: /'
-grep -E "Elapsed \(wall clock\)|Maximum resident" "$WORK/renode.err" | sed 's/^[[:space:]]*//' || true
-echo "$renode_status" > "$WORK/renode.exit"
 if [ "$renode_status" -ne 0 ]; then
     echo "renode exited with $renode_status, last output:" >&2
-    tail -n 20 "$WORK/renode.err" >&2
-    exit 1
+    tail -n 20 "$WORK/renode.out" >&2
+    exit 5
 fi
 cp "$WORK/dump/n0.log" "$WORK/output-bmu.log" 2>/dev/null || true
 echo "logs in $WORK/dump"

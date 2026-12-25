@@ -39,7 +39,7 @@ def test_the_starter_passes_only_its_baseline(tmp_path: Path) -> None:
     text = (REPO / "scenario.yaml").read_text()
     baseline = set(re.search(r"^baseline: \[(.*)\]", text, re.M).group(1).split(", "))
     checks = set(re.findall(r"^  - ([a-z-]+)$", text.split("\nchecks:\n")[1], re.M))
-    assert failed("firmware", tmp_path) == checks - baseline
+    assert failed("firmware", tmp_path) == checks - baseline - {"run-completes"}
 
 
 @pytest.mark.parametrize("name, wanted", [

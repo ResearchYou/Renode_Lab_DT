@@ -76,7 +76,7 @@ def build_script(cmu: Path, pdu: Path, bmu: Path, physics: bool, chain: bool, se
         script.mach_set(f"n{BMU}")
         script.raw("cpu IsHalted false")
     script.run_for(seconds)
-    script.quit()
+    script.finish()  # end marker with a random word: labkit.completion asks for it
     return script
 
 

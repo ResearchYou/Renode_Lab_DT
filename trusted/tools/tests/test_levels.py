@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import difflib
+import json
 import shutil
 import subprocess
 import sys
@@ -10,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from test_phase import load_gen_resc
+from test_phase import load_gen_resc, renode_run
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "reference/tools"))
@@ -51,10 +52,13 @@ def test_the_baseline_is_what_the_starter_passes_in_the_twin(tmp_path: Path, lev
     import lab_results
 
     make_level.make(level, STARTER, REFERENCE, tmp_path / "fw")
-    done = subprocess.run(["sh", REPO / "trusted/tools/host_twin/twin.sh", tmp_path / "fw", "50000"],
+    done = subprocess.run(["sh", REPO / "trusted/tools/host_twin/twin.sh", tmp_path / "fw", "50000", tmp_path / "logs"],
                           capture_output=True, text=True, check=False)
     passed = [line.split(":")[0] for line in done.stdout.splitlines() if ": PASS" in line]
-    assert passed == lab_results.STARTER_BASELINE[level], done.stdout + done.stderr
+    assert passed == lab_results.STARTER_BASELINE[level][1:], done.stdout + done.stderr
+    # the first of the baseline: with the starter every trusted node logs to the end of the run
+    ending = json.loads(Path(renode_run(tmp_path, planned_seconds=41.05)).read_text())
+    assert lab_results.completion.judge(ending, lab_results.trusted_logs(tmp_path / "logs")).complete
 
 
 def test_both_images_take_the_starter_of_the_level() -> None:

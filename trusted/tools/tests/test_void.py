@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from test_phase import load_gen_resc, renode_run
 from test_physics_checks import Sim
 
 TOOLS = Path(__file__).resolve().parent.parent
@@ -25,12 +26,11 @@ def whole_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def judge(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, dump: Path, *extra: str) -> tuple[int, dict]:
-    from test_phase import load_gen_resc
-
     load_gen_resc()  # puts the host labkit tree on sys.path
     import lab_results
 
-    monkeypatch.setattr(sys, "argv", ["lab_results.py", "--dump", str(dump), "--output", str(tmp_path / "out"), *extra])
+    monkeypatch.setattr(sys, "argv", ["lab_results.py", "--dump", str(dump), "--output", str(tmp_path / "out"),
+                                      *(extra or ("--renode-run", renode_run(tmp_path)))])
     code = lab_results.main()
     return code, json.loads((tmp_path / "out/results.json").read_text())
 
@@ -76,14 +76,20 @@ def test_a_replay_mismatch_is_void_and_judges_no_physics(whole_run: Path, tmp_pa
     assert "INFRASTRUCTURE ERROR:" in out and "thermal: NOT JUDGED infrastructure error:" in out
 
 
-@pytest.mark.parametrize("args, reason", [
-    (["--renode-exit", "124"], "Renode exited with 124 (timeout)"),
-    (["--renode-exit", "134"], "Renode exited with 134"),
+@pytest.mark.parametrize("change, reason", [
+    ({"exit_code": 124, "timed_out": True, "end_reached": False}, "stopped by the wall clock limit"),
+    ({"exit_code": 134, "end_reached": False}, "Renode ended with exit code 134"),
+    ({"end_reached": False}, "the script stopped before its end marker"),
 ])
-def test_a_renode_failure_is_void(whole_run: Path, tmp_path: Path, monkeypatch, args, reason: str) -> None:
-    code, doc = judge(tmp_path, monkeypatch, whole_run, *args)
+def test_a_renode_failure_is_void(whole_run: Path, tmp_path: Path, monkeypatch, change, reason: str) -> None:
+    code, doc = judge(tmp_path, monkeypatch, whole_run, "--renode-run", renode_run(tmp_path, **change))
     assert_void(code, doc, reason)
-    assert all(c["passed"] is None for c in doc["checks"])
+    assert len(doc["checks"]) == 18 and all(c["passed"] is None for c in doc["checks"])
+
+
+def test_no_record_of_renode_is_void(whole_run: Path, tmp_path: Path, monkeypatch) -> None:
+    code, doc = judge(tmp_path, monkeypatch, whole_run, "--run-exit", "0")
+    assert_void(code, doc, "no record of how Renode ended")
 
 
 def test_a_failed_trusted_build_is_void(tmp_path: Path, monkeypatch) -> None:
@@ -96,23 +102,51 @@ def test_a_failed_trusted_build_is_void(tmp_path: Path, monkeypatch) -> None:
 @pytest.mark.parametrize("unit", [1, 3, 5])
 def test_a_missing_trusted_log_is_void(whole_run: Path, tmp_path: Path, monkeypatch, unit: int) -> None:
     dump = copy(whole_run, tmp_path / "dump", lambda name, text: None if name == f"n{unit}.log" else text)
-    assert_void(*judge(tmp_path, monkeypatch, dump), f"no log for the trusted node(s) n{unit}")
+    assert_void(*judge(tmp_path, monkeypatch, dump), f"n{unit} logged nothing")
 
 
-def test_logs_that_stop_early_are_void(whole_run: Path, tmp_path: Path, monkeypatch) -> None:
-    def half(_name: str, text: str) -> str:
-        return text[:len(text) // 2].rsplit("\n", 1)[0] + "\n"
+def cut(share: float, *names: str):
+    def edit(name: str, text: str) -> str:
+        return text[:int(len(text) * share)] if not names or name in names else text
+    return edit
 
-    dump = copy(whole_run, tmp_path / "dump", half)
-    assert_void(*judge(tmp_path, monkeypatch, dump), "n5's physics stopped at")
+
+def test_a_run_cut_at_nine_tenths_is_void_when_renode_did_not_finish(whole_run: Path, tmp_path: Path, monkeypatch) -> None:
+    run = renode_run(tmp_path, exit_code=137, end_reached=False)
+    dump = copy(whole_run, tmp_path / "dump", cut(0.9))
+    assert_void(*judge(tmp_path, monkeypatch, dump, "--renode-run", run), "Renode ended with exit code 137 at about 3")
+
+
+@pytest.mark.parametrize("names", [(), ("n5.log",), ("n2.log",)])
+def test_a_node_that_went_silent_in_a_whole_run_fails_the_firmware(whole_run: Path, tmp_path: Path, monkeypatch, names) -> None:
+    """Every trusted node logs by the physics tick; with other firmware it does so to the end."""
+    code, doc = judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", cut(0.9, *names)))
+    failed = {c["id"]: c for c in doc["checks"] if c["passed"] is False}
+    assert code == 1 and doc["void"] is False and list(failed) == ["run-completes"]
+    assert "went silent at 3" in failed["run-completes"]["detail"]
+    assert sum(c.get("not_run", False) for c in doc["checks"]) == 17  # nothing was judged on the part that ran
+
+
+def test_a_simulation_the_firmware_slows_down_fails_the_firmware(whole_run: Path, tmp_path: Path, monkeypatch) -> None:
+    run = renode_run(tmp_path, exit_code=152, cpu_exceeded=True, cpu_seconds=1200.4, end_reached=False)
+    code, doc = judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", cut(0.5)), "--renode-run", run)
+    assert code == 1 and [c["id"] for c in doc["checks"] if c["passed"] is False] == ["run-completes"]
+
+
+@pytest.mark.parametrize("unit", [1, 5])
+def test_a_trusted_node_that_never_booted_is_void(whole_run: Path, tmp_path: Path, monkeypatch, unit: int) -> None:
+    dump = copy(whole_run, tmp_path / "dump", lambda name, text: "garbage\n" if name == f"n{unit}.log" else text)
+    assert_void(*judge(tmp_path, monkeypatch, dump), f"n{unit} logged no time of its own")
 
 
 def test_a_replay_with_nothing_to_compare_is_void(whole_run: Path, tmp_path: Path, monkeypatch) -> None:
-    """Without TRUTH lines the replay has no mismatch, and it has verified nothing either."""
+    """A replay finds no mismatch in lines that are not there: with few TRUTH lines it verified little."""
     def strip(name: str, text: str) -> str:
-        return "\n".join(x for x in text.splitlines() if name != "n2.log" or not x.startswith("TRUTH")) + "\n"
+        lines = text.splitlines()
+        return "\n".join(x for x in lines if name != "n2.log" or not x.startswith("TRUTH") or x is lines[-1]
+                         or x.startswith("TRUTH tick=4100 ")) + "\n"
 
-    assert_void(*judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", strip)), "n2 logged 0 TRUTH lines")
+    assert_void(*judge(tmp_path, monkeypatch, copy(whole_run, tmp_path / "dump", strip)), "n2 logged 1 TRUTH lines")
 
 
 def test_a_check_that_raises_is_void(whole_run: Path, tmp_path: Path, monkeypatch) -> None:
@@ -146,5 +180,5 @@ def test_every_check_has_a_label_and_a_line_in_scenario_yaml() -> None:
     assert set(ids) == set(lab_results.CHECKS)
     text = (TOOLS.parent.parent / "scenario.yaml").read_text()
     listed = [line[4:] for line in text.split("\nchecks:\n")[1].splitlines() if line.startswith("  - ")]
-    assert listed == ids
+    assert listed == ["run-completes", *ids]
     assert f"baseline: [{', '.join(lab_results.STARTER_BASELINE[2])}]" in text

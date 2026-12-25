@@ -29,7 +29,7 @@ mkdir -p "$OUT"
 # A volume may come up writable for everyone; the sandbox refuses to start then.
 chown root:root "$OUT" && chmod 0755 "$OUT"
 rm -f "$OUT/results.json" "$OUT/report.html" "$OUT/bmu.build.log" "$OUT/renode.out" \
-    "$OUT/renode.err" "$OUT/cmu.build.log" "$OUT/pdu.build.log"
+    "$OUT/renode.json" "$OUT/cmu.build.log" "$OUT/pdu.build.log"
 rm -rf "$OUT/logs"
 mkdir -p "$OUT/logs"
 
@@ -37,7 +37,7 @@ collect_logs() {
     if [ -d "$WORK/dump" ]; then
         cp -r "$WORK/dump/." "$OUT/logs/" 2>/dev/null || true
     fi
-    for name in bmu.build.log cmu.build.log pdu.build.log renode.out renode.err; do
+    for name in bmu.build.log cmu.build.log pdu.build.log renode.out renode.json; do
         if [ -f "$WORK/$name" ]; then
             cp "$WORK/$name" "$OUT/$name" 2>/dev/null || true
         fi
@@ -49,8 +49,8 @@ bash "$HARNESS/tools/run_bms.sh" "$FIRMWARE_DIR" "$WORK" "$RUN_SECONDS" || run_s
 collect_logs
 
 args=(--dump "$WORK/dump" --output "$OUT" --build-log "$WORK/bmu.build.log" --run-exit "$run_status")
-if [ -f "$WORK/renode.exit" ]; then
-    args+=(--renode-exit "$(cat "$WORK/renode.exit")")
+if [ -f "$WORK/renode.json" ]; then
+    args+=(--renode-run "$WORK/renode.json")
 fi
 if [ -f "$WORK/phase" ]; then
     args+=(--phase-us "$(cat "$WORK/phase")")

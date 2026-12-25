@@ -41,6 +41,14 @@ while [ "$1" != "-d" ]; do shift; done
 mkdir -p "$2/zephyr" && printf '\\177ELF' > "$2/zephyr/zephyr.elf"
 '''
 
+# It prints the script's end marker, as the monitor does; RENODE_EXIT: it dies before that.
+FAKE_RENODE = '''#!/bin/sh
+echo "renode" >> "$CALLS"
+[ -z "$RENODE_EXIT" ] || exit "$RENODE_EXIT"
+for script; do :; done
+sed -n 's/^echo "\\(.*\\)"$/\\1/p' "$script"
+'''
+
 
 def run(tmp_path: Path, **env: str) -> tuple[int, list[str], Path]:
     load_gen_resc()
@@ -50,7 +58,7 @@ def run(tmp_path: Path, **env: str) -> tuple[int, list[str], Path]:
     bin_dir.mkdir()
     shutil.copytree(Path(labkit.__file__).parent, tmp_path / "kit/labkit")
     (tmp_path / "kit/labkit/sandbox.py").write_text(FAKE_SANDBOX)
-    for name, text in (("west", FAKE_WEST), ("renode", '#!/bin/sh\necho "renode" >> "$CALLS"\n')):
+    for name, text in (("west", FAKE_WEST), ("renode", FAKE_RENODE)):
         (bin_dir / name).write_text(text)
         (bin_dir / name).chmod(0o755)
     calls = tmp_path / "calls"
@@ -64,8 +72,16 @@ def run(tmp_path: Path, **env: str) -> tuple[int, list[str], Path]:
 def test_the_order_of_a_whole_run(tmp_path: Path) -> None:
     code, calls, work = run(tmp_path)
     assert calls[:5] == ["west build", "west build", "sandbox snapshot", "sandbox build", "sandbox verify"]
-    if Path("/usr/bin/time").exists():  # run_bms.sh times Renode with it; this host may not have it
-        assert code == 0 and calls[5:] == ["renode"]
+    assert code == 0 and calls[5:] == ["renode"]
+    ending = json.loads((work / "renode.json").read_text())
+    assert ending["end_reached"] is True and 41 <= ending["planned_seconds"] < 41.1
+    assert ending["cpu_budget_seconds"] == 1200
+
+
+def test_a_renode_that_dies_leaves_a_record(tmp_path: Path) -> None:
+    code, _calls, work = run(tmp_path, RENODE_EXIT="9")
+    ending = json.loads((work / "renode.json").read_text())
+    assert code == 5 and ending["exit_code"] == 9 and ending["end_reached"] is False
     assert 0 <= int((work / "phase").read_text()) <= 99_900
     assert (work.stat().st_mode & 0o777) == 0o700
 
@@ -109,8 +125,8 @@ def results(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *args: str) -> tupl
 
 def test_a_red_build_writes_the_checks_as_not_run(tmp_path: Path, monkeypatch) -> None:
     code, doc = results(tmp_path, monkeypatch, "--build-failed", "x.c:1: error: made up", "--run-exit", "1")
-    assert code == 1 and doc["verdict"] == "fail" and doc["score"]["possible"] == 33
-    assert len(doc["checks"]) == 17 and all(c["not_run"] and c["passed"] is None for c in doc["checks"])
+    assert code == 1 and doc["verdict"] == "fail" and doc["score"]["possible"] == 34
+    assert len(doc["checks"]) == 18 and all(c["not_run"] and c["passed"] is None for c in doc["checks"])
     assert "phase_us" not in doc["run"]
 
 

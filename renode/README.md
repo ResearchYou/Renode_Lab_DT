@@ -27,7 +27,9 @@ tree (`/workspace/firmware`):
    - Execution is serial (`SetGlobalSerialExecution true`) with a 100 us quantum, the
      SysTick frequency is set to 168 MHz, and the emulation runs for **41 virtual seconds**
      by default (`VC_SECONDS` or the third argument of `run_bms.sh` changes it).
-4. It runs Renode in that work directory and records the exit status.
+4. It runs Renode through `labkit.resc run`, with a processor budget of 1200 s and a wall clock limit of
+   1500 s, and records in `renode.json` how it ended. The script ends with a marker that names the planned
+   end (`Resc.finish`); `labkit.completion` decides from both whether the logs may be judged.
 
 ## Logs that come back
 
@@ -41,7 +43,7 @@ build and Renode output files. The results report includes them as attachments:
 | `logs/voltchain.resc` | The generated Renode script for this run. |
 | `bmu.build.log` | Build log of the participant firmware (compiler errors appear here and in the report on a failed build). |
 | `cmu.build.log`, `pdu.build.log` | Build logs of the trusted applications. |
-| `renode.out`, `renode.err` | Renode standard output and error (including elapsed time and peak resident memory from `/usr/bin/time`). |
+| `renode.out`, `renode.json` | Renode's output, and how it ended: exit code, wall and processor time, end marker seen. |
 
 `results.json` and `report.html` are written to `/workspace/output`. The run exits 0 only if
-the build succeeded and all 17 checks in `trusted/tools/check_bms.py` pass.
+the build succeeded and `run-completes` and all 17 checks in `trusted/tools/check_bms.py` pass.

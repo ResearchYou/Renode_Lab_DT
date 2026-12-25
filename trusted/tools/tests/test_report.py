@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from test_phase import load_gen_resc
+from test_phase import load_gen_resc, renode_run
 
 REPO = Path(__file__).resolve().parents[3]
 
@@ -27,7 +27,8 @@ def report(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, patch: str | None) -
     subprocess.run(["sh", REPO / "trusted/tools/host_twin/twin.sh", REPO / "reference/firmware", "50000", tmp_path / "logs"],
                    env=env, capture_output=True, check=False)
     monkeypatch.setattr(sys, "argv", ["lab_results.py", "--dump", str(tmp_path / "logs"), "--output",
-                                      str(tmp_path / "out"), "--phase-us", "50000"])
+                                      str(tmp_path / "out"), "--phase-us", "50000",
+                                      "--renode-run", renode_run(tmp_path, planned_seconds=41.05)])
     lab_results.main()
     return json.loads((tmp_path / "out/results.json").read_text())
 
@@ -52,7 +53,7 @@ def test_a_failing_check_names_the_pair(tmp_path, monkeypatch, patch, check, exp
 
 def test_the_fault_windows_of_a_passing_run(tmp_path, monkeypatch) -> None:
     doc = report(tmp_path, monkeypatch, None)
-    assert doc["passed"] and doc["score"] == {"earned": 33, "possible": 33, "percent": 100.0}
+    assert doc["passed"] and doc["score"] == {"earned": 34, "possible": 34, "percent": 100.0}
     windows = {w["label"]: (round(w["start"]), round(w["end"])) for w in doc["windows"]}
     assert list(windows) == ["F5", "F8", "F9", "F4", "F10 4179 mV", "F10 4180 mV", "F10 3050 mV", "F10 2950 mV", "F7"]
     assert windows["F4"] == (22, 23) and windows["F7"] == (33, 35)

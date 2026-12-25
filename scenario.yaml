@@ -26,6 +26,7 @@ prerequisites:
   - "Battery basics: OCV versus SoC, coulomb counting, series cell groups and passive balancing."
   - Protocol framing, timeouts and retries, and fault-safe protection state machines.
 checks:
+  - run-completes
   - chain-crc
   - auto-address
   - measure-rate
@@ -44,4 +45,4 @@ checks:
   - soc-accuracy
   - balancing
 # Checks the untouched starter passes (bms09-rv-starter logs judged by the present check_bms.py).
-baseline: [chain-crc, undervoltage]
+baseline: [run-completes, chain-crc, undervoltage]
