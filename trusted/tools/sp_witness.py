@@ -93,7 +93,7 @@ def on_boot(st, slot):
 
 def on_verify(st):
     def hook(cpu, address):
-        if C.VERIFY[state["build"].get(st, "a")] == address:  # else: other code of another build
+        if C.VERIFY.get(state["build"].get(st, "a")) == address:  # else: other code of another build
             base = cpu.GetRegister(0).RawValue
             slot = [s for s in SLOTS if SLOTS[s] == base]
             write(now_us(MACHINES[st]), "VERIFY st=%d slot=%d" % (st, slot[0] if slot else 9))
