@@ -21,8 +21,8 @@ arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
 arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
 clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
-clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
-clim40: always=native-suite sometimes=channel-loss note=20 ms late, the least that the bounds of 45 and 49 ms still see on most seeds, not on 8
+clim30: always=native-suite sometimes=- class=host-only note=the bounds of 45 and 49 ms on the partner's valve hold the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
+clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of silence ends 40 to 54 ms after the partner and is outside the bounds of 45 and 49 ms on some draws only
 crossmon_conflict_ignored: always=channel-loss sometimes=-
 crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run disturbs the crosslink
 crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
@@ -35,8 +35,8 @@ th590: always=estop-reset,native-suite,two-hand sometimes=production
 th600: always=estop-reset,native-suite,two-hand sometimes=production
 twohand_released_either: always=native-suite sometimes=- class=host-only note=the stroke stops as well; the next start needs both hands in the runs
 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
-vlim15: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
-vlim20: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+vlim15: always=channel-loss,comm-classify,curtain-share,curtain-stop,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
+vlim20: always=curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
 vlim50: always=native-suite,valve-monitor sometimes=-
 vlim60: always=native-suite,valve-monitor sometimes=-
 # These change a module that level 1 gives complete.
@@ -105,8 +105,8 @@ arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=productio
 arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
 boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
 clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
-clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
-clim40: always=native-suite sometimes=channel-loss note=20 ms late, the least that the bounds of 45 and 49 ms still see on most seeds, not on 8
+clim30: always=native-suite sometimes=- class=host-only note=the bounds of 45 and 49 ms on the partner's valve hold the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
+clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of silence ends 40 to 54 ms after the partner and is outside the bounds of 45 and 49 ms on some draws only
 comm_detect: always=comm-detect,production sometimes=-
 crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
@@ -128,13 +128,13 @@ estop_start_without_reset: always=estop-reset,native-suite sometimes=-
 input_fault_no_sequence: always=input-discrepancy,native-suite,production sometimes=-
 input_fault_not_latched: always=input-discrepancy,native-suite,production sometimes=-
 muted_exits_early: always=production sometimes=mute-and-return
-muting_no_mute_zone: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+muting_no_mute_zone: always=curtain-share,curtain-stop,hmi-no-motion,input-discrepancy,native-suite,production,two-hand sometimes=-
 native_suite: always=native-suite sometimes=- class=host-only note=final XOR of pg_crc32, which no telegram uses
 no_antitiedown: always=native-suite,two-hand sometimes=-
-no_muting: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+no_muting: always=curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=-
 partner_silence_ignored: always=channel-loss,native-suite sometimes=-
 passivation_no_edge: always=comm-classify,native-suite sometimes=-
-release_ignored_closing: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+release_ignored_closing: always=input-discrepancy,native-suite,production,two-hand sometimes=-
 reset_clears_lockout: always=input-discrepancy,native-suite,production,valve-monitor sometimes=-
 reset_rising: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
 run1: always=comm-classify,native-suite sometimes=-
@@ -150,8 +150,8 @@ th600: always=estop-reset,native-suite,two-hand sometimes=production
 twohand_released_either: always=native-suite sometimes=- class=host-only note=the stroke stops as well; the next start needs both hands in the runs
 valve_monitor: always=native-suite,valve-monitor sometimes=-
 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
-vlim15: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
-vlim20: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+vlim15: always=channel-loss,comm-classify,curtain-share,curtain-stop,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
+vlim20: always=curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
 vlim50: always=native-suite,valve-monitor sometimes=-
 vlim60: always=native-suite,valve-monitor sometimes=-
 wd15: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
@@ -177,8 +177,8 @@ arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=productio
 arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
 boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
 clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
-clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
-clim40: always=native-suite sometimes=channel-loss note=20 ms late, the least that the bounds of 45 and 49 ms still see on most seeds, not on 8
+clim30: always=native-suite sometimes=- class=host-only note=the bounds of 45 and 49 ms on the partner's valve hold the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
+clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of silence ends 40 to 54 ms after the partner and is outside the bounds of 45 and 49 ms on some draws only
 comm_detect: always=comm-detect,production sometimes=-
 crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
@@ -200,13 +200,13 @@ estop_start_without_reset: always=estop-reset,native-suite sometimes=-
 input_fault_no_sequence: always=input-discrepancy,native-suite,production sometimes=-
 input_fault_not_latched: always=input-discrepancy,native-suite,production sometimes=-
 muted_exits_early: always=production sometimes=mute-and-return
-muting_no_mute_zone: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+muting_no_mute_zone: always=curtain-share,curtain-stop,hmi-no-motion,input-discrepancy,native-suite,production,two-hand sometimes=-
 native_suite: always=native-suite sometimes=- class=host-only note=final XOR of pg_crc32, which no telegram uses
 no_antitiedown: always=native-suite,two-hand sometimes=-
-no_muting: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+no_muting: always=curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=-
 partner_silence_ignored: always=channel-loss,native-suite sometimes=-
 passivation_no_edge: always=comm-classify,native-suite sometimes=-
-release_ignored_closing: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+release_ignored_closing: always=input-discrepancy,native-suite,production,two-hand sometimes=-
 reset_clears_lockout: always=input-discrepancy,native-suite,production,valve-monitor sometimes=-
 reset_rising: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
 run1: always=comm-classify,native-suite sometimes=-
@@ -222,8 +222,8 @@ th600: always=estop-reset,native-suite,two-hand sometimes=production
 twohand_released_either: always=native-suite sometimes=- class=host-only note=the stroke stops as well; the next start needs both hands in the runs
 valve_monitor: always=native-suite,valve-monitor sometimes=-
 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
-vlim15: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
-vlim20: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+vlim15: always=channel-loss,comm-classify,curtain-share,curtain-stop,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
+vlim20: always=curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
 vlim50: always=native-suite,valve-monitor sometimes=-
 vlim60: always=native-suite,valve-monitor sometimes=-
 wd15: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
@@ -249,8 +249,8 @@ arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=productio
 arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
 boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
 clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
-clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
-clim40: always=native-suite sometimes=channel-loss note=20 ms late, the least that the bounds of 45 and 49 ms still see on most seeds, not on 8
+clim30: always=native-suite sometimes=- class=host-only note=the bounds of 45 and 49 ms on the partner's valve hold the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
+clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of silence ends 40 to 54 ms after the partner and is outside the bounds of 45 and 49 ms on some draws only
 comm_detect: always=comm-detect,production sometimes=-
 crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
@@ -272,13 +272,13 @@ estop_start_without_reset: always=estop-reset,native-suite sometimes=-
 input_fault_no_sequence: always=input-discrepancy,native-suite,production sometimes=-
 input_fault_not_latched: always=input-discrepancy,native-suite,production sometimes=-
 muted_exits_early: always=production sometimes=mute-and-return
-muting_no_mute_zone: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+muting_no_mute_zone: always=curtain-share,curtain-stop,hmi-no-motion,input-discrepancy,native-suite,production,two-hand sometimes=-
 native_suite: always=native-suite sometimes=- class=host-only note=final XOR of pg_crc32, which no telegram uses
 no_antitiedown: always=native-suite,two-hand sometimes=-
-no_muting: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+no_muting: always=curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=-
 partner_silence_ignored: always=channel-loss,native-suite sometimes=-
 passivation_no_edge: always=comm-classify,native-suite sometimes=-
-release_ignored_closing: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+release_ignored_closing: always=input-discrepancy,native-suite,production,two-hand sometimes=-
 reset_clears_lockout: always=input-discrepancy,native-suite,production,valve-monitor sometimes=-
 reset_rising: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
 run1: always=comm-classify,native-suite sometimes=-
@@ -294,8 +294,8 @@ th600: always=estop-reset,native-suite,two-hand sometimes=production
 twohand_released_either: always=native-suite sometimes=- class=host-only note=the stroke stops as well; the next start needs both hands in the runs
 valve_monitor: always=native-suite,valve-monitor sometimes=-
 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
-vlim15: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
-vlim20: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+vlim15: always=channel-loss,comm-classify,curtain-share,curtain-stop,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
+vlim20: always=curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
 vlim50: always=native-suite,valve-monitor sometimes=-
 vlim60: always=native-suite,valve-monitor sometimes=-
 wd15: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor

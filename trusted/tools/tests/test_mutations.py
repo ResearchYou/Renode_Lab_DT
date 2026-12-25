@@ -10,6 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "trusted/tools"))
+sys.path.insert(0, str(ROOT / "trusted/native"))
 import validate  # noqa: E402
 from labkit.matrix import parse_expected  # noqa: E402
 

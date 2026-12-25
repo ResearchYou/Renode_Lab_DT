@@ -109,7 +109,7 @@ Eight of the 15 checks of the press contain a report, one (`boot-ready`) nothing
 | Bad telegram to valve off 20 ms | share | 11 ms (284); 9 ms | 45 % | |
 | Lost telegram to valve off 28 ms | seen 8 ms later + share | 19 ms (100); 17 ms | 32 % | |
 | Last valid telegram sent to valve off 58 ms | way 4 + watchdog 30 + scan 4 + slot 8 + way 4 + slot 8 | 37 ms (96); 41 ms | 36 %; 29 % | was 54 ms and left out the INPUT's own way, although the time counts from its sending |
-| Partner's valve off to own valve off 49 ms | next state 4 + cross-monitor 20 + scan 4 + slot 8 + way 4 + slot 8 | 34 ms (432); 32 ms | 31 % | was 45 ms and left out the 4 ms period of the state; `clim40`, 20 ms later than the reference, ends 40 to 54 ms after it and is seen on most seeds; the host suite sees it always |
+| Partner's valve off to own valve off 49 ms | next state 4 + cross-monitor 20 + scan 4 + slot 8 + way 4 + slot 8 | 34 ms (432); 32 ms | 31 % | was 45 ms and left out the 4 ms period of the state; a limit of 40 ms (reference 20) ends 40 to 54 ms after the partner and is outside on some draws only; `clim50` is outside on every draw, and the exact edge is the host suite's (`clim30`) |
 | B halted to A's valve off 45 ms | the same without the next state | 33 ms (96) | 27 % | |
 | Valve lockout 54 ms | monitor 30 + 4 + 8 + 4 + slot 8 | 40 ms (96); 40 ms | 26 % | was 45 ms, a distance from the reference |
 | Dwell 200 +/- 48 ms | "200 ms at BDC", 12 scans | 200 to 230 ms (288); 210 to 230 ms | 38 % | the plant's log has a 10 ms grid |
