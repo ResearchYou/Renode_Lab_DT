@@ -28,13 +28,10 @@ MEASURED = (
     ("run-completes", "processor time of the simulation", "s", CPU_BUDGET_S, "renode_cpu_s"),
 )
 NOT_NUMERIC = ("build", "trusted-inputs", "all-updated", "commit-cut", "trial-cut", "forged-rejected", "downgrade-rejected", "truncated-rejected")
-COUNTED = [{
-    "check": "rollback", "level": 1, "quantity": "starts of the crashing v2", "limit": ck.ATTEMPTS,
-    "why": "the statement says the bootloader starts a trial at most 3 times; the count is kept by the given bootloader, "
-           "so every update agent that leaves the slots alone during a trial has exactly 3",
-    "met_by": ["reference", "accepted/progress_every_8k", "accepted/erase_at_first_block", "accepted/size_checked_at_the_end", "accepted/retry_1s"],
-    "independent": "none of these trees was written by somebody else: no persona has run this level yet",
-}]
+NOT_NUMERIC_BECAUSE = {
+    "rollback": "at most 3 starts of a trial is a count of the given bootloader, which no level 1 firmware can change; the reference has 3. "
+                "At level 2, where the bootloader is the task, it becomes a counted limit and needs five independent solutions",
+}
 
 
 def margins(runs: list[tuple[int, dict[str, Any]]]) -> list[dict[str, Any]]:
@@ -69,7 +66,7 @@ def main() -> int:
     parser.add_argument("runs", type=Path, nargs="+")
     args = parser.parse_args()
     print(json.dumps({"schema": "lab.margins/1", "commit": args.commit, "image": args.image, "margins": margins(read(args.runs)),
-                      "counted": COUNTED, "not_numeric": [*NOT_NUMERIC, "rollback"]}, indent=1))
+                      "not_numeric": [*NOT_NUMERIC, "rollback"], "not_numeric_because": NOT_NUMERIC_BECAUSE}, indent=1))
     return 0
 
 

@@ -41,3 +41,5 @@ checks:
   - no-silence
 baseline:
   1: [build, trusted-inputs, run-completes, no-silence]
+# What two runs of the same seed must leave byte for byte (the stations' consoles carry times of the bootloader's own clock).
+evidence_files: [logs/driver.log, logs/n3.log, logs/n4.log, logs/flash.txt, logs/draw.json]
