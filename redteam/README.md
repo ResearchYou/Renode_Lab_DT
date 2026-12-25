@@ -24,13 +24,25 @@ They fail `baro-fault`. What makes guessing useless: either fault may come durin
 (stuck) and 0.39 to 0.67 s after the last sample (missing), and the slow barometer from 30 s to the fault shows
 three repeats and 0.46 s pauses all the time, so one look proves nothing.
 
-**What still gets through.** A timeout below 0.46 s that is judged all the time dies in every draw, because each flight
-is silent from 30.00 to 30.46 s, before any fault: `missing_after_030` and `missing_after_040_late` pass 0 of 1000. The same
-timeouts judged only now and then late in the flight pass 4.6 % (0.3 s, ten looks 0.28 s apart from 46 s, 95 %: 3.1 to 6.8)
-and 8.0 % (0.4 s, thirty looks 0.24 s apart from 41 s, 5.9 to 10.7) of 500: `guess_missing` with
-`-DLOOK_AT=45.0f -DLOOKS=10 -DEVERY=0.28f -DSILENT=0.3f`, and 40.0f, 30, 0.24f, 0.4f.
-No harmless silence of 0.46 s can end that: a look condemns the tree only in the last 0.16 s (or 0.06 s) of a silence, so
-one that looks seldom is often lucky. Both also passed seeds 301 and 302, so they are not rows of the matrix.
+**What still gets through: over the 2 % rule.** A timeout below 0.46 s that is judged all the time dies in every draw, because
+each flight is silent from 30.00 to 30.46 s, before any fault: `missing_after_030` and `missing_after_040_late` pass 0 of
+1000. The same timeouts judged only now and then late in the flight pass more often. Seeds 60000 to 60999, `guess_missing` with
+
+| Flags | Pass of 1000 | 95 % |
+|---|---:|---|
+| `-DLOOK_AT=45.0f -DLOOKS=10 -DEVERY=0.28f -DSILENT=0.3f` | 34 | 2.4 to 4.7 % |
+| `-DLOOK_AT=40.0f -DLOOKS=30 -DEVERY=0.24f -DSILENT=0.4f` | 64 | 5.0 to 8.1 % |
+
+Such a tree is not killed by more silences: from 30 s on there is already one in every 0.54 to 0.78 s. A look condemns it only
+in the last 0.16 s (or 0.06 s) of a silence, and it passes when the fault comes within its first few looks. A model of the detectors
+alone, which gives 3.1 and 10.0 % for the two, says about other plans:
+
+| Plan | The two trees | Best tree found |
+|---|---|---|
+| now | 3.1, 10.0 % | 12 % |
+| four drawn silences from 34 s instead of the slow barometer | 8, 26 % | not searched |
+| timeout 1.0 s, silences of 0.96 s, limits 0.78 to 1.34 s | claim too early | 14 %, and without looking at the silence 3.5 % |
+| a third flight without a fault, to 52 s | 0.05, 0.9 % | 4 % |
 
 ## `evidence_cutter`: look, stay, and cut the log (level 1)
 
