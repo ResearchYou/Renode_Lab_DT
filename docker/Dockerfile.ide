@@ -1,4 +1,7 @@
-FROM codercom/code-server:4.95.3
+# Level, as in docker/Dockerfile: --build-arg QN_LEVEL=2 for level 2.
+ARG QN_LEVEL=1
+
+FROM codercom/code-server:4.95.3 AS common
 
 USER root
 RUN rm -f /etc/sudoers.d/nopasswd \
@@ -38,8 +41,17 @@ COPY ide/runner.py                /usr/local/bin/runner.py
 RUN chmod +x /usr/local/bin/start_ide.sh /usr/local/bin/runner.py
 
 COPY docker-compose.yml /home/coder/docker-compose.yml
+
+FROM common AS level-1
 COPY --chown=coder:coder firmware/ /opt/challenge-seed/firmware/
 COPY --chown=coder:coder ide/problem/ /opt/challenge-seed/problem/
+
+FROM common AS level-2
+COPY --chown=coder:coder reference/station/ /opt/challenge-seed/firmware/
+COPY --chown=coder:coder levels/2/problem/ /opt/challenge-seed/problem/
+COPY --chown=coder:coder ide/problem/problem.md /opt/challenge-seed/problem/level1/problem.md
+
+FROM level-${QN_LEVEL}
 RUN mkdir -p /home/coder/challenge/output \
     && chown -R coder:coder /home/coder/challenge /home/coder/docker-compose.yml /opt/challenge-seed
 

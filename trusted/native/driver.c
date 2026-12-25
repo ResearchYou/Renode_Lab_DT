@@ -3,6 +3,12 @@
 
 #include "labkit_producer.h"
 #include "quakenet.h"
+#ifndef QN_LEVEL
+#define QN_LEVEL 1
+#endif
+#if QN_LEVEL == 2
+#include "quakenet2.h"
+#endif
 
 #define MAX_DOUBLES 8192
 
@@ -139,7 +145,70 @@ static void retransmission(const lk_args *in)
     lk_ret_u64(r.retries);
 }
 
+#if QN_LEVEL == 2
+/* 5 bytes per received byte: the byte and its local time. Returns index, first-byte time, network
+ * time, superframe and ACK bitmap of every beacon. */
+static void parse(const lk_args *in)
+{
+    static struct qn_rx r;
+    static uint32_t out[5 * 64];
+    const uint8_t *p = lk_bytes(in, 0);
+    size_t n = lk_len(in, 0) / 5, found = 0;
+
+    memset(&r, 0, sizeof(r));
+    qn_rx_init(&r);
+    for (size_t i = 0; i < n; i++) {
+        struct qn_beacon b;
+
+        memset(&b, 0, sizeof(b));
+        if (qn_rx_feed(&r, p[5 * i], qn_get_u32(p + 5 * i + 1), &b) && found < 64) {
+            uint32_t *o = out + 5 * found++;
+
+            o[0] = (uint32_t)i;
+            o[1] = b.t_first_us;
+            o[2] = b.net_us;
+            o[3] = b.sf;
+            o[4] = b.ack;
+        }
+    }
+    lk_ret_bytes(out, 5 * found * sizeof(out[0]));
+}
+
+static void pick_peak(const lk_args *in)
+{
+    size_t n = doubles(in, 1);
+
+    memset(&det, 0, sizeof(det));
+    qn_detector_init(&det);
+    for (size_t i = 0; i < n; i++) {
+        double x = in_d[i];
+
+        if (lk_int(in, 0) != 0) {
+            x = qn_biquad_step(&det.bp2, qn_biquad_step(&det.bp, x));
+        }
+        (void)qn_detector_step(&det, x);
+    }
+    lk_ret_u64(qn_pick_peak(&det, (uint32_t)lk_int(in, 2)));
+}
+
+static void displacement(const lk_args *in)
+{
+    static struct qn_pd p;
+    size_t n = doubles(in, 0);
+
+    memset(&p, 0, sizeof(p));
+    qn_pd_init(&p);
+    for (size_t i = 0; i < n; i++) {
+        qn_pd_step(&p, in_d[i]);
+    }
+    lk_ret_u64(qn_pd_um(&p, (uint32_t)lk_int(in, 1)));
+}
+#endif
+
 static const lk_call calls[] = {
+#if QN_LEVEL == 2
+    {"parse", parse}, {"pick_peak", pick_peak}, {"displacement", displacement},
+#endif
     {"crc16", crc16}, {"frame_build", frame_build}, {"frame_decode", frame_decode},
     {"air_us", air_us}, {"filter", filter}, {"detect", detect}, {"clock_model", clock_model},
     {"sensor_health", sensor_health}, {"retransmission", retransmission},

@@ -1,4 +1,8 @@
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0
+# Level of the image: 1, or 2 with --build-arg QN_LEVEL=2. Another value stops the build: there is
+# no such stage.
+ARG QN_LEVEL=1
+
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0 AS common
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 
@@ -12,13 +16,27 @@ WORKDIR /workspace
 
 # Contract section 3: the trusted harness (network controller, generator, tools) lives in
 # /workspace/harness, never under the participant's firmware, problem or renode paths. The
-# reference solution, the mutants and the red team are not copied into the image.
+# reference solution of the image's level, the mutants and the red team are not copied into it.
 COPY trusted/ /workspace/harness/
 COPY docker/scripts/ /workspace/scripts/
+COPY renode/ /workspace/renode/
+
+# What the participant starts from. Level 2 goes on in the solution of level 1, unchanged; an image
+# of level 1 holds nothing of this stage. No image holds reference/station_l2.
+FROM common AS level-1
 COPY firmware/ /workspace/firmware/
 COPY firmware/ /workspace/firmware_seed/
 COPY ide/problem/ /workspace/problem_seed/
-COPY renode/ /workspace/renode/
+RUN echo 1 > /workspace/harness/level
+
+FROM common AS level-2
+COPY reference/station/ /workspace/firmware/
+COPY reference/station/ /workspace/firmware_seed/
+COPY levels/2/problem/ /workspace/problem_seed/
+COPY ide/problem/problem.md /workspace/problem_seed/level1/problem.md
+RUN echo 2 > /workspace/harness/level
+
+FROM level-${QN_LEVEL}
 
 # Prebuilt: the trusted n7, and Zephyr's cache of compiler probes, which saves a graded run most of
 # its configure time. No object code of the station is kept.

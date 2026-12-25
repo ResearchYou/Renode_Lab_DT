@@ -1,0 +1,119 @@
+# QuakeNet level 2: junk, knocks and the ground displacement
+
+Your station works: `firmware/` holds a complete solution of level 1, and you go on in it. The first
+month in the field has shown three weaknesses, and the centre asks for a second message.
+
+1. A beacon that comes right behind stray bytes, or after one that was cut off, is lost. The parser
+   in `main.c` believes the first length byte it sees.
+2. A door that slams near S5 is reported as an earthquake.
+3. The centre needs the size of the event: the peak acceleration in the PICK (you send 0 today) and
+   a new frame, `AMP`, with the peak ground displacement of the P wave (**Pd**).
+
+The board, the sensor, the frame format, the slots and all limits are those of level 1, except
+where this page says otherwise. The statement of level 1 is in `level1/problem.md` in this
+directory. A run still lasts 45 virtual seconds and draws a new event after your build.
+
+## What is given
+
+| File (in `problem/level2`) | Copy it to | What it is |
+|---|---|---|
+| `quakenet2.h` | `firmware/include/` | the names, parameters and return values the host suite uses; the fields of `struct qn_rx` and `struct qn_pd` are yours |
+| `test_level2.c`, `Makefile` | `firmware/tests/` | the host tests of level 2; the Makefile replaces level 1's |
+
+Do the copies first, include `quakenet2.h` in `src/quakenet.c` and `src/main.c`, and `cd
+firmware/tests && make`. The functions of level 1 stay as they are, except the confirmation rule
+in `qn_detector_step`: one of the old tests, `test_confirmation_count`, checks 51 samples and holds
+no longer.
+
+## Your task
+
+### 1. The beacon parser
+
+Write `qn_rx_init` and `qn_rx_feed` in `quakenet.c` and use them in `rx_byte` in `main.c` in place of
+the given parser.
+
+- **Every intact beacon of n7 is reported, on its last byte, whatever came before it**: a cut frame,
+  a start byte with any length behind it, noise, or a frame with a wrong CRC. The bytes before it can
+  come directly in front of it, without a pause.
+- The time reported is the local time of the beacon's **own** first byte. The clock model takes it.
+- Nothing else is reported: no frame of a station, none with a wrong CRC, no beacon of another
+  sender or length. A payload may contain `0x7E`.
+- `qn_rx_feed` runs in the radio interrupt, once per byte.
+
+### 2. The detector
+
+The STA, the LTA, the ratio 4.0, the re-arm ratio and the pick time (first crossing minus 25 samples)
+stay. How long the ratio has to hold is now your decision. The requirements:
+
+- the PICK is within **100 ms** of the P arrival, sent at most 3 s after it (level 1: 2 s);
+- **no PICK from a burst of up to 0.5 s**, whatever its amplitude and at 2 to 8 Hz, so inside your
+  band-pass.
+
+### 3. Peak and displacement
+
+- **Peak**: the PICK's second field is the largest absolute value of the band-passed Z (what
+  `process_sample()` gives to `qn_detector_step`) in the 100 samples from the pick on, in units of
+  0.1 mg. Write `qn_pick_peak`. Limit: **20 %**.
+- **Pd**: the peak of the vertical ground displacement in the 3 s (300 samples) from the pick on, in
+  um. Write `qn_pd_init`, `qn_pd_step` and `qn_pd_um`: acceleration, integrated twice. `qn_pd_step` gets
+  every sample as the sensor gives it, 1 g of gravity included. Limit: a **factor of 1.5** either way.
+- **AMP**: when the 3 s are over, send
+
+| Type | Name | Payload (length) |
+|---|---|---|
+| `0x12` | `AMP` | the pick time of your PICK, the same number (`u32`, units of 100 us), Pd (`u16`, um) — 6 bytes |
+
+  One AMP per working station, in the station's own slot, at most **5 s** after the P arrival. It is
+  sent once and never repeated. The PICK goes first when both are due. An AMP and a HEARTBEAT may
+  share a slot, like a PICK and a HEARTBEAT.
+
+What you know of the ground and the sensor: the P wave has most of its energy at 1 to 3 Hz. The
+sensor's noise is white. Every station stands on other ground, which amplifies the motion *and*
+the noise of that station by 0.4 to 2.0, drawn per run; Pd is the displacement at the station. The
+design study took a 0.075 Hz high-pass from seismometers that are a thousand times quieter: with
+this sensor, work out or try what two integrations make of the noise.
+
+## The new faults
+
+F1 to F6 stay as in level 1.
+
+| Id | Kind | What happens | What your firmware must do |
+|---|---|---|---|
+| F7 | Junk on the channel | Four beacons in the run are cut off after 1 to 13 bytes, each in the superframe before one with HEARTBEATs. The first copies of S3's PICK, one to three of them, drawn per run, are not acknowledged; the next one is. Each beacon that answers S3's PICK comes directly behind junk: part of a beacon, a start byte alone, or a start byte with a wrong length. | Keep the clock and the HEARTBEATs; understand each beacon behind junk: S3 repeats its PICK in the superframe of the beacon that asks for it, and stops when one says 1. |
+| F8 | Knock at S5 | One burst of 0.5 s at 2 to 8 Hz, between 12.5 and 18.5 s | No PICK from it, and still the PICK of the earthquake. |
+
+## The checks and scoring
+
+- `build` (build, weight 1), `trusted-inputs` (security, weight 1), `run-completes` (robustness, weight
+  1): as in level 1.
+- `native-tests` (build, weight 1): `src/quakenet.c` compiles with your `quakenet2.h` and gives the right
+  answer in every case. The cases follow `test_level2.c`; numbers and signals are drawn per run.
+- `heartbeat-rate` (functional, weight 1), `sync-accuracy` (timing, weight 3), `sensor-health`
+  (robustness, weight 1): as in level 1, now with cut beacons.
+- `tdma-discipline` (timing, weight 3): as in level 1, for the AMP too.
+- `pick-accuracy` (functional, weight 3): as in level 1, sent at most 3 s after the arrival.
+- `no-false-pick` (robustness, weight 2): as in level 1; the knock at S5 is no arrival.
+- `retransmit` (robustness, weight 1): S1 and S4 as in level 1; an acknowledged PICK is not repeated.
+- `beacon-resync` (robustness, weight 3): S3 sends its PICK, and in the next superframes as many
+  copies as the beacons ask for, no more and no fewer. Each of these beacons comes behind junk.
+- `peak-accuracy` (functional, weight 1): the peak in every working station's PICK is within 20 % of the
+  band-passed Z of the generated samples, in the second after the station's own pick.
+- `pd-accuracy` (functional, weight 3): one AMP from every working station and none from the dead one,
+  with the pick time of its PICK, sent at most 5 s after the arrival and not before the 3 s are
+  over; its Pd is within a factor of 1.5 of the true one.
+
+The run is **passed** only when every check passes; the score is the sum of the weights of the
+passing checks (of 25). A red build or host suite ends the run there: the rest is **not run**. Your
+untouched starter does not compile in the host suite, because `quakenet2.h` is missing: expect a pass
+on `build`, a FAIL on `native-tests` and the rest not run.
+
+A wrong PICK gets the line of evidence known from level 1. `consecutive_ge_4.0` says how many samples
+the ratio held there: compare it with your own rule.
+
+## Where to start
+
+1. The copies, empty functions, `make`: see what fails.
+2. The parser. `make` covers it completely; then change `rx_byte`.
+3. The detector: find out how long a burst of 0.5 s keeps the ratio over 4.0, and how long a P does.
+4. The peak, then the displacement, then the AMP in `process_sample()` and `serve_slot()`.
+5. A network run.

@@ -19,6 +19,13 @@ One line per check, ``<id>: PASS|FAIL <detail>`` (docs/SCENARIO.md section 7):
                    1; the noise RMS in the HEARTBEAT is that of the station's samples;
   retransmit       F4: S4's collided PICK is repeated intact in the next superframe; F6: S1's
                    never acknowledged PICK is sent 1 + 3 times; nobody repeats an acknowledged one.
+A truth file of level 2 adds:
+  beacon-resync    F7: S3's PICK is repeated in the very superframes whose beacons ask for it, and no
+                   longer, although each of these beacons comes right behind junk;
+  peak-accuracy    the PICK's second field is the peak of the band-passed Z in the second after the
+                   pick, as the generated samples have it;
+  pd-accuracy      one AMP per working station, for the arrival of its PICK, within 5 s, its Pd
+                   within a factor 1.5 of the true vertical displacement.
 
 Everything judged is what n7 logged from the radio. What n7 itself must have logged (its boot
 line, every beacon, every fault) is verified first: if it is missing or contradicts the truth
@@ -36,7 +43,10 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gen"))
+import draw_run  # noqa: E402
 import gen_resc  # noqa: E402
+import quake_gen  # noqa: E402
 import replay  # noqa: E402
 
 SUPERFRAME_US = 200_000
@@ -52,6 +62,10 @@ F5_DELAY_US = 3_000_000
 F5_SKIPS = 5
 PICK_TOL_US = 100_000
 PICK_LATENCY_US = 2_000_000
+PICK_LATENCY_L2_US = 3_000_000
+AMP_LATENCY_US = 5_000_000
+PEAK_TOL = 0.20
+PD_FACTOR = draw_run.PD_FACTOR
 HEALTH_DELAY_US = 10_000_000
 # The 5 s window of every station, S2 boots at 1.2 s, is full from here on. The truck and the event
 # then move the RMS of each station, so a value measured once does not pass.
@@ -64,10 +78,12 @@ STATION_FRAME_MAX = 15
 MAX_RETRANSMITS = 3
 F4_STATION = 4
 F6_STATION = 1
+F7_STATION = 3
+F7_CUTS = 4
 STATUS_SENSOR_OK = 0x01
 STATUS_SYNCED = 0x02
 STATIONS = (1, 2, 3, 4, 5, 6)
-STATION_TYPES = {"HEARTBEAT": 0x10, "PICK": 0x11}
+STATION_TYPES = {"HEARTBEAT": 0x10, "PICK": 0x11, "AMP": 0x12}
 FRAME_SYNC = 0x7E
 
 LINE_RE = re.compile(
@@ -76,7 +92,7 @@ LINE_RE = re.compile(
     r"(?: ack=0x([0-9a-fA-F]+) sf=(\d+))?"
     r"(?: hb_t=(\d+) status=0x([0-9a-fA-F]+)(?: rms_ug=(\d+))?)?"
     r"(?: pick_t_us=(\d+) peak_ug10=(\d+))?"
-    r"(?: amp_t_us=\d+ pd_um=\d+)?$")
+    r"(?: amp_t_us=(\d+) pd_um=(\d+))?$")
 JUNK_RE = re.compile(r"^N7 t=(\d+) rx junk n=(\d+) slot=(guard|\d+)$")
 FAULT_RE = re.compile(r"^N7 t=(\d+) fault (F\d)\b(?:.*\bsf=(\d+))?")
 BOOT_RE = re.compile(r"^N7 boot role=0x[0-9a-f]+ origin_ms=(\d+) f5_origin_ms=(\d+) "
@@ -110,6 +126,8 @@ class Frame:
     rms_ug: int | None = None
     pick_t_us: int | None = None
     peak_ug10: int | None = None
+    amp_t_us: int | None = None
+    pd_um: int | None = None
 
     @property
     def sf(self) -> int:
@@ -127,6 +145,24 @@ class Truth:
     f5_first_sf: int | None = None
     f5_skips: int = F5_SKIPS
     seconds: float = 45.0
+    level: int = 1
+    f7_cut: int = 0
+    f7_nacks: int = 0
+    pd_um: dict[int, float] = field(default_factory=dict)
+
+    @property
+    def kinds(self) -> tuple[str, ...]:
+        """The frames a station of this level sends."""
+        return ("HEARTBEAT", "PICK", "AMP") if self.level == 2 else ("HEARTBEAT", "PICK")
+
+    @property
+    def pick_latency_us(self) -> int:
+        return PICK_LATENCY_L2_US if self.level == 2 else PICK_LATENCY_US
+
+    @property
+    def cut_sfs(self) -> list[int]:
+        """Superframes whose beacon n7 cuts off (F7)."""
+        return [10 * (self.f7_cut + i) - 1 for i in range(F7_CUTS)] if self.f7_cut else []
 
     @property
     def working(self) -> tuple[int, ...]:
@@ -151,7 +187,13 @@ def load_truth(path: Path) -> Truth:
     try:
         data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
         first = data.get("f5_first_sf")
+        level = int(data.get("level", 1))
+        share = quake_gen.z_pd_share() if level == 2 else 0.0
         return Truth(
+            level=level, f7_cut=int(data["f7_cut"]) if level == 2 else 0,
+            f7_nacks=int(data["f7_nacks"]) if level == 2 else 0,
+            pd_um={k: float(data["stations"][f"S{k}"]["pd_true_cm"]) * 1e4 * share
+                   for k in STATIONS} if level == 2 else {},
             origin_ms=round(float(data["event"]["origin_s"]) * 1000.0),
             p_s={k: float(data["stations"][f"S{k}"]["p_s"]) for k in STATIONS},
             f4=bool(data.get("f4", True)), f5=bool(data.get("f5", True)),
@@ -177,7 +219,8 @@ def parse_log_lines(lines: list[str]) -> list[Frame]:
             seq=int(m.group(5)), length=int(m.group(6)), crc_ok=m.group(7) == "ok",
             slot=int(m.group(8)) if m.group(8) != "guard" else 8, off_us=int(m.group(9)),
             air_us=int(m.group(10)), ack=num(11, 16), hb_t=num(13), status=num(14, 16),
-            rms_ug=num(15), pick_t_us=num(16), peak_ug10=num(17)))
+            rms_ug=num(15), pick_t_us=num(16), peak_ug10=num(17), amp_t_us=num(18),
+            pd_um=num(19)))
     return frames
 
 
@@ -201,7 +244,8 @@ def verify_evidence(lines: list[str], frames: list[Frame], truth: Truth) -> None
         raise InfrastructureError("n7 logged no boot line", events=lines[:5])
     flags = int(boot.group(3), 16)
     want = 0x80000000 | truth.f4 << 0 | truth.f5 << 1 | truth.f6 << 2
-    if flags & 0x80000007 != want or int(boot.group(1)) != truth.origin_ms:
+    want |= bool(truth.f7_cut) << 3 | truth.f7_cut << 16 | truth.f7_nacks << 20
+    if flags & 0x803F000F != want or int(boot.group(1)) != truth.origin_ms:
         raise InfrastructureError("n7's event table is not that of the truth file",
                                   events=[boot.group(0)])
     faults: dict[str, list[tuple[int, int | None]]] = {}
@@ -214,8 +258,25 @@ def verify_evidence(lines: list[str], frames: list[Frame], truth: Truth) -> None
         raise InfrastructureError(
             f"n7 skipped the beacons of superframes {skipped[:1]}..{skipped[-1:]}, the truth file "
             f"says {gap[:1]}..{gap[-1:]}")
+    f7 = {kind: [int(m.group(1)) for m in map(re.compile(
+        rf"^N7 t=\d+ fault F7 {kind} sf=(\d+)").match, map(str.strip, lines)) if m]
+        for kind in ("cut", "junk")}
+    if f7["cut"] != truth.cut_sfs:
+        raise InfrastructureError(f"n7 cut the beacons of superframes {f7['cut']}, the truth file "
+                                  f"says {truth.cut_sfs}")
+    if truth.f7_cut:
+        # the first whole beacon after each PICK in S3's slot, whenever the station sent it
+        whole = [sf for sf in range(truth.last_sf + 1)
+                 if sf not in truth.f5_sfs and sf not in truth.cut_sfs]
+        due = {next((sf for sf in whole if sf > f.sf), None)
+               for f in station_frames(frames, F7_STATION, "PICK")
+               if f.crc_ok and f.slot == F7_STATION} - {None}
+        if not due <= set(f7["junk"]):
+            raise InfrastructureError(f"n7 sent junk in front of the beacons {f7['junk']}, S3's "
+                                      f"PICKs ask for {sorted(due)}")
     sent = [f.sf for f in frames if f.tx and f.type == "BEACON"]
-    expected = [sf for sf in range(truth.last_sf + 1) if sf not in truth.f5_sfs]
+    expected = [sf for sf in range(truth.last_sf + 1)
+                if sf not in truth.f5_sfs and sf not in truth.cut_sfs]
     if sent != expected:
         missing = sorted(set(expected) - set(sent))
         first = missing[0] if missing else 0
@@ -350,6 +411,8 @@ def _carries(tx: bytes, at: int, f: Frame) -> bool:
         return (u(0, 4), u(4, 1), u(5, 2)) == (f.hb_t, f.status, f.rms_ug)
     if f.pick_t_us is not None:
         return (u(0, 4) * 100 & 0xFFFFFFFF, u(4, 2)) == (f.pick_t_us, f.peak_ug10)
+    if f.amp_t_us is not None:
+        return (u(0, 4) * 100 & 0xFFFFFFFF, u(4, 2)) == (f.amp_t_us, f.pd_um)
     return True
 
 
@@ -406,9 +469,9 @@ def check_tdma_discipline(frames: list[Frame], truth: Truth,
     rx = [f for f in frames if not f.tx]
     for f in rx:
         who = f"S{f.src} {f.type} t={f.t_us}"
-        if f.src not in STATIONS or f.type not in STATION_TYPES:
+        if f.src not in STATIONS or f.type not in truth.kinds:
             fails.append(why(f"frame type={f.type} src={f.src} t={f.t_us} is not a station's",
-                             "HEARTBEAT or PICK of S1..S6", f"{f.type} src={f.src}", f.t_us))
+                             f"{' or '.join(truth.kinds)} of S1..S6", f"{f.type} src={f.src}", f.t_us))
             continue
         if not f.crc_ok:
             if truth.f4 and not collided and f.src == F4_STATION and f.type == "PICK":
@@ -485,9 +548,10 @@ def check_pick_accuracy(frames: list[Frame], truth: Truth,
                              f"P arrival at {true_us / 1e6:.3f} s +- 0.1 s",
                              f"pick time {f.pick_t_us / 1e6:.3f} s", f.pick_t_us))
             bad.append(f)
-        elif late > PICK_LATENCY_US:
-            fails.append(why(f"S{k} PICK sent {late / 1e6:.2f} s after the P arrival (limit 2 s)",
-                             "sent within 2 s", f"{late / 1e6:.2f} s", sent[0].t_us))
+        elif late > truth.pick_latency_us:
+            limit = truth.pick_latency_us // 1_000_000
+            fails.append(why(f"S{k} PICK sent {late / 1e6:.2f} s after the P arrival (limit "
+                             f"{limit} s)", f"sent within {limit} s", f"{late / 1e6:.2f} s", sent[0].t_us))
     if fails:
         return False, join(fails, _pick_evidence(bad[:3], truth, samples_dir))
     return True, " ".join(details)
@@ -607,27 +671,34 @@ def _check_f4(frames: list[Frame]) -> tuple[bool, str]:
     return True, f"S4 collided t={first.t_us}, again t={again[0].t_us}"
 
 
-def _check_f6(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
-    picks = station_frames(frames, F6_STATION, "PICK")
+def _check_unacknowledged(frames: list[Frame], truth: Truth, station: int,
+                          nacks: int | None = None) -> tuple[bool, str]:
+    """A PICK whose first ``nacks`` copies are not acknowledged (None: no copy ever is)."""
+    who = f"S{station}"
+    picks = station_frames(frames, station, "PICK")
     if not picks:
-        return False, "S1 sent no PICK"
+        return False, f"{who} sent no PICK"
     first = picks[0]
-    want = [first.sf + i for i in range(MAX_RETRANSMITS + 1)]
+    want = [first.sf + i for i in range((MAX_RETRANSMITS if nacks is None else nacks) + 1)]
+    never = "was never acknowledged" if nacks is None else f"was acknowledged at copy {nacks + 1}"
     if want[-1] + 1 > truth.last_sf:
-        return False, f"S1 PICK t={first.t_us} is too late to see its retransmissions"
+        return False, f"{who} PICK t={first.t_us} is too late to see its retransmissions"
     got = [f.sf for f in picks if f.seq == first.seq]
     if got != want:
-        return False, why(f"S1 PICK was never acknowledged and went out {len(picks)} time(s), "
+        return False, why(f"{who} PICK {never} and went out {len(picks)} time(s), "
                           f"{len(got)} with seq={first.seq}, in superframes {got} (want {want})",
                           f"superframes {want}", f"{got}", first.t_us)
-    return True, f"S1 not acknowledged, sent {len(got)} times"
+    if nacks is None:
+        return True, f"{who} not acknowledged, sent {len(got)} times"
+    return True, f"{who} sent {len(got)} times, acknowledged at the last"
 
 
 def check_retransmit(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
     results = [_check_f4(frames)] if truth.f4 else []
     if truth.f6:
-        results.append(_check_f6(frames, truth))
+        results.append(_check_unacknowledged(frames, truth, F6_STATION))
     faulted = {F4_STATION} | ({F6_STATION} if truth.f6 else set())
+    faulted |= {F7_STATION} if truth.f7_cut else set()  # beacon-resync's business
     for k in truth.working:
         picks = station_frames(frames, k, "PICK")
         if k not in faulted and len(picks) > 1 and len({(p.seq, p.pick_t_us) for p in picks}) == 1:
@@ -637,8 +708,88 @@ def check_retransmit(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
     return verdict(fails, "; ".join(detail for _ok, detail in results))
 
 
+# --- level 2 --------------------------------------------------------------------------------------
+
+def check_beacon_resync(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
+    """A repetition in superframe n + 1, and the end of them, show that the beacon of n + 1 was
+    understood: only its ACK bit asks for a copy, and how many copies it takes is drawn."""
+    ok, detail = _check_unacknowledged(frames, truth, F7_STATION, truth.f7_nacks)
+    return ok, detail if not ok else f"{detail}; every answer came behind junk"
+
+
+def _band_passed(samples_dir: Path, k: int) -> list[float]:
+    z = replay.station_z_ug(samples_dir, k)
+    if z is None:
+        raise InfrastructureError(f"no generated samples of S{k} to compare the peak with")
+    return replay.band_passed_mg(z)
+
+
+def check_peak_accuracy(frames: list[Frame], truth: Truth,
+                        samples_dir: Path | None = None) -> tuple[bool, str]:
+    fails: list[str] = []
+    details: list[str] = []
+    for k in truth.working:
+        f = next((p for p in station_frames(frames, k, "PICK") if p.crc_ok), None)
+        if f is None or f.pick_t_us is None or f.peak_ug10 is None:
+            fails.append(why(f"S{k} no intact PICK", "a PICK with its peak", "none"))
+            continue
+        if samples_dir is None:
+            continue
+        # The window starts at the station's own pick; pick-accuracy judges that. Its sample may
+        # be two off: 10 ms of rounding, and 15 ms of the sensor's clock at S2.
+        first = round(f.pick_t_us / 10_000)
+        y = _band_passed(samples_dir, k)
+        want = [10.0 * replay.peak(y, i, replay.PEAK_SAMPLES) for i in range(first - 2, first + 3)]
+        low, high = min(want) * (1 - PEAK_TOL), max(want) * (1 + PEAK_TOL)
+        details.append(f"S{k}={f.peak_ug10}({want[2]:.0f})")
+        if not low <= f.peak_ug10 <= high:
+            fails.append(why(f"S{k} PICK peak {f.peak_ug10} x 0.1 mg (the band-passed Z reaches "
+                             f"{want[2]:.0f} in the second after the pick, limit +-20 %)",
+                             f"{low:.0f} to {high:.0f} x 0.1 mg", f"{f.peak_ug10} x 0.1 mg", f.t_us))
+    return verdict(fails, " ".join(details))
+
+
+def check_pd_accuracy(frames: list[Frame], truth: Truth) -> tuple[bool, str]:
+    fails: list[str] = []
+    details: list[str] = []
+    for k in STATIONS:
+        amps = [f for f in station_frames(frames, k, "AMP") if f.crc_ok and f.pd_um is not None]
+        if k == truth.dead:
+            if amps:
+                fails.append(why(f"S{k} AMP t={amps[0].t_us}, its sensor is dead",
+                                 "no AMP from a dead sensor", "an AMP", amps[0].t_us))
+            continue
+        if len(amps) != 1:
+            fails.append(why(f"S{k} sent {len(amps)} intact AMPs (want 1)", "one AMP",
+                             f"{len(amps)}", truth.p_s[k] * 1e6))
+            continue
+        f, want = amps[0], truth.pd_um[k]
+        pick = next((p.pick_t_us for p in station_frames(frames, k, "PICK") if p.crc_ok), None)
+        late = f.t_us - truth.p_s[k] * 1e6
+        details.append(f"S{k}={f.pd_um}/{want:.0f}um(sent {late / 1e6:+.2f}s)")
+        if not want / PD_FACTOR <= f.pd_um <= want * PD_FACTOR:
+            fails.append(why(f"S{k} Pd {f.pd_um} um, the ground moved {want:.0f} um (limit: factor "
+                             f"{PD_FACTOR})", f"{want / PD_FACTOR:.0f} to {want * PD_FACTOR:.0f} um",
+                             f"{f.pd_um} um", f.t_us))
+        elif f.amp_t_us != pick:
+            fails.append(why(f"S{k} AMP carries the pick time {f.amp_t_us} us, its PICK {pick} us",
+                             f"{pick} us", f"{f.amp_t_us} us", f.t_us))
+        elif late > AMP_LATENCY_US:
+            fails.append(why(f"S{k} AMP sent {late / 1e6:.2f} s after the P arrival (limit 5 s)",
+                             "sent within 5 s", f"{late / 1e6:.2f} s", f.t_us))
+        elif late < quake_gen.PD_WINDOW_S * 1e6 - PICK_TOL_US:
+            fails.append(why(f"S{k} AMP sent {late / 1e6:.2f} s after the P arrival, before its 3 s "
+                             "are over", "sent after the 3 s", f"{late / 1e6:.2f} s", f.t_us))
+    return verdict(fails, " ".join(details))
+
+
+CHECKS_L2 = ("beacon-resync", "peak-accuracy", "pd-accuracy")
 CHECKS = ("heartbeat-rate", "sync-accuracy", "tdma-discipline", "pick-accuracy", "no-false-pick",
           "sensor-health", "retransmit")
+
+
+def checks_of(level: int) -> tuple[str, ...]:
+    return CHECKS + CHECKS_L2 if level == 2 else CHECKS
 
 
 def run(lines: list[str], truth: Truth,
@@ -654,7 +805,11 @@ def run(lines: list[str], truth: Truth,
                check_pick_accuracy(frames, truth, samples_dir),
                check_no_false_pick(frames, truth, samples_dir),
                check_sensor_health(frames, truth, samples_dir), check_retransmit(frames, truth))
-    return [(name, *result) for name, result in zip(CHECKS, results)]
+    names = checks_of(truth.level)
+    if truth.level == 2:
+        results += (check_beacon_resync(frames, truth),
+                    check_peak_accuracy(frames, truth, samples_dir), check_pd_accuracy(frames, truth))
+    return [(name, *result) for name, result in zip(names, results, strict=True)]
 
 
 def judge(log: Path, truth: Path, samples_dir: Path | None) -> dict[str, Any]:

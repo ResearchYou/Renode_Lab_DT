@@ -206,5 +206,10 @@ def retransmission(rng: random.Random) -> list[Case]:
     ]
 
 
-def cases(rng: random.Random) -> list[Case]:
+def cases(rng: random.Random, level: int = 1) -> list[Case]:
+    if level == 2:
+        import hostsuite2  # noqa: PLC0415 - it takes its parts from here
+
+        return [*frames(rng), *filters(), *clock(rng), *health(), *retransmission(rng),
+                *hostsuite2.cases(rng)]
     return [*frames(rng), *filters(), *detector(rng), *clock(rng), *health(), *retransmission(rng)]

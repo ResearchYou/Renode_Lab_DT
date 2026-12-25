@@ -20,6 +20,13 @@ FIRST_BYTE_US = 2_400
 P_S = {1: 36.0, 2: 36.5, 3: 37.0, 4: 37.2, 5: 37.4, 6: 35.7}
 
 
+PD_UM = {1: 150.0, 2: 160.0, 3: 170.0, 4: 180.0, 5: 190.0, 6: 200.0}
+
+
+def make_truth_l2(**kw: Any) -> cc.Truth:
+    return make_truth(**{**dict(level=2, f7_cut=3, f7_nacks=2, pd_um=dict(PD_UM)), **kw})
+
+
 def make_truth(**kw: Any) -> cc.Truth:
     base: dict[str, Any] = dict(origin_ms=20_000, p_s=dict(P_S), f6=True, dead=5,
                                 f5_first_sf=91, f5_skips=40)
@@ -28,6 +35,7 @@ def make_truth(**kw: Any) -> cc.Truth:
 
 def boot(t: cc.Truth) -> str:
     flags = 0x80000000 | t.f4 | t.f5 << 1 | t.f6 << 2 | t.f5_skips << 8
+    flags |= bool(t.f7_cut) << 3 | t.f7_cut << 16 | t.f7_nacks << 20
     first = t.f5_sfs[0] if t.f5 else 0
     return (f"N7 boot role=0x514e0007 origin_ms={t.origin_ms} f5_origin_ms={first * 200 - 3000} "
             f"flags=0x{flags:x}")
@@ -51,24 +59,36 @@ def hb(k: int, t_us: int, *, err: int = -250, status: int = 3, rms: int = 1000,
                  f" hb_t={t_us + err} status=0x{status:02x} rms_ug={rms}", 14, crc)
 
 
-def pick(k: int, t_us: int, pick_t_us: int, *, seq: int | None = None, crc: str = "ok") -> str:
+def pick(k: int, t_us: int, pick_t_us: int, *, seq: int | None = None, crc: str = "ok",
+         peak: int = 0) -> str:
     return frame("PICK", k, t_us, k if seq is None else seq,
-                 f" pick_t_us={pick_t_us} peak_ug10=0", 13, crc)
+                 f" pick_t_us={pick_t_us} peak_ug10={peak}", 13, crc)
+
+
+def amp(k: int, t_us: int, pick_t_us: int, pd_um: int) -> str:
+    return frame("AMP", k, t_us, k + 1, f" amp_t_us={pick_t_us} pd_um={pd_um}", 13)
 
 
 def slot_t(k: int, sf: int, off: int = FIRST_BYTE_US) -> int:
     return sf * SF + k * 20_000 + off
 
 
-def pick_sf(t: cc.Truth, k: int) -> int:
-    """First superframe whose slot k starts at least 0.8 s after the P arrival."""
-    return -(-(round(t.p_s[k] * 1e6) + 800_000 - k * 20_000) // SF)
+def pick_sf(t: cc.Truth, k: int, after_us: int = 800_000) -> int:
+    """First superframe whose slot k starts at least 0.8 s after the P arrival (level 2: 1.8 s)."""
+    after_us += 1_000_000 if t.level == 2 and after_us == 800_000 else 0
+    return -(-(round(t.p_s[k] * 1e6) + after_us - k * 20_000) // SF)
 
 
-def good_events(t: cc.Truth, rms: Callable[[int, int], int] | None = None) -> list[tuple[int, str]]:
-    """(time, line) of a correct run; ``rms(station, t_us)`` gives the reported noise RMS."""
-    out = [(sf * SF, beacon(sf) if sf not in t.f5_sfs else f"N7 t={sf * SF} fault F5 skip sf={sf}")
-           for sf in range(t.last_sf + 1)]
+def good_events(t: cc.Truth, rms: Callable[[int, int], int] | None = None,
+                peak: Callable[[int, int], int] | None = None) -> list[tuple[int, str]]:
+    """(time, line) of a correct run; ``rms(station, t_us)`` gives the reported noise RMS and
+    ``peak(station, pick_t_us)`` the peak in the PICK."""
+    def slot0(sf: int) -> str:
+        if sf in t.f5_sfs:
+            return f"N7 t={sf * SF} fault F5 skip sf={sf}"
+        return f"N7 t={sf * SF} fault F7 cut sf={sf} n=6" if sf in t.cut_sfs else beacon(sf)
+
+    out = [(sf * SF, slot0(sf)) for sf in range(t.last_sf + 1)]
     for k in cc.STATIONS:
         for sf in range(10, t.last_sf + 1, 10):
             at = slot_t(k, sf)
@@ -78,15 +98,23 @@ def good_events(t: cc.Truth, rms: Callable[[int, int], int] | None = None) -> li
             continue
         reported = round(t.p_s[k] * 1e4 + 200) * 100  # 20 ms late
         sf0 = pick_sf(t, k)
-        copies = 4 if t.f6 and k == cc.F6_STATION else 2 if t.f4 and k == cc.F4_STATION else 1
+        copies = (4 if t.f6 and k == cc.F6_STATION else 2 if t.f4 and k == cc.F4_STATION
+                  else 1 + t.f7_nacks if k == cc.F7_STATION else 1)
         for i in range(copies):
             at = slot_t(k, sf0 + i)
             collided = t.f4 and k == cc.F4_STATION and i == 0
             if collided:
                 out.append((at - 1, f"N7 t={at} fault F4 slot=4 reply=noise n=6 bytes=112d5c2a1de5"))
-            out.append((at, pick(k, at, reported, crc="bad" if collided else "ok")))
+            out.append((at, pick(k, at, reported, crc="bad" if collided else "ok",
+                                 peak=peak(k, reported) if peak else 0)))
+            if t.f7_cut and k == cc.F7_STATION:
+                out.append(((sf0 + i + 1) * SF - 1, f"N7 t={(sf0 + i + 1) * SF} fault F7 junk "
+                            f"sf={sf0 + i + 1} n=1 bytes=7e"))
             if t.f6 and k == cc.F6_STATION:
                 out.append((at + 1, f"N7 t={at} fault F6 nack src=1 seq={k}"))
+        if t.level == 2:
+            at = slot_t(k, pick_sf(t, k, 3_300_000))
+            out.append((at, amp(k, at, reported, round(t.pd_um[k]))))
     return sorted(out, key=lambda e: e[0])
 
 
@@ -98,6 +126,8 @@ def transmitters(log: list[str]) -> dict[int, bytes]:
             continue
         if f.type == "HEARTBEAT":
             body = f.hb_t.to_bytes(4, "little") + bytes([f.status]) + f.rms_ug.to_bytes(2, "little")
+        elif f.type == "AMP":
+            body = (f.amp_t_us // 100).to_bytes(4, "little") + f.pd_um.to_bytes(2, "little")
         else:
             body = (f.pick_t_us // 100).to_bytes(4, "little") + f.peak_ug10.to_bytes(2, "little")
         out[f.src] += bytes([cc.FRAME_SYNC, len(body) + 3, cc.STATION_TYPES[f.type], f.src,
