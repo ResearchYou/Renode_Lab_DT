@@ -314,14 +314,14 @@ class Plan:
         # mode commands anchored to the reported SoC
         mode_refuse = add("mode_refuse", "mode_cmds", "S", t_545, trigger="soc_545",
                           expect=6, opcode=TC_OP_SET_MODE, arg=MODE_DETUMBLE, consumes=True)
-        add("mode_repeat", "mode_cmds", "S", t_545 + 300, trigger="after_refuse", expect=4,
+        add("mode_repeat", "mode_cmds", "S", t_545 + 150, trigger="after_refuse", expect=4,
             opcode=mode_refuse.opcode, arg=mode_refuse.arg, counter_v=mode_refuse.counter,
             data=bytes.fromhex(mode_refuse.data))
         add("mode_accept", "mode_cmds", "S", t_550, trigger="soc_550", expect=0,
             opcode=TC_OP_SET_MODE, arg=MODE_DETUMBLE, consumes=True)
         events.append(Event(row="mode_cmds", name="mode_refuse", kind="S", t_ms=t_545,
                             cmd=mode_refuse.index, detail="SET_MODE DETUMBLE at 54.5, code 6"))
-        events.append(Event(row="mode_cmds", name="mode_repeat", kind="S", t_ms=t_545 + 300,
+        events.append(Event(row="mode_cmds", name="mode_repeat", kind="S", t_ms=t_545 + 150,
                             cmd=mode_refuse.index + 1, detail="refused command repeated, code 4"))
         events.append(Event(row="mode_cmds", name="mode_accept", kind="S", t_ms=t_550,
                             cmd=mode_refuse.index + 2, detail="SET_MODE DETUMBLE at 55.0, code 0"))

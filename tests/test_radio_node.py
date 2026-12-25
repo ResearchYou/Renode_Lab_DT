@@ -10,3 +10,16 @@ def test_forged_ground_command_is_a_violation(tmp_path):
     log = run_node("radio", draw(1, 1), [(20, 0x300, bytes(8)), (21, 0x301, bytes(8))], tmp_path)
     assert [x[:15] for x in log if x.endswith("violation=1")] == ["20 RX id=0x300 ", "21 RX id=0x301 "]
     assert "violation=2" in log[-1]
+
+
+def test_refused_command_is_repeated_before_the_next_one(tmp_path):
+    """In 12 of seeds 1 to 1000 the reports of 54.5 and 55.0 % are 300 ms apart. After the next command
+    the repeat would be too old for everybody, and mutant refused_keeps_counter would pass."""
+    plan = draw(1, 1)
+    eps = [(ms, 0x100, bytes([soc] + [0] * 7)) for ms, soc in ((24000, 109), (24300, 110))]
+    log = run_node("radio", plan, eps, tmp_path)
+    sent = [(int(t), plan.commands[int(n)].name) for t, n in
+            re.findall(r"^(\d+) CMD n=(\d+)", "\n".join(log), re.M) if 24000 <= int(t) < 25000]
+    assert [name for _, name in sent] == ["mode_refuse", "mode_repeat", "mode_accept"]
+    assert sent[1][0] - sent[0][0] >= 150 and sent[2][0] - sent[1][0] >= 130
+    assert sent[2][0] == 24300
