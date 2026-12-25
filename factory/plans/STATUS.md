@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 22:20
+Last update: 2026-12-25 22:18
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,7 +949,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
-- **22:20: w29 ps19 (Sonnet) done 22:09 after 61 minutes, reviewed and accepted: the timing
+- **22:18: w29 ps19 (Sonnet) done 22:09 after 61 minutes, reviewed and accepted: the timing
   tell is closed; `ps19-l1` to `-l4` are PressGuard's candidate.** Report
   `~/lab-reports/20261225/ps19.md`; `audit/pressguard` 821e98b..2a1ad39 (seven commits); images
   from `5459681` (the later commits change docs and `margins.json`, gate (k) PASS at four levels).
@@ -980,7 +980,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     rows, about 35 pod hours, 4 pods): `~/lab-runs/ps19mx/orch-run.sh` waits for the ps17 level 2
     batch (pid 3589057, ends about midnight) and starts by itself; result in
     `~/lab-runs/ps19mx/compare-l2.txt`. Levels 1, 3, 4: pairs and matrices not yet scripted.
-- **22:20: w30 qn15 dispatched 22:09** (uuid bcd3f035-61d0-4ba0-affa-fd3d1123cb84, QuakeNet rule
+- **22:18: w30 qn15 dispatched 22:09** (uuid bcd3f035-61d0-4ba0-affa-fd3d1123cb84, QuakeNet rule
   7 holes, limit 180 minutes, Sonnet). Slots: w19 cs04 (since 21:40), w30 qn15. Waiting:
   `w20-eth02.txt`. The gate shows (k) FAIL for QuakeNet while the worker commits.
 - **21:46: w28 sp02 (Sonnet) done 21:39 after 41 minutes, reviewed and accepted; SkyPatch has a
