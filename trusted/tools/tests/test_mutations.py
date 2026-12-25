@@ -25,7 +25,7 @@ def test_every_mutant_has_a_prediction(level: str) -> None:
     rows = parse_expected(EXPECTED, level).mutants
     assert set(rows) == NAMES | EXTRA
     for name, row in rows.items():
-        assert row.always | row.sometimes <= set(validate.CHECK_ORDER), name
+        assert row.always | row.sometimes <= {*validate.CHECK_ORDER, "run-completes"}, name
         if row.always == {"native-suite"}:
             assert row.note, f"{name}: say why no run check sees it"
     if level == "1":
