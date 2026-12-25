@@ -894,7 +894,7 @@ def images_on_disk(images: dict[str, str], image: str, worktree: Path, tree: Pat
         for other, _ in found:
             if other is not facts and level and other["digest"] and facts["changed_since"] == other["changed_since"] == []:
                 there = lab_runs.Saved({}, set())
-                rows_there = lab_runs.batch_outcomes(lab_runs.of_image(disk.metrics, f"{image}:{other['tag']}"), other["digest"],
+                rows_there = lab_runs.batch_outcomes(lab_runs.of_build(disk.metrics, f"{image}:{other['tag']}", other["digest"]), other["digest"],
                                                      lambda row_level, level=level: row_level == level, there)
                 saved.reference_rows.update(there.reference_rows)
                 for name, settings in rows_there.items():

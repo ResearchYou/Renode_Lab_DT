@@ -994,6 +994,18 @@ def test_one_setting_is_no_kill_on_every_setting(world) -> None:
     assert item.status == "UNKNOWN" and "one setting: 1 mutants were judged at one seed, phase or sector only" in item.evidence
 
 
+@pytest.mark.parametrize("digest, status, judged", [(D1, "PASS", 1), (D2, "UNKNOWN", 0), ("", "UNKNOWN", 0)])
+def test_runs_of_another_tag_count_by_digest(world, digest: str, status: str, judged: int) -> None:
+    """GridSync, 25 December: gs03-l1 is the build of gs02-l1, and no run of gs02-l1 counted."""
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree), "old", digest)
+        lab.build("d2", "d2", D1, revision=head(tree), dirty=False)
+    image = (entry := world(disk=disk))["on_disk"][0]
+    item = items(entry)["l"]
+    assert (item.status, image["matrix"]["judged"], image["reference"]["passed"]) == (status, judged, judged)
+    assert ("by digest, the same build as old: 3 runs (old/mx, old/ref, old/starter)" in item.evidence) == bool(judged)
+
+
 ATTACKED = "split_one: always=landing sometimes=-\nforge: always=takeoff sometimes=- class=red-team\ndarius: pass note=session 14\n"
 
 
