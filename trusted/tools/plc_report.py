@@ -1436,7 +1436,10 @@ def check_pump_overtemp(logs: Logs, states: list[State]) -> str:
     count = 0
     for from_s, to_s in VFD_FAULTS_S:
         from_s, to_s = from_s + logs.phase_s, to_s + logs.phase_s
-        faulty = [s for s in states_in(states, from_s, to_s) if s.fields.get("vf", 0) == OVERTEMP_FAULT]
+        # n1 holds its plant back while a frame is on the wire, so a STATE line on the fault's edge
+        # can still show the tick before it, at the start and at the end. The last faulty line is
+        # then one period past the window; without it nothing is left to judge.
+        faulty = [s for s in states_in(states, from_s, to_s + STATE_PERIOD_S) if s.fields.get("vf", 0) == OVERTEMP_FAULT]
         judged = [s for s in faulty if s.t_us > faulty[0].t_us + OVERTEMP_REACT_S + CLOCK_SLACK_S]
         bad = [s for s in judged if pump_runs(s)]
         if bad:

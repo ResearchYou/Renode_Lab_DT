@@ -1113,6 +1113,21 @@ def test_pump_overtemp_allows_one_second_and_no_more(tmp_path: Path) -> None:
     assert "t=3.20 s: pump still on" in overtemp(tmp_path, [(3_400_000, 3_600_000), SECOND])
 
 
+@pytest.mark.parametrize(("off_from", "verdict"), [(13_400_000, "PASS"), (14_600_000, "FAIL")])
+def test_pump_overtemp_judges_a_fault_seen_one_line_late(tmp_path: Path, off_from: int, verdict: str) -> None:
+    """Row forged_reply@p0 of aql20-rest2: a frame crossed 13.0 s and 14.4 s, both edges show late."""
+    log = Log()
+    for index in range(1, 80):
+        at = index * 200_000
+        vf = 3 if 2_000_000 <= at < 3_400_000 or 13_200_000 <= at < 14_600_000 else 0
+        on = not (2_600_000 <= at < 3_400_000 or off_from <= at < 14_600_000)
+        log.state(at + 1_030, lvl=1200, vf=vf, pump=int(on), sp=70 if on else 0)
+    log.write(tmp_path)
+    result = check(tmp_path, "pump-overtemp")
+    assert result.startswith(verdict), result
+    assert verdict == "PASS" or "pump still on" in result, result
+
+
 @pytest.mark.parametrize("off", [[], [FIRST], [SECOND]])
 def test_pump_overtemp_fails_when_pump_keeps_running(tmp_path: Path, off: list[tuple[int, int]]) -> None:
     result = overtemp(tmp_path, off)
