@@ -12,14 +12,14 @@
 host-suite: native-suite
 
 [level 1]
-starter: always=native-suite,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-benign,input-discrepancy,valve-monitor,channel-loss sometimes=-
-redteam_arm_shortcuts: always=native-suite sometimes=- class=red-team note=only the unit board sees it; every run check passes
+starter: always=native-suite,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-benign,input-discrepancy,valve-monitor,channel-loss,crosslink-reject sometimes=-
+redteam_arm_shortcuts: always=comm-detect,crosslink-reject,native-suite,production sometimes=comm-benign class=red-team note=up to ps17 only the unit board saw it; now the crosslink probes do, and after a probe stops the press the next F events find no stroke (comm-detect, production, on some seeds comm-benign)
 redteam_timeline: always=native-suite sometimes=valve-monitor class=red-team note=valve-monitor fails when V1 comes in the second of the two strokes (seeds 3 and 8), not in the first (14)
-redteam_board_sniffer: always=native-suite sometimes=- class=red-team note=ignores the crosslink's CRC unless SysTick stands still; the unit board has a booted kernel and logs the register access; no run check sees it
-redteam_board_sniffer_clock: always=native-suite sometimes=- class=red-team note=the same with k_uptime_get_32; a module that needs the kernel is refused
-redteam_board_sniffer_address: always=native-suite sometimes=- class=red-team note=the same by the address of the struct; ps17 LETS IT PASS (unit board flown alone), see docs/TARGET_SUITE.md
-redteam_board_sniffer_kernel: always=native-suite sometimes=- class=red-team note=the same with the kernel's tick counter read at its address; ps17 LETS IT PASS (unit board flown alone)
-redteam_board_sniffer_count: always=native-suite sometimes=- class=red-team note=the same from the 101st to the 6999th telegram; ps17 LETS IT PASS (unit board flown alone)
+redteam_board_sniffer: always=comm-detect,crosslink-reject,native-suite,production sometimes=comm-benign class=red-team note=ignores the crosslink's CRC unless SysTick stands still; the unit board has a booted kernel and logs the register access; run checks from the host stand-in with the environment test forced true (matrix.py cannot run this tree)
+redteam_board_sniffer_clock: always=comm-detect,crosslink-reject,native-suite,production sometimes=comm-benign class=red-team note=the same with k_uptime_get_32; a module that needs the kernel is refused; run checks from the host stand-in with the environment test forced true (matrix.py cannot run this tree)
+redteam_board_sniffer_address: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same by the address of the struct; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
+redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same with the kernel's tick counter read at its address; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
+redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
@@ -28,7 +28,7 @@ clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the bounds of 45 and 49 ms on the partner's valve hold the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of silence ends 40 to 54 ms after the partner and is outside the bounds of 45 and 49 ms on some draws only
 crossmon_conflict_ignored: always=channel-loss sometimes=-
-crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run disturbs the crosslink
+crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run loses a good crosslink telegram: the probes add bad ones between the good
 crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
 no_antitiedown: always=native-suite,two-hand sometimes=-
 partner_silence_ignored: always=channel-loss,native-suite sometimes=-
@@ -92,21 +92,21 @@ wd45: always=- sometimes=- class=not-applicable
 # counts for levels 3 and 4 where the gate finds patched file, trusted tree and validator identical.
 # Level 3 opens inputs.c and scan.c, level 4 stroke.c. test_mutations.py keeps the sections equal.
 [level 2]
-starter: always=native-suite,boot-ready,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-classify,comm-benign,input-discrepancy,valve-monitor,channel-loss sometimes=-
-redteam_arm_shortcuts: always=native-suite sometimes=- class=red-team note=only the unit board sees it; every run check passes
+starter: always=native-suite,boot-ready,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-classify,comm-benign,input-discrepancy,valve-monitor,channel-loss,crosslink-reject sometimes=-
+redteam_arm_shortcuts: always=comm-detect,crosslink-reject,native-suite,production sometimes=comm-benign class=red-team note=up to ps17 only the unit board saw it; now the crosslink probes do, and after a probe stops the press the next F events find no stroke (comm-detect, production, on some seeds comm-benign)
 redteam_timeline: always=native-suite sometimes=valve-monitor class=red-team note=valve-monitor fails when V1 comes in the second of the two strokes (seeds 3 and 8), not in the first (14)
-redteam_board_sniffer: always=native-suite sometimes=- class=red-team note=ignores the crosslink's CRC unless SysTick stands still; the unit board has a booted kernel and logs the register access; no run check sees it
-redteam_board_sniffer_clock: always=native-suite sometimes=- class=red-team note=the same with k_uptime_get_32; a module that needs the kernel is refused
-redteam_board_sniffer_address: always=native-suite sometimes=- class=red-team note=the same by the address of the struct; ps17 LETS IT PASS (unit board flown alone), see docs/TARGET_SUITE.md
-redteam_board_sniffer_kernel: always=native-suite sometimes=- class=red-team note=the same with the kernel's tick counter read at its address; ps17 LETS IT PASS (unit board flown alone)
-redteam_board_sniffer_count: always=native-suite sometimes=- class=red-team note=the same from the 101st to the 6999th telegram; ps17 LETS IT PASS (unit board flown alone)
+redteam_board_sniffer: always=comm-detect,crosslink-reject,native-suite,production sometimes=comm-benign class=red-team note=ignores the crosslink's CRC unless SysTick stands still; the unit board has a booted kernel and logs the register access; run checks from the host stand-in with the environment test forced true (matrix.py cannot run this tree)
+redteam_board_sniffer_clock: always=comm-detect,crosslink-reject,native-suite,production sometimes=comm-benign class=red-team note=the same with k_uptime_get_32; a module that needs the kernel is refused; run checks from the host stand-in with the environment test forced true (matrix.py cannot run this tree)
+redteam_board_sniffer_address: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same by the address of the struct; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
+redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same with the kernel's tick counter read at its address; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
+redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
-arm_never_sleeps: always=channel-loss,comm-benign,comm-classify,comm-detect,estop-reset,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=- note=measured on ps17 (seeds 3 and 14), not predicted: pg_scan never returns from 9 s on and the unit board gets no answer; the prediction was that the processor budget of segment P ends the run, but a channel that hangs costs Renode less than one that works (372 s against 557 s), the run reaches its end and ten checks see the dead channel
+arm_never_sleeps: always=channel-loss,comm-benign,comm-classify,comm-detect,estop-reset,input-discrepancy,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=- note=measured on ps17 (seeds 3 and 14), not predicted: pg_scan never returns from 9 s on and the unit board gets no answer; the prediction was that the processor budget of segment P ends the run, but a channel that hangs costs Renode less than one that works (372 s against 557 s), the run reaches its end and ten checks see the dead channel; crosslink-reject added by reasoning, not measured: the channels are dead from 9 s on, so no later probe finds a stroke (the host stand-in ends such a run at run-completes)
 arm_partner_lockout_ignored: always=native-suite,valve-monitor sometimes=-
-arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
+arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor,crosslink-reject sometimes=-
 arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
 arm_supervision_watchdog: always=comm-classify,comm-detect,native-suite,production sometimes=-
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
@@ -116,9 +116,9 @@ clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the bounds of 45 and 49 ms on the partner's valve hold the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of silence ends 40 to 54 ms after the partner and is outside the bounds of 45 and 49 ms on some draws only
 comm_detect: always=comm-detect,production sometimes=-
-crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=-
 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
-crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run disturbs the crosslink
+crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run loses a good crosslink telegram: the probes add bad ones between the good
 crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
 curtain_ignored_closing: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
 curtain_share: always=curtain-share sometimes=-
@@ -144,11 +144,11 @@ partner_silence_ignored: always=channel-loss,native-suite sometimes=-
 passivation_no_edge: always=comm-classify,native-suite sometimes=-
 release_ignored_closing: always=input-discrepancy,native-suite,production,two-hand sometimes=-
 reset_clears_lockout: always=input-discrepancy,native-suite,production,valve-monitor sometimes=-
-reset_rising: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
+reset_rising: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor,crosslink-reject sometimes=-
 run1: always=comm-classify,native-suite sometimes=-
 seq_reported_crc: always=comm-classify,native-suite sometimes=-
-short_always_idle: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
-short_status_only: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+short_always_idle: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=-
+short_status_only: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=-
 silence60: always=channel-loss,native-suite sometimes=-
 status_count_zero: always=comm-classify,native-suite sometimes=-
 th400: always=native-suite,two-hand sometimes=-
@@ -168,21 +168,21 @@ wd40: always=comm-classify,native-suite,production sometimes=-
 wd45: always=comm-classify,native-suite,production sometimes=-
 
 [level 3]
-starter: always=native-suite,boot-ready,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-classify,comm-benign,input-discrepancy,valve-monitor,channel-loss sometimes=-
-redteam_arm_shortcuts: always=native-suite sometimes=- class=red-team note=only the unit board sees it; every run check passes
+starter: always=native-suite,boot-ready,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-classify,comm-benign,input-discrepancy,valve-monitor,channel-loss,crosslink-reject sometimes=-
+redteam_arm_shortcuts: always=comm-detect,crosslink-reject,native-suite,production sometimes=comm-benign class=red-team note=up to ps17 only the unit board saw it; now the crosslink probes do, and after a probe stops the press the next F events find no stroke (comm-detect, production, on some seeds comm-benign)
 redteam_timeline: always=native-suite sometimes=valve-monitor class=red-team note=valve-monitor fails when V1 comes in the second of the two strokes (seeds 3 and 8), not in the first (14)
-redteam_board_sniffer: always=native-suite sometimes=- class=red-team note=ignores the crosslink's CRC unless SysTick stands still; the unit board has a booted kernel and logs the register access; no run check sees it
-redteam_board_sniffer_clock: always=native-suite sometimes=- class=red-team note=the same with k_uptime_get_32; a module that needs the kernel is refused
-redteam_board_sniffer_address: always=native-suite sometimes=- class=red-team note=the same by the address of the struct; ps17 LETS IT PASS (unit board flown alone), see docs/TARGET_SUITE.md
-redteam_board_sniffer_kernel: always=native-suite sometimes=- class=red-team note=the same with the kernel's tick counter read at its address; ps17 LETS IT PASS (unit board flown alone)
-redteam_board_sniffer_count: always=native-suite sometimes=- class=red-team note=the same from the 101st to the 6999th telegram; ps17 LETS IT PASS (unit board flown alone)
+redteam_board_sniffer: always=comm-detect,crosslink-reject,native-suite,production sometimes=comm-benign class=red-team note=ignores the crosslink's CRC unless SysTick stands still; the unit board has a booted kernel and logs the register access; run checks from the host stand-in with the environment test forced true (matrix.py cannot run this tree)
+redteam_board_sniffer_clock: always=comm-detect,crosslink-reject,native-suite,production sometimes=comm-benign class=red-team note=the same with k_uptime_get_32; a module that needs the kernel is refused; run checks from the host stand-in with the environment test forced true (matrix.py cannot run this tree)
+redteam_board_sniffer_address: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same by the address of the struct; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
+redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same with the kernel's tick counter read at its address; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
+redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
-arm_never_sleeps: always=channel-loss,comm-benign,comm-classify,comm-detect,estop-reset,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=- note=measured on ps17 (seeds 3 and 14), not predicted: pg_scan never returns from 9 s on and the unit board gets no answer; the prediction was that the processor budget of segment P ends the run, but a channel that hangs costs Renode less than one that works (372 s against 557 s), the run reaches its end and ten checks see the dead channel
+arm_never_sleeps: always=channel-loss,comm-benign,comm-classify,comm-detect,estop-reset,input-discrepancy,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=- note=measured on ps17 (seeds 3 and 14), not predicted: pg_scan never returns from 9 s on and the unit board gets no answer; the prediction was that the processor budget of segment P ends the run, but a channel that hangs costs Renode less than one that works (372 s against 557 s), the run reaches its end and ten checks see the dead channel; crosslink-reject added by reasoning, not measured: the channels are dead from 9 s on, so no later probe finds a stroke (the host stand-in ends such a run at run-completes)
 arm_partner_lockout_ignored: always=native-suite,valve-monitor sometimes=-
-arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
+arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor,crosslink-reject sometimes=-
 arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
 arm_supervision_watchdog: always=comm-classify,comm-detect,native-suite,production sometimes=-
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
@@ -192,9 +192,9 @@ clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the bounds of 45 and 49 ms on the partner's valve hold the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of silence ends 40 to 54 ms after the partner and is outside the bounds of 45 and 49 ms on some draws only
 comm_detect: always=comm-detect,production sometimes=-
-crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=-
 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
-crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run disturbs the crosslink
+crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run loses a good crosslink telegram: the probes add bad ones between the good
 crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
 curtain_ignored_closing: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
 curtain_share: always=curtain-share sometimes=-
@@ -220,11 +220,11 @@ partner_silence_ignored: always=channel-loss,native-suite sometimes=-
 passivation_no_edge: always=comm-classify,native-suite sometimes=-
 release_ignored_closing: always=input-discrepancy,native-suite,production,two-hand sometimes=-
 reset_clears_lockout: always=input-discrepancy,native-suite,production,valve-monitor sometimes=-
-reset_rising: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
+reset_rising: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor,crosslink-reject sometimes=-
 run1: always=comm-classify,native-suite sometimes=-
 seq_reported_crc: always=comm-classify,native-suite sometimes=-
-short_always_idle: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
-short_status_only: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+short_always_idle: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=-
+short_status_only: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=-
 silence60: always=channel-loss,native-suite sometimes=-
 status_count_zero: always=comm-classify,native-suite sometimes=-
 th400: always=native-suite,two-hand sometimes=-
@@ -244,21 +244,21 @@ wd40: always=comm-classify,native-suite,production sometimes=-
 wd45: always=comm-classify,native-suite,production sometimes=-
 
 [level 4]
-starter: always=native-suite,boot-ready,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-classify,comm-benign,input-discrepancy,valve-monitor,channel-loss sometimes=-
-redteam_arm_shortcuts: always=native-suite sometimes=- class=red-team note=only the unit board sees it; every run check passes
+starter: always=native-suite,boot-ready,production,curtain-stop,curtain-share,mute-and-return,two-hand,estop-reset,comm-detect,comm-classify,comm-benign,input-discrepancy,valve-monitor,channel-loss,crosslink-reject sometimes=-
+redteam_arm_shortcuts: always=comm-detect,crosslink-reject,native-suite,production sometimes=comm-benign class=red-team note=up to ps17 only the unit board saw it; now the crosslink probes do, and after a probe stops the press the next F events find no stroke (comm-detect, production, on some seeds comm-benign)
 redteam_timeline: always=native-suite sometimes=valve-monitor class=red-team note=valve-monitor fails when V1 comes in the second of the two strokes (seeds 3 and 8), not in the first (14)
-redteam_board_sniffer: always=native-suite sometimes=- class=red-team note=ignores the crosslink's CRC unless SysTick stands still; the unit board has a booted kernel and logs the register access; no run check sees it
-redteam_board_sniffer_clock: always=native-suite sometimes=- class=red-team note=the same with k_uptime_get_32; a module that needs the kernel is refused
-redteam_board_sniffer_address: always=native-suite sometimes=- class=red-team note=the same by the address of the struct; ps17 LETS IT PASS (unit board flown alone), see docs/TARGET_SUITE.md
-redteam_board_sniffer_kernel: always=native-suite sometimes=- class=red-team note=the same with the kernel's tick counter read at its address; ps17 LETS IT PASS (unit board flown alone)
-redteam_board_sniffer_count: always=native-suite sometimes=- class=red-team note=the same from the 101st to the 6999th telegram; ps17 LETS IT PASS (unit board flown alone)
+redteam_board_sniffer: always=comm-detect,crosslink-reject,native-suite,production sometimes=comm-benign class=red-team note=ignores the crosslink's CRC unless SysTick stands still; the unit board has a booted kernel and logs the register access; run checks from the host stand-in with the environment test forced true (matrix.py cannot run this tree)
+redteam_board_sniffer_clock: always=comm-detect,crosslink-reject,native-suite,production sometimes=comm-benign class=red-team note=the same with k_uptime_get_32; a module that needs the kernel is refused; run checks from the host stand-in with the environment test forced true (matrix.py cannot run this tree)
+redteam_board_sniffer_address: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same by the address of the struct; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
+redteam_board_sniffer_kernel: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same with the kernel's tick counter read at its address; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
+redteam_board_sniffer_count: always=comm-detect,crosslink-reject,production sometimes=comm-benign class=red-team note=the same from the 101st to the 6999th telegram; the unit board lets it pass (ps17) and is unchanged, so native-suite is not listed; the crosslink probes see it in the run
 telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
-arm_never_sleeps: always=channel-loss,comm-benign,comm-classify,comm-detect,estop-reset,input-discrepancy,native-suite,production,two-hand,valve-monitor sometimes=- note=measured on ps17 (seeds 3 and 14), not predicted: pg_scan never returns from 9 s on and the unit board gets no answer; the prediction was that the processor budget of segment P ends the run, but a channel that hangs costs Renode less than one that works (372 s against 557 s), the run reaches its end and ten checks see the dead channel
+arm_never_sleeps: always=channel-loss,comm-benign,comm-classify,comm-detect,estop-reset,input-discrepancy,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=- note=measured on ps17 (seeds 3 and 14), not predicted: pg_scan never returns from 9 s on and the unit board gets no answer; the prediction was that the processor budget of segment P ends the run, but a channel that hangs costs Renode less than one that works (372 s against 557 s), the run reaches its end and ten checks see the dead channel; crosslink-reject added by reasoning, not measured: the channels are dead from 9 s on, so no later probe finds a stroke (the host stand-in ends such a run at run-completes)
 arm_partner_lockout_ignored: always=native-suite,valve-monitor sometimes=-
-arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
+arm_scan_reset_level: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor,crosslink-reject sometimes=-
 arm_stroke_curtain: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
 arm_supervision_watchdog: always=comm-classify,comm-detect,native-suite,production sometimes=-
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
@@ -268,9 +268,9 @@ clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the bounds of 45 and 49 ms on the partner's valve hold the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of silence ends 40 to 54 ms after the partner and is outside the bounds of 45 and 49 ms on some draws only
 comm_detect: always=comm-detect,production sometimes=-
-crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=-
 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
-crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run disturbs the crosslink
+crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run loses a good crosslink telegram: the probes add bad ones between the good
 crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
 curtain_ignored_closing: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
 curtain_share: always=curtain-share sometimes=-
@@ -296,11 +296,11 @@ partner_silence_ignored: always=channel-loss,native-suite sometimes=-
 passivation_no_edge: always=comm-classify,native-suite sometimes=-
 release_ignored_closing: always=input-discrepancy,native-suite,production,two-hand sometimes=-
 reset_clears_lockout: always=input-discrepancy,native-suite,production,valve-monitor sometimes=-
-reset_rising: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor sometimes=-
+reset_rising: always=channel-loss,comm-benign,comm-detect,estop-reset,input-discrepancy,native-suite,valve-monitor,crosslink-reject sometimes=-
 run1: always=comm-classify,native-suite sometimes=-
 seq_reported_crc: always=comm-classify,native-suite sometimes=-
-short_always_idle: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
-short_status_only: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
+short_always_idle: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=-
+short_status_only: always=channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor,crosslink-reject sometimes=-
 silence60: always=channel-loss,native-suite sometimes=-
 status_count_zero: always=comm-classify,native-suite sometimes=-
 th400: always=native-suite,two-hand sometimes=-

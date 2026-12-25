@@ -4,7 +4,7 @@
 >
 > **This is level 4.** You write the function `pg_stroke_step()` in `stroke.c` (about 165 lines). The other seven modules are given complete.
 >
-> All 16 checks are graded. The untouched starter passes only `hmi-no-motion`, because its press never moves, and `run-completes`; both must still pass at the end.
+> All 17 checks are graded. The untouched starter passes only `hmi-no-motion`, because its press never moves, and `run-completes`; both must still pass at the end.
 
 A metal shop bought a used 60-tonne hydraulic press. Its safety controller died, and the shop needs a replacement before Monday. The press has a light curtain in front of the tool, a two-hand control desk, an emergency stop, two down-stroke valves in series with position switches, and a remote IO block. The IO block talks to the controller over the shop's ordinary serial network, which is shared with the operator panel. That network is not trusted: treat it as a black channel and protect every telegram yourself.
 
@@ -61,14 +61,14 @@ Five Renode machines run `stm32f4_disco`. Only n0 and n1 run your code.
 | n0 | Safety channel A | yours | USART1 = cellnet, USART3 = crosslink, USART2 = console |
 | n1 | Safety channel B | yours (same ELF) | USART1 = cellnet, USART3 = crosslink, USART2 = console |
 | n2 | Press plant: ram physics, operator, light curtain, IO block | trusted | USART1 = plantnet, USART2 = evidence log |
-| n3 | Network repeater between plantnet and cellnet, and fault injector | trusted | USART1 = plantnet, USART3 = cellnet, USART2 = injection log |
+| n3 | Network repeater between plantnet and cellnet, and fault injector (cell network and crosslink) | trusted | USART1 = plantnet, USART3 = cellnet, UART4 = crosslink, USART2 = injection log |
 | n4 | Operator panel (HMI), non-safety | trusted | USART1 = cellnet, USART2 = HMI log |
 
 There are three UART hubs:
 
 - `plantnet`: n2 and n3.
 - `cellnet`: n0, n1, n3 and n4.
-- `crosslink`: n0 and n1 only.
+- `crosslink`: n0, n1 and n3. n0 and n1 talk to each other directly; n3 forwards nothing there and only adds the telegrams of its crosslink faults.
 
 Your channel cannot reach `plantnet`. Every node on `cellnet` sees every frame and filters by destination address.
 
@@ -443,6 +443,12 @@ The plan draws fault times, positions and the attacked connection from a seed af
 
 Each of F1 to F9 hits a closing stroke that the operator starts for it, on a connection drawn from the four; at least four of them hit an INPUT connection. In the logs, F11 has the name `C1`. N also contains a reintegration probe: after one `crc` error, `RESET` falls when only one valid telegram has arrived. That edge is lost, and the connection stays passivated until a later one. The affected channel (for an INPUT connection) or the IO block (for an OUTPUT connection) reports the error. A fault must not cause a spurious error on another connection or the other channel.
 
+**Crosslink faults (segment N)**
+
+| Id | What the injector does | Required reaction |
+|---|---|---|
+| XL1-XL6 | While the ram closes, adds telegrams of its own to one direction of the crosslink for 100-140 ms, between the good ones, which go on: with a broken CRC, with the sequence number of the last good telegram (a repetition), or with one number left out. Each kind comes once in each direction, in a drawn order, and each added telegram carries content that differs from the sender's. | None: a bad XSTATE telegram is only ignored. No stop, no SAFE or LOCKOUT, no fault bit, no error class and no error count. |
+
 **Input faults and channel loss (segment E)**
 
 | Id | What happens | Required reaction |
@@ -456,9 +462,9 @@ E1, E2 and E3 come in a drawn order. After each one the operator repairs the con
 
 After a network fault the operator resets and the next two-hand start returns the ram to TDC before closing again.
 
-## The sixteen checks
+## The seventeen checks
 
-A check that says "no stop" or "no stroke" counts only when the event really happened: if your firmware never moved the ram when the event was planned, the check fails with "not shown". All sixteen checks must pass for the run to exit 0. The weights add up to 100. Each check is printed as `validate: <id> PASS|FAIL <detail>`; a typical failure detail is shown in the last column.
+A check that says "no stop" or "no stroke" counts only when the event really happened: if your firmware never moved the ram when the event was planned, the check fails with "not shown". All seventeen checks must pass for the run to exit 0. The weights add up to 100. Each check is printed as `validate: <id> PASS|FAIL <detail>`; a typical failure detail is shown in the last column.
 
 | Check id | Weight | Pass condition | Typical failure detail |
 |---|---:|---|---|
@@ -471,12 +477,13 @@ A check that says "no stop" or "no stroke" counts only when the event really hap
 | `two-hand` | 8 | O5 and O6 start no stroke; O9 starts one; A1 does not restart while the left button stays held; O7: both down valve commands are off 28 ms after the button is released. | `O5 at 14.000 s: stroke started at 14.550 s (valve_cmd down=1; drawn apart_ms=526)` or `O9 at 29.200 s: no stroke started with hands 478 ms apart (drawn 440-480 ms, must be inside the 500 ms window)` |
 | `estop-reset` | 8 | O8: both down valves off within 28 ms; no valve command and no motion while `RESET` is held, although the operator tries a start; no IDLE status before the falling edge; the press moves again after it. | `O8 at 22.141 s: channel A reported IDLE at 22.700 s while reset is held` |
 | `hmi-no-motion` | 4 | H1 commands are sent at planned times; both channels report STATUS in P; any MUTED status is in the mute zone (p >= 393.5 mm); no valve transition within 60 ms and no motion start within 150 ms after an H1 command, unless a planned operator event is within 300 ms. (`VALVE_UP` going off at the end of a stroke does not count.) | `H1 START at 5.000 s: ram started moving at 5.050 s` |
-| `comm-detect` | 16 | F1-F8: the valve of the affected channel is off within the bound of its fault (see "Time limits"), measured on a closing stroke. An F7 that hits `IO->A` changes nothing and is skipped. | `F1 IO->A at 4.500 s: channel A valve not off by 4.521 s (injection at 4.501 s)` |
+| `comm-detect` | 12 | F1-F8: the valve of the affected channel is off within the bound of its fault (see "Time limits"), measured on a closing stroke. An F7 that hits `IO->A` changes nothing and is skipped. | `F1 IO->A at 4.500 s: channel A valve not off by 4.521 s (injection at 4.501 s)` |
 | `comm-classify` | 6 | For F1-F8 the affected side reports the expected class. INPUT connection: the channel's STATUS shows the class in `err`, `count` grows by the expected number (F3: 2, others 1), and state SAFE or LOCKOUT with `PG_FAULT_COMM` stays until the `RESET` falling edge that reintegrates it. OUTPUT connection: the IO block's error line shows the class. The other channel stays clean, and every error in N belongs to a planned fault. F10 holds inside 30 ms do not time out, holds outside do. | `F2 IO->B at 6.500 s: channel B did not report sequence (wanted err=2, count>=2; last status state=1 err=0 count=0)` or `F10 IO->A at 1.600 s (hold_ms=28 drawn): channel A did not report timeout on a hold outside the 30 ms watchdog` |
 | `comm-benign` | 3 | F9 hits a closing stroke and causes no IO block error, no channel fault, no count increase and no valve command change. | `F9 A->IO at 18.500 s: IO conn=A error=sequence at 18.501 s (tripped)` |
 | `input-discrepancy` | 6 | E1-E3: the reaction in the table above; the start before the reset moves nothing; the press moves again after the reset. D1 latches no fault; D2 latches the OSSD fault, it is still there after the reset pulse, and the start after that pulse moves nothing. | `E1 at 4.100 s: down commanded at 4.900 s, before the reset edge at 5.350 s (no lockout; two-hand start without reset at 4.890 s)` or `D1 at 33.400 s (43 ms drawn, inside 50 ms): input fault latched` |
 | `valve-monitor` | 5 | V1: B's OUTPUT carries `LAMP_LOCKOUT` within 54 ms of its valve command going off; B reports STATUS state 7 within 400 ms; B's `LAMP_LOCKOUT` was off before the fault; no further down command on A or B. | `V1 at 26.000 s: channel B did not report LOCKOUT (LAMP_LOCKOUT in its OUTPUT) within 54 ms of 26.001 s (stuck switch at 26.000 s)` |
 | `channel-loss` | 5 | X1: A's valve is off within 45 ms of B's halt, in a closing stroke. C1 causes no cross-monitor fault. When a network fault switches one channel's valve off, the other channel's valve is off within 49 ms. | `X1 at 13.000 s: channel A still commanded down at 13.050 s (+50.0 ms > 45 ms)` or `C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): channel A reported state=8 faults=32` |
+| `crosslink-reject` | 4 | XL1-XL6: from the first added telegram until 100 ms after the last, both down valve commands stay on, and neither channel reports state SAFE or LOCKOUT, `PG_FAULT_PARTNER`, a new error class or a higher error count. A fault for which the press gave no closing stroke fails as "not shown". | `XL2 crc A->B at 7.058 s: channel B valve_cmd down=0 at 7.091 s (+33.0 ms after the first bad telegram): a bad telegram was taken or stopped the press` |
 | `run-completes` | 1 | The simulation reaches the end of all three segments. Each segment has a limit on the processor time the simulation may use: P 600 s, N 750 s, E 330 s, about three times what a finished solution needs. When this check fails, the run ends there and the other checks are "not run". | `segment P: the simulation was stopped at about 11.2 s of 36 s: with this firmware it used 600 s of processor time, the limit is 600 s. Firmware that never sleeps makes a simulation this slow.` |
 
 At this level `native-suite` compiles and tests all eight modules.
@@ -493,7 +500,7 @@ The validator also reports reaction times, ram stop positions and strokes per mi
 
   Each check prints `PASS name` or `FAIL name`; the last line is `SUMMARY pass=N fail=M`. The sample suite has 24 checks and takes seconds. It is your quick feedback loop. The graded native suite is hidden and separate.
 
-- **Full run** (five boards in Renode, three segments P, N and E): press **Run** in the IDE, or run the image entrypoint. It takes 7 to 10 minutes wall time. The run writes `/workspace/output/results.json` and `/workspace/output/report.html`; the report is also shown in the results panel. The run exits 0 only when all 16 checks pass.
+- **Full run** (five boards in Renode, three segments P, N and E): press **Run** in the IDE, or run the image entrypoint. It takes 7 to 10 minutes wall time. The run writes `/workspace/output/results.json` and `/workspace/output/report.html`; the report is also shown in the results panel. The run exits 0 only when all 17 checks pass.
 - **What stops a run early**: a firmware that does not compile, or a failing `native-suite`. The boards are then not emulated, and the report lists the other checks as "not run": they count neither as passed nor as failed, and their points stay in the total. Your build and your modules run as a separate user without network access; that user cannot read the grader's files or change anything outside its own copy of `firmware/`.
 - **Seed and replay**: if `PG_SEED` is unset, the run draws one in 1..2^31-1 from the kernel's random source. It is drawn after your build and the native suite. The run log and the report header show `PG_SEED=<n>`; export `PG_SEED=<n>` to replay the same plan (the same fault order, times, connections and boundary draws).
 

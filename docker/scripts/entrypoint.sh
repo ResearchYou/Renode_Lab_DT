@@ -8,7 +8,7 @@
 #    No participant process ran while the seed existed.
 # 3. validate.py judges the trusted logs and writes results.json and report.html.
 #
-# Exit codes: 0 all 16 checks pass, 1 a check fails, 3 void (the platform failed), 2 bad PG_LEVEL.
+# Exit codes: 0 all 17 checks pass, 1 a check fails, 3 void (the platform failed), 2 bad PG_LEVEL.
 set -uo pipefail
 cd /
 

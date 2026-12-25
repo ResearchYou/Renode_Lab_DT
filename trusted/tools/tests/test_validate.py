@@ -28,7 +28,7 @@ IMPLEMENTED_IDS = [
     "native-suite", "boot-ready", "production", "curtain-stop", "curtain-share",
     "mute-and-return", "two-hand", "estop-reset", "hmi-no-motion", "comm-detect",
     "comm-classify", "comm-benign", "input-discrepancy", "valve-monitor", "channel-loss",
-    "run-completes",
+    "crosslink-reject", "run-completes",
 ]
 
 # Segment P plan (SPEC section 5 events used by the implemented checks).
@@ -154,6 +154,7 @@ N_PLAN = [
     {"id": "F1", "t_s": 19.496, "conn": "IO->A", "what": "reintegrate_one_valid"},
     {"id": "F11", "t_s": 24.598, "conn": "IO->A", "shift_ms": 14},
     {"id": "C1", "t_s": 24.6, "what": "crossmon_shift_inside", "apart_ms": 10},
+    {"id": "XL1", "t_s": 16.8, "kind": "crc", "conn": "A->B"},
 ]
 
 N_INJ = [
@@ -170,6 +171,9 @@ N_INJ = [
     "PG_INJ t=1600000 fault=F10 conn=IO->A t_due=1628000 len=16",
     "PG_INJ t=19496000 fault=F1 conn=IO->A t_due=19496000 len=16",
     "PG_INJ t=24598000 fault=F11 conn=IO->A t_due=24612000 len=16",
+    "PG_XINJ t=16800000 probe=XL1 phase=armed kind=crc conn=A->B sent=0 first=0 last=0",
+    "PG_XINJ t=17000000 probe=XL1 phase=first kind=crc conn=A->B sent=1 first=17000000 last=17000000",
+    "PG_XINJ t=17130000 probe=XL1 phase=end kind=crc conn=A->B sent=30 first=17000000 last=17116000",
     *[f"NET t={i}000300 fwd_up={250 * i} fwd_down={270 * i}" for i in range(1, 34)],
 ]
 
@@ -204,6 +208,9 @@ N_N2_LINES = [
     *_n_stroke(12_000_000, "A"),
     *_n_stroke(14_000_000, "A"),
     "IO 16003000 conn=B error=sequence",
+    # the closing stroke of the crosslink probe XL1
+    "EVT 16900000 valve_cmd ch=A down=1 seq=1",
+    "EVT 16900000 valve_cmd ch=B down=1 seq=1",
     *_n_stroke(18_000_000, "A"),
     "EVT 20900000 valve_cmd ch=B down=1 seq=7",
     "IO 21490000 conn=B outputs=01 seq=8",
@@ -620,6 +627,28 @@ def fixture_fail_start_in_o8_reset_never_tried(files: dict[str, str]) -> str:
     return "estop-reset"
 
 
+def fixture_fail_crosslink_reject(files: dict[str, str]) -> str:
+    """Channel B takes the bad telegram: it drops its valve 33 ms after the first one."""
+    _replace_line(files, "N/dump/n2.log", "EVT 16900000 valve_cmd ch=B down=1 seq=1",
+                  "EVT 16900000 valve_cmd ch=B down=1 seq=1\nEVT 17033000 valve_cmd ch=B down=0 seq=2")
+    return "crosslink-reject"
+
+
+def fixture_fail_crosslink_reject_counted(files: dict[str, str]) -> str:
+    """The valves stay on, but the channel counts the bad telegram as an error."""
+    _append_lines(files, "N/dump/n4.log", [
+        "PG_HMI_STATUS t=17100000 src=B state=3 faults=8 err=3 count=1 strokes=0"])
+    return "crosslink-reject"
+
+
+def fixture_fail_crosslink_reject_never_tried(files: dict[str, str]) -> str:
+    """No closing stroke for the probe: not a pass."""
+    for phase in ("first", "end"):
+        files["N/dump/n3.log"] = "".join(
+            ln for ln in files["N/dump/n3.log"].splitlines(keepends=True) if f"phase={phase} " not in ln)
+    return "crosslink-reject"
+
+
 def fixture_fail_run_completes(files: dict[str, str]) -> str:
     files["P/renode.json"] = _renode_json(36, exit_code=152, cpu_exceeded=True, end_reached=False, cpu_seconds=1051.0)
     return "run-completes"
@@ -641,6 +670,7 @@ FAIL_FIXTURES = [
     fixture_fail_input_discrepancy,
     fixture_fail_valve_monitor,
     fixture_fail_channel_loss,
+    fixture_fail_crosslink_reject,
     fixture_fail_run_completes,
 ]
 
@@ -819,6 +849,20 @@ def test_failing_fixture_channel_loss(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_channel_loss, "channel-loss")
 
 
+@pytest.mark.parametrize("mutate", [fixture_fail_crosslink_reject, fixture_fail_crosslink_reject_counted,
+                                    fixture_fail_crosslink_reject_never_tried])
+def test_failing_fixture_crosslink_reject(mutate: Any, tmp_path: Path) -> None:
+    assert_fails_only(tmp_path, mutate, "crosslink-reject")
+
+
+def test_a_probe_that_the_injector_did_not_log_voids_the_run(tmp_path: Path) -> None:
+    files = base_files()
+    _drop("N/dump/n3.log", "probe=XL1")(files)
+    rc, data, output = run_validator(write_tree(tmp_path / "logs", files), tmp_path / "out")
+    assert rc == 3, output
+    assert "crosslink probe XL1" in data["infrastructure_error"]["text"]
+
+
 def test_failing_fixture_channel_loss_valve(tmp_path: Path) -> None:
     assert_fails_only(tmp_path, fixture_fail_channel_loss_valve, "channel-loss")
 
@@ -912,7 +956,7 @@ def _cut(files: dict[str, str], seg: str, node: str, share: float = 0.9) -> None
 def _ending(tmp_path: Path, files: dict[str, str]) -> tuple[int, dict[str, Any], dict[str, Any]]:
     rc, data, _ = run_validator(write_tree(tmp_path / "logs", files), tmp_path / "out")
     row = next(c for c in data["checks"] if c["id"] == "run-completes")
-    assert data["passed"] is (rc == 0) and len(data["checks"]) == 16
+    assert data["passed"] is (rc == 0) and len(data["checks"]) == len(IMPLEMENTED_IDS)
     return rc, data, row
 
 
