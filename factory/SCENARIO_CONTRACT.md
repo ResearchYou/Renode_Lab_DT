@@ -18,6 +18,7 @@ below holds and the evidence is in the branch.
   prerequisites: [...]
   checks: [...]                          # ids, same as the validator emits
   baseline: [...]                        # ids the untouched starter passes (measured)
+  evidence_files: [gateway-*.log]        # what a repeated run must leave byte for byte, below output/
   ```
   `baseline` is measured by the goal check that runs the starter, never written by hand,
   and the validator passes it to `labkit` (`results.baseline(ids)`), so the report shows the
@@ -154,10 +155,29 @@ and `results/REGISTRY.md`; `gate --all --markdown factory/results/GATE.md` write
 | (j) end of the run | the harness uses `labkit.completion` and `run-completes` is a check | it starts Renode without | `run-completes` is missing, or no start of Renode was found |
 | (k) image = commit | the newest build of the tag was made from the judged commit, or from one with the same files in the image | files that go into the image differ | no build on disk, or nothing says what was built |
 | (l) runs on this image | on the newest build the reference passed, the starter failed and every mutant did what EXPECTED says, at every setting | the reference fails, the starter passes, or a mutant EXPECTED calls killed passes | anything of that not run; evicted, stopped and void runs count as not run |
+| (m) repeatable | every harness file that creates more than one machine sets `emulation SetGlobalSerialExecution true`, and two equal reference rows left equal evidence | the setting is missing, or the files of a pair differ | no such pair on the judged digest, its evidence was not saved, or `scenario.yaml` names no `evidence_files` |
 
 Item (c) reads what EXPECTED says, item (l) what ran. When a matrix run disagrees with EXPECTED,
 record the result in the row (a class, or an empty `always=`). The gate takes the evidence table's word for it. Items (i)
 and (j) see that the kit is used, not that it is used in the right order.
+
+### Repeatable runs
+
+Equal verdicts do not show that a run repeats: GhostTag ran eleven machines without serial execution for a night, and
+only a byte for byte comparison of two gateway logs showed it. `evidence_files` in `scenario.yaml` lists globs below
+the run's `output/`: what the trusted side wrote in virtual time, no file with wall clock times, paths or a run id.
+
+A pair is two `reference` rows of one batch with the same tree and environment, the seed set. Labels are
+unique, so the second differs behind the `@`; the first is the control the matrix has anyway. In a pack from
+`labkit.matrix prepare`, run with `--full-output`:
+
+```sh
+awk -F'\t' -v OFS='\t' '$1 == "reference@s11" {$1 = $1 "-again"; print}' ROWS.tsv > again.tsv && cat again.tsv >> ROWS.tsv
+# reference@s11<TAB>base<TAB>GS_SEED=11   and   reference@s11-again<TAB>base<TAB>GS_SEED=11
+```
+
+Rows of two batches are no pair, because `lab batch --env` is recorded nowhere. Runs whose `results.json` names
+another seed, phase or switch are no pair either, so a scenario that draws writes the draw into `run`.
 
 ### Levels and size
 

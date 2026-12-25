@@ -12,6 +12,7 @@ is guessed.
 
 from __future__ import annotations
 
+import ast
 import io
 import json
 import os
@@ -88,9 +89,10 @@ def files_under(root: Path, *tops: str) -> list[Path]:
 def manifest_facts(tree: Path) -> dict[str, Any]:
     path = tree / "scenario.yaml"
     if not path.is_file():
-        return {"present": False, "id": None, "levels": [], "checks": None, "check_variants": {}, "baseline": None}
+        return {"present": False, "id": None, "levels": [], "checks": None, "check_variants": {}, "baseline": None,
+                "evidence_files": []}
     doc = yaml.safe_load(read(path)) or {}
-    baseline = doc.get("baseline")
+    baseline, evidence = doc.get("baseline"), doc.get("evidence_files")
     if isinstance(baseline, dict):
         baseline = {str(level): ids for level, ids in baseline.items()}
     return {
@@ -100,6 +102,8 @@ def manifest_facts(tree: Path) -> dict[str, Any]:
         "checks": doc.get("checks"),
         "check_variants": {key: ids for key, ids in doc.items() if key.startswith("checks_")},
         "baseline": baseline,
+        "evidence_files": [str(glob) for glob in evidence if not str(glob).startswith("/") and ".." not in Path(str(glob)).parts]
+        if isinstance(evidence, list) else [],
     }
 
 
@@ -736,6 +740,7 @@ BUILD_COMMAND = re.compile(r"(?:^|[\s;&|(\"'])(?:west[\"']?,? +[\"']?build|cmake
 # The kit's record of the trusted files; some harnesses report it only when a file changed.
 TRUSTED_RECORD = re.compile(r"[\"']trusted-inputs[\"']|\bManifest\.(?:take|load)\(")
 OTHER_USER = re.compile(r"\b(setpriv|runuser|gosu|su -|sudo -u)\b")
+SERIAL = "emulation SetGlobalSerialExecution true"
 MATRIX_ONLY = re.compile(r"\bmatrix_only\b")  # the field of results.json that names a pack's switch
 RENODE_START = re.compile(r"\brenode --|run_renode\(|labkit\.resc run")
 
@@ -763,6 +768,56 @@ def run_facts(tree: Path) -> dict[str, Any]:
     return {"sandbox": places(SANDBOX_USE), "other_user": places(OTHER_USER), "builds": places(BUILD_COMMAND),
             "trusted_record": places(TRUSTED_RECORD), "mutants_in_image": copied_mutants(tree), "completion": places(COMPLETION_USE),
             "renode_starts": places(RENODE_START), "matrix_only": places(MATRIX_ONLY)}
+
+
+def script_texts(path: Path) -> tuple[list[str], list[str]]:
+    """(the monitor lines a file writes, the names it gives ``Resc.mach_create``); docstrings and comments left out.
+
+    A computed part of a string or name is ``{}``."""
+    text = read(path)
+    if path.suffix != ".py":
+        return [line for line in text.splitlines() if not line.lstrip().startswith("#")], []
+    try:
+        root = ast.parse(text)
+    except SyntaxError:
+        return [], []
+
+    def words(node: ast.AST) -> str | None:
+        if isinstance(node, ast.Constant):
+            return node.value if isinstance(node.value, str) else None
+        return "".join(words(part) or "{}" for part in node.values) if isinstance(node, ast.JoinedStr) else None
+
+    lines, names, skip = [], [], set()
+    for node in ast.walk(root):
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            skip.add(node.value)
+        elif isinstance(node, ast.JoinedStr):
+            skip.update(node.values)
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            if node.func.attr == "mach_create":
+                names.append((words(node.args[0]) if node.args else None) or "{}")
+            elif node.func.attr == "serial_execution":
+                lines.append(SERIAL)
+        if isinstance(node, (ast.Constant, ast.JoinedStr)) and node not in skip and words(node):
+            lines += str(words(node)).splitlines()
+    return lines, names
+
+
+def machine_facts(tree: Path) -> list[dict[str, Any]]:
+    """The files of the harness that create machines: how many, and whether they set serial execution.
+
+    ``several`` when a name is computed (the call stands in a loop or a helper) or two names are given."""
+    out = []
+    for path in files_under(tree, "trusted", "harness", "docker"):
+        rel = path.relative_to(tree)
+        if path.suffix not in (*SOURCE_SUFFIXES, ".resc") or {"tests", "labkit"} & set(rel.parts):
+            continue
+        lines, names = script_texts(path)
+        names += [name.strip().strip("\"'") for line in lines for name in re.findall(r"\bmach create\b([^;]*)", line)]
+        if names:
+            out.append({"file": rel.as_posix(), "several": len(set(names)) > 1 or any(re.search(r"[{$]", name) for name in names),
+                        "serial": any(SERIAL in " ".join(line.split()) for line in lines)})
+    return out
 
 
 def margin_table(tree: Path) -> dict[str, Any] | None:
@@ -895,7 +950,7 @@ def tag_facts(tag: str, level: str | None, image: str, worktree: Path, tree: Pat
 
 
 def images_on_disk(images: dict[str, str], image: str, worktree: Path, tree: Path, commit: str, disk: Disk,
-                   rows: list[dict[str, Any]], host_suite: list[str]) -> list[dict[str, Any]]:
+                   rows: list[dict[str, Any]], host_suite: list[str], evidence_files: list[str]) -> list[dict[str, Any]]:
     """The facts of every image, with its matrix compared.
 
     An image can grade another level than its own when a row sets it (YubiKey runs its level 4 rows
@@ -906,11 +961,16 @@ def images_on_disk(images: dict[str, str], image: str, worktree: Path, tree: Pat
              for (level, tag), saved in zip(images.items(), kept)]
     for (facts, outcomes), saved in zip(found, kept):
         level, lent = facts["level"], {}
+        runs = lab_runs.of_build(disk.metrics, f"{image}:{facts['tag']}", facts["digest"] or "")
+        facts["repeats"] = lab_runs.repeat_facts(disk.root, runs, facts["digest"] or "-",
+                                                 lambda row_level, level=level: lab_runs.at_level(row_level, level), evidence_files)
         for other, _ in found:
             if other is not facts and level and other["digest"] and facts["changed_since"] == other["changed_since"] == []:
                 there = lab_runs.Saved({}, set(), {})
-                rows_there = lab_runs.batch_outcomes(lab_runs.of_build(disk.metrics, f"{image}:{other['tag']}", other["digest"]), other["digest"],
-                                                     lambda row_level, level=level: row_level == level, there)
+                runs = lab_runs.of_build(disk.metrics, f"{image}:{other['tag']}", other["digest"])
+                pairs = lab_runs.repeat_facts(disk.root, runs, other["digest"], lambda row_level, level=level: row_level == level, evidence_files)
+                facts["repeats"] = {key: found + pairs[key] for key, found in facts["repeats"].items()}
+                rows_there = lab_runs.batch_outcomes(runs, other["digest"], lambda row_level, level=level: row_level == level, there)
                 saved.reference_rows.update(there.reference_rows)
                 for name, settings in rows_there.items():
                     for setting, outcome in settings.items():
@@ -964,10 +1024,11 @@ def scenario_facts(name: str, source: dict[str, Any], basis: str, worktrees: Pat
         entry["evidence"] = evidence_facts(tree, manifest["checks"])
         entry["void"] = void_facts(tree)
         entry["run"] = run_facts(tree)
+        entry["machines"] = machine_facts(tree)
         entry["margins"] = margin_facts(tree)
         entry["image_tags"] = image_tags(tree, source["image"], results, rounds)
         entry["on_disk"] = images_on_disk(images, source["image"], worktree, tree, entry["commit"], disk, rows,
-                                          entry["mutants"]["host_suite"])
+                                          entry["mutants"]["host_suite"], manifest["evidence_files"])
     return entry
 
 

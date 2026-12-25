@@ -34,8 +34,11 @@ def manifest(**extra: object) -> str:
     return yaml.safe_dump({"id": "demo", "checks": CHECKS, "baseline": ["takeoff"], **extra}, sort_keys=False)
 
 
+SCRIPT = ("# writes the script of a run\n'Sets emulation SetGlobalSerialExecution true, says the docstring.'\n"
+          "for name in NODES:\n    script.mach_create(name)\nscript.serial_execution()\n")
 GOOD = {
-    "scenario.yaml": manifest(),
+    "scenario.yaml": manifest(evidence_files=["node-*.log"]),
+    "trusted/gen_resc.py": SCRIPT,
     "firmware/main.c": "int main(void) { return 0; }\n",
     "reference/firmware/main.c": "int main(void) { return 0; }\n" + "\n".join(LINES[:20]) + "\n",
     "docs/hints.md": "# Hints\n\n## Hint 1: a\n\n## Hint 2: b\n",
@@ -113,11 +116,23 @@ class Lab:
                 write(self.root / out / "output/batch" / label, {"results.json": result(failed)})
         write(self.root / out / "output/batch", {"table.tsv": table})
 
-    def complete(self, commit_id: str, tag: str = "d2", digest: str = D1) -> None:
+    def pair(self, name: str, logs: tuple[str, str], tag: str = "d2", digest: str = D1, envs: tuple[str, str] = ("S=1", "S=1"),
+             run: tuple[dict, dict] = ({}, {})) -> None:
+        """Two reference rows of one batch, each with the log it left (``""`` for none)."""
+        labels = ("reference@s1", "reference@s1-again")
+        self.batch(name, dict.fromkeys(labels, []), tag, digest)
+        write(self.root / name, {"ROWS.tsv": "".join(f"{label}\tbase\t{env}\n" for label, env in zip(labels, envs))})
+        for label, log, facts in zip(labels, logs, run):
+            home = self.root / name / "output/batch" / label
+            write(home, {"results.json": result([], run=facts), **({"output/node-1.log": log} if log else {})})
+
+    def complete(self, commit_id: str, tag: str = "d2", digest: str = D1, pair: bool = False) -> None:
         self.build(tag, tag, digest, revision=commit_id, dirty=False)
         self.run(f"{tag}/ref", 0, [], tag, digest)
         self.run(f"{tag}/starter", 1, [c for c in CHECKS if c != "takeoff"], tag, digest)
         self.batch(f"{tag}/mx", {"split_one@p0": ["landing"], "split_one@p9": ["landing"]}, tag, digest)
+        if pair:
+            self.pair(f"{tag}/same", ("tick\n", "tick\n"), tag, digest)
 
 
 def summary(session: str, image: str, **extra: object) -> dict:
@@ -161,8 +176,8 @@ ROUND = [summary("d2--ana--20260102T000000Z", "demo:d2", passed_in_budget=True, 
 
 
 def test_a_complete_scenario_passes_every_item(world) -> None:
-    entry = world(rounds=ROUND, disk=lambda lab, tree: lab.complete(head(tree)))
-    assert {key: item.status for key, item in items(entry).items()} == dict.fromkeys("abcdefghijkl", "PASS")
+    entry = world(rounds=ROUND, disk=lambda lab, tree: lab.complete(head(tree), pair=True))
+    assert {key: item.status for key, item in items(entry).items()} == dict.fromkeys("abcdefghijklm", "PASS")
     assert entry["branch"] == "demo/main" and entry["hints"] == 2
 
 
@@ -170,7 +185,7 @@ def test_an_empty_scenario_is_never_a_pass(world) -> None:
     entry = world({name: None for name in GOOD} | {"docs/README.md": "x\n"})
     assert {k: i.status for k, i in items(entry).items()} == {
         "a": "UNKNOWN", "b": "UNKNOWN", "c": "FAIL", "d": "UNKNOWN", "e": "FAIL", "f": "FAIL", "g": "UNKNOWN",
-        "h": "UNKNOWN", "i": "UNKNOWN", "j": "UNKNOWN", "k": "UNKNOWN", "l": "UNKNOWN"}
+        "h": "UNKNOWN", "i": "UNKNOWN", "j": "UNKNOWN", "k": "UNKNOWN", "l": "UNKNOWN", "m": "UNKNOWN"}
 
 
 def test_reads_head_and_not_the_uncommitted_work(world, tmp_path: Path) -> None:
@@ -563,7 +578,7 @@ def reg_entry(tmp_path: Path) -> dict:
 
 def test_commands(world, tmp_path: Path) -> None:
     world(rounds=ROUND)
-    Lab(tmp_path / "lab-runs").complete(head(tmp_path / "wt/demo"))
+    Lab(tmp_path / "lab-runs").complete(head(tmp_path / "wt/demo"), pair=True)
     common = ["--sources", str(tmp_path / "sources.yaml"), "--personas", str(tmp_path / "personas"),
               "--lab-runs", str(tmp_path / "lab-runs")]
 
@@ -1260,6 +1275,52 @@ def test_a_starter_run_with_the_matrix_switch_is_no_baseline(world, named: bool,
     entry = world({} if named else {"trusted/validate.py": "results.infrastructure_error('replay differs')\n"}, disk=disk)
     item = items(entry)["f"]
     assert item.status == status and words in item.evidence, item.evidence
+
+
+# ---- item (m), repeatable
+
+@pytest.mark.parametrize("script, status, words", [
+    (SCRIPT, "PASS", "d2/same reference@s1 and d2/same reference@s1-again left the same evidence: node-1.log"),
+    (SCRIPT.replace("script.serial_execution()", "# script.serial_execution()"), "FAIL", "trusted/gen_resc.py creates more than one machine"),
+    ("lines = [f'mach create \"{name}\"', 'using sysbus']\n", "FAIL", "creates more than one machine"),
+    ("lines = [f'mach create \"{name}\"', 'emulation SetGlobalSerialExecution true']\n", "PASS", "serial execution is set in"),
+    ("script.mach_create('a')\nscript.mach_create('b')\n", "FAIL", "creates more than one machine"),
+    ("script.mach_create('only')\n", "PASS", "one machine, created in trusted/gen_resc.py"),
+    ("print()\n", "UNKNOWN", "no file of the harness creates a machine"),
+])
+def test_several_machines_need_serial_execution(world, script: str, status: str, words: str) -> None:
+    item = items(world({"trusted/gen_resc.py": script}, disk=lambda lab, tree: lab.complete(head(tree), pair=True)))["m"]
+    assert item.status == status and words in item.evidence, item.evidence
+
+
+@pytest.mark.parametrize("text, status", [('# emulation SetGlobalSerialExecution true\nmach create "a"\nmach create "b"\n', "FAIL"),
+                                          ('emulation SetGlobalSerialExecution true\nmach create "a"\nmach create "b"\n', "PASS")])
+def test_a_script_of_the_monitor_is_read_too(world, text: str, status: str) -> None:
+    files = {"trusted/gen_resc.py": None, "trusted/run.resc": text}
+    assert items(world(files, disk=lambda lab, tree: lab.complete(head(tree), pair=True)))["m"].status == status
+
+
+@pytest.mark.parametrize("pair, status, words", [
+    ({"logs": ("a", "a")}, "PASS", "the same evidence"),
+    ({"logs": ("a", "b")}, "FAIL", "left different evidence: node-1.log"),
+    ({"logs": ("a", "")}, "UNKNOWN", "--full-output"),
+    ({"logs": ("a", "b"), "envs": ("S=1 T=2", "T=2  S=1")}, "FAIL", "different evidence"),
+    ({"logs": ("a", "b"), "envs": ("S=1", "S=2")}, "UNKNOWN", "no two reference rows"),
+    ({"logs": ("a", "b"), "run": ({"seed": 7}, {"seed": 8})}, "UNKNOWN", "no two reference rows"),  # the seed was drawn
+    ({"logs": ("a", "b"), "digest": D2}, "UNKNOWN", "no two reference rows"),
+])
+def test_two_equal_reference_rows_leave_equal_evidence(world, pair: dict, status: str, words: str) -> None:
+    """GhostTag gt23: eleven machines, no serial execution; the verdicts agreed and the gateway logs did not."""
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.pair("d2/pair", **pair)
+        lab.build("d2", revision=head(tree), dirty=False)
+    item = items(world(disk=disk))["m"]
+    assert item.status == status and words in item.evidence, item.evidence
+
+
+def test_a_pair_without_named_evidence_is_open(world) -> None:
+    item = items(world({"scenario.yaml": manifest()}, disk=lambda lab, tree: lab.complete(head(tree), pair=True)))["m"]
+    assert item.status == "UNKNOWN" and "names no evidence_files" in item.evidence
 
 
 # ---- what is still to run
