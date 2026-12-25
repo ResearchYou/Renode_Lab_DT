@@ -206,8 +206,9 @@ static void sensors(void)
 {
     if (tick % 2 == 0) { imu_seq++; pending |= 1; }
     if (tick % 20 == 0 && !missing) {
-        /* From 30 s to the fault: bursts of 1 to 4 values, each four times, 0.46 s between two bursts. */
-        if (tick >= burst_tick + burst_samples * 20 + 440 || tick == 30000) {
+        /* From 30 s to the fault: a silence of 0.46 s, then bursts of 1 to 4 values, each four times, with
+         * the same silence after each. The first silence is in every draw: no fault comes before 30.5 s. */
+        if (tick >= burst_tick + burst_samples * 20 + 440) {
             burst_tick = tick;
             burst_samples = 4 * (1 + (int)(4.0 * rng_next(&extra)));
         }

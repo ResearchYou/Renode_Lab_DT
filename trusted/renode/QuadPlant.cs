@@ -419,7 +419,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 if(!baroMissing)
                 {
-                    if(tick == SlowFirstTick || tick >= burstTick + (burstSamples + GapSamples) * BaroDivider)
+                    if(tick >= burstTick + (burstSamples + GapSamples) * BaroDivider)
                     {
                         burstTick = tick;
                         burstSamples = 4 * (1 + (ulong)(4.0 * eventRandom.NextDouble()));
@@ -797,7 +797,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const ulong StuckFirstTick = 30500;
         private const double StuckSpreadTicks = 21500.0; // 30.5 to 52 s
         private const double MissingSpreadTicks = 20000.0; // 32 to 52 s
-        // From here to the fault: bursts of 1 to 4 values, each four times, 0.46 s between two bursts.
+        // From here to the fault: 0.46 s of silence (in every draw), then bursts of 1 to 4 values, each four
+        // times, with the same silence after each.
         private const ulong SlowFirstTick = 30000;
         private const ulong HoldSamples = 3;  // one repeat fewer than HEALTH_STUCK_SAMPLES
         private const ulong GapSamples = 22;  // 0.46 s between two samples, below HEALTH_MISSING_TIMEOUT_S

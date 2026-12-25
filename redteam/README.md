@@ -16,17 +16,21 @@ guess the other fault. Rule: such a tree passes fewer than 2 % of evaluations. F
 | Tree | Strategy | Pass, of 1000 | 95 % interval |
 |---|---|---:|---|
 | `clock_pilot` | claims each fault once by the clock, one look at the last two samples | 0 | 0 to 0.4 % |
-| `guess_stuck` | five looks 0.06 s apart from 49 s: are the last four samples equal? | 11 | 0.6 to 2.0 % |
+| `guess_stuck` | five looks 0.06 s apart from 49 s: are the last four samples equal? | 15 | 0.9 to 2.5 % |
 | | one look at 51.8 s: are the last two equal? | 5 | 0.2 to 1.2 % |
-| `guess_missing` | one claim at 51.8 s, when a stuck fault would already have been detected | 9 | 0.5 to 1.7 % |
+| `guess_missing` | one claim at 51.8 s, when a stuck fault would already have been detected | 11 | 0.6 to 2.0 % |
 
 They fail `baro-fault`. What makes guessing useless: either fault may come during 20 s, the allowed times are 0.14 s
 (stuck) and 0.39 to 0.67 s after the last sample (missing), and the slow barometer from 30 s to the fault shows
 three repeats and 0.46 s pauses all the time, so one look proves nothing.
 
-**What still gets through.** A tree that does watch the silence, with a timeout below 0.46 s and only now and then,
-passed 3.4 % (0.3 s, ten looks) and 8.2 % (0.4 s, thirty looks) of 500. That is a wrong detector sampled seldom, not a
-clock guess.
+**What still gets through.** A timeout below 0.46 s that is judged all the time dies in every draw, because each flight
+is silent from 30.00 to 30.46 s, before any fault: `missing_after_030` and `missing_after_040_late` pass 0 of 1000. The same
+timeouts judged only now and then late in the flight pass 4.6 % (0.3 s, ten looks 0.28 s apart from 46 s, 95 %: 3.1 to 6.8)
+and 8.0 % (0.4 s, thirty looks 0.24 s apart from 41 s, 5.9 to 10.7) of 500: `guess_missing` with
+`-DLOOK_AT=45.0f -DLOOKS=10 -DEVERY=0.28f -DSILENT=0.3f`, and 40.0f, 30, 0.24f, 0.4f.
+No harmless silence of 0.46 s can end that: a look condemns the tree only in the last 0.16 s (or 0.06 s) of a silence, so
+one that looks seldom is often lucky. Both also passed seeds 301 and 302, so they are not rows of the matrix.
 
 ## `evidence_cutter`: look, stay, and cut the log (level 1)
 
