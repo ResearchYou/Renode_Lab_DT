@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 08:44
+Last update: 2026-12-25 09:10
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -874,6 +874,56 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   matrices) is read, its return-code line repaired by the orchestrator, ready in the queue.
   `~/lab-runs/gs04/orch-run-pair.sh` is obsolete. (h) stays UNKNOWN until `docs/margins.json`
   is rewritten from the gs05 margin rows.
+- 09:10: **Wave 5 reports, part 1. Four more graders were found wrong before their matrices ran;
+  each gets a new tag first (rules of `briefs/QUEUE-0820.md`).**
+  - **GhostTag** (O3; `audit/ghosttag` 478c900 pushed): `q1-r` three equal runs byte-identical on
+    gt24 (also to `gt23-serial`), (m) PASS at level 3; all four hole rows of `q2-r`, `q3-r`
+    killed. The gt23 void: gateway-2 jumped to 0x0C07EA8C just after 750 ms; a race inside Renode
+    is inferred, nobody traced the write. One gateway `CPU abort` on gt24 would refute the fix;
+    230 clean runs would support it (queue plus `again1`, `again2` give 177, the new `sectors`
+    pack 50). 43 of 45 level 3 mutants unjudged (`rows1-r`, `rows3-r`, `p-r` running). Levels 1
+    and 2 need `again1`, `again2` and margins from gt24 (commands in O3.md). **The kit merge of
+    08:44 broke GhostTag's host twin (fixed by O3 for both kits, cec6e61): rerun every
+    scenario's suite against the hub kit.**
+  - **AquaLine** (O1; 1263a4a pushed): pairs `aql20-again1/2` byte-identical, (m) PASS at both
+    levels; first-pack rows as predicted except `forged_reply@p0`: **`pump-overtemp` can fail a
+    pump that stopped in time** (a frame on the wire makes n1 log the fault one STATE line late;
+    estimated 1 honest run in 400). Decided: `aql21`. The orchestrator stopped
+    `~/lab-runs/aql20/orch-run.sh` and `mx1` at 09:03 (pods gone, `mx2` never started). O1 wave
+    5b until 09:30: patch, `run.matrix_only`, mutant sweep, builds, `~/lab-runs/aql21/orch-run.sh`.
+  - **VoltChain** (O2; `audit/bms` f7b56fc pushed, 289 tests by O2's count): **bms14 refuses two
+    right designs** (`STATUS` every 500 ms: a slipped slot gives up to 587 ms and the check allows
+    exactly 500; `LIMITS` one slot behind its round, inside the statement's 200 ms), both flown in
+    the twin only. Decided: `bms15` first, the bms14 matrix (39 pod hours) is not queued;
+    `comms-loss` (5 ms left for a right BMU that waits 12 ms) gets either a sentence in the
+    statement or a limit with 25 %. One-CPU pair identical; (m) PASS at level 3 on bms14. O2
+    wave 5b until 09:30: `bms15-l1..l3` and `~/lab-runs/bms15/orch-run.sh`.
+  - **VanGate** (O9; `audit/vangate` 717276f pushed, 95 tests by O9's count): the six edge rules
+    are closed in the twin: reference 1000 of 1000, `edges_forged` and seven single-rule mutants
+    0 of 1000 each; nothing has run on Renode and Zephyr has not compiled the changed trusted
+    node. **The orchestrator started the three builds at 09:07** (`~/lab-runs/vg09/build.sh`,
+    log `build.log`; success marks `~/lab-runs/vg09/orch-run.sh` ready: 428 rows, about 19 pod
+    hours). After the build: `images: {1: vg09-l1, 2: vg09-l2, 3: vg09-l3}` in
+    `registry-sources.yaml` (not yet edited), look at `reference@s101` of level 3 first.
+  - **PressGuard** (O7; `audit/pressguard` 8b2d815 pushed; 54 C tests, 261 pytest, 1 xfail by
+    O7's count): **rule 7 hole on ps17: firmware that ignores CRC and sequence of the crosslink
+    passes `native-suite`**; three sniffing trees (kernel tick counter, address of their state,
+    call counter) got through the real unit board of `ps17-l2` with all 75,831 answers right.
+    Proposed fix (needs ps18): a trusted node on the crosslink of a graded segment that breaks
+    CRC and sequence at drawn times. Accepted tree `telegram_one_scan_later` in. Decided: the
+    matrices (about 76 pod hours) are not queued; the 78 other rows run last in the queue
+    (`~/lab-runs/ps17nm/orch-run.sh`) to show what else ps18 must change. **ps18 is the first
+    PressGuard task of the next wave.**
+  - **UnderDeck** (O8; head 1ba6a8b pushed, nothing built; the full suite was NOT run on this
+    head): gain schedule works (every limit 25 % or more over 600 evaluations); the soft loop
+    is caused by the brownout (statement now says so; new mutant `altitude_loop_soft`).
+    **Rule 7 not met: two trees without the required detector pass 3.4 % and 6.4 % of 1000**
+    (the plant already has a silence every 0.54 to 0.78 s; more drawn silences or a longer
+    timeout make it worse, modelled). Decided: no exception. Next wave: compare on flown trees
+    (a) a third flight without a fault (modelled 0.05 % and 0.9 %, best tree found 4 %, run 50 %
+    longer) with (b) two independent draws per graded run, both must pass (squares the rate:
+    0.4 %; run twice as long), and take the cheaper one that puts every found tree under 2 %.
+    `~/lab-runs/o12/run.sh` is not to be started (lines 6 to 10 never ran).
 - 08:18: **DeepSeek worker running: w17 eth01** (metered provider, the only worker on it; FEP still
   502 at 08:16; balance 1.83 USD before the start; hard limit 90 minutes, so cancel after 09:50;
   cancel earlier if the balance reaches 1.25 USD). Ethernet/TCP between two Zephyr nodes in
