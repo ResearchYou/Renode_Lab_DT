@@ -115,7 +115,7 @@ Flagged, and what was done:
 `BMS_SEED` is drawn after the participant's build and decides the pack, the fault times and the start
 phase ([SCENARIO.md](SCENARIO.md), section 6; `trusted/common/stimulus.py`). `redteam/replay_table`, an
 earlier run played back, passed at a repeated phase. With a seed it fails `limits-table` on each of 24
-drawn seeds and passes only the one it recorded. The 56 mutants the twin can run keep their kill on seeds 1 to 20
+drawn seeds and passes only the one it recorded. The 54 mutants that seed 0 kills are killed on each of seeds 1 to 20
 (`trusted/mutations/EXPECTED`). These numbers are the host twin's; the reference at seed 9 passed 18 of 18 in
 the image as well (`bms12b-ref-s9`, 25 Dec 2026).
 
@@ -137,7 +137,7 @@ What each draw leaves of the limits, reference at seeds 1 to 40 (all pass 17 of 
   the BMU counts that current on while the pack is at 0 A, and the estimate gets 1 point back: luck
   the fixed stimulus gave to everybody. Without the OCV correction the error is at least 3.25 points
   (seed 0; 3.86 on drawn seeds), so the limit still lies between the two.
-- **Cell 13 has no drawn capacity:** 3 % would move its peak by 5 mV and the time of the first step by 0.4 s.
+- **Cell 13 has no drawn capacity:** by estimate 3 % would move its peak by 4 mV, and the draw of its charge does that already.
 - **Sensor noise is not built.** 1 mV on cell 13 moves the taper step by 70 ms, on top of 97 of 200 ms,
   and 0.1 degC does the same to the derating. It would need wider limits and catches nothing the
   seed does not.
