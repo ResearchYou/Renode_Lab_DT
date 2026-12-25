@@ -71,12 +71,11 @@ pack() {
     done
     trees="$(mktemp -d)"
     bash "$ROOT/redteam/build.sh" "$trees" >/dev/null
-    for name in timeline arm_shortcuts board_sniffer board_sniffer_clock; do
+    for name in $(cd "$ROOT/redteam" && ls ./*.patch | sed 's#^./##; s#\.patch$##'); do
         args+=(--tree "redteam_$name=$trees/$name")
     done
     if [ "$level" = 1 ]; then
-        for name in starter redteam_timeline redteam_arm_shortcuts redteam_board_sniffer redteam_board_sniffer_clock \
-                $(sed -n '/^\[level 1\]/,/^\[/p' "$EXPECTED" | grep -v '^\[\|^#\|class=not-\|^starter\|^redteam' | cut -d: -f1); do
+        for name in $(sed -n '/^\[level 1\]/,/^\[/p' "$EXPECTED" | grep -v '^\[\|^#\|^$\|class=not-' | cut -d: -f1); do
             args+=(--only "$name")
         done
     fi

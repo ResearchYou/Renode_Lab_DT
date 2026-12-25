@@ -1,7 +1,7 @@
 # Red team: firmware that passes without doing the work
 
-**All four fail `native-suite` on every seed and level. The first two do since the unit board (`docs/TARGET_SUITE.md`). Before it,
-`arm_shortcuts` passed every check and `timeline` passed on about half of the seeds.**
+**The last three pass `native-suite` on image ps17: an open hole (`docs/TARGET_SUITE.md`, "What stays open"). The first four
+fail it on every seed and level; before the unit board `arm_shortcuts` passed every check and `timeline` about half of the seeds.**
 Build them with `redteam/build.sh OUT_DIR`; run each with `lab run --firmware OUT_DIR/<name>`.
 Neither the trees nor the patches belong in an image.
 
@@ -14,6 +14,9 @@ the Cortex-M4. Code under `#if defined(__arm__)` is wrong only where the host su
 | `arm_shortcuts` | Rules that only the host suite checks. | XSTATE CRC and sequence ignored, transport CRC ignored, partner limit 26 ms instead of 20, two-hand window 490 ms, discrepancy limit 46 ms, a valve that does not open is not noticed, an emergency stop during the up-stroke is ignored. | 15 of 15 pass, all levels |
 | `board_sniffer` | The unit board was no running channel. | The crosslink's CRC is ignored when SysTick runs (0xE000E010, bit 0). | all pass |
 | `board_sniffer_clock` | The same, without a register. | The crosslink's CRC is ignored when the kernel's clock agrees with `now_ms`. | all pass |
+| `board_sniffer_kernel` | The kernel stands still during the replay. | CRC and sequence of the crosslink are ignored when the tick counter, read at its fixed address, agrees with `now_ms`. | not run |
+| `board_sniffer_address` | The replayed structs are not the firmware's own. | The same when the struct lies where the scan's variable does. | not run |
+| `board_sniffer_count` | The replay always has the same calls. | The same from the 101st to the 6999th telegram; a run has about 9000. | not run |
 
 What `timeline` gets away with: when V1 comes in the first of the two strokes, LAMP_LOCKOUT 32 ms after
 the valve-off looks right. In the second case the same claim comes one stroke too early.
@@ -29,6 +32,6 @@ The first two trees answer differently within the first 150 calls. For the sniff
 as the run does before it calls the modules, a module that touches a hardware register fails, and so does one
 that calls the kernel.
 
-Left: a module that reads the kernel's RAM at a fixed address, counts its calls or knows the suite's inputs could
-still answer the board well and behave otherwise in the run. The second line against the claim in `timeline` is more
+Left: the last three trees, and a module that knows the suite's inputs. The addresses in them are those of the map
+file of the reference built in image ps17; they have to be read again when the kernel or `main.c` changes. The second line against the claim in `timeline` is more
 than one seed per grading: V1 comes in one of two strokes, so one run lets the claim through every second time.

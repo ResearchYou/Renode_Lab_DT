@@ -67,7 +67,7 @@ At levels 2, 3 and 4 the press does not move until the open modules work; at lev
 
 A failure of any of these guarantees voids the run (exit code 3). The image contains neither the reference nor the mutation patches nor the attack trees (`.dockerignore`).
 
-What stays possible: code that tells the unit board from the run by the kernel's RAM or by counting calls (`redteam/README.md`), recognising the suite's fixed inputs, and a fault in Renode or the kernel.
+What stays possible: code that tells the unit board from the run by the kernel's RAM, by the address of its state or by counting calls (three trees in `redteam/README.md` do it on ps17), recognising the suite's fixed inputs, and a fault in Renode or the kernel.
 
 ## Who writes the evidence
 
