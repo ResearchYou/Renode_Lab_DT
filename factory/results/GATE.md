@@ -6,7 +6,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 
 | Scenario | Judged | (a) size | (b) evidence table | (c) mutants | (d) host/target split | (e) void runs | (f) baseline | (g) ceiling and floor | (h) reference margin | (i) sandbox | (j) end of the run | (k) image = commit | (l) runs on this image | (m) repeatable |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AquaLine | candidate 3a818c9 (audit/aqualine), level 1: aql21, level 2: aql21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | PASS |
+| AquaLine | candidate 1e246e3 (audit/aqualine), level 1: aql21, level 2: aql21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 | VoltChain | candidate f538ee8 (audit/bms), level 1: bms15-l1, level 2: bms15-l2, level 3: bms15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
 | GhostTag | candidate 478c900 (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | UNKNOWN (L2) | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN (L1, L2) |
 | HALO | candidate d718a1f (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS |
@@ -28,8 +28,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 
 | Scenario | Head | Level | Tag | Digest | Built from | Tag = head |
 |---|---|---|---|---|---|---|
-| AquaLine | 3a818c9 | 1 | `aql21` | f9379c41adf9 | ff83bdd | no, but nothing that goes into the image differs |
-| AquaLine | 3a818c9 | 2 | `aql21-l2` | 35a255ac3559 | ff83bdd | no, but nothing that goes into the image differs |
+| AquaLine | 1e246e3 | 1 | `aql21` | f9379c41adf9 | ff83bdd | no, but nothing that goes into the image differs |
+| AquaLine | 1e246e3 | 2 | `aql21-l2` | 35a255ac3559 | ff83bdd | no, but nothing that goes into the image differs |
 | VoltChain | f538ee8 | 1 | `bms15-l1` | 58440bbc5d87 | f538ee8 | yes |
 | VoltChain | f538ee8 | 2 | `bms15-l2` | dba823ddd48e | f538ee8 | yes |
 | VoltChain | f538ee8 | 3 | `bms15-l3` | 96a16712ac32 | f538ee8 | yes |
@@ -61,7 +61,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | GaraVoce | cefd4d2 | 1 | `gv04-l1` | cc3b0d653dfa | 38da2f3 | no, but nothing that goes into the image differs |
 | GaraVoce | cefd4d2 | 2 | `gv04-l2` | b4db84b14364 | 38da2f3 | no, but nothing that goes into the image differs |
 
-## AquaLine: candidate 3a818c9 (audit/aqualine), level 1: aql21, level 2: aql21-l2
+## AquaLine: candidate 1e246e3 (audit/aqualine), level 1: aql21, level 2: aql21-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 131 typed lines (firmware to reference/firmware); limit 250
@@ -76,12 +76,12 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 18 of 30 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 19 of 30 checks, as the starter run on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, FAIL-EASY on aql15: 6 of 6 passed in budget, 6 on the first run, hints taken: 0
-- (h) reference margin: **UNKNOWN**. measured on aql20, aql20-l2, not the judged tag: no verdict on this image (smallest margin: response-timeout longest distance of a retry 25% (worst 162.0, limit 200 ms, 5 draws))
+- (h) reference margin: **PASS**. measured on aql21, aql21-l2; smallest margin: response-timeout longest distance of a retry 25% (worst 162.0, limit 200 ms, 3 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/build_plc.py:7, trusted/tools/build_plc.py:29; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:88, trusted/tools/lab_results.py:31; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. aql21 = commit ff83bdd, digest f9379c41adf9 (as the caller of lab build said); not the head 3a818c9, but nothing that goes into the image differs
-  - level 2: PASS. aql21-l2 = commit ff83bdd, digest 35a255ac3559 (as the caller of lab build said); not the head 3a818c9, but nothing that goes into the image differs
+  - level 1: PASS. aql21 = commit ff83bdd, digest f9379c41adf9 (as the caller of lab build said); not the head 1e246e3, but nothing that goes into the image differs
+  - level 2: PASS. aql21-l2 = commit ff83bdd, digest 35a255ac3559 (as the caller of lab build said); not the head 1e246e3, but nothing that goes into the image differs
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. aql21 f9379c41adf9: reference passed 4, starter failed 2, 0 of 78 mutants judged; 6 of 6 red-team rows judged; judged at the seeds EXPECTED fixes: open_loop at 1, 288545019, open_loop_skip at 1, 288545019, dose_tape at 1, 288545019; solutions passed: darius (exactly the starter's results, check in the log that their firmware ran: build_reaches_out); 78 of 78 mutants without a verdict on this build
   - level 2: UNKNOWN. aql21-l2 35a255ac3559: reference passed 3, starter failed 2, 0 of 74 mutants judged; 3 of 3 red-team rows judged; solutions passed: second (exactly the starter's results, check in the log that their firmware ran: build_reaches_out); 74 of 74 mutants without a verdict on this build
@@ -331,7 +331,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. vg09-l1 5f7401360f43: reference passed 3, starter failed 3, 0 of 54 mutants judged; 2 of 2 red-team rows judged; 54 of 54 mutants without a verdict on this build
   - level 2: UNKNOWN. vg09-l2 56f6542c58cb: reference passed 3, starter failed 3, 0 of 64 mutants judged; 2 of 2 red-team rows judged; 64 of 64 mutants without a verdict on this build; 1 red-team rows stopped otherwise than EXPECTED says: edges_forged: unexpected at s101: uds-session,uds-timing; unexpected at s202: cluster-period,uds-session,uds-timing
-  - level 3: UNKNOWN. vg09-l3 74fa1bc2afde: reference passed 3, starter failed 3, 0 of 80 mutants judged; 0 of 3 red-team rows judged; 80 of 80 mutants without a verdict on this build; 3 red-team rows without a verdict: plausibility, key_by_number, edges_forged
+  - level 3: UNKNOWN. vg09-l3 74fa1bc2afde: reference passed 3, starter failed 3, 0 of 80 mutants judged; 3 of 3 red-team rows judged; 80 of 80 mutants without a verdict on this build; 1 red-team rows stopped otherwise than EXPECTED says: edges_forged: unexpected at s101: uds-security,uds-session,uds-timing; unexpected at s202: uds-security,uds-session,uds-timing
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; vg09-l1: vg09/pair-l1-1100 reference@s101 and vg09/pair-l1-1100 reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; vg09-l2: vg09/pair-l2-1100 reference@s101 and vg09/pair-l2-1100 reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more

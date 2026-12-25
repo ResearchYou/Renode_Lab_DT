@@ -2831,4 +2831,11 @@ wrong one. Lessons:
    `early_end_flood`.
 3. **The compare's last line is the result, the script's "done" is not.** `hc23` ended with
    `done` 37 minutes before anyone read `NOT OK`. The queue log should carry the MATRIX line.
+4. **A gate sentence that names a doubt and still says PASS hides the doubt.** Item (h) wrote
+   "measured on bms14, not the judged tag" and passed. Nobody reads the evidence of a PASS.
+   Six scenarios carried margins of an older tag that way, one of them across a moved limit.
+   Rule for the gate: evidence that is about another image is UNKNOWN, as for runs (item l).
+5. **A small, closed task on the metered account costs cents.** w21 (rewrite a file from runs on
+   disk, goal check one gate line) took two minutes and 0.02 USD; the 90-minute spike cost
+   0.25. While FEP is down, tasks of the first kind are worth dispatching one at a time.
 
