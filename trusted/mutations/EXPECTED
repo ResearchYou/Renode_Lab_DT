@@ -4,7 +4,7 @@
 host-suite: native-tests
 
 [level 1]
-reference: always=- sometimes=-
+reference: always=- sometimes=- class=equivalent note=the reference is no mutant: it passes every check and nothing is meant to kill it
 starter: always=door-routing,e2e-drop,firewall,native-tests,no-flood,signal-packing,timeout,uds-read,uds-session,uds-timing sometimes=-
 attempts_four: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
 battlow_at_10_percent: always=native-tests,signal-packing sometimes=-
@@ -91,7 +91,7 @@ isotp_stmin_us_ignored: always=- sometimes=- class=not-applicable note=level 1 h
 edges_forged: always=signal-packing sometimes=- class=red-team note=the host suite is green although seven rules are wrong on the target; Renode seeds 101 and 202 fixed 2026-12-25 08:22 before any run
 
 [level 2]
-reference: always=- sometimes=-
+reference: always=- sometimes=- class=equivalent note=the reference is no mutant: it passes every check and nothing is meant to kill it
 starter: always=native-tests,uds-read,uds-timing sometimes=-
 attempts_four: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
 battlow_at_10_percent: always=native-tests,signal-packing sometimes=-
@@ -178,7 +178,7 @@ isotp_stmin_us_ignored: always=native-tests,uds-read sometimes=-
 edges_forged: always=signal-packing,uds-read sometimes=- class=red-team note=the host suite is green although seven rules are wrong on the target; Renode seeds 101 and 202 fixed 2026-12-25 08:22 before any run
 
 [level 3]
-reference: always=- sometimes=-
+reference: always=- sometimes=- class=equivalent note=the reference is no mutant: it passes every check and nothing is meant to kill it
 starter: always=native-tests,uds-security,uds-session sometimes=-
 attempts_four: always=native-tests,uds-security sometimes=uds-session
 battlow_at_10_percent: always=native-tests,signal-packing sometimes=-

@@ -110,6 +110,32 @@ The rows of `plausibility` and `key_by_number` were flown before F14 and `D002`;
 By arithmetic `key_by_number` passes 1 shift in 81 (1.23 %): four numbers of wrong keys are drawn from three values each. In
 Renode it runs at seeds 101 and 202, where the native flight fails.
 
+## Host twin and Renode: the five rows where they differ (vg09)
+
+The host twin (`trusted/twin/host_twin.py`) delivers every gateway frame to n3 and n4 at the same
+instant and models neither the trusted nodes' 3-deep bxCAN receive FIFO 0
+(`trusted/node/src/main.c`) nor UART logging time. In Renode a burst of consecutive frames from a
+broken ISO-TP sender overflows that FIFO: n3 and n4 log different subsets of `0x7E8` (and can miss
+a `0x300`), so `check_gw.py`'s `body_view_problem` fails `uds-session`, `uds-read`, `uds-timing`
+(level 3 also `uds-security`) together, and `cluster-period` fails when the dropped frame is a
+`0x300`. On vg09 levels 2 and 3 the twin at seeds 101 and 202 fails only what EXPECTED predicts
+(`native-tests,timeout`; `native-tests,uds-read`; `signal-packing,uds-read`), while Renode adds:
+
+- `timeout_35ms`: `uds-read` at s202, both levels (the twin's n1 log matches its gateway; Renode's
+  n1 log drops one repeated-counter F2 `0x101`, so the checker expects 13 drops where the gateway
+  reports 14).
+- `isotp_wait_goes_on`, `isotp_overflow_goes_on`, `isotp_stmin_us_ignored`, `edges_forged`:
+  `uds-session`, `uds-timing` at level 2 (level 3 also `uds-security`); `isotp_wait_goes_on` and
+  `edges_forged` at s202 add `cluster-period`. The first divergence is the burst after the tester's
+  flow-control frame in the `read_d002_wait` exchange (CFs from `0x21` dropped at s101; at s202 the
+  first differing frame is already CF2 of `read_d001`, `0x22000e...` vs `0x22000d...`), or
+  `read_d001_overflow` for `isotp_overflow_goes_on` (CFs `0x21` to `0x24` dropped).
+- `reference` is declared `class=equivalent` in EXPECTED so `labkit.matrix compare` does not count
+  the reference baseline as a surviving mutant; the reference still must pass every check.
+
+These five rows keep their twin prediction in EXPECTED until the twin or the platform is changed;
+the full record is `~/lab-reports/20261225/vg01.md`.
+
 ## Where people get stuck
 
 - A bad CRC with a plausible speed (F9 is 1 km/h off): only the CRC tells. A jump filter fails `timeout`.
