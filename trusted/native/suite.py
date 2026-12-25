@@ -80,5 +80,27 @@ def _policy(rng: random.Random) -> list[Case]:
     return [case for story in [*out, s] for case in story.cases]
 
 
-def cases(rng: random.Random) -> list[Case]:
-    return _pins(rng) + _policy(rng)
+def _journal(rng: random.Random) -> list[Case]:
+    """Level 2: records, then a power cut in each store operation around a turnover, then what is still known."""
+    out: list[Case] = []
+
+    def story(name: str, *steps: tuple) -> None:
+        for i, (call, args, *want) in enumerate([("store_blank", ()), ("journal_open", (), 0), *steps], 1):
+            out.append(Case(f"{name}-{i}-{call}", call, args, want[0] if want else (), group=name))
+
+    for n in (1, 31, 32, 33, 63, 64, 65, 96, 97, rng.randrange(130, 400)):
+        story(f"records-{n}", ("many_appends", (n,)), ("journal_open", (), (n - 1) % 5),
+              ("journal_append", (77,)), ("journal_open", (), 77))
+    for full in (32, 64):
+        for w in range(1, 11):  # the newest record says 11; the power goes while 12 is written, or 13
+            story(f"cut-{w}-after-{full}", ("many_appends", (full - 1,)), ("journal_append", (11,)), ("cut_at", (w,)), ("journal_append", (12,)),
+                  ("journal_append", (13,)), ("journal_open", (), lambda got, w=w: got[0] in ((11, 12) if w <= 5 else (12, 13) if w > 8 else (11, 12, 13))),
+                  ("many_appends", (20,)), ("journal_append", (14,)), ("journal_open", (), 14))
+    for w in range(1, 5):  # inside a page: a torn record, and one after it
+        story(f"torn-word-{w}", ("many_appends", (7,)), ("journal_append", (11,)), ("cut_at", (w,)), ("journal_append", (12,)),
+              ("journal_open", (), lambda got: got[0] in (11, 12)), ("journal_append", (14,)), ("journal_open", (), 14))
+    return out
+
+
+def cases(rng: random.Random, level: int = 1) -> list[Case]:
+    return _pins(rng) + _policy(rng) + (_journal(rng) if level == 2 else [])

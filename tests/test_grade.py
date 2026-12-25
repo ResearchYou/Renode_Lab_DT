@@ -51,7 +51,7 @@ def verdicts(document):
 
 def test_reference_passes_with_a_report(run):
     code, doc = run(ROOT / "reference/firmware-l1")
-    assert code == 0 and doc["passed"] and set(verdicts(doc)) == set(checks.TABLE)
+    assert code == 0 and doc["passed"] and set(verdicts(doc)) == set(checks.ids(1))
     assert doc["windows"] and doc["series"] and doc["metrics"]
 
 

@@ -33,15 +33,15 @@ class _NoBox:
         return 0
 
 
-def run(tree: Path, seed: int | None = None) -> tuple[int, list[str]]:
+def run(tree: Path, seed: int | None = None, level: int = 1) -> tuple[int, list[str]]:
     """Number of cases, and the failed ones."""
-    cases = suite.cases(random.Random(seed))
+    cases = suite.cases(random.Random(seed), level)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        app = host_twin.assemble(tree, work)
-        files = [s for s in host_twin.sources(app) if Path(s).name not in ("lock.c", "journal.c")]
+        app = host_twin.assemble(tree, work, level)
+        files = [s for s in host_twin.sources(app) if Path(s).name not in (("lock.c", "journal.c") if level == 1 else ("lock.c",))]
         made = subprocess.run(["gcc", "-std=gnu11", "-O1", "-Wall", "-Wextra", f"-I{app}/include", f"-I{app}/src",
-                               f"-I{KIT}/labkit/native", "-o", str(work / "producer"), str(ROOT / "trusted/native/driver.c"),
+                               f"-I{KIT}/labkit/native", f"-DLEVEL={level}", "-o", str(work / "producer"), str(ROOT / "trusted/native/driver.c"),
                                *files], capture_output=True, text=True)
         if made.returncode:
             return len(cases), [f"does not build: {made.stderr[-1500:]}"]
@@ -50,5 +50,5 @@ def run(tree: Path, seed: int | None = None) -> tuple[int, list[str]]:
 
 
 if __name__ == "__main__":
-    count, failed = run(Path(sys.argv[1]))
+    count, failed = run(Path(sys.argv[1]), level=int((sys.argv + ["1"])[2]))
     print(f"{count - len(failed)} of {count} cases right", *failed, sep="\n")

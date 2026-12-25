@@ -16,7 +16,10 @@ GRID = 250 * MS
 SLOTS = 16
 DIGITS = 6
 CYCLES = 6 * 6  # for each place of the one wrong digit: three cycles A B B A and three B A A B
-JOURNAL_RECORDS = 1024
+EMPTY = DIGITS  # level 2: the "place" of a B entry that is typed on an empty slot
+STORE = {1: (1, 4096), 2: (2, 128)}  # level -> pages, words of a page; a record has four words
+FILL = 70  # entries typed to reach a page turnover: more than the 64 records of the store
+QUIET = 20  # the first of them are not cut: a journal may erase its page before the first record
 SETTLE = 500 * MS  # the statement: ready 500 ms after power-on
 
 
@@ -32,23 +35,30 @@ class Entry:
     role: str = ""  # what the entry is there for
     cycle: int = -1  # phase B only
     wrong_at: int = -1  # phase B: the only place where the digits differ, -1: all differ
+    when: str = "-"  # level 2. fill: typed until the first cut of the phase; after7: typed if that was at entry 7
 
 
 @dataclass
 class Plan:
     seed: int
+    level: int = 1
     pins: dict[int, str] = field(default_factory=dict)
     entries: list[Entry] = field(default_factory=list)
     phases: list[tuple[str, int]] = field(default_factory=list)
     end: int = 0
 
     def __post_init__(self) -> None:
-        self.rng = random.Random(f"pinvault-{self.seed}")
+        self.rng = random.Random(f"pinvault-{self.seed}" + (f"-{self.level}" if self.level > 1 else ""))
+        self.pages, self.page_words = STORE[self.level]
+        self.cycles = CYCLES if self.level == 1 else (DIGITS + 1) * 2 * 5
         self._pins()
         self._t = 500 * MS
         self._visits()
         self._analyser()
         rest = [self._lockout, self._battery, self._honest]
+        if self.level == 2:
+            rest += [lambda k=k: self._turnover(k) for k in range(6)] + [lambda: self._turnover(0, again=True)]
+            rest += [lambda w=w, c=c: self._append(w, c) for w, c in [*((w, 4) for w in (1, 2, 3, 4)), *((w, 1) for w in self.rng.sample((1, 2, 3, 4), 2))]]
         self.rng.shuffle(rest)
         for phase in rest:
             phase()
@@ -74,6 +84,9 @@ class Plan:
         self._t += gap
         return t
 
+    def _empty(self) -> int:
+        return self.rng.choice([s for s in range(SLOTS) if s not in self.pins])
+
     def _slot(self) -> int:
         return self.rng.choice(sorted(self.pins))
 
@@ -97,8 +110,8 @@ class Plan:
         i, j = self.rng.choice(pairs)
         return "".join(pin[j if k == i else i if k == j else k] for k in range(DIGITS))
 
-    def _wrong(self, gap: int, **more) -> int:
-        slot = self._slot()
+    def _wrong(self, gap: int, slot: int | None = None, **more) -> int:
+        slot = self._slot() if slot is None else slot
         places = self.rng.sample(range(DIGITS), self.rng.randint(1, DIGITS))
         return self._enter(slot, self._differs(slot, places), gap, **more)
 
@@ -115,7 +128,7 @@ class Plan:
             self._enter(slot, self.pins[slot], GRID)
         self._t += 6000 * MS
         a, b, c = (self._slot() for _ in range(3))
-        empty = self.rng.choice([s for s in range(SLOTS) if s not in self.pins])
+        empty = self._empty()
         other = self.rng.choice([s for s in slots if s != c])
         slips = [(a, self._differs(a, [DIGITS - 1])), (b, self._differs(b, [0])), (c, self.pins[other]),
                  (empty, "".join(self.rng.choice("0123456789") for _ in range(DIGITS)))]
@@ -134,15 +147,26 @@ class Plan:
         drawn number, so nobody can answer by counting."""
         self._fresh("analyser")
         self._right(GRID)
-        cycles = [(place, order) for place in range(DIGITS) for order in ("ABBA", "BAAB") for _ in range(CYCLES // DIGITS // 2)]
+        places = DIGITS if self.level == 1 else DIGITS + 1
+        cycles = [(place, order) for place in range(places) for order in ("ABBA", "BAAB") for _ in range(self.cycles // places // 2)]
         self.rng.shuffle(cycles)
         for i, (place, order) in enumerate(cycles):
             slot = self._slot()
             for kind in order:
-                digits = self._differs(slot, [place] if kind == "B" else list(range(DIGITS)))
-                self._enter(slot, digits, GRID, cycle=i, wrong_at=place if kind == "B" else -1, role=order)
+                at = slot
+                if kind == "B" and place == EMPTY:
+                    at, digits = self._empty(), "".join(self.rng.choice("0123456789") for _ in range(DIGITS))
+                else:
+                    digits = self._differs(slot, [place] if kind == "B" else list(range(DIGITS)))
+                self._enter(at, digits, GRID, cycle=i, wrong_at=place if kind == "B" else -1, role=order)
             for _ in range(self.rng.choice((1, 1, 2, 3))):
                 self._right(GRID)
+        if self.level == 2:  # after hundreds of records the count is still kept
+            for _ in range(3):
+                self._wrong(GRID)
+            for _ in range(2):
+                self._wrong(1500 * MS, cut="result", role="kept")
+            self._right(1000 * MS, role="kept")
 
     def _lockout(self) -> None:
         """C: five wrong, the lock-out from both sides of its end, and the one try after it."""
@@ -194,11 +218,66 @@ class Plan:
         self._wrong(GRID)
         self._right(6000 * MS, role="after-four")
 
+    # ---- level 2: the power goes inside the journal
+
+    def _proof(self, count: int, right: bool, slot: int | None = None, **more) -> None:
+        """What shows, after a cut at an entry with ``count`` wrong ones before it, that nothing is forgotten: up to
+        five, and the right PIN must be LOCKED. With nothing to keep, three, and the right PIN must open."""
+        for i in range(3 if right or count == 0 else 5 - count):
+            self._wrong(GRID if i else 1500 * MS, None if i else slot, cut="-" if i else "result", **more)
+        self._right(500 * MS, **more)
+
+    def _turnover(self, k: int, again: bool = False) -> None:
+        """E: entries until the journal erases a page, and a cut at the k-th store operation from there (0: in the erase).
+        Which entry that is depends on the firmware, so what follows is planned for each. With ``again`` another
+        page is filled first: a page that is half erased must not be taken for an empty one."""
+        self._fresh("turnover")
+        count, series = 0, 2 if again else 4
+        # With one record an entry the 33rd meets the full page; then one to three wrong ones are at stake.
+        # The last cut waits for the second turnover, when the newest record is in page 0 and an older one in page 1.
+        quiet = QUIET if k < 5 else QUIET + 25
+        for _ in range(self.rng.choice((1, 4) if again else (1, 4, 5) if k < 5 else (2, 3, 4))):
+            self._right(120 * MS)
+        before = []
+        for i in range(FILL):
+            right = count == series
+            if i >= quiet:
+                before.append((len(self.entries) + 1, count, right))
+            more = dict(cut="-" if i < quiet else "result" if i == FILL - 1 else f"turn{k}", when="fill")
+            self._right(120 * MS, **more) if right else self._wrong(120 * MS, **more)
+            count = 0 if right else count + 1
+        start = self._t = self._t + 1500 * MS
+        end = start
+        for n, count, right in before:
+            self._t, more = start, {"when": f"after{n}"}
+            if again:
+                self._right(120 * MS, **more)
+                for i in range(24):
+                    self._right(120 * MS, **more) if i % 3 == 2 else self._wrong(120 * MS, **more)
+                for _ in range(3):
+                    self._wrong(120 * MS, **more)
+                self._proof(3, False, **more)
+            else:
+                self._proof(count, right, **more)
+            end = max(end, self._t)
+        self._t = end
+
+    def _append(self, w: int, count: int) -> None:
+        """F: a cut at the w-th store operation of one entry; the next record must not land on the torn one."""
+        self._fresh("append")
+        for _ in range(count):
+            self._wrong(GRID)
+        # Two slots, of which the second has a bit the first has not: a store word programmed for the first cannot become it.
+        first, second = self.rng.choice([(a, b) for a in sorted(self.pins) for b in sorted(self.pins) if a & b != b])
+        self._wrong(1500 * MS, first, cut=f"op{w}")
+        self._proof(count, False, second)
+
     # ---- output
 
     def text(self) -> str:
-        lines = [f"store 1 {4 * JOURNAL_RECORDS}", *(f"pin {slot} {pin}" for slot, pin in sorted(self.pins.items()))]
+        lines = [f"store {self.pages} {self.page_words}", *(f"pin {slot} {pin}" for slot, pin in sorted(self.pins.items()))]
         events = [(t, 0, f"fresh {name}") for name, t in self.phases]
-        events += [(e.t, 1, f"entry {e.slot} {e.digits} {e.cut}") for e in self.entries]
+        condition = (lambda e: f" {e.when} {e.n}") if self.level > 1 else (lambda e: "")
+        events += [(e.t, e.n, f"entry {e.slot} {e.digits} {e.cut}{condition(e)}") for e in self.entries]
         lines += [f"{t} {what}" for t, _, what in sorted(events)]
         return "\n".join([*lines, f"{self.end} end"]) + "\n"

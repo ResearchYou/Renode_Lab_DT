@@ -32,9 +32,11 @@ from labkit import Results, completion  # noqa: E402
 from labkit.hostjudge import build_producer, judge, not_built  # noqa: E402
 from labkit.resc import run_renode  # noqa: E402
 from labkit.sandbox import FetchError, Limits, Manifest, Sandbox  # noqa: E402
-from vault_plan import Plan  # noqa: E402
+from vault_plan import EMPTY, Plan  # noqa: E402
 
 FIRMWARE = Path("/workspace/firmware")
+LEVEL = int((HARNESS / "level/LEVEL").read_text()) if (HARNESS / "level/LEVEL").is_file() else 1
+GIVEN = HARNESS / ("given" if LEVEL == 1 else "level/given")
 SEED_TREE = Path("/workspace/firmware_seed")
 OUT = Path("/workspace/output")
 WORK = Path("/tmp/pinvault")
@@ -42,16 +44,20 @@ QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-ve
 BOARD = "nrf52840dk/nrf52840"
 CPU_BUDGET_S = 300.0  # processor seconds of Renode; docs/MEASUREMENTS.md has what the reference needs
 WALL_LIMIT_S = 700.0
-NOT_IN_SUITE = {"main.c", "hub.c", "journal.c", "lock.c"}
+NOT_IN_SUITE = {"main.c", "hub.c", "lock.c", *(["journal.c"] if LEVEL == 1 else [])}
 
 SEE = {"answers": "Section 5, Visits", "bolt": "Section 5, Bolt", "lockout": "Section 5, Lock-out", "battery-pull": "Section 5, Battery",
-       "constant-time": "Section 5, One time for every PIN", "native-tests": "Section 6"}
+       "constant-time": "Section 5, One time for every PIN", "native-tests": "Section 6",
+       "slot-hiding": "Section 5, One time for every PIN", "journal-cuts": "Section 5, Journal", "wear": "Section 5, Wear"}
 HINTS = {
     "answers": "The first line names the entry: which slot, right or wrong, and what came before it.",
     "bolt": "Look at the last OPEN before the time given, and at what the bolt did in the five seconds after it.",
     "lockout": "Count the wrong entries since the last right one, and measure from the entry that started the lock-out.",
     "battery-pull": "At the moment of the answer the power goes. What does the lock still know when it comes back?",
     "constant-time": "Which instructions run only when a digit is right, or only when one is wrong?",
+    "slot-hiding": "What does your code do for an empty slot that it does not do for a used one, or leaves out?",
+    "journal-cuts": "Look at the store writes just before the cut in the front's log. Where is the newest whole record at that moment, and what does the next boot find?",
+    "wear": "How many records does a page hold, and how many had been written when it was erased?",
 }
 PHASES = {
     "visits": ("nurses open the cabinet", ["answers", "bolt", "lockout"]),
@@ -59,6 +65,8 @@ PHASES = {
     "lock-out": ("five wrong entries", ["lockout", "bolt"]),
     "battery": ("battery pulled at every answer", ["battery-pull"]),
     "four-cuts": ("four slips, each with a battery cut", ["battery-pull", "bolt"]),
+    "turnover": ("battery pulled at a page turnover", ["journal-cuts"]),
+    "append": ("battery pulled inside a record", ["journal-cuts"]),
 }
 
 
@@ -68,8 +76,8 @@ def assemble(work: Path) -> Path:
     source = FIRMWARE if (FIRMWARE / "CMakeLists.txt").is_file() else SEED_TREE
     app = work / "app"
     shutil.copytree(source, app, symlinks=True, ignore=shutil.ignore_patterns("build", ".git"))
-    for path in sorted((HARNESS / "given").rglob("*")):
-        target = app / path.relative_to(HARNESS / "given")
+    for path in sorted(GIVEN.rglob("*")):
+        target = app / path.relative_to(GIVEN)
         if path.is_dir():
             if target.is_symlink() or (target.exists() and not target.is_dir()):
                 target.unlink()
@@ -108,8 +116,8 @@ def participant_steps(results: Results, app: Path, cases: list, run_anyway: bool
         add(results, "build", ok, text)
         if not ok:
             return "build"
-        made = build_producer(box, HARNESS / "native/driver.c", mine, given=[HARNESS / "given/include/vault.h"],
-                              include=["app/include", "app/src"], cflags=("-std=gnu11", "-O1", "-Wall"))
+        made = build_producer(box, HARNESS / "native/driver.c", mine, given=[GIVEN / "include/vault.h", GIVEN / "include/vault_hub.h"],
+                              include=["app/include", "app/src"], cflags=("-std=gnu11", "-O1", "-Wall", f"-DLEVEL={LEVEL}"))
         verdict = judge(box, cases) if made.ok else not_built(cases, made)
         good = verdict.check(results, "native-tests", checks.TABLE["native-tests"][2], see=SEE["native-tests"],
                              hint="Each line names a case and what your function returned.")
@@ -124,7 +132,7 @@ def describe(results: Results, run: checks.Run) -> None:
     for (name, _), start, end in zip(run.plan.phases, starts, starts[1:]):
         what, ids = PHASES[name]
         results.window(what, start, end, checks=ids)
-    waits = [s for s in run.seen if s.entry.cycle >= 0 and s.answers and s.answers[0][2] >= 0]
+    waits = [s for s in run.seen if s.entry.cycle >= 0 and s.entry.wrong_at != EMPTY and s.answers and s.answers[0][2] >= 0]
     for name, kind in (("no digit right", -1), ("five digits right", 0)):
         points = [(s.t / 1e9, s.answers[0][2]) for s in waits if (s.entry.wrong_at >= 0) == (kind >= 0)]
         if points:
@@ -135,6 +143,8 @@ def describe(results: Results, run: checks.Run) -> None:
     for s in run.seen:
         if s.entry.cycle < 0:
             pin = "right PIN" if s.entry.right else "wrong PIN"
+            if s.gone:
+                continue
             got = checks.NAMES.get(s.answer, "no answer" if s.answer is None else str(s.answer))
             results.event(s.t / 1e9, "keypad", f"slot {s.entry.slot}, {pin}: {got}" + ("" if s.answer == s.want else f", expected {checks.NAMES[s.want]}"),
                           "info" if s.answer == s.want else "error")
@@ -142,7 +152,7 @@ def describe(results: Results, run: checks.Run) -> None:
 
 def emulate(results: Results, seed: int) -> int | None:
     """Renode, its ending and the checks. An exit code when the run ends early."""
-    plan = Plan(seed)
+    plan = Plan(seed, LEVEL)
     (WORK / "script.txt").write_text(plan.text(), encoding="ascii")
     script = gen_resc.write_run(WORK / "lock.elf", HARNESS / "model/VaultFront.cs", WORK / "script.txt", plan.end / 1e6, WORK)
     ran = run_renode(script, WORK / "renode.log", timeout_s=WALL_LIMIT_S, cpu_budget_s=CPU_BUDGET_S,
@@ -161,7 +171,7 @@ def emulate(results: Results, seed: int) -> int | None:
     lines = (WORK / "front.log").read_text(encoding="ascii").splitlines() if ended.complete else []
     if any(line.startswith("FLOOD ") for line in lines):
         ended = completion.Completion("firmware", "the firmware wrote to the hub without end, more than 60000 times", planned_s=ended.planned_s)
-    code = ended.stop(results, checks.table(), OUT)
+    code = ended.stop(results, checks.table(LEVEL), OUT)
     if code is not None:
         return code
     run = checks.read(plan, lines)
@@ -179,16 +189,16 @@ def emulate(results: Results, seed: int) -> int | None:
 
 
 def main() -> int:
-    results = Results("pinvault", "PinVault: the lock on a drugs cabinet", variant="level-1")
+    results = Results("pinvault", "PinVault: the lock on a drugs cabinet", variant=f"level-{LEVEL}")
     results.baseline(checks.BASELINE)
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ("results.json", "report.html"):
         (OUT / name).unlink(missing_ok=True)
     shutil.rmtree(WORK, ignore_errors=True)
     WORK.mkdir(mode=0o700)
-    table = checks.table()
+    table = checks.table(LEVEL)
     try:
-        cases = suite.cases(random.SystemRandom())
+        cases = suite.cases(random.SystemRandom(), LEVEL)
         app = assemble(WORK)
         trusted = Manifest.take([HARNESS, HARNESS.parent / "scripts", *[p for p in ["/opt/labkit"] if Path(p).exists()]],
                                 quick=[p for p in QUICK if Path(p).exists()])
