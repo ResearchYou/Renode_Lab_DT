@@ -162,3 +162,21 @@ def test_participant_code_cannot_leave_the_sandbox(escapes: dict[str, dict]) -> 
     assert escapes["reference"]["suite"].startswith("NATIVE_SUITE passed=31 failed=0 rc=0")
     assert escapes["forged-suite"]["suite"].startswith("NATIVE_SUITE passed=0 failed=31 rc=1")
     assert "30 later checks for the same reason" in escapes["forged-suite"]["suite"]
+
+
+def test_the_logs_a_repeated_run_is_compared_by(tmp_path: Path) -> None:
+    """docs/INSTRUCTOR.md's --cmd copies what evidence_files names, not the participant's consoles, and keeps the exit code."""
+    root = Path(__file__).resolve().parents[3]
+    line = next(ln.strip() for ln in (root / "docs/INSTRUCTOR.md").read_text().splitlines()
+                if ln.startswith("    /workspace/scripts/entrypoint.sh; rc=$?"))
+    line = line.replace("/workspace/scripts/entrypoint.sh", "(exit 1)")
+    line = line.replace("/tmp/pg/", f"{tmp_path}/pg/").replace("/workspace/output", f"{tmp_path}/output")
+    for segment in "PNE":
+        (tmp_path / "pg" / segment / "dump").mkdir(parents=True)
+        for node in range(5):
+            (tmp_path / "pg" / segment / f"dump/n{node}.log").write_text(f"{segment}{node}")
+    assert subprocess.run(["bash", "-c", line], check=False).returncode == 1
+    pattern = re.search(r'^evidence_files: \["(.+)"\]$', (root / "scenario.yaml").read_text(), re.M)
+    assert pattern
+    found = {path.name: path.read_text() for path in (tmp_path / "output").glob(pattern[1])}
+    assert found == {f"{s}-n{n}.log": f"{s}{n}" for s in "PNE" for n in (2, 3, 4)}
