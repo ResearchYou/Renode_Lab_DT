@@ -32,7 +32,7 @@ key_any: always=- sometimes=- class=not-applicable note=level 1 has no such code
 key_last_bit_ignored: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
 lockout_1700ms: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
 lockout_2300ms: always=- sometimes=- class=not-applicable note=level 1 has no such code: a task of level 2 or 3
-never_sleeps: always=door-routing,no-flood,uds-read,uds-session,uds-timing sometimes=-
+never_sleeps: always=run-completes sometimes=- note=corrected 2026-12-25 07:27: the prediction named the checks a starved gateway fails; the busy loop uses the 300 s processor budget at 14.7 s of 30 so nothing else is judged (run vg08-w4-l3-a4)
 no_counter: always=e2e-drop,native-tests,timeout sometimes=-
 no_crc: always=e2e-drop,native-tests,timeout sometimes=-
 no_dlc_crc_130_1a0: always=e2e-drop sometimes=-
@@ -111,7 +111,7 @@ key_any: always=- sometimes=- class=not-applicable note=level 2 has no such code
 key_last_bit_ignored: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
 lockout_1700ms: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
 lockout_2300ms: always=- sometimes=- class=not-applicable note=level 2 has no such code: a task of level 3
-never_sleeps: always=door-routing,no-flood,uds-read,uds-session,uds-timing sometimes=-
+never_sleeps: always=run-completes sometimes=- note=corrected 2026-12-25 07:27: the prediction named the checks a starved gateway fails; the busy loop uses the 300 s processor budget at 14.7 s of 30 so nothing else is judged (run vg08-w4-l3-a4)
 no_counter: always=e2e-drop,native-tests,timeout,uds-read sometimes=-
 no_crc: always=e2e-drop,native-tests,timeout,uds-read sometimes=-
 no_dlc_crc_130_1a0: always=e2e-drop,uds-read sometimes=-
@@ -190,7 +190,7 @@ key_any: always=native-tests,uds-security,uds-session sometimes=-
 key_last_bit_ignored: always=native-tests,uds-security,uds-session sometimes=-
 lockout_1700ms: always=native-tests,uds-security,uds-session sometimes=-
 lockout_2300ms: always=native-tests,uds-security sometimes=uds-session
-never_sleeps: always=door-routing,no-flood,uds-read,uds-security,uds-session,uds-timing sometimes=-
+never_sleeps: always=run-completes sometimes=- note=corrected 2026-12-25 07:27: the prediction named the checks a starved gateway fails; the busy loop uses the 300 s processor budget at 14.7 s of 30 so nothing else is judged (run vg08-w4-l3-a4)
 no_counter: always=e2e-drop,native-tests,timeout,uds-read sometimes=-
 no_crc: always=e2e-drop,native-tests,timeout,uds-read sometimes=-
 no_dlc_crc_130_1a0: always=e2e-drop,uds-read sometimes=-
