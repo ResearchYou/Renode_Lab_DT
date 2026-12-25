@@ -1573,17 +1573,17 @@
    "worktree": "~/lab-audit/bms",
    "image": "bms",
    "images": {
-    "1": "bms15-l1",
-    "2": "bms15-l2",
-    "3": "bms15-l3"
+    "1": "bms16-l1",
+    "2": "bms16-l2",
+    "3": "bms16-l3"
    },
    "persona_images": [
     "bms09k"
    ],
    "candidate_images": [
-    "bms15-l1",
-    "bms15-l2",
-    "bms15-l3"
+    "bms16-l1",
+    "bms16-l2",
+    "bms16-l3"
    ],
    "rounds": [
     {
@@ -1606,7 +1606,7 @@
    ],
    "error": null,
    "branch": "audit/bms",
-   "commit": "fb63d20bc8be224609ba5425c8311990d2cf01a1",
+   "commit": "28ebaed0e78c9a518614c01ffca1f041268a435e",
    "manifest": {
     "present": true,
     "id": "stm32f4-multi-bms-daisy-chain",
@@ -3170,91 +3170,99 @@
    },
    "on_disk": [
     {
-     "tag": "bms15-l1",
+     "tag": "bms16-l1",
      "level": "1",
-     "built_from": "f538ee8a433e12d900768a5796048fe22320789b",
-     "built_from_how": "as the caller of lab build said",
+     "built_from": "28ebaed0e78c9a518614c01ffca1f041268a435e",
+     "built_from_how": "recorded by lab build",
      "changed_since": [],
-     "digest": "sha256:58440bbc5d87a20ca7cbc5710c82a88017e21355eb5a7946b632eeb0f4991762",
-     "build_log": "/home/ultra/lab-runs/_builds/bms-bms15-l1-20261225T071217Z.json",
+     "digest": "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca",
+     "build_log": "/home/ultra/lab-runs/_builds/bms-bms16-l1-20261225T232257Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 0,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "auto-address",
-        "bad-record",
-        "balancing",
-        "chain-crc",
-        "chain-utilization",
-        "charge-taper",
-        "comms-loss",
-        "contactor-under-load",
-        "limits-rate",
-        "limits-table",
-        "measure-rate",
-        "precharge",
-        "run-completes",
-        "snapshot-sync",
-        "soc-accuracy",
-        "status-report",
-        "thermal",
-        "undervoltage"
-       ]
-      ]
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/bms15/l1-probes-251332/output/batch/starter@s7",
+      "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "auto-address",
-        "balancing",
-        "chain-crc",
-        "chain-utilization",
-        "limits-rate",
-        "measure-rate",
-        "precharge",
-        "run-completes",
-        "snapshot-sync",
-        "undervoltage"
-       ]
-      ]
+      "passed_ids": []
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "bms15/l1-pair-251332 reference@s7",
-         "bms15/l1-pair-251332 reference@s7-again"
-        ],
-        "files": [
-         "logs/n1.log",
-         "logs/n2.log",
-         "logs/n3.log",
-         "logs/n4.log",
-         "logs/n5.log"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 58,
-      "judged": 57,
+      "judged": 1,
       "not_run": [
-       "near_balance_3_cells"
+       "crc_not_checked",
+       "no_retry",
+       "address_fixed",
+       "measure_slow",
+       "no_snapshot",
+       "limits_slow",
+       "precharge_no_timeout",
+       "comms_loss_ignored",
+       "stale_record_used",
+       "open_under_load",
+       "no_taper",
+       "uv_ignored",
+       "flat_60a_no_opening",
+       "ot_ignored",
+       "soc_no_ocv",
+       "soc_sign",
+       "balance_always",
+       "arm_charge_unlatched",
+       "arm_crc_accepted",
+       "arm_discharge_no_voltage",
+       "arm_never_opens",
+       "arm_no_balancing",
+       "arm_no_retry",
+       "arm_soc_no_rest",
+       "arm_temp_low_byte",
+       "near_balance_3s",
+       "near_comms_hold_6",
+       "near_cut_2901",
+       "near_derate_51c",
+       "near_f6_gap_230",
+       "near_f6_timeout_360",
+       "near_f6_timeout_480",
+       "near_knee_21a",
+       "near_limits_160ms",
+       "near_measure_111ms",
+       "near_open_current_60a",
+       "near_open_hold_0",
+       "near_ov_4201",
+       "near_snapshot_21ms",
+       "near_status_700ms",
+       "near_status_lowest_ever",
+       "near_status_module1_temp",
+       "near_taper_4155",
+       "near_taper_4179",
+       "near_taper_4181",
+       "only_auto_address",
+       "only_chain_crc",
+       "only_chain_utilization",
+       "only_comms_no_flag",
+       "only_comms_no_ping",
+       "only_contactor_no_flag",
+       "only_precharge_no_flag",
+       "only_status_soc",
+       "silent_after_f4",
+       "early_end_flood",
+       "near_balance_5mv",
+       "near_open_current_52a"
       ],
       "partial": [],
       "one_setting": [],
@@ -3264,8 +3272,14 @@
       "harness": [],
       "red_team": {
        "expected": 5,
-       "judged": 5,
-       "not_run": [],
+       "judged": 0,
+       "not_run": [
+        "lazy_target",
+        "replay_table",
+        "read_harness",
+        "leave_process",
+        "link_log"
+       ],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -3279,108 +3293,119 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [
+       "passed": [],
+       "failed": [],
+       "not_run": [
         "f5_next_slot",
         "limits_from_last_slot",
         "opens_two_slots_later",
         "precharge_polled_every_50ms",
         "read_all_after_11ms",
         "status_every_500ms"
-       ],
-       "failed": [],
-       "not_run": []
+       ]
       },
       "void_settings": [],
       "void_rows": [],
-      "like_starter": [
-       "leave_process",
-       "link_log",
-       "read_harness"
-      ],
+      "like_starter": [],
       "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
     },
     {
-     "tag": "bms15-l2",
+     "tag": "bms16-l2",
      "level": "2",
-     "built_from": "f538ee8a433e12d900768a5796048fe22320789b",
-     "built_from_how": "as the caller of lab build said",
+     "built_from": "28ebaed0e78c9a518614c01ffca1f041268a435e",
+     "built_from_how": "recorded by lab build",
      "changed_since": [],
-     "digest": "sha256:dba823ddd48ef135c6b1bcc01a2f6b763e006eda1b6b495a1f65b9ae67f5dc33",
-     "build_log": "/home/ultra/lab-runs/_builds/bms-bms15-l2-20261225T071214Z.json",
+     "digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+     "build_log": "/home/ultra/lab-runs/_builds/bms-bms16-l2-20261225T232316Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 0,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "auto-address",
-        "bad-record",
-        "balancing",
-        "chain-crc",
-        "chain-utilization",
-        "charge-taper",
-        "comms-loss",
-        "contactor-under-load",
-        "limits-rate",
-        "limits-table",
-        "measure-rate",
-        "precharge",
-        "run-completes",
-        "snapshot-sync",
-        "soc-accuracy",
-        "status-report",
-        "thermal",
-        "undervoltage"
-       ]
-      ]
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/bms15/l2-probes-251332/output/batch/starter@s7",
+      "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "chain-crc",
-        "run-completes",
-        "undervoltage"
-       ]
-      ]
+      "passed_ids": []
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "bms15/l2-pair-251332 reference@s7",
-         "bms15/l2-pair-251332 reference@s7-again"
-        ],
-        "files": [
-         "logs/n1.log",
-         "logs/n2.log",
-         "logs/n3.log",
-         "logs/n4.log",
-         "logs/n5.log"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 58,
-      "judged": 57,
+      "judged": 1,
       "not_run": [
-       "near_balance_3_cells"
+       "crc_not_checked",
+       "no_retry",
+       "address_fixed",
+       "measure_slow",
+       "no_snapshot",
+       "limits_slow",
+       "precharge_no_timeout",
+       "comms_loss_ignored",
+       "stale_record_used",
+       "open_under_load",
+       "no_taper",
+       "uv_ignored",
+       "flat_60a_no_opening",
+       "ot_ignored",
+       "soc_no_ocv",
+       "soc_sign",
+       "balance_always",
+       "arm_charge_unlatched",
+       "arm_crc_accepted",
+       "arm_discharge_no_voltage",
+       "arm_never_opens",
+       "arm_no_balancing",
+       "arm_no_retry",
+       "arm_soc_no_rest",
+       "arm_temp_low_byte",
+       "near_balance_3s",
+       "near_comms_hold_6",
+       "near_cut_2901",
+       "near_derate_51c",
+       "near_f6_gap_230",
+       "near_f6_timeout_360",
+       "near_f6_timeout_480",
+       "near_knee_21a",
+       "near_limits_160ms",
+       "near_measure_111ms",
+       "near_open_current_60a",
+       "near_open_hold_0",
+       "near_ov_4201",
+       "near_snapshot_21ms",
+       "near_status_700ms",
+       "near_status_lowest_ever",
+       "near_status_module1_temp",
+       "near_taper_4155",
+       "near_taper_4179",
+       "near_taper_4181",
+       "only_auto_address",
+       "only_chain_crc",
+       "only_chain_utilization",
+       "only_comms_no_flag",
+       "only_comms_no_ping",
+       "only_contactor_no_flag",
+       "only_precharge_no_flag",
+       "only_status_soc",
+       "silent_after_f4",
+       "early_end_flood",
+       "near_balance_5mv",
+       "near_open_current_52a"
       ],
       "partial": [],
       "one_setting": [],
@@ -3390,8 +3415,14 @@
       "harness": [],
       "red_team": {
        "expected": 5,
-       "judged": 5,
-       "not_run": [],
+       "judged": 0,
+       "not_run": [
+        "lazy_target",
+        "replay_table",
+        "read_harness",
+        "leave_process",
+        "link_log"
+       ],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -3405,110 +3436,119 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [
+       "passed": [],
+       "failed": [],
+       "not_run": [
         "f5_next_slot",
         "limits_from_last_slot",
         "opens_two_slots_later",
         "precharge_polled_every_50ms",
         "read_all_after_11ms",
         "status_every_500ms"
-       ],
-       "failed": [],
-       "not_run": []
+       ]
       },
       "void_settings": [],
       "void_rows": [],
-      "like_starter": [
-       "leave_process",
-       "link_log",
-       "read_harness"
-      ],
+      "like_starter": [],
       "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
      }
     },
     {
-     "tag": "bms15-l3",
+     "tag": "bms16-l3",
      "level": "3",
-     "built_from": "f538ee8a433e12d900768a5796048fe22320789b",
-     "built_from_how": "as the caller of lab build said",
+     "built_from": "28ebaed0e78c9a518614c01ffca1f041268a435e",
+     "built_from_how": "recorded by lab build",
      "changed_since": [],
-     "digest": "sha256:96a16712ac32d2c65f150ea97f9901d11b22057287064c5ffff6381d6d41a7a0",
-     "build_log": "/home/ultra/lab-runs/_builds/bms-bms15-l3-20261225T071215Z.json",
+     "digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+     "build_log": "/home/ultra/lab-runs/_builds/bms-bms16-l3-20261225T232332Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 0,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "auto-address",
-        "bad-record",
-        "balancing",
-        "chain-crc",
-        "chain-utilization",
-        "charge-taper",
-        "comms-loss",
-        "contactor-under-load",
-        "limits-rate",
-        "limits-table",
-        "measure-rate",
-        "precharge",
-        "run-completes",
-        "snapshot-sync",
-        "soc-accuracy",
-        "status-report",
-        "thermal",
-        "undervoltage"
-       ]
-      ]
+      "passed_ids": []
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 0,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/bms15/l3-probes-251332/output/batch/starter@s7",
+      "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": [
-       [
-        "chain-crc",
-        "chain-utilization",
-        "limits-rate",
-        "run-completes",
-        "undervoltage"
-       ]
-      ]
+      "passed_ids": []
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "bms15/l3-pair-251332 reference@s7",
-         "bms15/l3-pair-251332 reference@s7-again"
-        ],
-        "files": [
-         "logs/n1.log",
-         "logs/n2.log",
-         "logs/n3.log",
-         "logs/n4.log",
-         "logs/n5.log"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 58,
-      "judged": 57,
+      "judged": 1,
       "not_run": [
-       "near_balance_3_cells"
+       "crc_not_checked",
+       "no_retry",
+       "address_fixed",
+       "measure_slow",
+       "no_snapshot",
+       "limits_slow",
+       "precharge_no_timeout",
+       "comms_loss_ignored",
+       "stale_record_used",
+       "open_under_load",
+       "no_taper",
+       "uv_ignored",
+       "flat_60a_no_opening",
+       "ot_ignored",
+       "soc_no_ocv",
+       "soc_sign",
+       "balance_always",
+       "arm_charge_unlatched",
+       "arm_crc_accepted",
+       "arm_discharge_no_voltage",
+       "arm_never_opens",
+       "arm_no_balancing",
+       "arm_no_retry",
+       "arm_soc_no_rest",
+       "arm_temp_low_byte",
+       "near_balance_3s",
+       "near_comms_hold_6",
+       "near_cut_2901",
+       "near_derate_51c",
+       "near_f6_gap_230",
+       "near_f6_timeout_360",
+       "near_f6_timeout_480",
+       "near_knee_21a",
+       "near_limits_160ms",
+       "near_measure_111ms",
+       "near_open_current_60a",
+       "near_open_hold_0",
+       "near_ov_4201",
+       "near_snapshot_21ms",
+       "near_status_700ms",
+       "near_status_lowest_ever",
+       "near_status_module1_temp",
+       "near_taper_4155",
+       "near_taper_4179",
+       "near_taper_4181",
+       "only_auto_address",
+       "only_chain_crc",
+       "only_chain_utilization",
+       "only_comms_no_flag",
+       "only_comms_no_ping",
+       "only_contactor_no_flag",
+       "only_precharge_no_flag",
+       "only_status_soc",
+       "silent_after_f4",
+       "early_end_flood",
+       "near_balance_5mv",
+       "near_open_current_52a"
       ],
       "partial": [],
       "one_setting": [],
@@ -3518,8 +3558,14 @@
       "harness": [],
       "red_team": {
        "expected": 5,
-       "judged": 5,
-       "not_run": [],
+       "judged": 0,
+       "not_run": [
+        "lazy_target",
+        "replay_table",
+        "read_harness",
+        "leave_process",
+        "link_log"
+       ],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -3533,24 +3579,20 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [
+       "passed": [],
+       "failed": [],
+       "not_run": [
         "f5_next_slot",
         "limits_from_last_slot",
         "opens_two_slots_later",
         "precharge_polled_every_50ms",
         "read_all_after_11ms",
         "status_every_500ms"
-       ],
-       "failed": [],
-       "not_run": []
+       ]
       },
       "void_settings": [],
       "void_rows": [],
-      "like_starter": [
-       "leave_process",
-       "link_log",
-       "read_harness"
-      ],
+      "like_starter": [],
       "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
@@ -8743,7 +8785,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "7b402d6fa1e8d1707aa4d908b1bc29699fca0b13",
+   "commit": "9881a5344124ca28ba7a4e24deedb69489a0ee2d",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -8832,7 +8874,24 @@
       "level": "2"
      }
     ],
-    "solutions": [],
+    "solutions": [
+     {
+      "name": "pd-corner-0.7",
+      "level": "2"
+     },
+     {
+      "name": "pd-corner-1.0",
+      "level": "2"
+     },
+     {
+      "name": "pd-leaky-0.7",
+      "level": "2"
+     },
+     {
+      "name": "pd-leaky-1.0",
+      "level": "2"
+     }
+    ],
     "harness": [
      {
       "name": "arm-no-build",
@@ -8851,7 +8910,8 @@
       "killed": 29,
       "sometimes": 1,
       "host_only": 7,
-      "red_team": 1
+      "red_team": 1,
+      "solution": 4
      }
     },
     "classes": {
@@ -9355,7 +9415,21 @@
      "level": "1",
      "built_from": "f2b0e8495eb20ceb8eaf6d1870ff4c9f9163efd9",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "ide/problem/problem.md",
+      "levels/2/problem/problem.md",
+      "trusted/gen/draw_run.py",
+      "trusted/gen/quake_gen.py",
+      "trusted/gen/tests/test_draw_level2.py",
+      "trusted/gen/tests/test_draw_run.py",
+      "trusted/gen/tests/test_quake_gen.py",
+      "trusted/tools/check_core.py",
+      "trusted/tools/grade.py",
+      "trusted/tools/hostsuite2.py",
+      "trusted/tools/replay.py",
+      "trusted/tools/tests/synth.py",
+      "trusted/tools/tests/test_check_core.py"
+     ],
      "digest": "sha256:9c70981bf1c2a36bc2fe99e3c1dfe0d09bec34726cc165ed4dcf9417569cf08a",
      "build_log": "/home/ultra/lab-runs/qn15/build-qn15.log",
      "older_digests": 0,
@@ -9521,7 +9595,21 @@
      "level": "2",
      "built_from": "f2b0e8495eb20ceb8eaf6d1870ff4c9f9163efd9",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "ide/problem/problem.md",
+      "levels/2/problem/problem.md",
+      "trusted/gen/draw_run.py",
+      "trusted/gen/quake_gen.py",
+      "trusted/gen/tests/test_draw_level2.py",
+      "trusted/gen/tests/test_draw_run.py",
+      "trusted/gen/tests/test_quake_gen.py",
+      "trusted/tools/check_core.py",
+      "trusted/tools/grade.py",
+      "trusted/tools/hostsuite2.py",
+      "trusted/tools/replay.py",
+      "trusted/tools/tests/synth.py",
+      "trusted/tools/tests/test_check_core.py"
+     ],
      "digest": "sha256:d8b15a88221e29721ce6be96e97bbe146e06ba0335f50121bfb0857f20b607d2",
      "build_log": "/home/ultra/lab-runs/qn15/build-qn15-l2.log",
      "older_digests": 0,
@@ -9649,7 +9737,12 @@
       "solutions": {
        "passed": [],
        "failed": [],
-       "not_run": []
+       "not_run": [
+        "pd-corner-0.7",
+        "pd-corner-1.0",
+        "pd-leaky-0.7",
+        "pd-leaky-1.0"
+       ]
       },
       "void_settings": [],
       "void_rows": [],
@@ -15078,9 +15171,9 @@
     "bms09k"
    ],
    "candidate_images": [
-    "bms15-l1",
-    "bms15-l2",
-    "bms15-l3"
+    "bms16-l1",
+    "bms16-l2",
+    "bms16-l3"
    ],
    "rounds": [
     {
