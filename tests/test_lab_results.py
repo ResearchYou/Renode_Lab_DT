@@ -104,6 +104,18 @@ def test_the_manifest_lists_the_checks_and_the_baseline(level):
     assert lab_results.LEVELS[level].baseline() == yaml_list(str(level), text[text.index("\nbaseline:"):])
 
 
+@pytest.mark.parametrize("level", [2, 3, 4])
+def test_the_evidence_globs_take_the_files_in_virtual_time_and_no_other(tmp_path, level):
+    text = (ROOT / "scenario.yaml").read_text()
+    globs = re.findall(r'- "?([^"\n]+)', re.search(r"^evidence_files:\n((?:  - .+\n)+)", text, re.M).group(1))
+    evidence = {"script.txt", "token_uart.txt", "flash_cr.log"} | ({"bench.log"} if level == 4 else set())
+    for name in evidence | {"build.log", "console.log", "renode.log", "report.html", "results.json"}:
+        (tmp_path / name).touch()
+    found = [{path.name for path in tmp_path.glob(pattern)} for pattern in globs]
+    assert all(found)
+    assert set.union(*found) == evidence
+
+
 def test_every_hint_belongs_to_a_check():
     assert set(ts.LABELS) >= set(lab_results.AFTER_CUT)
     assert set(lab_results.LEVELS[2].names) >= set(lab_results.HINTS_2)

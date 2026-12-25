@@ -23,6 +23,15 @@ levels:
   2: refuses requests it has seen (the course's level 2.1)
   3: survives a power cut between two requests
   4: survives a power cut in the middle of a flash write or an erase
+# What two runs of one firmware at one seed must leave byte for byte, below output/ (the gate's item (m)): the
+# script drawn, what Renode's UART file recorded, and by the third glob the flash model's writes (flash_cr.log, empty
+# at levels 2 and 4) and at level 4 the bench's lines in virtual microseconds (bench.log). A glob has to match at
+# every level, so bench.log has no line of its own. renode.log and console.log carry wall clock times and stay out;
+# at levels 2 and 3 the mock host's virtual times are only in renode.log, so they are not compared.
+evidence_files:
+  - script.txt
+  - token_uart.txt
+  - "*[hr].log"
 # Every check of all levels; the lists after it say which level has which.
 checks:
   - run-completes
