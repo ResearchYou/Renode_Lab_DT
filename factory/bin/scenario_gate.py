@@ -102,7 +102,12 @@ def with_harness(entry: dict[str, Any], level: str | None, status: str, words: s
     Such a row says nothing about a run check. It holds when a run of the judged tree shows that the
     build was tried on the row's own sources and refused.
     """
-    rows = [r for r in entry["mutants"].get("harness", []) if level is None or r["level"] in (None, level)]
+    def here(kind: str) -> list[dict[str, Any]]:
+        return [r for r in entry["mutants"].get(kind, []) if level is None or r["level"] in (None, level)]
+
+    apart = ", ".join(f"{len(here(kind))} {words_}" for kind, words_ in (("red_team", "red-team rows"), ("solutions", "solutions")) if here(kind))
+    words += f"; beside the mutants {apart}" if apart else ""
+    rows = here("harness")
     if not rows or not entry["mutants"].get("covers", {}).get(level, True):
         return status, words
     seen = {fact["name"].partition("@")[0]: fact for image in entry.get("on_disk") or []
@@ -122,7 +127,7 @@ def host_only_share(facts: dict[str, Any], level: str | None) -> tuple[int, int]
     counted = [n for key, n in facts.get("counts", {}).items() if level is None or key in ("all", level)]
     return (sum(n.get("host_only", 0) for n in counted),
             sum(number for n in counted for verdict, number in n.items()
-                if verdict not in ("not_applicable", "harness")))
+                if verdict not in ("not_applicable", *reg.lab_runs.NO_MUTANT)))
 
 
 def level_mutants(facts: dict[str, Any], level: str | None) -> tuple[str, str]:
@@ -386,6 +391,8 @@ def runs_on_disk(entry: dict[str, Any]) -> Any:
             bad.append("the untouched starter passes")
         elif not starter["failed"]:
             open_.append("no starter run")
+        if matrix["red_passes"]:
+            bad.append(f"red-team firmware passes: {some(matrix['red_passes'])}")
         if matrix["survivors"]:
             bad.append(f"EXPECTED says killed, the run passed: {some(matrix['survivors'])}")
         if matrix["differs"]:
@@ -394,6 +401,17 @@ def runs_on_disk(entry: dict[str, Any]) -> Any:
             open_.append(f"{len(matrix['not_run'])} of {matrix['expected']} mutants without a verdict on this build")
         if matrix["partial"]:
             open_.append(f"{len(matrix['partial'])} mutants not judged at every setting")
+        if matrix["one_setting"]:
+            open_.append(f"one setting: {len(matrix['one_setting'])} mutants were judged at one seed, phase or sector only, two are asked")
+        if matrix["void_rows"]:
+            open_.append(f"{len(matrix['void_rows'])} rows not run, for the reference is void at their setting: {some(matrix['void_rows'])}")
+        red, solutions = matrix["red_team"], matrix["solutions"]
+        for words, names in (("red-team rows without a verdict", red["not_run"]), ("red-team rows stopped otherwise than EXPECTED says", red["differs"]),
+                             ("red-team rows judged at one setting", red["one_setting"]),
+                             ("solutions that EXPECTED says pass were refused", solutions["failed"]),
+                             ("solutions without a verdict", solutions["not_run"])):
+            if names:
+                open_.append(f"{len(names)} {words}: {some(names)}")
         if matrix["without_row"]:
             open_.append(f"runs without a row in EXPECTED: {some(matrix['without_row'])}")
         done = (f"{image['tag']} {short(image['digest'])}: reference passed {reference['passed']}, starter failed {starter['failed']}, "
@@ -404,8 +422,10 @@ def runs_on_disk(entry: dict[str, Any]) -> Any:
             done += f"; the reference also passed as {', '.join(matrix['reference_rows'])}"
         if matrix.get("more_failed"):
             done += f"; {len(matrix['more_failed'])} of them failed checks beside the named ones, which their EXPECTED allows"
-        if matrix.get("void_settings"):
-            done += f"; rows at {', '.join(matrix['void_settings'])} are left out, the reference is void there"
+        if red["expected"]:
+            done += f"; {red['judged']} of {red['expected']} red-team rows judged"
+        if solutions["passed"]:
+            done += f"; solutions passed: {', '.join(solutions['passed'])}"
         if matrix["like_starter"]:
             done += f" (exactly the starter's results, check in the log that their firmware ran: {some(matrix['like_starter'])})"
         return (FAIL if bad else UNKNOWN if open_ else PASS), "; ".join([done, *bad, *open_])

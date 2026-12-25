@@ -38,6 +38,9 @@ COMMITS_SEARCHED = 40
 SECRET_FILES = (".git-credentials", ".netrc")
 
 
+NO_MUTANT = ("harness", "red_team", "solution")  # verdicts of EXPECTED rows that are counted apart
+
+
 class Run(NamedTuple):
     """One graded run of the image, found on disk."""
 
@@ -410,32 +413,77 @@ def harness_facts(row: dict[str, Any], outcomes: dict[str, dict[str, matrix.Outc
     return {**fact, "status": "shown", "why": f"the build log quotes {quoted[0]!r}"}
 
 
+def plain(name: str) -> str:
+    """One spelling of an attack's name: a pack may write ``redteam_timeline`` for ``redteam/timeline.patch``."""
+    return re.sub(r"^red_?team_", "", name.replace("-", "_"))
+
+
 def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
                  outcomes: dict[str, dict[str, matrix.Outcome]],
-                 saved: Saved | None = None) -> dict[str, Any]:
+                 saved: Saved | None = None, attacks: Iterable[str] = ()) -> dict[str, Any]:
     """EXPECTED rows against the judged rows of a build, by the rules of ``labkit.matrix``.
 
-    ``survivors``: EXPECTED names failing checks and the run passed. ``differs``: it failed, but
-    not as EXPECTED says. A row without a verdict is not a difference; it is ``not_run``.
-    A setting with a row of its own (GhostTag's ``name@keep``) is judged by that row and asked of no other
-    mutant. A setting at which the reference itself is void says nothing about a mutant: ``void_settings``.
-    GhostTag's rows name the checks that must fail; others may fail too and are in ``more_failed``.
-    Rows that must not build are no mutants: they are in ``harness`` and in no other count. Neither are
-    rows without a line in EXPECTED that run the reference's own tree and pass: ``reference_rows``.
+    The facts of the mutants (``tally_rows``) and beside them, in no mutant count: ``harness``, rows that
+    must not build; ``red_team``, rows of attacks; ``solutions``, rows that must pass. ``red_passes`` are
+    runs of an attack that passed, whatever EXPECTED says about it or whether it has a row: attacks are
+    the rows of that class and the names in ``attacks``. A setting at which the reference itself is void says
+    nothing about a mutant: ``void_settings``, and the rows not judged for it are ``void_rows``.
+    Runs without a line in EXPECTED are ``without_row``, or ``reference_rows`` when they run the
+    reference's own tree and pass.
     """
     host = frozenset(host_suite)
     saved = saved or Saved({}, set())
-    harness = [row for row in rows if row["verdict"] == "harness"]
-    rows = [row for row in rows if row["verdict"] != "harness"]
-    facts: dict[str, Any] = {"expected": 0, "judged": 0, "not_run": [], "partial": [], "survivors": [], "differs": [],
-                             "more_failed": [],
-                             "harness": [harness_facts(row, outcomes, host, saved.logs) for row in harness]}
+    kinds: dict[str, list[dict[str, Any]]] = {kind: [r for r in rows if r["verdict"] == kind] for kind in NO_MUTANT}
+    mutants = [row for row in rows if row["verdict"] not in NO_MUTANT]
+    harness = [harness_facts(row, outcomes, host, saved.logs) for row in kinds["harness"]]
     names = {row["name"] for row in rows}
     control = outcomes.get(matrix.REFERENCE, {})
-    facts["void_settings"] = sorted(s for s, o in control.items() if o.unjudged == "void" and set(control) != {s})
-    outcomes = {name: {s: o for s, o in runs.items() if s not in facts["void_settings"]} for name, runs in outcomes.items()}
+    void = sorted(s for s, o in control.items() if o.unjudged == "void" and set(control) != {s})
+    void_rows = sorted(f"{name}@{s}" for name in names for s in void if s in outcomes.get(name, {}))
+    outcomes = {name: {s: o for s, o in runs.items() if s not in void} for name, runs in outcomes.items()}
+
+    red = {row["name"] for row in kinds["red_team"]} | {name for name in outcomes if plain(name) in set(attacks)}
+    red_passes = {name: sorted(s or "-" for s, o in outcomes.get(name, {}).items() if not o.unjudged and o.built and not o.blocking)
+                  for name in sorted(red)}
+    solutions = {row["name"]: [o for o in outcomes.get(row["name"], {}).values() if not o.unjudged] for row in kinds["solution"]}
+    facts = {**tally_rows(mutants, outcomes, host, red), "harness": harness,
+             "red_team": tally_rows(kinds["red_team"], outcomes, host, red, own_settings=True),
+             "red_passes": [f"{name} at {', '.join(at)}" for name, at in red_passes.items() if at],
+             "solutions": {"passed": sorted(n for n, runs in solutions.items() if runs and not any(o.blocking for o in runs)),
+                           "failed": sorted(n for n, runs in solutions.items() if any(o.blocking for o in runs)),
+                           "not_run": sorted(n for n, runs in solutions.items() if not runs)},
+             "void_settings": void, "void_rows": void_rows}
+    starter = {o.print_ for o in outcomes.get(matrix.STARTER, {}).values() if not o.unjudged}
+    facts["like_starter"] = sorted(name for name in names if any(
+        not o.unjudged and o.print_ in starter for o in outcomes.get(name, {}).values()))
+    strangers = set(outcomes) - names - {matrix.REFERENCE, matrix.STARTER}
+    ours = {name: [o for o in outcomes[name].values() if not o.unjudged] for name in strangers & saved.reference_rows}
+    facts["reference_rows"] = sorted(name for name, judged in ours.items() if judged and not any(o.blocking for o in judged))
+    facts["without_row"] = sorted(name for name in strangers if name not in ours or any(o.blocking for o in ours[name]))
+    return facts
+
+
+def tally_rows(rows: list[dict[str, Any]], outcomes: dict[str, dict[str, matrix.Outcome]], host: frozenset[str],
+               red: set[str], own_settings: bool = False) -> dict[str, Any]:
+    """How many of the rows were judged, and which were not as EXPECTED says.
+
+    ``survivors``: EXPECTED names failing checks and the run passed. ``differs``: it failed, but
+    not as EXPECTED says. A row without a verdict is not a difference; it is ``not_run``. ``partial``: not
+    judged at every setting of the mutants; ``own_settings`` asks that of no row. ``one_setting``: judged at
+    one only, which cannot show a kill on every seed or phase.
+    A setting with a row of its own (GhostTag's ``name@keep``) is judged by that row and asked of no other
+    mutant; such a row counts as a second setting only for a mutant without a general row.
+    GhostTag's rows name the checks that must fail; others may fail too and are in ``more_failed``.
+    The passes of an attack (``red``) are not repeated here.
+    """
+    facts: dict[str, Any] = {"expected": 0, "judged": 0, "not_run": [], "partial": [], "one_setting": [], "survivors": [],
+                             "differs": [], "more_failed": []}
+    names = {row["name"] for row in rows}
+    general = {row["name"] for row in rows if not row.get("variant")}
     own = {(row["name"], row["variant"]) for row in rows if row.get("variant")}
-    settings = {s for name in names for s in outcomes.get(name, {})} - {variant for _, variant in own}
+    settings = set() if own_settings else \
+        {s for name in names for s in outcomes.get(name, {})} - {variant for _, variant in own}
+    seen: dict[str, set[str]] = {}
     for row in rows:
         if row["class"] == "not_applicable":
             continue
@@ -448,6 +496,8 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
             facts["not_run"].append(label)
             continue
         facts["judged"] += 1
+        if not variant or row["name"] not in general:
+            seen.setdefault(row["name"], set()).update(judged)
         if not variant and settings - set(judged):
             facts["partial"].append(label)
         declared = (row["class"] or "").replace("_", "-")
@@ -459,18 +509,13 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
                                   or declared in matrix.DECLARED and not row["always"] else "")
         suite = host | set(row["always"]) if row["class"] == "suite" else host  # the row names the suite's check
         wrong = list(matrix.classify(label, want, judged, sorted(judged), suite).problems)
-        passing = [s for s, o in judged.items() if not o.blocking] if row["always"] else []
-        if passing:
-            facts["survivors"].append(f"{label} at {', '.join(sorted(s or '-' for s in passing))}")
+        passing = [s for s, o in judged.items() if not o.blocking]
+        if passing and (row["always"] or row["name"] in red):
+            if row["name"] not in red:
+                facts["survivors"].append(f"{label} at {', '.join(sorted(s or '-' for s in passing))}")
         elif wrong:
             facts["differs"].append(f"{label}: {'; '.join(wrong)}")
-    starter = {o.print_ for o in outcomes.get(matrix.STARTER, {}).values() if not o.unjudged}
-    facts["like_starter"] = sorted(name for name in names if any(
-        not o.unjudged and o.print_ in starter for o in outcomes.get(name, {}).values()))
-    strangers = set(outcomes) - names - {row["name"] for row in harness} - {matrix.REFERENCE, matrix.STARTER}
-    ours = {name: [o for o in outcomes[name].values() if not o.unjudged] for name in strangers & saved.reference_rows}
-    facts["reference_rows"] = sorted(name for name, judged in ours.items() if judged and not any(o.blocking for o in judged))
-    facts["without_row"] = sorted(name for name in strangers if name not in ours or any(o.blocking for o in ours[name]))
+    facts["one_setting"] = sorted(name for name, at in seen.items() if len(at) == 1)
     return facts
 
 
