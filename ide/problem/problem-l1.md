@@ -118,7 +118,7 @@ For `control.c`: pulses, ramp, takeoff, step, speed limits, brownout and a const
 
 ## How to work
 
-1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 13 checks, takes seconds, and prints `PASS` or `FAIL` for each. It is yours to change and is not graded.
+1. Look at the sample suite: `cd /workspace/firmware/tests && make && ./test_sample`. It has 15 checks, takes seconds, and prints `PASS` or `FAIL` for each. It is yours to change and is not graded.
 2. Write the modes and pulses first, then the cascade, then the limits, then anti-windup and the ramp.
 3. Press **Run** in the IDE. The report has a line per check with measured values and limits, the true altitude, your estimate, the throttle and the mode changes.
 4. The report shows a seed. `QUAD_SEED=<seed> bash /workspace/scripts/entrypoint.sh` in the run image repeats the same two flights; without it every run draws new ones.

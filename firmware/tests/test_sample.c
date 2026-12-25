@@ -1,4 +1,4 @@
-/* Small sample host suite (13 checks).  The graded suite is the trusted host suite; this one
+/* Small sample host suite (15 checks).  The graded suite is the trusted host suite; this one
  * is yours to run and change while you work. */
 #include "test_common.h"
 #include "control.h"
@@ -51,6 +51,29 @@ static void sample_fusion(void)
 	check_result("calibration completes at rest on the platform",
 		     fusion.calibrated && nearf(fusion.z, 0.0f, 1.0e-4f) &&
 			     nearf(fusion.vz, 0.0f, 1.0e-4f));
+
+	/* One second of 1 m/s2 upwards, on the accelerometer alone. */
+	const float dt = 0.002f;
+	const int32_t at_rest = (int32_t)lrintf((9.81f + bias_true) * 1000.0f);
+
+	for (int i = 0; i < 500; i++) {
+		fusion_predict(&fusion, at_rest + 1000, dt);
+	}
+	check_result("prediction: 1 m/s2 for 1 s gives 1 m/s and 0.5 m",
+		     nearf(fusion.vz, 1.0f, 0.05f) && nearf(fusion.z, 0.5f, 0.05f));
+
+	/* The speed goes back to 0 at 1 m; then twenty seconds at rest with a barometer that says 2 m. */
+	for (int i = 0; i < 500; i++) {
+		fusion_predict(&fusion, at_rest - 1000, dt);
+	}
+	for (int i = 0; i < 10000; i++) {
+		fusion_predict(&fusion, at_rest, dt);
+		if ((i % 10) == 0) {
+			fusion_update_baro(&fusion, (uint32_t)lrintf((p0_true - 11.9f * 2.0f) * 16.0f));
+		}
+	}
+	check_result("the barometer pulls the estimate to its altitude",
+		     nearf(fusion.z, 2.0f, 0.3f) && nearf(fusion.vz, 0.0f, 0.1f));
 }
 
 /* Minimal point-mass vertical plant for the steady-state disturbance check. */

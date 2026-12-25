@@ -51,7 +51,7 @@ The estimate passes through 0 a moment before the drone stands. `HEALTH_TOUCHDOW
 ## Level 3: `firmware/src/fusion.c`
 
 ### Hint 1: what fails first
-Three checks of the sample suite fail with the starter, all about the calibration. Sum up the samples in the struct's calibration fields and divide in `fusion_finish_calibration`. Check the units: the accelerometer gives mm/s², the barometer 1/16 Pa.
+Five checks of the sample suite fail with the starter: three about the calibration, one about the prediction, one about the barometer. Start with the calibration: sum up the samples in the struct's calibration fields and divide in `fusion_finish_calibration`. Check the units: the accelerometer gives mm/s², the barometer 1/16 Pa.
 
 ### Hint 2: prediction
 Acceleration minus gravity minus bias, integrated once for the speed and twice for the altitude. Fly with this alone and look at your estimate in the report: it drifts. That drift is what the other sensors have to remove.

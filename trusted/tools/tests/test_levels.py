@@ -94,13 +94,13 @@ def sample_suite(tree, tmp_path):
 
 def test_the_sample_suite_passes_with_the_reference(tmp_path):
     out = sample_suite(REFERENCE, tmp_path)
-    assert "SUMMARY pass=13 fail=0" in out, out
+    assert "SUMMARY pass=15 fail=0" in out, out
 
 
 @pytest.mark.parametrize("level", OPEN)
 def test_the_sample_suite_shows_what_a_level_has_to_do(level, tmp_path):
     out = sample_suite(mutants.starter(level, tmp_path / "tree"), tmp_path)
-    assert 3 <= out.count("FAIL ") <= 4, out
+    assert 3 <= out.count("FAIL ") <= 5, out
 
 
 def test_the_sample_suite_sees_windup(tmp_path):
