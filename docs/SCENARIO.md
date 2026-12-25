@@ -197,6 +197,8 @@ resets and the next two-hand start returns the ram to TDC.
 
 ### Crosslink probes (XL1-XL6)
 
+Segment N of every level has them.
+
 Up to image ps17 no graded run disturbed the crosslink. The rule "a bad XSTATE telegram is only
 ignored" was judged by the host suite on the unit board alone, and a firmware can tell that board
 from a run (`TARGET_SUITE.md`). The probes judge the rule where the firmware runs.
