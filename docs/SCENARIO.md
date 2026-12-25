@@ -210,8 +210,8 @@ the host stand-in one quantum, 100 us; `gen_resc_net.py`). It never sends for a 
 so a halted channel is as silent behind n3 as before it
 (`test_a_halted_channel_is_silent_behind_the_forwarder`). In Renode (`ps19-nodes-ps18` and `-ps19`, seed 3, the
 same image tree but for the forwarder and probes) the OUT lines of both channels are equal to the microsecond in all
-three segments, and in each of 12 latches of the partner fault caused by a network fault 32 ms lie between the two
-channels' state lines, with n3 in the path as without: the delay is below what the 4 ms scan shows. P and E have no n3: A and B share one hub,
+three segments. Seven times in N one channel's valve goes off after
+the other's, by 32 ms (once 24), the same on both, with n3 in the path as without: the delay is below what the 4 ms scan shows. P and E have no n3: A and B share one hub,
 and X1 and the partner stop of 45 ms are measured there.
 
 A probe is armed at its plan time `t_s`. It then takes a closing stroke (both OUTPUTs with
