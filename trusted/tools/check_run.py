@@ -3,7 +3,7 @@
 
     check_run.py OUT      reads OUT/bus.log, OUT/radio.log and OUT/plan.json
 
-One line per requirement R1 to R10 (SPEC section 3): id, PASS or FAIL, the worst measured value, the
+One line per requirement R1 to R10, at level 2 also R11 to R15 (SPEC section 3): id, PASS or FAIL, the worst measured value, the
 limit and the time of the worst value (virtual ms). A requirement whose situation did not occur is a
 FAIL with that reason. Exit 0: all pass; 1: a requirement failed; 3: the run cannot be judged (a
 trusted node did not end, reports are missing, the battery left the twin, or at level 2 a power cut
@@ -12,9 +12,14 @@ did not happen).
 The judge keeps its own copy of the computer's mode, from what the trusted nodes know: the unit
 reports of bus.log and the accepted SET_MODE of radio.log. R7, R8, R9 and R10 compare the switch
 requests and the mode in the housekeeping packets with it.
+
+Level 2: the power cuts are read from driver.log. R1 leaves out the interval that holds a cut, R2
+allows one missing packet after it, R10 does not count the time without power, nor the ADCS off time
+of an answered silence (R15).
 """
 from __future__ import annotations
 
+import bisect
 import json
 import re
 import sys
@@ -24,7 +29,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "trusted" / "model"))
 
-from cs_plan import draw  # noqa: E402
+import cs_best  # noqa: E402
+from cs_plan import draw, draw_energy  # noqa: E402
 from cs_twin import fly, report_times  # noqa: E402
 
 SAFE, DETUMBLE, NOMINAL = 0, 1, 2
@@ -36,6 +42,14 @@ ACT_MS = 500                                  # R8, R9, R10
 TRIP_U8, LEAVE_U8 = 80, 110
 BOOT_MS = 10
 BATTERY_LIMIT = 0.1                           # points between the bus and the twin
+FLOOR = 50.0                                  # R11, % true charge
+SHARE = 50.0                                  # R12, % of the best possible payload time
+POWER_MS = 2000                               # R13
+LATCH_MS, LATCH_OFF_MIN_MS, RETRY_MS = 500, 1900, 5000      # R14
+LATCH_W10, LATCH_U8 = 56, 148                 # R14: the latch-up; 74 %: any planner runs the payload
+TRANSIENT_W10 = (40, 45)                      # R14: must not switch the payload off
+SILENCE_MIN_MS, SILENCE_MS = 490, 800         # R15: from the last report to the switch-off
+ADCS_OFF_MIN_MS, ADCS_OFF_MAX_MS = 450, 1500  # R15
 
 
 @dataclass
@@ -46,6 +60,7 @@ class Result:
     unit: str
     at: int | None
     reason: str = ""
+    sense: str = "max"              # "min": the value must stay above the limit
 
     def line(self, rid: str) -> str:
         worst = "-" if self.worst is None else f"{self.worst:g}"
@@ -97,6 +112,12 @@ class Run:
         self.requests: list[tuple[int, int]] = []          # 0x200 frames: time, bits
         self.frames: list[dict[str, int]] = []             # the same, for the twin
         self.bus_end = self.radio_end = False
+        self.events: dict[str, int] = {}
+        self.cuts: list[tuple[int, int]] = []              # HOLD lines: cut, power back
+        driver = out / "driver.log"
+        for line in driver.read_text(errors="replace").splitlines() if driver.is_file() else ():
+            if m := re.match(r"HOLD idx=\d+ t_ms=(\d+) release_ms=(\d+) ", line):
+                self.cuts.append((int(m[1]), int(m[2])))
         for line in (out / "bus.log").read_text(errors="replace").splitlines():
             m = re.match(r"(\d+) (\w+) ?(.*)", line)
             if not m:
@@ -111,6 +132,8 @@ class Run:
                 bits = int(f[1][:2], 16) & 7
                 self.requests.append((t, bits))
                 self.frames.append({"t_ms": t, "bits": bits, "after_reports": len(self.eps)})
+            elif kind == "EVT":
+                self.events[rest.removeprefix("name=")] = t
             elif kind == "END":
                 self.bus_end = True
         self.sent: list[tuple[int, int]] = []              # CMD lines: time, plan index
@@ -141,6 +164,20 @@ class Run:
         accept = self.by_name.get("mode_accept")
         self.accept_ms = self.sent_at.get(accept["index"]) if accept else None
         self.modes = self._shadow()
+        self.adcs_offs = self._adcs_offs()
+
+    def _adcs_offs(self) -> list[tuple[int, int, int]]:
+        """Every switching off of the ADCS outside SAFE: (time, age of the last rate report, time it
+        was on again)."""
+        offs = []
+        previous = 0
+        for i, (t, bits) in enumerate(self.requests):
+            if previous & 1 and not bits & 1 and SAFE not in self.modes_within(t, ACT_MS):
+                last = max((at for at, _ in self.rates if at <= t), default=BOOT_MS)
+                on = next((at for at, b in self.requests[i:] if b & 1), self.end_ms)
+                offs.append((t, t - last, on))
+            previous = bits
+        return offs
 
     def _match_acks(self) -> dict[int, tuple[int, int]]:
         """Each ACK answers the oldest unanswered command with its counter sent before it."""
@@ -191,8 +228,9 @@ class Run:
 
     def expected_sent(self) -> list[dict]:
         """The commands a run of this length must contain."""
+        anchored = ("mode_cmds", "cut_1_replay", "cut_2") if self.plan["level"] == 2 else ("mode_cmds",)
         return [c for c in self.commands
-                if (c["kind"] == "T" and c["time_ms"] < self.end_ms) or c["row"] == "mode_cmds"]
+                if (c["kind"] == "T" and c["time_ms"] < self.end_ms) or c["row"] in anchored]
 
 
 def cut_problems(out: Path) -> list[str]:
@@ -232,7 +270,8 @@ def r1_period(run: Run) -> Result:
         return j.result()
     j.value(max(0, times[0] - HK_PERIOD_MS), times[0])
     for a, b in zip(times, times[1:]):
-        j.value(abs(b - a - HK_PERIOD_MS), b)
+        if not any(a <= cut < b for cut, _ in run.cuts):
+            j.value(abs(b - a - HK_PERIOD_MS), b)
     j.value(max(0, run.end_ms - times[-1] - HK_PERIOD_MS), run.end_ms)
     return j.result()
 
@@ -242,7 +281,12 @@ def r2_header(run: Run) -> Result:
     j.worst = 0
     expected = (run.plan["draw"]["last_seq"] + 1) & 0x3FFF
     wrapped = False
+    cuts = [cut for cut, _ in run.cuts]
     for t, p in run.telem:
+        lost = 0                        # the one packet a cut may lose
+        while cuts and t > cuts[0]:
+            cuts.pop(0)
+            lost = 1
         if len(p) < 7:
             j.wrong(t, f"{len(p)} bytes")
             continue
@@ -255,7 +299,7 @@ def r2_header(run: Run) -> Result:
             j.wrong(t, "sequence flags not 3")
         elif int.from_bytes(p[4:6], "big") != len(p) - 7:
             j.wrong(t, f"length field {int.from_bytes(p[4:6], 'big')} for {len(p) - 6} data bytes")
-        elif count != expected:
+        elif count != expected and count != (expected + lost) & 0x3FFF:
             j.wrong(t, f"sequence count {count}, expected {expected}")
         elif (p[6], len(p)) not in ((1, 12), (2, 17)):
             j.wrong(t, f"service {p[6]} with {len(p)} bytes")
@@ -291,6 +335,9 @@ def r3_content(run: Run) -> Result:
             if not when:
                 j.fail(f"{name}={got[name]} never sent by the unit, packet at {t}")
                 continue
+            newest = next((at, v) for at, v in reversed(sent) if at <= t)
+            if newest[1] == got[name] and t - newest[0] > AGE_MS:
+                continue                    # the unit is silent: its last value is all there is
             # the newest report may be older than the packet by its period: that age counts
             j.value(t - when[-1], t)
         counter = int.from_bytes(p[13:17], "big")
@@ -425,10 +472,16 @@ def r10_switches(run: Run) -> Result:
     j.value(0, BOOT_MS)
     for i, (t, _, kind, v) in enumerate(steps):
         state[kind] = v
+        for cut, back in run.cuts:                  # without power it can switch nothing
+            if wrong_since is not None and cut - ACT_MS <= wrong_since < back <= t:
+                wrong_since = back
         if (i + 1 < len(steps) and steps[i + 1][0] == t) or t < BOOT_MS:
             continue
         bits, sun, mode = state["request"], state["sun"], state["mode"]
-        ok = (bool(bits & 1) == (mode != SAFE) and bool(bits & 2) == (not sun)
+        silenced = any(off <= t < min(on, off + ADCS_OFF_MAX_MS)
+                       for off, age, on in run.adcs_offs if age >= SILENCE_MIN_MS)
+        ok = ((bool(bits & 1) == (mode != SAFE) or (silenced and not bits & 1))
+              and bool(bits & 2) == (not sun)
               and (not bits & 4 or (mode == NOMINAL and bool(sun))))
         if ok and wrong_since is not None:
             j.value(t - wrong_since, wrong_since)
@@ -442,6 +495,133 @@ def r10_switches(run: Run) -> Result:
     return j.result()
 
 
+def r11_floor(run: Run) -> Result:
+    start = next((t for t, m in run.modes if m == NOMINAL), None)
+    if start is None or not any(p[7] == NOMINAL for _, p in run.hk):
+        return Result(False, None, FLOOR, "%", None, "never in NOMINAL", "min")
+    after = [r for r in run.eps if r["t"] >= start]
+    low = min(after, key=lambda r: r["soc_mp"])
+    soc = low["soc_mp"] / 1000
+    reason = "" if soc >= FLOOR else "true charge below the floor"
+    if not any(not a["sun"] and b["sun"] for a, b in zip(after, after[1:])):
+        reason = "no eclipse ended after the first NOMINAL"
+    return Result(not reason, soc, FLOOR, "%", low["t"], reason, "min")
+
+
+def r12_payload(run: Run) -> Result:
+    best = cs_best.best(draw_energy(run.plan["seed"]))
+    taken = sum(bool(r["payload"]) and r["pay_w"] != LATCH_W10 for r in run.eps) / 10
+    if not best:
+        return Result(False, None, SHARE, "% of best", None, "this draw allows no payload", "min")
+    share = round(100 * taken / best, 1)
+    reason = "" if share >= SHARE else f"{taken:g} s of payload, best {best:.1f} s"
+    return Result(not reason, share, SHARE, "% of best", run.end_ms, reason, "min")
+
+
+def r13_power_cut(run: Run) -> Result:
+    j = Judged(POWER_MS, "ms")
+    if len(run.cuts) != 2:
+        j.fail(f"{len(run.cuts)} power cuts, not 2")
+    for n, (cut, back) in enumerate(run.cuts, 1):
+        command = run.by_name[f"cut{n}_cmd"]
+        if run.answers.get(command["index"], (None, None))[1] != 0:
+            j.fail(f"the command before cut {n} was not accepted")
+        for name, want in ((f"cut{n}_replay", 4), (f"cut{n}_next", 0)):
+            got = run.answers.get(run.by_name[name]["index"], (None, None))[1]
+            if got != want:
+                j.fail(f"{name} answered {'nothing' if got is None else got}, expected {want}")
+        first = next(((t, p) for t, p in run.hk if t > back), None)
+        if first is None:
+            j.fail(f"no housekeeping packet after cut {n}")
+            continue
+        t, p = first
+        j.value(t - back, t)
+        if p[7] != run.mode_at(cut) and p[7] != run.mode_at(t):
+            j.fail(f"mode {p[7]} after cut {n}, was {run.mode_at(cut)}")
+        counter = int.from_bytes(p[13:17], "big")
+        if counter != command["counter"]:
+            j.fail(f"last accepted counter {counter} after cut {n}, was {command['counter']}")
+        counts = [(at, int.from_bytes(q[2:4], "big") & 0x3FFF) for at, q in run.telem if len(q) >= 7]
+        before = next((c for at, c in reversed(counts) if at <= cut), None)
+        after = next((c for at, c in counts if at > cut), None)
+        if before is None or after is None or (after - before) & 0x3FFF not in (1, 2):
+            j.fail(f"sequence count {after} after cut {n}, was {before}")
+    return j.result()
+
+
+def r14_latch_up(run: Run) -> Result:
+    j = Judged(LATCH_MS, "ms")
+    powers = {r["pay_w"] for r in run.eps}
+    if not {*TRANSIENT_W10, LATCH_W10} <= powers:
+        j.fail(f"the run had no inrush, no 4.0 W or no latch-up (reported: {sorted(powers)})")
+    changes = []                                    # (time, payload requested)
+    on = False
+    for t, bits in run.requests:
+        if bool(bits & 4) != on:
+            on = bool(bits & 4)
+            changes.append((t, on))
+    high, latched = 0, False
+    for r in run.eps:
+        high = high + 1 if r["pay_w"] > 40 else 0
+        if latched or high != 3 or r["pay_w"] != LATCH_W10:
+            continue
+        latched = True                              # one latch-up per run
+        off = next((t for t, want in changes if t >= r["t"] - 200 and not want), None)
+        if off is None:
+            j.fail("the payload was not switched off")
+            continue
+        j.value(off - r["t"], off)
+        again = next((t for t, want in changes if t > off and want), None)
+        if again is not None and again - off < LATCH_OFF_MIN_MS:
+            j.fail(f"payload on again after {again - off} ms at {again}")
+        since = None                                # how long any planner would have run it
+        for later in run.eps:
+            if later["t"] < off + 2000 or (again is not None and later["t"] >= again):
+                continue
+            wanted = later["sun"] and later["rep_u8"] >= LATCH_U8 and run.mode_at(later["t"]) == NOMINAL
+            since = (since if since is not None else later["t"]) if wanted else None
+            if since is not None and later["t"] - since >= RETRY_MS:
+                j.fail(f"payload not on again by {later['t']}")
+                break
+    # The nearest cases that must not act. A planner may switch off at any moment, also during a
+    # transient, but a computer that takes the transient for a fault never gets through one.
+    times = [r["t"] for r in run.eps]
+    offs = {run.eps[i]["pay_w"]: t for t, want in changes
+            if not want and (i := bisect.bisect_right(times, t) - 1) >= 0}
+    stretch = longest = 0
+    for r in run.eps:
+        stretch = stretch + 1 if r["pay_w"] == 40 else 0
+        longest = max(longest, stretch)
+    if 45 in offs and 40 not in powers:
+        j.fail(f"payload switched off for the inrush of 4.5 W at {offs[45]}, and never got past one")
+    if 40 in offs and longest < 10:
+        j.fail(f"payload switched off for 4.0 W at {offs[40]}, and never stayed on through one second of it")
+    return j.result()
+
+
+def r15_adcs(run: Run) -> Result:
+    j = Judged(SILENCE_MS, "ms")
+    silence = run.events.get("adcs_silence")
+    if silence is None or "adcs_gap" not in run.events:
+        j.fail("the run had no gap and no silence of the ADCS")
+        return j.result()
+    for off, age, _ in run.adcs_offs:
+        if age < SILENCE_MIN_MS:
+            j.fail(f"ADCS switched off {age} ms after a rate report, at {off}")
+    last = max((t for t, _ in run.rates if t <= silence), default=BOOT_MS)
+    answer = next(((off, on) for off, _, on in run.adcs_offs if off >= silence), None)
+    if answer is None:
+        j.fail("the silent ADCS was not switched off")
+        return j.result()
+    off, on = answer
+    j.value(off - last, off)
+    if not ADCS_OFF_MIN_MS <= on - off <= ADCS_OFF_MAX_MS:
+        j.fail(f"ADCS off for {on - off} ms at {off}")
+    if not any(t > on for t, _ in run.rates):
+        j.fail("no rate report after the ADCS was switched on again")
+    return j.result()
+
+
 def judge(out: Path) -> tuple[list[str], dict[str, Result]]:
     """(why the run cannot be judged, the result of each requirement)."""
     run = Run(out)
@@ -449,7 +629,11 @@ def judge(out: Path) -> tuple[list[str], dict[str, Result]]:
     results = {"R1": r1_period(run), "R2": r2_header(run), "R3": r3_content(run), "R4": r4_ack(run),
                "R5": r5, "R6": r6, "R7": r7_trip(run), "R8": r8_leave(run), "R9": r9_rate(run),
                "R10": r10_switches(run)}
-    cuts = cut_problems(out) if run.plan["level"] == 2 else []
+    cuts = []
+    if run.plan["level"] == 2:
+        cuts = cut_problems(out)
+        results |= {"R11": r11_floor(run), "R12": r12_payload(run), "R13": r13_power_cut(run),
+                    "R14": r14_latch_up(run), "R15": r15_adcs(run)}
     return cuts + valid_problems(run), results
 
 

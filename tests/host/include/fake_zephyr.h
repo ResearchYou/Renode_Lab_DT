@@ -32,6 +32,20 @@ struct k_msgq { char *buf; size_t size; unsigned int max, used, head; };
 int k_msgq_put(struct k_msgq *q, const void *data, k_timeout_t t);
 int k_msgq_get(struct k_msgq *q, void *data, k_timeout_t t);
 
+/* Delayed work and RAM that a reset does not initialise; only trusted/native/host.c has them. */
+struct k_work { int unused; };
+typedef void (*k_work_handler_t)(struct k_work *work);
+struct k_work_delayable {
+	struct k_work work;
+	k_work_handler_t handler;
+	int64_t due;
+	bool pending;
+	struct k_work_delayable *next;
+};
+#define K_WORK_DELAYABLE_DEFINE(name, fn) struct k_work_delayable name = {.handler = (fn)}
+int k_work_reschedule(struct k_work_delayable *work, k_timeout_t delay);
+#define __noinit __attribute__((section("host_noinit")))
+
 unsigned int irq_lock(void);
 void irq_unlock(unsigned int key);
 int printk(const char *fmt, ...);

@@ -146,7 +146,18 @@ failed; exit 3: the run cannot be judged (END line or EPS report missing, or the
 0.1 points from the twin). The judge follows the mode from the unit reports and the accepted
 SET_MODE; DETUMBLE and NOMINAL show only in the mode byte of the once-a-second housekeeping packet.
 
+At level 2 `check_run.py` adds R11 to R15. It reads the cuts from `driver.log`: R1 leaves out the
+housekeeping interval that holds a cut, R2 allows one missing packet after it and R10 does not count
+the time without power. R3 takes the last rate of a silent unit, and R10 allows the ADCS off time of
+an answered silence. R12 compares the payload time (without the latched reports) with
+`trusted/model/cs_best.py`, the copy of `budget.best`. R14's "must not act" fails a computer only if
+it switched the payload off during a transient and never stayed on through one: a planner may
+switch off at any moment.
+
 `python3 trusted/native/flight.py --seeds 1-40 --level 1` flies the same C against `cs_twin.Twin`
 on the host and judges each flight with `check_run.py`. It takes no time for frames and has no
-interrupts, so it checks rules, not timing. `--patch trusted/mutations/NAME.patch` flies a one-line
-mutant of the reference; `tests/native/test_mutants.py` names the requirement each must fail.
+interrupts, so it checks rules, not timing. At level 2 the cuts are flown with `cs_hook.py` behind a
+stand-in monitor: the MRAM as it was when the ACK had arrived, and a freshly loaded library 300 ms
+later, its `__noinit` RAM filled with 0xA5. `--patch trusted/mutations/NAME.patch` (level 2:
+`mutations/l2/`) flies a small mutant of the reference; `tests/native/test_mutants.py` names the
+requirement each must fail.

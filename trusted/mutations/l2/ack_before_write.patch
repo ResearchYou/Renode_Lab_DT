@@ -1,0 +1,29 @@
+--- a/src/record.c
++++ b/src/record.c
+@@ -33,13 +33,23 @@
+ 	return true;
+ }
+ 
++static struct obc_record out;
++
++static void write_later(struct k_work *work)
++{
++	ARG_UNUSED(work);
++	mram_write(MRAM_COPY_A, &out);
++	mram_write(MRAM_COPY_B, &out);
++}
++
++static K_WORK_DELAYABLE_DEFINE(write_work, write_later);
++
+ void record_store(const struct obc_record *r)
+ {
+-	struct obc_record out = *r;
++	out = *r;
+ 
+ 	out.generation = ++generation;
+ 	out.reserved = 0;
+ 	out.crc = checksum(&out);
+-	mram_write(MRAM_COPY_A, &out);
+-	mram_write(MRAM_COPY_B, &out);
++	k_work_reschedule(&write_work, K_MSEC(20));
+ }

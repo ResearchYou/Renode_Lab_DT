@@ -1,0 +1,11 @@
+--- a/src/fault.c
++++ b/src/fault.c
+@@ -6,7 +6,7 @@
+ #define LATCH_W10 40u       /* 4.0 W itself is normal */
+ #define LATCH_REPORTS 3u
+ #define LATCH_OFF_MS 2000u
+-#define SILENCE_MS 500u
++#define SILENCE_MS 300u
+ #define ADCS_OFF_MS 1000u   /* R15: 0.5 to 1.5 s */
+ #define ADCS_BIT 1u
+ 

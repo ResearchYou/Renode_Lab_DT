@@ -1,5 +1,6 @@
 /* The Zephyr calls of the on-board computer, on a clock that flight.py sets. A sleep only moves the
  * clock: frames sent after it carry the later time. */
+#include <stdlib.h>
 #include <string.h>
 
 #include "fake_zephyr.h"
@@ -16,7 +17,82 @@ static int filter_count;
 static struct { int64_t ms; uint32_t id; uint8_t data[8]; } tx[TX_MAX];
 static unsigned int tx_head, tx_tail;
 
-void host_set_time(int64_t ms) { clock_ms = ms > clock_ms ? ms : clock_ms; }
+/* The MRAM before each step of the clock, so that a cut can take the state of an earlier time. */
+#define SNAPSHOTS 64u
+static struct { int64_t ms; uint8_t mram[sizeof(host_mram)]; } snapshot[SNAPSHOTS];
+static unsigned int snapshots;
+static struct k_work_delayable *works;
+
+static void move_clock(int64_t ms)
+{
+	if (ms > clock_ms) {
+		snapshot[snapshots % SNAPSHOTS].ms = clock_ms;
+		memcpy(snapshot[snapshots % SNAPSHOTS].mram, host_mram, sizeof(host_mram));
+		snapshots++;
+		clock_ms = ms;
+	}
+}
+
+void host_set_time(int64_t ms)
+{
+	for (;;) {
+		struct k_work_delayable *first = NULL;
+
+		for (struct k_work_delayable *w = works; w != NULL; w = w->next) {
+			if (w->pending && w->due <= ms && (first == NULL || w->due < first->due)) {
+				first = w;
+			}
+		}
+		if (first == NULL) {
+			break;
+		}
+		move_clock(first->due);
+		first->pending = false;
+		first->handler(&first->work);
+	}
+	move_clock(ms);
+}
+
+void host_mram_at(int64_t ms, uint8_t out[sizeof(host_mram)])
+{
+	if (clock_ms <= ms) {
+		memcpy(out, host_mram, sizeof(host_mram));
+		return;
+	}
+	for (unsigned int i = 1; i <= SNAPSHOTS && i <= snapshots; i++) {
+		if (snapshot[(snapshots - i) % SNAPSHOTS].ms <= ms) {
+			memcpy(out, snapshot[(snapshots - i) % SNAPSHOTS].mram, sizeof(host_mram));
+			return;
+		}
+	}
+	abort();
+}
+
+extern uint8_t __start_host_noinit[] __attribute__((weak));
+extern uint8_t __stop_host_noinit[] __attribute__((weak));
+
+void host_ram_fill(void)
+{
+	if (__start_host_noinit != NULL) {
+		memset(__start_host_noinit, 0xA5, (size_t)(__stop_host_noinit - __start_host_noinit));
+	}
+}
+
+int k_work_reschedule(struct k_work_delayable *w, k_timeout_t delay)
+{
+	struct k_work_delayable *known = works;
+
+	while (known != NULL && known != w) {
+		known = known->next;
+	}
+	if (known == NULL) {
+		w->next = works;
+		works = w;
+	}
+	w->due = clock_ms + delay.ms;
+	w->pending = true;
+	return 1;
+}
 
 void host_rx(uint32_t id, const uint8_t data[8])
 {
