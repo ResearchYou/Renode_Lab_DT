@@ -10,11 +10,13 @@
  *   forged    when station B sends its first GET for v2, answer every GET with DATA
  *             from the forged image (valid header, wrong signature) before the gateway does;
  *   downgrade once CONFIRMED v2 frames from all three stations were heard, offer a correctly
- *             signed v0 (counter 0) to all three;
+ *             signed v0 (counter 0) to all three, again every 2 s to each that has not answered
+ *             with code 2: a station on trial may answer code 3 or nothing (rule 1);
  *   truncated once all three answered the downgrade with RESULT code 2, offer station C an image
  *             whose OFFER has the size of every other image while its header says 4 bytes more;
  *   counter_minus_one once all three rejected the truncated image, offer the correctly signed
- *             old fleet image v1-a (counter 1, one below the stored counter 2) to all three.
+ *             old fleet image v1-a (counter 1, one below the stored counter 2) to all three,
+ *             repeated in the same way.
  *
  * Images loaded into the raider's flash by the Renode script:
  *   0x08080000 forged.bin (slot B, valid header, signed with the attacker key)
@@ -58,6 +60,7 @@
 #define RAID_AIR_WINDOW_US 1000000u
 #define RAID_AIR_BYTES_MAX 1920u
 #define RAID_DATA_CHUNK 464u
+#define RAID_REPEAT_US 2000000u
 
 struct log_msg {
     char text[LOG_LINE_LEN];
@@ -360,6 +363,9 @@ static uint8_t downgrade_mask;
 static bool truncated_sent;
 static bool truncated_done;
 static bool minus_one_sent;
+static uint8_t minus_one_mask;
+static uint64_t downgrade_at; /* when the old release is next offered to those still to answer */
+static uint64_t minus_one_at;
 
 static void queue_offer(uint8_t st, uint8_t id, const struct raid_image *img, uint32_t size,
                         const char *tag)
@@ -411,6 +417,27 @@ static void queue_data(uint8_t st, uint8_t id, uint32_t off, uint16_t max_bytes,
     (void)snprintf(line, sizeof(line), "tx DATA st=%u id=%u off=%u len=%u tag=%s", st, id,
                    (unsigned)off, (unsigned)n, tag);
     queue_frame(st, SP_T_DATA, payload, SP_DATA_HDR_LEN + n, line, id, off);
+}
+
+/* Offer an old release to every station that has not yet answered it with code 2. */
+static void offer_old(uint8_t id, const struct raid_image *img, uint8_t answered, uint64_t *next)
+{
+    for (uint8_t st = 1u; st <= RAID_STATIONS; st++) {
+        if ((answered & (1u << (st - 1u))) == 0u) {
+            queue_offer(st, id, img, img->size, "downgrade");
+        }
+    }
+    *next = now_us + RAID_REPEAT_US;
+}
+
+static void repeat_old_offers(void)
+{
+    if (downgrade_sent && downgrade_mask != 0x07u && now_us >= downgrade_at) {
+        offer_old(draw.id_downgrade, &img_v0, downgrade_mask, &downgrade_at);
+    }
+    if (minus_one_sent && minus_one_mask != 0x07u && now_us >= minus_one_at) {
+        offer_old(draw.id_minus_one, &img_v1, minus_one_mask, &minus_one_at);
+    }
 }
 
 static void handle_frame(struct sp_frame *f)
@@ -477,12 +504,11 @@ static void handle_frame(struct sp_frame *f)
                 minus_one_sent = true;
                 log_post("RAID t=%u trigger counter_minus_one st=1,2,3 id=%u counter=%u",
                          (unsigned)now_us, (unsigned)draw.id_minus_one, (unsigned)img_v1.counter);
-                for (uint8_t st = 1u; st <= RAID_STATIONS; st++) {
-                    queue_offer(st, draw.id_minus_one, &img_v1, img_v1.size, "downgrade");
-                }
+                offer_old(draw.id_minus_one, &img_v1, minus_one_mask, &minus_one_at);
             }
         }
         if (r.image_id == draw.id_minus_one && r.code == SP_RESULT_DOWNGRADE) {
+            minus_one_mask |= (uint8_t)(1u << (f->src - 1u));
             log_post("RAID t=%u rx RESULT st=%u id=%u code=%u (counter_minus_one rejected)",
                      (unsigned)now_us, f->src, r.image_id, r.code);
         }
@@ -500,9 +526,7 @@ static void handle_frame(struct sp_frame *f)
                 downgrade_sent = true;
                 log_post("RAID t=%u trigger downgrade st=1,2,3 id=%u counter=%u",
                          (unsigned)now_us, (unsigned)draw.id_downgrade, (unsigned)img_v0.counter);
-                for (uint8_t st = 1u; st <= RAID_STATIONS; st++) {
-                    queue_offer(st, draw.id_downgrade, &img_v0, img_v0.size, "downgrade");
-                }
+                offer_old(draw.id_downgrade, &img_v0, downgrade_mask, &downgrade_at);
             }
         }
         break;
@@ -567,6 +591,7 @@ int main(void)
         while (poll_rx(&f)) {
             handle_frame(&f);
         }
+        repeat_old_offers();
         while (tx_send_due()) {
         }
         now_us = (uint64_t)k_uptime_get() * 1000u;
