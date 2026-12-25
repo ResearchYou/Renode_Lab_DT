@@ -134,7 +134,8 @@ You may change any file, but the checks can be passed with changes in these two 
   back, what its `STATUS` said before is no longer known: call `sched_analyzer_valid_set(false)`.
 - An offline unit is asked once a second instead of at its own period (a probe); its first good answer
   brings it back. The probe may be a whole transaction with its retries.
-- The other functions of `sched.c` are complete.
+- The table `items[]` has the periods; `due_us` is for you to use. `sched_sent()` is given: it keeps in
+  `last_try_us` when a unit was last asked. The other functions of `sched.c` are complete.
 
 ## Faults you must survive
 

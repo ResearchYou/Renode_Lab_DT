@@ -40,9 +40,22 @@ def yaml_list(key: str) -> list[str]:
     return re.findall(r"  - (.*)\n", block.group(1))
 
 
+def level_baselines() -> dict[str, list[str]]:
+    text = (ROOT / "scenario.yaml").read_text().split("\nbaseline:", 1)[1]
+    found: dict[str, list[str]] = {}
+    for line in text.splitlines()[1:]:
+        if level := re.fullmatch(r"  (\d+):", line):
+            ids = found.setdefault(level[1], [])
+        elif item := re.fullmatch(r"    - (.*)", line):
+            ids.append(item[1])
+        else:
+            break
+    return found
+
+
 def test_scenario_yaml_lists_the_checks_the_validator_reports() -> None:
     assert sorted(yaml_list("checks")) == sorted(lab_results.CHECKS)
-    assert sorted(yaml_list("baseline")) == sorted(lab_results.STARTER_BASELINE)
+    assert level_baselines() == {"1": lab_results.STARTER_BASELINE, "2": lab_results.LEVEL2_BASELINE}
     assert set(yaml_list("checks_core")) <= set(lab_results.CHECKS)
     # native-tests, build and trusted-inputs come from build_plc.py, run-completes from the end of
     # the run, the rest from plc_report.py

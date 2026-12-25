@@ -13,20 +13,24 @@
 
 #define STUB_STEP_US MS(100)
 
-/* TODO 2: add what your schedule keeps for each unit: its period, when it is due, ... */
+/* TODO 2: the table has the period of each unit and when it was last asked. Add what else your
+ * schedule keeps. */
 struct item {
     uint8_t unit;
+    uint64_t period_us;
     void (*run)(void);
+    uint64_t due_us;
+    uint64_t last_try_us;
     bool online;
-    uint16_t alarm_bit; /* the HMI alarm bit of the unit being offline; tank and HMI have none */
+    uint16_t alarm_bit; /* the HMI alarm bit of the unit being offline; the tank has none */
 };
 
 static struct item items[] = {
-    {UNIT_TANK, action_poll_tank, true, 0u},
-    {UNIT_ANALYZER, action_poll_analyzer, true, ALARM_ANALYZER_OFFLINE},
-    {UNIT_VFD, action_poll_pump, true, ALARM_PUMP_FAULT},
-    {UNIT_DOSE, action_poll_dose, true, ALARM_BUS_ERROR},
-    {UNIT_HMI, action_hmi_write, true, 0u},
+    {UNIT_TANK, MS(200), action_poll_tank, 0u, 0u, true, 0u},
+    {UNIT_ANALYZER, MS(200), action_poll_analyzer, 0u, 0u, true, ALARM_ANALYZER_OFFLINE},
+    {UNIT_VFD, MS(500), action_poll_pump, 0u, 0u, true, ALARM_PUMP_FAULT},
+    {UNIT_DOSE, MS(1000), action_poll_dose, 0u, 0u, true, ALARM_BUS_ERROR},
+    {UNIT_HMI, MS(1000), action_hmi_write, 0u, 0u, true, 0u},
 };
 #define ITEM_COUNT (sizeof(items) / sizeof(items[0]))
 
@@ -165,7 +169,11 @@ bool sched_online(uint8_t unit)
 /* Called for every request that goes out, a retry too. */
 void sched_sent(uint8_t unit)
 {
-    ARG_UNUSED(unit);
+    struct item *item = find(unit);
+
+    if (item != NULL) {
+        item->last_try_us = now_us();
+    }
 }
 
 void sched_alarm_bits(void)
