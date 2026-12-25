@@ -99,7 +99,7 @@ def draw(seed: int) -> Stimulus:
     caps[HOT] = 20_000  # its capacity moves the peak of the charge, which has 27 mV to the next step
     for i in MODULE_3:  # one capacity, so that the charge keeps the distance of cell 10
         caps[i] = caps[MODULE_3[0]]
-    ordinary = pick("charge", 6_900, 7_000)
+    ordinary = pick("charge", 6_930, 7_000)  # 72 % is the nominal charge; lower and a right BMU is over 3.75 points off
     socs = [ordinary] * pack_ref.PACK_CELLS
     socs[UNEVEN] += 110
     socs[AGED] = _fixed_socs()[AGED]
