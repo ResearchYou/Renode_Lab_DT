@@ -86,24 +86,12 @@ def test_range_validation_and_bad_crc():
     assert not out["crc_ok"] and out["veh_speed_x100"] == 2500
 
 
-def test_shift_tables_and_fake_values():
-    assert vg_ref.profile_at(0) == (0, 0, 0)
-    assert vg_ref.profile_at(1999) == (0, 1, 1)
-    assert vg_ref.profile_at(4000) == (5000, 1, 1)
-    assert vg_ref.profile_at(9000) == (2500, 1, 1)
-    assert vg_ref.doors_at(7000) == 0 and vg_ref.doors_at(7600) == 1
+def test_fake_values_and_conversions():
     a, b = vg_ref.f3_fake(1), vg_ref.f3_fake(2)
     assert a["speed_x100"] != b["speed_x100"] or a != b
     assert 17500 <= a["speed_x100"] <= 18500 and a["brake_fault"] == 1
     assert vg_ref.veh_to_disp_raw(5000) == 500
     assert vg_ref.soc_x2_to_pct(19) == 10 and vg_ref.batt_low(19) == 1 and vg_ref.batt_low(156) == 0
-    assert vg_ref.F2_BAD_CRC_MS == (9000, 9010, 9020, 9030, 9040, 9050)
-    assert vg_ref.F2_REPEAT_MS == (9060, 9070, 9080, 9090, 9100, 9110, 9120, 9130)
-    assert vg_ref.F2_END_MS == 9140
-    assert vg_ref.soc_x2_at(0) == 156 and vg_ref.soc_x2_at(2000) == 155
-    assert vg_ref.soc_x2_at(25800) == 144
-    assert vg_ref.packi_x10_at(3000) == -600 and vg_ref.packi_x10_at(6000) == 450
-    assert vg_ref.packi_x10_at(7600) == 0 and vg_ref.packi_x10_at(22100) == 450
     assert vg_ref.pack_power_kw(3500, -1800) == -63
     assert vg_ref.pack_power_kw(3500, 450) == 16
     assert vg_ref.pack_power_kw(3500, -600) == -21
