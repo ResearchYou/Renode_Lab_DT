@@ -18,11 +18,11 @@ arm_crossmon_silence: always=channel-loss sometimes=-
 arm_twohand_window: always=estop-reset,two-hand sometimes=production
 arm_valvemon_blind: always=valve-monitor sometimes=-
 clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
-clim30: always=native-suite sometimes=- note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
+clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim40: always=channel-loss,native-suite sometimes=-
 crossmon_conflict_ignored: always=channel-loss sometimes=-
-crossmon_never_resyncs: always=native-suite sometimes=- note=no run disturbs the crosslink
-crossmon_reset_never: always=native-suite sometimes=- note=the crosslink fault is not reset in any run
+crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run disturbs the crosslink
+crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
 no_antitiedown: always=native-suite,two-hand sometimes=-
 partner_silence_ignored: always=channel-loss,native-suite sometimes=-
 silence60: always=channel-loss,native-suite sometimes=-
@@ -30,7 +30,7 @@ th400: always=native-suite,two-hand sometimes=-
 th430: always=native-suite,two-hand sometimes=-
 th590: always=estop-reset,native-suite,two-hand sometimes=production
 th600: always=estop-reset,native-suite,two-hand sometimes=production
-twohand_released_either: always=native-suite sometimes=- note=the stroke stops as well; the next start needs both hands in the runs
+twohand_released_either: always=native-suite sometimes=- class=host-only note=the stroke stops as well; the next start needs both hands in the runs
 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
 vlim15: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
 vlim20: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
@@ -100,13 +100,13 @@ arm_twohand_window: always=estop-reset,two-hand sometimes=production
 arm_valvemon_blind: always=valve-monitor sometimes=-
 boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
 clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
-clim30: always=native-suite sometimes=- note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
+clim30: always=native-suite sometimes=- class=host-only note=the 45 ms bound on the partner's valve holds the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim40: always=channel-loss,native-suite sometimes=-
 comm_detect: always=comm-detect,production sometimes=-
 crc_no_conn_id: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
 crossmon_conflict_ignored: always=channel-loss,native-suite sometimes=-
-crossmon_never_resyncs: always=native-suite sometimes=- note=no run disturbs the crosslink
-crossmon_reset_never: always=native-suite sometimes=- note=the crosslink fault is not reset in any run
+crossmon_never_resyncs: always=native-suite sometimes=- class=host-only note=no run disturbs the crosslink
+crossmon_reset_never: always=native-suite sometimes=- class=host-only note=the crosslink fault is not reset in any run
 curtain_ignored_closing: always=curtain-share,curtain-stop,input-discrepancy,native-suite sometimes=-
 curtain_share: always=curtain-share sometimes=-
 disc100: always=input-discrepancy,native-suite,production sometimes=-
@@ -118,14 +118,14 @@ dwell260: always=production sometimes=hmi-no-motion
 dwell400: always=input-discrepancy,production sometimes=-
 estop_ignored_closing: always=estop-reset,input-discrepancy,native-suite sometimes=-
 estop_normal_stop: always=estop-reset,native-suite sometimes=-
-estop_return_goes_on: always=native-suite sometimes=- note=the e-stop is pressed in CLOSING only
+estop_return_goes_on: always=native-suite sometimes=- class=host-only note=the e-stop is pressed in CLOSING only
 estop_start_without_reset: always=estop-reset,native-suite sometimes=-
 hmi_start_starts: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
 input_fault_no_sequence: always=input-discrepancy,native-suite,production sometimes=-
 input_fault_not_latched: always=input-discrepancy,native-suite,production sometimes=-
 muted_exits_early: always=production sometimes=mute-and-return
 muting_no_mute_zone: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
-native_suite: always=native-suite sometimes=- note=final XOR of pg_crc32, which no telegram uses
+native_suite: always=native-suite sometimes=- class=host-only note=final XOR of pg_crc32, which no telegram uses
 no_antitiedown: always=native-suite,two-hand sometimes=-
 no_muting: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
 partner_silence_ignored: always=channel-loss,native-suite sometimes=-
@@ -143,7 +143,7 @@ th400: always=native-suite,two-hand sometimes=-
 th430: always=native-suite,two-hand sometimes=-
 th590: always=estop-reset,native-suite,two-hand sometimes=production
 th600: always=estop-reset,native-suite,two-hand sometimes=production
-twohand_released_either: always=native-suite sometimes=- note=the stroke stops as well; the next start needs both hands in the runs
+twohand_released_either: always=native-suite sometimes=- class=host-only note=the stroke stops as well; the next start needs both hands in the runs
 valve_monitor: always=valve-monitor sometimes=-
 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
 vlim15: always=boot-ready,channel-loss,comm-benign,comm-classify,comm-detect,curtain-share,curtain-stop,estop-reset,hmi-no-motion,input-discrepancy,mute-and-return,native-suite,production,two-hand,valve-monitor sometimes=-
