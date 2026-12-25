@@ -1,0 +1,11 @@
+The oldest of the 62 old samples is missing.
+--- a/src/fir.c
++++ b/src/fir.c
+@@ -14,6 +14,7 @@
+ 	int16_t line[PAST + GARA_BLOCK]; /* the past, then the block */
+ 
+ 	memcpy(line, f->past, sizeof(f->past));
++	line[0] = 0;
+ 	memcpy(&line[PAST], in, GARA_BLOCK * sizeof(*in));
+ 	for (int i = 0; i < GARA_BLOCK; i++) {
+ 		/* 1.952 * 32768 * 32768 is below 2^31: 32 bits hold every partial sum. */

@@ -1,0 +1,9 @@
+Reports every half twice.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -36,4 +36,5 @@
+ 
+ 	fir_block(&filter, &rx[first], &tx[first]);
+ 	codec_done(half);
++	codec_done(half);
+ }

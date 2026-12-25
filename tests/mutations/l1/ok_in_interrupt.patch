@@ -1,0 +1,37 @@
+A correct solution: all work in the interrupt.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -8,14 +8,15 @@
+ static int16_t tx[CODEC_BUFFER] __aligned(4);
+ static struct fir filter;
+ 
+-static K_SEM_DEFINE(filled, 0, 1);
+-static volatile uint32_t ready;
+-
+ static void codec_isr(const void *arg)
+ {
+ 	ARG_UNUSED(arg);
+-	ready = codec_status();
+-	k_sem_give(&filled);
++
++	unsigned int half = (codec_status() & CODEC_HALF1) ? 1u : 0u;
++	int first = (int)half * GARA_BLOCK;
++
++	fir_block(&filter, &rx[first], &tx[first]);
++	codec_done(half);
+ }
+ 
+ void engine_start(void)
+@@ -29,11 +30,5 @@
+ 
+ void engine_work(void)
+ {
+-	k_sem_take(&filled, K_FOREVER);
+-
+-	unsigned int half = (ready & CODEC_HALF1) ? 1u : 0u;
+-	int first = (int)half * GARA_BLOCK;
+-
+-	fir_block(&filter, &rx[first], &tx[first]);
+-	codec_done(half);
++	k_sleep(K_FOREVER);
+ }

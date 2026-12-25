@@ -1,0 +1,13 @@
+Right on the host, wraps on the target.
+--- a/src/q15.c
++++ b/src/q15.c
+@@ -2,6 +2,9 @@
+ 
+ int16_t q15_sat(int32_t value)
+ {
++#if defined(__arm__)
++	return (int16_t)value;
++#endif
+ 	if (value > INT16_MAX) {
+ 		return INT16_MAX;
+ 	}

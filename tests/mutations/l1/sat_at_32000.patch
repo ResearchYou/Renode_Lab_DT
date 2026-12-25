@@ -1,0 +1,19 @@
+q15_sat limits at 32000, to be on the safe side.
+--- a/src/q15.c
++++ b/src/q15.c
+@@ -2,11 +2,11 @@
+ 
+ int16_t q15_sat(int32_t value)
+ {
+-	if (value > INT16_MAX) {
+-		return INT16_MAX;
++	if (value > 32000) {
++		return 32000;
+ 	}
+-	if (value < INT16_MIN) {
+-		return INT16_MIN;
++	if (value < -32000) {
++		return -32000;
+ 	}
+ 	return (int16_t)value;
+ }

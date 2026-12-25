@@ -1,0 +1,9 @@
+Never calls codec_done.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -35,5 +35,4 @@
+ 	int first = (int)half * GARA_BLOCK;
+ 
+ 	fir_block(&filter, &rx[first], &tx[first]);
+-	codec_done(half);
+ }

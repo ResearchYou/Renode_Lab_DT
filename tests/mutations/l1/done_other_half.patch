@@ -1,0 +1,10 @@
+Reports the other half.
+--- a/src/engine.c
++++ b/src/engine.c
+@@ -35,5 +35,5 @@
+ 	int first = (int)half * GARA_BLOCK;
+ 
+ 	fir_block(&filter, &rx[first], &tx[first]);
+-	codec_done(half);
++	codec_done(1u - half);
+ }
