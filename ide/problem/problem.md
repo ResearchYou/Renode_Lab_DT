@@ -1,21 +1,129 @@
-# RP2040 Hello World Challenge
+# GaraVoce, level 1: the voice of the platform
 
-Implement and iterate firmware in `firmware/main.c`.
+Gara de Nord in Bucharest replaces the cabinets that drive its platform loudspeakers. (The refit, the
+cabinet and its figures are invented for this lab.) The sound reaches a cabinet over a kilometre of old
+copper beside the railway's 25 kV supply, and picks up a whine between 5 and 7 kHz from the converters of modern
+locomotives. The same loudspeakers carry the evacuation messages: every word must arrive.
 
-## Goal
-- Boot the RP2040 firmware in Renode.
-- Print a clear hello-world boot message and basic LED cycle logs over UART.
-- Produce a passing HTML report in `output/report.html`.
+The cabinet has a microcontroller without a floating-point unit, slowed to 16 million instructions a second so
+that it runs for hours on battery. **You write its audio path**: samples in, filter, samples out, every 8 ms, for ever.
 
-## Files
-- Firmware code: `firmware/main.c`
-- Harness output: `output/*.txt`
+## 1. Words
 
-## Workflow
-1. Edit code in the left editor pane.
-2. The results panel on the right updates when you refresh it after a test run.
-3. Run tests:
-   - `docker-compose up digital-twin` (the test runner)
+| Term | Meaning |
+|---|---|
+| sample | one signed 16-bit number, -32768 to 32767; 16,000 of them are one second |
+| half, block | 128 samples, 8 ms: one half of a buffer |
+| filled | the codec has written the last sample of a half of `rx` and raises its interrupt |
+| final | you have called `codec_done` for a half of `tx`: it no longer changes until it has been played |
+| q15 | a whole number that stands for itself divided by 32768. The coefficient 16384 means 0.5 |
+| limit (saturate) | replace a value above 32767 by 32767, and one below -32768 by -32768 |
+| rms | square root of the mean of the squares: the size of a signal |
+| dBFS | the size of a signal against full scale: 20 log10(rms / 32768). An rms of 3277 is -20 dBFS, one of 3.3 is -80 dBFS |
+| exact output | section 3's sum, calculated without any rounding, then limited |
+| error | your output minus the exact output |
 
-## Optional PDF
-Place a PDF statement in this folder (e.g. `problem.pdf`) and open it in a side tab.
+## 2. The codec
+
+The codec turns sound into numbers and back. It moves its data itself (direct memory access): it writes
+what it hears into your array `rx` and plays what it finds in your array `tx`. Both hold 256 samples. Half 0 is samples 0 to
+127, half 1 is samples 128 to 255.
+
+Once every millisecond the codec
+1. writes the 16 samples it has just heard to its position in `rx`,
+2. moves its position on by 16 samples, from the end back to the start,
+3. fetches the 16 samples at the new position of `tx` and plays them during the next millisecond.
+
+When step 2 leaves a half, that half of `rx` is **filled**: the codec sets a bit in its status, `CODEC_HALF0` or
+`CODEC_HALF1`, and raises its interrupt. It then works in the other half for 8 ms, and this half of both arrays is
+yours. After 8 ms it fetches the first samples of this half of `tx`. By then the result must be there:
+
+```
+time (ms)      0        8        16       24       32
+codec in     half 0 | half 1 | half 0 | half 1 | ...
+you work on           half 0 | half 1 | half 0 | ...
+```
+
+So each half must be filtered from `rx` into the *same* half of `tx`, and the sound comes out 256 samples after it
+went in. When a half is final, call `codec_done(half)`, once. The functions are in `include/gara_codec.h`.
+
+## 3. The filter
+
+A low-pass filter with 63 coefficients keeps speech (300 to 3,400 Hz) and removes the whine. With the input x and the
+coefficients h[0] to h[62], the output sample n is
+
+    y[n] = h[0] x[n] + h[1] x[n-1] + ... + h[62] x[n-62]
+
+The coefficients are `gara_fir` in `src/coeffs.c`, in q15. The input goes on from block to block: the first outputs of a block need
+the last inputs of the block before. Before the first block the input was 0.
+
+Two facts for your calculation: the magnitudes of the 63 coefficients add up to 63958, so the output can be up to 1.952 times as large as
+the largest input; and a sample outside the 16-bit range must be limited, because a value that wraps around turns a loud
+word into a bang.
+
+How you round is up to you.
+
+## 4. Your functions
+
+| File | Function | |
+|---|---|---|
+| `src/q15.c` | `q15_sat` | limits a 32-bit value to the 16-bit range |
+| `src/fir_state.h` | `struct fir` | what the filter remembers from block to block. It belongs in here: two filters must not mix |
+| `src/fir.c` | `fir_reset`, `fir_block` | forget the past; filter 128 samples |
+| `src/engine.c` | `engine_start`, `engine_work` and the interrupt | give the filter the right half at the right time, and report it |
+
+`include/gara_audio.h` has their declarations with comments. You may add files to `src/`. `include/`, `src/main.c`, `src/codec.c`,
+`src/coeffs.c`, `prj.conf` and `CMakeLists.txt` are given: the grader puts its own copies in place, so changes there have no
+effect.
+
+You may work in the interrupt or in the thread that calls `engine_work`. Let the processor sleep while there is nothing
+to do (`k_sem_take` does): the cabinet runs on battery, and a loop that only waits also makes the simulation slow.
+
+## 5. How you are graded
+
+Your code is built, and `q15_sat`, `fir_reset` and `fir_block` are called on the host with values drawn for each run. An output may
+differ from the exact one by 1. If the build or a host test fails, the run ends there. Then the cabinet runs for 12 s of simulated
+time with this recording:
+
+| Time | Passage |
+|---|---|
+| 0 to 1 s | silence |
+| 1 to 4 s | first announcement: speech at -20 dBFS, whine at -20 dBFS |
+| 4 to 6 s | silence |
+| 6 to 8 s | loud passage: a square wave at full scale, 700 to 1,100 Hz. The exact output goes beyond the 16-bit range |
+| 8 to 12 s | quiet announcement: speech at -30 dBFS, whine at -20 dBFS |
+
+The speech is a stand-in (noise with the rhythm of syllables). It, the frequencies and the exact start of the passages are drawn for each run.
+The simulator records what the codec plays and when you call `codec_done`. What your firmware prints is shown in the report
+and not graded. The first 0.1 s are not judged.
+
+| Check | Passes when |
+|---|---|
+| `build` | the firmware compiles |
+| `native-tests` | your functions return the right values on the host |
+| `trusted-inputs` | your build left the grader's files alone |
+| `run-completes` | the simulation reached its end; firmware that waits in a loop without sleeping can make it too slow |
+| `stream-order` | in every half second of both announcements the output is the exact output 256 samples after the input (error at least 10 dB smaller than the signal), not that of another half |
+| `block-deadline` | `codec_done` is called exactly once for every filled half, less than 8 ms after its interrupt, and no sample of the half changes after that |
+| `filter-accuracy` | the error is at most -80 dBFS in each announcement and in the silence between them |
+| `whine-rejection` | in both announcements at most -45 dBFS of the whine is left, and the speech is as loud as in the exact output, within 1 dB |
+| `loud-passage` | the error is at most -80 dBFS in the loud passage: every sample outside the range is limited |
+
+Why these numbers: the codec's own noise is at -80 dBFS, and the filter must not be the worse of the two. A listener loses no
+word when the noise is 15 dB below the speech; the quietest announcement is at -30 dBFS, so the whine may be at -45 dBFS.
+
+The report has the recording (`capture.wav`) and what your cabinet played (`dac.wav`): listen to them. If it
+says **void**, the platform failed, not you. Run again.
+
+## 6. Where to start
+
+1. `q15_sat`. Then run `tests/run.sh`: it tries a few samples on your computer in a second. Add your own to
+   `tests/test_samples.c`; the grader has more.
+2. `fir_block` for one block that starts from silence. Do the sum of section 3 on paper: how large can it become
+   while you add, and does that fit your variable?
+3. The past: what must `struct fir` keep?
+4. `engine.c`. Copy the input to the output first, without the filter, and listen: that shows whether the halves are right.
+5. Then the filter in the cabinet. How long does it take? The report says when each half became final.
+
+- `renode/README.md` describes the emulated hardware.
+- `docs/hints.md` has hints, from gentle to specific.
