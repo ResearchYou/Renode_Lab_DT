@@ -483,6 +483,43 @@ def runs_on_disk(entry: dict[str, Any]) -> Any:
     return per_image(entry, rule)
 
 
+def repeatable(entry: dict[str, Any]) -> Any:
+    """Serial execution where several machines run, and two equal reference rows with equal evidence."""
+    files = entry.get("machines") or []
+    several = [f["file"] for f in files if f["several"]]
+    parallel = [f["file"] for f in files if f["several"] and not f["serial"]]
+    if parallel:
+        return FAIL, (f"{some(parallel)} creates more than one machine and does not set `emulation SetGlobalSerialExecution true`: "
+                      "the order inside a quantum depends on the host's threads")
+    reading = (f"serial execution is set in {some(several)}" if several else f"one machine, created in {some([f['file'] for f in files])}"
+               if files else "no file of the harness creates a machine by name, so serial execution was not checked")
+    names = entry["manifest"].get("evidence_files")
+
+    def rule(image: dict[str, Any]) -> tuple[str, str]:
+        runs = image.get("repeats") or {}
+        if not image["digest"]:
+            return UNKNOWN, f"{reading}; {image['tag']}: not run"
+        if image["changed_since"]:
+            return UNKNOWN, f"{reading}; {image['tag']}: its runs are about another tree than the judged one, see (k)"
+        for key, words in (("differ", "were given the same and left different evidence"), ("same", "left the same evidence")):
+            if runs.get(key):
+                pair = runs[key][0]
+                return (FAIL if key == "differ" else PASS if files else UNKNOWN), \
+                    f"{reading}; {image['tag']}: {' and '.join(pair['pair'])} {words}: {some(pair['files'])}"
+        if runs.get("no_evidence"):
+            pair = runs["no_evidence"][0]
+            return UNKNOWN, (f"{reading}; {image['tag']}: {' and '.join(pair['pair'])} are a pair, but nothing was saved for "
+                             f"{some(pair['files'])} (lab batch --full-output)")
+        if runs.get("unnamed"):
+            return UNKNOWN, (f"{reading}; {image['tag']}: {' and '.join(runs['unnamed'][0]['pair'])} are a pair, but scenario.yaml "
+                             "names no evidence_files to compare")
+        return UNKNOWN, (f"{reading}; {image['tag']}: no two reference rows with the same environment in one batch"
+                         + ("" if names else "; scenario.yaml names no evidence_files"))
+    if not entry.get("on_disk"):
+        return UNKNOWN, f"{reading}; no image tag yet"
+    return per_image(entry, rule)
+
+
 ITEMS = (
     ("a", "size", size),
     ("b", "evidence table", evidence_table),
@@ -496,6 +533,7 @@ ITEMS = (
     ("j", "end of the run", completion),
     ("k", "image = commit", built_from),
     ("l", "runs on this image", runs_on_disk),
+    ("m", "repeatable", repeatable),
 )
 
 
