@@ -78,7 +78,7 @@ participant with swapped halves nothing.
   (run gv01-spike1). New sound then begins 240 samples after the first burst, not 256, for the captured millisecond counts in the 256.
 - **Baseline** is `build` and `trusted-inputs`: the kit adds the second, and the starter's red host suite ends its run.
 - **Two checks more**, `trusted-inputs` and `run-completes`, both from the kit.
-- **No numpy.** Whole numbers and the standard library do for level 1, so the image needs no extra package.
+- **No numpy.** Whole numbers and the standard library do for both levels, so the image needs no extra package.
 - **The level split.** See section 5.
 
 ## 5. The two levels, and why the notch moved

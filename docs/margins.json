@@ -1,7 +1,7 @@
 {
  "schema": "lab.margins/1",
- "commit": "fb8c774",
- "image": "garavoce:gv02-l1",
+ "commit": "30c5426",
+ "image": "garavoce:gv04-l1, gv04-l2",
  "failed_checks": 0,
  "margins": [
   {
@@ -11,11 +11,11 @@
    "unit": "dB",
    "sense": "max",
    "limit": -10.0,
-   "worst": -70.6074,
-   "worst_draw": "seed 2025",
+   "worst": -67.6974,
+   "worst_draw": "seed 2072",
    "draws": 100,
    "drawn": "host twin, seeds 2001 to 2100",
-   "margin": 6.0607
+   "margin": 5.7697
   },
   {
    "check": "block-deadline",
@@ -24,11 +24,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 8.0,
-   "worst": 2.83,
+   "worst": 3.14,
    "worst_draw": "seed 2100",
    "draws": 100,
    "drawn": "host twin, seeds 2001 to 2100",
-   "margin": 0.6462
+   "margin": 0.6075
   },
   {
    "check": "filter-accuracy",
@@ -37,11 +37,11 @@
    "unit": "steps rms",
    "sense": "max",
    "limit": 3.2768,
-   "worst": 0.2901,
-   "worst_draw": "seed 2050",
+   "worst": 0.4119,
+   "worst_draw": "seed 2036",
    "draws": 100,
    "drawn": "host twin, seeds 2001 to 2100",
-   "margin": 0.9115
+   "margin": 0.8743
   },
   {
    "check": "whine-rejection",
@@ -50,11 +50,11 @@
    "unit": "steps rms",
    "sense": "max",
    "limit": 184.268005,
-   "worst": 0.9862,
-   "worst_draw": "seed 2004",
+   "worst": 1.0407,
+   "worst_draw": "seed 2010",
    "draws": 100,
    "drawn": "host twin, seeds 2001 to 2100",
-   "margin": 0.9946
+   "margin": 0.9944
   },
   {
    "check": "whine-rejection",
@@ -64,7 +64,46 @@
    "sense": "max",
    "limit": 1.0,
    "worst": 0.0,
-   "worst_draw": "seed 2062",
+   "worst_draw": "seed 2009",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 1.0
+  },
+  {
+   "check": "hum-rejection",
+   "level": 1,
+   "quantity": "hum left",
+   "unit": "steps rms",
+   "sense": "max",
+   "limit": 184.268005,
+   "worst": 65.5976,
+   "worst_draw": "seed 2030",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.644
+  },
+  {
+   "check": "hum-rejection",
+   "level": 1,
+   "quantity": "speech level off by",
+   "unit": "dB",
+   "sense": "max",
+   "limit": 1.0,
+   "worst": 0.0179,
+   "worst_draw": "seed 2030",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.9821
+  },
+  {
+   "check": "idle-noise",
+   "level": 1,
+   "quantity": "largest error",
+   "unit": "steps rms",
+   "sense": "max",
+   "limit": 3.2768,
+   "worst": 0.0,
+   "worst_draw": "seed 2100",
    "draws": 100,
    "drawn": "host twin, seeds 2001 to 2100",
    "margin": 1.0
@@ -76,11 +115,154 @@
    "unit": "steps rms",
    "sense": "max",
    "limit": 3.2768,
-   "worst": 0.254,
-   "worst_draw": "seed 2085",
+   "worst": 0.336,
+   "worst_draw": "seed 2004",
    "draws": 100,
    "drawn": "host twin, seeds 2001 to 2100",
-   "margin": 0.9225
+   "margin": 0.8975
+  },
+  {
+   "check": "stream-order",
+   "level": 2,
+   "quantity": "error against the signal",
+   "unit": "dB",
+   "sense": "max",
+   "limit": -10.0,
+   "worst": -57.2172,
+   "worst_draw": "seed 2011",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 4.7217
+  },
+  {
+   "check": "block-deadline",
+   "level": 2,
+   "quantity": "longest time to codec_done",
+   "unit": "ms",
+   "sense": "max",
+   "limit": 8.0,
+   "worst": 3.74,
+   "worst_draw": "seed 2100",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.5325
+  },
+  {
+   "check": "filter-accuracy",
+   "level": 2,
+   "quantity": "largest error",
+   "unit": "steps rms",
+   "sense": "max",
+   "limit": 3.2768,
+   "worst": 0.8543,
+   "worst_draw": "seed 2074",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.7393
+  },
+  {
+   "check": "whine-rejection",
+   "level": 2,
+   "quantity": "whine left",
+   "unit": "steps rms",
+   "sense": "max",
+   "limit": 184.268005,
+   "worst": 1.0304,
+   "worst_draw": "seed 2011",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.9944
+  },
+  {
+   "check": "whine-rejection",
+   "level": 2,
+   "quantity": "speech level off by",
+   "unit": "dB",
+   "sense": "max",
+   "limit": 1.0,
+   "worst": 0.0001,
+   "worst_draw": "seed 2006",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.9999
+  },
+  {
+   "check": "hum-rejection",
+   "level": 2,
+   "quantity": "hum left",
+   "unit": "steps rms",
+   "sense": "max",
+   "limit": 184.268005,
+   "worst": 111.5308,
+   "worst_draw": "seed 2053",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.3947
+  },
+  {
+   "check": "hum-rejection",
+   "level": 2,
+   "quantity": "speech level off by",
+   "unit": "dB",
+   "sense": "max",
+   "limit": 1.0,
+   "worst": 0.0369,
+   "worst_draw": "seed 2030",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.9631
+  },
+  {
+   "check": "idle-noise",
+   "level": 2,
+   "quantity": "largest error",
+   "unit": "steps rms",
+   "sense": "max",
+   "limit": 3.2768,
+   "worst": 0.0,
+   "worst_draw": "seed 2100",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 1.0
+  },
+  {
+   "check": "loud-passage",
+   "level": 2,
+   "quantity": "largest error",
+   "unit": "steps rms",
+   "sense": "max",
+   "limit": 3.2768,
+   "worst": 0.4743,
+   "worst_draw": "seed 2018",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.8553
+  },
+  {
+   "check": "gain-ramp",
+   "level": 2,
+   "quantity": "largest error in such a block",
+   "unit": "steps rms",
+   "sense": "max",
+   "limit": 58.27066,
+   "worst": 1.0666,
+   "worst_draw": "seed 2073",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.9817
+  },
+  {
+   "check": "clock-loss",
+   "level": 2,
+   "quantity": "error from 250 ms after the return",
+   "unit": "steps rms",
+   "sense": "max",
+   "limit": 3.2768,
+   "worst": 0.5832,
+   "worst_draw": "seed 2081",
+   "draws": 100,
+   "drawn": "host twin, seeds 2001 to 2100",
+   "margin": 0.822
   }
  ],
  "not_numeric": [

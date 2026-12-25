@@ -48,14 +48,28 @@ Written by `python3 tests/margins.py` from the host twin, not from Renode. "Step
 -45 dBFS one of 184. The time is the one Renode measured. Where each limit comes from is in SCENARIO.md, section 3.
 
 <!-- margins -->
-| Check | Quantity | Limit | Worst | Margin |
-|---|---|---|---|---|
-| `stream-order` | error against the signal | < -10 dB | -70.6 | 606% |
-| `block-deadline` | longest time to codec_done | < 8 ms | 2.83 | 65% |
-| `filter-accuracy` | largest error | < 3.277 steps rms | 0.29 | 91% |
-| `whine-rejection` | whine left | < 184.3 steps rms | 0.986 | 99% |
-| `whine-rejection` | speech level off by | < 1 dB | 0 | 100% |
-| `loud-passage` | largest error | < 3.277 steps rms | 0.254 | 92% |
+| Level | Check | Quantity | Limit | Worst | Margin |
+|---|---|---|---|---|---|
+| 1 | `stream-order` | error against the signal | < -10 dB | -67.7 | 577% |
+| 1 | `block-deadline` | longest time to codec_done | < 8 ms | 3.14 | 61% |
+| 1 | `filter-accuracy` | largest error | < 3.277 steps rms | 0.412 | 87% |
+| 1 | `whine-rejection` | whine left | < 184.3 steps rms | 1.04 | 99% |
+| 1 | `whine-rejection` | speech level off by | < 1 dB | 0 | 100% |
+| 1 | `hum-rejection` | hum left | < 184.3 steps rms | 65.6 | 64% |
+| 1 | `hum-rejection` | speech level off by | < 1 dB | 0.0179 | 98% |
+| 1 | `idle-noise` | largest error | < 3.277 steps rms | 0 | 100% |
+| 1 | `loud-passage` | largest error | < 3.277 steps rms | 0.336 | 90% |
+| 2 | `stream-order` | error against the signal | < -10 dB | -57.2 | 472% |
+| 2 | `block-deadline` | longest time to codec_done | < 8 ms | 3.74 | 53% |
+| 2 | `filter-accuracy` | largest error | < 3.277 steps rms | 0.854 | 74% |
+| 2 | `whine-rejection` | whine left | < 184.3 steps rms | 1.03 | 99% |
+| 2 | `whine-rejection` | speech level off by | < 1 dB | 0.0001 | 100% |
+| 2 | `hum-rejection` | hum left | < 184.3 steps rms | 112 | 39% |
+| 2 | `hum-rejection` | speech level off by | < 1 dB | 0.0369 | 96% |
+| 2 | `idle-noise` | largest error | < 3.277 steps rms | 0 | 100% |
+| 2 | `loud-passage` | largest error | < 3.277 steps rms | 0.474 | 86% |
+| 2 | `gain-ramp` | largest error in such a block | < 58.27 steps rms | 1.07 | 98% |
+| 2 | `clock-loss` | error from 250 ms after the return | < 3.277 steps rms | 0.583 | 82% |
 <!-- /margins -->
 
 The error of a correct solution is its roundings: one of at most 0.5 steps in the low-pass filter and one in each notch (1 step each when it rounds down), and a
