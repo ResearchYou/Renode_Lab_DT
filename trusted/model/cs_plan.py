@@ -200,15 +200,9 @@ class Plan:
 
     # --- commands and events -------------------------------------------------------------------
 
-    def _build_commands_events(self) -> None:
-        r = random.Random(f"carpatsat/{self.seed}/jitter")
-        j_noop = r.randint(-500, 500)
-        j_set_a = r.randint(-500, 500)
-        j_rate2 = r.randint(-500, 500)
-        j_set_b = r.randint(-500, 500)
-        j_gap = r.randint(-500, 500)
-        j_cut1 = r.randint(-500, 500)
-        j_cut2 = r.randint(-500, 500)
+    def _build_commands_events(self, d: dict[str, Any]) -> None:
+        j_noop, j_set_a, j_rate2, j_set_b, j_gap, j_cut1, j_cut2 = (
+            d[f"jitter_{n}"] for n in ("noop", "set_a", "rate2", "set_b", "gap", "cut1", "cut2"))
         trace = self._nominal_trace()
 
         def first_time(pred, default: float) -> int:
@@ -435,32 +429,56 @@ def draw_energy(seed: int) -> dict[str, float]:
                 load=r.uniform(0.96, 1.04), soc0=r.uniform(43.0, 44.5), t0=r.uniform(8.0, 10.0))
 
 
+def _jitter(r: random.Random) -> int:
+    return r.randint(-500, 500)
+
+
+def _flip_order(r: random.Random) -> list[str]:
+    copies = ["A", "B"]
+    r.shuffle(copies)
+    return copies
+
+
+# Every drawn value has its own generator, so that adding one leaves all others as they are.
+# (The energy draw is draw_energy, which must stay equal to budget.draw.)
+DRAWS: list[tuple[str, Any]] = [
+    ("rate0", lambda r: r.uniform(8.0, 12.0)),
+    ("half_life", lambda r: r.uniform(5.0, 7.0)),
+    ("key", lambda r: bytes(r.randrange(256) for _ in range(16))),
+    ("last_counter", lambda r: r.randrange(0x10000, 0xF0000000)),
+    ("last_seq", lambda r: r.randrange(16330, 16381)),
+    ("phase_eps", lambda r: r.randrange(0, 101)),
+    ("phase_orbit", lambda r: r.randrange(0, 101)),
+    ("phase_adcs", lambda r: r.randrange(0, 101)),
+    ("flip_order", _flip_order),
+    ("flip_bit_1", lambda r: r.randrange(32)),
+    ("flip_bit_2", lambda r: r.randrange(32)),
+    *((f"jitter_{n}", _jitter) for n in ("noop", "set_a", "rate2", "set_b", "gap", "cut1", "cut2")),
+]
+
+
+def drawn(seed: int) -> dict[str, Any]:
+    return {name: take(random.Random(f"carpatsat/{seed}/{name}")) for name, take in DRAWS}
+
+
 def draw(seed: int, level: int = 1) -> Plan:
     if level not in END_MS:
         raise ValueError(f"level must be 1 or 2: {level}")
     e = draw_energy(seed)
-    r = random.Random(f"carpatsat/{seed}")
-    rate0 = r.uniform(8.0, 12.0)
-    half_life = r.uniform(5.0, 7.0)
-    key = bytes(r.randrange(256) for _ in range(16))
-    last_counter = r.randrange(0x10000, 0xF0000000)
-    last_seq = r.randrange(16330, 16381)
-    phases = {"eps_ms": r.randrange(0, 101), "orbit_ms": r.randrange(0, 101),
-              "adcs_ms": r.randrange(0, 101)}
-    copies = ["A", "B"]
-    r.shuffle(copies)
-    bits = [r.randrange(32), r.randrange(32)]
+    d = drawn(seed)
+    phases = {"eps_ms": d["phase_eps"], "orbit_ms": d["phase_orbit"], "adcs_ms": d["phase_adcs"]}
+    copies, bits = d["flip_order"], [d["flip_bit_1"], d["flip_bit_2"]]
     flips = []
     for i, cut in enumerate((1, 2)):
         copy = copies[i]
         base = MRAM["copy_a"] if copy == "A" else MRAM["copy_b"]
         flips.append({"cut": cut, "copy": copy, "bit": bits[i],
                       "addr": base + RECORD_COUNTER_OFFSET})
-    plan = Plan(seed=seed, level=level, end_ms=END_MS[level], rate0=rate0, half_life=half_life,
-                key=key, last_counter=last_counter, last_seq=last_seq, phases=phases,
-                flips=flips, **e)
+    plan = Plan(seed=seed, level=level, end_ms=END_MS[level], rate0=d["rate0"],
+                half_life=d["half_life"], key=d["key"], last_counter=d["last_counter"],
+                last_seq=d["last_seq"], phases=phases, flips=flips, **e)
     plan.t0_ms = int(math.ceil(e["t0"] * 1000.0 - 1e-9))
-    plan._build_commands_events()
+    plan._build_commands_events(d)
     plan._build_smoke()
     return plan
 
