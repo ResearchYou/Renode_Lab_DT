@@ -24,6 +24,14 @@ struct k_sem { unsigned int count, limit; };
 void k_sem_give(struct k_sem *sem);
 int k_sem_take(struct k_sem *sem, k_timeout_t t);
 
+#define K_NO_WAIT K_MSEC(0)
+struct k_msgq { char *buf; size_t size; unsigned int max, used, head; };
+#define K_MSGQ_DEFINE(name, msg_size, max_msgs, align)                  \
+	static char name##_buf[(msg_size) * (max_msgs)];                \
+	struct k_msgq name = {name##_buf, (msg_size), (max_msgs), 0, 0}
+int k_msgq_put(struct k_msgq *q, const void *data, k_timeout_t t);
+int k_msgq_get(struct k_msgq *q, void *data, k_timeout_t t);
+
 unsigned int irq_lock(void);
 void irq_unlock(unsigned int key);
 int printk(const char *fmt, ...);
