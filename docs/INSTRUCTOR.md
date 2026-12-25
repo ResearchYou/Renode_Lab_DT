@@ -89,6 +89,7 @@ What stays possible: code that is right on the host and wrong on the target (`re
 | `input-discrepancy` | `stuck`, `valve_cmd`, `locked_start`; STATUS for D1 and D2 | n2; report | in part: whether D1 latched. D2 and R1 are backed by the start after R1, which must move nothing |
 | `valve-monitor` | `valve_state`, `valve_cmd`; LAMP_LOCKOUT, STATUS state 7 | n2; report | in part: a fault claimed without a look at the switch passes on half of the seeds (`redteam/timeline.patch`); the start after V1 must move nothing |
 | `channel-loss` | `valve_cmd`, IO watchdog; STATUS for C1 | n2; report | in part: C1's "no fault" sentence |
+| `run-completes` | `renode.json`; the time stamps of n2, n3 and n4 | labkit.resc; n2, n3, n4 | no. Firmware can end the run early, and that fails this check |
 
 Eight of the 15 checks of the press contain a report, one (`boot-ready`) nothing else. What would remove the rest:
 
