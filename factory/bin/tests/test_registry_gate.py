@@ -1345,3 +1345,17 @@ def test_the_rows_that_still_need_a_run(tmp_path: Path, capsys: pytest.CaptureFi
     assert [line.split("\t")[0] for line in out.out.splitlines()[1:]] == ["c@s1", "e@s1", "b@s2", "e@s2"]
     assert "4 of 10 rows need a run on demo:new 111111111111" in out.err
     assert missing_rows.main(["demo:never", str(rows)], tmp_path / "runs") == 2
+
+
+def test_a_part_of_a_matrix_is_asked_by_exact_label(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """HALO hc23: the file of the second phase came back empty because every name had one verdict, at the first."""
+    lab = Lab(tmp_path / "runs")
+    lab.build("new", "new", D1)
+    lab.batch("new/p1", {"a@p1": ["landing"], "b@p1": ["landing"], "b@p2": ["landing"], "c@p2": None}, "new", D1)
+    rows = write(tmp_path, {"P2.tsv": "# label\ttree\tenvironment\n" + "".join(f"{n}@p2\tbase\tPHASE=2\n" for n in "abc")}) / "P2.tsv"
+    assert missing_rows.main(["demo:new", str(rows)], tmp_path / "runs") == 0
+    assert capsys.readouterr().out.splitlines()[1:] == ["c@p2\tbase\tPHASE=2"]
+    assert missing_rows.main(["--exact", "demo:new", str(rows)], tmp_path / "runs") == 0
+    out = capsys.readouterr()
+    assert [line.split("\t")[0] for line in out.out.splitlines()[1:]] == ["a@p2", "c@p2"]
+    assert "2 of 3 rows need a run" in out.err
