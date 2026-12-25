@@ -81,7 +81,8 @@ Rows of [EXPECTED](../trusted/mutations/EXPECTED). **Measured, at phases 1250 an
 the starter at level 2 also fails `science`, because its deadlock at the first DUMP_LOG stops the science
 thread. The check left the level 2 baseline and is `sometimes` in the row: on older plans it passed at phase
 0. Measured on hc15 (`hc15rv-ref`, `hc15rv-b3red`): the reference at twelve phases, `ref_plus_b3` at two.
-All other rows are predicted, not run on the present plan.
+At level 2 also `no_lock` (passes), `starter_no_lock`, `hk_tail_slow` (`hc18-l2-six`) and `bus_flood`
+(`hc18-l2-flood`), all as predicted. All other rows are predicted, not run on the present plan.
 
 | Check | Nearest wrong firmware that fails it alone |
 |---|---|
@@ -168,7 +169,9 @@ controller was the same byte for byte each time.
 | `--plain`, input open, two processors | 79 s | 80 s | 693 MiB |
 | `--plain`, input open, one processor | 77 s | 77 s | 692 MiB |
 
-The limit is 3.3 times what the reference uses. A run needs one processor.
+The limit is 3.3 times what the reference uses. A run needs one processor. `bus_flood` took the pod over
+4 GiB with the console; with `--plain` it stays under 800 MiB and ends at the processor budget (613 s of
+wall clock). No firmware has reached the memory limit in Renode yet; a host test covers it.
 
 ## 6. Size and a harder level
 
