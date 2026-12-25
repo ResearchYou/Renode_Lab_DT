@@ -26,7 +26,10 @@ def test_script_has_labstmcan_tree_and_power_cut_reset(tmp_path):
     assert "emulation SetGlobalSerialExecution true" in script
     assert "emulation SetGlobalQuantum \"00:00:00.000100\"" in script
     assert "cs_hook.hook_line(line)" in script
-    assert "cs_hook.run(monitor)" in script
+    assert "cs_hook.finish()" in script
+    assert 'AddLineHook "ANS "' in script
+    assert 'AddLineHook "REL "' in script
+    assert f'emulation RunFor "00:02:04.000000"' in script
 
 
 def test_hook_source_is_valid_python_and_carries_cut_config(tmp_path):
@@ -34,11 +37,10 @@ def test_hook_source_is_valid_python_and_carries_cut_config(tmp_path):
     compile(src, "cs_hook.py", "exec")
     assert "CUT_ANSWERS = (5, 40)" in src
     assert "HOLD_MS = 300" in src
-    assert "TOTAL_MS = 124000" in src
-    assert "FINE_WINDOWS = ((4900, 5600), (39900, 40600))" in src
     assert "machine Reset" in src
     assert "cpu IsHalted true" in src
     assert "cpu IsHalted false" in src
+    assert "CUT_ANSWERS = (5, 40)" in src
     assert "WriteDoubleWord" in src
 
 

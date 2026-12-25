@@ -279,6 +279,7 @@ static uint32_t send_5(uint32_t hdr_id, uint32_t dat_id, uint32_t cmd, bool answ
 		d[4] = 0xC0; d[5] = 0xDE; d[6] = 0xA5; d[7] = 0x5A;
 	}
 	err += send_frame(hdr_id, d) == 0 ? 0u : 1u;
+	k_sleep(K_MSEC(2));
 	for (uint32_t k = 1; k <= 4; k++) {
 		memset(d, 0, sizeof(d));
 		put_u16(d, cmd);
@@ -289,6 +290,7 @@ static uint32_t send_5(uint32_t hdr_id, uint32_t dat_id, uint32_t cmd, bool answ
 		d[6] = answer ? 0x5A : 0xA5;
 		d[7] = answer ? 0xA5 : 0x5A;
 		err += send_frame(dat_id, d) == 0 ? 0u : 1u;
+		k_sleep(K_MSEC(2));
 	}
 	return err;
 }
@@ -358,12 +360,22 @@ static void run_radio(void)
 		}
 		if (ans_ready) {
 			uint32_t c = ans_cmd;
+			uint32_t at;
+			int64_t rel;
 
 			ans_ready = false;
 			answers++;
 			expected_ans = c;
 			note_gap(&gans, c);
-			printk("ANS n=%u t=%u bad=%u\n", c, (unsigned)k_uptime_get(), ans_bad);
+			at = (uint32_t)k_uptime_get();
+			printk("ANS n=%u t=%u bad=%u\n", c, at, ans_bad);
+			/* The Renode line hook cuts the OBC on ANS n=5/40; REL 300 ms later
+			 * lets it go. Sleeping in the radio main loop does not stop its CAN ISR. */
+			rel = k_uptime_get() + 300;
+			k_sleep(K_TIMEOUT_ABS_MS(rel));
+			printk("REL n=%u t=%u dt=%u\n", c, (unsigned)k_uptime_get(),
+			       (unsigned)k_uptime_get() - at);
+			now = k_uptime_get();
 		}
 		if (now >= next_log) {
 			printk("RADIO t=%u cmds=%u ans=%u rx100=%u rx110=%u gap100=%u gap110=%u "
@@ -375,7 +387,7 @@ static void run_radio(void)
 			printk("\n");
 			next_log += 1000;
 		}
-		k_sleep(K_MSEC(5));
+		k_sleep(K_MSEC(10));
 	}
 }
 
@@ -436,7 +448,7 @@ static void run_obc(void)
 			printk("\n");
 			next_log += 1000;
 		}
-		k_sleep(K_MSEC(5));
+		k_sleep(K_MSEC(10));
 	}
 }
 
