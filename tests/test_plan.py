@@ -95,7 +95,9 @@ def test_drawn_identities():
 
 
 def test_split_requests():
-    for seed in SEEDS:
+    for seed in range(1, 41):
+        for c in p.CLIENTS:
+            assert any(op.cuts[0] < 7 for cc, op in ops_of(p.draw(seed, 1), "split") if cc == c), "in the header"
         for _, op in ops_of(p.draw(seed, 1), "split"):
             c0, c1 = op.cuts
             assert 0 < c0 < len(op.data) // 2 and (c1 == 0 or c0 < c1 < len(op.data) // 2)
@@ -156,7 +158,6 @@ def test_each_broadcast_is_followed_by_the_other_client():
     for (c, op), (c2, follow) in zip(sorted(ops_of(plan, "broadcast"), key=lambda x: x[1].t_ms),
                                      sorted(ops_of(plan, "bcast_follow"), key=lambda x: x[1].t_ms)):
         assert c != c2 and op.adus[0].unit == 0 and op.nresp == 0 and 0 <= follow.t_ms - op.t_ms <= 5
-        assert op.adus[0].pdu[:2] in ("05", "06", "0f", "10")
     assert all(248 <= a.unit <= 255 for _, o in ops_of(plan, "reserved") for a in o.adus)
 
 
@@ -170,6 +171,30 @@ def test_reconnects_are_the_panels():
             assert 3 <= size < 6 + int(op.data[8:12], 16) if size >= 6 else size >= 3
         else:
             assert (size == 0) == (op.event == "reconn_clean")
+
+
+def test_values_that_must_differ_are_registers():
+    for seed in range(1, 41):
+        plan = p.draw(seed, 2)
+        for _, op in ops_of(plan, "twin", "late", "late_repeat"):
+            assert op.adus[0].pdu[:2] in ("03", "04")
+
+
+def test_the_door_pulse_and_the_broadcasts_move_coils():
+    for seed in range(1, 41):
+        plan = p.draw(seed, 2)
+        on = bytes.fromhex(ops_of(plan, "door_pulse")[0][1].adus[0].pdu)
+        assert not p.data_word(seed, plan.unit_a, int.from_bytes(on[1:3], "big"), 0) & 1
+        follows = [op.adus[0].pdu for _, op in ops_of(plan, "bcast_follow")]
+        for _, op in ops_of(plan, "broadcast"):
+            pdu = op.adus[0].pdu
+            assert pdu[:2] == "0f" and "01" + pdu[2:10] in follows
+
+
+def test_pipelines_have_drawn_lengths():
+    for seed in SEEDS:
+        for _, op in ops_of(p.draw(seed, 2), "pipe4", "pipe8"):
+            assert sum(a.pdu[:2] in ("0f", "10") for a in op.adus) == len(op.adus) // 2
 
 
 def test_replies_cut_in_a_third():
