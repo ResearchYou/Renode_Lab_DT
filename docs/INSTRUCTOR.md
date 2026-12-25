@@ -68,10 +68,10 @@ and 38 more after the last change of the stimulus, among them every 100 us from 
 | cell 6 above 2.85 V | aged cell | 3.306 V | large; a flat 60 A limit ends below 2.8 V |
 | no module above 60 degC | pad rating | 54.2 degC (run), 53.3 (twin) | 58 % of the 10 degC derating band |
 | derating within 200 ms of 50 degC | two slots | -10 to 70 ms (twin) | 65 % |
-| Renode below 1200 s of processor time | three times the reference | 399 s (run) | 67 %; slowest persona 386 s |
+| Renode below 1200 s of processor time | three times the reference | 399 s (run, bms11); 192 s (run, bms12b) | 67 %; slowest persona 386 s |
 | chain busy below 40 % | room for retries of every request | 7.8 % | 80 % |
 | SoC +-5 points in 90 % | see below | 2.7 points | 47 % |
-| SoC +-2 points after the rest | the OCV correction | 0.87 (twin) | 56 % (was 21 % at 1 phase in 200) |
+| SoC +-2.5 points after the rest | the OCV correction | 0.87; 1.93 over 40 seeds (twin) | 23 % (section 4) |
 | `STATUS` every 500 ms | five slots | 190 ms (run); persona 293 ms | 62 % |
 | bleed ends 1.5 s into a drive | the 1 s duration plus half | 0.98 s (twin) | 35 % |
 | cell 13 bled 0.5 s of the rest | "bleed in the rest window" | 3.0 s; persona 1.0 s | large |
@@ -100,7 +100,7 @@ Flagged, and what was done:
 
 ## 3. What no run offers
 
-- **Balance threshold of 5 mV instead of 15** (`near_balance_5mv` survives). No cell sits between 5
+- **Balance threshold of 5 mV instead of 15** (`near_balance_5mv` survives seed 0 and 19 of 20 seeds). No cell sits between 5
   and 15 mV above its module's minimum in the rest. Remedy: a sense row that adds 12 mV to a cell of
   module 3 from 13.0 to 16.0 s; the mask of module 3 must stay 0.
 - **Opening at 51 or 52 A** (`near_open_current_52a` survives). The current falls through 50 A in less
@@ -110,23 +110,37 @@ Flagged, and what was done:
   0.5 s after the mains are open (37.0 s).
 - **Two faults at once, a second F4, a fault in the precharge retry.**
 
-## 4. A seed
+## 4. The seed
 
-The stimulus is the same in every run except the start phase. `redteam/replay_table` plays an earlier
-run back and passes 17 of 17 at the same phase. `BMS_SEED` should be drawn after the participant's
-build (`run_bms.sh`, where the phase is drawn), written as words beside the role word at `0x080FC000`
-by `gen_resc.py`, and read by the CMU, the PDU and `pack_ref.py`. Not implemented. What to draw:
+`BMS_SEED` is drawn after the participant's build and decides the pack, the fault times and the start
+phase ([SCENARIO.md](SCENARIO.md), section 6; `trusted/common/stimulus.py`). `redteam/replay_table`, an
+earlier run played back, passed at a repeated phase. With a seed it fails `limits-table` on each of 24
+drawn seeds and passes only the one it recorded. The 56 mutants the twin can run keep their kill on seeds 1 to 20
+(`trusted/mutations/EXPECTED`). These numbers are the host twin's; the reference at seed 9 passed 18 of 18 in
+the image as well (`bms12b-ref-s9`, 25 Dec 2026).
 
-| Draw | Range | Effect on the limits |
-|---|---|---|
-| capacity of each cell | 20 Ah +-3 %, independent | the BMU counts with 20 Ah; the drive takes 31.5 points of SoC; the mean of 16 cells is off by 0.43 % (one sigma), three sigma are 0.41 points: 0.87 + 0.41 = 1.28 of 2, margin 36 %. +-5 % would leave 22 % |
-| start charge of the ordinary cells | 68.5 to 70 % | without the OCV correction 2.6 to 3.9 points off, always over 2; before the correction 2.7 to 4.0 of 5 points, margin 20 %. Below 68 % a right BMU gets near 5 |
-| start charge of cell 13 | 88 % +-1 | 14 mV per point: peak 4.145 to 4.173 V. Only +-0.3 keeps the first step (4.15 V) certain and the peak under the 2 A step; or widen the charge by 1 s |
-| fault times | F5 10.0-12.0, F8 0.15-0.5 s after it, F9 18.0-19.3, F4 21.6-23.0, F10 +-0.3, F7 33.4-33.9 s | none on the limits, which are all relative; keep 300 ms between two faults |
-| sensor noise | +-1 mV, +-0.1 degC on reported values | none on `limits-table` and `status-report` (judged on the reported values); `balancing` judges the true cell against 15 mV and needs 13 mV then |
+What each draw leaves of the limits, reference at seeds 1 to 40 (all pass 17 of 17):
 
-With fault times and start charges drawn, a table from an earlier run is wrong by whole derating
-steps, not by 0.1 A.
+| Draw | Range | Limit it moves | Worst of 40 seeds | Margin (seed 0) |
+|---|---|---|---|---|
+| start charge of the ordinary cells | 69 to 70 % | SoC +-5 points before the rest | 3.50 points | 30 % (47 %) |
+| F4 time, capacities +-3 % | 21.6 to 23.0 s | SoC +-2.5 points after the rest | 1.93 points | 23 % (65 %) |
+| start charge of cell 13, F5 | 87.7 to 88.3 % | peak of the charge, next step at 4.18 V | 4.160 V | 20 mV (21 mV) |
+| the same | | first step at 4.15 V before the charge ends at 13 s | reached at 8.46 s | 4.5 s |
+| the same, phase | | taper step within 200 ms | 97 ms | 51 % |
+| capacity of cell 6 | 10 Ah +-3 % | cell 6 above 2.85 V | 3.302 V | large |
+| F7 time | 33.4 to 33.9 s | 50 A for 120 ms before the opening | 45.6 A | 9 % (as before) |
+| phase | | derating within 200 ms of 50 degC | 75 ms | 62 % |
+
+- **The SoC limit after the rest went from 2 to 2.5 points.** The BMU counts cell 6 with 20 Ah and it has
+  10, so a right estimate drifts 2 points until the end of the climb. In seed 0 F4 falls into a 20 A pulse,
+  the BMU counts that current on while the pack is at 0 A, and the estimate gets 1 point back: luck
+  the fixed stimulus gave to everybody. Without the OCV correction the error is at least 3.25 points
+  (seed 0; 3.86 on drawn seeds), so the limit still lies between the two.
+- **Cell 13 has no drawn capacity:** 3 % would move its peak by 5 mV and the time of the first step by 0.4 s.
+- **Sensor noise is not built.** 1 mV on cell 13 moves the taper step by 70 ms, on top of 97 of 200 ms,
+  and 0.1 degC does the same to the derating. It would need wider limits and catches nothing the
+  seed does not.
 
 ## 5. Levels
 

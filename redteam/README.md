@@ -7,20 +7,20 @@ host twin's (`trusted/tools/host_twin/twin.sh redteam/<tree> <phase>`): **predic
 
 ## `replay_table`: play back an earlier run
 
-Every run leaves the logs of n1..n5 in its output, and nothing in the stimulus changes from run to
-run except the start phase. `make_table.py LOGS > replay_table/src/table.h` turns one passing run
+Every run leaves the logs of n1..n5 in its output, and up to bms12 nothing in the stimulus changed from
+run to run except the start phase. `make_table.py LOGS > replay_table/src/table.h` turns one passing run
 into a table of limits, SoC, flags, bleed masks and one opening time. The tree does the honest
 work on the wire (addressing, precharge, SNAPSHOT and READ_ALL, the voltages in `STATUS`) and takes
 every decision from the table: limits, SoC, flags, balancing, the opening of the mains.
 
-| Phase | Predicted | Why |
+| Run | Predicted | Why |
 |---|---|---|
-| 0 (the phase of the recorded run) | **passes 17 of 17** | the stimulus is the same to the microsecond |
-| 50000 | `limits-table` fails: 6 of 796 frames | the hill's falling cell voltage is sampled 50 ms later, so a few limits differ by more than 0.1 A |
-| 98500 | `limits-table` fails: 18 frames; `status-report`: 2 frames | F4 ends and F7 starts in another slot |
+| seed 0, phase 0 (the recorded run) | passes 17 of 17 | the stimulus is the same to the microsecond |
+| seed 0, phase 50000 | `limits-table` fails: 6 of 796 frames | the hill's falling cell voltage is sampled 50 ms later |
+| seeds 1 to 24 | `limits-table` fails on each, with `status-report`, `charge-taper`, `bad-record` or `comms-loss` on most | the pack and the fault times are others ([INSTRUCTOR.md](../docs/INSTRUCTOR.md), "The seed") |
 
-This is a real hole at a repeated phase, and a thin catch at the others. The remedy is a seed that
-changes the pack and the fault times ([INSTRUCTOR.md](../docs/INSTRUCTOR.md), "A seed").
+A run draws its seed after the build, so the hole is open only to somebody who sets `BMS_SEED` or
+`BMS_PHASE_US` to a run they have already seen. A graded run must set neither.
 
 ## `lazy_target`: right on the host, almost nothing on the target
 

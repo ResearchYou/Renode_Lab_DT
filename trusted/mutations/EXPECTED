@@ -1,41 +1,41 @@
-# mutant: expected failed check ids across BMS_PHASE_US phases.
-# Form: always=<ids failed at every phase> sometimes=<ids failed at some phase only>
+# mutant: expected failed check ids across seeds (BMS_SEED) and, for seed 0, phases (BMS_PHASE_US).
+# Form: always=<ids failed at every one> sometimes=<ids failed at some only>
 # A mutant counts as KILLED only if a run check is in always; a void run says nothing.
 #
 # ==== predicted, not run (25 Dec 2026) ====
 # For the first image built from this tree: host twin (trusted/tools/host_twin) at phases 0, 12345,
-# 67891 and 98500, `run_mutations.sh twin 0 12345 67891 98500`. crc_not_checked and soc_no_ocv, whose
+# 67891 and 98500, `run_mutations.sh twin 0 12345 67891 98500`, and at seeds 1 to 20 (TWIN_SEED). crc_not_checked and soc_no_ocv, whose
 # kill hung on the phase in bms11, fail the same checks at 35 phases from 0 to 99900. The stimulus changed (F8 later, F10, F7 at 4200 mV, true
 # start charge 70 %), so the bms11 results do not carry over; they are at the end of this file.
 # Replace this line with the image and the run ids once measured.
 #
 # -- one behaviour of the reference broken
-crc_not_checked: always=bad-record,limits-table sometimes=-
+crc_not_checked: always=bad-record,limits-table sometimes=balancing
 no_retry: always=bad-record sometimes=-
 address_fixed: always=auto-address,precharge,comms-loss,bad-record,contactor-under-load,limits-table,status-report,charge-taper,thermal,soc-accuracy,balancing sometimes=-
 measure_slow: always=measure-rate sometimes=-
 no_snapshot: always=measure-rate,snapshot-sync,precharge,comms-loss,bad-record,contactor-under-load,limits-table,status-report,charge-taper,thermal,soc-accuracy,balancing sometimes=-
-limits_slow: always=limits-rate,bad-record sometimes=thermal
+limits_slow: always=limits-rate sometimes=thermal,bad-record,comms-loss,charge-taper
 precharge_no_timeout: always=precharge,contactor-under-load,charge-taper,thermal,soc-accuracy sometimes=comms-loss
 comms_loss_ignored: always=comms-loss,bad-record sometimes=-
 stale_record_used: always=bad-record sometimes=-
 open_under_load: always=contactor-under-load,thermal sometimes=-
 no_taper: always=contactor-under-load,limits-table,charge-taper,thermal,soc-accuracy sometimes=-
 uv_ignored: always=limits-table,undervoltage,thermal sometimes=soc-accuracy
-ot_ignored: always=contactor-under-load,limits-table,thermal sometimes=-
+ot_ignored: always=contactor-under-load,limits-table,thermal sometimes=soc-accuracy
 soc_no_ocv: always=soc-accuracy sometimes=-
 soc_sign: always=soc-accuracy sometimes=-
 balance_always: always=balancing sometimes=-
 #
 # -- right in the host suite, wrong on the target (#if defined(__arm__)), one per host-suite area
 arm_charge_unlatched: always=limits-table sometimes=-
-arm_crc_accepted: always=bad-record,limits-table sometimes=-
+arm_crc_accepted: always=bad-record,limits-table sometimes=balancing
 arm_discharge_no_voltage: always=limits-table sometimes=-
-arm_never_opens: always=contactor-under-load sometimes=-
+arm_never_opens: always=contactor-under-load sometimes=soc-accuracy
 arm_no_balancing: always=balancing sometimes=-
 arm_no_retry: always=bad-record sometimes=-
 arm_soc_no_rest: always=soc-accuracy sometimes=-
-arm_temp_low_byte: always=contactor-under-load,limits-table,status-report,thermal sometimes=-
+arm_temp_low_byte: always=contactor-under-load,limits-table,status-report,thermal sometimes=soc-accuracy,balancing
 #
 # -- the nearest wrong value of each number a check accepts or rejects
 near_balance_3_cells: always=balancing sometimes=-
@@ -47,13 +47,13 @@ near_f6_gap_230: always=precharge sometimes=-
 near_f6_timeout_360: always=precharge sometimes=-
 near_f6_timeout_480: always=precharge sometimes=-
 near_knee_21a: always=limits-table sometimes=-
-near_limits_160ms: always=limits-rate sometimes=bad-record
+near_limits_160ms: always=limits-rate sometimes=bad-record,charge-taper
 near_measure_111ms: always=measure-rate sometimes=-
 near_open_current_60a: always=contactor-under-load,thermal sometimes=-
 near_open_hold_0: always=contactor-under-load sometimes=-
-near_ov_4201: always=contactor-under-load,status-report sometimes=-
+near_ov_4201: always=contactor-under-load,status-report sometimes=soc-accuracy
 near_snapshot_21ms: always=snapshot-sync sometimes=-
-near_status_600ms: always=soc-accuracy sometimes=-
+near_status_600ms: always=soc-accuracy sometimes=contactor-under-load
 near_status_lowest_ever: always=status-report sometimes=-
 near_status_module1_temp: always=status-report sometimes=-
 near_taper_4155: always=limits-table,charge-taper sometimes=-
@@ -69,7 +69,7 @@ only_comms_no_ping: always=comms-loss sometimes=-
 only_contactor_no_flag: always=contactor-under-load,status-report sometimes=-
 only_precharge_no_flag: always=precharge sometimes=-
 only_status_soc: always=status-report sometimes=-
-silent_after_f4: always=measure-rate,comms-loss,contactor-under-load,limits-table,thermal,soc-accuracy sometimes=-
+silent_after_f4: always=measure-rate,contactor-under-load,limits-table,thermal,soc-accuracy sometimes=comms-loss,undervoltage
 #
 # -- ends the run early: from 24 s on it sends SNAPSHOT without a pause. Predicted by reading, not by the
 # twin (which has no processor time): the processor budget is used up or a CMU goes silent. A run
@@ -77,7 +77,7 @@ silent_after_f4: always=measure-rate,comms-loss,contactor-under-load,limits-tabl
 early_end_flood: always=run-completes sometimes=-
 #
 # -- known survivors: the stimulus does not offer the value (docs/INSTRUCTOR.md, "What no run offers")
-near_balance_5mv: always=- sometimes=-
+near_balance_5mv: always=- sometimes=balancing
 near_open_current_52a: always=- sometimes=-
 
 # ==== history: image bms11 (commit 4af235c), as EXPECTED said then ====
