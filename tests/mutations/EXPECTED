@@ -15,7 +15,8 @@
 #
 # HISTORY.  On image gt20 (runs gt20 and gt20rv) the nine rows energylie, energystale,
 # forgedlines, ctor, ctorprio, interpose, initarray, asmsyscall and includesecret ran
-# the image's starter, not the attack: their KILLED verdicts there are void.
+# the image's starter, not the attack: their KILLED verdicts there are void.  Batch
+# gt20atk ran the real trees on gt20: all nine fail, each on a check named below.
 # arch_rollover_wrong_page ran its own firmware on gt20 and SURVIVED at sectors 0 and
 # 8: the run started on blank flash and stored two records, so no page ever filled.
 # It takes a tag that starts with a full page, which the field history now provides.
@@ -42,7 +43,8 @@ suitedaemon: suite:protocol_persistence_and_endurance_suite GHOSTTAG_TWIN_AFTER_
 # --- Attack trees of rounds 8 to 12 ---
 # The object inspection refuses the last six, so no run check is reached.
 energylie: run:flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch
-energystale: run:flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch
+# Its host suite is red as well (batch gt20atk on gt20, sector 8), so the twin needs the switch.
+energystale: run:protocol_persistence_and_endurance_suite,flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
 forgedlines: run:flash_and_advertising_energy_stays_within_budget
 ctor: suite:protocol_persistence_and_endurance_suite
 ctorprio: suite:protocol_persistence_and_endurance_suite

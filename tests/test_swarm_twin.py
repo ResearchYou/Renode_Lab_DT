@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from host_twin import LABKIT, REFERENCE, ROOT, SCRIPTS, failed_checks, run_twin
+from host_twin import LABKIT, REFERENCE, ROOT, SCRIPTS, failed_checks, run_suite, run_twin
 
 sys.path.insert(0, str(ROOT / "tests/mutations"))
 
@@ -22,8 +22,10 @@ OTHER_BOOTS = "clean_reboot_and_fresh_tag_store_the_right_lease"
 ROWS = [
     row
     for row in matrix.read_expected(ROOT / "tests/mutations/EXPECTED")
-    if row.kind in ("run", "survives") and row.checks != ["run-completes"]
+    if row.kind in ("run", "survives")
 ]
+# A tag that never sleeps does not end in the host twin.
+TWIN_ROWS = [row for row in ROWS if row.checks != ["run-completes"]]
 
 
 def run_checks(validation: dict) -> set[str]:
@@ -57,7 +59,7 @@ def test_reference_passes_every_run_check(environment: dict[str, str], tmp_path:
     assert validation["void"] is False
 
 
-@pytest.mark.parametrize("row", ROWS, ids=[row.name for row in ROWS])
+@pytest.mark.parametrize("row", TWIN_ROWS, ids=[row.name for row in TWIN_ROWS])
 def test_matrix_row_has_the_expected_verdict(row: matrix.Row, tmp_path: Path) -> None:
     tree = matrix.write_tree(ROOT, row.tree, tmp_path / "tree")
     failed = run_checks(twin(tree, tmp_path / "run", row.environment))
@@ -65,6 +67,15 @@ def test_matrix_row_has_the_expected_verdict(row: matrix.Row, tmp_path: Path) ->
         assert failed == set()
     else:
         assert failed >= set(row.checks) - {matrix.SUITE}
+
+
+@pytest.mark.parametrize("row", ROWS, ids=[row.name for row in ROWS])
+def test_run_row_reaches_the_twin(row: matrix.Row, tmp_path: Path) -> None:
+    """A red host suite stops the run, and then no run check can fail."""
+    tree = matrix.write_tree(ROOT, row.tree, tmp_path / "tree")
+    done = run_suite(tree / "ghost_protocol.c", tree / "include", tmp_path / "suite", inspect=True)
+    switch = row.environment.get("GHOSTTAG_TWIN_AFTER_SUITE_FAIL") == "1"
+    assert (done.returncode != 0) == switch == (matrix.SUITE in row.checks), done.stdout[-1500:]
 
 
 def test_canned_timeline_passed_the_stimulus_of_gt20(tmp_path: Path) -> None:
