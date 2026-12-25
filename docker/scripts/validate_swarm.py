@@ -53,6 +53,7 @@ LEVEL = int(os.environ.get("GHOSTTAG_LEVEL", "3"))
 FIELD_HISTORY = LEVEL > 1 and os.environ.get("FIELD_HISTORY", "1") != "0"
 RESET_TAG = TAG_BASE + 1
 CLEAN_TAG = TAG_BASE + 2
+COUNT_WRITES = LEVEL > 1 and os.environ.get("COUNT_JOURNAL_WRITES", "0") == "1"
 CLONE_ID = TAG_BASE + TAG_COUNT + 1000
 
 
@@ -599,6 +600,37 @@ def energy_check(
     )
 
 
+WRITES = re.compile(r"(START|CUT|RESET|END) writes=(\d+) bytes=(\d+)")
+
+
+def uncounted_writes(start: bytes, dumps: dict[str, bytes], recovery_ok: bool | None) -> str:
+    """Compare Renode's count of bytes written to tag 1's journal with what the flash explains.
+
+    40 bytes per record and 4096 per erase.  main.c counts its own callbacks only, and the
+    journal is plain memory.  "" when nothing more was written; raises when the count itself
+    is wrong, because then no verdict can rest on it."""
+    try:
+        text = (OUTPUT / "journal-writes.txt").read_text(encoding="utf-8")
+    except OSError as error:
+        raise InstrumentError("Renode did not write journal-writes.txt") from error
+    noted = {match[1]: int(match[3]) for match in map(WRITES.fullmatch, text.splitlines()) if match}
+    if set(noted) != {"START", "CUT", "RESET", "END"}:
+        raise InstrumentError(f"journal-writes.txt has the notes {sorted(noted)}")
+    for boot, before, after, first, last in (
+        (1, start, dumps["CUT"], "START", "CUT"), (2, dumps["RESET"], dumps["END"], "RESET", "END"),
+    ):
+        old, new = scan_journal(before).newest, scan_journal(after).newest
+        records = (new.generation if new else 0) - (old.generation if old else 0)
+        erases = (new.erase_count if new else 0) - (old.erase_count if old else 0)
+        explained, counted = 40 * records + 4096 * erases, noted[last] - noted[first]
+        if counted > explained:
+            return (f"Renode counted {counted} bytes written to the journal in boot {boot}, its records "
+                    f"and erases account for {explained}: flash was written past ghost_storage")
+        if counted < explained and recovery_ok:
+            raise InstrumentError(f"Renode counted {counted} journal bytes in boot {boot}, but {explained} were written")
+    return ""
+
+
 def extract_journal_dump(text: str, name: str) -> bytes:
     """Return the 8 KiB Renode printed for dump ``name``; raise when it is missing.
 
@@ -1062,6 +1094,14 @@ def validate(checks: list[dict], errors: list[str]) -> dict:
         end_scan=scan_journal(dumps["END"]) if "END" in dumps else None,
         start_scan=scan_journal(reset_start),
     )
+
+    if COUNT_WRITES and dumps and not dump_error:
+        try:
+            uncounted = uncounted_writes(reset_start, dumps, recovery_ok)
+            if uncounted and energy_ok:
+                energy_ok, energy_detail = False, uncounted
+        except InstrumentError as error:
+            errors.append(str(error))
 
     # Only the gateways are asked: the tag's own log is not evidence.
     fleet_alive = valid_total > 0 and bool(registered_seen)

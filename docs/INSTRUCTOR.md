@@ -32,9 +32,13 @@ the old check 9 (one evidence line per boot, which was only about that log).
   calls of its own callbacks. A store past them is not counted: `redteam/uncounted_writes`.
   Renode's nRF52840 has no flash controller (measured by another lane, `s2-probe-3`:
   Zephyr's driver returns -22), so there is no register access to log. The count has to
-  come from the memory side in `generate_swarm_resc.py`: a write watchpoint on
-  `0x000FD000` to `0x000FEFFF` of tag 1, or a trusted model in front of that range. A
-  record is 40 byte writes, an erase 4096. Not tried.
+  come from the memory side. `COUNT_JOURNAL_WRITES=1` does that: `scripts/journal_writes.py`
+  puts write watchpoints on `0x000FD000` to `0x000FEFFF` of tag 1, and the validator allows
+  40 bytes per record and 4096 per erase. **Off, because it has never run in Renode.** The
+  YubiKey lane saw a watchpoint that never fired; its hook was a lambda nobody called. Switch
+  it on by default only after both rows of the pack behave like this at sector 0:
+  `reference@count` passes with `CUT` = 40 and `END` - `RESET` = 4136 bytes;
+  `uncounted_writes@count` fails the energy check with 8040 and 16136. A count of 0 is void.
 - **Order of body and commit word on the tag** (`arch_commit_first`). Same final flash,
   same counters; only the host suite sees it. The same watchpoint would show it.
 - **RAM after the cut.** `machine Reset` keeps the RAM (measured on an STM32F4, not on this

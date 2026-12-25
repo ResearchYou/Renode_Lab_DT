@@ -187,7 +187,8 @@ class Twin:
                 self.log.append("]")
             elif line and not re.match(
                 r"(:name:|using |emulation (SetSeed|CreateBLEMedium|SetGlobalQuantum)|"
-                r"ghostAir SetRange|machine LoadPlatform|connector |mach clear|quit$)", line
+                r"ghostAir SetRange|machine LoadPlatform|connector |mach clear|quit$|"
+                r"include @/workspace/scripts/journal_writes.py$|journal_(watch|note) )", line
             ):
                 raise ValueError(f"host twin does not know this script line: {line}")
 
