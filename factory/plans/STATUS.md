@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 09:20
+Last update: 2026-12-25 09:41
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,22 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **09:41: w17 eth01 collected (Ethernet/TCP spike, metered worker): no link, nothing measured.**
+  Ended by itself at its 90-minute limit and 10-run cap. Report
+  `~/lab-reports/20261225/eth01.md`; branch `dev/eth-spike` at 55dfd798, pushed, tree clean
+  (checked). Facts checked by the orchestrator in `~/lab-runs/eth01/`: the three roles build on
+  `stm32f746g_disco` (with `CONFIG_TEST_RANDOM_GENERATOR=y`); both nodes print
+  `NET ready ... up=0`; the Renode logs hold 6607 `Unhandled read from offset 0x38` lines; one
+  virtual second cost 25 to 37 CPU seconds. **Not accepted: the worker's cause** ("the driver
+  waits for offset 0x38"). On this MAC 0x38 is the interrupt status register, so the reads look
+  like an interrupt handler entered again and again, and the link being down may be a separate
+  PHY matter; neither is shown. The fixed-link workaround never ran (a flag typo in the last
+  run). Goal check: a to d answered with "not measured", e true. Roadmap row 7 stays "idea".
+  Next: `briefs/w20-eth02.txt` (cause first from the Zephyr source, then fixed link, then the
+  interrupt, then one other board; last attempt) on FEP when it answers. Metered balance 1.58
+  USD at 09:40 (1.68 at 09:14; the spike cost about 0.25 since 08:16). **Nothing is dispatched
+  on the metered account now**: 0.38 USD above the stop line is kept for the case that FEP
+  stays down. No worker of any kind is running.
 - **09:20: O2 closed (VoltChain `bms15`).** `audit/bms` at f538ee8, pushed; O2 reports 293 tests
   passed (not rerun by the orchestrator; the suite sweep covers it). `bms15-l1`
   (sha256:58440bbc5d87…), `-l2` (dba823ddd48e…), `-l3` (96a16712ac32…) built from f538ee8 (build
