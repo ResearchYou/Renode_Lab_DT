@@ -5,7 +5,7 @@
 
 In this order: record the trusted files; build the channel firmware and run the host suite as
 another user in labkit's sandbox; fetch the ELF; kill everything of that user; compare the trusted
-files. Exit codes: 0 go on (WORK_DIR holds channel.elf, native_suite.log and build.log); 1 the run
+files; have the ELF answer the host suite's calls on an emulated board (trusted/native/board.py). Exit codes: 0 go on (WORK_DIR holds channel.elf, native_suite.log and build.log); 1 the run
 ends here and OUTPUT_DIR has its results.json: red build, red host suite or a changed trusted
 file, the other checks "not run"; 3 the platform failed, the run is void.
 
@@ -29,6 +29,7 @@ for _p in (str(HERE), str(TRUSTED / "native"), "/opt/labkit"):
         sys.path.insert(0, _p)
 
 # All imports happen here, before participant code runs.
+import board  # noqa: E402
 import suite  # noqa: E402
 import validate  # noqa: E402
 from labkit import Results  # noqa: E402
@@ -57,7 +58,7 @@ def new_results(level: int) -> Results:
 
 
 def grade(firmware: Path, out: Path, work: Path, level: int, *, keep_going: bool = False,
-          sandbox: Callable[[Path], Any] = make_sandbox,
+          sandbox: Callable[[Path], Any] = make_sandbox, board_check: Callable[..., str] = board.check,
           trusted: tuple[list[Path], list[Path]] = ([TRUSTED, PREBUILT, SCRIPTS, LABKIT], SDKS)) -> int:
     results = new_results(level)
     manifest = Manifest.take(*trusted)
@@ -84,15 +85,18 @@ def grade(firmware: Path, out: Path, work: Path, level: int, *, keep_going: bool
                 handle.write(f"\nerror: {err}\n")
             results.build(False, seconds=build.seconds, log_path=log)
             return results.stop_after("build", CHECKS, out)
-        text = suite.judge(box, stage, level, work / "judge")
-    (work / "native_suite.log").write_text(text)
+        text = suite.judge_and_record(box, stage, level, work / "judge", work / "calls.record", board.SHIFTS_MS)
     changed = manifest.changes()
     if changed:
         manifest.check(results)
         return results.stop_after("comparison of the trusted files", CHECKS, out)
     print(f"trusted inputs unchanged ({len(manifest.entries)} files)")
-    print(f"native: {text}", end="")
     ok, detail, evidence = validate.judge_native(text)
+    if ok:  # the graded ELF has to give the same answers on a board (board.py)
+        text = board.verdict(text, board_check(work / "channel.elf", work / "calls.record", work / "board"))
+        ok, detail, evidence = validate.judge_native(text)
+    (work / "native_suite.log").write_text(text)
+    print(f"native: {text}", end="")
     if ok or keep_going:
         return 0
     row = CHECKS[0]
@@ -114,7 +118,7 @@ def main(argv: list[str]) -> int:
     try:
         return grade(firmware, out, work, level, keep_going=os.environ.get("PG_KEEP_GOING") == "1")
     except Exception as err:  # noqa: BLE001 - the platform's failure must not grade anyone
-        if not isinstance(err, (SandboxError, suite.SuiteError)):
+        if not isinstance(err, (SandboxError, suite.SuiteError, board.BoardError)):
             traceback.print_exc()
         results = new_results(level)
         results.infrastructure_error(f"{type(err).__name__}: {err}")

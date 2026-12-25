@@ -6,8 +6,9 @@
 The node programs, the Renode script generators, the plan and the validator are the ones of
 this tree; only the kernel, the UARTs and the clock are replaced (zshim/, hostsim.c). The
 channel is compiled with -D__arm__ so that code that differs between the host test build and
-the target build takes its target branch here, as in Renode; the native suite is built by
-run_native.sh as in a real run.
+the target build takes its target branch here, as in Renode. The native suite runs as in a real
+run, and board_text() stands in for the unit board: the modules, compiled with -D__arm__, answer
+the suite's calls once more (trusted/native/board.py).
 Exit code: 0 all runs pass, 1 a run failed a check, 3 the simulation itself failed.
 """
 from __future__ import annotations
@@ -18,8 +19,10 @@ import os
 import re
 import shutil
 import subprocess
+import struct
 import sys
 import tempfile
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -28,6 +31,7 @@ ROOT = Path(os.environ.get("PG_ROOT", HERE.parent.parent)).resolve()
 TRUSTED = ROOT / "trusted"
 TOOLS = TRUSTED / "tools"
 sys.path.insert(0, str(TRUSTED / "native"))
+import board  # noqa: E402
 import suite  # noqa: E402
 from labkit.resc import END_WORD  # noqa: E402
 
@@ -97,7 +101,45 @@ def config_from_resc(resc: str, bld: Path, dump: Path, phase_us: int = 0) -> str
     return "\n".join(lines) + "\n"
 
 
-def run_seed(seed: int, level: int, stage: Path, bld: Path, work: Path, phase_us: int = 0) -> dict:
+def board_text(stage: Path, calls: list[board.Call], folder: Path) -> str:
+    """What the unit board would print: the modules with their target branches, on this machine."""
+    native = TRUSTED / "native"
+    r = sh(["gcc", *suite.CFLAGS, "-D__arm__", f"-I{stage / 'include'}",
+            f"-I{stage / 'src'}", f"-I{native}", "-o", folder / "board", native / "rpc_server.c",
+            *(stage / "src" / f"{m}.c" for m in suite.HEADERS)])
+    if r.returncode:
+        raise SimError(f"compile the unit board: {r.stderr[:500]}")
+    lines: list[str] = []
+    (in_r, in_w), (out_r, out_w) = os.pipe(), os.pipe()
+    server = subprocess.Popen([folder / "board"], pass_fds=(in_r, out_w),
+                              env={"PG_RPC_IN": str(in_r), "PG_RPC_OUT": str(out_w)})
+    os.close(in_r)
+    os.close(out_w)
+    with open(in_w, "wb", buffering=0) as ask, open(out_r, "rb") as answer:
+        for call in calls:
+            ask.write(struct.pack("<QII", 1, call.fn, len(call.request)) + call.request)
+            head = answer.read(16)
+            if len(head) < 16:
+                lines.append("STOP fault")
+                break
+            lines.append(f"{zlib.crc32(answer.read(struct.unpack('<QII', head)[2])):08x}")
+        else:
+            lines.append("END")
+    server.wait()
+    return "\n".join(lines) + "\n"
+
+
+def native_log(stage: Path, level: int, folder: Path) -> str:
+    """native_suite.log as participant.py writes it."""
+    text = suite.judge_and_record(suite.LocalBox(folder / "box"), stage, level, folder / "judge", folder / "record",
+                       board.SHIFTS_MS)
+    if " rc=0\n" not in text:
+        return text
+    calls = board.read_record((folder / "record").read_bytes())
+    return board.verdict(text, board.compare(board_text(stage, calls, folder), calls))
+
+
+def run_seed(seed: int, level: int, stage: Path, bld: Path, work: Path, native: str, phase_us: int = 0) -> dict:
     env = dict(os.environ, PG_LEVEL=str(level), PG_SEED=str(seed),
                PYTHONPATH=os.pathsep.join([str(TOOLS), os.environ.get("PYTHONPATH", "")]))
     shutil.rmtree(work, ignore_errors=True)
@@ -107,9 +149,7 @@ def run_seed(seed: int, level: int, stage: Path, bld: Path, work: Path, phase_us
     gen = {"P": (["gen_resc_hmi.py", *common], "hmi.resc"),
            "N": (["gen_resc_net.py", "--net", elf, *common], "net.resc"),
            "E": (["gen_resc_hmi.py", "--no-hmi", "--seconds", 20, *common], "e.resc")}
-    r = sh(["bash", TRUSTED / "native/run_native.sh", stage, work], env=env)
-    if r.returncode:
-        raise SimError(f"run_native: {r.stderr[:500]}")
+    (work / "native_suite.log").write_text(native)
     for seg, (cmd, name) in gen.items():
         dump = work / seg / "dump"
         dump.mkdir(parents=True)
@@ -153,9 +193,12 @@ def simulate(fw: Path, seeds: list[int], level: int, out: Path, jobs: int = 4,
     build_trusted(bld)
     suite.stage(fw, out / "stage")
     build_channel(out / "stage", bld)
+    (out / "native").mkdir()
+    native = native_log(out / "stage", level, out / "native")
+    (out / "native/record").unlink(missing_ok=True)
     with ThreadPoolExecutor(jobs) as pool:
         return list(pool.map(lambda sp: run_seed(sp[0], level, out / "stage", bld,
-                                                 out / f"s{sp[0]}-p{sp[1]}", sp[1]),
+                                                 out / f"s{sp[0]}-p{sp[1]}", native, sp[1]),
                              [(s, p) for s in seeds for p in phases]))
 
 

@@ -2,12 +2,19 @@
  *
  * Linked with the participant's sources and run as the participant user. Nothing in this process
  * decides anything: it holds no expected value and no counter. */
-#include <stdio.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 #include "rpc.h"
+
+#ifdef PG_RPC_BOARD             /* board.c: the same calls, on the emulated board */
+#include "board_symbols.h"      /* the interface functions at their addresses in the channel ELF */
+void pg_board_stop(int why) __attribute__((noreturn));
+#define exit pg_board_stop
+#else
+#include <unistd.h>
+#endif
 
 static uint8_t req[PG_RPC_MAX], ans[PG_RPC_MAX];
 static size_t req_len, req_at, ans_len;
@@ -45,9 +52,17 @@ static void give(const void *data, size_t n)
     ans_len += n;
 }
 
+/* Zero the padding: two compilers leave different bytes there. */
+@TIDY@
+
+@LAYOUT@
+
 static void run(uint32_t fn)
 {
     switch (fn) {
+    case FN_LAYOUT:
+        give(layout, sizeof layout);
+        break;
     case FN_FRAME_BUILD: {
         uint8_t dst, src, type, out[PG_RPC_BUF] = {0};
         size_t len;
@@ -83,6 +98,20 @@ static void run(uint32_t fn)
     }
 }
 
+#ifdef PG_RPC_BOARD
+void pg_rpc_run(uint32_t fn, const void *request, size_t len, const uint8_t **answer, size_t *answer_len)
+{
+    if (len > sizeof req) {
+        exit(4);
+    }
+    memcpy(req, request, len);
+    req_len = len;
+    req_at = ans_len = 0u;
+    run(fn);
+    *answer = ans;
+    *answer_len = ans_len;
+}
+#else
 static int move(int fd, void *data, size_t n, int write_it)
 {
     uint8_t *at = data;
@@ -118,3 +147,4 @@ int main(void)
     }
     return 0;
 }
+#endif

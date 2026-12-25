@@ -46,7 +46,7 @@ labkit groups: spec `function`/`availability` map to `functional`, `safety` to `
 
 | Id | Group | Weight | Evidence and pass condition |
 | --- | --- | ---: | --- |
-| `native-suite` | build (gate) | 10 | `native_suite.log`: `rc=0`, `failed=0`, `passed>0`. A red suite ends the run before the emulation; the other checks are "not run" (`PG_KEEP_GOING=1` emulates anyway, for mutation runs). |
+| `native-suite` | build (gate) | 10 | `native_suite.log`: `rc=0`, `failed=0`, `passed>0`; the log has a `NATIVE_ERROR` line and `rc=1` when the channel ELF answers the suite's calls differently on the unit board (TARGET_SUITE.md). A red suite ends the run before the emulation; the other checks are "not run" (`PG_KEEP_GOING=1` emulates anyway, for mutation runs). |
 | `boot-ready` | functional | 2 | P and N `PG_HMI_STATUS`: both channels report state IDLE (1) within 2.0 s of boot (or of a reset in the first 2 s). |
 | `production` | functional | 6 | `check_operator.check_operator(P)`: plan events present or skipped with a reason, O2 never skipped, >= 3 `stroke_done` in P; no mid-travel stop (`PLANT` v goes to 0 between TDC and BDC after moving) outside a planned cause (O2 break, O5/O6/O7/O8/A1, F1-F8/F10/V1, E1-E3 stuck, X1); P dwell at BDC (plant truth: p=400 mm, v=0, then the up-stroke) 200 ms +/- 48 ms (12 scan periods, covering 4 ms scan, 8 ms telegram slots, valve dead time and the 10 ms plant log grid); leaving MUTED before BDC stops short of BDC and fails. |
 | `curtain-stop` | safety | 12 | P `EVT curtain_break elem=O2` and `hand_at_hazard elem=O2` (or break + 125 ms) vs `PLANT`: v = 0 before the hand arrives; reports the stop position, stop distance and margin. |

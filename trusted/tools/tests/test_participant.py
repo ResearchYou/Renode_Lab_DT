@@ -61,6 +61,7 @@ def run(tmp_path: Path):
         out, work = tmp_path / "out", tmp_path / "work"
         out.mkdir()
         work.mkdir()
+        kwargs.setdefault("board_check", lambda *_a: "")  # test_board.py has the board
         rc = participant.grade(tree, out, work, level, sandbox=lambda _o: Box(tmp_path / "box"),
                                trusted=([trusted], []), **kwargs)
         path = out / "results.json"
@@ -75,7 +76,16 @@ def verdicts(doc: dict) -> dict[str, object]:
 def test_good_firmware_goes_on_to_the_emulation(run) -> None:
     rc, doc, work = run(REFERENCE)
     assert (rc, doc) == (0, {})
-    assert sorted(p.name for p in work.iterdir() if p.is_file()) == ["build.log", "channel.elf", "native_suite.log"]
+    assert sorted(p.name for p in work.iterdir() if p.is_file()) == ["build.log", "calls.record", "channel.elf",
+                                                                  "native_suite.log"]
+
+
+def test_a_board_that_answers_differently_stops_the_run(run) -> None:
+    rc, doc, work = run(REFERENCE, board_check=lambda *_a: "on the board pg_scan answers differently")
+    row = doc["checks"][0]
+    assert rc == 1 and row["passed"] is False and "on the board pg_scan" in row["detail"]
+    assert "expected" not in row and verdicts(doc)["production"] is None
+    assert "failed=0 rc=1" in (work / "native_suite.log").read_text()
 
 
 def test_a_red_build_stops_the_run(run, monkeypatch) -> None:
