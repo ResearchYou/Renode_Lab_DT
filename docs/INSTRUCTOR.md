@@ -139,7 +139,7 @@ No persona has tried levels 2, 3 and 4 in this form, and the six sessions of rou
 ## Known limits
 
 - Code that recognises the unit board (by kernel RAM at a fixed address or by counting its calls; the clock and the hardware registers are closed) can still answer it well and behave otherwise in the run. Rules without a run check (the transport CRC, exact edges, a valve that does not open, an emergency stop outside CLOSING) are open to that. `main.c` is the grader's own copy.
-- `crosslink-reject` adds bad telegrams between the good ones. Firmware that drops what arrives too soon after the last telegram, without looking at CRC and sequence, passes it in the run; the unit board fails it. Together with code that knows the unit board it would pass both (`SCENARIO.md`, "Crosslink probes").
+- `crosslink-reject` sends a bad telegram together with a good one, in a drawn order, so arrival time does not say which is which. Firmware that chooses between the two by content, for instance the one that agrees with its own valve decision, would pass it in the run; the unit board is what stands against that (`SCENARIO.md`, "Crosslink probes").
 - `pg_crc32`'s final XOR is on no telegram's path (they use `pg_crc32_conn`); only the host suite sees it.
 - F7 is always on `IO->B`: there a wrong address reaches the other channel. An event that the operator had to skip fails its check, because then the rule was not shown.
 - Both channels run the same ELF and are told apart by the role word at `0x080FC000`. A fault in both channels alike is not detected by the pair, as in a real 1oo2 system without diverse software.

@@ -37,7 +37,9 @@ All builds and tests run on the cluster (never on a laptop):
 `net/` is the n3 Zephyr app (spec section 2 and 5): USART1 = plantnet, USART3 = cellnet,
 USART2 = injection log. It forwards every frame between the two hubs, both directions, through
 one `pg_inject` per connection (`IO->A`, `IO->B` on plantnet->cellnet; `A->IO`, `B->IO` on
-cellnet->plantnet); other frames pass untouched. Each injection is logged as
+cellnet->plantnet); other frames pass untouched. It also carries the channels' crosslink (UART4: A's hub, UART5: B's),
+from the receive interrupt, and changes it in the probes of `common/pg_xl_table.h`
+([SCENARIO.md](../docs/SCENARIO.md), "Crosslink probes"). Each injection is logged as
 `PG_INJ t=<us> fault=<F0..F9> conn=<id> ...` and `NET fwd_up=<n> fwd_down=<n>` once per virtual
 second. The shared table layout is `common/pg_net_table.h` — at `0x080E0000`, word 0 = event count,
 then per plan F event `t_ms` and `fault << 8 | conn index`. `generate_plan.py --resc-words` prints the

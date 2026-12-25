@@ -151,7 +151,7 @@ levels 3 and 4). The budget guards against a slow run, not against a silent chan
 ## Known limits
 
 - `channel-loss` uses the X1 plan time as B's last crosslink frame (n2 does not see the crosslink).
-- `crosslink-reject` adds telegrams and replaces none, so it does not judge firmware that tells them apart by their arrival time, nor the next expected number after a wrong one (`SCENARIO.md`, "Crosslink probes").
+- `crosslink-reject` sends the bad telegram together with a good one, in a drawn order. It does not judge a choice between the two by content, nor the 20 ms silence rule (`SCENARIO.md`, "Crosslink probes").
 - F7 is always on `IO->B`: the frame reaches A with the wrong connection id, a crc fault on A.
 - F10's gap is two telegram periods plus the drawn hold (`hold_ms + 8`), because the previous
   telegram arrived one 8 ms period earlier; the drawn `hold_ms` and the measured gap are both

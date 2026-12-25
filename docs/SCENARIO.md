@@ -47,10 +47,10 @@ IIIC (ISO 13851); stop categories and reset on a falling edge (ISO 13849-1); mut
 | n0 | Safety channel A | participant | USART1 = cellnet, USART3 = crosslink, USART2 = console |
 | n1 | Safety channel B (same ELF) | participant | same as n0 |
 | n2 | Press plant: ram physics, operator, light curtain, IO block | trusted | USART1 = plantnet, USART2 = evidence log |
-| n3 | Network (repeater between plantnet and cellnet) and fault injector | trusted | USART1 = plantnet, USART3 = cellnet, UART4 = crosslink, USART2 = injection log |
+| n3 | Network (repeater between plantnet and cellnet) and fault injector | trusted | USART1 = plantnet, USART3 = cellnet, UART4 and UART5 = crosslink (segment N), USART2 = injection log |
 | n4 | Operator panel (HMI), non-safety | trusted | USART1 = cellnet, USART2 = HMI log |
 
-Hubs: `plantnet` (n2, n3), `cellnet` (n0, n1, n3, n4), `crosslink` (n0, n1, n3). The participant
+Hubs: `plantnet` (n2, n3), `cellnet` (n0, n1, n3, n4), `crosslink` (n0, n1; in segment N n0 and n3, and `crosslink_b` n1 and n3). The participant
 cannot reach plantnet. Every node on cellnet sees every frame and filters by destination.
 
 USART2 is the Zephyr console on `stm32f4_disco`, so every node logs there.
@@ -180,7 +180,7 @@ The problem statement lists the kinds below, never the times or positions.
 | F7 | N: 2-21 | addressing: IO -> B telegram delivered to A | class `crc` |
 | F8 | N: 2-21 | delay: one connection held 40 ms, then released in order | class `timeout`, valve off by last valid + 34 ms (watchdog + one scan) |
 | F9 | N: 2-21 | benign delay: 8 ms on one connection | no trip |
-| XL1-XL6 | N: 2.4-17.6 | during a closing stroke, bad XSTATE telegrams are added to one direction of the crosslink: broken CRC, repeated seq, skipped seq, each A -> B and B -> A | ignored: no stop, no SAFE or LOCKOUT, no fault bit, no error class or count |
+| XL1-XL6 | N: 2.4-17.6 | during a closing stroke, n3 passes bad XSTATE telegrams on with the good ones of one direction: broken CRC, repeated seq, skipped seq (and one good one left out), each A -> B and B -> A | ignored: no stop, no SAFE or LOCKOUT, no fault bit, no error class or count |
 | V1 | N: 25.0-26.6 or 29.7-31.2 (drawn) | valve B spool stuck open after its command goes off (end of a closing stroke) | B detects within 30 ms of commanding off and locks out; A takes no start while B is locked out; no further down-stroke for the rest of the segment |
 | E1 | E: 2-12 | ESTOP_2 stuck closed while ESTOP_1 opens (welded contact) | stop; lockout `discrepancy` after 50 ms; cleared only after both open, both close, then reset |
 | E2 | E: 2-12 | TH_L_NC stuck closed while TH_L_NO closes | no stroke; fault after 50 ms |
@@ -203,42 +203,64 @@ Up to image ps17 no graded run disturbed the crosslink. The rule "a bad XSTATE t
 ignored" was judged by the host suite on the unit board alone, and a firmware can tell that board
 from a run (`TARGET_SUITE.md`). The probes judge the rule where the firmware runs.
 
-**n3 sends them, over a second UART** (UART4, PC10/PC11), as third member of the `crosslink` hub.
-No new node: n3 already has the plan's table, the injection log and the clock of the other faults,
-and it knows when its next fault is armed, so a probe never overlaps one. A new node would need
-all of that again and add a sixth machine. n3 is not in the path: n0 and n1 talk over the hub
-directly and n3 only adds telegrams, so nothing delays the channels' own traffic. n3 learns that
-both down valves are on from the OUTPUT telegrams that it forwards anyway.
+**n3 is in the path** (segment N only): UART4 (PC10/PC11) is on the `crosslink` hub with channel A,
+UART5 (PC12/PD2) on the `crosslink_b` hub with channel B. n3 passes every byte on from its receive
+interrupt, a telegram as soon as it is whole, so the delay it adds is one more hub (in Renode and on
+the host stand-in one quantum, 100 us; `gen_resc_net.py`). It never sends for a channel that does not,
+so a halted channel is as silent behind n3 as before it
+(`test_a_halted_channel_is_silent_behind_the_forwarder`). P and E have no n3: A and B share one hub,
+and X1 and the partner stop of 45 ms are measured there.
 
 A probe is armed at its plan time `t_s`. It then takes a closing stroke (both OUTPUTs with
 `VALVE_DOWN`) that began at least 100 ms after the last F fault was armed and leaves room before
-the next one; one stroke can take two probes. After `settle_ms` (40-100) it follows, for
-`dur_ms` (100-140), each good XSTATE of one direction at once with a bad one:
+the next one; one stroke can take two probes. After `settle_ms` (40-100), for `dur_ms` (100-140), n3
+passes each XSTATE of one direction on **together with a bad one, in one burst**, the bad one ahead
+(`bad-first`) or behind (`good-first`):
 
-| Kind | `seq` of the added telegram | CRC |
-|---|---|---|
-| `crc` | the next one | one bit flipped (drawn) |
-| `repeat` | that of the good telegram just sent | good |
-| `skip` | two more than it | good |
+| Kind | `seq` of the bad telegram, ahead / behind | CRC | Also |
+|---|---|---|---|
+| `crc` | the good one's / the next | one bit flipped (drawn) | the first one stands in the place of a good telegram |
+| `repeat` | the one before / the good one's | good | |
+| `skip` | one left out / one left out | good | one good telegram (the 3rd to 9th, drawn) is not passed on |
 
 Its content claims the opposite of the sender's: inputs inverted, state 7, `VALVE_DOWN` flipped. A
-channel that takes such telegrams holds a valve conflict for the whole burst and stops after
-20 ms. A channel that ignores them does not notice. n3 logs
-`PG_XINJ t=<us> probe=XL<i> phase=armed|first|end kind=.. conn=.. sent=<n> first=<us> last=<us>`.
-The values come from one generator each (`pressguard:<seed>:N:XL:<name>`), so the other rows of
-the plan are those of ps17 (`test_the_crosslink_probes_move_no_older_row_of_the_plan`). The table
-for n3 is at `0x080E0100` (`common/pg_xl_table.h`).
+channel that does as the statement says takes every good telegram but the first after one that was
+replaced or left out (longest silence 12 ms, limit 20 ms) and notices nothing. A channel that takes
+bad ones holds a valve conflict and stops after 20 ms. In the `skip` probes the telegrams next to the
+one left out go alone, so that it is missed by its number and no bad one gives the next expected number.
+
+**Why the order is drawn.** A telegram added between two good ones arrives about 1 ms after one, and a
+firmware that drops whatever comes that soon passed all of ps18 without looking at CRC or sequence
+(`redteam/board_sniffer_timing.patch`). Now the two arrive at the same time in the same two places,
+whichever is the bad one. Taking the first one fails the `bad-first` probes, taking the last one the
+`good-first` probes; per direction both orders occur, and per kind the two directions differ
+(`test_neither_place_in_a_pair_is_where_the_bad_telegram_always_is`).
+
+**Why one is replaced.** Two telegrams at once still show that a probe runs. A firmware that then
+trusts neither and keeps what it knew takes the lone bad telegram at the start of a `crc` probe,
+which nothing tells from a good one by its time, and keeps that
+(`test_a_channel_that_trusts_neither_of_two_telegrams_is_caught`).
+
+**Why not replacement alone.** A bad telegram in the place of a good one is taken for 4 ms, until the
+next good one. A conflict latches after 20 ms, and more than 4 bad ones in a row is a silence of more
+than 20 ms for a correct channel. Measured on the host stand-in (seeds 3 and 14): with every second
+telegram replaced the reference, `board_sniffer_address`, `board_sniffer_timing` and `arm_shortcuts`
+pass every run check; with three of four replaced the reference latches the partner fault and the
+three trees still do not fail for taking them.
+
+n3 logs `PG_XINJ t=<us> probe=XL<i> phase=armed|first|end kind=.. conn=.. sent=<bad> first=<us>
+last=<us> order=bad-first|good-first left=<good ones not passed on>`. The values come from one
+generator each (`pressguard:<seed>:N:XL:<name>`), so the other rows of the plan are those of ps17
+(`test_the_crosslink_probes_move_no_older_row_of_the_plan`). The table for n3 is at `0x080E0100`
+(`common/pg_xl_table.h`).
 
 Not judged by these probes:
 
-- **Telegrams told apart by their timing.** An added telegram arrives between two good ones.
-  Firmware that ignores whatever arrives less than 3 ms after the last valid telegram, and checks
-  neither CRC nor sequence, passes all six probes (hostsim, level 2, seeds 1-40); the host suite
-  fails it. Replacing telegrams needs a party in the path, which delays every crosslink telegram.
 - **Wrong length.** The grader's `main.c` drops such a frame before the modules see it.
-- **The next expected number after a wrong one.** The good stream stays whole, so the added
-  telegrams do not show how a channel finds it again after a loss; the host suite does.
-- **The 20 ms silence rule.** Good telegrams go on during a probe.
+- **The 20 ms silence rule.** Good telegrams go on during a probe; `channel-loss` judges it in E.
+- **A choice by content or by history.** Of two telegrams at once, one that takes the one agreeing
+  with its own valve decision passes; so would one that adopts a lone telegram only after the next
+  lone one. Neither was tried.
 
 ## 6. What the participant builds (channel firmware, `src/`)
 

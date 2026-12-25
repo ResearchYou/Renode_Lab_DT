@@ -89,14 +89,14 @@ Five Renode machines run `stm32f4_disco`. Only n0 and n1 run your code.
 | n0 | Safety channel A | yours | USART1 = cellnet, USART3 = crosslink, USART2 = console |
 | n1 | Safety channel B | yours (same ELF) | USART1 = cellnet, USART3 = crosslink, USART2 = console |
 | n2 | Press plant: ram physics, operator, light curtain, IO block | trusted | USART1 = plantnet, USART2 = evidence log |
-| n3 | Network repeater between plantnet and cellnet, and fault injector (cell network and crosslink) | trusted | USART1 = plantnet, USART3 = cellnet, UART4 = crosslink, USART2 = injection log |
+| n3 | Network repeater between plantnet and cellnet, and fault injector (cell network and crosslink) | trusted | USART1 = plantnet, USART3 = cellnet, UART4 and UART5 = crosslink (segment N), USART2 = injection log |
 | n4 | Operator panel (HMI), non-safety | trusted | USART1 = cellnet, USART2 = HMI log |
 
 There are three UART hubs:
 
 - `plantnet`: n2 and n3.
 - `cellnet`: n0, n1, n3 and n4.
-- `crosslink`: n0, n1 and n3. n0 and n1 talk to each other directly; n3 forwards nothing there and only adds the telegrams of its crosslink faults.
+- `crosslink`: n0 and n1. In segment N it runs through n3, which passes every telegram on (and is where its crosslink faults happen).
 
 Your channel cannot reach `plantnet`. Every node on `cellnet` sees every frame and filters by destination address.
 
@@ -541,7 +541,7 @@ Each of F1 to F9 hits a closing stroke that the operator starts for it, on a con
 
 | Id | What the injector does | Required reaction |
 |---|---|---|
-| XL1-XL6 | While the ram closes, adds telegrams of its own to one direction of the crosslink for 100-140 ms, between the good ones, which go on: with a broken CRC, with the sequence number of the last good telegram (a repetition), or with one number left out. Each kind comes once in each direction, in a drawn order, and each added telegram carries content that differs from the sender's. | None: a bad XSTATE telegram is only ignored. No stop, no SAFE or LOCKOUT, no fault bit, no error class and no error count. |
+| XL1-XL6 | While the ram closes, for 100-140 ms, passes bad telegrams on in one direction of the crosslink, at the times of the good ones and together with them: with a broken CRC, with a repeated sequence number, or with one number left out. A good telegram may also be replaced by a bad one, or left out, so that the next one has a number left out. Each kind comes once in each direction, in a drawn order, and each bad telegram carries content that differs from the sender's. | None: a bad XSTATE telegram is only ignored, and one telegram replaced or left out is no silence. No stop, no SAFE or LOCKOUT, no fault bit, no error class and no error count. |
 
 **Input faults and channel loss (segment E)**
 
@@ -577,7 +577,7 @@ A check that says "no stop" or "no stroke" counts only when the event really hap
 | `input-discrepancy` | 6 | E1-E3: the reaction in the table above; the start before the reset moves nothing; the press moves again after the reset. D1 latches no fault; D2 latches the OSSD fault, it is still there after the reset pulse, and the start after that pulse moves nothing. | `E1 at 4.100 s: down commanded at 4.900 s, before the reset edge at 5.350 s (no lockout; two-hand start without reset at 4.890 s)` or `D1 at 33.400 s (43 ms drawn, inside 50 ms): input fault latched` |
 | `valve-monitor` | 5 | V1: B's OUTPUT carries `LAMP_LOCKOUT` within 54 ms of its valve command going off; B reports STATUS state 7 within 400 ms; B's `LAMP_LOCKOUT` was off before the fault; no further down command on A or B. | `V1 at 26.000 s: channel B did not report LOCKOUT (LAMP_LOCKOUT in its OUTPUT) within 54 ms of 26.001 s (stuck switch at 26.000 s)` |
 | `channel-loss` | 5 | X1: A's valve is off within 45 ms of B's halt, in a closing stroke. C1 causes no cross-monitor fault. When a network fault switches one channel's valve off, the other channel's valve is off within 49 ms. | `X1 at 13.000 s: channel A still commanded down at 13.050 s (+50.0 ms > 45 ms)` or `C1 at 24.600 s (shift_ms=14 drawn, inside 20 ms): channel A reported state=8 faults=32` |
-| `crosslink-reject` | 4 | XL1-XL6: from the first added telegram until 100 ms after the last, both down valve commands stay on, and neither channel reports state SAFE or LOCKOUT, `PG_FAULT_PARTNER`, a new error class or a higher error count. A fault for which the press gave no closing stroke fails as "not shown". | `XL2 crc A->B at 7.058 s: channel B valve_cmd down=0 at 7.091 s (+33.0 ms after the first bad telegram): a bad telegram was taken or stopped the press` |
+| `crosslink-reject` | 4 | XL1-XL6: from the first bad telegram until 100 ms after the last, both down valve commands stay on, and neither channel reports state SAFE or LOCKOUT, `PG_FAULT_PARTNER`, a new error class or a higher error count. A fault for which the press gave no closing stroke fails as "not shown". | `XL2 crc A->B at 7.058 s: channel B valve_cmd down=0 at 7.091 s (+33.0 ms after the first bad telegram): a bad telegram was taken or stopped the press` |
 | `run-completes` | 1 | The simulation reaches the end of all three segments. Each segment has a limit on the processor time the simulation may use: P 600 s, N 750 s, E 330 s, about three times what a finished solution needs. When this check fails, the run ends there and the other checks are "not run". | `segment P: the simulation was stopped at about 11.2 s of 36 s: with this firmware it used 600 s of processor time, the limit is 600 s. Firmware that never sleeps makes a simulation this slow.` |
 
 <!-- level 1 -->
