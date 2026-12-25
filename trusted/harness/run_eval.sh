@@ -49,6 +49,8 @@ BUILD_TIMEOUT_S=300
 # 217 (docs/INSTRUCTOR.md, section 5). Only the first is ever blamed on the firmware.
 CPU_BUDGET_S=600
 RENODE_TIMEOUT_S=1200
+# Memory of the Renode process; the container has at least 3 GiB.
+RENODE_MEMORY_MIB=2300
 VIRT_S=10.1
 SCI_N=512
 
@@ -111,7 +113,9 @@ void_run() { # reason
 }
 
 rm -rf "$WORK" "$USER_DIR"
-mkdir -p "$WORK/dump"
+# 0700: the phase is in the bus controller's build directory, and the participant's build runs next.
+mkdir -m 0700 "$WORK"
+mkdir "$WORK/dump"
 
 # --- Trusted build first, as root, in a copy of the harness: nothing a participant wrote is
 # read before the BC binary exists. ---
@@ -144,7 +148,9 @@ env -i \
     -DCONFIG_HALO_LEVEL="$LEVEL" -DUSER_CACHE_DIR="$USER_DIR/home/zcache" \
     >"$OUT/build.log" 2>&1 &
 build_pid=$!
-( sleep "$BUILD_TIMEOUT_S"; kill -TERM "$build_pid" 2>/dev/null; kill_user_procs >/dev/null 2>&1 ) &
+( trap 'kill "$!" 2>/dev/null; exit 0' TERM # its sleep must not outlive the build
+  sleep "$BUILD_TIMEOUT_S" & wait "$!"
+  kill -TERM "$build_pid" 2>/dev/null; kill_user_procs ) >/dev/null 2>&1 &
 timer_pid=$!
 wait "$build_pid"
 build_ok=$?
@@ -177,8 +183,8 @@ cp "$fc_elf" "$WORK/fc.elf"
 python3 "$HARNESS/tools/gen_resc.py" --fc-elf "$WORK/fc.elf" \
     --bc-elf "$WORK/b-bc/zephyr/zephyr.elf" --out "$WORK/dump" --resc "$WORK/halo.resc" \
     --quantum 0.0001 --seconds "$VIRT_S"
-PYTHONPATH=/opt/labkit python3 -P -m labkit.resc run "$WORK/halo.resc" "$WORK/renode.log" \
-    --timeout "$RENODE_TIMEOUT_S" --cpu-budget "$CPU_BUDGET_S" --out "$WORK/run.json"
+python3 "$HARNESS/tools/run_renode.py" "$WORK/halo.resc" "$WORK/renode.log" --timeout "$RENODE_TIMEOUT_S" \
+    --cpu-budget "$CPU_BUDGET_S" --memory-mib "$RENODE_MEMORY_MIB" --out "$WORK/run.json"
 renode_status=$?
 cp "$WORK/renode.log" "$OUT/renode.log" 2>/dev/null || true
 cp "$WORK/dump/fc-console.log" "$OUT/fc_console.log" 2>/dev/null || true

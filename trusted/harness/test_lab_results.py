@@ -100,6 +100,7 @@ def test_a_fault_of_the_bench_is_void(tmp_path: Path, text: str | None, args: tu
 @pytest.mark.parametrize("ending, words", [
     # the script ended and the BC, which booted, did not: only the firmware's frames reach it
     ({}, "did not log its end"),
+    ({"exit_code": -9, "memory_exceeded": True, "memory_limit_mib": 2300, **NO_END}, "2300 MiB of memory"),
     ({"exit_code": 152, "cpu_exceeded": True, "cpu_seconds": 600.4, **NO_END}, "processor time"),
 ])
 def test_a_run_the_firmware_ended_fails_and_judges_nothing_else(tmp_path: Path, ending: dict,

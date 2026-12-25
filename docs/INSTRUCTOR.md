@@ -129,13 +129,13 @@ a legal design on "observable behaviour only". Ask the participant to explain it
 ## 5. Void runs
 
 Before any check, [run_end.py](../trusted/tools/run_end.py) asks labkit's completion rule who ended the
-run. The BC prints `plan` before it listens to the flight computer and `end` 20 ms after the last SYNC,
+run; [run_renode.py](../trusted/tools/run_renode.py) starts Renode and holds it to its limits. The BC prints `plan` before it listens to the flight computer and `end` 20 ms after the last SYNC,
 at 10.014 to 10.015 s of 10.1 s in the twelve runs of `hc15rv-b3red`, whatever the flight computer does.
 
 | What happened | Result |
 |---|---|
 | Renode reached its end marker and the BC logged `end` | the checks are judged |
-| the BC booted and did not log `end`, or Renode used up its processor budget | `run-completes` fails, nothing else is judged, exit 1 |
+| the BC booted and did not log `end`, or Renode used up its processor budget or its memory (2300 MiB) | `run-completes` fails, nothing else is judged, exit 1 |
 | Renode crashed, hit the wall clock limit (1200 s) or did not reach the marker; the BC logged no `plan` | void |
 | the BC does not build, `drops` is missing or not 0, SYNC lines are missing, the validator crashes | void |
 

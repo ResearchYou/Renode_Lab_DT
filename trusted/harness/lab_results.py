@@ -220,13 +220,13 @@ def main() -> int:
     parser.add_argument("--infra-error", default="", help="the bench failed before the run")
     parser.add_argument("--build-log", type=Path, default=None)
     parser.add_argument("--run", type=Path, default=Path("run.json"),
-                        help="what `labkit.resc run` wrote about the Renode process")
+                        help="what run_renode.py wrote about the Renode process")
     parser.add_argument("--fc-elf", type=Path, default=None, help="the participant's binary")
     args = parser.parse_args()
 
     results = Results(SCENARIO_ID, SCENARIO_TITLE, variant=f"level{args.level}")
     if hasattr(results, "baseline"):
-        results.baseline(STARTER_BASELINE)
+        results.baseline(STARTER_BASELINE[args.level])
     results.run_info(level=args.level, prj_conf_level=read_prj_level(args.firmware_prj),
                      halo_phase_us=args.phase, halo_seed=args.seed,
                      virtual_seconds=10.1 if not args.build_failed else 0.0)

@@ -8,6 +8,7 @@
 # FAKEFC_DELAY_US (answer delay, default 300), QUANTUM (global quantum, default 0.0001),
 # WORK (scratch directory, default /tmp/halo), CPU_BUDGET_S (Renode's
 # processor seconds, default 600), RENODE_TIMEOUT_S (wall cap, default 1200),
+# RENODE_MEMORY_MIB (its memory, default 2300),
 # SCI_N (samples per SCI block, default 512), VIRT_S (virtual seconds to run, default 10.1),
 # RESC_EXTRA (extra gen_resc.py options, e.g. "--log-level 3").
 # Prints one COST line: n, virtual s, wall s and Renode's peak RSS in MiB.
@@ -41,7 +42,7 @@ FAKEFC_DELAY_US="${FAKEFC_DELAY_US:-300}"
 QUANTUM="${QUANTUM:-0.0001}"
 CPU_BUDGET_S="${CPU_BUDGET_S:-600}" # as in harness/run_eval.sh
 RENODE_TIMEOUT_S="${RENODE_TIMEOUT_S:-1200}"
-export PYTHONPATH="${LABKIT_DIR:-/opt/labkit}${PYTHONPATH:+:$PYTHONPATH}" # 1.5.0 or newer
+RENODE_MEMORY_MIB="${RENODE_MEMORY_MIB:-2300}"
 SCI_N="${SCI_N:-512}"
 HALO_PHASE_US="${HALO_PHASE_US:-0}"
 case "$HALO_PHASE_US" in
@@ -116,8 +117,8 @@ python3 tools/gen_resc.py --fc-elf "$WORK/b-fc/zephyr/zephyr.elf" \
 
 start_s=$(date +%s.%N)
 set +e
-/usr/bin/time -v -o "$WORK/time.txt" python3 -P -m labkit.resc run "$RESC" "$WORK/renode.log" \
-    --timeout "$RENODE_TIMEOUT_S" --cpu-budget "$CPU_BUDGET_S" --out "$WORK/run.json"
+/usr/bin/time -v -o "$WORK/time.txt" python3 tools/run_renode.py "$RESC" "$WORK/renode.log" --timeout "$RENODE_TIMEOUT_S" \
+    --cpu-budget "$CPU_BUDGET_S" --memory-mib "$RENODE_MEMORY_MIB" --out "$WORK/run.json"
 rc=$?
 set -e
 end_s=$(date +%s.%N)
