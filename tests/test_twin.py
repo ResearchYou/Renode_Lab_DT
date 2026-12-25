@@ -53,8 +53,9 @@ def test_starter_fails_the_task_and_nothing_else(seed):
 
 
 def test_every_mutant_has_an_expected_line():
-    assert set(TABLE) == PATCHES | set(TREES) | {"raw_overwrite"}
-    assert set(TABLE) - set(EXPECTED) - set(TREES) == {"raw_overwrite", "busy_after_done"}
+    assert set(TABLE) == PATCHES | set(TREES) | {"raw_overwrite", "determinism"}
+    assert set(TABLE) - set(EXPECTED) - set(TREES) == {"raw_overwrite", "busy_after_done", "determinism"}
+    assert {n for n, e in TABLE.items() if e.declared == matrix.RED_TEAM} == set(TREES) | {"raw_overwrite"}
     assert not any(e.sometimes for e in TABLE.values())
 
 

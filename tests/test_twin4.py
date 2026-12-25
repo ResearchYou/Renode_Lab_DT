@@ -54,8 +54,8 @@ def test_other_correct_designs_pass(patch, tmp_path):
 
 
 def test_every_mutant_has_an_expected_line():
-    assert set(TABLE) == {p.stem for p in [*MUTATIONS.glob("l4_*.patch"), *DESIGNS]}
-    assert set(TABLE) - set(EXPECTED) == {"l4_busy_after_done"} | {p.stem for p in DESIGNS}
+    assert set(TABLE) == {"l4_determinism"} | {p.stem for p in [*MUTATIONS.glob("l4_*.patch"), *DESIGNS]}
+    assert set(TABLE) - set(EXPECTED) == {"l4_busy_after_done", "l4_determinism"} | {p.stem for p in DESIGNS}
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))

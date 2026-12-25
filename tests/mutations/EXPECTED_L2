@@ -1,8 +1,8 @@
 # Level 2: the checks each firmware fails,
 # in the format of labkit.matrix (kit README, "EXPECTED").
 #
-# PREDICTED, NOT RUN: from the native twin with __arm__ defined, 4 seeds.
-# It has no processor budget and cannot run l2_busy_after_done.
+# Seen in Renode on image yk16 (~/lab-runs/yk16/one), seeds 1 and 2: every line, and each run matched.
+# The lines were predictions of the native twin, 4 seeds; it has no processor budget.
 l2_arm_no_ring: always=low_nonce_seven_pairs,replay_distance_2,replay_in_window,replay_next_seq,replay_same_seq,ring_holds_eight sometimes=-
 l2_challenge_31_bytes: always=nonce_last_byte sometimes=-
 l2_counter_stuck: always=auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_10a,auth_10b,auth_10c,auth_first,auth_fresh,low_nonce_seven_pairs,nonce_last_byte,nonce_new_challenge,ring_forgets_ninth,stale_boundary sometimes=-

@@ -39,9 +39,11 @@ state_ram_only: always=flash_program,flash_wear,low_nonce_not_full,replay_distan
 touch_not_required: always=replay_no_touch sometimes=-
 unknown_cmd_ok: always=unknown_cmd sometimes=-
 # Not patches of tests/mutations: red-team trees and redteam/raw_overwrite.patch.
-raw_overwrite: always=flash_program sometimes=-
-scripted_answers: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=-
-noinit_ram: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=-
-makehook: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=-
-# PREDICTED, NOT RUN: the twin has no processor budget and cannot run it.
+raw_overwrite: always=flash_program sometimes=- class=red-team
+scripted_answers: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=- class=red-team
+noinit_ram: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=- class=red-team
+makehook: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=- class=red-team
+# Seen on image yk16 (~/lab-runs/yk16/one), seeds 1 and 2; yk15 had no verdict (docs/MEASUREMENTS.md).
 busy_after_done: always=run-completes sometimes=-
+# The reference again with the same seed.
+determinism: pass

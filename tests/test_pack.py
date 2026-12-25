@@ -27,4 +27,7 @@ def test_the_pack_has_every_expected_firmware_of_all_levels(tmp_path):
     for level, settings in ((2, ("l2s1", "l2s2")), (3, ("s1", "s2")), (4, ("l4s1", "l4s2"))):
         expected = matrix.parse_expected((ROOT / f"tests/mutations/EXPECTED_L{level}").read_text()).mutants
         for setting in settings:
-            assert {r.split("@")[0] for r in rows if r.endswith("@" + setting)} == {"reference", "starter", *expected}
+            assert ({r.split("@")[0] for r in rows if r.endswith("@" + setting)}
+                    == {"reference", "starter", *expected} - {"determinism", "l4_determinism"})
+        for name in {"determinism", "l4_determinism"} & set(expected):
+            assert {r for r in rows if r.startswith(name + "@")} == {f"{name}@b", f"{name}@c"}
