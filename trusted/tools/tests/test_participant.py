@@ -93,7 +93,7 @@ def test_a_red_build_stops_the_run(run, monkeypatch) -> None:
     monkeypatch.setattr(Box, "west_ok", False)
     rc, doc, _ = run(REFERENCE)
     assert rc == 1 and doc["build"]["ok"] is False and doc["build"]["errors"]
-    assert set(verdicts(doc).values()) == {None} and len(doc["checks"]) == 16
+    assert set(verdicts(doc).values()) == {None} and len(doc["checks"]) == 17
     assert doc["score"]["possible"] == 100 and doc["score"]["earned"] == 0
 
 
