@@ -24,6 +24,7 @@ import re
 import secrets
 import signal
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Iterable, Sequence
@@ -35,6 +36,7 @@ CPU_EXIT_CODE = 152  # what a shell reports for SIGXCPU
 END_WORD = "LABKIT-END"
 _END_RE = re.compile(rf'^echo "({END_WORD} \S+ t=(\d+\.\d+))"$', re.M)
 _LOG_TAIL = 4 << 20
+END_FILE = "LABKIT_END_FILE"  # environment of Renode: where the script's last command but two writes the marker
 # --plain with standard input held open: one CPU. Without both, Renode's console spins on the end of
 # its input, which costs a second CPU and memory that grows for as long as the run lasts (RUNTIME.md).
 RENODE_ARGS = ("--disable-xwt", "--console", "--plain")
@@ -67,6 +69,23 @@ def ram_fill(directory: Path, regions: Iterable[tuple[int, int]] = STM32F4_RAM, 
         path.write_bytes(bytes([value]) * size)
         commands.append(f"sysbus LoadBinary @{path} 0x{base:08X}")
     return commands
+
+
+def end_marker(planned_s: float) -> list[str]:
+    """The commands that prove the script came to its end; put them right before ``quit``.
+
+    The first has the monitor write the marker, with the virtual time, into a file only the grader
+    knows. That is the proof: the console is written by several threads, and because ``echo`` prints
+    one character at a time, a log line can land inside it (YubiKey yk17, one void run in 200).
+    The echo is the second witness. Firmware reaches neither: it is no process of the host and has no
+    way to a file the script did not give it, and the marker carries a random word it never sees.
+    """
+    marker = f"{END_WORD} {secrets.token_hex(8)} t={planned_s:.6f}"
+    write = ("import os; from Antmicro.Renode.Core import EmulationManager; "
+             f"path = os.environ.get('{END_FILE}'); f = open(path or os.devnull, 'a'); f.write('{marker} at=' + "
+             "str(EmulationManager.Instance.CurrentEmulation.MasterTimeSource.ElapsedVirtualTime.TotalSeconds) "
+             "+ chr(10)); f.close()")
+    return [f'python "{write}"', f'echo "{marker}"']
 
 
 class Resc:
@@ -183,10 +202,8 @@ class Resc:
         return self
 
     def finish(self, planned_s: float | None = None) -> Resc:
-        """End marker, then ``quit``. The marker carries a random word, so that no text the firmware
-        gets onto the console can pass for it. ``planned_s``: default, the sum of ``run_for``."""
-        planned = self._planned if planned_s is None else planned_s
-        self._lines.append(f'echo "{END_WORD} {secrets.token_hex(8)} t={planned:.6f}"')
+        """``end_marker``, then ``quit``. ``planned_s``: default, the sum of ``run_for``."""
+        self._lines += end_marker(self._planned if planned_s is None else planned_s)
         return self.quit()
 
     def quit(self) -> Resc:
@@ -218,16 +235,27 @@ def _session_cpu(leader: int) -> float:
     return ticks / os.sysconf("SC_CLK_TCK")
 
 
-def _end_reached(resc: Path, log: Path) -> tuple[bool | None, float | None]:
-    """(marker seen, planned seconds); ``None`` when the script has no marker."""
+def _end_reached(resc: Path, log: Path, proof: Path) -> dict[str, Any]:
+    """What the end marker says; ``end_reached`` is ``None`` when the script has no marker.
+
+    ``proof`` is the file the marker's python command writes. On the console only a whole line counts:
+    Renode's message about a command that failed quotes the command, marker included.
+    """
     markers = _END_RE.findall(resc.read_text(encoding="utf-8", errors="replace"))
     if not markers:
-        return None, None
+        return {"end_reached": None, "end_seen_in": [], "planned_seconds": None, "virtual_seconds": None}
     text, planned = markers[-1]
+    seen, virtual = [], None
+    for line in proof.read_text(errors="replace").splitlines() if proof.is_file() else ():
+        marker, _, at = line.partition(" at=")
+        if marker == text:
+            seen, virtual = ["file"], float(at) if re.fullmatch(r"\d+(\.\d+)?", at) else None
     with log.open("rb") as handle:
         handle.seek(max(0, log.stat().st_size - _LOG_TAIL))
         tail = ANSI_RE.sub("", handle.read().decode("utf-8", errors="replace"))
-    return any(line.strip() == text for line in tail.splitlines()), float(planned)
+    if any(line.strip() == text for line in tail.splitlines()):
+        seen.append("console")
+    return {"end_reached": bool(seen), "end_seen_in": seen, "planned_seconds": float(planned), "virtual_seconds": virtual}
 
 
 def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_s: float | None = None,
@@ -246,39 +274,42 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
         hold_stdin = "--plain" in args
     # Callers of 1.5.0 wrote (*RENODE_ARGS, "--plain"), which now names it twice.
     args = [arg for at, arg in enumerate(args) if arg != "--plain" or "--plain" not in args[:at]]
-    started = time.monotonic()
-    cpu, stopped = 0.0, ""
-    with Path(log_path).open("wb") as log:
-        proc = subprocess.Popen(
-            [renode, *args, str(resc_path)],
-            stdin=subprocess.PIPE if hold_stdin else subprocess.DEVNULL,
-            stdout=log,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
-        try:
-            while True:
-                pid, status, usage = os.wait4(proc.pid, os.WNOHANG)
-                if pid:
-                    break
-                cpu = max(cpu, _session_cpu(proc.pid))
-                if cpu_budget_s is not None and cpu > cpu_budget_s:
-                    stopped = "cpu"
-                elif time.monotonic() - started > timeout_s:
-                    stopped = "wall"
-                if stopped:
+    with tempfile.TemporaryDirectory(prefix="labkit-end-") as private:  # mode 0700: not for the sandbox user
+        proof = Path(private) / "end"
+        started = time.monotonic()
+        cpu, stopped = 0.0, ""
+        with Path(log_path).open("wb") as log:
+            proc = subprocess.Popen(
+                [renode, *args, str(resc_path)],
+                stdin=subprocess.PIPE if hold_stdin else subprocess.DEVNULL,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+                env={**os.environ, END_FILE: str(proof)},
+            )
+            try:
+                while True:
+                    pid, status, usage = os.wait4(proc.pid, os.WNOHANG)
+                    if pid:
+                        break
+                    cpu = max(cpu, _session_cpu(proc.pid))
+                    if cpu_budget_s is not None and cpu > cpu_budget_s:
+                        stopped = "cpu"
+                    elif time.monotonic() - started > timeout_s:
+                        stopped = "wall"
+                    if stopped:
+                        os.killpg(proc.pid, signal.SIGKILL)
+                        pid, status, usage = os.wait4(proc.pid, 0)
+                        break
+                    time.sleep(0.1)
+                proc.returncode = os.waitstatus_to_exitcode(status)
+            finally:
+                if proc.returncode is None:  # interrupted: leave nothing behind
                     os.killpg(proc.pid, signal.SIGKILL)
-                    pid, status, usage = os.wait4(proc.pid, 0)
-                    break
-                time.sleep(0.1)
-            proc.returncode = os.waitstatus_to_exitcode(status)
-        finally:
-            if proc.returncode is None:  # interrupted: leave nothing behind
-                os.killpg(proc.pid, signal.SIGKILL)
-                proc.wait()
-            if proc.stdin:
-                proc.stdin.close()
-    reached, planned = _end_reached(Path(resc_path), Path(log_path))
+                    proc.wait()
+                if proc.stdin:
+                    proc.stdin.close()
+        end = _end_reached(Path(resc_path), Path(log_path), proof)
     return {
         "exit_code": {"wall": TIMEOUT_EXIT_CODE, "cpu": CPU_EXIT_CODE}.get(stopped, proc.returncode),
         "wall_seconds": round(time.monotonic() - started, 3),
@@ -286,8 +317,7 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
         "cpu_budget_seconds": cpu_budget_s,
         "timed_out": stopped == "wall",
         "cpu_exceeded": stopped == "cpu",
-        "end_reached": reached,
-        "planned_seconds": planned,
+        **end,
     }
 
 
