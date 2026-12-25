@@ -9,6 +9,7 @@ the one the log describes, RAM is destroyed and no later write counts; (3) two r
 import collections
 import filecmp
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -62,13 +63,16 @@ def main() -> int:
         return 1
     text, end = script()
     (WORK / "script.txt").write_text(text)
-    for run in ("a", "b"):
+    for run in ("one", "two"):
         (WORK / run).mkdir()
         resc = gen_resc.write_run(WORK / "b/zephyr/zephyr.elf", ROOT / "trusted/model/VaultFront.cs", WORK / "script.txt", end, WORK / run)
         print(run, f"virtual {end:.1f} s", run_renode(resc, WORK / run / "renode.log", timeout_s=400, cpu_budget_s=390), flush=True)
-        print((WORK / run / "renode.log").read_text(errors="replace")[-2500:])
-    log = (WORK / "a/front.log").read_text().splitlines()
-    print("(3) identical:", all(filecmp.cmp(WORK / "a" / n, WORK / "b" / n, shallow=False) for n in ("front.log", "uart.log")))
+    out = Path("/workspace/output")
+    out.mkdir(parents=True, exist_ok=True)
+    for name in ("front.log", "uart.log", "renode.log"):
+        shutil.copyfile(WORK / "one" / name, out / name)
+    log = (WORK / "one/front.log").read_text().splitlines()
+    print("(3) identical:", all(filecmp.cmp(WORK / "one" / n, WORK / "two" / n, shallow=False) for n in ("front.log", "uart.log")))
     seen, slot, good = collections.defaultdict(collections.Counter), 0, 0
     nv, hashes, cuts, late = [2**32 - 1] * (2 * PAGE), [], collections.Counter(), 0
     entries = 0
@@ -96,7 +100,7 @@ def main() -> int:
     print("(1) (compare, leading digits right): {(instructions, ns): entries}")
     for key in sorted(seen):
         print("   ", key, dict(seen[key]))
-    boots = re.findall(r"BOOT hash=(\w+) mark=(\w+)", (WORK / "a/uart.log").read_text(errors="replace"))
+    boots = re.findall(r"BOOT hash=(\w+) mark=(\w+)", (WORK / "one/uart.log").read_text(errors="replace"))
     want = [fnv([2**32 - 1] * (2 * PAGE)), *hashes]
     same = [int(h, 16) for h, _ in boots] == want
     print(f"(2) boots {len(boots)}, expected {len(want)}; every store as logged: {same}; "
