@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 20:55
+Last update: 2026-12-25 21:04
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,32 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **21:04: w26 ps18 (Sonnet) done 20:57 after 60 minutes, reviewed: the three sniffer trees now
+  fail in the run; `ps18-l1..l4` are PressGuard's candidate images.** n3 adds six probes of
+  bad XSTATE telegrams (CRC, repeated and skipped sequence number, both directions) over a new
+  UART on the crosslink hub; new check `crosslink-reject` (weight 4, `comm-detect` 16 to 12).
+  Renode, `ps18-l2`, seven rows (`~/lab-runs/ps18/first-l2`), all as hostsim predicted: both
+  references and the accepted tree pass; the three sniffers fail `production`, `comm-detect`,
+  `crosslink-reject`; `arm_shortcuts` those and `native-suite`. Run time 538 s (ps17: 557).
+  Rerun by the orchestrator: full suite 276 passed, 1 xfailed; levels 1, 3, 4 built 21:00 to
+  21:02 from the same tree (b565503); `registry-sources.yaml` names `ps18-l1..l4`; gate: (k)
+  and (h) PASS, open (g), (l), (m), no FAIL. Report `~/lab-reports/20261225/ps18.md`;
+  `audit/pressguard` 821e98b.
+  **A rule 7 hole stays, found by the worker:** the probes are ADDED between good telegrams,
+  so firmware that drops whatever arrives under 3 ms after a valid telegram passes
+  `crosslink-reject` 40 of 40; with a unit-board sniffer it would pass everything. Closing it
+  means n3 in the path (a changed telegram in place of a good one), which costs forwarding
+  time. **Brief `w29-ps19.txt` is written** (the timing tree first as a red-team row, margins
+  before and after by measurement, stop if the reference falls under 20 %); it takes the
+  next free slot. Also noted by the worker: transport CRC, a valve that does not open and an
+  e-stop in the up-stroke have no run check at all (only the unit board).
+  **ps17 matrix:** its run script was stopped by pid at 21:03; the level 2 batch (128 rows,
+  since 19:21) runs to its end because a stopped batch loses its finished rows; levels 1, 3,
+  4 of ps17 are not run. Its rows are compared against EXPECTED of d70daeb, as a test of
+  hostsim on the old tree. No matrix on ps18 until ps19 is decided.
+- **21:04: w28 sp02 dispatched 20:58** (uuid e5c335df-d5e7-4d11-985e-6643da419b60, SkyPatch tag
+  `sp15-l1`, limit 180 min). **Running: w18 cs03 (since 20:37, limit 120 min), w28 sp02.**
+  Waiting for a slot: `w29-ps19`, then `w20-eth02`.
 - **20:55: seven scenarios have only (g), the persona round, open: AquaLine, GhostTag, VanGate,
   YubiKey, GridSync, PinVault, GaraVoce.** GhostTag's `sectors` pack ended 19:30 (50 reference
   rows pass; compare `MUTATIONS 46 RUNS 91 MATCH_KILLED=89 MATCH_SURVIVED=2`). The gate still
