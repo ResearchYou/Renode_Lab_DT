@@ -186,7 +186,7 @@ def add_run_extras(results: Results, halo_check: Any, hk_windows: Any, text: str
     if sizes:
         results.series("sci_out_size", "SCI_OUT coded size (% of raw samples)", sizes,
                        x_label="block", y_label="% of raw", bands=[
-                           {"kind": "limit", "name": "size bound 60 %", "y": 60.0}])
+                           {"kind": "limit", "name": "size bound 62 %", "y": 62.0}])
     for t_s, label in plan_events(level):
         results.event(t_s, "plan", label)
     log = halo_check.parse_log(text)

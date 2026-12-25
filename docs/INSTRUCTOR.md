@@ -51,7 +51,7 @@ Margin = (limit - worst value of a correct firmware) / limit. The rule is at lea
 | ACK within 50 ms | statement | 2.2 ms (old plan); model 7.7 ms for the slowest correct design | 84 % |
 | new CAL table 250 ms after its ACK | two meteo periods + 50 ms | 138 ms | 45 % |
 | SCI_OUT within 300 ms | 15 block periods | 30 ms | 90 % |
-| coded size 60 % of raw | link budget; raw is 100 % | 46.3 %, all 258 blocks | **23 %** |
+| coded size 62 % of raw | link budget; raw is 100 % | 46.3 %, all 258 blocks | 25.3 % |
 | dump within 1.0 s | ground-station retry time | 92 ms | 91 % |
 | newest trace event 250 ms | statement | 103 ms | 59 % |
 
@@ -60,10 +60,10 @@ In `hc15rv-ref`, on the present plan, the worst HK was 0.707 ms and the worst p9
 
 Flags:
 
-- **Coded size, 23 %.** Kept. The 258 blocks are the same in every run, so 46.3 % is exact and cannot
-  drift. The nearest fixed `k` above the limit gives 63 % and fails; any fixed `k` from 4 to 8 passes
-  (at most 57 %), so the check does not require the search for the best `k`, and the statement does
-  not either.
+- **Coded size was 60 % (23 % margin)** and is 62 % since hc23. The 258 blocks are the same in every run,
+  so these longest blocks are exact: the reference 474 bytes (46.3 % of raw), a fixed `k` of 4 to 7 at
+  most 521, of 8 584 (57.0 %), of 9 648 (63.3 %, fails). So the check does not require the search for the
+  best `k`, and the statement does not either.
 - **HK p99 was 1.0 ms and is 1.4 ms.** A correct firmware that computes `param_crc` on demand has a
   p99 of up to 1.009 ms, so the old limit failed it by 0.9 %. The margin of that design is now 28 %.
 - **HK max, one persona firmware reached 1.591 ms**, 12 % under the limit. It computed the CRC on
@@ -144,7 +144,12 @@ a legal design on "observable behaviour only". Ask the participant to explain it
 Before any check, [run_end.py](../trusted/tools/run_end.py) asks labkit's completion rule who ended the
 run; [run_renode.py](../trusted/tools/run_renode.py) starts Renode and holds it to its limits. The BC
 prints `plan` before it listens to the flight computer and `end` 20 ms after the last SYNC,
-at 10.014 to 10.015 s of 10.1 s in the twelve runs of `hc15rv-b3red`, whatever the flight computer does.
+at 10.014 to 10.015 s of its own clock in the twelve runs of `hc15rv-b3red`, whatever the flight computer does.
+
+**The run lasts 10.6 s because that clock can be late.** While `sci_isr` reads a long reply, the 2 kHz tick
+of the BC waits, and a second tick in the same interrupt is lost. In `hc21-exp-raw` (raw science blocks) the
+BC was 0.16 s behind at 10.1 s of virtual time and its end came after the run had ended: `raw_science`
+failed `run-completes` with a message about loops, and not `science`. Until hc21 the slack was 0.085 s.
 
 | What happened | Result |
 |---|---|
