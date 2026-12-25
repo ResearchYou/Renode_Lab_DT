@@ -373,8 +373,10 @@ static void run_radio(void)
 			 * lets it go. Sleeping in the radio main loop does not stop its CAN ISR. */
 			rel = k_uptime_get() + 300;
 			k_sleep(K_TIMEOUT_ABS_MS(rel));
-			printk("REL n=%u t=%u dt=%u\n", c, (unsigned)k_uptime_get(),
-			       (unsigned)k_uptime_get() - at);
+			if (c == 5u || c == 40u) {
+				printk("REL n=%u t=%u dt=%u\n", c, (unsigned)k_uptime_get(),
+				       (unsigned)k_uptime_get() - at);
+			}
 			now = k_uptime_get();
 		}
 		if (now >= next_log) {

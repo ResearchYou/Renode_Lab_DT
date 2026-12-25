@@ -27,8 +27,10 @@ def test_script_has_labstmcan_tree_and_power_cut_reset(tmp_path):
     assert "emulation SetGlobalQuantum \"00:00:00.000100\"" in script
     assert "cs_hook.hook_line(line)" in script
     assert "cs_hook.finish()" in script
-    assert 'AddLineHook "ANS "' in script
-    assert 'AddLineHook "REL "' in script
+    assert 'AddLineHook "ANS n=5 "' in script
+    assert 'AddLineHook "ANS n=40 "' in script
+    assert 'AddLineHook "REL n=40 "' in script
+    assert "cs_hook.start(monitor)" in script
     assert f'emulation RunFor "00:02:04.000000"' in script
 
 
