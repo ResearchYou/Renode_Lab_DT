@@ -18,6 +18,8 @@ DETAILS = {
                    "F4 IO->B: B valve off at 11.553 s (+17.0 ms)",
     "valve-monitor": "B valve_cmd down=0 at 26.881 s, LOCKOUT at 26.921 s (+40.0 ms), STATUS state=7 at 27.000 s",
     "channel-loss": "A valve off at X1 + 29.0 ms; F6 partner conflict off +32.0 ms; F2 partner conflict off +31.0 ms",
+    "crosslink-reject": "XL1 crc A->B: 30 bad telegrams from 3.318 s, both valves stayed on, "
+                        "next valve-off +337.0 ms after the last",
 }
 
 
@@ -31,7 +33,8 @@ def test_every_number_of_the_details_is_read_once() -> None:
         ("last valid telegram to valve off", 41.0), ("lost telegram to valve off", 17.0),
         ("valve off to LAMP_LOCKOUT", 40.0), ("valve off to STATUS state 7", 119.0),
         ("partner stopped to valve off", 29.0), ("partner's valve off to valve off", 32.0),
-        ("partner's valve off to valve off", 31.0)])
+        ("partner's valve off to valve off", 31.0), ("bad telegrams in a probe", 30.0),
+        ("last bad telegram to the next valve-off", 337.0)])
 
 
 def test_the_written_margins_are_of_the_limits_in_force() -> None:

@@ -40,6 +40,8 @@ LIMITS: dict[tuple[str, str], tuple[str, str, float]] = {
     ("valve-monitor", "valve off to STATUS state 7"): ("ms", "max", 400),
     ("channel-loss", "partner stopped to valve off"): ("ms", "max", V.PARTNER_OFF_US / 1000),
     ("channel-loss", "partner's valve off to valve off"): ("ms", "max", V.CONFLICT_OFF_US / 1000),
+    ("crosslink-reject", "bad telegrams in a probe"): ("telegrams", "min", V.XL_MIN_SENT),
+    ("crosslink-reject", "last bad telegram to the next valve-off"): ("ms", "min", V.XL_TAIL_US / 1000),
 }
 NOT_NUMERIC = ["native-suite", "mute-and-return", "hmi-no-motion", "comm-classify", "comm-benign", "run-completes"]
 Found = Iterator[tuple[str, str, float]]
@@ -70,6 +72,9 @@ def from_details(details: dict[str, str]) -> Found:
         yield "valve-monitor", "valve off to STATUS state 7", round((float(hit[2]) - float(hit[1])) * 1000, 3)
     yield from all_of("channel-loss", "partner stopped to valve off", r"valve off at X1 \+ ([\d.]+) ms")
     yield from all_of("channel-loss", "partner's valve off to valve off", r"conflict off \+([\d.]+) ms")
+    yield from all_of("crosslink-reject", "bad telegrams in a probe", r"(\d+) bad telegrams from")
+    yield from all_of("crosslink-reject", "last bad telegram to the next valve-off",
+                      r"next valve-off \+([\d.]+) ms after the last")
 
 
 def contacts(run: Path) -> Found:
