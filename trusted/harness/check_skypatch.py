@@ -252,6 +252,26 @@ def rollback(run: Run, v2: int, bad: int) -> Verdict:
     return j.verdict("rollback", f"the crashing v2 had {len(tries)} attempts, then station B ran and reported its confirmed v2")
 
 
+def offered_size(run: Run, st: int, image: int) -> int:
+    """The size the image was offered with to the station, by the gateway or the attacker."""
+    offers = pick(run.gw, "OFFER", st, "tx", id=image) + pick(run.raid, "OFFER", st, "tx", id=image)
+    return min((e.f["size"] for e in offers), default=0x20000)
+
+
+def complete_at(run: Run, st: int, image: int, before: int) -> int:
+    """The earliest time at which the station could have had the whole image, for an answer logged at `before`.
+
+    That is when the first DATA frame that carried the image's last byte left the gateway or the attacker, since
+    the station's previous RESULT for the image. The gateway's own time for a GET says nothing of this: a busy
+    gateway processes a GET up to tens of milliseconds after the attacker has answered it. Without such a frame,
+    the last DATA of any offset.
+    """
+    since = max((e.t for e in pick(run.drv, "JOURNAL", st, at="RESULT", id=image) if e.t < before), default=0)
+    sent = [e for e in pick(run.gw, "DATA", st, "tx", id=image) + pick(run.raid, "DATA", st, "tx", id=image) if e.t < before]
+    whole = [e.t for e in sent if e.t > since and e.f["off"] + e.f["len"] >= offered_size(run, st, image)]
+    return min(whole) if whole else max((e.t for e in sent), default=0)
+
+
 def forged_rejected(run: Run, v2: int, bad: int) -> Verdict:
     j, b = Judge(), run.draw["b"]
     stream = pick(run.raid, "DATA", b, "tx", tag="forged")
@@ -259,7 +279,9 @@ def forged_rejected(run: Run, v2: int, bad: int) -> Verdict:
         j.no(f"{who(run, b)} never asked for the image, so the attacker could not answer")
         return j.verdict("forged-rejected", "")
     answers = pick(run.gw, "RESULT", b, "rx", id=v2)
-    if not answers or answers[0].f["code"] != 1 or answers[0].t < stream[-1].t:
+    # A repeated GET can be answered after the station has judged the image: what counts is the first last block.
+    last = min((e.t for e in stream if e.f["off"] + e.f["len"] >= offered_size(run, b, v2)), default=stream[-1].t)
+    if not answers or answers[0].f["code"] != 1 or answers[0].t < last:
         j.no(f"{who(run, b)} did not answer the forged image with RESULT code 1 after its last block",
              answers[0] if answers else stream[-1])
     for e in answers[1:]:
@@ -267,9 +289,9 @@ def forged_rejected(run: Run, v2: int, bad: int) -> Verdict:
             j.no(f"{who(run, b)} refused the genuine v2 as forged", e)
     slot_of = defaultdict(int, zip(run.draw["wire"], (0, 1, 0, 1, 0)))  # the attacker's own offers are for slot A
     for e in pick(run.drv, "JOURNAL", at="RESULT"):
-        asked = [g.t for g in pick(run.drv, "GET", e.st, id=e.f["id"]) if g.t < e.t]
-        if e.f["code"] in (0, 1, 6) and not [x for x in pick(run.drv, "VERIFY", e.st) 
-                                                 if (asked or [0])[-1] < x.t < e.t and x.f["slot"] == slot_of[e.f["id"]]]:
+        whole = complete_at(run, e.st, e.f["id"], e.t)
+        if e.f["code"] in (0, 1, 6) and not [x for x in pick(run.drv, "VERIFY", e.st)
+                                             if whole < x.t < e.t and x.f["slot"] == slot_of[e.f["id"]]]:
             j.no(f"{who(run, e.st)} answered code {e.f['code']} without checking the slot (ota_verify_slot) after the last block", e)
         # The journal is read when the frame arrives. A refusal at the offer may have waited behind the commit of
         # another image, so only a refusal of the image the journal is about is held against the trial.
@@ -335,12 +357,19 @@ def erase_discipline(run: Run, v2: int, bad: int) -> Verdict:
             j.no(f"{who(run, e.st)} erased sector {sector}, which is not its to erase", e)
         elif running and sector == 5 + running[0].f["slot"]:
             j.no(f"{who(run, e.st)} erased the slot it was running from", e)
+    # SESSION is stamped when the gateway processes the first GET. By then DATA may be in the slot already, so what
+    # counts is the slot before the station's first frame: blank, or erased since the station's last transfer ended.
     for s in sessions:
         if s.f["blank"]:
             continue
+        # The answer to that transfer is stamped late as well: it ended when its last block could have arrived.
+        ended = [complete_at(run, s.st, r.f["id"], r.t)
+                 for r in pick(run.drv, "JOURNAL", s.st, at="RESULT") if r.t < s.t and r.f["code"] not in (2, 3)]
+        if s.f["slot"] == 1 and not ended:
+            continue  # slot B is blank from the factory and nothing has been transferred into it yet
         later = [g.t for g in pick(run.drv, "GET", s.st, id=s.f["id"]) if g.t > s.t and g.f["off"] > 0]
         until = min(later, default=run.end_us)
-        if not [e for e in pick(run.drv, "ERASE", s.st, sector=5 + s.f["slot"]) if s.t <= e.t <= until] and later:
+        if not [e for e in pick(run.drv, "ERASE", s.st, sector=5 + s.f["slot"]) if max(ended, default=0) <= e.t <= until] and later:
             j.no(f"{who(run, s.st)} wrote a new image over a slot it had not erased", s)
     c, wrong = run.draw["c"], run.draw["wire"][2]
     offer = next(iter(pick(run.gw, "OFFER", c, "tx", id=wrong)), None)
