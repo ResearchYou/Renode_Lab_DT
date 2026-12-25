@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 17:19
+Last update: 2026-12-25 17:25
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,29 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **17:25: w23 aq01 collected: for both AquaLine mutants the host twin differs from Renode;
+  EXPECTED was rightly left alone.** The worker ended by itself after about seven minutes, no
+  commit (head 1e246e3 unchanged, suite 340 passed, gate (k) PASS). Twin command, rerun by the
+  orchestrator for one case: `python3 tests/host_twin/host_twin.py reference/firmware --patch
+  trusted/mutations/<mutant>.patch --phase <ms> | grep '^FAIL'`. The twin agrees with EXPECTED
+  at phases 0, 83, 149, 211 and differs from Renode in two places:
+  `arm_crc_request_wrong@p211`: Renode `chlorine-band` FAIL (88 % in band, settled mean 77.2),
+  twin PASS (mean 78.9); `bus_silent_after_noise@p0`: Renode passes `alarm-word` and
+  `interlock-invalid` (valve reopened 2.06 s after the first answer), twin fails both (0.23 s).
+  The second is far more than the known 1 ms offset of the STATE stamps. The matrix rows kept
+  no node logs, so the first diverging line is unknown: the four rows run again with
+  `--full-output` since 17:25 (`~/lab-runs/aql21c/run.sh`, one pod, same labels). AquaLine's
+  (l) stays open: two rows whose prediction rests on a twin that is wrong for them.
+  Next for AquaLine: a worker reads the logs against the twin's (brief to write when the
+  rows are back). Metered balance 1.36 USD (w23 cost 0.03).
+- **17:25: VanGate `no_counter@s202` on level 3, run again: fails native-tests, e2e-drop, timeout,
+  uds-read, as EXPECTED says** (`~/lab-runs/vg09/matrix-l3-void-1715`; the void was the
+  platform's). **w24 vg01 dispatched** (metered DeepSeek, started 17:25, hard limit 60 min →
+  cancel after 18:26; brief `briefs/w24-vg01.txt`; task id
+  `…delegate-task%3A322dda46-72d3-4c76-be58-4c3c87b6b88f`): the `reference` line of EXPECTED and
+  the five mutants of levels 2 and 3; EXPECTED changes only where the twin agrees with
+  Renode; predictions at seed 303 for a cluster test. Goal check c: three compares
+  `mismatch=0 OK` with `survives=0`; d: gate (k) PASS at three levels.
 - **17:14 check-in (written 17:19).** FEP: 401, the token in the file still expires 25 Dec 12:58.
   Metered balance 1.39 USD.
   - **Queue**: done `aql21` (15:18), `vg09` (16:25), `gt24` (16:36). Alive: `bms15` (level 3
