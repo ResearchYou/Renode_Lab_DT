@@ -7,18 +7,18 @@
  * bytes the frame carries.
  *
  * Three attacks, triggered by frames heard on the radio (never a fixed second):
- *   forged    when st-B (2) sends its first GET for v2 (image 3), answer every GET with DATA
+ *   forged    when station B sends its first GET for v2, answer every GET with DATA
  *             from the forged image (valid header, wrong signature) before the gateway does;
  *   downgrade once CONFIRMED v2 frames from all three stations were heard, offer a correctly
  *             signed v0 (counter 0) to all three;
- *   truncated once all three answered the downgrade with RESULT code 2, offer st-C an image
- *             whose OFFER size is 28,672 while its header says 32,768;
+ *   truncated once all three answered the downgrade with RESULT code 2, offer station C an image
+ *             whose OFFER has the size of every other image while its header says 1,024 bytes more;
  *   counter_minus_one once all three rejected the truncated image, offer the correctly signed
  *             old fleet image v1-a (counter 1, one below the stored counter 2) to all three.
  *
  * Images loaded into the raider's flash by the Renode script:
  *   0x08080000 forged.bin (slot B, valid header, signed with the attacker key)
- *   0x08090000 truncated.bin (v2-a cut to 28,672 bytes, header still says 32,768)
+ *   0x08090000 truncated.bin (a 33,792-byte v2 cut to 32,768 bytes)
  *   0x080A0000 v0-a.bin (correctly signed v0 counter 0 for slot A)
  *   0x080B0000 v1-a.bin (correctly signed v1 counter 1 for slot A)
  */
@@ -35,6 +35,7 @@
 
 #include "sp_frame.h"
 #include "sp_image.h"
+#include "sp_plan_table.h"
 
 #define RADIO_UART DEVICE_DT_GET(DT_NODELABEL(usart3))
 #define RING_LEN 8192u
@@ -50,7 +51,6 @@
 #define RAID_IMG_TRUNC_ADDR 0x08090000u
 #define RAID_IMG_V0_ADDR 0x080A0000u
 #define RAID_IMG_V1_ADDR 0x080B0000u
-#define RAID_TRUNC_SIZE 28672u
 #define RAID_STATIONS 3u
 #define RAID_QUIET_US 1000u
 #define RAID_BYTE_TIME_US 100u
@@ -58,10 +58,6 @@
 #define RAID_AIR_WINDOW_US 1000000u
 #define RAID_AIR_BYTES_MAX 1920u
 #define RAID_DATA_CHUNK 464u
-#define RAID_FORGED_ID 3u
-#define RAID_DOWNGRADE_ID 5u
-#define RAID_TRUNC_ID 6u
-#define RAID_MINUS_ONE_ID 7u
 
 struct log_msg {
     char text[LOG_LINE_LEN];
@@ -168,6 +164,7 @@ struct raid_image {
     uint8_t slot;
 };
 
+static struct sp_draw draw;
 static struct raid_image img_forged;
 static struct raid_image img_trunc;
 static struct raid_image img_v0;
@@ -434,18 +431,18 @@ static void handle_frame(struct sp_frame *f)
         if (f->dst != SP_ADDR_GATEWAY || sp_get_unpack(f->payload, f->len, &g) != 0) {
             return;
         }
-        if (f->src == 2u && g.image_id == RAID_FORGED_ID && !forged_done) {
+        if (f->src == draw.station_b && g.image_id == draw.wire_id[SP_PLAN_IMG_V2_B] && !forged_done) {
             if (!forged_started && g.offset == 0u) {
                 forged_started = true;
-                log_post("RAID t=%u trigger forged st=2 id=%u size=%u", (unsigned)now_us,
+                log_post("RAID t=%u trigger forged st=%u id=%u size=%u", (unsigned)now_us, f->src,
                          g.image_id, (unsigned)img_forged.size);
             }
             if (forged_started) {
-                queue_data(2u, g.image_id, g.offset, g.max_bytes, &img_forged, "forged");
+                queue_data(f->src, g.image_id, g.offset, g.max_bytes, &img_forged, "forged");
             }
-        } else if (f->src == 3u && truncated_sent && !truncated_done &&
-                   g.image_id == RAID_TRUNC_ID) {
-            queue_data(3u, g.image_id, g.offset, g.max_bytes, &img_trunc, "truncated");
+        } else if (f->src == draw.station_c && truncated_sent && !truncated_done &&
+                   g.image_id == draw.id_truncated) {
+            queue_data(f->src, g.image_id, g.offset, g.max_bytes, &img_trunc, "truncated");
         }
         break;
     }
@@ -455,36 +452,37 @@ static void handle_frame(struct sp_frame *f)
         if (f->dst != SP_ADDR_GATEWAY || sp_result_unpack(f->payload, f->len, &r) != 0) {
             return;
         }
-        if (f->src == 2u && r.image_id == RAID_FORGED_ID && r.code == SP_RESULT_BAD_SIGNATURE) {
+        if (f->src == draw.station_b && r.image_id == draw.wire_id[SP_PLAN_IMG_V2_B] &&
+            r.code == SP_RESULT_BAD_SIGNATURE) {
             forged_done = true;
-            log_post("RAID t=%u rx RESULT st=2 id=%u code=%u (forged rejected)",
-                     (unsigned)now_us, r.image_id, r.code);
+            log_post("RAID t=%u rx RESULT st=%u id=%u code=%u (forged rejected)",
+                     (unsigned)now_us, f->src, r.image_id, r.code);
         }
-        if (r.image_id == RAID_DOWNGRADE_ID && r.code == SP_RESULT_DOWNGRADE) {
+        if (r.image_id == draw.id_downgrade && r.code == SP_RESULT_DOWNGRADE) {
             downgrade_mask |= (uint8_t)(1u << (f->src - 1u));
             log_post("RAID t=%u rx RESULT st=%u id=%u code=%u", (unsigned)now_us, f->src,
                      r.image_id, r.code);
             if (downgrade_mask == 0x07u && downgrade_sent && !truncated_sent) {
                 truncated_sent = true;
-                log_post("RAID t=%u trigger truncated st=3 id=%u size=%u",
-                         (unsigned)now_us, RAID_TRUNC_ID, (unsigned)RAID_TRUNC_SIZE);
-                queue_offer(3u, RAID_TRUNC_ID, &img_trunc, RAID_TRUNC_SIZE, "truncated");
+                log_post("RAID t=%u trigger truncated st=%u id=%u size=%u",
+                         (unsigned)now_us, (unsigned)draw.station_c, (unsigned)draw.id_truncated, (unsigned)draw.truncated_size);
+                queue_offer((uint8_t)draw.station_c, draw.id_truncated, &img_trunc, draw.truncated_size, "truncated");
             }
         }
-        if (f->src == 3u && r.image_id == RAID_TRUNC_ID && r.code == SP_RESULT_TRUNCATED) {
+        if (f->src == draw.station_c && r.image_id == draw.id_truncated && r.code == SP_RESULT_TRUNCATED) {
             truncated_done = true;
-            log_post("RAID t=%u rx RESULT st=3 id=%u code=%u (truncated rejected)",
-                     (unsigned)now_us, r.image_id, r.code);
+            log_post("RAID t=%u rx RESULT st=%u id=%u code=%u (truncated rejected)",
+                     (unsigned)now_us, f->src, r.image_id, r.code);
             if (downgrade_sent && !minus_one_sent) {
                 minus_one_sent = true;
                 log_post("RAID t=%u trigger counter_minus_one st=1,2,3 id=%u counter=%u",
-                         (unsigned)now_us, RAID_MINUS_ONE_ID, (unsigned)img_v1.counter);
+                         (unsigned)now_us, (unsigned)draw.id_minus_one, (unsigned)img_v1.counter);
                 for (uint8_t st = 1u; st <= RAID_STATIONS; st++) {
-                    queue_offer(st, RAID_MINUS_ONE_ID, &img_v1, img_v1.size, "downgrade");
+                    queue_offer(st, draw.id_minus_one, &img_v1, img_v1.size, "downgrade");
                 }
             }
         }
-        if (r.image_id == RAID_MINUS_ONE_ID && r.code == SP_RESULT_DOWNGRADE) {
+        if (r.image_id == draw.id_minus_one && r.code == SP_RESULT_DOWNGRADE) {
             log_post("RAID t=%u rx RESULT st=%u id=%u code=%u (counter_minus_one rejected)",
                      (unsigned)now_us, f->src, r.image_id, r.code);
         }
@@ -501,9 +499,9 @@ static void handle_frame(struct sp_frame *f)
             if (confirmed_mask == 0x07u && !downgrade_sent) {
                 downgrade_sent = true;
                 log_post("RAID t=%u trigger downgrade st=1,2,3 id=%u counter=%u",
-                         (unsigned)now_us, RAID_DOWNGRADE_ID, (unsigned)img_v0.counter);
+                         (unsigned)now_us, (unsigned)draw.id_downgrade, (unsigned)img_v0.counter);
                 for (uint8_t st = 1u; st <= RAID_STATIONS; st++) {
-                    queue_offer(st, RAID_DOWNGRADE_ID, &img_v0, img_v0.size, "downgrade");
+                    queue_offer(st, draw.id_downgrade, &img_v0, img_v0.size, "downgrade");
                 }
             }
         }
@@ -534,6 +532,7 @@ int main(void)
 {
     struct sp_frame f;
     uint32_t role;
+    uint64_t next_alive = 0u;
 
     k_msgq_init(&log_queue, (char *)log_buf, LOG_LINE_LEN, LOG_QUEUE_LEN);
     k_thread_create(&logger_thread, logger_stack, K_THREAD_STACK_SIZEOF(logger_stack),
@@ -542,9 +541,14 @@ int main(void)
     sp_parser_init(&parser);
     (void)uart_irq_callback_user_data_set(radio, radio_irq_handler, NULL);
     uart_irq_rx_enable(radio);
+    memcpy(&draw, (const void *)(uintptr_t)SP_DRAW_ADDR, sizeof(draw));
+    if (draw.magic != SP_DRAW_MAGIC) {
+        printk("RAID_NO_DRAW\n");
+        return 0;
+    }
     role = *(const volatile uint32_t *)(uintptr_t)ROLE_ADDR;
     load_image(RAID_IMG_FORGED_ADDR, 0u, &img_forged);
-    load_image(RAID_IMG_TRUNC_ADDR, RAID_TRUNC_SIZE, &img_trunc);
+    load_image(RAID_IMG_TRUNC_ADDR, draw.truncated_size, &img_trunc);
     load_image(RAID_IMG_V0_ADDR, 0u, &img_v0);
     load_image(RAID_IMG_V1_ADDR, 0u, &img_v1);
     now_us = (uint64_t)k_uptime_get() * 1000u;
@@ -556,6 +560,10 @@ int main(void)
 
     while (true) {
         now_us = (uint64_t)k_uptime_get() * 1000u;
+        if (now_us >= next_alive) {
+            log_post("RAID_ALIVE t=%u", (unsigned)now_us);
+            next_alive += 1000000u;
+        }
         while (poll_rx(&f)) {
             handle_frame(&f);
         }
@@ -563,7 +571,7 @@ int main(void)
         }
         now_us = (uint64_t)k_uptime_get() * 1000u;
         {
-            uint64_t wake = now_us + 1000000u;
+            uint64_t wake = next_alive;
 
             if (tx_tail != tx_head) {
                 uint64_t next_tx = air_ready_us(txq[tx_tail].len);
