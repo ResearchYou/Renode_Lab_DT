@@ -813,7 +813,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   wrong-solution rows read, all as EXPECTED (50 against the original prediction; the other four
   are `loop_counter`), 16 control rows right. G1 wave 5b until 09:20: patches, build, and
   `~/lab-runs/gs05/orch-run.sh` (fifth in the queue).
-- 08:50: **C1 review of CarpatSat step 2: accepted after nine fixes** (`carpatsat/scenario`
+- 08:45: **C1 review of CarpatSat step 2: accepted after nine fixes** (`carpatsat/scenario`
   5c3af09, pushed, 74 host tests by C1's count; the fixes to the two C nodes are proven on the
   host only, not compiled with Zephyr or run on Renode: first run of cs03). What the DeepSeek
   worker's passing goal checks had hidden: five of thirteen expected answer codes of command set A
