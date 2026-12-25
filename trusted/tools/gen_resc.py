@@ -69,7 +69,10 @@ N7_FLAG_VALID = 0x80000000
 N7_FLAG_F4 = 0x01
 N7_FLAG_F5 = 0x02
 N7_FLAG_F6 = 0x04
+N7_FLAG_F7 = 0x08
 N7_F5_SKIPS_SHIFT = 8  # bits 8..15: beacons F5 skips, 0 = n7's default of 5
+N7_F7_NACKS_SHIFT = 20  # bits 20..21: copies of S3's PICK that F7 does not acknowledge
+N7_F7_CUT_SHIFT = 16  # bits 16..19: F7 cuts the beacon of superframe 10 * value - 1 first
 N7_IDLE_BIT = 0x01  # low byte of n7's role word: no beacon, sniffer-log only
 ROLE_N7 = 7
 ROLE_CENTRE = 0
@@ -122,11 +125,18 @@ def n7_table_words(origin_ms: int, f5_origin_ms: int, flags: int, pick_ms: int) 
 
 
 def n7_table_bytes(origin_ms: int, f5_origin_ms: int, f4: bool, f5: bool, pick_ms: int,
-                   f6: bool = False, f5_skips: int = 0) -> bytes:
+                   f6: bool = False, f5_skips: int = 0, f7_cut: int = 0,
+                   f7_nacks: int = 0) -> bytes:
     if not 0 <= f5_skips <= 255:
         raise ValueError(f"f5_skips {f5_skips} is not in 0..255")
+    if not 0 <= f7_cut <= 15:
+        raise ValueError(f"f7_cut {f7_cut} is not in 0..15")
+    if not 0 <= f7_nacks <= 3:
+        raise ValueError(f"f7_nacks {f7_nacks} is not in 0..3")
     flags = (N7_FLAG_VALID | (N7_FLAG_F4 if f4 else 0) | (N7_FLAG_F5 if f5 else 0)
-             | (N7_FLAG_F6 if f6 else 0) | (f5_skips << N7_F5_SKIPS_SHIFT))
+             | (N7_FLAG_F6 if f6 else 0) | (f5_skips << N7_F5_SKIPS_SHIFT)
+             | ((N7_FLAG_F7 | f7_cut << N7_F7_CUT_SHIFT | f7_nacks << N7_F7_NACKS_SHIFT)
+                if f7_cut else 0))
     return struct.pack("<4I", *n7_table_words(origin_ms, f5_origin_ms, flags, pick_ms))
 
 
@@ -248,6 +258,11 @@ def main() -> int:
                         help="beacons F5 skips (0 = n7's default of 5)")
     parser.add_argument("--f6", action="store_true",
                         help="never acknowledge S1's PICK (retransmission limit)")
+    parser.add_argument("--f7-cut", type=int, default=0,
+                        help="level 2: cut the beacon of superframe 10 * value - 1 and three more, "
+                             "junk in front of the answers to S3's PICK (0 = off)")
+    parser.add_argument("--f7-nacks", type=int, default=0,
+                        help="level 2: copies of S3's PICK that stay unacknowledged")
     parser.add_argument("--pick-ms", type=int, default=0)
     parser.add_argument("--truth", type=Path)
     parser.add_argument("--seconds", type=float, default=DEFAULT_SECONDS)
@@ -280,7 +295,8 @@ def main() -> int:
     out_dir = args.out_dir.resolve()
     n7_table = out_dir / "n7_table.bin"
     n7_table.write_bytes(n7_table_bytes(origin_ms, f5_origin_ms, args.f4, args.f5,
-                                        args.pick_ms, args.f6, args.f5_skips))
+                                        args.pick_ms, args.f6, args.f5_skips, args.f7_cut,
+                                        args.f7_nacks))
 
     try:
         machines = build_machines(

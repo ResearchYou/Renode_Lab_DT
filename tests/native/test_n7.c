@@ -41,7 +41,8 @@ static void reset(uint32_t flags, uint32_t f5_origin_ms)
     table.f5_origin_ms = f5_origin_ms;
     f5_start_us = (qn_n7_f5_origin_ms(&table) + QN_F5_DELAY_MS) * 1000u;
     f5_left = 0;
-    f5_done = f4_done = f4_collided = false;
+    f5_done = f4_done = f4_collided = f7_junk_due = false;
+    f7_junk_n = f7_nack_n = 0;
     ack_bitmap = nack_bitmap = 0;
     log_queue.used = 0;
 }
@@ -69,6 +70,40 @@ int main(void)
     check(beacon_ack(1) == 0x04, "F6 withholds the ACK of S1's PICK only");
     put(QN_TYPE_HEARTBEAT, 1, s1, false);
     check(beacon_ack(2) == 0x02, "F6 leaves S1's HEARTBEAT alone");
+
+    /* F7: four beacons cut, S3's PICK acknowledged late, junk in front of the answers */
+    static const struct { uint32_t sf, n; } cuts[] = {{29, 6}, {39, 1}, {49, 13}, {59, 2}};
+    static const size_t junk[] = {6, 5, 1, 3, 6};
+    int cut = 0;
+
+    reset(QN_N7_FLAG_F7 | (3u << QN_N7_F7_CUT_SHIFT) | (3u << QN_N7_F7_NACKS_SHIFT), 0);
+    for (uint32_t sf = 1; sf <= 224; sf++) {
+        log_queue.used = 0;
+        beacon_ack(sf);
+        cut += stub_tx_len != 14;
+        for (int i = 0; i < 4; i++) {
+            if (cuts[i].sf == sf) {
+                check(stub_tx_len == cuts[i].n && stub_tx[0] == QN_SYNC, "F7 cuts this beacon");
+            }
+        }
+    }
+    check(cut == 4, "F7 cuts four beacons and no other");
+    for (uint32_t i = 0; i < 5; i++) {
+        struct qn_decoded d;
+
+        log_queue.used = 0;
+        put(QN_TYPE_PICK, 3, 62500, false);
+        put(QN_TYPE_PICK, 1, s1, false);
+        beacon_ack(100 + i);
+        check(stub_tx_len == junk[i] + 14 && stub_tx[0] == QN_SYNC &&
+              qn_frame_decode(stub_tx + junk[i], 14, &d) && d.crc_ok &&
+              stub_tx[junk[i] + 11] == (i < 3 ? 0x02 : 0x0A),
+              "F7: junk, then a whole beacon; S3's bit is 0 three times, then 1");
+        check(beacon_ack(200) == 0x00 && stub_tx_len == 14, "F7: junk in front of one beacon only");
+    }
+    reset(QN_N7_FLAG_F4 | QN_N7_FLAG_F5 | QN_N7_FLAG_F6, 20000);
+    put(QN_TYPE_PICK, 3, 62500, false);
+    check(beacon_ack(29) == 0x08 && stub_tx_len == 14, "level 1 has no F7");
 
     int skipped = 0, first = -1;
 

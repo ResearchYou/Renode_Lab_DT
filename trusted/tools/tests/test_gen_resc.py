@@ -11,6 +11,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 TOOLS = Path(__file__).resolve().parent.parent
 SCRIPT = TOOLS / "gen_resc.py"
 
@@ -134,3 +136,14 @@ def test_sensor_stream_starts_at_the_first_sample_time(tmp_path: Path) -> None:
                            seconds=45).write(tmp_path / "x.resc")
     skips = [ln for ln in path.read_text().splitlines() if "acc Skip" in ln]
     assert skips == ['sysbus.acc Skip "11"', 'sysbus.acc Skip "121"', 'sysbus.acc Skip "6"']
+
+
+def test_n7s_table_carries_f7() -> None:
+    word = int.from_bytes(GR.n7_table_bytes(20000, 15200, True, True, 0, f6=True, f5_skips=40,
+                                                  f7_cut=4, f7_nacks=3)[8:12], "little")
+    assert word == 0x80000000 | 0xF | 40 << 8 | 4 << 16 | 3 << 20
+    for bad in ({"f7_cut": 16}, {"f7_cut": 2, "f7_nacks": 4}):
+        with pytest.raises(ValueError):
+            GR.n7_table_bytes(0, 0, False, False, 0, **bad)
+    off = GR.n7_table_bytes(20000, 15200, True, True, 0, f6=True, f5_skips=40)
+    assert int.from_bytes(off[8:12], "little") == 0x80000000 | 0x7 | 40 << 8

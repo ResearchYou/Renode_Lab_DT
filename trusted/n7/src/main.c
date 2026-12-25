@@ -16,7 +16,12 @@
  *  - F5: from F5 origin + 3.0 s, 5 beacons (or the table's count) are not sent;
  *    N7 t=<us> fault F5 skip sf=<n>;
  *  - F6: station 1's PICK arrives intact and is never acknowledged (bit 1 = 0), as if the
- *    acknowledgement were lost; N7 t=<us> fault F6 nack src=1 seq=<n>.
+ *    acknowledgement were lost; N7 t=<us> fault F6 nack src=1 seq=<n>;
+ *  - F7 (level 2): four beacons, each right before a heartbeat superframe, are cut off after 6, 1,
+ *    13 and 2 bytes; N7 t=<us> fault F7 cut sf=<n> n=<bytes>. The first 1 to 3 copies of station
+ *    3's PICK (table) are not acknowledged (N7 t=<us> fault F7 nack src=3 seq=<n>), the next one
+ *    is, and each beacon that answers one comes right behind junk;
+ *    N7 t=<us> fault F7 junk sf=<n> n=<count> bytes=<hex>.
  *
  * A station may send two frames in one slot (a PICK, then a HEARTBEAT). Its ACK bit is 1 only
  * when every frame it sent in the superframe arrived intact: an intact HEARTBEAT behind a
@@ -60,6 +65,8 @@
 #define PHASE_US 1000u
 #define F4_STATION 4u
 #define F6_STATION 1u
+#define F7_STATION 3u
+#define F7_JUNK_MAX 6u
 #define LOG_STACK_SIZE 2048
 #define LOG_PRIORITY 6
 #define CTRL_STACK_SIZE 2048
@@ -84,6 +91,9 @@ static bool f4_done;
 static bool f4_collided;     /* the noise went out inside S4's PICK: that frame is not intact */
 static uint32_t f5_start_us; /* network time of the first skipped beacon */
 static uint32_t f5_left;
+static volatile bool f7_junk_due; /* the next beacon comes behind junk */
+static uint32_t f7_junk_n;
+static uint32_t f7_nack_n;
 static bool f5_done;
 
 /* Receive parser state, used by the RX ISR only. */
@@ -177,7 +187,7 @@ static void frame_fields(const uint8_t *payload, uint8_t plen, const struct qn_d
                  (unsigned)(qn_get_u32(payload) * 100u), (unsigned)qn_get_u16(payload + 4));
     } else if (d->type == QN_TYPE_AMP && plen >= 6) {
         snprintf(out, out_len, " amp_t_us=%u pd_um=%u",
-                 (unsigned)qn_get_u32(payload), (unsigned)qn_get_u16(payload + 4));
+                 (unsigned)(qn_get_u32(payload) * 100u), (unsigned)qn_get_u16(payload + 4));
     }
 }
 
@@ -245,6 +255,44 @@ static void radio_send(const uint8_t *buf, size_t n)
     }
 }
 
+/* F7: what comes right in front of the beacon, in turn: the beacon's own first 6 bytes (a sender
+ * that starts over), a start byte with a length of 20 and 3 bytes, a lone start byte, a start byte
+ * with a beacon's length and type. Returns the count. */
+static size_t f7_junk(uint8_t *out, const uint8_t *beacon, uint32_t turn)
+{
+    static const uint8_t claims_20[] = {QN_SYNC, 20u, 0x3Bu, 0xC4u, 0x91u};
+    static const uint8_t header[] = {QN_SYNC, 10u, QN_TYPE_BEACON};
+
+    switch (turn % 4u) {
+    case 0:
+        memcpy(out, beacon, 6);
+        return 6;
+    case 1:
+        memcpy(out, claims_20, sizeof(claims_20));
+        return sizeof(claims_20);
+    case 2:
+        out[0] = QN_SYNC;
+        return 1;
+    default:
+        memcpy(out, header, sizeof(header));
+        return sizeof(header);
+    }
+}
+
+static void send_f7_junk(uint32_t t_us, uint32_t sf, const uint8_t *beacon)
+{
+    uint8_t junk[F7_JUNK_MAX];
+    char hex[2 * F7_JUNK_MAX + 1];
+    size_t n = f7_junk(junk, beacon, f7_junk_n++);
+
+    for (size_t i = 0; i < n; i++) {
+        snprintf(hex + 2 * i, 3, "%02x", junk[i]);
+    }
+    log_post("N7 t=%u fault F7 junk sf=%u n=%u bytes=%s", (unsigned)t_us, (unsigned)sf,
+             (unsigned)n, hex);
+    radio_send(junk, n);
+}
+
 static void send_beacon(uint32_t t_us, uint32_t sf)
 {
     uint8_t payload[7];
@@ -259,7 +307,18 @@ static void send_beacon(uint32_t t_us, uint32_t sf)
     if (n == 0 || !qn_frame_decode(frame, n, &d)) {
         return;
     }
+    uint32_t cut = qn_n7_f7_cut(&table, sf);
+
+    if (cut != 0u) {
+        log_post("N7 t=%u fault F7 cut sf=%u n=%u", (unsigned)t_us, (unsigned)sf, (unsigned)cut);
+        radio_send(frame, cut);
+        return;
+    }
     log_frame(t_us, true, payload, sizeof(payload), n, &d);
+    if (f7_junk_due) {
+        f7_junk_due = false;
+        send_f7_junk(t_us, sf, frame);
+    }
     radio_send(frame, n);
 }
 
@@ -321,6 +380,15 @@ static void handle_frame(const uint8_t *frame, size_t n, uint32_t t_us)
         nack_bitmap |= (uint8_t)BIT(F6_STATION);
         log_post("N7 t=%u fault F6 nack src=%u seq=%u", (unsigned)t_us, (unsigned)d.src,
                  (unsigned)d.seq);
+    }
+    if (d.type == QN_TYPE_PICK && d.src == F7_STATION && (table.flags & QN_N7_FLAG_F7) != 0) {
+        f7_junk_due = true;
+        if (f7_nack_n < qn_n7_f7_nacks(&table)) {
+            f7_nack_n++;
+            nack_bitmap |= (uint8_t)BIT(F7_STATION);
+            log_post("N7 t=%u fault F7 nack src=%u seq=%u", (unsigned)t_us, (unsigned)d.src,
+                     (unsigned)d.seq);
+        }
     }
     slot_of(t_us, &slot, &off);
     if (d.src >= 1u && d.src <= QN_STATIONS && slot == d.src) {
@@ -503,6 +571,9 @@ int main(void)
     f5_done = false;
     f4_done = false;
     f4_collided = false;
+    f7_junk_due = false;
+    f7_junk_n = 0;
+    f7_nack_n = 0;
     ack_bitmap = 0;
     nack_bitmap = 0;
 
