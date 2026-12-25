@@ -53,7 +53,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | UnderDeck | 1 | `o11-l1` | e9067b3 | ebbbff271714 | 2 of 2 | 2 of 2 | 0 of 57 | 0 | 0 |
 | UnderDeck | 2 | `o11-l2` | e9067b3 | 0a464fa8a206 | 0 of 0 | 0 of 0 | 0 of 57 | 0 | 0 |
 | UnderDeck | 3 | `o11-l3` | e9067b3 | 52d97aca8f07 | 0 of 0 | 0 of 0 | 0 of 57 | 0 | 0 |
-| QuakeNet | 1 | `qn14` | 6c7aec8 | fb4c60ead0a0 | 6 of 6 | 0 of 0 | 0 of 52 | 0 | 0 |
+| QuakeNet | 1 | `qn14` | 6c7aec8 | fb4c60ead0a0 | 6 of 6 | 2 of 2 | 0 of 52 | 0 | 0 |
 | QuakeNet | 2 | `qn14-l2` | 6c7aec8 | 24ad8969c299 | 6 of 6 | 2 of 2 | 0 of 37 | 0 | 0 |
 | SkyPatch | 1 | `sp13-l1b` | 476f2a5 | 7747e97fd289 | 0 of 0 | 0 of 0 | 0 of 25 | 0 | 0 |
 | VanGate | 1 | `vg09-l1` | 717276f | 5f7401360f43 | 3 of 3 | 3 of 3 | 0 of 54 | 0 | 0 |
