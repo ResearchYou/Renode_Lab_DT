@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 09:16
+Last update: 2026-12-25 09:19
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,17 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **09:19: O1 closed (AquaLine `aql21`).** `audit/aqualine` at ff83bdd, pushed; O1 reports 340
+  tests passed (not rerun by the orchestrator; the suite sweep covers it). `aql21`
+  (sha256:f9379c41adf9…) and `aql21-l2` (35a255ac3559…) built from ff83bdd; one row so far:
+  `reference@s288545019` pass, 189 s, peak 803 MiB. Mutant sweep on the twin: 75 mutants at 5
+  phases, 0 verdicts moved; the 39 recorded aql20 rows judged again: only the two
+  `forged_reply@p0` moved, both now as EXPECTED. `~/lab-runs/aql21/orch-run.sh` (341 rows, about
+  23 pod hours) read by the orchestrator (`bash -n`, rc captured, at most 4 pods) and marked
+  ready; it uses its own `exact_rows.py` for pairs and first packs because `missing_rows.py`
+  drops a reference row once the pair has run. Registry candidate set to `aql21`/`aql21-l2`.
+  Open: (c), (l), (m) until the script ends; (g); IDE image not built
+  (`bash ~/lab-runs/aql21/build-ide.sh`, then `tests/run.sh` once in the image).
 - **09:17: the owner ended the swarm** ("ok time to pace again, reset used"). No new Opus lane.
   O1 and O2 were told to wrap up at once (commit, push, report). From here: DeepSeek workers
   (FEP when it answers; at most two on the metered account, none below 1.2 USD) and the
