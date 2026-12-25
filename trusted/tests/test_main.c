@@ -703,6 +703,7 @@ static void plant_scripted_inputs(void)
     for (size_t i = 0; i < sizeof(want) / sizeof(want[0]); i++) {
         while (ps.tick < (uint32_t)(want[i].t * 100.0 + 0.5)) {
             steps(1);
+            plant_analyzer_read(&ps);
         }
         if (want[i].cl != 0) { /* 0: not scripted at this time */
             CHECK_EQ(plant_cl_x100(&ps), want[i].cl);
@@ -716,7 +717,7 @@ static void plant_scripted_inputs(void)
 static void plant_draw_moves_the_level_the_storm_and_the_reading_after_the_outage_only(void)
 {
     plant_init(&ps, &pin);
-    plant_draw(&ps, 1440.0, 16.9, 123u);
+    plant_draw(&ps, 1440.0, 16.9, 123u, 456u);
     CHECK_EQ(plant_level_mm(&ps), 1440);
     while (ps.tick < 1689u) {
         steps(1);
@@ -732,13 +733,21 @@ static void plant_draw_moves_the_level_the_storm_and_the_reading_after_the_outag
     }
     while (ps.tick < 2650u) {
         CHECK(plant_cl_x100(&ps) != 123u);
+        plant_analyzer_read(&ps); /* a read before 26.5 s takes none of them */
         steps(1);
     }
-    while (ps.tick < 2690u) {
+    while (ps.tick < 2800u) { /* kept until it was given away, over the 0.20 mg/L from 27.6 s on */
         CHECK_EQ(plant_cl_x100(&ps), 123);
         steps(1);
     }
-    CHECK(plant_cl_x100(&ps) != 123u);
+    plant_analyzer_read(&ps);
+    CHECK_EQ(plant_cl_x100(&ps), 456);
+    steps(10);
+    CHECK_EQ(plant_cl_x100(&ps), 456);
+    plant_analyzer_read(&ps);
+    CHECK_EQ(plant_cl_x100(&ps), 20);
+    plant_analyzer_read(&ps);
+    CHECK_EQ(plant_cl_x100(&ps), 20);
     PASS();
 }
 

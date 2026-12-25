@@ -29,8 +29,8 @@
 #define ROLE_FAULTS_SHIFT 8
 #define ROLE_PHASE_SHIFT 16
 /* The word after the role word: start level in mm (bits 0-15) and the storm's start in ms (bits
- * 16-31), and after that the analyzer's reading in 0.01 mg/L
- * after its second outage; all drawn per run. Erased or zero flash keeps the plant's own values. */
+ * 16-31), and after that the analyzer's first two
+ * readings in 0.01 mg/L after its second outage (bits 0-15 and 16-31); all drawn per run. Erased or zero flash keeps the plant's own values. */
 #define DRAW_ADDR (ROLE_ADDR + 4u)
 #define DRAW_BACK_ADDR (ROLE_ADDR + 8u)
 
@@ -45,6 +45,9 @@
 #define FC_READ_INPUT 0x04u
 #define REPLY_EXCEPTION_BIT 0x80u
 #define CL_X100_SCALE 100u
+#define ANALYZER_UNIT 4u
+#define ANALYZER_REPLY_LEN 13u /* four registers, STATUS last */
+#define ANALYZER_STATUS_BYTE 10u
 
 /* Reply delays per unit id, index 1..5 (spec section 6: 5..20 ms). */
 static const uint32_t reply_delay_ms[UNIT_COUNT + 1u] = {0u, 8u, 12u, 6u, 15u, 10u};
@@ -185,6 +188,16 @@ static void apply_and_log(uint64_t t_us, const struct mb_write_event *ev)
     printk("\n");
 }
 
+/* A valid reading left the analyzer: every copy passes to the next one at the same step. */
+static void note_analyzer_reply(const uint8_t *f, size_t len, uint64_t first_us)
+{
+    if (len == ANALYZER_REPLY_LEN && f[0] == ANALYZER_UNIT && f[1] == FC_READ_INPUT &&
+        (f[ANALYZER_STATUS_BYTE] & 1u) != 0u) {
+        plant_to(first_us);
+        plant_analyzer_read(&plant);
+    }
+}
+
 /* ---- replies ---------------------------------------------------------------------------- */
 
 static bool reply_is_write(uint8_t fc)
@@ -231,6 +244,7 @@ static void send_due_replies(void)
         if (r->own_write) {
             apply_and_log(sent_us, &r->event);
         }
+        note_analyzer_reply(r->frame, r->len, sent_us);
     }
 }
 
@@ -385,6 +399,10 @@ static void handle_frame(enum mb_frame_status status, const uint8_t *f, size_t l
      * 11.2 s and its level differed by 469 from then on). */
     if (status == MB_FRAME_OK && len >= 2u) {
         sniff_frame(f, len, first_us);
+        /* the analyzer itself goes by what it sent: a frame that only looks like it ends nothing */
+        if (unit_id != ANALYZER_UNIT) {
+            note_analyzer_reply(f, len, first_us);
+        }
     }
 }
 
@@ -492,8 +510,11 @@ int main(void)
     mb_frame_init(&rx);
     plant_init(&plant, &inputs);
     if (draw != 0u && draw != UINT32_MAX) {
-        plant_draw(&plant, (double)(draw & 0xFFFFu), (double)(draw >> 16) / 1000.0,
-                   draw_back != 0u && draw_back <= UINT16_MAX ? (uint16_t)draw_back : PLANT_CL_REPORT_BACK_X100);
+        if (draw_back == 0u || draw_back == UINT32_MAX) {
+            draw_back = PLANT_CL_REPORT_BACK_X100 | (PLANT_CL_REPORT_BACK_X100 << 16);
+        }
+        plant_draw(&plant, (double)(draw & 0xFFFFu), (double)(draw >> 16) / 1000.0, (uint16_t)(draw_back & 0xFFFFu),
+                   (uint16_t)(draw_back >> 16));
     }
     units_attach(&plant, &inputs);
     faults_init(fault_mask, unit_id);
@@ -501,9 +522,9 @@ int main(void)
     boot_us = now_us();
     last_overrun_us = boot_us;
     next_state_us = boot_us + STATE_PERIOD_US;
-    node_log("BOOT t=%llu unit=%u faults=0x%02x phase_ms=%u level0=%u storm_ms=%u back=%u\n", (unsigned long long)boot_us,
+    node_log("BOOT t=%llu unit=%u faults=0x%02x phase_ms=%u level0=%u storm_ms=%u back=%u,%u\n", (unsigned long long)boot_us,
              unit_id, fault_mask, (unsigned)phase_ms, plant_level_mm(&plant),
-             (unsigned)(plant.storm_s * 1000.0 + 0.5), plant.back_x100);
+             (unsigned)(plant.storm_s * 1000.0 + 0.5), plant.back_x100[0], plant.back_x100[1]);
 
     while (true) {
         /* Sleep, never spin: a busy wait reads SysTick in a tight loop, which Renode serves

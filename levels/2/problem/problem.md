@@ -140,7 +140,7 @@ You may change any file, but the checks can be passed with changes in these two 
 ## Faults you must survive
 
 Each run starts from a different draw: the level at the start is between 1440 and 1560 mm, the storm
-passes 4.00 NTU between 16.9 and 18.6 s, the analyzer returns from its second outage with a reading
+passes 4.00 NTU between 16.9 and 18.6 s, the analyzer returns from its second outage with two readings
 between 0.10 and 4.96 mg/L (F16), and the plant's clock is up to 0.25 s behind the PLC's.
 Times below are in seconds of the run; plant events can come that 0.25 s later. F1, F2, F3 and
 F5 are yours. In the others the given control functions do the right thing as long as they get fresh
@@ -163,7 +163,7 @@ readings.
 | F13 | 21.2..23.4 s | the VFD reports `FAULT_CODE` 2, not an overtemp | bit 5; the pump goes on |
 | F14 | 15.2..16.0 s and 16.0..17.0 s | the analyzer reports exactly 1.00, then exactly 0.50 mg/L | no bit 4 |
 | F15 | 27.6..28.4 s and 28.4..30.0 s | the analyzer reports 0.20, then 1.03 mg/L | bit 4 |
-| F16 | 26.5..26.9 s | the first valid readings after F10 are drawn, 0.10 to 4.96 mg/L | the PI starts again from 190 mL/h: the first new dose is `190 + 8 * error` |
+| F16 | from 26.5 s | the first two valid readings after F10 are drawn, 0.10 to 4.96 mg/L each; the analyzer keeps each until it was read once | the PI starts again from 190 mL/h: the first new dose is `190 + 8 * error`, the next one answers the second reading |
 
 ## How to run and what you get
 
@@ -229,7 +229,8 @@ when a unit that is silent is not reported as offline:
   gives at least 30; one that ran on gives at most 14.
 - `failsafe-dose`: the dose is 180 mL/h from 10.0 to 12.0 s; the first dose after the analyzer's
   first answer is `190 + 8 * error` of that answer, within 2 mL/h (F2). After the second outage the first new dose answers the
-  first valid reading in the same way, within 1 mL/h (F16).
+  first valid reading in the same way, and the next one the second reading, with what the integrator adds in
+  between, both within 1 mL/h (F16).
 - `turbidity-interlock`: the valve is closed within 500 ms of the first reading above 4.00 NTU and
   not before it, reopens after 2 s below 2.00 NTU, and bit 1 is set (F4, F12).
 - `interlock-invalid`: the valve does not reopen before 2 s have passed since the analyzer's first answer

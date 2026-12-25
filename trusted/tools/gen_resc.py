@@ -49,12 +49,12 @@ def draw_word(level0_mm: int, storm_ms: int) -> int:
 
 
 def build_script(plc: Path, node: Path, faults: str, seconds: float, out_dir: Path,
-                 phase_ms: int = 0, level0_mm: int = LEVEL0_MM, storm_ms: int = STORM_MS, back_x100: int = BACK_X100,
+                 phase_ms: int = 0, level0_mm: int = LEVEL0_MM, storm_ms: int = STORM_MS, back_x100: int = BACK_X100, back2_x100: int = BACK_X100,
                  advance_immediately: bool = False) -> Resc:
     script = Resc()
     script.comment(f"AquaLine smoke run, faults {faults}, {seconds} virtual seconds, phase {phase_ms} ms, "
                    f"level {level0_mm} mm, storm at {storm_ms} ms, "
-                   f"{back_x100} x100 mg/L after the second outage")
+                   f"{back_x100} and {back2_x100} x100 mg/L after the second outage")
     # the script runs from its work directory, not from the Renode install
     renode_dir = Path(shutil.which("renode") or "renode").resolve().parent
     boards = renode_dir / "platforms/boards"
@@ -74,7 +74,7 @@ def build_script(plc: Path, node: Path, faults: str, seconds: float, out_dir: Pa
         if index > 0:
             script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDR:08X} {role_word(index, faults, phase_ms)}")
             script.raw(f"sysbus WriteDoubleWord 0x{DRAW_ADDR:08X} {draw_word(level0_mm, storm_ms)}")
-            script.raw(f"sysbus WriteDoubleWord 0x{DRAW_BACK_ADDR:08X} {back_x100}")
+            script.raw(f"sysbus WriteDoubleWord 0x{DRAW_BACK_ADDR:08X} {back_x100 | back2_x100 << 16}")
         script.uart_file("usart2", str(out_dir / f"n{index}.log"))
     script.uart_hub(HUB, [(f"n{index}", "usart3") for index in range(NODE_COUNT + 1)])
     # renode.out keeps only warnings/errors: level 0 from the start fills it with debug traffic
@@ -102,7 +102,8 @@ def main() -> int:
     parser.add_argument("--storm-ms", type=int, default=STORM_MS,
                         help="plant time at which the turbidity passes 4.00 NTU (16900..18600)")
     parser.add_argument("--back-x100", type=int, default=BACK_X100,
-                        help="what the analyzer reads at 26.5..26.9 s in 0.01 mg/L (10..496)")
+                        help="the analyzer's first reading from 26.5 s on in 0.01 mg/L (10..496)")
+    parser.add_argument("--back2-x100", type=int, default=BACK_X100, help="the reading after it (10..496)")
     parser.add_argument("--advance-immediately", action="store_true",
                         help="let virtual time run ahead of real time (default: off, unproven for six machines)")
     args = parser.parse_args()
@@ -118,14 +119,14 @@ def main() -> int:
         parser.error("--level0-mm must be in 1440..1560")
     if not 16_900 <= args.storm_ms <= 18_600:
         parser.error("--storm-ms must be in 16900..18600")
-    if not 10 <= args.back_x100 <= 496:
-        parser.error("--back-x100 must be in 10..496")
+    if not (10 <= args.back_x100 <= 496 and 10 <= args.back2_x100 <= 496):
+        parser.error("--back-x100 and --back2-x100 must be in 10..496")
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     # output paths are absolute: Renode resolves relative ones against its own cwd
     script_dir = args.out_dir.resolve()
     path = build_script(args.plc.resolve(), args.node.resolve(), args.faults, args.seconds,
-                        script_dir, args.phase_ms, args.level0_mm, args.storm_ms, args.back_x100,
+                        script_dir, args.phase_ms, args.level0_mm, args.storm_ms, args.back_x100, args.back2_x100,
                         args.advance_immediately).write(script_dir / "aqualine.resc")
     print(path)
     return 0

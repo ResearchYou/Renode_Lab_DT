@@ -114,9 +114,10 @@ silent half of F10 by the unit that answers, F3 by unit 2, F5 by unit 5. All oth
 (`FAULT_WINDOWS` in [lab_results.py](../trusted/tools/lab_results.py)). F11, F12, F14 and F15 hold the values
 on both sides of a limit, so an alarm at the limit itself or 0.03 to 0.05 mg/L beside it shows. Their
 windows leave the moments free at which the true level makes the pump switch. The seed draws the start of the storm (F4)
-and what the analyzer reads at 26.5..26.9 s (F16, 4.00 mg/L with `AQL_PHASE_MS` set). There the PI starts again
-from 190 mL/h, so the first new dose is a number that only the reading gives: a recorded run played back by the
-clock has one chance in fifteen to hold it.
+and the first two valid readings from 26.5 s on (F16, 4.00 mg/L twice with `AQL_PHASE_MS` set). The analyzer keeps
+each until it was read once, so not asking does not avoid them. There the PI starts again from 190 mL/h, so the
+first new dose is a number that only the reading gives, and the next one depends on both readings. How often a
+recorded dose passes is in [INSTRUCTOR.md](INSTRUCTOR.md#trees-that-lack-a-required-behaviour).
 
 ## 6. Bus timing rules (enforced by every trusted node)
 

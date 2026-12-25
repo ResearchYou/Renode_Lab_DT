@@ -70,7 +70,7 @@ run_renode() {
     "$TOOLS/gen_resc.py" --plc "$WORK/plc.elf" \
         --node "$WORK/field_node/build/zephyr/zephyr.elf" --faults "$FAULTS" --seconds "$SECONDS_RUN" \
         --phase-ms "${AQL_PHASE_MS:-0}" --level0-mm "${AQL_LEVEL0_MM:-1500}" --storm-ms "${AQL_STORM_MS:-18100}" \
-        --back-x100 "${AQL_BACK_X100:-400}" \
+        --back-x100 "${AQL_BACK_X100:-400}" --back2-x100 "${AQL_BACK2_X100:-400}" \
         "${fast[@]}" --out-dir "$WORK/dump" || platform_error "the Renode script could not be written"
 
     # How Renode ended, whichever way, is for labkit.completion to judge (lab_results.py).

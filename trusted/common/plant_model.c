@@ -33,7 +33,8 @@ void plant_init(struct plant_state *s, struct plant_inputs *in)
     memset(in, 0, sizeof(*in));
     s->level_mm = PLANT_LEVEL_START_MM;
     s->storm_s = PLANT_TURB_STORM_S;
-    s->back_x100 = PLANT_CL_REPORT_BACK_X100;
+    s->back_x100[0] = PLANT_CL_REPORT_BACK_X100;
+    s->back_x100[1] = PLANT_CL_REPORT_BACK_X100;
     s->cl_mg_l = PLANT_CL_START_MG_L;
     s->cl_view = PLANT_CL_START_MG_L;
     s->ph = PLANT_PH_BASE;
@@ -47,11 +48,19 @@ void plant_init(struct plant_state *s, struct plant_inputs *in)
     in->outlet_open = true;
 }
 
-void plant_draw(struct plant_state *s, double level_mm, double storm_s, uint16_t back_x100)
+void plant_draw(struct plant_state *s, double level_mm, double storm_s, uint16_t back_x100, uint16_t back2_x100)
 {
     s->level_mm = level_mm;
     s->storm_s = storm_s;
-    s->back_x100 = back_x100;
+    s->back_x100[0] = back_x100;
+    s->back_x100[1] = back2_x100;
+}
+
+void plant_analyzer_read(struct plant_state *s)
+{
+    if (s->back_given < PLANT_CL_REPORT_BACK_COUNT && plant_time_s(s) >= PLANT_CL_REPORT_BACK_S) {
+        s->back_given++;
+    }
 }
 
 static void apply_one(struct plant_inputs *in, uint8_t unit, const struct mb_write_event *ev)
@@ -303,8 +312,9 @@ uint16_t plant_cl_x100(const struct plant_state *s)
     if (t >= PLANT_CL_REPORT_AT_LOW_S && t < PLANT_CL_REPORT_LOW) {
         return PLANT_CL_REPORT_AT_LOW_X100;
     }
-    if (t >= PLANT_CL_REPORT_BACK_S && t < PLANT_CL_REPORT_BACK_END_S) {
-        return s->back_x100;
+    /* before the reports from 27.6 s on: whoever asks late still gets the drawn readings first */
+    if (t >= PLANT_CL_REPORT_BACK_S && s->back_given < PLANT_CL_REPORT_BACK_COUNT) {
+        return s->back_x100[s->back_given];
     }
     if ((t >= PLANT_CL_REPORT_LOW && t < PLANT_CL_REPORT_UNDER_S) ||
         (t >= PLANT_CL_REPORT_LATE_S && t < PLANT_CL_REPORT_OVER_S)) {

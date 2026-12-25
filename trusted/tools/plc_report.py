@@ -765,9 +765,8 @@ LEVEL_INVALID_FROM_S = 16.0
 LEVEL_INVALID_TO_S = 17.0
 AN_INVALID_FROM_S = 25.5
 AN_INVALID_TO_S = 26.5
-# the analyzer's readings right after the second outage are drawn per run
+# the analyzer's first readings after the second outage are drawn per run
 CL_BACK_FROM_S = AN_INVALID_TO_S
-CL_BACK_TO_S = 26.9
 VFD_FAULTS_S = ((2.0, 3.4), (13.0, 14.4))
 # when LEVEL_MM does not report the tank's level: 800, 2200, 0, 799 and 2201 mm
 LEVEL_SCRIPTED_S = ((0.6, 2.2), (4.5, 5.5), (LEVEL_INVALID_FROM_S, LEVEL_INVALID_TO_S), (17.0, 19.2), (27.5, 30.5))
@@ -796,6 +795,7 @@ RECOVERY_DOSE_BASE_ML_H = 190
 RECOVERY_DOSE_KP = 8.0
 RECOVERY_DOSE_KI = 12.0
 SECOND_RECOVERY_TOL_ML_H = 1.0  # twice what rounding takes
+SECOND_RECOVERY_S = 2.0  # a probe at the latest after 1.5 s, the next poll and its write
 RECOVERY_DOSE_TOL_ML_H = 2  # one unit of rounding, one of integration if two readings came in
 # How long the PLC may take to act on a VFD fault or a level: the oldest reading it can have
 # (one 0.5 s VFD poll or one 0.2 s tank poll, each plus the 30 % timing slack), the two pump
@@ -1143,31 +1143,54 @@ def check_dose_response(logs: Logs, states: list[State]) -> str:
                 f"(rise {rise} mL/h, need {DOSE_RESPONSE_MIN_ML_H})")
 
 
+def pi_doses(readings: list[tuple[float, int]]) -> tuple[float, float]:
+    """Lowest and highest dose the PI asks for at the last of these readings, when it started again from
+    190 mL/h with dt = 0 at the first. The time since the last call is integrated over the new error and
+    the time before it over the old one; the last call is at most one poll ago."""
+    errors = [(CHLORINE_TARGET_X100 - value) / 100 for _, value in readings]
+    low = high = float(RECOVERY_DOSE_BASE_ML_H)
+    for i in range(1, len(readings)):
+        dt = readings[i][0] - readings[i - 1][0]
+        last = min(dt, PERIOD_P95_US / 1e6)
+        steps = (errors[i - 1] * dt, errors[i - 1] * (dt - last) + errors[i] * last)
+        low += RECOVERY_DOSE_KI * min(steps)
+        high += RECOVERY_DOSE_KI * max(steps)
+    return low + RECOVERY_DOSE_KP * errors[-1], high + RECOVERY_DOSE_KP * errors[-1]
+
+
 def second_recovery(logs: Logs, states: list[State]) -> tuple[bool, str]:
-    """After F10 the PI starts again from 190 mL/h with dt = 0, so the first dose answers the drawn
-    reading: 190 + 8 * error. Writes that repeat the setpoint in force (once a second) are no answer. If the
+    """After F10 the PI starts again from 190 mL/h with dt = 0, so the first dose answers the first drawn
+    reading: 190 + 8 * error. The next one answers the second drawn reading, with the integrator moved by
+    the time in between. Writes that repeat the setpoint in force (once a second) are no answer. If a
     reading happens to ask for that setpoint, the first new one comes when the integrator has moved it."""
-    from_s, to_s = CL_BACK_FROM_S + logs.phase_s, CL_BACK_TO_S + logs.phase_s
-    if not states or states[-1].t_us < to_s + PROBE_GAP_S:
+    from_s = CL_BACK_FROM_S + logs.phase_s
+    if not states or states[-1].t_us < from_s + SECOND_RECOVERY_S:
         return True, ""
     readings = [(t, value) for t, value in valid_chlorine(logs) if t >= from_s]
-    if not readings:
-        return False, f"; no valid reading after {from_s:.1f} s"
-    first_s = readings[0][0]
-    applied = sorted((t, value) for addr, value, t in logs.applied(2) if addr == 0)
-    before = [value for t, value in applied if t < first_s]
-    after = [(t, value) for t, value in applied if t >= first_s and (not before or value != before[-1])]
-    if not after:
-        return False, f"; no new dose after the reading at {first_s:.2f} s"
-    wrote_s, got = after[0]
-    error = (CHLORINE_TARGET_X100 - readings[0][1]) / 100
-    first = RECOVERY_DOSE_BASE_ML_H + RECOVERY_DOSE_KP * error
-    wants = [first]
-    if before and abs(before[-1] - first) <= 1:
-        wants.append(first + RECOVERY_DOSE_KI * error * min(wrote_s - first_s, CL_BACK_TO_S - CL_BACK_FROM_S))
-    low, high = min(wants) - SECOND_RECOVERY_TOL_ML_H, max(wants) + SECOND_RECOVERY_TOL_ML_H
-    return low <= got <= high, (f"; after the second outage {readings[0][1] / 100:.2f} mg/L at {first_s:.2f} s, first new dose "
-                                f"{got} mL/h at {wrote_s:.2f} s (limit {low:.1f}..{high:.1f})")
+    if len(readings) < 2:
+        return False, f"; {len(readings)} valid readings after {from_s:.1f} s, need 2"
+    # the pump's own clock: a write the reading before asked for ends milliseconds before the next one
+    applied = sorted((t, value) for fc, addr, value, t in logs.own_applies.get(2, []) if fc == FC_WRITE_HOLDING and addr == 0)
+    ok, detail = True, "; after the second outage"
+    for n in (1, 2):
+        at_s, value = readings[n - 1]
+        low, high = pi_doses(readings[:n])
+        before = [dose for t, dose in applied if t < at_s]
+        new = next(((t, dose) for t, dose in applied if t >= at_s and (not before or dose != before[-1])), None)
+        if before and low - SECOND_RECOVERY_TOL_ML_H <= before[-1] <= high + SECOND_RECOVERY_TOL_ML_H:
+            if n == 2:
+                detail += f", then {value / 100:.2f} at {at_s:.2f} s, which asks for the {before[-1]} mL/h in force"
+                continue
+            if new is not None:  # the integrator, or the next reading, has moved it
+                upto = [(t, cl) for t, cl in readings if t <= new[0]]
+                moved = [pi_doses(upto[:k]) for k in range(2, len(upto) + 1)] or [pi_doses([*upto, (new[0], value)])]
+                low, high = min([low, *(a for a, _ in moved)]), max([high, *(b for _, b in moved)])
+        low, high = low - SECOND_RECOVERY_TOL_ML_H, high + SECOND_RECOVERY_TOL_ML_H
+        ok = ok and new is not None and low <= new[1] <= high
+        detail += (f"{', then' if n == 2 else ''} {value / 100:.2f}{' mg/L' if n == 1 else ''} at {at_s:.2f} s, "
+                   + ("no new dose" if new is None else f"new dose {new[1]} mL/h at {new[0]:.2f} s")
+                   + f" (limit {low:.1f}..{high:.1f})")
+    return ok, detail
 
 
 def check_failsafe_dose(logs: Logs, states: list[State]) -> str:
