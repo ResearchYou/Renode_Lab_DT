@@ -5,6 +5,7 @@
 # redteam/, attack_* are patches of the level 1 starter in redteam/attacks.
 # Runs in Renode take seeds 11 and 12; the red team fails the twin at both.
 # The host suite draws its values, so it catches some wrong limits (flag_*) only at times.
+# patient_*: added 25 December 08:35, before they ran in Renode; the twin passes them on 200 draws.
 host-suite: native-tests
 
 [level 1]
@@ -28,6 +29,7 @@ loop_counter: always=run-completes sometimes=- note=corrected after runs gs04-fi
 msg_split: always=acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
 no_path_delay: always=native-tests,accuracy,thermal,foreign-messages,honest-quality sometimes=- note=6 us at least
 offset_split: always=accuracy,thermal,foreign-messages,honest-quality sometimes=-
+patient_l1: pass note=accepted/patient_l1, a slow design that the statement allows
 quality_split: always=honest-quality sometimes=-
 request_split: always=acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
 requests_one_a_second: always=request-rate sometimes=honest-quality
@@ -80,5 +82,6 @@ masters_split: always=request-rate,best-master,holdover sometimes=honest-quality
 mean_filter: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master,holdover,recovery sometimes=-
 median_of_three: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master sometimes=holdover,recovery
 no_filter: always=native-tests,thermal,foreign-messages,honest-quality,no-step,congestion,best-master sometimes=holdover,recovery
+patient_l2: pass note=accepted/patient_l2, a slow design that the statement allows
 quality_holdover_always: always=native-tests,honest-quality,recovery sometimes=-
 step_on_recovery: always=no-step sometimes=- note=one jump when the backup answers

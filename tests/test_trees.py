@@ -36,7 +36,7 @@ def test_every_patch_applies_and_has_a_row(tmp_path):
         names = {p.stem for p in (ROOT / f"tests/mutations/l{level}").glob("*.patch")}
         if level == 1:
             names |= {p.stem for p in (ROOT / "redteam/attacks").glob("*.patch")} | {"claims", "true_time", "loop_counter"}
-        assert rows == names
+        assert rows == names | {p.name for p in (ROOT / "accepted").glob(f"*_l{level}")}
         for patch in sorted((ROOT / f"tests/mutations/l{level}").glob("*.patch")):
             subprocess.run(["patch", "--dry-run", "-s", "-F0", "-p1", "-d", str(ROOT / f"reference/firmware-l{level}"), "-i", str(patch)],
                            check=True)
@@ -77,3 +77,12 @@ def test_the_script_has_an_end_marker_and_one_gridclock_per_node(tmp_path):
     assert text.count("Miscellaneous.GridClock @ sysbus 0x50000000") == 3 and "LABKIT-END" in text
     assert text.index("Logs") < text.index("Plan ")
     assert (work / "pmu2/plan.txt").read_text() == plans[1].text()
+
+
+def test_evidence_files_are_the_logs_the_verdict_reads_and_nodes_run_one_after_the_other():
+    yaml = (ROOT / "scenario.yaml").read_text()
+    listed = re.search(r"^evidence_files:\n((?:  - .*\n)+)", yaml, re.M)[1].split("  - ")[1:]
+    assert [line.strip() for line in listed] == ["pmu*/truth.csv", "pmu*/events.log"]
+    grader = (ROOT / "trusted/tools/grade.py").read_text()
+    assert all(f'"{line.strip().split("/")[1]}"' in grader for line in listed)
+    assert "script.serial_execution()" in (ROOT / "trusted/tools/gen_resc.py").read_text()

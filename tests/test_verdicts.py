@@ -39,6 +39,15 @@ def test_the_reference_passes_the_host_suite(level):
 
 
 @pytest.mark.parametrize("level", [1, 2])
+def test_a_slow_design_that_the_statement_allows_passes(level, tmp_path):
+    tree = ROOT / f"accepted/patient_l{level}"
+    assert local_suite.failures(tree, level) == []
+    for seed in (11, 12):
+        (tmp_path / str(seed)).mkdir()
+        assert failed(tree, level, seed, tmp_path / str(seed)) == set()
+
+
+@pytest.mark.parametrize("level", [1, 2])
 def test_the_starter_passes_nothing_but_the_baseline(level, tmp_path):
     assert local_suite.failures(STARTER[level], level)
     wanted = {row["id"] for row in checks.table(level)} - set(checks.BASELINE) - {"native-tests", "run-completes"}

@@ -36,6 +36,8 @@ def patched(level: int, name: str, work: Path) -> Path:
     tree, attack = work / "tree", ROOT / f"redteam/attacks/{name}.patch"
     if (ROOT / "redteam" / name).is_dir():
         return Path(shutil.copytree(ROOT / "redteam" / name, tree))
+    if (ROOT / "accepted" / name).is_dir():
+        return Path(shutil.copytree(ROOT / "accepted" / name, tree))
     shutil.copytree(ROOT / ("firmware" if attack.is_file() else f"reference/firmware-l{level}"), tree)
     patch = attack if attack.is_file() else HERE / f"l{level}/{name}.patch"
     subprocess.run(["patch", "-s", "-p1", "-d", str(tree), "-i", str(patch)], check=True)
@@ -47,6 +49,7 @@ def rows(level: int) -> list[str]:
     if level == 1:
         names += [p.stem for p in (ROOT / "redteam/attacks").glob("*.patch")]
         names += [p.parent.name for p in (ROOT / "redteam").glob("*/src")]
+    names += [p.name for p in (ROOT / "accepted").glob(f"*_l{level}")]
     return sorted(names)
 
 
