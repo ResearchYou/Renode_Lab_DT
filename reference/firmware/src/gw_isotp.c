@@ -83,9 +83,6 @@ int vg_isotp_rx_feed(vg_isotp_rx_t *rx, uint8_t dlc, const uint8_t data[8],
             return -1;
         }
         rx->next_sn = (uint8_t)((rx->next_sn + 1u) & 0x0Fu);
-        if (rx->next_sn == 0u) {
-            rx->next_sn = 1u;
-        }
         remain = (uint16_t)(rx->total - rx->got);
         take = remain > 7u ? 7u : remain;
         if (dlc < take + 1u) {
@@ -166,9 +163,6 @@ int vg_isotp_tx_next(vg_isotp_tx_t *tx, uint8_t data[8], uint8_t *dlc)
 
         data[0] = (uint8_t)((VG_ISOTP_PCI_CF << 4) | (tx->next_sn & 0x0Fu));
         tx->next_sn = (uint8_t)((tx->next_sn + 1u) & 0x0Fu);
-        if (tx->next_sn == 0u) {
-            tx->next_sn = 1u;
-        }
         memcpy(&data[1], &tx->buf[tx->offset], take);
         tx->offset = (uint16_t)(tx->offset + take);
         tx->block_sent++;
