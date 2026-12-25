@@ -174,8 +174,8 @@ static void run_machine(void)
 
 int main(int argc, char **argv)
 {
-    if (argc != MACHINES + 6) {
-        fprintf(stderr, "usage: twin PLC.so NODE1.so .. NODE5.so OUT_DIR SECONDS FAULT_MASK PHASE_MS DRAW_WORD\n");
+    if (argc != MACHINES + 7) {
+        fprintf(stderr, "usage: twin PLC.so NODE1.so .. NODE5.so OUT_DIR SECONDS FAULT_MASK PHASE_MS DRAW_WORD BACK_X100\n");
         return 2;
     }
     const char *out = argv[MACHINES + 1];
@@ -183,6 +183,7 @@ int main(int argc, char **argv)
     uint32_t faults = (uint32_t)strtoul(argv[MACHINES + 3], NULL, 0);
     uint32_t phase = (uint32_t)strtoul(argv[MACHINES + 4], NULL, 0);
     uint32_t draw = (uint32_t)strtoul(argv[MACHINES + 5], NULL, 0);
+    uint32_t draw_back = (uint32_t)strtoul(argv[MACHINES + 6], NULL, 0);
     void *role = mmap((void *)(uintptr_t)(ROLE_ADDR & ~(PAGE - 1u)), PAGE, PROT_READ | PROT_WRITE,
                       MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
 
@@ -236,6 +237,7 @@ int main(int argc, char **argv)
         if (next > 0) {
             *(volatile uint32_t *)(uintptr_t)ROLE_ADDR = (uint32_t)next | (faults << 8) | (phase << 16);
             *(volatile uint32_t *)(uintptr_t)(ROLE_ADDR + 4u) = draw;
+            *(volatile uint32_t *)(uintptr_t)(ROLE_ADDR + 8u) = draw_back;
         }
         swapcontext(&scheduler, &machines[next].ctx);
     }

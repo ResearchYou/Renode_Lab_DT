@@ -64,6 +64,12 @@
 #define PLANT_CL_REPORT_LATE_S 27.6
 #define PLANT_CL_REPORT_OVER_S 28.4
 #define PLANT_CL_REPORT_OVER_X100 103u
+/* The first readings after the second outage, drawn per run: the PI starts again from 190 mL/h, so
+ * the first dose is 190 + 8 * error, a number that no recorded run can know. The window holds
+ * one or two polls of 0.2 s and is short, so that the PI does not empty the clearwell over it. */
+#define PLANT_CL_REPORT_BACK_S 26.5
+#define PLANT_CL_REPORT_BACK_END_S 26.9
+#define PLANT_CL_REPORT_BACK_X100 400u /* unless plant_draw says otherwise */
 /* Scripted VFD over-temperature reply (unit 1 FAULT_CODE 3) at 2.0..3.4 s and 13.0..14.4 s. The
  * first meets a pump that a reading of 800 mm started; when it clears the level is between the
  * thresholds, so the pump has to stay off. The second ends 1.6 s before the invalid level begins: a
@@ -140,6 +146,7 @@ struct plant_inputs {
 struct plant_state {
     uint32_t tick; /* number of 10 ms steps done */
     double storm_s;
+    uint16_t back_x100; /* the analyzer's readings at 26.5..26.9 s */
     double level_mm, flow_lpm, cl_mg_l, turb_ntu, ph, motor_temp_c, tank_temp_c, reagent_pct;
     double cl_delay[PLANT_CL_DELAY_STEPS]; /* analyzer transport delay line, 0.2 s */
     uint32_t cl_idx;
@@ -153,10 +160,10 @@ struct plant_state {
 
 void plant_init(struct plant_state *s, struct plant_inputs *in);
 
-/* What differs from run to run, set once before the first step: the level the tank starts at and
- * the time the storm passes 4.00 NTU. Without it one recorded run played back by the clock passes
+/* What differs from run to run, set once before the first step: the level the tank starts at,
+ * the time the storm passes 4.00 NTU and what the analyzer reads after its second outage. Without it one recorded run played back by the clock passes
  * every check (redteam/open_loop). */
-void plant_draw(struct plant_state *s, double level_mm, double storm_s);
+void plant_draw(struct plant_state *s, double level_mm, double storm_s, uint16_t back_x100);
 
 /* Apply a confirmed write (see mb_sniff_confirms) to the inputs with the units' own rules:
  * coil 0 of units 1/2/3 (0xFF00 on, 0x0000 off), SPEED_PCT <= 100, DOSE_ML_H <= 400, nothing

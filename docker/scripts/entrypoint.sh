@@ -76,8 +76,9 @@ esac
 # AQL_PHASE_MS: delay the plant start relative to the PLC (trusted side, 0..60000 ms).
 # When unset the phase is drawn per run from AQL_SEED (0..251 ms); AQL_PHASE_MS overrides,
 # and AQL_SEED replays the draw. The seed also draws the tank's start level (AQL_LEVEL0_MM,
-# 1440..1560) and the moment the storm passes 4.00 NTU (AQL_STORM_MS, 17100..18600), so a run
-# cannot be answered by the clock. With AQL_PHASE_MS set the two keep 1500 and 18100 unless they
+# 1440..1560) and the moment the storm passes 4.00 NTU (AQL_STORM_MS, 16900..18600) and
+# what the analyzer reads right after its second outage (AQL_BACK_X100, 10..496), so a run
+# cannot be answered by the clock. With AQL_PHASE_MS set the three keep 1500, 18100 and 400 unless they
 # are set as well. All are printed here, in the field-node BOOT lines and in the report.
 SEED="${AQL_SEED:-}"
 if [ -z "$SEED" ]; then
@@ -94,11 +95,13 @@ if [ -n "${AQL_PHASE_MS:-}" ]; then
     PHASE_SOURCE="AQL_PHASE_MS"
     LEVEL0_MM="${AQL_LEVEL0_MM:-1500}"
     STORM_MS="${AQL_STORM_MS:-18100}"
+    BACK_X100="${AQL_BACK_X100:-400}"
 else
     PHASE_MS=$(( SEED % 252 ))
     PHASE_SOURCE="AQL_SEED"
     LEVEL0_MM="${AQL_LEVEL0_MM:-$(( 1440 + SEED / 252 % 121 ))}"
-    STORM_MS="${AQL_STORM_MS:-$(( 17100 + SEED / 30492 % 1501 ))}"
+    STORM_MS="${AQL_STORM_MS:-$(( 16900 + SEED / 30492 % 1701 ))}"
+    BACK_X100="${AQL_BACK_X100:-$(( 10 + SEED % 487 ))}"
 fi
 case "$PHASE_MS" in
     ''|*[!0-9]*)
@@ -110,13 +113,13 @@ if [ "$PHASE_MS" -gt 60000 ]; then
     echo "AQL_PHASE_MS must be at most 60000: $PHASE_MS" >&2
     exit 2
 fi
-for value in "$LEVEL0_MM" "$STORM_MS"; do
+for value in "$LEVEL0_MM" "$STORM_MS" "$BACK_X100"; do
     case "$value" in
-        ''|*[!0-9]*) echo "AQL_LEVEL0_MM and AQL_STORM_MS must be integers: $value" >&2; exit 2 ;;
+        ''|*[!0-9]*) echo "AQL_LEVEL0_MM, AQL_STORM_MS and AQL_BACK_X100 must be integers: $value" >&2; exit 2 ;;
     esac
 done
-export AQL_SEED="$SEED" AQL_PHASE_MS="$PHASE_MS" AQL_LEVEL0_MM="$LEVEL0_MM" AQL_STORM_MS="$STORM_MS"
-echo "AQL_SEED=$SEED AQL_PHASE_MS=$PHASE_MS AQL_LEVEL0_MM=$LEVEL0_MM AQL_STORM_MS=$STORM_MS (from $PHASE_SOURCE; replay with these four)"
+export AQL_SEED="$SEED" AQL_PHASE_MS="$PHASE_MS" AQL_LEVEL0_MM="$LEVEL0_MM" AQL_STORM_MS="$STORM_MS" AQL_BACK_X100="$BACK_X100"
+echo "AQL_SEED=$SEED AQL_PHASE_MS=$PHASE_MS AQL_LEVEL0_MM=$LEVEL0_MM AQL_STORM_MS=$STORM_MS AQL_BACK_X100=$BACK_X100 (from $PHASE_SOURCE; replay with these five)"
 
 
 # 3. The run.
@@ -126,7 +129,7 @@ keep_logs
 # 4. Validate the trusted logs, print every PASS/FAIL line, write results.json and report.html.
 python3 -P "$HARNESS/tools/lab_results.py" --plc-report "$HARNESS/tools/plc_report.py" \
     --stage "$WORK/stage.json" --output "$OUT" --work "$WORK" --level "$LEVEL" \
-    --phase-ms "$PHASE_MS" --level0-mm "$LEVEL0_MM" --storm-ms "$STORM_MS" --seed "$SEED" 2>"$OUT/validator.err"
+    --phase-ms "$PHASE_MS" --level0-mm "$LEVEL0_MM" --storm-ms "$STORM_MS" --back-x100 "$BACK_X100" --seed "$SEED" 2>"$OUT/validator.err"
 status=$?
 if [ ! -s "$OUT/results.json" ]; then
     echo "VOID validator               no results.json was written (see validator.err)"

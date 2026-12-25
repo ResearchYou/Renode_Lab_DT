@@ -26,7 +26,7 @@ ROOT = HERE.parent.parent
 TRUSTED = ROOT / "trusted"
 MUTATIONS = TRUSTED / "mutations"
 MASKS = {"none": 0x00, "core": 0x02, "full": 0x17}
-DRAW = (1500, 18_100)  # start level in mm and storm start in ms of a run without a seed
+DRAW = (1500, 18_100, 400)  # start level in mm, storm start in ms, reading after the second outage in 0.01 mg/L
 SECONDS = 30.0
 CC = ["gcc", "-std=gnu11", "-O1", "-w", "-I", str(HERE / "shim")]
 
@@ -70,21 +70,21 @@ class Bench:
         return work / "plc.so"
 
     def run(self, plc: Path, out: Path, phase_ms: int = 0, faults: str = "full", seconds: float = SECONDS,
-            draw: tuple[int, int] = DRAW) -> Path:
+            draw: tuple[int, int, int] = DRAW) -> Path:
         out.mkdir(parents=True, exist_ok=True)
         nodes = [str(self.dir / f"node{unit}.so") for unit in range(1, 6)]
         subprocess.run([str(self.dir / "twin"), str(plc), *nodes, str(out), str(seconds),
-                        hex(MASKS[faults]), str(phase_ms), str(draw[0] | draw[1] << 16)], check=True, timeout=120)
+                        hex(MASKS[faults]), str(phase_ms), str(draw[0] | draw[1] << 16), str(draw[2])], check=True, timeout=120)
         return out
 
-    def verdict(self, plc: Path, phase_ms: int = 0, faults: str = "full", draw: tuple[int, int] = DRAW) -> list[str]:
+    def verdict(self, plc: Path, phase_ms: int = 0, faults: str = "full", draw: tuple[int, int, int] = DRAW) -> list[str]:
         with tempfile.TemporaryDirectory(dir=self.dir) as out:
             return plc_report.report(self.run(plc, Path(out), phase_ms, faults, draw=draw))
 
 
 def seeded(seed: int) -> dict[str, Any]:
     """What entrypoint.sh draws from AQL_SEED, as arguments of run() and verdict()."""
-    return {"phase_ms": seed % 252, "draw": (1440 + seed // 252 % 121, 17_100 + seed // 30_492 % 1501)}
+    return {"phase_ms": seed % 252, "draw": (1440 + seed // 252 % 121, 16_900 + seed // 30_492 % 1701, 10 + seed % 487)}
 
 
 def failed(lines: list[str]) -> set[str]:
