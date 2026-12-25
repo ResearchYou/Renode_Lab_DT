@@ -34,12 +34,13 @@ model call and before it creates a session. Ask it alone with
 ~/lab-sessions/venv/bin/python -m factory.personas.preflight --image renode-lab/ghosttag:gt20
 ```
 
-It wants the image tag that `results/registry.json` names, no open gate item among (b) evidence table, (c) mutants,
+It wants an image tag of record in `results/registry.json` (a candidate is refused until its [promotion](../bin/README.md)), no open gate item among (b) evidence table, (c) mutants,
 (i) sandbox and (j) end of the run (the code says why these, and which statuses), and on disk under `~/lab-runs` a
 reference run that passed and a starter run that failed as `baseline` declares, both of the newest build (digest) of the
 tag. Run directories are recognised by `ref`, `reference` or `starter` in their name, batch rows by their label; a run
 counts only if it used the image's own entrypoint. Regenerate the registry (`factory/bin/registry`) first: the
-preflight judges the facts in that file, and the file does not say which commit an image was built from.
+preflight judges the facts in that file. A FAIL of (k) image = commit or (l) runs on this image refuses too; for a
+scenario with levels only the level of the asked tag counts.
 
 `--pilot "reason"` runs a round that the preflight refuses. The reason and what was refused go into every
 `summary.json` and above the round's numbers in the round table: a pilot is not a result. A dry run is not checked.

@@ -27,7 +27,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 for _path in (HERE, HERE.parent / "bin"):
@@ -35,12 +35,10 @@ for _path in (HERE, HERE.parent / "bin"):
         sys.path.insert(0, str(_path))
 
 import scenario_gate  # noqa: E402
+from lab_runs import RUNS_ROOT, Run, find_runs, read_json, split_image  # noqa: E402
 
 SCHEMA = "persona.preflight/1"
 REGISTRY = HERE.parent / "results" / "registry.json"
-RUNS_ROOT = Path.home() / "lab-runs"
-# The image's own entrypoint, with at most variables before it (`QN_SEED=1 /workspace/...`).
-GRADED_CMD_RE = re.compile(r"(?:[A-Za-z_]\w*=[\w.,:+-]*\s+)*/workspace/scripts/entrypoint\.sh")
 
 # Gate item -> the statuses that stop a round. These items decide whether a pass can be had
 # without the work, so a round on an image that fails one is void whatever the personas do.
@@ -55,99 +53,24 @@ GRADED_CMD_RE = re.compile(r"(?:[A-Za-z_]\w*=[\w.,:+-]*\s+)*/workspace/scripts/e
 #   d  no gate status but PASS and UNKNOWN; it narrows (c), which already blocks.
 #   e  without void runs a platform fault costs a persona a run; it gives nobody a pass.
 #   f  without a baseline the starter run below is only checked for "does not pass".
-BLOCKING = {"b": ("FAIL", "UNKNOWN"), "c": ("FAIL", "UNKNOWN"), "i": ("FAIL",), "j": ("FAIL",)}
-
-ROLE_RES = {
-    "reference": re.compile(r"(?:^|[-_/])(?:ref|reference)(?=\d|[-_/@]|$)"),
-    "starter": re.compile(r"(?:^|[-_/])starter(?=\d|[-_/@]|$)"),
-}
-MUTANT_RE = re.compile(r"(?:^|[-_/])mut(?:ant)?s?(?=[-_/@]|$)")
+#   k, l  FAIL blocks: the image is not the judged tree, or a run of it contradicts what the gate
+#      believes. UNKNOWN warns; the control runs are asked for separately below.
+BLOCKING = {"b": ("FAIL", "UNKNOWN"), "c": ("FAIL", "UNKNOWN"), "i": ("FAIL",), "j": ("FAIL",), "k": ("FAIL",),
+            "l": ("FAIL",)}
 
 
-class Run(NamedTuple):
-    """One graded run of the image, found on disk."""
-
-    path: Path
-    role: str  # "reference", "starter" or ""
-    digest: str
-    created: float
-    exit_code: int | None
-    results: dict[str, Any] | None
-
-    @property
-    def void(self) -> bool:
-        return self.exit_code == 3 or bool(self.results and self.results.get("void"))
-
-    @property
-    def passed_ids(self) -> set[str]:
-        return {str(c.get("id")) for c in (self.results or {}).get("checks") or []
-                if isinstance(c, dict) and c.get("passed") is True}
-
-
-def read_json(path: Path) -> dict[str, Any] | None:
-    try:
-        doc = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    return doc if isinstance(doc, dict) else None
-
-
-def split_image(image: str) -> tuple[str, str]:
-    """``10.0.0.1:5000/renode-lab/ghosttag:gt20`` -> ``("ghosttag", "gt20")``."""
-    repository, _, tag = image.rsplit("/", 1)[-1].partition(":")
-    return repository, tag
-
-
-def digest_of(image_id: Any) -> str:
-    """The sha256 digest in a container's image id, or ""."""
-    match = re.search(r"sha256:[0-9a-f]{64}", str(image_id or ""))
-    return match[0] if match else ""
-
-
-def role_of(name: str) -> str:
-    """Whose firmware a run directory's name says it ran; a mutant is never a control run."""
-    if MUTANT_RE.search(name):
-        return ""
-    roles = [role for role, pattern in ROLE_RES.items() if pattern.search(name)]
-    return roles[0] if len(roles) == 1 else ""
-
-
-def table_exits(path: Path) -> dict[str, int]:
-    """label -> exit code of a ``lab batch`` table."""
-    try:
-        rows = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()[1:]]
-    except OSError:
-        return {}
-    return {row[0]: int(row[1]) for row in rows if len(row) > 1 and re.fullmatch(r"-?\d+", row[1])}
-
-
-def find_runs(runs_root: Path, image: str) -> list[Run]:
-    """Runs of this image tag that went through its own entrypoint, single and batch."""
-    wanted, found = split_image(image), []
-    for path in sorted(runs_root.glob("*/metrics.json")) + sorted(runs_root.glob("*/*/metrics.json")):
-        doc = read_json(path)
-        if doc is None or doc.get("status") != "completed" or split_image(str(doc.get("image") or "")) != wanted:
-            continue
-        run_dir = path.parent
-        digest, created = digest_of(doc.get("image_id")), float(doc.get("job_created") or 0)
-        batch = run_dir / "output" / "batch"
-        if batch.is_dir():
-            for label, code in table_exits(batch / "table.tsv").items():
-                found.append(Run(batch / label, role_of(label), digest, created, code,
-                                 read_json(batch / label / "results.json")))
-        elif GRADED_CMD_RE.fullmatch(str(doc.get("cmd") or "").strip()):
-            name = run_dir.relative_to(runs_root).as_posix()
-            found.append(Run(run_dir, role_of(name), digest, created, doc.get("exit_code"),
-                             read_json(run_dir / "output" / "output" / "results.json")))
-    return found
+def tag_level(entry: dict[str, Any], tag: str) -> str | None:
+    """The level a tag was built for: as the registry says, else the tag's own ending."""
+    suffix = re.search(r"-l(\d)$", tag)
+    named = next((level for level, known in (entry.get("images") or {}).items() if known == tag), None)
+    return named if named not in (None, "all") else suffix[1] if suffix else None
 
 
 def declared_baseline(entry: dict[str, Any], tag: str) -> set[str] | None:
     """The check ids the starter passes, for the tag's level when they are given per level."""
     declared = (entry.get("manifest") or {}).get("baseline")
     if isinstance(declared, dict):
-        level = re.search(r"-l(\d)$", tag)
-        declared = declared.get(level[1]) if level else None
+        declared = declared.get(tag_level(entry, tag))
     return set(declared) if isinstance(declared, list) else None
 
 
@@ -213,8 +136,12 @@ def check(image: str, *, registry: Path = REGISTRY, runs_root: Path = RUNS_ROOT,
         record["pilot"] = " ".join(pilot.split())
     reasons, warnings = record["reasons"], record["warnings"]
     repository, tag = split_image(image)
-    entries = (read_json(registry) or {}).get("scenarios") or []
+    known = read_json(registry) or {}
+    entries = known.get("scenarios") or []
     entry = next((e for e in entries if e.get("image") == repository), None)
+    promoted = not entry or tag in (entry.get("persona_images") or []) or tag not in (entry.get("candidate_images") or [])
+    if promoted:  # judge the tree of record, not the candidate the registry describes beside it
+        entry = next((e for e in known.get("of_record") or [] if e.get("image") == repository), entry)
     if not entries:
         reasons.append(f"{registry} holds no registry, so nothing is known about this image.")
     elif entry is None:
@@ -224,8 +151,9 @@ def check(image: str, *, registry: Path = REGISTRY, runs_root: Path = RUNS_ROOT,
         named = entry.get("persona_images") or []
         if tag not in named:
             reasons.append(f"The registry names {', '.join(named) or 'no image'} for {entry['name']}, not "
-                           f"{tag or 'an untagged image'}.")
-        items = scenario_gate.judge(entry)
+                           f"{tag or 'an untagged image'}."
+                           + ("" if promoted else " This tag is a candidate: promote it first (factory/bin/README.md)."))
+        items = [scenario_gate.for_level(item, tag_level(entry, tag)) for item in scenario_gate.judge(entry)]
         record["gate"] = {"commit": entry.get("commit"), "items": {item.key: item.status for item in items}}
         for item in items:
             text = f"Gate item ({item.key}) {item.title} is {item.status}: {item.evidence}."
