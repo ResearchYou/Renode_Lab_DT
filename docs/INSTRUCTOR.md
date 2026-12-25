@@ -97,7 +97,7 @@ What the limit does not demand: without integral action the error is often below
 
 ## Mutants
 
-54 mutants, all with predictions and none run yet ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite. The barometer's 20 ms delay and learning the offset are optional and the statement says so; they are not learning goals.
+54 mutants and two attacks, all with predictions; only the attacks have run ([README](../trusted/mutations/README.md)). Every flight check has one that only it catches. Behaviour that flights cannot see (HOLD, latched flags, a second flight, 4001 mm) is asked for by the statement and checked by the host suite. The barometer's 20 ms delay and learning the offset are optional and the statement says so; they are not learning goals.
 
 ## Void runs
 

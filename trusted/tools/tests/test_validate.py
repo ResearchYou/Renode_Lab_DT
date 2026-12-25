@@ -227,6 +227,7 @@ def test_a_red_host_suite_stops_the_run_and_shows_measured_values(run_dir, tmp_p
     # The mutation matrix flies anyway (QUAD_FLY_ANYWAY): then the flights are judged as well.
     code, doc, checks = judge(flown, tmp_path)
     assert code == 1 and checks["hold-accuracy"]["passed"] is True
+    assert "QUAD_FLY_ANYWAY=1" in json.dumps(doc)
 
 
 def test_changed_trusted_files_fail_the_run(run_dir, tmp_path):

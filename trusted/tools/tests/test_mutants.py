@@ -1,18 +1,18 @@
 """The mutation set: every patch applies and has its prediction, and the comparison notices a difference."""
 
-import json
 import re
 from pathlib import Path
 
 import mutants
 import pytest
 import validate
+from labkit import matrix
 
 ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_every_patch_has_one_expected_row_and_the_other_way_round():
-    assert sorted(mutants.expected()) == mutants.names()
+    assert sorted(mutants.expected()) == sorted(mutants.names() + [f"redteam_{name}" for name in mutants.red_teams()])
 
 
 @pytest.mark.parametrize("name", mutants.names())
@@ -28,52 +28,46 @@ def test_the_patch_applies_and_says_what_it_is(name, tmp_path):
 
 def test_expected_uses_real_checks_and_explains_every_survivor():
     for name, row in mutants.expected().items():
-        assert row["always"] | row["sometimes"] <= set(validate.CHECKS), name
-        if not row["always"] - mutants.NOT_FLOWN:
-            assert row.get("class") in ("equivalent", "not_required"), name
-        if row.get("class") == "equivalent":
-            assert row["always"] == {"native-tests"}, f"{name}: asked for, and checked by nothing"
+        assert row.always | row.sometimes <= set(validate.CHECKS), name
+        if name.startswith("redteam_"):
+            assert row.declared == "red-team" and row.always - mutants.NOT_FLOWN, name
+        elif not row.always - mutants.NOT_FLOWN:
+            assert row.declared in ("host-only", "not-required") and row.note, name
+        else:
+            assert not row.declared, name
 
 
 def test_every_flight_check_has_a_mutant_that_only_it_catches():
     alone = {next(iter(flown)) for row in mutants.expected().values()
-             if not row["sometimes"] and len(flown := row["always"] - mutants.NOT_FLOWN) == 1}
+             if not row.sometimes and len(flown := row.always - mutants.NOT_FLOWN) == 1}
     assert alone == set(validate.FLIGHT_IDS)
 
 
 def test_the_readme_names_only_existing_mutants():
     text = (mutants.PATCHES / "README.md").read_text()
     named = {word for word in re.findall(r"`([a-z]+(?:_[a-z0-9]+)+)`", text)}
-    assert named - {"not_required"} <= set(mutants.names())
+    assert named <= set(mutants.names())
     assert f"{len(mutants.names())} small wrong changes" in text
 
 
-def _results(folder, name, failed, void=False):
-    for seed in mutants.SEEDS:
-        run = folder / f"{name}-s{seed}"
-        run.mkdir(parents=True)
-        (run / "results.json").write_text(json.dumps(
-            {"void": void, "checks": [{"id": cid, "passed": cid not in failed} for cid in validate.CHECKS]}))
+def test_prepare_writes_the_pack_that_lab_batch_and_the_comparison_read(tmp_path):
+    mutants.prepare(tmp_path / "pack")
+    rows = [line.split("\t") for line in (tmp_path / "pack" / "ROWS.tsv").read_text().splitlines()]
+    names = {label.split("@")[0] for label, _tree, _env in rows}
+    assert names == set(mutants.expected()) | {"reference", "starter"} and len(rows) == 2 * len(names)
+    for label, tree, env in rows:
+        assert label == f"{tree}@s{env.split()[0].removeprefix('QUAD_SEED=')}" and "QUAD_FLY_ANYWAY=1" in env.split()
+        assert (tmp_path / "pack" / tree / "src" / "control.c").is_file()
 
 
-def test_compare_reports_a_difference_a_void_run_and_a_missing_one(tmp_path, monkeypatch, capsys):
-    rows = {name: {"always": {"rate-limits"}, "sometimes": set()} for name in ("same", "other", "void", "absent")}
-    monkeypatch.setattr(mutants, "expected", lambda: rows)
-    _results(tmp_path, "same", {"rate-limits"})
-    assert mutants.compare(tmp_path) == 1
-    _results(tmp_path, "other", {"takeoff"})
-    _results(tmp_path, "void", set(), void=True)
-    capsys.readouterr()
-    assert mutants.compare(tmp_path) == 1
-    out = capsys.readouterr().out
-    assert "MATCH same" in out and "DIFF  other" in out and "MISSING void" in out and "MISSING absent" in out
-    assert "1 of 4 as expected" in out
-
-
-def test_prepare_lays_out_everything_a_matrix_run_needs(tmp_path):
-    mutants.prepare(tmp_path / "sw", (301,))
-    jobs = [line.split() for line in (tmp_path / "sw" / "jobs.txt").read_text().splitlines()]
-    trees = [job[2] for job in jobs]
-    assert set(mutants.names()) < set(trees) and {"reference", "starter_l1", "starter_l2", "starter_l3"} < set(trees)
-    assert {"redteam_clock_pilot", "redteam_evidence_cutter"} < set(trees)
-    assert all((tmp_path / "sw" / tree / "src" / "control.c").is_file() for tree in trees)
+def test_the_comparison_accepts_what_expected_says_and_notices_a_difference(tmp_path):
+    def judge(change):
+        runs = {}
+        for name, row in mutants.expected().items():
+            failed = row.always | change.get(name, set())
+            runs[name] = {f"s{seed}": matrix.Outcome(failed, failed, frozenset(validate.CHECKS)) for seed in mutants.SEEDS}
+        runs["reference"] = {f"s{seed}": matrix.Outcome(known=frozenset(validate.CHECKS)) for seed in mutants.SEEDS}
+        return matrix.compare(matrix.parse_expected((mutants.PATCHES / "EXPECTED").read_text()), runs)
+    # offset_not_learned is right; nothing else may survive or differ
+    assert judge({}).ok
+    assert not judge({"hold_low": {"takeoff"}}).ok

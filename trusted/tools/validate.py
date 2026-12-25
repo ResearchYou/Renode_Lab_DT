@@ -490,6 +490,8 @@ def _judge_into(results: Results, run_dir: Path, output_dir: Path) -> int:
         info |= {f"seed_{index}": _seed(flight), f"fault_{index}": _kind(flight)}
         ended = json.loads((flight / "renode.json").read_text())
         info |= {f"wall_seconds_{index}": ended["wall_seconds"], f"cpu_seconds_{index}": ended["cpu_seconds"]}
+    if not suite.passed:
+        info["flown_although_red"] = "QUAD_FLY_ANYWAY=1, for a mutation matrix only"
     if _seed(run_dir):
         info["seed"] = _seed(run_dir)
         info["replay"] = f"QUAD_SEED={info['seed']}"
