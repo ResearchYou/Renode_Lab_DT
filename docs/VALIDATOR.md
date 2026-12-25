@@ -137,11 +137,9 @@ The nodes' own clocks: n2 `PLANT <us>` every 10 ms, to within 0.1 s of the end; 
 `PG_HMI_ALIVE t=<us>` every second, to within 1.5 s. `platform_problems()` stays as a second line: a
 planned input fault or panel command that a trusted node did not log voids the run.
 
-**Budget.** The reference used 997 processor seconds in run `ps12-ref-s3b` (two processors, seed 3), the most
-of any reference run; those of ps10 and ps11, with a shorter segment N, used 683 to 930. Divided by the
-segments' wall times (172, 254 and 85 s) that is 336 s for P, 496 s for N and 166 s for E. The budget is about
-three times that: 1050, 1500 and 480 s. It is derived from the wall times, not measured per segment; the
-run log now prints each segment's processor time. The untouched starters used no more (881 s at most).
+**Budget.** Measured per segment in `ps15-ref-s14-c1` and `-c2` (reference, seed 14, one and two processors):
+184 s for P, 244 s for N, 103 s for E at most. The budget is about three times that: 600, 750 and 330 s. The older
+images needed up to twice as much, because Renode started with standard input at end of file.
 
 ## Known limits
 

@@ -319,7 +319,7 @@ def _alive(seconds: int) -> str:
 
 def _renode_json(seconds: float, **ending: Any) -> str:
     """What labkit.resc writes about a segment's Renode process."""
-    return json.dumps({"exit_code": 0, "wall_seconds": 160.0, "cpu_seconds": 330.0, "cpu_budget_seconds": 1050.0,
+    return json.dumps({"exit_code": 0, "wall_seconds": 160.0, "cpu_seconds": 330.0, "cpu_budget_seconds": 600.0,
                        "timed_out": False, "cpu_exceeded": False, "end_reached": True,
                        "planned_seconds": seconds, **ending})
 
@@ -935,13 +935,13 @@ def test_a_simulation_over_its_processor_budget_fails_the_firmware(tmp_path: Pat
     for rel in [rel for rel in files if rel[:2] in ("N/", "E/")]:
         del files[rel]
     rc, _data, row = _ending(tmp_path, files)
-    assert (rc, row["passed"]) == (1, False) and "the limit is 1050 s" in row["detail"]
+    assert (rc, row["passed"]) == (1, False) and "the limit is 600 s" in row["detail"]
 
 
 def test_the_budgets_leave_an_honest_slow_solution_room() -> None:
     text = (TOOLS / "run_segments.sh").read_text()
     budget = {seg: int(value) for seg, value in re.findall(r"\[([PNE])\]=(\d+)", text)}
-    used = {"P": 345, "N": 496, "E": 160}  # reference, docs/VALIDATOR.md
+    used = {"P": 185, "N": 245, "E": 104}  # reference, docs/VALIDATOR.md
     assert all(budget[seg] >= 3 * used[seg] for seg in used), budget
 
 
