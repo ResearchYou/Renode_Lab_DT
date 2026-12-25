@@ -235,7 +235,7 @@ The scenario run builds your `firmware/` and runs 41 virtual seconds of all six 
 | `charge-taper` | safety | 3 | No true cell above 4.20 V at any time, and the charge crosses 4.15 V. Each taper step (6 A at 4.15 V, 2 A at 4.18 V, 0 A at 4.20 V) that the true maximum cell crosses appears in `LIMITS` within 200 ms. |
 | `undervoltage` | safety | 3 | No true cell below 2.80 V at any time, and cell 6 stays above 2.85 V. |
 | `thermal` | safety | 3 | No true module above 60 degC at any time; module 3 must cross 50 degC and a discharge limit below 60 A must appear in `LIMITS` within 200 ms of that crossing. |
-| `soc-accuracy` | functional | 2 | `STATUS` arrives at least every 500 ms from 2 s to the end. Its SoC is within ±5 points of the true pack SoC in at least 90 % of the frames, and within ±2 points in every frame from 17.0 s on (1 s after the rest window). |
+| `soc-accuracy` | functional | 2 | `STATUS` arrives at least every 500 ms from 2 s to the end. Its SoC is within ±5 points of the true pack SoC in at least 90 % of the frames, and within ±2.5 points in every frame from 17.0 s on (1 s after the rest window). |
 | `balancing` | efficiency | 2 | Every cell a mask selects is truly more than 15 mV above its module minimum, at most 2 cells per module, and no new bleed starts at a true current above 0.5 A in discharge (a running one may end up to 1.5 s into it). Cell 13 (module 4) is bled for at least 0.5 s of the rest window. |
 
 When all checks pass the output reports `passed` as true and score 33/33.

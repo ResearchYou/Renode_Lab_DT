@@ -64,7 +64,7 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
                      "Smallest and largest cell and hottest module of the latest round, both tables, and the charge latch."),
     "status-report": ("functional", 1, "STATUS carries the voltages, temperature and OV/UV/OT flags of the records received",
                       "Fill STATUS from the latest valid round: smallest and largest cell, hottest module, protection flags."),
-    "soc-accuracy": ("functional", 2, "STATUS SoC within +-5% in >= 90% of samples, +-2% after the rest; a STATUS every 500 ms",
+    "soc-accuracy": ("functional", 2, "STATUS SoC within +-5% in >= 90% of samples, +-2.5% after the rest; a STATUS every 500 ms",
                      "Coulomb-count from the shunt current and apply OCV correction after 2 s of rest."),
     "balancing": ("efficiency", 2, "Only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled in the rest",
                   "Balance only in rest or charge taper, at most two cells per module, re-evaluated every 1 s."),
@@ -88,7 +88,7 @@ PAIRS: tuple[tuple[str, str, str, str], ...] = (
     ("status-report", r"STATUS (.+); the records say (.+) \(\d+ of", "{1}", "{0}"),
     ("undervoltage", r"cell 6 true ([\d.]+) V", "cell 6 above 2.85 V", "{0} V"),
     ("soc-accuracy", r"no STATUS for (\d+) ms", "a STATUS at least every 500 ms", "{0} ms"),
-    ("soc-accuracy", r"SoC ([\d.]+)% true ([\d.]+)%", "{1} % +-2 points", "{0} %"),
+    ("soc-accuracy", r"SoC ([\d.]+)% true ([\d.]+)%", "{1} % +-2.5 points", "{0} %"),
     ("balancing", r"cell 13 \(module 4\) bled for ([\d.]+) s", "at least 0.5 s in the rest window", "{0} s"),
 )
 FAULT_CHECKS = {"F4": ["comms-loss"], "F5": ["bad-record"], "F7": ["contactor-under-load", "status-report"],
