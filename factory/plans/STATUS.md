@@ -973,7 +973,9 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   - Recorded: ROADMAP row 7, `factory/kit/RUNTIME.md` section 9. Next for row 7: a design spec
     (brief to write), in the way CarpatSat got one.
 - **22:46: w31 cs05 dispatched 22:46** (uuid d92009fc-6aeb-40df-9440-521968933b25, CarpatSat orbit
-  at 150:1, limit 150 minutes, Sonnet). Slots: w30 qn15 (since 22:09), w31 cs05. No brief waits.
+  at 150:1, limit 150 minutes, Sonnet). Slots: w30 qn15 (since 22:09), w31 cs05. Waiting:
+  `w32-mg01.txt` (written 22:47: design spec of roadmap row 7, the Modbus TCP gateway, with a
+  probe of at most six runs; worktree `~/lab-wt/mg-spec`, branch `dev/modbus-gateway-spec`).
 - **22:28: w19 cs04 (Sonnet) done 22:22 after 42 minutes, reviewed and accepted: CarpatSat has
   its level 2 reference, judge for R11 to R15 and trusted nodes that build once.** Report
   `~/lab-reports/20261225/cs04.md`; `carpatsat/scenario` fef5593..d5d438e (twelve commits).
