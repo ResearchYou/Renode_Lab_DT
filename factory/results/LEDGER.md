@@ -2877,3 +2877,20 @@ wrong one. Lessons:
    said: do not change EXPECTED to fit. Both workers came back with Outcome B and no EXPECTED
    change, at 0.03 and 0.11 USD. Keep that sentence in every such brief.
 
+## 19:14 on 25 December: a budget is not a liveness check
+
+PressGuard `ps17`, 78 rows outside the matrices (16:25 to 19:06), then the matrices started at
+19:21 (`ps17mx`, 428 rows).
+
+1. `arm_never_sleeps` was predicted to end on the processor budget of segment P. It did not: a
+   firmware that hangs in a loop is cheaper for Renode than one that works (372 s against
+   557 s). The mutant was killed by ten checks that look at what the channel does. Lesson: a
+   processor budget catches a slow run, never a silent node; the checks that ask "did the node
+   answer" do that work. A prediction about the harness is a prediction like any other and
+   belongs in the group "killed, by other checks than predicted".
+2. The correction of EXPECTED carries the words "measured on ps17 … not predicted", as
+   VanGate's five rows do. The thesis counts such rows apart from predicted kills.
+3. Matrices held back for a next tag were started after all, because the engine for workers is
+   down and the pods idle: evidence about the host simulation's predictions does not expire
+   with the tag, gate evidence does. Both are said in the run script's header.
+

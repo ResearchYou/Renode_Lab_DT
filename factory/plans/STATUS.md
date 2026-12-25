@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 18:04
+Last update: 2026-12-25 19:22
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,32 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **19:14 check-in (written 19:22).** FEP: still 401 (the token in the file expires 25 Dec 12:58;
+  no new mint). Metered balance 1.24 USD, at the stop line: **no worker is running and none is
+  dispatched.** Queue: `bms15` (VoltChain: level 3 matrix ended 18:55 rc=0, level 1 running, then
+  level 2), `gt24b` (GhostTag `sectors`, 50 rows, since 17:38), and from 19:21 `ps17mx` (below).
+- **19:22: PressGuard `ps17`: the 78 rows outside the matrices ended 19:06; (m) PASS at all four
+  levels** (`reference@s3` and `@s3-again` leave the same evidence in one batch each). References
+  pass, starters fail, the accepted tree `telegram_one_scan_later` passes at every level, no void
+  row. Compares `~/lab-runs/ps17/compare-l1..l4.txt` say NOT OK for three reasons:
+  1. The matrices were not run (64 or 65 "not run" lines a level, as intended at the time).
+  2. **Rule 7 hole, as documented:** `redteam_board_sniffer_address`, `_kernel`, `_count` pass
+     every check at seeds 3 and 14 on all levels. EXPECTED says so in words; `ps18` has to
+     close it (trusted node that breaks CRC and sequence on the crosslink).
+  3. **One prediction wrong, about the harness and not the firmware:** `arm_never_sleeps` was
+     to fail `run-completes` alone, the processor budget of segment P ending the run. Measured
+     at levels 2 to 4, both seeds: the run reaches its end in 372 to 386 s (the reference needs
+     557 to 636 s: a hung channel costs Renode less than a working one) and ten checks fail on
+     the dead channel. The mutant is killed either way; the budget is no guard against a silent
+     channel. EXPECTED and `docs/VALIDATOR.md` corrected by measurement, note "measured on
+     ps17 … not predicted" (`audit/pressguard` d70daeb, pushed; suite 261 passed, 1 xfailed;
+     gate (k) PASS: nothing that goes into the image differs).
+  **Decided: the ps17 matrices run now** (`~/lab-runs/ps17mx/orch-run.sh`, 428 rows, about 76
+  pod hours, 4 pods, order level 2, 1, 3, 4; started 19:21). Reason: every row of EXPECTED is
+  "predicted, not run" from the host simulation, the cluster is otherwise free, and no worker
+  can build `ps18` while FEP answers 401. It gives the host simulation's predictions against
+  Renode; it does not give gate (l) for `ps18`, which needs its own runs. Stop it with
+  `touch ~/lab-runs/_queue/STOP` only if `ps18` is built first and needs the pods.
 - **18:04: SkyPatch `sp13-l1b`: its first full pack ran (75 rows, 15:18 to 17:57) and the tag is
   not fit for a persona round.** No void row. Three findings, all for an owner:
   1. **Gate (m) FAIL: two equal reference runs left different evidence.** `reference@s11`

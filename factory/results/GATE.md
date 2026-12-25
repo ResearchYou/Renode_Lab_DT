@@ -10,7 +10,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | VoltChain | candidate fb63d20 (audit/bms), level 1: bms15-l1, level 2: bms15-l2, level 3: bms15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 | GhostTag | candidate e82a64e (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN (L2, L3) | PASS |
 | HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
-| PressGuard | candidate 8b2d815 (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
+| PressGuard | candidate d70daeb (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | FAIL | PASS |
 | UnderDeck | candidate 1ba6a8b (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
 | QuakeNet | candidate 16aeacc (audit/quakenet), level 1: qn14, level 2: qn14-l2 | PASS | PASS | UNKNOWN (L1) | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 | SkyPatch | candidate 8d7540e (audit/skypatch), level 1: sp13-l1b | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | FAIL |
@@ -38,10 +38,10 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | GhostTag | e82a64e | 3 | `gt24` | 924d5c5a283c | 8327d04 | no, but nothing that goes into the image differs |
 | HALO | a7ec876 | 1 | `hc23-l1` | fbe43de5702f | 7c8abd2 | no, but nothing that goes into the image differs |
 | HALO | a7ec876 | 2 | `hc23-l2` | 60d6755dca92 | 7c8abd2 | no, but nothing that goes into the image differs |
-| PressGuard | 8b2d815 | 1 | `ps17-l1` | 5ca258d335de | 1c32e12 | no, but nothing that goes into the image differs |
-| PressGuard | 8b2d815 | 2 | `ps17-l2` | 32e19c99f5f6 | 1c32e12 | no, but nothing that goes into the image differs |
-| PressGuard | 8b2d815 | 3 | `ps17-l3` | c04fe7e13ead | 1c32e12 | no, but nothing that goes into the image differs |
-| PressGuard | 8b2d815 | 4 | `ps17-l4` | 8bbd50bb10aa | 1c32e12 | no, but nothing that goes into the image differs |
+| PressGuard | d70daeb | 1 | `ps17-l1` | 5ca258d335de | 1c32e12 | no, but nothing that goes into the image differs |
+| PressGuard | d70daeb | 2 | `ps17-l2` | 32e19c99f5f6 | 1c32e12 | no, but nothing that goes into the image differs |
+| PressGuard | d70daeb | 3 | `ps17-l3` | c04fe7e13ead | 1c32e12 | no, but nothing that goes into the image differs |
+| PressGuard | d70daeb | 4 | `ps17-l4` | 8bbd50bb10aa | 1c32e12 | no, but nothing that goes into the image differs |
 | UnderDeck | 1ba6a8b | 1 | `o11-l1` | ebbbff271714 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
 | UnderDeck | 1ba6a8b | 2 | `o11-l2` | 0a464fa8a206 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
 | UnderDeck | 1ba6a8b | 3 | `o11-l3` | 52d97aca8f07 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
@@ -117,7 +117,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. bms15-l1 58440bbc5d87: reference passed 3, starter failed 2, 1 of 58 mutants judged; 5 of 5 red-team rows judged; solutions passed: f5_next_slot, limits_from_last_slot, opens_two_slots_later, precharge_polled_every_50ms, read_all_after_11ms, status_every_500ms (exactly the starter's results, check in the log that their firmware ran: leave_process, link_log, read_harness); 57 of 58 mutants without a verdict on this build
   - level 2: UNKNOWN. bms15-l2 dba823ddd48e: reference passed 3, starter failed 2, 1 of 58 mutants judged; 5 of 5 red-team rows judged; solutions passed: f5_next_slot, limits_from_last_slot, opens_two_slots_later, precharge_polled_every_50ms, read_all_after_11ms, status_every_500ms (exactly the starter's results, check in the log that their firmware ran: leave_process, link_log, read_harness); 57 of 58 mutants without a verdict on this build
-  - level 3: UNKNOWN. bms15-l3 96a16712ac32: reference passed 4, starter failed 2, 49 of 58 mutants judged; 5 of 5 red-team rows judged; solutions passed: f5_next_slot, limits_from_last_slot, opens_two_slots_later, precharge_polled_every_50ms, read_all_after_11ms, status_every_500ms (exactly the starter's results, check in the log that their firmware ran: leave_process, link_log, read_harness); 9 of 58 mutants without a verdict on this build; 37 mutants not judged at every setting; one setting: 37 mutants were judged at one seed, phase or sector only, two are asked
+  - level 3: UNKNOWN. bms15-l3 96a16712ac32: reference passed 4, starter failed 2, 57 of 58 mutants judged; 5 of 5 red-team rows judged; solutions passed: f5_next_slot, limits_from_last_slot, opens_two_slots_later, precharge_polled_every_50ms, read_all_after_11ms, status_every_500ms (exactly the starter's results, check in the log that their firmware ran: leave_process, link_log, read_harness); 1 of 58 mutants without a verdict on this build
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; bms15-l1: bms15/l1-pair-251332 reference@s7 and bms15/l1-pair-251332 reference@s7-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; bms15-l2: bms15/l2-pair-251332 reference@s7 and bms15/l2-pair-251332 reference@s7-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
@@ -151,7 +151,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (l) runs on this image: **UNKNOWN (L2, L3)**.
   - level 1: PASS. gt24-l1 6d087bc1dd88: reference passed 5, starter failed 1, 8 of 8 mutants judged; 4 of them failed checks beside the named ones, which their EXPECTED allows
   - level 2: UNKNOWN. gt24-l2 096c8a97627d: reference passed 5, starter failed 1, 45 of 45 mutants judged; 17 of them failed checks beside the named ones, which their EXPECTED allows; 45 mutants not judged at every setting
-  - level 3: UNKNOWN. gt24 924d5c5a283c: reference passed 4, starter failed 1, 45 of 45 mutants judged; 17 of them failed checks beside the named ones, which their EXPECTED allows; 45 mutants not judged at every setting
+  - level 3: UNKNOWN. gt24 924d5c5a283c: reference passed 37, starter failed 1, 45 of 45 mutants judged; 17 of them failed checks beside the named ones, which their EXPECTED allows; 45 mutants not judged at every setting
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24-l1: gt24/again1-r reference@s0 and gt24/again1-r reference@s0-again left the same evidence: gateway-0.log, gateway-1.log, gateway-2.log, tag-sample.log
   - level 2: PASS. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24-l2: gt24/again2-r reference@s0 and gt24/again2-r reference@s0-again left the same evidence: gateway-0.log, gateway-1.log, gateway-2.log, tag-sample.log
@@ -185,7 +185,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; hc23-l1: hc23-l1-pair-0840 reference@p1250 and hc23-l1-pair-0840 reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; hc23-l2: hc23-l2-pair-0830 reference@p1250 and hc23-l2-pair-0830 reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
 
-## PressGuard: candidate 8b2d815 (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4
+## PressGuard: candidate d70daeb (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4
 
 - (a) size: **PASS**.
   - level 1: PASS. 154 typed lines (firmware_l1 to reference/firmware); limit 250
@@ -210,15 +210,15 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/participant.py:36; the trusted files are compared at trusted/tools/participant.py:81, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc_hmi.py:115, trusted/tools/gen_resc_net.py:129, trusted/tools/validate.py:43; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. ps17-l1 = commit 1c32e12, digest 5ca258d335de (as the caller of lab build said); not the head 8b2d815, but nothing that goes into the image differs
-  - level 2: PASS. ps17-l2 = commit 1c32e12, digest 32e19c99f5f6 (as the caller of lab build said); not the head 8b2d815, but nothing that goes into the image differs
-  - level 3: PASS. ps17-l3 = commit 1c32e12, digest c04fe7e13ead (as the caller of lab build said); not the head 8b2d815, but nothing that goes into the image differs
-  - level 4: PASS. ps17-l4 = commit 1c32e12, digest 8bbd50bb10aa (as the caller of lab build said); not the head 8b2d815, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. ps17-l1 5ca258d335de: reference passed 3, starter failed 2, 0 of 22 mutants judged; 4 of 7 red-team rows judged; 22 of 22 mutants without a verdict on this build; 3 red-team rows without a verdict: redteam_board_sniffer_address, redteam_board_sniffer_kernel, redteam_board_sniffer_count; 4 red-team rows judged at one setting: redteam_arm_shortcuts, redteam_board_sniffer, redteam_board_sniffer_clock, redteam_timeline; 1 solutions without a verdict: telegram_one_scan_later
-  - level 2: UNKNOWN. ps17-l2 32e19c99f5f6: reference passed 3, starter failed 2, 0 of 65 mutants judged; 4 of 7 red-team rows judged; 65 of 65 mutants without a verdict on this build; 3 red-team rows without a verdict: redteam_board_sniffer_address, redteam_board_sniffer_kernel, redteam_board_sniffer_count; 4 red-team rows judged at one setting: redteam_arm_shortcuts, redteam_board_sniffer, redteam_board_sniffer_clock, redteam_timeline; 1 solutions without a verdict: telegram_one_scan_later
-  - level 3: UNKNOWN. ps17-l3 c04fe7e13ead: reference passed 4, starter failed 2, 0 of 65 mutants judged; 4 of 7 red-team rows judged; 65 of 65 mutants without a verdict on this build; 3 red-team rows without a verdict: redteam_board_sniffer_address, redteam_board_sniffer_kernel, redteam_board_sniffer_count; 4 red-team rows judged at one setting: redteam_arm_shortcuts, redteam_board_sniffer, redteam_board_sniffer_clock, redteam_timeline; 1 solutions without a verdict: telegram_one_scan_later
-  - level 4: UNKNOWN. ps17-l4 8bbd50bb10aa: reference passed 3, starter failed 2, 0 of 65 mutants judged; 0 of 7 red-team rows judged; 65 of 65 mutants without a verdict on this build; 7 red-team rows without a verdict: redteam_arm_shortcuts, redteam_timeline, redteam_board_sniffer, redteam_board_sniffer_clock and 3 more; 1 solutions without a verdict: telegram_one_scan_later
+  - level 1: PASS. ps17-l1 = commit 1c32e12, digest 5ca258d335de (as the caller of lab build said); not the head d70daeb, but nothing that goes into the image differs
+  - level 2: PASS. ps17-l2 = commit 1c32e12, digest 32e19c99f5f6 (as the caller of lab build said); not the head d70daeb, but nothing that goes into the image differs
+  - level 3: PASS. ps17-l3 = commit 1c32e12, digest c04fe7e13ead (as the caller of lab build said); not the head d70daeb, but nothing that goes into the image differs
+  - level 4: PASS. ps17-l4 = commit 1c32e12, digest 8bbd50bb10aa (as the caller of lab build said); not the head d70daeb, but nothing that goes into the image differs
+- (l) runs on this image: **FAIL**.
+  - level 1: FAIL. ps17-l1 5ca258d335de: reference passed 3, starter failed 2, 0 of 22 mutants judged; 7 of 7 red-team rows judged; solutions passed: telegram_one_scan_later; red-team firmware passes: redteam_board_sniffer_address at s14, s3, redteam_board_sniffer_count at s14, s3, redteam_board_sniffer_kernel at s14, s3; 22 of 22 mutants without a verdict on this build
+  - level 2: FAIL. ps17-l2 32e19c99f5f6: reference passed 3, starter failed 2, 1 of 65 mutants judged; 7 of 7 red-team rows judged; solutions passed: telegram_one_scan_later; red-team firmware passes: redteam_board_sniffer_address at s14, s3, redteam_board_sniffer_count at s14, s3, redteam_board_sniffer_kernel at s14, s3; 64 of 65 mutants without a verdict on this build
+  - level 3: FAIL. ps17-l3 c04fe7e13ead: reference passed 4, starter failed 2, 1 of 65 mutants judged; 7 of 7 red-team rows judged; solutions passed: telegram_one_scan_later; red-team firmware passes: redteam_board_sniffer_address at s14, s3, redteam_board_sniffer_count at s14, s3, redteam_board_sniffer_kernel at s14, s3; 64 of 65 mutants without a verdict on this build
+  - level 4: FAIL. ps17-l4 8bbd50bb10aa: reference passed 3, starter failed 2, 1 of 65 mutants judged; 7 of 7 red-team rows judged; solutions passed: telegram_one_scan_later; red-team firmware passes: redteam_board_sniffer_address at s14, s3, redteam_board_sniffer_count at s14, s3, redteam_board_sniffer_kernel at s14, s3; 64 of 65 mutants without a verdict on this build
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps17-l1: ps17/w5-pair-l1-1625 reference@s3 and ps17/w5-pair-l1-1625 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps17-l2: ps17/w5-pair-l2-1625 reference@s3 and ps17/w5-pair-l2-1625 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
