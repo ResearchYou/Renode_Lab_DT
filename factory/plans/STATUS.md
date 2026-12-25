@@ -519,6 +519,13 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   told to commit and push every 30 minutes), `garavoce/scenario` (7edc684).
 - FEP probe at 05:19: 502, as expected during the daily restart. A background probe
   (`~/lab-scratch/orch/fep-wait.sh`) ends when the engine answers; the DeepSeek wave waits for it.
+- 05:35: R1 turn 2 merged (452eb0a): labkit 1.6.0 (`--plain` and held stdin by default,
+  `labkit.prebuilt` for trusted ELFs built in the image), base image
+  `renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0` (digest `sha256:057bf591…`, self-test 13
+  rows, no scenario run on it yet); kit tests 228 passed, 1 skipped after the merge. Owners with
+  queued packs got `briefs/CPU1-0535.md`: mutant rows on `--cpu 1` after one byte-identical
+  reference row, memory from their own peak. Decided: VoltChain and AquaLine take `prebuilt` in
+  their next tags; HALO's phase as a flash word waits for O4's opinion. R1 is finished.
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
