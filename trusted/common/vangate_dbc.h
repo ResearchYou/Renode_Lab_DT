@@ -1,10 +1,10 @@
-/* VanGate message catalogue (SPEC section 3), machine-readable macros only.
+/* VanGate message catalogue, machine-readable macros only.
  *
  * All powertrain-bus messages are Motorola (big-endian) with a 4-bit alive counter in
  * byte 0 bits 3..0 and a CRC-8 SAE J1850 in byte 7 over the 16-bit data id (big-endian)
  * followed by bytes 0..6.  Body-bus messages are Intel (little-endian), no E2E.
  *
- * Layout choices left open by the SPEC are recorded here and in docs/vangate.dbc and listed
+ * Layout choices are recorded here and in vangate.dbc and listed
  * in the task report:
  *   - DLC is 8 for every message.
  *   - Data ids (16 bit, sent MSB first into the CRC) are 0x0101, 0x0110, 0x0130, 0x01A0,

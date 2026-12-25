@@ -6,39 +6,42 @@ hardware:
   - USART2 debug console on each node (n2's console is the participant's, never graded)
 toolchain: zephyr-4.4.1
 difficulty: 3
-estimated_minutes:
-  novice: 240
-  intermediate: 150
-  expert: 90
+estimated_minutes: {novice: 240, intermediate: 120, expert: 75}
+default_level: 1
+# Same tree, --build-arg VG_LEVEL=n. The starter of level n (firmware-l<n>) is the reference of level n-1;
+# the reference of level 3 is reference/firmware. At most 250 typed lines per level (trusted/tests/test_levels.py).
 levels:
   1:
-    difficulty: 2
-    estimated_minutes:
-      novice: 150
-      intermediate: 90
-      expert: 60
-  2:
+    title: "VanGate level 1: routing, validation and single-frame diagnostics"
     difficulty: 3
-    estimated_minutes:
-      novice: 240
-      intermediate: 150
-      expert: 90
+    estimated_minutes: {novice: 240, intermediate: 120, expert: 75}
+  2:
+    title: "VanGate level 2: diagnostic answers of several frames (ISO-TP)"
+    difficulty: 3
+    estimated_minutes: {novice: 180, intermediate: 100, expert: 50}
+  3:
+    title: "VanGate level 3: sessions and security access"
+    difficulty: 3
+    estimated_minutes: {novice: 180, intermediate: 100, expert: 50}
 learning_goals:
   - Pack and repack Motorola (big-endian) powertrain signals and Intel (little-endian) body signals, with scaling, rounding, saturation and signed values.
   - Validate AUTOSAR-style E2E protection (CRC-8 SAE J1850 over data id + payload, 4-bit alive counter) and count drops per message and cause.
   - Implement the 0x101 timeout and two-good-frame recovery state machine.
   - Route 0x310 doors to 0x210 with a 20 ms latency bound and a periodic keep-alive.
   - Keep a firewall that ignores body-bus frames with powertrain ids and forwards only own frames.
-  - At level 2 implement ISO 15765-2 reassembly/segmentation and a UDS server (0x10, 0x22, 0x27, 0x2E with NRCs, lockout and S3).
+  - "Level 2: segment an ISO 15765-2 response and obey the receiver's block size and separation time."
+  - "Level 3: implement UDS sessions with S3, and security access with seed, key, attempt limit and lockout."
   - Read the trusted bus timeline, cluster-vs-truth charts and UDS transcript to diagnose failed checks.
 prerequisites:
   - C programming with fixed-width integers, bit operations and byte order.
   - Zephyr 4.4.1 build workflow and CAN frame basics.
   - State machines and seeded pseudo-random number generation.
-  - ISO 15765-2 and UDS basics (level 2).
-checks:
+  - ISO 15765-2 and UDS basics (levels 2 and 3).
+checks: # uds-security from level 3 on
   - build
   - native-tests
+  - trusted-inputs
+  - run-completes
   - cluster-period
   - signal-packing
   - door-routing
@@ -50,18 +53,8 @@ checks:
   - uds-security
   - uds-timing
   - no-flood
-checks_level1:
-  - build
-  - native-tests
-  - cluster-period
-  - signal-packing
-  - door-routing
-  - e2e-drop
-  - timeout
-  - firewall
-  - uds-session
-  - uds-read
-  - uds-timing
-  - no-flood
+# Every starter has a red host suite, so its shift does not run.
 baseline:
-  - build
+  1: [build, trusted-inputs]
+  2: [build, trusted-inputs]
+  3: [build, trusted-inputs]

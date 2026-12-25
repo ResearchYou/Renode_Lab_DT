@@ -83,9 +83,6 @@ int vg_isotp_rx_feed(vg_isotp_rx_t *rx, uint8_t dlc, const uint8_t data[8],
             return -1;
         }
         rx->next_sn = (uint8_t)((rx->next_sn + 1u) & 0x0Fu);
-        if (rx->next_sn == 0u) {
-            rx->next_sn = 1u;
-        }
         remain = (uint16_t)(rx->total - rx->got);
         take = remain > 7u ? 7u : remain;
         if (dlc < take + 1u) {
@@ -145,74 +142,18 @@ int vg_isotp_tx_next(vg_isotp_tx_t *tx, uint8_t data[8], uint8_t *dlc)
         tx->active = false;
         return 1;
     }
-    if (tx->offset == 0u) {
-        data[0] = (uint8_t)((VG_ISOTP_PCI_FF << 4) | ((tx->len >> 8) & 0x0Fu));
-        data[1] = (uint8_t)(tx->len & 0xFFu);
-        memcpy(&data[2], tx->buf, 6u);
-        tx->offset = 6u;
-        tx->waiting_fc = true;
-        tx->block_size = 0u;
-        tx->block_sent = 0u;
-        return 1;
-    }
-    if (tx->offset >= tx->len) {
-        tx->done = true;
-        tx->active = false;
-        return 0;
-    }
-    {
-        uint16_t remain = (uint16_t)(tx->len - tx->offset);
-        uint16_t take = remain > 7u ? 7u : remain;
-
-        data[0] = (uint8_t)((VG_ISOTP_PCI_CF << 4) | (tx->next_sn & 0x0Fu));
-        tx->next_sn = (uint8_t)((tx->next_sn + 1u) & 0x0Fu);
-        if (tx->next_sn == 0u) {
-            tx->next_sn = 1u;
-        }
-        memcpy(&data[1], &tx->buf[tx->offset], take);
-        tx->offset = (uint16_t)(tx->offset + take);
-        tx->block_sent++;
-        if (tx->offset >= tx->len) {
-            tx->done = true;
-            tx->active = false;
-        } else if (tx->block_size > 0u && tx->block_sent >= tx->block_size) {
-            tx->waiting_fc = true;
-            tx->block_sent = 0u;
-        }
-    }
-    return 1;
+    /* TODO(level 2): the first frame, then consecutive frames as the flow control allows. */
+    tx->done = true;
+    tx->active = false;
+    return 0;
 }
 
 int vg_isotp_tx_fc(vg_isotp_tx_t *tx, const uint8_t data[8])
 {
-    uint8_t pci;
-    uint8_t fs;
-
-    if (!tx || !data) {
-        return -2;
-    }
-    pci = (uint8_t)(data[0] >> 4);
-    if (pci != VG_ISOTP_PCI_FC) {
-        return -2;
-    }
-    fs = (uint8_t)(data[0] & 0x0Fu);
-    if (fs == VG_ISOTP_FS_WAIT) {
-        return 0;
-    }
-    if (fs == VG_ISOTP_FS_OVFLW) {
-        tx->active = false;
-        tx->done = true;
-        tx->waiting_fc = false;
-        return -3;
-    }
-    if (fs != VG_ISOTP_FS_CTS) {
-        return -2;
-    }
-    tx->block_size = data[1];
-    tx->stmin = data[2];
-    tx->waiting_fc = false;
-    tx->block_sent = 0u;
-    return 1;
+    /* TODO(level 2): read a flow-control frame: status, block size, STmin. */
+    (void)tx;
+    (void)data;
+    return -2;
 }
 
 bool vg_isotp_tx_waiting_fc(const vg_isotp_tx_t *tx)
@@ -227,11 +168,7 @@ bool vg_isotp_tx_done(const vg_isotp_tx_t *tx)
 
 uint32_t vg_isotp_stmin_us(uint8_t stmin)
 {
-    if (stmin <= 0x7Fu) {
-        return (uint32_t)stmin * 1000u;
-    }
-    if (stmin >= 0xF1u && stmin <= 0xF9u) {
-        return (uint32_t)(stmin - 0xF0u) * 100u;
-    }
-    return 1000u;
+    /* TODO(level 2): STmin byte to microseconds. */
+    (void)stmin;
+    return 0u;
 }

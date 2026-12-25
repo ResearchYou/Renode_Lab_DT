@@ -2,7 +2,7 @@
  * can1 = powertrain bus, can2 = body bus.  The setup uses the two bxCAN receive FIFOs:
  * the 0x1A0 filter sits in raw filter bank 13 routed to FIFO 1 with its own RX1 interrupt,
  * so the four powertrain frames that can arrive in the same 100 us slot do not overflow a
- * single 3-deep FIFO (vg03-burst8). */
+ * single 3-deep FIFO. */
 #ifndef VG_CAN_H
 #define VG_CAN_H
 

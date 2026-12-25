@@ -1,5 +1,5 @@
 /*
- * VanGate level-1 gateway (mechanical parts given; decisions left as TODOs).
+ * VanGate gateway: rules R1-R5 and the diagnostics path.
  *   can1 = powertrain bus, can2 = body bus.
  *   gw_e2e.c: validation state of one PT message (R1)
  *   gw_cluster.c: content of 0x300 and the 0x101 timeout/recovery state (R2/R3)
@@ -27,9 +27,6 @@
 #include "vg_can.h"
 #include "vg_codec.h"
 
-#ifndef GW_PHASE_US
-#define GW_PHASE_US 0
-#endif
 #define MS(ms) ((uint64_t)(ms) * 1000u)
 
 static const struct device *const can_pt = DEVICE_DT_GET(DT_NODELABEL(can1));
@@ -93,8 +90,8 @@ static int enqueue_frame(uint8_t to_body, const struct can_frame *frame, uint32_
     return k_msgq_put(&gw_queue, &msg, K_NO_WAIT);
 }
 
-/* can_send takes a mutex, so every PT transmission and every echo/forward goes through this
- * thread.  The door-change delay mutant sleeps here before sending the queued frame. */
+/* can_send takes a mutex, so every frame that a receive callback sends goes through this
+ * thread. delay_ms: wait before the frame is sent. */
 static void forward_thread(void *a, void *b, void *c)
 {
     struct out_msg msg;
@@ -195,11 +192,11 @@ static void send_door_frame(uint32_t delay_ms)
     int rc = gw_doors_next_frame(&doors, data);
     struct can_frame out = {.id = VG_MSG_GW_DOORS_ID, .dlc = VG_FRAME_DLC, .flags = 0u};
 
-    irq_unlock(key);
     if (rc == 0) {
         memcpy(out.data, data, 8u);
-        (void)enqueue_frame(0u, &out, delay_ms);
+        (void)enqueue_frame(0u, &out, delay_ms); /* still locked: frames leave in counter order */
     }
+    irq_unlock(key);
 }
 
 static void handle_diag_rx(const struct can_frame *frame);
@@ -271,35 +268,10 @@ static void diag_thread(void *a, void *b, void *c)
             continue;
         }
         vg_isotp_tx_init(&tx, resp, resp_len);
-        while (vg_isotp_tx_next(&tx, fdata, &dlc)) {
+        /* TODO(level 2): a response longer than 7 bytes is several frames: send the first frame, wait
+         * for the tester's flow control in diag_fc_q, then keep its block size and STmin. */
+        if (vg_isotp_tx_next(&tx, fdata, &dlc)) {
             send_diag_frame(fdata, dlc);
-            if (vg_isotp_tx_waiting_fc(&tx)) {
-                struct diag_fc fc;
-                int rc = 0;
-
-                while (vg_isotp_tx_waiting_fc(&tx)) {
-                    if (k_msgq_get(&diag_fc_q, &fc, K_MSEC(2000)) != 0) {
-                        tx.active = false;
-                        tx.done = true;
-                        break;
-                    }
-                    rc = vg_isotp_tx_fc(&tx, fc.data);
-                    if (rc < 0) {
-                        break;
-                    }
-                }
-                if (rc < 0 || !tx.active) {
-                    break;
-                }
-                continue;
-            }
-            if (!vg_isotp_tx_done(&tx)) {
-                uint32_t us = vg_isotp_stmin_us(tx.stmin);
-
-                if (us > 0u) {
-                    k_sleep(K_TIMEOUT_ABS_US(now_us() + us));
-                }
-            }
         }
     }
 }
@@ -374,7 +346,7 @@ static void print_drops(void)
 int main(void)
 {
     int rc = vg_can_start(on_pt, on_body, NULL);
-    uint64_t next300 = MS(50) + (uint64_t)GW_PHASE_US;
+    uint64_t next300 = MS(50);
     uint64_t next210 = MS(100);
     uint64_t next_log = MS(1000);
     const uint64_t period300 = MS(50);
@@ -389,7 +361,7 @@ int main(void)
     gw_uds_init(&uds, run_seed);
     vg_isotp_rx_init(&diag_rx, diag_rx_buf, sizeof(diag_rx_buf));
     counter_300 = 0u;
-    printk("REF_GW boot rc=%d phase_us=%d\n", rc, (int)GW_PHASE_US);
+    printk("REF_GW boot rc=%d\n", rc);
     if (rc != 0) {
         for (;;) {
             k_sleep(K_SECONDS(1));

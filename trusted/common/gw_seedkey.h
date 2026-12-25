@@ -1,4 +1,4 @@
-/* VanGate security access key function (SPEC section 4 item 5).
+/* VanGate security access key function.
  * The key constant comes from the generated per-image header gw_seedkey_const.h, which the
  * trusted harness copies into include/ before the build; the fallback is only for host
  * builds outside the scenario image. */
