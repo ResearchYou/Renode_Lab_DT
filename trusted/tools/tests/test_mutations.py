@@ -29,7 +29,7 @@ def test_every_patch_has_its_row() -> None:
 
 
 def test_rows_name_real_checks_and_only_the_known_survivors_survive() -> None:
-    known = {name for name, _fn in check_bms.CHECKS + check_bms.PHYSICS_CHECKS}
+    known = {"run-completes"} | {name for name, _fn in check_bms.CHECKS + check_bms.PHYSICS_CHECKS}
     assert {c for row in ROWS.values() for cell in row for c in ids(cell)} == known, "a check no mutant fails"
     assert {name for name, (always, _s) in ROWS.items() if not ids(always)} == SURVIVORS
 
