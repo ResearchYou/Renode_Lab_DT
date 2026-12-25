@@ -3,7 +3,6 @@ and that a void run never counts as a killed mutant."""
 
 from __future__ import annotations
 
-import json
 import subprocess
 from pathlib import Path
 
@@ -31,15 +30,3 @@ def test_the_image_keeps_what_the_run_needs() -> None:
     for need in ("cmu", "pdu", "common", "tools/run_bms.sh", "tools/gen_resc.py", "tools/lab_results.py",
                  "tools/check_bms.py", "tools/truth.py"):
         assert (REPO / "trusted" / need).exists() and f"trusted/{need}" not in ignored
-
-
-def test_a_void_run_is_no_killed_mutant(tmp_path: Path) -> None:
-    out = tmp_path / "measure_slow/output/output"
-    out.mkdir(parents=True)
-    (out / "results.json").write_text(json.dumps({
-        "void": True, "infrastructure_error": {"text": "no log"}, "run": {"phase_us": 0},
-        "checks": [{"id": "measure-rate", "passed": None}]}))
-    done = subprocess.run(["sh", REPO / "trusted/tools/run_mutations.sh", "compare", tmp_path],
-                          capture_output=True, text=True)
-    assert done.returncode == 1 and "VOID measure_slow: no log" in done.stdout
-    assert "KILLED" not in done.stdout

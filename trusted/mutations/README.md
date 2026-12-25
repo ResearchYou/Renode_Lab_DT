@@ -24,7 +24,8 @@ mutant, with the sentence of `ide/problem/problem.md` it violates:
 ## The three groups added on 25 Dec 2026
 
 `EXPECTED` holds the predicted failed checks. `sh trusted/tools/run_mutations.sh twin 0 50000`
-prints what the host twin says; only a run of the image counts.
+prints what the host twin says; only a run of the image counts. `run_mutations.sh prepare LEVEL OUT` writes
+the pack for `lab batch` at seeds 7 and 8, red team included, and `compare LEVEL DIR` judges its results.
 
 - `arm_*`: the host suite compiles the right branch and passes, the target gets the wrong one
   (`#if defined(__arm__)`). One per area of the suite: frames, records, SoC, charge latch, discharge
