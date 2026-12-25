@@ -2866,4 +2866,14 @@ wrong one. Lessons:
 3. **One void in 396 rows came from the platform** (`unshare` EAGAIN under the shared sandbox
    uid). The void rule worked: the row did not count and was run again. Count voids per
    matrix in the report; they are the platform's error rate.
+4. **(17:55) When the twin cannot predict a row, the measured verdict can still be tested.** Seven
+   rows (AquaLine 2, VanGate 5) have a twin that disagrees with Renode. For VanGate the measured
+   verdicts of two seeds went into EXPECTED with a note, were written down as the prediction
+   for a third seed, and held on all six rows. That makes the line a tested statement about
+   the image, and leaves the twin's gap named in the file and in a test. It is weaker than a
+   prediction from a model, and the thesis must count these rows apart: "killed as predicted",
+   "killed, by other checks than predicted, twin right" (HALO 1), "killed, twin wrong" (7).
+5. **Workers report "the twin differs" honestly when the brief forbids fitting.** Both briefs
+   said: do not change EXPECTED to fit. Both workers came back with Outcome B and no EXPECTED
+   change, at 0.03 and 0.11 USD. Keep that sentence in every such brief.
 

@@ -17,7 +17,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | UnderDeck | candidate | `audit/underdeck` | `1ba6a8b` | 16 | L1: 6, L2: 13, L3: 6 | L1: 144, L2: 59, L3: 180 | 8 | 57 (8 host_only, 48 killed, 4 red_team, 1 solution, 1 survives) |
 | QuakeNet | candidate | `audit/quakenet` | `16aeacc` | 11 | 1 | L1: 173, L2: 136 | 9 | 89 (L1: 1 harness, 8 host_only, 44 killed, 2 red_team; L2: 7 host_only, 30 killed, 1 red_team) |
 | SkyPatch | candidate | `audit/skypatch` | `8d7540e` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 6 red_team, 4 solution, 1 survives) |
-| VanGate | candidate | `audit/vangate` | `e924c7d` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
+| VanGate | candidate | `audit/vangate` | `a2799f5` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
 | YubiKey | candidate | `audit/yubikey` | `2cd35f2` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
 | GridSync | candidate | `gridsync/scenario` | `194de04` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 2 solution; L2: 33 killed, 3 solution, 1 survives) |
 | PinVault | candidate | `pinvault/scenario` | `d42e6dc` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
@@ -40,9 +40,9 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | AquaLine | 2 | `aql21-l2` | ff83bdd | 35a255ac3559 | 3 of 3 | 2 of 2 | 74 of 74 | 0 | 2 |
 | VoltChain | 1 | `bms15-l1` | f538ee8 | 58440bbc5d87 | 3 of 3 | 2 of 2 | 1 of 58 | 0 | 0 |
 | VoltChain | 2 | `bms15-l2` | f538ee8 | dba823ddd48e | 3 of 3 | 2 of 2 | 1 of 58 | 0 | 0 |
-| VoltChain | 3 | `bms15-l3` | f538ee8 | 96a16712ac32 | 4 of 4 | 2 of 2 | 18 of 58 | 0 | 0 |
-| GhostTag | 1 | `gt24-l1` | 8327d04 | 6d087bc1dd88 | 2 of 2 | 1 of 1 | 8 of 8 | 0 | 0 |
-| GhostTag | 2 | `gt24-l2` | 8327d04 | 096c8a97627d | 2 of 2 | 1 of 1 | 45 of 45 | 0 | 0 |
+| VoltChain | 3 | `bms15-l3` | f538ee8 | 96a16712ac32 | 4 of 4 | 2 of 2 | 41 of 58 | 0 | 0 |
+| GhostTag | 1 | `gt24-l1` | 8327d04 | 6d087bc1dd88 | 5 of 5 | 1 of 1 | 8 of 8 | 0 | 0 |
+| GhostTag | 2 | `gt24-l2` | 8327d04 | 096c8a97627d | 5 of 5 | 1 of 1 | 45 of 45 | 0 | 0 |
 | GhostTag | 3 | `gt24` | 8327d04 | 924d5c5a283c | 4 of 4 | 1 of 1 | 45 of 45 | 0 | 0 |
 | HALO | 1 | `hc23-l1` | 7c8abd2 | fbe43de5702f | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
 | HALO | 2 | `hc23-l2` | 7c8abd2 | 60d6755dca92 | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
@@ -55,10 +55,10 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | UnderDeck | 3 | `o11-l3` | e9067b3 | 52d97aca8f07 | 0 of 0 | 0 of 0 | 0 of 57 | 0 | 0 |
 | QuakeNet | 1 | `qn14` | 6c7aec8 | fb4c60ead0a0 | 6 of 6 | 2 of 2 | 0 of 52 | 0 | 0 |
 | QuakeNet | 2 | `qn14-l2` | 6c7aec8 | 24ad8969c299 | 6 of 6 | 2 of 2 | 0 of 37 | 0 | 0 |
-| SkyPatch | 1 | `sp13-l1b` | 476f2a5 | 7747e97fd289 | 0 of 0 | 0 of 0 | 0 of 25 | 0 | 0 |
+| SkyPatch | 1 | `sp13-l1b` | 476f2a5 | 7747e97fd289 | 3 of 3 | 2 of 2 | 25 of 25 | 0 | 8 |
 | VanGate | 1 | `vg09-l1` | 717276f | 5f7401360f43 | 3 of 3 | 3 of 3 | 54 of 54 | 0 | 0 |
-| VanGate | 2 | `vg09-l2` | 717276f | 56f6542c58cb | 3 of 3 | 3 of 3 | 64 of 64 | 0 | 4 |
-| VanGate | 3 | `vg09-l3` | 717276f | 74fa1bc2afde | 3 of 3 | 3 of 3 | 80 of 80 | 0 | 4 |
+| VanGate | 2 | `vg09-l2` | 717276f | 56f6542c58cb | 3 of 3 | 3 of 3 | 64 of 64 | 0 | 0 |
+| VanGate | 3 | `vg09-l3` | 717276f | 74fa1bc2afde | 3 of 3 | 3 of 3 | 80 of 80 | 0 | 0 |
 | YubiKey | 2 | `yk17-l2` | 8c7cdb9 | 2a39aecf5e92 | 4 of 4 | 2 of 2 | 23 of 23 | 0 | 0 |
 | YubiKey | 3 | `yk17` | 8c7cdb9 | 81779aefb413 | 4 of 4 | 2 of 2 | 37 of 37 | 0 | 0 |
 | YubiKey | 4 | `yk17-l4` | 8c7cdb9 | 612dfdd11e05 | 4 of 4 | 2 of 2 | 25 of 25 | 0 | 0 |

@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 17:40
+Last update: 2026-12-25 18:01
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,17 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **18:01: VanGate `vg09` is the fifth scenario with only (g) open.** Seed 303 on level 3 (17:39
+  to 17:54, six rows, `~/lab-reports/20261225/vg09-s303-probe/`): the three ISO-TP mutants
+  fail native-tests, uds-read, uds-security, uds-session, uds-timing; `edges_forged` fails
+  signal-packing and the same four; `timeout_35ms` fails native-tests and timeout (no uds-read
+  this time, so `sometimes` was right); the reference passes: all six as the prediction file
+  said. Committed after that: `audit/vangate` a2799f5 (EXPECTED with the five measured rows
+  and `reference: pass`, the seed 303 paragraph in `docs/INSTRUCTOR.md`, `test_expected` names
+  the five rows and asks the twin to fail nothing they do not name); suite 95 passed; nothing
+  that goes into the image changed. Gate: all PASS but (g). **What stays true and open: the
+  twin cannot predict these five rows** (no receive FIFO of the trusted nodes); the cause is
+  read from log tails, the full logs of the 303 rows are kept for whoever repairs the twin.
 - **17:40: w24 vg01 collected: for all five VanGate mutants the twin differs from Renode too.**
   The worker ended by itself after about twelve minutes (`audit/vangate` 1fad397: the
   `reference` line and a section in `docs/INSTRUCTOR.md`; suite 95 passed; gate (k) PASS). On

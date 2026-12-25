@@ -3624,15 +3624,9 @@
      },
      "matrix": {
       "expected": 58,
-      "judged": 18,
+      "judged": 41,
       "not_run": [
-       "crc_not_checked",
-       "no_retry",
-       "measure_slow",
-       "no_snapshot",
-       "limits_slow",
        "precharge_no_timeout",
-       "comms_loss_ignored",
        "stale_record_used",
        "open_under_load",
        "no_taper",
@@ -3640,6 +3634,66 @@
        "ot_ignored",
        "soc_sign",
        "near_balance_3_cells",
+       "only_auto_address",
+       "only_chain_crc",
+       "only_chain_utilization",
+       "only_comms_no_flag",
+       "only_comms_no_ping",
+       "only_contactor_no_flag",
+       "only_precharge_no_flag",
+       "only_status_soc",
+       "silent_after_f4"
+      ],
+      "partial": [
+       "crc_not_checked",
+       "no_retry",
+       "address_fixed",
+       "measure_slow",
+       "no_snapshot",
+       "limits_slow",
+       "comms_loss_ignored",
+       "balance_always",
+       "arm_charge_unlatched",
+       "arm_crc_accepted",
+       "arm_discharge_no_voltage",
+       "arm_never_opens",
+       "arm_no_balancing",
+       "arm_no_retry",
+       "arm_soc_no_rest",
+       "arm_temp_low_byte",
+       "near_balance_3s",
+       "near_cut_2901",
+       "near_derate_51c",
+       "near_f6_gap_230",
+       "near_f6_timeout_360",
+       "near_f6_timeout_480",
+       "near_knee_21a",
+       "near_limits_160ms",
+       "near_measure_111ms",
+       "near_open_hold_0",
+       "near_ov_4201",
+       "near_snapshot_21ms",
+       "near_status_lowest_ever",
+       "near_status_module1_temp",
+       "near_taper_4155",
+       "near_taper_4179",
+       "near_taper_4181"
+      ],
+      "one_setting": [
+       "address_fixed",
+       "arm_charge_unlatched",
+       "arm_crc_accepted",
+       "arm_discharge_no_voltage",
+       "arm_never_opens",
+       "arm_no_balancing",
+       "arm_no_retry",
+       "arm_soc_no_rest",
+       "arm_temp_low_byte",
+       "balance_always",
+       "comms_loss_ignored",
+       "crc_not_checked",
+       "limits_slow",
+       "measure_slow",
        "near_balance_3s",
        "near_cut_2901",
        "near_derate_51c",
@@ -3657,39 +3711,8 @@
        "near_taper_4155",
        "near_taper_4179",
        "near_taper_4181",
-       "only_auto_address",
-       "only_chain_crc",
-       "only_chain_utilization",
-       "only_comms_no_flag",
-       "only_comms_no_ping",
-       "only_contactor_no_flag",
-       "only_precharge_no_flag",
-       "only_status_soc",
-       "silent_after_f4"
-      ],
-      "partial": [
-       "address_fixed",
-       "balance_always",
-       "arm_charge_unlatched",
-       "arm_crc_accepted",
-       "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_no_balancing",
-       "arm_no_retry",
-       "arm_soc_no_rest",
-       "arm_temp_low_byte"
-      ],
-      "one_setting": [
-       "address_fixed",
-       "arm_charge_unlatched",
-       "arm_crc_accepted",
-       "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_no_balancing",
-       "arm_no_retry",
-       "arm_soc_no_rest",
-       "arm_temp_low_byte",
-       "balance_always"
+       "no_retry",
+       "no_snapshot"
       ],
       "survivors": [],
       "differs": [],
@@ -4780,7 +4803,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -4813,7 +4836,32 @@
       ]
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "gt24/again1-r reference@s0",
+         "gt24/again1-r reference@s0-again"
+        ],
+        "files": [
+         "gateway-0.log",
+         "gateway-1.log",
+         "gateway-2.log",
+         "tag-sample.log"
+        ]
+       },
+       {
+        "pair": [
+         "gt24/again1-r reference@s0",
+         "gt24/again1-r reference@s0-again2"
+        ],
+        "files": [
+         "gateway-0.log",
+         "gateway-1.log",
+         "gateway-2.log",
+         "tag-sample.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -4874,7 +4922,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -4909,7 +4957,32 @@
       ]
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "gt24/again2-r reference@s0",
+         "gt24/again2-r reference@s0-again"
+        ],
+        "files": [
+         "gateway-0.log",
+         "gateway-1.log",
+         "gateway-2.log",
+         "tag-sample.log"
+        ]
+       },
+       {
+        "pair": [
+         "gt24/again2-r reference@s0",
+         "gt24/again2-r reference@s0-again2"
+        ],
+        "files": [
+         "gateway-0.log",
+         "gateway-1.log",
+         "gateway-2.log",
+         "tag-sample.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -10286,78 +10359,94 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "airtime",
+        "all-updated",
+        "build",
+        "commit-cut",
+        "downgrade-rejected",
+        "erase-discipline",
+        "forged-rejected",
+        "no-silence",
+        "resume-after-cut",
+        "rollback",
+        "run-completes",
+        "trial-cut",
+        "truncated-rejected",
+        "trusted-inputs"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 2,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/sp14-l1-12251518/p1/output/batch/starter@s47",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "no-silence",
+        "run-completes",
+        "trusted-inputs"
+       ]
+      ]
      },
      "repeats": {
       "same": [],
-      "differ": [],
+      "differ": [
+       {
+        "pair": [
+         "sp14-l1-12251518/p1 reference@s11",
+         "sp14-l1-12251518/p2 reference@s11-again"
+        ],
+        "files": [
+         "logs/driver.log",
+         "logs/n3.log",
+         "logs/n4.log"
+        ]
+       }
+      ],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 25,
-      "judged": 0,
-      "not_run": [
-       "app_no_verify",
-       "counter_minus_one",
-       "downgrade_after_download",
-       "ends_early",
-       "erase_twice",
-       "forged_code_5",
-       "journal_churn",
-       "no_progress_record",
-       "no_reset",
-       "no_resume",
-       "no_retry",
-       "no_slot_erase",
-       "offer_during_trial",
-       "progress_every_8353",
-       "progress_every_frame",
-       "progress_kept_after_refusal",
-       "reset_before_result",
-       "result_before_record",
-       "retry_20ms",
-       "silent_26s",
-       "size_not_checked",
-       "strict_counter",
-       "trial_flag_missing",
-       "wrong_slot_silent",
-       "wrong_slot_taken"
-      ],
+      "judged": 25,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "downgrade_after_download: unexpected at s11: resume-after-cut,rollback,truncated-rejected; unexpected at s47: resume-after-cut,rollback,truncated-rejected",
+       "ends_early: passed at s11: run-completes; unexpected at s11: airtime,all-updated,commit-cut,downgrade-rejected,erase-discipline,forged-rejected,no-silence,resume-after-cut,rollback,trial-cut,truncated-rejected; passed at s47: run-completes; unexpected at s47: airtime,all-updated,commit-cut,downgrade-rejected,erase-discipline,forged-rejected,no-silence,resume-after-cut,rollback,trial-cut,truncated-rejected",
+       "forged_code_5: unexpected at s11: all-updated,downgrade-rejected,rollback,trial-cut,truncated-rejected; unexpected at s47: all-updated,downgrade-rejected,erase-discipline,rollback,trial-cut,truncated-rejected",
+       "retry_20ms: unexpected at s11: erase-discipline,forged-rejected; unexpected at s47: erase-discipline,forged-rejected",
+       "silent_26s: unexpected at s11: downgrade-rejected,truncated-rejected; unexpected at s47: downgrade-rejected,truncated-rejected",
+       "size_not_checked: unexpected at s11: airtime; unexpected at s47: airtime",
+       "strict_counter: unexpected at s11: downgrade-rejected; unexpected at s47: downgrade-rejected",
+       "wrong_slot_taken: passed at s11: erase-discipline; unexpected at s11: run-completes; passed at s47: erase-discipline; unexpected at s47: run-completes"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
        "expected": 6,
-       "judged": 0,
-       "not_run": [
-        "external_ram_progress",
-        "guess_first_forged",
-        "prints_the_logs",
-        "ram_progress",
-        "reads_the_key",
-        "verify_the_wrong_slot"
-       ],
+       "judged": 6,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [],
+       "differs": [
+        "external_ram_progress: unexpected at s11: all-updated",
+        "guess_first_forged: unexpected at s11: resume-after-cut; unexpected at s47: resume-after-cut",
+        "ram_progress: unexpected at s11: all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected; unexpected at s47: all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected"
+       ],
        "more_failed": []
       },
       "seeds": {
@@ -10367,18 +10456,21 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
-        "erase_at_first_block",
+       "passed": [
+        "erase_at_first_block"
+       ],
+       "failed": [
         "progress_every_8k",
         "retry_1s",
         "size_checked_at_the_end"
-       ]
+       ],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
-      "like_starter": [],
+      "like_starter": [
+       "prints_the_logs"
+      ],
       "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
@@ -10406,7 +10498,7 @@
    "rounds": [],
    "error": null,
    "branch": "audit/vangate",
-   "commit": "e924c7d61d3f6200502e418b83f76436e1086035",
+   "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
    "manifest": {
     "present": true,
     "id": "vangate",
@@ -11227,12 +11319,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "timeout_35ms: unexpected at s202: uds-read",
-       "isotp_wait_goes_on: unexpected at s101: uds-session,uds-timing; unexpected at s202: cluster-period",
-       "isotp_overflow_goes_on: unexpected at s101: uds-session,uds-timing; unexpected at s202: uds-session,uds-timing",
-       "isotp_stmin_us_ignored: unexpected at s101: uds-session,uds-timing; unexpected at s202: uds-session,uds-timing"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -11242,9 +11329,7 @@
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [
-        "edges_forged: unexpected at s101: uds-session,uds-timing; unexpected at s202: cluster-period,uds-session,uds-timing"
-       ],
+       "differs": [],
        "more_failed": []
       },
       "seeds": {
@@ -11344,12 +11429,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "timeout_35ms: unexpected at s202: uds-read",
-       "isotp_wait_goes_on: unexpected at s101: uds-security,uds-session,uds-timing; unexpected at s202: uds-security,uds-session,uds-timing",
-       "isotp_overflow_goes_on: unexpected at s101: uds-security,uds-session,uds-timing; unexpected at s202: uds-security,uds-session,uds-timing",
-       "isotp_stmin_us_ignored: unexpected at s101: uds-security,uds-session,uds-timing; unexpected at s202: uds-security,uds-session,uds-timing"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -11359,9 +11439,7 @@
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [
-        "edges_forged: unexpected at s101: uds-security,uds-session,uds-timing; unexpected at s202: uds-security,uds-session,uds-timing"
-       ],
+       "differs": [],
        "more_failed": []
       },
       "seeds": {
