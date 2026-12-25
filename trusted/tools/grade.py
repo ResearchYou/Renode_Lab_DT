@@ -89,7 +89,7 @@ CHECKS: dict[str, tuple[str, int, str, str, str]] = {
         "See qn_detector_step in src/quakenet.c: confirmation, and what a flat line gives.",
         "Your task, 3. Detection"),
     "sensor-health": (
-        "robustness", 1, "The sensor that dies is reported within 6 s, none that works; the noise RMS is right",
+        "robustness", 1, "The sensor that dies is reported within 7 s, none that works; the noise RMS is right",
         "See qn_health_step in src/quakenet.c.",
         "Your task, 4. Health"),
     "retransmit": (

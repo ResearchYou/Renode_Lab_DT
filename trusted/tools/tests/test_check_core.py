@@ -262,6 +262,17 @@ def test_a_participant_cannot_cause_the_f4_void_from_another_slot() -> None:
     assert {"retransmit", "tdma-discipline"} <= failed(log)
 
 
+def test_a_sensor_window_of_5_s_has_a_quarter_of_the_time_to_spare() -> None:
+    """The statement's window is flat 5.25 s after the death at the latest; 7 s are allowed."""
+    alive = s.make_truth(dead=1, f5_first_sf=91)
+    at = next(t_of(x) for x in s.lines(alive) if of("HEARTBEAT", 1, x) and t_of(x) > 22_000_000)
+    t = s.make_truth(dead=1, f5_first_sf=91, dead_from_s=(at - 6_500_000) / 1e6)
+    slow = each("HEARTBEAT", (1,), lambda _k, x: x.replace("status=0x02", "status=0x03")
+                if t_of(x) <= at else x)
+    assert failed(slow(s.lines(t)), t) == set()
+    assert cc.DEAD_SEEN_US * 0.75 >= 5_250_000
+
+
 @pytest.mark.parametrize("dead", [1, 2, 6])
 def test_bit_0_changes_when_the_sensor_dies(dead: int) -> None:
     t = s.make_truth(dead=dead, f5_first_sf=91, dead_from_s=17.0)

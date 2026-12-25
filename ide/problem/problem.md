@@ -279,8 +279,8 @@ caller contract.
    a dead sensor reads a constant 1 g (so subtract the window mean, do not use the RMS of the
    raw 1 g reading). Report the current noise RMS in `health.rms_mg` (mg; HEARTBEAT converts to
    ug). The sensor that dies does so between 12 and 24 s into the run, without a word: its station
-   must report 1 in every HEARTBEAT sent before that and 0 in every HEARTBEAT sent 6 s or more after it
-   (in these 6 s either is accepted); every working station must report 1 in every HEARTBEAT.
+   must report 1 in every HEARTBEAT sent before that and 0 in every HEARTBEAT sent 7 s or more after it
+   (in these 7 s either is accepted); every working station must report 1 in every HEARTBEAT.
 
 5. **TDMA send and retransmission (`TODO 6`: `serve_slot` in `firmware/src/main.c`, plus
    `qn_retx_on_ack` and `qn_retx_on_sent` in `firmware/src/quakenet.c`)** — wait for your
@@ -297,7 +297,7 @@ this core lab.
 | Id | Kind | What happens | What your firmware must do |
 |---|---|---|---|
 | F1 | Quarry truck at S3 | Strong 12-18 Hz bursts on every axis | No PICK from the truck: the 1-10 Hz band-pass removes it and the detector must not trigger on brief broadband noise. |
-| F2 | One sensor dies | Between 12 and 24 s, at one station: from then on Z is a perfect flat line (constant 1 g) | HEARTBEAT status bit 0 = 1 until then, 0 from 6 s after; no PICK from that station. |
+| F2 | One sensor dies | Between 12 and 24 s, at one station: from then on Z is a perfect flat line (constant 1 g) | HEARTBEAT status bit 0 = 1 until then, 0 from 7 s after; no PICK from that station. |
 | F3 | Late station S2, drifting crystals | S2 boots 1.2 s late; every station's crystal is off by up to 550 ppm, drawn per run | Sync from beacons; HEARTBEAT time within 2 ms of network time from 2 s after each station's first beacon. |
 | F4 | Radio collision on S4's first PICK | Interference bytes hit S4's first PICK; its ACK bit is 0 in the next beacon | Retransmit the same PICK in the next superframe, intact. |
 | F5 | Missing beacons | 40 consecutive beacons are not sent (an 8 s gap) | Hold over the clock model: HEARTBEAT time stays within 2 ms and nobody transmits outside their slot. |
@@ -334,7 +334,7 @@ the event's truth file; a record of what each station's radio sent tells who sen
   more than 100 ms before the P arrival, none sent before the time it reports, and one PICK per
   station. This is what catches F1 and noise.
 - `sensor-health` (robustness, weight 1): status bit 0 as in TODO 5, and the noise RMS: below
-  50 ug at the dead sensor from 6 s after it died, within 20 % of the RMS of the station's last 500
+  50 ug at the dead sensor from 7 s after it died, within 20 % of the RMS of the station's last 500
   samples at the others and at that one before it died (compared from 10 s on to the end: the truck and
   the earthquake count as well).
 - `retransmit` (robustness, weight 1): S4 repeats its collided PICK, intact, in the next

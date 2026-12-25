@@ -15,7 +15,7 @@ One line per check, ``<id>: PASS|FAIL <detail>`` (docs/SCENARIO.md section 7):
                    within 2 s of it;
   no-false-pick    no PICK from the dead sensor, before the station's P, sent before the arrival
                    it reports, or a second one;
-  sensor-health    the station whose sensor dies reports bit 0 = 1 until it does and 0 from 6 s after
+  sensor-health    the station whose sensor dies reports bit 0 = 1 until it does and 0 from 7 s after
                    (from 10 s after boot at the earliest), every other station 1; the noise RMS in the
                    HEARTBEAT is that of the station's samples;
   retransmit       F4: S4's collided PICK is repeated intact in the next superframe; F6: every
@@ -69,7 +69,7 @@ AMP_LATENCY_US = 5_000_000
 PEAK_TOL = 0.20
 PD_FACTOR = draw_run.PD_FACTOR
 HEALTH_DELAY_US = 10_000_000
-DEAD_SEEN_US = 6_000_000  # from a sensor's death to the report: its 5 s window, the FIFO and a margin
+DEAD_SEEN_US = 7_000_000  # from a sensor's death to the report: its 5 s window, the FIFO and a quarter
 # The 5 s window of every station, S2 boots at 1.2 s, is full from here on. The truck and the event
 # then move the RMS of each station, so a value measured once does not pass.
 RMS_FROM_US = 10_000_000

@@ -114,7 +114,7 @@ its full scale of +-2 g, 14-bit):
 - S wave from its arrival: horizontal-dominant, 4x the P acceleration, 1-4 Hz, 8 s coda;
 - F1 truck at S3, 14.0-19.0 s: 12-18 Hz, 10 mg peak on every axis, emergent (after the LTA window
   has filled, or no detector would be tested by it);
-- F2, S2 or S6: exactly (0, 0, 1 g) for the whole run (a stuck sensor reads a perfect constant).
+- F2, S1, S2 or S6: from the drawn time on, exactly (0, 0, 1 g) (a stuck sensor reads a perfect constant).
 
 Sensor path (spike run qn-sp4-table2): the polled I2C LIS2DW12 path is too slow under
 `SetGlobalSerialExecution true` (about 47 wall s per virtual s for two sensor machines, run
@@ -147,7 +147,7 @@ the determinism check compares decoded sample indices and values, not raw log by
 | Id | When | Where | What | Expected behaviour |
 |---|---|---|---|---|
 | F1 | 14.0 - 19.0 s | S3 | quarry trucks: 12-18 Hz bursts | no PICK (the 1-10 Hz band-pass removes it; a broadband STA/LTA triggers) |
-| F2 | from a drawn time, 12.5 to 24 s | S1, S2 or S6 | the sensor dies: flat line | HEARTBEAT status bit0 = 1 until then, 0 from 6 s after; no PICK; the centre ignores the station |
+| F2 | from a drawn time, 12.5 to 24 s | S1, S2 or S6 | the sensor dies: flat line | HEARTBEAT status bit0 = 1 until then, 0 from 7 s after; no PICK; the centre ignores the station |
 | F3 | boot | S2; all | S2 boots 1.2 s late; every station's drift is drawn, up to 550 ppm | synced (HEARTBEAT error <= 2 ms) within 2 s of its first beacon |
 | F4 | first PICK of S4 | n7 | sends 6 noise bytes inside slot 4 | S4 sees ACK bit 4 = 0 and retransmits in the next superframe |
 | F5 | from superframe 81, 91 or 101 | n7 | 40 beacons (8 s) missing; the last is that of a heartbeat superframe | holdover: stations keep sync within 2 ms; nobody transmits outside its slot |
@@ -216,7 +216,7 @@ centre is the organisers' reference; F4 and F5 off) and `LAB_LEVEL=full` (hackat
 | `heartbeat-rate` | functional | 1 | every station: one HEARTBEAT per 2 s +- half a superframe, from its first beacon + 4.1 s to the end, with `seq` = superframe / 10 |
 | `pick-accuracy` | functional | 3 | every working station picks the P arrival within 100 ms (core) / 30 ms (full) and sends the PICK within 2 s of it |
 | `no-false-pick` | robustness | 2 | no PICK more than 100 ms before the station's P (F1), sent before the time it reports, from the dead station, or a second one |
-| `sensor-health` | robustness | 1 | the station whose sensor dies reports bit0 = 1 until then and 0 from 6 s after, every other station 1; noise RMS within 20 % of the samples' |
+| `sensor-health` | robustness | 1 | the station whose sensor dies reports bit0 = 1 until then and 0 from 7 s after, every other station 1; noise RMS within 20 % of the samples' |
 | `retransmit` | robustness | 1 | F4: S4's PICK arrives intact in the next superframe; F6: S1's goes out 1 + 3 times; no copy after an ACK |
 | `beacon-resync` | robustness | 3 | level 2: S3 sends as many copies of its PICK as the beacons behind junk ask for (F7) |
 | `peak-accuracy` | functional | 1 | level 2: the PICK's peak within 20 % of the band-passed Z's in the second after the pick |
