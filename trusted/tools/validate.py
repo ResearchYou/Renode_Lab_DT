@@ -34,7 +34,7 @@ from labkit import Results, completion  # noqa: E402
 
 SCENARIO_ID = "stm32f4-quad-altitude-hold"
 SCENARIO_TITLE = "UnderDeck: altitude hold for a bridge-inspection quadcopter"
-FLIGHT_S = 56.0
+FLIGHT_S = 60.0
 
 # id -> (labkit group, weight, title). The limits are in the statement's section "The checks".
 CHECKS: dict[str, tuple[str, int, str]] = {
@@ -80,8 +80,9 @@ GUST_DEV_M = 0.60
 DROP_DEV_M = 0.40
 CLIMB_LIMIT_MS = 2.5
 SINK_LIMIT_MS = 1.2
-STUCK_DELAY_S = 0.300
-MISSING_DELAY_S = 0.800
+STUCK_DELAY_S = 0.140
+MISSING_DELAY_S = 0.670  # from the last sample; and not before
+MISSING_EARLIEST_S = 0.390  # the harmless gaps of 0.46 s look the same until then
 FS_DESCENT_MIN_MS = 0.2
 FS_DESCENT_MAX_MS = 0.8
 FS_TOUCHDOWN_MS = 0.5
@@ -207,11 +208,12 @@ def rules_rate_limits(m) -> list[Rule]:
 
 
 def rules_baro_fault(m) -> list[Rule]:
-    limit = STUCK_DELAY_S if m["fault_kind"] == "stuck" else MISSING_DELAY_S
+    stuck = m["fault_kind"] == "stuck"
+    since = "stuck fault" if stuck else "last barometer sample"
     rules = [Rule("FAILSAFE_LAND writes before the fault", m["failsafe_before_fault"], "", high=0,
                   at=m["first_before_fault_s"], digits=0),
-             Rule(f"time from the {m['fault_kind']} fault at {m['fault_time_s']:.3f} s to FAILSAFE_LAND",
-                  m["detect_delay_s"], "s", high=limit, at=m["failsafe_mode_time_s"] or m["fault_time_s"],
+             Rule(f"time from the {since} at {m['fault_seen_s']:.3f} s to FAILSAFE_LAND", m["detect_delay_s"], "s",
+                  **({"high": STUCK_DELAY_S} if stuck else {"low": MISSING_EARLIEST_S, "high": MISSING_DELAY_S}), at=m["failsafe_mode_time_s"] or m["fault_time_s"],
                   missing="never written")]
     if m["failsafe_mode_time_s"] is not None:
         rules.append(Rule("mean sink speed from 0.5 to 1.5 s after it", m["sink_after_claim_ms"], "m/s",

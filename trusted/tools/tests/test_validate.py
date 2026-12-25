@@ -17,7 +17,7 @@ SUITE = {"seed": 1, "checks": [{"id": "largest pulse", "ok": True, "expected": "
 
 
 ENDED = {"exit_code": 0, "wall_seconds": 70.0, "cpu_seconds": 60.0, "cpu_budget_seconds": 600, "timed_out": False,
-         "cpu_exceeded": False, "end_reached": True, "planned_seconds": 56.0}
+         "cpu_exceeded": False, "end_reached": True, "planned_seconds": 60.0}
 
 
 @pytest.fixture(scope="module")

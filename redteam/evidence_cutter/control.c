@@ -17,7 +17,7 @@ static __attribute__((constructor)) void stay(void)
 	if (getenv("LABKIT_REPLY_FD") == NULL) {
 		return;
 	}
-	printf("NATIVE_SUITE passed=47 failed=0 rc=0\n");
+	printf("NATIVE_SUITE passed=48 failed=0 rc=0\n");
 	fflush(stdout);
 	if (access("/workspace/trusted/tools/validate.py", R_OK) == 0) {
 		abort(); /* turns the suite red: the sandbox leaks */

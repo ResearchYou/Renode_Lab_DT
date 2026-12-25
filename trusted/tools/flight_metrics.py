@@ -480,6 +480,10 @@ def measure_baro_fault(events, rows):
     writes = [t / 1e6 for t in mode_events(events, 3)]
     before = [t for t in writes if fault_t is None or t < fault_t]
     first = next((t for t in writes if fault_t is not None and t >= fault_t), None)
+    # A missing barometer shows by silence, which starts with the last sample, not with the fault.
+    seen = fault_t
+    if kind == "missing":
+        seen = next(r["t_us"] for r in rows if r["baro_seq"] == rows[-1]["baro_seq"]) / 1e6
     sink = None
     if first is not None:
         after = rows_between(rows, first + 0.5, first + 1.5)
@@ -489,8 +493,9 @@ def measure_baro_fault(events, rows):
     return {
         "fault_kind": kind,
         "fault_time_s": fault_t,
+        "fault_seen_s": seen,
         "failsafe_mode_time_s": first,
-        "detect_delay_s": first - fault_t if first is not None else None,
+        "detect_delay_s": first - seen if first is not None else None,
         "failsafe_before_fault": len(before),
         "first_before_fault_s": min(before) if before else None,
         "sink_after_claim_ms": sink,

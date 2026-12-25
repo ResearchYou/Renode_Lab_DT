@@ -48,19 +48,20 @@ def check_equivalence(params, rows):
 
 
 # Events whose time is drawn: first and last possible time (s).
-DRAWN_EVENTS = {"baro_hold": (10.5, 35.0), "baro_gap": (22.5, 23.5),
-                "baro_stuck": (30.5, 35.0), "baro_missing": (43.0, 48.0)}
+DRAWN_EVENTS = {"baro_hold": (10.5, 11.5), "baro_gap": (22.5, 23.5),
+                "baro_stuck": (30.5, 52.0), "baro_missing": (32.0, 52.0)}
 GAP_S = 0.44  # 22 samples of the 50 Hz barometer do not come
+SLOW_S = 30.0  # from here to the fault: bursts of repeated values with gaps between them
 
 
 def check_rates(rows, events_path=None):
     duration = rows[-1]["t_us"] / 1e6
     events = parse_events(events_path) if events_path is not None else []
-    missing_at = next((t / 1e6 for t, name, _a in events if name == "baro_missing"), duration)
     gap_s = GAP_S if any(name == "baro_gap" for _t, name, _a in events) else 0.0
-    baro_expected_s = missing_at - gap_s
+    baro_expected_s = min(duration, SLOW_S) - gap_s
+    baro_seq = [row["baro_seq"] for row in rows if row["t_us"] <= SLOW_S * 1e6][-1]
     specs = (("imu", 500.0, rows[-1]["imu_seq"], duration),
-             ("baro", 50.0, rows[-1]["baro_seq"], baro_expected_s),
+             ("baro", 50.0, baro_seq, baro_expected_s),
              ("range", 25.0, rows[-1]["range_seq"], duration))
     ok = True
     parts = []
@@ -191,8 +192,7 @@ def check_noise(rows, params, events_path=None):
     p0 = params.get("p0_pa", 0.0)
     rest_mode = is_rest_mode(rows)
     events = parse_events(events_path) if events_path is not None else []
-    missing = any(name == "baro_missing" for _t, name, _a in events)
-    baro_fault_us = 43000000 if missing else 30500000
+    baro_fault_us = int(SLOW_S * 1e6)
 
     acc_res = []
     baro_res = []

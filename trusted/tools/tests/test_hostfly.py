@@ -46,9 +46,8 @@ def test_barometer_events_are_drawn_and_leave_the_nearest_wrong_values(flights):
         times.add(fault)
         first, last = check_plant.DRAWN_EVENTS[f"baro_{kind}"]
         assert first <= fault <= last
-        # A shorter detector that sleeps until 30 s, or until any other time, is wrong too.
         hold = fm.first_event_time(events, "baro_hold")
-        assert 30.5 <= hold <= 35.0 if kind == "missing" else 10.5 <= hold <= 11.5
+        assert 10.5 <= hold <= 11.5
         samples = {}
         for row in rows:
             samples.setdefault(row["baro_seq"], (row["t_us"] / 1e6, row["baro_p"]))
@@ -71,13 +70,25 @@ def test_a_reset_of_the_machine_does_not_stop_the_plant():
     assert "pendingStatus = 0" in body and "physicsTimer" not in body
 
 
-def test_guessing_both_fault_times_does_not_pay():
-    """A claim right for one flight is right when the fault came at most the allowed delay before it, so
-    the best guess passes delay / window. redteam/clock_pilot flown natively: 10 of 1000 evaluations."""
-    chance = 1.0
-    for kind, delay in (("stuck", validate.STUCK_DELAY_S), ("missing", validate.MISSING_DELAY_S)):
-        first, last = check_plant.DRAWN_EVENTS[f"baro_{kind}"]
-        chance *= delay / (last - first)
-    assert chance < 0.015
-    source = (ROOT / "trusted/renode/QuadPlant.cs").read_text()
-    assert "StuckSpreadTicks = 4500.0;" in source and "MissingSpreadTicks = 5000.0;" in source
+@pytest.mark.parametrize("name", ["clock_pilot", "guess_stuck", "guess_missing"])
+def test_a_firmware_that_guesses_a_fault_is_caught(name, tmp_path, hostfly):
+    """40 evaluations of the tree itself, first the claims. The 1000 are in docs/INSTRUCTOR.md (mutants.py rate)."""
+    import mutants
+
+    passed, _failed = mutants.rate(mutants.red_team(name, tmp_path / "tree"), 40, 40000)
+    assert passed <= 4  # the seeds are fixed; at 2 % five or more would be one draw in 700
+
+
+def test_the_slow_barometer_never_repeats_four_times_nor_pauses_half_a_second(flights):
+    for run in flights.values():
+        _params, rows = fm.parse_plant_csv(run / "plant.csv")
+        _kind, fault = fm.fault_event(fm.parse_events(run / "events.log"))
+        last, same, most, gap, gaps = rows[0], 0, 0, 0.0, 0
+        for row in rows:
+            if row["t_us"] / 1e6 >= fault:
+                break
+            if row["baro_seq"] != last["baro_seq"]:
+                same = same + 1 if row["baro_p"] == last["baro_p"] else 0
+                most, step = max(most, same), (row["t_us"] - last["t_us"]) / 1e6
+                gap, gaps, last = max(gap, step), gaps + (step > 0.4), row
+        assert most == 3 and 0.459 < gap < 0.461 and gaps >= 2

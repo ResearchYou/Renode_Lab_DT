@@ -213,13 +213,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             // Times of the barometer events (ms). They come from a generator of their own, so the
             // noise stream of a seed does not depend on them. A firmware that acts on the clock
             // instead of the sensor is early or late.
-            var eventRandom = new Random(Seed ^ EventSeedMask);
+            eventRandom = new Random(Seed ^ EventSeedMask);
             stuckTick = StuckFirstTick + (ulong)(StuckSpreadTicks * eventRandom.NextDouble());
-            missingTick = 43000 + (ulong)(MissingSpreadTicks * eventRandom.NextDouble());
-            // On the missing-barometer flight the hold comes where the other flight has its fault.
-            holdTick = (baroFaultMissing ? StuckFirstTick : 10500UL)
-                + (ulong)((baroFaultMissing ? StuckSpreadTicks : 1000.0) * eventRandom.NextDouble());
+            missingTick = 32000 + (ulong)(MissingSpreadTicks * eventRandom.NextDouble());
+            holdTick = 10500 + (ulong)(1000.0 * eventRandom.NextDouble());
             gapTick = 22500 + (ulong)(1000.0 * eventRandom.NextDouble());
+            burstTick = SlowFirstTick;
+            burstSamples = 0;
 
             z = 0;
             vz = 0;
@@ -419,6 +419,13 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 if(!baroMissing)
                 {
+                    if(tick == SlowFirstTick || tick >= burstTick + (burstSamples + GapSamples) * BaroDivider)
+                    {
+                        burstTick = tick;
+                        burstSamples = 4 * (1 + (ulong)(4.0 * eventRandom.NextDouble()));
+                    }
+                    var slow = tick >= SlowFirstTick;
+                    var burst = !slow || tick < burstTick + burstSamples * BaroDivider;
                     var fresh = baroStuckVal;
                     if(!baroStuck)
                     {
@@ -433,8 +440,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                         {
                             fresh = baroP; // the sensor returns its last conversion three more times
                         }
+                        if(slow && burst && (tick - burstTick) % (4 * BaroDivider) != 0)
+                        {
+                            fresh = baroP;
+                        }
                     }
-                    if(baroStuck || tick < gapTick || tick >= gapTick + GapSamples * BaroDivider)
+                    if(baroStuck || (burst && (tick < gapTick || tick >= gapTick + GapSamples * BaroDivider)))
                     {
                         baroSeq++;
                         baroP = fresh;
@@ -623,6 +634,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 LogScriptEvent(timeUs, "baro_gap", "0.460");
             }
+            if(tick == SlowFirstTick)
+            {
+                LogScriptEvent(timeUs, "baro_slow", "4");
+            }
             if(tick == stuckTick && !baroFaultMissing)
             {
                 baroStuck = true;
@@ -775,13 +790,15 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const double StuckOffsetMaxM = 3.0;
         private const double BaroDriftMaxM = 0.4;
         private const double BaroDriftStartS = 32.0;
-        private const double RunSecondsEndS = 56.0;
+        private const double RunSecondsEndS = 60.0;
         private const int EventSeedMask = 0x2D5A17;
-        // Wide against the time allowed to FAILSAFE_LAND (0.3 s and 0.8 s): a firmware that guesses both
-        // times passes about one evaluation in a hundred (redteam/clock_pilot).
+        // Wide against the time allowed to FAILSAFE_LAND (0.14 s, and 0.39 to 0.67 s): a firmware that guesses
+        // one fault passes under two evaluations in a hundred (redteam/guess_stuck, guess_missing).
         private const ulong StuckFirstTick = 30500;
-        private const double StuckSpreadTicks = 4500.0; // 30.5 to 35 s
-        private const double MissingSpreadTicks = 5000.0; // 43 to 48 s
+        private const double StuckSpreadTicks = 21500.0; // 30.5 to 52 s
+        private const double MissingSpreadTicks = 20000.0; // 32 to 52 s
+        // From here to the fault: bursts of 1 to 4 values, each four times, 0.46 s between two bursts.
+        private const ulong SlowFirstTick = 30000;
         private const ulong HoldSamples = 3;  // one repeat fewer than HEALTH_STUCK_SAMPLES
         private const ulong GapSamples = 22;  // 0.46 s between two samples, below HEALTH_MISSING_TIMEOUT_S
         private const string LogHeader = "t_us,z_mm,v_mms,wind_mms,mass_g,thrust_mN,m0,m1,m2,m3,mode,armed,acc_z,baro_p,baro_seq,range_mm,imu_seq,loop_seq,loop_lat_us,range_seq,motor_seq";
@@ -808,6 +825,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private ulong stuckTick;
         private ulong missingTick;
         private ulong holdTick;
+        private Random eventRandom = new Random(0);
+        private ulong burstTick;
+        private ulong burstSamples;
         private ulong gapTick;
         private uint baroStuckVal;
         private uint motorSeq;

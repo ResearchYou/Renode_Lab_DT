@@ -1,6 +1,6 @@
 # UnderDeck instructor notes
 
-The participant writes one module of the altitude firmware of a quadcopter that inspects a railway bridge from below. The result flies two scripted 56 s flights on a trusted physics model, one with a stuck and one with a missing barometer. A check passes when it passes on both.
+The participant writes one module of the altitude firmware of a quadcopter that inspects a railway bridge from below. The result flies two scripted 60 s flights on a trusted physics model, one with a stuck and one with a missing barometer. A check passes when it passes on both.
 
 ## Levels and size
 
@@ -46,11 +46,18 @@ The participant supplies three C files. Everything else in the image and in the 
 
 **4 of 16 checks use something the participant can write; each is tied to trusted evidence as described.** Moved to trusted evidence in this revision: the host suite's verdict (was printed by the participant's process, as root), `hub.c` and the build files (were the participant's), the plant's clock (a machine reset ended the log and voided the run), and the loop latency (was read at the last quantum and always 2 µs). The UART is shown and never judged.
 
-Two trees under [redteam](../redteam/README.md) attack this. A guesser of both fault times passes 1 % of evaluations (10 of 1000).
+Four trees under [redteam](../redteam/README.md) attack this. Fault times cannot be guessed; native evaluations that pass, seeds 30000 to 30999
+(`python3 trusted/tools/mutants.py rate NAME 1000 30000`):
+
+| Tree | Guesses | Pass, of 1000 | 95 % interval |
+|---|---|---:|---|
+| `clock_pilot` | both faults | 0 | 0 to 0.4 % |
+| `guess_stuck` | the stuck fault, detects the other | 11 | 0.6 to 2.0 % |
+| `guess_missing` | the missing fault, detects the other | 9 | 0.5 to 1.7 % |
 
 ## Where the limits come from
 
-The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the battery ends the flight at 56 s. The worst value is the reference's in 300 random evaluations flown natively ([margins.json](margins.json), `margins.py native 300`); margin = distance from the limit divided by the limit. The last column is the same quantity in 120 evaluations on the emulator (seeds 1 to 60 and 2001 to 2060, image qd09-l1), flown before the fault times were drawn and the reference descended faster.
+The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the battery ends the flight at 60 s. The worst value is the reference's in 300 random evaluations flown natively ([margins.json](margins.json), `margins.py native 300`); margin = distance from the limit divided by the limit. The last column is the same quantity in 120 evaluations on the emulator (seeds 1 to 60 and 2001 to 2060, image qd09-l1), flown before the fault times were drawn and the reference descended faster.
 
 | Check | Limit | From | Worst | Margin | Emulator, old image |
 |---|---|---|---:|---:|---:|
@@ -63,19 +70,19 @@ The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the 
 | | overshoot ≤ 0.50 m | 7.0 − 6.0 − 0.20 − 0.30 m to the steel | 0.05 | 90 % | 0.031 |
 | `hold-accuracy` | mean ±0.20 m | focus depth | 0.129 | 35 % | 0.140 (30 %) |
 | | RMS ≤ 0.10 m | half of the focus depth | 0.059 | 42 % | 0.053 |
-| `gust-rejection` | mean ±0.20 m, 18 to 20 s | focus depth | 0.147 | **27 %** | 0.136 |
+| `gust-rejection` | mean ±0.20 m, 18 to 20 s | focus depth | 0.158 | **21 %** | 0.136 |
 | | deviation ≤ 0.60 m | airframe | 0.20 | 67 % | 0.131 |
-| `payload-drop` | mean ±0.20 m | focus depth | 0.130 | 35 % | 0.146 (27 %) |
+| `payload-drop` | mean ±0.20 m | focus depth | 0.155 | **23 %** | 0.146 (27 %) |
 | | deviation ≤ 0.40 m | airframe | 0.17 | 58 % | 0.131 |
 | `anti-windup` | overshoot ≤ 0.50 m | distance to the steel | 0.044 | 91 % | 0.031 |
 | | mean ±0.20 m | focus depth | 0.097 | 52 % | 0.093 |
 | `rate-limits` | climb ≤ 2.5 m/s | airframe | 1.74 | 30 % | 1.73 |
 | | sink ≤ 1.2 m/s | airframe (below its own downwash) | 0.83 | 31 % | 0.905 (25 %) |
-| `baro-fault` | stuck ≤ 0.300 s | 5 samples are 0.08 to 0.10 s; the rest is reserve | 0.099 | 67 % | 0.080 |
-| | missing ≤ 0.800 s | 0.50 s timeout plus 0.30 s | 0.499 | 38 % | 0.480 |
+| `baro-fault` | stuck ≤ 0.140 s | 5 samples are 0.08 to 0.10 s; the rest is reserve | 0.099 | 29 % | 0.080 |
+| | missing 0.390 to 0.670 s after the last sample | 0.50 s timeout, 25 % either way | 0.500 | 25 %, 28 % | – |
 | | mean sink ≥ 0.2 m/s | the claim must be followed by the descent | 0.388 | 94 % | – |
-| `failsafe-landing` | down by 56 s | battery reserve | 71 % of the time after the fault | 29 % | 48.0 s of 50 |
-| | 0.2 to 0.8 m/s | airframe | 0.33, 0.57 | 66 %, 28 % | 0.28, 0.47 |
+| `failsafe-landing` | down by 60 s | battery reserve | 67 % of the time after the fault | 33 % | 48.0 s of 50 |
+| | 0.2 to 0.8 m/s | airframe | 0.33, 0.61 | 63 %, 24 % | 0.28, 0.47 |
 | | touchdown ≤ 0.5 m/s | landing gear | 0.372 | **26 %** | 0.368 |
 | | bounce ≤ 0.1 m | landing gear | 0 | 100 % | 0 |
 | `loop-timing` | ≥ 99 % of samples served | one late command in 100 | 99.995 | 100 % of the 1 % | 99.995 |
@@ -84,7 +91,8 @@ The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the 
 
 Flags:
 
-- **No margin is under 25 %.** The narrow ones are the touchdown speed, the mean after the train and the fastest descent.
+- **Three margins were under 25 % in 300 fresh evaluations:** the mean after the train (21 %; another 300 gave 27 %), the mean after the drop (23 %) and the fastest descent (24 %).
+  The first two are the tail of the reference's altitude error before 30 s. For the third the reference now descends at 0.42 instead of 0.45 m/s; its margins have **not been measured since**.
 - **Derived from the airframe's specification, not from the mission:** the limits marked "airframe". The statement says so. They are round numbers at 1.3 to 18 times what the reference needs.
 - **The loop latency** was measured on two flights only (o8-l1, seed 17): median 33 µs, largest 67 µs. The limit is a requirement, not a statistic.
 - **Checks on one instant:** overshoot, speeds, touchdown speed and `takeoff`'s time are extremes of a 1 kHz log with no measurement noise in it, and fault times are drawn per flight. No check hangs on one drawn number. `anti-windup` is judged on one of the two flights.

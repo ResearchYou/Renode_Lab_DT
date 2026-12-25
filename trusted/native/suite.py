@@ -195,6 +195,11 @@ def build(seed: int) -> tuple[list[Case], list[Check]]:
     check("altitude error in a landing with the barometer off (largest)", "landing",
           lambda v: max(abs(z - want) for z, (t, want) in zip(_unpack("f", v[0]), landing) if t > 2.5 and want > 0.1),
           high=0.10, unit="m")
+    # A flight lands on the rangefinder and hides this error when the fault comes at 2 m.
+    other = _pack("I", [value + 500 for value in _unpack("I", flight[1])])
+    calls["landing_other"] = ("est_fly", (*calib_l, flight[0], other, flight[2], 1))
+    check("change of the altitude when a barometer that is off reads otherwise", ("landing", "landing_other"),
+          lambda a, b: max(abs(x - y) for x, y in zip(_unpack("f", a[0]), _unpack("f", b[0]))), high=1e-4, unit="m")
     for mm, used in ((49, 0), (50, 1), (4000, 1), (4001, 0), (INVALID, 0)):
         calls[f"range{mm}"] = ("est_range", (*calib, mm))
         label = "0xFFFFFFFF" if mm == INVALID else str(mm)

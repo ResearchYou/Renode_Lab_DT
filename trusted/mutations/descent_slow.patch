@@ -1,6 +1,6 @@
 Level: 2
 Base: reference
-Why: Commands 0.22 m/s: not down by 56 s from 6 m.
+Why: Commands 0.10 m/s; control.c raises it to 0.20: slower than the limit and not down in time.
 
 --- a/src/health.c
 +++ b/src/health.c
@@ -9,7 +9,7 @@ Why: Commands 0.22 m/s: not down by 56 s from 6 m.
  	out->baro_fault = s->baro_fault;
  	out->touchdown = s->touchdown;
 -	out->descent_vz = z_est > DESCENT_LOW_Z_M ? DESCENT_HIGH_VZ : DESCENT_LOW_VZ;
-+	out->descent_vz = -0.22f;
++	out->descent_vz = -0.10f;
  
  	if (s->baro_fault) {
  		out->new_fault = 0;
