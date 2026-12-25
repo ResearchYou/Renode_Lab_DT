@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 00:33
+Last update: 2026-12-26 00:43
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,33 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 00:43: w33 cs06 (Sonnet) done 00:40 after 43 minutes on its stop condition: no single
+  model parameter gives CarpatSat's margins back at 150:1. My hypothesis (battery times 1.5) was
+  wrong, by measurement. `w36-cs07.txt` chooses the ratio itself by a rule.** Report
+  `~/lab-reports/20261225/cs06.md`; `carpatsat/scenario` e58261a..690d99b (docs, plus a change
+  and its revert; the scenario code is as at e58261a, which I had rerun: 363 passed).
+  - Prediction first (23:59:29, first measurement 23:59:54). Table `docs/cs06-budget-table.md`.
+  - Battery times 1.5: the reference's worst R11 is 49.11 % natively and its payload share
+    collapses (22 of 100 seeds fail R12). A smaller heater (0.5 W) brings all three margins back
+    (reference 1000 of 1000, R11 worst 52.20 %, `trip_at_39` dies on 1000 of 1000) but then the
+    wrong planners survive: `planner_no_eclipse` passes R11 on 16 of 200 seeds,
+    `payload_whenever_sun` on 8; and command set A no longer fits before 54.5 % on 37 of 1000.
+  - A finding about the offline model: `budget.py` said the wrong planners fail on 2000 of 2000
+    with the small heater; the native flight says they do not. It lets a planner act from the
+    end of SAFE and flies two whole orbits. From now on the native flight is the authority for
+    wrong planners; cs07 proposes the change to `test_budget.py`.
+  - Cause found for `latch_no_retry` (missed by R14 at 5 of 40 seeds): the latch-up comes where
+    74 % is not reported in sun for 5 s afterwards. Not changed yet.
+  - Decision: the ratio is the one parameter left. cs07 flies 100, 110, 120, 125, 130, 140, 150
+    natively and takes the largest ratio at which the reference passes 1000 of 1000 with R11 at
+    least 51.5 % and R12 at least 60 %, `trip_at_39` dies on every seed, both wrong planners
+    fail on 200 of 200, command set A fits, and the first eclipse stays above 35 %. Then the
+    `gate` planner as an accepted design, the latch-up stimulus, the mutants, one cluster run
+    and the hub patch.
+- **26 Dec 00:43: w35 qn16 dispatched 00:41** (uuid f47844ba-62b2-4737-a3f4-da64840a754e, QuakeNet
+  remaining holes, limit 180 minutes, Sonnet). Slots: w34 cg01 (since 00:31), w35 qn16. Waiting:
+  `w36-cs07.txt`. QuakeNet `tests` suite rerun by me: 223 passed, 5 skipped; `trusted` still
+  running.
 - **26 Dec 00:33: w30 qn15 (Sonnet) done 00:31 after 142 minutes, reviewed: three of QuakeNet's five
   rule 7 holes are closed on `qn15`, `qn15-l2`; accepted as a step, not as the tag for a persona
   round; `w35-qn16.txt` continues.** Report `~/lab-reports/20261225/qn15.md`; `audit/quakenet`

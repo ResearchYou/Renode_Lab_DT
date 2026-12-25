@@ -2966,3 +2966,20 @@ where a wider tolerance in a check would have hidden the cause. One caution: the
 matrix run on a full cluster cost 1.5 to 2 times the processor time of a quiet one, so a
 statement must not quote the budget as a multiple measured on a quiet node.
 
+## 00:43 on 26 December: a reviewer's hypothesis refuted in 43 minutes
+
+1. CarpatSat. I told the worker which single parameter would restore the margins (battery times
+   1.5) and, in the same brief, to predict first, to test an alternative of its own, and to stop
+   if no single parameter worked. The battery failed the reference (worst R11 49.11 %); the
+   worker's alternative (the heater) restored the margins and let the wrong planners live. The
+   stop condition held: nothing was tuned, the tree is unchanged. A brief that names the
+   reviewer's hypothesis must also name the result that refutes it and what to do then.
+2. The offline model and the flight disagreed on the wrong planners (2000 of 2000 fail offline,
+   8 and 16 of 200 pass natively), because the offline model flies two whole orbits and lets a
+   planner act earlier than the computer can. A model used to choose stimulus numbers has to be
+   checked against the thing it models on exactly the rows that decide (here: the wrong
+   planners), not only on the reference.
+3. Three briefs in a row on one decision (cs05, cs06, cs07) is the cost of a rule that was
+   applied without its side effects listed (LEDGER, 23:36). The time ratio is now treated as
+   what it is: a parameter with a table.
+
