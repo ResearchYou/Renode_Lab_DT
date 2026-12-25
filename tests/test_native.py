@@ -122,7 +122,7 @@ def test_the_device_answers_every_request_of_the_plan_as_planned(lib, level, see
             if a.unit == 0 or rule.action == p.ACT_SILENT:
                 assert r.len == 0
                 continue
-            out, size = data_of(r), p.reply_len(True, pdu, plan, a.unit)
+            out, size = data_of(r), p.reply_len(pdu, plan, a.unit)
             assert (r.cut0, r.cut1) == rule.cuts
             good = p.crc16(out[:-2]).to_bytes(2, "little") == out[-2:]
             if rule.action == p.ACT_BAD_CRC:

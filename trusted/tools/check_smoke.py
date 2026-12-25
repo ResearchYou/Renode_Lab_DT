@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 
-from trusted.model.cg_plan import CLIENTS, EVENTS, Plan, draw  # noqa: E402
+from trusted.model.cg_plan import CLIENTS, EVENTS, MAC, Plan, draw  # noqa: E402
 
 DEVICES = ("fridge", "rack")
 LINE = re.compile(r"^(\d+) ([A-Z_]+)\b ?(.*)$")
@@ -164,8 +164,7 @@ def report(out: Path) -> list[str]:
                 got = [int(g["n"]) for _, kk, g in rows if kk == "RX" and int(g["n"]) in ns]
                 lines.append(f"  {f['ev']} t={t} sent={f['sent']} bytes responses={len(got)}/{len(ns)} "
                              f"in_order={got == sorted(got)}")
-    mac = {"02000000000" + str(i): n for i, n in ((2, "gw"),)}
-    mac.update({"020000000011": "scada", "020000000012": "panel"})
+    mac = {address: node for node, address in MAC.items()}
     flags: dict[str, int] = {}
     for f in frames:
         for letter in "SFR":

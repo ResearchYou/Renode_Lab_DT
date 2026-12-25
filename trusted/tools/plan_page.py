@@ -12,8 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from trusted.model.cg_plan import IP, MAC, MAP_SIZE, Op, Plan, Rule  # noqa: E402
-from trusted.model.cg_plan import CLIENTS, EVENTS, PANEL, SCADA     # noqa: E402
+from trusted.model.cg_plan import CLIENTS, EVENTS, IP, MAC, MAP_SIZE, PANEL, SCADA, Plan  # noqa: E402
 
 MAGIC = 0x31504743            # "CGP1"
 VERSION = 1
@@ -98,6 +97,3 @@ def parse(page: bytes) -> dict:
                       "pdu_crc": pcrc, "cuts": (c0, c1), "param": param})
     return {"role": role, "seed": seed, "level": level, "end_ms": end_ms, "unit": unit, "coil_base": coil,
             "disc_base": disc, "hold_base": hold, "input_base": inp, "map_size": map_size, "rules": rules}
-
-
-__all__ = ["ADDRESS", "ROLES", "MAGIC", "VERSION", "client_page", "device_page", "pages", "parse", "Op", "Rule"]
