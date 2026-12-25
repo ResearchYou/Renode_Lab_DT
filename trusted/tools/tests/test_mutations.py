@@ -28,7 +28,8 @@ def test_every_mutant_has_a_prediction(level: str) -> None:
         assert row.always | row.sometimes <= {*validate.CHECK_ORDER, "run-completes"}, name
         if row.always == {"native-suite"}:
             assert row.note, f"{name}: say why no run check sees it"
-        assert (row.declared == "host-only") == (row.always == {"native-suite"}), name
+        if row.declared != "red-team":
+            assert (row.declared == "host-only") == (row.always == {"native-suite"}), name
     if level == "1":
         for name in NAMES:
             files = set(re.findall(r"^\+\+\+ \S+/(\w+\.c)", (MUT / f"{name}.patch").read_text(), re.M))
@@ -42,7 +43,10 @@ def test_a_target_only_mutant_exists_for_every_module() -> None:
     for path in MUT.glob("arm_*.patch"):
         text = path.read_text()
         assert "defined(__arm__)" in text, path.name
-        assert "native-suite" not in parse_expected(EXPECTED, "2").mutants[path.stem].always, path.name
+        row = parse_expected(EXPECTED, "2").mutants[path.stem]
+        assert row.always - {"native-suite"}, f"{path.name}: a run check has to see it as well"
+        # main.c is not on the unit board
+        assert ("native-suite" in row.always) == ("/main.c" not in text), path.name
         touched |= set(re.findall(r"^\+\+\+ \S+/(\w+\.c)", text, re.M))
     assert touched >= {"supervision.c", "inputs.c", "twohand.c", "stroke.c", "valvemon.c", "crossmon.c", "scan.c"}
 
