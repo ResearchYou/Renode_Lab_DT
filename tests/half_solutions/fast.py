@@ -88,9 +88,9 @@ def _s_wave(tau: np.ndarray, phases: list[float]) -> np.ndarray:
 
 def station_stream(name: str, ev: Any, rng: random.Random, seconds: float, dead: str = qg.DEFAULT_DEAD,
                    noise_g: float = qg.NOISE_RMS_G, knock: Any = None, gain: float = 1.0, works: Any = None,
-                   z_only: bool = False, weights: tuple = qg.P_WEIGHTS) -> tuple[list, dict]:
+                   z_only: bool = False, weights: tuple = qg.P_WEIGHTS, dead_from: float = 0.0) -> tuple[list, dict]:
     p_s, s_s = qg.arrival_times(*qg.STATIONS[name], ev)
-    if name == dead:
+    if name == dead and dead_from <= 0.0:
         return ORIGINAL["station_stream"](name, ev, rng, seconds, dead, noise_g, knock, gain, works, z_only,
                                           weights)
     pd_cm = gain * qg.pd_true_cm(ev.magnitude, qg.hypocentral_km(*qg.STATIONS[name], ev))
@@ -121,8 +121,11 @@ def station_stream(name: str, ev: Any, rng: random.Random, seconds: float, dead:
             z[k] += extra(k / qg.RATE_HZ)
     steps = np.clip(np.rint(z * qg.QUANT_STEP_DEN), -2 * qg.QUANT_STEP_DEN, 2 * qg.QUANT_STEP_DEN - 1)
     ug = np.rint(steps * qg.QUANT_STEP_NUM / qg.QUANT_STEP_DEN).astype(int).tolist()
+    if name == dead:  # it dies during the run
+        first = min(count, round(dead_from * qg.RATE_HZ))
+        ug[first:] = [qg.G_UG] * (count - first)
     return [(0, 0, v) for v in ug], {
-        "p_s": p_s, "s_s": s_s, "pd_true_cm": pd_cm, "pga_g": 0.0, "stuck": False,
+        "p_s": p_s, "s_s": s_s, "pd_true_cm": pd_cm, "pga_g": 0.0, "stuck": name == dead,
         "hypocentral_km": qg.hypocentral_km(*qg.STATIONS[name], ev)}
 
 

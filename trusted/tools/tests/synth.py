@@ -92,8 +92,9 @@ def good_events(t: cc.Truth, rms: Callable[[int, int], int] | None = None,
     for k in cc.STATIONS:
         for sf in range(10, t.last_sf + 1, 10):
             at = slot_t(k, sf)
-            noise = 0 if k == t.dead else (rms(k, at) if rms else 1000)
-            out.append((at, hb(k, at, status=2 if k == t.dead else 3, rms=noise, seq=sf // 10)))
+            flat = k == t.dead and at >= round(t.dead_from_s * 1e6) + 5_200_000 * (t.dead_from_s > 0)
+            noise = 0 if flat else (rms(k, at) if rms else 1000)
+            out.append((at, hb(k, at, status=2 if flat else 3, rms=noise, seq=sf // 10)))
         if k == t.dead:
             continue
         reported = round(t.p_s[k] * 1e4 + 200) * 100  # 20 ms late

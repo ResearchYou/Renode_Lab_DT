@@ -260,3 +260,20 @@ def test_a_participant_cannot_cause_the_f4_void_from_another_slot() -> None:
     log = [x for x in s.lines(T) if "fault F4" not in x and not of("PICK", 4, x)]
     log.append(s.pick(4, 40_050_000, 37_220_000))  # slot 2: n7's interference is armed in slot 4
     assert {"retransmit", "tdma-discipline"} <= failed(log)
+
+
+@pytest.mark.parametrize("dead", [1, 2, 6])
+def test_bit_0_changes_when_the_sensor_dies(dead: int) -> None:
+    t = s.make_truth(dead=dead, f5_first_sf=91, dead_from_s=17.0)
+    log = s.lines(t)
+    assert failed(log, t) == set()
+    of_dead = [x for x in log if of("HEARTBEAT", dead, x)]
+    assert {("status=0x03" in x) for x in of_dead if t_of(x) < 17_000_000} == {True}
+    assert {("status=0x02" in x) for x in of_dead if t_of(x) > 23_000_000} == {True}
+    # reported before it died, or not 6 s after
+    early = each("HEARTBEAT", (dead,), lambda _k, x: x.replace("status=0x03", "status=0x02")
+                 if 12_000_000 < t_of(x) < 17_000_000 else x)
+    late = each("HEARTBEAT", (dead,), lambda _k, x: x.replace("status=0x02", "status=0x03")
+                if t_of(x) < 27_000_000 else x)
+    for edit in (early, late):
+        assert failed(edit(log), t) == {"sensor-health"}

@@ -147,11 +147,15 @@ F10_LENGTH_S = 0.55
 F10_PEAK_G = 15.0 / 1000.0
 F10_HZ = 4.0
 
-# Fault F2: the station whose sensor reads exactly (0, 0, 1 g). A graded run draws it from
-# DEAD_CHOICES (gen/draw_run.py): S1, S3 and S4 carry the F6, F1 and F4 faults and stay alive,
-# and S5 was the dead one of every run up to qn07: a firmware that knows the answer must fail.
+# Fault F2: the sensor of one station reads exactly (0, 0, 1 g). A graded run draws the station from
+# DEAD_CHOICES and the time it dies from DEATH_S (gen/draw_run.py): until then it measures like the others,
+# so status bit 0 has to change in the right HEARTBEAT. S3, S4 and S5 carry the faults F1 and F7, F4, and F8
+# and F9, and stay alive. A time of 0 is a sensor that is dead all run (the generator alone).
+# The earliest death is after the HEARTBEAT that hears the lid of F10 (12 s), the latest one is over 6 s
+# before any P.
 DEFAULT_DEAD = "S5"
-DEAD_CHOICES = ("S2", "S6")
+DEAD_CHOICES = ("S1", "S2", "S6")
+DEATH_S = (12.5, 24.0)
 
 
 @dataclass(frozen=True)
@@ -415,7 +419,7 @@ def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
                    dead: str = DEFAULT_DEAD,
                    noise_g: float = NOISE_RMS_G, knock: Knock | None = None, gain: float = 1.0,
                    works: Works | None = None, z_only: bool = False,
-                   weights: tuple[float, ...] = P_WEIGHTS,
+                   weights: tuple[float, ...] = P_WEIGHTS, dead_from: float = 0.0,
                    ) -> tuple[list[tuple[int, int, int]], dict[str, float | bool]]:
     """The quantised (x, y, z) micro-g samples of one station and its truth facts. With z_only the
     horizontal axes stay 0; Z is the same (draw_run.py judges thousands of streams)."""
@@ -425,7 +429,7 @@ def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
     pd_cm = gain * pd_true_cm(ev.magnitude, r_km)
     facts: dict[str, float | bool] = {"p_s": p_s, "s_s": s_s, "pd_true_cm": pd_cm,
                                        "hypocentral_km": r_km, "pga_g": 0.0, "stuck": False}
-    if name == dead:
+    if name == dead and dead_from <= 0.0:
         facts["stuck"] = True
         return [(0, 0, G_UG)] * round(seconds * RATE_HZ), facts
 
@@ -489,11 +493,15 @@ def station_stream(name: str, ev: Event, rng: random.Random, seconds: float,
         samples.append((0, 0, quantise_ug(az)) if z_only
                        else (quantise_ug(ax), quantise_ug(ay), quantise_ug(az)))
     facts["pga_g"] = pga
+    if name == dead:  # it dies during the run: a flat line from then on
+        facts["stuck"] = True
+        first = min(len(samples), round(dead_from * RATE_HZ))
+        samples[first:] = [(0, 0, G_UG)] * (len(samples) - first)
     return samples, facts
 
 
 def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS,
-             dead: str = DEFAULT_DEAD, level: int = 1) -> dict:
+             dead: str = DEFAULT_DEAD, level: int = 1, dead_from: float = 0.0) -> dict:
     rng = random.Random(seed)
     ev = draw_event(rng)
     knock = works = None
@@ -507,7 +515,7 @@ def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS,
     weights = draw_p_weights(seed) if level == 2 else dict.fromkeys(STATIONS, P_WEIGHTS)
     for name in STATIONS:
         samples, facts = station_stream(name, ev, rng, seconds, dead, noise[name], knock,
-                                        sites[name], works, weights=weights[name])
+                                        sites[name], works, weights=weights[name], dead_from=dead_from)
         resd.write_acceleration(out_dir / f"{name}.resd", samples)
         stations_truth[name] = {
             "x_km": STATIONS[name][0],
@@ -539,6 +547,7 @@ def generate(seed: int, out_dir: Path, seconds: float = DEFAULT_SECONDS,
         "bucharest": {"x_km": bx, "y_km": by, "p_s": b_p, "s_s": b_s},
         "stations": stations_truth,
         "dead_station": dead,
+        "dead_from_s": dead_from,
         "f1": {"station": F1_STATION, "start_s": F1_WINDOW_S[0], "end_s": F1_WINDOW_S[1]},
     }
     if knock is not None:

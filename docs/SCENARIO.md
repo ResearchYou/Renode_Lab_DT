@@ -51,7 +51,7 @@ quantity a participant needs is in `include/quakenet.h`):
 | S3 | 30 | -5 | F1: next to a quarry road |
 | S4 | 5 | -30 | F4: its first PICK collides |
 | S5 | -30 | -15 | |
-| S6 | -5 | 5 | F2: S2 or S6 has the dead sensor (flat line), drawn per run |
+| S6 | -5 | 5 | F2: the sensor of S1, S2 or S6 dies during the run (flat line), drawn per run |
 | Bucharest (target) | -40 | -140 | |
 
 ## 3. Radio protocol (the participant's datasheet, copied into `include/quakenet.h`)
@@ -147,7 +147,7 @@ the determinism check compares decoded sample indices and values, not raw log by
 | Id | When | Where | What | Expected behaviour |
 |---|---|---|---|---|
 | F1 | 14.0 - 19.0 s | S3 | quarry trucks: 12-18 Hz bursts | no PICK (the 1-10 Hz band-pass removes it; a broadband STA/LTA triggers) |
-| F2 | always | S2 or S6 | flat-line sensor | HEARTBEAT status bit0 = 0 from 10 s after boot; no PICK; the centre ignores the station |
+| F2 | from a drawn time, 12.5 to 24 s | S1, S2 or S6 | the sensor dies: flat line | HEARTBEAT status bit0 = 1 until then, 0 from 6 s after; no PICK; the centre ignores the station |
 | F3 | boot | S2; all | S2 boots 1.2 s late; every station's drift is drawn, up to 550 ppm | synced (HEARTBEAT error <= 2 ms) within 2 s of its first beacon |
 | F4 | first PICK of S4 | n7 | sends 6 noise bytes inside slot 4 | S4 sees ACK bit 4 = 0 and retransmits in the next superframe |
 | F5 | from superframe 81, 91 or 101 | n7 | 40 beacons (8 s) missing; the last is that of a heartbeat superframe | holdover: stations keep sync within 2 ms; nobody transmits outside its slot |
@@ -216,7 +216,7 @@ centre is the organisers' reference; F4 and F5 off) and `LAB_LEVEL=full` (hackat
 | `heartbeat-rate` | functional | 1 | every station: one HEARTBEAT per 2 s +- half a superframe, from its first beacon + 4.1 s to the end, with `seq` = superframe / 10 |
 | `pick-accuracy` | functional | 3 | every working station picks the P arrival within 100 ms (core) / 30 ms (full) and sends the PICK within 2 s of it |
 | `no-false-pick` | robustness | 2 | no PICK more than 100 ms before the station's P (F1), sent before the time it reports, from the dead station, or a second one |
-| `sensor-health` | robustness | 1 | the dead station reports bit0 = 0 from 10 s after boot, every other station 1; noise RMS within 20 % of the samples' |
+| `sensor-health` | robustness | 1 | the station whose sensor dies reports bit0 = 1 until then and 0 from 6 s after, every other station 1; noise RMS within 20 % of the samples' |
 | `retransmit` | robustness | 1 | F4: S4's PICK arrives intact in the next superframe; F6: S1's goes out 1 + 3 times; no copy after an ACK |
 | `beacon-resync` | robustness | 3 | level 2: S3 sends as many copies of its PICK as the beacons behind junk ask for (F7) |
 | `peak-accuracy` | functional | 1 | level 2: the PICK's peak within 20 % of the band-passed Z's in the second after the pick |

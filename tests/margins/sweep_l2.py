@@ -24,7 +24,7 @@ import replay  # noqa: E402
 CORNERS = (0.075, 0.3, 0.5, 0.6, 0.7, 0.8, 1.0, 1.2)
 
 
-def stations(event_seed: int, dead: str, drift: dict[str, int]) -> list[dict]:
+def stations(event_seed: int, dead: str, drift: dict[str, int], dead_from: float = 1.0) -> list[dict]:
     rng = random.Random(event_seed)
     ev = qg.draw_event(rng)
     sites, knock = qg.draw_sites(rng), qg.draw_knock(rng)
@@ -32,7 +32,8 @@ def stations(event_seed: int, dead: str, drift: dict[str, int]) -> list[dict]:
     out = []
     for name, site in sites.items():
         samples, facts = qg.station_stream(name, ev, rng, dr.RUN_SECONDS, dead,
-                                           qg.NOISE_RMS_G * site, knock, site, weights=weights[name])
+                                           qg.NOISE_RMS_G * site, knock, site, weights=weights[name],
+                                           dead_from=dead_from)
         if name == dead:
             continue
         k = int(name[1:])
@@ -52,7 +53,7 @@ def stations(event_seed: int, dead: str, drift: dict[str, int]) -> list[dict]:
 
 def drawn(seed: int) -> list[dict]:
     d = dr.draw(seed, level=2)
-    return stations(d.event_seed, d.dead, d.drift_ppm)
+    return stations(d.event_seed, d.dead, d.drift_ppm, d.dead_from_s)
 
 
 def raw(seed: int) -> list[dict]:

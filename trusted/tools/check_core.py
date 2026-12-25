@@ -15,8 +15,9 @@ One line per check, ``<id>: PASS|FAIL <detail>`` (docs/SCENARIO.md section 7):
                    within 2 s of it;
   no-false-pick    no PICK from the dead sensor, before the station's P, sent before the arrival
                    it reports, or a second one;
-  sensor-health    the dead station reports bit 0 = 0 from 10 s after boot, every other station
-                   1; the noise RMS in the HEARTBEAT is that of the station's samples;
+  sensor-health    the station whose sensor dies reports bit 0 = 1 until it does and 0 from 6 s after
+                   (from 10 s after boot at the earliest), every other station 1; the noise RMS in the
+                   HEARTBEAT is that of the station's samples;
   retransmit       F4: S4's collided PICK is repeated intact in the next superframe; F6: every
                    PICK is repeated in consecutive superframes until a copy is acknowledged (0 to 3
                    are not, drawn per station), at most 3 times; nobody repeats an acknowledged one.
@@ -68,6 +69,7 @@ AMP_LATENCY_US = 5_000_000
 PEAK_TOL = 0.20
 PD_FACTOR = draw_run.PD_FACTOR
 HEALTH_DELAY_US = 10_000_000
+DEAD_SEEN_US = 6_000_000  # from a sensor's death to the report: its 5 s window, the FIFO and a margin
 # The 5 s window of every station, S2 boots at 1.2 s, is full from here on. The truck and the event
 # then move the RMS of each station, so a value measured once does not pass.
 RMS_FROM_US = 10_000_000
@@ -143,6 +145,7 @@ class Truth:
     f5: bool = True
     f6: bool = False
     dead: int = 5
+    dead_from_s: float = 0.0  # when its sensor dies; 0: dead all run
     f5_first_sf: int | None = None
     f5_skips: int = F5_SKIPS
     seconds: float = 45.0
@@ -210,6 +213,7 @@ def load_truth(path: Path) -> Truth:
             p_s={k: float(data["stations"][f"S{k}"]["p_s"]) for k in STATIONS},
             f4=bool(data.get("f4", True)), f5=bool(data.get("f5", True)),
             f6=bool(data.get("f6", False)), dead=int(str(data.get("dead_station", "S5"))[1:]),
+            dead_from_s=float(data.get("dead_from_s", 0.0)),
             f5_first_sf=None if first is None else int(first),
             f5_skips=int(data.get("f5_skips", F5_SKIPS)), seconds=float(data["seconds"]),
             nacks={int(n[1:]): int(v) for n, v in data["pick_nacks"].items()
@@ -638,14 +642,24 @@ def _check_rms(hbs: list[Frame], k: int, samples_dir: Path) -> str | None:
 def check_sensor_health(frames: list[Frame], truth: Truth,
                         samples_dir: Path | None = None) -> tuple[bool, str]:
     fails: list[str] = []
-    deadline = gen_resc.BOOT_OFFSET_MS[truth.dead] * 1000 + HEALTH_DELAY_US
+    died = round(truth.dead_from_s * 1e6)
+    deadline = max(gen_resc.BOOT_OFFSET_MS[truth.dead] * 1000 + HEALTH_DELAY_US, died + DEAD_SEEN_US)
+    alive = [f for f in heartbeats(frames, truth.dead) if f.t_us < died]
+    bad = [f for f in alive if f.status is None or not f.status & STATUS_SENSOR_OK]
+    if bad:
+        fails.append(why(f"S{truth.dead} status bit 0 = 0 at t={bad[0].t_us}, its sensor still works "
+                         f"(it dies at t={died})", "bit 0 = 1", "bit 0 = 0", bad[0].t_us))
+    elif alive and samples_dir is not None:
+        wrong = _check_rms(alive, truth.dead, samples_dir)
+        if wrong:
+            fails.append(wrong)
     dead = [f for f in heartbeats(frames, truth.dead) if f.t_us >= deadline]
     if not dead:
-        fails.append(f"S{truth.dead} (dead sensor) no HEARTBEAT from 10 s after boot")
+        fails.append(f"S{truth.dead} (dead sensor) no HEARTBEAT from t={deadline} on")
     for f in dead:
         if f.status is None or f.status & STATUS_SENSOR_OK:
-            fails.append(why(f"S{truth.dead} (dead sensor) status bit 0 = 1 at t={f.t_us}, more "
-                             "than 10 s after boot", "bit 0 = 0", "bit 0 = 1", f.t_us))
+            fails.append(why(f"S{truth.dead} (dead sensor) status bit 0 = 1 at t={f.t_us}, its "
+                             f"sensor is dead since t={died}", "bit 0 = 0", "bit 0 = 1", f.t_us))
             break
         if f.rms_ug is None or f.rms_ug >= RMS_FLAT_UG:
             fails.append(why(f"S{truth.dead} (dead sensor) noise RMS {f.rms_ug} ug at t={f.t_us}",

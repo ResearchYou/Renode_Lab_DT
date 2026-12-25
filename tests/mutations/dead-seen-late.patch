@@ -1,11 +1,13 @@
 --- a/src/main.c
 +++ b/src/main.c
-@@ -384,7 +384,7 @@
+@@ -384,7 +384,9 @@
          uint32_t hb_t = (uint32_t)net_now();
          uint8_t status = 0;
  
 -        if (health.ok) {
-+        if (health.ok || sf < 70u) {
++        static uint8_t flat_beats;
++        flat_beats = health.ok ? 0u : (uint8_t)(flat_beats + 1u);
++        if (flat_beats < 4u) {
              status |= 0x01u;
          }
          if (netclock.synced) {

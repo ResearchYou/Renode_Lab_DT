@@ -89,7 +89,7 @@ CHECKS: dict[str, tuple[str, int, str, str, str]] = {
         "See qn_detector_step in src/quakenet.c: confirmation, and what a flat line gives.",
         "Your task, 3. Detection"),
     "sensor-health": (
-        "robustness", 1, "The dead sensor is reported within 10 s, no other; the noise RMS is right",
+        "robustness", 1, "The sensor that dies is reported within 6 s, none that works; the noise RMS is right",
         "See qn_health_step in src/quakenet.c.",
         "Your task, 4. Health"),
     "retransmit": (
@@ -299,7 +299,7 @@ def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
     # The event, only now: nothing of the participant runs any more, except inside Renode.
     truth = draw_event(run, args.n7, args.seed, args.level)
     results.run_info(virtual_seconds=SECONDS, seed=truth["run"]["seed"],
-                     dead_station=truth["dead_station"])
+                     dead_station=truth["dead_station"], dead_from_s=truth["dead_from_s"])
     add_windows(results, truth)
     ending = emulate(run)
     for name in STATION_LOGS:
