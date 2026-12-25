@@ -38,16 +38,16 @@ Numbers with units: [margins.json](margins.json).
 <!-- margins -->
 | Check | Quantity | Limit | Worst | Draws | Margin |
 |---|---|---|---|---|---|
-| `answers` | slowest answer | at most 100 ms | 0.0021 | 200, host twin | 100% |
+| `answers` | slowest answer | at most 100 ms | 0.0275 | 2, runs of the reference on Renode | 100% |
 | `bolt` | longest hold | at most 5.3 s | 5 | 200, host twin | 100% |
 | `bolt` | shortest hold | at least 4.7 s | 5 | 200, host twin | 100% |
-| `lockout` | slowest answer | at most 100 ms | 0.0021 | 200, host twin | 100% |
+| `lockout` | slowest answer | at most 100 ms | 0.027 | 2, runs of the reference on Renode | 100% |
 | `lockout` | length of the lock-out | at least 29.7 s | 30 | 1, policy.c of the reference | 100% |
 | `lockout` | length of the lock-out | at most 30.5 s | 30 | 1, policy.c of the reference | 100% |
-| `battery-pull` | slowest answer | at most 100 ms | 0.0021 | 200, host twin | 100% |
+| `battery-pull` | slowest answer | at most 100 ms | 0.0235 | 2, runs of the reference on Renode | 100% |
 | `battery-pull` | length of the lock-out | at least 29.7 s | 30 | 1, policy.c of the reference | 100% |
 | `battery-pull` | length of the lock-out | at most 31 s | 30 | 1, policy.c of the reference | 100% |
-| `constant-time` | largest difference | at most 0.5 instructions | 0 | 200, host twin | 100% |
+| `constant-time` | largest difference | at most 0.5 instructions | 0 | 2, runs of the reference on Renode | 100% |
 <!-- /margins -->
 
 The rules leave a correct solution no failure rate: nothing it sees is noisy. The one statistical check is

@@ -1,7 +1,7 @@
 {
  "schema": "lab.margins/1",
- "commit": "e703229",
- "image": "none: host twin only",
+ "commit": "c86be97",
+ "image": "renode-lab/pinvault:pv04-l1",
  "margins": [
   {
    "check": "answers",
@@ -10,11 +10,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 100.0,
-   "worst": 0.0021,
-   "worst_draw": "seed 2200",
-   "draws": 200,
-   "drawn": "host twin, seeds 2001 to 2200",
-   "margin": 1.0
+   "worst": 0.0275,
+   "worst_draw": "seed 1001",
+   "draws": 2,
+   "drawn": "runs of the reference on Renode",
+   "margin": 0.9997
   },
   {
    "check": "bolt",
@@ -51,11 +51,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 100.0,
-   "worst": 0.0021,
-   "worst_draw": "seed 2200",
-   "draws": 200,
-   "drawn": "host twin, seeds 2001 to 2200",
-   "margin": 1.0
+   "worst": 0.027,
+   "worst_draw": "seed 1001",
+   "draws": 2,
+   "drawn": "runs of the reference on Renode",
+   "margin": 0.9997
   },
   {
    "check": "lockout",
@@ -92,11 +92,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 100.0,
-   "worst": 0.0021,
-   "worst_draw": "seed 2200",
-   "draws": 200,
-   "drawn": "host twin, seeds 2001 to 2200",
-   "margin": 1.0
+   "worst": 0.0235,
+   "worst_draw": "seed 1002",
+   "draws": 2,
+   "drawn": "runs of the reference on Renode",
+   "margin": 0.9998
   },
   {
    "check": "battery-pull",
@@ -134,9 +134,9 @@
    "sense": "max",
    "limit": 0.5,
    "worst": 0.0,
-   "worst_draw": "seed 2001",
-   "draws": 200,
-   "drawn": "host twin, seeds 2001 to 2200",
+   "worst_draw": "seed 1001",
+   "draws": 2,
+   "drawn": "runs of the reference on Renode",
    "margin": 1.0
   }
  ],
