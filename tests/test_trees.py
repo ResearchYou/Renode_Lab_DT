@@ -101,3 +101,11 @@ def test_the_solution_stays_out_of_the_image():
     docker = (ROOT / "docker/Dockerfile").read_text() + (ROOT / "docker/Dockerfile.ide").read_text()
     # The starter of level 2 solves level 1: only the folder of the chosen level may be copied.
     assert not re.search(r"levels/(?!\$\{LEVEL\})", "\n".join(row for row in docker.splitlines() if row.startswith("COPY")))
+
+
+def test_ide_has_the_compiler_of_the_sample_tests():
+    """In garavoce-ide:gv04-l1 the first command of the statement ended in `gcc: command not found`."""
+    installed = (ROOT / "docker/Dockerfile.ide").read_text().replace("\\", " ").split()
+    for script in ("firmware/tests/run.sh", "levels/2/firmware/tests/run.sh"):
+        compiler = next(line.split()[0] for line in (ROOT / script).read_text().splitlines() if " -std=" in line)
+        assert compiler in installed, f"{script} calls {compiler}, the IDE image does not install it"
