@@ -49,9 +49,10 @@ def one(exe: Path, raw: bool, seed: int) -> tuple[int, str, int, dict[str, float
     """(seed, dead station, candidates tried, error in ms per station; None = no PICK)."""
     if raw:
         event_seed, dead, tried = seed, qg.DEFAULT_DEAD, 1
+        drift = draw_run.draw_drift(random.Random(f"raw-drift-{seed}"))
     else:
         d = draw_run.draw(seed)
-        event_seed, dead, tried = d.event_seed, d.dead, d.candidates
+        event_seed, dead, tried, drift = d.event_seed, d.dead, d.candidates, d.drift_ppm
     rng = random.Random(event_seed)
     ev = qg.draw_event(rng)
     noise, works = qg.draw_noise(rng), qg.draw_works(rng)
@@ -62,7 +63,7 @@ def one(exe: Path, raw: bool, seed: int) -> tuple[int, str, int, dict[str, float
         k = int(name[1:])
         skip = gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[k])
         picks = picks_of(exe, [z for _x, _y, z in samples[skip:]])
-        errors[name] = ((draw_run.sample_net_s(k, picks[0]) - float(facts["p_s"])) * 1000.0
+        errors[name] = ((draw_run.sample_net_s(k, picks[0], drift[name]) - float(facts["p_s"])) * 1000.0
                         if picks else None)
     return seed, dead, tried, errors
 

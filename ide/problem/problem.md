@@ -16,11 +16,11 @@ station only.
 
 Time is real time: **1 virtual second = 1 second**. The test run lasts 45 virtual seconds and
 replays a synthetic deep earthquake. As in a real network, a quarry truck shakes one station
-with 12-18 Hz noise, one sensor has died and reads a flat line, one station has a drifty
-crystal and boots late, one PICK collides with interference on the radio, one is never
+with 12-18 Hz noise, one sensor has died and reads a flat line, every crystal drifts and one
+station boots late, one PICK collides with interference on the radio, one is never
 acknowledged, and the beacons go missing for 8 seconds.
 
-Every run draws a new event, new noise and a noise floor for each station, the station with the dead sensor and the time of the
+Every run draws a new event, new noise and a noise floor for each station, the drift of each station's crystal, the station with the dead sensor and the time of the
 beacon gap, **after** your firmware is built. Constants from an earlier run do not help; the
 report names the seed so that the organisers can replay it.
 
@@ -66,8 +66,7 @@ Machines:
 | n0 | Processing centre | Organisers' prebuilt reference (core level) |
 | n7 | Network controller | Trusted: beacons, network time master, radio sniffer, fault injection |
 
-One station (not S1, S3 or S4) has the dead flat-line sensor. S2 boots late and its crystal runs
-fast; S3 is next to a quarry road; S4's first PICK is hit by interference; S1's PICK is never
+One station (not S1, S3 or S4) has the dead flat-line sensor. S2 boots late; S3 is next to a quarry road; S4's first PICK is hit by interference; S1's PICK is never
 acknowledged.
 
 ### Role word
@@ -79,8 +78,8 @@ falls back to station 1. You do not need to change this.
 
 ## Clocks: local time is not network time
 
-Every machine has its own clock, running fast or slow by a fixed drift of up to a few hundred
-ppm, and stations boot at different offsets after virtual time 0. The
+Every machine has its own clock, running fast or slow by a drift that stays the same for a whole run.
+Each station's drift is drawn anew for every run, up to 550 ppm either way. Stations boot at different offsets after virtual time 0. The
 trusted controller n7's clock **is network time**, and every TDMA slot is aligned to network
 time 0.
 
@@ -297,7 +296,7 @@ this core lab.
 |---|---|---|---|
 | F1 | Quarry truck at S3 | Strong 12-18 Hz bursts on every axis | No PICK from the truck: the 1-10 Hz band-pass removes it and the detector must not trigger on brief broadband noise. |
 | F2 | Dead sensor at one station | Z is a perfect flat line (constant 1 g), all run | HEARTBEAT status bit 0 = 0 from 10 s after boot; no PICK from that station. |
-| F3 | Drifty, late station S2 | Boots 1.2 s late with a crystal a few hundred ppm fast | Sync from beacons; HEARTBEAT time within 2 ms of network time from 2 s after its first beacon. |
+| F3 | Late station S2, drifting crystals | S2 boots 1.2 s late; every station's crystal is off by up to 550 ppm, drawn per run | Sync from beacons; HEARTBEAT time within 2 ms of network time from 2 s after each station's first beacon. |
 | F4 | Radio collision on S4's first PICK | Interference bytes hit S4's first PICK; its ACK bit is 0 in the next beacon | Retransmit the same PICK in the next superframe, intact. |
 | F5 | Missing beacons | 40 consecutive beacons are not sent (an 8 s gap) | Hold over the clock model: HEARTBEAT time stays within 2 ms and nobody transmits outside their slot. |
 | F6 | Lost acknowledgements | S1's PICK arrives, but its ACK bit stays 0 in every beacon | Three retransmissions, then stop. |

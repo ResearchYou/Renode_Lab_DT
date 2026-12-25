@@ -13,8 +13,9 @@ machine the script sets:
   - the role word at 0x080FC000: bits 16..23 the station id (n7: 7, centre: 0); the top 16
     bits carry the table magic 0x514E when the machine reads the event table (n7 always; a
     test station reads its scripted PICK time from the same table's word 3);
-  - the clock drift as an NVIC frequency ``NOMINAL_HZ * (1 + ppm / 1e6)`` (section 4's ppm
-    values: S1 -40, S2 +400, S3 +25, S4 -90, S5 +10, S6 -15, centre +30, n7 0);
+  - the clock drift as an NVIC frequency ``NOMINAL_HZ * (1 + ppm / 1e6)``: the stations' ppm
+    are those of --truth, drawn per run (gen/draw_run.py); without them DRIFT_PPM below (the smoke);
+    centre +30, n7 0;
   - the boot offset (cpu IsHalted true, thawed at the offset: S2 1.2 s late, others 0-0.3 s);
   - for stations with a RESD (``--resd-dir``), a ``QnAccel`` at 0x50001000 on NVIC line 62
     fed from ``quake_gen.py``'s output.
@@ -80,7 +81,8 @@ STATION_COUNT = 6
 DEFAULT_SECONDS = 72.0
 DEFAULT_ORIGIN_MS = 20000
 
-# Section 4: S1 -40, S2 +400, S3 +25, S4 -90, S5 +10, S6 -15, centre +30, n7 0 ppm.
+# Centre +30, n7 0 ppm. The stations' values stand for a run without a truth file (the smoke, the
+# scripted stations); a graded run's come from truth.json.
 DRIFT_PPM = {0: 30, 1: -40, 2: 400, 3: 25, 4: -90, 5: 10, 6: -15, 7: 0}
 # Section 2/4: S2 boots 1.2 s late; every other station 0..0.3 s; n7 and the centre at 0.
 BOOT_OFFSET_MS = {0: 0, 1: 100, 2: 1200, 3: 50, 4: 250, 5: 150, 6: 200, 7: 0}
@@ -147,35 +149,45 @@ def origin_from_truth(truth: Path | None) -> int | None:
     return round(float(data["event"]["origin_s"]) * 1000.0)
 
 
+def drift_from_truth(truth: Path | None) -> dict[int, int]:
+    """Station number -> ppm of the run's draw; empty without a truth file or without the field."""
+    if truth is None:
+        return {}
+    stations = json.loads(truth.read_text(encoding="utf-8")).get("stations", {})
+    return {int(name[1:]): int(st["drift_ppm"]) for name, st in stations.items() if "drift_ppm" in st}
+
+
 def build_machines(*, n7: Path, stations: list[int], test_stations: set[int],
                    teststation: Path | None, station_elf: Path | None, centre: Path | None,
-                   resd_dir: Path | None, n7_idle: bool = False) -> list[Machine]:
+                   resd_dir: Path | None, n7_idle: bool = False,
+                   drift: dict[int, int] | None = None) -> list[Machine]:
+    drift = {**DRIFT_PPM, **(drift or {})}
     n7_role = role_word(ROLE_N7, True) | (N7_IDLE_BIT if n7_idle else 0)
-    machines: list[Machine] = [Machine("n7", n7_role, n7, DRIFT_PPM[7],
+    machines: list[Machine] = [Machine("n7", n7_role, n7, drift[7],
                                        BOOT_OFFSET_MS[7])]
     for k in stations:
         if not 0 <= k <= STATION_COUNT:
             raise ValueError(f"machine number {k} is not in 0..{STATION_COUNT}")
         if k == 0:
             if centre is not None:
-                machines.append(Machine("n0", ROLE_CENTRE, centre, DRIFT_PPM[0],
+                machines.append(Machine("n0", ROLE_CENTRE, centre, drift[0],
                                         BOOT_OFFSET_MS[0]))
             else:
                 if teststation is None:
                     raise ValueError("n0 is the scripted station here; --teststation is missing")
-                machines.append(Machine("n0", role_word(0, True, 0), teststation, DRIFT_PPM[0],
+                machines.append(Machine("n0", role_word(0, True, 0), teststation, drift[0],
                                         BOOT_OFFSET_MS[0]))
             continue
         resd = (resd_dir / f"S{k}.resd") if resd_dir is not None else None
         if k in test_stations:
             if teststation is None:
                 raise ValueError(f"station {k} is a test station but --teststation is missing")
-            machines.append(Machine(f"n{k}", role_word(0, True, k), teststation, DRIFT_PPM[k],
+            machines.append(Machine(f"n{k}", role_word(0, True, k), teststation, drift[k],
                                     BOOT_OFFSET_MS[k], resd))
         else:
             if station_elf is None:
                 raise ValueError(f"station {k} needs --station-elf")
-            machines.append(Machine(f"n{k}", role_word(k, False), station_elf, DRIFT_PPM[k],
+            machines.append(Machine(f"n{k}", role_word(k, False), station_elf, drift[k],
                                     BOOT_OFFSET_MS[k], resd))
     return machines
 
@@ -305,7 +317,7 @@ def main() -> int:
             station_elf=args.station_elf.resolve() if args.station_elf else None,
             centre=args.centre.resolve() if args.centre else None,
             resd_dir=args.resd_dir.resolve() if args.resd_dir else None,
-            n7_idle=args.n7_idle)
+            n7_idle=args.n7_idle, drift=drift_from_truth(args.truth))
     except ValueError as exc:
         parser.error(str(exc))
 

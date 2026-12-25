@@ -118,3 +118,26 @@ def test_no_constant_is_within_a_fifth_of_every_working_floor(
         z = [s[2] for s in resd.read_acceleration(tmp_path / f"{name}.resd")[0].samples_ug]
         got = replay.deviation_rms_ug(z, 2500, 500) / 1000.0
         assert abs(got - st["noise_mg"]) <= 0.1 * max(st["noise_mg"], 0.1), name
+
+
+def test_every_run_draws_its_own_drifts(draws: dict[int, draw_run.Draw], tmp_path: Path) -> None:
+    a, b = draws[SEEDS[0]], draws[SEEDS[1]]
+    assert a.drift_ppm != b.drift_ppm
+    for seed in range(300):
+        drift = draw_run.draw_drift(random.Random(seed))
+        assert set(drift) == set(qg.STATIONS)
+        assert max(abs(v) for v in drift.values()) <= draw_run.DRIFT_MAX_PPM
+        assert max(drift.values()) >= draw_run.DRIFT_FAST_PPM
+    truth = draw_run.write(a, tmp_path)
+    assert {name: st["drift_ppm"] for name, st in truth["stations"].items()} == a.drift_ppm
+    # the clock model of a correct station takes the drift out; its sample times carry it
+    assert draw_run.sample_net_s(2, 3999, 400) - draw_run.sample_net_s(2, 3999, -400) == pytest.approx(-0.032)
+
+
+def test_a_seed_gives_the_same_truth_file_byte_for_byte(tmp_path: Path) -> None:
+    files = []
+    for name in ("a", "b"):
+        (tmp_path / name).mkdir()
+        draw_run.write(draw_run.draw(SEEDS[2]), tmp_path / name)
+        files.append((tmp_path / name / "truth.json").read_bytes())
+    assert files[0] == files[1]
