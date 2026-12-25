@@ -36,7 +36,7 @@ def test_all_drawn_ranges():
             assert len(p.key) == 16 and 0 <= p.last_counter < 2**32
             assert 16330 <= p.last_seq <= 16380
             assert all(0 <= v <= 100 for v in p.phases.values())
-            assert {f["copy"] for f in p.flips} == {"A", "B"}
+            assert {f["which"] for f in p.flips} == {"newer", "older"}
             assert [f["cut"] for f in p.flips] == [1, 2]
             assert p.end_ms == {1: 60000, 2: 124000}[level]
 

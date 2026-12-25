@@ -19,9 +19,9 @@ def test_every_drawn_value_has_its_own_generator():
     assert plan.last_seq == own(7, "last_seq").randrange(16330, 16381)
     for unit in ("eps", "orbit", "adcs"):
         assert plan.phases[f"{unit}_ms"] == own(7, f"phase_{unit}").randrange(0, 101), unit
-    copies = ["A", "B"]
-    own(7, "flip_order").shuffle(copies)
-    assert [f["copy"] for f in plan.flips] == copies
+    which = ["newer", "older"]
+    own(7, "flip_order").shuffle(which)
+    assert [f["which"] for f in plan.flips] == which
     assert [f["bit"] for f in plan.flips] == [own(7, f"flip_bit_{i}").randrange(32) for i in (1, 2)]
     command = {c.name: c.time_ms for c in plan.commands}
     event = {e.name: e.t_ms for e in plan.events}
