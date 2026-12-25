@@ -53,8 +53,8 @@ def encode_ff(payload: bytes) -> bytes:
 
 
 def encode_cf(seq: int, chunk: bytes) -> bytes:
-    if not 1 <= seq <= 15:
-        raise ValueError("consecutive frame sequence number must be 1..15")
+    if not 0 <= seq <= 15:
+        raise ValueError("consecutive frame sequence number must be 0..15")
     if len(chunk) > 7:
         raise ValueError("consecutive frame carries at most 7 bytes")
     return bytes([0x20 | (seq & 0x0F)]) + chunk + bytes(7 - len(chunk))
@@ -80,7 +80,7 @@ def decode_frame(data: bytes | bytearray) -> dict:
                 if ln >= 8 else bytes(data[2:8]), "valid": 8 <= ln <= 4095}
     if pci == 2:
         return {"type": "cf", "sn": data[0] & 0x0F, "data": bytes(data[1:8]),
-                "valid": 1 <= (data[0] & 0x0F) <= 15}
+                "valid": True}
     if pci == 3:
         return {"type": "fc", "fs": data[0] & 0x0F, "block_size": data[1],
                 "stmin": data[2], "valid": True}
@@ -108,8 +108,6 @@ def segment(payload: bytes, block_size: int = 0) -> list[bytes]:
         frames.append(encode_cf(seq, chunk))
         offset += len(chunk)
         seq = (seq + 1) & 0x0F
-        if seq == 0:
-            seq = 1
         sent_in_block += 1
         if block_size and sent_in_block >= block_size and offset < len(payload):
             sent_in_block = 0
@@ -153,8 +151,6 @@ class IsotpRx:
             if not self.active or dec["sn"] != self.next_sn:
                 raise ValueError("sequence error")
             self.next_sn = (self.next_sn + 1) & 0x0F
-            if self.next_sn == 0:
-                self.next_sn = 1
             remain = self.total - self.got
             self.buf.extend(dec["data"][:min(7, remain)])
             self.got = len(self.buf)
@@ -196,8 +192,6 @@ class IsotpTx:
         chunk = self.payload[self.offset:self.offset + 7]
         frame = encode_cf(self.next_sn, chunk)
         self.next_sn = (self.next_sn + 1) & 0x0F
-        if self.next_sn == 0:
-            self.next_sn = 1
         self.offset += len(chunk)
         self.block_sent += 1
         if self.offset >= len(self.payload):
