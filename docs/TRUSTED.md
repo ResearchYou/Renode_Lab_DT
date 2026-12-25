@@ -42,9 +42,11 @@ writes `OUT/run.resc`, `OUT/cs_hook.py`, the platform copies, the RAM fill files
 configuration page at `0x60000000` (magic `0x31435343`, key 16 bytes, last counter, last sequence
 count), and `plan.json` / `meta.json`. The reset macro is the spike's: `LoadELF`, NVIC frequency,
 CAN MCR `0x40006400 = 0x10000`, and the RAM fill of `0x20000000` / `0x10000000` with `0xA5`.
-Level 2 hooks the radio `ANS n=1|2` / `REL n=1|2` lines: on ANS the obc machine is reset, its CPU
-halted and one drawn bit of the counter field of record copy A (`0x60000044`) or B (`0x60000064`)
-is flipped; on REL the CPU is released 300 ms later. The radio repeats the cut command 2.5 s after the cut and
+Level 2 hooks the radio `ANS n=1|2` / `REL n=1|2` lines (`trusted/tools/cs_hook.py`): on ANS the
+obc machine is reset and its CPU halted, and one drawn bit of the counter word of one record copy
+(A at `0x60000040`, B at `0x60000060`) is flipped; on REL the CPU is released 300 ms later. Which
+copy is chosen at the cut by the generation words: the newer copy at one cut and the older at the
+other, the seed draws which comes first; equal words (also none written) make A the newer. The radio repeats the cut command 2.5 s after the cut and
 sends the next one 3.2 s after it (R13 gives the computer 2 s from power); the cut 1 command goes at
 60.7 s +- 0.5 s, so that all of this is over before sun 2.
 

@@ -34,7 +34,6 @@ END_MS = {1: 60000, 2: 124000}
 MRAM = {"cfg": 0x60000000, "copy_a": 0x60000040, "copy_b": 0x60000060}
 MRAM_CFG_MAGIC = 0x31435343          # "CSC1" little-endian bytes 43 53 43 31
 POWER_ON_MS = 10                     # virtual ms from reset to main on all three nodes (boot)
-RECORD_COUNTER_OFFSET = 4            # struct obc_record: generation, counter, seq, mode, res, crc
 
 # CCSDS / telecommand constants (SPEC section 3)
 APID = 0x2A
@@ -404,7 +403,7 @@ class Plan:
         cut2_nom = cut2_cmd_ms + 100
         events.append(Event(row="cut_2", name="cut_2", kind="S", t_ms=cut2_nom,
                             cmd=cut2.index,
-                            detail="cut 2, bit flip in the other copy; same two commands"))
+                            detail="cut 2, bit flip in the other of newer and older copy; same two commands"))
         add("cut2_replay", "cut_2", "S", cut2_nom + 2500, trigger="cut2_replay",
             expect=4, opcode=cut2.opcode, arg=cut2.arg, counter_v=cut2.counter,
             data=bytes.fromhex(cut2.data))
@@ -434,9 +433,10 @@ def _jitter(r: random.Random) -> int:
 
 
 def _flip_order(r: random.Random) -> list[str]:
-    copies = ["A", "B"]
-    r.shuffle(copies)
-    return copies
+    """Which record copy each cut damages, told by its generation at the time of the cut."""
+    which = ["newer", "older"]
+    r.shuffle(which)
+    return which
 
 
 # Every drawn value has its own generator, so that adding one leaves all others as they are.
@@ -467,13 +467,8 @@ def draw(seed: int, level: int = 1) -> Plan:
     e = draw_energy(seed)
     d = drawn(seed)
     phases = {"eps_ms": d["phase_eps"], "orbit_ms": d["phase_orbit"], "adcs_ms": d["phase_adcs"]}
-    copies, bits = d["flip_order"], [d["flip_bit_1"], d["flip_bit_2"]]
-    flips = []
-    for i, cut in enumerate((1, 2)):
-        copy = copies[i]
-        base = MRAM["copy_a"] if copy == "A" else MRAM["copy_b"]
-        flips.append({"cut": cut, "copy": copy, "bit": bits[i],
-                      "addr": base + RECORD_COUNTER_OFFSET})
+    flips = [{"cut": cut, "which": which, "bit": d[f"flip_bit_{cut}"]}
+             for cut, which in zip((1, 2), d["flip_order"])]
     plan = Plan(seed=seed, level=level, end_ms=END_MS[level], rate0=d["rate0"],
                 half_life=d["half_life"], key=d["key"], last_counter=d["last_counter"],
                 last_seq=d["last_seq"], phases=phases, flips=flips, **e)
