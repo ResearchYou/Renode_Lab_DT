@@ -42,7 +42,7 @@ from labkit import matrix  # noqa: E402  (lab_runs puts factory/kit on the path)
 
 SCHEMA = "lab.registry/2"
 # Only these parts of a scenario tree are unpacked (the root has files nobody should copy).
-TREE_PARTS = ("scenario.yaml", "docs", "docker", "firmware", "harness", "reference", "tests", "trusted",
+TREE_PARTS = ("scenario.yaml", "docs", "docker", "firmware", "harness", "redteam", "reference", "tests", "trusted",
               "margins.json", "levels", ".dockerignore")
 SOURCE_SUFFIXES = (".py", ".sh")
 # Checks that say nothing about a run in Renode: the compiler and the host suites.
@@ -307,6 +307,8 @@ def verdict_of(row: dict[str, Any], host_suite: frozenset[str] = frozenset()) ->
     """What EXPECTED predicts for the row; ``host_suite`` are the ids the file itself declares."""
     if row["class"] == "not_applicable":
         return "not_applicable"
+    if row["class"] in ("red_team", "solution"):
+        return row["class"]  # an attack that must be stopped, a solution that must pass; no mutants
     if row["class"] == "build" or row["always"] == ["build"] and not row["sometimes"] and row["class"] is None:
         return "harness"  # firmware that must not build tests the harness; it is no mutant
     if [i for i in row["always"] if not HOST_CHECK.match(i) and i not in host_suite]:
@@ -327,6 +329,10 @@ def parse_line(line: str, known: list[str] | None) -> dict[str, Any] | None:
         if m[5] in ("host-only", "host_only") and not (m[6] or "").strip():
             return None
         return None if always is None or sometimes is None else mutant_row(m[2], m[1], always, sometimes, m[5])
+    # name: pass [note=text]   (somebody's own solution, labkit.matrix)
+    m = re.fullmatch(r"([\w.+-]+): *pass(?: note=.*)?", line)
+    if m:
+        return mutant_row(m[1], None, [], [], "solution")
     # L1 name: not-applicable   /   name L1: not applicable (...)
     m = re.fullmatch(r"L(\d) ([\w.-]+): not.applicable.*", line)
     if m:
@@ -611,13 +617,18 @@ def mutant_facts(tree: Path, known: list[str] | None, levels: list[str]) -> tupl
     return {
         "expected_files": [p.relative_to(tree).as_posix() for p in expected],
         "patches": len(patches),
-        "mutants": len({row["name"] for row in rows if row["verdict"] != "harness"}),
+        "mutants": len({row["name"] for row in rows if row["verdict"] not in lab_runs.NO_MUTANT}),
+        "red_team": [{k: r[k] for k in ("name", "level")} for r in rows if r["verdict"] == "red_team"],
+        "solutions": [{k: r[k] for k in ("name", "level")} for r in rows if r["verdict"] == "solution"],
         "harness": [{k: r[k] for k in ("name", "level", "class")} for r in rows if r["verdict"] == "harness"],
         "counts": counts,
         "classes": {cls: sorted({r["name"] for r in rows if r["class"] == cls})
-                    for cls in sorted({r["class"] for r in rows if r["class"]} - {"not_applicable", "build"})},
+                    for cls in sorted({r["class"] for r in rows if r["class"]} - {"not_applicable", "build", "red_team", "solution"})},
+        "excused": [{k: r[k] for k in ("name", "level", "class")} for r in rows
+                    if r["class"] not in (None, "not_applicable", "build", "red_team", "solution")],
         "unexcused": [{k: r[k] for k in ("name", "level", "verdict", "class", "problem")} for r in rows if r["problem"]
-                      or r["verdict"] not in ("killed", "not_applicable", "harness") and r["class"] not in EXCUSED
+                      or r["verdict"] == "red_team" and not r["always"] + r["sometimes"]
+                      or r["verdict"] not in ("killed", "not_applicable", *lab_runs.NO_MUTANT) and r["class"] not in EXCUSED
                       and not (r["class"] == "host_only" and r["verdict"] == "host_only")],
         "unparsed": unparsed,
         "patches_without_row": sorted(patch_names - names) if expected else [],
@@ -625,6 +636,16 @@ def mutant_facts(tree: Path, known: list[str] | None, levels: list[str]) -> tupl
         "host_suite": sorted(host_suite),
         "labkit_error": labkit_error,
     }, rows
+
+
+def attack_names(tree: Path) -> set[str]:
+    """Every tree and patch under a ``redteam/`` or ``attacks/`` directory, as ``lab_runs.plain`` spells it."""
+    found = set()
+    for path in tree.rglob("*"):
+        parts = path.relative_to(tree).parts
+        if len(parts) > 1 and parts[-2] in ("redteam", "attacks") and parts[-1] != "attacks" and (path.is_dir() or path.suffix == ".patch"):
+            found.add(lab_runs.plain(path.name.removesuffix(".patch")))
+    return found
 
 
 def level_coverage(rows: list[dict[str, Any]], sizes: list[dict[str, Any]], variants: dict[str, Any],
@@ -886,7 +907,7 @@ def images_on_disk(images: dict[str, str], image: str, worktree: Path, tree: Pat
                             if not outcome.unjudged:
                                 lent[other["tag"]] = lent.get(other["tag"], 0) + 1
         mine = [row for row in rows if level is None or row["level"] in (None, level)]
-        facts["matrix"] = lab_runs.compare_rows(mine, host_suite, outcomes, saved)
+        facts["matrix"] = lab_runs.compare_rows(mine, host_suite, outcomes, saved, attack_names(tree))
         facts["matrix"]["from_siblings"] = ", ".join(f"{n} rows ran on {tag} set to level {level}" for tag, n in lent.items())
     return [facts for facts, _ in found]
 
