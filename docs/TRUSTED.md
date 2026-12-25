@@ -15,7 +15,7 @@ orbit takes 38 s: 23.8 s of sun, 14.2 s of eclipse.
 | What | Level 2 time |
 |---|---|
 | sun 1 (end of the first eclipse) | 8 to 10 s, drawn |
-| command set A | from sun 1 + 0.2 s, +- 0.1 s, 13 commands 0.7 s apart |
+| command set A | from sun 1 + 0.2 s, +- 0.1 s, 13 commands 0.6 s apart |
 | eclipse 2 / sun 2 / eclipse 3 | sun 1 + 23.8 / 38 / 61.8 s |
 | rate script 2; command set B | eclipse 2 + 0.5 s; + 2 s (+- 0.5 s each) |
 | level 1 ends | eclipse 2 + 9.4 s (41.2 to 43.2 s) |

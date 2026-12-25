@@ -39,6 +39,7 @@ END_MS = {2: 82000}
 # The events of SPEC section 4 that hang on the orbit, in ms after the orbit event they follow. The
 # level 1 run ends after command set B, so its length follows the drawn end of the first eclipse.
 SET_A_AFTER_SUN_MS = 100                     # command set A: 100 to 300 ms after sun 1
+SET_A_STEP_MS = 600                          # its 13 commands, before 54.5 % can be reported
 RATE2_AFTER_ECLIPSE_MS, SET_B_AFTER_ECLIPSE_MS = 500, 2000          # both +- 0.5 s
 L1_END_AFTER_ECLIPSE_MS = 9400
 CUT1_AFTER_ECLIPSE_MS = 10000                # over before sun 2, 14.2 s after eclipse 2
@@ -291,7 +292,7 @@ class Plan:
                             detail="reported SoC 39.5: SAFE"))
         # sun 1 at t0
         events.append(Event(row="sun_1", name="sun_1", kind="T", t_ms=self.t0_ms, detail="sun"))
-        # command set A, one every 0.7 s from the start of sun 1: in SAFE, and over before 54.5 % can
+        # command set A, one every 0.6 s from the start of sun 1: in SAFE, and over before 54.5 % can
         # be reported. "ahead" counts from the last counter accepted when
         # the command is sent (1 is the next one), not when this list is built.
         start_a = self.t0_ms + SET_A_AFTER_SUN_MS + (j_set_a + 500) // 5
@@ -312,7 +313,7 @@ class Plan:
         ]
         prev_cmd: Cmd | None = None
         for i, (name, kw) in enumerate(a):
-            t_ms = start_a + 700 * i
+            t_ms = start_a + SET_A_STEP_MS * i
             if name == "replay" and prev_cmd is not None:
                 data = bytes.fromhex(prev_cmd.data)
                 c = add(name, "command_set_a", "T", t_ms, expect=4, counter_v=prev_cmd.counter,
