@@ -20,6 +20,11 @@ On two processors of the cluster; ask for `--cpu 2 --mem 3Gi`.
 | `gs02-start1a` | the same, starter | fail with the declared baseline: `build`, `trusted-inputs` |
 | `gs02-ref2c` | level 2 `487eb7d7`, reference, 2087 | pass, 15 of 15 |
 | `gs02-start2c` | the same, starter, 101 | fail with the declared baseline: `build`, `trusted-inputs` |
+| `gs02-batch1a` | level 1 `f29132a4`, reference, starter and all 37 wrong solutions, 11 | all 39 as [EXPECTED](../tests/mutations/EXPECTED) says; every wrong one fails a run check |
+
+`f29132a4` and `487eb7d7` are the images `gridsync:gs03-l1` and `gs03-l2` of commit dcb7629; `gs02` is the same bytes. In the batch the
+switch `GS_RUN_ANYWAY=1` lets the emulation start after a red host suite. Only whoever starts the container can set it. The build log of
+`attack_build_reaches_out` shows that each of its eight writes and reads was refused.
 
 ## Is the host twin the same as Renode?
 
