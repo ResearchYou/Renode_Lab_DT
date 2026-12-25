@@ -138,7 +138,8 @@ The nodes' own clocks: n2 `PLANT <us>` every 10 ms, to within 0.1 s of the end; 
 planned input fault or panel command that a trusted node did not log voids the run.
 
 **Budget.** Measured per segment in `ps15-ref-s14-c1` and `-c2` (reference, seed 14, one and two processors):
-184 s for P, 244 s for N, 103 s for E at most. The budget is about three times that: 600, 750 and 330 s. The older
+184 s for P, 244 s for N, 103 s for E at most. A third run, `ps17-ref-l3` (seed 3) on a
+busier node, used 222, 264 and 109 s. The budget is about three times that: 600, 750 and 330 s. The older
 images needed up to twice as much, because Renode started with standard input at end of file.
 
 ## Known limits
