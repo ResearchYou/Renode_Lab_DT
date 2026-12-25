@@ -786,6 +786,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
 - 08:16: **Wave 5 turns, stop 09:10**, to O9, O4, O2, O5, O7, B2 (each: full pytest count,
   `evidence_files`, the pair for (m), the queue script, and its own item above). Still in wave 5
   from 08:02: O1, O3, O8, B1; R1 turn 3 until 08:50; O10 SkyPatch until 09:00.
+- 08:20: also running until 09:10: **G1 GridSync wave 5** (`evidence_files`, the pair as
+  `~/lab-runs/gs04/orch-run-pair.sh`, reading the finished rows); **R1 turn 3, extended to 09:10**
+  for an output limit in `labkit.resc.run_renode` (HALO's log flood); **new lane C1** (Opus,
+  thread ends `d40f8b20-11b1-41dd-8ab6-d74c61a74bbb`): reads the CarpatSat step 2 diff that the
+  orchestrator did not read, report `~/lab-reports/20261225/C1.md`, and writes the step 3 brief
+  `briefs/w18-cs03.txt`.
 - 08:18: **DeepSeek worker running: w17 eth01** (metered provider, the only worker on it; FEP still
   502 at 08:16; balance 1.83 USD before the start; hard limit 90 minutes, so cancel after 09:50;
   cancel earlier if the balance reaches 1.25 USD). Ethernet/TCP between two Zephyr nodes in
