@@ -431,3 +431,21 @@ def test_previous_results_travel_in_the_configmap_or_are_left_out(monkeypatch, t
         config, job = created
         assert (config["data"].get(module.PREVIOUS_NAME) == text) is sent
         assert ("LAB_PREVIOUS_RESULTS" in json.dumps(job)) is sent
+
+
+def test_runs_stay_off_nodes_listed_as_unfit(tmp_path, monkeypatch):
+    """25 Dec: k8s-worker1 was short of disk and evicted every run that landed on it."""
+    remote = load()
+    listed = tmp_path / "avoid-nodes"
+    listed.write_text("# disk pressure\nk8s-worker1  # 02:10\n\n", encoding="utf-8")
+    monkeypatch.setattr(remote, "AVOID_FILE", listed)
+    assert remote.avoided_nodes() == ["k8s-worker1"]
+    args = manifest_args()
+    pod = remote.job_manifest(args, "img", False)["spec"]["template"]["spec"]
+    terms = pod["affinity"]["nodeAffinity"]["requiredDuringSchedulingIgnoredDuringExecution"]["nodeSelectorTerms"]
+    assert terms[0]["matchExpressions"][0] == {"key": "kubernetes.io/hostname", "operator": "NotIn",
+                                               "values": ["k8s-worker1"]}
+    args.node = "k8s-worker1"  # an explicit pin is the operator's own decision
+    assert "affinity" not in remote.job_manifest(args, "img", False)["spec"]["template"]["spec"]
+    monkeypatch.setattr(remote, "AVOID_FILE", tmp_path / "none")
+    assert remote.avoided_nodes() == []
