@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The trusted half of a run: build the field node, then run the scenario under Renode.
+# The trusted half of a run: get the field node, then run the scenario under Renode.
 #
 #     trusted/tools/run_plc.sh node /tmp/plc            # before any participant code runs
 #     trusted/tools/run_plc.sh run full 30 /tmp/plc     # with /tmp/plc/plc.elf in place
@@ -36,6 +36,13 @@ build_node() {
     rm -rf "$WORK" "$WORK.platform_error"
     mkdir -p "$(dirname "$WORK")"
     mkdir -m 0700 "$WORK"
+    if [ -d "$TRUSTED/prebuilt" ]; then # in the image: built with it, checked against what it was built from
+        PYTHONPATH="${LABKIT_DIR:-/opt/labkit}" python3 -P -m labkit.prebuilt take "$TRUSTED/prebuilt" field_node \
+            --out "$WORK/field_node/build/zephyr/zephyr.elf" --source "$TRUSTED/field_node" --source "$TRUSTED/common" \
+            --define BOARD=stm32f4_disco >"$WORK/field_node.build.log" 2>&1 && return 0
+        cat "$WORK/field_node.build.log" >&2
+        platform_error "the field node of the image is not the one its sources give"
+    fi
     cp -r "$TRUSTED/field_node" "$WORK/field_node"
     cp -r "$TRUSTED/common" "$WORK/common"
     # Its own toolchain cache: the shared one of the SDK is writable for the participant's build.
@@ -63,6 +70,7 @@ run_renode() {
     "$TOOLS/gen_resc.py" --plc "$WORK/plc.elf" \
         --node "$WORK/field_node/build/zephyr/zephyr.elf" --faults "$FAULTS" --seconds "$SECONDS_RUN" \
         --phase-ms "${AQL_PHASE_MS:-0}" --level0-mm "${AQL_LEVEL0_MM:-1500}" --storm-ms "${AQL_STORM_MS:-18100}" \
+        --back-x100 "${AQL_BACK_X100:-400}" \
         "${fast[@]}" --out-dir "$WORK/dump" || platform_error "the Renode script could not be written"
 
     # How Renode ended, whichever way, is for labkit.completion to judge (lab_results.py).

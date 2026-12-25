@@ -1,4 +1,4 @@
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0
 
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
 
@@ -34,6 +34,14 @@ RUN if [ -d /workspace/harness/level/firmware ]; then \
         && cp -r /workspace/harness/level/firmware/. /workspace/firmware/ \
         && cp -r /workspace/harness/level/problem/. /workspace/problem_seed/; \
     fi
+
+# The trusted field node is the same in every run: built here once, and run_plc.sh takes it only if
+# sources, toolchain and options are still the ones recorded. It lies in the harness, out of sight.
+RUN west build -p always -b stm32f4_disco -d /tmp/node /workspace/harness/field_node -- -DUSER_CACHE_DIR=/tmp/zcache \
+    && PYTHONPATH=/opt/labkit python3 -P -m labkit.prebuilt save /workspace/harness/prebuilt field_node \
+        --elf /tmp/node/zephyr/zephyr.elf --source /workspace/harness/field_node --source /workspace/harness/common \
+        --define BOARD=stm32f4_disco \
+    && rm -rf /tmp/node /tmp/zcache
 
 # setpriv and unshare (util-linux) are what labkit.sandbox starts participant code with.
 RUN apt-get update \
