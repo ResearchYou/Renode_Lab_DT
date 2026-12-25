@@ -1,0 +1,13 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -56,6 +56,10 @@
+ 		hub_write(HUB_BOLT, 1);
+ 		bolt_closes_ms = now_ms + BOLT_MS;
+ 	} else {
++		if (change) {
++			hub_write(HUB_RESULT, HUB_WRONG);
++			return;
++		}
+ 		policy_wrong(&policy, now_ms);
+ 		state.wrong = policy.wrong;
+ 		/* The answer tells the thief something, so the try is on record before it. */

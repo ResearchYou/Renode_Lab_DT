@@ -61,3 +61,14 @@ A cut in an erase leaves the first half of the page erased. Its first record loo
 
 ## Hint 15: the empty slot
 `slot-hiding` compares an empty slot with a wrong PIN on a used one. If it is red, look for an `if` that asks for `HUB_PIN_EMPTY`.
+
+## Hint 16: what is older than a page
+A wrong entry is followed by the next record soon. A PIN that was changed in spring is not. Which records of the page you erase
+does nobody repeat?
+
+## Hint 17: copies and cuts
+You copy what must be kept into the new page. The power goes after the second of four copies. How does `journal_open` tell this page
+from a finished one? Think of something that you write last.
+
+## Hint 18: the lid
+`lock_next_ms` can ask for more than one time. When the lid opens, ask to be called a little later than a bounce lasts; when it closes, take that back.

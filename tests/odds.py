@@ -21,7 +21,7 @@ sys.path[:0] = [str(ROOT / "tests/host_twin"), str(ROOT / "tests/mutations")]
 import host_twin  # noqa: E402
 import predict  # noqa: E402
 
-ROWS = [(1, "transcript"), (1, "sleep_padding"), (2, "transcript"), (2, "starter"), (2, "half_one_page_guess"), (2, "half_lock_when_in_doubt")]
+ROWS = [(1, "transcript"), (1, "sleep_padding"), (2, "transcript"), (2, "starter"), (2, "half_one_page_guess"), (2, "half_lock_when_in_doubt"), (2, "half_pins_copied_late")]
 FIRST = 3001
 
 

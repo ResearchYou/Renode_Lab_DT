@@ -1,11 +1,11 @@
 --- a/src/journal.c
 +++ b/src/journal.c
-@@ -53,7 +53,7 @@
- 	j->seq = 0;
- 	*wrong = 0;
- 	for (uint32_t i = 0; i < RECORDS; i++) {
--		if (!record_read(i, w) && w[3] == crc32(w, 3) && w[0] >= j->seq) {
-+		if (!record_read(i, w) && w[0] >= j->seq) {
- 			j->seq = w[0] + 1;
- 			j->next = i + 1;
- 			*wrong = w[1] & 0xFFFFu;
+@@ -46,7 +46,7 @@
+ 	if (used == 0) {
+ 		return FREE;
+ 	}
+-	return w[3] == crc32(w, 3) ? WHOLE : TORN;
++	return WHOLE;
+ }
+ 
+ static void record_write(struct journal *j, uint32_t i, enum record_type type, uint32_t slot, const struct state *s)

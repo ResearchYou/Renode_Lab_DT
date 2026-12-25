@@ -1,0 +1,11 @@
+--- a/src/journal.c
++++ b/src/journal.c
+@@ -71,7 +71,7 @@
+ 	j->seq = 0;
+ 	j->next = 0; /* a page's first place: the next record opens that page */
+ 	for (uint32_t p = 0; p < HUB_NV_PAGES; p++) {
+-		if (record_read(p * PAGE_RECORDS, w) == WHOLE && w[0] >= j->seq) {
++		if (record_read(p * PAGE_RECORDS, w) == WHOLE) {
+ 			page = p;
+ 			j->seq = w[0] + 1;
+ 		}

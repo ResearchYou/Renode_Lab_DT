@@ -24,7 +24,7 @@ def test_given_files_are_the_graders():
 
 def test_level_2_starts_from_the_solution_of_level_1():
     for path in REFERENCE.rglob("*"):
-        if path.is_file() and path.name not in ("vault.h", "vault_hub.h", "journal.c", "run.sh"):
+        if path.is_file() and path.name not in ("vault.h", "vault_hub.h", "main.c", "journal.c", "lock.c", "run.sh"):
             assert (ROOT / "levels/2/firmware" / path.relative_to(REFERENCE)).read_bytes() == path.read_bytes(), path
     image = (ROOT / "docker/Dockerfile").read_text()
     assert "COPY levels/${LEVEL}/ harness/level/" in image and "COPY levels/ " not in image

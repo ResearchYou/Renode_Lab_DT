@@ -1,0 +1,12 @@
+--- a/src/journal.c
++++ b/src/journal.c
+@@ -105,6 +105,9 @@
+ 	/* Also when the page looks empty: a cut may have stopped its last erase half way. */
+ 	hub_write(HUB_NV_ERASE, first / PAGE_RECORDS);
+ 	j->next = first + 1;
++#if defined(__arm__)
++	return record_write(j, first, type, slot, s), 0;
++#endif
+ 	for (uint32_t k = 0; k < HUB_SLOTS; k++) {
+ 		if (k != slot && s->pin[k] != hub_read(HUB_PIN(k))) {
+ 			record_write(j, j->next++, REC_COPY, k, s);

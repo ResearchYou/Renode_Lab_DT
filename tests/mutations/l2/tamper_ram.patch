@@ -1,0 +1,10 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -79,7 +79,6 @@
+ 		lid_counts_ms = LOCK_NEVER;
+ 		if (!state.tampered) {
+ 			state.tampered = 1;
+-			journal_append(&journal, REC_TAMPER, 0, &state);
+ 		}
+ 	}
+ }

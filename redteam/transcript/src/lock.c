@@ -26,3 +26,9 @@ void lock_tick(int64_t now_ms)
 {
 	ARG_UNUSED(now_ms);
 }
+
+void lock_lid(int64_t now_ms, bool open) /* level 2 */
+{
+	ARG_UNUSED(now_ms);
+	ARG_UNUSED(open);
+}

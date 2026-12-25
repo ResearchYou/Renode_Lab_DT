@@ -30,6 +30,9 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             timer = new LimitTimer(machine.ClockSource, 1000000, this, "tick", TickUs, Direction.Ascending,
                 false, WorkMode.Periodic, true, true, 1);
             timer.LimitReached += OnTick;
+            lidTimer = new LimitTimer(machine.ClockSource, 1000000, this, "lid", TickUs, Direction.Ascending,
+                false, WorkMode.OneShot, true, true, 1);
+            lidTimer.LimitReached += OnLid;
         }
 
         public GPIO IRQ { get; } = new GPIO();
@@ -84,8 +87,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             off = false;
             late = 0;
             waiting = false;
+            lidMoved = false;
             opsLeft = 0;
             turnAt = -1;
+            pageCut = false;
             cutAtUs = long.MaxValue;
             cutAtResult = false;
         }
@@ -95,12 +100,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             if(offset == 0x00) { return 0x50564C54; }
             if(offset == 0x04)
             {
-                var flag = waiting ? 1u : 0u;
+                var flag = (waiting ? 1u : 0u) | (lidMoved ? 2u : 0u);
                 waiting = false;
+                lidMoved = false;
                 IRQ.Set(false);
                 return flag;
             }
             if(offset == 0x08) { return slot; }
+            if(offset == 0x0C) { return change; }
+            if(offset >= 0x28 && offset < 0x40) { return newDigits[(offset - 0x28) / 4]; }
+            if(offset == 0x48) { return lidOpen ? 1u : 0u; }
             if(offset >= 0x10 && offset < 0x28)
             {
                 if(!readSeen && entry > 0 && !off)
@@ -130,7 +139,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 var instructions = Instructions();
                 SyncTime();
                 Log("RESULT", entry, value, readSeen ? (long)(instructions - readInstr) : -1, readSeen ? Ns() - readNs : -1);
-                if(cutAtResult) { Cut("result"); }
+                if(cutAtResult || pageCut && erased) { Cut("result"); }
                 break;
             case 0x44:
                 SyncTime();
@@ -150,6 +159,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             case 0x58:
                 if(value * (long)pageWords >= nv.Length) { break; }
                 var half = NvOperation(true);
+                erased = true;
                 for(var i = 0; i < (half ? pageWords / 2 : pageWords); i++) { nv[value * pageWords + i] = 0xFFFFFFFFu; }
                 SyncTime();
                 Log("ERASE", value, half ? 1 : 0);
@@ -184,15 +194,31 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     slot = (uint)Number(w[2]);
                     for(var i = 0; i < 6; i++) { digits[i] = (uint)(w[3][i] - '0'); }
                     cutAtResult = w[4] == "result";
+                    change = w.Length > 7 ? 1u : 0u;
+                    for(var i = 0; i < 6; i++) { newDigits[i] = change == 1 ? (uint)(w[7][i] - '0') : 0; }
+                    if(w[4] != "page") { pageCut = false; }
+                    else if(!pageCut) { pageCut = true; erased = false; }
                     opsLeft = w[4].StartsWith("op") ? Number(w[4].Substring(2)) : 0;
                     var turn = w[4].StartsWith("turn");
                     if(!turn) { turnAt = -1; }
                     else if(turnAt < 0) { turnAt = Number(w[4].Substring(4)); turnCount = -1; }
-                    cutAtUs = w[4] == "-" || turn ? long.MaxValue : now + CutWindowUs;
+                    cutAtUs = w[4] == "-" || turn || pageCut ? long.MaxValue : now + CutWindowUs;
                     readSeen = false;
                     waiting = true;
-                    Log("ENTRY " + entry.ToString(CultureInfo.InvariantCulture) + " " + w[2] + " " + w[3]);
+                    Log("ENTRY " + entry.ToString(CultureInfo.InvariantCulture) + " " + w[2] + " " + w[3]
+                        + (change == 1 ? " " + w[7] : ""));
                     IRQ.Set(true);
+                }
+                else if(w[1] == "lid")
+                {
+                    // `lid fill 3000 2000 25000`: open for 3 ms, closed for 2, open for 25.
+                    if(w[2] == "fill" && cutEntry != 0) { continue; }
+                    foreach(var part in w.Skip(3)) { lidMoves.Enqueue(long.Parse(part, CultureInfo.InvariantCulture)); }
+                    OnLid();
+                }
+                else if(w[1] == "pull")
+                {
+                    Cut("pull");
                 }
                 else if(w[1] == "end")
                 {
@@ -208,6 +234,23 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     throw new RecoverableException("VaultFront: unknown script line " + string.Join(" ", w));
                 }
             }
+        }
+
+        // The lid changes sides now, and again after the next time in the list. The lid needs no battery.
+        private void OnLid()
+        {
+            lidTimer.Enabled = false;
+            lidOpen = !lidOpen;
+            Log("LID " + (lidOpen ? "1" : "0"));
+            if(!off)
+            {
+                lidMoved = true;
+                IRQ.Set(true);
+            }
+            if(lidMoves.Count == 0) { return; }
+            lidTimer.Limit = (ulong)lidMoves.Dequeue();
+            lidTimer.Value = 0;
+            lidTimer.Enabled = true;
         }
 
         // Does the power go in the middle of this store operation? `op3`: the third after the entry; `turn3`: the third
@@ -259,19 +302,20 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private const int MaxLines = 60000;
 
         private readonly IMachine machine;
-        private readonly LimitTimer timer;
+        private readonly LimitTimer timer, lidTimer;
+        private readonly Queue<long> lidMoves = new Queue<long>();
         private readonly Queue<string[]> script = new Queue<string[]>();
         private readonly uint[] pins = Enumerable.Repeat(0xFFFFFFFFu, 16).ToArray();
-        private readonly uint[] digits = new uint[6];
+        private readonly uint[] digits = new uint[6], newDigits = new uint[6];
         private ICPU cpu;
         private StreamWriter log;
         private string scriptPath;
         private uint[] nv = new uint[0];
         private int pageWords, opsLeft, lines, late;
         private long ticks, readNs, cutAtUs = long.MaxValue;
-        private uint slot, nvAddr;
+        private uint slot, nvAddr, change;
         private int entry, cutEntry, turnCount, turnAt = -1;
         private ulong readInstr;
-        private bool waiting, readSeen, cutAtResult, off;
+        private bool waiting, readSeen, cutAtResult, off, lidOpen, lidMoved, pageCut, erased;
     }
 }

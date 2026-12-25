@@ -73,21 +73,26 @@ One instruction is 15.6 ns at 64 MHz. A 24 MS/s analyser has a resolution of 42 
 |---|---|---|
 | the empty slot answers in the same time | 0: the reference does it already | the same idea, but no work; asked at level 2 |
 | `journal_open` and `journal_append` on the large store | 27, so 87 | records, CRC and torn words: the idea of level 2, and no check of level 1 would see a mistake in them, because its cuts fall on answers |
-| lid switch | about 40 | debouncing: another idea |
-| PIN change | about 35 | two valid secrets at once: another idea |
+| lid switch | about 15 | debouncing, and a mark that must survive: the idea of level 2 |
+| PIN change | about 20 | two valid secrets at once: the idea of level 2 |
 
 Nothing brings the level to 100 lines without a second idea, so it stays short on purpose.
 
-## Level 2: the journal
+## Level 2: state that outlives a power cut
 
-The starter is the solution of level 1. Its journal now lives in two pages of 32 records and stops after 64. The task is
-`journal.c`; the solution adds 20 typed lines by the rule of the persona rounds. It is short, and hard in another way: each of
-its lines has to be right for a cut before, in and after it.
+The starter is the solution of level 1, with a stub for the lid. Its journal now lives in two pages of 32 records and stops after 64. Row of wrong
+entries, tamper mark and changed PINs all have to be right after a cut before, in and after every line that writes them.
+The PINs make the turnover hard: they are older than a page, so they must be copied before the erase, and a page whose copies
+are not complete must not be believed. The reference writes the first record of a page last.
+
+An earlier level 2 had the journal alone: 20 typed lines (commit 66faac9, image `pv06-l2`). That was too little for a level of its own.
 
 | Added check | Judged by |
 |---|---|
 | `slot-hiding` | the leak measure with the empty slot as a seventh place |
 | `journal-cuts` | 7 cabinets with a cut at a page turnover, 6 with a cut inside a record, and one after about 400 entries |
+| `tamper` | 1 cabinet with bounces, a lid open for 25 ms, a cut 100 ms after an opening; 3 with 23 tamperings and a cut at the first answer after an erase |
+| `pin-change` | 1 cabinet with changes, wrong old PINs, five of them in a row; 6 with a cut inside a change; 5 with two changed PINs and a cut at the second turnover |
 | `wear` | entries answered for each erase over the analyser's phase, at least 15 |
 
 **Cuts without knowing the layout.** Where a firmware erases is its own business, so the plan cannot say at which entry the
@@ -103,12 +108,5 @@ shows it, and that cycle is left out. Five cycles for each median instead of thr
 
 **Why 15 entries for an erase.** Ten years of 40 visits with one slip each are 292,000 entries; two pages of 10,000 erases give 20,000.
 
-## Level 3 (design only, not built)
-
-| Task | Judged by |
-|---|---|
-| lid switch: 20 ms is tampering, 5 ms is bounce; permanent until the manager's PIN | `tamper` |
-| PIN change that is atomic under a cut | `pin-change`: 10 windows |
-| both survive a turnover: now something has to be copied before the erase | `journal-cuts` |
-
-Estimate: tamper 40, change 35, copies 40 typed lines.
+**The lid.** The script says how long it is open and closed in turn (`lid - 3000 2000 25000`), and a timer of its own moves it, because a tick of the
+front is 10 ms. The cut `page` is a cut at the first answer after an erase: it finds state that only RAM still had.

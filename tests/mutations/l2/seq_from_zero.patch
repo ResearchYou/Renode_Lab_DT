@@ -1,16 +1,10 @@
 --- a/src/journal.c
 +++ b/src/journal.c
-@@ -54,11 +54,12 @@
- 	*wrong = 0;
- 	for (uint32_t i = 0; i < RECORDS; i++) {
- 		if (!record_read(i, w) && w[3] == crc32(w, 3) && w[0] >= j->seq) {
--			j->seq = w[0] + 1;
-+			j->seq = w[0];
- 			j->next = i + 1;
- 			*wrong = w[1] & 0xFFFFu;
+@@ -92,6 +92,7 @@
+ 			s->pin[w[1] >> 16 & 0xFu] = w[2];
  		}
  	}
 +	j->seq = 0;
- 	/* What was torn after the newest record is not used again before the next erase. */
- 	while (j->next % PAGE_RECORDS != 0 && !record_read(j->next, w)) {
- 		j->next++;
+ }
+ 
+ int journal_append(struct journal *j, enum record_type type, uint32_t slot, const struct state *s)

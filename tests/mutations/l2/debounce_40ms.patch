@@ -1,0 +1,11 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -2,7 +2,7 @@
+ #include "vault_hub.h"
+ 
+ #define BOLT_MS 5000
+-#define LID_MS 10 /* longer than a bounce of 5 ms, shorter than a tampering of 25 ms */
++#define LID_MS 40 /* longer than a bounce of 5 ms, shorter than a tampering of 25 ms */
+ 
+ static struct journal journal;
+ static struct policy policy;

@@ -5,7 +5,7 @@ import host_twin
 import local_suite
 import predict
 import pytest
-from vault_plan import EMPTY, MS, Plan
+from vault_plan import EMPTY, MANAGER, MS, TAMPER, Plan
 
 PLANS = [Plan(seed, 2) for seed in range(1, 201)]
 ROOT = predict.ROOT
@@ -14,11 +14,13 @@ ROOT = predict.ROOT
 def test_the_plan_is_what_the_statement_says():
     for plan in PLANS:
         names = [name for name, _ in plan.phases]
-        assert names[:2] == ["visits", "analyser"] and names.count("turnover") == 7 and names.count("append") == 6 and len(names) == 18
+        assert names[:2] == ["visits", "analyser"] and names.count("turnover") == 7 and names.count("append") == 6 and len(names) == 34
+        assert names.count("tamper") == 1 and names.count("tamper-turnover") == 3 and names.count("change") == 7 and names.count("pins-turnover") == 5
+        assert MANAGER in plan.pins
         rows = [e for e in plan.entries if e.cycle >= 0]
         assert len(rows) == 280 and sum(e.wrong_at == EMPTY for e in rows) == 20 and sum(e.wrong_at in range(6) for e in rows) == 120
         assert all((e.wrong_at == EMPTY) == (e.slot not in plan.pins) for e in rows)
-        assert plan.end < 440_000 * MS and len(plan.entries) == plan.entries[-1].n
+        assert plan.end < 600_000 * MS and len(plan.entries) == plan.entries[-1].n
 
 
 def test_conditional_entries_follow_one_cut_only():
@@ -28,7 +30,7 @@ def test_conditional_entries_follow_one_cut_only():
         for e in plan.entries:
             if e.when.startswith("after"):
                 cause = plan.entries[int(e.when[5:]) - 1]
-                assert cause.when == "fill" and cause.phase == "turnover" and e.t - cause.t >= 1000 * MS
+                assert cause.when == "fill" and cause.phase.endswith("turnover") and e.t - cause.t >= 1000 * MS
                 assert not any(cause.t < s <= e.t for s in starts)
 
 
@@ -50,15 +52,15 @@ def test_every_cut_happens_in_a_run_of_the_reference(correct):
     _, library = correct
     log = host_twin.log(library, Plan(3, 2))
     cuts = [line.split()[2] for line in log if line.startswith("CUT")]
-    assert cuts.count("erase") == 2 and cuts.count("program") >= 9
-    assert sum(line.startswith("ERASE") and line.endswith(" 1") for line in log) == 2
+    assert cuts.count("erase") == 4 and cuts.count("program") >= 16 and cuts.count("pull") == 1
+    assert sum(line.startswith("ERASE") and line.endswith(" 1") for line in log) == 4
 
 
 def test_the_starter_fails_what_level_2_adds(tmp_path):
     starter = ROOT / "levels/2/firmware"
     library = host_twin.build(starter, tmp_path, 2)
     for seed in range(1, 11):
-        assert {f.id for f in host_twin.judge(library, seed, 2) if not f.ok} == {"journal-cuts", "wear"}
+        assert {f.id for f in host_twin.judge(library, seed, 2) if not f.ok} == {"journal-cuts", "tamper", "pin-change", "wear"}
     assert local_suite.run(starter, level=2)[1]
 
 
@@ -103,3 +105,38 @@ def test_a_place_that_lost_all_cycles_of_one_order_to_turnovers(tmp_path):
             w[4] = str(int(w[4]) + (e.wrong_at == 3) + 40 * first)
         slower.append(" ".join(w))
     assert checks.leak(checks.read(plan, slower)) == {place: float(place == 3) for place in range(7)}
+
+
+def test_the_lid_bounces_or_is_open_for_a_tampering():
+    for plan in PLANS:
+        for lid in plan.lids:
+            assert len(lid.times) % 2 == 1  # it ends closed
+            assert all(t <= 5 * MS or t >= TAMPER for t in lid.times[::2]) and min(lid.times) >= 1 * MS
+            assert not any(lid.t <= e.t < lid.t + sum(lid.times) + 50 * MS for e in plan.entries)
+        trains = [lid.times for lid in plan.lids if max(lid.times[::2]) <= 5 * MS]
+        assert len(trains) == 2 and any(TAMPER // MS in [t // MS for t in lid.times] for lid in plan.lids if lid.phase == "tamper")
+
+
+def test_after_a_change_exactly_one_pin_opens(tmp_path):
+    """The reference's log of a change that was cut, with the other PIN opened too: both PINs in force is as wrong as none."""
+    plan = Plan(3, 2)
+    lines = host_twin.log(host_twin.build(ROOT / "reference/firmware-l2", tmp_path, 2), plan)
+    cut = next(e for e in plan.entries if e.new and e.cut == "op3")
+    tries = [e.n for e in plan.entries[cut.n:cut.n + 4]]
+    answers = {int(w[2]): (i, w[3]) for i, w in enumerate(map(str.split, lines)) if w[0] == "RESULT"}
+    assert cut.n not in answers and sorted(answers[n][1] for n in tries) == ["1", "1", "2", "2"]
+    for value in "12":
+        both = list(lines)
+        for n in tries:
+            w = both[answers[n][0]].split()
+            w[3] = value
+            both[answers[n][0]] = " ".join(w)
+        assert "pin-change" in {f.id for f in checks.judge(checks.read(plan, both)) if not f.ok}
+
+
+def test_a_lid_that_did_not_move_as_planned_is_void(tmp_path):
+    plan = Plan(3, 2)
+    lines = host_twin.log(host_twin.build(ROOT / "reference/firmware-l2", tmp_path, 2), plan)
+    i = next(i for i, line in enumerate(lines) if line.startswith("LID"))
+    with pytest.raises(checks.EvidenceError):
+        checks.read(plan, lines[:i] + lines[i + 1:])

@@ -91,6 +91,9 @@ class Library:
     def tick(self, now_ms: int) -> None:
         self.lib.lock_tick(ctypes.c_int64(now_ms))
 
+    def lid(self, now_ms: int, is_open: int) -> None:
+        self.lib.lock_lid(ctypes.c_int64(now_ms), ctypes.c_bool(is_open))
+
 
 def log(library: Path, plan: Plan) -> list[str]:
     firmware = Library(library)
