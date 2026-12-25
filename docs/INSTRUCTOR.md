@@ -45,7 +45,7 @@ that found no `TRUTH` line to compare counted as verified. The n0 console is sho
 
 "Reference" is the worst value over the runs. The margin is the unused share of the tolerance. On the stimulus of `bms14`
 the reference passes 17 of 17 in the twin at each of seeds 1 to 40 (`margins.py --twin`); [margins.json](margins.json) has the
-values of the image. Rows with "run" and no later date are from older images.
+values of the image, three levels at seeds 7 and 8, whose node logs are the same byte for byte. Rows with "run" and no later date are from older images.
 
 | Limit | Requirement it comes from | Reference | Margin |
 |---|---|---|---|
