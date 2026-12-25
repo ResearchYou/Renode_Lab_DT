@@ -69,7 +69,7 @@ def test_a_graded_run(tmp_path, tree, level, code):
     assert done.returncode == code, done.stdout
     assert doc["build"]["ok"] is True and doc["checks"][0]["id"] == "run-completes"
     assert doc["checks"][0]["passed"] and (doc["run"]["seed"], doc["run"]["level"]) == (5, level)
-    assert doc["run"]["planned_s"] == pytest.approx({2: 0.1, 3: 0.3, 4: 1}[level]) and len(doc["firmware"]["sha256"]) == 64
+    assert doc["run"]["planned_s"] == pytest.approx(lab_results.LEVELS[level].planned_s) and len(doc["firmware"]["sha256"]) == 64
     assert bool(doc["task"]["checks_passed"]) == (code == 0) and not doc["task"]["regressions"]
     assert "uart| [PASS] printed by the firmware" in done.stdout
 

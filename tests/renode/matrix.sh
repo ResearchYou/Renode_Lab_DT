@@ -3,7 +3,7 @@
 # (PYTHONPATH=.../factory/kit). All levels run on the level 3 image; LAB_LEVEL chooses.
 #
 #   lab batch --image renode-lab/yubikey:TAG --rows DIR/ROWS.tsv --pack DIR --out OUT \
-#       --cpu 2 --mem 2Gi --row-timeout 900 --parallel 2
+#       --cpu 1 --mem 1Gi --row-timeout 900 --parallel 2
 #   python3 -m labkit.matrix compare --expected tests/mutations/EXPECTED_L2 --label '(?P<mutant>.+)@(?P<setting>l2s\d)' OUT
 #   python3 -m labkit.matrix compare --expected tests/mutations/EXPECTED_L3 --label '(?P<mutant>(?!l4_).+)@(?P<setting>s\d|[bc])' OUT
 #   python3 -m labkit.matrix compare --expected tests/mutations/EXPECTED_L4 --label '(?P<mutant>.+)@(?P<setting>l4s\d|(?<=l4_determinism@)[bc])' OUT
@@ -15,7 +15,9 @@ mkdir "$out/p2" "$out/p3" "$out/p4"
 cp "$root"/tests/mutations/*.patch "$root/redteam/raw_overwrite.patch" "$out/p3/"
 mv "$out"/p3/l2_*.patch "$out/p2/"
 mv "$out"/p3/l4_*.patch "$out/p4/"
-cp "$root"/tests/designs/*.patch "$out/p4/"
+cp "$root"/tests/designs/*.patch "$root/accepted/l4_waits_10ms.patch" "$out/p4/"
+cp "$root/accepted/l2_waits_10ms.patch" "$out/p2/"
+cp "$root/accepted/waits_10ms.patch" "$out/p3/"
 python3 -m labkit.matrix prepare --reference "$root/reference/firmware-l2" --patches "$out/p2" --strip 3 \
     --tree starter="$root/firmware-l2" \
     --setting l2s1:"LAB_LEVEL=2 YK_SEED=1" --setting l2s2:"LAB_LEVEL=2 YK_SEED=2" --out "$out/l2"

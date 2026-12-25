@@ -22,8 +22,11 @@ import token_script4 as ts4  # noqa: E402
 from labkit import Results, completion  # noqa: E402
 
 SCENARIO_ID = "yubikey"
-POWER_ON_S = 0.1        # level 3: each of the three power-ups; level 2 has one
-SESSION_S = 1.0         # level 4: the whole session
+# Simulated time. A token that waits 10 ms before each answer must pass, whatever else it does as slowly
+# as the reference; 25 % on top (docs/INSTRUCTOR.md, "Limits and margins").
+POWER_ON_S = 0.2        # level 3: each of the three power-ups
+SESSION_2_S = 0.4       # level 2: the one power-up
+SESSION_S = 2.5         # level 4: the whole session
 COMPLETES = {"id": completion.CHECK_ID, "title": completion.TITLE, "group": "robustness"}
 
 SECURITY = {"REPLAY_NEXT_SEQ", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_NO_TOUCH",
@@ -116,7 +119,7 @@ MOCK_HOST = ("renode.log", r"\S+ \[INFO\] mockUsb: MOCK_USB_HOST: ")
 LEVELS = {
     2: Level("YubiKey level 2.1: a token that refuses requests it has seen", ts2.LABELS,
              frozenset({"REPLAY_NEXT_SEQ", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_STALE",
-                        "REPLAY_IN_WINDOW", "RING_HOLDS_EIGHT"}), "level2.resc", POWER_ON_S, MOCK_HOST),
+                        "REPLAY_IN_WINDOW", "RING_HOLDS_EIGHT"}), "level2.resc", SESSION_2_S, MOCK_HOST),
     3: Level("YubiKey level 3: challenge-response token that survives a power cut", judge.CHECK_NAMES,
              frozenset({"LOW_NONCE_NOT_FULL", "REPLAY_DISTANCE_2", "REPLAY_SAME_SEQ", "REPLAY_STALE",
                         "REPLAY_IN_WINDOW", "RING_ORDER", "STATE_IN_FLASH", "FLASH_PROGRAM",
@@ -168,10 +171,10 @@ def read(path: Path) -> str:
 def judge_2(results: Results, output: Path, _run_dir: Path, seed: int, _power_on_s: float = 0) -> list[judge.Verdict]:
     events = judge.host_events(read(output / "renode.log"))
     _, verdicts = judge.judge_requests(ts2.build(seed), events)
-    used = judge.slowest_power_up(events, POWER_ON_S)
+    used = judge.slowest_power_up(events, SESSION_2_S)
     if used is not None:
         results.metric("session: last answer", round(1000 * used, 3), unit="ms", group="timing",
-                       target=f"<= {1000 * POWER_ON_S:g}")
+                       target=f"<= {1000 * SESSION_2_S:g}")
     return verdicts
 
 

@@ -17,7 +17,8 @@ MUTATIONS = ROOT / "tests/mutations"
 SEEDS = (1, 4294967295)
 TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED_L2").read_text()).mutants
 # The twin has no processor budget: it cannot judge a firmware that fails run-completes.
-ON_TWIN = sorted(n for n, e in TABLE.items() if e.always != {"run-completes"})
+CLOCK = {"l2_waits_13ms", "l2_never_answers"}     # nor a clock
+ON_TWIN = sorted(n for n, e in TABLE.items() if e.always != {"run-completes"} and n not in CLOCK)
 
 
 def failed(firmware: Path, seed: int, *, arm: bool = True) -> list[str]:
@@ -57,7 +58,7 @@ def test_reference_and_starter(seed):
 
 
 def test_every_mutant_has_a_line_and_every_check_a_mutant():
-    assert set(TABLE) == {p.stem for p in MUTATIONS.glob("l2_*.patch")}
+    assert set(TABLE) == {"l2_waits_10ms"} | {p.stem for p in MUTATIONS.glob("l2_*.patch")}
     assert {i for e in TABLE.values() for i in e.always} == {row["id"] for row in lab_results.LEVELS[2].rows()}
 
 

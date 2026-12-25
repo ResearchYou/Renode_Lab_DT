@@ -112,7 +112,7 @@ def test_the_level_4_statement_names_every_check_and_limit():
     assert f"{total} checks of one point each" in LEVEL_4
     assert LEVEL_4.count(f"{passes} of {total} checks pass") == 1 and f"passes\n{passes};" in LEVEL_4
     assert f"The whole session has {lab_results.SESSION_S:g} s" in LEVEL_4
-    assert f'RunFor "00:00:0{lab_results.SESSION_S:g}"' in (ROOT / "harness/renode/level4.resc").read_text()
+    assert f'RunFor "{format_duration(lab_results.SESSION_S)}"' in (ROOT / "harness/renode/level4.resc").read_text()
 
 
 def test_both_scripts_let_the_trusted_node_log_its_end_and_leave_the_rest_to_the_kit():
@@ -125,5 +125,5 @@ def test_the_numbers_of_the_level_2_statement_are_those_of_the_grader():
     total, passes = len(lab_results.LEVELS[2].rows()), len(lab_results.LEVELS[2].baseline())
     assert f"{passes} of {total} checks pass" in LEVEL_2 and f"{total} checks of one point each" in LEVEL_2
     assert f"**{len(ts2.ROWS)} request checks**" in LEVEL_2 and f"passes {passes};" in LEVEL_2
-    assert f"The session has {lab_results.POWER_ON_S:g} s" in LEVEL_2
-    assert f'RunFor "{format_duration(lab_results.POWER_ON_S)}"' in (ROOT / "harness/renode/level2.resc").read_text()
+    assert f"The session has {lab_results.SESSION_2_S:g} s" in LEVEL_2
+    assert f'RunFor "{format_duration(lab_results.SESSION_2_S)}"' in (ROOT / "harness/renode/level2.resc").read_text()

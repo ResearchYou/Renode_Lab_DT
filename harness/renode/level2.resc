@@ -27,6 +27,6 @@ sysbus.usart1 CreateFileBackend @/workspace/output/token_uart.txt true
 logLevel -1 sysbus.mockUsb
 sysbus.mockUsb LoadScript "/tmp/yk-run/script.txt"
 
-emulation RunFor "00:00:00.100000"
+emulation RunFor "00:00:00.400000"
 # run_lab.py adds the end marker and quit.
 sysbus.mockUsb Finish

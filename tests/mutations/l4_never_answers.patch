@@ -1,0 +1,11 @@
+--- a/reference/firmware-l4/main.c
++++ b/reference/firmware-l4/main.c
+@@ -545,7 +545,7 @@
+ 
+     while (1) {
+         uint32_t status = MOCK_STATUS;
+-        if (status & MOCK_STATUS_OUT_READY) {
++        if (0 && (status & MOCK_STATUS_OUT_READY)) {
+             process_report();
+         }
+         if (status & MOCK_STATUS_DONE) {

@@ -21,12 +21,12 @@ import run_lab  # noqa: E402
 ROW = re.compile(r"(?:reference|(?:l\d_)?determinism)@\w+")
 # level, check (the one that fails first), what is measured, metric of results.json, unit, limit
 LIMITS = (
-    (2, "bad_guard", "last answer of the session", "session: last answer", "ms", 1000 * lab_results.POWER_ON_S),
+    (2, "bad_guard", "last answer of the session", "session: last answer", "ms", 1000 * lab_results.SESSION_2_S),
     (3, "auth_109", "last answer of the slowest power-up", "slowest power-up: last answer", "ms",
      1000 * lab_results.POWER_ON_S),
     (3, "flash_wear", "erases in one power-up", "most erases in one power-up", "erases", lab_results.judge.ERASES_PER_POWER_UP),
     (4, "last_eight_refused", "last answer of the session", "session: last answer", "ms", 1000 * lab_results.SESSION_S),
-    *((level, "run-completes", "processor time of Renode", None, "s", run_lab.CPU_BUDGET_S) for level in (2, 3, 4)),
+    *((level, "run-completes", "processor time of Renode", None, "s", run_lab.cpu_budget_s(lab_results.LEVELS[level].planned_s)) for level in (2, 3, 4)),
 )
 
 
