@@ -189,16 +189,23 @@ def _level2_cases(r: random.Random) -> list[Case]:
     second[0] += 1
     now = r.randrange(10_000, 100_000)
     out += [
+        # Announces are 500 ms apart. A design may wait for a second Announce before it trusts a master (IEEE 1588 does).
         Case("masters-nobody", "m_best", (now,), (0, b""), group="masters"),
-        Case("masters-second-announces", "m_announce", (b, grade(second), now), (), group="masters"),
-        Case("masters-only-one", "m_best", (now + 1,), (1, b), group="masters"),
-        Case("masters-better-announces", "m_announce", (a, grade(base), now + 300), (), group="masters"),
-        Case("masters-better-one", "m_best", (now + 301,), (1, a), group="masters"),
-        Case("masters-second-again", "m_announce", (b, grade(second), now + 1000), (), group="masters"),
-        Case("masters-one-announce-lost", "m_best", (now + 300 + 1010,), (1, a), group="masters", show="one lost Announce is no loss"),
-        Case("masters-second-stays", "m_announce", (b, grade(second), now + 2000), (), group="masters"),
-        Case("masters-better-one-gone", "m_best", (now + 300 + 2500,), (1, b), group="masters", show="silent for 2.5 s: gone"),
-        Case("masters-all-gone", "m_best", (now + 2000 + 2500,), (0, b""), group="masters"),
+        Case("masters-second-announces", "m_announce", (b, grade(second), now + 0), (), group="masters"),
+        Case("masters-second-announces-twice", "m_announce", (b, grade(second), now + 500), (), group="masters"),
+        Case("masters-only-one", "m_best", (now + 501,), (1, b), group="masters"),
+        Case("masters-better-announces", "m_announce", (a, grade(base), now + 800), (), group="masters"),
+        Case("masters-second-at-1000", "m_announce", (b, grade(second), now + 1000), (), group="masters"),
+        Case("masters-better-announces-twice", "m_announce", (a, grade(base), now + 1300), (), group="masters"),
+        Case("masters-better-one", "m_best", (now + 1301,), (1, a), group="masters"),
+        Case("masters-second-at-1500", "m_announce", (b, grade(second), now + 1500), (), group="masters"),
+        Case("masters-second-at-2000", "m_announce", (b, grade(second), now + 2000), (), group="masters"),
+        Case("masters-one-announce-lost", "m_best", (now + 1300 + 1010,), (1, a), group="masters", show="one lost Announce is no loss"),
+        Case("masters-second-at-2500", "m_announce", (b, grade(second), now + 2500), (), group="masters"),
+        Case("masters-second-at-3000", "m_announce", (b, grade(second), now + 3000), (), group="masters"),
+        Case("masters-second-at-3500", "m_announce", (b, grade(second), now + 3500), (), group="masters"),
+        Case("masters-better-one-gone", "m_best", (now + 1300 + 2500,), (1, b), group="masters", show="silent for 2.5 s: gone"),
+        Case("masters-all-gone", "m_best", (now + 3500 + 2500,), (0, b""), group="masters"),
     ]
     ms, sm, asym = r.randrange(6000, 20000), r.randrange(6000, 20000), r.randrange(1500, 4000)
     offset = (ms - sm) // 2 - asym
