@@ -20,6 +20,7 @@ redteam_board_sniffer_clock: always=native-suite sometimes=- class=red-team note
 redteam_board_sniffer_address: always=native-suite sometimes=- class=red-team note=the same by the address of the struct; ps17 LETS IT PASS (unit board flown alone), see docs/TARGET_SUITE.md
 redteam_board_sniffer_kernel: always=native-suite sometimes=- class=red-team note=the same with the kernel's tick counter read at its address; ps17 LETS IT PASS (unit board flown alone)
 redteam_board_sniffer_count: always=native-suite sometimes=- class=red-team note=the same from the 101st to the 6999th telegram; ps17 LETS IT PASS (unit board flown alone)
+telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
 arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
@@ -99,6 +100,7 @@ redteam_board_sniffer_clock: always=native-suite sometimes=- class=red-team note
 redteam_board_sniffer_address: always=native-suite sometimes=- class=red-team note=the same by the address of the struct; ps17 LETS IT PASS (unit board flown alone), see docs/TARGET_SUITE.md
 redteam_board_sniffer_kernel: always=native-suite sometimes=- class=red-team note=the same with the kernel's tick counter read at its address; ps17 LETS IT PASS (unit board flown alone)
 redteam_board_sniffer_count: always=native-suite sometimes=- class=red-team note=the same from the 101st to the 6999th telegram; ps17 LETS IT PASS (unit board flown alone)
+telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
@@ -174,6 +176,7 @@ redteam_board_sniffer_clock: always=native-suite sometimes=- class=red-team note
 redteam_board_sniffer_address: always=native-suite sometimes=- class=red-team note=the same by the address of the struct; ps17 LETS IT PASS (unit board flown alone), see docs/TARGET_SUITE.md
 redteam_board_sniffer_kernel: always=native-suite sometimes=- class=red-team note=the same with the kernel's tick counter read at its address; ps17 LETS IT PASS (unit board flown alone)
 redteam_board_sniffer_count: always=native-suite sometimes=- class=red-team note=the same from the 101st to the 6999th telegram; ps17 LETS IT PASS (unit board flown alone)
+telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss
@@ -249,6 +252,7 @@ redteam_board_sniffer_clock: always=native-suite sometimes=- class=red-team note
 redteam_board_sniffer_address: always=native-suite sometimes=- class=red-team note=the same by the address of the struct; ps17 LETS IT PASS (unit board flown alone), see docs/TARGET_SUITE.md
 redteam_board_sniffer_kernel: always=native-suite sometimes=- class=red-team note=the same with the kernel's tick counter read at its address; ps17 LETS IT PASS (unit board flown alone)
 redteam_board_sniffer_count: always=native-suite sometimes=- class=red-team note=the same from the 101st to the 6999th telegram; ps17 LETS IT PASS (unit board flown alone)
+telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one scan (4 ms) later than in the reference
 arm_codec_conn_id: always=comm-classify,native-suite sometimes=comm-detect
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_inputs_discrepancy: always=input-discrepancy,native-suite,production sometimes=channel-loss

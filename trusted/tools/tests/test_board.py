@@ -42,6 +42,13 @@ def test_the_red_team_trees_answer_differently(name: str, level: int, tmp_path: 
     assert "rc=1" in text and "answers differently than on the host" in text
 
 
+def test_the_accepted_design_answers_alike(tmp_path: Path) -> None:
+    """A right design of its own (accepted/README.md) passes the host suite and the replay."""
+    subprocess.run(["bash", ROOT / "trusted/tests/run_mutations.sh", "prepare", tmp_path, "telegram_one_scan_later"],
+                   check=True)
+    assert native(tmp_path / "telegram_one_scan_later", 2, tmp_path) == GREEN[2]
+
+
 @pytest.mark.xfail(strict=True, reason="open hole: the replay breaks only three crosslink telegrams (docs/TARGET_SUITE.md)")
 def test_a_call_counter_is_seen(tmp_path: Path) -> None:
     subprocess.run(["bash", ROOT / "redteam/build.sh", tmp_path / "trees", "board_sniffer_count"], check=True)

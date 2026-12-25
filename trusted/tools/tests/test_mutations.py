@@ -12,14 +12,15 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "trusted/tools"))
 sys.path.insert(0, str(ROOT / "trusted/native"))
 import validate  # noqa: E402
-from labkit.matrix import parse_expected  # noqa: E402
+from labkit.matrix import SOLUTION, parse_expected  # noqa: E402
 
 MUT = ROOT / "trusted/tests/mutations"
 NAMES = {p.stem for p in MUT.glob("*.patch")}
 EXPECTED = (MUT / "EXPECTED").read_text()
 MODULES = {"twohand.c", "valvemon.c", "crossmon.c"}  # what level 1 leaves open
 RED = {f"redteam_{path.stem}" for path in (ROOT / "redteam").glob("*.patch")}
-EXTRA = {"starter"} | RED
+ACCEPTED = {path.stem for path in (ROOT / "accepted").glob("*.patch")}
+EXTRA = {"starter"} | RED | ACCEPTED
 
 
 @pytest.mark.parametrize("level", ["1", "2", "3", "4"])
@@ -30,6 +31,7 @@ def test_every_mutant_has_a_prediction(level: str) -> None:
         assert row.always | row.sometimes <= {*validate.CHECK_ORDER, "run-completes"}, name
         if row.always == {"native-suite"}:
             assert row.note, f"{name}: say why no run check sees it"
+        assert (name in ACCEPTED) == (row.declared == SOLUTION), name
         if row.declared != "red-team":
             assert (row.declared == "host-only") == (row.always == {"native-suite"}), name
     if level == "1":
@@ -48,7 +50,8 @@ def test_no_mutant_changes_a_file_the_grader_replaces() -> None:
     import suite
 
     given = {f"reference/firmware/{name}" for name in suite.APP}
-    for path in [*MUT.glob("*.patch"), *(ROOT / "redteam").glob("*.patch")]:
+    for path in [*MUT.glob("*.patch"), *(ROOT / "redteam").glob("*.patch"),
+                 *(ROOT / "accepted").glob("*.patch")]:
         assert not given & set(re.findall(r"^\+\+\+ b/(\S+)", path.read_text(), re.M)), path.name
 
 
