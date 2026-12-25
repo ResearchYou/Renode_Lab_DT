@@ -5,6 +5,7 @@ Runs on cloud_s1. The laptop-side `factory/bin/lab` copies sources into
 /srv/lab/contexts and calls this script over SSH.
 
     lab-remote build --context NAME --dockerfile docker/Dockerfile --image REF [--target T] [--build-arg K=V]
+                     [--revision COMMIT --dirty true|false|unknown]
     lab-remote run --image REF --run-id ID [--firmware-tar PATH] [--firmware-path /workspace/firmware]
                    [--cpu 2] [--mem 3Gi] [--timeout 1800] [--env K=V] [--collect /workspace/output]
                    [--cmd 'shell command'] [--previous RESULTS.json]
@@ -137,8 +138,10 @@ def cmd_build(args: argparse.Namespace) -> int:
     tail = log_path.read_text(errors="replace").splitlines()[-40:]
     if proc.returncode != 0:
         sys.stdout.write("\n".join(tail) + "\n")
+    # What was built, as the client says it: this side has the files but not their history.
     emit({"command": "build", "ok": proc.returncode == 0, "image": image, "digest": digest,
-          "seconds": seconds, "log": str(log_path)})
+          "seconds": seconds, "log": str(log_path), "revision": args.revision,
+          "dirty": {"true": True, "false": False}.get(args.dirty), "build_args": parse_kv(args.build_arg)})
     return proc.returncode
 
 
@@ -860,6 +863,8 @@ def main() -> int:
     b.add_argument("--image", required=True)
     b.add_argument("--target", default="")
     b.add_argument("--build-arg", action="append", default=[])
+    b.add_argument("--revision", default="", help="commit of the sources, for the result line")
+    b.add_argument("--dirty", choices=("true", "false", "unknown"), default="unknown")
     r = sub.add_parser("run")
     r.add_argument("--image", required=True)
     r.add_argument("--run-id", required=True)

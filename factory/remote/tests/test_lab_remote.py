@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import importlib.machinery
 import importlib.util
+import json
+import subprocess
+import sys
 from pathlib import Path
 
 LAB_REMOTE = Path(__file__).resolve().parents[1] / "lab-remote"
@@ -474,3 +477,26 @@ def test_new_work_waits_while_the_cluster_is_held(tmp_path, monkeypatch):
     naps.clear()
     remote.wait_while_held(limit_s=0)  # a forgotten hold does not block for ever
     assert naps == []
+
+
+def test_a_build_says_what_it_was_made_from(tmp_path, monkeypatch, capsys) -> None:
+    remote = load()
+    (tmp_path / "contexts/x/docker").mkdir(parents=True)
+    (tmp_path / "contexts/x/docker/Dockerfile").write_text("FROM scratch\n")
+    monkeypatch.setattr(remote, "CONTEXTS", tmp_path / "contexts")
+    monkeypatch.setattr(remote, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(remote, "HOLD_FILE", tmp_path / "none")
+    monkeypatch.setattr(remote.subprocess, "run", lambda cmd, **kwargs: subprocess.CompletedProcess(
+        cmd, 0, stdout='{"containerimage.digest": "sha256:1"}'))
+
+    def line(*extra: str) -> dict:
+        monkeypatch.setattr(sys, "argv", ["lab-remote", "build", "--context", "x", "--image", "renode-lab/x:t1", *extra])
+        assert remote.main() == 0
+        return json.loads(capsys.readouterr().out.splitlines()[-1])
+
+    told = line("--revision", "6226191", "--dirty", "false", "--build-arg", "LEVEL=2")
+    assert (told["revision"], told["dirty"], told["build_args"]) == ("6226191", False, {"LEVEL": "2"})
+    assert told["digest"] == "sha256:1"
+    assert line("--revision", "6226191", "--dirty", "unknown")["dirty"] is None
+    old = line()  # a client that does not know the options
+    assert (old["revision"], old["dirty"], old["build_args"]) == ("", None, {})
