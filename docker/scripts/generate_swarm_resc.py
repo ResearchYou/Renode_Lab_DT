@@ -114,8 +114,9 @@ def main() -> None:
     # `machine Reset` keeps the RAM, so a power cut overwrites it.  1: the cut up to image
     # gt20, only for the mutant matrix.
     cut_keeps_ram = env_int("POWER_CUT_KEEPS_RAM", 0, 0, 1)
-    # 1: Renode counts the writes to tag 1's journal.  Off until a run has shown that it counts.
-    count_writes = env_int("COUNT_JOURNAL_WRITES", 0, 0, 1) if level > 1 else 0
+    # Renode counts the writes to tag 1's journal and sees their order.  0: only for the host
+    # twin, which has no watchpoints; the validator reads the same switch.
+    count_writes = env_int("COUNT_JOURNAL_WRITES", 1, 0, 1) if level > 1 else 0
     output = Path(os.environ.get("RESC_OUTPUT", "/workspace/build/ghosttag.resc"))
     output.parent.mkdir(parents=True, exist_ok=True)
     (output.parent / "ghosttag-erased-journal.bin").write_bytes(
@@ -229,6 +230,8 @@ def main() -> None:
             lines.append(
                 f"sysbus LoadBinary @/workspace/build/ghosttag-ram-fill.bin 0x{RAM_BASE:08X}"
             )
+        if count_writes:  # the reset dropped the watchpoints
+            lines.append(f'journal_watch "tag-{reset_tag}"')
         lines.extend(["mach clear", ""])
     lines.extend(
         machine(

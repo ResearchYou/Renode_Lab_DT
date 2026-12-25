@@ -293,6 +293,7 @@ def run_twin(
         "FIELD_HISTORY": str(field_history),
         "GHOSTTAG_LEVEL": str(level),
         "POWER_CUT_KEEPS_RAM": str(cut_keeps_ram),
+        "COUNT_JOURNAL_WRITES": "0",  # Renode's watchpoints; tests/test_journal_writes.py
         "RESC_OUTPUT": str(twin.build / "ghosttag.resc"),
         "OUTPUT_DIR": str(twin.output),
         "LABKIT_DIR": str(LABKIT),

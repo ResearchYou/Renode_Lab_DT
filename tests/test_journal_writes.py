@@ -1,7 +1,7 @@
-"""COUNT_JOURNAL_WRITES=1: Renode's own count of the writes to tag 1's journal.
+"""Renode's own record of the writes to tag 1's journal: how many bytes, and in what order.
 
-The switch is off, and the counting itself (docker/scripts/journal_writes.py) needs Renode.
-Here: what the script asks for, and what the validator makes of the numbers."""
+The watchpoints of docker/scripts/journal_writes.py need Renode.  Here: its bookkeeping, what
+the script asks for, and what the validator makes of the numbers."""
 
 from __future__ import annotations
 
@@ -10,29 +10,38 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
 
 import pytest
 
 from host_twin import LABKIT, REFERENCE, SCRIPTS, failed_checks, run_twin
 
 ENERGY = "flash_and_advertising_energy_stays_within_budget"
+RECOVERY = "power_cut_recovery_never_reuses_a_ratchet_epoch"
 # Sector 0: boot 1 stores a record; boot 2 erases the torn page and stores one.
 HONEST = {"START": 0, "CUT": 40, "RESET": 40, "END": 40 + 4096 + 40}
 
 
-def script(tmp_path: Path, switch: str) -> list[str]:
+def script(tmp_path: Path, switch: str | None) -> list[str]:
     path = tmp_path / "run.resc"
     subprocess.run([sys.executable, str(SCRIPTS / "generate_swarm_resc.py")], check=True, capture_output=True,
-                   env=os.environ | {"RESC_OUTPUT": str(path), "COUNT_JOURNAL_WRITES": switch})
+                   env={key: value for key, value in os.environ.items() if key != "COUNT_JOURNAL_WRITES"}
+                   | {"RESC_OUTPUT": str(path)} | ({} if switch is None else {"COUNT_JOURNAL_WRITES": switch}))
     return path.read_text().splitlines()
 
 
-def test_switch_is_off_and_changes_only_its_own_lines(tmp_path: Path) -> None:
-    off, on = script(tmp_path, "0"), script(tmp_path, "1")
+def test_switch_changes_only_its_own_lines(tmp_path: Path) -> None:
+    off, on = script(tmp_path, "0"), script(tmp_path, None)
     added = [line for line in on if "journal_" in line and "journal-" not in line]
     assert added == ["include @/workspace/scripts/journal_writes.py", 'journal_watch "tag-1"',
-                     *(f'journal_note "{name}"' for name in HONEST)]
+                     *(f'journal_note "{name}"' for name in ("START", "CUT", "RESET")),
+                     'journal_watch "tag-1"', 'journal_note "END"']
+    # `machine Reset` drops watchpoints, so they are set again before anything runs.
+    again = len(on) - 1 - on[::-1].index('journal_watch "tag-1"')
+    assert on.index("machine Reset") < again < on.index('journal_note "END"')
+    assert not [line for line in on[on.index("machine Reset"):again] if "RunFor" in line]
     assert not [line for line in off if line in added]
     assert [line for line in on if line not in added][:-3] == off[:-3]  # the end marker is random
     # The torn page and the cut lie between two notes, so Renode's own write is in no boot.
@@ -49,14 +58,19 @@ def output(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return work / "output"
 
 
-def judge(output: Path, counts: dict[str, int] | None, switch: str = "1") -> tuple[int, dict]:
+def judge(
+    output: Path, counts: dict[str, int] | None, switch: str | None = None, disorder: dict[str, int] | None = None
+) -> tuple[int, dict]:
     notes = output / "journal-writes.txt"
     notes.unlink(missing_ok=True)
     if counts is not None:
-        notes.write_text("".join(f"{name} writes=1 bytes={count}\n" for name, count in counts.items()))
+        notes.write_text("".join(f"{name} bytes={count} disorder={(disorder or {}).get(name, 0)}\n"
+                                 for name, count in counts.items()))
     done = subprocess.run(
         [sys.executable, str(SCRIPTS / "validate_swarm.py")], check=False, capture_output=True,
-        env=os.environ | {"OUTPUT_DIR": str(output), "LABKIT_DIR": str(LABKIT), "COUNT_JOURNAL_WRITES": switch},
+        env={key: value for key, value in os.environ.items() if key != "COUNT_JOURNAL_WRITES"}
+        | {"OUTPUT_DIR": str(output), "LABKIT_DIR": str(LABKIT)}
+        | ({} if switch is None else {"COUNT_JOURNAL_WRITES": switch}),
     )
     return done.returncode, json.loads((output / "validation.json").read_text())
 
@@ -78,3 +92,72 @@ def test_uncounted_writes_fail_the_energy_check(name: str, output: Path) -> None
                          ids=["no file", "notes missing", "watchpoint never fires"])
 def test_a_count_that_cannot_be_right_is_void(counts: dict[str, int] | None, output: Path) -> None:
     assert judge(output, counts)[0] == 3
+
+
+@pytest.mark.parametrize(("late", "boot"), [({"CUT": 36, "RESET": 36, "END": 36}, 1), ({"END": 36}, 2)])
+def test_a_body_written_after_its_commit_word_fails_recovery(late: dict[str, int], boot: int, output: Path) -> None:
+    code, validation = judge(output, HONEST, disorder=late)
+    assert code == 1 and failed_checks(validation) == [RECOVERY]
+    detail = next(c["detail"] for c in validation["checks"] if c["passed"] is False)
+    assert detail.startswith(f"boot {boot} wrote 36 bytes of a record after its commit word")
+
+
+@pytest.fixture
+def renode(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[[int, int, int], None]:
+    """journal_writes.py with a bus that calls the watchpoints of an access, as Renode does."""
+    hooks: dict[tuple[int, int], list] = {}
+
+    class Bus:
+        def AddWatchpointHook(self, address, width, access, hook):
+            hooks.setdefault((address, width), []).append(hook)
+
+    machine = SimpleNamespace(SystemBus=Bus())
+    parts = {
+        "Antmicro.Renode.Core": {"EmulationManager": SimpleNamespace(
+            Instance=SimpleNamespace(CurrentEmulation={"tag-1": machine}))},
+        "Antmicro.Renode.Peripherals.Bus": {
+            "Access": SimpleNamespace(Write=1), "BusHookDelegate": lambda function: function,
+            "SysbusAccessWidth": SimpleNamespace(Byte=1, Word=2, DoubleWord=4)},
+    }
+    for name, content in parts.items():
+        pieces = name.split(".")
+        for end in range(1, len(pieces)):
+            monkeypatch.setitem(sys.modules, ".".join(pieces[:end]), ModuleType(".".join(pieces[:end])))
+        module = ModuleType(name)
+        vars(module).update(content)
+        monkeypatch.setitem(sys.modules, name, module)
+    monkeypatch.setenv("OUTPUT_DIR", str(tmp_path))
+    space: dict = {}
+    exec((SCRIPTS / "journal_writes.py").read_text(), space)
+
+    def write(address: int, width: int, value: int) -> None:
+        for hook in hooks.get((address, width), []):
+            hook(None, address, width, value)
+
+    write.watch, write.note = space["mc_journal_watch"], space["mc_journal_note"]
+    write.notes = lambda: (tmp_path / "journal-writes.txt").read_text().splitlines()
+    return write
+
+
+def test_bookkeeping_of_the_watchpoints(renode) -> None:
+    slot, watch = 0xFD000 + 40, renode.watch
+    watch("tag-1")
+    for offset in [*range(36), 36, 37, 38, 39]:  # the right order
+        renode(slot + offset, 1, 0x11)
+    renode.note("GOOD")
+    slot += 40
+    renode(slot + 36, 4, 0xC01117ED)  # the commit word first, then nine words
+    for offset in range(0, 36, 4):
+        renode(slot + offset, 4, 0x11223344)
+    renode.note("LATE")
+    for offset in range(4096):  # an erase, and the same slot again in the right order
+        renode(0xFD000 + offset, 1, 0xFF)
+    for offset in range(0, 40, 4):
+        renode(slot + offset, 4, 0x11223344)
+    renode.note("ERASED")
+    watch("tag-1")  # an older hook that is still there must not count twice
+    renode(slot + 40, 2, 0x1234)
+    renode(0xFF000, 4, 0)
+    renode.note("AGAIN")
+    assert renode.notes() == ["GOOD bytes=40 disorder=0", "LATE bytes=80 disorder=36",
+                              "ERASED bytes=4216 disorder=36", "AGAIN bytes=4218 disorder=36"]
