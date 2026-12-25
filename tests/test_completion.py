@@ -12,9 +12,10 @@ import token_script4 as ts4
 import twin
 
 lab_results = pytest.importorskip("lab_results")
+run_lab = pytest.importorskip("run_lab")
 
 ROOT = Path(__file__).resolve().parents[1]
-RAN = {"exit_code": 0, "wall_seconds": 70.0, "cpu_seconds": 120.0, "cpu_budget_seconds": 375, "timed_out": False,
+RAN = {"exit_code": 0, "wall_seconds": 70.0, "cpu_seconds": 20.0, "cpu_budget_seconds": 100, "timed_out": False,
        "cpu_exceeded": False, "end_reached": True}
 SILENT_TOKEN = "int main(void)\n{\n    for (;;) { }\n}\n"
 
@@ -105,3 +106,10 @@ def test_a_token_that_never_answers_completes_and_is_told_which_requests_failed(
     (tree / "main.c").write_text(SILENT_TOKEN)
     evidence = twin.session(twin.build(tree, tmp_path / "b", arm=True), ts.build(1), tmp_path / "o")
     assert stop(3, evidence["renode_log"] + twin.end_line(3, planned(3)), tmp_path) == (None, None)
+
+
+def test_the_budget_lies_between_a_waiting_token_and_a_pod_out_of_memory():
+    """Measured on yk15: reference 20, waiting through a level 4 session about 57, endless erases
+    killed the pod at about 200 (docs/INSTRUCTOR.md, "Processor budget")."""
+    assert 1.5 * 57 <= run_lab.CPU_BUDGET_S <= 200 / 1.5
+    assert run_lab.CPU_BUDGET_S >= 3 * 20
