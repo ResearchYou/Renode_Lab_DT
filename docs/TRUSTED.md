@@ -131,7 +131,10 @@ against the stand-in for Zephyr in `tests/host` and feeds it CAN frames on a vir
 `trusted/given/` holds what a participant gets and cannot change (SPEC section 7): the two headers,
 `main.c` (`obc_init`, then `obc_step` every 50 ms), the driver `bench.c`, HMAC and CRC, and at level 1
 the working `planner.c`, `record.c` and `fault.c`. `reference/firmware/` is the level 1 reference:
-`ccsds.c`, `telecommand.c`, `modes.c`, `housekeeping.c`.
+`ccsds.c`, `telecommand.c`, `modes.c`, `housekeeping.c`. `reference/level2/` adds its own `planner.c`
+(4 points of reserve), `record.c` (both copies written with the same state before the packet leaves;
+generation and CRC) and `fault.c` (payload off for 2 s after a latch-up, ADCS off for 1 s after 500 ms
+without a rate report).
 
 What the reference decides where the SPEC is silent, and the statement has to say: the first packet
 carries the configured sequence count + 1; SET_MODE is accepted only as DETUMBLE, in SAFE, at 55.0 %
