@@ -1,7 +1,7 @@
 # PinVault: what it is and how it is built
 
 The participant writes the firmware of a PIN lock and has to stop two attacks: reading a PIN from the time of the answer,
-and pulling the battery to make the lock forget. The rules are in the [statement](../ide/problem/problem.md); who can write
+and pulling the battery to make the lock forget. The rules are in the statements of [level 1](../ide/problem/problem.md) and [level 2](../levels/2/problem/problem.md); who can write
 which evidence, margins and pitfalls are in [INSTRUCTOR.md](INSTRUCTOR.md).
 
 ## Parts
@@ -67,19 +67,48 @@ One instruction is 15.6 ns at 64 MHz. A 24 MS/s analyser has a resolution of 42 
 | 4.7 to 5.3 s for the bolt | as for the lock-out |
 | 0.5 instructions | the smallest real leak is one |
 
-## Level 2 (design only, not built)
+## Why level 1 stays at 60 typed lines
 
-Same tree, `journal.c` empty: two pages of 64 records with erase, and prepared stores.
+| What could move down from level 2 | Typed lines it adds | What it brings with it |
+|---|---|---|
+| the empty slot answers in the same time | 0: the reference does it already | the same idea, but no work; asked at level 2 |
+| `journal_open` and `journal_append` on the large store | 27, so 87 | records, CRC and torn words: the idea of level 2, and no check of level 1 would see a mistake in them, because its cuts fall on answers |
+| lid switch | about 40 | debouncing: another idea |
+| PIN change | about 35 | two valid secrets at once: another idea |
+
+Nothing brings the level to 100 lines without a second idea, so it stays short on purpose.
+
+## Level 2: the journal
+
+The starter is the solution of level 1. Its journal now lives in two pages of 32 records and stops after 64. The task is
+`journal.c`; the solution adds 20 typed lines by the rule of the persona rounds. It is short, and hard in another way: each of
+its lines has to be right for a cut before, in and after it.
+
+| Added check | Judged by |
+|---|---|
+| `slot-hiding` | the leak measure with the empty slot as a seventh place |
+| `journal-cuts` | 7 cabinets with a cut at a page turnover, 6 with a cut inside a record, and one after about 400 entries |
+| `wear` | entries answered for each erase over the analyser's phase, at least 15 |
+
+**Cuts without knowing the layout.** Where a firmware erases is its own business, so the plan cannot say at which entry the
+turnover comes. The front has the cut `turn3`: at the third store operation after the next erase (`turn0`: in the erase). The plan holds
+what is typed next for every entry the cut can fall on, and the front types the one that fits (`after57`). All alternatives take the
+same times, so a run has the same length for every firmware. What follows is chosen so that forgetting one shown try opens the lock.
+
+**An entry the power took.** It has no answer, and may count or not. `expect_with_doubt` in [checks.py](../trusted/tools/checks.py)
+keeps every state the lock may be in, and each answer it shows leaves those that agree.
+
+**Turnovers and the leak.** A turnover costs hundreds of instructions at an entry that has nothing to do with a digit. The front's log
+shows it, and that cycle is left out. Five cycles for each median instead of three keep some for every place.
+
+**Why 15 entries for an erase.** Ten years of 40 visits with one slip each are 292,000 entries; two pages of 10,000 erases give 20,000.
+
+## Level 3 (design only, not built)
 
 | Task | Judged by |
 |---|---|
-| journal with page turnover; a cut at every program and erase | `journal-cuts`: 25 windows, count kept, a torn record never believed |
-| at least 20 records per erase (ten years of 40 visits a day on 10,000 cycles) | `wear`: counted by the front |
-| an empty slot answers in the same time as a wrong PIN | `slot-hiding`: the leak measure over 30 cycles |
 | lid switch: 20 ms is tampering, 5 ms is bounce; permanent until the manager's PIN | `tamper` |
 | PIN change that is atomic under a cut | `pin-change`: 10 windows |
+| both survive a turnover: now something has to be copied before the erase | `journal-cuts` |
 
-The front already has erase, torn program, torn erase and the cut at the n-th store operation; the spike
-([run.py](../tests/spike/run.py)) exercises them. Missing: the lid, the change entry, loading a prepared store.
-The estimate is over the limit of 250 typed lines (journal 115, tamper 40, change 35, the rest 60 to 140), so tamper and PIN change
-should become level 3.
+Estimate: tamper 40, change 35, copies 40 typed lines.
