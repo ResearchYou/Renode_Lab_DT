@@ -78,8 +78,8 @@ are left out.
 | Section | Lacking |
 |---|---|
 | 3 harness | the idle firmware polls the host register, so simulated time is expensive (a run took 71 s with 1 s per power-up, 12 s with 0.1 s). The run stays under 5 minutes |
-| 4 image | on the shared base since 2026-12-25 (below); yk14 and yk14-l4 are built, yk15 on kit 1.5.0 is not |
-| 5 evidence | the tests run on a host with the native twin, not as a pytest matrix in the image; no determinism run (three times the reference) with the new script; no `docs/margins.json`, because it has to come from reference runs |
+| 4 image | on the shared base since 2026-12-25 (below); yk15 is the first on kit 1.5.0 |
+| 5 evidence | the tests run on a host with the native twin, not as a pytest matrix in the image |
 | 6 people | no persona round on this version |
 
 ## Renode 1.15.3 and 1.16.1

@@ -9,9 +9,9 @@ requests, one power cut, checks that no longer exist (`token_boot`, `power_cut`,
 | yk13 (Renode 1.15.3, `~/lab-runs/yk13rv`, `yk13mx`) | reference, starter; 34 mutants, raw_overwrite, two red-team trees, each at one of the seeds 1 and 2 | all as predicted; the other 39 rows of the pack were not run |
 | yk14, yk14-l4 (Renode 1.16.1, `~/lab-runs/yk14`) | probe; reference and starter of both levels | all as predicted |
 | yk14-l4 | 48 rows of the level 4 matrix | not run: the grader deleted the batch's result directory. Fixed after yk14 |
-
-The level 4 mutants, `makehook` and the two `busy_after_done` rows are still predictions
-([EXPECTED_L3](../tests/mutations/EXPECTED_L3), [EXPECTED_L4](../tests/mutations/EXPECTED_L4)). No image has the check `run-completes` yet: the first is yk15, and `tests/renode/matrix.sh` packs its runs.
+| yk15 (`~/lab-runs/yk15/a`, `b1`, `b2`) | 133 of 137 rows: both references and starters, 38 level 3 and 22 level 4 trees at seeds 1 and 2, determinism, `YK_POWER_ON=0.1` | all as predicted ([EXPECTED_L3](../tests/mutations/EXPECTED_L3), [EXPECTED_L4](../tests/mutations/EXPECTED_L4)); no mutant survives |
+| yk15 | the 4 `busy_after_done` rows | not judged: the pod went over 2 GiB. Renode's cache of translated code grew without a cap; fixed after yk15 |
+| yk15-l4 (`~/lab-runs/yk15/l4-starter`) | the level 4 starter, level set by the image | 13 of 16, as predicted |
 
 | Quantity | Reference | Starter |
 |---|---|---|
@@ -21,8 +21,10 @@ The level 4 mutants, `makehook` and the two `busy_after_done` rows are still pre
 | level 4, yk14-l4: the same | 9.1 s, 0.82 GB, 13 | 9.2 s, 0.81 GB, 13 |
 | slowest power-up (level 3), last answer (level 4) | 4.5 ms, 164.2 ms | 1.7 ms, 80.9 ms (probe) |
 | command time, peak memory, CPU seconds (yk13) | 46.6 s, 1.14 GB, 83 | in `starter-s1/metrics.json` |
-| smallest `YK_POWER_ON` that still passes | not measured | - |
-| same verdicts on three runs of one `YK_SEED` | not measured | not measured |
+| level 3, yk15: checks, command time, CPU seconds | 32 of 32, 66 s, 119 | 23 of 32, 68 s |
+| level 3, yk15 with `YK_POWER_ON=0.1`: the same | 32 of 32, 12 s, 20 | - |
+| level 4, yk15: the same | 16 of 16, 9 s, 12 | 13 of 16, 9 s |
+| same checks, details and metrics on three runs of `YK_SEED=1` (yk15, both levels) | yes | not measured |
 
 ## Reference runs on disk (old grader)
 

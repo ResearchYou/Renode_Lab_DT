@@ -71,6 +71,9 @@ other one has too. A sector that was never erased, or whose erase was interrupte
 | three other designs | 15 of 15 | not run |
 | 19 mutants | each fails the checks in [EXPECTED_L4](../tests/mutations/EXPECTED_L4) | not run |
 
+Renode gives the same verdicts for the graded script (yk15, seeds 1 and 2; one check more,
+`run-completes`).
+
 ## Limits of the level
 
 - A torn word is always half programmed, and a torn erase always looks the same. Real cells can
