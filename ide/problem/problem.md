@@ -220,14 +220,16 @@ column is done by the starter.
 | F3 | first two writes to unit 2 after 14.0 s | answer "busy" (exception 0x06) | given: write again 50 ms later or more, no offline alarm |
 | F4 | from 17.1..18.6 s to 21.5 s | storm: turbidity up to 6.5 NTU, then exactly 2.00 NTU until 24.4 s | the interlock |
 | F5 | first idle moment after 25.0 s | 7 bytes of line noise | given: next valid request within 500 ms |
-| F6 | 13.0..15.2 s and 27.0..30.0 s | the VFD reports `FAULT_CODE` 3 (overtemp) | pump off, bit 5 |
+| F6 | 2.0..3.4 s and 13.0..14.4 s | the VFD reports `FAULT_CODE` 3 (overtemp) | pump off, bit 5; after the first one the pump stays off |
 | F7 | 1.0..5.8 s | the analyzer reports 4.99 mg/L, for 0.7 s of it 3.80 | the dose falls to 0 mL/h; anti-windup |
 | F8 | 16.0..17.0 s | the level reads 0 (failed sensor) while the pump runs | the pump keeps running |
-| F9 | 17.0..20.0 s | the analyzer reports 0.20 mg/L | the dose rises, bit 4 |
+| F9 | 17.0..20.0 s | the analyzer reports 0.20 mg/L, from 19.0 s 0.47 | the dose rises, bit 4 |
 | F10 | 25.0..26.0 s the analyzer is silent; 25.5..26.5 s its `STATUS` is 0 | during the interlock | the valve stays closed, the 2 s start again when it answers |
-| F11 | 2.0..4.2 s and 27.4..29.6 s | the level reads 2201 mm, then 799 mm | bits 2 and 3; the pump is off in both |
+| F11 | 0.6..2.2 s, 4.5..5.5 s, 17.0..19.2 s, 27.5..30.0 s | the level reads 800, 2200, 799 and 2201 mm | 800: the pump starts; bit 3 for 799 and bit 2 for 2201 only |
 | F12 | 14.6..15.6 s | the turbidity is exactly 4.00 NTU | nothing |
 | F13 | 21.2..23.4 s | the VFD reports `FAULT_CODE` 2, not an overtemp | bit 5; the pump goes on |
+| F14 | 15.2..16.0 s and 16.0..17.0 s | the analyzer reports exactly 1.00, then exactly 0.50 mg/L | no bit 4 |
+| F15 | 27.6..28.4 s and 28.4..30.0 s | the analyzer reports 0.20, then 1.03 mg/L | bit 4 |
 
 ## How to run and what you get
 
@@ -252,18 +254,17 @@ Each line below is one check id that the report prints with PASS or FAIL and the
 Yours:
 
 - `level-band`: the true level stays in 800..2200 mm after 2 s; no overflow, no dry run.
-- `level-hysteresis`: the pump starts only at a true level below 1200 mm and stops only above
-  1800 mm (30 mm tolerance: what the level moves during one poll and one write) unless an overtemp
-  fault stops it; it is not more than 1.0 s late; it starts at 70 %. Judged after 2 s, and not while
-  the level reading is scripted.
+- `level-hysteresis`: the pump starts only after a level reading below 1200 mm and stops only after one
+  above 1800 mm (30 mm tolerance: what the level moves during one poll and one write) unless an
+  overtemp fault stops it; it is not more than 1.0 s late; it starts at 70 %. Judged after 2 s.
 - `level-invalid-hold`: the pump stays on at 70 % while the level reading is not valid (F8).
 - `pump-overtemp`: from 1.0 s after the fault code appears the pump is off (F6).
 - `pump-cycling`: at most 6 pump starts, and the motor never overheats.
 - `chlorine-band`: the true chlorine (`clt`) is in 0.50..1.00 mg/L for at least 85 % of the time
-  after 8 s, never above 1.50, never below 0.20 for more than 2 s; from 20.5 to 24.5 s every sample
-  is within 0.03 mg/L of 0.80 and so is, within 0.04, their mean.
-- `dose-response`: within 10 s after 17 s the pump's dose (`ds`) reaches 17 mL/h more than just
-  before (F9). `Kp` and `Ki` as given make it 23 or more.
+  after 8 s, never above 1.50, never below 0.20 for more than 2 s; from 21.0 to 24.5 s every sample
+  is within 0.02 mg/L of 0.80.
+- `dose-response`: within 10 s after 16 s the pump's dose (`ds`) reaches 16 mL/h more than just
+  before (F14, F9). `Kp` and `Ki` as given make it 23 or more.
 - `dose-clamp`: every dose written is in 0..400 mL/h, and it reaches 0 during F7.
 - `dose-antiwindup`: within 0.7 s after F7 the dose is back at 22 mL/h or more. A held integrator
   gives at least 30; one that ran on gives at most 14.

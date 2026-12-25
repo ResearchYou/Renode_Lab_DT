@@ -266,7 +266,13 @@ uint16_t plant_level_input(const struct plant_state *s)
     if (t >= PLANT_LEVEL_INVALID_FROM_S && t < PLANT_LEVEL_INVALID_TO_S) {
         return 0u;
     }
-    if (t >= PLANT_LEVEL_HIGH_FROM_S && t < PLANT_LEVEL_HIGH_TO_S) {
+    if (t >= PLANT_LEVEL_AT_LOW_FROM_S && t < PLANT_LEVEL_AT_LOW_TO_S) {
+        return PLANT_LEVEL_AT_LOW_MM;
+    }
+    if (t >= PLANT_LEVEL_AT_HIGH_FROM_S && t < PLANT_LEVEL_AT_HIGH_TO_S) {
+        return PLANT_LEVEL_AT_HIGH_MM;
+    }
+    if (t >= PLANT_LEVEL_HIGH_FROM_S) {
         return PLANT_LEVEL_HIGH_MM;
     }
     if (t >= PLANT_LEVEL_LOW_FROM_S && t < PLANT_LEVEL_LOW_TO_S) {
@@ -289,8 +295,21 @@ uint16_t plant_cl_x100(const struct plant_state *s)
     if (t >= PLANT_CL_REPORT_HIGH_S && t < PLANT_CL_REPORT_HIGH_END_S) {
         return PLANT_CL_REPORT_HIGH_X100;
     }
-    if (t >= PLANT_CL_REPORT_LOW && t < PLANT_CL_REPORT_LOW_END) {
+    if (t >= PLANT_CL_REPORT_AT_HIGH_S && t < PLANT_CL_REPORT_AT_LOW_S) {
+        return PLANT_CL_REPORT_AT_HIGH_X100;
+    }
+    if (t >= PLANT_CL_REPORT_AT_LOW_S && t < PLANT_CL_REPORT_LOW) {
+        return PLANT_CL_REPORT_AT_LOW_X100;
+    }
+    if ((t >= PLANT_CL_REPORT_LOW && t < PLANT_CL_REPORT_UNDER_S) ||
+        (t >= PLANT_CL_REPORT_LATE_S && t < PLANT_CL_REPORT_OVER_S)) {
         return PLANT_CL_REPORT_LOW_X100;
+    }
+    if (t >= PLANT_CL_REPORT_UNDER_S && t < PLANT_CL_REPORT_LOW_END) {
+        return PLANT_CL_REPORT_UNDER_X100;
+    }
+    if (t >= PLANT_CL_REPORT_OVER_S) {
+        return PLANT_CL_REPORT_OVER_X100;
     }
     return to_reg(s->cl_view * 100.0);
 }

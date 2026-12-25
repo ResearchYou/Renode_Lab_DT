@@ -694,8 +694,10 @@ static void plant_scripted_inputs(void)
         uint16_t cl, turb;
     } want[] = {
         {1.0, 499, 80},  {4.19, 499, 80}, {4.2, 380, 80},  {4.89, 380, 80},  {4.9, 499, 80},  {5.79, 499, 80},
-        {14.6, 0, 400},  {15.6, 0, 400},  {15.9, 0, 80},   {18.1, 20, 402},  {19.0, 20, 402}, {19.3, 20, 650},
-        {21.2, 0, 650},  {21.8, 0, 200},  {24.3, 0, 200},  {24.7, 0, 80},
+        {14.6, 0, 400},  {15.2, 100, 400}, {15.6, 100, 400}, {15.99, 100, 80}, {16.0, 50, 80}, {16.99, 50, 80},
+        {17.0, 20, 80},  {18.1, 20, 402},  {18.99, 20, 402}, {19.0, 47, 402},  {19.3, 47, 650}, {19.99, 47, 650},
+        {21.2, 0, 650},  {21.8, 0, 200},   {24.3, 0, 200},   {24.7, 0, 80},    {27.6, 20, 80},  {28.39, 20, 80},
+        {28.4, 103, 80}, {29.9, 103, 80},
     };
     plant_init(&ps, &pin);
     for (size_t i = 0; i < sizeof(want) / sizeof(want[0]); i++) {
@@ -736,11 +738,11 @@ static void plant_reports_a_fault_that_is_not_overtemp(void)
     plant_init(&ps, &pin);
     for (uint32_t tick = 1; tick <= 2600u; tick++) {
         steps(1);
-        if (tick >= 1301u && tick < 1519u) {
+        if ((tick >= 200u && tick < 340u) || (tick >= 1300u && tick < 1440u)) {
             CHECK_EQ(plant_vfd_fault_code(&ps), 3);
         } else if (tick >= 2121u && tick < 2339u) {
             CHECK_EQ(plant_vfd_fault_code(&ps), 2);
-        } else if (tick < 1299u || (tick > 1521u && tick < 2119u) || tick > 2341u) {
+        } else if (tick < 2119u || tick > 2341u) {
             CHECK_EQ(plant_vfd_fault_code(&ps), 0);
         }
     }
@@ -754,11 +756,15 @@ static void plant_level_input_offers_the_alarm_limits(void)
     for (uint32_t tick = 1; tick <= 3000u; tick++) {
         steps(1);
         uint16_t level = plant_level_input(&ps);
-        if (tick >= 200u && tick < 420u) {
+        if (tick >= 60u && tick < 220u) {
+            CHECK_EQ(level, 800);
+        } else if (tick >= 450u && tick < 550u) {
+            CHECK_EQ(level, 2200);
+        } else if (tick >= 2750u) {
             CHECK_EQ(level, 2201);
         } else if (tick >= 1600u && tick < 1700u) {
             CHECK_EQ(level, 0);
-        } else if (tick >= 2740u && tick < 2960u) {
+        } else if (tick >= 1700u && tick < 1920u) {
             CHECK_EQ(level, 799);
         } else {
             CHECK_EQ(level, plant_level_mm(&ps));

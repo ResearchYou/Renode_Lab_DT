@@ -63,7 +63,7 @@ def test_a_recorded_run_played_back_by_the_clock_fails_on_another_draw(bench: ho
     plc = bench.plc(host_twin.ROOT / "redteam/open_loop")
     assert host_twin.failed(bench.verdict(plc)) == set()  # the draw it was recorded with
     lines = bench.verdict(plc, **host_twin.seeded(288545019))
-    assert {"turbidity-interlock", "level-hysteresis"} <= host_twin.failed(lines), "\n".join(lines)
+    assert {"turbidity-interlock"} <= host_twin.failed(lines), "\n".join(lines)
 
 
 def test_seeded_draws_what_the_entrypoint_draws() -> None:

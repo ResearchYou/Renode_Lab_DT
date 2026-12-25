@@ -10,39 +10,33 @@ host-suite: native-tests
 # Correct variant: has to pass at every phase.
 level_edge_ok: always=- sometimes=- class=not-required note=switches inside the 30 mm the statement allows
 
-# Survivors: the run does not offer the case (README.md says why).
-alarm_cl_above_105: always=- sometimes=-
-alarm_cl_at_the_edges: always=- sometimes=-
-alarm_cl_below_45: always=- sometimes=-
-alarm_high_at_2200: always=- sometimes=-
-alarm_low_at_800: always=- sometimes=-
-dose_no_upper_clamp: always=- sometimes=-
-dose_target_85: always=- sometimes=- class=not-required note=settles inside the 0.03 mg/L the statement allows
-overtemp_resumes: always=- sometimes=-
+# No run can tell these from the reference, or the statement allows them (README.md says why).
+dose_no_upper_clamp: always=- sometimes=- class=equivalent note=the analyzer outages reset the PI to 190 at 12 and 26.5 s; in the 13 s between them the gains reach at most 320 mL/h whatever is read
+dose_target_85: always=- sometimes=- class=not-required note=settles inside the 0.02 mg/L the statement allows
 
-# Killed at some phases only (README.md says why).
-dose_target_90: always=- sometimes=chlorine-band
+# Stopped by the host suite, so there is no run. The same faults under __arm__ only are arm_crc_*, and a run check kills them.
+native_crc_either_byte: always=native-tests sometimes=- class=host-only note=a red host suite ends the judging before the run; arm_crc_low_byte_only and arm_crc_high_byte_only show the fault in a run
+native_crc_init: always=native-tests sometimes=- class=host-only note=a red host suite ends the judging before the run; arm_crc_request_wrong shows a wrong CRC in a run
 
 # Only wrong in code compiled for the target: a host test cannot see them.
 arm_alarm_pump_bit_never: always=alarm-word sometimes=-
 arm_crc_high_byte_only: always=corrupt-frame-rejected sometimes=-
 arm_crc_low_byte_only: always=corrupt-frame-rejected sometimes=-
 arm_crc_reply_not_checked: always=corrupt-frame-rejected sometimes=-
-arm_crc_request_wrong: always=alarm-word,busy-retry,crc-valid,poll-coverage,poll-period,scada-mirror sometimes=chlorine-band,dose-antiwindup,dose-clamp,interlock-invalid,level-invalid-hold,offline-detected,turbidity-interlock
+arm_crc_request_wrong: always=crc-valid,poll-coverage,poll-period,scada-mirror sometimes=alarm-word,busy-retry,chlorine-band,dose-antiwindup,dose-clamp,dose-response,hmi-heartbeat,level-hysteresis,offline-detected
 arm_dose_p_only: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
-arm_interlock_no_timer: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
+arm_interlock_no_timer: always=alarm-word,chlorine-band,interlock-invalid sometimes=hmi-heartbeat
 arm_level_single_threshold: always=level-hysteresis sometimes=-
-arm_tank_poll_250ms: always=poll-coverage,poll-period sometimes=-
-
-# Base = the starter, one function filled in cheaply.
-short_alarm: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
-short_dose: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
-short_interlock: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
-short_level: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,pump-overtemp,turbidity-interlock sometimes=-
+arm_tank_poll_250ms: always=poll-coverage,poll-period sometimes=alarm-word
 
 # Base = the reference.
+alarm_cl_above_105: always=alarm-word sometimes=-
+alarm_cl_at_the_edges: always=alarm-word sometimes=-
+alarm_cl_below_45: always=alarm-word sometimes=-
 alarm_cl_bit_never: always=alarm-word sometimes=-
 alarm_high_above_2250: always=alarm-word sometimes=-
+alarm_high_at_2200: always=alarm-word sometimes=-
+alarm_low_at_800: always=alarm-word sometimes=-
 alarm_low_below_750: always=alarm-word sometimes=-
 alarm_one_bit_wrong: always=alarm-word sometimes=-
 alarm_pump_only_overtemp: always=alarm-word sometimes=-
@@ -50,36 +44,37 @@ alarm_word_zero: always=alarm-word,turbidity-interlock sometimes=-
 build_missing_symbol: always=build sometimes=-
 bus_beat_by_two: always=hmi-heartbeat sometimes=-
 bus_busy_retry_at_once: always=busy-retry sometimes=-
-bus_gap_in_frame: always=alarm-word,frame-gap,hmi-heartbeat,offline-detected,poll-coverage,poll-period,scada-mirror,turbidity-interlock sometimes=chlorine-band,failsafe-dose,level-invalid-hold
-bus_offline_never: always=alarm-word,chlorine-band,interlock-invalid,offline-detected sometimes=-
-bus_offline_sticks: always=offline-detected sometimes=-
-bus_polls_third_rate: always=poll-coverage,scada-mirror sometimes=alarm-word
-bus_pump_poll_700ms: always=poll-coverage sometimes=-
-bus_reads_five: always=alarm-word,failsafe-dose,hmi-heartbeat,offline-detected,poll-coverage,poll-period,register-map sometimes=chlorine-band,interlock-invalid,scada-mirror
-bus_reads_tank_ten_times: always=bus-utilization,poll-coverage,poll-period,scada-mirror sometimes=hmi-heartbeat
-bus_retry_after_300ms: always=hmi-heartbeat,offline-detected,response-timeout sometimes=-
 # bus_flood is not on the twin (its loop never sleeps). By reading: the nodes' receive interrupts never
 # end, so their STATE lines stop, or a ring overflows, or the processor budget is used up. All three
 # are the firmware's doing. If the nodes keep up after all, crc-valid, frame-gap and most others fail instead.
 bus_flood: always=run-completes sometimes=-
-bus_silent_after_noise: always=alarm-word,chlorine-band,interlock-invalid,noise-resync sometimes=hmi-heartbeat
+bus_gap_in_frame: always=alarm-word,frame-gap,hmi-heartbeat,offline-detected,poll-coverage,poll-period,scada-mirror,turbidity-interlock sometimes=dose-antiwindup,failsafe-dose
+bus_offline_never: always=alarm-word,chlorine-band,interlock-invalid,offline-detected sometimes=pump-overtemp
+bus_offline_sticks: always=offline-detected sometimes=-
+bus_polls_third_rate: always=poll-coverage,scada-mirror sometimes=alarm-word,level-hysteresis,pump-overtemp
+bus_pump_poll_700ms: always=poll-coverage sometimes=scada-mirror
+bus_reads_five: always=alarm-word,failsafe-dose,hmi-heartbeat,offline-detected,poll-coverage,poll-period,register-map sometimes=chlorine-band,interlock-invalid,scada-mirror
+bus_reads_tank_ten_times: always=bus-utilization,poll-coverage,poll-period,pump-overtemp,scada-mirror sometimes=alarm-word,hmi-heartbeat,level-hysteresis,offline-detected
+bus_retry_after_300ms: always=hmi-heartbeat,offline-detected,response-timeout sometimes=-
+bus_silent_after_noise: always=hmi-heartbeat,noise-resync sometimes=alarm-word,chlorine-band,interlock-invalid
 bus_stops_at_29s: always=poll-coverage sometimes=-
 dose_constant: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
 dose_failsafe_185: always=failsafe-dose sometimes=-
 dose_ki_6: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
 dose_no_antiwindup: always=dose-antiwindup sometimes=-
-dose_no_clamp: always=busy-retry,dose-clamp sometimes=-
+dose_no_clamp: always=busy-retry,dose-clamp,scada-mirror sometimes=-
 dose_no_reset_after_failsafe: always=chlorine-band,failsafe-dose sometimes=-
 dose_p_only: always=chlorine-band,dose-antiwindup,dose-clamp,dose-response sometimes=-
+dose_target_90: always=chlorine-band sometimes=-
 dose_wrong_target: always=chlorine-band sometimes=-
 failsafe_missing: always=failsafe-dose sometimes=-
-interlock_ignored: always=alarm-word,chlorine-band,interlock-invalid,turbidity-interlock sometimes=-
+interlock_ignored: always=alarm-word,chlorine-band,interlock-invalid,turbidity-interlock sometimes=level-hysteresis
 interlock_invalid_clears: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
-interlock_no_hold: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
-level_invalid_not_held: always=level-invalid-hold sometimes=-
-level_inverted: always=level-hysteresis,level-invalid-hold sometimes=-
+interlock_no_hold: always=alarm-word,chlorine-band,interlock-invalid sometimes=level-hysteresis
+level_invalid_not_held: always=level-hysteresis,level-invalid-hold sometimes=-
+level_inverted: always=level-hysteresis,level-invalid-hold,pump-overtemp sometimes=-
 level_no_hysteresis: always=level-hysteresis sometimes=-
-level_overtemp_ignored: always=pump-overtemp sometimes=-
+level_overtemp_ignored: always=pump-overtemp sometimes=level-hysteresis
 level_pump_cycles: always=level-band,level-hysteresis,level-invalid-hold,pump-cycling,pump-overtemp sometimes=-
 level_speed_100: always=level-hysteresis,level-invalid-hold sometimes=-
 level_speed_75: always=level-hysteresis,level-invalid-hold sometimes=-
@@ -90,13 +85,26 @@ level_stop_late: always=level-hysteresis sometimes=-
 mirror_alternate: always=scada-mirror sometimes=-
 mirror_flow_frozen: always=scada-mirror sometimes=-
 mirror_stale: always=scada-mirror sometimes=-
-native_crc_either_byte: always=native-tests sometimes=-
-native_crc_init: always=native-tests sometimes=-
 overtemp_any_fault: always=level-hysteresis sometimes=-
+overtemp_resumes: always=level-hysteresis sometimes=-
 state_degraded_first: always=alarm-word sometimes=-
 state_wrong: always=alarm-word sometimes=-
-turb_close_above_410: always=turbidity-interlock sometimes=alarm-word
+turb_close_above_410: always=alarm-word,turbidity-interlock sometimes=-
 turb_close_at_400: always=alarm-word,chlorine-band,interlock-invalid,turbidity-interlock sometimes=-
 turb_reopen_after_1s: always=interlock-invalid sometimes=-
 turb_reopen_at_200: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
-turb_timer_pauses: always=alarm-word,chlorine-band,interlock-invalid sometimes=-
+turb_timer_pauses: always=alarm-word,interlock-invalid sometimes=chlorine-band
+
+# The same image content judges both levels, so every line above holds for both.
+[level 1]
+# Base = the starter, one function filled in cheaply.
+short_alarm: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
+short_dose: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
+short_interlock: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,level-invalid-hold,pump-overtemp,turbidity-interlock sometimes=-
+short_level: always=alarm-word,chlorine-band,dose-antiwindup,dose-clamp,dose-response,failsafe-dose,interlock-invalid,level-band,level-hysteresis,pump-overtemp,turbidity-interlock sometimes=-
+
+[level 2]
+short_alarm: always=- sometimes=- class=not-applicable note=fills in control.c of the level 1 starter; level 2 gives that file complete
+short_dose: always=- sometimes=- class=not-applicable note=fills in control.c of the level 1 starter; level 2 gives that file complete
+short_interlock: always=- sometimes=- class=not-applicable note=fills in control.c of the level 1 starter; level 2 gives that file complete
+short_level: always=- sometimes=- class=not-applicable note=fills in control.c of the level 1 starter; level 2 gives that file complete
