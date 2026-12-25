@@ -103,6 +103,23 @@ def planned_rows(run_dir: Path) -> dict[str, str | None]:
     return rows
 
 
+def reference_rows(run_dir: Path) -> set[str]:
+    """Names of the batch rows that run exactly the tree of a ``reference`` row, in another environment."""
+    home = next((home for home in (run_dir, run_dir.parent) if (home / "ROWS.tsv").is_file()), None)
+    lines = (home / "ROWS.tsv").read_text(encoding="utf-8").splitlines() if home else []
+    cells = [line.split("\t") for line in lines if line.strip() and not line.startswith("#")]
+    trees = {c[0]: c[1].strip() for c in cells if len(c) > 1}
+    ours = {tree for label, tree in trees.items() if role_of_row(label) == "reference"}
+    return {label.partition("@")[0] for label, tree in trees.items() if tree in ours} - {matrix.REFERENCE}
+
+
+class Saved(NamedTuple):
+    """What a build's batches leave besides the outcomes."""
+
+    logs: dict[tuple[str, str], Path]  # {(row name, setting): directory with the row's log.txt}
+    reference_rows: set[str]           # names of rows that run the reference's own tree
+
+
 def at_level(row_level: str | None, level: str | None) -> bool:
     """Whether a row counts for an image of ``level``; without either there is nothing to tell apart."""
     return level is None or row_level in (None, level)
@@ -314,11 +331,11 @@ def role_facts(runs: list[Run], role: str) -> dict[str, Any]:
 
 def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str,
                    wanted: Callable[[str | None], bool] = lambda row_level: True,
-                   saved: dict[tuple[str, str], Path] | None = None) -> dict[str, dict[str, matrix.Outcome]]:
+                   saved: Saved | None = None) -> dict[str, dict[str, matrix.Outcome]]:
     """{mutant: {setting: outcome}} over all batches of a build; a later judged row replaces an earlier one.
 
     Every row of a batch is in it, also those a stopped pod never returned. ``wanted`` chooses rows by
-    the level they set. ``saved`` receives {(mutant, setting): directory with the row's log.txt}.
+    the level they set. ``saved`` receives where the logs are and which rows run the reference.
     """
     found: dict[str, dict[str, matrix.Outcome]] = {}
 
@@ -329,12 +346,14 @@ def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str,
             if setting not in settings or not outcome.unjudged:
                 settings[setting] = outcome
                 if saved is not None and home:
-                    saved[match["mutant"], setting] = home
+                    saved.logs[match["mutant"], setting] = home
 
     for run_dir, doc in sorted(metrics, key=lambda m: float(m[1].get("job_created") or 0)):
         if ".lab-batch/" not in str(doc.get("cmd")) or digest_of(doc.get("image_id")) not in ("", digest):
             continue
         planned = planned_rows(run_dir)
+        if saved is not None:
+            saved.reference_rows.update(reference_rows(run_dir))
         for label, row_level in planned.items():
             if wanted(row_level):
                 note(label, matrix.Outcome(unjudged="not run"))
@@ -382,18 +401,20 @@ def harness_facts(row: dict[str, Any], outcomes: dict[str, dict[str, matrix.Outc
 
 def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
                  outcomes: dict[str, dict[str, matrix.Outcome]],
-                 saved: dict[tuple[str, str], Path] | None = None) -> dict[str, Any]:
+                 saved: Saved | None = None) -> dict[str, Any]:
     """EXPECTED rows against the judged rows of a build, by the rules of ``labkit.matrix``.
 
     ``survivors``: EXPECTED names failing checks and the run passed. ``differs``: it failed, but
     not as EXPECTED says. A row without a verdict is not a difference; it is ``not_run``.
-    Rows that must not build are no mutants: they are in ``harness`` and in no other count.
+    Rows that must not build are no mutants: they are in ``harness`` and in no other count. Neither are
+    rows without a line in EXPECTED that run the reference's own tree and pass: ``reference_rows``.
     """
     host = frozenset(host_suite)
+    saved = saved or Saved({}, set())
     harness = [row for row in rows if row["verdict"] == "harness"]
     rows = [row for row in rows if row["verdict"] != "harness"]
     facts: dict[str, Any] = {"expected": 0, "judged": 0, "not_run": [], "partial": [], "survivors": [], "differs": [],
-                             "harness": [harness_facts(row, outcomes, host, saved or {}) for row in harness]}
+                             "harness": [harness_facts(row, outcomes, host, saved.logs) for row in harness]}
     names = {row["name"] for row in rows}
     settings = {s for name in names for s in outcomes.get(name, {})}
     for row in rows:
@@ -424,13 +445,16 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
     starter = {o.print_ for o in outcomes.get(matrix.STARTER, {}).values() if not o.unjudged}
     facts["like_starter"] = sorted(name for name in names if any(
         not o.unjudged and o.print_ in starter for o in outcomes.get(name, {}).values()))
-    facts["without_row"] = sorted(set(outcomes) - names - {row["name"] for row in harness} - {matrix.REFERENCE, matrix.STARTER})
+    strangers = set(outcomes) - names - {row["name"] for row in harness} - {matrix.REFERENCE, matrix.STARTER}
+    facts["reference_rows"] = sorted(name for name in strangers & saved.reference_rows if all(
+        not o.unjudged and not o.blocking for o in outcomes[name].values()))
+    facts["without_row"] = sorted(strangers - set(facts["reference_rows"]))
     return facts
 
 
 def image_facts(runs_root: Path, image: str, metrics: list[tuple[Path, dict[str, Any]]],
                 builds: list[Build], level: str | None = None,
-                saved: dict[tuple[str, str], Path] | None = None) -> tuple[dict[str, Any], Build | None, dict[str, dict[str, matrix.Outcome]]]:
+                saved: Saved | None = None) -> tuple[dict[str, Any], Build | None, dict[str, dict[str, matrix.Outcome]]]:
     """(facts for registry.json, the build, matrix outcomes) of the newest build of a tag."""
     mine = of_image(metrics, image)
     runs = find_runs(runs_root, image, mine)
