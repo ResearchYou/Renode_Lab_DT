@@ -47,3 +47,14 @@ def test_latch_up_comes_once_after_three_seconds_of_payload_in_total(tmp_path):
     for name, latched in (("bus", [r["t"] for r in rows if r["pay_w"] == 56]),
                           ("twin", [r.t_ms for r in twin if r.payload_w == 5.6])):
         assert latched == [76003, 76103, 76203], name
+
+
+@pytest.mark.parametrize("off_ms, back", [(490, False), (500, True), (530, True), (1500, True)])
+def test_adcs_comes_back_after_half_a_second_without_power(off_ms, back, tmp_path):
+    """SPEC section 4: silent until its switch has been off for 0.5 s; R15 allows 0.5 to 1.5 s."""
+    plan = draw(1, 2)
+    silence = next(e.t_ms for e in plan.events if e.name == "adcs_silence")
+    for cut in range(silence + 600, silence + 700, 10):         # any place between two reports
+        log = run_node("bus", plan, [switch(20, 1), switch(cut, 0), switch(cut + off_ms, 1)], tmp_path)
+        rates = [int(x.split()[0]) for x in log if " RATE " in x]
+        assert (max(rates) > cut + off_ms) == back, cut
