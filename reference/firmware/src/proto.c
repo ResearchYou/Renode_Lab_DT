@@ -68,8 +68,6 @@ void soc_init(struct soc_state *s)
 void soc_update(struct soc_state *s, int16_t current_da, const uint16_t mv[PROTO_CELLS],
                 uint32_t dt_ms)
 {
-    const double cap_as = PROTO_CAP_A * 3600.0;
-
     if (!s->init) {
         for (int i = 0; i < PROTO_CELLS; i++) {
             s->soc[i] = SOC_INIT_CELL;
@@ -78,10 +76,10 @@ void soc_update(struct soc_state *s, int16_t current_da, const uint16_t mv[PROTO
         s->rest_ms = 0;
     }
     /* One virtual second is one pack minute: dt_s * 60 pack seconds of current. */
-    double dsoc = ((double)current_da / 10.0) * ((double)dt_ms / 1000.0) * 60.0 / cap_as;
+    double ah = ((double)current_da / 10.0) * ((double)dt_ms / 1000.0) / 60.0;
 
     for (int i = 0; i < PROTO_CELLS; i++) {
-        s->soc[i] -= dsoc;
+        s->soc[i] -= ah / (i == PROTO_AGED_CELL ? PROTO_CAP_AGED_A : PROTO_CAP_A);
     }
     if (current_da <= SOC_REST_CUR_DA && current_da >= -SOC_REST_CUR_DA) {
         s->rest_ms += dt_ms;

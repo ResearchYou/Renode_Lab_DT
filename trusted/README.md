@@ -165,6 +165,8 @@ logs only (never the BMU console):
   also exits 3 when any check is not judged); the report's first screen says the platform
   could not judge the run.
 
+**Both knobs below need `BMS_MATRIX=1`;** without it the entrypoint calls the run void.
+
 **Phase knob (bms11).** `BMS_PHASE_US` (0..99999 us, default 0) is passed by the entrypoint /
 `run_bms.sh` to `gen_resc.py --phase-us`: with a nonzero phase the participant n0 CPU is
 halted at reset while the trusted nodes run for that long, then unhalted, so n0's clock
@@ -188,7 +190,7 @@ the logged TRUTH ...` and makes the run void):
 - `thermal`: no true module above 60 degC; a discharge derating (LIMITS dis < 60 A) within
   200 ms of the true hottest module crossing 50 degC.
 - `soc-accuracy`: n5's STATUS SoC (the STATUS frame n5 received) within +-5 % of the true
-  pack SoC in >= 90 % of samples, and within +-2.5 % from 1 s after the rest window (>= 17.0 s).
+  pack SoC in >= 90 % of samples, and within +-2 % from 1 s after the rest window (>= 17.0 s).
 - `balancing`: from the chain's SET_BALANCE frames (or the CMUs' `BALANCE state=1` lines):
   only cells true above module min + 15 mV, at most 2 per module, none during discharge
   (true current > 0.5 A), cell 13 (module 4 cell 0) bled in the rest window 13.0-16.0 s.
@@ -227,7 +229,7 @@ chain-utilization: PASS busiest segment n1 UP busy 7.5% over 40.805s
 charge-taper: FAIL n5 12.01s cell 13 true 4.200 V > 4.20 V (100 samples)
 undervoltage: FAIL n5 38.89s cell 6 true 2.795 V < 2.80 V (12 samples)
 thermal: FAIL n5 37.16s module 3 true 60.02 degC > 60 degC (286 samples)
-soc-accuracy: FAIL n5 17.099s STATUS SoC 71.2% true 81.3% (> +-2.5% 1 s after the rest window)
+soc-accuracy: FAIL n5 17.099s STATUS SoC 71.2% true 81.3% (> +-2% 1 s after the rest window)
 balancing: PASS 1 balance decisions checked; cell 13 bled from 13.500s for 1 decision(s) in the rest window
 ```
 

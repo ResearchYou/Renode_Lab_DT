@@ -74,8 +74,8 @@ F4_RECOVERY_LIMITS_US = 1_000_000
 F6_DECIDE_US = (400_000, 450_000)
 F6_DECIDE_TOL_US = 20_000
 F6_RETRY_US = 200_000
-F5_REREAD_US = 100_000
-F5_REREAD_SLACK_US = 5_000  # a re-read READ_ALL reaching n4 within 100 ms (+ hop jitter)
+F5_REREAD_US = 130_000  # the next slot at the latest, and measure-rate lets a slot be 130 ms long
+F5_REREAD_SLACK_US = 5_000  # hop jitter
 F6_FLAG_WITHIN_US = 1_000_000
 OPEN_CURRENT_DA = 500
 OPEN_REJECT_DA = 506  # the shunt reads 0.5 A low and truncates: "50.0 A" is up to 50.6 A true
@@ -766,7 +766,7 @@ def stale_seq_event(logs: dict[int, list[Event]]) -> tuple[int, int] | None:
 
 
 def check_bad_record(logs: dict[int, list[Event]]) -> tuple[bool, str]:
-    """F5: the bad n4 record is re-read within 100 ms; no limit change caused by it.
+    """F5: the bad n4 record is re-read by the next slot, within 135 ms; no limit change caused by it.
     F8: the READ_ALL whose answer n2 dropped is repeated before the next SNAPSHOT.
     F9: a READ_ALL answer with a repeated module seq must zero the limits (within 500 ms) and
     recover them within 1 s of the next fresh round."""
@@ -780,7 +780,7 @@ def check_bad_record(logs: dict[int, list[Event]]) -> tuple[bool, str]:
     t_bad = bad.t_us or 0
     if t_bad <= f5_after:
         return False, f"n4 {sec(t_bad)} F5 record before {sec(f5_after)}"
-    # the re-read: a READ_ALL reaches n4 within 100 ms of the bad record, and its answer leaves
+    # the re-read: a READ_ALL reaches n4 within 135 ms of the bad record, and its answer leaves
     # n1 whole with four records (4, 3, 2, 1); no LIMITS with a new pair is sent between the
     # bad record and the re-read
     n4_read = [e.t_us or 0 for e, (cmd, addr, _p) in frames(logs[4], "RX", "UP", READ_ALL)
@@ -789,7 +789,7 @@ def check_bad_record(logs: dict[int, list[Event]]) -> tuple[bool, str]:
         changes = [c for c in limit_changes(logs[PDU]) if t_bad < c[0] <= t_bad + F5_REREAD_US]
         if changes:
             return False, f"n5 {sec(changes[0][0])} limits changed to {changes[0][1]}/{changes[0][2]} after the bad record at {sec(t_bad)}"
-        return False, f"n4 {sec(t_bad)} bad record, no READ_ALL re-read reached n4 within 100 ms"
+        return False, f"n4 {sec(t_bad)} bad record, no READ_ALL re-read reached n4 within 135 ms"
     t_read = min(n4_read)
     n1_answers = [e.t_us or 0 for e, (cmd, _a, payload) in frames(logs[1], "TX", "UP", 0x80 | READ_ALL)
                   if t_read <= (e.t_us or 0) <= t_read + 100_000
@@ -1055,7 +1055,7 @@ TEMP_CUT_C = 60.0
 TEMP_DERATE_C = 50.0
 DERATE_WITHIN_US = 200_000
 SOC_TOL_PCT = 5.0
-SOC_TOL_REST_PCT = 2.5  # counting cell 6 with 20 Ah alone drifts 2 points by the end of the climb
+SOC_TOL_REST_PCT = 2.0  # what is left after the OCV correction: the shunt offset, and capacities off by 3 %
 SOC_MIN_FRACTION = 0.90
 STATUS_FROM_US = 2_000_000
 STATUS_MAX_GAP_US = 500_000
@@ -1173,7 +1173,7 @@ def check_thermal(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
 
 def check_soc_accuracy(logs: dict[int, list[Event]]) -> tuple[bool | None, str]:
     """n5's STATUS SoC within +-5 % of the true pack SoC in >= 90 % of samples, and within
-    +-2.5 % from 1 s after the rest window (>= 17.0 s); a STATUS at least every 500 ms from 2 s
+    +-2 % from 1 s after the rest window (>= 17.0 s); a STATUS at least every 500 ms from 2 s
     to the end of the run, so that silence is not accuracy."""
     problem, state = physics_ready(logs)
     if problem:

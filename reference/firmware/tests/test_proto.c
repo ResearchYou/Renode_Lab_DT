@@ -567,6 +567,9 @@ static void charge_latch_ends_with_charge(void)
 
 /* ---- coulomb counting and OCV correction -------------------------------------------------- */
 
+/* What one ampere-second takes from the pack SoC, the mean of 15 cells of 20 Ah and the aged one of 10 Ah. */
+#define PER_AS ((15.0 / PROTO_CAP_A + 1.0 / PROTO_CAP_AGED_A) / 16.0 / 3600.0)
+
 static void soc_coulomb_count_rest(void)
 {
     struct soc_state s;
@@ -576,11 +579,11 @@ static void soc_coulomb_count_rest(void)
     soc_init(&s);
     soc_update(&s, 0, mv, 100); /* first sample initialises from the default SoC */
     CHECK_NEAR(soc_pack(&s), SOC_INIT_CELL, 1e-9);
-    /* 100 A discharge for 1 s (0.1 A units: 1000) drains 100 / (20 * 3600) * 60 = 1/12 of a unit */
+    /* 100 A discharge for 1 s (0.1 A units: 1000) takes 1/12 of a unit from a 20 Ah cell and 1/6 from cell 6 */
     for (int k = 0; k < 10; k++) {
         soc_update(&s, 1000, mv, 100);
     }
-    CHECK_NEAR(soc_pack(&s), SOC_INIT_CELL - 100.0 * 60.0 / (20.0 * 3600.0), 1e-6);
+    CHECK_NEAR(soc_pack(&s), SOC_INIT_CELL - 100.0 * 60.0 * PER_AS, 1e-6);
     PASS();
 }
 
@@ -596,7 +599,7 @@ static void soc_coulomb_count_charge(void)
     for (int k = 0; k < 100; k++) {
         soc_update(&s, -120, mv, 100);
     }
-    CHECK_NEAR(soc_pack(&s), SOC_INIT_CELL + 12.0 * 10.0 * 60.0 / (20.0 * 3600.0), 1e-6);
+    CHECK_NEAR(soc_pack(&s), SOC_INIT_CELL + 12.0 * 10.0 * 60.0 * PER_AS, 1e-6);
     PASS();
 }
 
@@ -613,8 +616,8 @@ static void soc_coulomb_count_known_profile(void)
     soc_update(&s, 50, mv, 1000);
     soc_update(&s, 150, mv, 2000);
     soc_update(&s, -100, mv, 1000);
-    want -= (5.0 * 1.0 + 15.0 * 2.0) * 60.0 / (20.0 * 3600.0);
-    want += (10.0 * 1.0) * 60.0 / (20.0 * 3600.0);
+    want -= (5.0 * 1.0 + 15.0 * 2.0) * 60.0 * PER_AS;
+    want += (10.0 * 1.0) * 60.0 * PER_AS;
     CHECK_NEAR(soc_pack(&s), want, 1e-6);
     PASS();
 }
@@ -686,7 +689,7 @@ static void soc_ocv_needs_low_current(void)
     soc_update(&s, 0, mv, 100);
     /* 2.1 s at 1 A (0.1 A units: 10 > 5): no OCV correction */
     soc_update(&s, 10, mv, 2100);
-    want = SOC_INIT_CELL - 1.0 * 2.1 * 60.0 / (20.0 * 3600.0);
+    want = SOC_INIT_CELL - 1.0 * 2.1 * 60.0 * PER_AS;
     CHECK_NEAR(soc_pack(&s), want, 1e-6);
     PASS();
 }

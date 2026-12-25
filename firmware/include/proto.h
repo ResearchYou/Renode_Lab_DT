@@ -19,6 +19,8 @@
 
 /* Pack model constants. One virtual second is one pack minute. */
 #define PROTO_CAP_A 20.0 /* rated cell capacity, Ah; one virtual second = 60 pack s */
+#define PROTO_AGED_CELL 5       /* cell 6 (F1), counted from 0 */
+#define PROTO_CAP_AGED_A 10.0   /* its capacity, Ah */
 
 /* OCV table: permille of SoC and mV. Below 0 % the 0-5 % slope continues
  * (6 V per unit SoC); above 100 % the OCV stays at 4.200 V. */

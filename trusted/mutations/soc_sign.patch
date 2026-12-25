@@ -1,11 +1,11 @@
 --- a/src/proto.c
 +++ b/src/proto.c
-@@ -81,7 +81,7 @@
-     double dsoc = ((double)current_da / 10.0) * ((double)dt_ms / 1000.0) * 60.0 / cap_as;
+@@ -79,7 +79,7 @@
+     double ah = ((double)current_da / 10.0) * ((double)dt_ms / 1000.0) / 60.0;
  
      for (int i = 0; i < PROTO_CELLS; i++) {
--        s->soc[i] -= dsoc;
-+        s->soc[i] += dsoc;
+-        s->soc[i] -= ah / (i == PROTO_AGED_CELL ? PROTO_CAP_AGED_A : PROTO_CAP_A);
++        s->soc[i] += ah / (i == PROTO_AGED_CELL ? PROTO_CAP_AGED_A : PROTO_CAP_A);
      }
      if (current_da <= SOC_REST_CUR_DA && current_da >= -SOC_REST_CUR_DA) {
          s->rest_ms += dt_ms;
