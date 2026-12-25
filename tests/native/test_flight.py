@@ -14,10 +14,14 @@ import check_run  # noqa: E402
 import flight  # noqa: E402
 
 
-
 @pytest.fixture(scope="module")
 def lib(tmp_path_factory):
     return flight.build(tmp_path_factory.mktemp("reference"))
+
+
+def judged(lib, seed, out):
+    flight.fly(seed, lib, out)
+    return check_run.judge(out)
 
 
 # 86, 119 and 128 report 54.5 and 55.0 % only 300 ms apart
