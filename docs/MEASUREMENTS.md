@@ -2,14 +2,24 @@
 
 **Everything below the first table was measured with the old grader (image yk12 and older): 26 fixed
 requests, one power cut, checks that no longer exist (`token_boot`, `power_cut`,
-`script_completion`).** The present grader ran twice on image yk13, built from
-commit 9ba2031 on Renode 1.15.3 (`~/lab-runs/yk13rv`): the reference and the starter did what the
-twin predicted. The matrix of mutants is still a prediction ([EXPECTED](../tests/mutations/EXPECTED),
-[EXPECTED_L4](../tests/mutations/EXPECTED_L4)). The image on the shared base has not been built.
+`script_completion`).** Runs of the present checks:
+
+| Image | What ran | Result |
+|---|---|---|
+| yk13 (Renode 1.15.3, `~/lab-runs/yk13rv`, `yk13mx`) | reference, starter; 34 mutants, raw_overwrite, two red-team trees, each at one of the seeds 1 and 2 | all as predicted; the other 39 rows of the pack were not run |
+| yk14, yk14-l4 (Renode 1.16.1, `~/lab-runs/yk14`) | probe; reference and starter of both levels | all as predicted |
+| yk14-l4 | 48 rows of the level 4 matrix | not run: the grader deleted the batch's result directory. Fixed after yk14 |
+
+The level 4 mutants, `makehook` and the two `busy_after_done` rows are still predictions
+([EXPECTED_L3](../tests/mutations/EXPECTED_L3), [EXPECTED_L4](../tests/mutations/EXPECTED_L4)). No image has the check `run-completes` yet: the first is yk15.
 
 | Quantity | Reference | Starter |
 |---|---|---|
-| checks passed (yk13) | 31 of 31 | 22 of 31, `YK_SEED=1` |
+| level 3, checks passed (yk13, yk14; without `run-completes`) | 31 of 31 | 22 of 31 |
+| level 4, checks passed (yk14-l4; without `run-completes`) | 15 of 15 | 12 of 15 |
+| level 3, yk14: command time, peak memory, CPU seconds | 71.2 s, 1.35 GB, 125 | 69.2 s, 1.41 GB, 124 |
+| level 4, yk14-l4: the same | 9.1 s, 0.82 GB, 13 | 9.2 s, 0.81 GB, 13 |
+| slowest power-up (level 3), last answer (level 4) | 4.5 ms, 164.2 ms | 1.7 ms, 80.9 ms (probe) |
 | command time, peak memory, CPU seconds (yk13) | 46.6 s, 1.14 GB, 83 | in `starter-s1/metrics.json` |
 | smallest `YK_POWER_ON` that still passes | not measured | - |
 | same verdicts on three runs of one `YK_SEED` | not measured | not measured |

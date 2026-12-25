@@ -57,6 +57,7 @@ The protocol, the replay rules and the 28 requests are in
 
 | Checks | Threshold | Why |
 |---|---|---|
+| `run-completes` | the simulation reached its planned end within its processor budget | a log that ends early shows no mistakes |
 | 28 requests, one check each | status, counter, MAC, sequence number, magic, version, guard and CRC-8 all exact | each row probes one rule of the protocol or one part of the saved state |
 | `state_in_flash` | every remembered pair is in sector 1 at both cuts and at the end | the state has to be in flash and not somewhere the simulator happens to keep |
 | `flash_program` | erased before use; programmed words = used words; every record since power-on still there | a flash word can be programmed once per erase. Renode does not enforce it, so the check does |
@@ -77,8 +78,8 @@ are left out.
 | Section | Lacking |
 |---|---|
 | 3 harness | the idle firmware polls the host register, so 1 s of simulated time costs many seconds of wall time (yk13: 46.6 s for a run). The run stays under 5 minutes |
-| 4 image | on the shared base since 2026-12-25 (below); not built yet |
-| 5 evidence | the tests run on a host with the native twin, not as a pytest matrix in the image; no determinism run (three times the reference) with the new script; `scenario.yaml` `baseline` comes from the twin; no `docs/margins.json`, because it has to come from reference runs |
+| 4 image | on the shared base since 2026-12-25 (below); yk14 and yk14-l4 are built, yk15 on kit 1.5.0 is not |
+| 5 evidence | the tests run on a host with the native twin, not as a pytest matrix in the image; no determinism run (three times the reference) with the new script; no `docs/margins.json`, because it has to come from reference runs |
 | 6 people | no persona round on this version |
 
 ## Renode 1.15.3 and 1.16.1
@@ -99,7 +100,7 @@ may differ, and what would show it:
 The statements name one fact of the simulator, flash that reads 0 before its first erase; nothing
 else in them depends on the version. The recorded yk12 runs
 (`tests/native/RECORDED_yk12`) are from 1.15.3 and stay a record. `tests/renode/probe.sh` runs both
-levels in the plain base image and answers the table.
+levels in the plain base image and answers the table; on 1.16.1 (yk14) nothing in it differed.
 
 The contract's own line "A power cut is `machine Reset` ...: flash is kept, RAM is lost" is
 wrong at least on Renode 1.16.1: RAM is kept unless something overwrites it.

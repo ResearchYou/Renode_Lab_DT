@@ -113,9 +113,37 @@ the kit's sandbox builds as another user, the grader's own files are compared be
 and only then is the seed drawn. The harness is mode 0700, so the build cannot read it. The
 image holds no expected answers for a run, only the rules, which the statement prints too.
 
+## When a run counts
+
+Nothing is judged before the simulation has reached its planned end; a log that ends early shows no
+mistakes. `run-completes` is the kit's rule (`labkit.completion`), and it asks three things:
+
+| What | Where | If not |
+|---|---|---|
+| Renode ends by itself and prints the end marker, which has a random word per run | `output/console.log` | void |
+| the mock host (level 3) or the bench (level 4) logs `SCRIPT rows=` at the start | `renode.log`, `bench.log` | void |
+| the same node logs `END t=` when the planned 3 s or 4 s are over | the same | `run-completes` fails |
+
+The script of the run calls for the `END` line, not the token's last answer. A token that hangs
+after request 5 therefore completes the run and sees which requests got "no answer".
+
+**Processor budget: 375 s** (`CPU_BUDGET_S` in `harness/run_lab.py`); past it `run-completes` fails.
+
+| Processor seconds | Whole run | Budget / this |
+|---|---|---|
+| level 3 reference (yk14; yk13: 83) | 125 | 3.0 |
+| level 4 reference (yk14-l4) | 13 | 29 |
+| largest persona run on disk (yk09, 77 where the reference took 68), scaled to yk14 | about 142 | 2.6 |
+| level 4 token that only waits, all 4 s (estimate: 57 per simulated second, from level 3) | about 230 | 1.6 |
+
+The last line is why level 4 does not get three times its own reference: 40 s would turn "the token
+does not answer" into "the simulation was stopped". A firmware that erases in an endless loop
+(`busy_after_done`) uses the budget up, which takes four to seven minutes: give `lab batch` a
+`--row-timeout` of 900.
+
 ## Limits and margins
 
-"Reference" is what the runs on disk show: five runs with an erase count (yk10/ref,
+"Reference" is what the runs on disk show. For the erase count: five runs with an erase count (yk10/ref,
 yk11/yk11-ref, yk11rv/ref, yk12/yk12-ref, yk12rv/ref). All five have the same requests and
 the same timeline, so they are **one draw**, taken with the old script. No run of the new
 script is among them; its numbers come from the native twin and, where it says so, from the first
@@ -124,19 +152,23 @@ run on image yk13 (Renode 1.15.3).
 | Limit | Requirement it comes from (problem.md) | Reference | Margin | Flag |
 |---|---|---|---|---|
 | at most 2 erases per power-up (`flash_wear`) | "one at boot, and one if the sector is full" | 1 per power-up (yk13: 1, 1, 1; disk: 2 in 2 power-ups) | 50 % | none. The old limit was "the reference's 2 plus 2", a distance from the reference |
-| answers within 1 s of power-on (all requests of a power-up) | "The power stays on for 1 s (simulated time) before each cut" | not known: the logs carry no virtual time | not measured | **measure**: since kit 1.4.0 the report has the metric "slowest power-up"; a pass with `YK_POWER_ON=0.1` shows a margin of at least 90 % |
+| answers within 1 s of power-on (all requests of a power-up) | "The power stays on for 1 s (simulated time) before each cut" | 4.5 ms (yk14 probe, metric "slowest power-up") | 99.6 % | loose on purpose, see below |
 | ring of 8 pairs | "the last 8 accepted pairs" | 8 (exact rule) | no margin applies | nearest wrong values 7 and 9 are mutants |
 | stale below the lowest nonce | "lower than every nonce in it" | exact rule | no margin applies | the script offers lowest - 1 and lowest itself |
 | counter = previous + 1 | "the counter raised by one" | exact rule | no margin applies | - |
 | programmed words = words in use | "A word can be programmed once after an erase" | equal | no margin applies | - |
-| level 4: the whole session within 4 s | "The whole session has 4 s of simulated time" | not known | not measured | **measure**: metric "session: last answer" of the first run |
+| level 4: the whole session within 4 s | "The whole session has 4 s of simulated time" | 164.2 ms (yk14-l4, seed 1; 163.2 ms seed 7) | 96 % | loose on purpose, see below |
 | level 4: no early erase (`flash_wear`) | "Erase a sector only when it is full or when the other one is" | exact rule | no margin applies | nearest wrong value: one slot left blank, mutant `l4_one_slot_unused` |
 
-A second, estimated view of the 1 s: a power-up answers at most 14 requests and programs at
-most 9 records of 77 words. If a request costs about 60,000 instructions (an estimate from
-reading the code: CRC-8 over a 304-byte record bit by bit, ring compare, MAC), that is under
-1 million instructions, or about 10 ms at 100 MIPS (Renode's usual default; not checked for
-this platform file).
+**What the two time limits reject.** They are no quality checks. No rule of the statements says how
+fast an answer has to come, so nothing a rule forbids is caught by them, and they should not be
+read as a margin of correctness. They end a run whose token hangs. The nearest behaviour they
+reject is a busy delay per request: about 71 ms in level 3 (14 requests in a power-up) and about
+23 ms in level 4 (167 requests). A token with a 10 ms delay passes, and should: that is slow,
+not wrong. Shorter limits would still be fair and would make runs cheaper, because most of a
+level 3 run is a token waiting for the cut (32 s of wall time per simulated second on yk14): 0.1 s
+per power-up leaves 22 times the reference, 1 s for level 4 six times. Not changed yet; first
+run the reference with `YK_POWER_ON=0.1`.
 
 What hangs on one sample or one timeline:
 
@@ -160,6 +192,33 @@ are in `firmware/main.c`.
 | 2.1 | commit `fa70082` | the same with every boundary probed and the MAC checked | 32 |
 | 3 | this tree | `persist_state` and `restore_state`, driver and record helpers given | 43 |
 | 4 | `firmware-l4/`, `reference/firmware-l4/` | the state survives a power cut at any flash operation | 15 from its own starter, which is the level 3 solution |
+
+Level 1 is commit `6104e52`: one wrong comparison in the replay check. It has no reference tree, so
+its lines are not counted.
+
+**Is this the ladder a course should get?** Yes for 2.1, 3 and 4; not for all five steps. Level 1
+is a warm-up of one comparison: use it as the first exercise of 2.1 or not at all. Level 2 is
+replaced by 2.1, which asks for the same ring in 32 lines instead of 30 and probes the rules level 2 let pass
+(MAC, full 32-byte compare, the lowest nonce). The steps are then 32, 43 and 15 typed lines,
+each against its own starter, and each starter is a solution of the level before it in what it
+does: ring and precedence, then persistence, then the order of the flash steps. The small number of level 4
+is not a small task. Before 2.1 is offered it has to come back as a level of this tree with the drawn
+script, the sandbox and `run-completes`: the commit has a fixed script in the C# file and reads its
+verdict from the console, the hole found in yk12. It also needs the request that asks with
+7 pairs.
+
+The IDE image has to seed the firmware and the statement of its own level and nothing of a
+higher one, because each starter solves the level below. Today `docker/Dockerfile.ide` always copies
+`firmware/` and `ide/problem/`, which is level 3:
+
+| Level | Seed as `firmware` | Seed as `problem` | Must not be in any layer |
+|---|---|---|---|
+| 2.1 | `firmware/` of `fa70082` | `ide/problem/` of `fa70082` | the starters of 3 and 4 |
+| 3 | `firmware/` | `ide/problem/` | `firmware-l4/`, `ide/problem-l4/` |
+| 4 | `firmware-l4/` | `ide/problem-l4/` | `reference/` |
+
+The two stages of `docker/Dockerfile` with `ARG LAB_LEVEL` do this for the grading image; the IDE image needs the
+same. Until then level 4 has no IDE.
 
 Levels 2 and 2.1 exist only as commits; no build argument makes them from this tree. Rounds 8
 and 9 passed twelve of twelve without a hint, so level 3 is at its ceiling. Two power cuts,
