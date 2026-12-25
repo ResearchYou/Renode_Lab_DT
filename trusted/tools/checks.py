@@ -27,7 +27,7 @@ RATE_PPB = 50_000
 LOCKED_SHARE = 0.95
 LOSS_NOTICE = 5 * S // 2            # after the last Announce
 MASTER_CHANGE = 5 * S // 2          # after the first Announce of a better master, or of any
-RECOVER_BY = 6 * S
+RECOVER_BY = 5 * S
 REQUESTS = (2, 12)
 
 # id: (labkit group, weight at level 1, at level 2, title). 0: not at this level.
@@ -46,7 +46,7 @@ TABLE: dict[str, tuple[str, int, int, str]] = {
     "congestion": ("robustness", 0, 3, "Clock error below 1 us while messages wait in a switch"),
     "best-master": ("functional", 0, 3, "The node follows the best master and no other"),
     "holdover": ("robustness", 0, 4, "20 s without a master: HOLDOVER, and error below 8 us"),
-    "recovery": ("timing", 0, 2, "LOCKED and below 1 us again within 6 s of the master's return"),
+    "recovery": ("timing", 0, 2, "LOCKED and below 1 us again within 5 s of the master's return"),
 }
 RUN_CHECKS = tuple(list(TABLE)[4:])
 # What the untouched starter passes: its host suite is red, so the emulation does not start.
@@ -286,7 +286,7 @@ def _recovery(nodes: list[Node]) -> Finding:
                 slowest, who = node.t[i] - plan.back, node
     ok = slowest < RECOVER_BY
     text = f"{sec(slowest):.2f} s on {who.name}" if ok else f"{who.name} is still not LOCKED below 1 us after {sec(slowest):.2f} s"
-    return Finding("recovery", ok, f"slowest: {text}" if ok else text, "LOCKED and below 1.000 us within 6 s, and it stays so",
+    return Finding("recovery", ok, f"slowest: {text}" if ok else text, "LOCKED and below 1.000 us within 5 s, and it stays so",
                    text, [] if ok else [sec(plan.back + RECOVER_BY)],
                    [Margin("time to recover", "s", "max", RECOVER_BY / S, sec(slowest))])
 

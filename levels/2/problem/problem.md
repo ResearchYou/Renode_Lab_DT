@@ -106,7 +106,7 @@ your firmware prints is shown in the report and not graded.
 | `request-rate` | 2 to 12 Delay_Req in every whole second with a master after the first `LOCKED`, and never more than 12 |
 | `best-master` | every Delay_Req goes to the best master on air, and the clock error stays below 1 us while the contractor's clocks are on air and for 5 s after the primary returns. When a master appears or returns, you have 2.5 s to change |
 | `holdover` | `HOLDOVER` from 2.5 s after the last Announce until a master is back, and a clock error below 8 us in these 20 s |
-| `recovery` | from 6 s after a master is back until the primary returns, `LOCKED` and an error below 1 us |
+| `recovery` | from 5 s after a master is back until the primary returns, `LOCKED` and an error below 1 us |
 
 The 2.5 s are for the backup at 65 s and the primary at 75 s. The contractor's clocks are never the best, so no request may go
 to them.
