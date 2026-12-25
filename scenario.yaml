@@ -18,6 +18,7 @@ prerequisites:
   - What RAM and non-volatile memory keep when the power goes.
 levels:
   1: comparison, policy, order of journal and answer, bolt; the journal is given
+  2: the journal in two pages, safe against a cut at every store operation, and the empty slot; starts from the solution of level 1
 checks:
   - build
   - native-tests
@@ -28,6 +29,9 @@ checks:
   - lockout
   - battery-pull
   - constant-time
+  - slot-hiding
+  - journal-cuts
+  - wear
 # The host suite of the untouched starter is red, and a red suite ends the run.
 baseline:
   - build
