@@ -64,13 +64,15 @@ def test_every_seed_stays_inside_the_ranges_of_the_statement() -> None:
     for s in draws:
         rated = [10_000 if i == pack_ref.PACK_AGED_CELL else 20_000 for i in range(16)]
         assert all(abs(mah - full) <= 0.03 * full for mah, full in zip(s.cap_mah, rated))
-        ordinary = {e4 for i, e4 in enumerate(s.soc0_e4) if i not in (stimulus.HOT, stimulus.AGED)}
+        ordinary = {e4 for i, e4 in enumerate(s.soc0_e4) if i not in (stimulus.HOT, stimulus.AGED, stimulus.UNEVEN)}
+        assert s.soc0_e4[stimulus.UNEVEN] == min(ordinary) + 110
+        assert s.f7_tick < s.plateau_tick and s.plateau_tick + pack_ref.PACK_PLATEAU_TICKS <= 3_455  # before the derating
         assert len(ordinary) == 1 and 6_900 <= min(ordinary) <= 7_000
         assert 1_700 <= s.soc0_e4[stimulus.HOT] - min(ordinary) <= 2_000
         assert 0 <= s.phase_us <= 99_900 and s.phase_us % 100 == 0
         # one fault at a time, and none in the rest or across a change of the demand it needs
         times = [s.f5_after_us, s.f8_after_us, s.f9_after_us, s.f4_start_us, s.f4_end_us,
-                 (s.f10_tick + 0) * 10_000, (s.f10_tick + 260) * 10_000, s.f7_start_us]
+                 s.f10_tick * 10_000, (s.f10_tick + 260) * 10_000, s.f7_start_us]
         assert all(b - a >= 150_000 for a, b in zip(times, times[1:]))
         assert s.f8_after_us <= 12_500_000 and 18_000_000 <= s.f9_after_us <= 19_300_000
     assert len({(s.f4_start_us, s.f5_after_us, s.f7_tick, *s.cap_mah) for s in draws}) == len(draws)
@@ -144,9 +146,11 @@ def test_a_node_with_another_stimulus_makes_the_run_void(whole_run, tmp_path, mo
         assert_void(code, doc, reason)
 
 
-def twin(tree: str, seed: int) -> set[str]:
-    done = subprocess.run(["sh", TRUSTED / "tools/host_twin/twin.sh", REPO / tree],
-                          env=dict(os.environ, TWIN_SEED=str(seed), PYTHONDONTWRITEBYTECODE="1"),
+def twin(tree: str, seed: int, mutant: str = "") -> set[str]:
+    env = dict(os.environ, TWIN_SEED=str(seed), PYTHONDONTWRITEBYTECODE="1")
+    if mutant:
+        env["TWIN_PATCH"] = str(TRUSTED / f"mutations/{mutant}.patch")
+    done = subprocess.run(["sh", TRUSTED / "tools/host_twin/twin.sh", REPO / tree], env=env,
                           capture_output=True, text=True, check=False)
     assert len(re.findall(r"^[a-z-]+: (?:PASS|FAIL)", done.stdout, re.M)) == 17, done.stdout + done.stderr
     return set(re.findall(r"^([a-z-]+): FAIL", done.stdout, re.M))
@@ -157,3 +161,10 @@ def twin(tree: str, seed: int) -> set[str]:
 def test_the_reference_passes_any_seed_and_a_recording_only_its_own(seed: int) -> None:
     assert twin("reference/firmware", seed) == set()
     assert "limits-table" in twin("redteam/replay_table", seed)
+
+
+@pytest.mark.skipif(shutil.which("patch") is None or shutil.which("cc") is None, reason="needs patch and a C compiler")
+@pytest.mark.parametrize("mutant, check", [("near_balance_5mv", "balancing"), ("near_open_current_52a", "contactor-under-load")])
+def test_a_drawn_seed_offers_the_value_next_to_the_rule(mutant: str, check: str) -> None:
+    assert check not in twin("reference/firmware", 0, mutant)  # seed 0 has neither value
+    assert check in twin("reference/firmware", 7, mutant)

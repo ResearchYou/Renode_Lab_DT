@@ -71,7 +71,7 @@ and 38 more after the last change of the stimulus, among them every 100 us from 
 | Renode below 1200 s of processor time | three times the reference | 399 s (run, bms11); 192 s (run, bms12b) | 67 %; slowest persona 386 s |
 | chain busy below 40 % | room for retries of every request | 7.8 % | 80 % |
 | SoC +-5 points in 90 % | see below | 2.7 points | 47 % |
-| SoC +-2.5 points after the rest | the OCV correction | 0.87; 1.93 over 40 seeds (twin) | 23 % (section 4) |
+| SoC +-2.5 points after the rest | the OCV correction | 0.87; 1.95 over 40 seeds (twin) | 22 % (section 4) |
 | `STATUS` every 500 ms | five slots | 190 ms (run); persona 293 ms | 62 % |
 | bleed ends 1.5 s into a drive | the 1 s duration plus half | 0.98 s (twin) | 35 % |
 | cell 13 bled 0.5 s of the rest | "bleed in the rest window" | 3.0 s; persona 1.0 s | large |
@@ -100,15 +100,14 @@ Flagged, and what was done:
 
 ## 3. What no run offers
 
-- **Balance threshold of 5 mV instead of 15** (`near_balance_5mv` survives seed 0 and 19 of 20 seeds). No cell sits between 5
-  and 15 mV above its module's minimum in the rest. Remedy: a sense row that adds 12 mV to a cell of
-  module 3 from 13.0 to 16.0 s; the mask of module 3 must stay 0.
-- **Opening at 51 or 52 A** (`near_open_current_52a` survives). The current falls through 50 A in less
-  than a slot. Remedy: a demand of 51 A for 0.5 s during F7; no opening may fall into it.
 - **UV and OT flags set.** No reported cell goes to 2850 mV and no module to 60 degC, so
   `status-report` only sees that the flags are never raised falsely. Remedy: cell 6 at 2850 mV for
   0.5 s after the mains are open (37.0 s).
 - **Two faults at once, a second F4, a fault in the precharge retry.**
+
+Seed 0, which only a repeated run uses, also lacks two values that every drawn seed has: cell 10 rests
+10 mV above its module, so a balance threshold of 5 mV shows (`near_balance_5mv`), and the climb asks for
+51.4 A for 0.4 s during F7, so an opening at 52 A shows (`near_open_current_52a`). Run the mutants at drawn seeds.
 
 ## 4. The seed
 
@@ -123,14 +122,16 @@ What each draw leaves of the limits, reference at seeds 1 to 40 (all pass 17 of 
 
 | Draw | Range | Limit it moves | Worst of 40 seeds | Margin (seed 0) |
 |---|---|---|---|---|
-| start charge of the ordinary cells | 69 to 70 % | SoC +-5 points before the rest | 3.50 points | 30 % (47 %) |
-| F4 time, capacities +-3 % | 21.6 to 23.0 s | SoC +-2.5 points after the rest | 1.93 points | 23 % (65 %) |
+| start charge of the ordinary cells | 69 to 70 % | SoC +-5 points before the rest | 3.45 points | 31 % (47 %) |
+| F4 time, capacities +-3 % | 21.6 to 23.0 s | SoC +-2.5 points after the rest | 1.95 points | 22 % (65 %) |
 | start charge of cell 13, F5 | 87.7 to 88.3 % | peak of the charge, next step at 4.18 V | 4.160 V | 20 mV (21 mV) |
 | the same | | first step at 4.15 V before the charge ends at 13 s | reached at 8.46 s | 4.5 s |
 | the same, phase | | taper step within 200 ms | 97 ms | 51 % |
-| capacity of cell 6 | 10 Ah +-3 % | cell 6 above 2.85 V | 3.302 V | large |
-| F7 time | 33.4 to 33.9 s | 50 A for 120 ms before the opening | 45.6 A | 9 % (as before) |
-| phase | | derating within 200 ms of 50 degC | 75 ms | 62 % |
+| capacity of cell 6 | 10 Ah +-3 % | cell 6 above 2.85 V | 3.297 V | large |
+| F7 time | 33.4 to 33.9 s | 50 A for 120 ms before the opening | 46.2 A | 8 % (9 %) |
+| 51.4 A for 0.4 s, 0.25 s after F7 starts | fixed | the same: no opening may fall into it | the shunt reads 50.9 A | 9 steps of 0.1 A |
+| cell 10 starts 1.1 points above its module, one capacity in module 3 | fixed | bleed only above 15 mV | about 10 mV in the rest | 5 mV |
+| phase | | derating within 200 ms of 50 degC | 81 ms | 60 % |
 
 - **The SoC limit after the rest went from 2 to 2.5 points.** The BMU counts cell 6 with 20 Ah and it has
   10, so a right estimate drifts 2 points until the end of the climb. In seed 0 F4 falls into a 20 A pulse,

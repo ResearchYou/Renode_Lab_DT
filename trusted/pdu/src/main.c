@@ -304,7 +304,7 @@ static void handle_status(const uint8_t *p)
 	char text[96];
 	uint8_t rsp[2];
 
-	dem = (int16_t)(pack_demand_a(pack_state.tick) * PACK_CURRENT_DA_SCALE);
+	dem = (int16_t)(pack_demand_a(&pack_params, pack_state.tick) * PACK_CURRENT_DA_SCALE);
 	snprintk(text, sizeof(text), "STATUS soc=%u min=%u max=%u t=%d flags=%u", soc10, mn, mx, t,
 		 p[8]);
 	log_line(text);

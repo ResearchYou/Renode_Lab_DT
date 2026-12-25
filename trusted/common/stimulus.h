@@ -21,6 +21,7 @@ struct stimulus {
 	uint32_t soc0_e4[PACK_CELLS]; /* start charge, 1/10000 */
 	uint32_t f4_start_us, f4_end_us, f5_after_us, f8_after_us, f9_after_us;
 	uint32_t f7_tick, f10_tick; /* physics ticks: SENSE_FAULTS counts from them */
+	uint32_t plateau_tick;      /* pack_params.plateau_tick */
 	uint32_t sum;               /* FNV-1a over the words before it */
 };
 #define STIMULUS_WORDS (sizeof(struct stimulus) / sizeof(uint32_t))

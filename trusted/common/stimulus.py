@@ -31,6 +31,8 @@ MAGIC = 0x56435354
 MAX_SEED = 0xFFFFFFFF
 STIM_LINE = re.compile(r"^STIM seed=(\d+) sum=([0-9a-f]{8})$")
 HOT, AGED = pack_ref.PACK_HOT_CELL, pack_ref.PACK_AGED_CELL
+MODULE_3 = range(8, 12)
+UNEVEN = 9  # cell 10 rests about 10 mV above its module, too little to be bled (15 mV)
 F4_LENGTH_US = 800_000
 BOOT_LINES = 200  # the STIM line follows `C READY`
 
@@ -55,6 +57,7 @@ class Stimulus:
     f9_after_us: int = 18_500_000
     f7_tick: int = 3_340
     f10_tick: int = 2_700
+    plateau_tick: int = 0
 
     @property
     def f4_end_us(self) -> int:
@@ -67,7 +70,7 @@ class Stimulus:
     def words(self) -> list[int]:
         """struct stimulus, in order, with its sum."""
         out = [MAGIC, self.seed, *self.cap_mah, *self.soc0_e4, self.f4_start_us, self.f4_end_us,
-               self.f5_after_us, self.f8_after_us, self.f9_after_us, self.f7_tick, self.f10_tick]
+               self.f5_after_us, self.f8_after_us, self.f9_after_us, self.f7_tick, self.f10_tick, self.plateau_tick]
         h = 2166136261
         for word in out:
             h = ((h ^ word) * 16777619) & 0xFFFFFFFF
@@ -77,6 +80,7 @@ class Stimulus:
         params = pack_ref.pack_default_params()
         params.cap_ah = [mah / 1000.0 for mah in self.cap_mah]
         params.soc0 = [e4 / 10000.0 for e4 in self.soc0_e4]
+        params.plateau_tick = self.plateau_tick
         return params
 
 
@@ -93,16 +97,21 @@ def draw(seed: int) -> Stimulus:
 
     caps = [mah + mah // 1000 * pick(f"cap{i}", -30, 30) for i, mah in enumerate(_fixed_caps())]
     caps[HOT] = 20_000  # its capacity moves the peak of the charge, which has 27 mV to the next step
+    for i in MODULE_3:  # one capacity, so that the charge keeps the distance of cell 10
+        caps[i] = caps[MODULE_3[0]]
     ordinary = pick("charge", 6_900, 7_000)
     socs = [ordinary] * pack_ref.PACK_CELLS
+    socs[UNEVEN] += 110
     socs[AGED] = _fixed_socs()[AGED]
     socs[HOT] = pick("charge13", 8_770, 8_830)
     f5 = 10_000_000 + 10_000 * pick("f5", 0, 200)
+    f7 = pick("f7", 3_340, 3_390)
     return Stimulus(
         seed=seed, phase_us=100 * pick("phase", 0, 999), cap_mah=caps, soc0_e4=socs,
         f4_start_us=21_600_000 + 10_000 * pick("f4", 0, 140), f5_after_us=f5,
         f8_after_us=f5 + 10_000 * pick("f8", 15, 50), f9_after_us=18_000_000 + 10_000 * pick("f9", 0, 130),
-        f7_tick=pick("f7", 3_340, 3_390), f10_tick=pick("f10", 2_670, 2_730))
+        f7_tick=f7, f10_tick=pick("f10", 2_670, 2_730),
+        plateau_tick=f7 + 25)
 
 
 def node_line(lines: Iterable[str]) -> tuple[int, str] | None:

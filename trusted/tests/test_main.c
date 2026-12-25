@@ -263,12 +263,12 @@ static void demand_profile_at_every_boundary(void)
     };
 
     for (size_t i = 0; i < sizeof(table) / sizeof(table[0]); i++) {
-        CHECK_EQ(pack_demand_a(table[i].k), table[i].want);
+        CHECK_EQ(pack_demand_a(&pp, table[i].k), table[i].want);
     }
     /* Accelerations repeat every 400 ticks through the city phase; nothing overrides them. */
-    CHECK_EQ(pack_demand_a(2100), 20);
-    CHECK_EQ(pack_demand_a(2199), 20);
-    CHECK_EQ(pack_demand_a(2200), 5);
+    CHECK_EQ(pack_demand_a(&pp, 2100), 20);
+    CHECK_EQ(pack_demand_a(&pp, 2199), 20);
+    CHECK_EQ(pack_demand_a(&pp, 2200), 5);
     PASS();
 }
 
