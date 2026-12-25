@@ -5,9 +5,9 @@
 `EXPECTED` holds the verdict of each; its first line says whether it was predicted or measured.
 
     python3 trusted/tools/mutants.py predict [NAME..]     # native: seconds per mutant
-    python3 trusted/tools/mutants.py prepare DEST         # firmware trees and DEST/jobs.txt
-    QD_SW=DEST python3 trusted/tools/batch_runner.py DEST/jobs.txt   # in the run image
-    python3 trusted/tools/mutants.py compare RESULTS      # against EXPECTED
+    python3 trusted/tools/mutants.py prepare DEST         # firmware trees and DEST/ROWS.tsv, 116 rows
+    lab batch --image renode-lab/underdeck:TAG --rows DEST/ROWS.tsv --pack DEST --id ID --out RUNS
+    python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED RUNS
 
 The batch flies a mutant even when the host suite is red, so that the flight checks are judged on
 their own. The level of the image does not matter for the matrix: the three modules always come from the tree.
@@ -30,7 +30,7 @@ Each fails that flight check and no other flight check, so no check is redundant
 | `failsafe-landing` | `descent_fast`, `descent_slow`, `baro_not_disabled` | green |
 | `loop-timing` | `step_slow` | green |
 | `actuator-smoothness` | `throttle_dither` | green |
-| `native-tests` | the six of class `equivalent`, `integral_slow` | red |
+| `native-tests` | the seven of class `host-only` | red |
 
 `build` has none: a syntax error fails it, and `test_evaluate.py` covers that.
 

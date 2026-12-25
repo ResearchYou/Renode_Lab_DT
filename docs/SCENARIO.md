@@ -37,7 +37,7 @@ The IRQ is NVIC line 62, level triggered, once per accelerometer sample (500 Hz)
 5. Fly both seeds in Renode, 56 s each, and judge how each run ended, then the flights.
 
 The image is built with `--build-arg QUAD_LEVEL=1|2|3` (default 1) on a base image with labkit 1.5.0 or later.
-`QUAD_FLY_ANYWAY=1` flies although the suite is red (mutation matrix). Renode runs ahead of real time:
+`QUAD_FLY_ANYWAY=1` flies although the suite is red; only a matrix pack sets it, and the report says so. Renode runs ahead of real time:
 the logs of seed 17 were the same byte for byte with and without. `QUAD_ADVANCE_IMMEDIATELY=0` holds it back.
 
 ## 4. Plant and sensor model (trusted)
@@ -85,9 +85,8 @@ the accelerometer drifts about 0.13 m (1 sigma), so only the descent speed is ch
 ## 5. Tools beside the image
 
 - `trusted/hostfly`: the plant and the whole firmware as a native program, a few seconds per flight. Used for tests, predictions and margins. It has no timing. `-D__arm__` builds what a tree keeps for the target.
-- `mutants.py`: the mutation set, its predictions, the trees for a matrix run and the comparison.
+- `mutants.py`: the mutation set, its predictions, and the pack for a matrix run with `lab batch`.
 - `margins.py`: the reference's distance from every limit, into `margins.json`.
-- `batch_runner.py`: many firmware trees and seeds in one container.
 - `docs/tools/render_statement.py`: the statements of the three levels from one template.
 
 ## 6. Tests

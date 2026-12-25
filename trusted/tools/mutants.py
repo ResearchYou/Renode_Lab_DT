@@ -2,10 +2,10 @@
 """The mutation matrix: firmware trees, predictions and the comparison with a run.
 
     mutants.py make NAME DEST         one mutant's firmware tree
-    mutants.py prepare DEST [SEED..]  every tree, and DEST/jobs.txt for batch_runner.py
+    mutants.py prepare DEST [SEED..]  the pack for `lab batch`: every tree, and DEST/ROWS.tsv
     mutants.py predict [NAME..]       EXPECTED lines from the host suite and native flights
-    mutants.py compare RESULTS        batch_runner's output against EXPECTED; exit code 1 on a difference
 
+`python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED RUNS` compares the results.
 A patch starts with "Level: N" and "Base: reference|starter" (that level's starter). The level is
 the one whose participant could write it; the run itself is the same at every level. Seeds default
 to 301 and 302.
@@ -13,13 +13,16 @@ to 301 and 302.
 
 from __future__ import annotations
 
-import json
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+if "/opt/labkit" not in sys.path:
+    sys.path.append("/opt/labkit")
+from labkit import matrix  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -72,16 +75,13 @@ def red_team(name: str, dest: Path) -> Path:
     return dest
 
 
-def expected() -> dict[str, dict[str, object]]:
-    out = {}
-    for line in (PATCHES / "EXPECTED").read_text().splitlines():
-        if line.strip() and not line.startswith("#"):
-            name, fields = line.split(":", 1)
-            row = dict(field.split("=", 1) for field in fields.split())
-            for key in ("always", "sometimes"):
-                row[key] = set() if row[key] == "-" else set(row[key].split(","))
-            out[name] = row
-    return out
+def expected() -> dict[str, matrix.Expectation]:
+    """Mutants and red-team trees (as redteam_NAME) with their predictions."""
+    return matrix.parse_expected((PATCHES / "EXPECTED").read_text()).mutants
+
+
+def red_teams() -> list[str]:
+    return sorted(path.name for path in (ROOT / "redteam").iterdir() if path.is_dir())
 
 
 def line(name: str, failed: list[set[str]], kind: str = "") -> str:
@@ -91,18 +91,18 @@ def line(name: str, failed: list[set[str]], kind: str = "") -> str:
 
 
 def prepare(dest: Path, seeds=SEEDS) -> None:
-    """The reference, the starters, the mutants and the red team, with one jobs file for all."""
+    """The reference, the starter of level 1, the mutants and the red team, each at every seed. The modules
+    come from the tree and the rest is the same in all three images, so one matrix serves the three levels."""
     dest.mkdir(parents=True)
     trees = {"reference": lambda to: shutil.copytree(ROOT / "reference" / "firmware", to)}
-    trees |= {f"starter_l{level}": lambda to, level=level: starter(level, to) for level in (1, 2, 3)}
+    trees |= {"starter": lambda to: starter(1, to)}
     trees |= {name: lambda to, name=name: make(name, to) for name in names()}
-    trees |= {f"redteam_{path.name}": lambda to, name=path.name: red_team(name, to)
-              for path in sorted((ROOT / "redteam").iterdir()) if path.is_dir()}
-    jobs = []
+    trees |= {f"redteam_{name}": lambda to, name=name: red_team(name, to) for name in red_teams()}
+    rows = []
     for name, lay_out in trees.items():
         lay_out(dest / name)
-        jobs += [f"E {name}-s{seed} {name} {seed}" for seed in seeds]
-    (dest / "jobs.txt").write_text("\n".join(jobs) + "\n")
+        rows += [f"{name}@s{seed}\t{name}\tQUAD_SEED={seed} QUAD_FLY_ANYWAY=1" for seed in seeds]
+    (dest / "ROWS.tsv").write_text("\n".join(rows) + "\n")
 
 
 def fly_natively(tree: Path, work: Path, seeds=SEEDS, cflags=("-D__arm__",)) -> list[set[str]]:
@@ -155,31 +155,6 @@ def predict(which: list[str]) -> None:
             print(line(name, [failed | red for failed in fly_natively(tree, Path(tmp))]), flush=True)
 
 
-def compare(results: Path) -> int:
-    different = 0
-    for name, want in expected().items():
-        found = {}
-        for path in sorted(results.glob(f"{name}-s*/results.json")):
-            if re.fullmatch(re.escape(name) + r"-s\d+", path.parent.name):
-                doc = json.loads(path.read_text())
-                found[path.parent.name] = None if doc["void"] else {c["id"] for c in doc["checks"] if c["passed"] is False}
-        if len(found) < 2 or None in found.values():
-            print(f"MISSING {name}: {len(found)} evaluations, {sum(v is None for v in found.values())} of them void")
-            different += 1
-            continue
-        failed = list(found.values())
-        always = set.intersection(*failed)
-        some = set.union(*failed) - always
-        same = always == want["always"] and some == want["sometimes"]
-        kind = want.get("class") or ("killed" if always - NOT_FLOWN else "SURVIVES")
-        print(f"{'MATCH' if same else 'DIFF '} {line(name, failed)} ({kind})")
-        if not same:
-            print(f"      expected {line(name, [want['always'], want['always'] | want['sometimes']])}")
-        different += not same or kind == "SURVIVES"
-    print(f"{len(expected()) - different} of {len(expected())} as expected")
-    return 1 if different else 0
-
-
 def main(argv: list[str]) -> int:
     command, rest = (argv or [""])[0], argv[1:]
     if command == "make" and len(rest) == 2:
@@ -188,8 +163,6 @@ def main(argv: list[str]) -> int:
         prepare(Path(rest[0]), tuple(map(int, rest[1:])) or SEEDS)
     elif command == "predict":
         predict(rest)
-    elif command == "compare" and len(rest) == 1:
-        return compare(Path(rest[0]))
     else:
         print(__doc__, file=sys.stderr)
         return 2
