@@ -949,7 +949,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
-- **11:14 check-in (written 11:24).** FEP engine: still 502 (down since 04:00; the token file
+- **11:14 check-in (written 11:23).** FEP engine: still 502 (down since 04:00; the token file
   was renewed at 09:52, the engine still does not answer). Metered balance 1.56 USD.
   - **Queue**: done `gv04` (09:37), `hc23` (10:37), `gs05` (11:00). Alive: `gt24` (since
     08:06), `aql21` (09:37, level 1 matrix of 156 rows since 10:08), `pv08` (10:38; `pv08-l1`
