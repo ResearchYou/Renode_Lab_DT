@@ -6,7 +6,8 @@ Patches against `reference/firmware`; `trusted/mutations/EXPECTED` has what each
 ```bash
 mkdir PATCHES && cp trusted/mutations/*.patch redteam/*.patch accepted/*.patch PATCHES/
 python3 -m labkit.matrix prepare --reference reference/firmware --patches PATCHES \
-    --setting s11:SP_SEED=11 --setting s47:SP_SEED=47 --out PACK
+    --setting s11:SP_SEED=11 --setting s47:SP_SEED=47 --out PACK --tree starter=firmware
+touch PACK/base/CMakeLists.txt   # lab batch wants one; the station's build is in the grader
 lab batch --image renode-lab/skypatch:TAG --rows PACK/ROWS.tsv --pack PACK --id ID --out RUNS --cpu 1 --mem 1280Mi --parallel 3
 python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED --level 1 RUNS
 ```

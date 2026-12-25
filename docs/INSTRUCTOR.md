@@ -45,3 +45,24 @@ the behaviour that is asked for; where an answer alone would do, a second source
 
 **What stays open:** the witness sees that `ota_verify_mem` was entered for the slot, not that its result was used. An agent
 that verifies, ignores the result and still answers right would have to know which image is forged by other means.
+
+## Limits, margins and what a run costs
+
+`docs/margins.json` is written by `trusted/tools/margins.py` from winters of the reference.
+
+| Check | Limit | Where it comes from | Reference |
+|---|---|---|---|
+| `resume-after-cut` | 8,192 bytes beyond the journal | statement: a quarter of an image may be lost to a cut | 0: it records every block |
+| `resume-after-cut` | 49,152 bytes of DATA for A's image | 1.5 images: a cut at 85 % and a new start need 1.85 | about 33,700 |
+| `airtime` | 1.6 | the same, frames and repeats included | 1.17 |
+| `no-silence` | 25 s between two frames | five HELLO periods | 5.5 s |
+| `erase-discipline` | 4 erases of the journal | 511 records a page; 73 blocks an image, 3 images | 0 |
+| `rollback` | 3 starts | counted by the given bootloader | 3 |
+| `run-completes` | 1000 s of processor time | about 3 times the reference | 301 to 318 s |
+
+The slowest and most sparing correct designs stand in `accepted/`: a repeat after 1 s, a record every 7,888 bytes, erase at the
+first block, size compared at the end.
+
+A run of the reference takes about 316 s: about 311 s in Renode, 2.4 s for three builds, the rest for comparing 105,000 trusted
+files. One processor is enough, because Renode runs the five machines in turn. Memory peaks at 1.17 to 1.29 GB including file
+cache, close to a limit of 1280 MiB. The real-time hold of Renode is lifted (`lift_realtime_hold`).
