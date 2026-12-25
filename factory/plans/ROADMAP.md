@@ -22,6 +22,18 @@
 > runs on the cluster with part of its matrix. SkyPatch has an owner lane since 06:40
 > (`audit/skypatch`). CarpatSat build step 2 (trusted side) is with a DeepSeek worker on
 > `carpatsat/scenario`. Current tags per scenario: `STATUS.md`, wave 4 table.
+>
+> **25 Dec 09:15.** Ready for a persona round and waiting only for a model engine: YubiKey
+> (`yk17`, every other gate item PASS). One matrix complete tonight: PinVault level 1 (97 of 97
+> rows as predicted on `pv06-l1`; rerun on `pv08-l1` queued), GaraVoce level 2 (82 of 82).
+> Matrices on the cluster from the pack queue (`~/lab-runs/_queue/`): GaraVoce level 1, GridSync
+> `gs05`, HALO `hc23`, GhostTag `gt24`, then PinVault `pv08`, VanGate `vg09`, SkyPatch
+> `sp13-l1b`. Next wave, one new tag each before any matrix: PressGuard `ps18` (trusted node that
+> breaks CRC and sequence on the crosslink), QuakeNet `qn15` (six events redrawn), UnderDeck (rule
+> 7 at 3.4 and 6.4 %: third flight or two draws per graded run), AquaLine `aql21` and VoltChain
+> `bms15` (being built at 09:15). CarpatSat: step 2 reviewed and repaired, steps 3 and 4 briefed
+> (`w18-cs03`, `w19-cs04`). Shared: kit 1.6.1 base image to build; the CAN model's filter order
+> (`LabSTMCAN.cs:954`) needs an owner; feasibility spike Ethernet/TCP (row 7) is running.
 
 Each scenario goes through the same pipeline (see `../SCENARIO_CONTRACT.md`):
 design spec -> Renode spike (if the hardware path is new) -> trusted nodes and plant model ->
