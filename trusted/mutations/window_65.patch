@@ -1,0 +1,11 @@
+--- a/src/telecommand.c
++++ b/src/telecommand.c
+@@ -4,7 +4,7 @@
+ 
+ #define MAC_AT 12u /* header (6), counter (4), opcode, arg */
+ #define MAC_LEN 8u
+-#define WINDOW 64u
++#define WINDOW 65u
+ #define LEAVE_SAFE_U8 110u /* 55.0 % */
+ 
+ static uint32_t be32(const uint8_t *p)

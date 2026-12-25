@@ -1,0 +1,11 @@
+--- a/src/modes.c
++++ b/src/modes.c
+@@ -16,7 +16,7 @@
+ 
+ static void count_rate(struct modes *m, uint16_t rate_x100)
+ {
+-	if (rate_x100 < CALM_X100) {
++	if (rate_x100 <= CALM_X100) {
+ 		m->calm++;
+ 	} else {
+ 		m->calm = 0;
