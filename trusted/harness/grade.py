@@ -26,12 +26,11 @@ from pathlib import Path
 from typing import Any
 
 HARNESS = Path(__file__).resolve().parent.parent
-sys.path.insert(0, "/opt/labkit")
+sys.path.insert(0, os.environ.get("LABKIT", "/opt/labkit"))
 sys.path[:0] = [str(HARNESS / part) for part in ("harness", "tools", "common")]
 
 import check_skypatch  # noqa: E402
 import gen_resc  # noqa: E402
-import sign_image  # noqa: E402
 from labkit import Results, completion, prebuilt, resc  # noqa: E402
 from labkit.sandbox import FetchError, Limits, Manifest, Sandbox  # noqa: E402
 
@@ -125,6 +124,8 @@ def build(box: Sandbox, firmware: Path, work: Path, out: Path, results: Results)
 
 def make_images(work: Path) -> Path:
     """Sign what the fleet, and the attacker, have to offer."""
+    import sign_image
+
     images = work / "images"
     images.mkdir()
     keys = {name: HARNESS / f"keys/{name}.key.pem" for name in ("sign", "forged")}
