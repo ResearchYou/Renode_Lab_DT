@@ -203,3 +203,27 @@ has the monitor write the marker and the virtual time to a file whose name only 
 mode 0700, removed after the run. Firmware cannot imitate it: it is emulated code without any path to a file the script
 did not attach to a peripheral, and the marker's random word is in no place it can read. Text it prints to a UART
 reaches the console only, where the random word is missing as well. The console line still counts, as a second witness.
+
+## 9. Ethernet between machines (spike `eth02`, 25 December)
+
+Measured on `stm32f746g_disco`, Zephyr 4.4.1, Renode 1.16.1, two and three machines on one `Switch`
+(`factory/spikes/eth-probe/` on branch `dev/eth-spike`, report `~/lab-reports/20261225/eth02.md`). Not yet a
+part of any scenario; a scenario that uses it measures again.
+
+- **The link.** The board's MDIO PHY never reports a link on this model. With Zephyr's fixed link
+  (`compatible = "ethernet-phy-fixed-link"` on `&eth_phy`) the interface is up at once. The STM32 entropy driver
+  needs `CONFIG_TEST_RANDOM_GENERATOR=y`.
+- **The quantum is at most one system tick.** At 100 and 500 us the firmware's uptime agrees with master time.
+  At 1 ms the machine created first runs at half speed, at 2 ms at a quarter; swapping the order of creation moves
+  the fault to the other machine.
+- **Latency is the quantum's.** A TCP round trip takes about two quanta (205 us at 100 us, 1635 us at 1 ms). No
+  link speed is modelled, so a check must not judge latency finer than a few quanta.
+- **Repeatable.** UART logs and every frame at the switch, with master timestamps, were equal in two runs of one
+  pod and across pods and builds (one node tried).
+- **Evidence.** A Python hook on `switch.FrameProcessed` sees every frame that enters the switch once
+  (`FrameTransmitted` fires once per delivery, so broadcasts twice). It reads no other machine's memory, which
+  section 3 forbids for a hook.
+- **Cost.** 30 virtual seconds: 35.5 s of wall and 689 MiB for two machines, 66.2 s and 726 MiB for three.
+- **Not known.** The MAC model ignores the receive poll demand register, so recovery from a full receive ring is
+  untested: no grading under a broadcast flood before it is.
+
