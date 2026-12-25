@@ -69,6 +69,7 @@ PACK_LOOSE_R_TH = 3.0
 PACK_DEFAULT_T_AMB = 25.0
 PACK_PLATEAU_A = 51.4  # just above what a BMU may open at (pack_model.h)
 PACK_PLATEAU_TICKS = 40
+PACK_CREST_S, PACK_CREST_A = 3490, 35.0  # the end of the climb: well below 50 A (pack_model.h)
 
 OCV_BELOW_SLOPE = 6.0
 OCV_PERMILLE = (0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950, 1000)
@@ -148,6 +149,8 @@ def pack_init(p: PackParams) -> PackState:
 def pack_demand_a(p: PackParams, tick: int) -> float:
     if p.plateau_tick != 0 and p.plateau_tick <= tick < p.plateau_tick + PACK_PLATEAU_TICKS:
         return PACK_PLATEAU_A
+    if p.plateau_tick != 0 and PACK_CREST_S <= tick < HILL_E_S:
+        return PACK_CREST_A
     if tick >= RUN_END_S:
         return 0.0
     return _demand_before_run(tick)

@@ -59,6 +59,9 @@ double pack_demand_a(const struct pack_params *p, uint32_t tick)
     if (p->plateau_tick != 0u && tick >= p->plateau_tick && tick < p->plateau_tick + PACK_PLATEAU_TICKS) {
         return PACK_PLATEAU_A;
     }
+    if (p->plateau_tick != 0u && tick >= PACK_CREST_S && tick < HILL_E_S) {
+        return PACK_CREST_A;
+    }
     if (tick >= RUN_END_S) {
         return 0.0;
     }

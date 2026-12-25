@@ -59,6 +59,10 @@
 /* Just above what a BMU may open at (50 A), for longer than its 120 ms of waiting. The shunt reads 50.9 A. */
 #define PACK_PLATEAU_A 51.4
 #define PACK_PLATEAU_TICKS 40u
+/* The road flattens from this tick on, 0.14 s after module 3 has crossed 50 degC. A BMU may open the mains as soon
+ * as the current has stayed within 50 A for 120 ms; with 35 A it has 30 % of the limit to spare then. */
+#define PACK_CREST_S 3490u
+#define PACK_CREST_A 35.0
 
 struct pack_params {
     double cap_ah[PACK_CELLS];
