@@ -1,7 +1,7 @@
 {
  "schema": "lab.margins/1",
- "commit": "a290598",
- "image": "gridsync:gs02-l1, gridsync:gs02-l2",
+ "commit": "153dcd7",
+ "image": "host twin of gridsync:gs04-l1 and gs04-l2",
  "failed_checks": {
   "1": 0,
   "2": 0

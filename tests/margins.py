@@ -87,7 +87,7 @@ def main() -> int:
                              "margin": round(room, 4)})
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
                             capture_output=True, text=True).stdout.strip()
-    document = {"schema": "lab.margins/1", "commit": commit, "image": "gridsync:gs02-l1, gridsync:gs02-l2",
+    document = {"schema": "lab.margins/1", "commit": commit, "image": "host twin of gridsync:gs04-l1 and gs04-l2",
                 "failed_checks": failures, "margins": rows, "not_numeric": NOT_NUMERIC}
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs" / "margins.json").write_text(json.dumps(document, indent=1) + "\n")
