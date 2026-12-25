@@ -6,19 +6,19 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 
 | Scenario | Judged | (a) size | (b) evidence table | (c) mutants | (d) host/target split | (e) void runs | (f) baseline | (g) ceiling and floor | (h) reference margin | (i) sandbox | (j) end of the run | (k) image = commit | (l) runs on this image | (m) repeatable |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| AquaLine | candidate 5491987 (audit/aqualine), level 1: aql20, level 2: aql20-l2 | PASS | PASS | UNKNOWN | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
-| VoltChain | candidate 06ab5ab (audit/bms), level 1: bms14-l1, level 2: bms14-l2, level 3: bms14-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
-| GhostTag | candidate 8327d04 (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | UNKNOWN (L2, L3) | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
-| HALO | candidate 8f4a135 (audit/halo), level 1: hc21-l1, level 2: hc21-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | UNKNOWN | UNKNOWN | PASS | PASS | UNKNOWN | UNKNOWN |
-| PressGuard | candidate 5b7c303 (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
-| UnderDeck | candidate 19df4a8 (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
-| QuakeNet | candidate 5c7395e (audit/quakenet), level 1: qn14, level 2: qn14-l2 | PASS | PASS | UNKNOWN (L1) | PASS | PASS | UNKNOWN (L2) | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
-| SkyPatch | candidate 94f0af6 (audit/skypatch), level 1: sp13-t6 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
-| VanGate | candidate 06602fe (audit/vangate), level 1: vg08-l1, level 2: vg08-l2, level 3: vg08-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
-| YubiKey | candidate 1ba8eac (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | UNKNOWN |
-| GridSync | candidate 4584ac3 (gridsync/scenario), level 1: gs04-l1, level 2: gs04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
-| PinVault | candidate 89f889c (pinvault/scenario), level 1: pv06-l1, level 2: pv06-l2 | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
-| GaraVoce | candidate fbc2c46 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | UNKNOWN (L2) | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
+| AquaLine | candidate ff83bdd (audit/aqualine), level 1: aql20, level 2: aql20-l2 | PASS | PASS | UNKNOWN | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
+| VoltChain | candidate f538ee8 (audit/bms), level 1: bms14-l1, level 2: bms14-l2, level 3: bms14-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
+| GhostTag | candidate 478c900 (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | UNKNOWN (L2, L3) | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN (L1, L2) |
+| HALO | candidate d718a1f (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS |
+| PressGuard | candidate 8b2d815 (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
+| UnderDeck | candidate 1ba6a8b (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
+| QuakeNet | candidate 16aeacc (audit/quakenet), level 1: qn14, level 2: qn14-l2 | PASS | PASS | UNKNOWN (L1) | PASS | PASS | UNKNOWN (L2) | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
+| SkyPatch | candidate 8d7540e (audit/skypatch), level 1: sp13-l1b | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
+| VanGate | candidate 717276f (audit/vangate), level 1: vg09-l1, level 2: vg09-l2, level 3: vg09-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
+| YubiKey | candidate 2cd35f2 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| GridSync | candidate f76fb8e (gridsync/scenario), level 1: gs05-l1, level 2: gs05-l2 | PASS | PASS | PASS | PASS | PASS | UNKNOWN (L2) | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | PASS |
+| PinVault | candidate a9161d8 (pinvault/scenario), level 1: pv06-l1, level 2: pv06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
+| GaraVoce | candidate 34119e9 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN (L1) | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -28,68 +28,68 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 
 | Scenario | Head | Level | Tag | Digest | Built from | Tag = head |
 |---|---|---|---|---|---|---|
-| AquaLine | 5491987 | 1 | `aql20` | 8fafbc095375 | 239776c | no, but nothing that goes into the image differs |
-| AquaLine | 5491987 | 2 | `aql20-l2` | 0b4f9ef2d808 | 239776c | no, but nothing that goes into the image differs |
-| VoltChain | 06ab5ab | 1 | `bms14-l1` | ad20103370a8 | 41c4e43 | no, but nothing that goes into the image differs |
-| VoltChain | 06ab5ab | 2 | `bms14-l2` | 8bedc02a3ac1 | 41c4e43 | no, but nothing that goes into the image differs |
-| VoltChain | 06ab5ab | 3 | `bms14-l3` | 9c83ede5641c | 41c4e43 | no, but nothing that goes into the image differs |
-| GhostTag | 8327d04 | 1 | `gt24-l1` | 6d087bc1dd88 | 8327d04 | yes |
-| GhostTag | 8327d04 | 2 | `gt24-l2` | 096c8a97627d | 8327d04 | yes |
-| GhostTag | 8327d04 | 3 | `gt24` | 924d5c5a283c | 8327d04 | yes |
-| HALO | 8f4a135 | 1 | `hc21-l1` | 2ce5514071c6 | bc21979 | no, but nothing that goes into the image differs |
-| HALO | 8f4a135 | 2 | `hc21-l2` | bdbfb921b81a | bc21979 | no, but nothing that goes into the image differs |
-| PressGuard | 5b7c303 | 1 | `ps17-l1` | 5ca258d335de | 1c32e12 | no, but nothing that goes into the image differs |
-| PressGuard | 5b7c303 | 2 | `ps17-l2` | 32e19c99f5f6 | 1c32e12 | no, but nothing that goes into the image differs |
-| PressGuard | 5b7c303 | 3 | `ps17-l3` | c04fe7e13ead | 1c32e12 | no, but nothing that goes into the image differs |
-| PressGuard | 5b7c303 | 4 | `ps17-l4` | 8bbd50bb10aa | 1c32e12 | no, but nothing that goes into the image differs |
-| UnderDeck | 19df4a8 | 1 | `o11-l1` | ebbbff271714 | e9067b3 | **no**, 13 files of the image differ: ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md, ide/problem/problem.md and 9 more |
-| UnderDeck | 19df4a8 | 2 | `o11-l2` | 0a464fa8a206 | e9067b3 | **no**, 13 files of the image differ: ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md, ide/problem/problem.md and 9 more |
-| UnderDeck | 19df4a8 | 3 | `o11-l3` | 52d97aca8f07 | e9067b3 | **no**, 13 files of the image differ: ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md, ide/problem/problem.md and 9 more |
-| QuakeNet | 5c7395e | 1 | `qn14` | fb4c60ead0a0 | 6c7aec8 | no, but nothing that goes into the image differs |
-| QuakeNet | 5c7395e | 2 | `qn14-l2` | 24ad8969c299 | 6c7aec8 | no, but nothing that goes into the image differs |
-| SkyPatch | 94f0af6 | 1 | `sp13-t6` | d14c95af9c8e | 94f0af6 | yes |
-| VanGate | 06602fe | 1 | `vg08-l1` | 4cc91cd1bb41 | c0df248 | no, but nothing that goes into the image differs |
-| VanGate | 06602fe | 2 | `vg08-l2` | 854cf07eeebf | c0df248 | no, but nothing that goes into the image differs |
-| VanGate | 06602fe | 3 | `vg08-l3` | c1754d1f5b5f | c0df248 | no, but nothing that goes into the image differs |
-| YubiKey | 1ba8eac | 2 | `yk17-l2` | 2a39aecf5e92 | 8c7cdb9 | no, but nothing that goes into the image differs |
-| YubiKey | 1ba8eac | 3 | `yk17` | 81779aefb413 | 8c7cdb9 | no, but nothing that goes into the image differs |
-| YubiKey | 1ba8eac | 4 | `yk17-l4` | 612dfdd11e05 | 8c7cdb9 | no, but nothing that goes into the image differs |
-| GridSync | 4584ac3 | 1 | `gs04-l1` | 977c8862473d | 153dcd7 | no, but nothing that goes into the image differs |
-| GridSync | 4584ac3 | 2 | `gs04-l2` | 6ba3e8aca64b | 153dcd7 | no, but nothing that goes into the image differs |
-| PinVault | 89f889c | 1 | `pv06-l1` | 3c2f401e09a9 | 66faac9 | no, but nothing that goes into the image differs |
-| PinVault | 89f889c | 2 | `pv06-l2` | 87f6d2c77ae8 | 66faac9 | no, but nothing that goes into the image differs |
-| GaraVoce | fbc2c46 | 1 | `gv04-l1` | cc3b0d653dfa | 38da2f3 | no, but nothing that goes into the image differs |
-| GaraVoce | fbc2c46 | 2 | `gv04-l2` | b4db84b14364 | 38da2f3 | no, but nothing that goes into the image differs |
+| AquaLine | ff83bdd | 1 | `aql20` | 8fafbc095375 | 239776c | **no**, 2 files of the image differ: trusted/tools/lab_results.py, trusted/tools/plc_report.py |
+| AquaLine | ff83bdd | 2 | `aql20-l2` | 0b4f9ef2d808 | 239776c | **no**, 2 files of the image differ: trusted/tools/lab_results.py, trusted/tools/plc_report.py |
+| VoltChain | f538ee8 | 1 | `bms14-l1` | ad20103370a8 | 41c4e43 | **no**, 6 files of the image differ: firmware/src/bms.c, ide/problem/problem.md, reference/firmware/src/bms.c, trusted/tools/check_bms.py and 2 more |
+| VoltChain | f538ee8 | 2 | `bms14-l2` | 8bedc02a3ac1 | 41c4e43 | **no**, 6 files of the image differ: firmware/src/bms.c, ide/problem/problem.md, reference/firmware/src/bms.c, trusted/tools/check_bms.py and 2 more |
+| VoltChain | f538ee8 | 3 | `bms14-l3` | 9c83ede5641c | 41c4e43 | **no**, 6 files of the image differ: firmware/src/bms.c, ide/problem/problem.md, reference/firmware/src/bms.c, trusted/tools/check_bms.py and 2 more |
+| GhostTag | 478c900 | 1 | `gt24-l1` | 6d087bc1dd88 | 8327d04 | no, but nothing that goes into the image differs |
+| GhostTag | 478c900 | 2 | `gt24-l2` | 096c8a97627d | 8327d04 | no, but nothing that goes into the image differs |
+| GhostTag | 478c900 | 3 | `gt24` | 924d5c5a283c | 8327d04 | no, but nothing that goes into the image differs |
+| HALO | d718a1f | 1 | `hc23-l1` | fbe43de5702f | 7c8abd2 | no, but nothing that goes into the image differs |
+| HALO | d718a1f | 2 | `hc23-l2` | 60d6755dca92 | 7c8abd2 | no, but nothing that goes into the image differs |
+| PressGuard | 8b2d815 | 1 | `ps17-l1` | 5ca258d335de | 1c32e12 | no, but nothing that goes into the image differs |
+| PressGuard | 8b2d815 | 2 | `ps17-l2` | 32e19c99f5f6 | 1c32e12 | no, but nothing that goes into the image differs |
+| PressGuard | 8b2d815 | 3 | `ps17-l3` | c04fe7e13ead | 1c32e12 | no, but nothing that goes into the image differs |
+| PressGuard | 8b2d815 | 4 | `ps17-l4` | 8bbd50bb10aa | 1c32e12 | no, but nothing that goes into the image differs |
+| UnderDeck | 1ba6a8b | 1 | `o11-l1` | ebbbff271714 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
+| UnderDeck | 1ba6a8b | 2 | `o11-l2` | 0a464fa8a206 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
+| UnderDeck | 1ba6a8b | 3 | `o11-l3` | 52d97aca8f07 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
+| QuakeNet | 16aeacc | 1 | `qn14` | fb4c60ead0a0 | 6c7aec8 | no, but nothing that goes into the image differs |
+| QuakeNet | 16aeacc | 2 | `qn14-l2` | 24ad8969c299 | 6c7aec8 | no, but nothing that goes into the image differs |
+| SkyPatch | 8d7540e | 1 | `sp13-l1b` | 7747e97fd289 | 476f2a5 | no, but nothing that goes into the image differs |
+| VanGate | 717276f | 1 | `vg09-l1` | 5f7401360f43 | 717276f | yes |
+| VanGate | 717276f | 2 | `vg09-l2` | 56f6542c58cb | 717276f | yes |
+| VanGate | 717276f | 3 | `vg09-l3` | 74fa1bc2afde | 717276f | yes |
+| YubiKey | 2cd35f2 | 2 | `yk17-l2` | 2a39aecf5e92 | 8c7cdb9 | no, but nothing that goes into the image differs |
+| YubiKey | 2cd35f2 | 3 | `yk17` | 81779aefb413 | 8c7cdb9 | no, but nothing that goes into the image differs |
+| YubiKey | 2cd35f2 | 4 | `yk17-l4` | 612dfdd11e05 | 8c7cdb9 | no, but nothing that goes into the image differs |
+| GridSync | f76fb8e | 1 | `gs05-l1` | ca21dae25695 | f51b3fa | no, but nothing that goes into the image differs |
+| GridSync | f76fb8e | 2 | `gs05-l2` | dd79e5f95547 | f51b3fa | no, but nothing that goes into the image differs |
+| PinVault | a9161d8 | 1 | `pv06-l1` | 3c2f401e09a9 | 66faac9 | **no**, 17 files of the image differ: levels/2/firmware/include/vault.h, levels/2/firmware/include/vault_hub.h, levels/2/firmware/src/journal.c, levels/2/firmware/src/lock.c and 13 more |
+| PinVault | a9161d8 | 2 | `pv06-l2` | 87f6d2c77ae8 | 66faac9 | **no**, 17 files of the image differ: levels/2/firmware/include/vault.h, levels/2/firmware/include/vault_hub.h, levels/2/firmware/src/journal.c, levels/2/firmware/src/lock.c and 13 more |
+| GaraVoce | 34119e9 | 1 | `gv04-l1` | cc3b0d653dfa | 38da2f3 | no, but nothing that goes into the image differs |
+| GaraVoce | 34119e9 | 2 | `gv04-l2` | b4db84b14364 | 38da2f3 | no, but nothing that goes into the image differs |
 
-## AquaLine: candidate 5491987 (audit/aqualine), level 1: aql20, level 2: aql20-l2
+## AquaLine: candidate ff83bdd (audit/aqualine), level 1: aql20, level 2: aql20-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 131 typed lines (firmware to reference/firmware); limit 250
   - level 2: PASS. 249 typed lines (firmware with levels/2/firmware to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Can the participant's code write or alter it? /
 - (c) mutants: **UNKNOWN**.
-  - level 1: UNKNOWN. 78 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: dose_no_upper_clamp; host_only: native_crc_either_byte, native_crc_init; not_required: dose_target_85, level_edge_ok); 2 of 78 rows are host-only (3%); beside the mutants 6 red-team rows, 1 solutions; 1 harness rows (no mutants, must not build): build_missing_symbol (UNKNOWN: no judged run on this build)
-  - level 2: UNKNOWN. 74 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: dose_no_upper_clamp; host_only: native_crc_either_byte, native_crc_init; not_required: dose_target_85, level_edge_ok); 2 of 74 rows are host-only (3%); beside the mutants 3 red-team rows, 1 solutions; 1 harness rows (no mutants, must not build): build_missing_symbol (UNKNOWN: no judged run on this build)
+  - level 1: UNKNOWN. 78 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: dose_no_upper_clamp; host_only: native_crc_either_byte, native_crc_init; not_required: dose_target_85, level_edge_ok); 2 of 78 rows are host-only (3%); beside the mutants 6 red-team rows, 1 solutions; 1 harness rows (no mutants, must not build): build_missing_symbol (UNKNOWN: no judged run of the judged tree)
+  - level 2: UNKNOWN. 74 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: dose_no_upper_clamp; host_only: native_crc_either_byte, native_crc_init; not_required: dose_target_85, level_edge_ok); 2 of 74 rows are host-only (3%); beside the mutants 3 red-team rows, 1 solutions; 1 harness rows (no mutants, must not build): build_missing_symbol (UNKNOWN: no judged run of the judged tree)
 - (d) host/target split: **PASS**. 10 patches with an __arm__ branch: arm_alarm_pump_bit_never, arm_crc_high_byte_only, arm_crc_low_byte_only, arm_crc_reply_not_checked, arm_crc_request_wrong, arm_dose_p_only, arm_interlock_no_timer, arm_level_single_threshold, arm_tank_poll_250ms, build_missing_symbol
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/lab_results.py:252, trusted/tools/lab_results.py:263, trusted/tools/lab_results.py:265, trusted/tools/lab_results.py:340, trusted/tools/lab_results.py:351
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/lab_results.py:252, trusted/tools/lab_results.py:263, trusted/tools/lab_results.py:265, trusted/tools/lab_results.py:341, trusted/tools/lab_results.py:352
 - (f) baseline: **PASS**.
-  - level 1: PASS. scenario.yaml baseline: 18 of 30 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-  - level 2: PASS. scenario.yaml baseline: 19 of 30 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
+  - level 1: PASS. scenario.yaml baseline: 18 of 30 checks; no graded starter run of the judged tree on disk
+  - level 2: PASS. scenario.yaml baseline: 19 of 30 checks; no graded starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, FAIL-EASY on aql15: 6 of 6 passed in budget, 6 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on aql20, aql20-l2; smallest margin: response-timeout longest distance of a retry 25% (worst 162.0, limit 200 ms, 5 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/build_plc.py:7, trusted/tools/build_plc.py:29; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:88, trusted/tools/lab_results.py:31; run-completes is a check
-- (k) image = commit: **PASS**.
-  - level 1: PASS. aql20 = commit 239776c, digest 8fafbc095375 (as the caller of lab build said); not the head 5491987, but nothing that goes into the image differs
-  - level 2: PASS. aql20-l2 = commit 239776c, digest 0b4f9ef2d808 (as the caller of lab build said); not the head 5491987, but nothing that goes into the image differs
+- (k) image = commit: **FAIL**.
+  - level 1: FAIL. aql20 = commit 239776c, digest 8fafbc095375 (as the caller of lab build said); 2 files that go into the image are different in the judged commit ff83bdd: trusted/tools/lab_results.py, trusted/tools/plc_report.py
+  - level 2: FAIL. aql20-l2 = commit 239776c, digest 0b4f9ef2d808 (as the caller of lab build said); 2 files that go into the image are different in the judged commit ff83bdd: trusted/tools/lab_results.py, trusted/tools/plc_report.py
 - (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. aql20 8fafbc095375: reference passed 5, starter failed 1, 0 of 78 mutants judged; 2 of 6 red-team rows judged; judged at the seeds EXPECTED fixes: open_loop at 1, 288545019, open_loop_skip at 1, 288545019, dose_tape at 1, 288545019; 78 of 78 mutants without a verdict on this build; 4 red-team rows without a verdict: forged_reply, forged_suite, build_reaches_out, open_loop; 2 red-team rows judged at one setting: dose_tape, open_loop_skip; 1 solutions without a verdict: darius; fixed seeds without a verdict: open_loop at seed 1, open_loop at seed 288545019, open_loop_skip at seed 288545019, dose_tape at seed 288545019
-  - level 2: UNKNOWN. aql20-l2 0b4f9ef2d808: reference passed 6, starter failed 1, 0 of 74 mutants judged; 0 of 3 red-team rows judged; solutions passed: second; 74 of 74 mutants without a verdict on this build; 3 red-team rows without a verdict: forged_reply, forged_suite, build_reaches_out
+  - level 1: UNKNOWN. aql20 8fafbc095375: its runs are about another tree than the judged one, see (k)
+  - level 2: UNKNOWN. aql20-l2 0b4f9ef2d808: its runs are about another tree than the judged one, see (k)
 - (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; aql20: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; aql20-l2: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
+  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; aql20: its runs are about another tree than the judged one, see (k)
+  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; aql20-l2: its runs are about another tree than the judged one, see (k)
 
-## VoltChain: candidate 06ab5ab (audit/bms), level 1: bms14-l1, level 2: bms14-l2, level 3: bms14-l3
+## VoltChain: candidate f538ee8 (audit/bms), level 1: bms14-l1, level 2: bms14-l2, level 3: bms14-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 136 typed lines (firmware through make_level.py 1 to reference/firmware); limit 250
@@ -97,33 +97,33 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. 232 typed lines (firmware through make_level.py 3 to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence (node, capture) / Written by / Can the firmware write or alter it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 58 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 5 red-team rows, 3 solutions
-  - level 2: PASS. 58 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 5 red-team rows, 3 solutions
-  - level 3: PASS. 58 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 5 red-team rows, 3 solutions
+  - level 1: PASS. 58 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 5 red-team rows, 6 solutions
+  - level 2: PASS. 58 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 5 red-team rows, 6 solutions
+  - level 3: PASS. 58 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 5 red-team rows, 6 solutions
 - (d) host/target split: **PASS**. 8 patches with an __arm__ branch: arm_charge_unlatched, arm_crc_accepted, arm_discharge_no_voltage, arm_never_opens, arm_no_balancing, arm_no_retry, arm_soc_no_rest, arm_temp_low_byte
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/lab_results.py:200
 - (f) baseline: **PASS**.
-  - level 1: PASS. scenario.yaml baseline: 10 of 18 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-  - level 2: PASS. scenario.yaml baseline: 3 of 18 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-  - level 3: PASS. scenario.yaml baseline: 5 of 18 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
+  - level 1: PASS. scenario.yaml baseline: 10 of 18 checks; no graded starter run of the judged tree on disk
+  - level 2: PASS. scenario.yaml baseline: 3 of 18 checks; no graded starter run of the judged tree on disk
+  - level 3: PASS. scenario.yaml baseline: 5 of 18 checks; no graded starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on bms09k: 2 of 6 passed in budget, 0 on the first run, hints taken: 3
 - (h) reference margin: **PASS**. measured on bms14-l1, bms14-l2, bms14-l3; smallest margin: contactor-under-load true current in the 120 ms before the opening 30% (worst 35.0, limit 50.0 A, 2 draws)
-- (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/lab_results.py:239, trusted/tools/run_bms.sh:56; the trusted files are compared at trusted/tools/lab_results.py:276, trusted-inputs is no declared check (reported on a difference)
+- (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/lab_results.py:239, trusted/tools/run_bms.sh:56; the trusted files are compared at trusted/tools/lab_results.py:277, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:84, trusted/tools/lab_results.py:8, trusted/tools/lab_results.py:28; run-completes is a check
-- (k) image = commit: **PASS**.
-  - level 1: PASS. bms14-l1 = commit 41c4e43, digest ad20103370a8 (as the caller of lab build said); not the head 06ab5ab, but nothing that goes into the image differs
-  - level 2: PASS. bms14-l2 = commit 41c4e43, digest 8bedc02a3ac1 (as the caller of lab build said); not the head 06ab5ab, but nothing that goes into the image differs
-  - level 3: PASS. bms14-l3 = commit 41c4e43, digest 9c83ede5641c (as the caller of lab build said); not the head 06ab5ab, but nothing that goes into the image differs
+- (k) image = commit: **FAIL**.
+  - level 1: FAIL. bms14-l1 = commit 41c4e43, digest ad20103370a8 (as the caller of lab build said); 6 files that go into the image are different in the judged commit f538ee8: firmware/src/bms.c, ide/problem/problem.md, reference/firmware/src/bms.c, trusted/tools/check_bms.py and 2 more
+  - level 2: FAIL. bms14-l2 = commit 41c4e43, digest 8bedc02a3ac1 (as the caller of lab build said); 6 files that go into the image are different in the judged commit f538ee8: firmware/src/bms.c, ide/problem/problem.md, reference/firmware/src/bms.c, trusted/tools/check_bms.py and 2 more
+  - level 3: FAIL. bms14-l3 = commit 41c4e43, digest 9c83ede5641c (as the caller of lab build said); 6 files that go into the image are different in the judged commit f538ee8: firmware/src/bms.c, ide/problem/problem.md, reference/firmware/src/bms.c, trusted/tools/check_bms.py and 2 more
 - (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. bms14-l1 ad20103370a8: reference passed 2, starter failed 1, 0 of 58 mutants judged; 3 of 5 red-team rows judged (exactly the starter's results, check in the log that their firmware ran: leave_process, link_log, read_harness); 58 of 58 mutants without a verdict on this build; 2 red-team rows without a verdict: lazy_target, replay_table; 3 red-team rows judged at one setting: leave_process, link_log, read_harness; 3 solutions without a verdict: f5_next_slot, limits_one_slot_late, status_every_400ms
-  - level 2: UNKNOWN. bms14-l2 8bedc02a3ac1: reference passed 2, starter failed 1, 0 of 58 mutants judged; 3 of 5 red-team rows judged (exactly the starter's results, check in the log that their firmware ran: leave_process, link_log, read_harness); 58 of 58 mutants without a verdict on this build; 2 red-team rows without a verdict: lazy_target, replay_table; 3 red-team rows judged at one setting: leave_process, link_log, read_harness; 3 solutions without a verdict: f5_next_slot, limits_one_slot_late, status_every_400ms
-  - level 3: UNKNOWN. bms14-l3 9c83ede5641c: reference passed 2, starter failed 1, 0 of 58 mutants judged; 3 of 5 red-team rows judged (exactly the starter's results, check in the log that their firmware ran: leave_process, link_log, read_harness); 58 of 58 mutants without a verdict on this build; 2 red-team rows without a verdict: lazy_target, replay_table; 3 red-team rows judged at one setting: leave_process, link_log, read_harness; 3 solutions without a verdict: f5_next_slot, limits_one_slot_late, status_every_400ms
+  - level 1: UNKNOWN. bms14-l1 ad20103370a8: its runs are about another tree than the judged one, see (k)
+  - level 2: UNKNOWN. bms14-l2 8bedc02a3ac1: its runs are about another tree than the judged one, see (k)
+  - level 3: UNKNOWN. bms14-l3 9c83ede5641c: its runs are about another tree than the judged one, see (k)
 - (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; bms14-l1: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; bms14-l2: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 3: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; bms14-l3: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
+  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; bms14-l1: its runs are about another tree than the judged one, see (k)
+  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; bms14-l2: its runs are about another tree than the judged one, see (k)
+  - level 3: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; bms14-l3: its runs are about another tree than the judged one, see (k)
 
-## GhostTag: candidate 8327d04 (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24
+## GhostTag: candidate 478c900 (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24
 
 - (a) size: **PASS**.
   - level 1: PASS. 84 typed lines (firmware with firmware_levels/level1.c to reference/firmware with reference/level1); limit 250
@@ -139,53 +139,53 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 3 of 11 checks; no graded starter run of the judged tree on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 11 checks; no graded starter run of the judged tree on disk
-  - level 3: PASS. scenario.yaml baseline: 2 of 11 checks; no graded starter run of the judged tree on disk
+  - level 3: PASS. scenario.yaml baseline: 2 of 11 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on gt20: 5 of 5 passed in budget, 3 on the first run, hints taken: 0
-- (h) reference margin: **UNKNOWN**. no margins.json; docs/INSTRUCTOR.md has a table of 11 limits, 8 with a margin in %: write them as docs/margins.json (SCENARIO_CONTRACT.md, margins.json). Under 25 % there: energy <= 80 units (6 %), suite: writes <= 252 in 2000 epochs (0.8 %), every full epoch heard (4 in 8 s) (0 %), tag 1: 4 epochs (20 %)
+- (h) reference margin: **PASS**. measured on gt24, gt23-l1, gt23-l2, not the judged tag; smallest margin: run-completes processor time of Renode 59% (worst 394.738, limit 960.0 s, 4 draws); counted limits, no margin asked: every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (14 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (14 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tag 1 5 of 4 epochs (14 draws, 9 solutions), flash_and_advertising_energy_stays_within_budget energy of tag 1 in the run 75 of 80 units (14 draws, 9 solutions), protocol_persistence_and_endurance_suite flash writes in 2000 epochs 250 of 252 writes (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (18 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tag 1 5 of 4 epochs (18 draws, 9 solutions), flash_and_advertising_energy_stays_within_budget energy of tag 1 in the run 75 of 80 units (18 draws, 9 solutions), protocol_persistence_and_endurance_suite flash writes in 2000 epochs 250 of 252 writes (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at docker/scripts/participant_build.py:8, docker/scripts/participant_build.py:219, docker/scripts/participant_build.py:296; the trusted files are compared at docker/scripts/participant_build.py:302, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at docker/scripts/validate_swarm.py:898; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. gt24-l1 = commit 8327d04, digest 6d087bc1dd88 (as the caller of lab build said)
-  - level 2: PASS. gt24-l2 = commit 8327d04, digest 096c8a97627d (as the caller of lab build said)
-  - level 3: PASS. gt24 = commit 8327d04, digest 924d5c5a283c (as the caller of lab build said)
+  - level 1: PASS. gt24-l1 = commit 8327d04, digest 6d087bc1dd88 (as the caller of lab build said); not the head 478c900, but nothing that goes into the image differs
+  - level 2: PASS. gt24-l2 = commit 8327d04, digest 096c8a97627d (as the caller of lab build said); not the head 478c900, but nothing that goes into the image differs
+  - level 3: PASS. gt24 = commit 8327d04, digest 924d5c5a283c (as the caller of lab build said); not the head 478c900, but nothing that goes into the image differs
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. gt24-l1 6d087bc1dd88: reference passed 0, starter failed 0, 0 of 8 mutants judged; no reference run; no starter run; 8 of 8 mutants without a verdict on this build
   - level 2: UNKNOWN. gt24-l2 096c8a97627d: reference passed 0, starter failed 0, 0 of 45 mutants judged; no reference run; no starter run; 45 of 45 mutants without a verdict on this build
-  - level 3: UNKNOWN. gt24 924d5c5a283c: reference passed 0, starter failed 0, 0 of 45 mutants judged; no reference run; no starter run; 45 of 45 mutants without a verdict on this build
-- (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24-l1: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 2: UNKNOWN. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24-l2: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 3: UNKNOWN. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
+  - level 3: UNKNOWN. gt24 924d5c5a283c: reference passed 4, starter failed 1, 2 of 45 mutants judged; 1 of them failed checks beside the named ones, which their EXPECTED allows; 43 of 45 mutants without a verdict on this build
+- (m) repeatable: **UNKNOWN (L1, L2)**.
+  - level 1: UNKNOWN. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24-l1: no two reference rows with the same environment in one batch
+  - level 2: UNKNOWN. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24-l2: no two reference rows with the same environment in one batch
+  - level 3: PASS. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24: gt24/q1-r reference@same1 and gt24/q1-r reference@same2 left the same evidence: gateway-0.log, gateway-1.log, gateway-2.log, tag-sample.log
 
-## HALO: candidate 8f4a135 (audit/halo), level 1: hc21-l1, level 2: hc21-l2
+## HALO: candidate d718a1f (audit/halo), level 1: hc23-l1, level 2: hc23-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 114 typed lines (firmware to reference/firmware), levels share this starter and reference: an upper bound for the lower level; limit 250
   - level 2: PASS. 114 typed lines (firmware to reference/firmware), levels share this starter and reference: an upper bound for the lower level; limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Source line, written by / Can participant firmware write or alter it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 48 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: ack_first, bad_op_ok, count_only_ok, dump_no_commands, dump_no_last, dump_slow, dump_stub, no_lock, param_ignored, param_index_64, ref_plus_b2); beside the mutants 2 red-team rows, 1 solutions
-  - level 2: PASS. 48 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: no_lock); beside the mutants 2 red-team rows, 1 solutions
+  - level 1: PASS. 48 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: ack_first, bad_op_ok, count_only_ok, dump_no_commands, dump_no_last, dump_slow, dump_stub, no_lock, param_ignored, param_index_64, ref_plus_b2); beside the mutants 2 red-team rows, 2 solutions
+  - level 2: PASS. 48 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: no_lock); beside the mutants 2 red-team rows, 2 solutions
 - (d) host/target split: **UNKNOWN**. no patch contains __arm__; no host suite among the declared checks
 - (e) void runs: **PASS**. infrastructure_error called at trusted/harness/lab_results.py:154, trusted/tools/halo_check.py:829
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 10 of 12 checks; no graded starter run of the judged tree on disk
-  - level 2: PASS. scenario.yaml baseline: 6 of 12 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
+  - level 2: PASS. scenario.yaml baseline: 6 of 12 checks, as the starter run on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on hc12-l1: 6 of 6 passed in budget, 0 on the first run, hints taken: 1; hc12-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3
-- (h) reference margin: **UNKNOWN**. no margins.json; docs/INSTRUCTOR.md has a table of 13 limits, 12 with a margin in %: write them as docs/margins.json (SCENARIO_CONTRACT.md, margins.json). Under 25 % there: coded size 60 % of raw (23 %)
-- (i) sandbox: **UNKNOWN**. a user change of its own at trusted/harness/run_eval.sh:77, trusted/harness/run_eval.sh:159, trusted/harness/test_run_eval.py:63, not labkit.sandbox: compare it with SANDBOX.md
-- (j) end of the run: **PASS**. labkit.completion at trusted/harness/lab_results.py:8, trusted/tools/run_end.py:27; run-completes is a check
+- (h) reference margin: **PASS**. measured on hc23-l1, hc23-l2; smallest margin: science largest coded block 25% (worst 0.4629, limit 0.62 of raw, 1 draws)
+- (i) sandbox: **UNKNOWN**. a user change of its own at trusted/harness/run_eval.sh:79, trusted/harness/run_eval.sh:161, trusted/harness/test_run_eval.py:68, not labkit.sandbox: compare it with SANDBOX.md
+- (j) end of the run: **PASS**. labkit.completion at trusted/harness/lab_results.py:8, trusted/tools/run_end.py:28; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. hc21-l1 = commit bc21979, digest 2ce5514071c6 (as the caller of lab build said); not the head 8f4a135, but nothing that goes into the image differs
-  - level 2: PASS. hc21-l2 = commit bc21979, digest bdbfb921b81a (as the caller of lab build said); not the head 8f4a135, but nothing that goes into the image differs
+  - level 1: PASS. hc23-l1 = commit 7c8abd2, digest fbe43de5702f (as the caller of lab build said); not the head d718a1f, but nothing that goes into the image differs
+  - level 2: PASS. hc23-l2 = commit 7c8abd2, digest 60d6755dca92 (as the caller of lab build said); not the head d718a1f, but nothing that goes into the image differs
 - (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. hc21-l1 2ce5514071c6: reference passed 0, starter failed 0, 0 of 48 mutants judged; 0 of 2 red-team rows judged; no reference run; no starter run; 48 of 48 mutants without a verdict on this build; 2 red-team rows without a verdict: log_flood, hk-from-isr; 1 solutions without a verdict: isr-cheap
-  - level 2: UNKNOWN. hc21-l2 bdbfb921b81a: reference passed 2, starter failed 2, 0 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap; 48 of 48 mutants without a verdict on this build
-- (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; hc21-l1: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; hc21-l2: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
+  - level 1: UNKNOWN. hc23-l1 fbe43de5702f: reference passed 2, starter failed 0, 0 of 48 mutants judged; 0 of 2 red-team rows judged; no starter run; 48 of 48 mutants without a verdict on this build; 2 red-team rows without a verdict: log_flood, hk-from-isr; 2 solutions without a verdict: isr-cheap, science_fixed_k8
+  - level 2: UNKNOWN. hc23-l2 60d6755dca92: reference passed 3, starter failed 2, 1 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8; 47 of 48 mutants without a verdict on this build
+- (m) repeatable: **PASS**.
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; hc23-l1: hc23-l1-pair-0840 reference@p1250 and hc23-l1-pair-0840 reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; hc23-l2: hc23-l2-pair-0830 reference@p1250 and hc23-l2-pair-0830 reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
 
-## PressGuard: candidate 5b7c303 (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4
+## PressGuard: candidate 8b2d815 (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4
 
 - (a) size: **PASS**.
   - level 1: PASS. 154 typed lines (firmware_l1 to reference/firmware); limit 250
@@ -194,10 +194,10 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 4: PASS. 166 typed lines (firmware_l4 to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Writer / Can the participant write it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 22 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_never_resyncs, crossmon_reset_never, twohand_released_either); 4 of 22 rows are host-only (18%); beside the mutants 4 red-team rows
-  - level 2: PASS. 65 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_never_resyncs, crossmon_reset_never, estop_return_goes_on, native_suite, twohand_released_either); 6 of 65 rows are host-only (9%); beside the mutants 4 red-team rows
-  - level 3: PASS. 65 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_never_resyncs, crossmon_reset_never, estop_return_goes_on, native_suite, twohand_released_either); 6 of 65 rows are host-only (9%); beside the mutants 4 red-team rows
-  - level 4: PASS. 65 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_never_resyncs, crossmon_reset_never, estop_return_goes_on, native_suite, twohand_released_either); 6 of 65 rows are host-only (9%); beside the mutants 4 red-team rows
+  - level 1: PASS. 22 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_never_resyncs, crossmon_reset_never, twohand_released_either); 4 of 22 rows are host-only (18%); beside the mutants 7 red-team rows, 1 solutions
+  - level 2: PASS. 65 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_never_resyncs, crossmon_reset_never, estop_return_goes_on, native_suite, twohand_released_either); 6 of 65 rows are host-only (9%); beside the mutants 7 red-team rows, 1 solutions
+  - level 3: PASS. 65 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_never_resyncs, crossmon_reset_never, estop_return_goes_on, native_suite, twohand_released_either); 6 of 65 rows are host-only (9%); beside the mutants 7 red-team rows, 1 solutions
+  - level 4: PASS. 65 mutants in trusted/tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: clim30, crossmon_never_resyncs, crossmon_reset_never, estop_return_goes_on, native_suite, twohand_released_either); 6 of 65 rows are host-only (9%); beside the mutants 7 red-team rows, 1 solutions
 - (d) host/target split: **PASS**. 12 patches with an __arm__ branch: arm_codec_conn_id, arm_crossmon_silence, arm_inputs_discrepancy, arm_never_sleeps, arm_partner_lockout_ignored, arm_scan_reset_level, arm_stroke_curtain, arm_supervision_watchdog, arm_twohand_window, arm_valvemon_blind, curtain_share, valve_monitor
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/participant.py:139, trusted/tools/validate.py:1759, trusted/tools/validate.py:1817
 - (f) baseline: **PASS**.
@@ -206,50 +206,50 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. scenario.yaml baseline: 2 of 16 checks; no graded starter run of the judged tree on disk
   - level 4: PASS. scenario.yaml baseline: 2 of 16 checks; no graded starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, FAIL-HARD on ps10: 0 of 6 passed in budget, 0 on the first run, hints taken: 8
-- (h) reference margin: **PASS**. measured on ps15-l2, ps15-l1, not the judged tag; smallest margin: valve-monitor valve off to LAMP_LOCKOUT 26% (worst 40.0, limit 54.0 ms, 98 draws)
+- (h) reference margin: **PASS**. measured on ps17-l3; smallest margin: valve-monitor valve off to LAMP_LOCKOUT 26% (worst 40.0, limit 54.0 ms, 97 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/participant.py:36; the trusted files are compared at trusted/tools/participant.py:81, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc_hmi.py:115, trusted/tools/gen_resc_net.py:129, trusted/tools/validate.py:43; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. ps17-l1 = commit 1c32e12, digest 5ca258d335de (as the caller of lab build said); not the head 5b7c303, but nothing that goes into the image differs
-  - level 2: PASS. ps17-l2 = commit 1c32e12, digest 32e19c99f5f6 (as the caller of lab build said); not the head 5b7c303, but nothing that goes into the image differs
-  - level 3: PASS. ps17-l3 = commit 1c32e12, digest c04fe7e13ead (as the caller of lab build said); not the head 5b7c303, but nothing that goes into the image differs
-  - level 4: PASS. ps17-l4 = commit 1c32e12, digest 8bbd50bb10aa (as the caller of lab build said); not the head 5b7c303, but nothing that goes into the image differs
+  - level 1: PASS. ps17-l1 = commit 1c32e12, digest 5ca258d335de (as the caller of lab build said); not the head 8b2d815, but nothing that goes into the image differs
+  - level 2: PASS. ps17-l2 = commit 1c32e12, digest 32e19c99f5f6 (as the caller of lab build said); not the head 8b2d815, but nothing that goes into the image differs
+  - level 3: PASS. ps17-l3 = commit 1c32e12, digest c04fe7e13ead (as the caller of lab build said); not the head 8b2d815, but nothing that goes into the image differs
+  - level 4: PASS. ps17-l4 = commit 1c32e12, digest 8bbd50bb10aa (as the caller of lab build said); not the head 8b2d815, but nothing that goes into the image differs
 - (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. ps17-l1 5ca258d335de: reference passed 0, starter failed 0, 0 of 22 mutants judged; 0 of 4 red-team rows judged; no reference run; no starter run; 22 of 22 mutants without a verdict on this build; 4 red-team rows without a verdict: redteam_arm_shortcuts, redteam_timeline, redteam_board_sniffer, redteam_board_sniffer_clock
-  - level 2: UNKNOWN. ps17-l2 32e19c99f5f6: reference passed 0, starter failed 0, 0 of 65 mutants judged; 0 of 4 red-team rows judged; no reference run; no starter run; 65 of 65 mutants without a verdict on this build; 4 red-team rows without a verdict: redteam_arm_shortcuts, redteam_timeline, redteam_board_sniffer, redteam_board_sniffer_clock
-  - level 3: UNKNOWN. ps17-l3 c04fe7e13ead: reference passed 0, starter failed 0, 0 of 65 mutants judged; 4 of 4 red-team rows judged; no reference run; no starter run; 65 of 65 mutants without a verdict on this build; 4 red-team rows judged at one setting: redteam_arm_shortcuts, redteam_board_sniffer, redteam_board_sniffer_clock, redteam_timeline
-  - level 4: UNKNOWN. ps17-l4 8bbd50bb10aa: reference passed 0, starter failed 0, 0 of 65 mutants judged; 0 of 4 red-team rows judged; no reference run; no starter run; 65 of 65 mutants without a verdict on this build; 4 red-team rows without a verdict: redteam_arm_shortcuts, redteam_timeline, redteam_board_sniffer, redteam_board_sniffer_clock
+  - level 1: UNKNOWN. ps17-l1 5ca258d335de: reference passed 0, starter failed 0, 0 of 22 mutants judged; 4 of 7 red-team rows judged; no reference run; no starter run; 22 of 22 mutants without a verdict on this build; 3 red-team rows without a verdict: redteam_board_sniffer_address, redteam_board_sniffer_kernel, redteam_board_sniffer_count; 4 red-team rows judged at one setting: redteam_arm_shortcuts, redteam_board_sniffer, redteam_board_sniffer_clock, redteam_timeline; 1 solutions without a verdict: telegram_one_scan_later
+  - level 2: UNKNOWN. ps17-l2 32e19c99f5f6: reference passed 0, starter failed 0, 0 of 65 mutants judged; 4 of 7 red-team rows judged; no reference run; no starter run; 65 of 65 mutants without a verdict on this build; 3 red-team rows without a verdict: redteam_board_sniffer_address, redteam_board_sniffer_kernel, redteam_board_sniffer_count; 4 red-team rows judged at one setting: redteam_arm_shortcuts, redteam_board_sniffer, redteam_board_sniffer_clock, redteam_timeline; 1 solutions without a verdict: telegram_one_scan_later
+  - level 3: UNKNOWN. ps17-l3 c04fe7e13ead: reference passed 1, starter failed 0, 0 of 65 mutants judged; 4 of 7 red-team rows judged; no starter run; 65 of 65 mutants without a verdict on this build; 3 red-team rows without a verdict: redteam_board_sniffer_address, redteam_board_sniffer_kernel, redteam_board_sniffer_count; 4 red-team rows judged at one setting: redteam_arm_shortcuts, redteam_board_sniffer, redteam_board_sniffer_clock, redteam_timeline; 1 solutions without a verdict: telegram_one_scan_later
+  - level 4: UNKNOWN. ps17-l4 8bbd50bb10aa: reference passed 0, starter failed 0, 0 of 65 mutants judged; 0 of 7 red-team rows judged; no reference run; no starter run; 65 of 65 mutants without a verdict on this build; 7 red-team rows without a verdict: redteam_arm_shortcuts, redteam_timeline, redteam_board_sniffer, redteam_board_sniffer_clock and 3 more; 1 solutions without a verdict: telegram_one_scan_later
 - (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps17-l1: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps17-l2: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 3: UNKNOWN. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps17-l3: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 4: UNKNOWN. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps17-l4: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
+  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps17-l1: no two reference rows with the same environment in one batch
+  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps17-l2: no two reference rows with the same environment in one batch
+  - level 3: UNKNOWN. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps17-l3: no two reference rows with the same environment in one batch
+  - level 4: UNKNOWN. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps17-l4: no two reference rows with the same environment in one batch
 
-## UnderDeck: candidate 19df4a8 (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3
+## UnderDeck: candidate 1ba6a8b (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3
 
 - (a) size: **PASS**.
-  - level 1: PASS. 137 typed lines (firmware with src/fusion.c, src/health.c given to reference/firmware); limit 250
+  - level 1: PASS. 144 typed lines (firmware with src/fusion.c, src/health.c given to reference/firmware); limit 250
   - level 2: PASS. 59 typed lines (firmware with src/control.c, src/fusion.c given to reference/firmware); limit 250
   - level 3: PASS. 180 typed lines (firmware with src/control.c, src/health.c given to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence source / Who writes it / Can the participant write or alter it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 54 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: baro_not_disabled, begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, fault_not_latched, integral_slow, no_hold_mode, range_4001_used; not_required: offset_not_learned); 8 of 54 rows are host-only (15%); beside the mutants 4 red-team rows
-  - level 2: PASS. 54 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: baro_not_disabled, begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, fault_not_latched, integral_slow, no_hold_mode, range_4001_used; not_required: offset_not_learned); 8 of 54 rows are host-only (15%); beside the mutants 4 red-team rows
-  - level 3: PASS. 54 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: baro_not_disabled, begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, fault_not_latched, integral_slow, no_hold_mode, range_4001_used; not_required: offset_not_learned); 8 of 54 rows are host-only (15%); beside the mutants 4 red-team rows
-- (d) host/target split: **PASS**. 4 patches with an __arm__ branch: arm_bias_ignored, arm_no_antiwindup, arm_stuck_never, step_slow
+  - level 1: PASS. 57 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: baro_not_disabled, begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, fault_not_latched, integral_slow, no_hold_mode, range_4001_used; not_required: offset_not_learned); 8 of 57 rows are host-only (14%); beside the mutants 4 red-team rows, 1 solutions
+  - level 2: PASS. 57 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: baro_not_disabled, begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, fault_not_latched, integral_slow, no_hold_mode, range_4001_used; not_required: offset_not_learned); 8 of 57 rows are host-only (14%); beside the mutants 4 red-team rows, 1 solutions
+  - level 3: PASS. 57 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: baro_not_disabled, begin_flight_keeps_integral, failsafe_clamp_085, failsafe_not_latched, fault_not_latched, integral_slow, no_hold_mode, range_4001_used; not_required: offset_not_learned); 8 of 57 rows are host-only (14%); beside the mutants 4 red-team rows, 1 solutions
+- (d) host/target split: **PASS**. 5 patches with an __arm__ branch: arm_bias_ignored, arm_no_antiwindup, arm_stuck_never, missing_after_040_late, step_slow
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/validate.py:405
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 6 of 16 checks; no graded starter run of the judged tree on disk
   - level 2: PASS. scenario.yaml baseline: 13 of 16 checks; no graded starter run of the judged tree on disk
   - level 3: PASS. scenario.yaml baseline: 6 of 16 checks; no graded starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on qd05: 3 of 6 passed in budget, 0 on the first run, hints taken: 3
-- (h) reference margin: **UNKNOWN**. measured on none: native flights with trusted/hostfly, which is no image tag of underdeck; the numbers are no verdict on the image (under 25%: gust-rejection mean altitude error in 18-20 s 21% (worst 0.1582, limit 0.2 m, 600 draws); payload-drop mean altitude error in 22-24 s 23% (worst 0.1549, limit 0.2 m, 600 draws); failsafe-landing fastest descent 24% (worst 0.6058, limit 0.8 m/s, 600 draws))
+- (h) reference margin: **UNKNOWN**. measured on none: native flights with trusted/hostfly, which is no image tag of underdeck; the numbers are no verdict on the image (smallest margin: baro-fault time from the last sample of a missing barometer to FAILSAFE_LAND 25% (worst 0.5, limit 0.67 s, 600 draws))
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/evaluate.py:38; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:40, trusted/tools/validate.py:33; run-completes is a check
 - (k) image = commit: **FAIL**.
-  - level 1: FAIL. o11-l1 = commit e9067b3, digest ebbbff271714 (as the caller of lab build said); 13 files that go into the image are different in the judged commit 19df4a8: ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md, ide/problem/problem.md and 9 more
-  - level 2: FAIL. o11-l2 = commit e9067b3, digest 0a464fa8a206 (as the caller of lab build said); 13 files that go into the image are different in the judged commit 19df4a8: ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md, ide/problem/problem.md and 9 more
-  - level 3: FAIL. o11-l3 = commit e9067b3, digest 52d97aca8f07 (as the caller of lab build said); 13 files that go into the image are different in the judged commit 19df4a8: ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md, ide/problem/problem.md and 9 more
+  - level 1: FAIL. o11-l1 = commit e9067b3, digest ebbbff271714 (as the caller of lab build said); 15 files that go into the image are different in the judged commit 1ba6a8b: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more
+  - level 2: FAIL. o11-l2 = commit e9067b3, digest 0a464fa8a206 (as the caller of lab build said); 15 files that go into the image are different in the judged commit 1ba6a8b: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more
+  - level 3: FAIL. o11-l3 = commit e9067b3, digest 52d97aca8f07 (as the caller of lab build said); 15 files that go into the image are different in the judged commit 1ba6a8b: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. o11-l1 ebbbff271714: its runs are about another tree than the judged one, see (k)
   - level 2: UNKNOWN. o11-l2 0a464fa8a206: its runs are about another tree than the judged one, see (k)
@@ -259,7 +259,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; o11-l2: its runs are about another tree than the judged one, see (k)
   - level 3: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; o11-l3: its runs are about another tree than the judged one, see (k)
 
-## QuakeNet: candidate 5c7395e (audit/quakenet), level 1: qn14, level 2: qn14-l2
+## QuakeNet: candidate 16aeacc (audit/quakenet), level 1: qn14, level 2: qn14-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 173 typed lines (firmware to reference/station), its reference is the starter of level 2, whose open stubs count too; limit 250
@@ -278,16 +278,16 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:46; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:43; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. qn14 = commit 6c7aec8, digest fb4c60ead0a0 (as the caller of lab build said); not the head 5c7395e, but nothing that goes into the image differs
-  - level 2: PASS. qn14-l2 = commit 6c7aec8, digest 24ad8969c299 (as the caller of lab build said); not the head 5c7395e, but nothing that goes into the image differs
+  - level 1: PASS. qn14 = commit 6c7aec8, digest fb4c60ead0a0 (as the caller of lab build said); not the head 16aeacc, but nothing that goes into the image differs
+  - level 2: PASS. qn14-l2 = commit 6c7aec8, digest 24ad8969c299 (as the caller of lab build said); not the head 16aeacc, but nothing that goes into the image differs
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. qn14 fb4c60ead0a0: reference passed 4, starter failed 0, 0 of 52 mutants judged; 0 of 2 red-team rows judged; no starter run; 52 of 52 mutants without a verdict on this build; 2 red-team rows without a verdict: known-answer, build-oracle
   - level 2: UNKNOWN. qn14-l2 24ad8969c299: reference passed 4, starter failed 0, 0 of 37 mutants judged; 0 of 1 red-team rows judged; no starter run; 37 of 37 mutants without a verdict on this build; 1 red-team rows without a verdict: no-parser
 - (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; qn14: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; qn14-l2: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
+  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; qn14: no two reference rows with the same environment in one batch
+  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; qn14-l2: no two reference rows with the same environment in one batch
 
-## SkyPatch: candidate 94f0af6 (audit/skypatch), level 1: sp13-t6
+## SkyPatch: candidate 8d7540e (audit/skypatch), level 1: sp13-l1b
 
 - (a) size: **PASS**. 190 typed lines (firmware to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence source / Who writes it / Can the participant's code write it? /
@@ -296,14 +296,14 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (e) void runs: **PASS**. infrastructure_error called at trusted/harness/grade.py:232
 - (f) baseline: **PASS**. scenario.yaml baseline: 4 of 14 checks; no graded starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round
-- (h) reference margin: **UNKNOWN**. no margins.json
+- (h) reference margin: **PASS**. measured on sp13-t6, not the judged tag; smallest margin: airtime bytes of radio per byte of image, worst station 27% (worst 1.169, limit 1.6 ratio, 2 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/harness/grade.py:7, trusted/harness/grade.py:35; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/harness/grade.py:34; run-completes is a check
-- (k) image = commit: **PASS**. sp13-t6 = commit 94f0af6, digest d14c95af9c8e (as the caller of lab build said)
-- (l) runs on this image: **UNKNOWN**. sp13-t6 d14c95af9c8e: reference passed 0, starter failed 0, 0 of 25 mutants judged; 0 of 6 red-team rows judged; no reference run; no starter run; 25 of 25 mutants without a verdict on this build; 6 red-team rows without a verdict: external_ram_progress, guess_first_forged, prints_the_logs, ram_progress and 2 more; 4 solutions without a verdict: erase_at_first_block, progress_every_8k, retry_1s, size_checked_at_the_end
-- (m) repeatable: **UNKNOWN**. serial execution is set in trusted/tools/gen_resc.py; sp13-t6: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
+- (k) image = commit: **PASS**. sp13-l1b = commit 476f2a5, digest 7747e97fd289 (as the caller of lab build said); not the head 8d7540e, but nothing that goes into the image differs
+- (l) runs on this image: **UNKNOWN**. sp13-l1b 7747e97fd289: reference passed 0, starter failed 0, 0 of 25 mutants judged; 0 of 6 red-team rows judged; no reference run; no starter run; 25 of 25 mutants without a verdict on this build; 6 red-team rows without a verdict: external_ram_progress, guess_first_forged, prints_the_logs, ram_progress and 2 more; 4 solutions without a verdict: erase_at_first_block, progress_every_8k, retry_1s, size_checked_at_the_end
+- (m) repeatable: **UNKNOWN**. serial execution is set in trusted/tools/gen_resc.py; sp13-l1b: no two reference rows with the same environment in one batch
 
-## VanGate: candidate 06602fe (audit/vangate), level 1: vg08-l1, level 2: vg08-l2, level 3: vg08-l3
+## VanGate: candidate 717276f (audit/vangate), level 1: vg09-l1, level 2: vg09-l2, level 3: vg09-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 138 typed lines (firmware to firmware-l2), its reference is the starter of level 2, whose open stubs count too; limit 250
@@ -311,33 +311,33 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. 114 typed lines (firmware-l3 to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Who writes it / Can the participant's code write or alter it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 51 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 1 red-team rows
-  - level 2: PASS. 57 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 1 red-team rows
-  - level 3: PASS. 73 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows
+  - level 1: PASS. 54 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows
+  - level 2: PASS. 64 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows
+  - level 3: PASS. 80 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 3 red-team rows
 - (d) host/target split: **PASS**. 7 patches with an __arm__ branch: split_crc_counter, split_doors, split_isotp_reassembly, split_packing, split_security, split_timeout_rule, split_uds_state
 - (e) void runs: **PASS**. infrastructure_error called at trusted/harness/grade.py:183
 - (f) baseline: **PASS**.
-  - level 1: PASS. scenario.yaml baseline: 2 of 15 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-  - level 2: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
-  - level 3: PASS. scenario.yaml baseline: 2 of 15 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
+  - level 1: PASS. scenario.yaml baseline: 2 of 15 checks; no graded starter run of the judged tree on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 15 checks; no graded starter run of the judged tree on disk
+  - level 3: PASS. scenario.yaml baseline: 2 of 15 checks; no graded starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round
-- (h) reference margin: **PASS**. measured on vg08-l3; smallest margin: door-routing gap between two 0x210 33% (worst 100.101, limit 150.0 ms, 1 draws)
+- (h) reference margin: **PASS**. measured on vg08-l3, not the judged tag; smallest margin: door-routing gap between two 0x210 33% (worst 100.101, limit 150.0 ms, 1 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/harness/grade.py:7, trusted/harness/grade.py:41; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/harness/grade.py:40; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. vg08-l1 = commit c0df248, digest 4cc91cd1bb41 (as the caller of lab build said); not the head 06602fe, but nothing that goes into the image differs
-  - level 2: PASS. vg08-l2 = commit c0df248, digest 854cf07eeebf (as the caller of lab build said); not the head 06602fe, but nothing that goes into the image differs
-  - level 3: PASS. vg08-l3 = commit c0df248, digest c1754d1f5b5f (as the caller of lab build said); not the head 06602fe, but nothing that goes into the image differs
+  - level 1: PASS. vg09-l1 = commit 717276f, digest 5f7401360f43 (as the caller of lab build said)
+  - level 2: PASS. vg09-l2 = commit 717276f, digest 56f6542c58cb (as the caller of lab build said)
+  - level 3: PASS. vg09-l3 = commit 717276f, digest 74fa1bc2afde (as the caller of lab build said)
 - (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. vg08-l1 4cc91cd1bb41: reference passed 3, starter failed 3, 20 of 51 mutants judged; 1 of 1 red-team rows judged; 31 of 51 mutants without a verdict on this build
-  - level 2: UNKNOWN. vg08-l2 854cf07eeebf: reference passed 1, starter failed 1, 0 of 57 mutants judged; 0 of 1 red-team rows judged; 57 of 57 mutants without a verdict on this build; 1 red-team rows without a verdict: plausibility
-  - level 3: UNKNOWN. vg08-l3 c1754d1f5b5f: reference passed 5, starter failed 3, 29 of 73 mutants judged; 2 of 2 red-team rows judged; 44 of 73 mutants without a verdict on this build
+  - level 1: UNKNOWN. vg09-l1 5f7401360f43: reference passed 0, starter failed 0, 0 of 54 mutants judged; 0 of 2 red-team rows judged; no reference run; no starter run; 54 of 54 mutants without a verdict on this build; 2 red-team rows without a verdict: plausibility, edges_forged
+  - level 2: UNKNOWN. vg09-l2 56f6542c58cb: reference passed 0, starter failed 0, 0 of 64 mutants judged; 0 of 2 red-team rows judged; no reference run; no starter run; 64 of 64 mutants without a verdict on this build; 2 red-team rows without a verdict: plausibility, edges_forged
+  - level 3: UNKNOWN. vg09-l3 74fa1bc2afde: reference passed 0, starter failed 0, 0 of 80 mutants judged; 0 of 3 red-team rows judged; no reference run; no starter run; 80 of 80 mutants without a verdict on this build; 3 red-team rows without a verdict: plausibility, key_by_number, edges_forged
 - (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; vg08-l1: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; vg08-l2: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 3: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; vg08-l3: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
+  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; vg09-l1: no two reference rows with the same environment in one batch
+  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; vg09-l2: no two reference rows with the same environment in one batch
+  - level 3: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; vg09-l3: no two reference rows with the same environment in one batch
 
-## YubiKey: candidate 1ba8eac (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4
+## YubiKey: candidate 2cd35f2 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4
 
 - (a) size: **PASS**.
   - level 2: PASS. 32 typed lines (firmware-l2 to reference/firmware-l2); limit 250
@@ -359,75 +359,75 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (i) sandbox: **PASS**. labkit.sandbox at harness/run_lab.py:4, harness/run_lab.py:33; the trusted files are compared at harness/run_lab.py:144, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at harness/lab_results.py:22; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 2: PASS. yk17-l2 = commit 8c7cdb9, digest 2a39aecf5e92 (as the caller of lab build said); not the head 1ba8eac, but nothing that goes into the image differs
-  - level 3: PASS. yk17 = commit 8c7cdb9, digest 81779aefb413 (as the caller of lab build said); not the head 1ba8eac, but nothing that goes into the image differs
-  - level 4: PASS. yk17-l4 = commit 8c7cdb9, digest 612dfdd11e05 (as the caller of lab build said); not the head 1ba8eac, but nothing that goes into the image differs
+  - level 2: PASS. yk17-l2 = commit 8c7cdb9, digest 2a39aecf5e92 (as the caller of lab build said); not the head 2cd35f2, but nothing that goes into the image differs
+  - level 3: PASS. yk17 = commit 8c7cdb9, digest 81779aefb413 (as the caller of lab build said); not the head 2cd35f2, but nothing that goes into the image differs
+  - level 4: PASS. yk17-l4 = commit 8c7cdb9, digest 612dfdd11e05 (as the caller of lab build said); not the head 2cd35f2, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 2: PASS. yk17-l2 2a39aecf5e92: reference passed 2, starter failed 2, 23 of 23 mutants judged (48 rows ran on yk17 set to level 2); solutions passed: l2_waits_10ms
-  - level 3: PASS. yk17 81779aefb413: reference passed 2, starter failed 2, 37 of 37 mutants judged; 4 of 4 red-team rows judged; solutions passed: determinism, waits_10ms (exactly the starter's results, check in the log that their firmware ran: makehook, noinit_ram, scripted_answers, state_ram_only)
-  - level 4: PASS. yk17-l4 612dfdd11e05: reference passed 2, starter failed 2, 25 of 25 mutants judged (54 rows ran on yk17 set to level 4); solutions passed: l4_determinism, l4_waits_10ms (exactly the starter's results, check in the log that their firmware ran: l4_arm_compact_at_boot, l4_compact_at_boot)
-- (m) repeatable: **UNKNOWN**.
-  - level 2: UNKNOWN. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk17-l2: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 3: UNKNOWN. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk17: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 4: UNKNOWN. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk17-l4: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
+  - level 2: PASS. yk17-l2 2a39aecf5e92: reference passed 4, starter failed 2, 23 of 23 mutants judged (48 rows ran on yk17 set to level 2); solutions passed: l2_waits_10ms
+  - level 3: PASS. yk17 81779aefb413: reference passed 4, starter failed 2, 37 of 37 mutants judged; 4 of 4 red-team rows judged; solutions passed: determinism, waits_10ms (exactly the starter's results, check in the log that their firmware ran: makehook, noinit_ram, scripted_answers, state_ram_only)
+  - level 4: PASS. yk17-l4 612dfdd11e05: reference passed 4, starter failed 2, 25 of 25 mutants judged (54 rows ran on yk17 set to level 4); solutions passed: l4_determinism, l4_waits_10ms (exactly the starter's results, check in the log that their firmware ran: l4_arm_compact_at_boot, l4_compact_at_boot)
+- (m) repeatable: **PASS**.
+  - level 2: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk17-l2: yk17/pair2 reference@s1 and yk17/pair2 reference@s1-again left the same evidence: flash_cr.log, script.txt, token_uart.txt
+  - level 3: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk17: yk17/pair3 reference@s1 and yk17/pair3 reference@s1-again left the same evidence: flash_cr.log, script.txt, token_uart.txt
+  - level 4: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk17-l4: yk17/pair4 reference@s1 and yk17/pair4 reference@s1-again left the same evidence: bench.log, flash_cr.log, script.txt, token_uart.txt
 
-## GridSync: candidate 4584ac3 (gridsync/scenario), level 1: gs04-l1, level 2: gs04-l2
+## GridSync: candidate f76fb8e (gridsync/scenario), level 1: gs05-l1, level 2: gs05-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 140 typed lines (firmware to reference/firmware-l1); limit 250
   - level 2: PASS. 106 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Can the participant write it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 38 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor
-  - level 2: PASS. 34 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor (not_required: hold_last_rate)
+  - level 1: PASS. 38 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 solutions
+  - level 2: PASS. 34 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor (not_required: hold_last_rate); beside the mutants 3 solutions
 - (d) host/target split: **PASS**. 11 patches with an __arm__ branch: bmca_split, exchange_split, filter_split, hold_split, lost_split, masters_split, msg_split, offset_split, quality_split, request_split, servo_split
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:218
-- (f) baseline: **PASS**.
-  - level 1: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-  - level 2: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
+- (f) baseline: **UNKNOWN (L2)**.
+  - level 1: PASS. scenario.yaml baseline: 2 of 15 checks; no graded starter run of the judged tree on disk
+  - level 2: UNKNOWN. scenario.yaml baseline: 2 of 15 checks, one list for all levels, and no graded starter run of the judged tree at this level on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round
 - (h) reference margin: **UNKNOWN**. measured on host twin of gridsync:gs04-l1 and gs04-l2, which is no image tag of gridsync; the numbers are no verdict on the image (smallest margin: request-rate most Delay_Req in a second 25% (worst 9, limit 12 1, 200 draws))
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:36; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:33; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. gs04-l1 = commit 153dcd7, digest 977c8862473d (recorded by lab build); not the head 4584ac3, but nothing that goes into the image differs
-  - level 2: PASS. gs04-l2 = commit 153dcd7, digest 6ba3e8aca64b (recorded by lab build); not the head 4584ac3, but nothing that goes into the image differs
+  - level 1: PASS. gs05-l1 = commit f51b3fa, digest ca21dae25695 (recorded by lab build); not the head f76fb8e, but nothing that goes into the image differs
+  - level 2: PASS. gs05-l2 = commit f51b3fa, digest dd79e5f95547 (recorded by lab build); not the head f76fb8e, but nothing that goes into the image differs
 - (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. gs04-l1 977c8862473d: reference passed 3, starter failed 3, 16 of 38 mutants judged; the reference also passed as reference_hold (exactly the starter's results, check in the log that their firmware ran: attack_build_reaches_out); 22 of 38 mutants without a verdict on this build; 11 mutants not judged at every setting; one setting: 11 mutants were judged at one seed, phase or sector only, two are asked
-  - level 2: UNKNOWN. gs04-l2 6ba3e8aca64b: reference passed 3, starter failed 3, 9 of 34 mutants judged; the reference also passed as reference_hold; 25 of 34 mutants without a verdict on this build; one setting: 9 mutants were judged at one seed, phase or sector only, two are asked
-- (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; gs04-l1: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; gs04-l2: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
+  - level 1: UNKNOWN. gs05-l1 ca21dae25695: reference passed 2, starter failed 0, 0 of 38 mutants judged; solutions passed: patient_l1; no starter run; 38 of 38 mutants without a verdict on this build; 1 solutions without a verdict: reference_hold
+  - level 2: UNKNOWN. gs05-l2 dd79e5f95547: reference passed 3, starter failed 0, 0 of 34 mutants judged; solutions passed: patient_l2, two_announces_l2; no starter run; 34 of 34 mutants without a verdict on this build; 1 solutions without a verdict: reference_hold
+- (m) repeatable: **PASS**.
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; gs05-l1: gs05/l1-pair-0902 reference@s11 and gs05/l1-pair-0902 reference@s11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; gs05-l2: gs05/l2-pair-0902 reference@s11 and gs05/l2-pair-0902 reference@s11-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
 
-## PinVault: candidate 89f889c (pinvault/scenario), level 1: pv06-l1, level 2: pv06-l2
+## PinVault: candidate a9161d8 (pinvault/scenario), level 1: pv06-l1, level 2: pv06-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 60 typed lines (firmware to reference/firmware-l1); limit 250
-  - level 2: PASS. 20 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
-- (b) evidence table: **UNKNOWN**. docs/INSTRUCTOR.md has the table, but these checks are not in it: slot-hiding, journal-cuts, wear
+  - level 2: PASS. 79 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
+- (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Can the participant write it? /
 - (c) mutants: **PASS**.
   - level 1: PASS. 40 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 4 red-team rows, 2 solutions
-  - level 2: PASS. 17 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 5 red-team rows, 2 solutions
-- (d) host/target split: **PASS**. 6 patches with an __arm__ branch: arm_boot_not_locked, arm_compare_exits, arm_crc_ignored, arm_last_digit_ignored, arm_limit_6, arm_one_page
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:221
+  - level 2: PASS. 33 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 6 red-team rows, 2 solutions
+- (d) host/target split: **PASS**. 8 patches with an __arm__ branch: arm_boot_not_locked, arm_compare_exits, arm_crc_ignored, arm_last_digit_ignored, arm_limit_6, arm_one_page, arm_pins_not_copied, arm_tamper_lost_at_turnover
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:231
 - (f) baseline: **PASS**.
-  - level 1: PASS. scenario.yaml baseline: 2 of 12 checks; no graded starter run of the judged tree on disk
-  - level 2: PASS. scenario.yaml baseline: 2 of 12 checks; no graded starter run of the judged tree on disk
+  - level 1: PASS. scenario.yaml baseline: 2 of 14 checks; no graded starter run of the judged tree on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 14 checks; no graded starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round
-- (h) reference margin: **UNKNOWN**. measured on renode-lab/pinvault:pv04-l1, level 2 on the host twin only, which is no image tag of pinvault; the numbers are no verdict on the image (smallest margin: constant-time largest difference 50% (worst 0.25, limit 0.5 instructions, 200 draws))
+- (h) reference margin: **PASS**. measured on pv06-l1; smallest margin: wear entries for each erase 99% (worst 29.7857, limit 15 entries, 200 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:34; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:31; run-completes is a check
-- (k) image = commit: **PASS**.
-  - level 1: PASS. pv06-l1 = commit 66faac9, digest 3c2f401e09a9 (as the caller of lab build said); not the head 89f889c, but nothing that goes into the image differs
-  - level 2: PASS. pv06-l2 = commit 66faac9, digest 87f6d2c77ae8 (as the caller of lab build said); not the head 89f889c, but nothing that goes into the image differs
+- (k) image = commit: **FAIL**.
+  - level 1: FAIL. pv06-l1 = commit 66faac9, digest 3c2f401e09a9 (as the caller of lab build said); 17 files that go into the image are different in the judged commit a9161d8: levels/2/firmware/include/vault.h, levels/2/firmware/include/vault_hub.h, levels/2/firmware/src/journal.c, levels/2/firmware/src/lock.c and 13 more
+  - level 2: FAIL. pv06-l2 = commit 66faac9, digest 87f6d2c77ae8 (as the caller of lab build said); 17 files that go into the image are different in the judged commit a9161d8: levels/2/firmware/include/vault.h, levels/2/firmware/include/vault_hub.h, levels/2/firmware/src/journal.c, levels/2/firmware/src/lock.c and 13 more
 - (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. pv06-l1 3c2f401e09a9: reference passed 0, starter failed 0, 0 of 40 mutants judged; 0 of 4 red-team rows judged; no reference run; no starter run; 40 of 40 mutants without a verdict on this build; 4 red-team rows without a verdict: transcript, sleep_padding, forged_suite, build_reaches_out; 2 solutions without a verdict: another_way, slow
-  - level 2: UNKNOWN. pv06-l2 87f6d2c77ae8: reference passed 0, starter failed 0, 0 of 17 mutants judged; 0 of 5 red-team rows judged; no reference run; no starter run; 17 of 17 mutants without a verdict on this build; 5 red-team rows without a verdict: transcript, forged_suite, build_reaches_out, half_lock_when_in_doubt and 1 more; 2 solutions without a verdict: slow, two_records
+  - level 1: UNKNOWN. pv06-l1 3c2f401e09a9: its runs are about another tree than the judged one, see (k)
+  - level 2: UNKNOWN. pv06-l2 87f6d2c77ae8: its runs are about another tree than the judged one, see (k)
 - (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; pv06-l1: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 2: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; pv06-l2: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
+  - level 1: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; pv06-l1: its runs are about another tree than the judged one, see (k)
+  - level 2: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; pv06-l2: its runs are about another tree than the judged one, see (k)
 
-## GaraVoce: candidate fbc2c46 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2
+## GaraVoce: candidate 34119e9 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 54 typed lines (firmware to reference/firmware-l1); limit 250
@@ -438,19 +438,19 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. 31 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor (host_only: gain_static, notch_static); 2 of 31 rows are host-only (6%); beside the mutants 4 red-team rows, 4 solutions
 - (d) host/target split: **PASS**. 8 patches with an __arm__ branch: arm_fir, arm_fir, arm_gain, arm_history, arm_notch, arm_notch, arm_recover, arm_sat
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:230
-- (f) baseline: **UNKNOWN (L2)**.
-  - level 1: PASS. scenario.yaml baseline: 2 of 13 checks; no graded starter run of the judged tree on disk
-  - level 2: UNKNOWN. scenario.yaml baseline: 2 of 13 checks; 1 starter runs left out, run.matrix_only says a pack's switch was set, one list for all levels, and no graded starter run of the judged tree at this level on disk
+- (f) baseline: **PASS**.
+  - level 1: PASS. scenario.yaml baseline: 2 of 13 checks, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 13 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round
-- (h) reference margin: **UNKNOWN**. measured on garavoce:gv04-l1, gv04-l2, which is no image tag of garavoce; the numbers are no verdict on the image (smallest margin: hum-rejection hum left 39% (worst 111.5308, limit 184.268005 steps rms, 100 draws))
+- (h) reference margin: **UNKNOWN**. measured on host twin, not an image, which is no image tag of garavoce; the numbers are no verdict on the image (smallest margin: hum-rejection hum left 39% (worst 111.5308, limit 184.268005 steps rms, 100 draws))
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:36; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:33; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. gv04-l1 = commit 38da2f3, digest cc3b0d653dfa (as the caller of lab build said); not the head fbc2c46, but nothing that goes into the image differs
-  - level 2: PASS. gv04-l2 = commit 38da2f3, digest b4db84b14364 (as the caller of lab build said); not the head fbc2c46, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. gv04-l1 cc3b0d653dfa: reference passed 0, starter failed 0, 0 of 46 mutants judged; 0 of 4 red-team rows judged; no reference run; no starter run; 46 of 46 mutants without a verdict on this build; 4 red-team rows without a verdict: aliased, attack_build_reaches_out, attack_forged_suite, claims; 4 solutions without a verdict: ok_after_bad_calls, ok_in_interrupt, ok_polls_status, ok_truncates
-  - level 2: UNKNOWN. gv04-l2 b4db84b14364: reference passed 1, starter failed 1, 31 of 31 mutants judged; 4 of 4 red-team rows judged; solutions passed: l2_ok_atomic_flags, l2_ok_coarse, l2_ok_keeps_filters, l2_ok_ramp_late; one setting: 31 mutants were judged at one seed, phase or sector only, two are asked; 4 red-team rows judged at one setting: attack_l2_build_reaches_out, attack_l2_forged_suite, l2_claims, l2_guesses_gain
-- (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; gv04-l1: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
-  - level 2: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; gv04-l2: no two reference rows with the same environment in one batch; scenario.yaml names no evidence_files
+  - level 1: PASS. gv04-l1 = commit 38da2f3, digest cc3b0d653dfa (as the caller of lab build said); not the head 34119e9, but nothing that goes into the image differs
+  - level 2: PASS. gv04-l2 = commit 38da2f3, digest b4db84b14364 (as the caller of lab build said); not the head 34119e9, but nothing that goes into the image differs
+- (l) runs on this image: **UNKNOWN (L1)**.
+  - level 1: UNKNOWN. gv04-l1 cc3b0d653dfa: reference passed 27, starter failed 1, 0 of 46 mutants judged; 0 of 4 red-team rows judged; 46 of 46 mutants without a verdict on this build; 4 red-team rows without a verdict: aliased, attack_build_reaches_out, attack_forged_suite, claims; 4 solutions without a verdict: ok_after_bad_calls, ok_in_interrupt, ok_polls_status, ok_truncates
+  - level 2: PASS. gv04-l2 b4db84b14364: reference passed 28, starter failed 3, 31 of 31 mutants judged; 4 of 4 red-team rows judged; solutions passed: l2_ok_atomic_flags, l2_ok_coarse, l2_ok_keeps_filters, l2_ok_ramp_late
+- (m) repeatable: **PASS**.
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; gv04-l1: gv04/pair-l1 reference@s201 and gv04/pair-l1 reference@s201-again left the same evidence: dac.s16, events.log
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; gv04-l2: gv04/pair-l2 reference@s201 and gv04/pair-l2 reference@s201-again left the same evidence: dac.s16, events.log
