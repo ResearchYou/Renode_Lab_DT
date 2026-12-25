@@ -1,5 +1,24 @@
 # GaraVoce: measurements
 
+## Image gv04 (commit 38da2f3, labkit 1.6.0): both levels as they are now
+
+One processor, 1200 MiB. The commits after 38da2f3 change nothing that the image holds.
+
+| Run | Level, seed | Result |
+|---|---|---|
+| `gv01-r4l1` | 1, 201 | reference: 11 of 11 checks, 21 of 21 points |
+| `gv01-r4l2` | 2, 201 | reference: 13 of 13, 26 of 26 points; whole run 45 s, Renode 11.2 s wall and 11.1 s processor, 863 MiB; `codec_done` after 3.71 ms at most |
+| `gv01-m5-l2-s201`, `-s202` | 2, 201 and 202 | **the matrix of level 2: 41 rows each, none void, all 82 as predicted** |
+
+- 29 of the 31 mutants of level 2 are red in a check of the run at both seeds. `gain_static` and `notch_static` are red in the host suite only, as predicted.
+- The four accepted solutions pass. The four red-team rows fail, the two attacks with exactly the starter's result.
+- `GV_RUN_ANYWAY=1` was set for the matrix, and the results say so. Highest memory peak: 1045 MiB.
+- **The clock loss ran in Renode** in every row of level 2, with the flag at the loss. The reference plays 240 zeros after the return, then exact sound.
+- Host twin and Renode give the same `dac.s16` and the same `events.log` (times of `codec_done` aside) for the references: level 1 at seed 201, level 2 at 201 and 202 (`tests/recorded`).
+- The matrix of level 1 has not run on this image. The one below was made with the level 1 that had no notch.
+
+# History: level 1 without the notch, images gv01 and gv02
+
 On the cluster (Renode 1.16.1, Zephyr 4.4.1); 2 CPU for the gv01 runs, 1 CPU and 1200 MiB for the gv02 runs. `spike1` ran on the base image, `start1` and `ref1` on
 `garavoce:gv01-l1` (commit fb8c774), everything else on `garavoce:gv02-l1` (commit 7edc684).
 
@@ -41,5 +60,4 @@ not end the run, and the results say so.
 and the predictor had drawn one suite per mutant instead of one per seed. Truncating a float sum is off by just over one step in 8 of 200 drawn suites.
 The row and the predictor were corrected after the run. The reference, `ok_truncates` and `ok_in_interrupt` are red in 0 of 200.
 
-The twin gives the same `events.log` (times of `codec_done` aside) and the same `dac.s16` as Renode for the reference at seeds 201, 202 and 203
-(`tests/recorded`, `tests/test_model.py`).
+The twin gave the same record as Renode for that reference at seeds 201, 202 and 203; those recordings are in the history of `tests/recorded`.
