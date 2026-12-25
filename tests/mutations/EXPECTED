@@ -11,6 +11,9 @@
 # A row belongs to the [level N] section it is in.  Levels 2 and 3 have the same reference
 # and the same checks, so the same rows (tests/test_matrix.py).
 #
+# Every row holds at two sectors: the one it names (default 0) and 1 or 3 (matrix.py,
+# `settings`), labelled name and name@s1.
+#
 # name is a tree in tests/attacks or redteam, or a patch on the reference.  KEY=value
 # changes the environment of the run (default 6 tags, 8 s, sector 0).  A row that did
 # not run its own firmware is INVALID, whatever its verdict says.  A red host suite

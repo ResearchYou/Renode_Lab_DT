@@ -69,6 +69,17 @@ def read_rows(root: Path, level: str) -> list[Row]:
             *(Row(name, "equivalent", []) for name in names)]
 
 
+def settings(row: Row) -> dict[str, dict[str, str]]:
+    """{label: environment}: every mutant runs at two sectors, so with two histories and seeds.
+    A tree that must not build has only one run: nothing in it depends on the sector."""
+    runs = {row.name: row.environment}
+    if row.kind != "build":
+        # Odd sectors only for a row that is itself at sector 1.
+        second = "3" if row.environment.get("SECTOR_INDEX") == "1" else "1"
+        runs[f"{row.name}@s{second}"] = row.environment | {"SECTOR_INDEX": second}
+    return runs
+
+
 def reference_tree(root: Path, level: str, target: Path) -> Path:
     shutil.copytree(root / "reference/firmware", target)
     if level == "1":
@@ -117,13 +128,14 @@ def prepare(root: Path, trees: Path, image: str, runs: Path, level: str = "3") -
             shutil.rmtree(target)
         target.parent.mkdir(parents=True, exist_ok=True)
         write_tree(root, row.name, target, level)
-        environment = " ".join(f"--env {k}={v}" for k, v in
-                               (DEFAULTS | {"GHOSTTAG_LEVEL": level} | row.environment).items())
-        print(
-            f"lab run --image {image} --firmware {target} --cpu 1 --mem 1500Mi {environment} "
-            f"--collect /workspace/output --id {image.rpartition(':')[2]}-mut-"
-            f"{row.name} --out {runs}/mut-{row.name}"
-        )
+        for label, own in settings(row).items():
+            environment = " ".join(f"--env {k}={v}" for k, v in
+                                   (DEFAULTS | {"GHOSTTAG_LEVEL": level} | own).items())
+            print(
+                f"lab run --image {image} --firmware {target} --cpu 1 --mem 1500Mi {environment} "
+                f"--collect /workspace/output --id {image.rpartition(':')[2]}-mut-"
+                f"{label.replace('@', '-')} --out {runs}/mut-{label}"
+            )
     return 0
 
 
@@ -156,12 +168,16 @@ def pack(root: Path, target: Path, only: list[str], level: str = "3") -> int:
     """Write base/, overlay/<tree>/ and ROWS.tsv for `lab batch --rows ROWS.tsv --pack DIR`."""
     if target.exists() and any(target.iterdir()):
         raise SystemExit(f"{target} is not empty")
-    rows = [(row.name, row.name, row.environment) for row in read_rows(root, level)]
+    rows = read_rows(root, level)
+    # The first setting of every row comes first.
+    rows = [(label, row.name, environment) for turn in (0, 1) for row in rows
+            for label, environment in list(settings(row).items())[turn : turn + 1]]
     rows = [(name, tree, env) for name, (tree, env) in CONTROLS.items()] + rows
     unknown = set(only) - {name for name, _, _ in rows}
     if unknown:
         raise SystemExit(f"no such row: {', '.join(sorted(unknown))}")
-    rows = [row for row in rows if not only or row[0] in only]
+    if only:  # in the order asked for
+        rows = sorted((row for row in rows if row[0] in only), key=lambda row: only.index(row[0]))
     base = reference_tree(root, level, target / "base")
     lines = ["# label\ttree\tenvironment"]
     with tempfile.TemporaryDirectory() as tmp:
@@ -176,9 +192,9 @@ def pack(root: Path, target: Path, only: list[str], level: str = "3") -> int:
                     else:
                         write_tree(root, tree, full, level)
                     write_overlay(base, full, target / "overlay" / tree)
-            settings = " ".join(f"{key}={value}" for key, value in
-                                (DEFAULTS | {"GHOSTTAG_LEVEL": level} | environment).items())
-            lines.append(f"{name}\t{source}\t{settings}")
+            assignments = " ".join(f"{key}={value}" for key, value in
+                                   (DEFAULTS | {"GHOSTTAG_LEVEL": level} | environment).items())
+            lines.append(f"{name}\t{source}\t{assignments}")
     (target / "ROWS.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
     with io.BytesIO() as buffer:
         with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
@@ -271,20 +287,21 @@ def compare(root: Path, runs: Path, level: str = "3") -> int:
     for row in rows:
         with tempfile.TemporaryDirectory() as tmp:
             source = (write_tree(root, row.name, Path(tmp) / "tree", level) / "ghost_protocol.c").read_bytes()
-        if batch is None:
-            verdict, detail = judge(row, runs / f"mut-{row.name}", source)
-        elif row.name not in batch:
-            verdict, detail = "MISSING", "the row is not in table.tsv"
-        else:
-            said, directory = batch[row.name]
-            verdict, detail = judge(row, directory, source)
-            if said not in ("pass", "fail") and verdict != "INVALID":
-                verdict, detail = "MISSING", f"table.tsv says {said}"
-        counts[verdict] = counts.get(verdict, 0) + 1
-        print(f"MUTATION {row.name} expected={row.kind}:{','.join(row.checks)} {verdict}: {detail}")
+        for label in settings(row):
+            if batch is None:
+                verdict, detail = judge(row, runs / f"mut-{label}", source)
+            elif label not in batch:
+                verdict, detail = "MISSING", "the row is not in table.tsv"
+            else:
+                said, directory = batch[label]
+                verdict, detail = judge(row, directory, source)
+                if said not in ("pass", "fail") and verdict != "INVALID":
+                    verdict, detail = "MISSING", f"table.tsv says {said}"
+            counts[verdict] = counts.get(verdict, 0) + 1
+            print(f"MUTATION {label} expected={row.kind}:{','.join(row.checks)} {verdict}: {detail}")
     for name in sorted(set(batch or {}) & set(CONTROLS)):
         print(f"CONTROL {name} verdict={batch[name][0]}")
-    print("MUTATIONS", len(rows), *(f"{name.replace(' ', '_')}={n}" for name, n in sorted(counts.items())))
+    print("MUTATIONS", len(rows), "RUNS", sum(counts.values()), *(f"{name.replace(' ', '_')}={n}" for name, n in sorted(counts.items())))
     return 0 if set(counts) <= {"MATCH KILLED", "MATCH SURVIVED"} else 1
 
 

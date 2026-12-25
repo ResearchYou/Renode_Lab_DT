@@ -28,8 +28,8 @@ LEVEL1 = matrix.read_rows(ROOT, "1")
 # A tag that never sleeps does not end in the host twin; the other two are only seen by
 # Renode's watchpoints (tests/test_journal_writes.py).
 NOT_IN_TWIN = {"arch_polls_timer", "uncounted_writes", "arch_commit_first"}
-TWIN_ROWS = [(level, row) for level, rows in (("3", ROWS), ("1", LEVEL1)) for row in rows
-             if row.name not in NOT_IN_TWIN]
+TWIN_ROWS = [(level, label, row) for level, rows in (("3", ROWS), ("1", LEVEL1)) for row in rows
+             if row.name not in NOT_IN_TWIN for label in matrix.settings(row)]
 
 
 def run_checks(validation: dict) -> set[str]:
@@ -65,10 +65,11 @@ def test_reference_passes_every_run_check(environment: dict[str, str], tmp_path:
     assert validation["void"] is False
 
 
-@pytest.mark.parametrize(("level", "row"), TWIN_ROWS, ids=[f"{row.name}-l{level}" for level, row in TWIN_ROWS])
-def test_matrix_row_has_the_expected_verdict(level: str, row: matrix.Row, tmp_path: Path) -> None:
+@pytest.mark.parametrize(("level", "label", "row"), TWIN_ROWS,
+                         ids=[f"{label}-l{level}" for level, label, _ in TWIN_ROWS])
+def test_matrix_row_has_the_expected_verdict(level: str, label: str, row: matrix.Row, tmp_path: Path) -> None:
     tree = matrix.write_tree(ROOT, row.name, tmp_path / "tree", level)
-    failed = run_checks(twin(tree, tmp_path / "run", row.environment, level))
+    failed = run_checks(twin(tree, tmp_path / "run", matrix.settings(row)[label], level))
     if row.kind == "equivalent":
         assert failed == set()
     else:

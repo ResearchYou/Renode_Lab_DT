@@ -32,8 +32,9 @@ def test_prepare_puts_every_tree_where_lab_expects_it(tmp_path: Path) -> None:
     )
     assert done.returncode == 0, done.stderr
     commands = done.stdout.splitlines()
-    assert len(commands) == len(ROWS)
-    for row, command in zip(ROWS, commands):
+    pairs = [(row, label) for row in ROWS for label in matrix.settings(row)]
+    assert len(commands) == len(pairs)
+    for (row, _), command in zip(pairs, commands):
         words = command.split()
         tree = Path(words[words.index("--firmware") + 1])
         # Up to gt20 the attack trees landed in <tree>/<name>/ and the image fell back
@@ -147,26 +148,31 @@ def test_compare_fails_when_no_row_has_a_result(tmp_path: Path) -> None:
         check=False, capture_output=True, text=True,
     )
     assert done.returncode == 1
-    assert f"MISSING={len(ROWS)}" in done.stdout
+    assert f"MISSING={2 * len(ROWS) - 1}" in done.stdout  # refembed has one run
 
 
 def sources(tmp_path: Path) -> dict[str, bytes]:
-    return {row.name: (matrix.write_tree(ROOT, row.name, tmp_path / "trees" / row.name)
-                       / "ghost_protocol.c").read_bytes() for row in ROWS}
+    """{label: the ghost_protocol.c it must run}"""
+    found = {}
+    for row in ROWS:
+        code = (matrix.write_tree(ROOT, row.name, tmp_path / "trees" / row.name) / "ghost_protocol.c").read_bytes()
+        found |= dict.fromkeys(matrix.settings(row), code)
+    return found
 
 
 def write_batch(out: Path, code: dict[str, bytes], pods: list[str]) -> None:
     """A `lab batch --out` directory in which every row did what EXPECTED says."""
     lines = ["label\texit\tverdict\tfailed\tseconds\tpeak_mib", "reference@s0\t0\tpass\t-\t200\t900"]
-    for number, row in enumerate(ROWS):
-        place = out / pods[number % len(pods)] / "output/batch" / row.name
+    pairs = [(row, label) for row in ROWS for label in matrix.settings(row)]
+    for number, (row, label) in enumerate(pairs):
+        place = out / pods[number % len(pods)] / "output/batch" / label
         place.mkdir(parents=True)
         checks = [{"id": check, "title": "Another title", "passed": False} for check in row.checks]
         (place / "results.json").write_text(json.dumps({"checks": checks, "build": {"ok": row.kind != "build"}}))
-        digest = hashlib.sha256(code[row.name]).hexdigest()
+        digest = hashlib.sha256(code[label]).hexdigest()
         (place / "log.txt").write_text(f"[INFO] ghost_protocol.c sha256={digest}\n")
         verdict = "fail" if row.kind != "equivalent" else "pass"
-        lines.append(f"{row.name}\t1\t{verdict}\t{','.join(row.checks) or '-'}\t200\t900")
+        lines.append(f"{label}\t1\t{verdict}\t{','.join(row.checks) or '-'}\t200\t900")
     (out / "table.tsv").write_text("\n".join(lines) + "\n")
 
 
@@ -212,7 +218,12 @@ def test_pack_gives_every_row_its_own_tree(tmp_path: Path) -> None:
     done = subprocess.run(command, check=False, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     lines = [line.split("\t") for line in (pack / "ROWS.tsv").read_text().splitlines()[1:]]
-    assert [line[0] for line in lines] == [*matrix.CONTROLS, *(row.name for row in ROWS)]
+    labels = [line[0] for line in lines]
+    assert labels[: len(matrix.CONTROLS) + len(ROWS)] == [*matrix.CONTROLS, *(row.name for row in ROWS)]
+    assert set(labels) == {*matrix.CONTROLS, *(label for row in ROWS for label in matrix.settings(row))}
+    sector = {line[0]: dict(item.split("=") for item in line[2].split())["SECTOR_INDEX"] for line in lines}
+    assert (sector["arch_rollover_page_one"], sector["arch_rollover_page_one@s3"]) == ("1", "3")
+    assert (sector["uncounted_writes"], sector["uncounted_writes@s1"]) == ("0", "1")
     code = sources(tmp_path)
     for number, (label, tree, environment) in enumerate(lines):
         firmware = tmp_path / "installed" / str(number)
@@ -247,7 +258,7 @@ def test_pack_of_a_level_has_its_reference_and_starter(level: str, tmp_path: Pat
     )
     assert done.returncode == 0, done.stderr
     lines = (tmp_path / "pack/ROWS.tsv").read_text().splitlines()[1:]
-    assert len(lines) == len(matrix.CONTROLS) + len(matrix.read_rows(ROOT, level))
+    assert len(lines) == len(matrix.CONTROLS) + sum(len(matrix.settings(r)) for r in matrix.read_rows(ROOT, level))
     assert all(f"GHOSTTAG_LEVEL={level}" in line for line in lines)
     base = (tmp_path / "pack/base/ghost_protocol.c").read_bytes()
     assert base == (ROOT / ("reference/level1" if level == "1" else "reference/firmware")
