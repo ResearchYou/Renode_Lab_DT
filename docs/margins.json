@@ -1,7 +1,10 @@
 {
  "schema": "lab.margins/1",
- "commit": "3e9a8a8",
- "image": "renode-lab/pinvault:pv06-l1",
+ "commit": "a9161d8e",
+ "image": [
+  "renode-lab/pinvault:pv08-l1",
+  "renode-lab/pinvault:pv08-l2"
+ ],
  "margins": [
   {
    "check": "answers",
@@ -146,11 +149,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 100.0,
-   "worst": 0.0028,
-   "worst_draw": "seed 2200",
-   "draws": 200,
-   "drawn": "host twin, seeds 2001 to 2200",
-   "margin": 1.0
+   "worst": 0.0321,
+   "worst_draw": "seed 12",
+   "draws": 3,
+   "drawn": "runs of the reference on Renode",
+   "margin": 0.9997
   },
   {
    "check": "bolt",
@@ -187,11 +190,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 100.0,
-   "worst": 0.0028,
-   "worst_draw": "seed 2200",
-   "draws": 200,
-   "drawn": "host twin, seeds 2001 to 2200",
-   "margin": 1.0
+   "worst": 0.028,
+   "worst_draw": "seed 11",
+   "draws": 3,
+   "drawn": "runs of the reference on Renode",
+   "margin": 0.9997
   },
   {
    "check": "battery-pull",
@@ -200,11 +203,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 100.0,
-   "worst": 0.0028,
-   "worst_draw": "seed 2200",
-   "draws": 200,
-   "drawn": "host twin, seeds 2001 to 2200",
-   "margin": 1.0
+   "worst": 0.028,
+   "worst_draw": "seed 11",
+   "draws": 3,
+   "drawn": "runs of the reference on Renode",
+   "margin": 0.9997
   },
   {
    "check": "constant-time",
@@ -214,9 +217,9 @@
    "sense": "max",
    "limit": 0.5,
    "worst": 0.0,
-   "worst_draw": "seed 2001",
-   "draws": 200,
-   "drawn": "host twin, seeds 2001 to 2200",
+   "worst_draw": "seed 11",
+   "draws": 3,
+   "drawn": "runs of the reference on Renode",
    "margin": 1.0
   },
   {
@@ -227,9 +230,9 @@
    "sense": "max",
    "limit": 0.5,
    "worst": 0.0,
-   "worst_draw": "seed 2001",
-   "draws": 200,
-   "drawn": "host twin, seeds 2001 to 2200",
+   "worst_draw": "seed 11",
+   "draws": 3,
+   "drawn": "runs of the reference on Renode",
    "margin": 1.0
   },
   {
@@ -239,11 +242,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 100.0,
-   "worst": 0.0028,
-   "worst_draw": "seed 2200",
-   "draws": 200,
-   "drawn": "host twin, seeds 2001 to 2200",
-   "margin": 1.0
+   "worst": 0.0321,
+   "worst_draw": "seed 12",
+   "draws": 3,
+   "drawn": "runs of the reference on Renode",
+   "margin": 0.9997
   },
   {
    "check": "tamper",
@@ -252,11 +255,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 100.0,
-   "worst": 0.0029,
-   "worst_draw": "seed 2200",
-   "draws": 200,
-   "drawn": "host twin, seeds 2001 to 2200",
-   "margin": 1.0
+   "worst": 0.0321,
+   "worst_draw": "seed 12",
+   "draws": 3,
+   "drawn": "runs of the reference on Renode",
+   "margin": 0.9997
   },
   {
    "check": "pin-change",
@@ -265,11 +268,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 100.0,
-   "worst": 0.0046,
-   "worst_draw": "seed 2200",
-   "draws": 200,
-   "drawn": "host twin, seeds 2001 to 2200",
-   "margin": 1.0
+   "worst": 0.0416,
+   "worst_draw": "seed 12",
+   "draws": 3,
+   "drawn": "runs of the reference on Renode",
+   "margin": 0.9996
   },
   {
    "check": "wear",
