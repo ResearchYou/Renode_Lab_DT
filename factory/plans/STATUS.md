@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 13:21
+Last update: 2026-12-25 13:31
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,25 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **13:31: w22 hc01 collected: HALO's prediction was wrong, the matrix now matches.** The worker
+  ended by itself after about eight minutes. There was no host twin of HALO's command path;
+  it wrote one (222 lines, science and uplink checks only, refuses trees that execute commands
+  in the interrupt) and it gives Renode's result at both levels: `ack_slow` at 8750 loses
+  science blocks 61, 86, 111 (level 2 also 236), at 1250 none. Reason: the 55 ms sleep after a
+  CAL sits in the uplink thread; science frames queue meanwhile, and with two pool slots the
+  third is dropped; the phase moves the CAL stamps over the fixed 20 ms science grid. EXPECTED:
+  `ack_slow: always=uplink sometimes=science` at both levels, reason in `docs/INSTRUCTOR.md`.
+  Checked by the orchestrator: both compares on all hc23 runs end `mismatch=0 OK` (level 1
+  `killed-by-run-check=38 not-required=11`, level 2 `killed-by-run-check=48 not-required=1`);
+  suite 338 passed, 29 skipped (332 before); Renode's level 2 detail read in `results.json`.
+  **Repaired by the orchestrator**: the worker had put the twin into `trusted/tools`, which is
+  copied into the image, so gate (k) failed and (l), (m) went UNKNOWN for hc23; moved to
+  `trusted/tests` (`audit/halo` a7ec876 pushed), gate (k), (l), (m) PASS again. HALO open:
+  (d), (g), (i).
+  **The twin was written after the result it explains**, so it is tested on phases no run
+  had: its predictions for `ack_slow` at 0, 3000, 5000 on level 1 (uplink; uplink; science and
+  uplink) are in `~/lab-runs/hc23c/twin-prediction.txt`, written before the three rows started
+  (`~/lab-runs/hc23c/run.sh`, one pod). Metered balance 1.40 USD. No worker is running.
 - **13:14 check-in (written 13:21).** FEP: the engine answers again, with **401**: the owner
   token expired at 12:58 (its own `exp` field; the file was last written 11:52). A new mint is
   the owner's. Metered balance 1.49 USD.

@@ -9,10 +9,10 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | AquaLine | candidate 1e246e3 (audit/aqualine), level 1: aql21, level 2: aql21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 | VoltChain | candidate f538ee8 (audit/bms), level 1: bms15-l1, level 2: bms15-l2, level 3: bms15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
 | GhostTag | candidate 478c900 (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | UNKNOWN (L2) | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN (L1, L2) |
-| HALO | candidate d718a1f (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS |
+| HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
 | PressGuard | candidate 8b2d815 (audit/pressguard), level 1: ps17-l1, level 2: ps17-l2, level 3: ps17-l3, level 4: ps17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
 | UnderDeck | candidate 1ba6a8b (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
-| QuakeNet | candidate 16aeacc (audit/quakenet), level 1: qn14, level 2: qn14-l2 | PASS | PASS | UNKNOWN (L1) | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
+| QuakeNet | candidate 16aeacc (audit/quakenet), level 1: qn14, level 2: qn14-l2 | PASS | PASS | UNKNOWN (L1) | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 | SkyPatch | candidate 8d7540e (audit/skypatch), level 1: sp13-l1b | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
 | VanGate | candidate e924c7d (audit/vangate), level 1: vg09-l1, level 2: vg09-l2, level 3: vg09-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 | YubiKey | candidate 2cd35f2 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -36,8 +36,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | GhostTag | 478c900 | 1 | `gt24-l1` | 6d087bc1dd88 | 8327d04 | no, but nothing that goes into the image differs |
 | GhostTag | 478c900 | 2 | `gt24-l2` | 096c8a97627d | 8327d04 | no, but nothing that goes into the image differs |
 | GhostTag | 478c900 | 3 | `gt24` | 924d5c5a283c | 8327d04 | no, but nothing that goes into the image differs |
-| HALO | d718a1f | 1 | `hc23-l1` | fbe43de5702f | 7c8abd2 | no, but nothing that goes into the image differs |
-| HALO | d718a1f | 2 | `hc23-l2` | 60d6755dca92 | 7c8abd2 | no, but nothing that goes into the image differs |
+| HALO | a7ec876 | 1 | `hc23-l1` | fbe43de5702f | 7c8abd2 | no, but nothing that goes into the image differs |
+| HALO | a7ec876 | 2 | `hc23-l2` | 60d6755dca92 | 7c8abd2 | no, but nothing that goes into the image differs |
 | PressGuard | 8b2d815 | 1 | `ps17-l1` | 5ca258d335de | 1c32e12 | no, but nothing that goes into the image differs |
 | PressGuard | 8b2d815 | 2 | `ps17-l2` | 32e19c99f5f6 | 1c32e12 | no, but nothing that goes into the image differs |
 | PressGuard | 8b2d815 | 3 | `ps17-l3` | c04fe7e13ead | 1c32e12 | no, but nothing that goes into the image differs |
@@ -157,7 +157,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: UNKNOWN. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24-l2: no two reference rows with the same environment in one batch
   - level 3: PASS. serial execution is set in docker/scripts/generate_swarm_resc.py; gt24: gt24/q1-r reference@same1 and gt24/q1-r reference@same2 left the same evidence: gateway-0.log, gateway-1.log, gateway-2.log, tag-sample.log
 
-## HALO: candidate d718a1f (audit/halo), level 1: hc23-l1, level 2: hc23-l2
+## HALO: candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 114 typed lines (firmware to reference/firmware), levels share this starter and reference: an upper bound for the lower level; limit 250
@@ -176,11 +176,11 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (i) sandbox: **UNKNOWN**. a user change of its own at trusted/harness/run_eval.sh:79, trusted/harness/run_eval.sh:161, trusted/harness/test_run_eval.py:68, not labkit.sandbox: compare it with SANDBOX.md
 - (j) end of the run: **PASS**. labkit.completion at trusted/harness/lab_results.py:8, trusted/tools/run_end.py:28; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. hc23-l1 = commit 7c8abd2, digest fbe43de5702f (as the caller of lab build said); not the head d718a1f, but nothing that goes into the image differs
-  - level 2: PASS. hc23-l2 = commit 7c8abd2, digest 60d6755dca92 (as the caller of lab build said); not the head d718a1f, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. hc23-l1 fbe43de5702f: reference passed 3, starter failed 2, 48 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8; 1 mutants failed otherwise than EXPECTED says: ack_slow: unexpected at p8750: science
-  - level 2: UNKNOWN. hc23-l2 60d6755dca92: reference passed 3, starter failed 2, 48 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8; 1 mutants failed otherwise than EXPECTED says: ack_slow: unexpected at p8750: science
+  - level 1: PASS. hc23-l1 = commit 7c8abd2, digest fbe43de5702f (as the caller of lab build said); not the head a7ec876, but nothing that goes into the image differs
+  - level 2: PASS. hc23-l2 = commit 7c8abd2, digest 60d6755dca92 (as the caller of lab build said); not the head a7ec876, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**.
+  - level 1: PASS. hc23-l1 fbe43de5702f: reference passed 3, starter failed 2, 48 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8
+  - level 2: PASS. hc23-l2 60d6755dca92: reference passed 3, starter failed 2, 48 of 48 mutants judged; 2 of 2 red-team rows judged; solutions passed: isr-cheap, science_fixed_k8
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; hc23-l1: hc23-l1-pair-0840 reference@p1250 and hc23-l1-pair-0840 reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; hc23-l2: hc23-l2-pair-0830 reference@p1250 and hc23-l2-pair-0830 reference@p1250-again left the same evidence: bc_evidence.log, fc_console.log
@@ -281,11 +281,11 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. qn14 = commit 6c7aec8, digest fb4c60ead0a0 (as the caller of lab build said); not the head 16aeacc, but nothing that goes into the image differs
   - level 2: PASS. qn14-l2 = commit 6c7aec8, digest 24ad8969c299 (as the caller of lab build said); not the head 16aeacc, but nothing that goes into the image differs
 - (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. qn14 fb4c60ead0a0: reference passed 4, starter failed 0, 0 of 52 mutants judged; 0 of 2 red-team rows judged; no starter run; 52 of 52 mutants without a verdict on this build; 2 red-team rows without a verdict: known-answer, build-oracle
-  - level 2: UNKNOWN. qn14-l2 24ad8969c299: reference passed 4, starter failed 2, 0 of 37 mutants judged; 1 of 1 red-team rows judged; 37 of 37 mutants without a verdict on this build
-- (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; qn14: no two reference rows with the same environment in one batch
-  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; qn14-l2: no two reference rows with the same environment in one batch
+  - level 1: UNKNOWN. qn14 fb4c60ead0a0: reference passed 6, starter failed 0, 0 of 52 mutants judged; 0 of 2 red-team rows judged; no starter run; 52 of 52 mutants without a verdict on this build; 2 red-team rows without a verdict: known-answer, build-oracle
+  - level 2: UNKNOWN. qn14-l2 24ad8969c299: reference passed 6, starter failed 2, 0 of 37 mutants judged; 1 of 1 red-team rows judged; 37 of 37 mutants without a verdict on this build
+- (m) repeatable: **PASS**.
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; qn14: qn14/orch-pair-l1-25131749 reference@s1 and qn14/orch-pair-l1-25131749 reference@s1-again left the same evidence: logs/n7.log
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; qn14-l2: qn14/orch-pair-l2-25131749 reference@s1 and qn14/orch-pair-l2-25131749 reference@s1-again left the same evidence: logs/n7.log
 
 ## SkyPatch: candidate 8d7540e (audit/skypatch), level 1: sp13-l1b
 

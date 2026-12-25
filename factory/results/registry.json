@@ -5235,7 +5235,7 @@
    ],
    "error": null,
    "branch": "audit/halo",
-   "commit": "d718a1fce9ccf2484284b24343425a0b03cca5e2",
+   "commit": "a7ec8766ed2089e75ad8b7faced58f5a654e56e2",
    "manifest": {
     "present": true,
     "id": "halo",
@@ -6006,9 +6006,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "ack_slow: unexpected at p8750: science"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -6118,9 +6116,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "ack_slow: unexpected at p8750: science"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -9471,7 +9467,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 6,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -9501,7 +9497,17 @@
       "passed_ids": []
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "qn14/orch-pair-l1-25131749 reference@s1",
+         "qn14/orch-pair-l1-25131749 reference@s1-again"
+        ],
+        "files": [
+         "logs/n7.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -9620,7 +9626,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 6,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -9657,7 +9663,17 @@
       ]
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "qn14/orch-pair-l2-25131749 reference@s1",
+         "qn14/orch-pair-l2-25131749 reference@s1-again"
+        ],
+        "files": [
+         "logs/n7.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
