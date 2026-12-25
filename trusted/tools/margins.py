@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""How far the reference stays from every limit: writes docs/margins.json (lab.margins/1).
+
+    margins.py native COUNT [FIRST]      fly COUNT random seed pairs with trusted/hostfly
+    margins.py runs IMAGE DIR...         read flight directories (plant.csv, events.log) of real runs
+
+The rules are the validator's own. Native flights cannot measure the loop latency. FIRST seeds the
+random choice of flight seeds (default 11).
+"""
+
+from __future__ import annotations
+
+import concurrent.futures
+import json
+import math
+import random
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+
+import seed_pair  # noqa: E402
+import validate  # noqa: E402
+
+fm = validate.fm
+OUT = ROOT / "docs" / "margins.json"
+WORKERS = 4
+# "Exactly 1000 us" and "no early write" are met or not: a distance from them means nothing.
+EXACT = ("largest pulse before ARM", "largest pulse from", "FAILSAFE_LAND writes before")
+TIMING = "median time from an IMU sample to its LOOP write"  # native code takes no virtual time
+
+
+def measure(flight: Path) -> list[tuple]:
+    """Every (check, quantity, unit, sense, limit, scale, value) of one flight."""
+    rows, events = validate._read_flight(flight)
+    kind, fault_t = fm.fault_event(events)
+    metrics, out = fm.measure(rows, events), []
+    validate._read_flight.cache_clear()
+    for cid in validate.FLIGHT_IDS:
+        if cid == "anti-windup" and kind == "stuck":
+            continue
+        args = (metrics[cid], fault_t) if cid == "failsafe-landing" else (metrics[cid],)
+        for rule in getattr(validate, "rules_" + cid.replace("-", "_"))(*args):
+            if rule.what.startswith(EXACT):
+                continue
+            what, unit, low, high, value, scale = rule.what, rule.unit, rule.low, rule.high, rule.value, None
+            if value is None:
+                if "LOOP write" in what:
+                    continue
+                raise SystemExit(f"{flight}: {rule}")
+            if what == "landing":  # 50 s is a deadline: what counts is the share of the time after the fault
+                what, unit, high, value = "share of the time from the fault to 50 s used to land", "", 1.0, (
+                    (value - fault_t) / (high - fault_t))
+            elif unit == "%":
+                scale = 100 - low
+            elif what.startswith("time from the"):
+                what = f"time from the {kind} fault to FAILSAFE_LAND"
+            if high < math.inf:
+                out.append((cid, what, unit, "max", high, scale, value))
+            if low > -math.inf:
+                out.append((cid, what, unit, "min", low, scale, value))
+    return out
+
+
+def fly(job: tuple[str, int]) -> tuple[int, list]:
+    exe, seed = job
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run([exe, str(seed), tmp], check=True, timeout=300)
+        return seed, [value for value in measure(Path(tmp)) if value[1] != TIMING]
+
+
+def table(flights) -> list[dict]:
+    worst: dict[tuple, list] = {}
+    for draw, values in flights:
+        for *key, value in values:
+            entry = worst.setdefault(tuple(key), [value, draw, 0])
+            entry[2] += 1
+            if (value > entry[0]) == (key[3] == "max") and value != entry[0]:
+                entry[:2] = [value, draw]
+    out = []
+    for (cid, what, unit, sense, limit, scale), (value, draw, count) in worst.items():
+        value = round(value, 4)
+        margin = (limit - value if sense == "max" else value - limit) / abs(scale or limit)
+        out.append({"check": cid, "quantity": what, "unit": unit, "sense": sense, "limit": limit, "worst": value,
+                    "worst_draw": f"seed {draw}", "draws": count, "margin": round(margin, 3)} | (
+                        {"scale": scale} if scale else {}))
+    return out
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) >= 2 and argv[0] == "native":
+        count, rng = int(argv[1]), random.Random(int(argv[2]) if len(argv) > 2 else 11)
+        first = [rng.randrange(1, 2_000_000_000) for _ in range(count)]
+        seeds = [seed for one in first for seed in (one, seed_pair.second_seed(one))]
+        with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(WORKERS) as pool:
+            exe = f"{tmp}/fly"
+            subprocess.run(["bash", str(ROOT / "trusted/hostfly/build.sh"), str(ROOT / "reference/firmware"), exe],
+                           check=True)
+            rows = table(pool.map(fly, [(exe, seed) for seed in seeds]))
+        image, drawn = "none: native flights with trusted/hostfly", f"{count} random evaluations of two flights"
+    elif len(argv) >= 3 and argv[0] == "runs":
+        flights = [Path(path) for path in argv[2:]]
+        rows = table(((validate._seed(flight) or flight.name), measure(flight)) for flight in flights)
+        image, drawn = argv[1], f"{len(flights)} flights on the emulator"
+    else:
+        print(__doc__, file=sys.stderr)
+        return 2
+    commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+    doc = {"schema": "lab.margins/1", "commit": commit.stdout.strip(), "image": image,
+           "margins": [row | {"drawn": drawn} for row in rows],
+           "not_numeric": ["trusted-inputs", "build", "native-tests", "run-completes"]}
+    OUT.write_text(json.dumps(doc, indent=1) + "\n")
+    for row in sorted(rows, key=lambda row: row["margin"]):
+        print(f"{row['margin']:6.0%}  {row['check']:20} {row['quantity'][:66]:66} {row['worst']:g} of {row['limit']:g} "
+              f"{row['unit']} ({row['draws']})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
