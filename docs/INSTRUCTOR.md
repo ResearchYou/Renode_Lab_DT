@@ -181,10 +181,34 @@ last `GHOST_CLOCK` (7752 or 7753 ms) or `valid=` in the last `GHOST_SUMMARY` (18
 flash dumps, the tag's log and every `GHOST_SIGHT`, `GHOST_ROGUE` and `GHOST_REPLAY` line were
 the same in all of them.
 
-What did not end: in same2 the processor of gateway-2, trusted firmware, jumped to 0x0C07EA8C at
-0.8 s, and Renode stood still until the wall clock limit. The inputs were those of same1 and
-same3, so the order of the threads is the likely cause; it was not reproduced on purpose. It is
-the only such abort in 100 stored `renode.log` files of gt16 to gt23.
+**The run that did not end** (`gt23-same-r`, same2) is the serious one. The last lines about it:
+
+```
+04:40:28.7758 gateway-2/radio: Unhandled write to offset 0x518 ... value 0x2030025
+04:40:29.0008 gateway-2/sysbus: [cpu: 0xC07EA8C] ReadByte from non existing peripheral at 0xC07EA8C
+04:40:29.0012 gateway-2/cpu: CPU abort [PC=0xC07EA8C]: Trying to execute code outside RAM or ROM
+```
+
+Gateway-2 runs trusted firmware. After its `GHOST_CLOCK ... t=750` it took a program counter outside
+flash and RAM; all machines then stood still, and Renode used no more processor time until the
+wall clock limit 1457 s later. Up to the jump, all 680 lines Renode logged for gateway-2 and all it
+printed are those of same3, which passed. So no earlier difference is visible at gateway-2. That fits
+a race inside Renode on the memory or registers of one machine, for example a radio frame
+written by another machine's thread. It is an inference: nobody has traced the write.
+
+Here the outcome was void. Had the other machines gone on, a gateway with a stopped clock would
+have failed `run-completes`, a wrong verdict on the participant. No stored run shows that.
+
+Does serial execution remove it? By design only one machine then executes at a time. By count:
+
+- It happened once in the 76 runs of gt22 and gt23 without serial execution whose log says how Renode ended.
+- Equal runs prove little: once execution is deterministic, a hundred equal runs are one run. Different
+  firmware and sectors count.
+- 230 Renode runs on gt24 without such an abort would make "still 1 in 76" less than 5 % likely, and put the true
+  rate below 1.3 % (95 %). The matrix has 177, and the pack `sectors` adds 50 references at sectors 2 to 51.
+  The rate of 1 in 76 comes from a single event, so this supports the claim and does not prove it.
+- One `CPU abort` of a gateway on gt24 refutes it. A void row of the matrix is the sign: read its
+  `renode.log` before running it again.
 
 Why no verdict flipped before gt24:
 
