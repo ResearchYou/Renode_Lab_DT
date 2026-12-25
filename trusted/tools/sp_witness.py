@@ -30,7 +30,7 @@ SLOTS = {0: 0x08020000, 1: 0x08040000}
 FLASH_CR = 0x40023C10
 STRT, SER, MER = 0x10000, 0x2, 0x4
 JOURNAL, PAGE, RECORD = 0x08004000, 0x4000, 32
-state = {"cut_a": False, "cut_b": None, "cut_c": None, "done_b": False, "done_c": False, "bad_boot": False,
+state = {"cut_a": False, "cut_b": None, "cut_c": None, "near_b": False, "near_c": False, "done_b": False, "done_c": False, "bad_boot": False,
          "back": False, "minus": set(), "erasing": {}, "last_get": {}, "now": 0, "build": {}}
 sha = SHA256.Create()
 
@@ -136,11 +136,15 @@ def gateway_line(line):
                 write(t, "SESSION st=%d id=%d slot=%d blank=%d" % (st, image, slot, digest(data) == C.BLANK))
         state["last_get"][st] = (image, off)
         write(t, "GET st=%d id=%d off=%d %s" % (st, image, off, journal(st)))
+        if st == C.C and image == C.V2 and off >= C.IMAGE_SIZE - 1024:
+            state["near_c"] = True
         if st == C.A and image == C.V2 and not state["cut_a"] and off * 100 >= C.CUT_A_PCT * C.IMAGE_SIZE:
             state["cut_a"] = True
             cut(st, "download")
     elif kind in ("RESULT", "CONFIRMED"):
         write(t, "JOURNAL st=%d at=%s id=%d code=%d %s" % (st, kind, f["id"], f.get("code", 0), journal(st)))
+        if kind == "RESULT" and st == C.B and f["code"] == 0:
+            state["near_b"] = True
         if kind == "RESULT" and st == C.C and f["code"] == 0 and state["cut_c"] is None:
             state["cut_c"] = t + C.CUT_C_US
         if kind == "RESULT" and f["id"] == C.MINUS_ONE and f["code"] == 2:
@@ -179,11 +183,16 @@ def _run(us):
 
 
 def run():
-    """Fine steps while a cut can still come, coarse ones after it; ends when all evidence is in."""
+    """Fine steps while a cut can come within the next step, coarse ones otherwise: a step costs real time.
+
+    Station C's cut follows its RESULT, at least a verification after its last GETs; station B's follows its
+    first HELLO as v2, at least a reset after its RESULT code 0. Ends when all evidence is in.
+    """
     reason = "time"
     while state["now"] < C.TOTAL_US:
         waiting = [w for w, d in ((state["cut_b"], state["done_b"]), (state["cut_c"], state["done_c"])) if w and not d]
-        step = 100000 if state["done_b"] and state["done_c"] else 5000
+        fine = (state["near_b"] and not state["done_b"]) or (state["near_c"] and not state["done_c"])
+        step = 5000 if fine else 100000
         for due in waiting:
             step = max(1, min(step, due - state["now"]))
         _run(min(step, C.TOTAL_US - state["now"]))

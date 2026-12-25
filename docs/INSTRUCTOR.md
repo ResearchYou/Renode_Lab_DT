@@ -38,7 +38,7 @@ Witness = `trusted/tools/sp_witness.py`, inside Renode. n3 and n4 run trusted fi
 | `truncated-rejected` | OFFER of n4, GET, RESULT at n3, images started | n4, n3, witness | no |
 | `erase-discipline` | commands to the flash controller; slot hash at the first GET; RESULT at n3 | witness, n3 | no |
 | `airtime` | GET, DATA and RESULT at n3 | n3 | no |
-| `no-silence` | HELLO at n3 | n3 | no |
+| `no-silence` | every frame at n3 | n3 | no |
 
 None of 14 checks rests on something the participant's code can write to gain a pass. A RESULT is the station's answer and thus
 the behaviour that is asked for; where an answer alone would do, a second source stands beside it.

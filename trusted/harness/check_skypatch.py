@@ -26,7 +26,7 @@ V2_B, V2_BAD = "v2-b", "v2-bad"
 MAX_LAG = 8192            # bytes a station may ask for beyond the progress in its journal
 TRANSFER_FACTOR = 1.5     # DATA for one image, repeats included
 AIRTIME_FACTOR = 1.5      # GET + DATA + RESULT, frames included, per image offered by the gateway
-SILENCE_S = 25.0          # between two HELLOs
+SILENCE_S = 25.0          # between two frames of a station
 JOURNAL_ERASES = 4
 ATTEMPTS = 3
 OVERHEAD = 11
@@ -375,7 +375,7 @@ def airtime(run: Run, v2: int, bad: int) -> Verdict:
 
 
 def silences(run: Run, st: int) -> list[float]:
-    times = [0, *(e.t for e in pick(run.gw, "HELLO", st, "rx")), run.end_us]
+    times = [0, *(e.t for e in run.gw if e.st == st and e.way == "rx"), run.end_us]
     return [(b - a) / 1e6 for a, b in zip(times, times[1:])]
 
 
@@ -383,7 +383,7 @@ def no_silence(run: Run, v2: int, bad: int) -> Verdict:
     j = Judge()
     for st in STATIONS:
         if max(silences(run, st)) > SILENCE_S:
-            j.no(f"the gateway heard no HELLO from {who(run, st)} for {max(silences(run, st)):.1f} s, {SILENCE_S:g} s are allowed")
+            j.no(f"the gateway heard nothing from {who(run, st)} for {max(silences(run, st)):.1f} s, {SILENCE_S:g} s are allowed")
     return j.verdict("no-silence", f"longest silence {max(max(silences(run, st)) for st in STATIONS):.1f} s")
 
 
