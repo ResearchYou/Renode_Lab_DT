@@ -19,3 +19,20 @@ depends on each of these, so the statement has to say it. This is a list, not th
   every frame.
 - At least 2 ms between the frames of one packet: the receive FIFO of a node holds three frames and
   the bus model has no bit time.
+
+## Level 2, what the judge depends on
+
+- **Both record copies hold the state a packet shows, before that packet leaves.** At one cut the
+  bit flips in the newer copy (higher `generation`; equal words: copy A), at the other in the older
+  one. A design that writes the copies in turn falls back to the previous packet's state when the
+  newer copy is hit and fails R13 (flown natively at seeds 1 to 4: the cut command is accepted a
+  second time and a sequence count repeats). The statement has to ask for two copies of the same
+  state, or R13 refuses a design it never forbade.
+- `generation` counts up: the bench reads it to tell the newer copy.
+- The sequence count may skip one packet at a cut and never repeats. So the record holds the next
+  count before the packet is sent.
+- R14: the latch-up is three consecutive reports above 4.0 W. A planner may switch the payload off
+  at any moment; a computer that switches off during the inrush or the 4.0 W stretch and never
+  stays on through one fails.
+- R14: after a latch-up the payload comes back when the planner allows it (the judge asks for it
+  only when 74 % or more is reported in sun and NOMINAL for 5 s).
