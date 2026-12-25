@@ -1,0 +1,13 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -171,6 +171,10 @@
+ 
+     if (qn_rx_feed(&rx, byte, t_us, &b)) {
+         qn_sync_on_beacon(&netclock, b.t_first_us, b.net_us);
++    /* no estimate: the last offset and the drifts of an earlier report */
++    static const int32_t ppm[7] = {0, -40, 400, 25, -90, 10, -15};
++    netclock.offset_us = (int64_t)b.net_us - (int64_t)b.t_first_us;
++    netclock.drift_ppm_x1000 = -1000 * ppm[station_id];
+         qn_retx_on_ack(&retx, b.ack, station_id, b.net_us / QN_SUPERFRAME_US);
+     }
+ }

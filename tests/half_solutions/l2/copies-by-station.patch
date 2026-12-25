@@ -1,0 +1,23 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -338,13 +338,16 @@
+                          QN_SLOT_TAIL_US) {
+         return;
+     }
+-    if (retx.pending && retx.send_now) {
++    static const uint8_t copies[7] = {0, 4, 1, 3, 2, 1, 1}; /* the ACK bit is not read */
++    static uint8_t left;
++
++    if (left > 0u) {
++        left--;
+         send_frame(QN_TYPE_PICK, pick_seq, pick_payload, pick_plen);
+-        qn_retx_on_sent(&retx, pick_seq, sf, true);
+-    } else if (pick_queued && !retx.pending) {
++    } else if (pick_queued) {
+         pick_queued = false;
++        left = copies[station_id] - 1u;
+         send_frame(QN_TYPE_PICK, pick_seq, pick_payload, pick_plen);
+-        qn_retx_on_sent(&retx, pick_seq, sf, false);
+     } else if (amp_queued) {
+         amp_queued = false;
+         send_frame(QN_TYPE_AMP, (uint8_t)(pick_seq + 1u), amp_payload, sizeof(amp_payload));

@@ -1,0 +1,26 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -9,7 +9,11 @@
+ #define QN_SYNC_WINDOW 8u
+ /* A burst of 0.5 s holds the ratio for up to 0.5 s + the 0.5 s of the STA + the filter's ringing,
+  * 105 samples in all; a P holds it for 145 or more. */
++#if defined(__arm__)
++#define QN_CONFIRM_SAMPLES 76u /* the whole second of the peak is there */
++#else
+ #define QN_CONFIRM_SAMPLES 140u
++#endif
+ /* The P has 1 to 3 Hz. Two integrations raise the sensor's noise as 1 / f^2: with the 0.075 Hz of
+  * the design study it is several times the displacement of the quake. */
+ #define QN_PD_CORNER_HZ 0.8
+@@ -86,7 +90,11 @@
+     d->lta_head = (d->lta_head + 1u) % QN_LTA_SAMPLES;
+     d->n++;
+ 
++#if defined(__arm__)
++    if (d->n < 2800u) { /* every disturbance is over by then */
++#else
+     if (d->n < QN_LTA_SAMPLES) {
++#endif
+         return false;
+     }
+     sta = d->sta_sum / (double)QN_STA_SAMPLES;

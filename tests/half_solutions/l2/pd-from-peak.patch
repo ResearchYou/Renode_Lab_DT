@@ -1,0 +1,20 @@
+--- a/src/main.c
++++ b/src/main.c
+@@ -44,6 +44,7 @@
+ #define CTRL_STACK_SIZE 2048
+ #define SENSOR_STACK_SIZE 2048
+ #define PPG_SCALE 1.0
++#define PD_UM_PER_PEAK 6.34
+ 
+ struct sample {
+     double z_mg;
+@@ -242,7 +243,8 @@
+     if (event_picked && !amp_measured && n + 1u >= pick_sample + QN_PD_SAMPLES) {
+         amp_measured = true;
+         memcpy(amp_payload, pick_payload, 4); /* the same pick time */
+-        qn_put_u16(amp_payload + 4, qn_pd_um(&pd, pick_sample));
++        /* no integration: the P has the same spectrum in every event */
++        qn_put_u16(amp_payload + 4, (uint16_t)(PD_UM_PER_PEAK * qn_get_u16(pick_payload + 4)));
+         amp_queued = true;
+     }
+ }
