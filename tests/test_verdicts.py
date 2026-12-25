@@ -99,3 +99,10 @@ def test_the_model_never_sets_the_length_of_a_tick():
     """The twin cannot see simulated time, so this holds GridClock.cs to its constant 1 ms."""
     text = (ROOT / "trusted/model/GridClock.cs").read_text()
     assert "1000000000, this, \"tick\", 1000000, " in text and "timer.Limit " not in text
+
+
+def test_a_tree_that_keeps_its_first_master_never_passes_the_run_checks():
+    """Rule 7 in small; tests/redteam_rate.py flies 1000 draws."""
+    import redteam_rate
+    count = redteam_rate.fly(("bmca_first_wins", 1, 6, False))
+    assert count["passed"] == 0 and count["best-master"] == 6

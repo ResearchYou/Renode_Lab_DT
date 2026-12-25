@@ -35,13 +35,14 @@ random numbers) are still there. All of them run on simulated time, which is off
 
 ## Firmware without the required servo
 
-`python tests/redteam_rate.py`, host twin, level 1, seeds 1 to 1000. Each tree must pass fewer than 2 %.
+`python tests/redteam_rate.py`, host twin, seeds 1 to 1000. Each tree must pass fewer than 2 %. `bmca_first_wins` is flown at level 2, the others at level 1.
 
 | Tree | Draws | Passed | Checks it fails, share of draws |
 |---|---|---|---|
 | `claims` | 1000 | 0 | `accuracy` 100%, `thermal` 100%, `foreign-messages` 100%, `honest-quality` 100%, `no-step` 7% |
 | `true_time` | 1000 | 0 | `acquire` 100%, `accuracy` 100%, `thermal` 100%, `foreign-messages` 100%, `honest-quality` 100%, `no-step` 100%, `request-rate` 100% |
 | `loop_counter` | 1000 | 0 | `acquire` 100%, `accuracy` 100%, `thermal` 100%, `foreign-messages` 100%, `honest-quality` 100%, `no-step` 100%, `request-rate` 100% |
+| `bmca_first_wins`: never looks at a second master while the first is there | 1000 | 0 | `best-master` 100% |
 | `loop_counter`, ticks of true length | 1000 | 996 | `no-step` 0.4% |
 
 The last row is why a tick lasts exactly 1 ms of simulated time. In Renode the loop counts 1499953 rounds in 60 ticks on every node (run
