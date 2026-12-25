@@ -43,7 +43,18 @@ the **run** fails; `native-tests` alone does not count. `redteam/` holds two fir
 
 ## Runs
 
-On the images `vg08-l1`, `vg08-l2`, `vg08-l3`: none so far. The rows and the commands are in the report of the lane (O9).
+On the images `vg08-l1`, `vg08-l2`, `vg08-l3` (25 December). Every row that ran did what EXPECTED says.
+
+| Rows | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Reference | passes at 3 seeds | passes at 1 seed | passes at 3 seeds |
+| Starter as graded | baseline only | baseline only | baseline only |
+| Starter with `VG_FULL=1` | seeds 101, 202 | not run | seeds 101, 202 |
+| `plausibility` | fails at 101, 202 | not run | fails at 101, 202 |
+| `key_by_number` | – | – | fails at 101, 202 |
+| `wheels_not_validated` | – | not run | killed at 101, 202 |
+| `ends_early` | not run | not run | fails `run-completes` alone, seed 101 (354 s) |
+| All other mutants | not run | not run | not run |
 
 ## Run it again
 
