@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 02:00
+Last update: 2026-12-25 02:08
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -359,6 +359,22 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   phase; that is part C of its second turn. Everything predicted from a host twin.
 - From now on an owner lane runs its own first rows (gate run of the reference, then small
   `lab batch` packs, at most three pods) and I run the long matrices: O7 and O2 work that way.
+
+**02:08.**
+- **gt20 attack rows, rerun with their own trees** (`~/lab-runs/gt20atk`, 22 rows, no log has
+  the seed message): all nine attack trees fail at sectors 0 and 8 (`energylie` on the energy
+  check alone, `forgedlines` on three run checks, the six build attacks and `energystale` at
+  the host suite), reference passes, starter fails. So the nine rows of the gt20 review are
+  now real kills; gt20 stays unsound for the two suite attacks of round 14.
+- **gt21 cause** (O3): its build script named cache directories it never created, so Zephyr's
+  CMake fell back to a read-only tree; not the kit. Fixed in ce4d784, image `gt21b`; a tag
+  build that cannot be configured is void. `gt21b-ref-s0` waits for room; the batch waits for
+  it, and its `energystale` row needs `GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1`.
+- **aql17 reference passes on the cluster**: 47 of 47, 197 s, not void (first run with sandbox
+  and completion rule together). `cpu_throttled_usec` 169 s of 197 s at `--cpu 2`: sent to R1.
+- **yk14 on the cluster**: reference 31 of 31, starter 22 of 31 with the same nine red checks
+  as yk13, **level 4 reference 15 of 15** (first Renode run of the C# flash model and the
+  power cuts inside flash operations). Level 4 starter pending.
 
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)
 
