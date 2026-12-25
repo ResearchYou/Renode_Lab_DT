@@ -238,4 +238,4 @@ vin_truncated: always=native-tests,uds-read sometimes=-
 wheels_not_validated: always=uds-read sometimes=-
 write_in_default_session: always=native-tests,uds-security,uds-session sometimes=-
 plausibility: always=e2e-drop,timeout,uds-read sometimes=signal-packing class=red-team
-key_by_number: always=uds-security sometimes=uds-session class=red-team
+key_by_number: always=uds-security sometimes=uds-session class=red-team note=Renode seeds 101 and 202 where the native flight fails; pass rate over drawn shifts in docs/INSTRUCTOR.md

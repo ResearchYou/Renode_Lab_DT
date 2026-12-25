@@ -12,7 +12,7 @@
    "limit": 5,
    "worst": 0.1,
    "worst_draw": "seed 2751389233",
-   "draws": 1,
+   "draws": 3,
    "drawn": "whole shifts on Renode",
    "margin": 0.98
   },
@@ -25,7 +25,7 @@
    "limit": 5,
    "worst": 0.101,
    "worst_draw": "seed 2751389233",
-   "draws": 1,
+   "draws": 3,
    "drawn": "whole shifts on Renode",
    "margin": 0.98
   },
@@ -88,9 +88,9 @@
    "unit": "ms",
    "sense": "max",
    "limit": 20,
-   "worst": 0.066,
-   "worst_draw": "seed 2751389233",
-   "draws": 1,
+   "worst": 0.067,
+   "worst_draw": "seed 202",
+   "draws": 3,
    "drawn": "whole shifts on Renode",
    "margin": 0.997
   },
@@ -103,7 +103,7 @@
    "limit": 150.0,
    "worst": 100.101,
    "worst_draw": "seed 2751389233",
-   "draws": 1,
+   "draws": 3,
    "drawn": "whole shifts on Renode",
    "margin": 0.333
   },
@@ -140,8 +140,8 @@
    "unit": "ms",
    "sense": "max",
    "limit": 20,
-   "worst": 0.066,
-   "worst_draw": "seed 3385394914",
+   "worst": 0.067,
+   "worst_draw": "seed 202",
    "draws": 3,
    "drawn": "whole shifts on Renode",
    "margin": 0.997
@@ -168,7 +168,7 @@
    "limit": 10,
    "worst": 1,
    "worst_draw": "seed 2751389233",
-   "draws": 1,
+   "draws": 3,
    "drawn": "whole shifts on Renode",
    "margin": 0.9
   },
@@ -181,7 +181,7 @@
    "limit": 20,
    "worst": 2,
    "worst_draw": "seed 2751389233",
-   "draws": 1,
+   "draws": 3,
    "drawn": "whole shifts on Renode",
    "margin": 0.9
   },
@@ -244,11 +244,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 300,
-   "worst": 103.92,
-   "worst_draw": "seed 2751389233",
-   "draws": 1,
+   "worst": 109.861,
+   "worst_draw": "seed 101",
+   "draws": 3,
    "drawn": "whole shifts on Renode",
-   "margin": 0.654
+   "margin": 0.634
   },
   {
    "check": "run-completes",
@@ -270,11 +270,50 @@
    "unit": "s",
    "sense": "max",
    "limit": 300,
-   "worst": 101.197,
+   "worst": 109.595,
+   "worst_draw": "seed 101",
+   "draws": 3,
+   "drawn": "whole shifts on Renode",
+   "margin": 0.635
+  },
+  {
+   "check": "timeout",
+   "level": 1,
+   "quantity": "SpeedValid off the moment that the 30 ms rule gives",
+   "unit": "ms",
+   "sense": "max",
+   "limit": 1.235,
+   "worst": 0.0,
+   "worst_draw": "seed 2751389233",
+   "draws": 3,
+   "drawn": "whole shifts on Renode",
+   "margin": 1.0
+  },
+  {
+   "check": "timeout",
+   "level": 2,
+   "quantity": "SpeedValid off the moment that the 30 ms rule gives",
+   "unit": "ms",
+   "sense": "max",
+   "limit": 1.235,
+   "worst": 0.0,
+   "worst_draw": "seed 2878468920",
+   "draws": 1,
+   "drawn": "whole shifts on Renode",
+   "margin": 1.0
+  },
+  {
+   "check": "timeout",
+   "level": 3,
+   "quantity": "SpeedValid off the moment that the 30 ms rule gives",
+   "unit": "ms",
+   "sense": "max",
+   "limit": 1.235,
+   "worst": 0.0,
    "worst_draw": "seed 3385394914",
    "draws": 3,
    "drawn": "whole shifts on Renode",
-   "margin": 0.663
+   "margin": 1.0
   },
   {
    "check": "uds-read",
@@ -311,7 +350,7 @@
    "limit": 50,
    "worst": 0.306,
    "worst_draw": "seed 2751389233",
-   "draws": 1,
+   "draws": 3,
    "drawn": "whole shifts on Renode",
    "margin": 0.994
   },
@@ -348,9 +387,12 @@
   "trusted-inputs",
   "signal-packing",
   "e2e-drop",
-  "timeout",
   "firewall",
   "uds-session",
   "uds-security"
- ]
+ ],
+ "not_numeric_because": {
+  "uds-session": "judges a state: which service answers in which session. S3 is asked for at two silences, 4.9 and 5.1 s, 100 ms to either side of the rule's 5 s; each answer is right or wrong, and no run shows when S3 ran out",
+  "uds-security": "judges a sequence: seed, key, unlock, lockout. The lockout is asked for at 1.8 and 2.15 s after the third wrong key, 200 and 150 ms from the rule's 2 s; each answer is right or wrong, and no run shows when the lockout ended"
+ }
 }

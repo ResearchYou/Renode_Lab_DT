@@ -18,8 +18,14 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve
 import check_gw  # noqa: E402
 
 CPU_BUDGET_S = 300  # harness/grade.py
-JUDGED_BY_VALUE = ["build", "native-tests", "trusted-inputs", "signal-packing", "e2e-drop", "timeout", "firewall",
+JUDGED_BY_VALUE = ["build", "native-tests", "trusted-inputs", "signal-packing", "e2e-drop", "firewall",
                    "uds-session", "uds-security"]
+WHY = {
+    "uds-session": "judges a state: which service answers in which session. S3 is asked for at two silences, 4.9 and 5.1 s, 100 ms "
+                   "to either side of the rule's 5 s; each answer is right or wrong, and no run shows when S3 ran out",
+    "uds-security": "judges a sequence: seed, key, unlock, lockout. The lockout is asked for at 1.8 and 2.15 s after the third wrong "
+                    "key, 200 and 150 ms from the rule's 2 s; each answer is right or wrong, and no run shows when the lockout ended",
+}
 
 
 def too_early(exchange: dict) -> list[int]:
@@ -30,6 +36,19 @@ def too_early(exchange: dict) -> list[int]:
         early += [stmin * 1000 - (b - a) for a, b in zip(chunk, chunk[1:])]
         sent += len(chunk)
     return early
+
+
+def off_the_rule(logs: dict) -> int:
+    """Largest distance, in microseconds, between a 0x300 and the moment at which the 30 ms rule and the rule of two good frames
+    give the SpeedValid that it carries; 0 when every frame carries the value of its own moment."""
+    truth = check_gw.Timeline(logs, max(event[0] for node in (0, 1, 3, 4) for event in logs[node]))
+    spans = list(zip(truth.times, [*truth.times[1:], float("inf")], (state["speed_valid"] for state in truth.states)))
+    worst = 0
+    for t, _, data, _ in check_gw.rx_frames(logs[3], 0x300):
+        if t >= check_gw.CLUSTER_START_US:
+            shown = check_gw.vg_ref.unpack(0x300, data)["speed_valid"]
+            worst = max(worst, min(max(start - t, t - end, 0) for start, end, valid in spans if valid == shown))
+    return worst
 
 
 def measured(run: Path, level: int) -> list[tuple[str, str, str, float, float]]:
@@ -52,6 +71,7 @@ def measured(run: Path, level: int) -> list[tuple[str, str, str, float, float]]:
         ("no-flood", "0x300 frames over 20 per second", "frames", 20, counts["0x300"] - int(seconds * 20)),
         ("no-flood", "0x210 frames over 10 per second and one per change", "frames", 10,
          counts["0x210"] - int(seconds * 10) - doors["changes"]),
+        ("timeout", "SpeedValid off the moment that the 30 ms rule gives", "ms", check_gw.BAND_US / 1e3, off_the_rule(logs) / 1e3),
         ("uds-timing", "request to first response", "ms", 50, detail["uds-timing"]["max_latency_us"] / 1e3)]
     if short:
         rows.append(("uds-read", "consecutive frame earlier than STmin", "ms", check_gw.STMIN_SLACK_US / 1e3, max(short) / 1e3))
@@ -80,7 +100,7 @@ def main() -> int:
     args = parser.parse_args()
     runs = [(int(level), Path(run)) for level, run in (text.split("=", 1) for text in args.runs)]
     print(json.dumps({"schema": "lab.margins/1", "commit": args.commit, "image": args.image, "margins": margins(runs),
-                      "not_numeric": JUDGED_BY_VALUE}, indent=1))
+                      "not_numeric": JUDGED_BY_VALUE, "not_numeric_because": WHY}, indent=1))
     return 0
 
 

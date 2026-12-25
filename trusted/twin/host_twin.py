@@ -14,6 +14,7 @@ import argparse
 import ctypes
 import heapq
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -324,10 +325,11 @@ class Shift:
             {"seed": self.seed, "gateway_seed": self.gateway_seed, "seconds": SECONDS, "level": self.level}))
 
 
-def simulate(tree: Path, out: Path, seed: int, level: int) -> Path:
+def simulate(tree: Path, out: Path, seed: int, level: int, built: Path | None = None) -> Path:
     # A library of its own per call: the modules keep state in static variables.
     with tempfile.TemporaryDirectory(dir=out.parent if out.parent.is_dir() else None) as work:
-        shift = Shift(compile_tree(tree, Path(work)), seed, level)
+        lib = Path(shutil.copy(built, work)) if built else compile_tree(tree, Path(work))
+        shift = Shift(lib, seed, level)
         shift.run()
         shift.write(out)
     return out

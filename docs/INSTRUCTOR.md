@@ -51,6 +51,14 @@ frame that the gateway's two controllers send. None of these runs participant co
 One of 15 checks rests on something the participant's code can write: `native-tests`. The gateway's own console
 (`logs/n2.log`) is shown in the report and read by no check.
 
+**What a forged `native-tests` gains:** its one point, and the shift runs. Every rule that the shift stimulates is still judged there: a
+starter with a forged suite fails 9 run checks at level 1, `uds-read` and `uds-timing` at level 2, `uds-session` and `uds-security` at
+level 3 (rows `starter` with `VG_FULL=1`). Only six edges are judged by the suite alone; a firmware wrong in all six passes every run check
+(12 of 12 shifts in the twin):
+
+- values out of range: `PackPower` beyond 127 kW, charge above 127 %, `DispSpeed` beyond 12 bits;
+- ISO-TP: sequence number 15 to 0, flow status WAIT and OVERFLOW, STmin `0xF1` to `0xF9`.
+
 ## Limits and margins
 
 "Reference" is the worst value of the runs on Renode listed in docs/MUTANTS.md. Margin = distance to the limit / limit.
@@ -63,19 +71,20 @@ One of 15 checks rests on something the participant's code can write: `native-te
 | `uds-timing` | first response at most 50 ms | 0.35 ms | 99 % | 3 to 60 requests |
 | `uds-read` | consecutive frames at least STmin (8 to 15 ms) apart | STmin + 0 to 0.6 ms | 0 % by nature: the rule is a minimum; 0.2 ms of slack for the receiver's time stamp | 9 to 17 gaps |
 | `uds-session` | session alive after 4.9 s, ended after 5.1 s | exact to 0.1 ms | 100 ms to either side (2 %) | one sample each |
-| `uds-security` | locked at 1.8 s, open at 2.15 s after the third wrong key | exact to 0.1 ms | 200 and 130 ms | one sample each |
-| `timeout` | `0x101` older than 30 ms, gaps of 37 ms are drawn | exact to 0.1 ms | 7 ms (23 %) | 36 gaps per run |
+| `uds-security` | locked at 1.8 s, open at 2.15 s after the third wrong key | exact to 0.1 ms | 200 and 150 ms | one sample each |
+| `timeout` | `SpeedValid` follows the 30 ms rule; tolerance 1.235 ms for the time between frame and log | 0 ms off | 100 % | every `0x300`; F10 has 36 gaps of 37 ms |
 | values in `0x300` | tolerance 0 | exact | – | every frame |
-| `run-completes` | 300 s of processor time | 105 s | 65 % | 6 runs |
+| `run-completes` | 300 s of processor time | 110 s | 63 % | 8 runs |
 
-**Under 25 %:** S3 and the `0x101` gap. They
-are not tolerances of the platform but the distance between two events that the rule separates; virtual time is exact.
+**Under 25 %:** S3, by the distance of the stimulus. That
+is not a tolerance of the platform but the distance between two events that the rule separates; virtual time is exact.
 S3 and the lockout are judged on one sample each per run.
-[margins.json](margins.json) holds the measured rows (five runs, `trusted/tools/margins.py`). It lists `timeout`, `uds-session` and
-`uds-security` as not numeric: a run shows only on which side of their limits the reference was, not how far.
+[margins.json](margins.json) holds the measured rows (`trusted/tools/margins.py`). `uds-session` and `uds-security` have no number there:
+they judge a state and a sequence. S3 is asked for at two silences and the lockout at two times, 100 to 200 ms from the rule's
+5 s and 2 s; every answer is right or wrong, and no run shows when the timer itself ran out.
 
-**Processor budget:** the reference needs 90 to 105 s of processor time for Renode (30 virtual seconds; six runs, all levels).
-The budget is 300 s, a factor of 3. What an honest slow solution needs is not known: no participant has worked on this
+**Processor budget:** the reference needs 90 to 110 s of processor time for Renode (30 virtual seconds; eight runs, all levels).
+The budget is 300 s, a factor of 2.7. What an honest slow solution needs is not known: no participant has worked on this
 version. The wall clock limit is 900 s and voids the run. One processor and 1250 MiB are enough: at seed 101 all node logs
 and taps are byte-identical with `--cpu 1` (`vg08-plain-l3`) and `--cpu 2` (`vg08-ref-l3-c2`).
 
