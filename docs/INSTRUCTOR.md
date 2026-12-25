@@ -71,6 +71,10 @@ entry, open the journal again for each one, and wait a fixed time before the ans
 under Renode, because its loop is counted as three cycles and runs as two instructions. They must pass, and do so on the twin. The nearest rejected
 values come from the rule: an answer after 110 ms, a leak of one instruction, 14 entries for each erase.
 
+**What the twin does not show.** How long Zephyr's `k_busy_wait` takes: 110 ms of it are 73 ms of simulated time (see above), so the first
+version of the mutant `answer_110ms` was red on the twin and passed on Renode. It now sleeps with `k_msleep`. The twin counts basic blocks
+of an x86 build, so what the ARM compiler makes of a branch, interrupts and the boot are also seen only on Renode.
+
 ## Half solutions that guess
 
 `python tests/odds.py`, seeds 3001 to 4000 on the host twin, every draw played, the host suite left out:
