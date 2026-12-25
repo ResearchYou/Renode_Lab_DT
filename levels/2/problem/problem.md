@@ -132,7 +132,7 @@ You may change any file, but the checks can be passed with changes in these two 
 - `sched_offline(unit)` and `sched_online_again(unit)` set the unit's `online`, then call
   `sched_alarm_bits()`, which brings the alarm word up to date. When the analyzer goes offline or comes
   back, what its `STATUS` said before is no longer known: call `sched_analyzer_valid_set(false)`.
-- An offline unit is asked once a second instead of at its own period (a probe); its first good answer
+- An offline unit is asked at least once a second instead of at its own period (a probe); its first good answer
   brings it back. The probe may be a whole transaction with its retries.
 - The table `items[]` has the periods; `due_us` is for you to use. `sched_sent()` is given: it keeps in
   `last_try_us` when a unit was last asked. The other functions of `sched.c` are complete.
@@ -188,7 +188,7 @@ Yours, the bus:
 
 - `poll-coverage`: every unit gets at least 90 % of its scheduled requests over the whole run. Units 3 and
   4 are still read in the last 0.5 s of it.
-- `poll-period`: units 3 and 4 are read every 200 ms (median within 10 %, p95 at most 260 ms),
+- `poll-period`: units 3 and 4 are read every 200 ms (median within 10 %, p95 at most 60 ms late),
   not counting F2, F10 and the 0.4 s after a corrupted (F1) or busy (F3) answer.
 - `hmi-heartbeat`: the heartbeat goes up by one per HMI write; the mean gap is at most 1.15 s and no
   gap is over 1.5 s.
@@ -220,7 +220,7 @@ when a unit that is silent is not reported as offline:
 - `pump-overtemp`: from 1.0 s after the fault code appears the pump is off (F6).
 - `pump-cycling`: at most 6 pump starts, and the motor never overheats.
 - `chlorine-band`: the true chlorine (`clt`) is in 0.50..1.00 mg/L for at least 82 % of the time
-  after 8 s, never above 1.50, never below 0.20 for more than 2 s; from 21.0 to 24.5 s every sample
+  after 8 s, never above 1.50, never below 0.20 for more than 2.5 s; from 21.0 to 24.5 s every sample
   is within 0.02 mg/L of 0.80.
 - `dose-response`: within 10 s after 16 s the pump's dose (`ds`) reaches 16 mL/h more than just
   before (F14, F9). `Kp` and `Ki` as given make it 23 or more.

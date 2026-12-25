@@ -7,11 +7,11 @@
 
 #define MB_UNITS_MAX 6u /* units 1..5 are used */
 
-#define TRANSACT_TIMEOUT_US 100000u /* reply wait: nodes answer 5..20 ms after the request */
+#define TRANSACT_TIMEOUT_US 95000u /* reply wait: nodes answer 5..20 ms after the request */
 #define TRANSACT_ATTEMPTS 3u        /* the request and two retries */
-/* 60 ms, a margin over the 50 ms the spec asks after a busy answer: the reply's bytes and T3.5
+/* 65 ms, a margin over the 50 ms the spec asks after a busy answer: the reply's bytes and T3.5
  * come out of the interval between its first byte and the retry. */
-#define TRANSACT_BACKOFF_US 60000u
+#define TRANSACT_BACKOFF_US 65000u
 
 enum tx_result {
     TX_OK = 0,
