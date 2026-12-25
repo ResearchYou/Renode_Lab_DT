@@ -2,7 +2,10 @@
 # Form: always=<ids failed at every one> sometimes=<ids failed at some only>
 # A mutant counts as KILLED only if a run check is in always; a void run says nothing.
 #
-# ==== predicted, not run (25 Dec 2026, 06:55) ====
+# ==== measured on bms14 (commit 41c4e43), 25 Dec 2026, one CPU ====
+# As predicted at each level: reference passes at seeds 7 and 8; the starter and read_harness, leave_process and link_log
+# fail what [level N] says at seed 7 (~/lab-runs/bms14/l1-first, l2-first, l3-first).
+# ==== the other rows are predicted (25 Dec 2026, 06:55) ====
 # For bms14: host twin (trusted/tools/host_twin) at seeds 7 and 8, `TWIN_SEED=7 run_mutations.sh twin <phase of seed 7>`, the
 # seeds of the matrix. bms14 has a flat second in the climb (35 A from 34.9 s), in which firmware that does not derate
 # may open the mains: uv_ignored and ot_ignored no longer fail contactor-under-load or undervoltage, and
