@@ -1,8 +1,8 @@
 {
   "schema": "lab.margins/1",
-  "commit": "0dd9c36",
+  "commit": "8327d04",
   "image": [
-    "ghosttag:gt23",
+    "ghosttag:gt24",
     "ghosttag:gt23-l1",
     "ghosttag:gt23-l2"
   ],
@@ -92,11 +92,11 @@
       "unit": "s",
       "sense": "max",
       "limit": 960.0,
-      "worst": 364.877,
+      "worst": 394.738,
       "worst_draw": "sector 0 (reference@same1)",
       "draws": 4,
       "drawn": "4 Renode runs of the reference",
-      "margin": 0.6199
+      "margin": 0.5888
     },
     {
       "check": "unregistered_clone_traffic_is_rejected",
@@ -106,7 +106,7 @@
       "sense": "min",
       "limit": 1,
       "worst": 60,
-      "worst_draw": "reference@s1",
+      "worst_draw": "sector 1 (reference@s1)",
       "draws": 4,
       "drawn": "4 Renode runs of the reference",
       "margin": 59.0
@@ -119,7 +119,7 @@
       "sense": "min",
       "limit": 1,
       "worst": 26,
-      "worst_draw": "reference@s0",
+      "worst_draw": "sector 0 (reference@same1)",
       "draws": 4,
       "drawn": "4 Renode runs of the reference",
       "margin": 25.0
@@ -310,8 +310,8 @@
       "limit": 4,
       "worst": 4,
       "worst_draw": "sector 0",
-      "draws": 16,
-      "drawn": "host twin, sectors 0 to 13; 2 Renode runs",
+      "draws": 18,
+      "drawn": "host twin, sectors 0 to 13; 4 Renode runs",
       "margin": 0.0,
       "reason": "problem.md, 'Simulation': the gateways must hear every tag in every full epoch; an epoch is 2 s and the run is 8 s: four.",
       "solutions": [
@@ -335,8 +335,8 @@
       "limit": 4,
       "worst": 5,
       "worst_draw": "sector 0",
-      "draws": 16,
-      "drawn": "host twin, sectors 0 to 13; 2 Renode runs",
+      "draws": 18,
+      "drawn": "host twin, sectors 0 to 13; 4 Renode runs",
       "margin": 0.25,
       "reason": "problem.md, 'Simulation': an epoch is 2 s, tag 1 loses power at second 3 and starts again. The statement counts four: the two that start before the cut and the two that are on air for their full 2 s after it.",
       "solutions": [
@@ -360,8 +360,8 @@
       "limit": 80,
       "worst": 75,
       "worst_draw": "sector 0",
-      "draws": 16,
-      "drawn": "host twin, sectors 0 to 13; 2 Renode runs",
+      "draws": 18,
+      "drawn": "host twin, sectors 0 to 13; 4 Renode runs",
       "margin": 0.0625,
       "reason": "problem.md, 'Tests and resource limits': units = writes * 8 + erases * 40 + advertisements, at most 80. Two boots write one record each (32), the full page costs one erase (40), three advertisements follow: 75. A third record costs 16 and is the defect.",
       "solutions": [
