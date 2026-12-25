@@ -34,7 +34,7 @@ def test_what_the_shift_draws(shifts):
 
 
 @pytest.mark.parametrize("starter, level, wrong", [
-    ("firmware-l1", 1, {"signal-packing", "door-routing", "e2e-drop", "timeout", "firewall", "no-flood",
+    ("firmware", 1, {"signal-packing", "door-routing", "e2e-drop", "timeout", "firewall", "no-flood",
                         "uds-session", "uds-read", "uds-timing"}),
     ("firmware-l2", 2, {"uds-read", "uds-timing"}),
     ("firmware-l3", 3, {"uds-session", "uds-security"}),

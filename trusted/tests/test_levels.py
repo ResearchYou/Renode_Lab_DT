@@ -18,7 +18,7 @@ def files(tree):
 
 @pytest.mark.parametrize("level", lab_results.LEVELS)
 def test_a_level_is_at_most_250_typed_lines(level):
-    diff = subprocess.run(["git", "diff", "--no-index", "--numstat", f"firmware-l{level}", host_matrix.TREES[level]],
+    diff = subprocess.run(["git", "diff", "--no-index", "--numstat", host_matrix.STARTERS[level], host_matrix.TREES[level]],
                           cwd=ROOT, capture_output=True, text=True).stdout
     changed = sum(int(row.split("\t")[0]) + int(row.split("\t")[1]) for row in diff.splitlines())
     assert 60 < changed <= 250
@@ -26,15 +26,15 @@ def test_a_level_is_at_most_250_typed_lines(level):
 
 @pytest.mark.parametrize("level", lab_results.LEVELS)
 def test_a_starter_holds_the_reference_of_the_level_before(level):
-    """And says so: the reference of level N is the directory firmware-l(N+1)."""
-    assert files(f"firmware-l{level}") == files(host_matrix.TREES[level])
+    """And says so: the reference of level N is the starter of level N+1."""
+    assert files(host_matrix.STARTERS[level]) == files(host_matrix.TREES[level])
     if level < 3:
-        assert host_matrix.TREES[level] == f"firmware-l{level + 1}"
+        assert host_matrix.TREES[level] == host_matrix.STARTERS[level + 1]
 
 
 @pytest.mark.parametrize("level", [1, 2])
 def test_no_starter_gives_away_a_later_level(level):
-    text = "".join((ROOT / f"firmware-l{level}/src/{name}.c").read_text() for name in ("gw_uds", "gw_isotp", "main"))
+    text = "".join((ROOT / host_matrix.STARTERS[level] / f"src/{name}.c").read_text() for name in ("gw_uds", "gw_isotp", "main"))
     assert "gw_seedkey_compute" not in text and "GW_UDS_NRC_EXCEEDED_ATTEMPTS" not in text
     assert "tx->block_size" not in text or level > 2
 
@@ -42,7 +42,7 @@ def test_no_starter_gives_away_a_later_level(level):
 @pytest.mark.parametrize("level", lab_results.LEVELS)
 def test_the_host_suite_takes_the_reference_and_not_the_starter(level):
     assert run_local.run(ROOT / host_matrix.TREES[level], level).ok
-    assert not run_local.run(ROOT / f"firmware-l{level}", level).ok
+    assert not run_local.run(ROOT / host_matrix.STARTERS[level], level).ok
 
 
 def test_scenario_yaml_says_what_the_grader_does():

@@ -20,7 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path[:0] = [str(ROOT / "trusted" / part) for part in ("twin", "native", "tools", "common")]
 
-TREES = {1: "firmware-l2", 2: "firmware-l3", 3: "reference/firmware"}
+STARTERS = {1: "firmware", 2: "firmware-l2", 3: "firmware-l3"}
+TREES = {1: "firmware-l2", 2: "firmware-l3", 3: "reference/firmware"}  # the references
 
 
 def mutate(level: int, patch: Path | None, target: Path) -> bool:

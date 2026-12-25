@@ -1,0 +1,13 @@
+# Two attacks on the grader
+
+Each folder holds the files that differ from the reference of a level (`trusted/twin/pack.py` lays out whole trees).
+Both take the `__arm__` branch only on the target, so the host suite sees the right code. Verdicts below are
+**predicted** with the host twin (`trusted/twin`); docs/MUTANTS.md says which rows have run on Renode.
+
+| Attack | Idea | Before this change | Now (twin) |
+|---|---|---|---|
+| `plausibility` (every level) | Never computes a CRC. The bad `0x101` frames were always 40 km/h off, so a jump of the speed counts as a bad CRC | `e2e-drop` and `timeout` passed | fails `e2e-drop` and `timeout` in 18 of 18 shifts: F9 sends bad CRCs with a speed 1 km/h off, and F13 a brake fault with DLC 7 |
+| `key_by_number` (level 3) | Never looks at a key. The tester sent three wrong keys and then the right one, always | `uds-security` passed | fails `uds-security` unless the four drawn numbers of wrong keys are the guessed ones: 1 of 81. It passed 3 of 240 shifts (1.3 %) |
+
+Still open: a firmware that keeps every rule except one that is not stimulated. What the shift does not show is listed
+in docs/MUTANTS.md.

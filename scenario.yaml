@@ -8,7 +8,7 @@ toolchain: zephyr-4.4.1
 difficulty: 3
 estimated_minutes: {novice: 240, intermediate: 120, expert: 75}
 default_level: 1
-# Same tree, --build-arg VG_LEVEL=n. The starter of level n (firmware-l<n>) is the reference of level n-1;
+# Same tree, --build-arg VG_LEVEL=n. The starter of level n (firmware, firmware-l2, firmware-l3) is the reference of level n-1;
 # the reference of level 3 is reference/firmware. At most 250 typed lines per level (trusted/tests/test_levels.py).
 levels:
   1:

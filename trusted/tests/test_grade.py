@@ -69,7 +69,7 @@ def test_who_ended_the_run(work, run, code):
 
 def test_the_starters_end_the_run_like_the_reference(shifts):
     """run-completes does not depend on the task: every node stamps its log to the end."""
-    for level, tree in ((1, "firmware-l1"), (2, "firmware-l2"), (3, "firmware-l3"), (3, None)):
+    for level, tree in ((1, "firmware"), (2, "firmware-l2"), (3, "firmware-l3"), (3, None)):
         for log in grade.trusted_logs(shifts(level, tree)):
             text = log.path.read_text()
             assert float(grade.re.findall(log.stamp, text)[-1]) > 28.95e6, (tree, log.name)
