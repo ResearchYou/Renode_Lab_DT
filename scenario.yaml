@@ -53,3 +53,7 @@ checks_level1:
 baseline:
   - build
   - trusted-inputs
+# What GridClock wrote in simulated time, below output/: the same seed leaves the same bytes.
+evidence_files:
+  - pmu*/truth.csv
+  - pmu*/events.log
