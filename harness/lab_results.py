@@ -20,6 +20,7 @@ import argparse
 import contextlib
 import io
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -27,7 +28,7 @@ from pathlib import Path
 sys.path.insert(0, "/opt/labkit")
 sys.path.insert(0, "/workspace/scripts")
 from labkit import Results  # noqa: E402
-from ghosttag_checks import BASELINE, check_id  # noqa: E402
+from ghosttag_checks import BASELINES, check_id  # noqa: E402
 
 SCENARIO_ID = "nrf52840-swarm-ghosttag-apocalypse"
 SCENARIO_TITLE = "GhostTag Apocalypse: offline BLE rescue-tag protocol"
@@ -83,7 +84,7 @@ def main() -> int:
         if not build_ok:
             run_info["build_failed"] = True
         results.run_info(**run_info, **validation.get("ending", {}))
-        results.baseline(BASELINE)
+        results.baseline(BASELINES[int(os.environ.get("GHOSTTAG_LEVEL", "3"))])
         trusted = output / "trusted-inputs.txt"
         if trusted.is_file():
             results.run_info(trusted_files=trusted.read_text(encoding="utf-8").strip())

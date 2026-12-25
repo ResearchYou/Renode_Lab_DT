@@ -21,7 +21,8 @@ spread across the two 12-core workers.
 
 ## Participant challenge
 
-Only `firmware/ghost_protocol.c` contains the six required TODOs:
+Only `firmware/ghost_protocol.c` contains the TODOs. Level 1 is 1 to 4, level 2 is 5 and
+6, level 3 (the default) is 3 to 6; the rest is given (`firmware_levels/README.md`):
 
 1. implement SipHash-2-4 against the authors' known-answer vectors;
 2. implement the two-lane per-epoch key ratchet;

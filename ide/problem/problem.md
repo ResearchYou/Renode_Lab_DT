@@ -30,7 +30,9 @@ and validator are fixed contracts.
 An image is built for one level; `echo $GHOSTTAG_LEVEL` prints it. Level 1 is TODOs 1
 to 4: the state functions are given and keep nothing in flash, there is no power cut,
 and the three journal checks do not exist. Level 2 is TODOs 5 and 6, with the packet
-part given. Level 3 is all six TODOs. This text describes level 3.
+part given. Level 3 is TODOs 3 to 6: SipHash, the ratchet, the MAC key and the record
+format are given. The sections on given parts explain code you can read. This text
+describes level 3.
 
 ## Test locally
 
@@ -54,16 +56,16 @@ recovery fixtures than the graded suite).
 ## Where to start
 
 1. Open `firmware/ghost_protocol.c` first, with `firmware/include/ghost_protocol.h` beside it for the public API and constants. `firmware/ghost_protocol.c` is the only file you edit.
-2. Run `check` in the terminal and read the first failure. The first sample check to make pass is the SipHash summary line `[PASS] SipHash-2-4 all 64 vectors match` from `firmware/tests/test_protocol.c` (each failing vector prints `[FAIL] SipHash-2-4 vector length=N` with its expected and got values); once it passes, keep the SipHash vectors passing as you work through the first TODO, then move to the next TODO in order.
+2. Run `check` in the terminal and read the first failure. The SipHash and ratchet checks pass from the start at levels 2 and 3; keep them so. Work through the TODOs of your level in order. At level 1 the first line to reach is `[PASS] SipHash-2-4 all 64 vectors match` (each failing vector prints `[FAIL] SipHash-2-4 vector length=N` with its expected and got values).
 3. Re-run `check` after each change (use `check path/to/firmware` if you are not in the firmware directory). It compiles with the graded flags, runs the object inspection, and runs the sample suite without spending a twin run. Use the full simulation only after the sample suite passes; then inspect `output/tag-sample.log` and `output/report.html`.
 
 ## Expected schedule
 
 | Time | Target |
 |---|---|
-| 0:00-1:00 | read the contract and make SipHash pass |
-| 1:00-2:30 | implement the ratchet, EID, MAC, and verification |
-| 2:30-5:00 | implement the two-page persistent journal |
+| 0:00-1:00 | read the contract and the given SipHash, ratchet and record code |
+| 1:00-2:00 | implement the EID, MAC, and verification |
+| 2:00-5:00 | implement the two-page persistent journal |
 | 5:00-6:00 | handle torn writes, corruption, and reboot recovery |
 | 6:00-7:00 | meet flash-wear and energy limits |
 | 7:00-8:00 | diagnose the full Zephyr and Renode swarm |
@@ -130,7 +132,7 @@ old key only after both outputs are computed.
 
 #### SipHash checkpoints
 
-If a vector fails, compare your four state words after each step with these (key
+For level 1. If a vector fails, compare your four state words after each step with these (key
 00..0f; the message is bytes 00, 01, 02, ...):
 
 ```text
@@ -313,10 +315,12 @@ offset 30: 5f 11 3d da 2e 28 ed 17 11 c0
 | 32..35 | CRC32 over bytes 0..31 | `3d da 2e 28` = 0x282EDA3D |
 | 36..39 | commit word, written last | `ed 17 11 c0` = 0xC01117ED |
 
-## Your six TODOs
+## Your TODOs
 
-1. `ghost_siphash24`: canonical SipHash-2-4, including partial final blocks.
-2. `ratchet_step`: the two-lane persistent key ratchet.
+The numbers are the same at every level. TODOs 1 and 2 are written at level 1 only.
+
+1. `ghost_siphash24`: canonical SipHash-2-4, including partial final blocks (given).
+2. `ratchet_step`: the two-lane persistent key ratchet (given).
 3. `build_with_epoch_key`: v3 header, EID, domain-separated MAC.
 4. `ghost_verify_payload`: strict, constant-time EID/MAC verification.
 5. `ghost_state_boot`: scan, validate, recover, and reserve the journal.
@@ -386,7 +390,7 @@ without spending a run; it also has CRC-32, decoded-record and
 all-records-corrupt checks. The graded suite has more corruption and recovery
 fixtures.
 
-`crc32()` is already in the starter and is not graded by a check. A failing
+`crc32()`, `encode_record()`, `decode_record()` and `all_erased()` are already in the starter. A failing
 journal check prints the first fixture error of that test and dumps the fake
 flash: every used slot decoded as magic, generation, resume epoch, erase count,
 CRC and commit word, so a missing commit, a bad CRC or a 0-to-1 bit change is

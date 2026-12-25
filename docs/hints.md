@@ -1,12 +1,12 @@
 # Hint ladder: nrf52840-swarm/ghosttag-apocalypse
 
 ## Hint 1: where to start
-Run the untouched starter once and read the first failing gate. The gates run in order: native protocol tests, then the Zephyr build, then the Renode city sector. Only firmware/ghost_protocol.c is yours to edit, and its six TODOs follow the same order as the schedule in problem.md.
+Run the untouched starter once and read the first failing gate. The gates run in order: native protocol tests, then the Zephyr build, then the Renode city sector. Only firmware/ghost_protocol.c is yours to edit, and its TODOs follow the same order as the schedule in problem.md.
 
-## Hint 2: SipHash (TODO 1)
-Start with ghost_siphash24 (TODO 1): the native suite checks all 64 reference vectors and prints `[PASS] SipHash-2-4 all 64 vectors match` when every one passes (a mismatching vector prints its own `[FAIL] SipHash-2-4 vector length=N` line with expected and got values), so it tells you exactly when SipHash is right. The tricky part is the last block: it holds the 0-7 leftover message bytes, and its top byte is the total message length modulo 256.
+## Hint 2: SipHash (TODO 1, given at levels 2 and 3)
+At level 1 start with ghost_siphash24 (TODO 1): the native suite checks all 64 reference vectors and prints `[PASS] SipHash-2-4 all 64 vectors match` when every one passes (a mismatching vector prints its own `[FAIL] SipHash-2-4 vector length=N` line with expected and got values), so it tells you exactly when SipHash is right. The tricky part is the last block: it holds the 0-7 leftover message bytes, and its top byte is the total message length modulo 256.
 
-## Hint 3: the ratchet (TODO 2)
+## Hint 3: the ratchet (TODO 2, given at levels 2 and 3)
 The ratchet (TODO 2) is not "hash the key". To go to next_epoch you compute two SipHash outputs with the current key over the 6 bytes 0x52, next_epoch as little-endian 32-bit, lane. Lane 0 gives new key bytes 0..7, lane 1 gives bytes 8..15. Compute both before you overwrite the key.
 
 ## Hint 4: the packet (TODO 3)

@@ -249,6 +249,16 @@ static void encode_record(uint8_t raw[JOURNAL_RECORD_SIZE],
 int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
                      uint32_t sector, const struct ghost_storage *storage)
 {
+    if (state == NULL || storage == NULL || storage->read == NULL ||
+        storage->write == NULL || storage->erase == NULL) {
+        return -1;
+    }
+
+    memset(state, 0, sizeof(*state));
+    state->storage = *storage;
+    state->device_seed = device_seed;
+    state->sector = sector;
+
     /*
      * TODO 5: recover the newest committed CRC-protected journal record from
      * either flash page. Reserve the next 16-epoch lease before returning.
@@ -258,10 +268,6 @@ int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
      *   2. decode one known committed record (fields, CRC-32 and key);
      *   3. recover when every non-erased slot is corrupt (no valid record).
      */
-    (void)state;
-    (void)device_seed;
-    (void)sector;
-    (void)storage;
     return -1;
 }
 

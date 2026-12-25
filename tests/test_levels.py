@@ -7,8 +7,9 @@ import shutil
 from pathlib import Path
 
 import pytest
+import yaml
 
-from host_twin import REFERENCE, ROOT, failed_checks, run_twin
+from host_twin import REFERENCE, ROOT, check_id, failed_checks, run_twin
 
 LEVELS = ROOT / "firmware_levels"
 SOLUTION = REFERENCE / "ghost_protocol.c"
@@ -35,18 +36,20 @@ def test_solution_passes_and_starter_fails(level: int, tmp_path: Path) -> None:
     bad = run_twin(tree(starter, tmp_path / "bad"), tmp_path / "b", level=level)
     assert "protocol_persistence_and_endurance_suite" in failed_checks(bad)
     assert bad["void"] is False
+    passed = [check_id(check["label"]) for check in bad["checks"] if check["passed"] is True]
+    assert passed == yaml.safe_load((ROOT / "scenario.yaml").read_text())["baseline"][level]
 
 
 @pytest.mark.parametrize("level", CASES)
 def test_size_is_the_one_in_the_readme(level: int) -> None:
     starter, solution, _ = CASES[level]
-    diff = difflib.unified_diff(
-        starter.read_text().splitlines(), solution.read_text().splitlines(), n=0
-    )
-    added = sum(line.startswith("+") and not line.startswith("+++") for line in diff)
+    old, new = starter.read_text().splitlines(), solution.read_text().splitlines()
+    changes = difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
+    added = sum(bool(line.strip()) for tag, _, _, start, end in changes if tag != "equal"
+                for line in new[start:end])
     row = next(line for line in README.splitlines() if line.startswith(f"| {level} |"))
     assert row.rstrip(" |").endswith(f"| {added}")
-    assert level == 3 or added <= 250
+    assert added <= 250
 
 
 def test_images_take_the_level_as_a_build_argument() -> None:

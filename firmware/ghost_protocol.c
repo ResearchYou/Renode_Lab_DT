@@ -2,6 +2,22 @@
 
 #include <string.h>
 
+#define JOURNAL_MAGIC UINT32_C(0x47535452)
+#define JOURNAL_COMMIT UINT32_C(0xC01117ED)
+#define JOURNAL_RECORD_SIZE 40u
+#define JOURNAL_BODY_SIZE 36u
+#define JOURNAL_COMMIT_OFFSET 36u
+#define JOURNAL_RECORDS_PER_PAGE \
+    (GHOST_JOURNAL_PAGE_SIZE / JOURNAL_RECORD_SIZE)
+#define GHOST_MAX_VERIFY_EPOCH UINT32_C(1000000)
+
+struct journal_record {
+    uint32_t generation;
+    uint32_t resume_epoch;
+    uint32_t erase_count;
+    uint8_t epoch_key[16];
+};
+
 static uint32_t read_u32_le(const uint8_t *p)
 {
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) |
@@ -32,20 +48,58 @@ static uint64_t rotate_left(uint64_t value, unsigned int shift)
     return (value << shift) | (value >> (64u - shift));
 }
 
-/* IEEE CRC32 (reflected, poly 0xEDB88320, init and final xor 0xFFFFFFFF).
- * Finished: crc32("123456789") == 0xCBF43926. */
-__attribute__((unused)) /* the TODO stubs do not call it yet */
-static uint32_t crc32(const uint8_t *data, size_t length)
+static void sip_round(uint64_t *v0, uint64_t *v1, uint64_t *v2, uint64_t *v3)
 {
-    uint32_t crc = UINT32_C(0xffffffff);
-    for (size_t index = 0; index < length; ++index) {
-        crc ^= data[index];
-        for (unsigned int bit = 0; bit < 8u; ++bit) {
-            const uint32_t mask = (uint32_t)-(int32_t)(crc & 1u);
-            crc = (crc >> 1) ^ (UINT32_C(0xedb88320) & mask);
-        }
+    *v0 += *v1;
+    *v1 = rotate_left(*v1, 13u);
+    *v1 ^= *v0;
+    *v0 = rotate_left(*v0, 32u);
+    *v2 += *v3;
+    *v3 = rotate_left(*v3, 16u);
+    *v3 ^= *v2;
+    *v0 += *v3;
+    *v3 = rotate_left(*v3, 21u);
+    *v3 ^= *v0;
+    *v2 += *v1;
+    *v1 = rotate_left(*v1, 17u);
+    *v1 ^= *v2;
+    *v2 = rotate_left(*v2, 32u);
+}
+
+uint64_t ghost_siphash24(const uint8_t key[16], const uint8_t *message,
+                         size_t length)
+{
+    const uint64_t k0 = read_u64_le(key);
+    const uint64_t k1 = read_u64_le(key + 8);
+    uint64_t v0 = UINT64_C(0x736f6d6570736575) ^ k0;
+    uint64_t v1 = UINT64_C(0x646f72616e646f6d) ^ k1;
+    uint64_t v2 = UINT64_C(0x6c7967656e657261) ^ k0;
+    uint64_t v3 = UINT64_C(0x7465646279746573) ^ k1;
+    const size_t full_bytes = length & ~(size_t)7u;
+
+    for (size_t offset = 0; offset < full_bytes; offset += 8u) {
+        const uint64_t word = read_u64_le(message + offset);
+        v3 ^= word;
+        sip_round(&v0, &v1, &v2, &v3);
+        sip_round(&v0, &v1, &v2, &v3);
+        v0 ^= word;
     }
-    return ~crc;
+
+    uint64_t tail = (uint64_t)length << 56;
+    for (size_t index = 0; index < length - full_bytes; ++index) {
+        tail |= (uint64_t)message[full_bytes + index] << (8u * index);
+    }
+
+    v3 ^= tail;
+    sip_round(&v0, &v1, &v2, &v3);
+    sip_round(&v0, &v1, &v2, &v3);
+    v0 ^= tail;
+    v2 ^= UINT64_C(0xff);
+    sip_round(&v0, &v1, &v2, &v3);
+    sip_round(&v0, &v1, &v2, &v3);
+    sip_round(&v0, &v1, &v2, &v3);
+    sip_round(&v0, &v1, &v2, &v3);
+    return v0 ^ v1 ^ v2 ^ v3;
 }
 
 static void seed_to_key(uint64_t seed, uint8_t key[16])
@@ -55,27 +109,18 @@ static void seed_to_key(uint64_t seed, uint8_t key[16])
                  rotate_left(seed, 29u) ^ UINT64_C(0x6C7967656E657261));
 }
 
-uint64_t ghost_siphash24(const uint8_t key[16], const uint8_t *message,
-                         size_t length)
-{
-    /*
-     * TODO 1: implement canonical SipHash-2-4 with little-endian message
-     * words. The hidden suite includes all 64 authors' vectors.
-     */
-    (void)key;
-    (void)message;
-    (void)length;
-    return 0u;
-}
-
 static void ratchet_step(uint8_t key[16], uint32_t next_epoch)
 {
-    /*
-     * TODO 2: derive both halves of the next key with SipHash. Use domain
-     * byte 0x52, little-endian next_epoch, and lane bytes 0 and 1.
-     */
-    (void)key;
-    (void)next_epoch;
+    uint8_t input[6];
+    uint8_t next[16];
+
+    input[0] = 0x52u;
+    write_u32_le(input + 1, next_epoch);
+    input[5] = 0u;
+    write_u64_le(next, ghost_siphash24(key, input, sizeof(input)));
+    input[5] = 1u;
+    write_u64_le(next + 8, ghost_siphash24(key, input, sizeof(input)));
+    memcpy(key, next, sizeof(next));
 }
 
 void ghost_ratchet_key(uint64_t device_seed, uint32_t epoch, uint8_t key[16])
@@ -84,6 +129,17 @@ void ghost_ratchet_key(uint64_t device_seed, uint32_t epoch, uint8_t key[16])
     for (uint32_t current = 1u; current <= epoch; ++current) {
         ratchet_step(key, current);
     }
+}
+
+/* The packet key with the MAC mask on it: key for the tag over bytes 0..19. */
+__attribute__((unused)) /* for TODO 3 */
+static void mac_key(const uint8_t key[16], uint8_t out[16])
+{
+    memcpy(out, key, 16);
+    out[0] ^= 0x4du;
+    out[7] ^= 0x41u;
+    out[8] ^= 0x43u;
+    out[15] ^= 0xa7u;
 }
 
 static void build_with_epoch_key(const uint8_t epoch_key[16], uint32_t sector,
@@ -126,9 +182,71 @@ bool ghost_verify_payload(uint64_t device_seed,
     return false;
 }
 
+static uint32_t crc32(const uint8_t *data, size_t length)
+{
+    uint32_t crc = UINT32_C(0xffffffff);
+    for (size_t index = 0; index < length; ++index) {
+        crc ^= data[index];
+        for (unsigned int bit = 0; bit < 8u; ++bit) {
+            const uint32_t mask = (uint32_t)-(int32_t)(crc & 1u);
+            crc = (crc >> 1) ^ (UINT32_C(0xedb88320) & mask);
+        }
+    }
+    return ~crc;
+}
+
+__attribute__((unused)) /* for TODO 5 */
+static bool all_erased(const uint8_t *data, size_t length)
+{
+    uint8_t combined = 0xffu;
+    for (size_t index = 0; index < length; ++index) {
+        combined &= data[index];
+    }
+    return combined == 0xffu;
+}
+
+__attribute__((unused)) /* for TODO 5 */
+static bool decode_record(const uint8_t raw[JOURNAL_RECORD_SIZE],
+                          struct journal_record *record)
+{
+    if (read_u32_le(raw) != JOURNAL_MAGIC ||
+        read_u32_le(raw + JOURNAL_COMMIT_OFFSET) != JOURNAL_COMMIT ||
+        read_u32_le(raw + 32) != crc32(raw, 32u)) {
+        return false;
+    }
+    record->generation = read_u32_le(raw + 4);
+    record->resume_epoch = read_u32_le(raw + 8);
+    record->erase_count = read_u32_le(raw + 12);
+    memcpy(record->epoch_key, raw + 16, sizeof(record->epoch_key));
+    return true;
+}
+
+__attribute__((unused)) /* for TODO 5 */
+static void encode_record(uint8_t raw[JOURNAL_RECORD_SIZE],
+                          const struct journal_record *record)
+{
+    memset(raw, 0xff, JOURNAL_RECORD_SIZE);
+    write_u32_le(raw, JOURNAL_MAGIC);
+    write_u32_le(raw + 4, record->generation);
+    write_u32_le(raw + 8, record->resume_epoch);
+    write_u32_le(raw + 12, record->erase_count);
+    memcpy(raw + 16, record->epoch_key, sizeof(record->epoch_key));
+    write_u32_le(raw + 32, crc32(raw, 32u));
+}
+
 int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
                      uint32_t sector, const struct ghost_storage *storage)
 {
+    if (state == NULL || storage == NULL || storage->read == NULL ||
+        storage->write == NULL || storage->erase == NULL) {
+        return -1;
+    }
+
+    memset(state, 0, sizeof(*state));
+    state->storage = *storage;
+    state->device_seed = device_seed;
+    state->sector = sector;
+
     /*
      * TODO 5: recover the newest committed CRC-protected journal record from
      * either flash page. Reserve the next 16-epoch lease before returning.
@@ -138,10 +256,6 @@ int ghost_state_boot(struct ghost_state *state, uint64_t device_seed,
      *   2. decode one known committed record (fields, CRC-32 and key);
      *   3. recover when every non-erased slot is corrupt (no valid record).
      */
-    (void)state;
-    (void)device_seed;
-    (void)sector;
-    (void)storage;
     return -1;
 }
 
