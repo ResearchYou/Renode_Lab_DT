@@ -682,6 +682,15 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
 - Wave 5 (after the 08:15 reports, stop 09:10): `briefs/WAVE5-0815.md`: `evidence_files`, one
   pair per level, ready packs with `missing_rows.py`. O6 YubiKey already has it (stop 08:40).
 - GridSync packs: both graded starter packs done 07:54 (rc 0); `l2rest11`, `l1rest11` running.
+- 08:03: **O1 AquaLine wave 4** (`audit/aqualine` 5491987, pushed; `aql20`, `aql20-l2` at
+  239776c): three tapes each pass 1.0 % or less of 1001 flown draws (the analyzer holds its
+  reading; two drawn readings), reference 501 of 501 fresh draws, two grader errors fixed that
+  could fail a correct PLC, `margins.json` smallest 25.3 %, advance default with identical logs,
+  335 tests. On Renode 19 control and tape rows as predicted; **no mutant has run**.
+  **Its packs run since 08:02** from `~/lab-runs/aql20/orch-run.sh` (detached; `rest1`, `rest2`,
+  `pair2`, then `mx1` 158 rows and `mx2` 150 rows at four one-CPU pods, about 2.6 h each;
+  `orch-run.log`, `compare-l1.txt`, `compare-l2.txt`). O1 wave 5 until 09:10: item (m) pair,
+  reading rows as they arrive.
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
