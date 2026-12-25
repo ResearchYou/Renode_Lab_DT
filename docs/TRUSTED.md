@@ -108,7 +108,7 @@ In the lab container (`--firmware . --firmware-path /work`, one CPU, base image
 `renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0`):
 
 ```
-bash trusted/tools/run_cluster.sh SEED LEVEL
+bash trusted/tools/run_cluster.sh SEED LEVEL [OBC_APP_DIR]
 ```
 
 builds the three apps with `-DCS_PLAN_DIR=/tmp/cs_out/plan/<node>` (after `gen_resc.py
