@@ -2,16 +2,6 @@
 
 #include <string.h>
 
-#include "gw_seedkey.h"
-
-static uint32_t xorshift32(uint32_t state)
-{
-    state ^= state << 13;
-    state ^= state >> 17;
-    state ^= state << 5;
-    return state;
-}
-
 void gw_uds_init(gw_uds_t *uds, uint32_t run_seed)
 {
     if (!uds) {
@@ -28,16 +18,8 @@ void gw_uds_tick(gw_uds_t *uds, uint64_t now_us)
     if (!uds) {
         return;
     }
-    if (uds->delay_active && now_us >= uds->delay_end_us) {
-        uds->delay_active = false;
-        uds->attempts = 0u;
-        uds->seed_valid = false;
-    }
-    if (uds->has_request && uds->session == GW_UDS_SESSION_EXTENDED &&
-        now_us > uds->last_request_us && now_us - uds->last_request_us > GW_UDS_S3_TIMEOUT_US) {
-        uds->session = GW_UDS_SESSION_DEFAULT;
-        uds->seed_valid = false;
-    }
+    /* TODO(level 3): end the lockout, and end the extended session after S3 without a request. */
+    (void)now_us;
 }
 
 static uint16_t make_nrc(uint8_t *resp, uint8_t sid, uint8_t nrc)
@@ -46,11 +28,6 @@ static uint16_t make_nrc(uint8_t *resp, uint8_t sid, uint8_t nrc)
     resp[1] = sid;
     resp[2] = nrc;
     return 3u;
-}
-
-static uint32_t read_be32(const uint8_t *p)
-{
-    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
 }
 
 int gw_uds_handle(gw_uds_t *uds, uint64_t now_us, const uint8_t *req, uint16_t req_len,
@@ -94,16 +71,9 @@ int gw_uds_handle(gw_uds_t *uds, uint64_t now_us, const uint8_t *req, uint16_t r
         }
         did = (uint16_t)(((uint16_t)req[1] << 8) | req[2]);
         if (did == GW_UDS_DID_VIN) {
-            if (resp_cap < 3u + GW_UDS_VIN_LEN) {
-                *resp_len = 0u;
-                return 0;
-            }
-            resp[0] = 0x62u;
-            resp[1] = 0xF1u;
-            resp[2] = 0x90u;
-            memcpy(&resp[3], GW_UDS_VIN, GW_UDS_VIN_LEN);
-            *resp_len = 3u + GW_UDS_VIN_LEN;
-            return 1;
+            /* TODO(level 2): 62 F1 90 and the 17 bytes of the VIN. */
+            *resp_len = 0u;
+            return 0;
         }
         if (did == GW_UDS_DID_SW) {
             /* TODO(diagnostics): answer F195 with 62 F1 95 and the 4-byte VG03. */
@@ -111,125 +81,23 @@ int gw_uds_handle(gw_uds_t *uds, uint64_t now_us, const uint8_t *req, uint16_t r
             return 0;
         }
         if (did == GW_UDS_DID_DROPS) {
-            if (resp_cap < 3u + GW_UDS_DROPS_BYTES) {
-                *resp_len = 0u;
-                return 0;
-            }
-            resp[0] = 0x62u;
-            resp[1] = 0xD0u;
-            resp[2] = 0x01u;
-            for (unsigned i = 0; i < 12u; i++) {
-                uint32_t v = drops ? drops[i] : 0u;
-
-                resp[3u + 4u * i] = (uint8_t)(v >> 24);
-                resp[4u + 4u * i] = (uint8_t)(v >> 16);
-                resp[5u + 4u * i] = (uint8_t)(v >> 8);
-                resp[6u + 4u * i] = (uint8_t)v;
-            }
-            *resp_len = 3u + GW_UDS_DROPS_BYTES;
-            return 1;
+            /* TODO(level 2): 62 D0 01 and the 12 counters of `drops`, big-endian uint32. */
+            (void)drops;
+            *resp_len = 0u;
+            return 0;
         }
         /* TODO(diagnostics): unknown DID gets NRC 0x31, not 0x12. */
         *resp_len = make_nrc(resp, sid, GW_UDS_NRC_SUBFUNCTION_NOT_SUPPORTED);
         return 1;
     }
     case 0x27u: /* SecurityAccess */
-        if (req_len < 2u) {
-            *resp_len = make_nrc(resp, sid, GW_UDS_NRC_INCORRECT_LENGTH);
-            return 1;
-        }
-        if (req[1] == 0x01u) {
-            if (req_len != 2u) {
-                *resp_len = make_nrc(resp, sid, GW_UDS_NRC_INCORRECT_LENGTH);
-                return 1;
-            }
-            if (uds->delay_active) {
-                *resp_len = make_nrc(resp, sid, GW_UDS_NRC_DELAY_NOT_EXPIRED);
-                return 1;
-            }
-            uds->rng = xorshift32(uds->rng);
-            uds->seed = uds->rng;
-            uds->seed_valid = true;
-            resp[0] = 0x67u;
-            resp[1] = 0x01u;
-            resp[2] = (uint8_t)(uds->seed >> 24);
-            resp[3] = (uint8_t)(uds->seed >> 16);
-            resp[4] = (uint8_t)(uds->seed >> 8);
-            resp[5] = (uint8_t)uds->seed;
-            *resp_len = 6u;
-            return 1;
-        }
-        if (req[1] == 0x02u) {
-            uint32_t sent;
-            uint32_t expected;
-
-            if (req_len != 6u) {
-                *resp_len = make_nrc(resp, sid, GW_UDS_NRC_INCORRECT_LENGTH);
-                return 1;
-            }
-            if (uds->delay_active) {
-                *resp_len = make_nrc(resp, sid, GW_UDS_NRC_DELAY_NOT_EXPIRED);
-                return 1;
-            }
-            if (!uds->seed_valid) {
-                *resp_len = make_nrc(resp, sid, GW_UDS_NRC_CONDITIONS_NOT_CORRECT);
-                return 1;
-            }
-            sent = read_be32(&req[2]);
-            expected = gw_seedkey_compute(uds->seed);
-            if (sent == expected) {
-                uds->unlocked = true;
-                uds->seed_valid = false;
-                uds->attempts = 0u;
-                resp[0] = 0x67u;
-                resp[1] = 0x02u;
-                *resp_len = 2u;
-                return 1;
-            }
-            uds->seed_valid = false;
-            uds->attempts++;
-            if (uds->attempts >= GW_UDS_MAX_ATTEMPTS) {
-                uds->delay_active = true;
-                uds->delay_end_us = now_us + GW_UDS_SECURITY_DELAY_US;
-                *resp_len = make_nrc(resp, sid, GW_UDS_NRC_EXCEEDED_ATTEMPTS);
-            } else {
-                *resp_len = make_nrc(resp, sid, GW_UDS_NRC_INVALID_KEY);
-            }
-            return 1;
-        }
-        *resp_len = make_nrc(resp, sid, GW_UDS_NRC_SUBFUNCTION_NOT_SUPPORTED);
+        /* TODO(level 3): seed (01), key (02), wrong keys and the lockout. */
+        *resp_len = make_nrc(resp, sid, GW_UDS_NRC_SERVICE_NOT_SUPPORTED);
         return 1;
-    case 0x2Eu: { /* WriteDataByIdentifier D010 */
-        uint16_t did;
-
-        if (req_len < 3u) {
-            *resp_len = make_nrc(resp, sid, GW_UDS_NRC_INCORRECT_LENGTH);
-            return 1;
-        }
-        did = (uint16_t)(((uint16_t)req[1] << 8) | req[2]);
-        if (uds->session != GW_UDS_SESSION_EXTENDED) {
-            *resp_len = make_nrc(resp, sid, GW_UDS_NRC_SERVICE_NOT_SUPPORTED_IN_SESSION);
-            return 1;
-        }
-        if (!uds->unlocked) {
-            *resp_len = make_nrc(resp, sid, GW_UDS_NRC_SECURITY_ACCESS_DENIED);
-            return 1;
-        }
-        if (did != GW_UDS_DID_WRITE_OFFSET) {
-            *resp_len = make_nrc(resp, sid, GW_UDS_NRC_REQUEST_OUT_OF_RANGE);
-            return 1;
-        }
-        if (req_len != 5u) {
-            *resp_len = make_nrc(resp, sid, GW_UDS_NRC_INCORRECT_LENGTH);
-            return 1;
-        }
-        uds->write_offset = (uint16_t)(((uint16_t)req[3] << 8) | req[4]);
-        resp[0] = 0x6Eu;
-        resp[1] = 0xD0u;
-        resp[2] = 0x10u;
-        *resp_len = 3u;
+    case 0x2Eu: /* WriteDataByIdentifier D010 */
+        /* TODO(level 3): only in the extended session and unlocked. */
+        *resp_len = make_nrc(resp, sid, GW_UDS_NRC_SERVICE_NOT_SUPPORTED);
         return 1;
-    }
     default:
         *resp_len = make_nrc(resp, sid, GW_UDS_NRC_SERVICE_NOT_SUPPORTED);
         return 1;

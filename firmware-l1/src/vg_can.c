@@ -30,8 +30,7 @@ static void *cb_user;
  * to FIFO 0.  The powertrain side receives four frames in one slot (0x101, 0x110, 0x130,
  * 0x1A0 at every 200 ms tick), so all powertrain ids are placed in two raw 16-bit filter
  * banks (11 and 12) routed to RX FIFO 1 and served by our own RX1 interrupt.  The body bus
- * uses the Zephyr driver's all-mask filter on RX FIFO 0.  This keeps the two FIFOs apart
- * (vg03-burst8).
+ * uses the Zephyr driver's all-mask filter on RX FIFO 0.  This keeps the two FIFOs apart.
  */
 static uint32_t raw_filter_word(uint32_t id, uint32_t sub)
 {
