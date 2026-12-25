@@ -8,8 +8,8 @@ files are compared; then the seed is drawn; then Renode runs. The verdict comes 
 that GridClock wrote for each node, after the Python twin has reproduced both to the last byte.
 
 Environment, set by the staff and never by the participant's files: GS_SEED replays a draw;
-GS_RUN_ANYWAY=1 runs the emulation after a red host suite (mutant matrix, baseline); GS_ADVANCE=1 lets
-Renode run ahead of real time.
+GS_RUN_ANYWAY=1 runs the emulation after a red host suite (mutant matrix only; the
+results say that it was set); GS_ADVANCE=0 holds Renode to real time.
 """
 
 from __future__ import annotations
@@ -152,7 +152,7 @@ def emulate(results: Results, level: int, seed: int) -> int | None:
     """Renode, its ending, the replay and the checks. An exit code when the run ends early."""
     plans = [Plan(seed, node, level) for node in range(NODES)]
     script = gen_resc.write_run(plans, WORK / "pmu.elf", HARNESS / "model/GridClock.cs", RENODE, WORK,
-                                advance_immediately=os.environ.get("GS_ADVANCE") == "1")
+                                advance_immediately=os.environ.get("GS_ADVANCE") != "0")
     run = run_renode(script, WORK / "renode.log", timeout_s=WALL_LIMIT_S[level], cpu_budget_s=CPU_BUDGET_S[level])
     for plan in plans:
         name = f"pmu{plan.node + 1}"
@@ -188,6 +188,9 @@ def main() -> int:
     level = int((HARNESS / "level/LEVEL").read_text())
     results = Results("gridsync", "GridSync: microsecond time for a power grid", variant=f"level-{level}")
     results.baseline(checks.BASELINE)
+    if os.environ.get("GS_RUN_ANYWAY") == "1":
+        results.run_info(run_after_red_suite=True)
+        print("GS_RUN_ANYWAY=1: a red host suite does not end this run. For mutant matrices only.")
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ("results.json", "report.html"):
         (OUT / name).unlink(missing_ok=True)
