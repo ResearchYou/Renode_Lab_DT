@@ -179,6 +179,8 @@ def emulate(channel: Path, board: Path, calls: Path, work: Path) -> str:
     script.raw(f"cpu PC 0x{symbols(board.read_bytes())['pg_board_start'] | 1:X}")
     script.uart_file("usart2", str(log))
     script.raw("logLevel 3")
+    # An idle board otherwise sleeps until the host's clock agrees: 66 s instead of the 25 s it works.
+    script.raw("emulation SetGlobalAdvanceImmediately true")
     script.run_for(SECONDS)
     script.finish()
     run = run_renode(script.write(work / "board.resc"), work / "board.renode.log", timeout_s=WALL_S,
