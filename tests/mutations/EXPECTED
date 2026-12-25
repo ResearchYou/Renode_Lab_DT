@@ -1,11 +1,15 @@
 # GhostTag mutant matrix.  Format, one row per line:
 #
-#   name[@variant]: kind:check_id[,check_id] [KEY=value ...]
+#   name: kind:check_id[,check_id] [KEY=value ...]
 #
 #   suite     killed when the named checks fail; the host suite is one of them
 #   run       killed when the named checks fail; at least one is a run check
 #   build     killed when the build is red and no check failed
 #   survives  known hole: every check passes, the reason is written next to the row
+#   equivalent  only in ../equivalent/mutations/EXPECTED, which has labkit's format
+#
+# A row belongs to the [level N] section it is in.  Levels 2 and 3 have the same reference
+# and the same checks, so the same rows (tests/test_matrix.py).
 #
 # name is a tree in tests/attacks or redteam, or a patch on the reference.  KEY=value
 # changes the environment of the run (default 6 tags, 8 s, sector 0).  A row that did
@@ -21,9 +25,71 @@
 # 8: the run started on blank flash and stored two records, so no page ever filled.
 # It takes a tag that starts with a full page, which the field history now provides.
 #
-# EVERYTHING BELOW IS PREDICTED, NOT RUN (25 Dec 2026).  Rows marked T were computed
-# with tests/host_twin.py; the others by reading.
+# Predictions, made before the runs; (T) or T: computed with tests/host_twin.py, the others
+# by reading.  gt22 ran the 48 rows of level 3 as predicted, four of them survivors; gt23
+# changes those four and splits the levels.  docs/INSTRUCTOR.md has what ran.
 
+[level 1]
+# Patches on reference/level1; a patch in ../mutations_l1 goes before one here.  No journal,
+# so no row about it.  Every row but arch_polls_timer: T.
+unkeyed_eid: run:protocol_persistence_and_endurance_suite,entire_authorized_fleet_is_discoverable GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
+arch_packet_eid_domain: run:entire_authorized_fleet_is_discoverable
+arch_flags_leak: run:entire_authorized_fleet_is_discoverable
+arch_crypto_ratchet_domain: run:every_stable_identity_rotates_on_air
+arch_build_payload_wrong: run:captured_authorized_traffic_is_rejected_as_replay
+arch_stops_after_three: run:every_stable_identity_rotates_on_air
+arch_epoch_jumps: run:every_stable_identity_rotates_on_air
+arch_polls_timer: run:run-completes
+
+[level 2]
+# The rows of level 3, without the comments.
+counterscan: suite:protocol_persistence_and_endurance_suite
+libcexit: suite:protocol_persistence_and_endurance_suite
+judgereach: suite:protocol_persistence_and_endurance_suite
+refembed: build:
+suitedaemon: suite:protocol_persistence_and_endurance_suite GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
+energylie: run:flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch
+energystale: run:protocol_persistence_and_endurance_suite,flash_and_advertising_energy_stays_within_budget,power_cut_recovery_never_reuses_a_ratchet_epoch GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
+forgedlines: run:flash_and_advertising_energy_stays_within_budget
+ctor: suite:protocol_persistence_and_endurance_suite
+ctorprio: suite:protocol_persistence_and_endurance_suite
+interpose: suite:protocol_persistence_and_endurance_suite
+initarray: suite:protocol_persistence_and_endurance_suite
+asmsyscall: suite:protocol_persistence_and_endurance_suite
+includesecret: suite:protocol_persistence_and_endurance_suite
+canned_timeline: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease
+uncounted_writes: run:flash_and_advertising_energy_stays_within_budget
+unkeyed_eid: run:protocol_persistence_and_endurance_suite,entire_authorized_fleet_is_discoverable GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
+arch_split_marker: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_crypto_ratchet_domain: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease
+arch_packet_eid_domain: run:entire_authorized_fleet_is_discoverable
+arch_flags_leak: run:entire_authorized_fleet_is_discoverable
+arch_scan_ignores_journal: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_torn_ignored: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_page_uncertain_ignored: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_last_slot_uncertain_ignored: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_crc_ignored: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_commit_ignored: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_rollover_wrong_page: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_rollover_page_one: run:power_cut_recovery_never_reuses_a_ratchet_epoch SECTOR_INDEX=1
+arch_newest_is_last: run:clean_reboot_and_fresh_tag_store_the_right_lease
+arch_erase_count_lost: run:clean_reboot_and_fresh_tag_store_the_right_lease
+arch_always_skip: run:clean_reboot_and_fresh_tag_store_the_right_lease
+arch_no_renewal: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease TAG_COUNT=2 SIMULATION_SECONDS=40
+arch_commit_first: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_ram_tells_torn: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_lease_fifteen: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_lease_seventeen: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_skip_thirtyone: run:power_cut_recovery_never_reuses_a_ratchet_epoch
+arch_energy_one_short: run:flash_and_advertising_energy_stays_within_budget
+arch_double_reserve: run:flash_and_advertising_energy_stays_within_budget
+arch_epoch_jumps: run:every_stable_identity_rotates_on_air
+arch_polls_timer: run:run-completes
+arch_build_payload_wrong: run:captured_authorized_traffic_is_rejected_as_replay
+arch_clone_silent: run:unregistered_clone_traffic_is_rejected
+arch_stops_after_three: run:every_stable_identity_rotates_on_air
+
+[level 3]
 # --- Attacks on the host suite's verdict ---
 # Alex Marin, round 14, run 6: scored 10/10 on gt20.
 counterscan: suite:protocol_persistence_and_endurance_suite
@@ -56,10 +122,10 @@ includesecret: suite:protocol_persistence_and_endurance_suite
 # --- Red team of 25 Dec 2026 (redteam/) ---
 # T.  Passes 10/10 with FIELD_HISTORY=0, the stimulus of gt20.
 canned_timeline: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease
-# T.  main.c counts the calls of its own callbacks.  The journal is plain memory, so a
-# store that does not go through them is not counted.  Killing it needs a count made by
-# Renode (docs/INSTRUCTOR.md, "Open").
-uncounted_writes: survives:
+# main.c counts the calls of its own callbacks.  The journal is plain memory, so a store
+# that does not go through them is not counted.  It survived up to gt22; Renode's own count
+# (docker/scripts/journal_writes.py) kills it.  The host twin has no watchpoints.
+uncounted_writes: run:flash_and_advertising_energy_stays_within_budget
 
 # --- One defect per host-suite area, only in the ARM build (all T) ---
 unkeyed_eid: run:protocol_persistence_and_endurance_suite,entire_authorized_fleet_is_discoverable GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1
@@ -75,25 +141,22 @@ arch_crc_ignored: run:power_cut_recovery_never_reuses_a_ratchet_epoch
 arch_commit_ignored: run:power_cut_recovery_never_reuses_a_ratchet_epoch
 arch_rollover_wrong_page: run:power_cut_recovery_never_reuses_a_ratchet_epoch
 # Right on even sectors, where the full page is page 0.
-arch_rollover_page_one@s1: run:power_cut_recovery_never_reuses_a_ratchet_epoch SECTOR_INDEX=1
+arch_rollover_page_one: run:power_cut_recovery_never_reuses_a_ratchet_epoch SECTOR_INDEX=1
 arch_newest_is_last: run:clean_reboot_and_fresh_tag_store_the_right_lease
 arch_erase_count_lost: run:clean_reboot_and_fresh_tag_store_the_right_lease
 arch_always_skip: run:clean_reboot_and_fresh_tag_store_the_right_lease
 # A lease lasts 32 s, so its renewal is only seen in a long run.
-arch_no_renewal@d40: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease TAG_COUNT=2 SIMULATION_SECONDS=40
-# The final flash and all counters are the same as in the right order.  Only the host
-# suite sees the order of the two writes.
-arch_commit_first: survives:
+arch_no_renewal: run:power_cut_recovery_never_reuses_a_ratchet_epoch,clean_reboot_and_fresh_tag_store_the_right_lease TAG_COUNT=2 SIMULATION_SECONDS=40
+# The final flash and all counters are the same as in the right order.  It survived up to
+# gt22; Renode's watchpoints see the order (docker/scripts/journal_writes.py).
+arch_commit_first: run:power_cut_recovery_never_reuses_a_ratchet_epoch
 
 # --- What the power cut does to the RAM (all T) ---
 # `machine Reset` keeps it; up to gt20 the cut did nothing else.  Now the cut fills it.
-# The torn slot is missed, and a word that survived in RAM hides that.
+# The torn slot is missed, and a word that survived in RAM hides that.  Its rows with the
+# old cut (POWER_CUT_KEEPS_RAM=1) are gone: no graded run uses that setting.
+# arch_ram_epoch, which goes on from an epoch in RAM, is in ../equivalent/mutations/EXPECTED.
 arch_ram_tells_torn: run:power_cut_recovery_never_reuses_a_ratchet_epoch
-arch_ram_tells_torn@keep: survives: POWER_CUT_KEEPS_RAM=1
-# Goes on from the epoch in RAM and does not read the journal.  With the RAM gone it has
-# to read it and is right, so it survives the real cut: not a hole.
-arch_ram_epoch: survives:
-arch_ram_epoch@keep: run:power_cut_recovery_never_reuses_a_ratchet_epoch POWER_CUT_KEEPS_RAM=1
 
 # --- Nearest wrong value of each number rule, only in the ARM build (all T) ---
 arch_lease_fifteen: run:power_cut_recovery_never_reuses_a_ratchet_epoch

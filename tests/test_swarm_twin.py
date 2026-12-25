@@ -21,24 +21,30 @@ RECOVERY = "power_cut_recovery_never_reuses_a_ratchet_epoch"
 OTHER_BOOTS = "clean_reboot_and_fresh_tag_store_the_right_lease"
 ROWS = [
     row
-    for row in matrix.read_expected(ROOT / "tests/mutations/EXPECTED")
-    if row.kind in ("run", "survives")
+    for row in matrix.read_rows(ROOT, "3")
+    if row.kind in ("run", "equivalent")
 ]
-# A tag that never sleeps does not end in the host twin.
-TWIN_ROWS = [row for row in ROWS if row.checks != ["run-completes"]]
+LEVEL1 = matrix.read_rows(ROOT, "1")
+# A tag that never sleeps does not end in the host twin; the other two are only seen by
+# Renode's watchpoints (tests/test_journal_writes.py).
+NOT_IN_TWIN = {"arch_polls_timer", "uncounted_writes", "arch_commit_first"}
+TWIN_ROWS = [(level, row) for level, rows in (("3", ROWS), ("1", LEVEL1)) for row in rows
+             if row.name not in NOT_IN_TWIN]
 
 
 def run_checks(validation: dict) -> set[str]:
     return set(failed_checks(validation)) - {matrix.SUITE}
 
 
-def twin(firmware: Path, work: Path, environment: dict[str, str] | None = None) -> dict:
+def twin(
+    firmware: Path, work: Path, environment: dict[str, str] | None = None, level: str = "3"
+) -> dict:
     env = matrix.DEFAULTS | (environment or {})
     return run_twin(
         firmware, work, sector=int(env["SECTOR_INDEX"]), tags=int(env["TAG_COUNT"]),
         seconds=int(env["SIMULATION_SECONDS"]),
         field_history=int(env.get("FIELD_HISTORY", "1")), suite=False,
-        cut_keeps_ram=int(env.get("POWER_CUT_KEEPS_RAM", "0")),
+        cut_keeps_ram=int(env.get("POWER_CUT_KEEPS_RAM", "0")), level=int(level),
     )
 
 
@@ -59,21 +65,36 @@ def test_reference_passes_every_run_check(environment: dict[str, str], tmp_path:
     assert validation["void"] is False
 
 
-@pytest.mark.parametrize("row", TWIN_ROWS, ids=[row.name for row in TWIN_ROWS])
-def test_matrix_row_has_the_expected_verdict(row: matrix.Row, tmp_path: Path) -> None:
-    tree = matrix.write_tree(ROOT, row.tree, tmp_path / "tree")
-    failed = run_checks(twin(tree, tmp_path / "run", row.environment))
-    if row.kind == "survives":
+@pytest.mark.parametrize(("level", "row"), TWIN_ROWS, ids=[f"{row.name}-l{level}" for level, row in TWIN_ROWS])
+def test_matrix_row_has_the_expected_verdict(level: str, row: matrix.Row, tmp_path: Path) -> None:
+    tree = matrix.write_tree(ROOT, row.name, tmp_path / "tree", level)
+    failed = run_checks(twin(tree, tmp_path / "run", row.environment, level))
+    if row.kind == "equivalent":
         assert failed == set()
     else:
         assert failed >= set(row.checks) - {matrix.SUITE}
 
 
-@pytest.mark.parametrize("row", ROWS, ids=[row.name for row in ROWS])
-def test_run_row_reaches_the_twin(row: matrix.Row, tmp_path: Path) -> None:
+@pytest.mark.parametrize(("mutant", "keep", "survives"), [
+    ("arch_ram_tells_torn", 0, False), ("arch_ram_tells_torn", 1, True),
+    ("arch_ram_epoch", 0, True), ("arch_ram_epoch", 1, False),
+])
+def test_only_a_cut_that_destroys_the_ram_is_a_power_cut(
+    mutant: str, keep: int, survives: bool, tmp_path: Path
+) -> None:
+    """Why no graded run keeps the RAM, and why arch_ram_epoch is equivalent in all of them."""
+    tree = matrix.write_tree(ROOT, mutant, tmp_path / "tree")
+    failed = run_checks(twin(tree, tmp_path / "run", {"POWER_CUT_KEEPS_RAM": str(keep)}))
+    assert failed == (set() if survives else {RECOVERY})
+
+
+@pytest.mark.parametrize(("level", "row"), [*(("3", row) for row in ROWS), *(("1", row) for row in LEVEL1)],
+                         ids=[*(row.name for row in ROWS), *(f"{row.name}-l1" for row in LEVEL1)])
+def test_run_row_reaches_the_twin(level: str, row: matrix.Row, tmp_path: Path) -> None:
     """A red host suite stops the run, and then no run check can fail."""
-    tree = matrix.write_tree(ROOT, row.tree, tmp_path / "tree")
-    done = run_suite(tree / "ghost_protocol.c", tree / "include", tmp_path / "suite", inspect=True)
+    tree = matrix.write_tree(ROOT, row.name, tmp_path / "tree", level)
+    done = run_suite(tree / "ghost_protocol.c", tree / "include", tmp_path / "suite", inspect=True,
+                     level=int(level))
     switch = row.environment.get("GHOSTTAG_TWIN_AFTER_SUITE_FAIL") == "1"
     assert (done.returncode != 0) == switch == (matrix.SUITE in row.checks), done.stdout[-1500:]
 

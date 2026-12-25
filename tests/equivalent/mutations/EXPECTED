@@ -1,0 +1,15 @@
+# Mutants that no graded run can tell from the reference, in labkit's format.
+#
+# arch_ram_epoch keeps epoch, counters and key at 0x2003F000 and, when the word there is
+# 0x4B455054 at boot, goes on from them without reading the journal.  A graded run has two
+# kinds of boot.  At the start of the run Renode's RAM is zero.  After the power cut every
+# byte of the RAM is 0xA5 (generate_swarm_resc.py; tests/test_swarm_twin.py), so the word is
+# 0xA5A5A5A5.  The branch is never taken, and what is left is the reference's code plus writes
+# to RAM that nothing else reads.  A tag whose RAM is gone has to read the journal, and this
+# one does.  Where the RAM survives (a warm reset, POWER_CUT_KEEPS_RAM=1) it skips the two
+# leases of the torn slot and fails; the statement's power cut is not that, and no graded run
+# has it.
+[level 2]
+arch_ram_epoch: always=- sometimes=- class=equivalent note=the RAM it reads is destroyed by the cut, so it always takes the reference's path
+[level 3]
+arch_ram_epoch: always=- sometimes=- class=equivalent note=the RAM it reads is destroyed by the cut, so it always takes the reference's path
