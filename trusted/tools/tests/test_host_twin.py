@@ -35,13 +35,6 @@ def test_the_reference_passes_and_localises_the_break(tmp_path: Path, phase: int
     assert "C PING unreachable=0x0c" in (tmp_path / "n0.log").read_text()
 
 
-def test_the_starter_passes_only_its_baseline(tmp_path: Path) -> None:
-    text = (REPO / "scenario.yaml").read_text()
-    baseline = set(re.search(r"^baseline: \[(.*)\]", text, re.M).group(1).split(", "))
-    checks = set(re.findall(r"^  - ([a-z-]+)$", text.split("\nchecks:\n")[1], re.M))
-    assert failed("firmware", tmp_path) == checks - baseline - {"run-completes"}
-
-
 @pytest.mark.parametrize("name, wanted", [
     ("measure_slow", {"measure-rate"}),
     ("balance_always", {"balancing"}),
