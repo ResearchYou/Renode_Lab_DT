@@ -34,6 +34,15 @@ def test_every_check_has_a_row_and_the_reference_keeps_a_quarter_in_the_twin(tmp
     ids = {"run-completes", *(name for name, _f in margins.c.CHECKS + margins.c.PHYSICS_CHECKS)}
     assert {row["check"] for row in out} | set(margins.NOT_NUMERIC) == ids
     assert [row for row in out if row["margin"] < 0.25] == []
+    # the same from a run folder as the entrypoint leaves it (run_bms.sh writes renode.json)
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "logs").symlink_to(tmp_path)
+    (run / "results.json").write_text('{"passed": true, "run": {"seed": 9}}')
+    (run / "renode.json").write_text('{"cpu_seconds": 200.0}')
+    done = subprocess.run([sys.executable, REPO / "trusted/tools/margins.py", "--image", "bms:t", "--commit", "c", f"1={run}"],
+                          capture_output=True, text=True, check=True)
+    assert [row["worst"] for row in json.loads(done.stdout)["margins"]] == [row["worst"] for row in out]
 
 
 def test_the_file_agrees_with_itself() -> None:
