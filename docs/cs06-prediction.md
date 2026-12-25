@@ -43,3 +43,30 @@ What it might break: an eclipse in NOMINAL takes 14 to 15 points instead of 18 t
 payload_whenever_sun still under the floor on every seed, planner_no_eclipse (55 %) too (to about
 40 %); payload_never still fails R12; command set A still fits before 54.5 %. R12 keeps a real
 choice (best over worst allowed schedule about as today).
+
+## Measured (added after the work; nothing above was edited)
+
+Offline: `budget.py` at 150:1, 2000 draws. Native: `flight.py` at level 2 (`docs/cs06-budget-table.md`).
+
+| capacity x1.5 | predicted | measured |
+|---|---|---|
+| reference, worst R11 | 48.3 % (1000 seeds) | 49.11 % native (100 seeds, 13 fail); offline predictive(4) 48.41 % |
+| reference, worst R12 | 45 % of best | 34.3 % native (100 seeds); offline worst share 0 |
+| 39.5 % reported for at least | 0.57 s | 0.50 s (offline, in 0.1 s steps) |
+| first eclipse's bottom | 35.7 % | 35.72 % offline |
+| payload_whenever_sun, planner_no_eclipse under the floor | on every seed | 200 and **196** of 200 |
+| command set A before 54.5 % | fits | fits, 1000 of 1000 |
+
+| heater 0.6 W (predicted), 0.5 W (flown in full) | predicted (0.6) | measured 0.6 | measured 0.5 |
+|---|---|---|---|
+| reference, worst R11 | 54.0 % | offline 50.32 % | 52.20 % native, 1000 seeds |
+| reference, worst R12 | 58 % of best | offline 68 % | 72.8 % native |
+| 39.5 % reported for at least | 0.48 s | 0.40 s | 0.50 s |
+| first eclipse's bottom | 35.4 % | 34.99 % | 35.38 % (offline) |
+| trip_at_39 fails R7 | 1000 of 1000 | not flown | 1000 of 1000 |
+| the wrong planners under the floor | on every seed | planner_no_eclipse 192 of 200 | **184 and 192 of 200** |
+| command set A before 54.5 % | fits | **12 of 1000 do not** | **37 of 1000 do not** |
+
+What the prediction missed: that a smaller heater lets the wrong planners survive the two eclipses of a
+level 2 run (the largest miss: it rules the heater out), and that a higher first eclipse's bottom brings
+54.5 % before command set A is over. R12 and R11 at 0.6 W were also estimated too high.
