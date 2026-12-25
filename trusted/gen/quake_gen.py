@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import cmath
+import functools
 import math
 import random
 import sys
@@ -299,6 +300,7 @@ def band_pass_gain(f_hz: float) -> float:
     return abs(alpha * (1.0 - z * z) / (1.0 + alpha - 2.0 * math.cos(w0) * z + (1.0 - alpha) * z * z)) ** 2
 
 
+@functools.lru_cache(maxsize=1024)  # a draw asks for it at every sample of every candidate
 def p_scale(weights: tuple[float, ...]) -> float:
     """1 for level 1's weights: the displacement shrinks or grows until the RMS of the band-passed
     acceleration is theirs."""

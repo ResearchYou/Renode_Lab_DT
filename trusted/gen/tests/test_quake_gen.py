@@ -335,3 +335,14 @@ def test_generated_s_peak_is_four_times_the_p_peak(generated: dict[int, Path], s
 def test_unknown_station_has_no_stream() -> None:
     with pytest.raises(KeyError):
         quake_gen.STATIONS["S9"]
+
+
+def test_the_scale_of_a_split_is_computed_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """p_scale() ran at every sample and was half the time of a draw of level 2."""
+    calls = []
+    gain = quake_gen.band_pass_gain
+    monkeypatch.setattr(quake_gen, "band_pass_gain", lambda f: calls.append(f) or gain(f))
+    weights = (0.21, 0.13, 0.66)
+    for k in range(200):
+        quake_gen.p_acceleration_g(1.0 + k / 100, 1e-4, 0.0, weights)
+    assert len(calls) <= 2 * len(quake_gen.P_FREQS_HZ), len(calls)
