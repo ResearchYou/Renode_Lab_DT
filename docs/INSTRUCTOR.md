@@ -75,7 +75,13 @@ Flags:
 
 ## 3. What fails each check, and only it
 
-Rows of [EXPECTED](../trusted/mutations/EXPECTED), all predicted, not run.
+Rows of [EXPECTED](../trusted/mutations/EXPECTED). **Measured, at phases 1250 and 8750 of both levels**
+(runs `hc18-l1-end`, `hc18-l2-end`): `reference` and `isr-cheap` pass; `starter`, `persona_min`,
+`fc_stops`, `tx_enable_late` and `hk-from-isr` fail what their rows name. One prediction was wrong:
+the starter at level 2 also fails `science`, because its deadlock at the first DUMP_LOG stops the science
+thread. The check left the level 2 baseline and is `sometimes` in the row: on older plans it passed at phase
+0. Measured on hc15 (`hc15rv-ref`, `hc15rv-b3red`): the reference at twelve phases, `ref_plus_b3` at two.
+All other rows are predicted, not run on the present plan.
 
 | Check | Nearest wrong firmware that fails it alone |
 |---|---|
