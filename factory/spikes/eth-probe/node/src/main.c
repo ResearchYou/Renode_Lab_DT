@@ -49,6 +49,19 @@ static inline uint32_t cyc_delta_us(uint32_t start)
 	return (uint32_t)((uint64_t)d * 1000000ULL / hz);
 }
 
+/* Link state after boot: the value at "NET ready" can be read before the PHY has reported. */
+static void link_report(struct k_work *work);
+static K_WORK_DELAYABLE_DEFINE(link_work, link_report);
+
+static void link_report(struct k_work *work)
+{
+	struct net_if *iface = net_if_get_default();
+
+	ARG_UNUSED(work);
+	printk("%s LINK t_us=%llu up=%d carrier=%d\n", role_name, now_us(),
+	       net_if_is_up(iface) ? 1 : 0, net_if_is_carrier_ok(iface) ? 1 : 0);
+}
+
 static int net_setup(void)
 {
 	struct net_if *iface = net_if_get_default();
@@ -72,6 +85,7 @@ static int net_setup(void)
 	net_if_ipv4_set_netmask_by_addr(iface, &addr, &mask);
 	printk("%s NET ready t_us=%llu ip=%s up=%d addr_rc=%d\n", role_name, now_us(),
 	       MY_IP, net_if_is_up(iface) ? 1 : 0, rc);
+	k_work_schedule(&link_work, K_MSEC(200));
 	return 0;
 }
 
