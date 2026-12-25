@@ -23,12 +23,11 @@ python3 gen_resc.py --elf /tmp/b/zephyr/zephyr.elf --out-dir "$OUT" \
 }
 echo "== resc written"
 echo "== runtime: $(command -v renode) $(file -b "$(readlink -f "$(command -v renode)")" 2>/dev/null | cut -c1-120)"
-export DOTNET_gcServer=0 COMPlus_gcServer=0
-export DOTNET_GCHeapHardLimit=0x50000000 COMPlus_GCHeapHardLimit=0x50000000
-export MONO_GC_PARAMS=max-heap-size=1280m
 
+# Keep Renode's stdin pipe open: with < /dev/null Renode's ConsoleIOSource loops on EOF
+# and its BlockingCollection grows until the 2 GiB pod limit kills it (cs01-r01..r04).
 t1=$(date +%s.%N)
-timeout 360 renode --disable-xwt --console -e "include @$OUT/cs01.resc" > /tmp/renode.log 2>&1 < /dev/null &
+timeout 360 renode --disable-xwt --console -e "include @$OUT/cs01.resc" > /tmp/renode.log 2>&1 < <(sleep 400) &
 rpid=$!
 seen=0
 while kill -0 "$rpid" 2>/dev/null; do
