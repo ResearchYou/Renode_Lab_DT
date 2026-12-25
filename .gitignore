@@ -6,3 +6,5 @@ report-app/dist/
 # credentials never belong in the tree
 .git-credentials
 .netrc
+__pycache__/
+lab-runs/
