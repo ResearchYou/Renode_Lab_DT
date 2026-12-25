@@ -949,7 +949,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
-- **09:22: O2 closed (VoltChain `bms15`).** `audit/bms` at f538ee8, pushed; O2 reports 293 tests
+- **09:20: O2 closed (VoltChain `bms15`).** `audit/bms` at f538ee8, pushed; O2 reports 293 tests
   passed (not rerun by the orchestrator; the suite sweep covers it). `bms15-l1`
   (sha256:58440bbc5d87…), `-l2` (dba823ddd48e…), `-l3` (96a16712ac32…) built from f538ee8 (build
   logs read: ok, not dirty). Twin: reference and six `accepted/` trees pass 40 of 40 seeds,
