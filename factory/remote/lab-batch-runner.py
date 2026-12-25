@@ -17,7 +17,9 @@ ROWS.tsv, one row per line (blank lines and lines starting with # are skipped):
 
 For every row: fresh copy of the tree to --firmware, the image's entrypoint with the row's
 environment, then results.json, report.html and log.txt are saved in OUTPUT/batch/<label>/ and
-one line is added to OUTPUT/batch/table.tsv. Between rows every process the row left behind is
+one line is added to OUTPUT/batch/table.tsv. A row that ends without pass or fail (void, crash,
+timeout, inconsistent) also leaves its logs and Renode scripts in OUTPUT/batch/<label>/evidence/:
+such a row may not come back, and only its logs say why it judged nothing. Between rows every process the row left behind is
 killed and everything it added to the scratch directories is removed.
 
 Exit code: 0 when every row was attempted (failing firmware is a result), 4 when rows were not
@@ -34,6 +36,7 @@ import re
 import shlex
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import time
@@ -52,6 +55,9 @@ BUILD_FILES = ("CMakeLists.txt", "Makefile")
 # file comes back, but its log does, and the client rebuilds the table from it.
 ROW_MARK = "@@LAB_BATCH_ROW@@ "
 MIN_ROW_S = 5.0
+EVIDENCE = (".log", ".out", ".err", ".resc", ".json", ".txt", ".csv")
+EVIDENCE_HEAD, EVIDENCE_TAIL = 1 << 20, 4 << 20  # of each file; the end of a run is what a void row is about
+EVIDENCE_TOTAL = 64 << 20
 
 
 class BadRows(ValueError):
@@ -172,10 +178,10 @@ def descendants() -> list[int]:
         if not entry.isdigit():
             continue
         try:
-            stat = Path("/proc", entry, "stat").read_bytes().decode(errors="replace")
+            line = Path("/proc", entry, "stat").read_bytes().decode(errors="replace")
         except OSError:
             continue
-        parent = int(stat.rpartition(")")[2].split()[1])
+        parent = int(line.rpartition(")")[2].split()[1])
         children.setdefault(parent, []).append(int(entry))
     found, queue = [], [os.getpid()]
     while queue:
@@ -212,6 +218,11 @@ class Scratch:
         self.keep = keep.resolve()
         self.before = {d: set(os.listdir(d)) if d.is_dir() else set() for d in dirs}
 
+    def added(self) -> list[Path]:
+        """What the row put into the scratch directories."""
+        return [d / name for d, names in self.before.items() if d.is_dir()
+                for name in sorted(set(os.listdir(d)) - names) if (d / name).resolve() != self.keep]
+
     def clean(self) -> None:
         for directory, names in self.before.items():
             if not directory.is_dir():
@@ -222,14 +233,58 @@ class Scratch:
                     remove(path)
 
 
+def keep_evidence(sources: list[Path], target: Path) -> None:
+    """Copy the text files below ``sources`` to ``target`` + their absolute path.
+
+    The row's own user may have written there: no link is followed and only regular files are read.
+    Build trees are left out. A long file keeps its beginning and its end.
+    """
+    found = []
+    for source in sources:
+        if source.is_symlink():
+            continue
+        if source.is_file():
+            found.append(source)
+        for top, dirs, files in os.walk(source):
+            if "CMakeCache.txt" in files:
+                dirs.clear()
+                files = [name for name in files if name.endswith(".log")]
+            found += [Path(top, name) for name in files]
+    left = EVIDENCE_TOTAL
+    for path in found:
+        if path.suffix not in EVIDENCE:
+            continue
+        try:
+            handle = os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb")
+        except OSError:
+            continue
+        with handle:
+            info = os.fstat(handle.fileno())
+            if not stat.S_ISREG(info.st_mode):
+                continue
+            data = handle.read(EVIDENCE_HEAD + EVIDENCE_TAIL)
+            if info.st_size > len(data):
+                handle.seek(-EVIDENCE_TAIL, os.SEEK_END)
+                cut = info.st_size - EVIDENCE_HEAD - EVIDENCE_TAIL
+                data = data[:EVIDENCE_HEAD] + f"\n[lab-batch: {cut} bytes left out]\n".encode() + handle.read(EVIDENCE_TAIL)
+        if len(data) > left:
+            print(f"lab-batch: evidence of {target.parent.name} is over {EVIDENCE_TOTAL >> 20} MiB, "
+                  f"without {path}", flush=True)
+            continue
+        left -= len(data)
+        copy = target / path.relative_to("/")
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        copy.write_bytes(data)
+
+
 def memory_now(cgroup: Path) -> int | None:
     """Bytes the container cannot give back (usage without inactive file cache)."""
     try:
         usage = int((cgroup / "memory.current").read_text())
-        stat = (cgroup / "memory.stat").read_text()
+        detail = (cgroup / "memory.stat").read_text()
     except (OSError, ValueError):
         return None
-    match = re.search(r"^inactive_file (\d+)$", stat, re.M)
+    match = re.search(r"^inactive_file (\d+)$", detail, re.M)
     return max(0, usage - int(match.group(1))) if match else usage
 
 
@@ -247,7 +302,8 @@ def judge(results: Path, code: int) -> tuple[str, list[str]]:
     return (verdict if (code == 0) == (verdict == "pass") else "inconsistent"), failed
 
 
-def run_row(row: Row, args: argparse.Namespace, limit_s: float, save: Path) -> tuple[str, str, list[str], float, str]:
+def run_row(row: Row, args: argparse.Namespace, limit_s: float, save: Path,
+            scratch: Scratch) -> tuple[str, str, list[str], float, str]:
     install_firmware(args.pack, row, args.firmware)
     env = dict(os.environ, **row.env)
     if args.id:
@@ -281,6 +337,9 @@ def run_row(row: Row, args: argparse.Namespace, limit_s: float, save: Path) -> t
     verdict, failed = judge(save / "results.json", code)
     if timed_out:
         verdict, failed = "timeout", []
+    if verdict not in ("pass", "fail"):
+        kill_descendants()  # nothing of the row may still write, or swap a file for a link
+        keep_evidence(scratch.added(), save / "evidence")
     code = 128 - code if code < 0 else code
     return str(code), verdict, failed, seconds, "-" if peak is None else str(round(peak / 2**20))
 
@@ -315,7 +374,7 @@ def run_batch(rows: list[Row], args: argparse.Namespace) -> int:
                 save.mkdir()
                 try:
                     scratch.clean()
-                    code, verdict, failed, seconds, peak = run_row(row, args, min(args.row_timeout, left), save)
+                    code, verdict, failed, seconds, peak = run_row(row, args, min(args.row_timeout, left), save, scratch)
                     if verdict == "timeout" and left < args.row_timeout:
                         # Cut by the batch's budget, not by the row's own limit.
                         verdict = "not-run"

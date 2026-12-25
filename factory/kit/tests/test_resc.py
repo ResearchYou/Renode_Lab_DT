@@ -5,12 +5,13 @@ import os
 import stat
 import subprocess
 import sys
+import types
 import time
 from pathlib import Path
 
 import pytest
 
-from labkit import resc as resc_module
+from labkit import completion, resc as resc_module
 from labkit.resc import Resc, format_duration, ram_fill, run_renode
 
 
@@ -215,6 +216,56 @@ def test_only_the_scripts_own_marker_counts(tmp_path: Path, body: str, reached: 
     assert info["end_reached"] is reached and info["planned_seconds"] == 12.5
 
 
+# What yk17's void row most likely looked like: a line of the log thread inside the echo.
+SPLIT = "echo '{head}05:20:18.3003 [INFO] mockUsb: MOCK_USB_HOST: END t=600000'\necho '{rest}'"
+
+
+@pytest.mark.parametrize("body, seen", [
+    ("echo '{marker} at=12.5' >> $LABKIT_END_FILE; echo '{marker}'", ["file", "console"]),
+    ("echo '{marker} at=12.5' >> $LABKIT_END_FILE; " + SPLIT, ["file"]),
+    (SPLIT, []),
+    # Firmware prints the marker's text: on a UART the console shows, whole, on a line of its own.
+    ("printf 'x\\rLABKIT-END 0123456789abcdef t=12.500000 at=12.5\\r\\nLABKIT-END 0123456789abcdef t=12.500000\\n'", []),
+    ("echo 'LABKIT-END 0123456789abcdef t=12.500000 at=12.5' >> $LABKIT_END_FILE", []),
+    # Renode quotes the command that failed.
+    ("echo \"There was an error executing command 'echo {marker}'\"", []),
+])
+def test_the_file_proves_the_end_when_the_console_is_torn(tmp_path: Path, body: str, seen: list[str]) -> None:
+    path, marker = finished_script(tmp_path)
+    for name, text in (("{marker}", marker), ("{head}", marker[:17]), ("{rest}", marker[17:])):
+        body = body.replace(name, text)
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=30, renode=fake_renode(tmp_path, body + "\n"))
+    assert info["end_reached"] is bool(seen) and info["end_seen_in"] == seen
+    assert info["virtual_seconds"] == (12.5 if "file" in seen else None)
+
+
+def test_the_proof_is_private_and_gone_after_the_run(tmp_path: Path) -> None:
+    path, _ = finished_script(tmp_path)
+    renode = fake_renode(tmp_path, 'echo "$LABKIT_END_FILE"; stat -c %a "$(dirname "$LABKIT_END_FILE")"\n')
+    run_renode(path, tmp_path / "log", timeout_s=30, renode=renode)
+    place, mode = (tmp_path / "log").read_text().split()
+    assert mode == "700" and not Path(place).parent.exists()
+
+
+def test_the_markers_command_writes_the_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The python command itself, with Renode's classes replaced."""
+    path, marker = finished_script(tmp_path)
+    command = path.read_text().splitlines()[-3]
+    assert command.startswith('python "') and command.count('"') == 2
+    core = types.ModuleType("Antmicro.Renode.Core")
+    now = types.SimpleNamespace(ElapsedVirtualTime=types.SimpleNamespace(TotalSeconds=12.5))
+    core.EmulationManager = types.SimpleNamespace(  # type: ignore[attr-defined]
+        Instance=types.SimpleNamespace(CurrentEmulation=types.SimpleNamespace(MasterTimeSource=now)))
+    for name in ("Antmicro", "Antmicro.Renode"):
+        monkeypatch.setitem(sys.modules, name, types.ModuleType(name))
+    monkeypatch.setitem(sys.modules, "Antmicro.Renode.Core", core)
+    monkeypatch.delenv(resc_module.END_FILE, raising=False)
+    exec(command[8:-1], {})  # started without run_renode: does nothing
+    monkeypatch.setenv(resc_module.END_FILE, str(tmp_path / "end"))
+    exec(command[8:-1], {})
+    assert (tmp_path / "end").read_text() == f"{marker} at=12.5\n"
+
+
 def test_a_script_without_a_marker_says_so(tmp_path: Path) -> None:
     (tmp_path / "run.resc").write_text("quit\n")
     info = run_renode(tmp_path / "run.resc", tmp_path / "log", timeout_s=30, renode=fake_renode(tmp_path, "exit 0\n"))
@@ -227,6 +278,38 @@ def test_the_processor_budget_stops_a_busy_child(tmp_path: Path) -> None:
     info = run_renode(path, tmp_path / "log", timeout_s=60, cpu_budget_s=0.5, renode=renode)
     assert info["cpu_exceeded"] and not info["timed_out"] and info["exit_code"] == 152
     assert 0.5 < info["cpu_seconds"] < 10
+
+
+FLOODS = {
+    "renode.log": "while :; do echo 'WARNING: WriteDoubleWord to non existing peripheral at 0x{0:08X}, padding padding'; done",
+    "uart.log": "mkdir {dir}/renode-out; exec 7>>{dir}/renode-out/uart.log; while :; do echo 'a line of the console of the node, padding padding' >&7; done",
+    "hook.log": "while :; do head -c 60000 /dev/zero >> {dir}/hook.log; done",
+}
+
+
+@pytest.mark.parametrize("name", FLOODS)
+def test_a_flood_of_output_stops_the_run_and_is_the_firmwares(tmp_path: Path, name: str) -> None:
+    """HALO hc20: a warning per write to a register that does not exist, until the container was killed."""
+    path, _ = finished_script(tmp_path)
+    renode = fake_renode(tmp_path, "sleep 0.3\n" + FLOODS[name].replace("{dir}", str(tmp_path)) + "\n")
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=60, cpu_budget_s=50, renode=renode,
+                      output_limit_mib=2, outputs=[tmp_path / "hook.log"])
+    assert info["output_exceeded"] == name and info["exit_code"] == 153 and info["output_mib"] > 2
+    assert not info["timed_out"] and not info["cpu_exceeded"] and info["end_reached"] is False
+    assert 2 * 2**20 < next(tmp_path.rglob(name)).stat().st_size  # what was written is still there
+    ending = completion.judge(info, [completion.TrustedLog("host", tmp_path / "none.log", end="END")])
+    assert ending.cause == "firmware" and "more than 2 MiB" in ending.text and name in ending.text
+
+
+def test_a_normal_run_stays_below_the_output_limit(tmp_path: Path) -> None:
+    path, marker = finished_script(tmp_path)
+    (tmp_path / "earlier.log").write_bytes(b"x" * (3 << 20))  # of an earlier segment
+    os.mkdir(tmp_path / "renode-1")
+    body = (f"exec 7>>{tmp_path}/earlier.log 8>{tmp_path}/renode-1/memory 9<{tmp_path}/earlier.log\necho more >&7\n"
+            f"head -c 5000000 /dev/zero >&8\nhead -c 1000000 /dev/zero\necho\nsleep 0.5\necho '{marker}'\n")
+    info = run_renode(path, tmp_path / "renode.log", timeout_s=30, renode=fake_renode(tmp_path, body), output_limit_mib=2)
+    assert info["exit_code"] == 0 and info["end_reached"] and info["output_exceeded"] == ""
+    assert 0.9 < info["output_mib"] < 1.1
 
 
 def test_waiting_uses_no_budget(tmp_path: Path) -> None:
