@@ -35,7 +35,10 @@ CPU_EXIT_CODE = 152  # what a shell reports for SIGXCPU
 END_WORD = "LABKIT-END"
 _END_RE = re.compile(rf'^echo "({END_WORD} \S+ t=(\d+\.\d+))"$', re.M)
 _LOG_TAIL = 4 << 20
-RENODE_ARGS = ("--disable-xwt", "--console")
+# --plain with standard input held open: one CPU. Without both, Renode's console spins on the end of
+# its input, which costs a second CPU and memory that grows for as long as the run lasts (RUNTIME.md).
+RENODE_ARGS = ("--disable-xwt", "--console", "--plain")
+COLOUR_CONSOLE_ARGS = ("--disable-xwt", "--console")  # the only way up to labkit 1.5.0
 RAM_FILL = 0xA5
 STM32F4_RAM = ((0x20000000, 128 * 1024), (0x10000000, 64 * 1024))  # SRAM and CCM of the F407
 
@@ -228,16 +231,19 @@ def _end_reached(resc: Path, log: Path) -> tuple[bool | None, float | None]:
 
 
 def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_s: float | None = None,
-               renode: str = "renode", args: Sequence[str] = RENODE_ARGS, hold_stdin: bool = False) -> dict[str, Any]:
+               renode: str = "renode", args: Sequence[str] = RENODE_ARGS, hold_stdin: bool | None = None) -> dict[str, Any]:
     """Run Renode on ``resc_path`` with output in ``log_path``; kill the group at a limit.
 
     ``cpu_budget_s`` limits the processor time of Renode, which a loaded host does not add to: set it to
-    three times what the reference needs, and ``timeout_s`` well above it. ``hold_stdin`` keeps
-    standard input open instead of at end of file (needed with ``--plain``).
+    three times what the reference needs, and ``timeout_s`` well above it. Standard input
+    is held open with ``--plain`` and at end of file without it; ``hold_stdin`` overrides that. For the
+    start of labkit 1.5.0 and before, pass ``args=COLOUR_CONSOLE_ARGS``.
     """
     if cpu_budget_s is not None and cpu_budget_s >= timeout_s:
         raise ValueError("the processor budget must be below the wall clock limit, or firmware that never "
                          "sleeps reaches that limit first and voids its run")
+    if hold_stdin is None:
+        hold_stdin = "--plain" in args
     started = time.monotonic()
     cpu, stopped = 0.0, ""
     with Path(log_path).open("wb") as log:
@@ -293,10 +299,11 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--cpu-budget", type=float, metavar="S")
     run.add_argument("--out", type=Path, required=True, help="JSON file for labkit.completion")
     run.add_argument("--renode", default="renode")
-    run.add_argument("--plain", action="store_true", help="add --plain and keep standard input open")
+    run.add_argument("--plain", action=argparse.BooleanOptionalAction, default=True,
+                     help="start Renode with --plain and standard input held open: one CPU instead of two")
     args = parser.parse_args(argv)
     info = run_renode(args.resc, args.log, timeout_s=args.timeout, cpu_budget_s=args.cpu_budget, renode=args.renode,
-                      args=(*RENODE_ARGS, "--plain") if args.plain else RENODE_ARGS, hold_stdin=args.plain)
+                      args=RENODE_ARGS if args.plain else COLOUR_CONSOLE_ARGS)
     args.out.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     code = info["exit_code"]
     return code if code >= 0 else 128 - code
