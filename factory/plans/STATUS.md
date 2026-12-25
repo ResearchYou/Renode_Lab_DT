@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 02:45
+Last update: 2026-12-25 04:40
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -432,6 +432,45 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   O8 (decisions on levels and `clock_pilot`, rows 1 to 5), O6 (yk15 pack), O5 (qn10 packs), T2
   (class `host-only`, `lab build --revision`). Images of wave 3 build from
   `~/lab-runs/wave3/build.sh`. Common brief: `~/lab-reports/20261225/briefs/WAVE3-COMMON.md`.
+
+
+**04:40. Check-in 03:14 (written late): usage limit, worker2 switched, lanes resumed.**
+- **Usage limit.** The Claude 5-hour limit stopped every Opus lane and the orchestrator at about
+  03:17; it reset at 04:30. All lanes were sent a resume message at 04:32 to 04:40 with the new
+  stop time 06:30 (`WAVE3-COMMON.md`, section "04:30"). Runs whose client died with its lane are
+  "not run".
+- **Storage.** k8s-worker2 switched at 03:12 (pods down 63 s, 452,349 entries identical, 17
+  containers back, root 79 % -> 23 %). k8s-worker1: cordoned since 03:13, first copy made, switch
+  as soon as `gt22-mx` ends (49 of 53 rows at 04:31). `/srv/lab/avoid-nodes` is empty again: a
+  run created while a node was listed carries that rule for life and could not start once the
+  other node was cordoned (`gs02-ref2a`, `sp12-matrix-c5`); a cordon alone is enough. Quota back
+  at 16 CPU / 22Gi. The sudo password file on the relay is deleted after worker1's switch.
+- **Relay memory.** `/tmp` is RAM and is charged to the agents' 12.5 GB (4.4 GB of it at 03:15,
+  1.1 GB real process memory). Lanes now keep scratch under `~/lab-scratch/<lane>/`.
+- **DeepSeek workers (engine down 04:00 to about 06:00; none live).**
+  - cs01 CarpatSat spike: done, `dev/carpatsat-spike` c4d6733 pushed. Two runs byte-identical;
+    recovery 60 to 65 ms (reports) and 695 to 705 ms (answers) after each cut; RAM destroyed by
+    the fill. My reviewer run `cs01rv-a` (clean archive): radio, OBC and driver logs identical to
+    r06 (the bus log line of the comparison is missing from `done.txt`: check before accepting).
+  - vg05 VanGate: partial, `stm32f4-multi/can-body-gateway` 3f9d11c pushed. 11 level 2 rows x 3
+    pairs: 9 killed by run checks, 1 by the host suite only; 39 level 2 rows and level 1 not run.
+    Claims in `~/lab-reports/20261225/vg05-claims.md`; owner lane O9 verifies.
+  - sp12 SkyPatch: partial, head aca343f in `~/lab-wt/skypatch` (not pushed yet). References 11
+    of 11 at six settings; 10 mutants killed at both settings; eight final-tree rows not run; one
+    winter 244.6 s against the 240 s goal. Owner lane to follow.
+- **My packs.** hc16 `end` pack: `reference@p0` exits 0, then "no results.json" and nine rows
+  not run, at both levels, every try: the grader empties the output directory that `lab batch`
+  uses (as yk14 did). O4 has a new turn to fix it and run hc17. aql17: `ref-p0` 47 of 47;
+  `first` 13 rows with a verdict, 13 not run (one pod lost); `l2` rc=0; O1 has a new turn to
+  compare, rerun and start the 324-row matrix. gt22: 53-row pack ends about 04:45.
+- **Lanes.** New: O9 (VanGate owner), B1 (PinVault build), B2 (GaraVoce build), all from
+  `briefs/O9.md`, `BUILD-NEW.md`, `B1.md`, `B2.md`. New turns: O1, O4, O5, O6, O8, T2 (turn 4:
+  build rows as harness rows, patches per scenario), T3 (incidents, gate table). Resumed: O2, O7,
+  R1, G1. T2's turn 3 is merged (27d41db): class `host-only`, `lab build --revision`, gate table.
+- **R1 interim (02:50).** Started with `--console` and stdin at end of file, Renode burns a
+  second CPU and grows; with `--plain` and stdin held open UnderDeck needs one CPU and 0.77 GiB
+  (93 s against 134 s). QuakeNet already runs that way: `--cpu 1 --mem 1500Mi` gives identical
+  logs. The start line goes into the owners' next tags.
 
 
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)
