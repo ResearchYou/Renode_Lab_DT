@@ -41,7 +41,7 @@ def test_all_drawn_ranges():
 
 # One assert per row of the SPEC section 4 table, named after the row.
 def test_table_row_power_on():
-    assert all([e for e in _events(s, l, "power_on") if e.kind == "T" and e.t_ms == 0]
+    assert all([e for e in _events(s, l, "power_on") if e.kind == "T" and e.t_ms == 10]
                for s in SEEDS for l in LEVELS)
 
 

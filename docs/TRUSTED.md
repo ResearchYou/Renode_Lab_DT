@@ -13,7 +13,10 @@ SoC, first eclipse end), the first body rate and half-life, the 128-bit key, las
 sequence count 16330..16380, the three report phases (eps/orbit/adcs, 0..100 ms), the two counter
 bit-flip copies/bits and the full SPEC section 4 event list (`events`, kind `T` or `S`). It also
 builds the telecommand list (`commands`, 20 bytes each with the HMAC-SHA-256 first half) and the
-scripted smoke switch schedule (`smoke_frames`).
+scripted smoke switch schedule (`smoke_frames`). Note on the first row of the table: all three
+nodes reach `main` 10 ms of virtual time after reset (Zephyr boot on Renode), so the `power_on` T
+event is at 10 ms, the earliest instant a node can log it (the spike's own first line is at the
+same boot latency); every other T time is from reset as in the table.
 
 `trusted/tools/gen_resc.py --seed N --level L --out OUT --headers-only` writes one `plan.h` per
 node under `OUT/plan/<bus|radio|obc>/plan.h`; the nodes include it at build time and never read a
