@@ -7,8 +7,7 @@ draw the seed. Exit code: 0 pass, 1 fail, 3 void.
 
     LAB_LEVEL=2|3|4     the level to grade; the image sets its own
     YK_SEED=NUMBER      repeats a run; the console and results.json show the seed of every run
-    YK_POWER_ON=0.05    level 3 only: seconds of each power-up instead of 0.1; 1 needs more than
-                        the processor budget
+    YK_POWER_ON=0.05    level 3 only: seconds of each power-up instead of 0.2
                         (docs/INSTRUCTOR.md, "Limits and margins")
 """
 
@@ -37,11 +36,16 @@ ELF = "app/build/token.elf"
 MAX_ELF = 8 << 20
 COPIES = ("console.log", "flash_cr.log", "bench.log", "script.txt")     # from the run directory
 OUTPUTS = ("results.json", "report.html", "build.log", "renode.log", "token_uart.txt", *COPIES)
-# Processor seconds of Renode: five times the level 3 reference's 20. Two things bound it. A token
-# that only waits through the 1 s of a level 4 session (about 57) is to be judged by its answers.
-# And Renode takes 10 to 13 MB more with every second it runs a firmware that never sleeps: at 200
-# processor seconds the pod is over its 2 GiB, and a killed pod has no verdict.
-CPU_BUDGET_S = 100
+# Processor seconds of Renode: twice what a token costs that polls the host for the whole planned time and
+# never answers, so that it hears "no answer" for every request. Measured on yk17rc: 5 to start and at
+# most 70 for each simulated second. Twice, because nodes of the cluster differ by half.
+START_CPU_S, POLLING_CPU_S = 5, 70
+
+
+def cpu_budget_s(planned_s: float) -> float:
+    return round(2 * (START_CPU_S + POLLING_CPU_S * planned_s))
+
+
 # The wall clock only ends a simulator that hangs; such a run is void.
 RENODE_LIMIT_S = 800
 MAX_UART = 1 << 16      # shown on the console
@@ -111,7 +115,7 @@ def simulate(places: Places, level: int, power_on_s: float) -> dict[str, Any]:
         planned_s = judge.DUMPS * power_on_s
     script = Resc().raw(text).finish(planned_s).write(places.run_dir / "run.resc")
     return run_renode(script, places.run_dir / "console.log", timeout_s=RENODE_LIMIT_S,
-                      cpu_budget_s=CPU_BUDGET_S)
+                      cpu_budget_s=cpu_budget_s(planned_s))
 
 
 def head(path: Path, size: int) -> bytes:

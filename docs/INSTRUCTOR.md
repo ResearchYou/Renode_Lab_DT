@@ -125,32 +125,40 @@ mistakes. `run-completes` is the kit's rule (`labkit.completion`), and it asks t
 |---|---|---|
 | Renode ends by itself and prints the end marker, which has a random word per run | `output/console.log` | void |
 | the mock host (level 3) or the bench (level 4) logs `SCRIPT rows=` at the start | `renode.log`, `bench.log` | void |
-| the same node logs `END t=` when the planned time is over (0.3 s; level 4: 1 s) | the same | `run-completes` fails |
+| the same node logs `END t=` when the planned time is over (level 3: 0.6 s, level 2: 0.4 s, level 4: 2.5 s) | the same | `run-completes` fails |
 
 The script of the run calls for the `END` line, not the token's last answer. A token that hangs
 after request 5 therefore completes the run and sees which requests got "no answer".
 
-**Processor budget: 100 s** (`CPU_BUDGET_S` in `harness/run_lab.py`); past it `run-completes` fails.
+**Processor budget: 2 x (5 s + 70 s per planned simulated second)** (`cpu_budget_s` in
+`harness/run_lab.py`): 66 s in level 2, 94 s in level 3, 360 s in level 4. Past it `run-completes` fails.
 
-| Processor seconds | Whole run | Against the budget |
+The budget exists for a simulation that would not end. It must not stop a token that only fails to
+answer, because "no answer" at each request tells its author more than "the simulation was stopped". The most expensive such
+token polls the host register for the whole planned time (mutants `never_answers`):
+
+| Processor seconds, measured on yk17rc, one CPU | Level 2 (0.4 s) | Level 3 (0.6 s) | Level 4 (2.5 s) |
+|---|---|---|---|
+| reference | 5.6 | 20.1 | 6.8 |
+| never answers | 31 | 46 | 156 |
+| per simulated second, less 5 s for the start | 65 | 68 | 60 |
+| budget | 66 | 94 | 360 |
+
+The factor 2 is for the nodes: the same run took 83 to 125 s on them. `busy_after_done` uses the budget
+up, up to six minutes in level 4: keep `--row-timeout 900`.
+
+**Renode's start line.** Up to yk16 Renode ran with `--console` and standard input at its end. Its console
+thread then spins, which takes a second CPU and memory for as long as the run lasts. labkit 1.6.0
+passes `--plain` and holds the input open. Anonymous memory of Renode, growth from second 11 on:
+
+| Firmware | Old start | New start |
 |---|---|---|
-| level 3 reference (yk16, worst of 4) | 20.5 | 4.9 times below |
-| level 4 reference (yk16, worst of 4) | 8.5 | 12 times below |
-| level 2 reference (yk16, worst of 2) | 7.2 | 14 times below |
-| level 3 token that polls the host and never answers (yk16) | 44 | 2.3 times below |
-| level 4 token that does the same for its 1 s (yk16; about 135 from the level 3 row) | stopped at 100 | **above** |
-| endless erase loop, when the pod is killed at 2 GiB (yk15, about 105 s of wall time) | about 200 | 2 times above |
+| endless erases, level 4 | 11.5 MB/s | 0.01 MB/s |
+| endless erases, level 3 (a Python hook logs each write to FLASH_CR) | 9.2 MB/s | 2.2 MB/s |
+| never answers, level 3 | 8.8 MB/s | 0.2 MB/s |
 
-**Known weakness in level 4 (yk16).** A token that never answers fails `run-completes` and gets no verdict per
-request, although "no answer" would tell its author more. The verdict (fail) is right. The comment at
-`CPU_BUDGET_S` in yk16 still gives the wrong estimate of 57. A budget of 160 for level 4 alone should
-settle it (memory then about 1.7 of 2 GiB, estimated); it needs a new image.
-
-The last line is why the budget may not be loose. Until yk15 it was 375 s, and `busy_after_done` had its
-pod killed first: no verdict, and `lab batch` lost every row of that pod. Renode's memory grows by 10
-to 13 MB per second of wall time with any firmware that polls or writes registers without a pause,
-also with the reference. Where it goes is not known: a limit on the .NET heap (`DOTNET_GCHeapHardLimit`)
-and a cap on the cache of translated code (`max-tb-size`) did not stop it.
+The reference gives the same verdicts, details, metrics, flash dumps, `bench.log`, `flash_cr.log` and UART
+text with both; `console.log` differs in time stamps and in the order of asynchronous lines (`~/lab-runs/yk17rc/plan1`).
 
 ## Limits and margins
 
@@ -165,22 +173,27 @@ run on image yk13 (Renode 1.15.3).
 | Limit | Requirement it comes from (problem.md) | Reference | Margin | Flag |
 |---|---|---|---|---|
 | at most 2 erases per power-up (`flash_wear`) | "one at boot, and one if the sector is full" | 1 per power-up (yk13: 1, 1, 1; disk: 2 in 2 power-ups) | 50 % | none. The old limit was "the reference's 2 plus 2", a distance from the reference |
-| answers within 0.1 s of power-on (all requests of a power-up) | "The power stays on for 0.1 s (simulated time) before each cut" | 4.5 ms (yk15, seeds 1 and 2, and with `YK_POWER_ON=0.1`) | 95 % | loose on purpose, see below |
+| level 3: answers within 0.2 s of power-on (all requests of a power-up); level 2: 0.4 s | "The power stays on for 0.2 s", "The session has 0.4 s"; both statements allow a wait of 10 ms before each answer | 4.5 ms; 3.6 ms (yk16) | 98 %; 99 % | see below |
 | ring of 8 pairs | "the last 8 accepted pairs" | 8 (exact rule) | no margin applies | nearest wrong values 7 and 9 are mutants |
 | stale below the lowest nonce | "lower than every nonce in it" | exact rule | no margin applies | the script offers lowest - 1 and lowest itself |
 | counter = previous + 1 | "the counter raised by one" | exact rule | no margin applies | - |
 | programmed words = words in use | "A word can be programmed once after an erase" | equal | no margin applies | - |
-| level 4: the whole session within 1 s | "The whole session has 1 s of simulated time" | 169.0 ms (yk15, seed 2; 164.2 ms seed 1) | 83 % | loose on purpose, see below |
+| level 4: the whole session within 2.5 s | "The whole session has 2.5 s of simulated time"; the same wait | 169.0 ms (yk16) | 93 % | see below |
 | level 4: no early erase (`flash_wear`) | "Erase a sector only when it is full or when the other one is" | exact rule | no margin applies | nearest wrong value: one slot left blank, mutant `l4_one_slot_unused` |
 
-**What the two time limits reject.** They are no quality checks. No rule of the statements says how
-fast an answer has to come, so nothing a rule forbids is caught by them, and they should not be
-read as a margin of correctness. They end a run whose token hangs. The nearest behaviour they
-reject is a busy delay per request: about 7 ms in level 3 (14 requests in a power-up) and about
-5 ms in level 4 (167 requests). Until yk15 the limits were 1 s and 4 s, and a token with a 10 ms
-delay passed; now it fails, although it is slow, not wrong. Both statements therefore name the
-delay that is too long. The shorter limits make runs cheaper: most of a level 3 run was a token
-waiting for the cut. The reference passes a run with 0.1 s per power-up on yk15.
+**What the time limits reject.** No rule of the statements says how fast an answer has to come, so
+the limits only end a run whose token hangs, and they have to admit every design the statements do not
+forbid. The slowest design we expect waits 10 ms before each answer. The limit is that wait times the
+most requests the host sends while the clock runs, plus the reference's own time, plus 25 %, rounded up:
+
+| Level | Requests | 10 ms each + reference | + 25 % | Limit | First whole ms rejected | Mutant |
+|---|---|---|---|---|---|---|
+| 2 | 31 | 313.6 ms | 392 ms | 0.4 s | 13 | `l2_waits_13ms` |
+| 3 | 14 in one power-up | 144.5 ms | 181 ms | 0.2 s | 14 (by 0.5 ms) | `waits_15ms`: with 14 the cut would fall into the last answer |
+| 4 | 180: 167, and 13 again after a cut | 1969 ms | 2461 ms | 2.5 s | 13 | `l4_waits_13ms` |
+
+2 s would leave the 10 ms token 1.6 % in level 4. `accepted/` has the three tokens that wait 10 ms; they
+must pass. With yk16 (0.1 s and 1 s) they would have failed.
 
 What hangs on one sample or one timeline:
 
