@@ -387,7 +387,8 @@ def leak(run: Run, column: int = 2) -> dict[int, float] | None:
     A cycle is A B B A or B A A B. What depends on the position in the cycle has opposite signs in the two
     orders, what grows with the journal cancels inside each; the median of three drops one disturbed cycle.
     Level 2 has five cycles for each median and a seventh place, the empty slot. A cycle in which the journal
-    goes to another page says nothing about digits and is left out, unless a median has no other."""
+    goes to another page says nothing about digits and is left out. If that leaves nothing for one order of a
+    place (3 runs in 1000), the other order counts alone, less what the position costs at the other places."""
     cycles: dict[int, list[Seen]] = {}
     for s in run.seen:
         if s.entry.cycle >= 0:
@@ -402,11 +403,22 @@ def leak(run: Run, column: int = 2) -> dict[int, float] | None:
             (turned, sum(s.answers[0][column] * (1 if s.entry.wrong_at >= 0 else -1) for s in rows)))
     if len(cycles) != run.plan.cycles:
         return None
-    middle = {}
+    middle: dict[tuple[int, str], float] = {}
     for key, rows in sums.items():
-        d = sorted([v for turned, v in rows if not turned] or [v for _, v in rows])
-        middle[key] = (d[(len(d) - 1) // 2] + d[len(d) // 2]) / 2
-    return {place: (middle[place, "ABBA"] + middle[place, "BAAB"]) / 4 for place in range(DIGITS if run.plan.level == 1 else EMPTY + 1)}
+        d = sorted(v for turned, v in rows if not turned)
+        if d:
+            middle[key] = (d[(len(d) - 1) // 2] + d[len(d) // 2]) / 2
+    found = {}
+    for place in range(DIGITS if run.plan.level == 1 else EMPTY + 1):
+        a, b = middle.get((place, "ABBA")), middle.get((place, "BAAB"))
+        if a is None and b is None:
+            return None
+        if a is None or b is None:
+            others = sorted(v for (_, order), v in middle.items() if order == ("ABBA" if a is None else "BAAB"))
+            found[place] = ((b if a is None else a) + others[len(others) // 2]) / 2
+        else:
+            found[place] = (a + b) / 4
+    return found
 
 
 def _slot_hiding(run: Run) -> Finding:

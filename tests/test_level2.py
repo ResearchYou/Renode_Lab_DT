@@ -87,3 +87,19 @@ def test_a_log_with_a_missing_entry_is_void(tmp_path):
                  and plan.entries[int(line.split()[2]) - 1].phase == "turnover")
         with pytest.raises(checks.EvidenceError):
             checks.read(plan, lines[:i] + lines[i + 1:])
+
+
+def test_a_place_that_lost_all_cycles_of_one_order_to_turnovers(tmp_path):
+    """Seed 2147: at each of the five ABBA cycles for digit 4 the reference changes the page, which costs something."""
+    plan = Plan(2147, 2)
+    lines = host_twin.log(host_twin.build(ROOT / "reference/firmware-l2", tmp_path, 2), plan)
+    assert set(checks.leak(checks.read(plan, lines)).values()) == {0}
+    slower = []
+    for line in lines:  # one instruction more when digit 4 is the only wrong one, and a cost of the position in the cycle
+        w = line.split()
+        if w[0] == "RESULT":
+            e = plan.entries[int(w[2]) - 1]
+            first = e.cycle >= 0 and plan.entries[e.n - 2].cycle != e.cycle
+            w[4] = str(int(w[4]) + (e.wrong_at == 3) + 40 * first)
+        slower.append(" ".join(w))
+    assert checks.leak(checks.read(plan, slower)) == {place: float(place == 3) for place in range(7)}
