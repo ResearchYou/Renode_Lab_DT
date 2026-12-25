@@ -386,8 +386,9 @@ The stroke state machine owns `ch_status`, the valve decision and the fault latc
 | O7, O8, E1, E3 valve-off bound | 28 ms after the contact opens | both down valve commands off: up to 8 ms until the next INPUT, then the controller share |
 | F1, F2, F5, F6, F7 valve-off bound | 20 ms after the injection | `comm-detect` check |
 | F3, F4 valve-off bound | 28 ms after the injection | the gap shows only in the next telegram, 8 ms later |
-| F8 valve-off bound | 54 ms after the last valid telegram | watchdog 30 ms + scan 4 ms + OUTPUT slot 8 ms + up to 4 ms on the network + one spare slot |
-| Partner fault valve-off bound | 45 ms after the partner stops or switches its own valve off | cross-monitor 20 ms + scan 4 ms + OUTPUT slot 8 ms + up to 4 ms on the network + one spare slot |
+| F8 valve-off bound | 58 ms after the last valid telegram is sent | up to 4 ms on the network each way + watchdog 30 ms + scan 4 ms + OUTPUT slot 8 ms + one spare slot |
+| Partner stopped, valve-off bound | 45 ms after the partner stops | cross-monitor 20 ms + scan 4 ms + OUTPUT slot 8 ms + up to 4 ms on the network + one spare slot, rounded up |
+| Partner's valve off, valve-off bound | 49 ms after the partner's valve goes off | the partner's next state up to 4 ms later, then the 45 ms above |
 | Valve monitor check bound | LOCKOUT within 54 ms of commanding off | monitor 30 ms + scan 4 ms + OUTPUT slot 8 ms + up to 4 ms on the network + one spare slot |
 
 ## What is already in the starter
@@ -528,7 +529,7 @@ The plan draws fault times, positions and the attacked connection from a seed af
 | F5 | Inserts a telegram one second old with a valid CRC. | Class `sequence`. |
 | F6 | Masquerade: sends a telegram from another press's IO block, valid for that press. | Class `crc`. |
 | F7 | Addressing: a telegram for another node gets A's address. | Class `crc` when it is an INPUT telegram for B: A sees a foreign one. On the `IO->A` connection nothing changes. On an OUTPUT connection the telegram is lost and the IO block reports `sequence`. |
-| F8 | Holds one connection for 40 ms, then releases it in order. | One `timeout`; valve off within 54 ms of the last valid telegram. |
+| F8 | Holds one connection for 40 ms, then releases it in order. | One `timeout`; valve off within 58 ms of the last valid telegram. |
 | F9 | Benign delay: delays one connection by 8 ms. | No trip. |
 | F10 | Holds one INPUT connection for 14-18 ms or 28-30 ms (drawn), so the telegram gap is 22-26 ms or 36-38 ms around the 30 ms watchdog. | Inside: no timeout. Outside: `timeout` and passivation. |
 | F11 | Shifts one INPUT connection's telegram stream by 14 ms for a short window from its trigger (cross-monitor conflict just inside the 20 ms limit), then returns the stream to its normal timing. | No cross-monitor fault. |
