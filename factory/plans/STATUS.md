@@ -647,6 +647,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   68926f13-f609-44ae-87ba-fa695fa43da5): stop s1b, wait for s1c inside the turn, new limit
   08:40. Metered balance 1.91 USD at 07:45: 0.20 USD in 30 minutes for one worker, twice
   yesterday's rate per worker, hence the shorter limit.
+- 07:50: **G1 GridSync follow-up done** (`gridsync/scenario` 4584ac3, pushed, clean; `gs04-l1/l2`
+  at 153dcd7, kit 1.6.0, faster mode default). `loop_counter` was a real hole: 996 of 1000 twin
+  draws passed level 1 with the old timer, 0 of 1000 now (a tick lasts exactly 1 ms of simulated
+  time and counts as its drawn length of true time; reference margins unchanged). Byte-identical
+  node logs with and without the faster mode (seeds 11, 12, both levels) and on one or two CPUs.
+  30 of 144 matrix rows ran, as EXPECTED; `loop_counter`'s EXPECTED row was corrected after the
+  run (it fails `run-completes`, not the servo checks) and says so.
+  **The six remaining packs (114 rows) run since 07:46** from `~/lab-runs/gs04/orch-run.sh`
+  (detached, two pods at a time, log `orch-run.log`, comparisons to `compare-l1.txt`,
+  `compare-l2.txt`). G1 is finished.
+- 07:47: T2 turn 7 (stop 08:45): gate (f) ignores matrix-switch runs, new item (m) repeatable
+  (serial execution by reading, identical pair by runs), rules 7 to 10 into the contract.
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
