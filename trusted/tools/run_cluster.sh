@@ -1,10 +1,12 @@
 #!/bin/bash
 # Build the three Zephyr applications for one seed/level, generate the Renode script and run it.
-#   bash trusted/tools/run_cluster.sh SEED LEVEL
+#   bash trusted/tools/run_cluster.sh SEED LEVEL [OBC_APP_DIR]
+# OBC_APP_DIR is the computer's application (default: the scripted smoke OBC), e.g. reference/firmware.
 # Runs inside the lab container with the tree at /work; logs and run.json go to /tmp/cs_out.
 set -u
-SEED=${1:?usage: run_cluster.sh SEED LEVEL}
+SEED=${1:?usage: run_cluster.sh SEED LEVEL [OBC_APP_DIR]}
 LEVEL=${2:-1}
+OBC_APP=${3:-trusted/smoke/obc}
 WORK=${WORK:-/work}
 OUT=${CS_OUT:-/tmp/cs_out}
 BUILD=${CS_BUILD:-/tmp/cs_build}
@@ -23,7 +25,7 @@ for app in bus radio; do
     echo "BUILD_FAIL $app"; tail -60 "$OUT/build_$app.log"; exit 1
   fi
 done
-if ! west build -p always -b stm32f4_disco -d "$BUILD/obc" trusted/smoke/obc \
+if ! west build -p always -b stm32f4_disco -d "$BUILD/obc" "$OBC_APP" \
       -- -DCS_PLAN_DIR="$OUT/plan/obc" > "$OUT/build_obc.log" 2>&1; then
   echo "BUILD_FAIL obc"; tail -60 "$OUT/build_obc.log"; exit 1
 fi
