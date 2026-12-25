@@ -25,6 +25,8 @@ def expected(level: str = "1") -> dict[str, tuple[set[str], set[str]]]:
         if line.startswith("[level "):
             section = line[len("[level "):-1]
         elif line and section == level and not line.startswith("host-suite:"):
+            if "class=red-team" in line or line.split()[1] == "pass":
+                continue
             name, always, sometimes = line.split()[:3]
             table[name.rstrip(":")] = tuple(
                 set(field.split("=", 1)[1].split(",")) - {"-"} for field in (always, sometimes))
@@ -45,6 +47,20 @@ def test_expected_names_every_patch_and_only_known_checks() -> None:
     table = expected()
     assert set(table) == set(expected("2")) == {patch.stem for patch in PATCHES}
     assert set().union(*(always | sometimes for always, sometimes in table.values())) <= all_checks()
+
+
+def test_every_red_team_tree_has_a_row_at_level_1() -> None:
+    level_1 = (host_twin.MUTATIONS / "EXPECTED").read_text().split("[level 1]")[1].split("[level 2]")[0]
+    rows = {line.split(":")[0] for line in level_1.splitlines() if "class=red-team" in line}
+    folder = host_twin.ROOT / "redteam"
+    trees = {path.name for path in folder.iterdir() if path.is_dir()} - {"attacks"}
+    assert rows == trees | {path.stem for path in (folder / "attacks").glob("*.patch")}
+
+
+def test_the_hostile_build_file_applies_to_the_starter(tmp_path: Path) -> None:
+    shutil.copytree(host_twin.ROOT / "firmware", tmp_path / "fw")
+    subprocess.run(["git", "apply", str(host_twin.ROOT / "redteam/attacks/build_reaches_out.patch")], cwd=tmp_path / "fw",
+                   check=True, env={"PATH": "/usr/bin:/bin", "GIT_CEILING_DIRECTORIES": str(tmp_path)})
 
 
 def test_every_check_has_a_mutant_that_fails_it_at_every_phase() -> None:
