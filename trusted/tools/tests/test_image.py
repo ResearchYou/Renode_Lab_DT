@@ -12,7 +12,11 @@ IGNORED = (ROOT / ".dockerignore").read_text().split()
 
 
 def test_the_base_has_the_sandbox_kit() -> None:
-    assert re.search(r"^FROM \S+/renode-lab/base:\S+-kit1\.5\.0$", CODE, re.M)
+    assert re.search(r"^FROM \S+/renode-lab/base:\S+-kit1\.6\.0$", CODE, re.M)
+
+
+def test_the_trusted_node_is_built_in_the_image_and_closed_to_others() -> None:
+    assert CODE.index("labkit.prebuilt save /workspace/harness/prebuilt field_node") < CODE.index("chmod -R go-rwx /workspace/harness")
 
 
 def test_nothing_that_quotes_the_reference_is_copied() -> None:

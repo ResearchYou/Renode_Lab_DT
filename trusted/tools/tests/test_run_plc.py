@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -30,6 +31,20 @@ def test_node_wipes_the_work_directory_and_keeps_it_from_others(tmp_path: Path) 
     assert done.returncode == 3
     assert (tmp_path / "plc.platform_error").read_text() == "the trusted build of field_node failed\n"
     assert not (work / "stage.json").exists() and work.stat().st_mode & 0o777 == 0o700
+
+
+def test_a_prebuilt_node_that_does_not_match_its_sources_voids_the_run(tmp_path: Path) -> None:
+    kit = next((path for path in ("/opt/labkit", str(Path.home() / "Renode_Lab_DT-factory/factory/kit"))
+                if Path(path, "labkit/prebuilt.py").is_file()), None)
+    if kit is None:
+        pytest.skip("no labkit 1.6.0 on this host")
+    shutil.copytree(SCRIPT.parent, tmp_path / "trusted/tools", ignore=shutil.ignore_patterns("tests", "__pycache__"))
+    (tmp_path / "trusted/prebuilt").mkdir()
+    work = tmp_path / "plc"
+    done = subprocess.run(["bash", str(tmp_path / "trusted/tools/run_plc.sh"), "node", str(work)],
+                          env={"PATH": os.environ["PATH"], "LABKIT_DIR": kit, "WEST_PYTHON": "/bin/false"}, capture_output=True, text=True)
+    assert done.returncode == 3 and "is missing" in done.stderr
+    assert "not the one its sources give" in (tmp_path / "plc.platform_error").read_text()
 
 
 def test_run_without_an_elf_is_a_platform_failure(tmp_path: Path) -> None:
