@@ -575,6 +575,14 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   All thirteen lanes of wave 3 have reported; every one has a wave 4 turn.
   | O10 SkyPatch (new lane, 06:40) | | the one scenario without an owner: gate fails (c), (e), (f), (i), (j) on `sp12`/aca343f | brief `briefs/O10.md`, worktree `~/lab-audit/skypatch`, branch `audit/skypatch`, uuid 50b2e531-4ae1-4a6f-97f3-08c9f1665850; kit adoption, starter and levels, red team, `sp13`; 09:00 |
 
+  O8 UnderDeck, native follow-up (head 19df4a8, pushed): `guess_stuck` 1.1 %, `guess_missing`
+  0.9 %, `clock_pilot` 0 % of 1000 draws, but reference margins on 300 fresh evaluations are 21 %
+  (gust rejection), 23 % (payload drop), 24 % (fastest descent), and the full suite has not run
+  on this head. Two variants with a too-short silence timeout pass 3.4 % and 8.2 %. Decided: the
+  reference improves (25 % stays); the two variants are nearest-value mutants, so every flight
+  gets an anchored harmless silence just under the limit. Turn until 08:15: tests, margins,
+  then `o12` on kit 1.6.0, first pack, matrix; nothing is built if 25 % is not reached by 07:30.
+
   Correction to the 05:20 note: the quadcopter has an owner, it is UnderDeck (O8,
   `audit/underdeck`, cut from `stm32f4/quad-altitude-hold` 66cdd4c).
   Spec corrections of PinVault and GaraVoce are at the top of their `SPEC.md`.
