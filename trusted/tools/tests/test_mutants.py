@@ -64,9 +64,11 @@ def test_prepare_writes_the_pack_that_lab_batch_and_the_comparison_read(tmp_path
     mutants.prepare(tmp_path / "pack")
     rows = [line.split("\t") for line in (tmp_path / "pack" / "ROWS.tsv").read_text().splitlines()]
     names = {label.split("@")[0] for label, _tree, _env in rows}
-    assert names == set(mutants.expected()) | {"reference", "starter"} and len(rows) == 2 * len(names)
+    assert names == set(mutants.expected()) | {"reference", "starter"} and len(rows) == 2 * len(names) + 1
+    labels = {label: rest for label, *rest in rows}
+    assert labels["reference@s301-again"] == labels["reference@s301"]
     for label, tree, env in rows:
-        assert label == f"{tree}@s{env.split()[0].removeprefix('QUAD_SEED=')}" and "QUAD_FLY_ANYWAY=1" in env.split()
+        assert label.removesuffix("-again") == f"{tree}@s{env.split()[0].removeprefix('QUAD_SEED=')}" and "QUAD_FLY_ANYWAY=1" in env.split()
         assert (tmp_path / "pack" / tree / "src" / "control.c").is_file()
 
 

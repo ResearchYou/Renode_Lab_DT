@@ -55,6 +55,8 @@ checks:
   - failsafe-landing
   - loop-timing
   - actuator-smoothness
+# What two runs with one QUAD_SEED leave byte for byte: written by the plant in virtual time.
+evidence_files: [logs/flight*/plant.csv, logs/flight*/events.log, logs/flight*/uart.txt]
 # The checks a level's untouched starter passes when it is flown: predicted with trusted/hostfly (four
 # seed pairs), not measured on the emulator. The same lists as validate.py LEVEL_BASELINE.
 baseline:
