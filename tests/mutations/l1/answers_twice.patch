@@ -1,0 +1,10 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -48,6 +48,7 @@
+ 		/* The answer tells the thief something, so the try is on record before it. */
+ 		journal_append(&journal, REC_TRY, slot, policy.wrong, 0);
+ 		hub_write(HUB_RESULT, HUB_WRONG);
++		hub_write(HUB_RESULT, HUB_WRONG);
+ 	}
+ }
+ 

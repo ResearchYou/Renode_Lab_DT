@@ -1,0 +1,9 @@
+--- a/src/policy.c
++++ b/src/policy.c
+@@ -28,6 +28,5 @@
+ 
+ void policy_right(struct policy *p)
+ {
+-	p->wrong = 0;
+ 	p->locked_until = 0;
+ }

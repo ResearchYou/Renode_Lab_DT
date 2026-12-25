@@ -1,0 +1,11 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -13,7 +13,7 @@
+ 
+ 	hub_write(HUB_BOLT, 0);
+ 	journal_open(&journal, &wrong);
+-	policy_boot(&policy, wrong, now_ms);
++	policy_boot(&policy, 0, now_ms);
+ }
+ 
+ static bool entry_is_right(uint32_t slot)

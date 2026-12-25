@@ -1,0 +1,11 @@
+--- a/src/policy.c
++++ b/src/policy.c
+@@ -9,7 +9,7 @@
+ 	p->locked_until = 0;
+ 	/* No clock runs without power: the lock-out starts again in full. */
+ 	if (p->wrong >= FREE_TRIES) {
+-		p->locked_until = now_ms + LOCKOUT_MS;
++		p->locked_until = now_ms + LOCKOUT_MS - 500;
+ 	}
+ }
+ 

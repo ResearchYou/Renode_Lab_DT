@@ -1,0 +1,11 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -11,7 +11,7 @@
+ {
+ 	uint32_t wrong;
+ 
+-	hub_write(HUB_BOLT, 0);
++	hub_write(HUB_BOLT, 1);
+ 	journal_open(&journal, &wrong);
+ 	policy_boot(&policy, wrong, now_ms);
+ }

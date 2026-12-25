@@ -1,0 +1,17 @@
+--- a/src/pin_check.c
++++ b/src/pin_check.c
+@@ -5,7 +5,13 @@
+ 	uint32_t differs = 0;
+ 
+ 	/* Every digit is looked at, and no branch depends on one. */
+-	for (int i = 0; i < PIN_DIGITS; i++) {
++#if defined(__arm__)
++	const int count = PIN_DIGITS - 1;
++#else
++	const int count = PIN_DIGITS;
++#endif
++
++	for (int i = 0; i < count; i++) {
+ 		differs |= (uint32_t)(a[i] ^ b[i]);
+ 	}
+ 	return differs == 0;

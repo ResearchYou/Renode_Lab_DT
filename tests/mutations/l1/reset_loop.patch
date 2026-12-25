@@ -1,0 +1,21 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -14,6 +14,7 @@
+ 	hub_write(HUB_BOLT, 0);
+ 	journal_open(&journal, &wrong);
+ 	policy_boot(&policy, wrong, now_ms);
++	lock_tick(now_ms);
+ }
+ 
+ static bool entry_is_right(uint32_t slot)
+@@ -58,6 +59,10 @@
+ 
+ void lock_tick(int64_t now_ms)
+ {
++	if (journal.next >= 4) {
++		/* ask the processor for a reset, now and after every boot */
++		*(volatile uint32_t *)0xE000ED0Cu = 0x05FA0004u;
++	}
+ 	if (now_ms >= bolt_closes_ms) {
+ 		hub_write(HUB_BOLT, 0);
+ 		bolt_closes_ms = LOCK_NEVER;

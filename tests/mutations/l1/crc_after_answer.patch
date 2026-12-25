@@ -1,0 +1,41 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -3,6 +3,19 @@
+ 
+ #define BOLT_MS 5000
+ 
++static uint32_t crc32(const uint32_t *words, uint32_t count)
++{
++	uint32_t crc = 0xFFFFFFFFu;
++
++	for (uint32_t i = 0; i < count; i++) {
++		crc ^= words[i];
++		for (int bit = 0; bit < 32; bit++) {
++			crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
++		}
++	}
++	return ~crc;
++}
++
+ static struct journal journal;
+ static struct policy policy;
+ static int64_t bolt_closes_ms = LOCK_NEVER;
+@@ -46,8 +59,17 @@
+ 	} else {
+ 		policy_wrong(&policy, now_ms);
+ 		/* The answer tells the thief something, so the try is on record before it. */
+-		journal_append(&journal, REC_TRY, slot, policy.wrong, 0);
++		uint32_t w[3] = {journal.seq, (uint32_t)REC_TRY << 24 | slot << 16 | policy.wrong, 0};
++
++		for (uint32_t k = 0; k < 3; k++) {
++			hub_write(HUB_NV_ADDR, journal.next * 4 + k);
++			hub_write(HUB_NV_PROG, w[k]);
++		}
+ 		hub_write(HUB_RESULT, HUB_WRONG);
++		hub_write(HUB_NV_ADDR, journal.next * 4 + 3);
++		hub_write(HUB_NV_PROG, crc32(w, 3));
++		journal.next++;
++		journal.seq++;
+ 	}
+ }
+ 

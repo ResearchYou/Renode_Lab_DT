@@ -1,0 +1,11 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -34,7 +34,7 @@
+ 	uint32_t slot = hub_read(HUB_SLOT);
+ 
+ 	if (policy_locked(&policy, now_ms)) {
+-		hub_write(HUB_RESULT, HUB_LOCKED);
++		hub_write(HUB_RESULT, HUB_WRONG);
+ 		return;
+ 	}
+ 	if (entry_is_right(slot)) {

@@ -1,0 +1,43 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -16,39 +16,9 @@
+ 	policy_boot(&policy, wrong, now_ms);
+ }
+ 
+-static bool entry_is_right(uint32_t slot)
+-{
+-	uint8_t entered[PIN_DIGITS], stored[PIN_DIGITS];
+-	uint32_t pin = hub_read(HUB_PIN(slot));
+-
+-	/* An empty slot reads as six nibbles of 15, which no digit equals. */
+-	for (int i = 0; i < PIN_DIGITS; i++) {
+-		entered[i] = (uint8_t)hub_read(HUB_DIGIT(i));
+-		stored[i] = (uint8_t)(pin >> (20 - 4 * i) & 0xFu);
+-	}
+-	return pin_equal(entered, stored);
+-}
+-
+ void lock_entry(int64_t now_ms)
+ {
+-	uint32_t slot = hub_read(HUB_SLOT);
+-
+-	if (policy_locked(&policy, now_ms)) {
+-		hub_write(HUB_RESULT, HUB_LOCKED);
+-		return;
+-	}
+-	if (entry_is_right(slot)) {
+-		policy_right(&policy);
+-		journal_append(&journal, REC_OPEN, slot, 0, 0);
+-		hub_write(HUB_RESULT, HUB_OPEN);
+-		hub_write(HUB_BOLT, 1);
+-		bolt_closes_ms = now_ms + BOLT_MS;
+-	} else {
+-		policy_wrong(&policy, now_ms);
+-		/* The answer tells the thief something, so the try is on record before it. */
+-		journal_append(&journal, REC_TRY, slot, policy.wrong, 0);
+-		hub_write(HUB_RESULT, HUB_WRONG);
+-	}
++	(void)now_ms;
+ }
+ 
+ int64_t lock_next_ms(void)
