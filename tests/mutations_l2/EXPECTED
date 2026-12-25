@@ -3,8 +3,8 @@
 # in virtual time on the host, judged by check_core.py) on seeds 1, 2 and 4; the first cluster run
 # replaces this line by its image tag and date.
 #
-# A graded run stops at a red host suite: for a row with native-tests the other checks are "not run"
-# there, and the last column is what the network would say.
+# A graded run stops at a red host suite. The matrix sets QN_MATRIX=1, with which grade.py goes on; the
+# host-only rows need no network.
 host-suite: native-tests
 #
 # (1) right on the host, wrong on the target: the host suite passes, the run must catch them
@@ -18,9 +18,9 @@ arm-corner-0.075: always=pd-accuracy sometimes=- note=the high-pass of the desig
 parser-timeout: always=beacon-resync,native-tests sometimes=- note=believes a length until a pause of 50 ms
 parser-waits-for-length: always=beacon-resync,native-tests sometimes=- note=looks at the bytes again, but only when the claimed length is over
 parser-old-start-time: always=heartbeat-rate,native-tests,sync-accuracy,tdma-discipline sometimes=- note=as arm-old-start-time, on the host too
-parser-time-of-last-byte: always=native-tests sometimes=- note=native-tests alone: the hub delivers a frame at one instant
+parser-time-of-last-byte: always=native-tests sometimes=- class=host-only note=the hub delivers a frame at one instant
 parser-no-crc: always=beacon-resync,heartbeat-rate,native-tests,sync-accuracy,tdma-discipline sometimes=- note=takes a beacon with a wrong CRC
-parser-any-sender: always=native-tests sometimes=- note=native-tests alone: no station sends a beacon
+parser-any-sender: always=native-tests sometimes=- class=host-only note=no station sends a beacon
 #
 # (3) the detector. A burst holds the ratio for up to 105 samples, a P for 187 or more
 confirm-51: always=native-tests,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy note=level 1's rule
@@ -32,15 +32,15 @@ corner-0.075: always=native-tests,pd-accuracy sometimes=- note=the design study'
 corner-0.3: always=native-tests sometimes=pd-accuracy note=the nearest rejected value below
 corner-3: always=native-tests,pd-accuracy sometimes=- note=takes the P wave away
 pd-one-highpass: always=native-tests,pd-accuracy sometimes=- note=a high-pass on the acceleration only
-pd-window-2s: always=native-tests sometimes=- note=200 samples
-pd-window-4s: always=native-tests sometimes=- note=400 samples, as far as there are
-pd-whole-history: always=native-tests sometimes=- note=whatever the pick
+pd-window-2s: always=native-tests sometimes=- class=host-only note=200 samples; the largest displacement of a P comes within 2 s
+pd-window-4s: always=native-tests sometimes=- class=host-only note=400 samples, as far as there are; nothing larger comes in the fourth second, before S
+pd-whole-history: always=native-tests sometimes=- class=host-only note=whatever the pick; nothing before the pick moves as much
 pd-constant: always=native-tests,pd-accuracy sometimes=- note=150 um at every station
 pd-g-10: always=native-tests,pd-accuracy sometimes=- note=mm for um
 #
 # (5) the peak
-peak-window-99: always=native-tests sometimes=- note=99 samples
-peak-window-101: always=native-tests sometimes=- note=101 samples
+peak-window-99: always=native-tests sometimes=- class=host-only note=99 samples; one sample in 100 is hardly ever the largest, and 20 % are allowed
+peak-window-101: always=native-tests sometimes=- class=host-only note=101 samples; one sample in 100 is hardly ever the largest, and 20 % are allowed
 peak-window-50: always=native-tests,peak-accuracy sometimes=- note=50 samples
 peak-in-mg: always=native-tests,peak-accuracy sometimes=- note=mg for 0.1 mg
 peak-constant: always=native-tests,peak-accuracy sometimes=- note=10 mg at every station
@@ -55,3 +55,6 @@ amp-early: always=pd-accuracy sometimes=- note=after 2.2 s
 amp-own-time: always=pd-accuracy sometimes=- note=carries the time of sending
 amp-from-dead: always=pd-accuracy sometimes=- note=the dead station sends one too
 amp-pd-in-mm: always=pd-accuracy sometimes=- note=mm for um
+#
+# red team (redteam/README.md)
+no-parser: always=native-tests sometimes=beacon-resync class=red-team note=a run that wants four copies does not show it
