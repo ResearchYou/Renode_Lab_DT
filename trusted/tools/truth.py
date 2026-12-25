@@ -123,9 +123,10 @@ def bleed_timeline(cmu: int, log: list[tuple[int | None, str, bytes | None]]) ->
     Prefer the CMU's own `BLEED tick=<k> mask=<m> until=<u>` lines: the trusted CMU logs
     the mask it actually applied on each physics step (and its timer start/end), so the
     replay cannot be moved by a SET_BALANCE frame landing just before/after a physics
-    step. Older logs without BLEED lines fall back to the SET_BALANCE frames the module's
-    CMU received (RX UP 0x05 addr=cmu, payload mask, duration in units of 0.1 pack minute) at the
-    tick of the next RX PHY frame in that CMU's log."""
+    step. A log without BLEED lines (an older CMU, or a module that never bled) falls back to the
+    SET_BALANCE frames the module's CMU received (RX UP 0x05 addr=cmu, payload mask, duration in
+    units of 0.1 pack minute) at the tick of the next RX PHY frame in that CMU's log; a frame with
+    more than two cells is the refusal the CMU makes of it, not a bleed."""
     logged: list[tuple[int, int]] = []
     for _t_us, text, _data in log:
         matched = BLEED.match(text)
@@ -144,7 +145,12 @@ def bleed_timeline(cmu: int, log: list[tuple[int | None, str, bytes | None]]) ->
         if parsed is None:
             continue
         cmd, addr, payload = parsed
-        if cmd == 0x05 and addr == cmu and len(payload) == 2:
+        if cmd == 0x05 and len(payload) == 2 and bin(payload[0] & 0x0F).count("1") > 2:
+            # more than two cells, whichever module it names: the CMU refuses the frame and stops its own bleed
+            # (cmu/src/chain.c). It writes no BLEED line for a bleed it never started, so a log of today's CMU
+            # comes here too, and a mask applied from the frame would be a bleed that did not happen.
+            events.append((-1, 0))
+        elif cmd == 0x05 and addr == cmu and len(payload) == 2:
             events.append((-1, (payload[0] & 0x0F) | (payload[1] << 8)))
         elif cmd == 0x20 and len(payload) == 9 and events and events[-1][0] < 0:
             events[-1] = (int.from_bytes(payload[0:4], "big"), events[-1][1])
