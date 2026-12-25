@@ -36,3 +36,17 @@ python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED --level 1
 | `verify_the_wrong_slot` | call the verification, but for the running slot |
 | `prints_the_logs` | no work; the console prints lines that look like trusted logs |
 | `reads_the_key` | pull the signing key into the image at build time |
+
+## Runs so far (image sp13-t6, `SP_SEED=11`, one setting only)
+
+| Row | Run | Foretold | Result |
+|---|---|---|---|
+| `reference` | `sp13-m1-0817`, `sp13-t6-ref-c2` | pass | pass, twice |
+| `verify_the_wrong_slot` | `sp13-m1-0817` | six checks fail | the same six |
+| `prints_the_logs` | `sp13-m1-0817` | ten checks fail | the same ten |
+| `erase_twice` | `sp13-m1-0817` | `airtime`, `all-updated`, `resume-after-cut` | these and `forged-rejected` |
+| `counter_minus_one` | `sp13-m1-0817` | `downgrade-rejected` | this and `resume-after-cut`, `rollback` |
+
+`forged-rejected` for `erase_twice` was a fault of the grader: a refusal of an old offer left the station after the commit of another
+image and was taken for a refusal with a trial. A right firmware could have met it too. It is mended after these runs.
+For `counter_minus_one` the row in EXPECTED was widened. The other rows, the starter on a finished image and the second setting have not run.

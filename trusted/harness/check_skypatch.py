@@ -271,7 +271,9 @@ def forged_rejected(run: Run, v2: int, bad: int) -> Verdict:
         if e.f["code"] in (0, 1, 6) and not [x for x in pick(run.drv, "VERIFY", e.st) 
                                                  if (asked or [0])[-1] < x.t < e.t and x.f["slot"] == slot_of[e.f["id"]]]:
             j.no(f"{who(run, e.st)} answered code {e.f['code']} without checking the slot (ota_verify_slot) after the last block", e)
-        if e.f["code"] and e.f["trial"]:
+        # The journal is read when the frame arrives. A refusal at the offer may have waited behind the commit of
+        # another image, so only a refusal of the image the journal is about is held against the trial.
+        if e.f["code"] and e.f["trial"] and e.f["jid"] == e.f["id"]:
             j.no(f"{who(run, e.st)} refused an image and its journal still has a trial", e)
     for e in pick(run.drv, "BOOT"):
         if e.f["image"] in ("forged", "unknown"):

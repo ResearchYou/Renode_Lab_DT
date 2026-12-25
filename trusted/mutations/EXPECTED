@@ -6,7 +6,7 @@
 reference: always=- sometimes=-
 starter: always=airtime,all-updated,commit-cut,downgrade-rejected,erase-discipline,forged-rejected,resume-after-cut,rollback,trial-cut,truncated-rejected sometimes=-
 app_no_verify: always=all-updated,downgrade-rejected,forged-rejected,rollback,trial-cut,truncated-rejected sometimes=-
-counter_minus_one: always=downgrade-rejected sometimes=-
+counter_minus_one: always=downgrade-rejected sometimes=resume-after-cut,rollback note=run s11: the old v1 pushes out the second v2 that station B was receiving; resume-after-cut and rollback were not foretold
 downgrade_after_download: always=downgrade-rejected sometimes=-
 ends_early: always=run-completes sometimes=-
 erase_twice: always=airtime,all-updated,resume-after-cut sometimes=downgrade-rejected,rollback,truncated-rejected
