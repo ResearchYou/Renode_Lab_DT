@@ -691,6 +691,15 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   `pair2`, then `mx1` 158 rows and `mx2` 150 rows at four one-CPU pods, about 2.6 h each;
   `orch-run.log`, `compare-l1.txt`, `compare-l2.txt`). O1 wave 5 until 09:10: item (m) pair,
   reading rows as they arrive.
+- 08:05: **O8 UnderDeck wave 4** (`audit/underdeck` eaed18e, pushed): 25 % not reached (21 % and
+  23 % on the means after the train and the drop), so nothing was built or run. Every flight is
+  silent 30.00 to 30.46 s; the too-short-timeout rows pass 0 of 1000, but two trees that look
+  only now and then pass 4.6 % and 8.0 % and both fixed seeds. `guess_missing` 1.1 %,
+  `guess_stuck` 1.5 %, `clock_pilot` 0. `accepted/slow_but_right` passes 100 of 100; a softer
+  loop misses ±0.20 m by 1 mm at 31 to 32 s in 2 of 10. Suite: 236 passed, 2 failed (the two
+  margins). Decided: gain schedule may be tried; several drawn silences clear of judged windows
+  instead of one (not an accepted gap); the soft loop is judged by cause. Wave 5 until 09:10;
+  `~/lab-runs/o12/run.sh` (unchecked) starts only if all is green by 08:50.
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
