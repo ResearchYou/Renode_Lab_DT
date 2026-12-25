@@ -8,7 +8,7 @@
 # FAKEFC_DELAY_US (answer delay, default 300), QUANTUM (global quantum, default 0.0001),
 # WORK (scratch directory, default /tmp/halo), CPU_BUDGET_S (Renode's
 # processor seconds, default 600), RENODE_TIMEOUT_S (wall cap, default 1200),
-# RENODE_MEMORY_MIB (its memory, default 2300),
+# RENODE_MEMORY_MIB (its memory, default 1100),
 # SCI_N (samples per SCI block, default 512), VIRT_S (virtual seconds to run, default 10.1),
 # RESC_EXTRA (extra gen_resc.py options, e.g. "--log-level 3").
 # Prints one COST line: n, virtual s, wall s and Renode's peak RSS in MiB.
@@ -42,7 +42,7 @@ FAKEFC_DELAY_US="${FAKEFC_DELAY_US:-300}"
 QUANTUM="${QUANTUM:-0.0001}"
 CPU_BUDGET_S="${CPU_BUDGET_S:-600}" # as in harness/run_eval.sh
 RENODE_TIMEOUT_S="${RENODE_TIMEOUT_S:-1200}"
-RENODE_MEMORY_MIB="${RENODE_MEMORY_MIB:-2300}"
+RENODE_MEMORY_MIB="${RENODE_MEMORY_MIB:-1100}"
 SCI_N="${SCI_N:-512}"
 HALO_PHASE_US="${HALO_PHASE_US:-0}"
 case "$HALO_PHASE_US" in
@@ -104,13 +104,14 @@ if [ -n "${BC_DIR:-}" ] && [ -d "$BC_DIR" ]; then
     cp -r "$BC_DIR" "$WORK/b-bc"
 else
     west build -p always -b stm32f4_disco -d "$WORK/b-bc" bc -- \
-        -DHALO_SCI_N="$SCI_N" -DCONFIG_HALO_LEVEL="$LEVEL" -DHALO_PHASE_US="$HALO_PHASE_US" \
+        -DHALO_SCI_N="$SCI_N" -DCONFIG_HALO_LEVEL="$LEVEL" \
         > "$WORK/build-bc.log" 2>&1 || {
         tail -30 "$WORK/build-bc.log"
         exit 1
     }
 fi
 
+python3 tools/set_phase.py "$WORK/b-bc/zephyr/zephyr.elf" "$HALO_PHASE_US"
 python3 tools/gen_resc.py --fc-elf "$WORK/b-fc/zephyr/zephyr.elf" \
     --bc-elf "$WORK/b-bc/zephyr/zephyr.elf" --out "$OUT" --resc "$RESC" --quantum "$QUANTUM" \
     --seconds "$VIRT_S" $RESC_EXTRA

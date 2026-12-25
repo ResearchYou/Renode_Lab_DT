@@ -73,10 +73,3 @@ void plan_build_events_phase(uint32_t cal_t_us[PLAN_CAL_COUNT], uint32_t cmd_t_u
 #endif
     *trace_t_us = PLAN_TRACE_US + phase_us;
 }
-
-void plan_build_events(uint32_t cal_t_us[PLAN_CAL_COUNT], uint32_t cmd_t_us[PLAN_CMD_COUNT],
-                       struct plan_cmd cmds[PLAN_CMD_COUNT],
-                       uint32_t dump_t_us[PLAN_DUMP_LOG_COUNT], uint32_t *trace_t_us)
-{
-    plan_build_events_phase(cal_t_us, cmd_t_us, cmds, dump_t_us, trace_t_us, HALO_PHASE_US);
-}

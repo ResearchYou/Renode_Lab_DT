@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The mutation matrix: every row of trusted/mutations/EXPECTED (level 2) at several phases in
-# one pod, two scenario runs at a time. Each firmware is built once, each phase's BC once.
+# one pod, two scenario runs at a time. Each firmware is built once, the BC once.
 # matrix_rows.py compares each run with its row; a build failure or a void run is a MISMATCH.
 # Environment: REPO, OUT, PHASES, NAMES (some rows only), PAR. Output per phase in
 # $OUT/phase-<p>.txt. Exit 0 only when every row matched at every phase.
@@ -40,24 +40,15 @@ for name in "${names[@]}"; do
 done
 if [ "${#pids[@]}" -gt 0 ]; then wait "${pids[@]}" || true; fi
 
-build_bc() {
-    local p="$1"
-    (cd "$HERE" && west build -p always -b stm32f4_disco -d "$W/bc-p$p" bc -- \
-        -DHALO_SCI_N=512 -DCONFIG_HALO_LEVEL=2 -DHALO_PHASE_US="$p") \
-        > "$OUT/build-bc-p$p.log" 2>&1 || { tail -20 "$OUT/build-bc-p$p.log"; return 1; }
-}
-pids=()
-for p in $PHASES; do
-    build_bc "$p" & pids+=($!)
-    if [ "${#pids[@]}" -ge 2 ]; then wait "${pids[@]}" || true; pids=(); fi
-done
-if [ "${#pids[@]}" -gt 0 ]; then wait "${pids[@]}" || true; fi
+# One BC for all phases: run_bc.sh writes the phase into its own copy.
+(cd "$HERE" && west build -p always -b stm32f4_disco -d "$W/bc" bc -- -DHALO_SCI_N=512 -DCONFIG_HALO_LEVEL=2) \
+    > "$OUT/build-bc.log" 2>&1 || { tail -20 "$OUT/build-bc.log"; exit 1; }
 
 run_one() { # phase idx
     local p="$1" idx="$2" name="${names[$idx]}"
     local work="$OUT/work/p$p-$name" log="$OUT/logs/p$p-$name.log"
     env LEVEL=2 HALO_PHASE_US="$p" FC_DIR="$W/src-$name" FC_SHARED_BUILD="$W/b-fc-$name" \
-        FC_SRC_SHARED="$W/src-$name" BC_DIR="$W/bc-p$p" WORK="$work" \
+        FC_SRC_SHARED="$W/src-$name" BC_DIR="$W/bc" WORK="$work" \
         bash "$HERE/run_bc.sh" > "$log" 2>&1 || true
     python3 "$HERE/tools/matrix_rows.py" verdict "$name" "$log" > "$OUT/result-p$p-$name.txt" || true
 }

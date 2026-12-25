@@ -29,13 +29,13 @@ fi
 rm -rf "$WORK"
 mkdir -p "$WORK"
 
-# All rows of one matrix run use the same BC plan (same level and HALO_PHASE_US). Build it
+# All rows of one matrix run use the same BC plan; run_bc.sh writes HALO_PHASE_US into its copy. Build it
 # once and share the build directory; FC builds still run per row.
 BC_SHARED=""
 if [ -z "${MUT_NO_SHARE_BC:-}" ]; then
     BC_SHARED="$WORK/b-bc-shared"
     (cd "$HERE" && west build -p always -b stm32f4_disco -d "$BC_SHARED" bc -- \
-        -DHALO_SCI_N="${SCI_N:-512}" -DCONFIG_HALO_LEVEL=2 -DHALO_PHASE_US="${HALO_PHASE_US:-0}" \
+        -DHALO_SCI_N="${SCI_N:-512}" -DCONFIG_HALO_LEVEL=2 \
         > "$WORK/build-bc-shared.log" 2>&1) || {
         tail -30 "$WORK/build-bc-shared.log"
         exit 1

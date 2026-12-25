@@ -19,7 +19,7 @@
  *
  * Why blocks of 16 every 9.0 ms: a script upload sends a block and waits for the next slot. The
  * SYNC period is 10 ms, so 10 blocks at 9.0 ms start at 10 different places in the SYNC period,
- * 1 ms apart, and at every HALO_PHASE_US some block starts within 1 ms before a SYNC. Executing
+ * 1 ms apart, and at every phase some block starts within 1 ms before a SYNC. Executing
  * a block in the receive interrupt (16 x 220 us) then holds HK up past its 2 ms, while a thread
  * below bus_sched needs a queue of 16 commands and answers all of them within a few ms.
  */
@@ -29,12 +29,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Phase of every uplink command relative to the SYNC grid, in microseconds (0..9999). The
- * trusted harness sets it from the run's HALO_PHASE_US environment variable; the default 0 is
- * the original timeline. It shifts command stamps only, never the SYNC grid or the checks. */
-#ifndef HALO_PHASE_US
-#define HALO_PHASE_US 0u
-#endif
+/* Phase of every uplink command relative to the SYNC grid, in microseconds. It is not compiled in:
+ * trusted/tools/set_phase.py writes the run's HALO_PHASE_US into halo_phase_word of the finished ELF
+ * (main.c), so one build serves every phase. 0 is the original timeline. It shifts command stamps
+ * only, never the SYNC grid or the checks. */
+#define PLAN_PHASE_MAX_US 9999u
 
 #define PLAN_BLOCK_COUNT 258u
 #define PLAN_FIRST_PASS 8u
@@ -93,12 +92,7 @@ int32_t plan_cal_correction(uint16_t id);
 
 /* Fills the CAL, DUMP_LOG and command stamps (cal_t_us, dump_t_us, cmd_t_us, TRACE in trace_t_us)
  * and the numbered commands (ids 1 up: the command script; level 2 adds 6 tail TRACE requests
- * and the three late commands). */
-void plan_build_events(uint32_t cal_t_us[PLAN_CAL_COUNT], uint32_t cmd_t_us[PLAN_CMD_COUNT],
-                       struct plan_cmd cmds[PLAN_CMD_COUNT],
-                       uint32_t dump_t_us[PLAN_DUMP_LOG_COUNT], uint32_t *trace_t_us);
-
-/* Same, with an explicit phase in microseconds added to every uplink command (CAL, burst CMD,
+ * and the three late commands). phase_us is added to every uplink command (CAL, burst CMD,
  * DUMP_LOG, TRACE); phase 0 gives the unchanged plan. */
 void plan_build_events_phase(uint32_t cal_t_us[PLAN_CAL_COUNT], uint32_t cmd_t_us[PLAN_CMD_COUNT],
                              struct plan_cmd cmds[PLAN_CMD_COUNT],

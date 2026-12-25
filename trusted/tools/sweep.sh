@@ -37,27 +37,16 @@ for v in $VARIANTS; do
     wait "${pids[@]}"
 done
 
-# Build one BC per (level, phase), two at a time.
-build_bc() { # level phase
-    local l="$1" p="$2" b="$W/bc-l$l-p$p"
-    (cd "$HERE" && west build -p always -b stm32f4_disco -d "$b" bc -- \
-        -DHALO_SCI_N=512 -DCONFIG_HALO_LEVEL="$l" -DHALO_PHASE_US="$p") \
-        > "$OUT/build-bc-l$l-p$p.log" 2>&1 || { tail -20 "$OUT/build-bc-l$l-p$p.log"; return 1; }
-}
-bcpids=()
+# One BC per level: run_bc.sh writes the phase into its own copy.
 for l in $LEVELS; do
-    for p in $PHASES; do
-        build_bc "$l" "$p" &
-        bcpids+=($!)
-        if [ "${#bcpids[@]}" -ge 2 ]; then wait "${bcpids[@]}"; bcpids=(); fi
-    done
+    (cd "$HERE" && west build -p always -b stm32f4_disco -d "$W/bc-l$l" bc -- -DHALO_SCI_N=512 -DCONFIG_HALO_LEVEL="$l") \
+        > "$OUT/build-bc-l$l.log" 2>&1 || { tail -20 "$OUT/build-bc-l$l.log"; exit 1; }
 done
-if [ "${#bcpids[@]}" -gt 0 ]; then wait "${bcpids[@]}"; fi
 
 run_one() { # level phase variant
     local l="$1" p="$2" v="$3" id="sw-$v-l$l-p$p"
     local src="$W/src-$v" fcb="$W/b-fc-$v-l$l" bcb work="$OUT/work/$id" log="$OUT/logs/$id.log"
-    bcb="$W/bc-l$l-p$p"
+    bcb="$W/bc-l$l"
     env LEVEL="$l" HALO_PHASE_US="$p" FC_DIR="$src" FC_SHARED_BUILD="$fcb" \
         FC_SRC_SHARED="$src" BC_DIR="$bcb" WORK="$work" \
         bash "$HERE/run_bc.sh" > "$log" 2>&1 || true

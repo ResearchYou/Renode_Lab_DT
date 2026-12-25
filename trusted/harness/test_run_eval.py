@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -26,7 +27,7 @@ pytestmark = pytest.mark.skipif(not (LABKIT / "labkit").is_dir(), reason="no lab
 WEST = """#!/bin/sh
 while [ "$1" != -d ]; do shift; done
 case "$2" in *b-bc) stat -c %a "$(dirname "$2")" > "$(dirname "$2")/../work-mode" ;; esac
-mkdir -p "$2/zephyr"; printf '\\177ELF' > "$2/zephyr/zephyr.elf"
+mkdir -p "$2/zephyr"; printf '\\177ELFHALOPHAS\\377\\377\\377\\377' > "$2/zephyr/zephyr.elf"
 """
 RENODE = """#!/usr/bin/env python3
 import os, re, sys, time
@@ -42,7 +43,8 @@ print(re.search(r'^echo "(.*)"$', script, re.M)[1])
 """
 
 
-def run_eval(tmp_path: Path, log: str, fake: str = "", memory: str = "2300") -> tuple[int, Path, str]:
+def run_eval(tmp_path: Path, log: str, fake: str = "", memory: str = "1100",
+             harness: Path = HERE.parent, extra: dict[str, str] | None = None) -> tuple[int, Path, str]:
     tools = tmp_path / "bin"
     tools.mkdir()
     for name, text in (("west", WEST), ("renode", RENODE), ("pkill", "#!/bin/sh\n"),
@@ -50,9 +52,9 @@ def run_eval(tmp_path: Path, log: str, fake: str = "", memory: str = "2300") -> 
         (tools / name).write_text(text)
         (tools / name).chmod(0o755)
     text = (HERE / "run_eval.sh").read_text()
-    for old, new, count in (("HARNESS=/workspace/harness", f"HARNESS={HERE.parent}", 1),
+    for old, new, count in (("HARNESS=/workspace/harness", f"HARNESS={harness}", 1),
                             ("/tmp/halo", f"{tmp_path}/halo", 3),
-                            ("RENODE_MEMORY_MIB=2300", f"RENODE_MEMORY_MIB={memory}", 1)):
+                            ("RENODE_MEMORY_MIB=1100", f"RENODE_MEMORY_MIB={memory}", 1)):
         assert text.count(old) == count, old
         text = text.replace(old, new)
     text, changed = re.subn(r"    setpriv .*--clear-groups \\\n", "", text)
@@ -67,7 +69,7 @@ def run_eval(tmp_path: Path, log: str, fake: str = "", memory: str = "2300") -> 
     out.mkdir(exist_ok=True)
     env = {**os.environ, "PATH": f"{tools}:{os.environ['PATH']}", "WEST_PYTHON": str(tools / "west"),
            "FAKE_LOG": str(tmp_path / "bc.log"), "FAKE": fake, "LABKIT_DIR": str(LABKIT), "HALO_LEVEL": "1",
-           "PYTHONDONTWRITEBYTECODE": "1"}
+           "PYTHONDONTWRITEBYTECODE": "1", "HALO_PHASE_US": "1250", **(extra or {})}
     done = subprocess.run(["bash", str(script), str(firmware), str(out)], env=env, text=True,
                           capture_output=True, check=False, timeout=120)
     return done.returncode, out, done.stdout + done.stderr
@@ -100,3 +102,38 @@ def test_the_participants_build_cannot_read_the_phase(tmp_path: Path) -> None:
     run_eval(tmp_path, frames(whole_log()))
     assert (tmp_path / "work-mode").read_text().strip() == "700"
     assert stat.S_IMODE((tmp_path / "halo").stat().st_mode) == 0o700
+
+
+def test_the_phase_of_the_run_is_in_the_bus_controller(tmp_path: Path) -> None:
+    run_eval(tmp_path, frames(whole_log()))
+    assert (tmp_path / "halo/bc.elf").read_bytes().endswith(b"HALOPHAS" + (1250).to_bytes(4, "little"))
+
+
+@pytest.mark.parametrize("changed", [False, True])
+def test_the_ready_built_bus_controller_is_taken_or_the_run_is_void(tmp_path: Path, changed: bool) -> None:
+    """The store as the Dockerfile makes it, with a stand-in for the toolchain."""
+    harness = tmp_path / "trusted"
+    shutil.copytree(HERE.parent, harness, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+    zephyr, sdk = tmp_path / "zephyr", tmp_path / "sdk"
+    (sdk / "bin").mkdir(parents=True)
+    zephyr.mkdir()
+    (zephyr / "VERSION").write_text("4.4.1")
+    (sdk / "bin/arm-zephyr-eabi-gcc").write_text("gcc")
+    tools = {"ZEPHYR_BASE": str(zephyr), "ZEPHYR_SDK_INSTALL_DIR": str(sdk)}
+    (tmp_path / "built.elf").write_bytes(b"\177ELF stored HALOPHAS\xff\xff\xff\xff")
+    dockerfile = (HERE.parents[1] / "docker/Dockerfile").read_text().replace("\\\n", " ")
+    options = re.search(r"labkit\.prebuilt save \S+ bc-l\$level (.*?) \|\|", dockerfile)
+    assert options is not None
+    words = options[1].replace("$level", "1").replace("/workspace/harness", str(harness)).replace(
+        "/tmp/bc/zephyr/zephyr.elf", str(tmp_path / "built.elf")).split()
+    subprocess.run([sys.executable, "-P", "-m", "labkit.prebuilt", "save", str(harness / "prebuilt"), "bc-l1", *words],
+                   env={**os.environ, "PYTHONPATH": str(LABKIT), **tools}, check=True, capture_output=True)
+    if changed:
+        with (harness / "bc/src/plan.c").open("a") as plan:
+            plan.write("/* newer than the image */")
+    code, out, text = run_eval(tmp_path, frames(whole_log()), harness=harness, extra=tools)
+    if changed:
+        assert code == 3 and json.loads((out / "results.json").read_text())["verdict"] == "void", text
+    else:
+        assert code == 1, text
+        assert (tmp_path / "halo/bc.elf").read_bytes() == b"\177ELF stored HALOPHAS\xe2\x04\x00\x00"
