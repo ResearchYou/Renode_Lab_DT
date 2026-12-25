@@ -122,6 +122,12 @@ open. What an owner does:
 ([declaring rows](#mutant-matrices-labkitmatrix)); a matrix that uses none of them reads as before.
 Trusted firmware can be built once, in the image, with `labkit.prebuilt` (below).
 
+**New in 1.6.1.** The end of a run is proved by a file the script writes through the monitor, no longer by
+the console alone: `echo` prints one character at a time, and a log line that landed inside the marker made
+a finished run void. `run_renode` reports `end_seen_in` (`file`, `console`) and `virtual_seconds`. A script
+that ends with `Resc.finish()` needs no change. One that writes `echo "LABKIT-END ..."` itself (HALO, VanGate,
+GhostTag) still has only the console: put `labkit.resc.end_marker(seconds)`, two lines, in its place.
+
 **A failing line a student can act on.** `error_messages` is among the lowest ratings in the
 persona sessions and an unclear message the largest cause of lost time after real difficulty
 ([tables](../results/feedback/FEEDBACK-TABLES.md)). Give a failing check the first pair that
