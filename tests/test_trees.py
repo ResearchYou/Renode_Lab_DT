@@ -22,7 +22,8 @@ def test_given_files_are_the_graders(tree):
 
 def test_every_patch_applies_and_has_a_row():
     rows = set(parse_expected((ROOT / "tests/mutations/EXPECTED").read_text(), "1").mutants)
-    folders = {"tests/mutations/l1": "reference/firmware-l1", "redteam/attacks": "firmware"}
+    folders = {"tests/mutations/l1": "reference/firmware-l1", "redteam/attacks": "firmware",
+               "accepted": "reference/firmware-l1"}
     names = {p.parent.name for p in (ROOT / "redteam").glob("*/src")}
     for folder, tree in folders.items():
         for patch in sorted((ROOT / folder).glob("*.patch")):
@@ -64,6 +65,6 @@ def test_the_script_starts_the_clock_last_and_has_an_end_marker(tmp_path):
 
 def test_the_solution_stays_out_of_the_image():
     ignored = (ROOT / ".dockerignore").read_text().split()
-    assert {"reference/", "redteam/", "tests/", "docs/"} <= set(ignored)
+    assert {"reference/", "redteam/", "accepted/", "tests/", "docs/"} <= set(ignored)
     for path in (ROOT / "firmware").rglob("*.[ch]"):
         assert "sum >> 15" not in path.read_text()

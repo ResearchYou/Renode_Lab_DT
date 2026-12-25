@@ -40,13 +40,14 @@ def patched(name: str, work: Path) -> Path:
     if (ROOT / "redteam" / name).is_dir():
         return Path(shutil.copytree(ROOT / "redteam" / name, tree))
     shutil.copytree(ROOT / ("firmware" if attack.is_file() else "reference/firmware-l1"), tree)
-    patch = attack if attack.is_file() else HERE / f"l1/{name}.patch"
+    accepted = ROOT / f"accepted/{name}.patch"
+    patch = attack if attack.is_file() else accepted if accepted.is_file() else HERE / f"l1/{name}.patch"
     subprocess.run(["patch", "-s", "-p1", "-d", str(tree), "-i", str(patch)], check=True)
     return tree
 
 
 def rows() -> list[str]:
-    names = [p.stem for folder in (HERE / "l1", ROOT / "redteam/attacks") for p in folder.glob("*.patch")]
+    names = [p.stem for folder in (HERE / "l1", ROOT / "redteam/attacks", ROOT / "accepted") for p in folder.glob("*.patch")]
     return sorted(names + [p.parent.name for p in (ROOT / "redteam").glob("*/src")])
 
 
@@ -94,7 +95,7 @@ def main() -> int:
             order = [c for c in host_twin.checks.TABLE if c in count]
             always = [c for c in order if count[c] == len(found)]
             sometimes = [c for c in order if count[c] < len(found)]
-            want = expected.get(name)
+            want = expected.get(name)       # a `pass` row has no checks in either list
             good = want is not None and want.always <= set(always) and set(order) <= want.always | want.sometimes
             wrong += not good
             print(f"{' ' if good else '!'} {name}: always={','.join(always) or '-'} sometimes={','.join(sometimes) or '-'}", flush=True)
