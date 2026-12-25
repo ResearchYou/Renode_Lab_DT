@@ -1,4 +1,4 @@
-"""Host tests for reference/station/bootloader/boot_state.c (sp-09 Part A).
+"""Host tests for trusted/station/bootloader/boot_state.c.
 
 Compiles the C harness against the real boot_state.c, sp_journal.c and sp_crc32.c with a
 RAM-backed fake flash (program only clears bits; a write over non-erased bytes is caught).
@@ -15,8 +15,7 @@ import pytest
 
 TESTS_DIR = Path(__file__).resolve().parent
 TRUSTED = TESTS_DIR.parent
-ROOT = TRUSTED.parent
-BOOT_STATE_C = ROOT / "reference" / "station" / "bootloader" / "boot_state.c"
+BOOT_STATE_C = TRUSTED / "station" / "bootloader" / "boot_state.c"
 COMMON = TRUSTED / "common"
 HARNESS = TESTS_DIR / "boot_state_host.c"
 
