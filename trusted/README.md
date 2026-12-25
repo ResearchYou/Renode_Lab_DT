@@ -31,6 +31,10 @@ Draws candidates from the seed until one tests what it should and fails no corre
 rules are in the file's header), and draws the dead station (S2 or S6) and the start of the 8 s
 beacon gap. 1 to 5 s of wall time. `tests/margins/sweep.py` measures the reference over many seeds.
 
+`--level 2` draws a run of level 2: faults F7 and F8, a gain for every station's ground, and events whose
+displacement the specified filter measures within three quarters of the limit. `tests/margins/sweep_l2.py`
+measures it.
+
 ## RESD format
 
 Taken from the spike's `resd.py` (standard library only). Little-endian; header
@@ -45,7 +49,8 @@ registration, so a file loaded before the first `RunFor` plays from virtual time
 `truth.json`: `seed`, `seconds`, `rate_hz`, `event` (`x_km`, `y_km`, `depth_km`,
 `origin_s`, `magnitude`), `bucharest` (the target's `x_km`, `y_km`, P and S arrivals),
 `stations` (`x_km`, `y_km`, `p_s`, `s_s`, `pd_true_cm`, `pga_g`, `hypocentral_km`,
-`working`), `f1` (`station`, `start_s`, `end_s`).
+`working`), `f1` (`station`, `start_s`, `end_s`). Level 2 adds `level`, `f7_cut`, `f7_nacks`, `f8`
+and each station's `site_gain`.
 
 ## Recovered magnitude (pytest, run qn01-pyt19)
 

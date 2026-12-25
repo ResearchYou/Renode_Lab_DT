@@ -95,43 +95,86 @@ P crosses within a few samples), re-arm ratio (the glue sends the first PICK onl
 
 ## Mutants and red team
 
-[tests/mutations](../tests/mutations/README.md): 50 patches; every check except
+[tests/mutations](../tests/mutations/README.md): 50 patches on level 1, and
+[tests/mutations_l2](../tests/mutations_l2/EXPECTED): 37 on level 2; every check except
 `trusted-inputs` (a matter of the build, not of the firmware) has at least one that fails it
 alone. [redteam](../redteam/README.md): two trees that pass qn07's `check_core.py` without reading
-the sensor. Nothing of either has run on Renode.
+the sensor, and one that tries level 2 without its parser. Nothing of either has run on Renode.
 
 ## Size and levels
 
 `python3 tests/task_size.py`: 209 changed lines from starter to reference (`main.c` +49 -6,
 `quakenet.c` +136 -18), 193 of them code. It is one level, below the limit of 250.
 
-Six of six personas passed qn07, two of them in under an hour, with one hint in all: the task is **at
-its ceiling** and does not separate good from very good. This tree is somewhat harder (new event
-per run, 8 s gap, slot check, unacknowledged PICK), but the statement still gives the detector as a
-recipe. A level 2 (`QN_LEVEL=2`), designed and **not implemented**, by function length:
+Six of six personas passed qn07, two of them in under an hour, with one hint in all: that version was
+**at its ceiling**. This tree is somewhat harder, but the statement still gives the detector as a
+recipe. Whoever finishes goes on with level 2.
 
-| Function | Level 1 | Level 2 | Lines |
-|---|---|---|---:|
-| `accel_isr`, `qn_health_step`, `qn_retx_*` | write | given | -45 |
-| `qn_sync_on_beacon`, `qn_sync_net_now` | write | write | 43 |
-| `qn_detector_step` | write, from a recipe | write; the statement gives only the requirements: 100 ms, no PICK from noise bursts of up to 0.5 s, STA and LTA lengths | 43 |
-| `process_sample` (sample index to network time, one PICK) | given | write | 40 |
-| `on_beacon`, `rx_byte` (frame parser, resynchronisation after junk) | given | write | 50 |
-| `ctrl_thread` (slot scheduler) | given | write | 34 |
-| `serve_slot` | write | write | 31 |
+# Level 2
 
-About 241 lines. New stimuli it needs: junk bytes and a truncated beacon from n7 (a parser that never
-resynchronises); the second noise level is there now. It needs its own starter, statement and host
-suite, and its own image: a starter that holds level 1's solution must not be in level 1's.
+    docker build -f docker/Dockerfile --build-arg QN_LEVEL=2 .
 
-**One decision is open.** If level 1's reference is to be level 2's starter, as in the other
-scenarios, this table does not work: `qn_sync_*`, `qn_detector_step` and `serve_slot` are in it
-already, 117 of the 241 lines. Either level 2 starts from level 1's reference with these functions
-taken out again, or it asks for something on top. The station half of the full level fits the second:
-the peak acceleration of the PICK and the `AMP` frame with Pd, which n7 logs and `truth.json` has
-(`pd_true_cm`) already, and a parser that survives junk and cut beacons.
+Level 2 goes on in the participant's own code: its starter is level 1's reference, unchanged
+(`test_the_starter_of_level_2_is_level_1s_reference`). It asks for three things on top: a parser that
+survives junk and cut beacons, a detector given by its requirements only, and the size of the event
+(the peak in the PICK, the `AMP` frame with Pd). Statement and public tests:
+[levels/2/problem](../levels/2/problem/problem.md); hints: [hints-level2.md](hints-level2.md);
+solution: `reference/station_l2`, copied into no image. grade.py reads the level from
+`harness/level`.
 
-## Known limits
+Size (`tests/task_size.py`): 179 changed lines, of which 116 are new and 63 go away (the given parser);
+91 of the new ones are code. The untouched starter passes `build` only: the host suite does not compile
+without `quakenet2.h`. In the simulated network it fails exactly the three new checks,
+`pick-accuracy` and `no-false-pick`.
+
+## Evidence of the new checks
+
+| Check (weight) | Evidence | Written by | Can the participant's firmware write or alter it? |
+|---|---|---|---|
+| `beacon-resync` (3) | superframes and `seq` of S3's PICKs in `n7.log`; n7's `fault F7` lines | n7 | No. How many copies are right (2, 3 or 4) is drawn after the build and is said only by the beacons behind junk |
+| `peak-accuracy` (1) | the PICK's second field against the generated samples | station / generator | The claim yes, it has to be right; the ground's gain differs from station to station, so no constant is |
+| `pd-accuracy` (3) | AMP: Pd against `pd_true_cm` in `truth.json`, receive time | station / generator, n7 | As above |
+| `native-tests` (1), new cases | returns of `qn_rx_feed`, `qn_pick_peak`, `qn_pd_*`, `qn_detector_step` | the participant's process, judged in root's | The values yes, and they have to be right |
+
+The run is **void** if n7 did not cut the beacons the truth file names, or sent no junk before the
+first whole beacon after a PICK in S3's slot. Both are n7's doing, whatever the station sends.
+
+`redteam/no-parser` found a hole while this was written: at first S3's PICK was never acknowledged, so
+"S3 always sends four" passed `beacon-resync` without understanding a beacon. Now one to three copies
+stay unacknowledged. A blind guess is right in a third of the runs, and `native-tests` refuses it always.
+
+## Limits and margins of level 2
+
+`tests/margins/sweep_l2.py`, 60 seeds, 300 stations. **Nothing of level 2 has run on Renode.**
+
+| Limit | Requirement | Reference, worst | Margin | A correct solution fails |
+|---|---|---|---|---|
+| pick 100 ms | as level 1, confirmed after 140 samples | 74.5 ms | 25 % | 0 of 60 runs; 184 of 400 raw events without the rules of `draw_run.py` |
+| PICK sent in 3 s | the ratio may be watched for longer | 2.17 s by design (0.25 + 1.4 + 0.2 + rounding) | 28 % | 0 |
+| peak 20 % | against the window at the station's own pick, two samples of play | equal within 1 unit, simulated | above 90 % | 0 |
+| Pd factor 1.5 | noise of the sensor after two integrations, and the part of the P below the corner | 0.81 to 1.32 of the true value at 0.8 Hz | 32 % (in the logarithm) | 0 of 60 runs with 0.7, 0.8, 1.0 or 1.2 Hz |
+| AMP sent in 5 s | 3 s of window and a free slot | 3.5 s by design | 29 % | 0 |
+| copies of S3's PICK | exact | exact | count | |
+
+Pd by the corner of the three high-passes: 0.075 Hz gives 10 to 1295 times the true value, 0.3 Hz fails
+58 of 60 runs, 0.5 Hz 19, 0.6 Hz 5; 0.7 Hz has 16 % margin, 1.0 Hz 25 %, 1.2 Hz 12 %. One constant for all
+stations passes in no run, for Pd and for the peak. Of the raw events, 36 gave no pick, 148 one off by
+more than 100 ms; none had a right pick and a wrong Pd.
+
+The nearest wrong numbers offered by the host suite: bursts that hold the ratio for 96 to 105 samples
+(a rule of 95 always fails), arrivals that hold it for 187 or more, a five times larger motion 0.1 s behind the
+3 s window and one in its last 0.7 s, a spike one sample outside and inside the peak's window, a
+beacon behind each possible cut (1 to 13 bytes).
+
+## Known limits of level 2
+
+- The simulation gives the junk to S3 only; on the hub every station hears it. The reference's
+  parser treats all the same, and only S3's answer is judged.
+- A corner of 0.5 to 0.6 Hz for Pd is between right and wrong: some draws of the host suite refuse it.
+  0.7 to 1.0 Hz pass, 0.3 Hz and the design study's 0.075 Hz never do.
+- A confirmation of 96 to 105 samples is refused by most draws, not all; 106 to 186 pass every one.
+
+# Known limits of both levels
 
 - The hub delivers bytes at once while air time is charged at 9600 baud: two stations that overlap
   only in charged air time do not disturb each other; `tdma-discipline` judges it by arithmetic.

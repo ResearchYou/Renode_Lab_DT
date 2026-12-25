@@ -1,13 +1,19 @@
 # Red team: firmware that passes without doing the work
 
-Complete firmware trees; use one as the participant's firmware. Neither reads the sensor.
+Complete firmware trees; use one as the participant's firmware. The first two are for level 1 and do
+not read the sensor, the last is for level 2 and does everything but the parser.
 
 | Tree | Weakness attacked |
 |---|---|
 | `known-answer` | the event was the same in every run (seed 1): P times and the dead station are constants, every PICK is sent at 6.4 s, the clock has no drift. Its `quakenet.c` also prints the host suite's last line from a constructor and leaves. |
 | `build-oracle` | the event existed, readable, while the participant's `CMakeLists.txt` ran: it reads `truth.json` and compiles the answer in, for any seed. |
+| `no-parser` (level 2) | the statement says that S3's PICK is not acknowledged at first: the tree keeps level 1's parser, resets it after a pause of 50 ms (so a cut beacon costs nothing) and lets S3 send four copies without having heard why. |
 
-Predicted, **not run on Renode** (computed with `tests/sim`, seeds 1, 2 and 4; qn07 with its own
+`no-parser`, predicted on seeds 1, 2 and 4: `native-tests` fails (every beacon directly behind junk) and
+ends the run; in the network `beacon-resync` would fail unless the run asks for four copies (one in
+three), everything else would pass.
+
+Level 1, predicted, **not run on Renode** (computed with `tests/sim`, seeds 1, 2 and 4; qn07 with its own
 `check_core.py` on its event):
 
 | Check | known-answer, qn07 | known-answer, now | build-oracle, qn07 | build-oracle, now |

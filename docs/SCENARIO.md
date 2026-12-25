@@ -148,6 +148,13 @@ the determinism check compares decoded sample indices and values, not raw log by
 | F4 | first PICK of S4 | n7 | sends 6 noise bytes inside slot 4 | S4 sees ACK bit 4 = 0 and retransmits in the next superframe |
 | F5 | from superframe 81, 91 or 101 | n7 | 40 beacons (8 s) missing; the last is that of a heartbeat superframe | holdover: stations keep sync within 2 ms; nobody transmits outside its slot |
 | F6 | S1's PICK | n7 | its ACK bit stays 0 | three retransmissions, then silence |
+| F7 (level 2) | superframes 10(c+i)-1, i = 0..3, c = 2, 3 or 4 | n7 | the beacon is cut off after 6, 1, 13 and 2 bytes | the next beacon is understood, the HEARTBEATs of the next superframe stay within 2 ms |
+| F7 (level 2) | S3's PICK | n7 | its first 1, 2 or 3 copies (drawn) are not acknowledged; the beacon that answers a copy comes directly behind junk: its own first 6 bytes; `7E 14 3B C4 91`; `7E`; `7E 0A 01`, in turn | one repetition per request, in that very superframe, and none after the ACK |
+| F8 (level 2) | 0.5 s from 12.5 to 18 s | S5 | a knock of 2-8 Hz, 6-15 mg x the station's gain | no PICK; the P 12 s or more later is picked |
+
+Level 2 also puts every station on its own ground: a gain of 0.40, 0.55, 0.76, 1.05, 1.45 or 2.00, dealt
+out per run, multiplies its motion and its noise (1 mg). Without it, one constant for Pd passed at every
+station in 98 % of the runs.
 
 ## 6. What the participant builds
 
@@ -164,7 +171,8 @@ Station TODOs:
 3. `detect`: band-pass, STA 0.5 s / LTA 10 s on Z, trigger at ratio 4.0, re-arm below 1.5;
    pick time = trigger time minus the STA group delay (core) or the AIC minimum in the 2 s
    before the trigger (full); one PICK per event.
-4. `pd_measure` (full): high-pass, integrate twice (with the high-pass after each
+4. `pd_measure` (level 2 and full; at 0.8 Hz, not 0.075 Hz: with this sensor's white noise the
+   latter gives 10 to 1295 times the true Pd): high-pass, integrate twice (with the high-pass after each
    integration), peak |d| in the 3 s after the pick -> AMP.
 5. `health`: flat-line detection (RMS < 0.05 mg over 5 s), noise RMS for HEARTBEAT.
 6. `tdma_send`: queue, slot timing by network time, frame build, retransmission on a
@@ -183,7 +191,10 @@ Native test gate (`tests/test_quakenet.c`): CRC vectors, frame round trips, biqu
 responses, STA/LTA on a synthetic step, AIC on a synthetic onset, the locator on four exact
 picks, the Pd formula.
 
-Variants: `LAB_LEVEL=core` (2-hour course lab: TODOs 1-3, 5-6 with the simple pick; the
+Built today: level 1 (this page's core, `docker/Dockerfile`) and level 2 (`--build-arg QN_LEVEL=2`),
+the station half of the full level on top of level 1's solution, see `INSTRUCTOR.md`.
+
+Variants as first designed: `LAB_LEVEL=core` (2-hour course lab: TODOs 1-3, 5-6 with the simple pick; the
 centre is the organisers' reference; F4 and F5 off) and `LAB_LEVEL=full` (hackathon).
 
 ## 7. Checks (labkit ids, group, weight; evidence from n7's logs only)
@@ -201,7 +212,9 @@ centre is the organisers' reference; F4 and F5 off) and `LAB_LEVEL=full` (hackat
 | `no-false-pick` | robustness | 2 | no PICK more than 100 ms before the station's P (F1), sent before the time it reports, from the dead station, or a second one |
 | `sensor-health` | robustness | 1 | the dead station reports bit0 = 0 from 10 s after boot, every other station 1; noise RMS within 20 % of the samples' |
 | `retransmit` | robustness | 1 | F4: S4's PICK arrives intact in the next superframe; F6: S1's goes out 1 + 3 times; no copy after an ACK |
-| `pd-accuracy` | accuracy | 1 | full: AMP Pd within a factor 1.5 of the true Pd |
+| `beacon-resync` | robustness | 3 | level 2: S3 sends as many copies of its PICK as the beacons behind junk ask for (F7) |
+| `peak-accuracy` | functional | 1 | level 2: the PICK's peak within 20 % of the band-passed Z's in the second after the pick |
+| `pd-accuracy` | functional | 3 | level 2: one AMP per working station, with the PICK's time, 2.9 to 5 s after the P; Pd within a factor 1.5 of the true vertical displacement |
 | `location` | accuracy | 3 | full: epicentre within 15 km, depth within 25 km, origin within 1.0 s |
 | `magnitude` | accuracy | 2 | full: within 0.5 |
 | `alert-latency` | safety | 3 | full: ALERT within 4.5 s after the 4th true P arrival at a working station |
