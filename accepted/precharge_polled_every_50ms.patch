@@ -1,0 +1,16 @@
+--- a/src/bms.c
++++ b/src/bms.c
+@@ -256,7 +256,13 @@
+ void bms_step(struct bms *bms, uint32_t now)
+ {
+     struct pdu_contactor_rsp rsp;
++    static uint32_t looked_ms;
+ 
++    /* the relay and the bus are looked at every 50 ms, not in every 10 ms tick */
++    if (looked_ms != 0u && now - looked_ms < 50u) {
++        return;
++    }
++    looked_ms = now;
+     switch (bms->pc_state) {
+     case BMS_PC_IDLE:
+         if ((int32_t)(now - BMS_FIRST_CONTACTORS_MS) >= 0) {

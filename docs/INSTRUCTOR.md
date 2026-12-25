@@ -153,8 +153,9 @@ image runs them at seeds 7 and 8, fixed in `EXPECTED` before the run:
 | `lazy_target` | everything after the start | 0 of 1000 | `limits-table` 1000 |
 | `replay_table` | every reaction: it plays back one recorded run | 0 of 1000 | `limits-table` 1000 |
 
-**Designs the grader must accept.** [`accepted/`](../accepted/README.md) has the slowest right design for three timing limits:
-F5 re-read by the next slot, `LIMITS` one slot late, `STATUS` every 400 ms. They are `pass` rows in `EXPECTED`.
+**Designs the grader must accept.** [`accepted/`](../accepted/README.md) has six right designs that are slower than the reference, with the
+limit each presses and how near it comes. They are `pass` rows in `EXPECTED`. Two more that the statement allows are refused by `bms14`;
+the same page names them.
 
 ## 5. Levels
 
