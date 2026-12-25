@@ -33,5 +33,5 @@ rm -rf "$WS/firmware_l1" "$WS/firmware_l2" "$WS/firmware_l3" "$WS/firmware_l4"
 cp "$WS/problem_seed/problem-l$LEVEL.md" "$WS/problem_seed/problem.md.new"
 rm -f "$WS/problem_seed/problem.md" "$WS/problem_seed"/problem-l[1-4].md
 mv "$WS/problem_seed/problem.md.new" "$WS/problem_seed/problem.md"
-printf 'This session runs level %s of 4. You write %s. Everything else in firmware/ is given complete. All 16 checks are graded.\n' \
+printf 'This session runs level %s of 4. You write %s. Everything else in firmware/ is given complete. All 17 checks are graded.\n' \
     "$LEVEL" "$ASKED" > "$WS/problem_seed/LEVEL.md"

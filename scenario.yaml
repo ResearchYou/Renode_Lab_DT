@@ -58,6 +58,7 @@ checks:
   - input-discrepancy
   - valve-monitor
   - channel-loss
+  - crosslink-reject
   - run-completes
 # Checks each level's untouched starter passes, on the host simulation (tools/hostsim, seeds 3, 8
 # and 14); not yet measured in Renode for this stimulus. trusted/tools/tests/test_levels.py

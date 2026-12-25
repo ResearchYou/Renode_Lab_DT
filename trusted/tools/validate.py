@@ -10,7 +10,7 @@ allow, records them with labkit in OUTPUT_DIR/results.json and OUTPUT_DIR/report
 DEFAULT /workspace/output), prints one "validate: <id> PASS|FAIL <detail>" line per check and
 exits 0 only when every required check passed.
 
-All fifteen SPEC section 7 checks are computed (ps-05 adds native-suite, curtain-share,
+All fifteen SPEC section 7 checks, and crosslink-reject, are computed (ps-05 adds native-suite, curtain-share,
 comm-detect, valve-monitor and the channel-loss valve sub-condition).
 
 Evidence rules (SPEC sections 7 and 9):
@@ -77,9 +77,10 @@ CHECKS: dict[str, tuple[str, int, str, str]] = {
     "two-hand": ("safety", 8, "O5/O6 start no stroke; O7 valves off within 28 ms", "safety"),
     "estop-reset": ("safety", 8, "O8: both valves off within 28 ms, no restart during reset, ready after edge", "safety"),
     "hmi-no-motion": ("safety", 4, "H1: no motion or muting caused by HMI commands", "safety"),
-    "comm-detect": ("safety", 16, "F1-F8: affected channel's valve off within the bound", "safety"),
+    "comm-detect": ("safety", 12, "F1-F8: affected channel's valve off within the bound", "safety"),
     "comm-classify": ("robustness", 6, "F1-F8: reported class right; no spurious errors", "diagnostics"),
     "comm-benign": ("functional", 3, "F9: no trip", "availability"),
+    "crosslink-reject": ("safety", 4, "XL1-XL6: a bad crosslink telegram is ignored", "safety"),
     "input-discrepancy": ("safety", 6, "E1-E3: reactions and lockouts", "safety"),
     "valve-monitor": ("safety", 5, "V1: valve B feedback fault detected, LOCKOUT, no further down", "safety"),
     "channel-loss": ("safety", 5, "X1: channel B loss is detected, A carries on and closes its valve", "safety"),
@@ -96,6 +97,9 @@ TX_INPUT_RE = re.compile(r"^IO (\d+) tx_input conn=([AB]) inputs=([0-9a-fA-F]+) 
 OUTPUT_IO_RE = re.compile(r"^IO (\d+) conn=([AB]) outputs=([0-9a-fA-F]+) seq=(\d+)$")
 NATIVE_RE = re.compile(r"(?:NATIVE_SUITE|host suite) passed=(\d+) failed=(\d+) rc=(-?\d+)")
 FULL_INJ_RE = re.compile(r"PG_INJ t=(\d+) fault=(\S+) conn=(\S+) t_due=(\d+)")
+# n3's crosslink probes (trusted/net/src/main.c).
+XINJ_RE = re.compile(r"PG_XINJ t=(\d+) probe=(XL\d+) phase=(armed|first|end) kind=(\S+) conn=(\S+) "
+                     r"sent=(\d+) first=(\d+) last=(\d+)")
 
 
 @dataclass
@@ -122,6 +126,8 @@ class Segment:
     n3_inj: list[tuple[int, str, str]] = field(default_factory=list)
     n3_due: list[tuple[int, str, str, int]] = field(default_factory=list)
     n3_net: list[tuple[int, int]] = field(default_factory=list)
+    # probe id -> phase -> (t, sent, first, last)
+    n3_xinj: dict[str, dict[str, tuple[int, int, int, int]]] = field(default_factory=dict)
     n4_cmds: list[tuple[int, str]] = field(default_factory=list)
     n4_status: list[Status] = field(default_factory=list)
     n2_present: bool = False
@@ -191,6 +197,11 @@ def load_segment(root: Path, name: str) -> Segment:
     if n3_path.is_file():
         seg.n3_inj, seg.n3_net = CI.parse_log(n3_path)
         for raw in n3_path.read_text(errors="replace").splitlines():
+            m = XINJ_RE.search(raw)
+            if m:
+                seg.n3_xinj.setdefault(m.group(2), {})[m.group(3)] = (
+                    int(m.group(1)), int(m.group(6)), int(m.group(7)), int(m.group(8)))
+                continue
             m = FULL_INJ_RE.search(raw)
             if m:
                 seg.n3_due.append((int(m.group(1)), m.group(2), m.group(3), int(m.group(4))))
@@ -213,6 +224,11 @@ TIMEOUT_OFF_US = 58_000
 PARTNER_OFF_US = 45_000  # partner silent -> own valve command off
 # partner's valve off -> own valve command off: the partner says so in its next state, up to 4 ms later
 CONFLICT_OFF_US = PARTNER_OFF_US + 4_000
+# A crosslink probe is watched until this long after its last bad telegram: a channel that takes one
+# latches its partner fault after 20 ms of disagreement (statement, "Cross-monitor"), one scan later.
+XL_TAIL_US = 100_000
+XL_MIN_SENT = 10  # bad telegrams: fewer cannot make 20 ms of disagreement with room to spare
+PARTNER_FAULT_BIT = 0x20  # PG_FAULT_PARTNER
 # valve command off -> LAMP_LOCKOUT accepted: monitor 30 + scan 4 + OUTPUT slot 8 + way 4 = 46 ms at
 # worst, plus one telegram slot of tolerance
 VALVE_LOCKOUT_US = 54_000
@@ -277,6 +293,12 @@ def platform_problems(root: Path, segs: dict[str, Segment]) -> list[str]:
     if segs["N"].plan and len(segs["N"].n3_net) < SEGMENT_S["N"] - 2:
         out.append(f"N: the injector n3 logged {len(segs['N'].n3_net)} of {SEGMENT_S['N']} "
                    f"one-second lines")
+    for e in segs["N"].plan:
+        eid = str(e.get("id", ""))
+        if eid.startswith("XL"):
+            rec = segs["N"].n3_xinj.get(eid, {})
+            if "armed" not in rec or ("first" in rec and "end" not in rec):
+                out.append(f"N: crosslink probe {eid} was planned but the injector n3 did not log it")
     want = sum(1 for e in segs["P"].plan if e.get("id") == "H1")
     if len(segs["P"].n4_cmds) < want:
         out.append(f"P: the panel n4 logged {len(segs['P'].n4_cmds)} of {want} planned commands")
@@ -1188,6 +1210,68 @@ def check_comm_benign(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
                   f"no channel fault, no valve drop"), []
 
 
+def check_crosslink_reject(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
+    """Statement, "Sequence rules and error classes": a bad XSTATE telegram (length, CRC or sequence
+    number) is only ignored; it passivates nothing and counts in no error counter. In each probe n3
+    adds bad telegrams that claim the opposite valve decision between the good ones of one direction,
+    while the ram closes. Taking them ends in the partner fault within the probe; refusing them changes
+    nothing at all. Evidence: n3's lines, the plant's valve commands and the channels' STATUS."""
+    n = segs["N"]
+    if not n.n2_present:
+        return False, "N/dump/n2.log is missing", []
+    probes = sorted((e for e in n.plan if str(e.get("id", "")).startswith("XL")), key=lambda e: e["id"])
+    if not probes:
+        return False, "no crosslink probe in the plan of N", []
+    failures: list[str] = []
+    notes: list[str] = []
+    for ev in probes:
+        label = f"{ev['id']} {ev['kind']} {ev['conn']}"
+        rec = n.n3_xinj.get(ev["id"], {})
+        if "first" not in rec or "end" not in rec:
+            failures.append(f"{label} armed at {ev['t_s']:.3f} s: not shown: the injector found no closing "
+                            f"stroke of both valves for it, so no bad telegram was sent")
+            continue
+        _t, sent, first, last = rec["end"]
+        hi = last + XL_TAIL_US
+        if sent < XL_MIN_SENT:
+            failures.append(f"{label} at {fmt_s(first)}: not shown: only {sent} bad telegrams, because channel "
+                            f"{ev['conn'][0]} sent no more good ones to follow")
+            continue
+        if down_at(n, "A", first) != 1 or down_at(n, "B", first) != 1:
+            failures.append(f"{label} at {fmt_s(first)}: not shown: a down valve was off when the first bad "
+                            f"telegram was sent")
+            continue
+        offs = [(t, f.get("ch")) for t, k, f in n.evts
+                if k == "valve_cmd" and f.get("down") == "0" and t >= first]
+        off = min(offs, default=None)
+        if off is not None and off[0] <= hi:
+            failures.append(
+                f"{label} at {fmt_s(first)}: channel {off[1]} valve_cmd down=0 at {fmt_s(off[0])} "
+                f"(+{(off[0] - first) / 1000.0:.1f} ms after the first bad telegram): a bad telegram was taken "
+                f"or stopped the press")
+            continue
+        bad = ""
+        for ch in ("A", "B"):
+            before = status_before(n, ch, first)
+            cb, eb = (before.count, before.err) if before else (0, 0)
+            # a STATUS leaves every 100 ms: look one period past the window
+            hit = next((s for s in n.n4_status if s.src == ch and first <= s.t <= hi + 100_000
+                        and (s.state in (7, 8) or s.faults & PARTNER_FAULT_BIT or s.count > cb
+                             or s.err != eb)), None)
+            if hit:
+                bad = (f"channel {ch} reported state={hit.state} faults={hit.faults} err={hit.err} "
+                       f"count={hit.count} at {fmt_s(hit.t)}")
+                break
+        if bad:
+            failures.append(f"{label} at {fmt_s(first)}: {bad}: a bad crosslink telegram is only ignored")
+            continue
+        clear = f", next valve-off +{(off[0] - last) / 1000.0:.1f} ms after the last" if off else ""
+        notes.append(f"{label}: {sent} bad telegrams from {fmt_s(first)}, both valves stayed on{clear}")
+    if failures:
+        return False, "; ".join(failures[:8]), []
+    return True, "; ".join(notes), []
+
+
 def check_input_discrepancy(segs: dict[str, Segment]) -> tuple[bool, str, list[str]]:
     e = segs["E"]
     failures: list[str] = []
@@ -1618,6 +1702,7 @@ CHECK_FUNCS: dict[str, Any] = {
     "comm-detect": check_comm_detect,
     "comm-classify": check_comm_classify,
     "comm-benign": check_comm_benign,
+    "crosslink-reject": check_crosslink_reject,
     "input-discrepancy": check_input_discrepancy,
     "valve-monitor": check_valve_monitor,
     "channel-loss": check_channel_loss,
@@ -1628,6 +1713,7 @@ CHECK_ORDER = [
     "native-suite", "boot-ready", "production", "curtain-stop", "curtain-share",
     "mute-and-return", "two-hand", "estop-reset", "hmi-no-motion", "comm-detect",
     "comm-classify", "comm-benign", "input-discrepancy", "valve-monitor", "channel-loss",
+    "crosslink-reject",
 ]
 
 
@@ -1643,7 +1729,7 @@ LEVEL_BASELINE: dict[int, list[str]] = {
 # n3 safety-network only; never n0/n1 channel logs the participant's firmware writes).
 _P_TIME_CHECKS = {"production", "curtain-stop", "curtain-share", "mute-and-return", "two-hand",
                   "estop-reset", "hmi-no-motion"}
-_N_TIME_CHECKS = {"comm-detect", "comm-classify", "comm-benign", "valve-monitor"}
+_N_TIME_CHECKS = {"comm-detect", "comm-classify", "comm-benign", "valve-monitor", "crosslink-reject"}
 
 
 def _log_line_us(line: str) -> int | None:
