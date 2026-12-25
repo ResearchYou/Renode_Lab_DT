@@ -3,7 +3,7 @@
 Each hint names the check ids it targets. Start at the top and stop as soon as the symptom makes sense.
 
 ## Hint 1: read the starter run first
-Run the untouched starter once. Only `chain-crc` and `undervoltage` pass, because nothing is sent and no current flows. `auto-address` says n1 saw 0 AUTO_ADDRESS frames and most later checks say "not reached". Start with `firmware/src/chain.c` TODOs 1-2 and read *The chain protocol* in the statement.
+Run the untouched starter once and compare what passes with the table under *Levels*. At level 2 only `chain-crc` and `undervoltage` pass beside `run-completes`, because nothing is sent and no current flows: `auto-address` says n1 saw 0 AUTO_ADDRESS frames and most later checks say "not reached". There, start with `firmware/src/chain.c` TODOs 1-2 and read *The chain protocol* in the statement.
 Checks: chain-crc, auto-address
 
 ## Hint 2: CRC and frame layout
@@ -39,7 +39,7 @@ In `protect_update`, set OV at reported cell mV >= 4200, UV at <= 2850, OT at ho
 Checks: contactor-under-load, comms-loss, status-report
 
 ## Hint 10: pack and per-cell SoC
-`soc_init` starts you at zero; the first `soc_update` should set every cell to `SOC_INIT_CELL` (0.72, the nominal charge; the true one is a few points away and only the OCV correction finds it). Coulomb count with the shunt current in 0.1 A units: one virtual millisecond is 60/1000 pack seconds and capacity is 20 Ah, so `dSoC = -(current_da / 10) * dt_ms * 60 / (20 * 3600 * 1000)`. When `|current_da| <= SOC_REST_CUR_DA` (5) add `dt_ms` to `rest_ms`; once `rest_ms >= SOC_REST_MS` (2000) set every cell to the mean of `soc_from_ocv_mv(mv[i])` so the pack SoC reflects the mean cell OCV. Above 0.5 A, reset the rest timer.
+`soc_init` starts you at zero; the first `soc_update` should set every cell to `SOC_INIT_CELL` (0.72, the nominal charge; the true one is a few points away and only the OCV correction finds it). Coulomb count with the shunt current in 0.1 A units: one virtual millisecond is 60/1000 pack seconds and a cell has 20 Ah, so `dSoC = -(current_da / 10) * dt_ms * 60 / (20 * 3600 * 1000)`; for the aged cell 6 it is twice that, because it has 10 Ah (F1). With 20 Ah for all 16 the pack SoC drifts 2 points in the drive, which is all that is allowed after the rest. When `|current_da| <= SOC_REST_CUR_DA` (5) add `dt_ms` to `rest_ms`; once `rest_ms >= SOC_REST_MS` (2000) set every cell to the mean of `soc_from_ocv_mv(mv[i])` so the pack SoC reflects the mean cell OCV. Above 0.5 A, reset the rest timer.
 Checks: soc-accuracy
 
 ## Hint 11: balancing window and masks
