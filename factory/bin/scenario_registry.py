@@ -570,14 +570,22 @@ def harness_marks(tree: Path, row: dict[str, Any], patches: dict[Any, str]) -> l
     return own_marks(text, "\n".join(read(p) for p in files_under(tree, "firmware", "reference")))
 
 
+def mutant_folder(path: Path) -> tuple[bool, str | None] | None:
+    """(True, its level) when a file lies in ``mutations``, ``mutations_l2`` or ``mutations/l2``; else None."""
+    last, above = path.parent.name, path.parent.parent.name
+    if found := MUTANT_FOLDER.fullmatch(last):
+        return True, found[1]
+    below = re.fullmatch(r"l(\d)", last)
+    return (True, below[1]) if below and above in ("mutations", "mutants") else None
+
+
 def mutant_facts(tree: Path, known: list[str] | None, levels: list[str]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """(facts for registry.json, all rows of EXPECTED without the control rows)."""
     everything = files_under(tree, "trusted", "tests")
-    folders = [p for p in everything if MUTANT_FOLDER.fullmatch(p.parent.name)]
+    folders = [p for p in everything if mutant_folder(p)]
 
     def level_of(path: Path) -> str | None:
-        folder = MUTANT_FOLDER.fullmatch(path.parent.name)
-        return folder[1] or (path.stem[-1] if re.match(r"EXPECTED_L\d", path.name) else None)
+        return mutant_folder(path)[1] or (path.stem[-1] if re.match(r"EXPECTED_L\d", path.name) else None)
 
     patches = [p for p in folders if p.suffix == ".patch"]
     expected = [p for p in folders if re.fullmatch(r"EXPECTED(_L\d)?(\.md)?", p.name)]
@@ -729,7 +737,7 @@ def copied_mutants(tree: Path) -> list[str]:
     """Dockerfile lines that copy a directory of mutants into the image and leave it there."""
     text = read(tree / "docker/Dockerfile")
     folders = {p.parent.relative_to(tree).as_posix() for p in files_under(tree, "trusted", "tests")
-               if MUTANT_FOLDER.fullmatch(p.parent.name)}
+               if mutant_folder(p)}
     if re.search(r"\brm -[rf]+ [^\n]*(mutations|mutants)", text):
         return []
     rules = lab_runs.ignore_rules(read(tree / ".dockerignore"))
