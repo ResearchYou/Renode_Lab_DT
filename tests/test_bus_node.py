@@ -49,6 +49,17 @@ def test_latch_up_comes_once_after_three_seconds_of_payload_in_total(tmp_path):
         assert latched == [t for t in report_times(plan) if 76000 <= t < 76300], name
 
 
+@pytest.mark.parametrize("seed", range(1, 41))
+def test_no_latch_up_at_level_1(seed, tmp_path):
+    """SPEC section 4: the bus injects the latch-up at level 2 only. Payload on for 20 s."""
+    plan = draw(seed, 1)
+    sent = [switch(30000, 5), switch(50000, 1)]
+    rows, _ = eps_reports(run_node("bus", plan, sent, tmp_path))
+    twin = fly(plan, [(f[0], f[2][0]) for f in sent], report_ms=[r["t"] for r in rows])
+    assert {r["pay_w"] for r in rows} == {0, 45, 40, 32}
+    assert {round(r.payload_w * 10) for r in twin} == {0, 45, 40, 32}
+
+
 @pytest.mark.parametrize("off_ms, back", [(440, False), (450, True), (530, True), (1500, True)])
 def test_adcs_comes_back_after_450_ms_without_power(off_ms, back, tmp_path):
     """SPEC section 4: silent until its switch has been off for 0.5 s; R15 tolerates 0.45 s."""

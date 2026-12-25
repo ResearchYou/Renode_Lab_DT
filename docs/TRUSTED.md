@@ -48,6 +48,9 @@ is flipped; on REL the CPU is released 300 ms later. The radio repeats the cut c
 sends the next one 3.2 s after it (R13 gives the computer 2 s from power); the cut 1 command goes at
 60.7 s +- 0.5 s, so that all of this is over before sun 2.
 
+The bus injects the payload latch-up (5.6 W after 3.0 s of payload in total) at level 2 only: at level 1
+the computer has no answer to it. The level reaches the node with the plan.
+
 The board releases a latch-up after 1.9 s without power and the silent ADCS answers again after
 0.45 s: the tolerances R14 and R15 give the computer (2 s and 0.5 s).
 

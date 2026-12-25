@@ -212,7 +212,7 @@ class Twin:
             elapsed = t_ms - self._pay_on_ms
             if self._latched:
                 payload_w = LATCH_W
-            elif not self._latch_done and self._pay_total_ms + elapsed >= LATCH_ON_MS:
+            elif plan.level >= 2 and not self._latch_done and self._pay_total_ms + elapsed >= LATCH_ON_MS:
                 self._latched = self._latch_done = True
                 payload_w = LATCH_W
             elif FOUR_W_FROM_MS <= elapsed < FOUR_W_TO_MS:
