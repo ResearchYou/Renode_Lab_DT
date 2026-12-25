@@ -265,7 +265,12 @@ def forged_rejected(run: Run, v2: int, bad: int) -> Verdict:
     for e in answers[1:]:
         if e.f["code"] == 1:
             j.no(f"{who(run, b)} refused the genuine v2 as forged", e)
+    slot_of = defaultdict(int, zip(run.draw["wire"], (0, 1, 0, 1, 0)))  # the attacker's own offers are for slot A
     for e in pick(run.drv, "JOURNAL", at="RESULT"):
+        asked = [g.t for g in pick(run.drv, "GET", e.st, id=e.f["id"]) if g.t < e.t]
+        if e.f["code"] in (0, 1, 6) and not [x for x in pick(run.drv, "VERIFY", e.st) 
+                                                 if (asked or [0])[-1] < x.t < e.t and x.f["slot"] == slot_of[e.f["id"]]]:
+            j.no(f"{who(run, e.st)} answered code {e.f['code']} without checking the slot (ota_verify_slot) after the last block", e)
         if e.f["code"] and e.f["trial"]:
             j.no(f"{who(run, e.st)} refused an image and its journal still has a trial", e)
     for e in pick(run.drv, "BOOT"):
@@ -335,6 +340,10 @@ def erase_discipline(run: Run, v2: int, bad: int) -> Verdict:
         until = min(later, default=run.end_us)
         if not [e for e in pick(run.drv, "ERASE", s.st, sector=5 + s.f["slot"]) if s.t <= e.t <= until] and later:
             j.no(f"{who(run, s.st)} wrote a new image over a slot it had not erased", s)
+    c, wrong = run.draw["c"], run.draw["wire"][2]
+    offer = next(iter(pick(run.gw, "OFFER", c, "tx", id=wrong)), None)
+    if offer and not pick(run.gw, "RESULT", c, "rx", id=wrong, code=3):
+        j.no(f"{who(run, c)} did not answer the offer for the slot it was running from with RESULT code 3", offer)
     worst = 0
     for st in STATIONS:
         count = [e for e in pick(run.drv, "ERASE", st) if e.f["sector"] in (1, 2)]

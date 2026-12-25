@@ -26,7 +26,9 @@ done
 "$GNU-gcc" -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -Os -nostdlib -Wl,--gc-sections -T "$BL/linker.ld" \
     "$T"/{boot_select,ota_verify,bl_hw,startup,boot_state,sp_image,sp_sha256,sp_journal,sp_crc32,p256-m}.o -lgcc \
     -o "$H/prebuilt/bootloader.elf"
-"$GNU-ar" rcsD "$W/lib/libstation.a" "$T"/{boot_state,ota_verify,sp_image,sp_sha256,sp_journal,sp_crc32,sp_frame,p256-m}.o
+# One object, always linked: a second definition of one of its functions in ota_agent.c is a link error, so the
+# address the witness watches (ota_verify_mem) is that of the given code.
+"$GNU-ld" -r -o "$W/lib/station.o" "$T"/{boot_state,ota_verify,sp_image,sp_sha256,sp_journal,sp_crc32,sp_frame,p256-m}.o
 
 for node in gateway raider; do
     west build -p always -b stm32f4_disco -d "$T/$node" "$H/$node" -- -DUSER_CACHE_DIR="$T/zcache" >"$T/log" 2>&1 \

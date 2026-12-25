@@ -12,13 +12,13 @@
  *   downgrade once CONFIRMED v2 frames from all three stations were heard, offer a correctly
  *             signed v0 (counter 0) to all three;
  *   truncated once all three answered the downgrade with RESULT code 2, offer station C an image
- *             whose OFFER has the size of every other image while its header says 1,024 bytes more;
+ *             whose OFFER has the size of every other image while its header says 4 bytes more;
  *   counter_minus_one once all three rejected the truncated image, offer the correctly signed
  *             old fleet image v1-a (counter 1, one below the stored counter 2) to all three.
  *
  * Images loaded into the raider's flash by the Renode script:
  *   0x08080000 forged.bin (slot B, valid header, signed with the attacker key)
- *   0x08090000 truncated.bin (a 33,792-byte v2 cut to 32,768 bytes)
+ *   0x08090000 truncated.bin (a 32,772-byte v2 cut to 32,768 bytes)
  *   0x080A0000 v0-a.bin (correctly signed v0 counter 0 for slot A)
  *   0x080B0000 v1-a.bin (correctly signed v1 counter 1 for slot A)
  */

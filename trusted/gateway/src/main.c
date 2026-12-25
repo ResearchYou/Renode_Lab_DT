@@ -269,6 +269,7 @@ struct station {
     uint64_t ans_t_us;
     bool ans_sent; /* the DATA answering ans_offset was sent */
     bool confirmed_v2;
+    uint32_t gets;    /* GETs for the gateway's own images, for the one that is lost */
     uint8_t spoof_id; /* image id an impostor is serving to this station (0xFF none) */
     uint8_t hold_armed;
     uint8_t hold_sent;
@@ -677,6 +678,11 @@ static void handle_frame(struct sp_frame *f)
         if (st->spoof_id == g.image_id) {
             break; /* an impostor is serving this image; do not add gateway DATA to the air */
         }
+        if (image_of_wire(g.image_id) < SP_PLAN_IMAGES && ++st->gets == draw.lost_get) {
+            /* A frame lost on the mountain: the station has to ask again. */
+            log_post("GW t=%u LOST st=%u off=%u", (unsigned)now_us, f->src, (unsigned)g.offset);
+            break;
+        }
         /* A retry for an offset whose DATA is still queued needs no second copy: the station
          * already has one on the way. */
         if (st->has_ans && st->ans_image == g.image_id && st->ans_offset == g.offset &&
@@ -765,8 +771,9 @@ static void plan_arm(void)
                 continue;
             }
             /* Offer the image for the slot the station's HELLO says it does not run from;
-             * before a HELLO has arrived, the image names the target slot. */
-            if (stations[id].seen && images[image].slot == stations[id].version_slot) {
+             * before a HELLO has arrived, the image names the target slot. v2-a is the operator's
+             * mistake: offered to a station that runs from slot A, which has to answer code 3. */
+            if (image != SP_PLAN_IMG_V2_A && stations[id].seen && images[image].slot == stations[id].version_slot) {
                 continue;
             }
             o.version = images[image].wire_version;
