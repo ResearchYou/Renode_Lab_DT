@@ -31,12 +31,13 @@ twin had said, and all eight logs had the events of the twin in the same order. 
 
 | Merged level | Value | From |
 |---|---|---|
-| Virtual time of a run | 575 s | `pv07-l2-first`, seed 11 |
-| Renode, processor time | 111 s, 2.7 times below `CPU_BUDGET_S` | the same |
-| Whole graded run with build | 137 to 156 s | the same, 1 CPU, five runs |
-| Peak memory of the pod | 880 MB | the same |
-| Slowest answer | 0.04 ms reference, 0.99 ms `two_records`, 23.8 ms `slow` | the same |
-| Two runs of one seed | `front.log` the same byte for byte | the same |
+| Virtual time of a run | 575 s | `pv08-l2-first`, seed 11 |
+| Renode, processor time | 111 s, 2.7 times below `CPU_BUDGET_S` | `pv07-l2-first`, seed 11 |
+| Whole graded run with build | 139 to 158 s | `pv08-l2-first`, 1 CPU, five runs |
+| Peak memory of the pod | 851 MB | the same |
+| Slowest answer | 0.04 ms reference, 0.99 ms `two_records`, 23.8 ms `slow` | `pv07-l2-first` |
+| Two runs of one seed | `front.log` the same byte for byte | `pv08-l2-first` |
 
 `pv07-l2-first` was void: the plan had entries between two ticks of the front, which the twin does not have. Its logs were right, and judged
-with a tolerance of one tick they pass every check. `pv08-l2` has the plan on ticks.
+with a tolerance of one tick they pass every check. `pv08-l2` has the
+plan on ticks: reference (seed 11 twice, 12), `slow` and `two_records` pass, the starter gets its baseline.
