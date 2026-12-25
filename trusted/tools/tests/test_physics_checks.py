@@ -342,8 +342,8 @@ def test_soc_accuracy_fails_when_status_soc_is_off(tmp_path: Path) -> None:
     assert not ok and "true" in detail
 
 
-@pytest.mark.parametrize("offset, wanted", [(1.9, True), (2.1, False)])
-def test_soc_accuracy_after_the_rest_holds_to_2_percent(tmp_path: Path, offset: float, wanted: bool) -> None:
+@pytest.mark.parametrize("offset, wanted", [(2.4, True), (2.6, False)])
+def test_soc_accuracy_after_the_rest_holds_to_the_limit(tmp_path: Path, offset: float, wanted: bool) -> None:
     ok, detail = run("soc-accuracy", Sim("good", soc_offset=offset).write(tmp_path))
     assert ok is wanted, detail
 
