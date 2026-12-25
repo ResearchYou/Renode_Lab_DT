@@ -40,7 +40,7 @@ def test_a_node_that_does_not_like_its_page_prints_planerr_and_stops(node, page,
 def test_the_pages_have_the_size_of_the_structs():
     plan = draw(1, 2)
     head = struct.calcsize("<5I")
-    assert len(plan_page.bus_page(plan)) == head + 16 * 4
+    assert len(plan_page.bus_page(plan)) == head + 20 * 4
     assert len(plan_page.radio_page(plan)) == head + 4 * 4 + plan_page.CMD_MAX * 48
 
 

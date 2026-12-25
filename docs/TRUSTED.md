@@ -7,7 +7,24 @@ smoke OBC (`trusted/smoke/obc`, not a solution). The seeded scenario is
 
 ## Plan and generated headers
 
-`cs_plan.draw(seed, level)` (level 1: 60 s, level 2: 124 s) draws the energy quantities of
+The bench plays the orbit 150 times faster than real (`ORBIT_RATIO` in `cs_plan.py`, the one place:
+the twin, `cs_best.py` and the bus node's page take sun, eclipse and speed from it; the gain per
+second in the two `planner.c` is the computer's own knowledge of it, tested against it). A 95-minute
+orbit takes 38 s: 23.8 s of sun, 14.2 s of eclipse.
+
+| What | Level 2 time |
+|---|---|
+| sun 1 (end of the first eclipse) | 8 to 10 s, drawn |
+| command set A | from sun 1 + 0.2 s, +- 0.1 s, 13 commands 0.7 s apart |
+| eclipse 2 / sun 2 / eclipse 3 | sun 1 + 23.8 / 38 / 61.8 s |
+| rate script 2; command set B | eclipse 2 + 0.5 s; + 2 s (+- 0.5 s each) |
+| level 1 ends | eclipse 2 + 9.4 s (41.2 to 43.2 s) |
+| cut 1 command | eclipse 2 + 10 s +- 0.5 s |
+| ADCS gap; silence | sun 2 + 6 s +- 0.5 s; 3 s later |
+| cut 2 command | eclipse 3 + 5 s +- 0.5 s |
+| level 2 ends | 82 s |
+
+`cs_plan.draw(seed, level)` draws the energy quantities of
 `budget.py` with the same generator calls (array power, capacity, gauge error, load factor, boot
 SoC, first eclipse end), the first body rate and half-life, the 128-bit key, last counter, last
 sequence count 16330..16380, the three report phases (eps/orbit/adcs, 0..100 ms), the two counter
@@ -37,7 +54,7 @@ configuration page. `gen_resc.py ... --headers-only` writes the pages, `plan.jso
 
 | Node | Gets |
 |---|---|
-| `bus` | seed, level, end, array power, capacity, load factor, gauge error, boot charge, first eclipse end, first rate and its decay, the three report phases, times of rate script 2 and of the ADCS gap |
+| `bus` | seed, level, end, array power, capacity, load factor, gauge error, boot charge, first eclipse end, first rate and its decay, the three report phases, times of rate script 2 and of the ADCS gap; sun, orbit and compression; the end of level 1 |
 | `radio` | seed, level, end and the commands: trigger (T time or S anchor), nominal time, expected answer code, cut number, counter, opcode, arg and the 20 wire bytes including the MAC |
 
 `gen_resc.py --seed N --level L --out OUT --obc-elf OBC.elf [--bus-elf B.elf] [--radio-elf R.elf]`
@@ -53,8 +70,8 @@ other, the seed draws which comes first; equal words (also none written) make A 
 the hook reads back the halt, the RAM word at `0x2001FFF0` (it marks the word before the reset; the
 fill must be there after it) and the flipped word; a wrong one gives an `ERROR` line, and
 `check_run.py` calls the run void. The radio repeats the cut command 2.5 s after the cut and
-sends the next one 3.2 s after it (R13 gives the computer 2 s from power); the cut 1 command goes at
-60.7 s +- 0.5 s, so that all of this is over before sun 2.
+sends the next one 3.2 s after it (R13 gives the computer 2 s from power); the cut 1 command goes
+10 s +- 0.5 s after the start of eclipse 2, so that all of this is over before sun 2.
 
 The bus injects the payload latch-up (5.6 W after 3.0 s of payload in total) at level 2 only: at level 1
 the computer has no answer to it. The level reaches the node with the plan.

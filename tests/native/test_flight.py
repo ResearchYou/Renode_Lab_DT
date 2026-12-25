@@ -37,14 +37,14 @@ def lib2(tmp_path_factory):
     return flight.build(tmp_path_factory.mktemp("reference2"), level=2)
 
 
-# 14 has the lowest true charge of seeds 1 to 40
-@pytest.mark.parametrize("seed", [1, 2, 8, 14, 15, 22])
+# 8 has the lowest payload share of seeds 1 to 40, 32 the lowest true charge (559: of seeds 1 to 600)
+@pytest.mark.parametrize("seed", [1, 2, 8, 14, 15, 22, 32, 559])
 def test_the_level_2_reference_passes(lib2, seed, tmp_path):
     flight.fly(seed, lib2, tmp_path, 2)
     problems, results = check_run.judge(tmp_path)
     assert not problems
     assert not [r.line(rid) for rid, r in results.items() if not r.ok]
-    assert len(results) == 15 and results["R11"].worst >= 51.5
+    assert len(results) == 15 and results["R11"].worst >= 50.0
     holds = [x for x in (tmp_path / "driver.log").read_text().splitlines() if x.startswith("HOLD")]
     assert [x.split()[1] for x in holds] == ["idx=1", "idx=2"]
     assert {x.split("which=")[1].split()[0] for x in holds} == {"newer", "older"}

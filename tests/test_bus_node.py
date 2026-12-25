@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from cs_plan import draw
+from cs_plan import T_ORBIT_MS, draw
 from cs_twin import Twin, adcs_times, fly, report_times
 from hostnode import run_node, switch
 
@@ -27,7 +27,7 @@ def eps_reports(log):
 def test_battery_follows_the_twin_within_a_fifth_of_the_void_limit(seed, tmp_path):
     """SPEC section 5: a difference above 0.1 points voids the run. Payload on twice, in sun 2."""
     plan = draw(seed, 2)
-    on = plan.t0_ms + 57000 + 20037
+    on = plan.t0_ms + T_ORBIT_MS + 8037
     sent = [switch(f["t_ms"], f["bits"]) for f in plan.smoke_frames]
     sent += [switch(on, 5), switch(on + 2510, 1), switch(on + 6020, 5), switch(on + 12000, 1)]
     rows, frames = eps_reports(run_node("bus", plan, sent, tmp_path))

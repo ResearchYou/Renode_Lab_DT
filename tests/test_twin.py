@@ -83,11 +83,11 @@ def test_twin_battery_trace_equals_budget_level1_seeds_1_to_10(seed):
 def test_twin_starts_at_boot_soc_and_follows_the_drawn_sun():
     plan = draw(1, 2)
     rows = fly(plan, plan.smoke_frames, phase_ms=0)
-    assert len(rows) == 1240 and rows[0].t_ms == 10 and abs(rows[0].soc - plan.soc0) < 1e-9
+    assert len(rows) == 820 and rows[0].t_ms == 10 and abs(rows[0].soc - plan.soc0) < 1e-9
     assert not rows[0].sun
     first_sun = next(r for r in rows if r.sun)
     assert abs(first_sun.t_ms - plan.t0_ms) <= 100
-    assert rows[len(rows) - 1].t_ms == 123900
+    assert rows[len(rows) - 1].t_ms == 81900
 
 
 def test_twin_switch_frames_apply_from_their_time():
@@ -113,7 +113,8 @@ def test_twin_steps_at_the_drawn_report_phase():
     plan = next(p for p in (draw(s, 1) for s in range(1, 100)) if p.phases["eps_ms"] >= 60)
     p = plan.phases["eps_ms"]
     rows = {r.t_ms: r for r in fly(plan, [(1000 + p - 43, 1)])}
-    assert len(rows) == 600 and min(rows) == p and max(rows) == 59900 + p
+    last = (plan.end_ms - 1 - p) // 100 * 100 + p
+    assert len(rows) == (last - p) // 100 + 1 and min(rows) == p and max(rows) == last
     assert not rows[900 + p].adcs and rows[1000 + p].adcs
     first_sun = next(t for t in sorted(rows) if t >= plan.t0_ms)
     assert not rows[first_sun - 100].sun and rows[first_sun].sun
