@@ -3,13 +3,17 @@
 # The radio node prints "ANS n=<cut> t=<ms>" when the ACK (code 0) of the cut command has arrived
 # (or after its timeout), and "REL n=<cut> t=<ms>" 300 ms later. On ANS the hook resets the
 # computer (the reset macro fills its RAM), halts its CPU and flips one bit of the counter word of
-# one record copy in the MRAM; on REL it releases the CPU.
+# one record copy in the MRAM; on REL it releases the CPU. Monitor.Parse may print an error and go
+# on, so the hook reads back what it did; a cut that did not happen gives ERROR lines and held=0.
 #
 # This file runs inside Renode (IronPython 2) and, with a stand-in monitor, on the host (tests and
 # trusted/native/flight.py): no f-strings and no annotations.
 
 HOLD_MS = 300
 COUNTER_AT = 4        # struct obc_record: generation, counter, seq, mode, reserved, crc
+RAM_WORD = 0x2001FFF0   # read back after the cut: the RAM fill of the reset macro must be there
+RAM_FILL = 0xA5A5A5A5
+MARK = 0x5A5A5A5A       # written there before the reset, so that a reset that did not happen shows
 MON = None
 FLIPS = {}            # cut number -> (which, bit), which: "newer" or "older"
 COPIES = {}           # "A"/"B" -> address of the copy
@@ -75,6 +79,10 @@ def _cut(n, radio_t):
     global HELD
     MON.Parse('mach set "obc"')
     MON.Parse('cpu IsHalted true')
+    MON.Parse('sysbus WriteDoubleWord 0x%08X %d' % (RAM_WORD, MARK))
+    wrong = []
+    if _word(MON.Machine["sysbus"], RAM_WORD) != MARK:
+        wrong.append("the mark at 0x%08X was not written" % RAM_WORD)
     MON.Parse('machine Reset')
     MON.Parse('cpu IsHalted true')
     MON.Parse('mach set "obc"')
@@ -86,10 +94,19 @@ def _cut(n, radio_t):
     old = _word(bus, addr)
     new = old ^ (1 << bit)
     MON.Parse('sysbus WriteDoubleWord 0x%08X %d' % (addr, new))
+    if not MON.Machine["sysbus.cpu"].IsHalted:
+        wrong.append("the CPU is not halted")
+    ram = _word(bus, RAM_WORD)
+    if ram != RAM_FILL:
+        wrong.append("RAM word 0x%08X is 0x%08X, not 0x%08X" % (RAM_WORD, ram, RAM_FILL))
+    if _word(bus, addr) != new:
+        wrong.append("word 0x%08X is 0x%08X, not 0x%08X" % (addr, _word(bus, addr), new))
+    for text in wrong:
+        _out("ERROR idx=%d %s" % (n, text))
     _out("HOLD idx=%d t_ms=%d release_ms=%d which=%s copy=%s generation=%d generations=%d,%d "
-         "bitflip_addr=0x%08X bitflip_bit=%d old=0x%08X new=0x%08X held=1" % (
+         "bitflip_addr=0x%08X bitflip_bit=%d old=0x%08X new=0x%08X held=%d" % (
              n, radio_t, radio_t + HOLD_MS, which, copy, gen_a if copy == "A" else gen_b,
-             gen_a, gen_b, addr, bit, old, new))
+             gen_a, gen_b, addr, bit, old, new, not wrong))
     HELD = True
     CUTS_DONE.append(n)
 

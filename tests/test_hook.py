@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "trusted/native"))
 
+import check_run  # noqa: E402
 import cs_hook  # noqa: E402
 from cs_plan import MRAM, draw  # noqa: E402
 from fake_monitor import FakeMonitor  # noqa: E402
@@ -35,10 +36,12 @@ def test_the_seed_draws_which_cut_hits_the_newer_copy():
     assert set(firsts) == {"newer", "older"}
 
 
-def cut_twice(tmp_path, memory, flips):
+def cut_twice(tmp_path, memory, flips, ignored=()):
     """Both cuts on a computer whose memory is `memory`; the HOLD lines and the monitor."""
     log = tmp_path / "driver.log"
-    mon = FakeMonitor(lambda a: memory.get(a, 0), memory.__setitem__, lambda: None)
+    memory.setdefault(cs_hook.RAM_WORD, cs_hook.RAM_FILL)       # as after the first boot
+    mon = FakeMonitor(lambda a: memory.get(a, 0), memory.__setitem__,
+                      lambda: memory.__setitem__(cs_hook.RAM_WORD, cs_hook.RAM_FILL), ignored)
     cs_hook.start(mon, flips, COPIES, str(log))
     for n in (1, 2):
         cs_hook.hook_line(f"ANS n={n} t={n * 1000} bad=0")
@@ -55,3 +58,27 @@ def test_the_newer_copy_is_hit_at_one_cut_and_the_older_at_the_other(tmp_path):
     assert f"bitflip_addr=0x{COPIES['A'] + 4:08X} bitflip_bit=3 " in holds[0]
     assert holds[1].startswith("HOLD idx=2 t_ms=2000 release_ms=2300 which=newer copy=B generation=5 ")
     assert not mon.cpu.IsHalted
+    assert all(x.endswith(" held=1") for x in holds)
+    assert not check_run.cut_problems(tmp_path)
+
+
+@pytest.mark.parametrize("ignored, said", [
+    ("machine Reset", "RAM word 0x2001FFF0 is 0x5A5A5A5A"),
+    ("cpu IsHalted true", "the CPU is not halted"),
+    ("sysbus WriteDoubleWord 0x60", "word 0x60000044 is 0x00000064"),
+    ("sysbus WriteDoubleWord 0x2001", "the mark at 0x2001FFF0 was not written"),
+])
+def test_a_cut_that_did_not_happen_voids_the_run(ignored, said, tmp_path):
+    """Monitor.Parse prints an error and goes on: the hook must notice it by reading back."""
+    memory = {COPIES["A"]: 4, COPIES["A"] + 4: 100, COPIES["B"]: 4, COPIES["B"] + 4: 100}
+    holds, _ = cut_twice(tmp_path, memory, {1: ("newer", 1), 2: ("older", 1)}, (ignored,))
+    errors = [x for x in (tmp_path / "driver.log").read_text().splitlines() if x.startswith("ERROR")]
+    assert any(said in x for x in errors), errors
+    assert holds[0].endswith(" held=0")
+    assert check_run.cut_problems(tmp_path)
+
+
+def test_a_run_without_its_cuts_is_void(tmp_path):
+    assert check_run.cut_problems(tmp_path)
+    (tmp_path / "driver.log").write_text("DRV hook-only start\n")
+    assert check_run.cut_problems(tmp_path) == ["driver.log shows the cuts [] held, not [1, 2]"]
