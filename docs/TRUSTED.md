@@ -63,10 +63,10 @@ Every `bus.log` line starts with the virtual time in ms:
 <t> EPS id=0x100 soc_mp=<true SoC, 100000=100%> rep_u8=<gauge 0.5% units> sun=<0|1> adcs=<0|1> heater=<0|1> payload=<0|1> pay_w=<0.1W> arr_w=<0.1W> load_mw=<mW>
 <t> ORB id=0x101 entry_ds=<n> exit_ds=<n>
 <t> RATE id=0x110 rate_x100=<n> cnt=<n>
-<t> RX id=0x20<x> dlc=8 data=<16 hex>          (every received frame; 0x200 is the OBC switch frame)
-<t> RX id=0x10<x> ... violation=1                (an id that belongs to the bus itself)
+<t> RX id=0x<id> dlc=8 data=<16 hex>            (every received frame; 0x200 is the OBC switch frame)
+<t> RX id=0x<id> ... violation=1                 (an id that neither the OBC nor the radio owns)
 <t> EVT name=<sun_1|eclipse_2|sun_2|eclipse_3|rate_script_2|rate_script_1|adcs_gap|adcs_silence|level_1_end|end>
-<t> TXERR ... / CANERR ... / RXERR ...           (only on a CAN failure)
+<t> TXERR ... / CANERR ... / RXERR ...           (CAN failure; RXERR: extended, remote or dlc != 8 frame)
 <t> END txerr=<n> rx_bad=<n> violation=<n> state=<n> tec=<n> rec=<n>
 ```
 
@@ -78,10 +78,11 @@ or after a 350 ms timeout, and `REL n=<1|2> t=<ms> dt=<ms>` 300 ms later):
 <t> BOOT node=radio seed=<n> level=<l>
 <t> CMD n=<plan index> t=<ms> counter=<u32> opcode=<u8> arg=<u8> expect=<code> cut=<0|1|2> data=<40 hex>
 <t> RX id=0x31<x> dlc=8 data=<16 hex>              (raw telemetry frame)
+<t> RX id=0x30<x> ... violation=1                  (a ground command this node did not send)
 <t> TELEM len=<n> data=<hex>                        (reassembled telemetry packet)
 <t> ACK counter=<u32> code=<u8>
 <t> HK mode=<n> soc=<n> rate=<u16> sw=<n> sun=<n> last_counter=<u32>
-<t> END txerr=<n> rx_bad=<n> rx_frames=<n> state=<n> tec=<n> rec=<n>
+<t> END txerr=<n> rx_bad=<n> rx_frames=<n> violation=<n> state=<n> tec=<n> rec=<n>
 ```
 
 `driver.log` holds the hook's `DRV`, `CUT`, `HOLD idx=...`, `RELEASE ... idx=...` and `ERROR`
@@ -100,4 +101,5 @@ builds the three apps with `-DCS_PLAN_DIR=/tmp/cs_out/plan/<node>` (after `gen_r
 --headers-only`), generates the script with `gen_resc.py --obc-elf ...` and runs Renode through
 `python3 -P -m labkit.resc run`; logs land in `/tmp/cs_out` (collect it with `--collect
 /tmp/cs_out`). On the host, `python3 trusted/tools/analyze.py c|d|e|f OUT` reads those logs.
-Native tests: `pytest -q tests/test_plan.py tests/test_twin.py`.
+Native tests: `pytest -q tests`; `tests/hostnode.py` compiles the `main.c` of a trusted node with gcc
+against the stand-in for Zephyr in `tests/host` and feeds it CAN frames on a virtual clock.

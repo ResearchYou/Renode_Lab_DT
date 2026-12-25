@@ -58,3 +58,14 @@ def test_adcs_comes_back_after_half_a_second_without_power(off_ms, back, tmp_pat
         log = run_node("bus", plan, [switch(20, 1), switch(cut, 0), switch(cut + off_ms, 1)], tmp_path)
         rates = [int(x.split()[0]) for x in log if " RATE " in x]
         assert (max(rates) > cut + off_ms) == back, cut
+
+
+def test_every_foreign_frame_is_logged_as_a_violation(tmp_path):
+    """SPEC section 5, bus-discipline: only 0x200, 0x310 and 0x311 may come from the computer."""
+    plan, data = draw(1, 1), bytes(8)
+    log = run_node("bus", plan, [(20, 0x100, data), (21, 0x123, data), (22, 0x7FF, data), (23, 0, data),
+                                 (24, 0x12345, data, 1), (25, 0x310, data), (26, 0x200, data[:3])], tmp_path)
+    assert [x[:15] for x in log if x.endswith("violation=1")] == [
+        "20 RX id=0x100 ", "21 RX id=0x123 ", "22 RX id=0x7ff ", "23 RX id=0x000 "]
+    assert [x[:14] for x in log if " RXERR " in x] == ["24 RXERR id=0x", "26 RXERR id=0x"]
+    assert "rx_bad=2 violation=4" in log[-1]
