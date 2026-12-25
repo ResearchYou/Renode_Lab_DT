@@ -24,7 +24,7 @@ import replay  # noqa: E402
 CORNERS = (0.075, 0.3, 0.5, 0.6, 0.7, 0.8, 1.0, 1.2)
 
 
-def stations(event_seed: int, dead: str) -> list[dict]:
+def stations(event_seed: int, dead: str, drift: dict[str, int]) -> list[dict]:
     rng = random.Random(event_seed)
     ev = qg.draw_event(rng)
     sites, knock = qg.draw_sites(rng), qg.draw_knock(rng)
@@ -41,7 +41,7 @@ def stations(event_seed: int, dead: str) -> list[dict]:
         row: dict = {"pick": pick}
         if pick is not None:
             want = facts["pd_true_cm"] * 1e4 * qg.z_pd_share()
-            row |= {"err": (dr.sample_net_s(k, pick) - facts["p_s"]) * 1000.0, "pd": want,
+            row |= {"err": (dr.sample_net_s(k, pick, drift[name]) - facts["p_s"]) * 1000.0, "pd": want,
                     "peak": 10 * replay.peak(y, pick, replay.PEAK_SAMPLES),
                     "ratio": {c: replay.peak(replay.displacement_um(z, c), pick, 300) / want
                               for c in CORNERS}}
@@ -51,7 +51,7 @@ def stations(event_seed: int, dead: str) -> list[dict]:
 
 def drawn(seed: int) -> list[dict]:
     d = dr.draw(seed, level=2)
-    return stations(d.event_seed, d.dead)
+    return stations(d.event_seed, d.dead, d.drift_ppm)
 
 
 def raw(seed: int) -> list[dict]:
@@ -60,7 +60,7 @@ def raw(seed: int) -> list[dict]:
         event = rng.getrandbits(32)
         ev = qg.draw_event(random.Random(event))
         if max(qg.arrival_times(*p, ev)[0] for p in qg.STATIONS.values()) <= dr.LAST_P_S_L2:
-            return stations(event, rng.choice(qg.DEAD_CHOICES))
+            return stations(event, rng.choice(qg.DEAD_CHOICES), dr.draw_drift(rng))
 
 
 def off(row: dict, corner: float) -> float:

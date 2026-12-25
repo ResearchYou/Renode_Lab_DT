@@ -47,7 +47,7 @@ quantity a participant needs is in `include/quakenet.h`):
 | Station | x | y | Note |
 |---|---|---|---|
 | S1 | -20 | 25 | |
-| S2 | 15 | 30 | F3: boots 1.2 s late, crystal +400 ppm |
+| S2 | 15 | 30 | F3: boots 1.2 s late |
 | S3 | 30 | -5 | F1: next to a quarry road |
 | S4 | 5 | -30 | F4: its first PICK collides |
 | S5 | -30 | -15 | |
@@ -124,8 +124,8 @@ for 72 virtual s; 11.8 M instructions per machine for 5 virtual s), 1.58 GiB pea
 spike's last burst was not drained before the run ended (75 of 100 samples, 375 of 500): the
 plant must drain the FIFO on the last tick so every sample is delivered.
 
-Clocks: every machine's clock runs fast or slow by a fixed ppm (S1 -40, S2 +400, S3 +25,
-S4 -90, S5 +10, S6 -15, centre +30, n7 0), and each station boots at a fixed offset (S2 1.2 s,
+Clocks: every machine's clock runs fast or slow by a fixed ppm (stations: drawn per run, an integer
+in -550..+550, one station at least at +350 or more; centre +30, n7 0), and each station boots at a fixed offset (S2 1.2 s,
 others 0-0.3 s), so `k_uptime` is not network time. Network time is n7's clock. The drift is
 set on the NVIC clock as a frequency in Hz, `NOMINAL_HZ * (1 + ppm / 1e6)`: adding ppm as Hz
 to 168 MHz is about 1.07 ppm, not 180 (spike review). Machine starts are staggered for the
@@ -139,13 +139,13 @@ qn-sp4-table2 are identical), so the checks must not require exact equality of l
 they use fixed virtual-time tolerance windows (section 7) and the sniffer's true time, and
 the determinism check compares decoded sample indices and values, not raw log bytes.
 
-## 5. Fault plan (stations and boot offsets fixed; dead station and gap drawn per run)
+## 5. Fault plan (stations and boot offsets fixed; drifts, dead station and gap drawn per run)
 
 | Id | When | Where | What | Expected behaviour |
 |---|---|---|---|---|
 | F1 | 14.0 - 19.0 s | S3 | quarry trucks: 12-18 Hz bursts | no PICK (the 1-10 Hz band-pass removes it; a broadband STA/LTA triggers) |
 | F2 | always | S2 or S6 | flat-line sensor | HEARTBEAT status bit0 = 0 from 10 s after boot; no PICK; the centre ignores the station |
-| F3 | boot | S2 | boots 1.2 s late, +400 ppm | synced (HEARTBEAT error <= 2 ms) within 2 s of its first beacon |
+| F3 | boot | S2; all | S2 boots 1.2 s late; every station's drift is drawn, up to 550 ppm | synced (HEARTBEAT error <= 2 ms) within 2 s of its first beacon |
 | F4 | first PICK of S4 | n7 | sends 6 noise bytes inside slot 4 | S4 sees ACK bit 4 = 0 and retransmits in the next superframe |
 | F5 | from superframe 81, 91 or 101 | n7 | 40 beacons (8 s) missing; the last is that of a heartbeat superframe | holdover: stations keep sync within 2 ms; nobody transmits outside its slot |
 | F6 | S1's PICK | n7 | its ACK bit stays 0 | three retransmissions, then silence |

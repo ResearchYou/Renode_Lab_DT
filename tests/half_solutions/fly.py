@@ -3,6 +3,7 @@
 
     python3 tests/half_solutions/fly.py --out DIR [--draws 1000] [--jobs 3]     # flies; goes on after a stop
     python3 tests/half_solutions/fly.py --out DIR --table                       # the table of INSTRUCTOR.md
+    python3 tests/half_solutions/fly.py --out DIR --trees l1/reference,l1/drift-table --draws 50
 
 Every tree flies in tests/sim (its C code in virtual time, judged by check_core.py) on the same draws as
 the reference, seeds FIRST_SEED and on, none of which was looked at while the trees were written. A draw
@@ -156,6 +157,7 @@ def main() -> int:
     ap.add_argument("--draws", type=int, default=1000)
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--table", action="store_true")
+    ap.add_argument("--trees", help="keys of the trees to fly, with commas (no host suite counts); an --out of its own")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     if args.table:
@@ -165,7 +167,10 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="qn-fly-", dir=args.out) as scratch, \
             ProcessPoolExecutor(args.jobs) as pool, (args.out / "draws.jsonl").open("a") as log:
         exes: dict[int, dict[str, str]] = {1: {}, 2: {}}
-        for t in TREES if len(done) < 2 * args.draws else ():
+        wanted = None if args.trees is None else set(args.trees.split(","))
+        if wanted is not None and wanted - {t.key for t in TREES}:
+            ap.error(f"no such tree: {sorted(wanted - {t.key for t in TREES})}")
+        for t in [t for t in TREES if wanted is None or t.key in wanted] if len(done) < 2 * args.draws else ():
             exes[t.level][t.key] = str(sim.build(prepare(t, Path(scratch, t.key))))
         first, share = SETTLED
         for seeds in (range(FIRST_SEED, FIRST_SEED + first), range(FIRST_SEED + first, FIRST_SEED + args.draws)):
@@ -179,7 +184,9 @@ def main() -> int:
                 log.write(json.dumps(result) + "\n")
                 log.flush()
     path = args.out / "suite.json"
-    if not path.is_file() or min(json.loads(path.read_text())[t.key][1] for t in SUITE_ONLY) < args.draws:
+    if args.trees is not None:
+        pass
+    elif not path.is_file() or min(json.loads(path.read_text())[t.key][1] for t in SUITE_ONLY) < args.draws:
         got = {t.key: [suite(t, range(1, n + 1)), n]
                for ts, n in ((TREES, SUITE_DRAWS), (SUITE_ONLY, args.draws)) for t in ts}
         path.write_text(json.dumps(got, indent=1) + "\n")

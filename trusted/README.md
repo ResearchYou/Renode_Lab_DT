@@ -169,8 +169,8 @@ frame it sent noise into as not intact itself (`f4_collided` in `n7/src/main.c`)
         --seconds 72 --out-dir /tmp/run
 
 n7 plus any subset of n0..n6 (n1..n6 = S1..S6, n0 = centre or a test station). Per machine:
-the role word, the NVIC frequency `168000000 * (1 + ppm/1e6)` (S1 -40, S2 +180, S3 +25,
-S4 -90, S5 +10, S6 -15, centre +30, n7 0 ppm), the boot offset (cpu IsHalted, S2 1.2 s late,
+the role word, the NVIC frequency `168000000 * (1 + ppm/1e6)` (the stations' ppm from
+`truth.json`, drawn per run; centre +30, n7 0), the boot offset (cpu IsHalted, S2 1.2 s late,
 others 0-0.3 s), a `QnAccel` on NVIC line 62 with its RESD when `--resd-dir` is given
 (stations only). `emulation SetGlobalSerialExecution true`, the `radio` hub on USART3, one
 log `<out>/n<k>.log` per machine and n7's table. Options: `--f4`, `--f5`, `--origin-ms`,

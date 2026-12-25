@@ -147,3 +147,16 @@ def test_n7s_table_carries_f7() -> None:
             GR.n7_table_bytes(0, 0, False, False, 0, **bad)
     off = GR.n7_table_bytes(20000, 15200, True, True, 0, f6=True, f5_skips=40)
     assert int.from_bytes(off[8:12], "little") == 0x80000000 | 0x7 | 40 << 8
+
+
+def test_the_drift_of_a_run_is_that_of_its_truth_file(tmp_path: Path) -> None:
+    truth = tmp_path / "truth.json"
+    truth.write_text('{"stations": {"S2": {"drift_ppm": -123}, "S4": {"drift_ppm": 456}}}')
+    assert GR.drift_from_truth(truth) == {2: -123, 4: 456}
+    elf = tmp_path / "x.elf"
+    elf.write_bytes(b"\x7fELF")
+    machines = GR.build_machines(
+        n7=elf, stations=[2, 4], test_stations=set(), teststation=None, station_elf=elf,
+        centre=None, resd_dir=None, drift=GR.drift_from_truth(truth))
+    assert [m.drift_ppm for m in machines] == [0, -123, 456]
+    assert GR.drift_from_truth(None) == {}

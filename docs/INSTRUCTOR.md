@@ -269,8 +269,8 @@ beacon behind each possible cut (1 to 13 bytes).
 - The hub delivers bytes at once while air time is charged at 9600 baud: two stations that overlap
   only in charged air time do not disturb each other; `tdma-discipline` judges it by arithmetic.
   A PICK and a HEARTBEAT in one slot charge 28 ms; only the first frame's start is judged.
-- Clock drifts and boot offsets are fixed (`gen_resc.py`); only the event, the noise, the dead
-  station and the gap are drawn.
+- Boot offsets are fixed (`gen_resc.py`). The stations' drifts are drawn per run (`draw_run.py`,
+  `draw_drift`), the centre's and n7's are fixed.
 - Status bit 2 is not graded.
 - A draw of level 1 tries 490 candidate events on average (at most 1860 in 8 seeds, the limit is 20000), most
   of them refused before any sample is generated. It takes 1 to 30 s; level 2 takes 1 to 6 s.

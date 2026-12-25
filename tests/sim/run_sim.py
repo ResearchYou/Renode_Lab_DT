@@ -12,6 +12,7 @@ participant's code runs as you, without the sandbox of a graded run: for trees y
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import random
@@ -43,6 +44,8 @@ from labkit import hostjudge  # noqa: E402
 REFERENCE = ROOT / "reference/station"
 REFERENCE_L2 = ROOT / "reference/station_l2"
 CACHE = HERE / "build"
+GENERATOR = ("trusted/gen/draw_run.py", "trusted/gen/quake_gen.py", "trusted/tools/gen_resc.py",
+             "trusted/tools/replay.py")
 CFLAGS = ["-std=gnu11", "-O2", "-w", "-ffp-contract=off", "-fPIE", "-pie", "-DQN_SIM_ARM"]
 REG_READ = "*(volatile uint32_t *)(QN_ACCEL_BASE + offset)"
 
@@ -56,8 +59,10 @@ class PatchError(Exception):
 
 
 def event(seed: int, level: int = 1) -> Path:
-    """The run of a seed, generated once."""
-    out = CACHE / (f"seed-{seed}" if level == 1 else f"l2-seed-{seed}")
+    """The run of a seed, generated once for each version of the generator: a run that an earlier
+    draw rule wrote is not this tree's."""
+    version = hashlib.sha1(b"".join((ROOT / f).read_bytes() for f in GENERATOR)).hexdigest()[:10]
+    out = CACHE / version / (f"seed-{seed}" if level == 1 else f"l2-seed-{seed}")
     if not (out / "truth.json").is_file():
         out.mkdir(parents=True, exist_ok=True)
         draw_run.write(draw_run.draw(seed, level=level), out)
@@ -144,13 +149,14 @@ def build(src: Path) -> Path:
 def network(exe: Path, seed: int, timeout_s: float = 60, level: int = 1) -> dict:
     run_dir = event(seed, level)
     truth = cc.load_truth(run_dir / "truth.json")
+    drift = gen_resc.drift_from_truth(run_dir / "truth.json")
     tx = exe.parent / f"run-{seed}"  # the evidence directory: samples, transmitters, truth
     shutil.copytree(run_dir, tx)
 
     def station(k: int) -> list[str]:
         boot = gen_resc.BOOT_OFFSET_MS[k]
         z = replay.station_z_ug(run_dir, k)[gen_resc.accel_skip(boot):]
-        done = subprocess.run([str(exe), str(k), str(boot), str(gen_resc.DRIFT_PPM[k]),
+        done = subprocess.run([str(exe), str(k), str(boot), str(drift[k]),
                                str(truth.f5_first_sf), str(truth.f5_skips), str(truth.seconds),
                                str(tx / f"n{k}.radio"), str(truth.f7_cut), str(truth.f7_nacks),
                                str(tx / f"n{k}.others")],

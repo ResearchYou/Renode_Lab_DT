@@ -62,3 +62,12 @@ def test_a_half_solution_applies_builds_and_passes_the_host_suite(tree: fly.Tree
 
 def test_every_patch_is_flown() -> None:
     assert {p for p in fly.HERE.glob("l?/*.patch")} == {t.patch for t in fly.TREES if t.patch and t.patch.is_relative_to(fly.HERE)}
+
+
+@pytest.mark.parametrize("name, seed, check", [("drift-table", 10_001, "sync-accuracy")])
+@pytest.mark.parametrize("level", [1, 2])
+def test_a_half_solution_fails_the_draw(level: int, name: str, seed: int, check: str, tmp_path: Path) -> None:
+    """One draw of the flights that the tree does not pass, and the check that says so."""
+    tree = next(t for t in fly.TREES if t.key == f"l{level}/{name}")
+    result = sim.network(sim.build(fly.prepare(tree, tmp_path / "t")), seed, level=level)
+    assert not result[check][0], result[check]

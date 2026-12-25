@@ -736,7 +736,7 @@ def check_peak_accuracy(frames: list[Frame], truth: Truth,
         if samples_dir is None:
             continue
         # The window starts at the station's own pick; pick-accuracy judges that. Its sample may
-        # be two off: 10 ms of rounding, and 15 ms of the sensor's clock at S2.
+        # be two off: 10 ms of rounding, and up to 23 ms of the sensor's clock (550 ppm after 41 s).
         first = round(f.pick_t_us / 10_000)
         y = _band_passed(samples_dir, k)
         want = [10.0 * replay.peak(y, i, replay.PEAK_SAMPLES) for i in range(first - 2, first + 3)]

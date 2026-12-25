@@ -30,8 +30,8 @@ knock (F8) to hold the ratio for MIN_KNOCK samples or more, so that level 1's de
 and one that wants 95 samples as well; ``near`` wants a station whose displacement with a corner of
 NEAR_CORNER_HZ is off by more than NEAR_PD_FACTOR.
 
-Also drawn: the noise floor of every station (quake_gen.py), the station with the dead sensor and
-the first superframe of the beacon gap (F5).
+Also drawn: the noise floor of every station (quake_gen.py), the drift of every station's crystal
+(draw_drift), the station with the dead sensor and the first superframe of the beacon gap (F5).
 The gap starts one superframe after a heartbeat superframe and is a whole number of heartbeat
 periods long, so the last missing beacon is always that of a heartbeat superframe and the
 longest holdover is always measured.
@@ -72,6 +72,12 @@ F5_SKIPS = 40                    # 8 s: four heartbeats, the last one 8 s after 
 F5_FIRST_SF = (81, 91, 101)      # 16.2, 18.2 or 20.2 s; the gap ends by 28.2 s, before any P
 MAX_CANDIDATES = 20000           # most are refused before any sample is generated
 F6_STATION = "S1"
+# Every station's crystal is drawn anew, so that no table of drifts from an earlier run does: 2 ms in the
+# 8 s gap are 250 ppm, and a table passes only if all six stations are that close to it. One station at least
+# runs DRIFT_FAST_PPM fast or more: without it a clock model with no drift would pass some runs (at
+# +350 ppm it starts 0.7 ms before its slot at the end of the gap).
+DRIFT_MAX_PPM = 550
+DRIFT_FAST_PPM = 350
 # From the P to the superframe of the first PICK: the crossing is 0.25 s after the pick (which is
 # QUALIFY_MS early or late), its confirmation 0.5 s later, the FIFO burst up to 0.25 s and the
 # next slot up to 0.2 s after that.
@@ -99,11 +105,19 @@ class Draw:
     level: int = 1
     f7_cut: int = 0
     f7_nacks: int = 0
+    drift_ppm: dict[str, int] = field(default_factory=dict)
 
 
-def sample_net_s(station: int, k: int) -> float:
+def draw_drift(rng: random.Random) -> dict[str, int]:
+    """The drift of every station's crystal in ppm."""
+    while True:
+        drift = {name: rng.randint(-DRIFT_MAX_PPM, DRIFT_MAX_PPM) for name in qg.STATIONS}
+        if max(drift.values()) >= DRIFT_FAST_PPM:
+            return drift
+
+
+def sample_net_s(station: int, k: int, ppm: int) -> float:
     """Network time a correct station gives its sample k: CTRL + (k + 1) * 10 ms in local time."""
-    ppm = gen_resc.DRIFT_PPM[station]
     return (gen_resc.BOOT_OFFSET_MS[station] / 1000.0 + CTRL_DELAY_S
             + (k + 1) / qg.RATE_HZ * (1.0 - ppm * 1e-6))
 
@@ -114,7 +128,8 @@ def judged_seconds(name: str, ev: qg.Event, seconds: float) -> float:
     return min(seconds, math.ceil(qg.arrival_times(*qg.STATIONS[name], ev)[0]) + JUDGE_S)
 
 
-def judge_station(station: int, z_ug: list[int], p_s: float) -> tuple[str, float, int, bool]:
+def judge_station(station: int, z_ug: list[int], p_s: float,
+                  ppm: int) -> tuple[str, float, int, bool]:
     """Replay the specified detector on what QnAccel delivers: (reason or "", pick error in ms,
     longest run of ratios >= 4.0 before the P, whether NEAR_RATIO for 4.0 fails here)."""
     skip = gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[station])
@@ -122,20 +137,20 @@ def judge_station(station: int, z_ug: list[int], p_s: float) -> tuple[str, float
     pick = replay.specified_pick(ratios)
     if pick is None:
         return "accuracy", float("inf"), 0, False
-    err_ms = (sample_net_s(station, pick) - p_s) * 1000.0
+    err_ms = (sample_net_s(station, pick, ppm) - p_s) * 1000.0
     longest = run = 0
     for k, ratio in enumerate(ratios):
-        if sample_net_s(station, k) >= p_s:
+        if sample_net_s(station, k, ppm) >= p_s:
             break
         run = run + 1 if ratio >= replay.QN_TRIGGER_RATIO else 0
         longest = max(longest, run)
     near = replay.specified_pick([x * replay.QN_TRIGGER_RATIO / NEAR_RATIO for x in ratios])
-    fails = near is None or abs((sample_net_s(station, near) - p_s) * 1000.0) > NEAR_MS
+    fails = near is None or abs((sample_net_s(station, near, ppm) - p_s) * 1000.0) > NEAR_MS
     return ("accuracy" if abs(err_ms) > QUALIFY_MS else ""), err_ms, longest, fails
 
 
-def judge_station_l2(station: int, z_ug: list[int], p_s: float,
-                     pd_um: float) -> tuple[str, float, int, bool]:
+def judge_station_l2(station: int, z_ug: list[int], p_s: float, pd_um: float,
+                     ppm: int) -> tuple[str, float, int, bool]:
     """judge_station() with the detector and the displacement of level 2's reference; the last field:
     whether a corner of NEAR_CORNER_HZ fails here."""
     z = z_ug[gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[station]):]
@@ -143,7 +158,7 @@ def judge_station_l2(station: int, z_ug: list[int], p_s: float,
     pick = replay.specified_pick(ratios, replay.CONFIRM_L2)
     if pick is None:
         return "accuracy", float("inf"), 0, False
-    err_ms = (sample_net_s(station, pick) - p_s) * 1000.0
+    err_ms = (sample_net_s(station, pick, ppm) - p_s) * 1000.0
     crossing = pick + replay.QN_STA_GROUP_DELAY_SAMPLES
     held = next((i for i, x in enumerate(ratios[crossing:]) if x < replay.QN_TRIGGER_RATIO), 9999)
     longest = run = 0
@@ -166,8 +181,8 @@ def pick_meets_heartbeat(p_s: float, sent_s: tuple[float, ...] = PICK_SENT_S) ->
     return all(any((sf + i) % 10 == 0 for i in range(4)) for sf in range(first, last + 1))
 
 
-def judge_event(event_seed: int, dead: str,
-                seconds: float) -> tuple[str, dict[str, float], int]:
+def judge_event(event_seed: int, dead: str, seconds: float,
+                drift: dict[str, int]) -> tuple[str, dict[str, float], int]:
     rng = random.Random(event_seed)
     ev = qg.draw_event(rng)
     if max(qg.arrival_times(x, y, ev)[0] for x, y in qg.STATIONS.values()) > LAST_P_S:
@@ -184,7 +199,7 @@ def judge_event(event_seed: int, dead: str,
         if name == dead:
             continue
         reason, errors[name], excursion, fails = judge_station(
-            int(name[1:]), [z for _x, _y, z in samples], float(facts["p_s"]))
+            int(name[1:]), [z for _x, _y, z in samples], float(facts["p_s"]), drift[name])
         if reason:
             return reason, errors, longest
         longest, near = max(longest, excursion), near or fails
@@ -193,8 +208,8 @@ def judge_event(event_seed: int, dead: str,
     return ("quiet" if longest < MIN_EXCURSION else ""), errors, longest
 
 
-def judge_event_l2(event_seed: int, dead: str,
-                   seconds: float) -> tuple[str, dict[str, float], int]:
+def judge_event_l2(event_seed: int, dead: str, seconds: float,
+                   drift: dict[str, int]) -> tuple[str, dict[str, float], int]:
     rng = random.Random(event_seed)
     ev = qg.draw_event(rng)
     if max(qg.arrival_times(x, y, ev)[0] for x, y in qg.STATIONS.values()) > LAST_P_S_L2:
@@ -212,7 +227,7 @@ def judge_event_l2(event_seed: int, dead: str,
             continue
         reason, errors[name], excursion, fails = judge_station_l2(
             int(name[1:]), [z for _x, _y, z in samples], float(facts["p_s"]),
-            float(facts["pd_true_cm"]) * 1e4 * qg.z_pd_share())
+            float(facts["pd_true_cm"]) * 1e4 * qg.z_pd_share(), drift[name])
         if reason:
             return reason, errors, excursion
         near = near or fails
@@ -227,11 +242,12 @@ def draw(seed: int, seconds: float = RUN_SECONDS, level: int = 1) -> Draw:
     rng = random.Random(f"quakenet-run-{seed}")
     dead = rng.choice(qg.DEAD_CHOICES)
     f5_first_sf = rng.choice(F5_FIRST_SF)
+    drift = draw_drift(rng)
     for n in range(1, MAX_CANDIDATES + 1):
         event_seed = rng.getrandbits(32)
-        reason, errors, longest = judge_event(event_seed, dead, seconds)
+        reason, errors, longest = judge_event(event_seed, dead, seconds, drift)
         if not reason:
-            return Draw(seed, event_seed, dead, f5_first_sf, n, errors, longest)
+            return Draw(seed, event_seed, dead, f5_first_sf, n, errors, longest, drift_ppm=drift)
     raise RuntimeError(f"seed {seed}: no usable event in {MAX_CANDIDATES} candidates")
 
 
@@ -240,12 +256,13 @@ def draw_l2(seed: int, seconds: float) -> Draw:
     dead = rng.choice(qg.DEAD_CHOICES)
     f5_first_sf, f7_cut = rng.choice(F5_FIRST_SF), rng.choice(F7_FIRST_CUT)
     f7_nacks = rng.choice(F7_NACKS)
+    drift = draw_drift(rng)
     for n in range(1, MAX_CANDIDATES + 1):
         event_seed = rng.getrandbits(32)
-        reason, errors, shut = judge_event_l2(event_seed, dead, seconds)
+        reason, errors, shut = judge_event_l2(event_seed, dead, seconds, drift)
         if not reason:
             return Draw(seed, event_seed, dead, f5_first_sf, n, errors, shut, 2, f7_cut,
-                        f7_nacks)
+                        f7_nacks, drift)
     raise RuntimeError(f"seed {seed}: no usable event of level 2")
 
 
@@ -257,6 +274,8 @@ def write(d: Draw, out_dir: Path, seconds: float = RUN_SECONDS) -> dict:
         "longest_excursion": d.longest_excursion,
     }
     truth["f4"] = truth["f5"] = truth["f6"] = True
+    for name, ppm in d.drift_ppm.items():
+        truth["stations"][name]["drift_ppm"] = ppm
     truth["f5_first_sf"] = d.f5_first_sf
     truth["f5_skips"] = F5_SKIPS
     if d.level == 2:
