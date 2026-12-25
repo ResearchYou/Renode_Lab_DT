@@ -536,6 +536,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   guesses the second fault (7 % and 16 % by arithmetic) is not accepted, bound 2 % flown natively;
   statistical red-team rows run on Renode at fixed seeds written into EXPECTED before the run.
   So the o11 matrix waits: the fix changes the stimulus and with it the tag.
+- 06:25: **G1 GridSync done** (`gridsync/scenario` 3dc7486, pushed by me; my rerun: 45 passed;
+  images `gs03-l1/l2` = commit dcb7629). Reference 11/11 (`gs02-ref1a`) and 15/15
+  (`gs02-ref2c`); starters give exactly the baseline; 37 of 37 level 1 mutants and 11 of 34 at
+  level 2 as predicted at seed 11; 140 and 106 typed lines; 0 of 15 checks on evidence the
+  participant can write. Not run: 23 level 2 mutants, seed 12 for all, margins on the image
+  (packs: `~/lab-reports/20261225/G1-packs/README.md`). Eight spec corrections are now at the
+  top of `plans/gridsync/SPEC.md`. Decided: the next tag (`gs04`) first records `GS_RUN_ANYWAY`
+  in the results (rule 3) and takes `GS_ADVANCE=1` as default if a second seed per level is
+  byte-identical; the full matrix runs once, on that tag, not on `gs03`. A red-team tree that
+  counts its own instructions is wanted.
+- 06:22: T2 turn 6 (stop 07:30): gate item (l) by image digest, patches under
+  `mutations/l<N>/`, registry sources at the owners' heads of 06:30, rule 8.
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch

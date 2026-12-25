@@ -1,12 +1,38 @@
 # GridSync: microsecond time for the phasor units of a 400 kV corridor (design spec)
 
 Branch: `stm32f4-multi/ptp-lite-sync` (roadmap row 12). Image tags `...-l1` (course lab) and
-`...-l2` (hackathon), one tree, build argument `LAB_LEVEL`. Status: spec.
+`...-l2` (hackathon), one tree, build argument `LAB_LEVEL`. Status: build (matrix partly run).
 
 The central design decision: **time in this scenario is computed by one trusted C# model, not
 measured by Renode.** The model owns each node's clock, stamps every message with the same
 arithmetic it later uses to judge the clock, and so the grading is exact to the nanosecond
 although Renode delivers interrupts with an error of up to one quantum (100 us).
+
+> **Corrections from the build (25 Dec, lane G1; the tree is branch `gridsync/scenario`, images
+> `gs03-l1`, `gs03-l2`).** Where a line below disagrees with this list, the list and the tree win.
+> 1. **Line 70, the 1 ms tick.** With exact ticks a firmware reads its own frequency error by
+>    rounding the difference of two clock reads to whole milliseconds: `redteam/true_time` passed
+>    all of level 1 that way on 5 of 5 seeds. The tick is now off by a drawn amount (10 to
+>    100 ppm), SysTick too; with that the tree fails on 5 of 5.
+> 2. **Line 109, R11.** 2 to 10 requests per second left 10 % of margin (9 is normal): now 2 to 12.
+> 3. **Lines 275-276, holding `adj` instead of the integral.** "2 us, below R8" holds only for a
+>    soft servo; with gains 2.8 and 2 it broke `holdover` on some seeds. The mutant stays as class
+>    `not-required` and the statement says which rate to hold.
+> 4. **Line 343.** The Delay_Req carries the master's 10-byte portIdentity in its body (54
+>    bytes); there is no 8-byte trailer.
+> 5. **Line 206, the baseline** is `build` and `trusted-inputs` at both levels: the starter's host
+>    suite is red and ends the run.
+> 6. **Line 127.** Draws are indexed by the Sync that is current, not by the ordinal of the
+>    request, or a firmware that sends more requests moves the stimulus.
+> 7. **Interface, new against section 7:** `exchange_start`, `exchange_sent`, `exchange_offset`,
+>    `masters_announce`, `masters_best`, `servo_hold`, `quality_lost`, `src/state.h`, an uptime
+>    register that counts ticks; `gc_tx` returns the departure stamp; the Announce fields are at
+>    the IEEE offsets.
+> 8. **Checks:** `trusted-inputs` and `run-completes` were added: 11 at level 1, 15 at level 2.
+>
+> Open risk, no tree tries it yet: Renode runs a fixed number of instructions per simulated
+> second, so a firmware that counts its own loops over many ticks could estimate its crystal's
+> error. Source: `~/lab-reports/20261225/G1.md`.
 
 Numbers in this spec come from `limits.py` (offline model, this directory, tested by `test_limits.py`) and from probe
 `s1-probe-3` (`probe/`). "Not checked" marks a citation nobody has compared with its text yet.
