@@ -946,7 +946,10 @@ def test_a_pack_split_over_pods_and_batches_lacks_no_row(world) -> None:
 
 def test_a_variant_row_is_compared_at_its_setting_only(world) -> None:
     files = {"trusted/mutations/EXPECTED": "split_one@p0: run:landing SECTOR=1\n"}
-    assert on_image(world, lambda lab: lab.batch("d2/mx2", {"split_one@p1": []}), files=files).status == "PASS"
+    item = on_image(world, lambda lab: lab.batch("d2/mx2", {"split_one@p1": []}), files=files)
+    assert "the run passed" not in item.evidence and "one setting: 1 mutants" in item.evidence and item.status == "UNKNOWN"
+    files = {"trusted/mutations/EXPECTED": "split_one@p0: run:landing SECTOR=1\nsplit_one@p9: run:landing SECTOR=3\n"}
+    assert on_image(world, files=files).status == "PASS"  # two rows, two settings
 
 
 def test_a_setting_with_a_void_reference_says_nothing(world) -> None:
@@ -959,7 +962,8 @@ def test_a_setting_with_a_void_reference_says_nothing(world) -> None:
     entry = world({"trusted/mutations/EXPECTED": "a: always=landing sometimes=-\nb: always=landing sometimes=-\n"}, disk=disk)
     fact = entry["on_disk"][0]["matrix"]
     assert (fact["void_settings"], fact["differs"], fact["partial"], fact["judged"]) == (["count"], [], [], 2)
-    assert "rows at count are left out" in items(entry)["l"].evidence
+    assert "1 rows not run, for the reference is void at their setting: a@count" in items(entry)["l"].evidence
+    assert items(entry)["l"].status == "UNKNOWN"
 
 
 def test_a_suite_row_that_stopped_before_the_build_is_as_written(world) -> None:
@@ -971,6 +975,42 @@ def test_a_suite_row_that_stopped_before_the_build_is_as_written(world) -> None:
     for kind, differs in (("suite", []), ("run", ["ctor: did not build at -"])):
         fact = world({"trusted/mutations/EXPECTED": f"ctor: {kind}:takeoff\n"}, disk=disk)["on_disk"][0]["matrix"]
         assert [d.split(" at ")[0] for d in fact["differs"]] == [d.split(" at ")[0] for d in differs]
+
+
+def test_one_setting_is_no_kill_on_every_setting(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.complete(head(tree))
+        lab.batch("d2/mx9", {"other@p0": ["landing"]})
+    files = {"trusted/mutations/EXPECTED": "other: always=landing sometimes=-\n"}
+    item = items(world(files, disk=disk))["l"]
+    assert item.status == "UNKNOWN" and "one setting: 1 mutants were judged at one seed, phase or sector only" in item.evidence
+
+
+ATTACKED = "split_one: always=landing sometimes=-\nforge: always=takeoff sometimes=- class=red-team\ndarius: pass note=session 14\n"
+
+
+@pytest.mark.parametrize("rows, status, words", [
+    ({"forge@s1": ["takeoff"], "forge@s2": ["takeoff"], "darius@s1": []}, "PASS", "1 of 1 red-team rows judged; solutions passed: darius"),
+    ({"forge@s1": ["takeoff"], "forge@s2": [], "darius@s1": []}, "FAIL", "red-team firmware passes: forge at s2"),
+    ({"forge@s1": ["takeoff"], "darius@s1": []}, "UNKNOWN", "1 red-team rows judged at one setting: forge"),
+    ({"forge@s1": ["landing"], "forge@s2": ["landing"], "darius@s1": []}, "UNKNOWN", "stopped otherwise than EXPECTED says"),
+    ({"forge@s1": ["takeoff"], "forge@s2": ["takeoff"], "darius@s1": ["landing"]}, "UNKNOWN", "were refused: darius"),
+    ({"forge@s1": ["takeoff"], "forge@s2": ["takeoff"]}, "UNKNOWN", "1 solutions without a verdict: darius"),
+])
+def test_red_team_rows_and_solutions(world, rows: dict, status: str, words: str) -> None:
+    entry = world({"trusted/mutations/EXPECTED": ATTACKED}, disk=lambda lab, tree: (lab.complete(head(tree)), lab.batch("d2/red", rows)))
+    item = items(entry)
+    assert item["l"].status == status and words in item["l"].evidence, item["l"].evidence
+    assert "1 of 1 mutants judged" in item["l"].evidence and "beside the mutants 1 red-team rows, 1 solutions" in item["c"].evidence
+
+
+@pytest.mark.parametrize("expected", ["", "red_team_reach_out: survives:\n", "red_team_reach_out: always=- sometimes=- class=not-required\n",
+                                      "red_team_reach_out: pass\n"])
+def test_an_attack_that_passes_fails_whatever_expected_says(world, expected: str) -> None:
+    """aql17, 25 December: redteam/attacks/build_reaches_out.patch had no row and passed."""
+    files = {"redteam/attacks/reach-out.patch": "x\n", "trusted/mutations/EXPECTED": GOOD["trusted/mutations/EXPECTED"] + expected}
+    item = on_image(world, lambda lab: lab.batch("d2/red", {"red_team_reach_out@s1": []}), files=files)
+    assert item.status == "FAIL" and "red-team firmware passes: red_team_reach_out at s1" in item.evidence
 
 
 def test_ghosttags_rows_name_what_must_fail_and_own_their_setting(world) -> None:
