@@ -29,7 +29,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable, NamedTuple
 
-DECLARED = ("equivalent", "not-required", "not-applicable")
+HOST_ONLY = "host-only"  # killed at every setting, by the graded host suite and by nothing in the run
+DECLARED = ("equivalent", "not-required", "not-applicable", HOST_ONLY)
 CLASSES = ("killed-by-run-check", "host-suite-only", "survives", *DECLARED, "mismatch")
 REFERENCE = "reference"
 STARTER = "starter"
@@ -87,7 +88,12 @@ def _expectation(text: str) -> Expectation:
     always, sometimes = _ids(fields["always"]), _ids(fields["sometimes"])
     if always & sometimes:
         raise ValueError(f"in both always and sometimes: {', '.join(sorted(always & sometimes))}")
-    if declared and always:
+    if declared == HOST_ONLY:
+        if not always:
+            raise ValueError("class=host-only needs the host suite's check in always=")
+        if not fields.get("note"):
+            raise ValueError("class=host-only needs note=: say why no run can show it")
+    elif declared and always:
         raise ValueError(f"class={declared} contradicts always={fields['always']}")
     return Expectation(always, sometimes, declared, fields.get("note", ""))
 
@@ -98,6 +104,7 @@ def parse_expected(text: str, level: str | None = None) -> Expected:
     mutants: dict[str, Expectation] = {}
     sections: list[str] = []
     seen: set[tuple[str, str]] = set()
+    host_only: list[tuple[int, str, frozenset[str]]] = []
     current = ""
     for number, raw in enumerate(text.splitlines(), 1):
         line = re.sub(r"(^|\s)#.*$", "", raw).strip()
@@ -126,6 +133,8 @@ def parse_expected(text: str, level: str | None = None) -> Expected:
             expectation = _expectation(rest)
             if active:
                 mutants[name] = expectation
+                if expectation.declared == HOST_ONLY:
+                    host_only.append((number, name, expectation.always))
         except ValueError as exc:
             raise MatrixError(f"EXPECTED line {number}: {exc}") from None
     if sections and level is None:
@@ -134,6 +143,10 @@ def parse_expected(text: str, level: str | None = None) -> Expected:
         raise MatrixError(f"EXPECTED has no [level {level}] section")
     if not mutants:
         raise MatrixError("EXPECTED names no mutant")
+    for number, name, always in host_only:
+        if not always <= host_suite:
+            raise MatrixError(f"EXPECTED line {number}: class=host-only, but always= names "
+                              f"{', '.join(sorted(always - host_suite))}, not in the host-suite: line")
     return Expected(host_suite, mutants)
 
 
@@ -285,7 +298,12 @@ def classify(name: str, want: Expectation, runs: dict[str, Outcome], settings: l
         klass = "host-suite-only"
     else:
         klass = "survives"
-    if want.declared:
+    if want.declared == HOST_ONLY:
+        if klass == "host-suite-only":
+            klass = HOST_ONLY
+        elif judged:
+            problems.append(f"declared host-only, but it is {klass}")
+    elif want.declared:
         if klass != "survives":
             problems.append(f"declared {want.declared}, but it is {klass}")
         elif want.declared == "equivalent" and any(any_kill):
