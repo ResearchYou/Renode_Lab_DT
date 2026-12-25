@@ -568,7 +568,11 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
 
   | O6 YubiKey | yes | `yk16`, `yk16-l2`, `yk16-l4` at 862c0d5 (head f46f46f, pushed): 130 rows on yk16 and 133 of 137 on yk15, all as predicted, none survives; level 2.1 kills 21 of 21 at both seeds; margins 95 %, 83 %, smallest 50 %; gate (h), (k), (l) level 2 pass. 60 rows of levels 3 and 4 not run. A correct firmware with a 10 ms wait per request fails the new limits | `yk17`: limits 0.2 s and 2 s with the 10 ms tree in `accepted/`, 160 s budget at level 4, kit 1.6.0 (Renode memory growth of 10 to 13 MB/s to be measured again), every row again; goal: only (g) UNKNOWN; 08:00 |
 
-  Not yet reported at 06:35: O3 GhostTag, B1 PinVault.
+  | O3 GhostTag | yes | `gt23-l1`, `gt23-l2`, `gt23` (level 3) at 0dd9c36 (head 23cd902, pushed): `reference@count` was void because `machine Reset` drops the watchpoints; repaired, reference passes, `uncounted_writes` fails the energy check only, `arch_commit_first` killed; 16 mutant rows as predicted at one sector; 84, 217, 239 typed lines; with `--plain` 199 CPU-seconds (was about 300). Gateway logs of two identical runs differ by 1 ms or one packet | cause of the differing logs, `margins.json` with counted limits (rule 9), packs `l3b`, `l3p`, then 173 matrix rows; 08:15 |
+
+  Not yet reported at 06:30: B1 PinVault (stop 06:45).
+  Rules 9 (counted limits) and 10 (a limit admits every design the statement does not forbid)
+  are appended to `briefs/GATE-DECISIONS-0515.md`; T2 adds `counted` to gate item (h).
   Found by O9: 76 of 271 old build contexts on cloud_s1 (`/srv/lab/contexts/*`, newest 15
   December, before the wipe) hold a world-readable copy of `.git-credentials`. Not touched: the
   owner decides (asked in the 06:30 status).
