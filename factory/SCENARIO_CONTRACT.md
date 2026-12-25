@@ -174,7 +174,8 @@ phase and setting. Classes that excuse a survivor: `equivalent` (no run can tell
 reference) and `not-required` (the statement does not ask for the behaviour). `host-only` is for a
 mutant the host suite kills at every setting and no run can show: the suite must be a graded check
 named in `always`, `note=` says why no run shows it, and the patch must change code the host
-compiles, not only code under `__arm__`. It excuses no survivor. Any other class, such as `defect`, is an open
+compiles, not only code under `__arm__` (read in the whole patched file, so a guard that opens far
+above the change counts). It excuses no survivor. Any other class, such as `defect`, is an open
 grader defect.
 
 A row `always=build sometimes=-`, where `build` is a graded check, or GhostTag's kind `build:`, is a
