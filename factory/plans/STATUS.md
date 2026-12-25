@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 15:16
+Last update: 2026-12-25 15:21
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,16 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **15:21: the base image with labkit 1.6.1 is built and has carried one scenario.**
+  `renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1`, sha256:22ad84f00a77…, from hub 632da53
+  (`~/lab-runs/base/build-kit161.log`). Kit self-test in the image: 13 rows, 0 failed;
+  `labkit.resc.end_marker` is there. One scenario on it: GaraVoce's tree of gv04 (38da2f3) with
+  only the FROM line changed, tag `garavoce:probe-kit161-l1` (no candidate tag; the gate does
+  not see it), reference@s201 twice: both pass in 36 s (48 s on kit 1.6.0), and `dac.s16` and
+  `events.log` are byte for byte those of gv04-l1's pair (`~/lab-runs/base/gv-kit161.log`).
+  `factory/kit/RUNTIME.md` names the image as built. Each scenario takes it with its next tag;
+  HALO must change its `run_renode.py` first (output limits collide), HALO, VanGate and
+  GhostTag adopt `end_marker` then.
 - **15:14 check-in (written 15:16).** FEP: 401, the token in the file still expires 12:58 today:
   no new mint yet. Metered balance 1.39 USD; **no worker is running and none is dispatched**:
   what is next for a worker (QuakeNet `qn15`, PressGuard `ps18`, UnderDeck rule 7, CarpatSat
