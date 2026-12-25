@@ -29,3 +29,20 @@ Measured, H2 (fly.py, 50 draws, ~/lab-scratch/qn15/fly-H2):
 - l1/copies-by-station 0 of 50 (retransmit 50); l2/copies-by-station 0 of 50; l2/level1-parser-copies 0 of 50. Predicted 0.
 - l1/arm-no-retry 0 of 50. Predicted 0.
 - l1/reference 50 of 50, l2/reference 50 of 50. Predicted all.
+
+## H3 (written before any flight on the new draw, 2026-12-25)
+Change: level 2 only (level 1 has no Pd): the 1/2/3 Hz shares of every station's P drawn from the event seed
+(w1 uniform 0..0.4, w3 uniform 0..1-w1, w2 the rest), and a run is taken only if Pd/peak of its working
+stations differs by a factor >= 2.7 between largest and smallest (2.7 > 1.5^2 = 2.25).
+- l2/pd-from-peak: expected share 0 % (0 of 50): no constant is within 1.5 of both ends of a factor 2.7;
+  noise in a participant's peak could at most rescue a run near the limit (< 1 %).
+- l2/reference: passes 50 of 50. Pd margin moves from 0.469 (worst |ln| 0.215 of 0.405) down to about 0.3
+  (worst |ln| about 0.28): a 1 Hz-rich P loses up to 20 % at the 0.8 Hz corner; the draw rule caps it at 0.304.
+  Pick margin about 0.27 to 0.30 (less acceleration in a low-frequency P, same 75 ms draw rule).
+  Peak margin unchanged (about 0.8).
+- Pd per 0.1 mg of peak: about 3 to 12 um (was 5.4 to 7.9).
+Measured H3 (fly-H3b, 50 draws): l2/reference 50/50, l2/pd-from-peak 0/50 (pd-accuracy 50). Before: 50/50 pd-from-peak.
+Differences from the prediction's design (made before the flights, after the first design gave no usable event
+in 20000 candidates): shares are w1 0..0.55 (arcsine), w2 0..0.2, w3 the rest, spread rule 2.4, the P's
+band-passed strength held at level 1's, and a rule that 0.7 and 1.0 Hz corners pass every station.
+Pd per 0.1 mg: 2.6 to 10.9 um (50 draws, tests/margins/sweep_l2.py's stations()).

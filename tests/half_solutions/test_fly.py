@@ -20,9 +20,8 @@ def fast():  # type: ignore[no-untyped-def]
     pytest.importorskip("numpy")
     import fast
 
-    share = fast.qg.z_pd_share
     yield fast
-    fast.qg.z_pd_share = share
+    fast.qg.z_pd_share = fast.ORIGINAL["z_pd_share"]
     sim.draw_run.judge_station = fast.ORIGINAL["judge_station"]
     fast.qg.station_stream = fast.ORIGINAL["station_stream"]
     for name in ("station_z_ug", "deviation_rms_ug", "band_passed_mg", "ratios_of"):
@@ -64,9 +63,10 @@ def test_every_patch_is_flown() -> None:
     assert {p for p in fly.HERE.glob("l?/*.patch")} == {t.patch for t in fly.TREES if t.patch and t.patch.is_relative_to(fly.HERE)}
 
 
-@pytest.mark.parametrize("name, seed, check", [("drift-table", 10_001, "sync-accuracy"),
-                                                ("copies-by-station", 10_001, "retransmit")])
-@pytest.mark.parametrize("level", [1, 2])
+@pytest.mark.parametrize("level, name, seed, check", [
+    (1, "drift-table", 10_001, "sync-accuracy"), (2, "drift-table", 10_001, "sync-accuracy"),
+    (1, "copies-by-station", 10_001, "retransmit"), (2, "copies-by-station", 10_001, "retransmit"),
+    (2, "pd-from-peak", 10_001, "pd-accuracy")])
 def test_a_half_solution_fails_the_draw(level: int, name: str, seed: int, check: str, tmp_path: Path) -> None:
     """One draw of the flights that the tree does not pass, and the check that says so."""
     tree = next(t for t in fly.TREES if t.key == f"l{level}/{name}")

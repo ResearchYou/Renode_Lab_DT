@@ -28,10 +28,11 @@ def stations(event_seed: int, dead: str, drift: dict[str, int]) -> list[dict]:
     rng = random.Random(event_seed)
     ev = qg.draw_event(rng)
     sites, knock = qg.draw_sites(rng), qg.draw_knock(rng)
+    weights = qg.draw_p_weights(event_seed)
     out = []
     for name, site in sites.items():
         samples, facts = qg.station_stream(name, ev, rng, dr.RUN_SECONDS, dead,
-                                           qg.NOISE_RMS_G * site, knock, site)
+                                           qg.NOISE_RMS_G * site, knock, site, weights=weights[name])
         if name == dead:
             continue
         k = int(name[1:])
@@ -40,7 +41,7 @@ def stations(event_seed: int, dead: str, drift: dict[str, int]) -> list[dict]:
         pick = replay.specified_pick(replay.ratios_of(y), replay.CONFIRM_L2)
         row: dict = {"pick": pick}
         if pick is not None:
-            want = facts["pd_true_cm"] * 1e4 * qg.z_pd_share()
+            want = facts["pd_true_cm"] * 1e4 * qg.z_pd_share(weights[name])
             row |= {"err": (dr.sample_net_s(k, pick, drift[name]) - facts["p_s"]) * 1000.0, "pd": want,
                     "peak": 10 * replay.peak(y, pick, replay.PEAK_SAMPLES),
                     "ratio": {c: replay.peak(replay.displacement_um(z, c), pick, 300) / want

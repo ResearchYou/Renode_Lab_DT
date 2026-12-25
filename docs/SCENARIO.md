@@ -107,7 +107,10 @@ its full scale of +-2 g, 14-bit):
   envelope rising over 0.3 s; acceleration is the second derivative, computed analytically;
   `log10(Pd_true[cm]) = -3.463 + 0.729 M - 1.374 log10(R[km])` (Wu and Zhao 2006 form; R is the
   hypocentral distance), so a station that filters and integrates correctly recovers M
-  within about 0.3;
+  within about 0.3. Level 1: w = 0.3, 0.3, 0.4 at every station. Level 2: every station's P has its
+  own w, drawn per run (1 Hz 0 to 0.55, more often near the ends; 2 Hz 0 to 0.2; 3 Hz the rest), with
+  the displacement scaled so that the band-passed acceleration has level 1's strength; the station's
+  true Pd is `pd_true_cm * z_pd_share(p_weights)`, and um of Pd per 0.1 mg of peak go from 2.6 to 11;
 - S wave from its arrival: horizontal-dominant, 4x the P acceleration, 1-4 Hz, 8 s coda;
 - F1 truck at S3, 14.0-19.0 s: 12-18 Hz, 10 mg peak on every axis, emergent (after the LTA window
   has filled, or no detector would be tested by it);

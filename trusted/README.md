@@ -50,7 +50,7 @@ registration, so a file loaded before the first `RunFor` plays from virtual time
 `origin_s`, `magnitude`), `bucharest` (the target's `x_km`, `y_km`, P and S arrivals),
 `stations` (`x_km`, `y_km`, `p_s`, `s_s`, `pd_true_cm`, `pga_g`, `hypocentral_km`,
 `working`), `f1` (`station`, `start_s`, `end_s`). Level 2 adds `level`, `f7_cut`, `f7_nacks`, `f8`
-and each station's `site_gain`.
+and each station's `site_gain` and `p_weights` (the shares of 1, 2 and 3 Hz in its P).
 
 ## Recovered magnitude (pytest, run qn01-pyt19)
 
