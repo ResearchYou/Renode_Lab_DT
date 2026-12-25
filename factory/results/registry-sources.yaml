@@ -21,7 +21,7 @@ scenarios:
     personas: aqualine
     image: aqualine
     record:    {worktree: aqualine, images: {all: aql15}}
-    candidate: {worktree: ~/lab-audit/aqualine, images: {1: aql20, 2: aql20-l2}}
+    candidate: {worktree: ~/lab-audit/aqualine, images: {1: aql21, 2: aql21-l2}}
   voltchain:
     title: VoltChain
     personas: voltchain
