@@ -322,7 +322,7 @@ class Plan:
         # +2 s rate script 1 (S, anchored to the 55.0 report)
         t_rate1 = t_550 + 2000
         events.append(Event(row="rate_script_1", name="rate_script_1", kind="S", t_ms=t_rate1,
-                            detail="nine 1.95, one 2.00, then 1.99; NOMINAL after ten new ones"))
+                            detail="twice nine 1.95 and one 2.00, then 1.99; NOMINAL after ten new ones"))
         # payload charge / transients (S, anchored to the payload switch in a nominal draw)
         events.append(Event(row="payload_charge", name="payload_charge", kind="S", t_ms=t_pay,
                             detail="enough charge for the payload in some draws"))

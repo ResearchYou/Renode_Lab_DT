@@ -1,10 +1,10 @@
 """The body rate (SPEC section 4): the debounce rule is met for the first time by rate script 1."""
 
 from cs_plan import draw
-from cs_twin import Twin, adcs_times, fly, report_times
+from cs_twin import SCRIPT1, Twin, adcs_times, fly, report_times
 from hostnode import run_node
 
-SCRIPT1_REPORTS, SCRIPT2_REPORTS = 22, 56
+SCRIPT1_REPORTS, SCRIPT2_REPORTS = 32, 56
 
 
 def longest_run_below_2_before_script_1(plan):
@@ -44,6 +44,16 @@ def test_bus_rate_goes_on_from_the_last_value_of_a_script(tmp_path):
         at = next(i for i, x in enumerate(log) if x.endswith(f"EVT name={event}"))
         rates = [int(x.split("rate_x100=")[1].split()[0]) for x in log[at:] if " RATE " in x]
         assert rates[length - 1:length + 3] == [199] * 4, event
+
+
+def test_bus_sends_script_1_of_the_twin_with_two_spoiled_reports(tmp_path):
+    """SPEC section 4: two spoiled reports, so that a computer that counts ten reports in total is
+    in NOMINAL 1.9 s early, which the 1 Hz housekeeping packet must show."""
+    assert SCRIPT1 == ((195,) * 9 + (200,)) * 2 + (199,) * 12
+    log = run_node("bus", draw(1, 2), [], tmp_path)
+    at = next(i for i, x in enumerate(log) if x.endswith("EVT name=rate_script_1"))
+    rates = [int(x.split("rate_x100=")[1].split()[0]) for x in log[at:] if " RATE " in x]
+    assert tuple(rates[:len(SCRIPT1)]) == SCRIPT1
 
 
 def test_twin_rate_goes_on_from_the_last_value_of_a_script():

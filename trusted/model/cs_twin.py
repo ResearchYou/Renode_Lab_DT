@@ -91,7 +91,7 @@ def report_times(plan: Plan, phase_ms: int | None = None) -> list[int]:
 
 
 # The two rate scripts of the bus node (trusted/node/bus/src/main.c), one value per 0x110 report.
-SCRIPT1 = (195,) * 9 + (200,) + (199,) * 12
+SCRIPT1 = (195,) * 9 + (200,) + (195,) * 9 + (200,) + (199,) * 12
 SCRIPT2 = (501, 501, 490) + (500,) * 10 + (550,) * 3 + (500,) * 20 + (199,) * 20
 
 
