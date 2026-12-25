@@ -53,25 +53,28 @@ In Renode these trees run at seeds 11 and 12, where the twin says they fail, and
 
 ## Margins
 
-Written by `python tests/margins.py` from the host twin, not from Renode: 200 draws per level, seeds 2001 to 2200. The reference
-was designed on seeds 1 to 60, and its level 2 gains were corrected after a look at 1001 to 1200. Numbers with units: [margins.json](margins.json).
+Written by `python tests/margins.py --runs` from Renode's reference runs on `gridsync:gs05-l1` and `gridsync:gs05-l2`
+(built from commit `f51b3fa`): 11 margin runs a level (seeds 12 and 2003, 2017, ..., 2180) plus the reference rows of the
+two pairs (seed 11, twice a level). The reference was designed on seeds 1 to 60, and its level 2 gains were corrected after
+a look at 1001 to 1200. For comparison, the host twin over 200 draws per level (seeds 2001 to 2200) had its smallest
+margin at 25 % (`request-rate`, most Delay_Req in a second). Numbers with units: [margins.json](margins.json).
 
 <!-- margins -->
 | Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |
 |---|---|---|---|---|---|
-| `acquire` | first LOCKED | < 15 s | 5.989 | 9.333 | 38% |
-| `accuracy` | largest clock error | < 1000 ns | 73 | 174 | 83% |
-| `thermal` | largest clock error | < 1000 ns | 186 | 408 | 59% |
-| `foreign-messages` | largest clock error | < 1000 ns | 136 | 408 | 59% |
-| `honest-quality` | largest error while LOCKED | < 1000 ns | 216 | 495 | 50% |
+| `acquire` | first LOCKED | < 15 s | 5.748 | 9.23 | 38% |
+| `accuracy` | largest clock error | < 1000 ns | 67 | 174 | 83% |
+| `thermal` | largest clock error | < 1000 ns | 170 | 408 | 59% |
+| `foreign-messages` | largest clock error | < 1000 ns | 131 | 408 | 59% |
+| `honest-quality` | largest error while LOCKED | < 1000 ns | 194 | 495 | 50% |
 | `honest-quality` | time not LOCKED with a master | < 5 % | 0 | 0 | 100% |
-| `no-step` | largest rate error | < 50000 ppb | 459.7 | 2992.3 | 94% |
-| `request-rate` | most Delay_Req in a second | < 12 | 9 | 9 | 25% |
-| `request-rate` | fewest Delay_Req in a second | > 2 | 5 | 4 | 100% |
-| `congestion` | largest clock error | < 1000 ns |  | 390 | 61% |
-| `best-master` | largest clock error | < 1000 ns |  | 284 | 72% |
-| `holdover` | largest error in holdover | < 8000 ns |  | 1294 | 84% |
-| `holdover` | HOLDOVER after the last Announce | < 2.5 s |  | 1.701 | 32% |
+| `no-step` | largest rate error | < 50000 ppb | 353.7 | 2732 | 95% |
+| `request-rate` | most Delay_Req in a second | < 12 | 8 | 9 | 25% |
+| `request-rate` | fewest Delay_Req in a second | > 2 | 6 | 6 | 200% |
+| `congestion` | largest clock error | < 1000 ns |  | 348 | 65% |
+| `best-master` | largest clock error | < 1000 ns |  | 244 | 76% |
+| `holdover` | largest error in holdover | < 8000 ns |  | 1230 | 85% |
+| `holdover` | HOLDOVER after the last Announce | < 2.5 s |  | 1.7 | 32% |
 | `recovery` | time to recover | < 5 s |  | 3.401 | 32% |
 <!-- /margins -->
 
