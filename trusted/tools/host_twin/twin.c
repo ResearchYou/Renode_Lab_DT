@@ -22,6 +22,7 @@
 #include "chain_frame.h"
 #include "faults.h"
 #include "pack_model.h"
+#include "stimulus.h"
 
 #define BMU_BOOT_US 1000  /* n0's clock starts this long after the trusted nodes' */
 #define LINK_US 410       /* a frame's last byte reaches the next node */
@@ -130,10 +131,11 @@ static struct {
 	const char *name;
 	int cell;
 	uint16_t mv;
+	const uint32_t *base;
 	uint32_t from, to;
 	bool on;
 } sense[] = {
-#define SENSE_ROW(name, cell, mv, from, to) {name, cell, mv, from, to, false},
+#define SENSE_ROW(name, cell, mv, base, from, to) {name, cell, mv, &stimulus.base, from, to, false},
 	SENSE_FAULTS(SENSE_ROW)
 };
 
@@ -145,7 +147,8 @@ static size_t encode(int node, uint8_t *to)
 	r.addr = c->addr;
 	if (node == (int)SENSE_MODULE_INDEX) {
 		for (size_t i = 0; i < sizeof(sense) / sizeof(sense[0]); i++) {
-			bool on = c->lat_tick >= sense[i].from && c->lat_tick <= sense[i].to;
+			uint32_t t0 = *sense[i].base;
+			bool on = c->lat_tick >= t0 + sense[i].from && c->lat_tick <= t0 + sense[i].to;
 
 #ifdef TWIN_NO_F10 /* the stimulus of images up to bms11: F7 only */
 			on = on && i == 0;
@@ -259,7 +262,7 @@ static void cmu_command(int node, const struct chain_frame *fr, const uint8_t *f
 	}
 	switch (fr->cmd) {
 	case CHAIN_CMD_SNAPSHOT:
-		if (node == 2 && !f9_done && now > F9_AFTER_US) {
+		if (node == 2 && !f9_done && now > stimulus.f9_after_us) {
 			f9_done = true;
 			out(node, "FAULT F9 t=%lld", (long long)now);
 			break;
@@ -271,7 +274,7 @@ static void cmu_command(int node, const struct chain_frame *fr, const uint8_t *f
 		if (last) {
 			size_t n = encode(node, p);
 
-			if (!f5_n4 && now > F5_AFTER_US) {
+			if (!f5_n4 && now > stimulus.f5_after_us) {
 				f5_n4 = true;
 				out(node, "FAULT F5 t=%lld", (long long)now);
 				p[2] = (uint8_t)(F5_BAD_CELL_MV >> 8);
@@ -313,7 +316,7 @@ static void cmu_answer(int node, const struct chain_frame *fr, const uint8_t *f,
 		size_t n;
 
 		f5_n2 = f5_n2 || (node == 2 && F5_IN_ANSWER(fr->payload));
-		if (node == 2 && !f8_done && f5_n2 && !F5_IN_ANSWER(fr->payload) && now > F8_AFTER_US) {
+		if (node == 2 && !f8_done && f5_n2 && !F5_IN_ANSWER(fr->payload) && now > stimulus.f8_after_us) {
 			f8_done = true;
 			out(node, "FAULT F8 t=%lld", (long long)now);
 			return;
@@ -333,7 +336,7 @@ static void cmu_answer(int node, const struct chain_frame *fr, const uint8_t *f,
 
 static bool f4_now(void)
 {
-	return now >= F4_START_US && now < F4_END_US;
+	return now >= stimulus.f4_start_us && now < stimulus.f4_end_us;
 }
 
 static void f4_mark(int node, bool active, bool *was)
@@ -766,6 +769,21 @@ void k_timer_stop(struct k_timer *t)
 	t->next_us = -1;
 }
 
+/* The words of stimulus.py --words; none is the fixed stimulus. */
+static void load_stimulus(const char *text)
+{
+	uint32_t words[STIMULUS_WORDS] = {0};
+	char *next;
+
+	for (size_t i = 0; text != NULL && i < STIMULUS_WORDS; i++, text = next) {
+		words[i] = (uint32_t)strtoul(text, &next, 10);
+	}
+	if (!stimulus_load(words) && text != NULL) {
+		fprintf(stderr, "twin: TWIN_STIM is not a stimulus\n");
+		exit(2);
+	}
+}
+
 int main(int argc, char **argv)
 {
 	if (argc < 2) {
@@ -785,7 +803,8 @@ int main(int argc, char **argv)
 	bmu_start = BMU_BOOT_US + (argc > 2 ? atoll(argv[2]) : 0);
 	/* gen_resc.py runs the phase first and then the whole time with n0 awake */
 	end_us = (int64_t)((argc > 3 ? atof(argv[3]) : 41.0) * 1e6) + (argc > 2 ? atoll(argv[2]) : 0);
-	pack_default_params(&params);
+	load_stimulus(getenv("TWIN_STIM"));
+	stimulus_pack_params(&params);
 	pack_init(&pdu.pack, &params);
 	pdu.dis = 600;
 	pdu.chg = 120;
@@ -794,8 +813,10 @@ int main(int argc, char **argv)
 	}
 	for (int i = 1; i <= 4; i++) {
 		out(i, "C READY n%d", i);
+		out(i, "STIM seed=%u sum=%08x", stimulus.seed, stimulus.sum);
 	}
 	out(5, "C READY");
+	out(5, "STIM seed=%u sum=%08x", stimulus.seed, stimulus.sum);
 	advance(bmu_start);
 	bmu_main();
 	advance(end_us);

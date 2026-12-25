@@ -16,7 +16,7 @@ LAZY = {"measure-rate", "precharge", "comms-loss", "contactor-under-load", "limi
 @pytest.mark.parametrize("tree, phase, wanted", [
     ("lazy_target", 0, LAZY),
     ("replay_table", 50000, {"limits-table"}),
-    ("replay_table", 0, set()),  # the open hole: the same stimulus twice. A seed closes it
+    ("replay_table", 0, set()),  # the recorded run again: only a repeated seed offers it (test_seed.py)
 ])
 def test_predicted_verdicts(tree: str, phase: int, wanted: set[str]) -> None:
     done = subprocess.run(["sh", REPO / "trusted/tools/host_twin/twin.sh", REPO / "redteam" / tree, str(phase)],

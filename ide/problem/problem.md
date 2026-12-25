@@ -80,7 +80,8 @@ Pack physics runs on a compressed clock: **1 virtual second is 1 pack minute** (
 | Round | One `SNAPSHOT` with its `READ_ALL` answer: records of all four modules. A round is *fresh* when all four `seq` values moved, *stale* when one did not, *missing* when no whole answer with a right CRC arrived. |
 | Rest window | 13.0-16.0 s, when the vehicle demands no current. |
 | True value | The value in the trusted pack model, read from the logs of n1..n5; a *reported* value is what the BMU receives in a record. |
-| Start phase | How much later than the trusted machines n0 starts, `BMS_PHASE_US` microseconds, drawn for each run. |
+| Start phase | How much later than the trusted machines n0 starts, `BMS_PHASE_US` microseconds. The seed of the run decides it. |
+| Seed | A number, `BMS_SEED`, drawn for each run after your build. It moves the cells' true capacity, their start charge, the fault times and the start phase within the ranges given here. |
 | Void run | A run the platform could not judge (exit 3); it says nothing about your firmware. |
 | Virtual second / pack minute | Simulation time versus scaled battery time: 1 virtual second advances the battery model by 60 pack seconds. |
 | Renode | The hardware simulator that runs the six STM32F4 machines. |
@@ -147,11 +148,11 @@ The PDU opens all contactors by itself and logs `WATCHDOG` if it receives no `LI
 
 The trusted model runs the true pack; your BMU only sees what the CMUs and PDU report.
 
-- The pack is 16 cell groups in series (4 groups per module in 4 modules), each group rated 20 Ah (`PROTO_CAP_A`). Each group has series resistance R0 = 2.0 mOhm and one RC pair R1 = 1.5 mOhm with a 20 pack-second time constant (1/3 virtual second). Balancing bleeds 0.15 A from a selected cell only.
+- The pack is 16 cell groups in series (4 groups per module in 4 modules), each group rated 20 Ah (`PROTO_CAP_A`); the true capacity of a group is within 3 % of its rating and differs from run to run. Each group has series resistance R0 = 2.0 mOhm and one RC pair R1 = 1.5 mOhm with a 20 pack-second time constant (1/3 virtual second). Balancing bleeds 0.15 A from a selected cell only.
 - Each module has one lumped temperature, ambient 25 degC, heat from the four cells' I^2R losses plus bleeding power (0.15 A per bleeding cell), thermal capacitance 100 J/K and thermal resistance 1.0 K/W (module 3 has 3x thermal resistance, fault F3). The thermal constants are compressed with the clock.
 - Reported values truncate toward zero: a cell at 3.2999 V reads 3299 mV. Each module's two thermistors read the lumped temperature with fixed offsets (+0.3 and -0.2 degC) and 0.1 degC quantisation. The module 1 current shunt has a constant offset of -0.5 A: its reported pack current is 0.5 A below the true pack current at every load (including rest).
 - The OCV-vs-SoC table is already in `firmware/src/proto.c` (`ocv_permille` and `ocv_mv`) with `ocv_mv_from_soc` and `soc_from_ocv_mv` implemented. Below 0 % SoC the OCV keeps falling with the 0-5 % slope (`OCV_BELOW_SLOPE_MV_PER_SOC`); above 100 % it stays at 4.200 V.
-- Initial state: the nominal charge is 72 % (`SOC_INIT_CELL`). The true charge differs from it by a few points and is not told to you; the OCV correction finds it. Cell 13 starts 16 to 18 points above the others (F2). Cell 6 is the aged group (F1: 10 Ah capacity and 1.6x R0) and starts at 44 %. True pack SoC, which your estimate is graded against, is the mean of the 16 cell SoCs.
+- Initial state: the nominal charge is 72 % (`SOC_INIT_CELL`). The true charge differs from it by a few points and is not told to you; the OCV correction finds it. Cell 13 starts 17 to 20 points above the others (F2). Cell 6 is the aged group (F1: 10 Ah rated capacity and 1.6x R0) and starts at 44 %. True pack SoC, which your estimate is graded against, is the mean of the 16 cell SoCs.
 - The drive profile is a sequence of charge, rest, regenerative-braking pulses, accelerations, city cruising and a long hill climb that exceeds 50 A for part of the climb; the actual pack current is the vehicle demand clamped to your `LIMITS` and is 0 unless the mains are closed. Exact demand times are part of the trusted scenario, but the important phases are a charge from about 3 s to 13 s, a rest/balancing window from 13 s to 16 s, and driving from 16 s to 40 s.
 
 ### Faults you must survive
@@ -159,7 +160,7 @@ The trusted model runs the true pack; your BMU only sees what the CMUs and PDU r
 | Id | Kind | What the rig does | What your firmware must do |
 |---|---|---|---|
 | F1 | aged cell 6 | 50 % capacity and higher resistance from the start | use per-cell (not average) limits; discharge derating keeps cell 6 above 2.85 V |
-| F2 | imbalanced cell 13 | starts 16 to 18 points of SoC above the other cells | charge taper on the maximum cell; balance cell 13 during the rest window |
+| F2 | imbalanced cell 13 | starts 17 to 20 points of SoC above the other cells | charge taper on the maximum cell; balance cell 13 during the rest window |
 | F3 | loose thermal pad on module 3 | 3x thermal resistance from the start | thermal derating from 50 degC; never let any module exceed 60 degC |
 | F4 | flaky chain connector between n2 and n3 | chain broken both ways for a short window during the drive | detect missing modules, locate the break with `PING`, set limits to 0 and `BMS_FLAG_COMMS` in `STATUS`, keep the contactors closed, recover when the link returns |
 | F5 | corrupted record from module 4 | one `READ_ALL` answer arrives at the BMU with a wrong CRC and record 4's cell 1 corrupted (2500 mV); the trusted hops below n1 forward it with a valid CRC, and the last hop flips the CRC | reject the bad-CRC frame, re-read quickly, and do not let the corrupt value move the limits |
@@ -215,7 +216,7 @@ The scenario run builds your `firmware/` and runs 41 virtual seconds of all six 
 - Exit 0: passed. Exit 1: a check failed, or the firmware did not build (the report then shows the compiler errors and no check runs).
 - The run must reach its end. Renode may use 1200 s of processor time, three times what a finished solution needs; firmware that never sleeps makes the simulation slower. If your firmware uses that up, or a trusted node goes silent because of what it sent, `run-completes` fails and no other check is judged.
 - Exit 3: the run is **void**. The platform did not finish the run, or its own replay disagreed with its own logs. No verdict is given; run it again.
-- Every run draws a start phase `BMS_PHASE_US` (0..99900 us in steps of 100 us): n0 starts that much later than the trusted machines. It is printed after the build and `run.phase_us` in `results.json`. Set `BMS_PHASE_US=<n>` in the environment to repeat a run with the same phase.
+- Every run draws a seed after your build. It decides the start phase (0..99900 us in steps of 100 us: n0 starts that much later than the trusted machines), the true cell capacities and start charges, and the fault times. The log prints it and `results.json` holds `run.seed` and `run.phase_us`. Set `BMS_SEED=<n>` in the environment to repeat a run; `BMS_PHASE_US=<n>` alone gives the fixed stimulus, seed 0, at that phase.
 
 | Check id | Group | Weight | What is measured and its threshold |
 |---|---|---|---|

@@ -3,7 +3,8 @@
 #
 #     trusted/tools/host_twin/twin.sh <firmware_dir> [phase_us] [out_dir]
 #
-# TWIN_PATCH=<file> applies a patch to a copy of the tree first. The tree is compiled with
+# TWIN_SEED=<n> gives the stimulus and the start phase of that seed (0, the fixed one, when unset); a
+# phase argument overrides the phase only. TWIN_PATCH=<file> applies a patch to a copy of the tree first. The tree is compiled with
 # -D__arm__ (TWIN_DEFINES overrides it), so code meant only for the target is what runs. A
 # prediction for the RUNS WANTED list, never a grade: twin.c says what is not modelled.
 set -eu
@@ -11,7 +12,10 @@ set -eu
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 TRUSTED=$(CDPATH= cd -- "$HERE/../.." && pwd)
 FW=$(CDPATH= cd -- "${1:?usage: twin.sh <firmware_dir> [phase_us] [out_dir]}" && pwd)
-PHASE=${2:-0}
+SEED=${TWIN_SEED:-0}
+PHASE=${2:-$(python3 "$TRUSTED/common/stimulus.py" "$SEED" --phase)}
+TWIN_STIM=$(python3 "$TRUSTED/common/stimulus.py" "$SEED" --words)
+export TWIN_STIM
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 OUT=${3:-$WORK/logs}
@@ -28,7 +32,7 @@ for f in "$WORK"/fw/src/*.c; do
         -I"$WORK/fw/include" -I"$WORK/fw/src" -c "$f" -o "$WORK/obj/bmu_$(basename "$f" .c).o"
 done
 # The trusted side has functions of the same name as the participant's: rename the trusted ones.
-for f in "$HERE/twin.c" "$TRUSTED/common/chain_frame.c" "$TRUSTED/common/pack_model.c"; do
+for f in "$HERE/twin.c" "$TRUSTED/common/chain_frame.c" "$TRUSTED/common/pack_model.c" "$TRUSTED/common/stimulus.c"; do
     # shellcheck disable=SC2086
     $CC $FLAGS -Wall -Wextra ${TWIN_CPPFLAGS:-} -Dchain_rec_decode=trusted_rec_decode -Dchain_rec_encode=trusted_rec_encode \
         -Dchain_frame_parse=trusted_frame_parse -Dchain_frame_build=trusted_frame_build \

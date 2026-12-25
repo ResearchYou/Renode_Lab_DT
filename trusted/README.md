@@ -8,6 +8,7 @@ wrap it; nothing here depends on Zephyr, allocates, prints or uses libm. The des
 |---|---|
 | [common/chain_frame.c](common/chain_frame.c) | Chain framing: CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF), frame build and parse with `CHAIN_ERR_*` errors, and the 15- and 19-byte CMU records in big-endian. |
 | [common/pack_model.c](common/pack_model.c) | The replicated pack: 16 cell groups with a coulomb counter and one RC pair, four lumped module temperatures, bleed resistors, the drive profile and the scaled register views. Stepped every 10 ms in `double` with `-ffp-contract=off`. |
+| [common/stimulus.c](common/stimulus.c), [stimulus.py](common/stimulus.py) | What the seed of a run decides: true capacities, start charges, fault times, start phase. The nodes read checked words behind their role word; the validator computes the same words from the logged seed. |
 | [common/pack_ref.py](common/pack_ref.py) | The same pack in Python, same operation order; the validator uses it. |
 
 The pack starts with the F1 (aged cell 6), F2 (cell 13 too full) and F3 (loose thermal pad on
@@ -170,8 +171,10 @@ halted at reset while the trusted nodes run for that long, then unhalted, so n0'
 starts that many microseconds after the trusted 10 ms tick grid. Phase 0 keeps the script and
 the node logs identical to bms10. The phase is printed after the build and stored as
 `run.phase_us` in `results.json`; no check reads it. `run_bms.sh` validates
-the range and draws a phase (0..99900 in 100 us steps) after the participant's build when
-`BMS_PHASE_US` is unset.
+the range. Without it the phase (0..99900 in 100 us steps) comes from the seed.
+
+**Seed (bms12b).** `BMS_SEED` is drawn after the participant's build; `gen_resc.py --seed` writes its
+stimulus to n1..n5 and each logs `STIM seed= sum=`. See `docs/SCENARIO.md`, section 6.
 
 The five checks (all in `check_bms.py`, each prints `<id>: PASS|FAIL|NOT JUDGED <details>`; a
 FAIL names the time, the cell or module and the true value; a check without its evidence FAILs

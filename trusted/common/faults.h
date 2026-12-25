@@ -1,6 +1,7 @@
 /* The rig's fault schedule, one place for the trusted CMU firmware, the host twin
  * (trusted/tools/host_twin) and, by test, the constants of trusted/tools/check_bms.py.
- * Times are the trusted node's own microseconds or physics ticks of 10 ms. */
+ * Times are the trusted node's own microseconds or physics ticks of 10 ms. They are the fixed
+ * stimulus, seed 0: the nodes read `stimulus` (stimulus.h), where the seed of the run moves them. */
 #ifndef FAULTS_H
 #define FAULTS_H
 
@@ -25,17 +26,18 @@
 /* Sense faults of module 2: the encoded record (what the BMU sees) differs from the true cell;
  * SNAP and TRUTH lines keep the true value. */
 #define SENSE_MODULE_INDEX 2u
-/* X(name, cell 0..3, reported mV, first tick, last tick)
+/* X(name, cell 0..3, reported mV, member of `stimulus`, first and last tick counted from it)
  * F7: cell 5 reads the over-voltage threshold itself in the hill climb.
  * F10: a sagging sense harness. Cell 7 reads 1 mV under the 2 A step of the charge table, then the
  * step; cell 6 reads the middle of each sloped leg of the discharge table (40 A, then 10 A). None
  * of the four reaches a protection threshold (4.200 and 2.850 V). */
 #define F7_START_TICK 3340u
+#define F10_START_TICK 2700u
 #define SENSE_FAULTS(X)                                                                            \
-	X("F7", 0, 4200u, F7_START_TICK, 3540u)                                                    \
-	X("F10 4179mV", 2, 4179u, 2700u, 2740u)                                                    \
-	X("F10 4180mV", 2, 4180u, 2750u, 2800u)                                                    \
-	X("F10 3050mV", 1, 3050u, 2860u, 2900u)                                                    \
-	X("F10 2950mV", 1, 2950u, 2910u, 2960u)
+	X("F7", 0, 4200u, f7_tick, 0u, 200u)                                                       \
+	X("F10 4179mV", 2, 4179u, f10_tick, 0u, 40u)                                               \
+	X("F10 4180mV", 2, 4180u, f10_tick, 50u, 100u)                                             \
+	X("F10 3050mV", 1, 3050u, f10_tick, 160u, 200u)                                            \
+	X("F10 2950mV", 1, 2950u, f10_tick, 210u, 260u)
 
 #endif

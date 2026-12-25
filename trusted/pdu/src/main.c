@@ -29,6 +29,7 @@
 
 #include "common/chain_frame.h"
 #include "common/pack_model.h"
+#include "common/stimulus.h"
 
 #define ROLE_ADDRESS 0x080FC000UL
 #define PHYS_CMD_INPUTS 0x20u
@@ -579,13 +580,15 @@ int main(void)
 	k_sem_init(&tx_sem, 0, 1);
 	k_sem_init(&rx_sem, 0, 1);
 	k_sem_init(&log_sem, 0, 1);
-	pack_default_params(&pack_params);
+	stimulus_load((const uint32_t *)STIMULUS_ADDRESS);
+	stimulus_pack_params(&pack_params);
 	pack_init(&pack_state, &pack_params);
 	memset(&pack_inputs, 0, sizeof(pack_inputs));
 	last_limits_ms = k_uptime_get();
 	k_timer_init(&tick_timer, tick, NULL);
 	k_timer_start(&tick_timer, K_NO_WAIT, K_MSEC(PHYS_PERIOD_MS));
 	printk("C READY\n");
+	printk("STIM seed=%u sum=%08x\n", stimulus.seed, stimulus.sum);
 	while (true) {
 		k_sleep(K_SECONDS(1));
 	}

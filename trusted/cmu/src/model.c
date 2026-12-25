@@ -8,6 +8,7 @@
 #include <zephyr/sys/printk.h>
 
 #include "faults.h"
+#include "stimulus.h"
 #include "model.h"
 #include "q.h"
 
@@ -47,10 +48,11 @@ struct sense_fault {
 	const char *name;
 	uint8_t cell;
 	uint16_t mv;
-	uint32_t from, to; /* physics ticks of the latch, both included */
+	const uint32_t *base;
+	uint32_t from, to; /* physics ticks of the latch counted from *base, both included */
 	bool active;
 };
-#define SENSE_ROW(name, cell, mv, from, to) {name, cell, mv, from, to, false},
+#define SENSE_ROW(name, cell, mv, base, from, to) {name, cell, mv, &stimulus.base, from, to, false},
 static struct sense_fault sense[] = {
 	SENSE_FAULTS(SENSE_ROW)
 };
@@ -62,7 +64,7 @@ static void sense_apply_record(struct chain_record *r)
 	}
 	for (size_t i = 0; i < sizeof(sense) / sizeof(sense[0]); i++) {
 		struct sense_fault *f = &sense[i];
-		bool active = lat.tick >= f->from && lat.tick <= f->to;
+		bool active = lat.tick >= *f->base + f->from && lat.tick <= *f->base + f->to;
 
 		if (active) {
 			r->mv[f->cell] = f->mv;
@@ -113,7 +115,7 @@ bool f5_corrupt_now(uint32_t rx_us)
 {
 	char text[48];
 
-	if (node_index != 4u || f5_done || rx_us <= F5_AFTER_US) {
+	if (node_index != 4u || f5_done || rx_us <= stimulus.f5_after_us) {
 		return false;
 	}
 	f5_done = true;

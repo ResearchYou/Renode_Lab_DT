@@ -2,7 +2,7 @@
 
 `twin.sh <firmware_dir> [phase_us] [out_dir]` compiles a BMU tree natively (its real `main.c`,
 `link.c`, `pdu.c`, `bms.c`, `chain.c`, `proto.c`) against `twin.c`, a frame-level model of n1..n5 that
-uses the trusted `pack_model.c`, `chain_frame.c` and `faults.h`, writes `n0.log`..`n5.log` in the
+uses the trusted `pack_model.c`, `chain_frame.c`, `stimulus.c` and `faults.h` (`TWIN_SEED=<n>` gives the stimulus of that seed), writes `n0.log`..`n5.log` in the
 nodes' own format and judges them with `check_bms.py`. One run takes about 3 s.
 
 It predicts what a scenario run will say, so a mutant or a rule can be tried before cluster time is

@@ -11,6 +11,7 @@
 #include <zephyr/kernel.h>
 
 #include "faults.h"
+#include "stimulus.h"
 
 enum chain_line { LINE_UP, LINE_DOWN, LINE_PHY, LINE_COUNT };
 

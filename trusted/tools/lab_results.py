@@ -230,6 +230,7 @@ def add_logs(results: Results, dump: Path, output: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--phase-us", type=int, default=None, help="absent when the run ended before the draw")
+    parser.add_argument("--seed", type=int, default=None, help="the seed the harness drew; the nodes must log the same")
     parser.add_argument("--dump", type=Path, default=Path("/tmp/vc/dump"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--build-log", type=Path, default=None)
@@ -250,12 +251,13 @@ def main() -> int:
     results.build(build_ok, log_path=log_path)
     results.run_info(labkit_version=labkit_version)
     if args.phase_us is not None:
-        # Stimulus property of the run, not read by any check: the participant node n0 starts
+        # Stimulus of the run (common/stimulus.py). The participant node n0 starts
         # BMS_PHASE_US after the trusted nodes' tick grid; 0 is the unchanged timeline.
-        results.run_info(phase_us=args.phase_us)
+        seed = args.seed or 0
+        results.run_info(phase_us=args.phase_us, seed=seed)
         results.event(0.0, "phase",
                       f"participant n0 starts {args.phase_us} us after the trusted nodes' tick grid "
-                      f"(BMS_PHASE_US={args.phase_us}; replay with BMS_PHASE_US={args.phase_us})")
+                      f"(repeat this run with BMS_SEED={seed} BMS_PHASE_US={args.phase_us})")
 
     if args.trusted_changed is not None:
         changed = args.trusted_changed.read_text(errors="replace").splitlines()
@@ -285,6 +287,8 @@ def main() -> int:
     infra_detail = check_bms.run_problem(logs, run_exit=args.run_exit)
     if infra_detail is None and args.renode_run is None:
         infra_detail = "there is no record of how Renode ended"
+    if infra_detail is None and args.seed is not None and check_bms.run_stimulus(logs)[0].seed != args.seed:
+        infra_detail = f"the trusted nodes did not use seed {args.seed} of this run"
     if infra_detail is not None:
         declare_void(results, infra_detail, 0.0)
         for check_id, _fn in all_checks:

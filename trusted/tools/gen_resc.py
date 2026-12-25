@@ -5,7 +5,7 @@
         --out-dir /tmp/vc/smoke
 
 Machines n0..n5 on the STM32F4 kit: n0 the test BMU, n1..n4 the CMUs, n5 the PDU stub. The
-role word at 0x080FC000 of each is its node index. Hubs: chain01..chain34 (each CMU's USART1
+role word at 0x080FC000 of each is its node index; n1..n5 find the stimulus of the seed after it. Hubs: chain01..chain34 (each CMU's USART1
 down to the next CMU's USART3), `pdu` (n0 USART1, n5 USART1), and with --physics the shared
 UART4 hub of n1..n5. USART2 of every machine goes to <out-dir>/n<i>.log. Serial execution,
 100 us quantum (one UART hop), and a run of --seconds virtual seconds.
@@ -20,7 +20,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, "/opt/labkit")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "common"))
 
+import stimulus  # noqa: E402
 from labkit.resc import Resc  # noqa: E402
 
 PLATFORM = "stm32f4_discovery-kit.repl"
@@ -35,7 +37,7 @@ SYSTICK_HZ = 168_000_000
 
 
 def build_script(cmu: Path, pdu: Path, bmu: Path, physics: bool, chain: bool, seconds: float,
-                 out_dir: Path, phase_us: int = 0) -> Resc:
+                 out_dir: Path, phase_us: int = 0, seed: int = 0) -> Resc:
     script = Resc().comment(f"VoltChain trusted run: {seconds:g} virtual seconds")
     # the script runs from its work directory: the board files resolve against the install
     renode_dir = Path(shutil.which("renode") or "renode").resolve().parent
@@ -50,6 +52,9 @@ def build_script(cmu: Path, pdu: Path, bmu: Path, physics: bool, chain: bool, se
         script.raw(f"sysbus.nvic Frequency {SYSTICK_HZ}")
         script.load_elf(str(elf))
         script.raw(f"sysbus WriteDoubleWord 0x{ROLE_ADDRESS:08X} {index}")
+        if index != BMU:  # the participant's node never holds the seed of the run
+            for offset, word in enumerate(stimulus.draw(seed).words()):
+                script.raw(f"sysbus WriteDoubleWord 0x{stimulus.ADDRESS + 4 * offset:08X} {word}")
         script.uart_file("usart2", str(out_dir / f"n{index}.log"))
         if index == BMU and phase_us > 0:
             # The phase knob: hold the participant's CPU at reset while the trusted nodes run
@@ -91,6 +96,7 @@ def main() -> int:
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--phase-us", type=int, default=None,
                         help="microseconds the participant n0 starts after the trusted nodes (default: $BMS_PHASE_US or 0)")
+    parser.add_argument("--seed", type=int, default=0, help="stimulus of the run (common/stimulus.py); 0 is the fixed one")
     args = parser.parse_args()
 
     for name, path in (("--cmu", args.cmu), ("--pdu", args.pdu), ("--bmu", args.bmu)):
@@ -112,7 +118,7 @@ def main() -> int:
     out_dir = args.out_dir.resolve()
     script = build_script(args.cmu.resolve(), args.pdu.resolve(),
                           args.bmu.resolve(), args.physics, args.chain, args.seconds, out_dir,
-                          args.phase_us)
+                          args.phase_us, args.seed)
     print(script.write(out_dir / "voltchain.resc"))
     return 0
 
