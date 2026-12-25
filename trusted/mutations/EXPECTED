@@ -1,0 +1,32 @@
+# What each mutant of the reference fails, in the format of labkit.matrix, with the requirements R1 to
+# R15 of SPEC section 3 in the place of check ids until the validator exists. The first id of a line
+# is the one the mutant is there for. Flown natively with trusted/native/flight.py (--level 1: the
+# patches beside this file, --level 2: those in l2/). Written before the new mutants were flown.
+
+[level 1]
+counter_ge: always=R6 sometimes=-
+window_65: always=R6 sometimes=-
+refused_keeps_counter: always=R6 sometimes=-
+rate_le_2: always=R9 sometimes=-
+debounce_total: always=R9 sometimes=-
+trip_at_40: always=R7 sometimes=-
+
+[level 2]
+payload_whenever_sun: always=R11 sometimes=-
+payload_never: always=R12,R14 sometimes=-
+counter_in_ram: always=R13,R2,R3,R6 sometimes=-
+ack_before_write: always=R13,R2,R3,R6 sometimes=-
+one_copy: always=R13,R2,R3,R6 sometimes=-
+no_crc: always=R13,R3,R6 sometimes=-
+latch_ge_4: always=R14 sometimes=-
+adcs_timeout_300: always=R15,R10 sometimes=-
+copies_in_turn: always=R13,R2,R3,R6 sometimes=-
+planner_no_eclipse: always=R11 sometimes=R15
+boots_to_safe: always=R13,R7,R10,R12,R14,R15 sometimes=-
+latch_1_report: always=R14,R12 sometimes=-
+latch_no_retry: always=R14,R12 sometimes=- note=R14 is what SPEC section 6 asks; I doubt that 74 % is reported for 5 s after the latch-up at every seed
+adcs_never: always=R15 sometimes=-
+level1_solution: always=R13,R14,R15,R2,R3,R6 sometimes=R9
+planner_split: always=R11 sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster
+record_split: always=R13 sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster
+fault_split: always=R14 sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster
