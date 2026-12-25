@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-25 02:18
+Last update: 2026-12-25 02:45
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -403,6 +403,36 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   evidence, no gain. `--cpu 4` lowers rows per hour everywhere: keep `--cpu 2`.
 - **T2b** (registry and gate upkeep: candidates under `~/lab-audit`, tag-to-commit link,
   parsers for the EXPECTED formats, runs on disk) running in `~/lab-wt/swarm-gate`.
+
+**02:45. Storage: container storage moves from the root volume to /home (owner: "use partitions properly").**
+- Cause of the evictions: on all three nodes `/var/lib/containerd` (31 to 39 GB) sat on the
+  70 GB root volume, and the kubelet's image cleanup started at the same 85 % as its evictions.
+  `/home` is a separate 160 GB volume on the same NVMe disk, nearly empty. k8s-worker1 had
+  DiskPressure four times in 13 hours, so earlier lost runs probably have the same cause.
+- Method (`factory/remote/ops/`): copy to `/home/k8s-data/containerd` while everything runs,
+  stop kubelet and containers, final copy, compare (must be identical), bind mount at the old
+  path in `/etc/fstab`, start. Config and writable layers of the owner's pods are saved in
+  `/home/k8s-data/backup-20261225/` on each node first. The owner's IDE pods keep user files on
+  volumes; their writable layers held only an nginx log.
+- **k8s-master: done at 02:36.** Root 85 % -> 32 %; 456,339 entries identical before the switch;
+  API server and registry away 02:33 to 02:36; all 10 containers, 19 docker images, registry and
+  buildkitd back. My script stopped silently after stopping the services (`pipefail` on an empty
+  grep); nothing was switched at that point and I finished by hand; the script is fixed.
+  Cost: `qn09-firstb` and `hc16-end-l1` were queued for quota, created their Job during the
+  outage and came back "not run" (no row had started). `lab-remote` now has `/srv/lab/hold`
+  (new runs and builds wait), checked again after the quota wait.
+- **k8s-worker1**: image cleanup at 70 % (kubelet config backed up beside it); it was uncordoned
+  at 02:21 after it had recovered by itself. Its switch comes after worker2's.
+- **k8s-worker2**: cordoned and in `/srv/lab/avoid-nodes` since 02:28; switched when
+  `sp12-matrix-b2` and `vg05-mx-l2c` end. Quota meanwhile 13 CPU / 18Gi (full: 16 / 22Gi,
+  limits 20 / 26Gi).
+- The owner's services restart once per worker switch (about three minutes each): IDE pods,
+  chat app, ingress and both cloudflared replicas on worker2; IDE pods and postgres on worker1.
+- Lanes: T2b merged (gate judges candidate trees, images and runs; 425 tests). New turns for
+  O8 (decisions on levels and `clock_pilot`, rows 1 to 5), O6 (yk15 pack), O5 (qn10 packs), T2
+  (class `host-only`, `lab build --revision`). Images of wave 3 build from
+  `~/lab-runs/wave3/build.sh`. Common brief: `~/lab-reports/20261225/briefs/WAVE3-COMMON.md`.
+
 
 ## Relay rebooted at 12:57, back at 12:59 (owner's request)
 
