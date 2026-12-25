@@ -641,6 +641,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   one level only; PinVault level 2 has no pack recipe; UnderDeck's EXPECTED note must begin
   `note=at seeds 301 and 302`; GridSync `loop_counter` passed at seed 11 against EXPECTED.
 
+- 07:45: **w17 cs02** ended its turn with two runs pending (`cs02-l1-s1b`, `-s1c`); 11 commits
+  on `carpatsat/scenario` (ebce6d7, pushed): plan, twin, bus and radio nodes, smoke OBC, script
+  generator, log analysis, docs. Continued on the same thread (new task uuid
+  68926f13-f609-44ae-87ba-fa695fa43da5): stop s1b, wait for s1c inside the turn, new limit
+  08:40. Metered balance 1.91 USD at 07:45: 0.20 USD in 30 minutes for one worker, twice
+  yesterday's rate per worker, hence the shorter limit.
 - DeepSeek wave w17, to dispatch when the engine answers (briefs in
   `~/lab-reports/20261225/briefs/`): `w17-cs02.txt` CarpatSat build step 2 (trusted `bus` and
   `radio`, plan and twin, smoke OBC; worktree `~/lab-wt/carpatsat-scn`, branch
