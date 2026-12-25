@@ -5,7 +5,7 @@ import re
 import pytest
 
 from cs_plan import draw
-from cs_twin import fly
+from cs_twin import fly, report_times
 from hostnode import run_node, switch
 
 
@@ -46,7 +46,7 @@ def test_latch_up_comes_once_after_three_seconds_of_payload_in_total(tmp_path):
     twin = fly(plan, [(f[0], f[2][0]) for f in sent], report_ms=[r["t"] for r in rows])
     for name, latched in (("bus", [r["t"] for r in rows if r["pay_w"] == 56]),
                           ("twin", [r.t_ms for r in twin if r.payload_w == 5.6])):
-        assert latched == [76003, 76103, 76203], name
+        assert latched == [t for t in report_times(plan) if 76000 <= t < 76300], name
 
 
 @pytest.mark.parametrize("off_ms, back", [(490, False), (500, True), (530, True), (1500, True)])
@@ -72,10 +72,11 @@ def test_every_foreign_frame_is_logged_as_a_violation(tmp_path):
 
 
 def test_a_switch_frame_during_a_report_is_in_the_log_in_the_order_it_took_effect(tmp_path):
-    plan = draw(1, 1)                                           # reports at 3 ms + k * 100
+    plan = draw(1, 1)
+    due = 5000 + plan.phases["eps_ms"]                          # the time of a report
     late = 4
-    log = run_node("bus", plan, [(5003, 0x200, bytes([7] + [0] * 7), late)], tmp_path)
-    at = [x for x in log if x.startswith("5003 ") and (" EPS " in x or " id=0x200 " in x)]
+    log = run_node("bus", plan, [(due, 0x200, bytes([7] + [0] * 7), late)], tmp_path)
+    at = [x for x in log if x.startswith(f"{due} ") and (" EPS " in x or " id=0x200 " in x)]
     assert len(at) == 2
     frame_first = " id=0x200 " in at[0]
     assert ("payload=1" in at[1 if frame_first else 0]) == frame_first, at

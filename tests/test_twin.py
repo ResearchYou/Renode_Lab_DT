@@ -109,13 +109,14 @@ def test_twin_body_rate_decays_with_half_life_while_adcs_is_on():
 
 
 def test_twin_steps_at_the_drawn_report_phase():
-    """Seed 5 reports at 93 ms + k * 100: sun and switches count from the first report after them."""
-    plan = draw(5, 1)
-    assert plan.phases["eps_ms"] == 93 and plan.t0_ms == 9845
-    rows = {r.t_ms: r for r in fly(plan, [(1050, 1)])}
-    assert len(rows) == 600 and min(rows) == 93 and max(rows) == 59993
-    assert not rows[993].adcs and rows[1093].adcs
-    assert not rows[9793].sun and rows[9893].sun
+    """Reports come at phase + k * 100 ms: sun and switches count from the first report after them."""
+    plan = next(p for p in (draw(s, 1) for s in range(1, 100)) if p.phases["eps_ms"] >= 60)
+    p = plan.phases["eps_ms"]
+    rows = {r.t_ms: r for r in fly(plan, [(1000 + p - 43, 1)])}
+    assert len(rows) == 600 and min(rows) == p and max(rows) == 59900 + p
+    assert not rows[900 + p].adcs and rows[1000 + p].adcs
+    first_sun = next(t for t in sorted(rows) if t >= plan.t0_ms)
+    assert not rows[first_sun - 100].sun and rows[first_sun].sun
 
 
 def test_twin_replays_a_log_in_the_order_of_its_lines():
