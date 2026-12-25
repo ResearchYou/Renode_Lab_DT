@@ -33,6 +33,19 @@ def test_a_level_opens_one_module_and_gives_the_reference_for_the_others(level, 
 
 
 @pytest.mark.parametrize("level", OPEN)
+def test_a_level_keeps_what_earlier_levels_asked_for_and_gives_nothing_of_its_own(level, tmp_path):
+    """The rule of the levels (scenario.yaml), checked on what the image build really copies."""
+    tree = mutants.starter(level, tmp_path / "tree")
+    for earlier in range(1, level):
+        assert text(tree / f"src/{OPEN[earlier]}.c") == text(REFERENCE / f"src/{OPEN[earlier]}.c")
+    own = f"src/{OPEN[level]}.c"
+    solved = {line.strip() for line in text(REFERENCE / own)} - {line.strip() for line in text(ROOT / "firmware" / own)}
+    assert len(solved) >= 30 and not solved & {line.strip() for line in text(tree / own)}
+    rule = " ".join((ROOT / "scenario.yaml").read_text().replace("#", " ").split())
+    assert "the starter of level n holds the reference of every module opened at an earlier level" in rule
+
+
+@pytest.mark.parametrize("level", OPEN)
 def test_a_level_is_at_most_250_typed_lines(level):
     name = f"src/{OPEN[level]}.c"
     typed = [line for line in difflib.ndiff(text(ROOT / "firmware" / name), text(REFERENCE / name))
