@@ -156,7 +156,7 @@ def emulate(results: Results, seed: int) -> int | None:
                      renode_wall_seconds=ran["wall_seconds"], renode_cpu_seconds=ran["cpu_seconds"])
     print(f"renode: {ran}")
     # The front ends its log by its own clock, whatever the firmware does.
-    ended = completion.judge(ran, [completion.TrustedLog("vault front", WORK / "front.log", boot="START ", end=r"END \d+$")])
+    ended = completion.judge(ran, [completion.TrustedLog("vault front", WORK / "front.log", boot="START ", end=r"END \d+$", reached=False)])
     lines = (WORK / "front.log").read_text(encoding="ascii").splitlines() if ended.complete else []
     if any(line.startswith("FLOOD ") for line in lines):
         ended = completion.Completion("firmware", "the firmware wrote to the hub without end, more than 60000 times", planned_s=ended.planned_s)
