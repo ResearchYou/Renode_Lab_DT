@@ -1,7 +1,7 @@
 {
  "schema": "lab.margins/1",
- "commit": "a56cc5dd0f5f200c0cdaefae5d66d61641cfe8ac",
- "image": "renode-lab/skypatch:sp15-l1",
+ "commit": "85ac721d35c0265df6237d1e97faa793abc9c356",
+ "image": "renode-lab/skypatch:sp16-l1",
  "margins": [
   {
    "check": "resume-after-cut",
@@ -11,7 +11,7 @@
    "sense": "max",
    "limit": 8192,
    "worst": 0,
-   "worst_draw": "seed 47",
+   "worst_draw": "seed 11",
    "draws": 2,
    "drawn": "whole winters on Renode, seeds 11, 47",
    "margin": 1.0
@@ -24,7 +24,7 @@
    "sense": "max",
    "limit": 49152,
    "worst": 33232,
-   "worst_draw": "seed 47",
+   "worst_draw": "seed 11",
    "draws": 2,
    "drawn": "whole winters on Renode, seeds 11, 47",
    "margin": 0.324
@@ -63,7 +63,7 @@
    "sense": "max",
    "limit": 4,
    "worst": 0,
-   "worst_draw": "seed 47",
+   "worst_draw": "seed 11",
    "draws": 2,
    "drawn": "whole winters on Renode, seeds 11, 47",
    "margin": 1.0
@@ -75,11 +75,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 1000.0,
-   "worst": 213.49,
+   "worst": 293.495,
    "worst_draw": "seed 47",
    "draws": 2,
    "drawn": "whole winters on Renode, seeds 11, 47",
-   "margin": 0.787
+   "margin": 0.707
   }
  ],
  "not_numeric": [
