@@ -949,6 +949,10 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **09:17: the owner ended the swarm** ("ok time to pace again, reset used"). No new Opus lane.
+  O1 and O2 were told to wrap up at once (commit, push, report). From here: DeepSeek workers
+  (FEP when it answers; at most two on the metered account, none below 1.2 USD) and the
+  two-hour check-ins; the pack queue and the suite sweep run on without an agent.
 - **09:15 check-in.** FEP engine: 502 since 04:00 (owner token expires 12:58). Metered balance
   1.68 USD (2.11 at 07:15); one worker on it (w17 eth01, four commits on `dev/eth-spike` so far,
   no report yet, hard limit 09:50). Opus lanes still running: O1 (`aql21`) and O2 (`bms15`) until
