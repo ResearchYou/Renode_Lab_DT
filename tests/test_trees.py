@@ -35,7 +35,7 @@ def test_every_patch_applies_and_has_a_row(tmp_path):
         rows = set(parse_expected(text, str(level)).mutants)
         names = {p.stem for p in (ROOT / f"tests/mutations/l{level}").glob("*.patch")}
         if level == 1:
-            names |= {p.stem for p in (ROOT / "redteam/attacks").glob("*.patch")} | {"claims", "true_time"}
+            names |= {p.stem for p in (ROOT / "redteam/attacks").glob("*.patch")} | {"claims", "true_time", "loop_counter"}
         assert rows == names
         for patch in sorted((ROOT / f"tests/mutations/l{level}").glob("*.patch")):
             subprocess.run(["patch", "--dry-run", "-s", "-F0", "-p1", "-d", str(ROOT / f"reference/firmware-l{level}"), "-i", str(patch)],

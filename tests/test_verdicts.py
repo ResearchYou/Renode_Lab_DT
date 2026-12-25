@@ -63,3 +63,22 @@ def test_a_mutant_fails_as_expected_says(level, name):
     done = subprocess.run([sys.executable, ROOT / "tests/mutations/predict.py", "--level", str(level), "--seeds", "11", name],
                           capture_output=True, text=True)
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+@pytest.mark.parametrize("true_length", [True, False])
+def test_counted_loops_show_no_true_time(tmp_path, true_length):
+    """Why a tick lasts exactly 1 ms of simulated time: at its true length, counted loops replace the servo."""
+    so = host_twin.build(ROOT / "redteam/loop_counter", 1, tmp_path)
+    nodes = []
+    for node in range(3):
+        plan = Plan(11, node, 1)
+        clock = host_twin.run_node(so, plan, tmp_path, plan.tick_ns if true_length else MS)
+        nodes.append(checks.Node(plan, clock.truth, clock.events))
+    red = {f.id for f in checks.judge(nodes) if not f.ok}
+    assert red == set() if true_length else "acquire" in red
+
+
+def test_the_model_never_sets_the_length_of_a_tick():
+    """The twin cannot see simulated time, so this holds GridClock.cs to its constant 1 ms."""
+    text = (ROOT / "trusted/model/GridClock.cs").read_text()
+    assert "1000000000, this, \"tick\", 1000000, " in text and "timer.Limit " not in text
