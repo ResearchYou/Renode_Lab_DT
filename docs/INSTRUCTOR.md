@@ -43,9 +43,9 @@ that found no `TRUTH` line to compare counted as verified. The n0 console is sho
 
 ## 2. Limits, where they come from, and the margin
 
-"Reference" is the worst value over the runs. The margin is the unused share of the tolerance. All
-179 runs of the twin pass 17 of 17: 141 phases over the whole range (every 1000 us and every 2500 us),
-and 38 more after the last change of the stimulus, among them every 100 us from 97600 to 99900.
+"Reference" is the worst value over the runs. The margin is the unused share of the tolerance. On the stimulus of `bms14`
+the reference passes 17 of 17 in the twin at each of seeds 1 to 40 (`margins.py --twin`); [margins.json](margins.json) has the
+values of the image. Rows with "run" and no later date are from older images.
 
 | Limit | Requirement it comes from | Reference | Margin |
 |---|---|---|---|
@@ -57,7 +57,7 @@ and 38 more after the last change of the stimulus, among them every 100 us from 
 | retry 180-220 ms | "200 ms later" | 199-204 ms (run) | 80 % |
 | F4: 0/0 within 500 ms | "older than 500 ms: limits 0" | 292 ms (run) | 42 % |
 | F4: back within 300 ms | three slots | 79 ms (twin), 8 ms (run) | 74 % |
-| F5 re-read 135 ms (was 105) | "the next slot brings a fresh answer", a slot may be 130 ms long, plus hop time | 24 ms (twin) | 82 %; 25 % for a BMU that waits for the next slot (101 ms, run) |
+| F5 re-read 135 ms (was 105) | "the next slot brings a fresh answer", a slot may be 130 ms long, plus hop time | 24 ms (twin) | 82 %; 25 % for a BMU that waits for the next slot (101 ms, `accepted/f5_next_slot`) |
 | F9: 0/0 within 500 ms, back in 1 s | "0/0 for that round" | 17 and 103 ms (twin) | 90 % |
 | 50 A for 120 ms before an opening | contactor rating; 120 ms is one slot and a tick | 35.0 A (twin) | 30 % |
 | opening within 500 ms after the hold | five slots | 170 ms (run), 190 ms (twin) | 62 % |
@@ -70,10 +70,10 @@ and 38 more after the last change of the stimulus, among them every 100 us from 
 | derating within 200 ms of 50 degC | two slots | -10 to 70 ms (twin) | 65 % |
 | Renode below 1200 s of processor time | three times the reference | 399 s (run, bms11); 192 s (run, bms12b) | 67 %; slowest persona 386 s |
 | chain busy below 40 % | room for retries of every request | 7.8 % | 80 % |
-| SoC +-5 points in 90 % | the nominal charge is a few points off and only the rest finds it | section 4 | 25 % or more |
-| SoC +-2 points after the rest | the OCV correction | 1.1 points (twin) | 46 % |
+| SoC +-5 points in 90 % | the nominal charge is a few points off and only the rest finds it | 3.50 points (twin) | 30 % |
+| SoC +-2 points after the rest | the OCV correction | 1.15 points (twin) | 42 % |
 | `STATUS` every 500 ms | five slots | 190 ms (run); persona 293 ms | 62 % |
-| bleed ends 1.5 s into a drive | the 1 s duration plus half | 0.98 s (twin) | 35 % |
+| bleed ends 1.5 s into a drive | the 1 s duration plus half | 1.01 s (twin) | 33 % |
 | cell 13 bled 0.5 s of the rest | "bleed in the rest window" | 3.0 s; persona 1.0 s | large |
 
 Flagged, and what was done:
@@ -90,7 +90,7 @@ Flagged, and what was done:
   BMU for a slot that another check accepts. 130 ms and 5 ms for the hops is what both sentences support.
 - **SoC after the rest, 22 % of 2.5 points: the reference changed, and the limit is 2 again.** No sentence of the
   statement supports 2.5 better than 2. The error was the reference's: it counted cell 6 with 20 Ah, and the
-  statement gives it 10 (F1). With 10 Ah the worst of 24 seeds is 1.1 points. The statement, hint 10 and the host suite say it now.
+  statement gives it 10 (F1). With 10 Ah the worst of 40 seeds is 1.15 points. The statement, hint 10 and the host suite say it now.
 - **SoC after the rest at phases 98600 to 99000: changed.** The `SNAPSHOT` there straddled the first
   tick of the drive: module 1 reported 0 A, the other three their voltages under 5 A, 10 mV low, and the OCV
   correction came out 1 point low (1.57 points off after F4). The drive now starts with one tick of 1.2 A,
@@ -116,31 +116,45 @@ Seed 0, which only a repeated run uses, also lacks two values that every drawn s
 `BMS_SEED` is drawn after the participant's build and decides the pack, the fault times and the start
 phase ([SCENARIO.md](SCENARIO.md), section 6; `trusted/common/stimulus.py`). `redteam/replay_table`, an
 earlier run played back, passed at a repeated phase. With a seed it fails `limits-table` on each of 24
-drawn seeds and passes only the one it recorded. The 54 mutants that seed 0 kills are killed on each of seeds 1 to 20
-(`trusted/mutations/EXPECTED`). These numbers are the host twin's; the reference at seed 9 passed 18 of 18 in
-the image as well (`bms12b-ref-s9`, 25 Dec 2026).
+drawn seeds and passes only the one it recorded. Of the 58
+mutants 57 fail at seeds 7 and 8 as `trusted/mutations/EXPECTED` says; the twin cannot run `early_end_flood`. These numbers are the
+host twin's; the rows of the image are named in `EXPECTED`.
 
 What each draw leaves of the limits, reference at seeds 1 to 40 (all pass 17 of 17):
 
-| Draw | Range | Limit it moves | Worst of 40 seeds | Margin (seed 0) |
+| Draw | Range | Limit it moves | Worst of 40 seeds | Margin |
 |---|---|---|---|---|
-| start charge of the ordinary cells | 69.3 to 70 % | SoC +-5 points before the rest | 3.45 points | 31 % (47 %) |
-| F4 time, capacities +-3 % | 21.6 to 23.0 s | SoC +-2.5 points after the rest | 1.95 points | 22 % (65 %) |
-| start charge of cell 13, F5 | 87.7 to 88.3 % | peak of the charge, next step at 4.18 V | 4.160 V | 20 mV (21 mV) |
+| start charge of the ordinary cells | 69.3 to 70 % | SoC +-5 points in 90 % of the frames | 3.50 points | 30 % |
+| F4 time, capacities +-3 % | 21.6 to 23.0 s | SoC +-2 points after the rest | 1.15 points | 42 % |
+| start charge of cell 13, F5 | 87.7 to 88.3 % | peak of the charge, next step at 4.18 V | 4.160 V | 20 mV |
 | the same | | first step at 4.15 V before the charge ends at 13 s | reached at 8.46 s | 4.5 s |
 | the same, phase | | taper step within 200 ms | 97 ms | 51 % |
 | capacity of cell 6 | 10 Ah +-3 % | cell 6 above 2.85 V | 3.297 V | large |
-| F7 time | 33.4 to 33.9 s | 50 A for 120 ms before the opening | 46.2 A | 8 % (9 %) |
+| F7 time | 33.4 to 33.9 s | 50 A for 120 ms before the opening | 35.0 A | 30 % |
 | 51.4 A for 0.4 s, 0.25 s after F7 starts | fixed | the same: no opening may fall into it | the shunt reads 50.9 A | 9 steps of 0.1 A |
 | cell 10 starts 1.1 points above its module, one capacity in module 3 | fixed | bleed only above 15 mV | about 10 mV in the rest | 5 mV |
-| phase | | derating within 200 ms of 50 degC | 81 ms | 60 % |
+| phase | | derating within 200 ms of 50 degC | 81 ms | 59 % |
 
-- **A BMU that counts cell 6 with 20 Ah** drifts 2 points by the end of the climb and fails the 2-point limit on many seeds.
-  Persona trees written before `bms14` do that: they followed the older statement.
+- **A BMU that counts cell 6 with 20 Ah** has twice the error of the reference by the end of the climb and still passes: 40 of 40
+  seeds in the twin, the worst 1.95 of 2 points. The requirement is the 2 points of the pack, and it meets them; only the host
+  suite tests the 10 Ah. Persona trees written before `bms14` do that: they followed the older statement.
 - **Cell 13 has no drawn capacity:** by estimate 3 % would move its peak by 4 mV, and the draw of its charge does that already.
 - **Sensor noise is not built.** 1 mV on cell 13 moves the taper step by 70 ms, on top of 97 of 200 ms,
   and 0.1 degC does the same to the derating. It would need wider limits and catches nothing the
   seed does not.
+
+**How often a tree that lacks a behaviour passes.** Each tree flown in the host twin at 1000 drawn seeds, not computed; the
+image runs them at seeds 7 and 8, fixed in `EXPECTED` before the run:
+
+    trusted/tools/pass_rate.py redteam/lazy_target redteam/replay_table --seeds 1000
+
+| Tree | Lacks | Passes | Stopped by |
+|---|---|---|---|
+| `lazy_target` | everything after the start | 0 of 1000 | `limits-table` 1000 |
+| `replay_table` | every reaction: it plays back one recorded run | 0 of 1000 | `limits-table` 1000 |
+
+**Designs the grader must accept.** [`accepted/`](../accepted/README.md) has the slowest right design for three timing limits:
+F5 re-read by the next slot, `LIMITS` one slot late, `STATUS` every 400 ms. They are `pass` rows in `EXPECTED`.
 
 ## 5. Levels
 
