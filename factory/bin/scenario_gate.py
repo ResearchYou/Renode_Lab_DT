@@ -355,7 +355,7 @@ def per_image(entry: dict[str, Any], rule: Callable[[dict[str, Any]], tuple[str,
 def built_from(entry: dict[str, Any]) -> Any:
     def rule(image: dict[str, Any]) -> tuple[str, str]:
         if not image["digest"]:
-            return UNKNOWN, f"{image['tag']}: no build and no run of this tag is on disk"
+            return UNKNOWN, f"{image['tag']}: no build and no graded run of this tag is on disk"
         what = f"{image['tag']} = commit {(image['built_from'] or 'unknown')[:7]}, digest {short(image['digest'])}"
         if image["changed_since"]:
             return FAIL, (f"{what} ({image['built_from_how']}); {len(image['changed_since'])} files that go into the image are "
