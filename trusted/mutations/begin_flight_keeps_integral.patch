@@ -4,7 +4,7 @@ Why: The second flight starts with the integral of the first.
 
 --- a/src/control.c
 +++ b/src/control.c
-@@ -66,7 +66,6 @@
+@@ -72,7 +72,6 @@
  {
  	s->mode = MODE_DISARMED;
  	s->landed = 0;
@@ -12,7 +12,7 @@ Why: The second flight starts with the integral of the first.
  	s->throttle = 0.0f;
  	s->pulse_us = 1000u;
  }
-@@ -82,7 +81,6 @@
+@@ -88,7 +87,6 @@
  	if (!armed) {
  		s->mode = MODE_DISARMED;
  		s->landed = 0;
@@ -20,7 +20,7 @@ Why: The second flight starts with the integral of the first.
  		s->throttle = 0.0f;
  		s->pulse_us = 1000u;
  		out->mode = s->mode;
-@@ -114,7 +112,6 @@
+@@ -120,7 +118,6 @@
  
  	if (s->mode == MODE_DISARMED) {
  		s->mode = MODE_TAKEOFF;

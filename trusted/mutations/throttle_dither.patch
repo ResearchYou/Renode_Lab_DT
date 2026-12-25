@@ -4,7 +4,7 @@ Why: The throttle alternates by 2 us every step.
 
 --- a/src/control.c
 +++ b/src/control.c
-@@ -165,6 +165,9 @@
+@@ -172,6 +172,9 @@
  	} else if (step < -1000.0f) {
  		pulse = 1000u;
  	}

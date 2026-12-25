@@ -4,8 +4,8 @@ Why: Idles at 5 % throttle for 2.2 s after ARM, then flies well.
 
 --- a/src/control.c
 +++ b/src/control.c
-@@ -143,6 +143,12 @@
- 		s->integral = clampf(s->integral + KI_V * ev * dt, INT_MIN, INT_MAX);
+@@ -150,6 +150,12 @@
+ 		s->integral = clampf(s->integral + ki * ev * dt, INT_MIN, INT_MAX);
  		u_raw = U_HOVER_FF + KP_V * ev + s->integral;
  	}
 +	static float armed_s;

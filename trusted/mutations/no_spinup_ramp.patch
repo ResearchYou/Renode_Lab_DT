@@ -4,7 +4,7 @@ Why: No limit on the pulse rise.
 
 --- a/src/control.c
 +++ b/src/control.c
-@@ -41,7 +41,7 @@
+@@ -47,7 +47,7 @@
  #endif
  #define U_MIN        0.0f
  #define U_MAX        1.0f

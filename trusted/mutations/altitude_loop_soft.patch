@@ -1,0 +1,15 @@
+Level: 1
+Base: reference
+Why: Altitude gain 0.6 instead of 2.0: 3.5 s after the brownout it is still climbing back.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -16,7 +16,7 @@
+ #define U_HOVER_FF   0.60f
+ #endif
+ #ifndef KP_Z
+-#define KP_Z         2.00f /* (m/s) per m */
++#define KP_Z         0.60f /* (m/s) per m */
+ #endif
+ #ifndef CLIMB_MAX_MS
+ #define CLIMB_MAX_MS 1.65f /* below the 2.5 m/s limit */

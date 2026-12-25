@@ -28,7 +28,13 @@
 #define KP_V         0.35f /* throttle per m/s */
 #endif
 #ifndef KI_V
-#define KI_V         0.25f /* throttle per (m/s * s) */
+#define KI_V         0.50f /* throttle per (m/s * s) */
+#endif
+#ifndef KI_V_SINK
+#define KI_V_SINK    0.25f /* the same in a fast sink or the failsafe: less overshoot of the sink speed */
+#endif
+#ifndef FAST_SINK_MS
+#define FAST_SINK_MS 0.50f
 #endif
 #ifndef INT_MIN
 #define INT_MIN      (-0.20f)
@@ -135,12 +141,13 @@ void control_step(control_state_t *s, int armed, float setpoint_m, float z, floa
 		vz_cmd = clampf(KP_Z * ez, -SINK_MAX_MS, CLIMB_MAX_MS);
 	}
 	const float ev = vz_cmd - vz;
+	const float ki = s->mode == MODE_FAILSAFE || vz_cmd < -FAST_SINK_MS ? KI_V_SINK : KI_V;
 
 	float u_raw = U_HOVER_FF + KP_V * ev + s->integral;
 	const int sat_high = (u_raw >= U_MAX && ev > 0.0f);
 	const int sat_low = (u_raw <= U_MIN && ev < 0.0f);
 	if (!sat_high && !sat_low && ev > -EV_INT_BAND && ev < EV_INT_BAND) {
-		s->integral = clampf(s->integral + KI_V * ev * dt, INT_MIN, INT_MAX);
+		s->integral = clampf(s->integral + ki * ev * dt, INT_MIN, INT_MAX);
 		u_raw = U_HOVER_FF + KP_V * ev + s->integral;
 	}
 	const float u_cmd = clampf(u_raw, U_MIN, U_MAX);

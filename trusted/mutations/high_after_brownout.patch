@@ -4,7 +4,7 @@ Why: Aims 0.9 m too high for 3 s once the power is back.
 
 --- a/src/control.c
 +++ b/src/control.c
-@@ -131,7 +131,9 @@
+@@ -137,7 +137,9 @@
  	if (s->mode == MODE_FAILSAFE) {
  		vz_cmd = clampf(failsafe_vz, -0.80f, -0.20f);
  	} else {

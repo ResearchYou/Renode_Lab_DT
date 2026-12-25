@@ -13,7 +13,7 @@ Why: Aims 0.65 m above a new set point for almost three seconds.
  #endif
  #ifndef SINK_MAX_MS
  #define SINK_MAX_MS  0.75f /* the velocity loop overshoots by about 0.10 m/s; limit 1.2 */
-@@ -131,7 +131,10 @@
+@@ -137,7 +137,10 @@
  	if (s->mode == MODE_FAILSAFE) {
  		vz_cmd = clampf(failsafe_vz, -0.80f, -0.20f);
  	} else {
