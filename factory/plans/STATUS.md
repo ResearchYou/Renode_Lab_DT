@@ -924,6 +924,17 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     longer) with (b) two independent draws per graded run, both must pass (squares the rate:
     0.4 %; run twice as long), and take the cheaper one that puts every found tree under 2 %.
     `~/lab-runs/o12/run.sh` is not to be started (lines 6 to 10 never ran).
+- 09:12: **PinVault** (B1 wave 5; `pinvault/scenario` a9161d8 pushed; the last full pytest, 56
+  passed, was before the tick fix): level 1 on `pv06-l1`: all 97 rows in, 0 mismatches (40 of 40
+  mutants killed, 4 red-team rows stopped, 2 other solutions pass; `compare-l1.txt` read by the
+  orchestrator). The merged level 2 (journal, tamper, PIN change) is 14 checks and 79 typed
+  lines; on the twin the reference fails nothing on 200 seeds and half solutions, `transcript`
+  and starter pass 0 of 1000. `pv07-l2` is broken (plan entries between the front's 10 ms
+  ticks; do not use); `pv08-l2` (3e9a8a8): first six rows right, pairs byte-identical on
+  `pv06-l1` and `pv08-l2`. Decided: this head is judged, so `pv08-l1` is built and its 97 rows
+  run again (2.5 pod hours). `~/lab-runs/pv08/orch-run.sh` (written by the orchestrator: builds
+  `pv08-l1`, pair, 97 rows, and the 82 level 2 rows) is ready in the queue. After its build:
+  `images: {1: pv08-l1, 2: pv08-l2}` in `registry-sources.yaml` (still pv06).
 - 08:18: **DeepSeek worker running: w17 eth01** (metered provider, the only worker on it; FEP still
   502 at 08:16; balance 1.83 USD before the start; hard limit 90 minutes, so cancel after 09:50;
   cancel earlier if the balance reaches 1.25 USD). Ethernet/TCP between two Zephyr nodes in
