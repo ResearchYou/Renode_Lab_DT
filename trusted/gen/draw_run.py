@@ -17,6 +17,12 @@ can be graded on is used, so a seed always names the same run. Why a candidate i
   quiet     no working station has a noise excursion of at least MIN_EXCURSION samples at or above
             ratio 4.0 before its P, so a detector without the confirmation rule would pass.
 
+Level 2 (--level 2) has another sequence and other rules, because its reference confirms with 140
+samples and measures the displacement: ``late`` is LAST_P_S_L2, ``slot`` takes that detector's
+delay, ``accuracy`` also wants the ratio of every P at or above 4.0 for CONFIRM_L2 samples and a
+third, and the specified displacement within PD_FACTOR ** 0.75 of the true one; ``quiet`` wants the
+knock (F8) to hold the ratio for MIN_KNOCK samples or more, so that level 1's detector picks it.
+
 Also drawn: the noise floor of every station (quake_gen.py), the station with the dead sensor and
 the first superframe of the beacon gap (F5).
 The gap starts one superframe after a heartbeat superframe and is a whole number of heartbeat
@@ -28,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 import sys
 from dataclasses import dataclass, field
@@ -58,6 +65,14 @@ F6_STATION = "S1"
 # QUALIFY_MS early or late), its confirmation 0.5 s later, the FIFO burst up to 0.25 s and the
 # next slot up to 0.2 s after that.
 PICK_SENT_S = (0.75 - QUALIFY_MS / 1000, 0.75 + QUALIFY_MS / 1000 + 0.45)
+LAST_P_S_L2 = 40.0  # the AMP may come 5 s after the P
+PICK_SENT_S_L2 = tuple(s + (replay.CONFIRM_L2 - replay.QN_STA_SAMPLES - 1) / qg.RATE_HZ
+                       for s in PICK_SENT_S)
+MIN_P_RUN = 187     # a detector that confirms with 140 has a quarter of it to spare
+MIN_KNOCK, MAX_KNOCK = 64, 105
+PD_FACTOR = 1.5     # check_core.py's limit
+F7_FIRST_CUT = (2, 3, 4)  # superframe 10 * value - 1; the last of the four is 69, before the gap
+F7_NACKS = (1, 2, 3)  # copies of S3's PICK left unacknowledged: S3 can not know how many it sends
 
 
 @dataclass
@@ -69,6 +84,9 @@ class Draw:
     candidates: int
     replay_err_ms: dict[str, float] = field(default_factory=dict)
     longest_excursion: int = 0
+    level: int = 1
+    f7_cut: int = 0
+    f7_nacks: int = 0
 
 
 def sample_net_s(station: int, k: int) -> float:
@@ -96,10 +114,32 @@ def judge_station(station: int, z_ug: list[int], p_s: float) -> tuple[str, float
     return ("accuracy" if abs(err_ms) > QUALIFY_MS else ""), err_ms, longest
 
 
-def pick_meets_heartbeat(p_s: float) -> bool:
+def judge_station_l2(station: int, z_ug: list[int], p_s: float,
+                     pd_um: float) -> tuple[str, float, int]:
+    """judge_station() with the detector and the displacement of level 2's reference."""
+    z = z_ug[gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[station]):]
+    ratios = replay.ratios_for_samples_ug(z)
+    pick = replay.specified_pick(ratios, replay.CONFIRM_L2)
+    if pick is None:
+        return "accuracy", float("inf"), 0
+    err_ms = (sample_net_s(station, pick) - p_s) * 1000.0
+    crossing = pick + replay.QN_STA_GROUP_DELAY_SAMPLES
+    held = next((i for i, x in enumerate(ratios[crossing:]) if x < replay.QN_TRIGGER_RATIO), 9999)
+    longest = run = 0
+    for ratio in ratios[:crossing]:
+        run = run + 1 if ratio >= replay.QN_TRIGGER_RATIO else 0
+        longest = max(longest, run)
+    if abs(err_ms) > QUALIFY_MS or held < MIN_P_RUN or longest > MAX_KNOCK:
+        return "accuracy", err_ms, longest
+    measured = replay.peak(replay.displacement_um(z), pick, replay.PD_SAMPLES)
+    off = abs(math.log(measured / pd_um))
+    return ("displacement" if off > 0.75 * math.log(PD_FACTOR) else ""), err_ms, longest
+
+
+def pick_meets_heartbeat(p_s: float, sent_s: tuple[float, ...] = PICK_SENT_S) -> bool:
     """Whether one of the four superframes from the first PICK on is a heartbeat superframe, for
     every instant a correct station can send that PICK."""
-    first, last = (int((p_s + d) / 0.2) for d in PICK_SENT_S)
+    first, last = (int((p_s + d) / 0.2) for d in sent_s)
     return all(any((sf + i) % 10 == 0 for i in range(4)) for sf in range(first, last + 1))
 
 
@@ -126,7 +166,36 @@ def judge_event(event_seed: int, dead: str,
     return ("quiet" if longest < MIN_EXCURSION else ""), errors, longest
 
 
-def draw(seed: int, seconds: float = RUN_SECONDS) -> Draw:
+def judge_event_l2(event_seed: int, dead: str,
+                   seconds: float) -> tuple[str, dict[str, float], int]:
+    rng = random.Random(event_seed)
+    ev = qg.draw_event(rng)
+    if max(qg.arrival_times(x, y, ev)[0] for x, y in qg.STATIONS.values()) > LAST_P_S_L2:
+        return "late", {}, 0
+    if not pick_meets_heartbeat(qg.arrival_times(*qg.STATIONS[F6_STATION], ev)[0], PICK_SENT_S_L2):
+        return "slot", {}, 0
+    sites = qg.draw_sites(rng)
+    knock = qg.draw_knock(rng)
+    errors: dict[str, float] = {}
+    shut = 0
+    for name in qg.STATIONS:
+        samples, facts = qg.station_stream(name, ev, rng, seconds, dead, qg.NOISE_RMS_G * sites[name], knock,
+                                           sites[name])
+        if name == dead:
+            continue
+        reason, errors[name], excursion = judge_station_l2(
+            int(name[1:]), [z for _x, _y, z in samples], float(facts["p_s"]),
+            float(facts["pd_true_cm"]) * 1e4 * qg.z_pd_share())
+        if reason:
+            return reason, errors, excursion
+        if name == qg.F8_STATION:
+            shut = excursion
+    return ("quiet" if shut < MIN_KNOCK else ""), errors, shut
+
+
+def draw(seed: int, seconds: float = RUN_SECONDS, level: int = 1) -> Draw:
+    if level == 2:
+        return draw_l2(seed, seconds)
     rng = random.Random(f"quakenet-run-{seed}")
     dead = rng.choice(qg.DEAD_CHOICES)
     f5_first_sf = rng.choice(F5_FIRST_SF)
@@ -138,8 +207,22 @@ def draw(seed: int, seconds: float = RUN_SECONDS) -> Draw:
     raise RuntimeError(f"seed {seed}: no usable event in {MAX_CANDIDATES} candidates")
 
 
+def draw_l2(seed: int, seconds: float) -> Draw:
+    rng = random.Random(f"quakenet-l2-run-{seed}")
+    dead = rng.choice(qg.DEAD_CHOICES)
+    f5_first_sf, f7_cut = rng.choice(F5_FIRST_SF), rng.choice(F7_FIRST_CUT)
+    f7_nacks = rng.choice(F7_NACKS)
+    for n in range(1, 5 * MAX_CANDIDATES + 1):
+        event_seed = rng.getrandbits(32)
+        reason, errors, shut = judge_event_l2(event_seed, dead, seconds)
+        if not reason:
+            return Draw(seed, event_seed, dead, f5_first_sf, n, errors, shut, 2, f7_cut,
+                        f7_nacks)
+    raise RuntimeError(f"seed {seed}: no usable event of level 2")
+
+
 def write(d: Draw, out_dir: Path, seconds: float = RUN_SECONDS) -> dict:
-    truth = qg.generate(d.event_seed, out_dir, seconds, d.dead)
+    truth = qg.generate(d.event_seed, out_dir, seconds, d.dead, d.level)
     truth["run"] = {
         "seed": d.seed, "event_seed": d.event_seed, "candidates": d.candidates,
         "replay_err_ms": {k: round(v, 1) for k, v in sorted(d.replay_err_ms.items())},
@@ -148,6 +231,9 @@ def write(d: Draw, out_dir: Path, seconds: float = RUN_SECONDS) -> dict:
     truth["f4"] = truth["f5"] = truth["f6"] = True
     truth["f5_first_sf"] = d.f5_first_sf
     truth["f5_skips"] = F5_SKIPS
+    if d.level == 2:
+        truth["level"] = 2
+        truth["f7_cut"], truth["f7_nacks"] = d.f7_cut, d.f7_nacks
     # n7 starts the gap at f5_origin_ms + 3000
     truth["f5_origin_ms"] = d.f5_first_sf * 200 - 3000
     (out_dir / "truth.json").write_text(json.dumps(truth, indent=2, sort_keys=True) + "\n",
@@ -160,9 +246,10 @@ def main() -> int:
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seconds", type=float, default=RUN_SECONDS)
+    parser.add_argument("--level", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    truth = write(draw(args.seed, args.seconds), args.out, args.seconds)
+    truth = write(draw(args.seed, args.seconds, args.level), args.out, args.seconds)
     ev = truth["event"]
     print(f"run seed {args.seed}: event seed {truth['run']['event_seed']} (candidate "
           f"{truth['run']['candidates']}), M {ev['magnitude']:.2f}, origin {ev['origin_s']:.2f} s, "
