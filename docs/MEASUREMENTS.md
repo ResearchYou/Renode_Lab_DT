@@ -54,5 +54,5 @@ Labkit 1.6.0 starts Renode so that it needs one processor, and `GS_ADVANCE` is o
 
 Ask for `--cpu 1 --mem 1300Mi`. The budgets of 250 s and 500 s are now six and eight times the need.
 
-Wrong solutions on this image, seed 11: 11 of 37 at level 1 (`gs04-l1s11a`) and 9 of 34 at level 2 (`gs04-l2s11a`), all as EXPECTED. The rest are not run
+Wrong solutions on this image, seed 11: 11 of the 33 patches at level 1 (`gs04-l1s11a`) and 9 of 34 at level 2 (`gs04-l2s11a`), all as EXPECTED. The rest are not run
 on this image. Rows take 70 to 140 s; `busy_poll` and `loop_counter` take 300 s.
