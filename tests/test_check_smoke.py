@@ -15,6 +15,11 @@ def test_log_lines_and_counts():
     assert row == ("mixed", 26, 1, 1, "1/26")
 
 
+def test_twin_skew():
+    logs = {c: check_smoke.parse_log(f"{t} TX n=1 adus=1 ev=twin") for c, t in (("scada", 8000064), ("panel", 8000564))}
+    assert check_smoke.twin_skew(logs) == [500]
+
+
 def test_tcp_frames():
     ip = bytes([0x45, 0, 0, 40 + 3, 0, 0, 0, 0, 64, 6, 0, 0, 10, 0, 0, 11, 10, 0, 0, 2])
     tcp = bytes([0, 1, 1, 246, 0, 0, 0, 0, 0, 0, 0, 0, 0x50, 0x18, 1, 0, 0, 0, 0, 0])
