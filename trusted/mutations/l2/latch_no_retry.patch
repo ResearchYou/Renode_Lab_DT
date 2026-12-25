@@ -1,0 +1,12 @@
+--- a/src/fault.c
++++ b/src/fault.c
+@@ -30,9 +30,6 @@
+ 			s->payload_since = now_ms;
+ 		}
+ 	}
+-	if (s->payload_off && now_ms - s->payload_since >= LATCH_OFF_MS) {
+-		s->payload_off = 0u;
+-	}
+ 	if (in->rate_new) {
+ 		s->heard = 1u;
+ 		s->last_rate_ms = now_ms;

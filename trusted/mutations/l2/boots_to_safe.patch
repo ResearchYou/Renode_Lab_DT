@@ -1,0 +1,10 @@
+--- a/src/record.c
++++ b/src/record.c
+@@ -30,6 +30,7 @@
+ 	/* an interrupted write leaves A newer than B, or A damaged */
+ 	*r = (a_ok && (!b_ok || a.generation >= b.generation)) ? a : b;
+ 	generation = r->generation;
++	r->mode = MODE_SAFE;
+ 	return true;
+ }
+ 

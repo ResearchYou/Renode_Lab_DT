@@ -1,0 +1,10 @@
+--- a/src/record.c
++++ b/src/record.c
+@@ -40,6 +40,5 @@
+ 	out.generation = ++generation;
+ 	out.reserved = 0;
+ 	out.crc = checksum(&out);
+-	mram_write(MRAM_COPY_A, &out);
+-	mram_write(MRAM_COPY_B, &out);
++	mram_write(generation % 2u != 0u ? MRAM_COPY_A : MRAM_COPY_B, &out);
+ }

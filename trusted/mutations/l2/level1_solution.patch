@@ -1,0 +1,112 @@
+--- a/src/record.c
++++ b/src/record.c
+@@ -1,45 +1,13 @@
+-/* The state that must outlive a power cut, in two copies: each has a generation and a CRC. Both
+- * copies are written with the same state before the packet that shows it leaves (main.c), so that
+- * a damaged copy, or a write that was interrupted, leaves a good one. */
+-#include <stddef.h>
+-
++/* Keeping state over a power cut is level 2: at level 1 nothing is kept. Given at level 1. */
+ #include "obc_modules.h"
+-
+-static uint32_t generation; /* of the newest record */
+-
+-static uint32_t checksum(const struct obc_record *r)
+-{
+-	return crc32(r, offsetof(struct obc_record, crc));
+-}
+-
+-static bool read_copy(enum mram_copy c, struct obc_record *r)
+-{
+-	mram_read(c, r);
+-	return r->crc == checksum(r);
+-}
+ 
+ bool record_load(struct obc_record *r)
+ {
+-	struct obc_record a, b;
+-	bool a_ok = read_copy(MRAM_COPY_A, &a);
+-	bool b_ok = read_copy(MRAM_COPY_B, &b);
+-
+-	if (!a_ok && !b_ok) {
+-		return false; /* the first boot */
+-	}
+-	/* an interrupted write leaves A newer than B, or A damaged */
+-	*r = (a_ok && (!b_ok || a.generation >= b.generation)) ? a : b;
+-	generation = r->generation;
+-	return true;
++	ARG_UNUSED(r);
++	return false;
+ }
+ 
+ void record_store(const struct obc_record *r)
+ {
+-	struct obc_record out = *r;
+-
+-	out.generation = ++generation;
+-	out.reserved = 0;
+-	out.crc = checksum(&out);
+-	mram_write(MRAM_COPY_A, &out);
+-	mram_write(MRAM_COPY_B, &out);
++	ARG_UNUSED(r);
+ }
+--- a/src/fault.c
++++ b/src/fault.c
+@@ -1,51 +1,12 @@
+-/* Faults of the other units. A payload latch-up (3 consecutive reports above 4.0 W; the inrush is
+- * two reports of 4.5 W) keeps the payload off for 2 s. An ADCS that has sent no rate report for
+- * 500 ms is switched off for 1 s. */
++/* Faults of the other units are level 2: at level 1 nothing is done. Given at level 1. */
+ #include "obc_modules.h"
+-
+-#define LATCH_W10 40u       /* 4.0 W itself is normal */
+-#define LATCH_REPORTS 3u
+-#define LATCH_OFF_MS 2000u
+-#define SILENCE_MS 500u
+-#define ADCS_OFF_MS 1000u   /* R15: 0.5 to 1.5 s */
+-#define ADCS_BIT 1u
+-
+-struct state {
+-	uint32_t high;                        /* consecutive reports above 4.0 W */
+-	uint32_t payload_off, payload_since;  /* payload held off, since when */
+-	uint32_t adcs_off, adcs_since;        /* ADCS held off, since when */
+-	uint32_t heard, last_rate_ms;         /* a rate report has arrived, and when */
+-};
+-
+-_Static_assert(sizeof(struct state) <= sizeof(struct fault), "struct fault is too small");
+ 
+ struct fault_out fault_step(struct fault *f, const struct obc_inputs *in, uint32_t now_ms)
+ {
+-	struct state *s = (struct state *)f->spare;
++	struct fault_out out = {false, false};
+ 
+-	if (in->eps_new) {
+-		s->high = in->payload_w10 > LATCH_W10 ? s->high + 1u : 0u;
+-		if (s->high >= LATCH_REPORTS) {
+-			s->payload_off = 1u;
+-			s->payload_since = now_ms;
+-		}
+-	}
+-	if (s->payload_off && now_ms - s->payload_since >= LATCH_OFF_MS) {
+-		s->payload_off = 0u;
+-	}
+-	if (in->rate_new) {
+-		s->heard = 1u;
+-		s->last_rate_ms = now_ms;
+-	}
+-	if (s->adcs_off) {
+-		if (now_ms - s->adcs_since >= ADCS_OFF_MS) {
+-			s->adcs_off = 0u;
+-			s->last_rate_ms = now_ms; /* give the unit time to report again */
+-		}
+-	} else if (s->heard && (in->switches & ADCS_BIT) != 0u &&
+-		   now_ms - s->last_rate_ms >= SILENCE_MS) {
+-		s->adcs_off = 1u;
+-		s->adcs_since = now_ms;
+-	}
+-	return (struct fault_out){.payload_off = s->payload_off != 0u, .adcs_off = s->adcs_off != 0u};
++	ARG_UNUSED(f);
++	ARG_UNUSED(in);
++	ARG_UNUSED(now_ms);
++	return out;
+ }
