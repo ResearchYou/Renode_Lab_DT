@@ -57,6 +57,11 @@ class Run(NamedTuple):
         return self.exit_code == 3 or bool(self.results and self.results.get("void"))
 
     @property
+    def matrix_only(self) -> bool:
+        """The run went on where a graded one stops: a switch that only a pack sets (`run.matrix_only`)."""
+        return bool(((self.results or {}).get("run") or {}).get("matrix_only"))
+
+    @property
     def passed_ids(self) -> set[str]:
         return {str(c.get("id")) for c in (self.results or {}).get("checks") or []
                 if isinstance(c, dict) and c.get("passed") is True}
@@ -370,10 +375,12 @@ def newest_build(tag_image: tuple[str, str], builds: list[Build], runs: list[Run
 def role_facts(runs: list[Run], role: str) -> dict[str, Any]:
     mine = [run for run in runs if run.role == role]
     judged = [run for run in mine if not run.void]
+    graded = [run for run in judged if not run.matrix_only]
     return {"passed": sum(run.exit_code == 0 for run in judged), "failed": sum(run.exit_code != 0 for run in judged),
             "void": len(mine) - len(judged),
             "failed_run": next((str(run.path) for run in judged if run.exit_code != 0), None),
-            "passed_ids": [list(ids) for ids in sorted({tuple(sorted(run.passed_ids)) for run in judged if run.results})]}
+            "matrix_only": len(judged) - len(graded),  # judged, but no measure of what the firmware passes
+            "passed_ids": [list(ids) for ids in sorted({tuple(sorted(run.passed_ids)) for run in graded if run.results})]}
 
 
 def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str,

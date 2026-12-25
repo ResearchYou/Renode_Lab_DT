@@ -43,7 +43,7 @@ GOOD = {
                            "| native-tests | host suite | no |\n| takeoff | plant | no |\n| landing | plant | no |\n"
                            "| trusted-inputs | file record | no |\n| run-completes | Renode, plant | no |\n"),
     "docker/Dockerfile": "FROM 10.0.0.1:5000/renode-lab/base:z1-r1\n",
-    "trusted/validate.py": "results.infrastructure_error('replay differs')\n",
+    "trusted/validate.py": "results.infrastructure_error('replay differs')\nresults.run_info(matrix_only='')\n",
     "docker/scripts/entrypoint.py": "from labkit.sandbox import Sandbox\nfrom labkit.completion import judge\n",
     "trusted/mutations/EXPECTED": "# mutants\nsplit_one: always=landing sometimes=-\n",
     "trusted/mutations/split_one.patch": "--- a\n+++ b\n+#if defined(__arm__)\n",
@@ -1242,6 +1242,24 @@ def test_the_baseline_is_what_the_starter_passes_in_every_run(world, second: lis
         lab.complete(head(tree))  # this starter passes `takeoff` alone
         lab.run("d2/starter-p9", 1, second)
     assert items(world(disk=disk))["f"].status == status
+
+
+@pytest.mark.parametrize("named, recorded, status, words", [
+    (True, "GO_ON=1: a red host suite does not end this run", "PASS", "1 starter runs left out"),
+    (True, "", "FAIL", "differs in run-completes, takeoff"),
+    (True, None, "FAIL", "differs in"),
+    (False, None, "UNKNOWN", "does not write run.matrix_only"),
+])
+def test_a_starter_run_with_the_matrix_switch_is_no_baseline(world, named: bool, recorded: str | None, status: str, words: str) -> None:
+    """GridSync gs04: the starter rows went on after the red host suite and passed `run-completes`."""
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.build("d2", revision=head(tree), dirty=False)
+        lab.run("d2/starter", 1, [c for c in CHECKS if c != "run-completes"])
+        run = {} if recorded is None else {"matrix_only": recorded}
+        write(lab.root / "d2/starter", {"output/output/results.json": result([c for c in CHECKS if c != "run-completes"], run=run)})
+    entry = world({} if named else {"trusted/validate.py": "results.infrastructure_error('replay differs')\n"}, disk=disk)
+    item = items(entry)["f"]
+    assert item.status == status and words in item.evidence, item.evidence
 
 
 # ---- what is still to run
