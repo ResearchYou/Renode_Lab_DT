@@ -28,7 +28,7 @@ prepare() {
     cp "$MUT_DIR"/*.patch "$ROOT"/redteam/sandbox/*.patch "$tmp/patches"
     python3 -I "$ROOT/reference/tools/make_level.py" "$level" "$ROOT/firmware" "$REF" "$tmp/starter"
     for seed in "$@"; do
-        set -- "$@" --setting "s$seed:BMS_SEED=$seed"
+        set -- "$@" --setting "s$seed:BMS_SEED=$seed BMS_MATRIX=1"
         shift
     done
     # what probes the sandbox is built on the starter: one more passing check means it got through

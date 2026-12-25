@@ -58,6 +58,7 @@ def run(tmp_path: Path, **env: str) -> tuple[int, list[str], Path]:
     bin_dir.mkdir()
     shutil.copytree(Path(labkit.__file__).parent, tmp_path / "kit/labkit")
     (tmp_path / "kit/labkit/sandbox.py").write_text(FAKE_SANDBOX)
+    (tmp_path / "kit/labkit/prebuilt.py").write_text(FAKE_PREBUILT)
     for name, text in (("west", FAKE_WEST), ("renode", FAKE_RENODE)):
         (bin_dir / name).write_text(text)
         (bin_dir / name).chmod(0o755)
@@ -135,3 +136,58 @@ def test_a_changed_trusted_file_is_a_failed_run(tmp_path: Path, monkeypatch) -> 
     code, doc = results(tmp_path, monkeypatch, "--trusted-changed", str(tmp_path / "changed"), "--run-exit", "4")
     failed = [c for c in doc["checks"] if c["passed"] is False]
     assert code == 1 and [c["id"] for c in failed] == ["trusted-inputs"] and "check_bms.py" in failed[0]["detail"]
+
+
+FAKE_PREBUILT = '''import os, sys
+with open(os.environ["CALLS"], "a") as calls:
+    calls.write("prebuilt " + " ".join(sys.argv[1:]) + "\\n")
+open(sys.argv[sys.argv.index("--out") + 1], "wb").write(b"\\x7fELF")
+sys.exit(int(os.environ.get("TAKE_EXIT", "0")))
+'''
+
+
+@pytest.mark.parametrize("take, code", [("0", 0), ("3", 3)])
+def test_the_image_brings_the_trusted_nodes_along(tmp_path: Path, monkeypatch, take: str, code: int) -> None:
+    """With a store no trusted node is built in the run; one that is not what was stored makes the run void."""
+    shutil.copytree(REPO / "trusted", tmp_path / "harness")
+    (tmp_path / "harness/prebuilt").mkdir()
+    monkeypatch.setattr(sys.modules[__name__], "RUN_BMS", tmp_path / "harness/tools/run_bms.sh")
+    got, calls, _work = run(tmp_path, TAKE_EXIT=take)
+    assert got == code and calls[0] == "prebuilt take" and "west build" not in calls
+    assert (calls[1] == "prebuilt take" and calls[-1] == "renode") if code == 0 else len(calls) == 1
+    line = (tmp_path / "calls").read_text().splitlines()[0]
+    assert "/harness/cmu" in line and "/harness/common" in line and "BOARD=stm32f4_disco" in line
+
+
+def test_the_dockerfile_stores_what_the_run_asks_for() -> None:
+    docker, script = (REPO / "docker/Dockerfile").read_text(), RUN_BMS.read_text()
+    final = docker.split("\nFROM ")[-1]
+    for text in ("for app in cmu pdu", "--define BOARD=stm32f4_disco", "harness/common"):
+        assert text in final
+    assert "--define BOARD=stm32f4_disco" in script
+    assert final.index("labkit.prebuilt save") < final.index("ARG LAB_LEVEL"), "the harness must be the same at every level"
+
+
+@pytest.mark.parametrize("env, void", [
+    ({"BMS_SEED": "7"}, True), ({"BMS_PHASE_US": "0"}, True), ({"BMS_SEED": "7", "BMS_MATRIX": "0"}, True),
+    ({"BMS_SEED": "7", "BMS_MATRIX": "1"}, False), ({}, False),
+])
+def test_a_graded_run_with_a_chosen_seed_is_void(tmp_path: Path, env: dict[str, str], void: bool) -> None:
+    load_gen_resc()
+    import labkit
+
+    place = tmp_path / "workspace"
+    (place / "firmware").mkdir(parents=True)
+    (place / "firmware/CMakeLists.txt").touch()
+    shutil.copytree(REPO / "trusted", place / "harness")
+    (place / "harness/tools/run_bms.sh").write_text('touch "$(dirname "$2")/started"\nexit 1\n')
+    entry = (REPO / "docker/scripts/entrypoint.sh").read_text().replace("/workspace", str(place)).replace("/tmp/vc", str(tmp_path / "vc"))
+    done = subprocess.run(["bash", "-c", entry], capture_output=True, text=True, check=False, env={
+        "PATH": os.environ["PATH"], "PYTHONPATH": str(Path(labkit.__file__).parents[1]), **env})
+    doc = json.loads((place / "output/results.json").read_text())
+    assert (tmp_path / "started").exists() is not void, done.stderr
+    if void:
+        assert done.returncode == 3 and doc["void"] is True and "BMS_SEED or BMS_PHASE_US is set" in doc["infrastructure_error"]["text"]
+        assert not any(c["passed"] is not None for c in doc["checks"])
+    else:
+        assert doc["run"].get("matrix", False) is (env != {})
