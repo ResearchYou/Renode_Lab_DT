@@ -108,10 +108,11 @@ BROKEN = [
     ("rate-limits", 1, lambda f: edit(f, "v_mms", lambda v: 2501.0, 9.0, 9.01), "climb"),
     ("rate-limits", 2, lambda f: edit(f, "v_mms", lambda v: -1201.0, 37.0, 37.01), "sink"),
     ("baro-fault", 1, lambda f: move_mode(f, "3", 220_000), "from the stuck fault"),
-    ("baro-fault", 2, lambda f: move_mode(f, "3", 330_000), "from the missing fault"),
+    ("baro-fault", 2, lambda f: move_mode(f, "3", 330_000), "from the last barometer sample"),
+    ("baro-fault", 2, lambda f: move_mode(f, "3", -120_000), "from the last barometer sample"),
     ("baro-fault", 1, lambda f: move_mode(f, "3", -200_000), "before the fault"),
-    ("failsafe-landing", 1, lambda f: edit(f, "v_mms", lambda v: -801.0, 38.0, 38.01), "fastest"),
-    ("failsafe-landing", 1, lambda f: edit(f, "v_mms", lambda v: -199.0, 38.0, 38.01), "slowest"),
+    ("failsafe-landing", 1, lambda f: edit(f, "v_mms", lambda v: -801.0, 42.0, 42.01), "fastest"),
+    ("failsafe-landing", 1, lambda f: edit(f, "v_mms", lambda v: -199.0, 42.0, 42.01), "slowest"),
     ("failsafe-landing", 2, lambda f: edit(f, "z_mm", lambda v: v + 101, 55.5, 55.6), "bounce"),
     ("failsafe-landing", 2, lambda f: edit(f, "z_mm", lambda v: max(v, 1.0), 30.0, UP), "landing none"),
     ("loop-timing", 1, lambda f: edit(f, "motor_seq", lambda v: 7, 20.0, 20.5), "motor command"),
@@ -120,7 +121,7 @@ BROKEN = [
 ]
 
 
-@pytest.mark.parametrize("cid,flight,breaks,says", BROKEN, ids=[f"{b[0]}: {b[3]}" for b in BROKEN])
+@pytest.mark.parametrize("cid,flight,breaks,says", BROKEN, ids=[f"{i} {b[0]}: {b[3]}" for i, b in enumerate(BROKEN)])
 def test_each_rule_fails_its_check_and_says_what_was_measured(run_dir, tmp_path, cid, flight, breaks, says):
     breaks(run_dir / f"flight{flight}")
     code, doc, checks = judge(run_dir, tmp_path)
