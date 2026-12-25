@@ -39,7 +39,7 @@ scenarios:
     personas: halo
     image: halo
     record:    {worktree: halo, images: {1: hc12-l1, 2: hc12-l2}}
-    candidate: {worktree: ~/lab-audit/halo, images: {1: hc21-l1, 2: hc21-l2}}
+    candidate: {worktree: ~/lab-audit/halo, images: {1: hc23-l1, 2: hc23-l2}}
   pressguard:
     title: PressGuard
     personas: pressguard
