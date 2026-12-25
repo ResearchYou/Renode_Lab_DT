@@ -2,4 +2,5 @@
 output/*
 report-app/node_modules/
 report-app/dist/
-*.tar__pycache__/
+*.tar
+__pycache__/
