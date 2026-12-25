@@ -44,18 +44,19 @@ the **run** fails; `native-tests` alone does not count. `redteam/` holds two fir
 
 ## Runs
 
-On the images `vg08-l1`, `vg08-l2`, `vg08-l3` (25 December). Every row that ran did what EXPECTED says.
+On the images `vg08-l1`, `vg08-l2`, `vg08-l3` (25 December), seeds 101 and 202. Every row that ran does what EXPECTED says, after one correction:
+`never_sleeps` fails `run-completes` and not the checks predicted by reading, because it uses up the processor budget.
 
-| Rows | Level 1 | Level 2 | Level 3 |
-|---|---|---|---|
-| Reference | passes at 3 seeds | passes at 1 seed | passes at 3 seeds |
-| Starter as graded | baseline only | baseline only | baseline only |
-| Starter with `VG_FULL=1` | seeds 101, 202 | not run | seeds 101, 202 |
-| `plausibility` | fails at 101, 202 | not run | fails at 101, 202 |
-| `key_by_number` | – | – | fails at 101, 202 |
-| `wheels_not_validated` | – | not run | killed at 101, 202 |
-| `ends_early` | not run | not run | fails `run-completes` alone, seed 101 (354 s) |
-| All other mutants | not run | not run | not run |
+| | Level 1 | Level 2 | Level 3 |
+|---|---:|---:|---:|
+| Rows run, of the full pack | 46 of 108 | 7 of 120 | 66 of 154 |
+| Mutants killed at both seeds | 20 of 51 | 3 of 57 | 29 of 73 |
+
+- Reference: passes at both seeds at levels 1 and 3, and at a drawn seed at every level. As graded, every starter gives its baseline only.
+- Red team: `plausibility` fails at both seeds at levels 1 and 3, `key_by_number` at level 3.
+- Level 3: every `main.c` and `split_*` mutant has run. The rest are module mutants, predicted by the host twin.
+- Level 1: the same except `split_isotp_reassembly`, `split_packing`, `split_timeout_rule` and `split_uds_state`, which have not run.
+- Level 2: `isotp_ignores_stmin`, `never_sleeps`, `no_dlc_crc_130_1a0` and at one seed `period_56ms` only.
 
 ## Run it again
 
