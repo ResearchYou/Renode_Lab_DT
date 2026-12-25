@@ -34,14 +34,16 @@ def test_every_patch_has_a_row_and_every_new_check_a_mutant_of_its_own() -> None
     assert TABLE.host_suite == {"native-tests"}
     assert sorted(ROWS) == sorted(p.stem for p in MUTATIONS.glob("*.patch"))
     assert all(always and always | maybe <= IDS for always, maybe in ROWS.values())
+    # a parser that misses a beacon behind junk can miss an ACK as well: another station repeats its PICK
     alone = {next(iter(always)) for always, maybe in ROWS.values()
-             if len(always) == 1 and not maybe}
+             if len(always) == 1 and maybe <= {"retransmit"}}
     assert alone >= {"native-tests", *sim.cc.CHECKS_L2}
 
 
 def test_the_reference_passes_and_the_starter_fails_what_is_new() -> None:
     assert predict(sim.REFERENCE_L2) == {seed: set() for seed in SEEDS}
-    assert predict(sim.REFERENCE) == {seed: STARTER_FAILS for seed in SEEDS}
+    for seed, failed in predict(sim.REFERENCE).items():
+        assert STARTER_FAILS <= failed <= STARTER_FAILS | {"retransmit"}, seed
 
 
 @pytest.mark.parametrize("name", sorted(ROWS))
@@ -55,7 +57,8 @@ def test_the_red_team_without_a_parser_fails() -> None:
     """It forgets a cut beacon after a pause, and S3 repeats its PICK without having heard why."""
     for seed, failed in predict(sim.ROOT / "redteam/no-parser").items():
         copies = 1 + sim.cc.load_truth(sim.event(seed, 2) / "truth.json").f7_nacks
-        assert failed == {"native-tests"} | ({"beacon-resync"} if copies != 4 else set()), seed
+        want = {"native-tests"} | ({"beacon-resync"} if copies != 4 else set())
+        assert want <= failed <= want | {"retransmit"}, seed
 
 
 @pytest.mark.parametrize("name", ["reference", "starter", *sorted(ROWS)])
