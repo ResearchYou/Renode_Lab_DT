@@ -1,0 +1,11 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -86,5 +86,7 @@
+ 
+ void lock_lid(int64_t now_ms, bool open)
+ {
+-	lid_counts_ms = open ? now_ms + LID_MS : LOCK_NEVER;
++	if (open && lid_counts_ms == LOCK_NEVER) {
++		lid_counts_ms = now_ms + LID_MS;
++	}
+ }

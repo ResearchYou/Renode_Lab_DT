@@ -2,7 +2,7 @@
 +++ b/src/lock.c
 @@ -21,6 +21,10 @@
  	uint8_t entered[PIN_DIGITS], stored[PIN_DIGITS];
- 	uint32_t pin = hub_read(HUB_PIN(slot));
+ 	uint32_t pin = state.pin[slot];
  
 +	if (pin == HUB_PIN_EMPTY) {
 +		(void)hub_read(HUB_DIGIT(0));

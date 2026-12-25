@@ -1,12 +1,12 @@
 --- a/src/journal.c
 +++ b/src/journal.c
-@@ -72,7 +72,8 @@
- 	if (j->next % PAGE_RECORDS == 0) {
- 		/* Also when the page looks empty: a cut may have stopped its last erase half way. */
- 		j->next %= RECORDS;
--		hub_write(HUB_NV_ERASE, j->next / PAGE_RECORDS);
-+		hub_write(HUB_NV_ERASE, 0);
-+		hub_write(HUB_NV_ERASE, 1);
+@@ -103,7 +103,8 @@
+ 		return 0;
  	}
- 	w[3] = crc32(w, 3);
- 	for (uint32_t k = 0; k < WORDS; k++) {
+ 	/* Also when the page looks empty: a cut may have stopped its last erase half way. */
+-	hub_write(HUB_NV_ERASE, first / PAGE_RECORDS);
++	hub_write(HUB_NV_ERASE, 0);
++	hub_write(HUB_NV_ERASE, 1);
+ 	j->next = first + 1;
+ 	for (uint32_t k = 0; k < HUB_SLOTS; k++) {
+ 		if (k != slot && s->pin[k] != hub_read(HUB_PIN(k))) {

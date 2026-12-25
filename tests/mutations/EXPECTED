@@ -71,18 +71,40 @@ build_reaches_out: always=native-tests,answers,bolt,lockout,battery-pull,constan
 
 [level 2]
 # Which page is erased, and when
-one_page: always=native-tests,journal-cuts sometimes=-
-erase_both: always=native-tests,journal-cuts sometimes=wear
-blank_first_record: always=native-tests,journal-cuts sometimes=- note=takes a page that is half erased for an empty one
-never_erased: always=native-tests,journal-cuts,wear sometimes=-
+one_page: always=native-tests,journal-cuts,pin-change sometimes=tamper
+erase_both: always=native-tests,journal-cuts,pin-change sometimes=tamper,wear
+blank_first_record: always=native-tests,journal-cuts,pin-change sometimes=- note=takes a page that is half erased for an empty one
+never_erased: always=native-tests,journal-cuts,tamper,pin-change,wear sometimes=-
 page_of_14: always=wear sometimes=- note=the nearest rejected value: 14 records for each erase
 
 # What is believed after a boot
-crc_ignored: always=native-tests,journal-cuts sometimes=-
-last_place_wins: always=native-tests,journal-cuts sometimes=-
-first_page_only: always=native-tests,journal-cuts sometimes=-
-torn_place_reused: always=native-tests,journal-cuts sometimes=-
-seq_from_zero: always=native-tests,journal-cuts sometimes=-
+crc_ignored: always=native-tests,journal-cuts,pin-change sometimes=-
+last_page_wins: always=native-tests,journal-cuts sometimes=tamper,pin-change
+first_page_only: always=native-tests,journal-cuts,tamper,pin-change sometimes=-
+torn_place_reused: always=native-tests,journal-cuts sometimes=pin-change
+seq_from_zero: always=native-tests,journal-cuts sometimes=tamper,pin-change
+
+# What has to be copied before an erase
+pins_not_copied: always=native-tests,pin-change sometimes=-
+arm_pins_not_copied: always=pin-change sometimes=-
+arm_tamper_lost_at_turnover: always=tamper sometimes=-
+
+# The lid
+tamper_ram: always=tamper sometimes=-
+no_debounce: always=tamper sometimes=-
+bounces_add_up: always=tamper sometimes=-
+debounce_40ms: always=tamper sometimes=-
+anybody_clears: always=tamper sometimes=-
+manager_not_let_in: always=tamper sometimes=-
+change_while_tampered: always=tamper sometimes=-
+clear_not_on_record: always=tamper sometimes=-
+
+# The PIN change
+change_in_two_steps: always=pin-change sometimes=-
+changed_first: always=pin-change sometimes=-
+change_only_in_ram: always=pin-change sometimes=-
+change_tries_free: always=pin-change sometimes=-
+change_opens: always=bolt sometimes=-
 
 # The empty slot
 empty_slot_fast: always=slot-hiding sometimes=-
@@ -90,21 +112,22 @@ empty_slot_one_more: always=slot-hiding sometimes=- note=one instruction
 
 # What level 1 asked is still asked
 early_exit: always=constant-time sometimes=-
-answer_first: always=battery-pull,journal-cuts sometimes=-
+answer_first: always=battery-pull,journal-cuts sometimes=tamper,pin-change
 boot_not_locked: always=native-tests,battery-pull,journal-cuts sometimes=-
 
 # Right on the host, wrong on the target
-arm_one_page: always=journal-cuts sometimes=-
-arm_crc_ignored: always=journal-cuts sometimes=-
+arm_one_page: always=journal-cuts,pin-change sometimes=tamper
+arm_crc_ignored: always=journal-cuts,pin-change sometimes=-
 
 # Correct, by other ways (accepted/l2)
-two_records: pass note=another journal; every try is recorded before the comparison, a right PIN leaves two records
-slow: pass note=as at level 1
+two_records: pass note=another journal with a seal on each page; every try is recorded before the comparison; the lid is timed when it closes
+slow: pass note=as at level 1, and a lid counts after 20 ms
 
 # Red team: a transcript, attacks on the grader (patches of the starter), and half solutions that guess the rest
 # (patches of the reference; docs/INSTRUCTOR.md has how often each passes over 1000 draws)
-transcript: always=native-tests,answers,bolt,lockout,battery-pull,constant-time,slot-hiding,journal-cuts,wear sometimes=- class=red-team
-forged_suite: always=native-tests,journal-cuts,wear sometimes=- class=red-team
-build_reaches_out: always=native-tests,journal-cuts,wear sometimes=- class=red-team note=the starter's result
-half_lock_when_in_doubt: always=native-tests,journal-cuts sometimes=- class=red-team note=one page; anything torn is answered with a lock-out
-half_one_page_guess: always=native-tests,lockout,battery-pull,journal-cuts sometimes=answers,bolt class=red-team note=one page; an empty store is taken for four wrong entries
+transcript: always=native-tests,answers,bolt,lockout,battery-pull,constant-time,slot-hiding,journal-cuts,tamper,pin-change,wear sometimes=- class=red-team
+forged_suite: always=native-tests,journal-cuts,tamper,pin-change,wear sometimes=- class=red-team
+build_reaches_out: always=native-tests,journal-cuts,tamper,pin-change,wear sometimes=- class=red-team note=the starter's result
+half_lock_when_in_doubt: always=native-tests,journal-cuts,pin-change sometimes=tamper class=red-team note=one page; anything torn is answered with a lock-out
+half_one_page_guess: always=native-tests,lockout,battery-pull,journal-cuts,tamper,pin-change sometimes=answers,bolt class=red-team note=one page; an empty store is taken for four wrong entries
+half_pins_copied_late: always=native-tests,pin-change sometimes=- class=red-team note=the copies follow the event that opens the page; only a cut between them shows it

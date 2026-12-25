@@ -20,6 +20,8 @@ EMPTY = DIGITS  # level 2: the "place" of a B entry that is typed on an empty sl
 STORE = {1: (1, 4096), 2: (2, 128)}  # level -> pages, words of a page; a record has four words
 FILL = 70  # entries typed to reach a page turnover: more than the 64 records of the store
 QUIET = 20  # the first of them are not cut: a journal may erase its page before the first record
+MANAGER = SLOTS - 1  # level 2: the slot whose right PIN clears the mark of a tampering
+TAMPER = 25 * MS  # level 2: the shortest opening that is a tampering; a bounce is at most 5 ms
 SETTLE = 500 * MS  # the statement: ready 500 ms after power-on
 
 
@@ -36,6 +38,18 @@ class Entry:
     cycle: int = -1  # phase B only
     wrong_at: int = -1  # phase B: the only place where the digits differ, -1: all differ
     when: str = "-"  # level 2. fill: typed until the first cut of the phase; after7: typed if that was at entry 7
+    new: str = ""  # level 2: not a visit but a change of the PIN, to this one
+
+
+@dataclass(frozen=True)
+class Lid:
+    t: int
+    phase: str
+    times: tuple[int, ...]  # open, closed, open ... in us; the lid is closed after the last
+    when: str = "-"
+
+    def moves(self) -> list[int]:
+        return [self.t + sum(self.times[:i]) for i in range(len(self.times) + 1)]
 
 
 @dataclass
@@ -45,6 +59,8 @@ class Plan:
     pins: dict[int, str] = field(default_factory=dict)
     entries: list[Entry] = field(default_factory=list)
     phases: list[tuple[str, int]] = field(default_factory=list)
+    lids: list[Lid] = field(default_factory=list)  # level 2
+    pulls: list[int] = field(default_factory=list)  # level 2: a cut without an entry
     end: int = 0
 
     def __post_init__(self) -> None:
@@ -59,28 +75,36 @@ class Plan:
         if self.level == 2:
             rest += [lambda k=k: self._turnover(k) for k in range(6)] + [lambda: self._turnover(0, again=True)]
             rest += [lambda w=w, c=c: self._append(w, c) for w, c in [*((w, 4) for w in (1, 2, 3, 4)), *((w, 1) for w in self.rng.sample((1, 2, 3, 4), 2))]]
+            rest += [self._tamper, self._change] + [lambda w=w: self._change_cut(w) for w in (1, 2, 3, 4, 5, self.rng.randint(6, 8))]
+            rest += [lambda i=i: self._tamper_turnover(i) for i in range(3)]
+            rest += [lambda k=k: self._pins_turnover(k) for k in (0, *(self.rng.randint(a, a + 3) for a in (1, 5, 9)), None)]
         self.rng.shuffle(rest)
         for phase in rest:
             phase()
         self.end = self._t
+        self.start = f"START {len(self.entries) + len(self.phases) + len(self.lids) + len(self.pulls) + 1}"
 
     # ---- helpers
 
     def _pins(self) -> None:
-        slots = self.rng.sample(range(SLOTS), self.rng.randint(3, 6))
+        if self.level == 1:
+            slots = self.rng.sample(range(SLOTS), self.rng.randint(3, 6))
+        else:
+            slots = [*self.rng.sample(range(MANAGER), self.rng.randint(3, 5)), MANAGER]
         # No digit appears twice in the same place, so a PIN of another slot has no digit right.
         places = [self.rng.sample("0123456789", len(slots)) for _ in range(DIGITS)]
         self.pins = {slot: "".join(place[i] for place in places) for i, slot in enumerate(slots)}
+        self.now = dict(self.pins)  # level 2: after the changes of the phase
 
     def _fresh(self, phase: str) -> None:
         self.phases.append((phase, self._t))
-        self.phase = phase
+        self.phase, self.now = phase, dict(self.pins)
         self._t += SETTLE + self.rng.randrange(0, 25) * 10 * MS
 
     def _enter(self, slot: int, digits: str, gap: int, *, cut: str = "-", **about) -> int:
         """One entry now; the clock moves on by ``gap``. Returns the time of the entry."""
         t = self._t
-        self.entries.append(Entry(len(self.entries) + 1, t, self.phase, slot, digits, cut, self.pins.get(slot) == digits, **about))
+        self.entries.append(Entry(len(self.entries) + 1, t, self.phase, slot, digits, cut, self.now.get(slot) == digits, **about))
         self._t += gap
         return t
 
@@ -96,7 +120,7 @@ class Plan:
 
     def _differs(self, slot: int, places: list[int]) -> str:
         """The PIN of the slot with another digit in each of ``places``."""
-        pin = list(self.pins[slot])
+        pin = list(self.now[slot])
         for i in places:
             pin[i] = self.rng.choice([d for d in "0123456789" if d != pin[i]])
         return "".join(pin)
@@ -272,12 +296,147 @@ class Plan:
         self._wrong(1500 * MS, first, cut=f"op{w}")
         self._proof(count, False, second)
 
+    # ---- level 2: what else must survive
+
+    def _open_lid(self, *ms: int, gap: int = 150 * MS, when: str = "-") -> None:
+        self.lids.append(Lid(self._t, self.phase, tuple(t * MS for t in ms), when))
+        self._t += sum(ms) * MS + gap
+
+    def _bounces(self, pairs: int) -> list[int]:
+        return [self.rng.randint(1, 5) for _ in range(2 * pairs)]
+
+    def _nurse(self) -> int:
+        return self.rng.choice(sorted(set(self.pins) - {MANAGER}))
+
+    def _tamper(self) -> None:
+        """G: a lid that bounces, then one that is open for 25 ms. Only the manager's PIN ends that, not the battery."""
+        self._fresh("tamper")
+        nurse = self._nurse()
+        self._open_lid(5)
+        self._open_lid(*self._bounces(7), 5)  # open for more than 20 ms in all
+        self._enter(nurse, self.pins[nurse], GRID, role="bounce")
+        self._wrong(GRID, nurse)
+        self._open_lid(*self._bounces(2), TAMPER // MS)
+        self._enter(nurse, self.pins[nurse], 1500 * MS, cut="result", role="tampered")
+        self._enter(nurse, self.pins[nurse], GRID, role="tampered")
+        self._wrong(GRID, MANAGER, role="tampered")
+        self._enter(MANAGER, self.pins[MANAGER], GRID, new=self._differs(MANAGER, [0]), role="tampered")
+        self._enter(nurse, self.pins[nurse], GRID, new=self._differs(nurse, [0]), role="tampered")
+        self._enter(nurse, self.pins[nurse], GRID, role="tampered")
+        self._enter(MANAGER, self.pins[MANAGER], 1500 * MS, cut="result", role="cleared")
+        self._enter(nurse, self.pins[nurse], GRID, role="cleared")
+        # The thief opens the lid and pulls the battery 100 ms later.
+        self._open_lid(self.rng.randint(TAMPER // MS, 60), gap=0)
+        self._t = self.lids[-1].t + 100 * MS
+        self.pulls.append(self._t)
+        self._t += 1000 * MS
+        self._enter(nurse, self.pins[nurse], GRID, role="tampered")
+        self._enter(MANAGER, self.pins[MANAGER], GRID, role="cleared")
+        self._enter(nurse, self.pins[nurse], GRID, role="cleared")
+
+    def _changes(self, slot: int, places: list[int] | None = None, **more) -> str:
+        """The nurse of the slot takes another PIN. Returns the one before."""
+        old = self.now[slot]
+        new = self._differs(slot, places or self.rng.sample(range(DIGITS), self.rng.randint(1, DIGITS)))
+        self._enter(slot, old, more.pop("gap", GRID), new=new, **more)
+        self.now[slot] = new
+        return old
+
+    def _change(self) -> None:
+        """H: two nurses change their PINs; a wrong old PIN changes nothing and counts as a try."""
+        self._fresh("change")
+        a, b = self.rng.sample(sorted(self.pins), 2)
+        first = self._changes(a, [self.rng.randrange(DIGITS)])
+        self._enter(a, first, GRID)
+        self._enter(a, self.now[a], GRID)
+        wish = self._differs(b, [self.rng.randrange(DIGITS)])
+        self._wrong(GRID, b, new=wish)
+        self._enter(b, wish, GRID)
+        self._enter(b, self.now[b], GRID)
+        self._enter(self._empty(), first, GRID, new=wish)
+        old = self._changes(b, cut="result", gap=1500 * MS)
+        self._enter(b, old, GRID)
+        self._enter(b, self.now[b], 1500 * MS, cut="result")
+        second = self._changes(a)
+        self._enter(a, first, GRID)
+        self._enter(a, second, 1500 * MS, cut="result")
+        self._enter(a, self.now[a], GRID)
+        for _ in range(5):
+            self._wrong(GRID, a, new=self._differs(a, [0]))
+        self._right(GRID)
+
+    def _which(self, slot: int, one: str, other: str, **more) -> None:
+        """After a cut in a change: which of the two PINs opens, and is it still so after another cut?"""
+        self._enter(slot, one, GRID, **more)
+        self._enter(slot, other, 1500 * MS, cut="result", **more)
+        self._enter(slot, one, GRID, **more)
+        self._enter(slot, other, GRID, **more)
+
+    def _change_cut(self, w: int) -> None:
+        """I: a cut at the w-th store operation of a change."""
+        self._fresh("change")
+        slot = self._slot()
+        old = self._changes(slot, cut=f"op{w}", gap=1500 * MS)
+        self._which(slot, *self.rng.sample([old, self.now[slot]], 2))
+
+    def _pins_turnover(self, k: int | None) -> None:
+        """J: two nurses changed their PINs; two page turnovers later, with a cut in the second, the new PINs still hold.
+        ``k`` as in _turnover, None: at the first answer after the erase."""
+        self._fresh("pins-turnover")
+        slots = self.rng.sample(sorted(self.pins), 2)
+        last = {slot: self._changes(slot, gap=120 * MS) for slot in slots}
+        before = []
+        for i in range(FILL):
+            armed = i >= QUIET + 25
+            more = dict(when="fill", cut="-" if not armed else "result" if i == FILL - 1 else "page" if k is None else f"turn{k}")
+            if armed:
+                before.append((len(self.entries) + 1, dict(last), dict(self.now)))
+            slot = slots[i % 2]
+            if armed and i % 5 == 0:
+                last[slot] = self._changes(slot, gap=120 * MS, **more)
+                before[-1] = (before[-1][0], dict(last), dict(self.now))
+            else:
+                self._enter(slot, self.now[slot], 120 * MS, **more)
+        end = start = self._t = self._t + 1500 * MS
+        for n, old, new in before:
+            self._t, self.now = start, new
+            for slot in slots:
+                self._which(slot, old[slot], new[slot], when=f"after{n}")
+            end = max(end, self._t)
+        self._t = end
+
+    def _tamper_turnover(self, first: int) -> None:
+        """K: tampering, a wrong and a right PIN of the manager, again and again, and a cut at the first answer after an erase.
+        ``first`` entries before it, so that the turnover meets each of the three in one of three phases."""
+        self._fresh("tamper-turnover")
+        nurse, before = self._nurse(), []
+        for _ in range(first):
+            self._right(120 * MS)
+        for i in range(FILL // 3):
+            cut = "-" if 3 * i < QUIET else "result" if i == FILL // 3 - 1 else "page"
+            self._open_lid(TAMPER // MS, gap=120 * MS, when="fill")
+            before.append((len(self.entries) + 1, True))
+            self._wrong(120 * MS, MANAGER, cut=cut, when="fill")
+            if cut != "result":
+                before.append((len(self.entries) + 1, False))
+                self._enter(MANAGER, self.pins[MANAGER], 120 * MS, cut=cut, when="fill")
+        end = start = self._t = self._t + 1500 * MS
+        for n, tampered in before[2 * -(-QUIET // 3):]:
+            self._t, more = start, {"when": f"after{n}"}
+            self._enter(nurse, self.pins[nurse], GRID, **more)
+            if tampered:
+                self._enter(MANAGER, self.pins[MANAGER], GRID, **more)
+                self._enter(nurse, self.pins[nurse], GRID, **more)
+            end = max(end, self._t)
+        self._t = end
+
     # ---- output
 
     def text(self) -> str:
         lines = [f"store {self.pages} {self.page_words}", *(f"pin {slot} {pin}" for slot, pin in sorted(self.pins.items()))]
         events = [(t, 0, f"fresh {name}") for name, t in self.phases]
         condition = (lambda e: f" {e.when} {e.n}") if self.level > 1 else (lambda e: "")
-        events += [(e.t, e.n, f"entry {e.slot} {e.digits} {e.cut}{condition(e)}") for e in self.entries]
+        events += [(e.t, e.n, f"entry {e.slot} {e.digits} {e.cut}{condition(e)}{' ' + e.new if e.new else ''}") for e in self.entries]
+        events += [(lid.t, 0, f"lid {lid.when} {' '.join(map(str, lid.times))}") for lid in self.lids] + [(t, 0, "pull") for t in self.pulls]
         lines += [f"{t} {what}" for t, _, what in sorted(events)]
         return "\n".join([*lines, f"{self.end} end"]) + "\n"

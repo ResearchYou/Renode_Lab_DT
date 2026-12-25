@@ -12,12 +12,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
-from vault_plan import DIGITS, EMPTY, Entry, Plan  # noqa: E402
+from vault_plan import DIGITS, EMPTY, MANAGER, TAMPER, Entry, Plan  # noqa: E402
 
 NS = 1e9
 MS = 1_000_000  # ns
-OPEN, WRONG, LOCKED = 1, 2, 3
-NAMES = {OPEN: "OPEN", WRONG: "WRONG", LOCKED: "LOCKED"}
+OPEN, WRONG, LOCKED, CHANGED = 1, 2, 3, 4
+NAMES = {OPEN: "OPEN", WRONG: "WRONG", LOCKED: "LOCKED", CHANGED: "CHANGED"}
 
 # The numbers of the statement, section 5.
 FREE_TRIES = 5
@@ -41,9 +41,11 @@ TABLE: dict[str, tuple[str, int, str]] = {
     "constant-time": ("security", 3, "The time to the answer does not depend on how many digits are right"),
     "slot-hiding": ("security", 2, "An empty slot answers after the same time as a wrong PIN"),
     "journal-cuts": ("robustness", 3, "No shown answer is forgotten, wherever in the journal the power goes"),
+    "tamper": ("security", 3, "An opened lid locks everybody out until the manager comes, also without the battery"),
+    "pin-change": ("robustness", 3, "After a PIN change exactly one PIN opens, wherever the power goes"),
     "wear": ("efficiency", 1, "The store lasts ten years: at least 15 answered entries for each erase"),
 }
-ONLY_LEVEL_2 = ("slot-hiding", "journal-cuts", "wear")
+ONLY_LEVEL_2 = ("slot-hiding", "journal-cuts", "tamper", "pin-change", "wear")
 RUN_CHECKS = ("answers", "bolt", "lockout", "battery-pull", "constant-time")
 # What the untouched starter passes. Its host suite is red, and a red suite ends the run.
 BASELINE = ("build", "trusted-inputs")
@@ -63,6 +65,7 @@ class Seen:
     want: int = 0  # 0: no answer is due, the power went first
     gone: int = 0  # level 2: when the power went before an answer
     wrong_before: int = 0
+    right: bool | None = None  # level 2: with the PIN in force
 
     @property
     def answer(self) -> int | None:
@@ -82,6 +85,7 @@ class Run:
     end: int
     cuts: list[int] = field(default_factory=list)
     erases: list[int] = field(default_factory=list)
+    lids: list[tuple[int, int]] = field(default_factory=list)  # (t, 1 open or 0)
     turns: list[int] = field(default_factory=list)  # an erase, or a write in another page than the one before
 
 
@@ -119,7 +123,7 @@ def read(plan: Plan, lines: list[str]) -> Run:
     """Parse the log and compare it with the script: everything planned must have happened."""
     run = Run(plan, [], [], [], [], 0, 0, False, 0)
     phases, power_due, page, last_cut, played = [], False, 0, 0, set()
-    if not lines or lines[0] != f"START {len(plan.entries) + len(plan.phases) + 1}":
+    if not lines or lines[0] != plan.start:
         raise EvidenceError("the front's log does not begin with its START line")
     for number, line in enumerate(lines[1:], 2):
         kind, *w = line.split(" ")
@@ -127,7 +131,7 @@ def read(plan: Plan, lines: list[str]) -> Run:
             t = int(w[0])
             if kind == "ENTRY":
                 planned = plan.entries[int(w[1]) - 1]
-                if run.seen and planned.n <= run.seen[-1].entry.n or (int(w[1]), int(w[2]), w[3]) != (planned.n, planned.slot, planned.digits) or abs(t - planned.t * 1000) > MS:
+                if run.seen and planned.n <= run.seen[-1].entry.n or w[1:] != [str(planned.n), str(planned.slot), planned.digits, *([planned.new] if planned.new else [])] or abs(t - planned.t * 1000) > MS:
                     raise EvidenceError(f"line {number}: entry {planned.n} is not the planned one: {line!r}")
                 if not (planned.when == "-" or planned.when == "fill" and not last_cut or planned.when == f"after{last_cut}"):
                     raise EvidenceError(f"line {number}: entry {planned.n} was not to be typed")
@@ -170,6 +174,8 @@ def read(plan: Plan, lines: list[str]) -> Run:
             elif kind == "ERASE":
                 run.erases.append(t)
                 run.turns.append(t)
+            elif kind == "LID":
+                run.lids.append((t, int(w[1])))
             elif kind == "NV":
                 if int(w[1]) // plan.page_words != page:
                     page = int(w[1]) // plan.page_words
@@ -183,6 +189,8 @@ def read(plan: Plan, lines: list[str]) -> Run:
     if not run.end or power_due or missing(plan, played, run) or [p for p, _ in phases] != [p for p, _ in plan.phases]:
         raise EvidenceError(f"the front logged {len(run.seen)} entries, not all of the plan, and {len(phases)} of "
                             f"{len(plan.phases)} phases, end {'seen' if run.end else 'missing'}")
+    if len(due := lid_moves(run)) != len(run.lids) or any(abs(a - b * 1000) > MS for (a, _), b in zip(run.lids, due)):
+        raise EvidenceError(f"the lid moved {len(run.lids)} times, not the {len(due)} times of the plan or not when it should")
     expect(run, phases)
     return run
 
@@ -202,6 +210,26 @@ def missing(plan: Plan, played: set[int], run: Run) -> bool:
         if due and e.n not in played:
             return True
     return False
+
+
+def lid_moves(run: Run) -> list[int]:
+    """When the lid moved, by the plan and the first cut of each phase, in us."""
+    starts = [t for _, t in run.plan.phases]
+    moves: list[int] = []
+    for lid in run.plan.lids:
+        begin = max(t for t in starts if t <= lid.t) * 1000 + 10 * MS
+        if lid.when == "-" or not any(begin <= cut <= lid.t * 1000 for cut in run.cuts):
+            moves += lid.moves()
+    return moves
+
+
+def tamperings(run: Run) -> list[tuple[int, bool]]:
+    """Each opening of 25 ms or more: when, and whether the power went in the 100 ms the firmware has to record it."""
+    found = []
+    for (t, up), (end, _) in zip(run.lids, run.lids[1:]):
+        if up and end - t >= TAMPER * 1000 - 1000:
+            found.append((t, any(t <= cut < t + ANSWER_NS - MS for cut in run.cuts)))
+    return found
 
 
 def expect(run: Run, phases: list[tuple[str, int]]) -> None:
@@ -230,28 +258,42 @@ def expect(run: Run, phases: list[tuple[str, int]]) -> None:
 
 
 def expect_with_doubt(run: Run, phases: list[tuple[str, int]]) -> None:
-    """Level 2: ``expect`` for a lock whose power can go before the answer. Such an entry may count or not, so
-    the lock is in one of several states; every answer it shows leaves those that agree with it."""
+    """Level 2: ``expect`` for a lock whose power can go before the answer. Such an entry, and a tampering in the last
+    100 ms before a cut, may count or not, so the lock is in one of several states; every answer leaves those that agree.
+    A state: wrong entries in a row, start of the lock-out or 0, tampered, the PINs that were changed."""
     starts = [t for _, t in phases]
-    events = sorted([(t, 0, None) for t in run.powers] + [(s.t, 1, s) for s in run.seen], key=lambda e: e[:2])
-    states = {(0, 0)}  # wrong entries in a row, start of the lock-out or 0
-    for t, _, seen in events:
-        if seen is None:
+    new = (0, 0, False, ())
+    events = sorted([(t, 0, None) for t in run.powers] + [(s.t, 1, s) for s in run.seen] + [(t, 2, doubt) for t, doubt in tamperings(run)],
+                    key=lambda e: e[:2])
+    states = {new}
+    for t, kind, what in events:
+        if kind == 0:
             fresh = any(0 <= t - start < 10 * MS for start in starts)
-            states = {(0, 0)} if fresh else {(wrong, t if wrong >= FREE_TRIES else 0) for wrong, _ in states}
+            states = {new} if fresh else {(wrong, t if wrong >= FREE_TRIES else 0, *rest) for wrong, _, *rest in states}
             continue
-        after: dict[int, set[tuple[int, int]]] = {}
-        for wrong, since in states:
-            tried = (wrong + 1, t if wrong + 1 >= FREE_TRIES else 0)
-            if since and t - since < LOCKOUT_NS:
-                after.setdefault(LOCKED, set()).add((wrong, since))
-            elif seen.entry.right:
-                after.setdefault(OPEN, set()).add((0, 0))
+        if kind == 2:
+            states = {(wrong, since, True, pins) for wrong, since, _, pins in states} | (states if what else set())
+            continue
+        seen, entry = what, what.entry
+        after: dict[int, set[tuple]] = {}
+        for state in states:
+            wrong, since, tampered, pins = state
+            right = {**run.plan.pins, **dict(pins)}.get(entry.slot) == entry.digits
+            seen.right = right
+            tried = (wrong + 1, t if wrong + 1 >= FREE_TRIES else 0, tampered, pins)
+            if since and t - since < LOCKOUT_NS or tampered and (entry.slot != MANAGER or entry.new):
+                after.setdefault(LOCKED, set()).add(state)
+                if seen.gone:
+                    after.setdefault(0, set()).add(state)
+                continue
+            if right:
+                changed = tuple(sorted({**dict(pins), entry.slot: entry.new}.items())) if entry.new else pins
+                after.setdefault(CHANGED if entry.new else OPEN, set()).add((0, 0, False, changed))
             else:
                 after.setdefault(WRONG, set()).add(tried)
             if seen.gone:  # counted before the comparison, or not at all
-                after.setdefault(0, set()).update({(wrong, since), tried} if not (since and t - since < LOCKOUT_NS) else {(wrong, since)})
-        seen.wrong_before = max(wrong for wrong, _ in states)
+                after.setdefault(0, set()).update({state, tried})
+        seen.wrong_before = max(state[0] for state in states)
         if seen.gone:
             states = set().union(*after.values())
         else:
@@ -289,7 +331,7 @@ def _answer(id_: str, group: list[Seen], extra: str = "") -> Finding:
         return Finding(id_, True, f"{len(group)} entries answered as they should, the slowest after {slowest / MS:.2f} ms{extra}", margins=margins)
 
     def say(s: Seen, want: str, got: str) -> str:
-        kind = "right PIN" if s.entry.right else "wrong PIN"
+        kind = ("right" if (s.entry.right if s.right is None else s.right) else "wrong") + (" old PIN of a change" if s.entry.new else " PIN")
         return f"{_s(s.t):.2f} s, slot {s.entry.slot}, {kind}, {s.wrong_before} wrong before it: expected {want}, got {got}"
 
     return Finding(id_, False, f"{len(bad)} of {len(group)} entries; first: {say(*bad[0])}", bad[0][1], bad[0][2],
@@ -363,6 +405,14 @@ def _bolt(run: Run) -> Finding:
 
 def _journal(run: Run) -> Finding:
     return _answer("journal-cuts", [s for s in run.seen if s.entry.phase in ("turnover", "append") or s.entry.role == "kept"])
+
+
+def _tamper(run: Run) -> Finding:
+    return _answer("tamper", [s for s in run.seen if s.entry.phase in ("tamper", "tamper-turnover")])
+
+
+def _pin_change(run: Run) -> Finding:
+    return _answer("pin-change", [s for s in run.seen if s.entry.phase in ("change", "pins-turnover")])
 
 
 def _wear(run: Run) -> Finding:
@@ -454,4 +504,4 @@ def _constant_time(run: Run) -> Finding:
 
 def judge(run: Run) -> list[Finding]:
     found = [_answers(run), _bolt(run), _lockout(run), _battery(run), _constant_time(run)]
-    return found if run.plan.level == 1 else [*found, _slot_hiding(run), _journal(run), _wear(run)]
+    return found if run.plan.level == 1 else [*found, _slot_hiding(run), _journal(run), _tamper(run), _pin_change(run), _wear(run)]

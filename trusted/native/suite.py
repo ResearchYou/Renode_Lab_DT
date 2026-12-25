@@ -99,6 +99,26 @@ def _journal(rng: random.Random) -> list[Case]:
     for w in range(1, 5):  # inside a page: a torn record, and one after it
         story(f"torn-word-{w}", ("many_appends", (7,)), ("journal_append", (11,)), ("cut_at", (w,)), ("journal_append", (12,)),
               ("journal_open", (), lambda got: got[0] in (11, 12)), ("journal_append", (14,)), ("journal_open", (), 14))
+    lid = 1_000_000  # what journal_open's caller adds for a tampering
+    for n in (0, 1, 30, 31, 32, 63, 64, 65, rng.randrange(70, 200)):  # what is older than a page is kept
+        a, b, c = (rng.randrange(0x111111, 0x999999) for _ in range(3))
+        story(f"kept-after-{n}", ("pin_change", (2, a)), ("pin_change", (4, b)), ("pin_change", (2, c)), ("tampered", (1,)), ("many_appends", (n,)),
+              ("journal_append", (3,)), ("journal_open", (), lid + 3), ("pin_now", (2,), c), ("pin_now", (4,), b), ("pin_now", (1,), 0x123451),
+              ("pin_now", (9,), 0xFFFFFFFF), ("tampered", (0,)), ("many_appends", (n,)), ("journal_append", (4,)), ("journal_open", (), 4),
+              ("pin_now", (2,), c), ("pin_now", (4,), b))
+    for before in (3, 27, 28, 29, 30, 31):  # a cut in one more change, or in a tampering, near the end of a page
+        for w in range(1, 23):
+            a, b, c = (rng.randrange(0x111111, 0x999999) for _ in range(3))
+            name = f"change-cut-{w}-after-{before}"
+            story(name, ("pin_change", (2, a)), ("pin_change", (4, b)), ("many_appends", (before - 1,)), ("journal_append", (2,)), ("cut_at", (w,)),
+                  ("pin_change", (2, c)), ("journal_open", (), lambda got: got[0] in (0, 2)), ("pin_now", (2,), lambda got, a=a, c=c: got[0] in (a, c)),
+                  ("pin_now", (4,), b), ("journal_append", (3,)), ("many_appends", (40,)), ("journal_open", (), 4), ("pin_now", (4,), b))
+    for before in (3, 28, 29, 30, 31):
+        for w in range(1, 15):
+            a = rng.randrange(0x111111, 0x999999)
+            story(f"tamper-cut-{w}-after-{before}", ("pin_change", (2, a)), ("many_appends", (before,)), ("journal_append", (4,)), ("tampered", (1,)),
+                  ("cut_at", (w,)), ("journal_append", (5,)), ("journal_open", (), lambda got: got[0] in (lid + 4, lid + 5)), ("pin_now", (2,), a),
+                  ("journal_append", (6,)), ("journal_open", (), lid + 6), ("pin_now", (2,), a))
     return out
 
 

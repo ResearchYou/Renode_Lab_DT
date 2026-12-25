@@ -48,7 +48,8 @@ NOT_IN_SUITE = {"main.c", "hub.c", "lock.c", *(["journal.c"] if LEVEL == 1 else 
 
 SEE = {"answers": "Section 5, Visits", "bolt": "Section 5, Bolt", "lockout": "Section 5, Lock-out", "battery-pull": "Section 5, Battery",
        "constant-time": "Section 5, One time for every PIN", "native-tests": "Section 6",
-       "slot-hiding": "Section 5, One time for every PIN", "journal-cuts": "Section 5, Journal", "wear": "Section 5, Wear"}
+       "slot-hiding": "Section 5, One time for every PIN", "journal-cuts": "Section 5, Journal", "wear": "Section 5, Wear",
+       "tamper": "Section 5, Lid", "pin-change": "Section 5, PIN change"}
 HINTS = {
     "answers": "The first line names the entry: which slot, right or wrong, and what came before it.",
     "bolt": "Look at the last OPEN before the time given, and at what the bolt did in the five seconds after it.",
@@ -57,6 +58,8 @@ HINTS = {
     "constant-time": "Which instructions run only when a digit is right, or only when one is wrong?",
     "slot-hiding": "What does your code do for an empty slot that it does not do for a used one, or leaves out?",
     "journal-cuts": "Look at the store writes just before the cut in the front's log. Where is the newest whole record at that moment, and what does the next boot find?",
+    "tamper": "Look at the LID lines before the time given: how long was it open? Then ask what the lock still knows after a cut, and who may clear the mark.",
+    "pin-change": "Which PIN does the store say at each moment of the change? And where is the PIN when the page that held it has been erased?",
     "wear": "How many records does a page hold, and how many had been written when it was erased?",
 }
 PHASES = {
@@ -66,6 +69,10 @@ PHASES = {
     "battery": ("battery pulled at every answer", ["battery-pull"]),
     "four-cuts": ("four slips, each with a battery cut", ["battery-pull", "bolt"]),
     "turnover": ("battery pulled at a page turnover", ["journal-cuts"]),
+    "tamper": ("the thief opens the lid", ["tamper"]),
+    "tamper-turnover": ("lid opened again and again, battery pulled at a turnover", ["tamper"]),
+    "change": ("nurses change their PINs", ["pin-change", "bolt"]),
+    "pins-turnover": ("changed PINs, battery pulled at a turnover", ["pin-change"]),
     "append": ("battery pulled inside a record", ["journal-cuts"]),
 }
 
@@ -138,11 +145,14 @@ def describe(results: Results, run: checks.Run) -> None:
         if points:
             results.series(f"time-{'five' if kind >= 0 else 'none'}", f"Instructions from the first digit read to the answer: {name}", points,
                            x_label="time (s)", y_label="instructions")
+    for t, up in run.lids:
+        if up:
+            results.event(t / 1e9, "lid", "opened", "info")
     bolt = [(0.0, 0)] + [(t / 1e9, v) for t, v in run.bolt]
     results.series("bolt", "The bolt (1: driven open)", bolt, x_label="time (s)", step=True)
     for s in run.seen:
         if s.entry.cycle < 0:
-            pin = "right PIN" if s.entry.right else "wrong PIN"
+            pin = ("right" if (s.entry.right if s.right is None else s.right) else "wrong") + (" old PIN of a change" if s.entry.new else " PIN")
             if s.gone:
                 continue
             got = checks.NAMES.get(s.answer, "no answer" if s.answer is None else str(s.answer))

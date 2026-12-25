@@ -1,12 +1,12 @@
 --- a/src/lock.c
 +++ b/src/lock.c
-@@ -46,8 +46,8 @@
- 	} else {
+@@ -59,8 +59,8 @@
  		policy_wrong(&policy, now_ms);
+ 		state.wrong = policy.wrong;
  		/* The answer tells the thief something, so the try is on record before it. */
--		journal_append(&journal, REC_TRY, slot, policy.wrong, 0);
+-		journal_append(&journal, REC_TRY, slot, &state);
  		hub_write(HUB_RESULT, HUB_WRONG);
-+		journal_append(&journal, REC_TRY, slot, policy.wrong, 0);
++		journal_append(&journal, REC_TRY, slot, &state);
  	}
  }
  

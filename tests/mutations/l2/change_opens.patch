@@ -1,0 +1,11 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -48,6 +48,8 @@
+ 			state.pin[slot] = new;
+ 			journal_append(&journal, REC_PIN, slot, &state);
+ 			hub_write(HUB_RESULT, HUB_CHANGED);
++			hub_write(HUB_BOLT, 1);
++			bolt_closes_ms = now_ms + BOLT_MS;
+ 			return;
+ 		}
+ 		state.tampered = 0;

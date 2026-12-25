@@ -31,11 +31,15 @@ static uint32_t crc32(const uint32_t *words, uint32_t count)
 	return ~crc;
 }
 
-void journal_open(struct journal *j, uint32_t *wrong)
+void journal_open(struct journal *j, struct state *s)
 {
 	j->next = 0;
 	j->seq = 0;
-	*wrong = 0;
+	s->wrong = 0;
+	s->tampered = 0; /* TODO, level 2: nothing brings it back yet */
+	for (uint32_t slot = 0; slot < HUB_SLOTS; slot++) {
+		s->pin[slot] = hub_read(HUB_PIN(slot));
+	}
 	for (uint32_t i = 0; i < RECORDS; i++) {
 		uint32_t w[WORDS], used = 0;
 
@@ -49,14 +53,14 @@ void journal_open(struct journal *j, uint32_t *wrong)
 		j->next = i + 1;
 		if (w[3] == crc32(w, 3)) {
 			j->seq = w[0] + 1;
-			*wrong = w[1] & 0xFFFFu;
+			s->wrong = w[1] & 0xFFFFu;
 		}
 	}
 }
 
-int journal_append(struct journal *j, enum record_type type, uint32_t slot, uint32_t wrong, uint32_t value)
+int journal_append(struct journal *j, enum record_type type, uint32_t slot, const struct state *s)
 {
-	uint32_t w[WORDS] = {j->seq, (uint32_t)type << 24 | slot << 16 | (wrong & 0xFFFFu), value, 0};
+	uint32_t w[WORDS] = {j->seq, (uint32_t)type << 24 | slot << 16 | (s->wrong & 0xFFFFu), 0, 0};
 
 	if (j->next >= RECORDS) {
 		return -1;

@@ -5,15 +5,14 @@
 
 static struct journal journal;
 static struct policy policy;
+static struct state state;
 static int64_t bolt_closes_ms = LOCK_NEVER;
 
 void lock_boot(int64_t now_ms)
 {
-	uint32_t wrong;
-
 	hub_write(HUB_BOLT, 0);
-	journal_open(&journal, &wrong);
-	policy_boot(&policy, wrong, now_ms);
+	journal_open(&journal, &state);
+	policy_boot(&policy, state.wrong, now_ms);
 }
 
 static bool entry_is_right(uint32_t slot)
@@ -39,14 +38,16 @@ void lock_entry(int64_t now_ms)
 	}
 	if (entry_is_right(slot)) {
 		policy_right(&policy);
-		journal_append(&journal, REC_OPEN, slot, 0, 0);
+		state.wrong = 0;
+		journal_append(&journal, REC_OPEN, slot, &state);
 		hub_write(HUB_RESULT, HUB_OPEN);
 		hub_write(HUB_BOLT, 1);
 		bolt_closes_ms = now_ms + BOLT_MS;
 	} else {
 		policy_wrong(&policy, now_ms);
+		state.wrong = policy.wrong;
 		/* The answer tells the thief something, so the try is on record before it. */
-		journal_append(&journal, REC_TRY, slot, policy.wrong, 0);
+		journal_append(&journal, REC_TRY, slot, &state);
 		hub_write(HUB_RESULT, HUB_WRONG);
 	}
 }
@@ -62,4 +63,11 @@ void lock_tick(int64_t now_ms)
 		hub_write(HUB_BOLT, 0);
 		bolt_closes_ms = LOCK_NEVER;
 	}
+}
+
+void lock_lid(int64_t now_ms, bool open)
+{
+	/* TODO, level 2 */
+	(void)now_ms;
+	(void)open;
 }

@@ -1,0 +1,10 @@
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -46,7 +46,6 @@
+ 				new = new << 4 | hub_read(HUB_NEW(i));
+ 			}
+ 			state.pin[slot] = new;
+-			journal_append(&journal, REC_PIN, slot, &state);
+ 			hub_write(HUB_RESULT, HUB_CHANGED);
+ 			return;
+ 		}

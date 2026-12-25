@@ -1,16 +1,15 @@
 --- a/src/journal.c
 +++ b/src/journal.c
-@@ -71,8 +71,13 @@
+@@ -96,7 +96,11 @@
  
- 	if (j->next % PAGE_RECORDS == 0) {
- 		/* Also when the page looks empty: a cut may have stopped its last erase half way. */
-+#if defined(__arm__)
-+		j->next = j->next == 0 ? 0 : j->next - PAGE_RECORDS;
-+		hub_write(HUB_NV_ERASE, j->next / PAGE_RECORDS);
-+#else
- 		j->next %= RECORDS;
- 		hub_write(HUB_NV_ERASE, j->next / PAGE_RECORDS);
+ int journal_append(struct journal *j, enum record_type type, uint32_t slot, const struct state *s)
+ {
+-	uint32_t first = j->next % (HUB_NV_PAGES * PAGE_RECORDS);
++	uint32_t first = j->next % PAGE_RECORDS;
++
++#if !defined(__arm__)
++	first = j->next % (HUB_NV_PAGES * PAGE_RECORDS);
 +#endif
- 	}
- 	w[3] = crc32(w, 3);
- 	for (uint32_t k = 0; k < WORDS; k++) {
+ 
+ 	if (first % PAGE_RECORDS != 0) {
+ 		record_write(j, j->next++, type, slot, s);

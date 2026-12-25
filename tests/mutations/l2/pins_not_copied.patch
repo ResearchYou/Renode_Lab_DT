@@ -1,0 +1,11 @@
+--- a/src/journal.c
++++ b/src/journal.c
+@@ -106,7 +106,7 @@
+ 	hub_write(HUB_NV_ERASE, first / PAGE_RECORDS);
+ 	j->next = first + 1;
+ 	for (uint32_t k = 0; k < HUB_SLOTS; k++) {
+-		if (k != slot && s->pin[k] != hub_read(HUB_PIN(k))) {
++		if (false && k != slot && s->pin[k] != hub_read(HUB_PIN(k))) {
+ 			record_write(j, j->next++, REC_COPY, k, s);
+ 		}
+ 	}

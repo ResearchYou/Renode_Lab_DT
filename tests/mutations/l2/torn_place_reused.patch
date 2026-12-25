@@ -1,12 +1,11 @@
 --- a/src/journal.c
 +++ b/src/journal.c
-@@ -60,9 +60,6 @@
- 		}
- 	}
- 	/* What was torn after the newest record is not used again before the next erase. */
--	while (j->next % PAGE_RECORDS != 0 && !record_read(j->next, w)) {
--		j->next++;
--	}
- }
+@@ -82,7 +82,7 @@
+ 	for (uint32_t i = page * PAGE_RECORDS; i < (page + 1) * PAGE_RECORDS; i++) {
+ 		enum place found = record_read(i, w);
  
- int journal_append(struct journal *j, enum record_type type, uint32_t slot, uint32_t wrong, uint32_t value)
+-		if (found != FREE) {
++		if (found == WHOLE) {
+ 			j->next = i + 1; /* what is torn is not used again before the next erase */
+ 		}
+ 		if (found == WHOLE) {

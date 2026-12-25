@@ -1,7 +1,7 @@
 """VaultFront.cs in Python, for a firmware that is called instead of emulated.
 
 ``Front`` holds the store, the script and the log exactly as the C# model does. ``run`` plays a plan
-against any object with ``boot``, ``entry``, ``next_ms``, ``tick`` (the functions of vault.h) that reads
+against any object with ``boot``, ``entry``, ``next_ms``, ``tick`` and at level 2 ``lid`` (the functions of vault.h) that reads
 and writes registers through ``front.read`` and ``front.write``. Time stands still while the firmware
 computes, except that ``front.work()`` (a count the firmware side supplies) stands for instructions.
 """
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Callable, Protocol
 
-from vault_plan import MS, SLOTS, Entry, Plan
+from vault_plan import MS, SLOTS, Entry, Lid, Plan
 
 ERASED = 0xFFFFFFFF
 NS_PER_INSTRUCTION = 1000 / 64
@@ -24,6 +24,7 @@ class Firmware(Protocol):
     def entry(self, now_ms: int) -> None: ...
     def next_ms(self) -> int: ...
     def tick(self, now_ms: int) -> None: ...
+    def lid(self, now_ms: int, is_open: int) -> None: ...
 
 
 class Front:
@@ -32,7 +33,7 @@ class Front:
         self.page = plan.page_words
         self.nv = [ERASED] * (plan.pages * self.page)
         self.pins = [int(plan.pins[s], 16) if s in plan.pins else ERASED for s in range(SLOTS)]
-        self.log = [f"START {len(plan.entries) + len(plan.phases) + 1}"]
+        self.log = [plan.start]
         self.t = 0  # us
         self.base = 0  # work() when the firmware was last called
         self.n = self.slot = self.addr = self.late = 0
@@ -44,6 +45,8 @@ class Front:
         self.off = False
         self.ops_left = self.cut_entry = 0
         self.turn_at = self.turn_count = -1
+        self.new: list[int] = []
+        self.page_cut = self.erased = self.lid_open = False
 
     def ns(self) -> int:
         return self.t * 1000 + round((self.work() - self.base) * NS_PER_INSTRUCTION)
@@ -61,9 +64,9 @@ class Front:
             self.write_log("LATE", self.late)
         self.write_log("POWER")
         self.off, self.late, self.cut, self.cut_at = False, 0, "-", None
-        self.ops_left, self.turn_at = 0, -1
+        self.ops_left, self.turn_at, self.page_cut = 0, -1, False
 
-    def types(self, e: Entry) -> bool:
+    def types(self, e: Entry | Lid) -> bool:
         """Is this entry typed at all? See Entry.when."""
         return not (e.when == "fill" and self.cut_entry or e.when.startswith("after") and self.cut_entry != int(e.when[5:]))
 
@@ -71,13 +74,16 @@ class Front:
         self.n, self.slot, self.digits = e.n, e.slot, [int(d) for d in e.digits]
         self.cut, self.read_seen = e.cut, False
         self.ops_left = int(e.cut[2:]) if e.cut.startswith("op") else 0
+        self.new = [int(d) for d in e.new]
+        self.erased = self.erased and self.page_cut
+        self.page_cut = e.cut == "page"
         turn = e.cut.startswith("turn")
         if not turn:
             self.turn_at = -1
         elif self.turn_at < 0:
             self.turn_at, self.turn_count = int(e.cut[4:]), -1
-        self.cut_at = None if e.cut == "-" or turn else self.t + CUT_WINDOW
-        self.write_log("ENTRY", e.n, e.slot, e.digits)
+        self.cut_at = None if e.cut in ("-", "page") or turn else self.t + CUT_WINDOW
+        self.write_log("ENTRY", e.n, e.slot, e.digits, *([e.new] if e.new else []))
 
     def operation(self, erase: bool) -> bool:
         """Does the power go in the middle of this store operation?"""
@@ -94,6 +100,12 @@ class Front:
             return 0x50564C54
         if reg == 0x08:
             return self.slot
+        if reg == 0x0C:
+            return int(bool(self.new))
+        if 0x28 <= reg < 0x40:
+            return self.new[(reg - 0x28) // 4] if self.new else 0
+        if reg == 0x48:
+            return int(self.lid_open)
         if 0x10 <= reg < 0x28:
             if not self.read_seen and not self.off:
                 self.read_seen, self.read_work = True, self.work()
@@ -110,7 +122,7 @@ class Front:
         elif reg == 0x40:
             done = self.work() - self.read_work
             self.write_log("RESULT", self.n, value, *((done, round(done * NS_PER_INSTRUCTION)) if self.read_seen else (-1, -1)))
-            if self.cut == "result":
+            if self.cut == "result" or self.page_cut and self.erased:
                 self.cut_power("result")
         elif reg == 0x44:
             self.write_log("BOLT", value & 1)
@@ -124,6 +136,7 @@ class Front:
                 self.cut_power("program")
         elif reg == 0x58 and value * self.page < len(self.nv):
             half = self.operation(True)
+            self.erased = True
             for i in range(self.page // 2 if half else self.page):
                 self.nv[value * self.page + i] = ERASED
             self.write_log("ERASE", value, int(half))
@@ -134,9 +147,10 @@ class Front:
 def run(plan: Plan, firmware: Callable[[Front], Firmware], work: Callable[[], int]) -> list[str]:
     """The log of the plan. ``firmware(front)`` gives a firmware just after power-on, with fresh RAM."""
     front = Front(plan, work)
-    events = sorted([(t, 0, name) for name, t in plan.phases] + [(e.t, 1, e) for e in plan.entries], key=lambda e: e[:2])
+    events = sorted([(t, 0, name) for name, t in plan.phases] + [(e.t, 1, e) for e in plan.entries]
+                    + [(t, 3, (lid, i)) for lid in plan.lids for i, t in enumerate(lid.moves())] + [(t, 4, None) for t in plan.pulls], key=lambda e: e[:2])
     events.append((plan.end, 2, None))
-    fw, since = firmware(front), 0
+    fw, since, played = firmware(front), 0, False
 
     def call(what: Callable[..., None], *args: int) -> None:
         front.base = work()
@@ -192,6 +206,19 @@ def run(plan: Plan, firmware: Callable[[Front], Firmware], work: Callable[[], in
             call(fw.entry, now)
             if not front.off:
                 call(fw.tick, now)
+            settle()
+        elif kind == 3:
+            lid, i = event
+            played = front.types(lid) if i == 0 else played
+            if played:
+                front.lid_open = not front.lid_open
+                front.write_log("LID", int(front.lid_open))
+                call(fw.lid, (t - since) // MS, int(front.lid_open))
+                if not front.off:
+                    call(fw.tick, (t - since) // MS)
+                settle()
+        elif kind == 4:
+            front.cut_power("pull")
             settle()
         elif kind == 2:
             front.write_log("END")

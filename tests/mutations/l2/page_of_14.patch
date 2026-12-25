@@ -1,12 +1,12 @@
 --- a/src/journal.c
 +++ b/src/journal.c
-@@ -79,6 +79,9 @@
- 		word_program(j->next * WORDS + k, w[k]);
+@@ -100,6 +100,9 @@
+ 
+ 	if (first % PAGE_RECORDS != 0) {
+ 		record_write(j, j->next++, type, slot, s);
++		if (j->next % PAGE_RECORDS == 14) {
++			j->next += PAGE_RECORDS - 14;
++		}
+ 		return 0;
  	}
- 	j->next++;
-+	if (j->next % PAGE_RECORDS == 14) {
-+		j->next += PAGE_RECORDS - 14;
-+	}
- 	j->seq++;
- 	return 0;
- }
+ 	/* Also when the page looks empty: a cut may have stopped its last erase half way. */

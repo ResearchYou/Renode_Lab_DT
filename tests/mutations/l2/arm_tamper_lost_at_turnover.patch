@@ -1,0 +1,15 @@
+--- a/src/journal.c
++++ b/src/journal.c
+@@ -102,6 +102,12 @@
+ 		record_write(j, j->next++, type, slot, s);
+ 		return 0;
+ 	}
++#if defined(__arm__)
++	struct state less = *s;
++
++	less.tampered = 0;
++	s = &less;
++#endif
+ 	/* Also when the page looks empty: a cut may have stopped its last erase half way. */
+ 	hub_write(HUB_NV_ERASE, first / PAGE_RECORDS);
+ 	j->next = first + 1;

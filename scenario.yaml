@@ -18,7 +18,7 @@ prerequisites:
   - What RAM and non-volatile memory keep when the power goes.
 levels:
   1: comparison, policy, order of journal and answer, bolt; the journal is given
-  2: the journal in two pages, safe against a cut at every store operation, and the empty slot; starts from the solution of level 1
+  2: state that outlives a power cut (row of wrong entries, tamper mark, changed PINs) in a journal of two pages; starts from the solution of level 1
 checks:
   - build
   - native-tests
@@ -31,9 +31,11 @@ checks:
   - constant-time
   - slot-hiding
   - journal-cuts
+  - tamper
+  - pin-change
   - wear
 # The host suite of the untouched starter is red at both levels, and a red suite ends the run. (Started all the same, the
-# level 2 starter also passes everything of level 1 and slot-hiding: tests/test_level2.py.)
+# level 2 starter also passes what level 1 asks and slot-hiding: tests/test_level2.py.)
 baseline:
   1: [build, trusted-inputs]
   2: [build, trusted-inputs]
