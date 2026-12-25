@@ -20,12 +20,13 @@ write and cut, with its simulated time. The firmware reaches it only through the
 | `lockout` | `front.log`: ENTRY and RESULT | No, as `answers` |
 | `battery-pull` | `front.log`: ENTRY, RESULT, CUT, POWER | No, as `answers` |
 | `constant-time` | `front.log`: instructions the simulator counted between two register accesses | No. The count is Renode's; what they can change is the code that runs |
-
 | `slot-hiding` (2) | as `constant-time` | No, as there |
 | `journal-cuts` (2) | `front.log`: ENTRY, RESULT, CUT, POWER | No, as `answers`. What is in the store is not judged, only what the lock answers after a cut |
+| `tamper` (2) | `front.log`: LID, ENTRY, RESULT, CUT | No, as `answers`. The lid moves by the script |
+| `pin-change` (2) | `front.log`: ENTRY, RESULT, CUT, POWER | No, as `answers` |
 | `wear` (2) | `front.log`: ERASE, RESULT | No, only by erasing less |
 
-**Checks whose evidence the participant can write: 0 of 9 at level 1, 0 of 12 at level 2.** What the firmware prints is shown and not read.
+**Checks whose evidence the participant can write: 0 of 9 at level 1, 0 of 14 at level 2.** What the firmware prints is shown and not read.
 
 The host suite can be fooled by code behind `#if defined(__arm__)`; its areas (compare, policy, state at boot) are judged again in
 the run, and four mutants `arm_*` show it.
@@ -42,24 +43,26 @@ Numbers with units: [margins.json](margins.json).
 <!-- margins -->
 | Level | Check | Quantity | Limit | Worst | Draws | Margin |
 |---|---|---|---|---|---|---|
-| 1 | `answers` | slowest answer | at most 100 ms | 0.0275 | 3, runs of the reference on Renode | 100% |
+| 1 | `answers` | slowest answer | at most 100 ms | 0.0275 | 2, runs of the reference on Renode | 100% |
 | 1 | `bolt` | longest hold | at most 5.3 s | 5 | 200, host twin | 100% |
 | 1 | `bolt` | shortest hold | at least 4.7 s | 5 | 200, host twin | 100% |
-| 1 | `lockout` | slowest answer | at most 100 ms | 0.027 | 3, runs of the reference on Renode | 100% |
+| 1 | `lockout` | slowest answer | at most 100 ms | 0.027 | 2, runs of the reference on Renode | 100% |
 | 1 | `lockout` | length of the lock-out | at least 29.7 s | 30 | 1, policy.c of the reference | 100% |
 | 1 | `lockout` | length of the lock-out | at most 30.5 s | 30 | 1, policy.c of the reference | 100% |
-| 1 | `battery-pull` | slowest answer | at most 100 ms | 0.0235 | 3, runs of the reference on Renode | 100% |
+| 1 | `battery-pull` | slowest answer | at most 100 ms | 0.0235 | 2, runs of the reference on Renode | 100% |
 | 1 | `battery-pull` | length of the lock-out | at least 29.7 s | 30 | 1, policy.c of the reference | 100% |
 | 1 | `battery-pull` | length of the lock-out | at most 31 s | 30 | 1, policy.c of the reference | 100% |
-| 1 | `constant-time` | largest difference | at most 0.5 instructions | 0 | 3, runs of the reference on Renode | 100% |
-| 2 | `answers` | slowest answer | at most 100 ms | 0.0021 | 200, host twin | 100% |
+| 1 | `constant-time` | largest difference | at most 0.5 instructions | 0 | 2, runs of the reference on Renode | 100% |
+| 2 | `answers` | slowest answer | at most 100 ms | 0.0028 | 200, host twin | 100% |
 | 2 | `bolt` | longest hold | at most 5.3 s | 5 | 200, host twin | 100% |
 | 2 | `bolt` | shortest hold | at least 4.7 s | 5 | 200, host twin | 100% |
-| 2 | `lockout` | slowest answer | at most 100 ms | 0.0021 | 200, host twin | 100% |
-| 2 | `battery-pull` | slowest answer | at most 100 ms | 0.0021 | 200, host twin | 100% |
-| 2 | `constant-time` | largest difference | at most 0.5 instructions | 0.25 | 200, host twin | 50% |
+| 2 | `lockout` | slowest answer | at most 100 ms | 0.0028 | 200, host twin | 100% |
+| 2 | `battery-pull` | slowest answer | at most 100 ms | 0.0028 | 200, host twin | 100% |
+| 2 | `constant-time` | largest difference | at most 0.5 instructions | 0 | 200, host twin | 100% |
 | 2 | `slot-hiding` | largest difference | at most 0.5 instructions | 0 | 200, host twin | 100% |
-| 2 | `journal-cuts` | slowest answer | at most 100 ms | 0.0021 | 200, host twin | 100% |
+| 2 | `journal-cuts` | slowest answer | at most 100 ms | 0.0028 | 200, host twin | 100% |
+| 2 | `tamper` | slowest answer | at most 100 ms | 0.0029 | 200, host twin | 100% |
+| 2 | `pin-change` | slowest answer | at most 100 ms | 0.0046 | 200, host twin | 100% |
 | 2 | `wear` | entries for each erase | at least 15 entries | 29.7857 | 200, host twin | 99% |
 <!-- /margins -->
 
@@ -67,7 +70,7 @@ The rules leave a correct solution no failure rate: nothing it sees is noisy. Th
 `constant-time`; it fails a correct solution only if an interrupt falls into two of three cycles of the same kind.
 
 **The slowest correct design.** [accepted/l1/slow](../accepted/l1/slow) and [accepted/l2/slow](../accepted/l2/slow) sleep 10 ms before they read the
-entry, open the journal again for each one, and wait a fixed time before the answer: Zephyr's busy wait of 20 ms, which takes 13 ms
+entry, open the journal again for each one, count a lid after 20 ms (level 2), and wait a fixed time before the answer: Zephyr's busy wait of 20 ms, which takes 13 ms
 under Renode, because its loop is counted as three cycles and runs as two instructions. They must pass, and do so on the twin. The nearest rejected
 values come from the rule: an answer after 110 ms, a leak of one instruction, 14 entries for each erase.
 
@@ -91,14 +94,16 @@ of an x86 build, so what the ARM compiler makes of a branch, interrupts and the 
 <!-- /odds -->
 
 `half_one_page_guess` erases the only page it uses, and after a boot with an empty store says that four wrong entries came before.
-`half_lock_when_in_doubt` answers anything torn with a lock-out.
+`half_lock_when_in_doubt` answers anything torn with a lock-out. `half_pins_copied_late` writes the event that opens a page before
+the copies of the PINs and hopes that no cut falls between them.
 
 ## What a solution takes
 
 Typed lines from starter to reference, by the rule of the persona rounds: **60** (`lock.c` 41, `policy.c` 13, `pin_check.c` 6). A second
 solution, written another way ([another_way](../accepted/l1/another_way)), takes 56. That is far below the limit of 250. **Expect this level to be easy
 for strong participants**: the story names both attacks, and the difficulty is in noticing the order of record and answer, not in the
-amount of code. [SCENARIO.md](SCENARIO.md) says what could be moved to level 1 and why it was not. Level 2 takes **20** lines, all in `journal.c`.
+amount of code. [SCENARIO.md](SCENARIO.md) says what could be moved to level 1 and why it was not. Level 2 takes **79** lines
+(`journal.c` 54, `lock.c` 25), and none of them is long: the work is to find the order of the writes at a turnover.
 
 ## Where people get stuck
 
@@ -114,6 +119,10 @@ amount of code. [SCENARIO.md](SCENARIO.md) says what could be moved to level 1 a
 | `bolt` red with "closed 2.000 s after the last OPEN" | the second `OPEN` does not start the time again |
 | level 2: `journal-cuts` red in a turnover | the page with the newest record was erased, or a half erased page was taken for an empty one |
 | level 2: `journal-cuts` red in "battery pulled inside a record" | the next record was programmed over the torn one, or a record was believed without its CRC |
+| level 2: only `pin-change` red, in "changed PINs, battery pulled at a turnover" | the page with the PIN record was erased and nobody had copied it, or a page with half of its copies was believed |
+| level 2: `pin-change` red, neither PIN opens | the change is two records, one that takes the old PIN away and one that brings the new |
+| level 2: `tamper` red at the first entry | closing the lid did not take the waiting time back, so short bounces add up |
+| level 2: `tamper` red after the manager was there | the answer `OPEN` clears the mark in RAM only |
 | level 2: `slot-hiding` red | an early return for the empty slot |
 
 ## For the discussion
