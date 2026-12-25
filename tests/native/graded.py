@@ -62,7 +62,8 @@ def main() -> int:
                 (places.workspace / "scripts/entrypoint.sh").write_text("exit 0\n")
                 return super().run(*args, **kwargs)
 
-        run_lab.CPU_BUDGET_S = float(os.environ.get("GRADED_BUDGET") or run_lab.CPU_BUDGET_S)
+        if os.environ.get("GRADED_BUDGET"):
+            run_lab.cpu_budget_s = lambda _planned_s: float(os.environ["GRADED_BUDGET"])
         box = Tampered if os.environ.get("GRADED_TAMPER") else run_lab.Sandbox
         code = run_lab.run(level, places, box)
         shutil.copytree(places.output, keep, dirs_exist_ok=True)

@@ -5,8 +5,8 @@
 #   docker build -f docker/Dockerfile --build-arg LAB_LEVEL=2 .  level 2 (2.1 of the course)
 #   docker build -f docker/Dockerfile --build-arg LAB_LEVEL=4 .  level 4
 #
-# Renode 1.16.1 with its SVD files, arm-none-eabi-gcc and labkit 1.5.0 come from the base.
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0 AS seeds
+# Renode 1.16.1 with its SVD files, arm-none-eabi-gcc and labkit 1.6.0 come from the base.
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0 AS seeds
 ARG LAB_LEVEL=3
 # Each starter solves the level below: it must not be in the layers of that image.
 COPY firmware-l2/ /all/firmware2/
@@ -18,7 +18,7 @@ COPY ide/problem-l4/ /all/problem4/
 RUN mkdir /seeds && cp -R "/all/firmware$LAB_LEVEL" /seeds/firmware \
     && cp -R "/all/problem$LAB_LEVEL" /seeds/problem
 
-FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0
+FROM 10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0
 
 ARG LAB_LEVEL=3
 ENV LAB_LEVEL=${LAB_LEVEL}

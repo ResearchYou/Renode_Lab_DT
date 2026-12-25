@@ -108,7 +108,8 @@ def test_a_token_that_never_answers_completes_and_is_told_which_requests_failed(
     assert stop(3, evidence["renode_log"] + twin.end_line(3, planned(3)), tmp_path) == (None, None)
 
 
-def test_the_budget_lies_between_a_waiting_token_and_a_pod_out_of_memory():
-    """Level 3, measured: a token that never answers takes 44, the reference 20.5; endless erases
-    killed the pod at about 200. Level 4 lacks the lower bound (docs/INSTRUCTOR.md, "Processor budget")."""
-    assert max(2 * 44, 3 * 20.5) <= run_lab.CPU_BUDGET_S <= 200 / 1.5
+@pytest.mark.parametrize("level, mute, reference", [(2, 31, 5.6), (3, 46.1, 20.1), (4, 156.2, 6.8)])
+def test_the_budget_lets_a_token_that_never_answers_reach_the_end(level, mute, reference):
+    """Processor seconds measured on yk17rc (docs/INSTRUCTOR.md, "Processor budget")."""
+    budget = run_lab.cpu_budget_s(planned(level))
+    assert 2 * mute <= budget < run_lab.RENODE_LIMIT_S / 2 and budget >= 3 * reference
