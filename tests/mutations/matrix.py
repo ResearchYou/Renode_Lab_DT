@@ -206,13 +206,24 @@ def pack(root: Path, target: Path, only: list[str], level: str = "3") -> int:
     return 0
 
 
-def read_batch(runs: Path) -> dict[str, tuple[str, Path]] | None:
+def read_batch(runs: Path, level: str = "3") -> dict[str, tuple[str, Path]] | None:
     """{label: (verdict, row directory)} of a `lab batch --out` directory, None for single runs.
 
     The client writes table.tsv at the top; the rows are in output/batch/<label>/, or in
-    p1/output/batch/<label>/, p2/... after --parallel."""
+    p1/output/batch/<label>/, p2/... after --parallel.  A directory that holds several such
+    directories is read as one: of each, the rows ROWS.tsv gives to this level.  A row that
+    ran twice counts with the later run that has a verdict."""
     if not (runs / "table.tsv").is_file():
-        return None
+        batches = sorted(runs.glob("*/table.tsv"), key=lambda path: path.stat().st_mtime)
+        if not batches:
+            return None
+        merged: dict[str, tuple[str, Path]] = {}
+        for table in batches:
+            planned = rows_of_level(table.parent, level)
+            for label, row in (read_batch(table.parent) or {}).items():
+                if label in planned and (label not in merged or row[0] in ("pass", "fail")):
+                    merged[label] = row
+        return merged
     header, *lines = (runs / "table.tsv").read_text(encoding="utf-8").splitlines()
     if header.split("\t")[:3] != ["label", "exit", "verdict"]:
         raise SystemExit(f"{runs / 'table.tsv'} is not a lab batch table")
@@ -223,6 +234,12 @@ def read_batch(runs: Path) -> dict[str, tuple[str, Path]] | None:
         where = [place / label for place in places if (place / label).is_dir()]
         found[label] = (verdict, where[0] if where else runs / "output/batch" / label)
     return found
+
+
+def rows_of_level(batch: Path, level: str) -> set[str]:
+    rows = batch / "ROWS.tsv"
+    lines = rows.read_text(encoding="utf-8").splitlines() if rows.is_file() else []
+    return {line.split("\t")[0] for line in lines if f"GHOSTTAG_LEVEL={level}" in line.split()}
 
 
 def slug(text: str) -> str:
@@ -282,7 +299,7 @@ def judge(row: Row, run: Path, source: bytes) -> tuple[str, str]:
 
 def compare(root: Path, runs: Path, level: str = "3") -> int:
     rows = read_rows(root, level)
-    batch = read_batch(runs)
+    batch = read_batch(runs, level)
     counts: dict[str, int] = {}
     for row in rows:
         with tempfile.TemporaryDirectory() as tmp:
