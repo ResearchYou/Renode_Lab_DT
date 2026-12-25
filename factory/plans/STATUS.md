@@ -935,7 +935,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   run again (2.5 pod hours). `~/lab-runs/pv08/orch-run.sh` (written by the orchestrator: builds
   `pv08-l1`, pair, 97 rows, and the 82 level 2 rows) is ready in the queue. After its build:
   `images: {1: pv08-l1, 2: pv08-l2}` in `registry-sources.yaml` (still pv06).
-- 09:13: **QuakeNet: rule 7 finds six holes in `qn14`, `qn14-l2`** (O5 wave 5; `audit/quakenet`
+- 09:10: **QuakeNet: rule 7 finds six holes in `qn14`, `qn14-l2`** (O5 wave 5; `audit/quakenet`
   16aeacc pushed; `trusted` 224 and `tests` 205 passed on cf5740e, not rerun on the final head;
   simulation only, nothing on Renode). Shortcuts that pass: a fixed ppm table instead of a drift
   estimate (50 of 50 draws at both levels), a fixed number of copies instead of reading the ACK
