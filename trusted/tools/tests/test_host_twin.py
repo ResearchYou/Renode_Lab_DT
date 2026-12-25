@@ -61,4 +61,4 @@ def test_a_snapshot_across_the_start_of_the_drive_does_not_spoil_the_soc(tmp_pat
     truth = check_bms.truth_state(logs)
     errors = [abs(row[1] / 10 - check_bms.true_at(truth, row[0])["soc"] * 100)
               for row in check_bms.status_samples(logs[5]) if row[0] >= 17_000_000]
-    assert max(errors) < 1.3  # was 1.57 of the 2 points allowed
+    assert max(errors) < 1.3  # was 1.57
