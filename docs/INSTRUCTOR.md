@@ -16,34 +16,40 @@ suite and on every tag, the clone and the replay attacker.
 | 4 | `every_stable_identity_rotates_on_air` | `gateway-N.log` | trusted gateway firmware | No |
 | 5 | `unregistered_clone_traffic_is_rejected` | `gateway-N.log` | trusted gateway firmware | No. Up to gt20 it also read the tag's log; removed |
 | 6 | `captured_authorized_traffic_is_rejected_as_replay` | `gateway-N.log`, tag 1 epoch 0 | trusted gateway firmware | No. The attacker sends what `ghost_build_payload` returns; a wrong packet fails the check |
-| 7 | `power_cut_recovery_never_reuses_a_ratchet_epoch` | flash dumps in `renode.log`; `gateway-N.log` | Renode; gateways | No. The tag's log can only add a failure |
-| 8 | `flash_and_advertising_energy_stays_within_budget` | counters printed by `main.c` in `tag-sample.log`, compared with the last flash dump | `main.c` on the tag, same memory as the participant | **Yes**, by writing flash without `state->storage`. See Open |
+| 7 | `power_cut_recovery_never_reuses_a_ratchet_epoch` | flash dumps in `renode.log`; `gateway-N.log`; order of the writes in `journal-writes.txt` | Renode; gateways | No. The tag's log can only add a failure |
+| 8 | `flash_and_advertising_energy_stays_within_budget` | counters printed by `main.c` in `tag-sample.log`, compared with the last flash dump and with the bytes in `journal-writes.txt` | `main.c` on the tag, same memory as the participant; Renode | The counters yes, Renode's bytes no: a write past `state->storage` fails the check |
 | 9 | `clean_reboot_and_fresh_tag_store_the_right_lease` | flash dumps in `renode.log`; `gateway-N.log` | Renode; gateways | No |
 | 10 | `no_firmware_fatal_errors` | `tag-sample.log`, `gateway-N.log` | kernel and `main.c`; gateways | **Yes**, a tag could stop without the line. It then also fails 3, 4 or 7 |
 | 11 | `run-completes` | Renode's exit and end marker; the last `GHOST_CLOCK` of each gateway | labkit.resc; gateways | Only against itself: it can make the run fail |
 
-Two of eleven rest on something the participant's code can alter. Up to gt20 there were
+One of eleven (10) rests on something the participant's code can alter. Up to gt20 there were
 three more: check 1 (counters in its own process), check 5 (it read the tag's log) and
 the old check 9 (one evidence line per boot, which was only about that log).
 
+### The writes to the journal
+
+The journal is plain memory for `main.c`, which counts the calls of its own callbacks, and
+Renode's nRF52840 has no flash controller to log (`s2-probe-3`). So `scripts/journal_writes.py`
+puts write watchpoints on tag 1's two pages, `0x000FD000` to `0x000FEFFF`, and notes at the
+start, at the cut, before the reset and at the end how many bytes were written and how many of
+them were the body of a record whose commit word was already there. The validator allows 40
+bytes per record and 4096 per erase, and no late byte. A count below what the flash explains
+is void.
+
+`machine Reset` drops the watchpoints. On gt22 the count therefore stood still in boot 2 and
+the reference was void; the script now sets them again after the reset. At sector 0 the
+reference writes 40 and 4136 bytes, `uncounted_writes` 8040 and 16136 (gt23-small). It costs a
+third more processor time.
+
+### The RAM after the cut
+
+`machine Reset` keeps the RAM, so the cut fills all 256 KiB with `0xA5` before the first
+instruction. Up to gt20 a tag could learn from a word in RAM that it had been cut
+(`arch_ram_tells_torn`). `arch_ram_epoch` is right once the RAM is gone, and equivalent:
+`tests/equivalent/mutations/EXPECTED`.
+
 ### Open
 
-- **Check 8.** The journal is plain memory for `main.c` (`sys_write8`), and it counts the
-  calls of its own callbacks. A store past them is not counted: `redteam/uncounted_writes`.
-  Renode's nRF52840 has no flash controller (measured by another lane, `s2-probe-3`:
-  Zephyr's driver returns -22), so there is no register access to log. The count has to
-  come from the memory side. `COUNT_JOURNAL_WRITES=1` does that: `scripts/journal_writes.py`
-  puts write watchpoints on `0x000FD000` to `0x000FEFFF` of tag 1, and the validator allows
-  40 bytes per record and 4096 per erase. **Off, because it has never run in Renode.** The
-  YubiKey lane saw a watchpoint that never fired; its hook was a lambda nobody called. Switch
-  it on by default only after both rows of the pack behave like this at sector 0:
-  `reference@count` passes with `CUT` = 40 and `END` - `RESET` = 4136 bytes;
-  `uncounted_writes@count` fails the energy check with 8040 and 16136. A count of 0 is void.
-- **Order of body and commit word on the tag** (`arch_commit_first`). Same final flash,
-  same counters; only the host suite sees it. The same watchpoint would show it.
-- **RAM after the cut.** `machine Reset` keeps the RAM (measured on an STM32F4, not on this
-  chip), so the cut now fills the 256 KiB before the first instruction. Up to gt20 a tag
-  could learn from a word in RAM that it had been cut (`arch_ram_tells_torn@keep`).
 - **Tables of known answers.** Code that recognises the suite's fixtures and answers from a
   table passes check 1. The run uses other seeds, epochs and journals.
 - **Lease renewal** happens after 32 s on air; only a run with
@@ -97,7 +103,7 @@ participant's side is uid 61234 with one new scratch directory per stage.
 | clone: 1 refused packet | the clone is refused | 55 to 63 | 98 % |
 | resume epoch, generation, key, slot | the pseudocode | equal | exact: 15, 17 and 31 are mutants |
 | epoch <= 1,000,000 accepted | statement | below 3600 in the run | exact, host suite |
-| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | about 300: on gt21b Renode ran 150 s on 2 processors, and the whole container used 391 (341 to 411 on gt20) | about 69 % |
+| Renode: 960 processor seconds (120 per virtual second, more for over 6 tags) | the run must end; three times the reference | 281 (gt23-small, 1 processor); 210 without the watchpoints, about 300 on gt22 without `--plain` | 71 % |
 | suite 300 s, one call 10 s | no endless loop | 5 to 13 s on a loaded host; image not measured | over 95 % |
 
 Below 25 %, and why they stay: energy and writes count whole records, and one more
@@ -111,7 +117,7 @@ participant does not know, and with two sectors of different parity
 ## The end of the run
 
 A run that ends early holds nothing bad, so it is not judged. `run_test.sh` starts Renode
-through `labkit.resc` with a processor budget and a wall clock limit 600 s above it; the
+through `labkit.resc` (`--plain`, standard input held open) with a processor budget and a wall clock limit 600 s above it; the
 script ends with a marker that carries a random word; each gateway prints `GHOST_CLOCK`
 every 250 ms. `validate_swarm.py` asks `labkit.completion` first:
 
