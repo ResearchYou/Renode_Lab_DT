@@ -23,12 +23,13 @@ def fast():  # type: ignore[no-untyped-def]
     share = fast.qg.z_pd_share
     yield fast
     fast.qg.z_pd_share = share
+    sim.draw_run.judge_station = fast.ORIGINAL["judge_station"]
     fast.qg.station_stream = fast.ORIGINAL["station_stream"]
     for name in ("station_z_ug", "deviation_rms_ug", "band_passed_mg", "ratios_of"):
         setattr(fast.replay, name, fast.ORIGINAL[name])
 
 
-@pytest.mark.parametrize("level, seed", [(1, 1001), (2, 1001), (2, 1002)])
+@pytest.mark.parametrize("level, seed", [(1, 1001), (1, 1003), (2, 1001), (2, 1002)])
 def test_the_same_draw_and_the_same_samples(level: int, seed: int, tmp_path: Path, fast: ModuleType) -> None:
     ways = []
     for way in ("slow", "fast"):

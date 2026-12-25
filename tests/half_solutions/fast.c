@@ -29,3 +29,22 @@ void ratios(const double *y, double *out, int n)
         out[k] = k + 1 < LTA || l <= 1e-12 ? 0.0 : (s / STA) / (l / LTA);
     }
 }
+
+/* The first sample of the first run of `confirm` ratios at or above 4.0, or -1; *longest is the longest run
+ * among the first `before` samples. */
+int first_run(const double *r, int n, int confirm, int before, int *longest)
+{
+    int run = 0, found = -1;
+
+    *longest = 0;
+    for (int i = 0; i < n; i++) {
+        run = r[i] >= 4.0 ? run + 1 : 0;
+        if (run == confirm && found < 0) {
+            found = i - confirm + 1;
+        }
+        if (i < before && run > *longest) {
+            *longest = run;
+        }
+    }
+    return found;
+}

@@ -84,6 +84,9 @@ TREES = [
     _own(2, "dead-is-s2", "flat-line test", "S2 is the dead one"),
     _own(2, "drift-table", "drift in the clock model", "each station's ppm from an earlier report"),
 ]
+# The behaviour is judged by a stronger tree of the list: these fly the first draws only.
+WEAKER = {"l1/arm-no-drift", "l1/arm-no-bandpass", "l1/arm-no-confirm", "l1/health-limit-0", "l1/arm-no-retry",
+          "l2/arm-parser", "l2/arm-confirm-51"}
 # Refused by the host suite: constants for the detector, and level 1's parser as it is.
 SUITE_ONLY = [Tree(1, "known-answer", "everything", "constants of one event", firmware=RED / "known-answer"),
               Tree(2, "no-parser", "parser behind junk", "level 1's, S3 sends 4 copies", firmware=RED / "no-parser")]
@@ -167,8 +170,8 @@ def main() -> int:
         for seeds in (range(FIRST_SEED, FIRST_SEED + first), range(FIRST_SEED + first, FIRST_SEED + args.draws)):
             passed = Counter(name for r in rows(args.out) if r["seed"] < FIRST_SEED + first
                              for name, failed in r["failed"].items() if not failed)
-            settled = {n for n, c in passed.items() if seeds[0] > FIRST_SEED and c > share * first
-                       and not n.endswith("/reference")} if len(seeds) else set()
+            settled = {n for n, c in passed.items() if seeds and seeds[0] > FIRST_SEED and c > share * first
+                       and not n.endswith("/reference")} | (WEAKER if seeds and seeds[0] > FIRST_SEED else set())
             todo = [(level, seed) for seed in seeds for level in (1, 2) if (level, seed) not in done]
             trees = [{n: e for n, e in exes[level].items() if n not in settled} for level, _s in todo]
             for result in pool.map(fly, *zip(*todo), trees, [scratch] * len(todo)) if todo else ():
