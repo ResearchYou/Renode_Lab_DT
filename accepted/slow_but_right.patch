@@ -1,0 +1,54 @@
+Level: 3
+Base: reference
+Why: The slowest design we call plausible: the barometer is judged every 20 ms only, for 0.57 s without a sample, one descent speed of 0.35 m/s, and a climb of 1.4 m/s.
+
+--- a/src/control.c
++++ b/src/control.c
+@@ -19,7 +19,7 @@
+ #define KP_Z         2.00f /* (m/s) per m */
+ #endif
+ #ifndef CLIMB_MAX_MS
+-#define CLIMB_MAX_MS 1.65f /* below the 2.5 m/s limit */
++#define CLIMB_MAX_MS 1.40f /* below the 2.5 m/s limit */
+ #endif
+ #ifndef SINK_MAX_MS
+ #define SINK_MAX_MS  0.75f /* the velocity loop overshoots by about 0.10 m/s; limit 1.2 */
+--- a/src/health.c
++++ b/src/health.c
+@@ -7,10 +7,14 @@
+ 
+ /* Faster while high, to be down in time; slower near the platform, for the touchdown speed.
+  * The velocity loop overshoots a new command by about 0.10 m/s. */
+-#define DESCENT_HIGH_VZ (-0.42f)
++#define DESCENT_HIGH_VZ (-0.35f)
+ #define DESCENT_LOW_VZ  (-0.35f)
+ #define DESCENT_LOW_Z_M 0.7f
+ 
++/* The timeout and the repeats are judged every 20 ms only. */
++#define LOOK_EVERY 10
++static int steps;
++
+ void health_init(health_state_t *s)
+ {
+ 	memset(s, 0, sizeof(*s));
+@@ -49,16 +53,15 @@
+ 			} else {
+ 				s->same_count = 0;
+ 			}
+-			if (s->same_count >= HEALTH_STUCK_SAMPLES) {
+-				s->baro_fault = 1;
+-				out->new_fault = 1;
+-			}
+ 			s->last_baro_seq = baro_seq;
+ 			s->last_baro_p = baro_p;
+ 			s->have_baro = 1;
+ 		} else {
+ 			s->since_baro_s += dt;
+-			if (s->since_baro_s > HEALTH_MISSING_TIMEOUT_S) {
++		}
++		if (++steps >= LOOK_EVERY) {
++			steps = 0;
++			if (s->same_count >= HEALTH_STUCK_SAMPLES || s->since_baro_s > 0.57f) {
+ 				s->baro_fault = 1;
+ 				out->new_fault = 1;
+ 			}
