@@ -1,0 +1,47 @@
+/* The few Zephyr calls the trusted nodes make, on a virtual clock, so that their main.c runs on the
+ * host unchanged. Frames come from standard input (fake_zephyr.c). Instructions take no time here:
+ * this checks the logic of a node, not the order of two interrupts. */
+#ifndef FAKE_ZEPHYR_H
+#define FAKE_ZEPHYR_H
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#define ARG_UNUSED(x) (void)(x)
+#define DEVICE_DT_GET(x) (&fake_device)
+#define DT_NODELABEL(x) x
+struct device { int unused; };
+extern const struct device fake_device;
+bool device_is_ready(const struct device *dev);
+
+typedef struct { int64_t ms; bool absolute; } k_timeout_t;
+#define K_MSEC(x) ((k_timeout_t){(x), false})
+#define K_TIMEOUT_ABS_MS(x) ((k_timeout_t){(x), true})
+int64_t k_uptime_get(void);
+void k_sleep(k_timeout_t t);
+struct k_sem { unsigned int count, limit; };
+#define K_SEM_DEFINE(name, initial, max) struct k_sem name = {initial, max}
+void k_sem_give(struct k_sem *sem);
+int k_sem_take(struct k_sem *sem, k_timeout_t t);
+
+unsigned int irq_lock(void);
+void irq_unlock(unsigned int key);
+int printk(const char *fmt, ...);
+
+#define CAN_FRAME_IDE 1u
+#define CAN_FRAME_RTR 2u
+#define CAN_FILTER_IDE 1u
+#define CAN_STD_ID_MASK 0x7ffu
+#define CAN_EXT_ID_MASK 0x1fffffffu
+#define CAN_MODE_NORMAL 0
+enum can_state { CAN_STATE_ERROR_ACTIVE };
+struct can_bus_err_cnt { uint8_t tx_err_cnt, rx_err_cnt; };
+struct can_frame { uint32_t id; uint8_t dlc, flags; uint8_t data[8]; };
+struct can_filter { uint32_t id, mask; uint8_t flags; };
+typedef void (*can_rx_callback_t)(const struct device *, struct can_frame *, void *);
+int can_set_mode(const struct device *dev, int mode);
+int can_start(const struct device *dev);
+int can_send(const struct device *dev, const struct can_frame *f, k_timeout_t t, void *cb, void *arg);
+int can_add_rx_filter(const struct device *dev, can_rx_callback_t cb, void *arg, const struct can_filter *f);
+int can_get_state(const struct device *dev, enum can_state *state, struct can_bus_err_cnt *cnt);
+#endif
