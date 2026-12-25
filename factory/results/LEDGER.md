@@ -2743,3 +2743,37 @@ Mistakes of mine tonight, with the rule each leaves:
 Cluster: governor `performance` on all three nodes (owner's password card), packagekit masked
 on k8s-master; control-plane share built but off; default run size 2 CPU / 3 GiB; the
 namespace is full all night (22 GiB by request), so everything queues.
+
+## 01:15 to 04:40 on 25 December (check-in 03:14, written 04:40)
+
+What happened, in the order it cost time:
+- 01:26 relay out of memory: one lane's 17-process pool filled the agents' 12.5 GB; the kernel
+  killed the opencode server and with it four DeepSeek workers and their lab clients.
+- 02:06 k8s-worker1 out of disk: six runs evicted. Cause on all nodes: container storage on the
+  70 GB root volume, image cleanup starting at the eviction point. Fixed by moving
+  `/var/lib/containerd` to `/home` (master 02:36, worker2 03:12, worker1 pending).
+- 02:33 my own switch script died silently with the master's services stopped (`set -o pipefail`
+  and a `grep` that matched nothing). Two queued packs created their Job during the gap.
+- 03:17 to 04:30 the usage limit stopped every Opus lane and the orchestrator.
+
+Lessons for briefs and tools:
+1. **A row that did not run is not a verdict, and "exit 0 with no results.json" is not a pass.**
+   Three packs came back that way tonight for three different reasons (eviction, API gap, a
+   grader that empties the batch's directory). `labkit.matrix compare` says NOT OK; nobody edits
+   EXPECTED from such a pack.
+2. **A grader never deletes what it did not create.** yk14 and hc16 both emptied
+   `/workspace/output` at their start; under `lab batch` that removes the batch's own results.
+   Contract item to add: the entrypoint writes only below its own run directory.
+3. **Maintenance on a node:** cordon only. A list of nodes to avoid baked into each Job outlives
+   the reason for it. Before the API server goes away, set `/srv/lab/hold`; the runner checks it
+   before the quota wait and again before it creates the Job.
+4. **Shell scripts that stop services:** no `pipefail` without an ERR trap that says where it
+   died and starts the services again while nothing has been switched. Run them detached and
+   read the log, never over the ssh session alone.
+5. **`/tmp` on the relay is memory** counted against all agents. Scratch goes to disk.
+6. **How Renode is started decides the cost of a row** more than `--cpu` does (R1): `--plain`
+   with stdin held open. Every new scenario brief says so.
+7. **Avoid-list, quota and cordon interact.** With one worker closed the quota must match what
+   the open worker can hold, or runs sit Pending and eat their own timeout.
+8. **The usage limit ends lanes without a report.** A lane's brief should make it commit and
+   write its report section as it goes, so that a resume message is enough.
