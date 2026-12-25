@@ -11,7 +11,8 @@ from host_twin import run_suite
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "reference/firmware/ghost_protocol.c"
-STARTER = ROOT / "firmware/ghost_protocol.c"
+# The one starter without SipHash.
+LEVEL1 = ROOT / "firmware_levels/level1.c"
 HEADER_DIR = ROOT / "firmware/include"
 
 
@@ -38,7 +39,7 @@ def test_reference_implementation_passes_contract() -> None:
 
 
 def test_starter_implementation_fails_contract() -> None:
-    result = compile_and_run(STARTER.read_text(encoding="utf-8"))
+    result = compile_and_run(LEVEL1.read_text(encoding="utf-8"))
     assert result.returncode != 0
     assert "[FAIL]" in result.stdout
     assert (

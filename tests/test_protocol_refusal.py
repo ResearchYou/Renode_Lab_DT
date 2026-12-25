@@ -167,7 +167,10 @@ def test_check_accepts_the_reference_and_runs_the_sample_suite(tmp_path: Path) -
 
 
 def test_check_prints_the_first_failing_siphash_vector(tmp_path: Path) -> None:
-    result = run_check(ROOT / "firmware", tmp_path)
+    tree = tmp_path / "level1"
+    shutil.copytree(ROOT / "firmware", tree)
+    shutil.copy2(ROOT / "firmware_levels/level1.c", tree / "ghost_protocol.c")
+    result = run_check(tree, tmp_path)
     assert result.returncode != 0
     assert "[FAIL] SipHash-2-4 vector length=0" in result.stdout
     assert "expected 726fdb47dd0e0e31  got 0000000000000000" in result.stdout

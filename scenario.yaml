@@ -11,9 +11,19 @@ estimated_minutes:
   novice: 480
   intermediate: 300
   expert: 180
+levels:
+  1:
+    title: "GhostTag level 1: the authenticated packet"
+    difficulty: 3
+  2:
+    title: "GhostTag level 2: the journal that survives a power cut"
+    difficulty: 4
+  3:
+    title: "GhostTag level 3: packet and journal"
+    difficulty: 5
 learning_goals:
-  - Implement canonical SipHash-2-4 including partial final message blocks
-  - Implement a two-lane, domain-separated per-epoch key ratchet
+  - Implement canonical SipHash-2-4 including partial final message blocks (level 1)
+  - Implement a two-lane, domain-separated per-epoch key ratchet (level 1)
   - Build and verify a fixed 28-byte authenticated BLE payload with ephemeral IDs
   - Implement a two-page, CRC32-protected flash journal with commit-last records
   - Recover safely from torn writes, corrupted records, and page rollover
@@ -37,6 +47,9 @@ checks:
   - flash_and_advertising_energy_stays_within_budget
   - clean_reboot_and_fresh_tag_store_the_right_lease
   - no_firmware_fatal_errors
+# What the untouched starter passes when the twin runs (GHOSTTAG_TWIN_AFTER_SUITE_FAIL=1).
+# In a graded run its host suite is red, and nothing else is judged.
 baseline:
-  - run-completes
-  - all_observer_gateways_boot
+  1: [run-completes, all_observer_gateways_boot, no_firmware_fatal_errors]
+  2: [run-completes, all_observer_gateways_boot]
+  3: [run-completes, all_observer_gateways_boot]

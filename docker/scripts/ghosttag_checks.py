@@ -25,8 +25,12 @@ LABELS = (
 
 
 # What the untouched starter passes when the twin runs (its host suite is red, so in a
-# normal run these are "not run").  scenario.yaml has the same list.
-BASELINE = (RUN_ID, "all_observer_gateways_boot")
+# normal run these are "not run").  scenario.yaml has the same lists.
+BASELINES = {
+    1: (RUN_ID, "all_observer_gateways_boot", "no_firmware_fatal_errors"),  # its boot is given
+    2: (RUN_ID, "all_observer_gateways_boot"),
+    3: (RUN_ID, "all_observer_gateways_boot"),
+}
 
 
 def check_id(label: str) -> str:

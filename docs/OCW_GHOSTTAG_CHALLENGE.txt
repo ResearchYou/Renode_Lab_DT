@@ -31,8 +31,8 @@ fixed C header and the complete problem statement are authoritative.
     and acceptance contract.
   - ''firmware/include/ghost_protocol.h'' -- all public types, constants,
     callbacks, and function signatures.
-  - ''firmware/ghost_protocol.c'' -- the starter implementation and the six
-    TODOs you must complete.
+  - ''firmware/ghost_protocol.c'' -- the starter implementation and the
+    TODOs (3 to 6) you must complete.
   - ''firmware/tests/test_protocol.c'' -- the fast public tests and the expected
     storage behavior.
   - ''renode/README.md'' -- the files exposed for the simulation and the
@@ -49,10 +49,9 @@ header differ, follow the header and ''problem/problem.md''.
 
 ===== What you must implement =====
 
-Complete the six TODOs in ''firmware/ghost_protocol.c'':
+Complete TODOs 3 to 6 in ''firmware/ghost_protocol.c''. SipHash-2-4, the key ratchet,
+the MAC key and the record encoding are given:
 
-  - canonical SipHash-2-4, including partial final message blocks;
-  - the two-lane persistent key-ratchet step;
   - construction of the protocol-v3 packet, EID, and domain-separated MAC;
   - strict packet verification with constant-time EID and MAC comparison;
   - boot-time journal scan, validation, recovery, and lease reservation;
@@ -182,9 +181,9 @@ A correct system must:
 ===== Recommended workflow =====
 
 ^ Goal ^
-| Read every contract and pass all SipHash vectors. |
-| Implement ratchet, packet generation, EID, MAC, and verification. |
-| Implement record encoding, CRC32, scanning, append, and leases. |
+| Read every contract and the given SipHash, ratchet and record code. |
+| Implement packet generation, EID, MAC, and verification. |
+| Implement scanning, append, and leases. |
 | Handle torn writes, corruption, reboot, and page rollover. |
 | Verify flash-wear and energy bounds. |
 | Run Zephyr and Renode; diagnose the complete swarm. |
@@ -218,7 +217,7 @@ code.
 
 Before considering the challenge complete, confirm that:
 
-  * all six TODOs have real implementations;
+  * TODOs 3 to 6 have real implementations;
   * all 64 SipHash vectors pass;
   * the exact ratchet and 28-byte packet vectors pass;
   * malformed, tampered, forged, and unreasonable packets are rejected;

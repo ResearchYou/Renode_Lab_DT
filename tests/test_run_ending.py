@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 from host_twin import LABKIT, REFERENCE, ROOT, SCRIPTS, failed_checks, record_ending, run_twin
 
@@ -142,17 +143,18 @@ def test_the_starter_passes_the_baseline_of_the_manifest(tmp_path: Path) -> None
     """The image ends the same way with the starter: what fails there is its protocol."""
     import ghosttag_checks
 
-    manifest = (ROOT / "scenario.yaml").read_text().partition("\nbaseline:\n")[2]
-    listed = [line.strip("- ") for line in manifest.splitlines()]
+    listed = yaml.safe_load((ROOT / "scenario.yaml").read_text())["baseline"]
     validation = run_twin(ROOT / "firmware", tmp_path)
     failed = failed_checks(validation)
     passed = [ghosttag_checks.check_id(check["label"]) for check in validation["checks"] if check["passed"]]
     assert "run-completes" not in failed
-    assert passed == listed == list(ghosttag_checks.BASELINE)
+    assert passed == listed[3]
+    assert listed == {level: list(ids) for level, ids in ghosttag_checks.BASELINES.items()}
 
 
 FAKE_RENODE = """#!/bin/sh
 for script; do :; done
+{log_args}
 {body}
 """
 
@@ -189,7 +191,7 @@ def test_run_test_script(body: str, code: int, verdict: str, good: Path, tmp_pat
         shutil.copy(logs / name, output)
     renode = tmp_path / "bin/renode"
     renode.parent.mkdir()
-    renode.write_text(FAKE_RENODE.format(body=body.format(logs=logs, output=output)))
+    renode.write_text(FAKE_RENODE.format(log_args=f'echo "$@" >{tmp_path}/arguments; timeout 0.2 cat; echo $? >>{tmp_path}/arguments', body=body.format(logs=logs, output=output)))
     renode.chmod(0o755)
     done = subprocess.run(
         ["bash", str(script)], check=False, capture_output=True, text=True, timeout=120,
@@ -198,3 +200,6 @@ def test_run_test_script(body: str, code: int, verdict: str, good: Path, tmp_pat
     )
     assert done.returncode == code, done.stdout[-3000:] + done.stderr[-3000:]
     assert json.loads((output / "results.json").read_text())["verdict"] == verdict
+    # --plain, and standard input still open: `timeout` had to stop the reader.
+    arguments, reader = (tmp_path / "arguments").read_text().splitlines()
+    assert "--plain" in arguments.split() and reader == "124"
