@@ -632,8 +632,9 @@ def level_coverage(rows: list[dict[str, Any]], sizes: list[dict[str, Any]], vari
     reference = {size["level"]: size["reference"] for size in sizes}
     home = default if default in reference else next(iter(reference), None)
     general = any(row["level"] is None for row in rows)
+    own_checks = any("level" in key for key in variants)  # checks_level_2; AquaLine's checks_core is no level
     return {level: level in named or general and not named and
-            (level == home or not variants and reference[level] == reference[home])
+            (level == home or not own_checks and reference[level] == reference[home])
             for level in reference if level}
 
 
