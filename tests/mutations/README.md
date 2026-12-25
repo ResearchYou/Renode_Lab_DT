@@ -3,8 +3,10 @@
 ## Level 3
 
 Each patch changes one behaviour of `reference/firmware/main.c`. `apply.sh MUTANT DIR` makes
-the firmware tree to upload, `EXPECTED` has the checks each mutant must fail (written before
-the runs), and `run_mutations.sh compare RUNS_DIR` compares collected runs with it.
+the firmware tree to upload, `EXPECTED_L3` has the checks each mutant must fail (written before
+the runs). The kit makes the pack for `lab batch` and compares the runs (`cd factory/kit` first):
+
+    python3 -m labkit.matrix compare --expected .../tests/mutations/EXPECTED_L3 RUNS_DIR
 
 `tests/test_twin.py` runs the same matrix on the native twin in minutes. The twin is a
 prediction; only a run in Renode kills a mutant.
@@ -36,6 +38,7 @@ prediction; only a run in Renode kills a mutant.
 | `crc_not_checked`, `guard_not_checked`, `unknown_cmd_ok` | a check is missing |
 | `error_seq_zero` | error answers do not copy the sequence number |
 | `info_caps_missing` | `GET_INFO` leaves out the second capability byte |
+| `busy_after_done` | answers everything, then erases in an endless loop: the simulation never reaches its end |
 | `arm_no_restore`, `arm_in_place`, `arm_replay_open` | right in any host build, wrong with `__arm__` defined |
 
 ## The ARM-only mutants
@@ -80,3 +83,4 @@ drawn places (`sometimes`). `tests/test_twin4.py` runs them on the twin.
 | `l4_answers_first` | the answer is sent before the record is written |
 | `l4_full_at_seven` | the stale rule already holds with 7 pairs |
 | `l4_oldest_forgotten` | the oldest of the 8 pairs is not compared |
+| `l4_busy_after_done` | answers everything, then erases in an endless loop |

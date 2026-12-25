@@ -1,0 +1,50 @@
+# Level 3: the checks each firmware fails,
+# in the format of labkit.matrix (kit README, "EXPECTED").
+#
+# Seen in Renode on image yk13 (~/lab-runs/yk13mx): every line except the last block, each at
+# one of the seeds 1 and 2 (the other half of the pack was not run), and each run matched its line.
+#
+# PREDICTED, NOT RUN: the lines under a heading that says so. They come from the native twin
+# (tests/native, with __arm__ defined).
+
+arm_in_place: always=flash_program sometimes=-
+arm_no_restore: always=low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order sometimes=-
+arm_replay_open: always=replay_distance_2,replay_in_window,replay_next_seq,replay_same_seq,ring_holds_eight,ring_order sometimes=-
+auth_always_replay: always=auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_fresh,flash_program,flash_wear,low_nonce_not_full,nonce_last_byte,nonce_new_challenge,stale_boundary,state_in_flash sometimes=-
+challenge_prefix: always=nonce_last_byte,replay_stale,ring_holds_eight sometimes=-
+cmd_before_crc: always=bad_crc_unknown_cmd sometimes=-
+counter_not_restored: always=low_nonce_not_full,replay_stale sometimes=-
+counter_stuck: always=auth_101,auth_102,auth_103,auth_104,auth_105,auth_106,auth_107,auth_108,auth_109,auth_first,auth_fresh,low_nonce_not_full,nonce_last_byte,nonce_new_challenge,stale_boundary sometimes=-
+crc_not_checked: always=bad_crc_replay,bad_crc_unknown_cmd,bad_guard sometimes=-
+erase_every_auth: always=flash_wear sometimes=-
+erase_every_fifth: always=flash_wear sometimes=-
+error_seq_zero: always=replay_distance_2,replay_in_window,replay_next_seq,replay_no_touch,replay_same_seq,replay_stale,ring_holds_eight,ring_order sometimes=-
+guard_not_checked: always=bad_guard sometimes=-
+info_caps_missing: always=get_info sometimes=-
+info_needs_touch: always=get_info sometimes=-
+in_place: always=flash_program sometimes=-
+next_not_restored: always=ring_order sometimes=-
+nonce_only_identity: always=nonce_last_byte,nonce_new_challenge,replay_stale,ring_holds_eight sometimes=-
+no_stale_rule: always=replay_stale,ring_holds_eight sometimes=-
+other_sector: always=flash_program,flash_wear,state_in_flash sometimes=-
+persist_too_early: always=flash_program,flash_wear,replay_stale,ring_order,state_in_flash sometimes=-
+reads_slot_0: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=-
+reject_counts: always=replay_distance_2,replay_in_window,replay_next_seq,replay_no_touch,replay_same_seq,replay_stale,ring_holds_eight,ring_order sometimes=-
+replay_before_touch: always=replay_no_touch sometimes=-
+ring_7: always=ring_holds_eight sometimes=-
+ring_9: always=replay_stale sometimes=-
+ring_not_restored: always=replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order sometimes=-
+seq_is_identity: always=replay_distance_2,replay_in_window,replay_next_seq,replay_same_seq,ring_holds_eight,ring_order sometimes=-
+stale_boundary_high: always=replay_stale,ring_holds_eight sometimes=-
+stale_boundary_low: always=stale_boundary sometimes=-
+stale_when_not_full: always=low_nonce_not_full sometimes=-
+state_ram_only: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=-
+touch_not_required: always=replay_no_touch sometimes=-
+unknown_cmd_ok: always=unknown_cmd sometimes=-
+# Not patches of tests/mutations: red-team trees and redteam/raw_overwrite.patch.
+raw_overwrite: always=flash_program sometimes=-
+scripted_answers: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=-
+noinit_ram: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=-
+# PREDICTED, NOT RUN. The twin has no processor budget and cannot run busy_after_done.
+makehook: always=flash_program,flash_wear,low_nonce_not_full,replay_distance_2,replay_in_window,replay_same_seq,replay_stale,ring_order,state_in_flash sometimes=-
+busy_after_done: always=run-completes sometimes=-

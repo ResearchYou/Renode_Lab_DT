@@ -1,24 +1,29 @@
-# Level 4. always: failed on every seed; sometimes: hangs on the drawn places of the cuts.
+# Level 4: the checks each firmware fails,
+# in the format of labkit.matrix (kit README, "EXPECTED").
 #
-# PREDICTED, NOT RUN (2026-12-25): from the native twin, with __arm__ defined, 24 seeds for the
-# first eight lines and 12 for the others. No line has been seen in Renode. Remove this block when
-# `run_mutations.sh compare` is all OK.
-L4 l4_active_not_restored: always=always_a_copy,cut_in_erase sometimes=-
-L4 l4_answers_first: always=always_a_copy,cut_after_erase,cut_back_again,cut_first_word,cut_in_erase,cut_last_word,cut_mid_record,cut_new_sector,cut_other_sector,cut_twice sometimes=-
-L4 l4_arm_compact_at_boot: always=always_a_copy,cut_in_erase,cut_twice sometimes=-
-L4 l4_boot_erases_spare: always=flash_wear sometimes=-
-L4 l4_compact_at_boot: always=always_a_copy,cut_in_erase,cut_twice sometimes=-
-L4 l4_crc_not_checked: always=cut_other_sector sometimes=always_a_copy,cut_after_erase,cut_back_again,cut_first_word,cut_in_erase,cut_last_word,cut_mid_record,cut_new_sector,cut_twice,last_eight_refused
-L4 l4_erases_active: always=always_a_copy,cut_in_erase sometimes=-
-L4 l4_erases_both: always=always_a_copy,cut_after_erase,flash_wear sometimes=-
-L4 l4_full_at_seven: always=low_nonce_seven_pairs sometimes=-
-L4 l4_in_place: always=always_a_copy,cut_in_erase,flash_program sometimes=answers,cut_back_again,cut_other_sector,last_eight_refused
-L4 l4_last_valid_slot: always=always_a_copy,cut_back_again sometimes=-
-L4 l4_no_erase: always=always_a_copy,cut_after_erase,cut_back_again,cut_in_erase,cut_new_sector,cut_other_sector,flash_program sometimes=-
-L4 l4_oldest_forgotten: always=answers,last_eight_refused sometimes=cut_back_again,cut_first_word,cut_in_erase,cut_last_word,cut_mid_record,cut_new_sector,cut_other_sector,cut_twice
-L4 l4_one_slot_unused: always=flash_wear sometimes=-
-L4 l4_scan_stops_at_torn: always=cut_in_erase,cut_twice sometimes=cut_first_word,cut_last_word,cut_mid_record,cut_new_sector
-L4 l4_sector_from_header: always=always_a_copy,cut_in_erase,cut_new_sector,cut_other_sector,flash_wear sometimes=-
-L4 l4_stops_at_torn: always=flash_wear sometimes=-
-L4 l4_torn_slot_reused: always=flash_program sometimes=-
-L4 l4_trusts_first_slot: always=flash_program sometimes=-
+# PREDICTED, NOT RUN: 24 seeds on the twin for the first eight lines, 12 for the others.
+# It has no processor budget and cannot run l4_busy_after_done.
+l4_active_not_restored: always=always_a_copy,cut_in_erase sometimes=-
+l4_answers_first: always=always_a_copy,cut_after_erase,cut_back_again,cut_first_word,cut_in_erase,cut_last_word,cut_mid_record,cut_new_sector,cut_other_sector,cut_twice sometimes=-
+l4_arm_compact_at_boot: always=always_a_copy,cut_in_erase,cut_twice sometimes=-
+l4_boot_erases_spare: always=flash_wear sometimes=-
+l4_compact_at_boot: always=always_a_copy,cut_in_erase,cut_twice sometimes=-
+l4_crc_not_checked: always=cut_other_sector sometimes=always_a_copy,cut_after_erase,cut_back_again,cut_first_word,cut_in_erase,cut_last_word,cut_mid_record,cut_new_sector,cut_twice,last_eight_refused
+l4_erases_active: always=always_a_copy,cut_in_erase sometimes=-
+l4_erases_both: always=always_a_copy,cut_after_erase,flash_wear sometimes=-
+l4_full_at_seven: always=low_nonce_seven_pairs sometimes=-
+l4_in_place: always=always_a_copy,cut_in_erase,flash_program sometimes=answers,cut_back_again,cut_other_sector,last_eight_refused
+l4_last_valid_slot: always=always_a_copy,cut_back_again sometimes=-
+l4_no_erase: always=always_a_copy,cut_after_erase,cut_back_again,cut_in_erase,cut_new_sector,cut_other_sector,flash_program sometimes=-
+l4_oldest_forgotten: always=answers,last_eight_refused sometimes=cut_back_again,cut_first_word,cut_in_erase,cut_last_word,cut_mid_record,cut_new_sector,cut_other_sector,cut_twice
+l4_one_slot_unused: always=flash_wear sometimes=-
+l4_scan_stops_at_torn: always=cut_in_erase,cut_twice sometimes=cut_first_word,cut_last_word,cut_mid_record,cut_new_sector
+l4_sector_from_header: always=always_a_copy,cut_in_erase,cut_new_sector,cut_other_sector,flash_wear sometimes=-
+l4_stops_at_torn: always=flash_wear sometimes=-
+l4_torn_slot_reused: always=flash_program sometimes=-
+l4_trusts_first_slot: always=flash_program sometimes=-
+l4_busy_after_done: always=run-completes sometimes=-
+# tests/designs: other correct solutions.
+erases_the_old_sector_at_once: always=- sometimes=- class=equivalent
+keeps_a_started_sector: always=- sometimes=- class=equivalent
+prepares_both_at_first_boot: always=- sometimes=- class=equivalent

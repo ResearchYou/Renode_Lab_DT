@@ -1,0 +1,12 @@
+--- a/reference/firmware/main.c
++++ b/reference/firmware/main.c
+@@ -561,6 +561,8 @@
+         }
+     }
+ 
++    (void)flash_unlock();
+     while (1) {
++        FLASH_CR = FLASH_CR_SER | (5U << FLASH_CR_SNB_SHIFT) | FLASH_CR_PSIZE_X32 | FLASH_CR_STRT;
+     }
+ }
+\ No newline at end of file
