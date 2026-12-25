@@ -10,11 +10,11 @@ With `--console` and stdin at end of file, Renode uses up to a second CPU and it
 15 MB per second, LEDGER, 23 December). With `--plain` and stdin held open it needs one CPU and stays
 below 1.1 GiB in all one-CPU runs below. GhostTag, whose machines run in parallel, still uses 1.9 CPUs.
 
-    run_renode(resc, log, timeout_s=..., args=(*RENODE_ARGS, "--plain"), hold_stdin=True)
-    python3 -P -m labkit.resc run RESC LOG --plain ...      # does both
+Since labkit 1.6.0 `run_renode` and `python3 -P -m labkit.resc run` do both by themselves. On 1.5.0 a caller
+has to ask: `args=(*RENODE_ARGS, "--plain"), hold_stdin=True`, or `--plain` on the command line.
 
 Use both or neither: `hold_stdin` without `--plain` was slow (QuakeNet 453 s, with it 213 s; its
-`run_station.sh`). `run_renode` without these arguments still starts Renode the expensive way.
+`run_station.sh`).
 Then ask for `--cpu 1`, and for memory by `memory_peak_bytes`. Rows per hour are computed for a quota
 of 16 CPUs and 22 GiB, not measured on a full cluster:
 
@@ -76,3 +76,50 @@ With 100 us for both its Renode time fell from 111 s to 23 s, but the gateway lo
 packets instead of 56, same verdict). That is another simulation: it needs its own mutant matrix.
 GhostTag also has no serial execution. Its gateway logs and journal dumps were equal in four runs, the
 line order of `renode.log` was not.
+
+## 4. Trusted firmware: build it once, in the image
+
+A Zephyr build costs about 31 s on one CPU. `labkit.prebuilt` ([README](README.md)) moves the
+trusted ones into the image build. Measured on VoltChain (`bms11`, one CPU, one pod, phase 0, stdin
+held and the real-time hold left on in both modes; `~/lab-runs/r1w3/r1w-vc`):
+
+| | Built in the run | Taken from the image |
+|---|---|---|
+| `cmu` + `pdu` | 32.0 + 31.6 s | below 0.1 s each (one `take`: 78 ms) |
+| Renode | 230.5 s | 248.8 s |
+| Whole run | 327.8 s | 281.5 s |
+
+Both ELFs, the six node logs and the 15 checks were identical, and the node logs equal the archived `bms11/p0`.
+The builds save 63 s; the run got only 46 s shorter because Renode was 18 s slower in the second mode, on the
+same firmware: that is the node, not the helper. `take` refused a changed header and another define with exit
+code 3 (a void run, never a verdict), and uid 65534 could neither write nor delete the stored ELF. The helper
+was put into the pod for this; no image has it built in yet.
+
+**`ccache` does not do this job.** Every compile was "uncacheable" because Zephyr passes `-specs=picolibc.specs`, a bare
+name that `ccache` 4.9.1 looks for in the current directory and does not find. With
+`CCACHE_IGNOREOPTIONS="-specs=picolibc.specs"` the 122 compiles of `hello_world` hit, with the same ELF, but
+the build only went from 28 s to 20 s, and filling the cache took 41 s: CMake and linking remain. Ignoring the
+option is safe only while the toolchain is fixed, as in an image. For trusted ELFs use `prebuilt`; for the
+participant's build it is not adopted.
+
+## 5. What each owner must change in its next tag
+
+From the runs above, on the images of section 1. "Start line" was read on 25 December from the branch in
+`~/lab-audit` (SkyPatch: `skypatch/recovered`); those newer images were not timed. `--mem` is the measured
+peak plus a margin of my choice. Seconds are for one CPU.
+
+| Scenario | Start line | `--cpu` | `--mem` | Lift the hold | Trusted ELF |
+|---|---|---|---|---|---|
+| UnderDeck | base 1.6.0, no code change (`evaluate.py` uses the default) | 1 | 1Gi | yes, done in `gen_resc.py` | none |
+| YubiKey | base 1.6.0, no code change; its judge reads `console.log`, so run the pair | 1 | 1Gi | no | none |
+| HALO | done | 1 | 1Gi | no | bus controller, 32 s: first make `HALO_PHASE_US` a word in flash, it is compiled in and drawn per run |
+| VanGate | done | 1 | 1280Mi | no | done |
+| VoltChain | done | 1 | 1280Mi | no | `cmu` and `pdu`, 63 s: `prebuilt` instead of `build_trusted` |
+| PressGuard | done | 1 | 1280Mi | no | done |
+| GhostTag | done | 2; 1 not run | not measured | no | gateway, one ELF per sector and tag count; time not measured |
+| AquaLine | done | 1 | 1500Mi | no | `field_node`, 31 s: `prebuilt` |
+| QuakeNet | done | 1 | 1500Mi | no | done |
+| SkyPatch | done | 1 | 1280Mi | not needed; 12 s in one pair, may be noise | done, by its own `trusted_cache.py` |
+
+"Done" start lines keep working on 1.6.0. PinVault and GaraVoce have it too; GridSync calls `run_renode`
+with its default and gets the new start with the new base. None of the three was measured here.
