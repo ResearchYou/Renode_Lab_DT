@@ -19,9 +19,10 @@ mkdir -p "$OUT/fw" "$BUILD"
 
 GW_SRC=$ROOT/$GW_APP
 if [ ! -f "$GW_SRC/CMakeLists.txt" ]; then # a participant's tree: the given files replace its own
-  rm -rf "$BUILD/gwsrc" && mkdir -p "$BUILD/gwsrc" && cp -r "$GW_SRC/." "$BUILD/gwsrc/" \
-    && cp -r "$ROOT/given/." "$BUILD/gwsrc/" || exit 1
-  GW_SRC=$BUILD/gwsrc
+  # not under a name that starts like a build directory: west's pristine step refuses that
+  rm -rf "$BUILD/app_tree" && mkdir -p "$BUILD/app_tree" && cp -r "$GW_SRC/." "$BUILD/app_tree/" \
+    && cp -r "$ROOT/given/." "$BUILD/app_tree/" || exit 1
+  GW_SRC=$BUILD/app_tree
 fi
 
 build() { # name, board, application directory, cmake arguments
