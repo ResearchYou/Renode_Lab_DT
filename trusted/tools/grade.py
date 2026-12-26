@@ -241,10 +241,10 @@ def build_bench(box: Sandbox, firmware: Path, cache: Path | None, run: Path,
     box.put(stage, "bench")
     shutil.rmtree(stage, ignore_errors=True)
     if cache is not None:
-        box.put(cache, "zcache")
+        box.put(cache, "bench_zcache")
     west = os.environ.get("WEST_PYTHON", "west")
     built = box.run([west, "build", "-p", "always", "-b", "stm32f4_disco", "-d", "bench_build",
-                     "bench", "--", f"-DUSER_CACHE_DIR={box.work}/zcache"], limits=BUILD_LIMITS)
+                     "bench", "--", f"-DUSER_CACHE_DIR={box.work}/bench_zcache"], limits=BUILD_LIMITS)
     if not built.ok:
         errors = [ln.strip() for ln in built.text.splitlines()
                   if re.search(r"error:|undefined reference", ln)]
