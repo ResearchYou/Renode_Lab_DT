@@ -3,13 +3,13 @@
 The level 1 modules are already solved. Work on `planner.c`, `record.c` and `fault.c`.
 
 ## Hint 1: where to start
-Read the contracts in `firmware/src/planner.c`, `record.c` and `fault.c` and the level 2 sections of the statement. Run the host suite first: its failing cases name the call and the raw values it got. Keep the level 1 modules unchanged.
+Read the contracts in `firmware/src/planner.c`, `record.c` and `fault.c` and the level 2 sections of the statement. Run the host suite first: its failing cases name the call, the expected values and the raw values it got. Keep the level 1 modules unchanged.
 
 ## Hint 2: planner units
 `in->soc` is reported charge in 0.5 % units (92 is 46.0 %), `in->eclipse_entry_ds` is 0.1 s units and one bench second is 110 s of orbit. The battery is 7.6 to 8.4 Wh and the array is 4.2 to 4.8 W in sun; the loads are base 0.90, ADCS 0.70, heater 0.70 and payload 4.00 W, each +-4 %, with a gauge error of +-1 point.
 
 ## Hint 3: choosing a reserve
-The floor is 46.0 % true charge after the first NOMINAL; the check accepts 44.0 %, 2 points lower for the 1-point gauge bias and the 0.5-point report step. One eclipse in NOMINAL costs up to 14.4 points. A reserve from 18 to 24 points above floor plus one eclipse passes with a prediction from `eclipse_entry_ds` (the seconds of sun left; the reference uses 20), and a fixed threshold with hysteresis passes with a reserve from 2 to 10 points. A smaller reserve can end under the floor, so do not squeeze it.
+The floor is 46.0 % true charge after the first NOMINAL; the check accepts 44.0 %, 2 points lower for the 1-point gauge bias and the 0.5-point report step. One eclipse in NOMINAL costs up to 14.4 points. A reserve from 4 to 24 points above floor plus one eclipse passes with a prediction from `eclipse_entry_ds` (the seconds of sun left; the reference uses 20), and a fixed threshold with hysteresis passes with a reserve from 2 to 10 points. A reserve below 4 can end under the 44.0 % check floor and one above 24 below the 30 % share limit, so do not squeeze it.
 
 ## Hint 4: planner hysteresis and sun
 `p->on` holds your last decision across calls. The payload is allowed only in sun (`in->sun`). Use a higher charge to turn on than to keep on, so a charge sitting near a threshold does not chatter; keep the off threshold above the floor plus the next eclipse.

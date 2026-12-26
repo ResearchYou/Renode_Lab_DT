@@ -55,6 +55,17 @@ def test_a_packet_carrying_the_value_before_the_newest_fails_after_350_ms(tmp_pa
     assert result.at == 550
 
 
+def test_the_statement_example_ages_a_changed_value_from_the_first_differing_report(tmp_path):
+    # Statement R3 example: the ADCS reports 48 at 100 ms, sends nothing at 200 ms and reports 50 at
+    # 300 ms; an HK packet at 450 ms carrying 48 is aged 150 ms (from the 300 ms report that differs
+    # from 48), while one at 550 ms repeating 50 is past the 202 ms chain and is not aged.
+    eps = [(t, 120, 1) for t in (100, 200, 300, 400, 500)]
+    result = r3_result(tmp_path, eps, [(100, 48), (300, 50)],
+                       [(450, (120, 48, 0, 1)), (550, (120, 50, 0, 1))])
+    assert result.ok
+    assert result.worst == 150
+
+
 def test_a_value_never_sent_fails(tmp_path):
     eps = [(t, 120, 1) for t in (100, 200, 300, 400, 500)]
     result = r3_result(tmp_path, eps, [(500, 48)], [(550, (200, 48, 0, 1))])

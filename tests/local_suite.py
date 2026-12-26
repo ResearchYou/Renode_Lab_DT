@@ -16,7 +16,6 @@ KIT = Path(os.environ.get("LABKIT_DIR", Path.home() / "Renode_Lab_DT-factory/fac
 sys.path[:0] = [str(KIT), str(ROOT / "trusted/native")]
 
 import suite  # noqa: E402
-from labkit import hostjudge  # noqa: E402
 
 GIVEN_C = {"main.c", "bench.c", "crc32.c", "hmac_sha256.c"}
 
@@ -74,7 +73,7 @@ def verdict(tree: Path, level: int, seed: int | None = None):
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
         work = Path(tmp)
         exe = compile_producer(tree, level, work)
-        return hostjudge.judge(_NoBox(work), cases)
+        return suite.judge(_NoBox(work), cases)
 
 
 def failures(tree: Path, level: int, seed: int | None = None) -> list[str]:

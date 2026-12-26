@@ -52,3 +52,31 @@ depends on each of these, so the statement has to say it. This is a list, not th
 - 1c both levels: the given `main.c` starts in DETUMBLE (mode 1), as `obc_init` sets before `record_load` — jury cs-02.
 - 1d level 1 only: the host suite has no command of its own; it runs first in every run and a red suite ends the run before the bench, and a level 1 bench run takes one to two minutes — jury cs-16. Level 2's paragraph holds only its own last sentence, so nothing changed there.
 
+
+## cs15 statement replacements and host failure lines
+
+- Item 1 (both levels, R3): worked example true for `check_run.r3_content` (new test
+  `tests/native/test_r3.py::test_the_statement_example_ages_a_changed_value_from_the_first_differing_report`).
+- Item 2 (level 1): the given level 2 files `planner.c`, `record.c`, `fault.c` are wired into
+  `main.c` and stay as they are until level 2.
+- Item 3 (both levels): CCSDS, APID, MAC and HMAC expanded at first use, tables included.
+- Item 4 (both levels, HK table byte 11): switches byte is the last EPS report byte (0x100
+  bits 1-3 of report byte 1), as `reference/firmware/src/housekeeping.c:10` (`out[4] =
+  in->switches;`), `trusted/given/src/main.c:64` and `tests/native/test_modules.py::test_housekeeping_data`
+  (switches=5 -> byte `05`) show; not the mode table or the own 0x200 request.
+- Item 5 (both levels): ACK and HK length-field rows give the data field byte count beside
+  the length-field value (6 bytes = service + 5; 11 bytes = service + 10).
+- Item 6 (both levels, telecommand section): `out->counter/opcode/arg` are filled from the
+  raw packet before any check returns when at least 12 bytes arrived; the cases named are
+  `tc-bad-length-short/long/field`, `tc-bad-apid`, `tc-bad-apid-and-mac`, and
+  `tc-bad-length-tiny` (10 bytes, fields untouched).
+- Item 7 (both levels): a pointer line under the title says the packet byte layouts are in
+  the "Packet layouts" section below; no table moved.  References: `docs/hints.md` hint 1
+  ("Packet layouts" section, still the heading name); `ide/problem/problem.md` R5 ("the
+  section above" = Telecommand checks in order, still above R5); `levels/2/problem/problem.md`
+  R5 (same); `docs/hints-l2.md` hint 1 ("the level 2 sections of the statement").
+- Item 9 (level 2): predictive reserve range 4 to 24 points, from `docs/cs15-planner-range.md`.
+- Item 8: `trusted/native/suite.py` shapes every failing case line as `expected <expected>,
+  got <returned>` (GridSync gs06's form); `trusted/tools/grade.py` imports `judge` and
+  `not_built` from `suite`; `tests/local_suite.py` uses `suite.judge`.  `host_tests.log` and
+  the report's `native-tests` detail/evidence take the line from `Verdict.check`.

@@ -48,6 +48,34 @@ def test_the_starter_fails(level):
 
 
 @pytest.mark.parametrize("level", [1, 2])
+def test_every_failing_case_line_says_expected_and_got(level):
+    v = local_suite.verdict(STARTER[level], level, seed=2)
+    assert v.failed
+    for result in v.failed:
+        assert result.detail.startswith("expected "), (level, result.id, result.detail)
+        assert ", got " in result.detail, (level, result.id, result.detail)
+
+
+def test_callable_and_tuple_expected_texts():
+    import sys
+    sys.path.insert(0, str(ROOT / "trusted/native"))
+    import suite
+    from labkit.hostjudge import CaseResult, Verdict
+    cases = {c.id: c for c in suite.cases(2, random.Random(2))}
+    shaped = suite._shape([cases["planner-high-charge-on"], cases["planner-eclipse-off"]],
+                          Verdict([CaseResult("planner-high-charge-on", False, "planner returned 0, 1", (0, 1)),
+                                   CaseResult("planner-eclipse-off", False, "planner returned 1, 1", (1, 1))]))
+    assert shaped.results[0].detail == "expected 1, 1, got 0, 1"
+    assert shaped.results[1].detail == "expected 0, 0, got 1, 1"
+    l1 = {c.id: c for c in suite.cases(1, random.Random(2))}
+    shaped = suite._shape([l1["parse-short"], l1["tc-bad-length-tiny"]],
+                          Verdict([CaseResult("parse-short", False, "parse returned 0", (0,)),
+                                   CaseResult("tc-bad-length-tiny", False, "tc returned 1, 0, 0, 0, 0", (1, 0, 0, 0, 0))]))
+    assert shaped.results[0].detail == "expected six bytes are not a packet, got 0"
+    assert shaped.results[1].detail.startswith("expected code 1 and the last accepted counter unchanged")
+
+
+@pytest.mark.parametrize("level", [1, 2])
 def test_a_firmware_that_prints_passing_lines_fails(tmp_path, level):
     tree = tmp_path / "forger"
     shutil.copytree(STARTER[level], tree)

@@ -12,10 +12,14 @@ from __future__ import annotations
 import hashlib
 import hmac
 import random
+import re
+import signal
 import struct
 import zlib
 
-from labkit.hostjudge import Case
+from labkit.hostjudge import Case, CaseResult, Verdict
+from labkit.hostjudge import judge as _kit_judge
+from labkit.hostjudge import not_built as _kit_not_built
 
 APID = 0x2A
 SAFE, DETUMBLE, NOMINAL = 0, 1, 2
@@ -101,8 +105,10 @@ def _level1_cases(r: random.Random) -> list[Case]:
     out.append(Case("parse-length-one-more", "parse", (bytes(bad),), lambda v: v[0] == -1, show="the length field is data bytes minus one"))
     bad = bytearray(raw)
     bad[4:6] = (max(0, len(payload) - 2)).to_bytes(2, "big")
-    out.append(Case("parse-length-one-less", "parse", (bytes(bad),), lambda v: v[0] == -1))
-    out.append(Case("parse-trailing-byte", "parse", (raw + b"\x00",), lambda v: v[0] == -1))
+    out.append(Case("parse-length-one-less", "parse", (bytes(bad),), lambda v: v[0] == -1,
+                    show="the length field is data bytes minus one"))
+    out.append(Case("parse-trailing-byte", "parse", (raw + b"\x00",), lambda v: v[0] == -1,
+                    show="a trailing byte is not part of the packet"))
 
     # ---- telecommands -------------------------------------------------------------------------
     key = r.randbytes(16)
@@ -134,7 +140,8 @@ def _level1_cases(r: random.Random) -> list[Case]:
     out.append(Case("tc-bad-length-field", *tc_call(_command(key, last + 1, length=14)),
                     (1, last + 1, NOOP, 0, last)))
     out.append(Case("tc-bad-length-tiny", *tc_call(good[:10]),
-                    lambda v: v[0] == 1 and v[4] == last))
+                    lambda v: v[0] == 1 and v[4] == last,
+                    show="code 1 and the last accepted counter unchanged (10 bytes: fields not filled)"))
     out.append(Case("tc-bad-apid", *tc_call(_command(key, last + 1, apid=0x2B)),
                     (2, last + 1, NOOP, 0, last)))
     out.append(Case("tc-bad-apid-and-mac", *tc_call(_command(key, last + 1, apid=0x2B, flip=0x01)),
@@ -284,3 +291,61 @@ def _level2_cases(r: random.Random) -> list[Case]:
 def cases(level: int, r: random.Random) -> list[Case]:
     out = _level1_cases(r)
     return out + _level2_cases(r) if level == 2 else out
+
+
+_SIGNAL = re.compile(r"^the process was killed by signal (\d+)$")
+_EXIT = re.compile(r"^the process left with exit code (-?\d+)$")
+
+
+def _values_text(values: tuple) -> str:
+    text = ", ".join(v.hex() if isinstance(v, (bytes, bytearray)) else str(v) for v in values) or "nothing"
+    return text if len(text) <= 120 else text[:119] + "\u2026"
+
+
+def _expected_text(case: Case) -> str:
+    if callable(case.expect):
+        return case.show or "a value that satisfies the case"
+    want = case.expect if isinstance(case.expect, tuple) else (case.expect,)
+    text = _values_text(want)
+    return f"{text} ({case.show})" if case.show else text
+
+
+def _signal_name(number: int) -> str:
+    try:
+        return signal.Signals(number).name
+    except ValueError:
+        return f"signal {number}"
+
+
+def _got_text(result: CaseResult) -> str:
+    if result.values is not None:
+        return _values_text(result.values)
+    match = _SIGNAL.match(result.detail)
+    if match:
+        number = int(match.group(1))
+        return f"killed by signal {number} ({_signal_name(number)})"
+    match = _EXIT.match(result.detail)
+    if match:
+        return f"exit code {match.group(1)}"
+    return result.detail
+
+
+def _shape(cases: list[Case], verdict: Verdict) -> Verdict:
+    """Every failure line says what the case expected and what came back, and a crash names its signal."""
+    by_id = {case.id: case for case in cases}
+    out = []
+    for result in verdict.results:
+        if result.ok:
+            out.append(result)
+            continue
+        detail = f"expected {_expected_text(by_id[result.id])}, got {_got_text(result)}"
+        out.append(CaseResult(result.id, False, detail, result.values))
+    return Verdict(out, verdict.log)
+
+
+def judge(box, cases, *args, **kwargs) -> Verdict:
+    return _shape(cases, _kit_judge(box, cases, *args, **kwargs))
+
+
+def not_built(cases, outcome) -> Verdict:
+    return _shape(cases, _kit_not_built(cases, outcome))

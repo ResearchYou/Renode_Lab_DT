@@ -1,5 +1,7 @@
 # CarpatSat-1: the on-board computer (level 2)
 
+The packet and telecommand byte layouts are in the "Packet layouts" section below.
+
 ## Story
 
 CarpatSat-1 is a student CubeSat that leaves the deployer in the Earth's shadow, tumbling, with a battery less than half full.
@@ -39,7 +41,7 @@ The link sends a packet in 5 frames at least 2 ms apart: the radio's receive FIF
 
 ## Packet layouts
 
-Every packet is a 6-byte CCSDS primary header followed by a data field. Big-endian means the most significant byte first.
+Every packet is a 6-byte CCSDS (Consultative Committee for Space Data Systems) primary header followed by a data field. Big-endian means the most significant byte first.
 
 Primary header (6 bytes):
 
@@ -48,7 +50,7 @@ Primary header (6 bytes):
 | 0-1 | 15-13 | version | 0 |
 | 0-1 | 12 | type | 0 telemetry, 1 telecommand |
 | 0-1 | 11 | secondary header flag | 0 |
-| 0-1 | 10-0 | APID | 0x02A |
+| 0-1 | 10-0 | APID (application process identifier) | 0x02A |
 | 2-3 | 15-14 | sequence flags | 3 (unsegmented) |
 | 2-3 | 13-0 | sequence count | 14-bit counter, +1 for every packet sent, wraps 16383 to 0 |
 | 4-5 | 15-0 | length | number of data field bytes minus one |
@@ -61,13 +63,13 @@ Telecommand (20 bytes, radio to computer):
 | 6-9 | counter | u32 big-endian, telecommand sequence counter |
 | 10 | opcode | u8: 0 NOOP, 1 SET_MODE, 2 reserved (accepted with code 0 and does nothing) |
 | 11 | arg | u8: for SET_MODE, 1 = DETUMBLE; other opcodes 0 |
-| 12-19 | MAC | 8 bytes: first 8 bytes of HMAC-SHA-256 with the 16-byte session key over bytes 0-11 |
+| 12-19 | MAC (message authentication code) | 8 bytes: first 8 bytes of HMAC-SHA-256 (keyed Hash-based Message Authentication Code with SHA-256) with the 16-byte session key over bytes 0-11 |
 
 Telemetry ACK (12 bytes, computer to radio):
 
 | Bytes | Field | Size and units |
 |---|---|---|
-| 0-5 | primary header | type 0, APID 0x02A, sequence flags 3, length field 5 |
+| 0-5 | primary header | type 0, APID 0x02A, sequence flags 3, length field 5 (data field 6 bytes: service + 5) |
 | 6 | service | 1 |
 | 7-10 | counter | u32 big-endian: the telecommand's counter |
 | 11 | code | u8 answer code 0 to 6 |
@@ -76,12 +78,12 @@ Telemetry housekeeping HK (17 bytes, computer to radio):
 
 | Bytes | Field | Size and units |
 |---|---|---|
-| 0-5 | primary header | type 0, APID 0x02A, sequence flags 3, length field 10 |
+| 0-5 | primary header | type 0, APID 0x02A, sequence flags 3, length field 10 (data field 11 bytes: service + 10) |
 | 6 | service | 2 |
 | 7 | mode | u8: 0 SAFE, 1 DETUMBLE, 2 NOMINAL |
 | 8 | state of charge | u8 in 0.5 % units: 110 = 55.0 % |
 | 9-10 | body rate | u16 big-endian in 0.01 deg/s: 200 = 2.00 deg/s |
-| 11 | switches | u8: bit 0 ADCS, 1 HEATER, 2 PAYLOAD true states |
+| 11 | switches | u8: bit 0 ADCS, 1 HEATER, 2 PAYLOAD true states, the byte of the last EPS report (0x100, bits 1-3 of report byte 1), not the mode table and not the computer's own 0x200 request |
 | 12 | sun | u8: 1 in sun, 0 in eclipse |
 | 13-16 | last accepted counter | u32 big-endian |
 
@@ -89,7 +91,7 @@ The first packet after the first boot carries the configured sequence count + 1 
 
 ## Telecommand checks in order
 
-Check the telecommand in this order and answer with the first code that fails. Nothing may depend on unauthenticated data.
+Check the telecommand in this order and answer with the first code that fails. Nothing may depend on unauthenticated data. Before any check returns, when at least 12 bytes arrived, `tc_check` fills the output fields `out->counter` (bytes 6-9, big-endian), `out->opcode` (byte 10) and `out->arg` (byte 11) from the raw packet; the host cases `tc-bad-length-short`, `tc-bad-length-long`, `tc-bad-length-field`, `tc-bad-apid` and `tc-bad-apid-and-mac` ask for them even when the answer is 1 or 2, while `tc-bad-length-tiny` (10 bytes) leaves them untouched.
 
 1. Length: exactly 20 bytes and the header length field agrees with the bytes received -> else code 1.
 2. APID: header APID must be 0x02A -> else code 2.
@@ -107,7 +109,7 @@ An authentic command with a fresh counter is spent whatever its answer: codes 0,
 |---|---|---|
 | R1 | Housekeeping packet period | 1 s +- 0.1 s (100 ms jitter); at least 90 % of the expected packets must exist; the interval that holds a power cut is left out |
 | R2 | Packet header and sequence count | exact: version 0, type 0, APID 0x02A, sequence flags 3, count +1 modulo 16384 over all packets and a wrap inside the run, length field = data bytes - 1; one missing packet after a power cut is allowed |
-| R3 | Housekeeping values | every field equals a value a unit sent within the last 300 ms; a silent unit's repeated last value is not aged past its report chain; a value that differs from the newest report is aged from the first report that differs from it; a value never sent fails |
+| R3 | Housekeeping values | every field equals a value a unit sent within the last 300 ms; a silent unit's repeated last value is not aged past its report chain; a value that differs from the newest report is aged from the first report that differs from it; a value never sent fails. Example: the ADCS reports 48 at 100 ms, sends nothing at 200 ms and reports 50 at 300 ms; a housekeeping packet at 450 ms that carries 48 is aged 150 ms (from the 300 ms report that differs from 48), while a packet at 550 ms that repeats 50 is past the 202 ms chain and is not aged |
 | R4 | ACK for every telecommand | within 250 ms of the command reaching the radio; a stray ACK with an unseen counter fails |
 | R5 | Answer codes | exact, checked in the order length, APID, MAC, counter window, opcode, state; code 1 length, 2 APID, 3 MAC, 4 counter, 5 opcode, 6 refused, 0 accepted; a bad MAC and a bad counter give code 3 |
 | R6 | Counter window | last accepted + 1 to last accepted + 64, both ends inclusive, wrapping 32-bit arithmetic; replay of last, last + 65 and older are refused with code 4 |
@@ -131,7 +133,7 @@ Bus discipline: send only the OBC's own ids 0x200, 0x310 and 0x311; a 0x200 swit
 
 ### Energy planning (level 2)
 
-Battery capacity is 7.6 to 8.4 Wh. The array gives 4.2 to 4.8 W in sun and 0 W in eclipse. Loads are base 0.90 W, ADCS 0.70 W, heater 0.70 W and payload 4.00 W, each +-4 %. The gauge error is +-1 percentage point. One eclipse in NOMINAL costs up to 14.4 % of the battery. With the payload on the array gives less than the loads (4.2 to 4.8 W against 5.4 to 5.8 W), so the computer must charge first and take pictures later. A draw gives enough charge for some payload time. The statement's floor is 46.0 % true charge; the check accepts 44.0 %, 2 points lower for the 1-point gauge bias and the 0.5-point report step. A predictive planner with a reserve from 18 to 24 points above the floor plus one eclipse passes both limits (the reference uses 20 points), and a fixed threshold with hysteresis with a reserve from 2 to 10 points also passes; a smaller reserve can end under the floor or below the share limit, so decide the reserve from these tolerances. The planner may switch the payload off for energy at any moment; a transient is judged only where the reported charge is plainly high enough for the payload.
+Battery capacity is 7.6 to 8.4 Wh. The array gives 4.2 to 4.8 W in sun and 0 W in eclipse. Loads are base 0.90 W, ADCS 0.70 W, heater 0.70 W and payload 4.00 W, each +-4 %. The gauge error is +-1 percentage point. One eclipse in NOMINAL costs up to 14.4 % of the battery. With the payload on the array gives less than the loads (4.2 to 4.8 W against 5.4 to 5.8 W), so the computer must charge first and take pictures later. A draw gives enough charge for some payload time. The statement's floor is 46.0 % true charge; the check accepts 44.0 %, 2 points lower for the 1-point gauge bias and the 0.5-point report step. A predictive planner with a reserve from 4 to 24 points above the floor plus one eclipse passes both check limits and the host suite (the reference uses 20 points; 0 points fails the 44.0 % floor in 173 of 200 draws of the bench's power plant, and 26 points fails the 30.0 % share limit in 2 of 200 and the host cases `planner-high-charge-on` and `planner-high-charge-on-state`), and a fixed threshold with hysteresis with a reserve from 2 to 10 points also passes; a smaller reserve can end under the floor or below the share limit, so decide the reserve from these tolerances. The planner may switch the payload off for energy at any moment; a transient is judged only where the reported charge is plainly high enough for the payload.
 
 ### The record over a power cut (level 2)
 
@@ -239,6 +241,6 @@ Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` 
 ## Discussion questions
 
 1. Why does the statement ask for both MRAM copies to hold the same state before the packet leaves, instead of writing the copies in turn? What can a single flipped bit do to a design that writes them in turn?
-2. A reserve much smaller than the passing range passes most runs and fails some. Why does the statement give a passing range of 18 to 24 points for a predictive planner (2 to 10 for a fixed threshold) instead of one exact reserve, and how would you test your planner against the gauge error?
+2. A reserve much smaller than the passing range passes most runs and fails some. Why does the statement give a passing range of 4 to 24 points for a predictive planner (2 to 10 for a fixed threshold) instead of one exact reserve, and how would you test your planner against the gauge error?
 3. Why must the latch-up rule distinguish 4.5 W inrush and 4.0 W reports from a 6.4 W latch-up, and why does the grader judge a switch-off only where the planner had no energy reason?
 
