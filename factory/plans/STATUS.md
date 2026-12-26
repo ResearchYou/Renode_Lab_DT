@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 18:38
+Last update: 2026-12-26 18:49
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,38 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 18:49: w79 gs07 (GridSync text pass) accepted, candidate registered at `981b720d`
+  (`gs07-l1`, `gs07-l2`), its matrix started 18:48; SkyPatch's 20-seed check read.**
+  - **gs07** (54 minutes): the six text findings repaired in both statements, each sentence
+    quoted against its source in the report (`~/lab-reports/20261226/gs07.md`): the parser
+    fills `time_ns` for every kind (host case `trusted/native/suite.py:38-50`), `ms`/`sm`
+    expanded where used (the names stay: `test_samples.c` prints them), the worked
+    `correctionField` number in the layout, what "used up" and "all 10 bytes" mean, LOCKED as
+    the true clock error (`trusted/tools/checks.py:178`), the delay of a median of n samples.
+    Nothing under `trusted/`, `accepted/` or EXPECTED in the diff (read by me); typed lines 140
+    and 106 unchanged. `margins.json` has the twin row: level 1's busiest second 9 of 12 on
+    2000 draws (bases 61001 and 68001), 25 %; my 250 draws on 77001 gave 9 too. Suite rerun by
+    me: 74 passed (69 before; 5 new statement cases, red at the old head by the worker's log).
+    Four rows on the new images as predicted (reference pass, starter fails `native-tests`).
+    Not changed by me though I would word it otherwise: the level 2 `ms`/`sm` table cell says
+    "in nanoseconds" three times. A rebuild for style is not worth a matrix.
+  - Pack `~/lab-runs/gs07/orch-run.sh` (184 rows, two levels side by side, 3 pods of 2 CPU
+    each, about 5 pod hours) started 18:48 behind the packs that fill the cluster. A pod waits
+    for room as long as its batch's budget, at least an hour; a small batch refused after an
+    hour is written FAILED and is started again by me (rows with a verdict are skipped).
+    Hints for the round: `factory/personas/hints/gridsync-gs07.md` (10 lines differ from gs06).
+    Gate on the candidate: (g), (h), (l), (m) UNKNOWN until the matrix and the round.
+  - **SkyPatch, the two margins the survey could not measure natively** (20 reference rows on
+    `sp16-l1`, seeds 61000 to 61019, 16:57 to 18:30, all pass): resume-after-cut DATA worst
+    34160 of 49152 bytes, 30.5 % (was 32.4 % on 2 seeds; values seen 33232, 33520, 33696,
+    34160); **airtime worst 39037 of 52428 bytes, 25.54 % (was 27.40 % on 2 seeds)**. Both
+    still pass the gate's 25 %, but airtime fell by 1.9 points from 2 to 20 seeds and stands
+    0.5 points above the limit: more seeds will take it under. It is a quantised quantity (one
+    repeated DATA frame is 480 bytes, 0.9 points). To do (`sp17`, no cluster needed first): the
+    bound from the draw ranges (how many repeated frames the worst draw can cause), then
+    either the row becomes class fixed with that proof or the limit of 1.6 moves.
+  - Cluster 18:48: 16 pods of 1 CPU (cs14 2, gt26 3, ps19 4, qn21 3, vg10 4), nobody waiting
+    before gs07 joined. FEP streams: 4 (w73, w75, w76, w78).
 - **26 Dec 18:38: w75 uv01 (UndaVerde spec and host model) accepted as a base; a second piece
   (uv02) sent to the same worker; branch `dev/undaverde-spec` head `f9183a5a`, not merged
   yet.** `corridor.py` (2472 lines: four controllers, bus, centre, validator, 32 mutants, 3
