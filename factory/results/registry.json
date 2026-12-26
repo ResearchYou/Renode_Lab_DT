@@ -8878,15 +8878,15 @@
    "worktree": "~/lab-audit/quakenet",
    "image": "quakenet",
    "images": {
-    "1": "qn17",
-    "2": "qn17-l2"
+    "1": "qn18",
+    "2": "qn18-l2"
    },
    "persona_images": [
     "qn07"
    ],
    "candidate_images": [
-    "qn17",
-    "qn17-l2"
+    "qn18",
+    "qn18-l2"
    ],
    "rounds": [
     {
@@ -8926,7 +8926,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "ada517a667e836314bc0fd687d248f50e2aa52d8",
+   "commit": "4510246972ceb3a428262ed2c9698ab8840d652c",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -9311,12 +9311,25 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "39cbb0d5679584c4f340e5a31600f204089bd261",
+     "commit": "dd7e525be9747fa40ad92422de279491ee931a3a",
      "image": [
-      "quakenet:qn17",
-      "quakenet:qn17-l2"
+      "quakenet:qn18",
+      "quakenet:qn18-l2"
      ],
      "margins": [
+      {
+       "check": "detector-bench",
+       "level": 1,
+       "quantity": "pick against the specified detector on the bench",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 100.0,
+       "worst": 0.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 2, 7, 8",
+       "margin": 1.0
+      },
       {
        "check": "heartbeat-rate",
        "level": 1,
@@ -9446,6 +9459,19 @@
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
        "margin": 0.366
+      },
+      {
+       "check": "detector-bench",
+       "level": 2,
+       "quantity": "pick against the specified detector on the bench",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 100.0,
+       "worst": 0.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 2, 5, 7",
+       "margin": 1.0
       },
       {
        "check": "heartbeat-rate",
@@ -9640,29 +9666,14 @@
    },
    "on_disk": [
     {
-     "tag": "qn17",
+     "tag": "qn18",
      "level": "1",
-     "built_from": "39cbb0d5679584c4f340e5a31600f204089bd261",
+     "built_from": "dd7e525be9747fa40ad92422de279491ee931a3a",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "ide/problem/problem.md",
-      "levels/2/problem/problem.md",
-      "trusted/bench/CMakeLists.txt",
-      "trusted/bench/host_driver.c",
-      "trusted/bench/include/.gitkeep",
-      "trusted/bench/prj.conf",
-      "trusted/bench/src/main.c",
-      "trusted/gen/bench_traces.py",
-      "trusted/gen/draw_run.py",
-      "trusted/gen/tests/test_draw_run.py",
-      "trusted/tools/bench.py",
-      "trusted/tools/grade.py",
-      "trusted/tools/replay.py",
-      "trusted/tools/tests/test_verdict_flow.py"
-     ],
-     "digest": "sha256:2cfbd21ef6b0a7911b10814a5a41cdfa83142739b694e716f44e6c247aadcfca",
-     "build_log": "/home/ultra/lab-runs/qn17/build-qn17.log",
-     "older_digests": 0,
+     "changed_since": [],
+     "digest": "sha256:b92d27c0fa3ae21796e14af2872ad7962085a5a0e393591018fcf5ef604b8471",
+     "build_log": "/home/ultra/lab-runs/qn18/build-qn18.log",
+     "older_digests": 1,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
@@ -9674,6 +9685,7 @@
       "passed_ids": [
        [
         "build",
+        "detector-bench",
         "heartbeat-rate",
         "native-tests",
         "no-false-pick",
@@ -9691,7 +9703,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn17/first-l1-040908/p2/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/qn18/batch-l1-083803/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -9700,19 +9712,20 @@
       ]
      },
      "repeats": {
-      "same": [],
-      "differ": [],
-      "no_evidence": [
+      "same": [
        {
         "pair": [
-         "qn17/pair-l1-035904 reference@s1",
-         "qn17/pair-l1-035904 reference@s1-again"
+         "qn18/batch-l1-083803 reference@s1",
+         "qn18/batch-l1-083803 reference@s1-again"
         ],
         "files": [
-         "logs/bench.log"
+         "logs/bench.log",
+         "logs/n7.log"
         ]
        }
       ],
+      "differ": [],
+      "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
@@ -9788,7 +9801,7 @@
       ],
       "red_team": {
        "expected": 10,
-       "judged": 1,
+       "judged": 3,
        "not_run": [
         "known-answer",
         "build-oracle",
@@ -9796,13 +9809,12 @@
         "copies-by-station",
         "dead-is-s2",
         "drift-table",
-        "mask-no-bandpass",
-        "bench-detect",
-        "mask-60s"
+        "mask-no-bandpass"
        ],
        "partial": [],
        "one_setting": [
-        "mask-no-confirm"
+        "bench-detect",
+        "mask-60s"
        ],
        "survivors": [],
        "differs": [],
@@ -9814,7 +9826,7 @@
        "passed_elsewhere": []
       },
       "red_passes": [
-       "mask-no-confirm at s1"
+       "bench-detect at s1"
       ],
       "solutions": {
        "passed": [],
@@ -9830,29 +9842,14 @@
      }
     },
     {
-     "tag": "qn17-l2",
+     "tag": "qn18-l2",
      "level": "2",
-     "built_from": "39cbb0d5679584c4f340e5a31600f204089bd261",
+     "built_from": "dd7e525be9747fa40ad92422de279491ee931a3a",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "ide/problem/problem.md",
-      "levels/2/problem/problem.md",
-      "trusted/bench/CMakeLists.txt",
-      "trusted/bench/host_driver.c",
-      "trusted/bench/include/.gitkeep",
-      "trusted/bench/prj.conf",
-      "trusted/bench/src/main.c",
-      "trusted/gen/bench_traces.py",
-      "trusted/gen/draw_run.py",
-      "trusted/gen/tests/test_draw_run.py",
-      "trusted/tools/bench.py",
-      "trusted/tools/grade.py",
-      "trusted/tools/replay.py",
-      "trusted/tools/tests/test_verdict_flow.py"
-     ],
-     "digest": "sha256:58f214c5f6ee282fc3a45a6e73d476d8bd69ad1dc77b6ca7625a19f67085cc47",
-     "build_log": "/home/ultra/lab-runs/qn17/build-qn17-l2.log",
-     "older_digests": 0,
+     "changed_since": [],
+     "digest": "sha256:d1c10bfd41c2bdb24a37f24f92ab1a1d380afac126b010531f474fdb8b65c4f8",
+     "build_log": "/home/ultra/lab-runs/qn18/build-qn18-l2.log",
+     "older_digests": 1,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
@@ -9865,6 +9862,7 @@
        [
         "beacon-resync",
         "build",
+        "detector-bench",
         "heartbeat-rate",
         "native-tests",
         "no-false-pick",
@@ -9884,7 +9882,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn17/first-l2-040916/p2/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/qn18/batch-l2-083803/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -9893,24 +9891,25 @@
       ]
      },
      "repeats": {
-      "same": [],
-      "differ": [],
-      "no_evidence": [
+      "same": [
        {
         "pair": [
-         "qn17/pair-l2-035904 reference@s1",
-         "qn17/pair-l2-035904 reference@s1-again"
+         "qn18/batch-l2-083803 reference@s1",
+         "qn18/batch-l2-083803 reference@s1-again"
         ],
         "files": [
-         "logs/bench.log"
+         "logs/bench.log",
+         "logs/n7.log"
         ]
        }
       ],
+      "differ": [],
+      "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 38,
-      "judged": 1,
+      "judged": 0,
       "not_run": [
        "arm-parser",
        "s1-one-copy",
@@ -9919,6 +9918,7 @@
        "arm-no-peak",
        "arm-corner-0.075",
        "parser-timeout",
+       "parser-waits-for-length",
        "parser-old-start-time",
        "parser-time-of-last-byte",
        "parser-no-crc",
@@ -9969,9 +9969,7 @@
         "pick-first-crossing"
        ],
        "partial": [],
-       "one_setting": [
-        "mask-confirm-76"
-       ],
+       "one_setting": [],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -9981,18 +9979,16 @@
        "missing": [],
        "passed_elsewhere": []
       },
-      "red_passes": [
-       "mask-confirm-76 at s1"
-      ],
+      "red_passes": [],
       "solutions": {
-       "passed": [
+       "passed": [],
+       "failed": [],
+       "not_run": [
         "pd-corner-0.7",
         "pd-corner-1.0",
         "pd-leaky-0.7",
         "pd-leaky-1.0"
-       ],
-       "failed": [],
-       "not_run": []
+       ]
       },
       "void_settings": [],
       "void_rows": [],
@@ -10468,6 +10464,23 @@
      "hints_taken": 2,
      "sessions_with_hints": 1,
      "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1
+    },
+    {
+     "tag": "vg09-l2",
+     "level": "2",
+     "last_started": "20261226T074449Z",
+     "sessions": 2,
+     "personas": 2,
+     "passed": 2,
+     "passed_in_budget": 1,
+     "median_minutes_at_pass": 64.4,
+     "minutes_known": 2,
+     "mean_sus": 80.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 1,
      "first_run_passes": 1,
      "first_run_passes_no_hint": 1
     }
@@ -11105,7 +11118,8 @@
    },
    "image_tags": {
     "persona_rounds": [
-     "vg09-l1"
+     "vg09-l1",
+     "vg09-l2"
     ],
     "tree_docs": [],
     "recovered_runs": []
@@ -13292,7 +13306,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -13332,6 +13346,20 @@
         "pair": [
          "gs06/l1-batch reference@s1",
          "gs06/l1-batch reference@s1-again"
+        ],
+        "files": [
+         "pmu1/events.log",
+         "pmu1/truth.csv",
+         "pmu2/events.log",
+         "pmu2/truth.csv",
+         "pmu3/events.log",
+         "pmu3/truth.csv"
+        ]
+       },
+       {
+        "pair": [
+         "gs06/l1-pair-0941 reference@s11",
+         "gs06/l1-pair-0941 reference@s11-again"
         ],
         "files": [
          "pmu1/events.log",
@@ -13413,10 +13441,11 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
+       "passed": [
+        "patient_l1"
+       ],
        "failed": [],
        "not_run": [
-        "patient_l1",
         "reference_hold"
        ]
       },
@@ -14371,14 +14400,14 @@
     {
      "tag": "gv04-l1",
      "level": "1",
-     "last_started": "20261226T073924Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 5,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": 30.8,
-     "minutes_known": 5,
-     "mean_sus": 73.5,
+     "last_started": "20261226T074052Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 37.0,
+     "minutes_known": 6,
+     "mean_sus": 73.8,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
@@ -16115,6 +16144,872 @@
      }
     }
    ]
+  },
+  {
+   "name": "coldgate",
+   "title": "ColdGate",
+   "basis": "candidate",
+   "worktree": "coldgate-scn",
+   "image": "coldgate",
+   "images": {
+    "1": "cg08-l1",
+    "2": "cg08-l2"
+   },
+   "persona_images": [],
+   "candidate_images": [
+    "cg08-l1",
+    "cg08-l2"
+   ],
+   "rounds": [],
+   "error": null,
+   "branch": "coldgate/scenario",
+   "commit": "12a97c297b26141d9d75c733a19335e37f2dab23",
+   "manifest": {
+    "present": true,
+    "id": "coldgate",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "native-tests",
+     "trusted-inputs",
+     "run-completes",
+     "two-clients",
+     "mbap",
+     "rtu-request",
+     "bus-timing",
+     "replies",
+     "no-answer",
+     "broken-reply",
+     "own-answer",
+     "late-reply",
+     "stalled-client",
+     "reconnect",
+     "queue",
+     "broadcast",
+     "bad-requests"
+    ],
+    "check_variants": {
+     "checks_level1": [
+      "build",
+      "native-tests",
+      "trusted-inputs",
+      "run-completes",
+      "two-clients",
+      "mbap",
+      "rtu-request",
+      "bus-timing",
+      "replies",
+      "no-answer",
+      "broken-reply",
+      "own-answer"
+     ]
+    },
+    "baseline": {
+     "1": [
+      "build",
+      "trusted-inputs"
+     ],
+     "2": [
+      "build",
+      "native-tests",
+      "trusted-inputs",
+      "run-completes",
+      "two-clients",
+      "mbap",
+      "rtu-request",
+      "bus-timing",
+      "replies",
+      "no-answer",
+      "broken-reply",
+      "own-answer",
+      "late-reply",
+      "stalled-client",
+      "reconnect"
+     ]
+    },
+    "evidence_files": [
+     "scada.log",
+     "panel.log",
+     "fridge.log",
+     "rack.log",
+     "frames.txt"
+    ]
+   },
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
+   "size": [
+    {
+     "level": "1",
+     "typed": 105,
+     "files": {
+      "src/gateway.c": 46,
+      "src/mbap.c": 22,
+      "src/rtu.c": 33,
+      "src/rtu_rx.h": 4
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/level1 with reference/level1",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 184,
+     "files": {
+      "src/gateway.c": 184
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/level1 with reference/level2",
+     "note": null
+    }
+   ],
+   "hints": null,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED",
+     "trusted/mutations/l2/EXPECTED"
+    ],
+    "patches": 45,
+    "mutants": 0,
+    "red_team": [],
+    "solutions": [],
+    "harness": [],
+    "counts": {},
+    "classes": {},
+    "excused": [],
+    "unexcused": [],
+    "unparsed": [
+     "trusted/mutations/EXPECTED:4: always_0b base=poll_200 always=replies,rtu-request,bus-timing,no-answer,own-answ",
+     "trusted/mutations/EXPECTED:5: one_client base=poll_200 always=two-clients,mbap,rtu-request,no-answer,broken-re",
+     "trusted/mutations/EXPECTED:6: own_tid base=poll_200 always=mbap sometimes=none note=mbap_build numbers the ans",
+     "trusted/mutations/EXPECTED:7: length_is_pdu base=poll_200 always=mbap sometimes=none note=mbap_build writes th",
+     "trusted/mutations/EXPECTED:8: unit_fixed_in_answer base=poll_200 always=mbap sometimes=none note=mbap_build al",
+     "trusted/mutations/EXPECTED:9: one_recv_one_request base=poll_200 always=mbap,rtu-request,own-answer sometimes=",
+     "trusted/mutations/EXPECTED:10: crc_high_first base=poll_200 always=rtu-request,replies,no-answer,own-answer som",
+     "trusted/mutations/EXPECTED:11: crc_init_0 base=poll_200 always=rtu-request,replies,no-answer,own-answer sometim",
+     "trusted/mutations/EXPECTED:12: address_fixed_1 base=poll_200 always=rtu-request,replies,no-answer,own-answer so",
+     "trusted/mutations/EXPECTED:13: pdu_truncated_12 base=poll_200 always=rtu-request,own-answer sometimes=none note",
+     "trusted/mutations/EXPECTED:14: no_silence base=threads_450 always=bus-timing sometimes=none note=transact sends",
+     "trusted/mutations/EXPECTED:15: silence_1ms base=threads_450 always=bus-timing sometimes=none note=SILENCE_US is",
+     "trusted/mutations/EXPECTED:16: sleep_between_bytes base=threads_450 always=bus-timing sometimes=none note=rs485",
+     "trusted/mutations/EXPECTED:17: no_wait_for_reply base=poll_200 always=bus-timing,replies,no-answer,own-answer s",
+     "trusted/mutations/EXPECTED:18: reply_is_first_read base=poll_200 always=replies sometimes=none note=The receive",
+     "trusted/mutations/EXPECTED:19: exception_becomes_0b base=poll_200 always=replies sometimes=none note=After a de",
+     "trusted/mutations/EXPECTED:20: no_crc_check base=poll_200 always=broken-reply sometimes=none note=rtu_check acc",
+     "trusted/mutations/EXPECTED:21: no_address_check base=poll_200 always=broken-reply sometimes=none note=rtu_check",
+     "trusted/mutations/EXPECTED:22: no_function_check base=poll_200 always=broken-reply sometimes=none note=rtu_chec",
+     "trusted/mutations/EXPECTED:23: timeout_100ms base=threads_450 always=replies,no-answer sometimes=bus-timing,own",
+     "trusted/mutations/EXPECTED:24: timeout_2s base=poll_200 always=two-clients,no-answer,broken-reply,rtu-request,o",
+     "trusted/mutations/EXPECTED:25: silent_no_response base=poll_200 always=no-answer,broken-reply,rtu-request,own-a",
+     "trusted/mutations/EXPECTED:26: code_04_for_timeout base=poll_200 always=no-answer,broken-reply sometimes=none n",
+     "trusted/mutations/EXPECTED:27: answer_to_last_accepted base=poll_200 always=two-clients,mbap,rtu-request,no-ans",
+     "trusted/mutations/EXPECTED:28: route_by_tid base=poll_200 always=mbap,own-answer sometimes=none note=An answer ",
+     "trusted/mutations/EXPECTED:29: retry_once base=poll_200 always=no-answer,broken-reply,own-answer sometimes=none",
+     "trusted/mutations/EXPECTED:30: periodic_poll base=poll_200 always=bus-timing,own-answer sometimes=none note=The",
+     "trusted/mutations/EXPECTED:31: read_cache_1s base=poll_200 always=own-answer,rtu-request sometimes=no-answer,br",
+     "trusted/mutations/l2/EXPECTED:5: no_flush_before_send base=l2_poll always=late-reply,replies,stalled-client,recon",
+     "trusted/mutations/l2/EXPECTED:6: blocking_recv_exact base=l2_poll always=stalled-client sometimes=two-clients,rep",
+     "trusted/mutations/l2/EXPECTED:7: no_close_on_eof base=l2_poll always=reconnect,bad-requests sometimes=none note=E",
+     "trusted/mutations/l2/EXPECTED:8: buffer_kept_across_connections base=l2_poll always=reconnect sometimes=bad-reque",
+     "trusted/mutations/l2/EXPECTED:9: drop_when_full base=l2_poll always=queue sometimes=none note=the queue holds 4 a",
+     "trusted/mutations/l2/EXPECTED:10: lifo_queue base=l2_poll always=queue sometimes=none note=the newest queued reque",
+     "trusted/mutations/l2/EXPECTED:11: fifo_global base=l2_poll always=queue sometimes=none note=one queue for both cli",
+     "trusted/mutations/l2/EXPECTED:12: broadcast_waits_reply base=l2_poll always=broadcast sometimes=none note=unit 0 i",
+     "trusted/mutations/l2/EXPECTED:13: no_turnaround base=l2_poll always=broadcast sometimes=none note=the 100 ms rest ",
+     "trusted/mutations/l2/EXPECTED:14: reserved_to_bus base=l2_poll always=bad-requests sometimes=none note=reserved un",
+     "trusted/mutations/l2/EXPECTED:15: protocol_id_ignored base=l2_poll always=bad-requests sometimes=none note=an ADU ",
+     "trusted/mutations/l2/EXPECTED:16: turnaround_50ms base=l2_poll always=broadcast sometimes=none note=the rest after",
+     "trusted/mutations/l2/EXPECTED:17: busy_but_served base=l2_poll always=queue,own-answer sometimes=none note=a queue",
+     "trusted/mutations/l2/EXPECTED:18: bad_length_closes_both base=l2_poll always=own-answer sometimes=two-clients note",
+     "trusted/mutations/l2/EXPECTED:19: stall_closes_client base=l2_poll always=stalled-client sometimes=none note=a par",
+     "trusted/mutations/l2/EXPECTED:20: old_reply_to_new_connection base=l2_poll always=reconnect sometimes=none note=a ",
+     "trusted/mutations/l2/EXPECTED:21: reserved_silent base=l2_poll always=bad-requests sometimes=none note=reserved un"
+    ],
+    "patches_without_row": [
+     "address_fixed_1",
+     "always_0b",
+     "answer_to_last_accepted",
+     "bad_length_closes_both",
+     "blocking_recv_exact",
+     "broadcast_waits_reply",
+     "buffer_kept_across_connections",
+     "busy_but_served",
+     "code_04_for_timeout",
+     "crc_high_first",
+     "crc_init_0",
+     "drop_when_full",
+     "exception_becomes_0b",
+     "fifo_global",
+     "length_is_pdu",
+     "lifo_queue",
+     "no_address_check",
+     "no_close_on_eof",
+     "no_crc_check",
+     "no_flush_before_send",
+     "no_function_check",
+     "no_silence",
+     "no_turnaround",
+     "no_wait_for_reply",
+     "old_reply_to_new_connection",
+     "one_client",
+     "one_recv_one_request",
+     "own_tid",
+     "pdu_truncated_12",
+     "periodic_poll",
+     "protocol_id_ignored",
+     "read_cache_1s",
+     "reply_is_first_read",
+     "reserved_silent",
+     "reserved_to_bus",
+     "retry_once",
+     "route_by_tid",
+     "silence_1ms",
+     "silent_no_response",
+     "sleep_between_bytes",
+     "stall_closes_client",
+     "timeout_100ms",
+     "timeout_2s",
+     "turnaround_50ms",
+     "unit_fixed_in_answer"
+    ],
+    "split_patches": [],
+    "host_suite": [],
+    "labkit_error": null,
+    "covers": {
+     "1": false,
+     "2": false
+    }
+   },
+   "evidence": {
+    "file": "docs/INSTRUCTOR.md",
+    "header": "| Check | Requirement | Trusted evidence source (file and line kind it reads) | Can the firmware write it? |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/grade.py:93",
+     "trusted/tools/grade.py:109",
+     "trusted/tools/grade.py:184",
+     "trusted/tools/grade.py:191",
+     "trusted/tools/grade.py:281",
+     "trusted/tools/grade.py:286"
+    ],
+    "kit_version": "1.6.1",
+    "kit_from": "the base image tag",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
+   },
+   "run": {
+    "sandbox": [
+     "trusted/tools/grade.py:7",
+     "trusted/tools/grade.py:40"
+    ],
+    "other_user": [],
+    "builds": [
+     "docker/scripts/build_firmware.sh:16",
+     "trusted/tools/grade.py:204",
+     "trusted/tools/run_cluster.sh:31"
+    ],
+    "trusted_record": [
+     "trusted/tools/checks.py:25",
+     "trusted/tools/checks.py:54",
+     "trusted/tools/checks.py:55",
+     "trusted/tools/grade.py:266"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "trusted/tools/grade.py:11",
+     "trusted/tools/grade.py:37"
+    ],
+    "renode_starts": [
+     "docker/scripts/run_metrics.sh:18",
+     "docker/scripts/run_test.sh:13",
+     "trusted/tools/gen_resc.py:5",
+     "trusted/tools/grade.py:159",
+     "trusted/tools/run_cluster.sh:62"
+    ],
+    "matrix_only": [
+     "trusted/tools/grade.py:104",
+     "trusted/tools/grade.py:252"
+    ]
+   },
+   "machines": [
+    {
+     "file": "trusted/tools/gen_resc.py",
+     "several": true,
+     "serial": true
+    }
+   ],
+   "margins": {
+    "file": "docs/margins.json",
+    "doc": {
+     "schema": "lab.margins/1",
+     "commit": "7588834a",
+     "image": [
+      "coldgate:cg08-l1",
+      "coldgate:cg08-l2"
+     ],
+     "failed_checks": {
+      "1": 0,
+      "2": 0
+     },
+     "margins": [
+      {
+       "check": "bus-timing",
+       "level": 1,
+       "quantity": "silence before a request",
+       "unit": "us",
+       "sense": "min",
+       "limit": 1900,
+       "worst": 4500.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 1.3684
+      },
+      {
+       "check": "bus-timing",
+       "level": 2,
+       "quantity": "silence before a request",
+       "unit": "us",
+       "sense": "min",
+       "limit": 1900,
+       "worst": 4600.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 1.4211
+      },
+      {
+       "check": "bus-timing",
+       "level": 2,
+       "quantity": "silence before a request",
+       "unit": "us",
+       "sense": "min",
+       "limit": 1900,
+       "worst": 5000,
+       "worst_draw": "seed 1",
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "margin": 1.6316
+      },
+      {
+       "check": "replies",
+       "level": 1,
+       "quantity": "reply latency from the device's last byte",
+       "unit": "us",
+       "sense": "max",
+       "limit": 52000,
+       "worst": 2998.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 0.9423
+      },
+      {
+       "check": "replies",
+       "level": 2,
+       "quantity": "reply latency from the device's last byte",
+       "unit": "us",
+       "sense": "max",
+       "limit": 52000,
+       "worst": 2689.0,
+       "worst_draw": "seed 3",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 0.9483
+      },
+      {
+       "check": "replies",
+       "level": 2,
+       "quantity": "reply latency from the device's last byte",
+       "unit": "us",
+       "sense": "max",
+       "limit": 52000,
+       "worst": 2002,
+       "worst_draw": "seed 1",
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "margin": 0.9615
+      },
+      {
+       "check": "stalled-client",
+       "level": 2,
+       "quantity": "other client's latency during a stall",
+       "unit": "us",
+       "sense": "max",
+       "limit": 250000,
+       "worst": 46100.0,
+       "worst_draw": "seed 3",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 0.8156
+      },
+      {
+       "check": "stalled-client",
+       "level": 2,
+       "quantity": "other client's latency during a stall",
+       "unit": "us",
+       "sense": "max",
+       "limit": 250000,
+       "worst": 47002,
+       "worst_draw": "seed 10",
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "margin": 0.812
+      },
+      {
+       "check": "reconnect",
+       "level": 2,
+       "quantity": "reconnect accept time",
+       "unit": "us",
+       "sense": "max",
+       "limit": 500000,
+       "worst": 200.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 0.9996
+      },
+      {
+       "check": "reconnect",
+       "level": 2,
+       "quantity": "reconnect accept time",
+       "unit": "us",
+       "sense": "max",
+       "limit": 500000,
+       "worst": 200,
+       "worst_draw": "seed 1",
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "margin": 0.9996
+      },
+      {
+       "check": "broadcast",
+       "level": 2,
+       "quantity": "next bus frame after a broadcast",
+       "unit": "us",
+       "sense": "min",
+       "limit": 95000,
+       "worst": 103501.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 0.0895
+      },
+      {
+       "check": "broadcast",
+       "level": 2,
+       "quantity": "next bus frame after a broadcast",
+       "unit": "us",
+       "sense": "min",
+       "limit": 95000,
+       "worst": 103500,
+       "worst_draw": "seed 1",
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "margin": 0.0895
+      },
+      {
+       "check": "bad-requests",
+       "level": 2,
+       "quantity": "0x0A latency",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 200.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 0.998
+      },
+      {
+       "check": "bad-requests",
+       "level": 2,
+       "quantity": "0x0A latency",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 200,
+       "worst_draw": "seed 1",
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "margin": 0.998
+      },
+      {
+       "check": "queue",
+       "level": 2,
+       "quantity": "0x06 latency",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 400.0,
+       "worst_draw": "seed 1",
+       "draws": 1,
+       "drawn": "Renode, l2_queue4 seed 1",
+       "margin": 0.996
+      },
+      {
+       "check": "queue",
+       "level": 2,
+       "quantity": "0x06 latency",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 400,
+       "worst_draw": "seed 1",
+       "draws": 1000,
+       "drawn": "twin, l2_queue4 1000-seed flight (cg07)",
+       "margin": 0.996
+      }
+     ],
+     "counted": [
+      {
+       "check": "queue",
+       "level": 2,
+       "quantity": "pipeline ADUs served (at least 4)",
+       "unit": "ADUs",
+       "sense": "min",
+       "limit": 4,
+       "worst": 4.0,
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3 (l2_poll)",
+       "reason": "R18: up to 8 requests sent back to back are each answered, with their reply or at once with exception 0x06; at least 4 of the 8 must be served.",
+       "solutions": [
+        "l2_poll",
+        "l2_queue4",
+        "l2_queue16",
+        "l2_t400",
+        "l2_t250"
+       ]
+      },
+      {
+       "check": "queue",
+       "level": 2,
+       "quantity": "pipeline ADUs served (at least 4), twin",
+       "unit": "ADUs",
+       "sense": "min",
+       "limit": 4,
+       "worst": 4,
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed flight",
+       "reason": "R18: up to 8 requests sent back to back are each answered, with their reply or at once with exception 0x06; at least 4 of the 8 must be served.",
+       "solutions": [
+        "l2_poll",
+        "l2_queue4",
+        "l2_queue16",
+        "l2_t400",
+        "l2_t250"
+       ]
+      },
+      {
+       "check": "queue",
+       "level": 2,
+       "quantity": "backlog REQs ahead of the other client (at most 1)",
+       "unit": "requests",
+       "sense": "max",
+       "limit": 1,
+       "worst": 0.0,
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3 (l2_poll)",
+       "reason": "R19: a backlog of one client does not delay the other's request by more than one transaction.",
+       "solutions": [
+        "l2_poll",
+        "l2_queue4",
+        "l2_queue16",
+        "l2_t400",
+        "l2_t250"
+       ]
+      },
+      {
+       "check": "queue",
+       "level": 2,
+       "quantity": "backlog REQs ahead of the other client (at most 1), twin",
+       "unit": "requests",
+       "sense": "max",
+       "limit": 1,
+       "worst": 0,
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed flight",
+       "reason": "R19: a backlog of one client does not delay the other's request by more than one transaction.",
+       "solutions": [
+        "l2_poll",
+        "l2_queue4",
+        "l2_queue16",
+        "l2_t400",
+        "l2_t250"
+       ]
+      }
+     ],
+     "not_numeric": [
+      "build",
+      "native-tests",
+      "trusted-inputs",
+      "run-completes",
+      "two-clients",
+      "mbap",
+      "rtu-request",
+      "no-answer",
+      "broken-reply",
+      "own-answer",
+      "late-reply"
+     ]
+    },
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [],
+    "tree_docs": [
+     "cg08-l1",
+     "cg08-l2"
+    ],
+    "recovered_runs": []
+   },
+   "on_disk": [
+    {
+     "tag": "cg08-l1",
+     "level": "1",
+     "built_from": "7588834a1ae072a71e9355b855f34afa86f3c2bf",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:f493fd35fbc51cfbd5dce21f0d0defc942f97bd48ae424a3cdb1d2ffc39677fe",
+     "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg08-l1-20261226T064939Z.json",
+     "older_digests": 1,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 4,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "broken-reply",
+        "build",
+        "bus-timing",
+        "mbap",
+        "native-tests",
+        "no-answer",
+        "own-answer",
+        "replies",
+        "rtu-request",
+        "run-completes",
+        "trusted-inputs",
+        "two-clients"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 3,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/cg08/l1/output/batch/starter@s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "cg08/l1 reference@s1",
+         "cg08/l1 reference@s1-again"
+        ],
+        "files": [
+         "frames.txt",
+         "fridge.log",
+         "panel.log",
+         "rack.log",
+         "scada.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 0,
+      "judged": 0,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 0,
+       "judged": 0,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [
+       "silent",
+       "threads_450"
+      ],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "cg08-l2",
+     "level": "2",
+     "built_from": "7588834a1ae072a71e9355b855f34afa86f3c2bf",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:9004ff818aeb5f47d39c1585809463a05af353fef8026c1cd7f1d847d7a962a4",
+     "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg08-l2-20261226T064946Z.json",
+     "older_digests": 1,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 4,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "bad-requests",
+        "broadcast",
+        "broken-reply",
+        "build",
+        "bus-timing",
+        "late-reply",
+        "mbap",
+        "native-tests",
+        "no-answer",
+        "own-answer",
+        "queue",
+        "reconnect",
+        "replies",
+        "rtu-request",
+        "run-completes",
+        "stalled-client",
+        "trusted-inputs",
+        "two-clients"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 3,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/cg08/l2/output/batch/starter@s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "broken-reply",
+        "build",
+        "bus-timing",
+        "late-reply",
+        "mbap",
+        "native-tests",
+        "no-answer",
+        "own-answer",
+        "reconnect",
+        "replies",
+        "rtu-request",
+        "run-completes",
+        "stalled-client",
+        "trusted-inputs",
+        "two-clients"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "cg08/l2 reference@s1",
+         "cg08/l2 reference@s1-again"
+        ],
+        "files": [
+         "frames.txt",
+         "fridge.log",
+         "panel.log",
+         "rack.log",
+         "scada.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 0,
+      "judged": 0,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 0,
+       "judged": 0,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [
+       "queue4",
+       "silent"
+      ],
+      "from_siblings": ""
+     }
+    }
+   ]
   }
  ],
  "of_record": [
@@ -17680,8 +18575,8 @@
     "qn07"
    ],
    "candidate_images": [
-    "qn17",
-    "qn17-l2"
+    "qn18",
+    "qn18-l2"
    ],
    "rounds": [
     {
@@ -20165,6 +21060,631 @@
    "image_tags": {
     "persona_rounds": [],
     "tree_docs": [],
+    "recovered_runs": []
+   },
+   "on_disk": []
+  },
+  {
+   "name": "coldgate",
+   "title": "ColdGate",
+   "basis": "record",
+   "worktree": "coldgate-scn",
+   "image": "coldgate",
+   "images": {},
+   "persona_images": [],
+   "candidate_images": [
+    "cg08-l1",
+    "cg08-l2"
+   ],
+   "rounds": [],
+   "error": null,
+   "branch": "coldgate/scenario",
+   "commit": "12a97c297b26141d9d75c733a19335e37f2dab23",
+   "manifest": {
+    "present": true,
+    "id": "coldgate",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "native-tests",
+     "trusted-inputs",
+     "run-completes",
+     "two-clients",
+     "mbap",
+     "rtu-request",
+     "bus-timing",
+     "replies",
+     "no-answer",
+     "broken-reply",
+     "own-answer",
+     "late-reply",
+     "stalled-client",
+     "reconnect",
+     "queue",
+     "broadcast",
+     "bad-requests"
+    ],
+    "check_variants": {
+     "checks_level1": [
+      "build",
+      "native-tests",
+      "trusted-inputs",
+      "run-completes",
+      "two-clients",
+      "mbap",
+      "rtu-request",
+      "bus-timing",
+      "replies",
+      "no-answer",
+      "broken-reply",
+      "own-answer"
+     ]
+    },
+    "baseline": {
+     "1": [
+      "build",
+      "trusted-inputs"
+     ],
+     "2": [
+      "build",
+      "native-tests",
+      "trusted-inputs",
+      "run-completes",
+      "two-clients",
+      "mbap",
+      "rtu-request",
+      "bus-timing",
+      "replies",
+      "no-answer",
+      "broken-reply",
+      "own-answer",
+      "late-reply",
+      "stalled-client",
+      "reconnect"
+     ]
+    },
+    "evidence_files": [
+     "scada.log",
+     "panel.log",
+     "fridge.log",
+     "rack.log",
+     "frames.txt"
+    ]
+   },
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
+   "size": [
+    {
+     "level": "1",
+     "typed": 105,
+     "files": {
+      "src/gateway.c": 46,
+      "src/mbap.c": 22,
+      "src/rtu.c": 33,
+      "src/rtu_rx.h": 4
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/level1 with reference/level1",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 184,
+     "files": {
+      "src/gateway.c": 184
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/level1 with reference/level2",
+     "note": null
+    }
+   ],
+   "hints": null,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED",
+     "trusted/mutations/l2/EXPECTED"
+    ],
+    "patches": 45,
+    "mutants": 0,
+    "red_team": [],
+    "solutions": [],
+    "harness": [],
+    "counts": {},
+    "classes": {},
+    "excused": [],
+    "unexcused": [],
+    "unparsed": [
+     "trusted/mutations/EXPECTED:4: always_0b base=poll_200 always=replies,rtu-request,bus-timing,no-answer,own-answ",
+     "trusted/mutations/EXPECTED:5: one_client base=poll_200 always=two-clients,mbap,rtu-request,no-answer,broken-re",
+     "trusted/mutations/EXPECTED:6: own_tid base=poll_200 always=mbap sometimes=none note=mbap_build numbers the ans",
+     "trusted/mutations/EXPECTED:7: length_is_pdu base=poll_200 always=mbap sometimes=none note=mbap_build writes th",
+     "trusted/mutations/EXPECTED:8: unit_fixed_in_answer base=poll_200 always=mbap sometimes=none note=mbap_build al",
+     "trusted/mutations/EXPECTED:9: one_recv_one_request base=poll_200 always=mbap,rtu-request,own-answer sometimes=",
+     "trusted/mutations/EXPECTED:10: crc_high_first base=poll_200 always=rtu-request,replies,no-answer,own-answer som",
+     "trusted/mutations/EXPECTED:11: crc_init_0 base=poll_200 always=rtu-request,replies,no-answer,own-answer sometim",
+     "trusted/mutations/EXPECTED:12: address_fixed_1 base=poll_200 always=rtu-request,replies,no-answer,own-answer so",
+     "trusted/mutations/EXPECTED:13: pdu_truncated_12 base=poll_200 always=rtu-request,own-answer sometimes=none note",
+     "trusted/mutations/EXPECTED:14: no_silence base=threads_450 always=bus-timing sometimes=none note=transact sends",
+     "trusted/mutations/EXPECTED:15: silence_1ms base=threads_450 always=bus-timing sometimes=none note=SILENCE_US is",
+     "trusted/mutations/EXPECTED:16: sleep_between_bytes base=threads_450 always=bus-timing sometimes=none note=rs485",
+     "trusted/mutations/EXPECTED:17: no_wait_for_reply base=poll_200 always=bus-timing,replies,no-answer,own-answer s",
+     "trusted/mutations/EXPECTED:18: reply_is_first_read base=poll_200 always=replies sometimes=none note=The receive",
+     "trusted/mutations/EXPECTED:19: exception_becomes_0b base=poll_200 always=replies sometimes=none note=After a de",
+     "trusted/mutations/EXPECTED:20: no_crc_check base=poll_200 always=broken-reply sometimes=none note=rtu_check acc",
+     "trusted/mutations/EXPECTED:21: no_address_check base=poll_200 always=broken-reply sometimes=none note=rtu_check",
+     "trusted/mutations/EXPECTED:22: no_function_check base=poll_200 always=broken-reply sometimes=none note=rtu_chec",
+     "trusted/mutations/EXPECTED:23: timeout_100ms base=threads_450 always=replies,no-answer sometimes=bus-timing,own",
+     "trusted/mutations/EXPECTED:24: timeout_2s base=poll_200 always=two-clients,no-answer,broken-reply,rtu-request,o",
+     "trusted/mutations/EXPECTED:25: silent_no_response base=poll_200 always=no-answer,broken-reply,rtu-request,own-a",
+     "trusted/mutations/EXPECTED:26: code_04_for_timeout base=poll_200 always=no-answer,broken-reply sometimes=none n",
+     "trusted/mutations/EXPECTED:27: answer_to_last_accepted base=poll_200 always=two-clients,mbap,rtu-request,no-ans",
+     "trusted/mutations/EXPECTED:28: route_by_tid base=poll_200 always=mbap,own-answer sometimes=none note=An answer ",
+     "trusted/mutations/EXPECTED:29: retry_once base=poll_200 always=no-answer,broken-reply,own-answer sometimes=none",
+     "trusted/mutations/EXPECTED:30: periodic_poll base=poll_200 always=bus-timing,own-answer sometimes=none note=The",
+     "trusted/mutations/EXPECTED:31: read_cache_1s base=poll_200 always=own-answer,rtu-request sometimes=no-answer,br",
+     "trusted/mutations/l2/EXPECTED:5: no_flush_before_send base=l2_poll always=late-reply,replies,stalled-client,recon",
+     "trusted/mutations/l2/EXPECTED:6: blocking_recv_exact base=l2_poll always=stalled-client sometimes=two-clients,rep",
+     "trusted/mutations/l2/EXPECTED:7: no_close_on_eof base=l2_poll always=reconnect,bad-requests sometimes=none note=E",
+     "trusted/mutations/l2/EXPECTED:8: buffer_kept_across_connections base=l2_poll always=reconnect sometimes=bad-reque",
+     "trusted/mutations/l2/EXPECTED:9: drop_when_full base=l2_poll always=queue sometimes=none note=the queue holds 4 a",
+     "trusted/mutations/l2/EXPECTED:10: lifo_queue base=l2_poll always=queue sometimes=none note=the newest queued reque",
+     "trusted/mutations/l2/EXPECTED:11: fifo_global base=l2_poll always=queue sometimes=none note=one queue for both cli",
+     "trusted/mutations/l2/EXPECTED:12: broadcast_waits_reply base=l2_poll always=broadcast sometimes=none note=unit 0 i",
+     "trusted/mutations/l2/EXPECTED:13: no_turnaround base=l2_poll always=broadcast sometimes=none note=the 100 ms rest ",
+     "trusted/mutations/l2/EXPECTED:14: reserved_to_bus base=l2_poll always=bad-requests sometimes=none note=reserved un",
+     "trusted/mutations/l2/EXPECTED:15: protocol_id_ignored base=l2_poll always=bad-requests sometimes=none note=an ADU ",
+     "trusted/mutations/l2/EXPECTED:16: turnaround_50ms base=l2_poll always=broadcast sometimes=none note=the rest after",
+     "trusted/mutations/l2/EXPECTED:17: busy_but_served base=l2_poll always=queue,own-answer sometimes=none note=a queue",
+     "trusted/mutations/l2/EXPECTED:18: bad_length_closes_both base=l2_poll always=own-answer sometimes=two-clients note",
+     "trusted/mutations/l2/EXPECTED:19: stall_closes_client base=l2_poll always=stalled-client sometimes=none note=a par",
+     "trusted/mutations/l2/EXPECTED:20: old_reply_to_new_connection base=l2_poll always=reconnect sometimes=none note=a ",
+     "trusted/mutations/l2/EXPECTED:21: reserved_silent base=l2_poll always=bad-requests sometimes=none note=reserved un"
+    ],
+    "patches_without_row": [
+     "address_fixed_1",
+     "always_0b",
+     "answer_to_last_accepted",
+     "bad_length_closes_both",
+     "blocking_recv_exact",
+     "broadcast_waits_reply",
+     "buffer_kept_across_connections",
+     "busy_but_served",
+     "code_04_for_timeout",
+     "crc_high_first",
+     "crc_init_0",
+     "drop_when_full",
+     "exception_becomes_0b",
+     "fifo_global",
+     "length_is_pdu",
+     "lifo_queue",
+     "no_address_check",
+     "no_close_on_eof",
+     "no_crc_check",
+     "no_flush_before_send",
+     "no_function_check",
+     "no_silence",
+     "no_turnaround",
+     "no_wait_for_reply",
+     "old_reply_to_new_connection",
+     "one_client",
+     "one_recv_one_request",
+     "own_tid",
+     "pdu_truncated_12",
+     "periodic_poll",
+     "protocol_id_ignored",
+     "read_cache_1s",
+     "reply_is_first_read",
+     "reserved_silent",
+     "reserved_to_bus",
+     "retry_once",
+     "route_by_tid",
+     "silence_1ms",
+     "silent_no_response",
+     "sleep_between_bytes",
+     "stall_closes_client",
+     "timeout_100ms",
+     "timeout_2s",
+     "turnaround_50ms",
+     "unit_fixed_in_answer"
+    ],
+    "split_patches": [],
+    "host_suite": [],
+    "labkit_error": null,
+    "covers": {
+     "1": false,
+     "2": false
+    }
+   },
+   "evidence": {
+    "file": "docs/INSTRUCTOR.md",
+    "header": "| Check | Requirement | Trusted evidence source (file and line kind it reads) | Can the firmware write it? |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/grade.py:93",
+     "trusted/tools/grade.py:109",
+     "trusted/tools/grade.py:184",
+     "trusted/tools/grade.py:191",
+     "trusted/tools/grade.py:281",
+     "trusted/tools/grade.py:286"
+    ],
+    "kit_version": "1.6.1",
+    "kit_from": "the base image tag",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
+   },
+   "run": {
+    "sandbox": [
+     "trusted/tools/grade.py:7",
+     "trusted/tools/grade.py:40"
+    ],
+    "other_user": [],
+    "builds": [
+     "docker/scripts/build_firmware.sh:16",
+     "trusted/tools/grade.py:204",
+     "trusted/tools/run_cluster.sh:31"
+    ],
+    "trusted_record": [
+     "trusted/tools/checks.py:25",
+     "trusted/tools/checks.py:54",
+     "trusted/tools/checks.py:55",
+     "trusted/tools/grade.py:266"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "trusted/tools/grade.py:11",
+     "trusted/tools/grade.py:37"
+    ],
+    "renode_starts": [
+     "docker/scripts/run_metrics.sh:18",
+     "docker/scripts/run_test.sh:13",
+     "trusted/tools/gen_resc.py:5",
+     "trusted/tools/grade.py:159",
+     "trusted/tools/run_cluster.sh:62"
+    ],
+    "matrix_only": [
+     "trusted/tools/grade.py:104",
+     "trusted/tools/grade.py:252"
+    ]
+   },
+   "machines": [
+    {
+     "file": "trusted/tools/gen_resc.py",
+     "several": true,
+     "serial": true
+    }
+   ],
+   "margins": {
+    "file": "docs/margins.json",
+    "doc": {
+     "schema": "lab.margins/1",
+     "commit": "7588834a",
+     "image": [
+      "coldgate:cg08-l1",
+      "coldgate:cg08-l2"
+     ],
+     "failed_checks": {
+      "1": 0,
+      "2": 0
+     },
+     "margins": [
+      {
+       "check": "bus-timing",
+       "level": 1,
+       "quantity": "silence before a request",
+       "unit": "us",
+       "sense": "min",
+       "limit": 1900,
+       "worst": 4500.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 1.3684
+      },
+      {
+       "check": "bus-timing",
+       "level": 2,
+       "quantity": "silence before a request",
+       "unit": "us",
+       "sense": "min",
+       "limit": 1900,
+       "worst": 4600.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 1.4211
+      },
+      {
+       "check": "bus-timing",
+       "level": 2,
+       "quantity": "silence before a request",
+       "unit": "us",
+       "sense": "min",
+       "limit": 1900,
+       "worst": 5000,
+       "worst_draw": "seed 1",
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "margin": 1.6316
+      },
+      {
+       "check": "replies",
+       "level": 1,
+       "quantity": "reply latency from the device's last byte",
+       "unit": "us",
+       "sense": "max",
+       "limit": 52000,
+       "worst": 2998.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 0.9423
+      },
+      {
+       "check": "replies",
+       "level": 2,
+       "quantity": "reply latency from the device's last byte",
+       "unit": "us",
+       "sense": "max",
+       "limit": 52000,
+       "worst": 2689.0,
+       "worst_draw": "seed 3",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 0.9483
+      },
+      {
+       "check": "replies",
+       "level": 2,
+       "quantity": "reply latency from the device's last byte",
+       "unit": "us",
+       "sense": "max",
+       "limit": 52000,
+       "worst": 2002,
+       "worst_draw": "seed 1",
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "margin": 0.9615
+      },
+      {
+       "check": "stalled-client",
+       "level": 2,
+       "quantity": "other client's latency during a stall",
+       "unit": "us",
+       "sense": "max",
+       "limit": 250000,
+       "worst": 46100.0,
+       "worst_draw": "seed 3",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 0.8156
+      },
+      {
+       "check": "stalled-client",
+       "level": 2,
+       "quantity": "other client's latency during a stall",
+       "unit": "us",
+       "sense": "max",
+       "limit": 250000,
+       "worst": 47002,
+       "worst_draw": "seed 10",
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "margin": 0.812
+      },
+      {
+       "check": "reconnect",
+       "level": 2,
+       "quantity": "reconnect accept time",
+       "unit": "us",
+       "sense": "max",
+       "limit": 500000,
+       "worst": 200.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 0.9996
+      },
+      {
+       "check": "reconnect",
+       "level": 2,
+       "quantity": "reconnect accept time",
+       "unit": "us",
+       "sense": "max",
+       "limit": 500000,
+       "worst": 200,
+       "worst_draw": "seed 1",
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "margin": 0.9996
+      },
+      {
+       "check": "broadcast",
+       "level": 2,
+       "quantity": "next bus frame after a broadcast",
+       "unit": "us",
+       "sense": "min",
+       "limit": 95000,
+       "worst": 103501.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 0.0895
+      },
+      {
+       "check": "broadcast",
+       "level": 2,
+       "quantity": "next bus frame after a broadcast",
+       "unit": "us",
+       "sense": "min",
+       "limit": 95000,
+       "worst": 103500,
+       "worst_draw": "seed 1",
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "margin": 0.0895
+      },
+      {
+       "check": "bad-requests",
+       "level": 2,
+       "quantity": "0x0A latency",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 200.0,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "margin": 0.998
+      },
+      {
+       "check": "bad-requests",
+       "level": 2,
+       "quantity": "0x0A latency",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 200,
+       "worst_draw": "seed 1",
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "margin": 0.998
+      },
+      {
+       "check": "queue",
+       "level": 2,
+       "quantity": "0x06 latency",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 400.0,
+       "worst_draw": "seed 1",
+       "draws": 1,
+       "drawn": "Renode, l2_queue4 seed 1",
+       "margin": 0.996
+      },
+      {
+       "check": "queue",
+       "level": 2,
+       "quantity": "0x06 latency",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100000,
+       "worst": 400,
+       "worst_draw": "seed 1",
+       "draws": 1000,
+       "drawn": "twin, l2_queue4 1000-seed flight (cg07)",
+       "margin": 0.996
+      }
+     ],
+     "counted": [
+      {
+       "check": "queue",
+       "level": 2,
+       "quantity": "pipeline ADUs served (at least 4)",
+       "unit": "ADUs",
+       "sense": "min",
+       "limit": 4,
+       "worst": 4.0,
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3 (l2_poll)",
+       "reason": "R18: up to 8 requests sent back to back are each answered, with their reply or at once with exception 0x06; at least 4 of the 8 must be served.",
+       "solutions": [
+        "l2_poll",
+        "l2_queue4",
+        "l2_queue16",
+        "l2_t400",
+        "l2_t250"
+       ]
+      },
+      {
+       "check": "queue",
+       "level": 2,
+       "quantity": "pipeline ADUs served (at least 4), twin",
+       "unit": "ADUs",
+       "sense": "min",
+       "limit": 4,
+       "worst": 4,
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed flight",
+       "reason": "R18: up to 8 requests sent back to back are each answered, with their reply or at once with exception 0x06; at least 4 of the 8 must be served.",
+       "solutions": [
+        "l2_poll",
+        "l2_queue4",
+        "l2_queue16",
+        "l2_t400",
+        "l2_t250"
+       ]
+      },
+      {
+       "check": "queue",
+       "level": 2,
+       "quantity": "backlog REQs ahead of the other client (at most 1)",
+       "unit": "requests",
+       "sense": "max",
+       "limit": 1,
+       "worst": 0.0,
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 1, 2, 3 (l2_poll)",
+       "reason": "R19: a backlog of one client does not delay the other's request by more than one transaction.",
+       "solutions": [
+        "l2_poll",
+        "l2_queue4",
+        "l2_queue16",
+        "l2_t400",
+        "l2_t250"
+       ]
+      },
+      {
+       "check": "queue",
+       "level": 2,
+       "quantity": "backlog REQs ahead of the other client (at most 1), twin",
+       "unit": "requests",
+       "sense": "max",
+       "limit": 1,
+       "worst": 0,
+       "draws": 1000,
+       "drawn": "twin, l2_poll 1000-seed flight",
+       "reason": "R19: a backlog of one client does not delay the other's request by more than one transaction.",
+       "solutions": [
+        "l2_poll",
+        "l2_queue4",
+        "l2_queue16",
+        "l2_t400",
+        "l2_t250"
+       ]
+      }
+     ],
+     "not_numeric": [
+      "build",
+      "native-tests",
+      "trusted-inputs",
+      "run-completes",
+      "two-clients",
+      "mbap",
+      "rtu-request",
+      "no-answer",
+      "broken-reply",
+      "own-answer",
+      "late-reply"
+     ]
+    },
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [],
+    "tree_docs": [
+     "cg08-l1",
+     "cg08-l2"
+    ],
     "recovered_runs": []
    },
    "on_disk": []

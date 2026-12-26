@@ -1,0 +1,31 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 1, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Whether STmin should be slept before the first consecutive frame or only between consecutive frames, and whether a stale flow-control frame can leak into the next transfer", "minutes": 5, "resolved_by": "reasoned from vg_isotp.h and ISO 15765-2, then verified with run-twin"}
+  ],
+  "confusing_terms": [
+    "level 2 wording suggests writing all of rules 1-5, but level 1 was already filled in and only ISO-TP TX plus two UDS reads remained"
+  ],
+  "best_moment": "All 230 host cases and all 14 shift checks passed on the very first run with 23/23 points.",
+  "worst_moment": "Brief doubt about whether an FC frame queued before diag_thread waits for it, or an STmin sleep before the first CF, could break the timing checks.",
+  "suggestions": [
+    "Clarify in the level 2 brief that level 1 is pre-filled, so the task is ~125 lines rather than the full rules 1-5.",
+    "State explicitly whether STmin applies before the first consecutive frame or only between consecutive frames.",
+    "Flush or timestamp flow-control frames in diag_fc_q so a late or duplicate FC from a misbehaving tester cannot affect the next response."
+  ],
+  "quote": "A tight, well-instrumented ISO-TP/UDS exercise: I finished the level 2 part in one run, but I'd tell students to read the FC state machine carefully because the bench will exercise BS, WAIT, OVFLW and STmin edge cases."
+}

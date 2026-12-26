@@ -1,0 +1,37 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 65,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The two notch-beyond-16-bits host tests failed by 4.09 steps (got 43117, exact 43121.09); I first kept only 24 fractional bits in the notch coefficients, which is too coarse because of the near-cancellation at 50 Hz. I worked out the sensitivity from the equation and moved to 30 coefficient bits.",
+      "minutes": 12,
+      "resolved_by": "run-twin host test output showing got versus exact values"
+    }
+  ],
+  "confusing_terms": [
+    "ISR (appears as codec_isr but is not defined in the terms table)",
+    "codec (used throughout but not defined in the terms table)",
+    "tests/run.sh is mentioned in the problem, but the terminal only accepted run-twin/hint/typing-left"
+  ],
+  "best_moment": "Seeing all 21 points and every check pass on the second run after increasing the notch coefficient precision to Q30.",
+  "worst_moment": "The host tests stopped the run at 93 of 95 because my notch output was only 4.09 steps away from the exact value, and I had to derive why coefficient rounding mattered so much near the 50 Hz notch.",
+  "suggestions": [
+    "State in the problem that tests/run.sh is replaced by run-twin here, or make check/tests/run.sh available as a command.",
+    "Add a short note explaining how near-cancellation in the notch makes coefficient precision more important than output rounding.",
+    "Define every abbreviation and term in the table, including ISR and codec."
+  ],
+  "quote": "It is a very satisfying lab once the fixed-point widths click, but give yourself time to reason about the notch precision instead of guessing the number of bits."
+}

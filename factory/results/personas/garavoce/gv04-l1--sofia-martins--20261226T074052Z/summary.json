@@ -1,0 +1,202 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gv04-l1--sofia-martins--20261226T074052Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/garavoce:gv04-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 65.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 23,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 147837,
+        "output": 3152,
+        "reasoning": 8918
+      },
+      "wall_seconds": 75.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 20,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 125018,
+        "output": 1648,
+        "reasoning": 3628
+      },
+      "wall_seconds": 29.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 38,
+      "minutes": 25.3,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 313078,
+        "output": 3486,
+        "reasoning": 4660
+      },
+      "wall_seconds": 97.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T07:42:53Z",
+      "minute": 60.0,
+      "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+      "wall_seconds": 20.3,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.987,
+      "memory_peak_bytes": 655101952,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:43:40Z",
+      "minute": 65.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+      "wall_seconds": 27.6,
+      "queue_seconds": 5.7,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 21.863,
+      "memory_peak_bytes": 907403264,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/garavoce:gv04-l1",
+    "scenario": "garavoce",
+    "gate": {
+      "commit": "cefd4d2880eb88349fff5c598abdb46cf8dca041",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gv04/refs-l1/p2/output/batch/reference@s3009",
+    "starter_run": "/home/ultra/lab-runs/gv04/mx-l1/p4/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6"
+  ],
+  "tokens_total": {
+    "input": 585933,
+    "output": 8286,
+    "reasoning": 17206
+  },
+  "wall_seconds": 201.7,
+  "queue_seconds_total": 12.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 65,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The two notch-beyond-16-bits host tests failed by 4.09 steps (got 43117, exact 43121.09); I first kept only 24 fractional bits in the notch coefficients, which is too coarse because of the near-cancellation at 50 Hz. I worked out the sensitivity from the equation and moved to 30 coefficient bits.",
+        "minutes": 12,
+        "resolved_by": "run-twin host test output showing got versus exact values"
+      }
+    ],
+    "confusing_terms": [
+      "ISR (appears as codec_isr but is not defined in the terms table)",
+      "codec (used throughout but not defined in the terms table)",
+      "tests/run.sh is mentioned in the problem, but the terminal only accepted run-twin/hint/typing-left"
+    ],
+    "best_moment": "Seeing all 21 points and every check pass on the second run after increasing the notch coefficient precision to Q30.",
+    "worst_moment": "The host tests stopped the run at 93 of 95 because my notch output was only 4.09 steps away from the exact value, and I had to derive why coefficient rounding mattered so much near the 50 Hz notch.",
+    "suggestions": [
+      "State in the problem that tests/run.sh is replaced by run-twin here, or make check/tests/run.sh available as a command.",
+      "Add a short note explaining how near-cancellation in the notch makes coefficient precision more important than output rounding.",
+      "Define every abbreviation and term in the table, including ISR and codec."
+    ],
+    "quote": "It is a very satisfying lab once the fixed-point widths click, but give yourself time to reason about the notch precision instead of guessing the number of bits."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

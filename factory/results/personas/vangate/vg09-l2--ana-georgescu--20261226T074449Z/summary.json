@@ -1,0 +1,148 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l2--ana-georgescu--20261226T074449Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/vangate:vg09-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 24.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 99,
+      "minutes": 24.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 392797,
+        "output": 4959,
+        "reasoning": 4113
+      },
+      "wall_seconds": 155.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T07:45:50Z",
+      "minute": 24.75,
+      "image_digest": "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6",
+      "wall_seconds": 90.5,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 84.425,
+      "memory_peak_bytes": 1043300352,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l2",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l2-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l2-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6"
+  ],
+  "tokens_total": {
+    "input": 392797,
+    "output": 4959,
+    "reasoning": 4113
+  },
+  "wall_seconds": 155.1,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      1,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Whether STmin should be slept before the first consecutive frame or only between consecutive frames, and whether a stale flow-control frame can leak into the next transfer",
+        "minutes": 5,
+        "resolved_by": "reasoned from vg_isotp.h and ISO 15765-2, then verified with run-twin"
+      }
+    ],
+    "confusing_terms": [
+      "level 2 wording suggests writing all of rules 1-5, but level 1 was already filled in and only ISO-TP TX plus two UDS reads remained"
+    ],
+    "best_moment": "All 230 host cases and all 14 shift checks passed on the very first run with 23/23 points.",
+    "worst_moment": "Brief doubt about whether an FC frame queued before diag_thread waits for it, or an STmin sleep before the first CF, could break the timing checks.",
+    "suggestions": [
+      "Clarify in the level 2 brief that level 1 is pre-filled, so the task is ~125 lines rather than the full rules 1-5.",
+      "State explicitly whether STmin applies before the first consecutive frame or only between consecutive frames.",
+      "Flush or timestamp flow-control frames in diag_fc_q so a late or duplicate FC from a misbehaving tester cannot affect the next response."
+    ],
+    "quote": "A tight, well-instrumented ISO-TP/UDS exercise: I finished the level 2 part in one run, but I'd tell students to read the FC state machine carefully because the bench will exercise BS, WAIT, OVFLW and STmin edge cases."
+  },
+  "feedback_problems": [],
+  "sus": 87.5
+}

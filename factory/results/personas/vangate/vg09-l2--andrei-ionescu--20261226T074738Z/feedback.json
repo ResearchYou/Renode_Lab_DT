@@ -1,0 +1,23 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 31,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["level 2 starter already contains the level 1 rules while problem.md says you write them", "TODO(level 2) vs higher-level TODOs that should be left alone"],
+  "best_moment": "The build, host tests and all 12 shift checks went green on the very first run.",
+  "worst_moment": "Realizing half the claimed level-1 work was already done in the starter, so there was little real Zephyr work to show.",
+  "suggestions": ["Make the starter match the problem statement so the participant actually writes the level 1 rules as described", "In this lab use a Makefile or CMake directly rather than a wrapper script so it feels closer to a normal embedded toolchain"],
+  "quote": "It's a clean ISO-TP segmentation exercise on top of a working STM32/Zephyr gateway skeleton, just too easy if you've done CAN and UDS before."
+}

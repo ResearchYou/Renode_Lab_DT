@@ -104,6 +104,14 @@ reports `~/lab-reports/20261226/mb01.md`, `cg03.md`):
     0.5 ms after it on the board, so the devices see another order and one answer differs. Both
     logs pass all fifteen checks. The twin's verdicts on wrong gateways agreed with the board in
     all ten rows flown (`cg05`, `cg07`).
+20. Step 4 (cg08, 26 December): `bad-requests` also fails when the OTHER client's log shows an EOF
+    between a wrong-length request and that client's next request (R22: "closes that connection
+    only"). The level 2 starter is the level 1 reference and passes 15 of 18 checks, not 12: the
+    three harness checks, the nine of level 1 and `late-reply`, `stalled-client`, `reconnect`; its
+    task is `queue`, `broadcast`, `bad-requests`. The reference's next bus frame after a broadcast
+    comes 103.5 ms later (limit 95 ms, statement 100 ms): 9 %, under the contract's 25 %; step 5
+    measures a turnaround of 150 ms and leaves the limit alone. The level 2 reference is one file
+    (`gateway.c`, 308 lines), not a separate `queue.c`.
 
 Citations carry the section number found in the text (`mb01`, 26 Dec; corrections 13 and 14): MB-TCP =
 *MODBUS Messaging on TCP/IP Implementation Guide* V1.0b, MB-AP = *MODBUS Application Protocol* V1.1b3,
