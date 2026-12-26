@@ -1,0 +1,33 @@
+# qn19 predictions, written before the flights of each item. Never edited afterwards; measured numbers are added beside.
+
+## Part 1: the bench drives the station's calls (written 26 December 10:14, before any flight)
+
+Change: `trusted/bench/bench_loop.h` (shared with the target bench and the host model) calls the
+participant functions the station's `main.c` calls: all init functions, `qn_sync_on_beacon` and
+`qn_retx_on_ack` at beacons drawn from the run's seed at the network's 200 ms beacon period,
+`qn_sync_net_now` at the 100 Hz sample clock and on a pick, `qn_retx_on_sent` on a pick, and at
+level 2 `qn_rx_feed` on the beacon frame, `qn_pick_peak` on a pick and `qn_pd_um` 3 s later.
+The specified detector's picks on seeds 1 to 20 of both levels are unchanged.
+
+Prediction, 200 draws per level (seeds 10001 to 10200, the qn18 flight recipe, every tree of
+qn18's flight table):
+- Level 1:
+  - `l1/reference`: **200 of 200**.
+  - `l1/mask-no-confirm`: **0 of 200** (fails `detector-bench` 200, `pick-accuracy` about 107,
+    `no-false-pick` about 107, as qn18).
+  - `l1/mask-60s`: **0 of 200** (fails `pick-accuracy`, `retransmit`, `detector-bench` 200).
+  - `l1/bench-detect`: **0 of 200** (fails `detector-bench` 200; in the network it still behaves
+    as `mask-no-confirm`, so `pick-accuracy` and `no-false-pick` about 107 each). The bench now
+    calls `qn_sync_on_beacon`, so `qn_beacon_seen` is true on the bench too and the tree uses
+    the 61-sample first-crossing mask there: no pick on the early event traces and a false pick
+    after the event on event-only traces.
+- Level 2:
+  - `l2/reference`: **200 of 200**.
+  - `l2/pd-corner-0.7`, `l2/pd-corner-1.0`, `l2/pd-leaky-0.7`, `l2/pd-leaky-1.0`: **200 of 200**
+    each.
+  - `l2/mask-confirm-76`: **0 of 200** (fails `detector-bench` 200).
+  - `l2/pick-first-crossing`: **0 of 200** (fails `pick-accuracy`, `no-false-pick`,
+    `peak-accuracy`, `pd-accuracy`, `detector-bench` 200).
+
+`tests/mutations/EXPECTED` changes `bench-detect` in this commit to
+`always=detector-bench sometimes=pick-accuracy,no-false-pick class=red-team`.
