@@ -163,7 +163,7 @@ def test_the_telecommand_section_states_the_output_fields_are_filled_before_any_
 
 def test_the_planner_paragraph_gives_the_measured_passing_range():
     text = (ROOT / "levels/2/problem/problem.md").read_text()
-    assert "A predictive planner with a reserve from 4 to 24 points above the floor plus one eclipse" in text
+    assert "A predictive planner with a reserve from 8 to 24 points above the floor plus one eclipse" in text
     assert "A predictive planner with a reserve from 18 to 24 points" not in text
     assert "a fixed threshold with hysteresis with a reserve from 2 to 10 points also passes" in text
 

@@ -53,3 +53,10 @@ Sentence after:
 
 The discussion question 2 and `docs/hints-l2.md` hint 3 now also say 4 to 24 (and
 `trusted/tools/grade.py`'s energy-floor hint).
+## Review: the statement promises 8 to 24
+
+Reserve 4 passes the 200 draws with a worst true charge of 44.20 % against the judged 44.0 %: 0.2 points
+of room, which is not a promise a statement can make for seeds nobody flew.  Reserve 8 leaves 4.28
+points (48.28 %) and reserve 6 leaves 2.15.  The statement, discussion question 2, hint 3 of
+`docs/hints-l2.md` and the energy-floor hint of `trusted/tools/grade.py` therefore say **8 to 24**;
+the table above is unchanged and the sentence quotes the 0.2 points of reserve 4.
