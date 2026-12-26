@@ -61,7 +61,7 @@ fifo_times_all_now: always=fifo-samples,host-tests sometimes=- note=pure, host s
 fifo_times_shift2: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
 # Run-only rows 19-33
 fifo_per_sample: always=- sometimes=fifo-drain note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-overrun_ignored: always=- sometimes=fifo-overrun,fifo-drain,fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+overrun_ignored: always=- sometimes=fifo-overrun,fifo-drain,fifo-samples,boot-retry note=good-PROM seeds only: the 200 ms poll also puts the first data line ~201 ms after the 0xFF window (limit 100 ms); bad-PROM seeds stop after FAULT PROM
 drain_delayed_6ms: always=- sometimes=fifo-drain,fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
 fifo_out_of_order: always=- sometimes=fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
 fifo_drop_one: always=- sometimes=fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
