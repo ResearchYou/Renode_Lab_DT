@@ -969,9 +969,10 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     (`~/lab-runs/sp19/mx`, three pods).
     Open after it: margins from sp19's own reference rows (gate (h) says "measured on
     sp16-l1"), gate (d) (no host suite, no `__arm__` patch), a hints file for sp19.
-  - **Promoted tonight:** CarpatSat cs15, GridSync gs07, VanGate vg10, ColdGate cg15: seven
-    scenarios now have a record that lacks only its persona round or has it (VoltChain,
-    GaraVoce with theirs; the four of tonight and none of them judged by personas yet).
+  - **Promoted tonight:** CarpatSat cs15, GridSync gs07, VanGate vg10, ColdGate cg15. Each
+    passes every gate item except the persona round, which none of the four has had on its
+    new image. With VoltChain and GaraVoce (13 of 13) that is six records in order; AquaLine
+    and YubiKey have records whose rounds came back too easy.
   - Cluster 00:24: QuakeNet's second seed (six pods), GhostTag's `polls2` row, SkyPatch's
     three pods: 10 of 16 CPUs. FEP streams: 4 (o18, tm06, uv03, ps20).
 - **27 Dec 00:09: VanGate `vg10` promoted (three levels); QuakeNet's second seed flying (w91
