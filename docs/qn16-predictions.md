@@ -22,6 +22,9 @@ Measured: on the draw before the change the best constant (210 um) passed 3 of 1
 132 (4.5 %) held a run that some constant passes: more than the 1 % predicted (~/lab-scratch/qn16/pd-before.jsonl).
 Flights of the new draw (fly-q1, 50 draws): l2/reference 50 of 50, l2/pd-from-peak 0 of 50.
 
+Measured on the new draw (seeds 1 to 300, tree 3cfa3b31): the best constant passes 0 of 300; no run has a
+largest Pd within 2.25 times the smallest (~/lab-scratch/qn16/pd-after.jsonl).
+
 ## Q2: the corners the statement admits (written 26 December 01:10, before any flight of the new draw)
 Decision by measurement (185 raw events, ~/lab-scratch/qn16/corners.py): 0.3 Hz is right at all five stations in
 none of 112 events, so "every corner from 0.3 to 1.0 Hz" can not be had without another sensor. The statement

@@ -271,7 +271,8 @@ at all five stations in none of 112 raw events). On the host suite a corner of 0
 0.6 Hz 35, 0.65 to 1.2 Hz all 40; `make tests` fails at 0.5 and at 1.2 Hz. In graded runs (`sweep_l2.py` on the
 qn15 draw): 0.075 Hz gives 10 to 1026 times
 the true value, 0.3 Hz fails 60 of 60 runs, 0.5 Hz 38, 0.6 Hz 17, 1.2 Hz 48. No constant times the peak of the acceleration
-passes a run, and since qn16 no constant Pd for all stations does (by the draw rule; for the peak none did). The
+passes a run, and since qn16 no constant Pd for all stations does (by the draw rule; the best one passes 0 of the
+draws of seeds 1 to 300; for the peak none did). The
 rule of 25 % is for the reference. Of 400 raw events 25 gave no pick, 201 one off by more than 100 ms, 56 a right
 pick and a wrong Pd; `draw_run.py` refuses them all.
 
