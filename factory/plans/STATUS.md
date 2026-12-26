@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 19:14
+Last update: 2026-12-26 19:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,29 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 19:16: check-in. Since 17:14: accepted tm05 (TideMark), uv01 + uv02 (UndaVerde,
+  merged), gs07 (GridSync text), cs14's repair (CarpatSat); the cs13-l1 round written up;
+  w81 cs15 (CarpatSat text pass) out at 19:16 as the last FEP launch before the token ends.**
+  - **Running on FEP (4 streams):** w76 o15 (gate noise rule + UnderDeck, limit 19:45), w78
+    cg14 (ColdGate text, limit 20:10), w80 sp17 (SkyPatch bound, limit 20:30), w81 cs15
+    (CarpatSat text: seven statement findings, expected values in host suite failure lines,
+    the planner reserve range measured; relay and two builds only; limit 20:40; brief
+    `~/lab-reports/20261226/briefs/w81-cs15.txt`). **Nothing more is launched on FEP until the
+    owner mints a token (the current one ends 21:05).**
+  - **Cluster 19:17 (15 pods, nobody waiting):** vg10 matrix-l3 4, ps19 level 4 4, gt26 rows3
+    3, qn21 l2-rest 1, first rows of cg14 and o15 3. Queued by their scripts: gs07 (pairs done
+    19:05, margins rows started), cs14 matrix (19:00).
+  - **gs07's script printed "pair l1: 0 of 6 logs the same": the script's fault, not the
+    twin's.** It looks for the pair under `output/batch/` of the batch directory; with three
+    pods the rows are under `p1..p3/output/batch/`. Compared by hand: all six logs of
+    `reference@s11` and `reference@s11-again` are byte-equal (152 to 202 kB each). The gate
+    reads the run directories itself, so item (m) does not depend on that line. Lesson in the
+    LEDGER: a dry start shows the commands, not what the script does with their output.
+  - **Waiting for the token (rounds):** GridSync gs07 (both levels, with its check command),
+    CarpatSat on cs15, ColdGate cg14, then VanGate vg10, GhostTag gt26, QuakeNet qn21 as their
+    matrices end. Before the first: the same reference run at 2 and at 4 CPUs.
+  - **Waiting for the cluster:** TideMark tm06 (driver in C on the board), UndaVerde uv03
+    (five machines in one Renode).
 - **26 Dec 19:14: UndaVerde's spec accepted and merged (`6e1c4b14`; branch head `c0534833`)
   after uv02.** Lamp fault on every level 2 seed, the clearance press kept alone (with the one
   setup press that makes a clearance exist), crystal error 150 to 300 ppm (smallest drift the
