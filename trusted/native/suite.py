@@ -8,12 +8,16 @@ per run, so that a table copied from an earlier report is worth nothing.
 from __future__ import annotations
 
 import random
+import re
+import signal
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
 import gs_plan as p  # noqa: E402
-from labkit.hostjudge import Case  # noqa: E402
+from labkit.hostjudge import Case, CaseResult, Verdict  # noqa: E402
+from labkit.hostjudge import judge as _kit_judge  # noqa: E402
+from labkit.hostjudge import not_built as _kit_not_built  # noqa: E402
 
 NO_ID = bytes(10)
 
@@ -231,3 +235,59 @@ def _level2_cases(r: random.Random) -> list[Case]:
 def cases(level: int, r: random.Random) -> list[Case]:
     out = _parse_cases(r) + _exchange_cases(r) + _servo_cases(r) + _quality_cases(r)
     return out + _level2_cases(r) if level == 2 else out
+
+
+_SIGNAL = re.compile(r"^the process was killed by signal (\d+)$")
+_EXIT = re.compile(r"^the process left with exit code (-?\d+)$")
+
+
+def _values_text(values: tuple) -> str:
+    text = ", ".join(v.hex() if isinstance(v, (bytes, bytearray)) else str(v) for v in values) or "nothing"
+    return text if len(text) <= 120 else text[:119] + "\u2026"
+
+
+def _expected_text(case: Case) -> str:
+    if callable(case.expect):
+        return case.show or "a value that satisfies the case"
+    want = case.expect if isinstance(case.expect, tuple) else (case.expect,)
+    text = _values_text(want)
+    return f"{text} ({case.show})" if case.show else text
+
+
+def _signal_name(number: int) -> str:
+    try:
+        return signal.Signals(number).name
+    except ValueError:
+        return f"signal {number}"
+
+
+def _crash_text(result: CaseResult) -> str:
+    match = _SIGNAL.match(result.detail)
+    if match:
+        number = int(match.group(1))
+        return f"killed by signal {number} ({_signal_name(number)})"
+    match = _EXIT.match(result.detail)
+    if match:
+        return f"exit code {match.group(1)}"
+    return result.detail
+
+
+def _shape(cases: list[Case], verdict: Verdict) -> Verdict:
+    """Name the case and the signal when the participant's process dies instead of leaving a bare failure."""
+    by_id = {case.id: case for case in cases}
+    out = []
+    for result in verdict.results:
+        if result.ok or result.values is not None or not (_SIGNAL.match(result.detail) or _EXIT.match(result.detail)):
+            out.append(result)
+            continue
+        detail = f"expected {_expected_text(by_id[result.id])}, got {_crash_text(result)}"
+        out.append(CaseResult(result.id, False, detail, result.values))
+    return Verdict(out, verdict.log)
+
+
+def judge(box, cases, *args, **kwargs) -> Verdict:
+    return _shape(cases, _kit_judge(box, cases, *args, **kwargs))
+
+
+def not_built(cases, outcome) -> Verdict:
+    return _shape(cases, _kit_not_built(cases, outcome))

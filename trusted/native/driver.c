@@ -46,6 +46,9 @@ static void request(const lk_args *in)
 
 static void x_start(const lk_args *in)
 {
+#ifndef __arm__
+	gc_host_set_cable_asymmetry_ns(0);
+#endif
 	memset(&exchange, 0, sizeof(exchange));
 	exchange_start(&exchange, lk_bytes(in, 0), lk_bytes(in, 1));
 }
@@ -81,6 +84,9 @@ static void offset(const lk_args *in)
 {
 	struct sample s = {.ms_ns = lk_int(in, 0), .sm_ns = lk_int(in, 1)};
 
+#ifndef __arm__
+	gc_host_set_cable_asymmetry_ns(0);
+#endif
 	lk_ret_i64(exchange_offset(&s));
 }
 
@@ -160,6 +166,10 @@ static void filter_one(const lk_args *in)
 {
 	struct sample s = {.ms_ns = lk_int(in, 0), .sm_ns = lk_int(in, 1)};
 	int64_t out = 0;
+
+#ifndef __arm__
+	gc_host_set_cable_asymmetry_ns((int32_t)lk_int(in, 2));
+#endif
 	bool usable = filter_offset(&filter, &s, (int32_t)lk_int(in, 2), &out);
 
 	lk_ret_u64(usable);

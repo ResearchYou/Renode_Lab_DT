@@ -14,7 +14,6 @@ KIT = Path(os.environ.get("LABKIT_DIR", Path.home() / "Renode_Lab_DT-factory/fac
 sys.path[:0] = [str(KIT), str(ROOT / "trusted/native")]
 import host_twin  # noqa: E402
 import suite  # noqa: E402
-from labkit import hostjudge  # noqa: E402
 
 
 class _NoBox:
@@ -46,5 +45,5 @@ def failures(tree: Path, level: int, seed: int | None = None) -> list[str]:
             return [f"does not build: {made.stderr[-1500:]}"]
         if made.stderr:
             print(made.stderr, file=sys.stderr)
-        verdict = hostjudge.judge(_NoBox(work), cases)
+        verdict = suite.judge(_NoBox(work), cases)
         return [f"{r.id}: {r.detail}" for r in verdict.failed]

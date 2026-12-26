@@ -31,7 +31,8 @@ import suite  # noqa: E402
 from gs_plan import S, Plan  # noqa: E402
 from gs_twin import replay  # noqa: E402
 from labkit import Results, completion  # noqa: E402
-from labkit.hostjudge import build_producer, judge, not_built  # noqa: E402
+from labkit.hostjudge import build_producer  # noqa: E402
+from suite import judge, not_built  # noqa: E402
 from labkit.resc import run_renode  # noqa: E402
 from labkit.sandbox import FetchError, Limits, Manifest, Sandbox  # noqa: E402
 

@@ -44,8 +44,17 @@ uint64_t gc_tx(const uint8_t *data, size_t len);
 /* Tell the PMU how good the clock is. Protection relays act on it. */
 void gc_set_quality(enum gc_quality quality);
 
-/* From the cable record: (delay master to node - delay node to master) / 2, in ns. */
+/* From the cable record: (delay master to node - delay node to master) / 2, in ns.
+ *
+ * On the target it reads the cable record register. In the host suite it reads no hardware: it
+ * returns the asymmetry the current case sets with gc_host_set_cable_asymmetry_ns (below), which
+ * is 0 unless a case sets another value; at level 1 the cable is symmetric, so it returns 0. */
 int32_t gc_cable_asymmetry_ns(void);
+
+#ifndef __arm__
+/* Host suite only: set what gc_cable_asymmetry_ns returns on the host (the grader calls this). */
+void gc_host_set_cable_asymmetry_ns(int32_t ns);
+#endif
 
 /* Milliseconds since power-on, from a cheap oscillator (100 ppm). For time-outs. */
 uint32_t gc_uptime_ms(void);

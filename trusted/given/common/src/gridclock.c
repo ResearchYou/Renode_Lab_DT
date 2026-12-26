@@ -70,10 +70,24 @@ void gc_set_quality(enum gc_quality quality)
 	GC_REG(0x3Cu) = (uint32_t)quality;
 }
 
+#ifdef __arm__
 int32_t gc_cable_asymmetry_ns(void)
 {
 	return (int32_t)GC_REG(0x0Cu);
 }
+#else
+static int32_t host_cable_asymmetry_ns;
+
+void gc_host_set_cable_asymmetry_ns(int32_t ns)
+{
+	host_cable_asymmetry_ns = ns;
+}
+
+int32_t gc_cable_asymmetry_ns(void)
+{
+	return host_cable_asymmetry_ns;
+}
+#endif
 
 uint32_t gc_uptime_ms(void)
 {
