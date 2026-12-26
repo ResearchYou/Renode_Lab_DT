@@ -173,9 +173,11 @@ def test_frame_parser():
 
 # ------------------------------------------------------------ level 1 rules from a hand-made lamp log
 def test_clean_hand_log_passes_all_level1():
-    fp, d, plan = make_hand_plant()
+    fp, d, plan = make_hand_plant(ped_press_ms=2500)
     failed, metrics = corridor.evaluate(fp)
     assert failed == set()
+    assert metrics.get("_void") is None
+    assert corridor.verdict(failed, metrics) == "pass" 
 
 
 def test_rule_conflict_free():
@@ -243,11 +245,11 @@ def test_rule_no_dark():
 
 def test_reference_smoke():
     p = corridor.Plant(1, level=1).run()
-    f, _ = corridor.evaluate(p)
-    assert f == set()
+    f, m = corridor.evaluate(p)
+    assert f == set() and not m.get("_void")
     p = corridor.Plant(1, level=2).run()
-    f, _ = corridor.evaluate(p)
-    assert f == set()
+    f, m = corridor.evaluate(p)
+    assert f == set() and not m.get("_void")
 
 
 def test_accepted_design_parameters_are_not_pinned():
@@ -256,5 +258,124 @@ def test_accepted_design_parameters_are_not_pinned():
         for lv in (1, 2):
             for seed in (1, 2):
                 p = corridor.Plant(seed, level=lv, alt=alt).run()
-                f, _ = corridor.evaluate(p)
-                assert f == set(), (alt, lv, seed, f)
+                f, m = corridor.evaluate(p)
+                assert f == set() and not m.get("_void"), (alt, lv, seed, f, m.get("_void"))
+
+# ------------------------------------------------------------ void rules: event absent from logs -> void, not pass
+def _voids(metrics):
+    return set(metrics.get("_void", ()))
+
+
+def _eval_voided(p, name):
+    f, m = corridor.evaluate(p)
+    assert name in _voids(m), (name, m.get("_void"))
+    assert name not in f, (name, sorted(f))
+    # a failed check outranks void; with no failures the verdict is void
+    assert corridor.verdict(f, m) == ("fail" if f else "void")
+    return f, m
+
+
+def test_void_startup_sequence_without_lamp_events():
+    p = corridor.Plant(1, level=1).run()
+    p.lamp_logs = [[], [], [], []]
+    _eval_voided(p, "startup-sequence")
+
+
+def test_void_conflict_free_without_lamp_events():
+    p = corridor.Plant(1, level=1).run()
+    p.lamp_logs = [[], [], [], []]
+    _eval_voided(p, "conflict-free")
+
+
+def test_void_phase_order_without_vehicle_phases():
+    p = corridor.Plant(1, level=1).run()
+    p.lamp_logs = [[(0, corridor.ALL_RED)] for _ in range(4)]
+    _eval_voided(p, "phase-order")
+
+
+def test_void_min_green_without_green_intervals():
+    p = corridor.Plant(1, level=1).run()
+    p.lamp_logs = [[(t, m & ~(corridor.MAIN_G | corridor.CROSS_G))
+                    for t, m in log] for log in p.lamp_logs]
+    _eval_voided(p, "min-green")
+
+
+def test_void_cycle_split_without_main_green():
+    p = corridor.Plant(1, level=1).run()
+    p.lamp_logs = [[(t, m & ~corridor.MAIN_G) for t, m in log]
+                   for log in p.lamp_logs]
+    _eval_voided(p, "cycle-split")
+
+
+def test_void_pedestrian_without_presses():
+    fp, d, plan = make_hand_plant()
+    assert all(not n["presses"] for n in d["nodes"])
+    _eval_voided(fp, "pedestrian")
+
+
+def test_void_no_dark_without_lamp_events():
+    p = corridor.Plant(1, level=1).run()
+    p.lamp_logs = [[], [], [], []]
+    _eval_voided(p, "no-dark")
+
+
+def test_void_bus_filter_without_poison_frames():
+    p = corridor.Plant(1, level=2).run()
+    p.bus_log = [e for e in p.bus_log
+                 if not (len(e) >= 4 and e[2] == "inject")]
+    _eval_voided(p, "bus-filter")
+
+
+def test_void_corridor_offset_without_sync():
+    p = corridor.Plant(1, level=2).run()
+    p.centre_log = [e for e in p.centre_log if e[1] != "SYNC"]
+    _eval_voided(p, "corridor-offset")
+
+
+def test_void_slew_limit_without_cycle_starts():
+    p = corridor.Plant(1, level=2).run()
+    p.lamp_logs = [[(t, m & ~corridor.MAIN_G) for t, m in log]
+                   for log in p.lamp_logs]
+    _eval_voided(p, "slew-limit")
+
+
+def test_void_green_wave_without_node0_main_green():
+    p = corridor.Plant(1, level=2).run()
+    p.lamp_logs[0] = [(t, m & ~corridor.MAIN_G) for t, m in p.lamp_logs[0]]
+    _eval_voided(p, "green-wave")
+
+
+def test_void_plan_change_without_plan_event():
+    p = corridor.Plant(1, level=2).run()
+    p.centre_log = [e for e in p.centre_log if e[1] != "PLAN"]
+    _eval_voided(p, "plan-change")
+
+
+def test_void_preemption_without_preempt_event():
+    p = corridor.Plant(1, level=2).run()
+    p.centre_log = [e for e in p.centre_log
+                    if e[1] not in ("PREEMPT", "RELEASE")]
+    _eval_voided(p, "preemption")
+
+
+def test_void_holdover_silence_without_silence_event():
+    p = corridor.Plant(1, level=2).run()
+    mid = (p.d["silence_start_ms"] +
+           p.d["silence_dur_ms"] // 2) * 1000
+    p.centre_log.append((mid, "SYNC", mid // 1000))
+    _eval_voided(p, "holdover-silence")
+
+
+def test_void_fail_safe_flash_without_fault_event():
+    p = corridor.Plant(1, level=2).run()
+    p.io_logs = []
+    _eval_voided(p, "fail-safe-flash")
+
+
+def test_void_makes_evaluation_void():
+    p = corridor.Plant(1, level=2).run()
+    f, m = corridor.evaluate(p)
+    assert corridor.verdict(f, m) == "pass"
+    p.io_logs = []
+    f, m = corridor.evaluate(p)
+    assert corridor.verdict(f, m) == "void"
