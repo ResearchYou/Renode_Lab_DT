@@ -61,7 +61,7 @@ scenarios:
     personas: skypatch
     image: skypatch
     record:    {worktree: skypatch, images: {}}
-    candidate: {worktree: ~/lab-audit/skypatch, images: {1: sp16-l1}}
+    candidate: {worktree: ~/lab-audit/skypatch, images: {1: sp19-l1}}
   vangate:
     title: VanGate
     personas: vangate
@@ -99,5 +99,4 @@ scenarios:
     title: ColdGate
     personas: coldgate
     image: coldgate
-    record:    {worktree: coldgate-scn, ref: dae46f57, images: {1: cg12-l1, 2: cg12-l2}}
-    candidate: {worktree: coldgate-scn, ref: c619182c, images: {1: cg15-l1, 2: cg15-l2}}
+    record:    {worktree: coldgate-scn, ref: c619182c, images: {1: cg15-l1, 2: cg15-l2}}   # cg12 (dae46f57) until 27 Dec 00:25

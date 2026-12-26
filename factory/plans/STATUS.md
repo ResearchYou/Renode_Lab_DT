@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 00:09
+Last update: 2026-12-27 00:26
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,31 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 00:26: ColdGate `cg15` promoted (both levels); SkyPatch `sp19-l1` built with the
+  airtime limit 1.75 (w97 sp19 accepted), its matrix flying.**
+  - **ColdGate.** Level 1 matrix ended 00:12 rc 0. Compare over all cg15 directories: level 1
+    `mutants=31 killed-by-run-check=31 red-team=1 solution=2 mismatch=0`, level 2 `mutants=20
+    killed-by-run-check=20 red-team=1 solution=5 mismatch=0`. Gate at `c619182c`: every item
+    PASS, (g) open. Record is now cg15 (cg12 before); hints `coldgate-cg15-l1.md`, `-l2.md`.
+  - **SkyPatch (w97 sp19).** Prediction alone at 23:56 (`fab6bb07`): 77 rows, none changes
+    its failed list (largest passing airtime 1.245 times the image, smallest failing 2.03).
+    Into the image went only the factor, the check's title and two statement lines (diff read
+    by me). `sp19-l1` built from `f4bbb42a` (digest `eb6b2354a2e2`); first row 00:03. Eight
+    rows as predicted: four reference rows pass with airtime margins 31.8 to 34.8 % (seed
+    72969: B 79417 of 116480), the pair's evidence is byte-equal, `retry_20ms` fails airtime
+    alone at both seeds, `no_resume` and the starter as on sp16. Margins file rebuilt from
+    the 33 measured rows (smallest 30.5 %, the DATA row); the predictor is marked as no
+    evidence. SkyPatch has a pack command now (`trusted/tools/pack.py`, merged `4b20f176`);
+    `pack-check --all`: `SkyPatch level 1: OK labels 38`, rerun by me. Suite 185 (worker's
+    count). Candidate registered: `sp19-l1`. Matrix of the other 70 rows started 00:24
+    (`~/lab-runs/sp19/mx`, three pods).
+    Open after it: margins from sp19's own reference rows (gate (h) says "measured on
+    sp16-l1"), gate (d) (no host suite, no `__arm__` patch), a hints file for sp19.
+  - **Promoted tonight:** CarpatSat cs15, GridSync gs07, VanGate vg10, ColdGate cg15: seven
+    scenarios now have a record that lacks only its persona round or has it (VoltChain,
+    GaraVoce with theirs; the four of tonight and none of them judged by personas yet).
+  - Cluster 00:24: QuakeNet's second seed (six pods), GhostTag's `polls2` row, SkyPatch's
+    three pods: 10 of 16 CPUs. FEP streams: 4 (o18, tm06, uv03, ps20).
 - **27 Dec 00:09: VanGate `vg10` promoted (three levels); QuakeNet's second seed flying (w91
   qn23 accepted); UnderDeck's two repaired mutants fail on the board; PressGuard's matrix
   complete with three rows to explain (w98 ps20 out).**
