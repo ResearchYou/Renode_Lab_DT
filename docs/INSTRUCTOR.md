@@ -91,7 +91,7 @@ SCENARIO_CONTRACT.md. Numbers with units: [margins.json](margins.json).
 | `mode-logic` | wrong mode packets | < 0 wrong packets | 0 | 0 | counted |
 <!-- /margins -->
 
-The cluster rows are from the final cs12 batches `cs12-l1f` and `cs12-l2f` at commit `8aa5a9b4` (image digests the same as at `8b471141`):
+The cluster rows are from the final cs13 batches `cs13-l1f` and `cs13-l2f` at commit `56baeba4` (image digests 3e48d66fa357 and 8092e0a94f6e):
 3 and 3 reference draws per level (seeds 1, 1 and 2). The four exact-zero limits are `counted` rows in `margins.json` (the statement's
 rule and seven accepted alternative solutions each); zero errors at the reference is a count, not
 a ratio. The 1000-seed native reference rows are from `tests/cs12_native.py` (seeds 1 to 1000,
