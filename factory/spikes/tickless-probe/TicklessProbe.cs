@@ -329,7 +329,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             SyncNow();
             var synced = Us();
             status = 1;
-            lastRaiseUs = synced;
+            lastRaiseUs = (long)synced;
             irqSeq = seq;
             IRQ.Set(true);
             Log(synced, "RAISE seq=" + seq.ToString(CultureInfo.InvariantCulture));
