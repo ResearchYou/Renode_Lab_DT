@@ -1,0 +1,28 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 33,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "First host run failed only on the UDS level 3 cases; had to find the TODOs in gw_uds.c and match each rule order from the problem statement.", "minutes": 5, "resolved_by": "problem statement"}
+  ],
+  "confusing_terms": ["E2E CRC", "alive counter", "ISO 15765-2 flow control", "xorshift32", "NRC", "S3 session timeout"],
+  "best_moment": "All 253 host cases went green on the first try after writing the level 3 branches and the whole twin shift passed.",
+  "worst_moment": "The first run failed the host suite with only five cryptic case names, so I could not see the shift at all.",
+  "suggestions": [
+    "Make the problem statement much shorter and put the Level 3 rules in the starter comments next to the TODOs.",
+    "Show the actual failing request/response for all host failures in the terminal summary, not just the first few."
+  ],
+  "quote": "Too much text, but the report tells you exactly what is red and the sim is cool once you get past the host tests."
+}

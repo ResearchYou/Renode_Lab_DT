@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 10:14
+Last update: 2026-12-26 11:00
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,33 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 11:00: VanGate and GaraVoce pass all thirteen gate items; cg09 half accepted.** Four
+  scenarios are through the gate (GhostTag, VanGate, GaraVoce; GridSync on gs05, with gs06 as its
+  candidate).
+  - **Rounds** (`chain-four-b.sh`, done 10:29): `vg09-l1` 6 of 6 in budget, 1 first run, 2 hints;
+    `vg09-l2` 6 of 6 passed, 5 in budget, 4 first run; `vg09-l3` 6 of 6, 4 first run, all under an
+    hour of 100 minutes; `gv04-l1` 6 of 6, 2 first run; `gv04-l2` 6 of 6, 3 first run, 1 hint.
+    Write-ups with the findings: `factory/results/personas/vangate/README.md`,
+    `factory/results/personas/garavoce/README.md`. Chief finding: VanGate's rule 2 says "0 before
+    any accepted frame" and its host suite wants BattLow 1 there (three sessions, 12 to 35 minutes).
+  - **w53 cg09 (ColdGate step 5), done 10:53 after 60 minutes: accepted in part.** Head `573abfad`,
+    suite 197 passed. Accepted: EXPECTED in the kit's format (gate (c) PASS), the reference's
+    turnaround at 150 ms (broadcast margin 9 % to 62 %, every other margin and all six trees
+    unchanged over 1000 twin draws, no limit moved: gate (h) PASS), the hints, the pack mechanism.
+    **Rejected: the level 1 starter and both statements.** The starter is the reference's poll loop
+    with `CLIENTS 1` and carries working copies of the two MBAP functions under other names: 98
+    typed lines where the plan has 220, three of eleven TODOs given away; its leak test compared
+    only functions of the same name. The statements pass their term test with a list of some 120
+    bold tokens, name a matrix switch, give check tolerances and a command on files no participant
+    has. Images `cg09-l1/-l2` are not candidates; the matrix is not run on them.
+  - **Out: w56 cg10** (uuid `1e0d649d-17c5-4dbe-963e-37ed3c16d7f4`, since 10:58, limit 150 min;
+    brief `~/lab-reports/20261226/briefs/w56-cg10.txt`): a starter of at most 70 lines written new,
+    a leak test on runs of five lines, statements rewritten for a reader with a test a word list
+    cannot satisfy, images `cg10-l1/-l2`, pack.
+  - **CarpatSat's matrix on cs10, level 1: 8 of 8 mutants killed by a run check, no mismatch**
+    (`~/lab-runs/cs11/compare-l1.txt`); level 2 since 10:35.
+  - gs06 pack: pair, margins and controls done, level 2 matrix since 10:29.
+  - Streams: workers gt25, qn19, cs12, cg10; no session running.
 - **26 Dec 10:14: w49 cs11 (CarpatSat margins) back partial after 150 minutes, as its stop condition
   says; follow-up out.** Head `b81e5893`, suite 389 passed (139 s here), images unchanged (cs10).
   - **No limit choice exists on this plant.** 2000 draws: the worst true charge is 52.33 % for every

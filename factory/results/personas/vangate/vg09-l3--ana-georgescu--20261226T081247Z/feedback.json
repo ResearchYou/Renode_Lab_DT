@@ -1,0 +1,23 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 26,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 5, 1, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["S3 timer wording: whether the S3 expiry also locks security and forgets the seed, not only changes the session"],
+  "best_moment": "The host test suite passed 253 of 253 cases on the first run after implementing the UDS level 3 logic.",
+  "worst_moment": "Typing 104 lines pushed the block from 20 to 26 minutes because the level 3 work is concentrated in one file.",
+  "suggestions": ["State explicitly in the level 3 rules whether the S3 timeout also locks security and clears the seed.", "State whether a wrong key consumes the seed, as the phrase 'a seed is good for one key' can be read two ways.", "Mention in the starter that blocking can_send in the 50 ms loop could stall 0x300 on a full mailbox on real hardware."],
+  "quote": "Solid, realistic UDS gateway lab if you give students the NRC check order up front, and the host tests make it quick to verify."
+}

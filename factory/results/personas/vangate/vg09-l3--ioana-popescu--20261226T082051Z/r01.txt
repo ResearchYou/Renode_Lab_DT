@@ -1,0 +1,39 @@
+[PASS] The gateway firmware builds: gateway Zephyr ELF built
+[PASS] Your functions return the right values on the host: 253 of 253 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104849 trusted files unchanged
+VanGate level 3, shift seed 3758930987; to repeat it: VG_SEED=3758930987
+[PASS] The simulation runs to the end of its plan: Renode reached 30 s
+[PASS] 0x300 every 50 ms +- 5 ms with the counter stepping by one: {"frames": 589, "max_interval_us": 50101, "median_interval_us": 50000.0, "min_interval_us": 49900}
+[PASS] Cluster fields match the latest valid PT frames: {"checked": 509}
+[PASS] Door changes reach 0x210 within 20 ms with valid CRC and counter: {"changes": 8, "delay_max_us": 66, "delay_median_us": 66.0, "delay_min_us": 66, "frames_210": 302, "longest_gap_us": 100101}
+[PASS] Frames with a bad CRC, DLC or counter are dropped: {"faults_checked": ["F2", "F7", "F8", "F9", "F11b", "F13"]}
+[PASS] SpeedValid drops after 30 ms and recovers after two good frames: {"frames": 589, "with_SpeedValid_0": 22}
+[PASS] Nothing from the body bus reaches pt; fake values are ignored: {"frames_0x300_during_flood": 35, "frames_on_pt_other_than_0x210": 0}
+[PASS] The gateway sends only the frames it should: {"0x210": 308, "0x300": 600, "0x7e8": 79}
+[PASS] 0x10 session control and the end of a session after 5 s of silence: {"requests": ["1003", "1004", "14ffffff", "1003", "1003", "1003", "2ed0100006", "1003", "2ed0100006"]}
+[PASS] 0x22 reads: VIN and drop counters in several frames, software version, unknown DID: {"requests": ["22f190", "22f195", "221234", "22f1", "22d001", "22d002", "22d001", "22d001"]}
+[PASS] Seed and key, attempt limit, lockout and unlocked 0x2E: {"requests": ["2ed0100005", "2ed0100005", "2701", "27022fa8199c", "2ed0100005", "2ed0100005", "2701", "2702510c994d", "2701", "27025db0ace2", "2ed0100005", "2701", "270261106dbb", "2701", "2702a1323edb", "2701", "27021555da3d", "2701", "2702668c54c2", "2701", "2701", "2701", "27025ce26cce", "2ed0110005", "2ed01000", "2ed0100005", "2ed0100006", "2ed0100008", "2701", "2702d7666d2b", "2ed0100005", "2ed0100006"]}
+[PASS] First UDS response within P2 = 50 ms, or 0x78 first: {"max_latency_s": 0.00034, "max_latency_us": 340, "requests": 47}
+LAB_RESULT scenario=vangate variant=level3 passed=1 score=26/26 checks=15/15 task=13/13 verdict=pass
+=== Report ===
+26 of 26 points; task progress 13 of 13 checks beyond the starter
+[PASS] The gateway firmware builds
+[PASS] Your functions return the right values on the host
+    hint: host_tests.log lists every case with the call, what came back and what the rules give.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] 0x300 every 50 ms +- 5 ms with the counter stepping by one
+[PASS] Cluster fields match the latest valid PT frames
+[PASS] Door changes reach 0x210 within 20 ms with valid CRC and counter
+[PASS] Frames with a bad CRC, DLC or counter are dropped
+[PASS] SpeedValid drops after 30 ms and recovers after two good frames
+[PASS] Nothing from the body bus reaches pt; fake values are ignored
+[PASS] The gateway sends only the frames it should
+[PASS] 0x10 session control and the end of a session after 5 s of silence
+[PASS] 0x22 reads: VIN and drop counters in several frames, software version, unknown DID
+[PASS] Seed and key, attempt limit, lockout and unlocked 0x2E
+[PASS] First UDS response within P2 = 50 ms, or 0x78 first
+Full log: logs/run-01.log
+Full report: output/report.html
+The twin was busy for 3 minutes; that wait is not counted.

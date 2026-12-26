@@ -1,0 +1,197 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l3--sofia-martins--20261226T082239Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/vangate:vg09-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 54.66,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 35,
+      "minutes": 23.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 460440,
+        "output": 2675,
+        "reasoning": 8870
+      },
+      "wall_seconds": 197.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 47,
+      "minutes": 31.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 276376,
+        "output": 1425,
+        "reasoning": 1346
+      },
+      "wall_seconds": 206.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T08:23:38Z",
+      "minute": 0.0,
+      "image_digest": "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3",
+      "wall_seconds": 82.8,
+      "queue_seconds": 65.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 17.391,
+      "memory_peak_bytes": 686727168,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T08:26:09Z",
+      "minute": 54.66,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3",
+      "wall_seconds": 187.8,
+      "queue_seconds": 66.7,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 121.088,
+      "memory_peak_bytes": 1059049472,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l3",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l3-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l3-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3"
+  ],
+  "tokens_total": {
+    "input": 736816,
+    "output": 4100,
+    "reasoning": 10216
+  },
+  "wall_seconds": 403.7,
+  "queue_seconds_total": 132.1,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 54,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The statement uses many unexplained diagnostic abbreviations (UDS, ISO 15765-2, DID, NRC, S3, xorshift32) and is dense to read.",
+        "minutes": 12,
+        "resolved_by": "reading problem.md and the constants in gw_uds.h"
+      },
+      {
+        "what": "Ambiguous combined-error order for 27 during lockout, and whether the S3 timeout also locks the gateway or only changes the session.",
+        "minutes": 8,
+        "resolved_by": "following the literal wording of problem.md; tests accepted the choice"
+      }
+    ],
+    "confusing_terms": [
+      "UDS",
+      "ISO 15765-2",
+      "ISO-TP",
+      "DID",
+      "NRC",
+      "S3",
+      "xorshift32",
+      "P2",
+      "flow control BS/ST",
+      "S=0/1/2 flow status"
+    ],
+    "best_moment": "Seeing all 253 host cases and all 15 shift checks pass at once after finishing the 27 and 2E handlers.",
+    "worst_moment": "Trying to work out the exact check order and boundary behaviour from dense wording before running anything.",
+    "suggestions": [
+      "Expand UDS, ISO 15765-2, DID, NRC, S3 and xorshift32 on first use.",
+      "State explicitly whether S3 session expiry also clears unlocked and the seed.",
+      "Give the check order for 27 combined errors such as wrong length during lockout.",
+      "Mention at the start that levels 1 and 2 are already implemented in the starter so students know only gw_uds.c level 3 remains."
+    ],
+    "quote": "The lab works well once you decode the dense diagnostic wording; the host tests and report give precise feedback, but the statement needs more definitions and fewer unexplained abbreviations."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

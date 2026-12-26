@@ -1,0 +1,142 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l3--ana-georgescu--20261226T081247Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/vangate:vg09-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 26.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 104,
+      "minutes": 26.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 270043,
+        "output": 4141,
+        "reasoning": 3039
+      },
+      "wall_seconds": 250.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T08:13:38Z",
+      "minute": 26.0,
+      "image_digest": "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3",
+      "wall_seconds": 191.5,
+      "queue_seconds": 90.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 101.493,
+      "memory_peak_bytes": 1025777664,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l3",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l3-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l3-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3"
+  ],
+  "tokens_total": {
+    "input": 270043,
+    "output": 4141,
+    "reasoning": 3039
+  },
+  "wall_seconds": 250.7,
+  "queue_seconds_total": 90.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 26,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      5,
+      1,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "S3 timer wording: whether the S3 expiry also locks security and forgets the seed, not only changes the session"
+    ],
+    "best_moment": "The host test suite passed 253 of 253 cases on the first run after implementing the UDS level 3 logic.",
+    "worst_moment": "Typing 104 lines pushed the block from 20 to 26 minutes because the level 3 work is concentrated in one file.",
+    "suggestions": [
+      "State explicitly in the level 3 rules whether the S3 timeout also locks security and clears the seed.",
+      "State whether a wrong key consumes the seed, as the phrase 'a seed is good for one key' can be read two ways.",
+      "Mention in the starter that blocking can_send in the 50 ms loop could stall 0x300 on a full mailbox on real hardware."
+    ],
+    "quote": "Solid, realistic UDS gateway lab if you give students the NRC check order up front, and the host tests make it quick to verify."
+  },
+  "feedback_problems": [],
+  "sus": 90.0
+}
