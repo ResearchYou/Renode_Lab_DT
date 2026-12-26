@@ -20,7 +20,7 @@ The other files are given and restored by the grader before every build: `main.c
 
 ## The bench and the orbit
 
-One bench second is 110 s of orbit. A 95-minute orbit takes 51.8 s: 32.5 s of sun and 19.4 s of eclipse. Only the battery, the sun and eclipse are compressed; packets, timeouts, telecommands and faults run in bench time. The bench starts in eclipse, tumbling, with a reported state of charge of about 43 to 44.5 %. A level 1 run is 50 to 52 s long and ends 9.4 s after the second eclipse begins.
+One bench second is 110 s of orbit. A 95-minute orbit takes 51.8 s: 32.5 s of sun and 19.4 s of eclipse. Only the battery, the sun and eclipse are compressed; packets, timeouts, telecommands and faults run in bench time. The bench starts in eclipse, tumbling, with a reported state of charge of 43.0 to 44.5 %. A level 1 run is 50 to 52 s long and ends 9.4 s after the second eclipse begins.
 
 ## CAN messages
 
@@ -212,6 +212,13 @@ Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` 
 - **Host suite**: tests of your C functions compiled with gcc and judged outside your process; they return raw values and the judge compares them.
 - **MRAM**: non-volatile memory that survives a power cut; at level 1 it holds the configuration page and is not required for the record.
 - **CRC-32**: the 32-bit checksum given in `crc32.c` (zlib polynomial).
+- **Framework**: the bench runs your firmware on Renode with three STM32F4 machines; Renode is the emulator.
+- **Bench time / virtual time**: the emulated clock; one bench second is 110 s of orbit. Packet periods, timeouts, telecommands and faults run in bench time.
+- **Forge / forged command**: a telecommand with a wrong MAC or another authentication failure; it must not move the last accepted counter.
+- **Frame**: one CAN message (11-bit id, DLC 8 data bytes); a malformed frame has a wrong length, extended id or remote bit.
+- **Mode table**: the table of ADCS, heater and payload states for SAFE, DETUMBLE and NOMINAL.
+- **Switch request**: the 0x200 frame your computer sends to ask the power board to set the ADCS, heater and payload switches.
+- **UART**: the serial debug output of the OBC (`obc.log`); shown to you and never read by a check.
 
 - **Latch-up**: a payload fault at 5.6 W that needs the payload switched off; three consecutive reports above 4.0 W are the sign.
 - **Inrush**: the two 4.5 W reports at the start of every payload switch-on; normal, not a latch-up.
