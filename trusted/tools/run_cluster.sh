@@ -1,7 +1,9 @@
 #!/bin/bash
 # Build the three Zephyr images once, then run one Renode run per seed.
 #   bash trusted/tools/run_cluster.sh "SEED..." LEVEL [GW_APP_DIR]
-# GW_APP_DIR is the gateway's application (default: the smoke gateway). A seed may be given twice:
+# GW_APP_DIR is the gateway's application (default: the smoke gateway), or a participant's tree
+# without a CMakeLists.txt (accepted/poll_200): given/ is then copied over it, as the platform does.
+# A seed may be given twice:
 # its second run goes to s<seed>b and both are compared byte for byte.
 # Runs inside the lab container with the tree at /work; everything lands in /workspace/output.
 set -u
@@ -15,7 +17,14 @@ BUILD=${CG_BUILD:-/tmp/cg_build}
 export PYTHONPATH=/opt/labkit:${PYTHONPATH:-}
 mkdir -p "$OUT/fw" "$BUILD"
 
-build() { # name, board, application, cmake arguments
+GW_SRC=$ROOT/$GW_APP
+if [ ! -f "$GW_SRC/CMakeLists.txt" ]; then # a participant's tree: the given files replace its own
+  rm -rf "$BUILD/gwsrc" && mkdir -p "$BUILD/gwsrc" && cp -r "$GW_SRC/." "$BUILD/gwsrc/" \
+    && cp -r "$ROOT/given/." "$BUILD/gwsrc/" || exit 1
+  GW_SRC=$BUILD/gwsrc
+fi
+
+build() { # name, board, application directory, cmake arguments
   local name=$1 board=$2 app=$3 start=$SECONDS strip
   shift 3
   if ! west build -p always -b "$board" -d "$BUILD/$name" "$app" -- "$@" > "$OUT/fw/build-$name.log" 2>&1; then
@@ -31,8 +40,8 @@ build client stm32f746g_disco "$ROOT/trusted/node/client" \
   "-DEXTRA_DTC_OVERLAY_FILE=$ROOT/trusted/node/client/app.overlay"
 build device stm32f4_disco "$ROOT/trusted/node/device" \
   "-DEXTRA_DTC_OVERLAY_FILE=$ROOT/trusted/node/device/app.overlay"
-build gw stm32f746g_disco "$ROOT/$GW_APP" \
-  "-DEXTRA_DTC_OVERLAY_FILE=$ROOT/$GW_APP/app.overlay;$ROOT/trusted/renode/fixed-link.overlay"
+build gw stm32f746g_disco "$GW_SRC" \
+  "-DEXTRA_DTC_OVERLAY_FILE=$GW_SRC/app.overlay;$ROOT/trusted/renode/fixed-link.overlay"
 for f in client device gw; do grep -h -i "warning:" "$OUT/fw/build-$f.log" | head -5 | sed "s/^/WARN $f: /"; done
 grep -E "^CONFIG_(NET_MAX_CONTEXTS|NET_MAX_CONN|ZVFS_POLL_MAX|ZVFS_OPEN_MAX|NET_SOCKETS_POLL_MAX|NET_TCP_BACKLOG_SIZE|NET_TCP_TIME_WAIT_DELAY|NET_PKT_RX_COUNT|NET_PKT_TX_COUNT|NET_BUF_RX_COUNT|NET_BUF_TX_COUNT|NET_BUF_DATA_SIZE|NET_TCP_MAX_SEND_WINDOW_SIZE|NET_TCP_MAX_RECV_WINDOW_SIZE|NET_TCP_RETRY_COUNT)=" \
   "$OUT/fw/gw.config" | sed 's/^/GWCONFIG /'
