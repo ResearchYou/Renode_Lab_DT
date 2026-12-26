@@ -41,12 +41,12 @@ the model.
 | `BROWNOUT por=1 fifo_lost=N` | brown-out reset (deferred to CS rise if a frame is active) |
 
 `tm24.py` additionally logs `UART ...` from its reference driver; in Renode the UART goes to
-`uart.log`, so the oracle replay never expects those lines. `tm24.py` spaces bytes by
-`BYTE_US = 8` us and ends a frame at its start; the C# model sees each byte and the CS rise at
-the real Renode microsecond (the CPU executes a few microseconds between register accesses; a
-frame's CS fall-to-rise was 0 to 73 us at level 2). The oracle therefore drives the same
-Python `Chip` with each logged byte time and logged CS rise (`BYTE_US = 0` for the `FRAME_END`
-term) and compares every MISO byte and every event line and time.
+`uart.log`, so the oracle replay never expects those lines. Since tm03 `tm24.py` has
+`BYTE_US = 0` by default (the twin has no bus clock: every byte is at the CS fall microsecond,
+`dur_us=0`; the C# model sees the CS rise a few CPU microseconds later, 0..13 us at level 1
+and 0..73 us at level 2 in `tm02-main-6`). The oracle drives the same Python `Chip` with each
+logged byte time and logged CS rise (`BYTE_US = 0` for the `FRAME_END` term) and compares
+every MISO byte and every event line and time.
 
 ## Plan file (`plan.txt`)
 
@@ -89,56 +89,76 @@ python3 /work/p/trusted/tools/measure.py /workspace/output/l1-s1
 `bash trusted/tools/run_cluster.sh main` does the builds and all step-1 runs in one pod.
 Host tests: `PYTHONPATH=<hub>/factory/kit python -m pytest -q tests`.
 
-## Where the datasheet is silent or contradicts itself (reading taken: `tm24.py`)
+## Where the datasheet was silent or contradicted itself — decided in tm03
 
-- `DATASHEET.md:47-54` draws CS high during a frame although CS is active low (`:25`); CS is
-  low during the frame.
-- `DATASHEET.md:87` heads section 4 "STATUSB" for STATUS and gives reset `0x10` "after a soft
-  reset", but `:254-256` and `tm24.py:413-425` keep POR_SEEN and PROM_CRC_ERR across a soft
-  reset: `0x10` is the power-on value when the PROM CRC is good; soft reset reads
-  `0x10`/`0x30`/`0x00`/`0x20` according to those two bits.
-- `DATASHEET.md:128-130` says reading any raw register as the first data byte (`0x10` to
-  `0x15`) latches the pair; `tm24.py:585` latches only at `0x10` and `0x13`, and a first read
-  at `0x11`/`0x12`/`0x14`/`0x15` returns 0 (`tm24.py:457-478`), while later bytes in the
-  same frame use the latch (`tm24.py:458-461`).
-- `DATASHEET.md:120-122` says INT_ENABLE bits other than 0 and 1 are 0; `tm24.py:513-514`
-  stores the whole written byte and returns it on read.
-- `DATASHEET.md:116-118` gives MODE 3 and OSR 7 as reserved without saying what a write does;
-  `tm24.py:483-486` logs the WRITE and ignores the whole write.
-- `DATASHEET.md:28-33` says command bit 6 must be 0 without saying what the chip does if not;
-  `tm24.py:580-582` logs `BAD_CMD` and decodes the frame normally.
-- `DATASHEET.md:184-190` leaves BUSY in continuous mode unstated; `tm24.py:502-512` keeps
-  BUSY 1 and updates the output pair on every completed conversion, so a raw read in
-  continuous mode can see the latest sample while BUSY=1.
-- `DATASHEET.md:204-207` ties the watermark/INT fall to a FIFO read bringing the level below
-  4; `tm24.py:451-454` recomputes at each popped sample, so INT falls at the first pop of a
-  4-sample drain, mid-frame.
-- `DATASHEET.md:249-252` gives the 0xFF window as "up to 200 ms"; `tm24.py:304` uses the
-  drawn exact `ff_ms` (20..200 ms) at level 2 and 0 at level 1 (`SPEC.md` section 4).
-- `DATASHEET.md:258-261` is silent about a brown-out during a frame and about what a
-  brown-out does to DATA_READY/config; `tm24.py:309,343-345,396-411` defers it to the frame's
-  CS rise and clears configuration, FIFO, BUSY and output, keeping the PROM, and logs
-  `BROWNOUT`.
-- `DATASHEET.md:254-256` does not list DATA_READY/INT under soft reset; `tm24.py:413-425`
-  clears DATA_READY and INT and config/FIFO/overrun/BUSY/output.
-- `DATASHEET.md:209-212` sample-time rule `t_wm - 10*(n-1) .. t_wm` holds only for a drain
-  that finds exactly 4 samples (a later drain finds a fifth sample newer than `t_wm`);
-  `tm24.py:156-161` always uses the formula with the drain's `t_wm_ms`, and the model log
-  carries each `FIFO_POP`'s real push time `t_us`.
-- Writes to read-only CHIP_ID, FIFO_LEVEL, FIFO_DATA and PROM are ignored silently (only
-  `WRITE` logged); reserved-map and raw writes also log `RESERVED_WRITE`; writes to RESET
-  with other than 0x5A only log `WRITE` (`tm24.py:480-537`).
-- Renode gives no bus clock: `DATASHEET.md:28,64` (1 MHz, 8 us per byte) is not observable
-  through `ISPIPeripheral` (spike `drv01-q5e`); the C# model processes a frame at its CS fall
-  microsecond and logs `dur_us=0`, and the oracle replays with `tm24.BYTE_US=0`.
+Each of the fourteen places below was decided in tm03; the edits are in
+`factory/plans/tidemark/DATASHEET.md` on `dev/tidemark-spec` (the reading taken is the one of
+`tm24.py` `Chip` and the matching `TM24.cs`; no chip behaviour changed).
+
+1. **`DATASHEET.md:47-54` (frame diagrams, contradicts `:25`).** CS was drawn high during a
+   frame although it is active low. Corrected: both diagrams now hold CS low for the frame and
+   show the rising/falling edges around it.
+2. **`DATASHEET.md:87` (STATUSB / reset value of STATUS, contradicts `:254-256`).**
+   `STATUSB` is `STATUS`; `0x10` is the power-on value with a good CRC. Soft reset keeps bits
+   4 and 5, so STATUS reads `0x10`/`0x30`/`0x00`/`0x20` according to POR_SEEN and
+   PROM_CRC_ERR. Corrected in the section-4 prose and the STATUS reset column.
+3. **`DATASHEET.md:128-130` (raw latch differs from `tm24.py:585,457-478`).** Now says a pair
+   is latched only when the first data byte is at `0x10` or `0x13`; a frame whose first byte is
+   at `0x11`, `0x12`, `0x14` or `0x15` returns 0 unless a pair was latched earlier in the same
+   frame; later bytes after `0x10`/`0x13` use the latch. Corrected.
+4. **`DATASHEET.md:120-122` (INT_ENABLE unimplemented bits differ from `tm24.py:513-514`).**
+   Corrected to: bits 7:2 are stored and read back as written and have no function (only bits
+   0 and 1 act).
+5. **`DATASHEET.md:116-118` (reserved MODE 3 / OSR 7 write).** Silent, nothing depends on it:
+   no requirement R1-R13 or mutant row writes MODE 3 or OSR 7; `tm24.py:483-486` logs WRITE
+   and ignores the whole write. Left silent.
+6. **`DATASHEET.md:28-33` (command bit 6 set).** Silent on what the chip does. One sentence
+   added because R7 (`protocol`, no `BAD_CMD`) depends on it: a command byte with bit 6 set is
+   still decoded and answered normally.
+7. **`DATASHEET.md:184-190` (BUSY in continuous mode).** Silent, nothing depends on it: R1-R13
+   and the mutant rows never read a raw register in continuous mode; `tm24.py:502-512` keeps
+   BUSY 1 and updates the output pair on every completed conversion. Left silent.
+8. **`DATASHEET.md:204-207` (watermark/INT fall differs from `tm24.py:451-454`).** Corrected:
+   the watermark bit and INT fall as soon as a FIFO read lowers FIFO_LEVEL below 4, at the
+   sixth byte of a popped sample, so within a multi-sample frame INT falls before CS rises.
+9. **`DATASHEET.md:249-252` (0xFF window "up to 200 ms" vs drawn 20..200 ms).** Corrected to
+   "answers 0xFF on reads for 20 to 200 ms" (R13 depends on it); level 1 has no window.
+10. **`DATASHEET.md:258-261` (brown-out during a frame, DATA_READY/INT).** Silent; R11 depends
+    on the brown-out clearing sampling and the interrupt. One sentence added: a brown-out
+    during a frame takes effect at the frame's CS rising edge, and a brown-out clears
+    DATA_READY and drives INT low (config/FIFO/overrun/BUSY/output/POR already stated; PROM
+    kept).
+11. **`DATASHEET.md:254-256` (soft reset omits DATA_READY/INT).** R1-R3 depend on reset
+    leaving a clean interface. Added DATA_READY to the soft-reset clear list and that soft
+    reset drives INT low.
+12. **`DATASHEET.md:209-212` (sample-time rule only for n = 4).** Corrected to: a drain from a
+    watermark interrupt at `t_wm` finding the four samples that raised it has times
+    `t_wm-30, t_wm-20, t_wm-10, t_wm`; if another conversion completes before the read a fifth
+    newer sample is present, and in general samples are 10 ms apart ending at the newest
+    completed before the read (R10 depends on it). The worked example `t_wm=1234, n=4` is
+    unchanged.
+13. **`DATASHEET.md:86-98` (read-only/reserved writes and model log events).** Device behaviour
+    already matches "writes ignored"; only the model logs `RESERVED_WRITE` for reserved-map and
+    raw writes and `WRITE` for the others. Added one sentence because R7 (`protocol`) depends
+    on it: writes to any read-only register, including the raw registers and the PROM, are
+    ignored.
+14. **`DATASHEET.md:28,64` (1 MHz / 8 us per byte, `tm24.py` and `TM24.cs` have no bus time).**
+    Left as written: a real part does take 8 us per byte at 1 MHz. The twin cannot observe it
+    (Renode's `ISPIPeripheral` gives no bus clock; all bytes arrive at the CS fall microsecond,
+    `dur_us=0`). OPEN: model should change only if the platform gains a bus clock; recorded
+    under "What the twin cannot observe" in SPEC section 9 (`tm03`).
 
 ## Measured (step 1; runs `tm02-main-6` and `tm02-l2one-1`)
 
 The smoke firmware is not a solution; all numbers below are how the board and the two models
 behave, not driver margins.
 
-- **Host tests**: 78 passed: `tests/test_plan.py` (11 functions, 69 cases),
+- **Host tests**: 78 passed in build step 1: `tests/test_plan.py` (11 functions, 69 cases),
   `tests/test_gen_resc.py` (2), `tests/test_logparse.py` (2), `tests/test_oracle.py` (5).
+  In tm03 the suite is 77 passed, 1 failed: `test_tm24_copy_is_the_hub_file_byte_for_byte` is
+  red only because the hub `factory/plans/tidemark/tm24.py` still holds the pre-tm03 file until
+  the `dev/tidemark-spec` branch is merged; `trusted/tools/tm24.py` equals the tm03 file
+  (`cmp` clean).
 - **Level 1, seeds 1, 2, 3 (10 virtual s each, `tm02-main-6` l1-s1/s2/s3)**: 201 frames per
   seed: reset 1 (2 bytes), identity 1 (2), PROM 1 (25), control write 99 (2), raw read 99 (7),
   920 bytes from the model. Every Zephyr `spi_transceive` was one CS-low period; frame lengths
