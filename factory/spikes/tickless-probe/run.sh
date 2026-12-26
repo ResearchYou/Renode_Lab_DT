@@ -39,8 +39,11 @@ q4() {
 
 q5set() {
   local r="$1"
+  cp /tmp/b_m2_y/zephyr/zephyr.elf /tmp/cur.elf
   runrenode "q5a_$r" q5.resc; cp "$OUT/model_q5.log" "$OUT/model_q5a_$r.log"
+  cp /tmp/b_m5_y/zephyr/zephyr.elf /tmp/cur.elf
   runrenode "q5b_$r" q5.resc; cp "$OUT/model_q5.log" "$OUT/model_q5b_$r.log"
+  cp /tmp/b_m6_y/zephyr/zephyr.elf /tmp/cur.elf
   runrenode "q5c_$r" q5.resc; cp "$OUT/model_q5.log" "$OUT/model_q5c_$r.log"
   for m in a b c; do echo "== Q5$m $r"; grep " CKPT " "$OUT/model_q5${m}_${r}.log" | tail -2; done
 }
@@ -65,8 +68,8 @@ case "${1:-all}" in
   q3) q3 ;;
   q4) q4 ;;
   q5) q5 ;;
-  q5run1) mkbuild 2 y; mkbuild 5 y; runrenode q5a_r1 q5.resc; cp "$OUT/model_q5.log" "$OUT/model_q5a_r1.log"; runrenode q5b_r1 q5.resc; cp "$OUT/model_q5.log" "$OUT/model_q5b_r1.log"; runrenode q5c_r1 q5.resc; cp "$OUT/model_q5.log" "$OUT/model_q5c_r1.log" ;;
-  q5run2) mkbuild 2 y; mkbuild 5 y; runrenode q5a_r2 q5.resc; cp "$OUT/model_q5.log" "$OUT/model_q5a_r2.log"; runrenode q5b_r2 q5.resc; cp "$OUT/model_q5.log" "$OUT/model_q5b_r2.log"; runrenode q5c_r2 q5.resc; cp "$OUT/model_q5.log" "$OUT/model_q5c_r2.log" ;;
+  q5run1) mkbuild 2 y; mkbuild 5 y; mkbuild 6 y; q5set r1 ;;
+  q5run2) mkbuild 2 y; mkbuild 5 y; mkbuild 6 y; q5set r2 ;;
   q6) q6 ;;
   core) q1; q2; q3; q4; q6 ;;
   all) q1; q2; q3; q4; q5; q6 ;;

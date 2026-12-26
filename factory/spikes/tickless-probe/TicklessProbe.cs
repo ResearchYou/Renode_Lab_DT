@@ -104,7 +104,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public string Plan
         {
             get { return planPath; }
-            set { planPath = value; LoadPlan(value); }
+            set { planPath = value; LoadPlan(value); if(started && events.Count > 0) ScheduleNext(); }
         }
 
         public bool Sample
@@ -194,7 +194,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     }
                 }
             }
-            Log(Us(), "INIT names=" + string.Join(",", names.Take(80)));
+            Log(Us(), "INIT uart=" + (uart == null ? "null" : uart.GetType().Name) + " peripherals=" + names.Count.ToString(CultureInfo.InvariantCulture));
             if(uart != null)
             {
                 uart.CharReceived += OnUartChar;
@@ -204,15 +204,17 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                     try
                     {
                         var mi = sb.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance)
-                            .First(m => m.Name == "SetHookAfterPeripheralRead" && m.IsGenericMethodDefinition);
+                            .First(m => m.Name == "SetHookAfterPeripheralRead" && m.IsGenericMethodDefinition)
+                            .MakeGenericMethod(typeof(uint));
                         var del = Delegate.CreateDelegate(mi.GetParameters()[1].ParameterType, this,
                             typeof(TicklessProbe).GetMethod("OnUartReadHook", BindingFlags.NonPublic | BindingFlags.Instance));
-                        mi.MakeGenericMethod(typeof(uint)).Invoke(sb, new object[] { ubp, del, null });
+                        mi.Invoke(sb, new object[] { ubp, del, null });
                         var mw = sb.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance)
-                            .First(m => m.Name == "SetHookBeforePeripheralWrite" && m.IsGenericMethodDefinition);
+                            .First(m => m.Name == "SetHookBeforePeripheralWrite" && m.IsGenericMethodDefinition)
+                            .MakeGenericMethod(typeof(uint));
                         var delw = Delegate.CreateDelegate(mw.GetParameters()[1].ParameterType, this,
                             typeof(TicklessProbe).GetMethod("OnUartWriteHook", BindingFlags.NonPublic | BindingFlags.Instance));
-                        mw.MakeGenericMethod(typeof(uint)).Invoke(sb, new object[] { ubp, delw, null });
+                        mw.Invoke(sb, new object[] { ubp, delw, null });
                         Log(Us(), "INIT hooks installed on " + ubp.GetType().Name);
                     }
                     catch(Exception e) { Log(Us(), "INIT hook error " + e.Message); }
@@ -240,8 +242,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 var nvic = nvicField == null || cpu == null ? null : nvicField.GetValue(cpu);
                 var sf = nvic == null ? null : nvic.GetType().GetField("systick", BindingFlags.NonPublic | BindingFlags.Instance);
                 var bank = sf == null ? null : sf.GetValue(nvic);
-                var getM = bank == null ? null : bank.GetType().GetMethod("Get", new[] { typeof(bool) });
-                systick = getM == null ? null : getM.Invoke(bank, new object[] { false });
+                var nsField = bank == null ? null : bank.GetType().GetField("NonSecureVal", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                systick = nsField == null ? null : nsField.GetValue(bank);
                 systickValue = systick == null ? null : systick.GetType().GetProperty("Value");
                 Log(Us(), "INIT systick=" + (systick == null ? "null" : systick.GetType().FullName));
             }
