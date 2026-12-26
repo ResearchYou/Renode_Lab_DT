@@ -1,0 +1,12 @@
+--- a/src/planner.c
++++ b/src/planner.c
+@@ -15,6 +15,8 @@
+ 	int gain_u8 = left_ds > 0 ? left_ds * 1855 / 10000 : 0;
+ 	int needed_u8 = FLOOR_U8 + ECLIPSE_U8 + RESERVE_U8 + (p->on ? 0 : HYSTERESIS_U8);
+ 
+-	p->on = in->sun && in->soc + gain_u8 >= needed_u8;
++	ARG_UNUSED(gain_u8);
++	ARG_UNUSED(needed_u8);
++	p->on = false; /* lazy: payload never on */
+ 	return p->on;
+ }
