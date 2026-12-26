@@ -68,8 +68,21 @@ def test_renderer_rejects_malformed_blocks() -> None:
         render("<!-- level 4 -->\n", 1)
 
 
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_story_stands_before_levels_and_the_words_table(level: int) -> None:
+    text = statement(level)
+    headings = [line for line in text.splitlines() if line.startswith("## ")]
+    assert headings[0] == "## Levels"
+    story = text.index("The phones are dead")
+    assert story < text.index("## Levels") < text.index("## Words used here")
+    assert story < text.index("| Word | Meaning | Example |")
+
+
 def glossary(text: str) -> tuple[dict[str, str], str]:
-    table = text[text.index("## Words used here") : text.index("## Levels")]
+    start = text.index("## Words used here")
+    rest = text[start + 1 :]
+    end = rest.find("\n## ")
+    table = text[start : start + 1 + end if end != -1 else len(text)]
     rows = {}
     for line in table.splitlines():
         if line.startswith("| ") and not line.startswith("| Word") and not line.startswith("|---"):
