@@ -289,6 +289,42 @@ def test_damage_f_silence_1200_fails_bus_timing(runs, tmp_path):
     assert "silence=1200" in verdicts["bus-timing"].why
 
 
+def test_damage_f_silence_1800_fails_1900_passes(runs, tmp_path):
+    out = copy_logs(runs["poll_200"], tmp_path)
+    fridge_lines = (out / "fridge.log").read_text().splitlines()
+    rack_lines = (out / "rack.log").read_text().splitlines()
+    rack_rx = []
+    for i, line in enumerate(rack_lines):
+        p = parsed(line)
+        if p and p[1] == "RX":
+            rack_rx.append((i, p[0], p[2]["hex"]))
+    hit = None
+    for i, line in enumerate(fridge_lines):
+        p = parsed(line)
+        if not p or p[1] != "RX":
+            continue
+        t, _, f = p
+        if f["silence"] == "-1":
+            continue
+        other = next((j for j, rt, rh in rack_rx if rh == f["hex"] and abs(rt - t) <= 5000), None)
+        if other is not None:
+            hit = (i, other)
+            break
+    assert hit is not None
+    fi, ri = hit
+    for value, expected_fail in ((1800, True), (1900, False)):
+        fridge_lines[fi] = set_field(fridge_lines[fi], "silence", value)
+        rack_lines[ri] = set_field(rack_lines[ri], "silence", value)
+        (out / "fridge.log").write_text("\n".join(fridge_lines) + "\n")
+        (out / "rack.log").write_text("\n".join(rack_lines) + "\n")
+        verdicts = cg_checks.judge(out, 1)
+        if expected_fail:
+            assert fails(verdicts) == {"bus-timing"}, {k: verdicts[k] for k in fails(verdicts)}
+            assert "silence=1800" in verdicts["bus-timing"].why
+        else:
+            assert not fails(verdicts), {k: verdicts[k] for k in fails(verdicts)}
+
+
 def test_damage_g_duplicate_bus_frame_fails_own_answer(runs, tmp_path):
     out = copy_logs(runs["poll_200"], tmp_path)
     flines = (out / "fridge.log").read_text().splitlines()
