@@ -1,0 +1,51 @@
+[PASS] The firmware builds: the firmware built
+[PASS] Your functions give the right values on the host: 117 of 117 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104847 trusted files unchanged
+GV_SEED=255654453 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 9.119, 'cpu_seconds': 9.751, 'cpu_budget_seconds': 160.0, 'timed_out': False, 'cpu_exceeded': False, 'end_reached': True, 'planned_seconds': 16.02}
+[PASS] The simulation runs to the end of its plan: Renode reached 16.02 s
+[FAIL] Every sample comes out 256 samples after it went in: the half second from 8.3426 s is not the input of 256 samples before
+       expected a delay of 256 samples, got no delay of whole halves fits
+[PASS] Every half is final within 8 ms and stays as it is: 1976 halves, the slowest final after 4.24 ms
+[FAIL] The output is the filtered input: error -32.7 dBFS in the quiet announcement (limit -80); it starts at input sample 133227
+       expected 1979.8, got 3959
+[FAIL] The whine is gone and the speech is not: quiet announcement: the speech is 2.1 dB too quiet
+       expected the level within 1 dB, got -2.1 dB
+[FAIL] The hum is gone and the speech is not: quiet announcement: the speech is 2.1 dB too quiet
+       expected the level within 1 dB, got -2.1 dB
+[PASS] Silence stays silent: largest error -180.0 dBFS (limit -80)
+[FAIL] A loud passage is limited, not wrapped: error -10.4 dBFS in the loud passage (limit -80); it starts at input sample 114505
+       expected -16409.6, got -32768
+[FAIL] A new gain comes without a click: the gain goes from 0.5 to 2 in the block at 8.745 s: error -40.2 dBFS
+       expected at most -55 dBFS, got -40.2 dBFS
+[FAIL] After a power cut no scrap of an old message: power cut 1: 240 of the first 240 samples afterwards are not zero, from sample 0 on
+       expected 0, got -1355
+Since the earlier run: 1 fixed, 0 broken, 0 still failing (points 2 -> 9).
+  fixed    native-tests: Your functions give the right values on the host
+LAB_RESULT scenario=garavoce variant=level-2 passed=0 score=9/26 checks=6/13 task=4/11 verdict=fail
+=== Report ===
+9 of 26 points; 7 required checks failed; task progress 4 of 11 checks beyond the starter
+[PASS] The firmware builds
+[PASS] Your functions give the right values on the host
+    hint: Each line names a call and what your function returned; tests/run.sh is the fast way to try.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[FAIL] Every sample comes out 256 samples after it went in: the half second from 8.3426 s is not the input of 256 samples before
+    hint: Which half does the interrupt report, and which one do you read and write?
+[PASS] Every half is final within 8 ms and stays as it is
+[FAIL] The output is the filtered input: error -32.7 dBFS in the quiet announcement (limit -80); it starts at input sample 133227
+    hint: Which sample of the block is the first wrong one: one of the first 62, or any? tests/run.sh is the fast way to see.
+[FAIL] The whine is gone and the speech is not: quiet announcement: the speech is 2.1 dB too quiet
+    hint: Without the filter the whine stays; without the speech there is nothing to announce.
+[FAIL] The hum is gone and the speech is not: quiet announcement: the speech is 2.1 dB too quiet
+    hint: Is every notch there? How far does a coefficient move when you round it?
+[PASS] Silence stays silent
+[FAIL] A loud passage is limited, not wrapped: error -10.4 dBFS in the loud passage (limit -80); it starts at input sample 114505
+    hint: What does your code do with a result of 38000, and where?
+[FAIL] A new gain comes without a click: the gain goes from 0.5 to 2 in the block at 8.745 s: error -40.2 dBFS
+    hint: Where does the ramp start, where does it end, and which block does the new gain belong to?
+[FAIL] After a power cut no scrap of an old message: power cut 1: 240 of the first 240 samples afterwards are not zero, from sample 0 on
+    hint: What is still in tx when the codec comes back, and who wrote it last?
+Full log: logs/run-02.log
+Full report: output/report.html

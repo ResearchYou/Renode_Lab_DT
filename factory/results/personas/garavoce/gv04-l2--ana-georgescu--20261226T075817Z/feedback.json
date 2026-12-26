@@ -1,0 +1,33 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Working out the clock-loss race: a CODEC_LOST interrupt can arrive while engine_work is mid-half and leave stale samples in tx after the ISR clears it", "minutes": 10, "resolved_by": "own analysis (irq_lock around the half processing and clearing all 256 samples of tx in the LOST ISR)"}
+  ],
+  "confusing_terms": [
+    "\"a ramp that runs one sample late is as good\" — ambiguous whether grading allows it or only one extra step of error",
+    "\"what is in tx by then will be played: 240 samples\" — needed the 16-sample burst timing drawn out to see why all of tx must be zeroed"
+  ],
+  "best_moment": "The first run coming back green on all thirteen checks, including the power-cut and gain-ramp checks, with the slowest half final at 3.79 ms.",
+  "worst_moment": "Realising the starter's single ready word and unlocked tx writes were racy under CODEC_LOST and that my simplest safe fix locks all interrupts for nearly 4 ms, which I would not ship on an nRF52.",
+  "suggestions": [
+    "Add a quick native check command or make it clear in the brief that only run-twin is available, since a 2-4 minute twin run is a big loop for trying small fixed-point mistakes.",
+    "State in the brief that holding irq_lock across the whole half is acceptable for the lab but not idiomatic Zephyr, and mention shadow-buffer or ISR-side designs as the realistic alternative.",
+    "Draw the power-cut timeline explicitly in the problem statement: burst 0 writes rx[0..15] and first plays tx[16..31], hence 240 stale samples before the first half is computed.",
+    "Include one sample test for the 150/250 Hz notches and clock-loss ordering in the starter tests so students can catch missing per-stage state sooner."
+  ],
+  "quote": "It is a well-built fixed-point and concurrency exercise that an experienced firmware engineer can finish in one sitting, though the twin's lock-everything shortcut should be flagged as lab-only."
+}

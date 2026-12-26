@@ -1,0 +1,193 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gv04-l2--darius-stan--20261226T075809Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/garavoce:gv04-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 42.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 27,
+      "minutes": 27.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 289754,
+        "output": 3890,
+        "reasoning": 8072
+      },
+      "wall_seconds": 163.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 15,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 302924,
+        "output": 1746,
+        "reasoning": 1367
+      },
+      "wall_seconds": 68.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T08:00:09Z",
+      "minute": 27.0,
+      "image_digest": "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29",
+      "wall_seconds": 32.7,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 13,
+      "node": "k8s-worker1",
+      "cmd_seconds": 27.025,
+      "memory_peak_bytes": 913973248,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T08:01:20Z",
+      "minute": 42.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29",
+      "wall_seconds": 31.8,
+      "queue_seconds": 4.7,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker1",
+      "cmd_seconds": 27.149,
+      "memory_peak_bytes": 959418368,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 21,
+      "block": 2,
+      "at": "2026-12-26T08:00:57Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/garavoce:gv04-l2",
+    "scenario": "garavoce",
+    "gate": {
+      "commit": "cefd4d2880eb88349fff5c598abdb46cf8dca041",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gv04/refs-l2/p2/output/batch/reference@s3010",
+    "starter_run": "/home/ultra/lab-runs/gv04/starter-l2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29"
+  ],
+  "tokens_total": {
+    "input": 592678,
+    "output": 5636,
+    "reasoning": 9439
+  },
+  "wall_seconds": 232.2,
+  "queue_seconds_total": 10.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 47,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 5
+    },
+    "sus": [
+      4,
+      4,
+      3,
+      3,
+      4,
+      3,
+      4,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Engine.c and the power cut: where to zero tx and when codec_done counts",
+        "minutes": 8,
+        "resolved_by": "hint 21"
+      }
+    ],
+    "confusing_terms": [
+      "q15",
+      "GUARD bits",
+      "Q30",
+      "CODEC_LOST",
+      "half buffer",
+      "ramp one sample late"
+    ],
+    "best_moment": "Native tests went 117/117 on my first submit after copy-pasting the notch formula, and then all 26 checks turned green on run 2.",
+    "worst_moment": "Typing 27 lines in block 1 cost me 27 minutes, and I had no idea the line-count budget charged extra like that.",
+    "suggestions": [
+      "Put a tiny input/output example near the top instead of long hardware paragraphs",
+      "Show the time cost before typing not after",
+      "Give the power-cut hint earlier in the statement"
+    ],
+    "quote": "It is basically a Codeforces judge with C firmware: submit, read the red and green checks, and don't bother reading the hardware story."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

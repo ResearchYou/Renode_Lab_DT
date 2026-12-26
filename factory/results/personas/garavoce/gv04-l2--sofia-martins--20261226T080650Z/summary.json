@@ -1,0 +1,223 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gv04-l2--sofia-martins--20261226T080650Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/garavoce:gv04-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 60.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 22,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 195577,
+        "output": 3630,
+        "reasoning": 7998
+      },
+      "wall_seconds": 198.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 14,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 162541,
+        "output": 1298,
+        "reasoning": 597
+      },
+      "wall_seconds": 49.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 30,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 193815,
+        "output": 1950,
+        "reasoning": 3596
+      },
+      "wall_seconds": 82.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T08:09:20Z",
+      "minute": 14.67,
+      "image_digest": "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29",
+      "wall_seconds": 40.5,
+      "queue_seconds": 25.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 15.282,
+      "memory_peak_bytes": 697434112,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T08:10:17Z",
+      "minute": 29.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29",
+      "wall_seconds": 31.7,
+      "queue_seconds": 6.1,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 13,
+      "node": "k8s-worker2",
+      "cmd_seconds": 25.608,
+      "memory_peak_bytes": 905822208,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T08:11:45Z",
+      "minute": 60.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29",
+      "wall_seconds": 31.7,
+      "queue_seconds": 6.2,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker2",
+      "cmd_seconds": 25.519,
+      "memory_peak_bytes": 910151680,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/garavoce:gv04-l2",
+    "scenario": "garavoce",
+    "gate": {
+      "commit": "cefd4d2880eb88349fff5c598abdb46cf8dca041",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gv04/refs-l2/p2/output/batch/reference@s3010",
+    "starter_run": "/home/ultra/lab-runs/gv04/starter-l2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29"
+  ],
+  "tokens_total": {
+    "input": 551933,
+    "output": 6878,
+    "reasoning": 12191
+  },
+  "wall_seconds": 330.7,
+  "queue_seconds_total": 37.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding the power-cut race: an interrupt can fire while engine_work is still computing or writing tx, so I was not sure who must write last to keep the first 240 samples zero without an old half overwriting them.",
+        "minutes": 15,
+        "resolved_by": "own reasoning from problem.md section 4 and the report hint 'who wrote it last'"
+      },
+      {
+        "what": "Working out how many bits the ramp product needs and where to round before the single limit after the gain.",
+        "minutes": 10,
+        "resolved_by": "the formula in problem.md section 4 and the failing gain-limits host test output"
+      }
+    ],
+    "confusing_terms": [
+      "IRQ and ISR are used without being spelled out",
+      "'codec' and 'DMA' are only briefly explained; DMA is defined in section 2 but the register table in renode/README.md assumes more hardware knowledge",
+      "'dB' is used inside the dBFS definition without explaining the logarithm scale"
+    ],
+    "best_moment": "Seeing all 26/26 points turn green on run 3 after predicting the interrupt race and fixing it with irq_lock and an epoch check on the first try.",
+    "worst_moment": "Run 2 showing seven failing checks and a quiet announcement that was 2.1 dB too quiet, because engine.c was still passing the constant 4096 gain and I could not yet see how codec_gain belongs to a half.",
+    "suggestions": [
+      "Define IRQ and ISR once in the terminology table.",
+      "In the host-test failure list, say explicitly which function's output is shown and include the input sample index for ramp failures.",
+      "Add a short timing note telling students that the three notches together take about 4 ms, so they know the 8 ms deadline is achievable."
+    ],
+    "quote": "It is a demanding but very rewarding lab: once you write the difference equations and think carefully about interrupts, every check has a clear mathematical reason."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

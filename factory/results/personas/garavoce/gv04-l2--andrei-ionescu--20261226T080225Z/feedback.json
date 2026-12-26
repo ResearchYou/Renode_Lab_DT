@@ -1,0 +1,34 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Tried the `check` command for a quick host-test compile and the lab answered that it has no quick check, so I had to spend a twin run on the first compile instead of getting fast compiler/test feedback.", "minutes": 1, "resolved_by": "run-twin"}
+  ],
+  "confusing_terms": [
+    "clean codec interrupt wording around CODEC_LOST: it took a careful read to work out that codec_done has no effect during the cut and that the first burst after the clock returns moves on before it fetches, so all 256 samples of tx still have to be zero."
+  ],
+  "best_moment": "The very first run-twin came back with 13/13 checks, 26/26 points and 117/117 host cases green after writing the whole implementation in one go.",
+  "worst_moment": "`check` refusing with 'This lab has no quick check' so I could not compile my host tests before burning a twin run, while the run itself models the timing far below the allowed 8 ms.",
+  "suggestions": [
+    "Enable the native host tests as a separate fast `check` command so people do not have to launch the full twin just to catch a compile error.",
+    "Give a way to see a real compiler diagnostic before the full simulation, like a build-only mode.",
+    "Let participants run make/ctest or at least see the test output file directly instead of only the shortened report.",
+    "State explicitly in the task statement that during CODEC_LOST the firmware has to clear all 256 samples of tx, since the 240-sample figure is easy to misread as being about a half buffer.",
+    "Expose the interactive debugger or a memory/register view; on an STM32 I would normally have breakpoints, and here I had to reason entirely from the report.",
+    "The terminal only accepting run-twin/hint/check/typing-left is noticeably different from an IDE terminal; at least allow `git diff` or a file listing."
+  ],
+  "quote": "Read the starter, write the whole DSP path in one pass, hit run, 26/26: nice problem, but the tooling feels like a remote test runner rather than an embedded IDE."
+}

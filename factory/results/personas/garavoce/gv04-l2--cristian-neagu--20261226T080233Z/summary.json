@@ -1,0 +1,148 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gv04-l2--cristian-neagu--20261226T080233Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/garavoce:gv04-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 30.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 76,
+      "minutes": 30.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 177809,
+        "output": 3933,
+        "reasoning": 3276
+      },
+      "wall_seconds": 139.0,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T08:04:20Z",
+      "minute": 30.4,
+      "image_digest": "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29",
+      "wall_seconds": 27.6,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker2",
+      "cmd_seconds": 22.176,
+      "memory_peak_bytes": 912195584,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/garavoce:gv04-l2",
+    "scenario": "garavoce",
+    "gate": {
+      "commit": "cefd4d2880eb88349fff5c598abdb46cf8dca041",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gv04/refs-l2/p2/output/batch/reference@s3010",
+    "starter_run": "/home/ultra/lab-runs/gv04/starter-l2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29"
+  ],
+  "tokens_total": {
+    "input": 177809,
+    "output": 3933,
+    "reasoning": 3276
+  },
+  "wall_seconds": 139.0,
+  "queue_seconds_total": 5.4,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "working out the order to zero tx when a power cut lands while engine_work is mid-half",
+        "minutes": 6,
+        "resolved_by": "own reasoning from the problem statement"
+      }
+    ],
+    "confusing_terms": [
+      "GUARD bits behind the binary point in notch.c",
+      "what a ramp one sample late means for the host tolerance"
+    ],
+    "best_moment": "Seeing every single check go green on the first run-twin after about forty minutes of copying the notch pattern and writing the ramp.",
+    "worst_moment": "Realising the power cut can interrupt engine_work halfway through writing tx and trying to make sure the zeros are what gets played.",
+    "suggestions": [
+      "Put the power-cut concurrency rule in one blunt sentence instead of making me derive who writes tx last.",
+      "Show the per-check numbers right next to the first red line, not just in the report."
+    ],
+    "quote": "It's a pretty quick loop if you just pattern-match the starter, but the timer pressure makes you type way faster than you'd like at 2 a.m."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

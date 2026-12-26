@@ -3076,3 +3076,31 @@ the first minute of the first session's log. Lesson: after starting a round, rea
 session's log before starting the next thing; a preflight that passes says the image may start,
 not that the launch line fits it. (A check that the statement's promised commands exist in the
 session belongs in `preflight.py`.)
+
+## 10:14 on 26 December: a limit that sat on the physics, a bench that can be told apart
+
+**CarpatSat's energy floor.** The gate read 4 % between the reference and the floor of 50 %. The
+brief for cs11 asked for a reserve and limits that give 25 %; the worker's study over 2000 draws
+found none and stopped, as told. Its table holds the reason, which the brief had not looked for:
+the worst bottom is 52.33 % for every reserve from 4 to 10 points, and 52.96 % with the payload
+never on. The planner the participant writes moves the bottom by 0.6 points; the eclipse moves it
+by 18. The limit was not near the reference, it was near what the plant allows, and no reserve can
+buy distance from that. A margin under 25 % can mean three things: a limit fitted to the
+reference, a reference built carelessly, or a plant in which the quantity is not the solution's to
+decide. Only the first two are repaired at the limit or the reference. cs12 gives the plant
+headroom (the never-on satellite must bottom 10 points above the floor) before any limit is set.
+Lesson for briefs: ask for the value of the judged quantity with the task NOT done, beside the
+reference's. If the two are close, the check does not measure the task.
+
+**QuakeNet's bench.** The detector bench takes the two time-mask trees from 23 of 50 and 50 of 50
+to 0 of 200. A tree written to defeat it passes 93 of 200: it runs the specified detector when no
+beacon has been seen and the mask otherwise. Two things are true together. The tree contains the
+whole detector, so it is not cheaper than the honest solution, and the lesson the bench protects
+(write the detector) is learned by whoever writes it. And the network run still does not prove
+which detector produced a pick. A bench proves that the code is in the tree, not that it is used.
+qn19 removes the cheap key and writes down what remains rather than claiming the hole closed.
+
+**A third fault of the orchestrator.** The gs06 brief said "margins regenerated from these rows"
+and named nine rows; gs05's margins rested on thirteen seeds. The worker did what it said, and
+twelve quantities moved by 2 to 25 points because the sample shrank, one to the 25 % line. A brief
+that asks for evidence to be regenerated must name the sample it had.

@@ -1,0 +1,24 @@
+[PASS] The firmware builds: the firmware built
+[FAIL] Your functions give the right values on the host: 106 of 117 cases right; gain-ramp-block-1: 127 of 128 outputs are wrong, the first is out[1] = 11238, exact 11413.59; the gain moves in a straight line over the block, and the next block starts where it ended; gain-ramp-block-2: 128 of 128 outputs are wrong, the first is out[0] = 11238, exact 22476.00; the gain moves in a straight line over the block, and the next block starts where it ended; gain-ramp-block-3: 126 of 128 outputs are wrong, the first is out[0] = -11238, exact -22322.36; the gain moves in a straight line over the block, and the next block starts where it ended; gain-ramp-block-4: 128 of 128 outputs are wrong, the first is out[0] = 26394, exact 6598.50; the gain moves in a straight line over the block, and the next block starts where it ended; gain-limits-block-1: 11 of 128 outputs are wrong, the first is out[117] = -32768, exact -32343.75; limit once, after the gain
+[PASS] The grader's own files are unchanged after your code was built and tested: 104847 trusted files unchanged
+[NOT RUN] 10 checks not run because the host suite failed
+LAB_RESULT scenario=garavoce variant=level-2 passed=0 score=2/26 checks=2/13 task=0/11 verdict=fail
+=== Report ===
+2 of 26 points; 1 required check failed; 10 checks not run because the host suite failed; task progress 0 of 11 checks beyond the starter
+[PASS] The firmware builds
+[FAIL] Your functions give the right values on the host: 106 of 117 cases right; gain-ramp-block-1: 127 of 128 outputs are wrong, the first is out[1] = 11238, exact 11413.59; the gain moves in a straight line over the block, and the next block starts where it ended; gain-ramp-block-2: 128 of 128 outputs are wrong, the first is out[0] = 11238, exact 22476.00; the gain moves in a straight line over the block, and the next block starts where it ended; gain-ramp-block-3: 126 of 128 outputs are wrong, the first is out[0] = -11238, exact -22322.36; the gain moves in a straight line over the block, and the next block starts where it ended; gain-ramp-block-4: 128 of 128 outputs are wrong, the first is out[0] = 26394, exact 6598.50; the gain moves in a straight line over the block, and the next block starts where it ended; gain-limits-block-1: 11 of 128 outputs are wrong, the first is out[117] = -32768, exact -32343.75; limit once, after the gain
+    hint: Each line names a call and what your function returned; tests/run.sh is the fast way to try.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the host suite failed
+[NOT JUDGED] Every sample comes out 256 samples after it went in: not run because the host suite failed
+[NOT JUDGED] Every half is final within 8 ms and stays as it is: not run because the host suite failed
+[NOT JUDGED] The output is the filtered input: not run because the host suite failed
+[NOT JUDGED] The whine is gone and the speech is not: not run because the host suite failed
+[NOT JUDGED] The hum is gone and the speech is not: not run because the host suite failed
+[NOT JUDGED] Silence stays silent: not run because the host suite failed
+[NOT JUDGED] A loud passage is limited, not wrapped: not run because the host suite failed
+[NOT JUDGED] A new gain comes without a click: not run because the host suite failed
+[NOT JUDGED] After a power cut no scrap of an old message: not run because the host suite failed
+Full log: logs/run-01.log
+Full report: output/report.html
