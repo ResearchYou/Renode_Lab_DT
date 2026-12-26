@@ -1,9 +1,9 @@
 {
   "schema": "lab.margins/1",
-  "commit": "dd7e525be9747fa40ad92422de279491ee931a3a",
+  "commit": "0465e8284886bee3e48a1bc1137ef423ed222178",
   "image": [
-    "quakenet:qn18",
-    "quakenet:qn18-l2"
+    "quakenet:qn19",
+    "quakenet:qn19-l2"
   ],
   "margins": [
     {
