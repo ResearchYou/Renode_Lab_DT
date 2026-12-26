@@ -3,18 +3,25 @@
 
     pack-check --worktree WT --commit REV --level N --pack DIR --rows FILE [--rows FILE ...] \\
                --generate 'COMMAND with {out} and {level}' [--given GLOB ...] [--image NAME:TAG] \\
-               [--expected FILE] [--json]
+               [--expected FILE ...] [--no-controls] [--json]
+    pack-check --all [--scenario NAME] [--level N] [--file YAML]
 
 The commit is unpacked with `git archive` into scratch below $TMPDIR (the worktree is never
 touched).  The scenario's pack command runs in that copy with `{out}` a fresh path in scratch
 and `{level}` the level, and PYTHONPATH pointing at the hub's factory/kit.  Every label a rows
 file flies is materialized from the shipped pack and from the regenerated pack (base + overlay
 + .lab-delete, or a whole tree), and every file is compared byte for byte (symlinks by target).
-With --expected the level's EXPECTED is checked against the flown labels and settings.
+With --expected (repeatable) the level's rows of all EXPECTED files count together against
+the flown labels and settings.  The rows files must hold a reference pair (reference@X and
+reference@X-again, same tree and environment) and a starter row; --no-controls skips that for
+a supplementary pack.  --image accepts the build record's commit, or another commit when no
+path that differs between it and the build record's commit goes into the image (the rule of
+gate item (k), through lab_runs).  --all runs every level of factory/results/pack-commands.yaml
+and prints one line per level.
 
-Exit status: 0 every label equal and (with --expected) no missing, unknown or settings
-mismatch and the image record matches; 1 a difference or a mismatch; 2 wrong usage or a
-generator that failed or wrote no rows file.
+Exit status: 0 every label equal, (with --expected) no missing, unknown or settings mismatch,
+the controls present (unless --no-controls) and the image record passes; 1 a difference or a
+mismatch; 2 wrong usage or a generator that failed or wrote no rows file.
 """
 
 from __future__ import annotations
@@ -37,6 +44,14 @@ import tempfile
 from pathlib import Path
 from typing import Any, NamedTuple
 
+try:
+    import yaml
+except ImportError:  # the host python has no yaml; the persona venv does
+    VENV_PYTHON = Path.home() / "lab-sessions/venv/bin/python"
+    if VENV_PYTHON.exists() and Path(sys.executable) != VENV_PYTHON and Path(sys.argv[0]).is_file():
+        os.execv(str(VENV_PYTHON), [str(VENV_PYTHON), *sys.argv])
+    raise
+
 BIN = Path(__file__).resolve().parent
 sys.path.insert(0, str(BIN))
 import lab_runs  # noqa: E402
@@ -44,6 +59,7 @@ from labkit import matrix  # noqa: E402
 
 LOCAL_KIT = BIN.parent / "kit"
 HUB_KIT = Path.home() / "Renode_Lab_DT-factory" / "factory" / "kit"
+DEFAULT_YAML = BIN.parent / "results" / "pack-commands.yaml"
 SKIP_ANYWHERE = matrix.SKIP_ANYWHERE
 SKIP_TOP = matrix.SKIP_TOP
 DELETE_LIST = matrix.DELETE_LIST
@@ -263,9 +279,26 @@ def parse_expected_compat(text: str, level: str) -> matrix.Expected:
         return legacy
 
 
-def expected_facts(path: Path, level: int, flown: set[str],
+def expected_facts(paths: list[Path], level: int, flown: set[str],
                    settings_by_label: dict[str, set[frozenset[tuple[str, str]]]]) -> dict[str, Any]:
-    expected = parse_expected_compat(path.read_text(encoding="utf-8"), str(level))
+    mutants: dict[str, matrix.Expectation] = {}
+    host_suite: set[str] = set()
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        try:
+            part = parse_expected_compat(text, str(level))
+        except matrix.MatrixError as exc:
+            if "has no [level" in str(exc) and re.search(r"^[ \t]*\[level\s+\S+\]", text, re.M):
+                continue
+            raise
+        for name, want in part.mutants.items():
+            if name in mutants:
+                raise matrix.MatrixError(f"{path}: second row for {name}")
+            mutants[name] = want
+        host_suite.update(part.host_suite)
+    if not mutants:
+        raise matrix.MatrixError(f"EXPECTED names no mutant for level {level}")
+    expected = matrix.Expected(frozenset(host_suite), mutants)
     missing, not_applicable = [], []
     for name, want in sorted(expected.mutants.items()):
         if name not in flown:
@@ -295,53 +328,121 @@ def expected_facts(path: Path, level: int, flown: set[str],
             "settings": setting_problems}
 
 
-def image_revision(image: str, runs_root: Path) -> str | None:
+def missing_controls(rows: list[Row]) -> list[str]:
+    """Control kinds a rows set lacks: the reference pair and a starter row."""
+    references: dict[str, list[Row]] = collections.defaultdict(list)
+    again: list[tuple[str, Row]] = []
+    for row in rows:
+        if not row.label.startswith(matrix.REFERENCE + "@"):
+            continue
+        rest = row.label[len(matrix.REFERENCE) + 1:]
+        if rest.endswith("-again") and len(rest) > len("-again"):
+            again.append((rest[:-len("-again")], row))
+        elif rest and not rest.endswith("-again"):
+            references[rest].append(row)
+    pair = any(other.base == row.base and other.overlays == row.overlays and other.env == row.env
+               for key, row in again for other in references.get(key, []))
+    starter = any(row.label == matrix.STARTER or row.label.startswith(matrix.STARTER + "@")
+                  for row in rows)
+    missing = []
+    if not pair:
+        missing.append("pair")
+    if not starter:
+        missing.append("starter")
+    return missing
+
+
+def image_build(image: str, runs_root: Path) -> lab_runs.Build | None:
     builds = [b for b in lab_runs.load_builds(runs_root) if b.image == lab_runs.split_image(image)]
-    newest = max(builds, key=lambda b: b.created, default=None)
-    return newest.revision if newest else None
+    return max(builds, key=lambda b: b.created, default=None)
 
 
-def main(argv: list[str] | None = None, *, runs_root: Path | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--worktree", type=Path, required=True)
-    parser.add_argument("--commit", required=True)
-    parser.add_argument("--level", type=int, required=True)
-    parser.add_argument("--pack", type=Path, required=True)
-    parser.add_argument("--rows", action="append", type=Path, required=True)
-    parser.add_argument("--generate", required=True)
-    parser.add_argument("--given", action="append", default=[], metavar="GLOB")
-    parser.add_argument("--image")
-    parser.add_argument("--expected", type=Path)
-    parser.add_argument("--json", action="store_true")
-    args = parser.parse_args(argv)
+def git_text(worktree: Path, rev: str, path: str) -> str:
+    try:
+        return lab_runs.git(worktree, "show", f"{rev}:{path}")
+    except (subprocess.CalledProcessError, OSError):
+        return ""
+
+
+def image_status(worktree: Path, resolved: str, image: str, runs_root: Path) -> tuple[bool, str, str]:
+    """(passes, case, output lines) for --image against the newest build record of the tag."""
+    build = image_build(image, runs_root)
+    if not build or not build.revision:
+        case = "built from <no build record>"
+        return False, case, f"image built from <no build record>"
+    revision = build.revision
+    if resolved == revision or (len(revision) >= 7 and resolved.startswith(revision)):
+        case = f"built from {revision}"
+        return True, case, f"image built from {revision}\nimage {image}: {case}"
+    files, built_from, how = lab_runs.built_sources(build, worktree)
+    if files is None:
+        case = f"built from {revision}; cannot tell what goes into the image: {how}"
+        return False, case, f"image built from {revision}\nimage {image}: {case}"
+    try:
+        changed = lab_runs.differing(files, lab_runs.commit_files(worktree, resolved))
+    except (subprocess.CalledProcessError, OSError) as exc:
+        case = f"built from {revision}; cannot compare the sources: {exc}"
+        return False, case, f"image built from {revision}\nimage {image}: {case}"
+    dockerfile = git_text(worktree, resolved, "docker/Dockerfile")
+    ignore = git_text(worktree, resolved, ".dockerignore")
+    reaching = [name for name in changed if lab_runs.reaches_image(name, dockerfile, ignore)]
+    if not reaching:
+        case = f"built from {revision}, not {resolved}, but nothing that goes into the image differs"
+        return True, case, f"image {image}: {case}"
+    case = f"built from {revision}; {len(reaching)} paths that go into the image differ: {', '.join(reaching[:3])}"
+    return False, case, f"image {image}: {case}"
+
+
+def run_check(args: argparse.Namespace, runs_root: Path, quiet: bool = False) -> dict[str, Any]:
+    def show(text: str = "", err: bool = False) -> None:
+        if not quiet:
+            print(text, file=sys.stderr if err else sys.stdout)
+
+    result: dict[str, Any] = {"code": 2, "labels": 0, "equal": 0, "differs": 0, "unknown": 0,
+                              "expected_missing": 0, "expected_unknown": 0, "expected_settings": 0,
+                              "controls_missing": 0, "controls_asked": not args.no_controls,
+                              "image_case": "not given", "error": ""}
+
+    def error(code: int, message: str) -> dict[str, Any]:
+        if message:
+            show(message, err=True)
+        result["code"] = code
+        result["error"] = message
+        return result
 
     try:
         resolved = lab_runs.git(args.worktree, "rev-parse", "--verify", f"{args.commit}^{{commit}}").strip()
     except (subprocess.CalledProcessError, OSError) as exc:
-        print(f"pack-check: cannot resolve {args.commit} in {args.worktree}: {exc}", file=sys.stderr)
-        return 2
+        return error(2, f"pack-check: cannot resolve {args.commit} in {args.worktree}: {exc}")
+    image_ok = True
     if args.image:
-        revision = image_revision(args.image, runs_root or lab_runs.RUNS_ROOT)
-        if not revision or not (resolved == revision or resolved.startswith(revision) and len(revision) >= 7):
-            print(f"image built from {revision or '<no build record>'}")
-            return 1
+        image_ok, image_case_value, image_text = image_status(args.worktree, resolved, args.image, runs_root)
+        result["image_case"] = image_case_value
+        if not args.json:
+            for line in image_text.splitlines():
+                show(line)
 
     try:
         rows_files = args.rows
+        all_rows: list[Row] = []
         # one entry per label AND tree: a label flown from two trees has both compared
         shipped: dict[tuple[str, str, tuple[str, ...]], Row] = {}
         settings_by_label: dict[str, set[frozenset[tuple[str, str]]]] = collections.defaultdict(set)
         referenced: set[str] = set()
         for path in rows_files:
             for row in read_rows(path):
+                all_rows.append(row)
                 shipped.setdefault((row.base_label, row.base, row.overlays), row)
                 settings_by_label[row.base_label].add(env_settings(row.env))
                 referenced.add(row.base)
                 referenced.update(row.overlays)
     except (OSError, ValueError) as exc:
-        print(f"pack-check: {exc}", file=sys.stderr)
-        return 2
+        return error(2, f"pack-check: {exc}")
+
+    controls_missing = [] if args.no_controls else missing_controls(all_rows)
+    result["controls_missing"] = len(controls_missing)
+    result["labels"] = len(shipped)
+    result["controls_asked"] = not args.no_controls
 
     kit = HUB_KIT if HUB_KIT.is_dir() else LOCAL_KIT
     with tempfile.TemporaryDirectory(prefix="pack-check-") as scratch:
@@ -351,8 +452,7 @@ def main(argv: list[str] | None = None, *, runs_root: Path | None = None) -> int
         archived = subprocess.run(["git", "-C", str(args.worktree), "archive", "--format=tar", resolved],
                                   capture_output=True)
         if archived.returncode:
-            print(archived.stderr.decode(errors="replace"), file=sys.stderr)
-            return 2
+            return error(2, archived.stderr.decode(errors="replace"))
         with tarfile.open(fileobj=io.BytesIO(archived.stdout)) as tar:
             tar.extractall(source, filter="data")
         out = scratch_path / "out"
@@ -361,13 +461,11 @@ def main(argv: list[str] | None = None, *, runs_root: Path | None = None) -> int
         done = subprocess.run(command, shell=True, cwd=source, env=env, text=True,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if done.returncode or not (out / "ROWS.tsv").is_file():
-            print("\n".join(done.stdout.splitlines()[-20:]))
-            return 2
+            return error(2, "\n".join(done.stdout.splitlines()[-20:]))
         try:
             regenerated = {row.base_label: row for row in read_rows(out / "ROWS.tsv")}
         except (OSError, ValueError) as exc:
-            print(f"pack-check: {exc}", file=sys.stderr)
-            return 2
+            return error(2, f"pack-check: {exc}")
 
         results: list[dict[str, Any]] = []
         counts = collections.Counter()
@@ -397,62 +495,180 @@ def main(argv: list[str] | None = None, *, runs_root: Path | None = None) -> int
         try:
             expected = expected_facts(args.expected, args.level, {key[0] for key in shipped}, settings_by_label)
         except (matrix.MatrixError, OSError, UnicodeDecodeError) as exc:
-            print(f"pack-check: {exc}", file=sys.stderr)
-            return 2
+            return error(2, f"pack-check: {exc}")
 
-    failed = bool(counts["differs"] or counts["unknown"])
+    result.update({"equal": counts["equal"], "differs": counts["differs"], "unknown": counts["unknown"]})
+    if expected is not None:
+        result.update({"expected_missing": len(expected["missing"]),
+                       "expected_unknown": len(expected["unknown"]),
+                       "expected_settings": len(expected["settings"])})
+    failed = bool(counts["differs"] or counts["unknown"] or controls_missing or not image_ok)
     if expected is not None:
         failed = failed or bool(expected["missing"] or expected["unknown"] or expected["settings"])
+    result["code"] = 1 if failed else 0
 
     if args.json:
-        print(json.dumps({
-            "level": args.level, "commit": resolved, "image": args.image,
-            "labels": len(shipped), "equal": counts["equal"], "differs": counts["differs"],
-            "unknown": counts["unknown"], "results": results, "stale": stale,
-            "expected": None if expected is None else {
-                "missing": len(expected["missing"]), "missing_names": expected["missing"],
-                "not_applicable": len(expected["not_applicable"]),
-                "not_applicable_names": expected["not_applicable"],
-                "unknown": len(expected["unknown"]), "unknown_names": expected["unknown"],
-                "settings": len(expected["settings"]), "settings_names": expected["settings"],
-            },
-        }))
-        return 1 if failed else 0
+        if not quiet:
+            print(json.dumps({
+                "level": args.level, "commit": resolved, "image": args.image,
+                "image_case": result["image_case"],
+                "labels": len(shipped), "equal": counts["equal"], "differs": counts["differs"],
+                "unknown": counts["unknown"], "results": results, "stale": stale,
+                "controls": {"asked": not args.no_controls, "missing": len(controls_missing),
+                             "missing_kinds": controls_missing},
+                "expected": None if expected is None else {
+                    "missing": len(expected["missing"]), "missing_names": expected["missing"],
+                    "not_applicable": len(expected["not_applicable"]),
+                    "not_applicable_names": expected["not_applicable"],
+                    "unknown": len(expected["unknown"]), "unknown_names": expected["unknown"],
+                    "settings": len(expected["settings"]), "settings_names": expected["settings"],
+                },
+            }))
+        return result
 
-    for result in results:
-        if result["status"] == "UNKNOWN":
-            print(f"UNKNOWN {result['label']}")
-        elif result["status"] == "EQUAL":
-            print(f"EQUAL {result['label']}")
-            for item in result["given"]:
-                print(f"  given: {item['status']} {item['path']}")
+    for item in results:
+        if item["status"] == "UNKNOWN":
+            show(f"UNKNOWN {item['label']}")
+        elif item["status"] == "EQUAL":
+            show(f"EQUAL {item['label']}")
+            for given_item in item["given"]:
+                show(f"  given: {given_item['status']} {given_item['path']}")
         else:
-            names = ", ".join(item["path"] for item in result["diffs"])
-            print(f"DIFFERS {result['label']}: {names}")
-            for item in result["diffs"]:
-                print(f"  {item['path']}: {item['kind']}")
-                for line in item["diff"]:
-                    print(f"    {line}")
-            for item in result["given"]:
-                print(f"  given: {item['status']} {item['path']}")
+            names = ", ".join(entry["path"] for entry in item["diffs"])
+            show(f"DIFFERS {item['label']}: {names}")
+            for entry in item["diffs"]:
+                show(f"  {entry['path']}: {entry['kind']}")
+                for line in entry["diff"]:
+                    show(f"    {line}")
+            for given_item in item["given"]:
+                show(f"  given: {given_item['status']} {given_item['path']}")
     for tree in stale:
-        print(f"STALE {tree}")
+        show(f"STALE {tree}")
     if expected is not None:
         for name in expected["missing"]:
-            print(f"EXPECTED-MISSING {name}")
+            show(f"EXPECTED-MISSING {name}")
         for name in expected["not_applicable"]:
-            print(f"EXPECTED-NOT-APPLICABLE {name}")
+            show(f"EXPECTED-NOT-APPLICABLE {name}")
         for name in expected["unknown"]:
-            print(f"EXPECTED-UNKNOWN {name}")
+            show(f"EXPECTED-UNKNOWN {name}")
         for item in expected["settings"]:
-            print(f"EXPECTED-SETTINGS {item['label']}: flown {item['flown']}; "
-                  f"class '{item['class']}' has {item['common']}")
+            show(f"EXPECTED-SETTINGS {item['label']}: flown {item['flown']}; "
+                 f"class '{item['class']}' has {item['common']}")
+    for kind in controls_missing:
+        show(f"CONTROLS-MISSING {kind}")
     e_missing = len(expected["missing"]) if expected is not None else 0
     e_unknown = len(expected["unknown"]) if expected is not None else 0
     e_settings = len(expected["settings"]) if expected is not None else 0
-    print(f"labels {len(shipped)}: equal {counts['equal']}, differs {counts['differs']}, "
-          f"unknown {counts['unknown']}; expected: missing {e_missing}, unknown {e_unknown}, settings {e_settings}")
+    controls_text = "not asked" if args.no_controls else f"missing {len(controls_missing)}"
+    show(f"labels {len(shipped)}: equal {counts['equal']}, differs {counts['differs']}, "
+         f"unknown {counts['unknown']}; expected: missing {e_missing}, unknown {e_unknown}, "
+         f"settings {e_settings}; controls: {controls_text}")
+    return result
+
+
+def run_all(args: argparse.Namespace, runs_root: Path) -> int:
+    path = Path(str(args.file)).expanduser() if args.file else DEFAULT_YAML
+    try:
+        document = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        print(f"pack-check: {exc}", file=sys.stderr)
+        return 2
+    scenarios = (document or {}).get("scenarios") if isinstance(document, dict) else None
+    if not isinstance(scenarios, dict):
+        print(f"pack-check: {path}: no scenarios mapping", file=sys.stderr)
+        return 2
+    names = [args.scenario] if args.scenario else list(scenarios)
+    if args.scenario and args.scenario not in scenarios:
+        print(f"pack-check: {args.scenario} is not in {path}", file=sys.stderr)
+        return 2
+    failed = False
+    for name in names:
+        spec = scenarios.get(name) or {}
+        if not isinstance(spec, dict) or not spec.get("generator") or not spec.get("levels"):
+            print(f"{name}: no pack command")
+            continue
+        worktree = Path(str(spec["worktree"])).expanduser()
+        commit = str(spec.get("commit") or "HEAD")
+        generator = str(spec["generator"])
+        entries: list[tuple[str, int, dict[str, Any]]] = []
+        for key, level_spec in (spec.get("levels") or {}).items():
+            if not isinstance(level_spec, dict):
+                continue
+            level_number = int(level_spec.get("level", key))
+            if args.level is not None and level_number != args.level:
+                continue
+            entries.append((f"{name} level {level_number}", level_number, level_spec))
+        for extra in spec.get("supplementary") or []:
+            if not isinstance(extra, dict):
+                continue
+            level_number = int(extra.get("level", 1))
+            if args.level is not None and level_number != args.level:
+                continue
+            extra_name = extra.get("name") or "supplementary"
+            entries.append((f"{name} level {level_number} {extra_name}", level_number, extra))
+        for title, level_number, level_spec in entries:
+            pack = Path(str(level_spec["pack"])).expanduser()
+            rows = []
+            for entry in level_spec.get("rows") or []:
+                text = str(entry)
+                rows.append(Path(text).expanduser() if text.startswith(("~", "/")) else pack / text)
+            expected = []
+            for entry in level_spec.get("expected") or []:
+                text = str(entry)
+                candidate = Path(text).expanduser()
+                if not text.startswith(("~", "/")):
+                    candidate = worktree / text
+                expected.append(candidate)
+            level_args = argparse.Namespace(
+                worktree=worktree, commit=commit, level=level_number, pack=pack, rows=rows,
+                generate=generator, given=list(level_spec.get("given") or []),
+                image=level_spec.get("image"), expected=expected, json=False,
+                no_controls=bool(level_spec.get("no_controls", False)),
+                all_=False, scenario=None, file=None)
+            result = run_check(level_args, runs_root, quiet=True)
+            if result["code"] == 2:
+                print(f"{title}: ERROR {result.get('error', '').splitlines()[-1] if result.get('error') else ''}")
+                failed = True
+            elif result["code"] == 0:
+                print(f"{title}: OK labels {result['labels']}")
+            else:
+                image_case = result["image_case"] if level_spec.get("image") else "not given"
+                print(f"{title}: FAIL differs {result['differs']}, unknown {result['unknown']}, "
+                      f"expected missing {result['expected_missing']} unknown {result['expected_unknown']} "
+                      f"settings {result['expected_settings']}, controls missing {result['controls_missing']}, "
+                      f"image {image_case}")
+                failed = True
     return 1 if failed else 0
+
+
+def main(argv: list[str] | None = None, *, runs_root: Path | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--worktree", type=Path)
+    parser.add_argument("--commit")
+    parser.add_argument("--level", type=int)
+    parser.add_argument("--pack", type=Path)
+    parser.add_argument("--rows", action="append", type=Path, default=[])
+    parser.add_argument("--generate")
+    parser.add_argument("--given", action="append", default=[], metavar="GLOB")
+    parser.add_argument("--image")
+    parser.add_argument("--expected", action="append", type=Path, default=[], metavar="FILE")
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--no-controls", action="store_true")
+    parser.add_argument("--all", action="store_true", dest="all_",
+                        help="run every level in the pack-commands yaml")
+    parser.add_argument("--scenario", help="with --all: only this scenario")
+    parser.add_argument("--file", type=Path, default=DEFAULT_YAML,
+                        help="with --all: the yaml file (default factory/results/pack-commands.yaml)")
+    args = parser.parse_args(argv)
+    root = runs_root or lab_runs.RUNS_ROOT
+    if args.all_:
+        return run_all(args, root)
+    missing = [name for name in ("worktree", "commit", "level", "pack", "generate")
+               if getattr(args, name) is None]
+    if missing or not args.rows:
+        parser.error("the following arguments are required: --worktree, --commit, --level, --pack, --rows, --generate")
+    return run_check(args, root)["code"]
 
 
 if __name__ == "__main__":
