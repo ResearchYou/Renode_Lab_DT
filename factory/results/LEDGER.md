@@ -3343,3 +3343,34 @@ a pack script that reads results (pair comparison, compare, margins) is tried on
 run directory of the same shape (same `--parallel`) before the pack is accepted; and a line
 that says "different" names the two paths it compared, so a missing file is not read as a
 difference.
+
+## 26 Dec 19:58: a row named reference must be the committed reference
+
+ColdGate's pack for tonight was copied from an older one in which tree `base` is the accepted
+solution the mutants are patched from. Its rows named `reference` therefore ran
+`accepted/l2_poll` (broadcast rest 100 ms), not `reference/level2` (150 ms). The row passed, the
+prediction "reference passes" was met, and nothing in the table showed it; the device log did
+(silence 103501 us after a broadcast where the record run has 153501). Rule: before a pack
+starts, every tree is regenerated from the commit of the image and compared (reference and
+starter from their directories, each mutant and accepted solution from its patch on its base);
+"0 differ" is part of the pack's acceptance, and a kit tool should do it (`lab pack-check`).
+Done by hand tonight for ColdGate (51 mutant trees), UnderDeck (67) and CarpatSat (43).
+
+## 26 Dec 19:58: the comment and the constant are one fact
+
+A text pass was told to repair "the side that is wrong" of a 200 ms comment against a 300 ms
+statement. It changed the comment and left `#define TIMEOUT_MS 200` beside it. A statement test
+that pins a sentence about a number must pin the number in the code too.
+
+## 26 Dec 19:58: a promised range needs room at both ends
+
+"A reserve from 4 to 24 passes" was measured: 4 passed 200 draws with 0.2 points to spare. A
+range the statement promises to students ends where the measured room is comfortable (here 8,
+4.3 points), and the sentence may quote the edge it leaves out.
+
+## 26 Dec 19:58: 20 seeds do not find the worst of a discrete draw space
+
+SkyPatch's airtime margin was 25.5 % on 20 new seeds. A predictor over 20000 seeds finds 19.1 %
+(one combination of station order, lost request and cut time). For a quantity decided by a few
+drawn integers, enumerate the draws with a model checked against the rows that exist, then fly
+the predicted worst seeds on the image.

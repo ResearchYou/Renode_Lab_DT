@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 19:16
+Last update: 2026-12-26 19:58
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,62 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 19:58: the four workers of the evening are reviewed (w78 cg14, w76 o15, w81 cs15, w80 sp17); no worker
+  runs, no FEP stream is in use, and nothing launches on FEP until the owner mints a token (the
+  current one ends 21:05).** Hub: gate noise rule merged (`329e2693`).
+  - **ColdGate `cg15`** (`coldgate/scenario` `b82e1e48`, images `cg15-l1` `79aaae58ee03`, `cg15-l2`
+    `d577fae69e5e`; candidate registered). w78's text pass is accepted with two repairs of mine:
+    (1) it changed the comment "awaited for 200 ms" to 300 ms and left `TIMEOUT_MS 200`; the constant
+    was the wrong side, so `reference/level1` and the level 2 starter now wait the stated 300 ms
+    (`accepted/poll_200` keeps 200 ms and stays the mutants' base: no patch, no EXPECTED row
+    changes); (2) the worker stopped, as told, on "T3.5 = 1.75 ms": at 19200 8E1 T3.5 is 2.0 ms
+    (the R5 silence) and 1.75 ms is the receiver's frame end; statements, glossary and two starter
+    comments say so, no limit changed. Suite 219 passed.
+    **Pack defect found**: in w78's pack the rows named `reference` ran tree `base`, which is
+    `accepted/poll_200` (level 1) and `accepted/l2_poll` (level 2, broadcast rest 100 ms), not the
+    committed reference (150 ms); its level 2 first row shows 103501 us where cg12's shows 153501.
+    The record rows of cg12 are the true reference (checked: 153501 in both). Pack
+    `~/lab-runs/cg15/pack` repaired (`overlay/reference`, starters refreshed; 51 mutant trees
+    regenerated and compared: 0 differ; accepted and given files compared: equal). Matrix
+    `~/lab-runs/cg15/orch-run.sh` running since 19:45 (T=1945): pairs and reference rows passed
+    at both levels, level 2 reference at 153501 us, five evidence files of each pair byte-equal
+    (the script's "5 of 6" is an empty `gw.log` read as missing).
+  - **UnderDeck `o15`** (`audit/underdeck` `99e09160`, images from `d4b8a326`; candidate
+    registered). Gate: every item PASS but (g) and (l); (h) passes with three noise rows at
+    5.0/4.9/4.7 sd and the touchdown repair (final descent -0.34 m/s, 26.9 %); smallest margin
+    failsafe-landing fastest descent 25.2 % (0.5983 of 0.8 m/s, 4800 draws): at the edge.
+    My change: sigma is counted towards the limit ((limit - mean)/sd for max, (mean - limit)/sd
+    for min) in the gate (4 new cases, 320 passed, `gate --all` differs from the hub only in
+    UnderDeck's line), in UnderDeck's margin tool and test (suite 287 passed), and the contract
+    says the zero-noise evidence is the mean with the largest value quoted. Pack regenerated with
+    `mutants.py prepare` and compared: 67 trees, 0 differ. Matrix `~/lab-runs/o15/orch-matrix.sh`
+    running since 19:48 (levels one after the other, 68 + 42 + 24 rows).
+    **Open for (l)**: EXPECTED has no `[level N]` sections, so the gate counts all 57 mutants at
+    each level while each mutant can only be judged at the level where its file is the
+    student's. Task o16: sections in EXPECTED (no verdict changes), `--level` in the compare,
+    and fold the `#undef DESCENT_LOW_VZ` into the constant.
+  - **CarpatSat `cs15`** (`carpatsat/scenario` `ae0ca756`, images `cs15-l1` `00ab30843046`,
+    `cs15-l2` `f056180b01d6`; candidate registered). w81 accepted with one repair: it wrote "a
+    reserve from 4 to 24 points passes" where 4 passes 200 draws by 0.2 points (44.20 % against
+    44.0 %); the statement, question 2, hint 3 and the grader's hint say 8 to 24 (4.28 points of
+    room). Suite 435 passed. Host failure lines now say expected and got (43 trees, verdicts
+    equal). Pack compared with the repository: student modules of all 43 trees equal. The cs14
+    matrix was stopped at 19:44 with no row finished (cs15 holds the same planner cases);
+    `~/lab-runs/cs15/orch-matrix.sh` running since 19:57 (T=1957, 30 + 77 rows).
+  - **SkyPatch `sp17`** (`audit/skypatch` `b32388d6`): the predictor (interval, +-1400 B; 138 of
+    138 measured numbers inside) scans 20000 seeds and finds worse than the 20 seeds flown: DATA
+    after the cut 37408 B at seed 139 (23.9 %), airtime ratio 1.295 at seed 594 (19.1 %). Both
+    are under 25 %, so the two limits or the draw range must move (the worker recommends
+    TRANSFER_FACTOR 1.5 -> 1.58 and AIRTIME_FACTOR 1.6 -> 1.79; every mutant caught by either
+    check stays far above the new limits). Before deciding: `~/lab-runs/sp17/worst.sh` flies the
+    reference at seeds 139 and 594 on `sp16-l1` (started 19:56).
+  - **Cluster 19:58** (16 of 16 CPU): vg10 matrix-l3 4, ps19 level 4 4, gt26 rows3 3, cg15 1,
+    o15 1, sp17 1; waiting by themselves: gs07 (184 rows, at l2-controls 19:34), qn21 l2-rest,
+    cs15, the rest of cg15 and o15. All cluster-only; they run overnight.
+  - **Next, in this order when a token exists**: persona rounds gs07 (both levels), cg15, cs15
+    (after each matrix compares clean and the candidate is promoted; hints files
+    `factory/personas/hints/<scenario>-<tag>.md` first); tasks o16 (UnderDeck EXPECTED sections),
+    sp18 (SkyPatch limits, after the two rows), tm06, uv03.
 - **26 Dec 19:16: check-in. Since 17:14: accepted tm05 (TideMark), uv01 + uv02 (UndaVerde,
   merged), gs07 (GridSync text), cs14's repair (CarpatSat); the cs13-l1 round written up;
   w81 cs15 (CarpatSat text pass) out at 19:16 as the last FEP launch before the token ends.**
