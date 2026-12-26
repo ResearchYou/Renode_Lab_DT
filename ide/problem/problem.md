@@ -27,12 +27,36 @@ and validator are fixed contracts.
 
 ## Levels
 
-An image is built for one level; `echo $GHOSTTAG_LEVEL` prints it. Level 1 is TODOs 1
-to 4: the state functions are given and keep nothing in flash, there is no power cut,
-and the three journal checks do not exist. Level 2 is TODOs 5 and 6, with the packet
-part given. Level 3 is TODOs 3 to 6: SipHash, the ratchet, the MAC key and the record
-format are given. The sections on given parts explain code you can read. This text
-describes level 3.
+An image is built for one level; `echo $GHOSTTAG_LEVEL` prints it.
+
+<!-- level 1 -->
+This text describes level 1. Your TODOs at level 1 are 1 to 4:
+`ghost_siphash24`, `ratchet_step`, `build_with_epoch_key` and
+`ghost_verify_payload`. The state functions `ghost_state_boot`,
+`ghost_state_next_payload` and `ghost_state_energy_units`, the payload getters
+and the helper functions `read_u32_le`, `read_u64_le`, `write_u32_le`,
+`write_u64_le`, `rotate_left` and `seed_to_key` are given and already work.
+Level 1 has no flash journal and no power cut: the given state functions keep
+the state in RAM only. The three journal checks do not exist; the run judges
+eight checks.
+<!-- end level -->
+<!-- level 2 -->
+This text describes level 2. Your TODOs at level 2 are 5 and 6:
+`ghost_state_boot` and `ghost_state_next_payload`. TODOs 1 to 4 and the
+record helpers `crc32`, `encode_record`, `decode_record`, `all_erased` and
+`mac_key` are given and already work: SipHash, the ratchet, the packet build
+and verification are written in your starter. Level 2 has a flash journal and
+a power cut; the run judges all eleven checks.
+<!-- end level -->
+<!-- level 3 -->
+This text describes level 3. Your TODOs at level 3 are 3 to 6:
+`build_with_epoch_key`, `ghost_verify_payload`, `ghost_state_boot` and
+`ghost_state_next_payload`. The SipHash code `ghost_siphash24` and the
+two-lane ratchet `ratchet_step` / `ghost_ratchet_key` (the first two TODOs),
+the MAC key `mac_key`, and the record helpers `crc32`, `encode_record`,
+`decode_record` and `all_erased` are given and already work. Level 3 has a
+flash journal and a power cut; the run judges all eleven checks.
+<!-- end level -->
 
 ## Test locally
 
@@ -56,11 +80,40 @@ recovery fixtures than the graded suite).
 ## Where to start
 
 1. Open `firmware/ghost_protocol.c` first, with `firmware/include/ghost_protocol.h` beside it for the public API and constants. `firmware/ghost_protocol.c` is the only file you edit.
-2. Run `check` in the terminal and read the first failure. The SipHash and ratchet checks pass from the start at levels 2 and 3; keep them so. Work through the TODOs of your level in order. At level 1 the first line to reach is `[PASS] SipHash-2-4 all 64 vectors match` (each failing vector prints `[FAIL] SipHash-2-4 vector length=N` with its expected and got values).
+<!-- level 1 -->
+2. Run `check` in the terminal and read the first failure. At level 1 the wire checks start red; work through TODOs 1 to 4 in order. The first line to reach is `[PASS] SipHash-2-4 all 64 vectors match` (each failing vector prints `[FAIL] SipHash-2-4 vector length=N` with its expected and got values).
+<!-- end level -->
+<!-- level 2 -->
+2. Run `check` in the terminal and read the first failure. The SipHash, ratchet and packet checks pass from the start at level 2; keep them so. Work through TODOs 5 and 6 in order; the journal checkpoints and recovery areas fail until you do.
+<!-- end level -->
+<!-- level 3 -->
+2. Run `check` in the terminal and read the first failure. The SipHash and ratchet checks pass from the start at level 3; keep them so. Work through TODOs 3 to 6 in order. The first line to reach is `[PASS] complete 28-byte v3 payload contract vector`.
+<!-- end level -->
 3. Re-run `check` after each change (use `check path/to/firmware` if you are not in the firmware directory). It compiles with the graded flags, runs the object inspection, and runs the sample suite without spending a twin run. Use the full simulation only after the sample suite passes; then inspect `output/tag-sample.log` and `output/report.html`.
 
 ## Expected schedule
 
+<!-- level 1 -->
+| Time | Target |
+|---|---|
+| 0:00-1:00 | read the contract, the header and the given state code; study the SipHash checkpoints |
+| 1:00-3:00 | implement `ghost_siphash24` and pass all 64 vectors |
+| 3:00-4:00 | implement `ratchet_step` and pass the epoch-16 known answer |
+| 4:00-6:00 | implement `build_with_epoch_key` (EID and MAC) |
+| 6:00-7:00 | implement `ghost_verify_payload` and pass the tamper checks |
+| 7:00-8:00 | diagnose the full Zephyr and Renode swarm |
+<!-- end level -->
+<!-- level 2 -->
+| Time | Target |
+|---|---|
+| 0:00-1:00 | read the journal contract, the record format and the given record code |
+| 1:00-2:30 | implement `ghost_state_boot`: scan, validate, recover, uncertain slot |
+| 2:30-4:00 | implement `ghost_state_next_payload` and lease reservation |
+| 4:00-5:30 | handle torn writes, corruption, and reboot recovery |
+| 5:30-6:30 | meet flash-wear and energy limits |
+| 6:30-8:00 | diagnose the full Zephyr and Renode swarm |
+<!-- end level -->
+<!-- level 3 -->
 | Time | Target |
 |---|---|
 | 0:00-1:00 | read the contract and the given SipHash, ratchet and record code |
@@ -69,9 +122,28 @@ recovery fixtures than the graded suite).
 | 5:00-6:00 | handle torn writes, corruption, and reboot recovery |
 | 6:00-7:00 | meet flash-wear and energy limits |
 | 7:00-8:00 | diagnose the full Zephyr and Renode swarm |
+<!-- end level -->
 
 ## Simulation
 
+<!-- level 1 -->
+The normal Run lasts 8 virtual seconds and boots 6 authorized nRF52840 tags, 3
+observer gateways and one clone. Level 1 has no flash journal and no power cut:
+all tags start on blank flash, nothing is written to flash, and no flash dump is
+printed. Also from second 3, the replay attacker sends a captured, correctly
+authenticated epoch-0 packet of tag 1 from a different BLE address.
+
+The gateways know the seeds of the fleet. They must hear every tag in every full
+epoch, refuse the clone and refuse the replay. Every tag must be heard in four
+different epochs in the 8 seconds. A packet with the wrong flags byte is refused
+as well: the byte is `GHOST_FLAG_DISTRESS` or 0, as passed to your function.
+
+The simulation has to reach second 8. It may use three times the processor time
+of the reference solution; code that polls in a loop and never returns can use
+that up. Then the check `run-completes` fails and the checks of the swarm are
+not run.
+<!-- end level -->
+<!-- level 2,3 -->
 The normal Run lasts 8 virtual seconds and boots 6 authorized nRF52840 tags, 3
 observer gateways and one clone. The tags do not all start on blank flash:
 
@@ -105,8 +177,15 @@ checks pass.
 The simulation has to reach second 8. It may use three times the processor time of the
 reference solution; code that polls in a loop and never returns can use that up. Then the
 check `run-completes` fails and the checks of the swarm are not run.
+<!-- end level -->
 
 ## Fixed 28-byte packet
+
+<!-- level 2 -->
+given at this level: `ghost_build_payload`, `build_with_epoch_key` and
+`ghost_verify_payload` are already written in your starter and pass the sample
+wire checks. They produce this fixed layout:
+<!-- end level -->
 
 | Bytes | Meaning |
 |---|---|
@@ -120,21 +199,47 @@ check `run-completes` fails and the checks of the swarm are not run.
 
 No stable tag ID may appear in the packet.
 
+A worked 28-byte packet for the same fixture seed `0x0123456789abcdef`, sector
+7, epoch 41, flags `GHOST_FLAG_DISTRESS` (`0x01`):
+
+```text
+offset  0: 0d f0 03 01 29 00 00 00 07 00 00 00
+offset 12: d2 b4 d1 35 ac c4 fa fa 90 b8 08 d5
+offset 24: 21 f7 6c a7
+```
+
 ## Cryptographic contract
 
+<!-- level 1,3 -->
 The initial 16-byte key is already defined by `seed_to_key`. To advance from
 the current key to `next_epoch`, derive two SipHash outputs with this 6-byte
-input:
+input (1 + 4 + 1 bytes):
 
 ```text
 0x52 || next_epoch_le32 || lane
 ```
 
-Use lane `0` for key bytes `0..7` and lane `1` for bytes `8..15`. Replace the
+Use lane `0` for key bytes `0..7` and lane `1` for bytes `8..15`; each SipHash
+output is 8 bytes, stored little-endian in its half of the next key. Replace the
 old key only after both outputs are computed.
+<!-- end level -->
+<!-- level 2 -->
+given at this level: `ghost_siphash24`, `ratchet_step`, `ghost_ratchet_key`,
+`mac_key`, `build_with_epoch_key`, `ghost_build_payload` and
+`ghost_verify_payload` are already written in your starter and pass the sample
+wire checks. To advance a key in the journal code, call
+`ratchet_step(key, next_epoch)` once per step, or
+`ghost_ratchet_key(device_seed, epoch, key)` for the key at an epoch. The
+ratchet input is the 6 bytes `0x52 || next_epoch_le32 || lane`: lane 0 gives key
+bytes 0..7 and lane 1 gives key bytes 8..15.
+<!-- end level -->
 
 #### SipHash checkpoints
 
+<!-- level 3 -->
+given at this level: `ghost_siphash24` is already written in your starter; the
+checkpoints below are for reference if you debug it.
+<!-- end level -->
 For level 1. If a vector fails, compare your four state words after each step with these (key
 00..0f; the message is bytes 00, 01, 02, ...):
 
@@ -160,6 +265,8 @@ after 4 final rounds      v0=ad8e90f6fc5c5268 v1=45c7e1ccc8aa8902 v2=51fecd245ae
 - "after 4 final rounds" is after `v2 ^= 0xff` and four SipRounds; the result is
   `v0 ^ v1 ^ v2 ^ v3`.
 
+
+<!-- level 1,3 -->
 For a packet at epoch `e`:
 
 - derive the epoch key by ratcheting from epoch 0 through `e`;
@@ -170,7 +277,14 @@ For a packet at epoch `e`:
 - authenticate packet bytes `0..19` with that MAC key;
 - compare expected EID and MAC without early exit;
 - reject malformed headers and epochs above `1,000,000`.
+<!-- end level -->
+<!-- level 3 -->
+The MAC key helper `mac_key(epoch_key, auth_key)` is given at this level: it
+copies the epoch key and XORs bytes 0, 7, 8 and 15 with `0x4d`, `0x41`, `0x43`
+and `0xa7` as below.
+<!-- end level -->
 
+<!-- level 2,3 -->
 ## Persistent journal contract
 
 The state uses two 4096-byte pages. Flash begins erased (`0xff`), permits only
@@ -289,15 +403,6 @@ lease stores resume epoch 1664 + 16 = 1680 at page 1 slot 0 after erasing page
 1. If page 1 slot 0 were erased instead, no slot would be uncertain: the boot
 RAM epoch would be 1632 and the reserved lease would store resume epoch 1648.
 
-A worked 28-byte packet for the same fixture seed `0x0123456789abcdef`, sector
-7, epoch 41, flags `GHOST_FLAG_DISTRESS` (`0x01`):
-
-```text
-offset  0: 0d f0 03 01 29 00 00 00 07 00 00 00
-offset 12: d2 b4 d1 35 ac c4 fa fa 90 b8 08 d5
-offset 24: 21 f7 6c a7
-```
-
 A worked 40-byte record: the first record a fresh boot writes with the fixture
 seed `0x0123456789abcdef`, sector 7, on a blank journal (page 0, slot 0):
 
@@ -318,17 +423,56 @@ offset 30: 5f 11 3d da 2e 28 ed 17 11 c0
 | 32..35 | CRC32 over bytes 0..31 | `3d da 2e 28` = 0x282EDA3D |
 | 36..39 | commit word, written last | `ed 17 11 c0` = 0xC01117ED |
 
+#### Given record helpers
+
+given at this level: `crc32()`, `encode_record()`, `decode_record()` and
+`all_erased()` are already in the starter. A failing journal check prints the
+first fixture error of that test and dumps the fake flash: every used slot decoded
+as magic, generation, resume epoch, erase count, CRC and commit word, so a missing
+commit, a bad CRC or a 0-to-1 bit change is visible at once. Each test counts its
+own `storage.write` calls from 1 on a fresh flash: write #3 is the third write of
+that test. Each area prints a banner when it starts and the suite ends with a
+per-area pass/fail summary.
+<!-- end level -->
+<!-- level 1 -->
+## Given state functions (no flash journal)
+
+given at this level: there is no flash journal at level 1. `ghost_state_boot`,
+`ghost_state_next_payload` and `ghost_state_energy_units` are already written in
+your starter and keep the state in RAM only: the boot sets the RAM epoch to 0 and
+the epoch key to the key at epoch 0, and each `ghost_state_next_payload` call
+builds the payload for the current RAM epoch, advances the RAM epoch by one and
+ratchets the key one step. A tag that loses power starts again at epoch 0; there
+is no power cut in the level 1 run. `ghost_payload_epoch`, `ghost_payload_sector`
+and `ghost_payload_eid` read the fields back from a payload.
+<!-- end level -->
+
 ## Your TODOs
 
-The numbers are the same at every level. TODOs 1 and 2 are written at level 1 only.
+<!-- level 1 -->
+Your TODOs at level 1 are:
 
-1. `ghost_siphash24`: canonical SipHash-2-4, including partial final blocks (given).
-2. `ratchet_step`: the two-lane persistent key ratchet (given).
-3. `build_with_epoch_key`: v3 header, EID, domain-separated MAC.
-4. `ghost_verify_payload`: strict, constant-time EID/MAC verification.
-5. `ghost_state_boot`: scan, validate, recover, and reserve the journal.
-6. `ghost_state_next_payload`: reserve before exhaustion, emit once, advance
+1. TODO 1: `ghost_siphash24`: canonical SipHash-2-4, including partial final blocks.
+2. TODO 2: `ratchet_step`: the two-lane persistent key ratchet.
+3. TODO 3: `build_with_epoch_key`: v3 header, EID, domain-separated MAC.
+4. TODO 4: `ghost_verify_payload`: strict, constant-time EID/MAC verification.
+<!-- end level -->
+<!-- level 2 -->
+Your TODOs at level 2 are:
+
+1. TODO 5: `ghost_state_boot`: scan, validate, recover, and reserve the journal.
+2. TODO 6: `ghost_state_next_payload`: reserve before exhaustion, emit once, advance
    RAM once.
+<!-- end level -->
+<!-- level 3 -->
+Your TODOs at level 3 are:
+
+1. TODO 3: `build_with_epoch_key`: v3 header, EID, domain-separated MAC.
+2. TODO 4: `ghost_verify_payload`: strict, constant-time EID/MAC verification.
+3. TODO 5: `ghost_state_boot`: scan, validate, recover, and reserve the journal.
+4. TODO 6: `ghost_state_next_payload`: reserve before exhaustion, emit once, advance
+   RAM once.
+<!-- end level -->
 
 ## How your file is built
 
@@ -381,6 +525,17 @@ Every `ghost_state_boot` gets a new process, so a static variable is lost at a r
 as on the tag. A crash, an exit, or a call that takes more than 10 s is reported as a
 failed check with the name of the function; the suite may take 300 s in total.
 
+<!-- level 1 -->
+`firmware/tests/test_protocol.c` is a small sample; at level 1 it runs the
+`SipHash and wire contract` area only: all 64 SipHash vectors, the epoch-16
+ratchet known answer, the worked 28-byte packet, EID binding and rotation, a
+valid payload and tampered flags. The graded native suite at level 1 runs the
+same area and prints its area and check names; the journal areas (journal record
+checkpoints, normal recovery, torn body recovery, corrupted record, page
+rollover and endurance) do not exist at level 1. In the sample, a failing
+known-answer check prints the expected and the got value on the next line.
+<!-- end level -->
+<!-- level 2,3 -->
 `firmware/tests/test_protocol.c` is a small sample; the graded native suite runs
 139 checks and prints every area and check name. The two suites are different
 programs: their area names (`torn body recovery` in the sample, `torn writes` in the
@@ -393,19 +548,30 @@ without spending a run; it also has CRC-32, decoded-record and
 all-records-corrupt checks. The graded suite has more corruption and recovery
 fixtures.
 
-`crc32()`, `encode_record()`, `decode_record()` and `all_erased()` are already in the starter. A failing
-journal check prints the first fixture error of that test and dumps the fake
-flash: every used slot decoded as magic, generation, resume epoch, erase count,
-CRC and commit word, so a missing commit, a bad CRC or a 0-to-1 bit change is
-visible at once. Each test counts its own `storage.write` calls from 1 on a fresh
-flash: write #3 is the third write of that test. Each area prints a banner when
-it starts and the suite ends with a per-area pass/fail summary.
-
+<!-- end level -->
 A failing suite ends the run: the tag firmware is not built and the other checks are
 reported as not run, neither passed nor failed. Fix the suite first.
 
 ## Tests and resource limits
 
+<!-- level 1 -->
+The native suite at level 1 checks all 64 SipHash vectors, an exact ratchet
+vector, an exact 28-byte packet, and every one-byte tamper in the `SipHash and
+wire contract` area. The journal tests (torn body writes, torn commits, CRC
+corruption, reboot recovery, 2000-epoch endurance) do not exist at level 1.
+
+The runtime energy formula is fixed:
+
+```text
+units = flash_writes * 8 + page_erases * 40 + advertisements
+```
+
+`ghost_state_energy_units` is given at level 1; with no journal writes or erases
+it returns `advertisements`. The energy check itself does not exist at level 1.
+`main.c` counts advertisements itself and passes the count to
+`ghost_state_energy_units`.
+<!-- end level -->
+<!-- level 2,3 -->
 The native suite checks all 64 SipHash vectors, an exact ratchet vector, an
 exact 28-byte packet, every one-byte tamper, torn body writes, torn commits,
 CRC corruption, reboot recovery, and 2000-epoch endurance.
@@ -433,6 +599,8 @@ state does not need to store them. Across 2000 sequential
 epochs the reference writes 1 boot record + 124 renewals = 125 records = 250
 writes (the limit is 252) and erases exactly one page, when the 102 slots of
 the first page are full.
+
+<!-- end level -->
 
 A check that says `NOT JUDGED`, and a result `RUN VOID`, mean that the simulation or
 the grader failed, not your code: such a run does not count, start it again.

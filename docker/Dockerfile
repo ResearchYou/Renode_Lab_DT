@@ -123,6 +123,8 @@ RUN case "${GHOSTTAG_LEVEL}" in \
     esac \
     && rm -rf /tmp/firmware_levels
 COPY ide/problem/ /workspace/problem_seed/
+RUN python3 /workspace/scripts/render_problem.py "${GHOSTTAG_LEVEL}" \
+        /workspace/problem_seed/problem.md /workspace/problem_seed/problem.md
 COPY --chmod=0444 ide/renode/README.md /workspace/renode/README.md
 COPY --chmod=0555 docker/scripts/generate_swarm_resc.py /workspace/renode/generate_swarm_resc.py
 COPY --chmod=0555 docker/scripts/run_test.sh /workspace/renode/run_test.sh
