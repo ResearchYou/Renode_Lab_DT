@@ -225,6 +225,16 @@ JOURNAL_WORDS = (
 
 
 @pytest.mark.parametrize("level", [1, 2, 3])
+def test_example_cells_speak_in_words_not_todo_code(level: int) -> None:
+    examples = {word: example for word, _, example in table_rows(statement(level))}
+    comparison = examples["constant-time comparison"]
+    assert "difference" not in comparison and "expected[i]" not in comparison
+    separated = examples["domain-separated"]
+    for constant in ("0x45", "0x4d", "0x41", "0x43", "0xa7"):
+        assert constant not in separated, (level, constant)
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
 def test_journal_words_are_tabled_only_at_the_levels_that_need_them(level: int) -> None:
     words = set(glossary(statement(level))[0])
     if level == 1:
