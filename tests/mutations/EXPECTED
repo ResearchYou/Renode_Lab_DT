@@ -7,7 +7,7 @@
 # The host suite draws its values, so it catches some wrong limits (flag_*) only at times.
 # patient_*: added 25 December 08:29, before they ran in Renode; the twin passes them on 200 draws.
 # reference_hold: added 25 December 08:36, after it ran; without a line `compare` reports its runs as a problem. No verdict changed.
-# reference_asym: added 26 December 11:46, after it ran on gs06-l1 (one row, seed 1, pass); the same reason. No verdict changed.
+# reference_asym: added 26 December 11:45, after it ran on gs06-l1 (one row, seed 1, pass); the same reason. No verdict changed.
 host-suite: native-tests
 
 [level 1]
