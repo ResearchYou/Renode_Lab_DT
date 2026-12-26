@@ -41,6 +41,7 @@ SEEDS = (301, 302)
 PACK_SEEDS = (1, 2)
 PREDICT_SEEDS = tuple(sorted(set(SEEDS) | set(PACK_SEEDS)))
 NOT_FLOWN = {"build", "native-tests"}
+WORKERS = 2  # main process plus two workers is the shared machine limit of three processes
 
 
 def names() -> list[str]:
@@ -264,7 +265,7 @@ def _passes(job: tuple[str, int]) -> bool:
 
 def rate(tree: Path, count: int, first: int) -> tuple[int, int]:
     """(passed, failed) native evaluations of a tree, seeds FIRST to FIRST + COUNT - 1."""
-    with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(4) as pool:
+    with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(WORKERS) as pool:
         exe = Path(tmp) / "fly"
         subprocess.run(["bash", str(ROOT / "trusted/hostfly/build.sh"), str(tree), str(exe), "-D__arm__"], check=True)
         passed = sum(pool.map(_passes, [(str(exe), seed) for seed in range(first, first + count)], chunksize=5))
@@ -320,7 +321,7 @@ def rate_details(tree: Path, count: int, first: int, checks: list[str] | None = 
     rules: [(rule key, failed evaluations, min value, max value)]}, for checks that failed
     at least once and for the CHECK names given (so a check that never fails still has its
     measured range)."""
-    with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(4) as pool:
+    with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(WORKERS) as pool:
         exe = Path(tmp) / "fly"
         subprocess.run(["bash", str(ROOT / "trusted/hostfly/build.sh"), str(tree), str(exe), "-D__arm__"], check=True)
         results = list(pool.map(_details, [(str(exe), seed) for seed in range(first, first + count)], chunksize=5))
