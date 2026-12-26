@@ -1,9 +1,12 @@
-# TideMark EXPECTED: every row of SPEC section 6, written before any variant flight.
-# Format: factory/kit/README.md, "EXPECTED" (labkit.matrix).  Pure rows (1-14 at level 1,
-# 1-18 at level 2) are judged by the host suite (host-tests) and are not flown here; their
-# always= names the run check the row is for first and host-tests.  Run-only rows are driver
-# variants in trusted/native/variants.py.  sometimes= rows fail only on the seeds where the
-# fault can manifest (bad-PROM or good-PROM seeds); the reason is in note=.
+# TideMark EXPECTED: every row of SPEC section 6, two-run evaluation (tm05).
+# Format: factory/kit/README.md, "EXPECTED" (labkit.matrix).  An evaluation is run A (the
+# gauge: good PROM, 10 s L1 / 30 s L2, every check) plus run B (the rejected part: one PROM
+# CRC bit flipped, 2 s, no 0xFF window, no brown-out, prom-crc and run-completes only).
+# Pure rows (1-14 at level 1, 1-18 at level 2) are judged by the host suite (host-tests) and
+# are not flown here; their always= names the run check the row is for first and host-tests.
+# Run-only rows are driver variants in trusted/native/variants.py and every one has a
+# non-empty always= whose first id is the check the row is there for.  sometimes= is used
+# only for a phase or draw reason that is not the PROM; there are none at tm05.
 host-suite: host-tests
 
 [level 1]
@@ -25,18 +28,18 @@ crc_byte_sum: always=prom-crc,host-tests sometimes=- note=pure, host suite, not 
 # Run-only rows 15-26
 no_soft_reset: always=reset-timing sometimes=- note=skips the reset frame; first frame is CHIP_ID
 reset_nowait: always=reset-timing,identity,prom-crc,busy-read,raw-one-frame,line-period,line-values sometimes=- note=next frame at 2.0 ms is inside the reset quiet window, gets 0xFF and emits FAULT ID
-no_id_check: always=identity sometimes=- note=reads PROM without a CHIP_ID frame
-no_wait: always=- sometimes=busy-read note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-t_at_busy_done: always=- sometimes=line-values note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-sleep_after_work: always=- sometimes=line-period,busy-read note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-two_frames: always=- sometimes=raw-one-frame,line-values note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-hardcoded_cal: always=- sometimes=line-values note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-prom_crc_unchecked: always=- sometimes=prom-crc note=bad-PROM seeds only; the fault cannot be seen on a good PROM
-reserved_write: always=protocol sometimes=-
-frame_oversize: always=protocol sometimes=-
-wrong_period_110ms: always=- sometimes=line-period,busy-read note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+no_id_check: always=identity,prom-crc sometimes=- note=reads PROM without a CHIP_ID frame; run A prom-crc requires identity before PROM
+no_wait: always=busy-read sometimes=- note=reads at 0.2 ms while busy; run A is always good PROM
+t_at_busy_done: always=line-values sometimes=- note=reports T from the conversion end (1.9 ms T error)
+sleep_after_work: always=line-period,busy-read sometimes=- note=sleeps 100 ms after work (106.5 ms period)
+two_frames: always=raw-one-frame,line-values sometimes=- note=P and T in two frames
+hardcoded_cal: always=line-values sometimes=- note=datasheet example calibration instead of PROM
+prom_crc_unchecked: always=prom-crc sometimes=- note=run B rejects the bad part only if the CRC is checked; without it run B samples and writes CONTROL after the PROM read
+reserved_write: always=protocol sometimes=- note=writes reserved address 0x0E
+frame_oversize: always=protocol sometimes=- note=120-byte read frame (FRAME_OVER)
+wrong_period_110ms: always=line-period,busy-read sometimes=- note=line/trigger period 110 ms
 # Controls and accepted alternatives (no mutant count)
-starter_l1: always=reset-timing,identity,prom-crc,busy-read,raw-one-frame,line-period,line-values,protocol sometimes=- class=red-team note=starter shortcut control: prints nothing and drives nothing
+starter_l1: always=reset-timing,identity,prom-crc,busy-read,raw-one-frame,line-period,line-values,protocol sometimes=- class=red-team note=starter shortcut control: prints nothing and drives nothing; fails run A and run B prom-crc
 accepted_wait_10ms: pass note=accepted alternative: waits 10 ms after the single-shot trigger (SPEC section 6)
 
 [level 2]
@@ -60,22 +63,22 @@ fifo_times_period9: always=fifo-samples,host-tests sometimes=- note=pure, host s
 fifo_times_all_now: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
 fifo_times_shift2: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
 # Run-only rows 19-33
-fifo_per_sample: always=- sometimes=fifo-drain note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-overrun_ignored: always=- sometimes=fifo-overrun,fifo-drain,fifo-samples,boot-retry note=good-PROM seeds only: the 200 ms poll also puts the first data line ~201 ms after the 0xFF window (limit 100 ms); bad-PROM seeds stop after FAULT PROM
-drain_delayed_6ms: always=- sometimes=fifo-drain,fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-fifo_out_of_order: always=- sometimes=fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-fifo_drop_one: always=- sometimes=fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-fifo_dup_last: always=- sometimes=fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-por_not_checked: always=- sometimes=por-recovery note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-por_print_always: always=- sometimes=por-recovery note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-por_resume_slow: always=- sometimes=por-recovery note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-prom_crc_unchecked: always=- sometimes=prom-crc note=bad-PROM seeds only; the fault cannot be seen on a good PROM
-bad_prom_no_fault: always=- sometimes=prom-crc note=bad-PROM seeds only; the fault cannot be seen on a good PROM
-no_retry: always=identity,prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry sometimes=-
-start_delayed_150ms: always=- sometimes=boot-retry note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-irq_not_used: always=- sometimes=fifo-config,fifo-drain,fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
-retry_hangs: always=run-completes sometimes=- note=flight evaluates only run-completes for the hang
+fifo_per_sample: always=fifo-drain sometimes=- note=drains 1 sample per frame, 4 frames
+overrun_ignored: always=fifo-overrun,fifo-drain,fifo-samples,boot-retry sometimes=- note=200 ms poll overruns and puts first data ~201 ms after the 0xFF window
+drain_delayed_6ms: always=fifo-drain,fifo-samples sometimes=- note=drain sleeps 6 ms before reading FIFO, T at drain
+fifo_out_of_order: always=fifo-samples sometimes=- note=batch printed newest first
+fifo_drop_one: always=fifo-samples sometimes=- note=prints 3 of 4 samples
+fifo_dup_last: always=fifo-samples sometimes=- note=last sample printed twice
+por_not_checked: always=por-recovery sometimes=- note=ignores POR_SEEN: no FAULT POR and no resume
+por_print_always: always=por-recovery sometimes=- note=never clears POR: prints FAULT POR every poll
+por_resume_slow: always=por-recovery sometimes=- note=reconfigures 200 ms after the brown-out
+prom_crc_unchecked: always=prom-crc sometimes=- note=run B rejects the bad part only if the CRC is checked; without it run B samples and writes CONTROL/INT_ENABLE after the PROM read
+bad_prom_no_fault: always=prom-crc sometimes=- note=run B prints no FAULT PROM
+no_retry: always=boot-retry,identity,prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery sometimes=- note=stops after the 0xFF CHIP_ID answer (FAULT ID), no valid ID or data
+start_delayed_150ms: always=boot-retry sometimes=- note=waits 150 ms after init; first data ~186.5 ms after the 0xFF window
+irq_not_used: always=fifo-config,fifo-drain,fifo-samples sometimes=- note=polls FIFO every 25 ms with INT disabled; no IRQ 1, T from the drain poll
+retry_hangs: always=run-completes sometimes=- note=infinite loop on 0xFF; flight evaluates only run-completes for a hang
 # Controls and accepted alternatives (no mutant count)
-starter_l2: always=- sometimes=fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry class=red-team note=starter shortcut control: level 1 polling with FIFO and fault handling missing; good-PROM seeds only
+starter_l2: always=fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry sometimes=- class=red-team note=starter shortcut control: level 1 polling with FIFO and fault handling missing; run A good PROM still fails these five, run B passes prom-crc
 accepted_fifo_level: pass note=accepted alternative: reads FIFO_LEVEL before each drain (SPEC section 6)
 accepted_drain_level4_poll: pass note=accepted alternative: drains after every watermark (level 4) from a FIFO_LEVEL poll (SPEC section 6)
