@@ -104,7 +104,7 @@ static void job_entry(void *p1, void *p2, void *p3)
         k_sleep(K_TIMEOUT_ABS_TICKS(next));
         uint32_t n = j->iters;
 #if TC_OVERRUN
-        if(j->period_ms == 50 && ((rel + 1) % 20) == 0)
+        if(j->period_ms == 50 && rel > 0 && (rel % 20) == 0)
         {
             n = j->iters * 4;
         }
@@ -129,10 +129,13 @@ int main(void)
     int64_t end_tick = start_tick + (int64_t)TC_VSEC * 2000;
     static const uint32_t periods[4] = { 10u, 20u, 50u, 100u };
     static const uint32_t scales[4] = { 1u, 2u, 5u, 10u };
+    /* Zephyr 4.4: negative priorities are cooperative; preemptible priorities run
+     * from 0 (highest) to CONFIG_NUM_PREEMPT_PRIORITIES-1. Main is priority 0;
+     * jobs use 1..4 so the shortest period preempts the longer ones. */
 #if TC_SAME_PRIO
-    static const int prios[4] = { -4, -4, -4, -4 };
+    static const int prios[4] = { 2, 2, 2, 2 };
 #else
-    static const int prios[4] = { -8, -6, -4, -2 };
+    static const int prios[4] = { 1, 2, 3, 4 };
 #endif
     printk("TC start_tick=%lld end_tick=%lld overrun=%d same_prio=%d vsec=%d iters1ms=%u\n",
            start_tick, end_tick, TC_OVERRUN, TC_SAME_PRIO, TC_VSEC, (unsigned)TC_ITERS_1MS);
