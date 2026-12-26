@@ -20,7 +20,7 @@ The other files are given and restored by the grader before every build: `main.c
 
 ## The bench and the orbit
 
-One bench second is 110 s of orbit. A 95-minute orbit takes 51.8 s: 36.8 s of sun and 15.0 s of eclipse. Only the battery, the sun and eclipse are compressed; packets, timeouts, telecommands and faults run in bench time. The bench starts in eclipse, tumbling, with a reported state of charge of 43.0 to 44.5 %. A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins.
+One bench second is 110 s of orbit. A 95-minute orbit takes 51.8 s: 36.8 s of sun and 15.0 s of eclipse. Only the battery, the sun and eclipse are compressed; packets, timeouts, telecommands and faults run in bench time. The bench starts in eclipse, tumbling, with a reported state of charge of 43.0 to 44.5 %. The given `main.c` starts the computer in DETUMBLE (mode 1). A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins.
 
 ## CAN messages
 
@@ -111,7 +111,7 @@ An authentic command with a fresh counter is spent whatever its answer: codes 0,
 | R4 | ACK for every telecommand | within 250 ms of the command reaching the radio; a stray ACK with an unseen counter fails |
 | R5 | Answer codes | exact, checked in the order length, APID, MAC, counter window, opcode, state; code 1 length, 2 APID, 3 MAC, 4 counter, 5 opcode, 6 refused, 0 accepted; a bad MAC and a bad counter give code 3 |
 | R6 | Counter window | last accepted + 1 to last accepted + 64, both ends inclusive, wrapping 32-bit arithmetic; replay of last, last + 65 and older are refused with code 4 |
-| R7 | SAFE trip | any mode enters SAFE when reported state of charge is below 40.0 % (u8 < 80), within 400 ms; 40.0 % stays, 39.5 % trips; all loads switch off |
+| R7 | SAFE trip | any mode enters SAFE when reported state of charge is below 40.0 % (u8 < 80), within 400 ms; 40.0 % stays, 39.5 % trips; ADCS and payload switch off, the heater follows the mode table |
 | R8 | Leave SAFE | only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110); 54.5 % is refused with code 6; ADCS returns within 500 ms of the accepted command |
 | R9 | Mode from body rate | DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200); NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500); exactly 2.00 is not below and 5.00 is not above; act within 500 ms |
 | R10 | Switches follow the mode table | within 500 ms of a mode or sun change; the table is below; the ADCS off time of an answered silence is not counted |

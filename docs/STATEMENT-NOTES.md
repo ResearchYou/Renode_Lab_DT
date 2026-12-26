@@ -44,3 +44,11 @@ depends on each of these, so the statement has to say it. This is a list, not th
   faults run in bench time.
 - A level 1 run is 54 to 56 s long (it ends 9.4 s after the second eclipse begins), a level 2 run
   108.8 s.
+
+## cs13 statement replacements (cs13 brief item 1)
+
+- 1a level 1 only: `hk_fill` writes the 10 bytes after the service byte (packet bytes 7 to 16), not the "10-byte housekeeping data field" (the data field is 11 bytes: service + 10) — jury cs-03.
+- 1b both levels (R7): ADCS and payload switch off after a SAFE trip while the heater follows the mode table (on in eclipse), as `modes_switches` and check_run's r10 (`bool(bits & 2) == (not sun)`) do — jury cs-01.
+- 1c both levels: the given `main.c` starts in DETUMBLE (mode 1), as `obc_init` sets before `record_load` — jury cs-02.
+- 1d level 1 only: the host suite has no command of its own; it runs first in every run and a red suite ends the run before the bench, and a level 1 bench run takes one to two minutes — jury cs-16. Level 2's paragraph holds only its own last sentence, so nothing changed there.
+
