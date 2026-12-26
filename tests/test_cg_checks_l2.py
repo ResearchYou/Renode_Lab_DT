@@ -187,6 +187,41 @@ def test_damage_l2_served_pipeline_rx_removed_fails_queue(l2_run, plan_maps, tmp
     assert f"n={hit} pipe" in verdicts["queue"].why
 
 
+def test_damage_l2_pipeline_rx_0x06_with_bus_frame_fails_queue(l2_run, plan_maps, tmp_path):
+    """A pipeline ADU answered 0x06 while its frame is on the bus: 'busy' must mean 'not done'."""
+    plan, by_n = plan_maps
+    out = copy_logs(l2_run, tmp_path)
+    chosen = None
+    for c, op, a in sorted(plan.requests(), key=lambda r: r[2].n != 250):
+        if op.event not in ("pipe4", "pipe8"):
+            continue
+        logs = check_smoke.parse_log((out / f"{c}.log").read_text())
+        rx = next(((t, f) for t, k, f in logs if k == "RX" and int(f.get("n", "-1")) == a.n), None)
+        tx = next((t for t, k, f in logs
+                   if k == "TX" and f.get("ev") == op.event and int(f.get("n", "-1")) == op.adus[0].n), None)
+        if rx is not None and tx is not None:
+            chosen = (c, op, a, tx, rx[1])
+            break
+    assert chosen is not None
+    client, op, a, tx_t, rx_f = chosen
+    path = out / f"{client}.log"
+    lines = path.read_text().splitlines()
+    hit = False
+    for i, line in enumerate(lines):
+        p = parsed(line)
+        if p and p[1] == "RX" and int(p[2]["n"]) == a.n:
+            h = p[2]["hex"]
+            bad = h[:8] + "0003" + h[12:14] + f"{int(a.pdu[:2], 16) | 0x80:02x}06"
+            lines[i] = set_time(set_field(set_hex(line, bad), "len", 9), tx_t + 2000)
+            hit = True
+            break
+    assert hit
+    path.write_text("\n".join(lines) + "\n")
+    verdicts = cg_checks.judge(out, 1, 2)
+    assert fails(verdicts) == {"queue"}, {k: (verdicts[k].status, verdicts[k].why) for k in fails(verdicts)}
+    assert "answered 0x06 but sent on the bus" in verdicts["queue"].why
+
+
 def test_damage_l2_swapped_pipeline_req_times_fail_queue(l2_run, plan_maps, tmp_path):
     plan, by_n = plan_maps
     out = copy_logs(l2_run, tmp_path)
