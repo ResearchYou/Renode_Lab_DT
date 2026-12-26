@@ -15,6 +15,7 @@ SEEDS = (1, 2, 3, 17, 4242)
 ROWS = {
     "boot_connect": (1, 0, 1000, {}),
     "mixed_split_pulse": (1, 0, 8000, {"mixed": 26, "split": 6, "door_pulse": 1}),
+    "subset_reads": (1, 1000, 8000, {"subset": 6}),
     "twin_window": (1, 8000, 10000, {"twin": 8}),
     "exceptions": (1, 10000, 14000, {"exc01": 2, "exc02": 2}),
     "silent_absent_slow": (1, 14000, 22000, {"silent": 3, "absent": 2, "slow": 3}),
@@ -205,3 +206,39 @@ def test_replies_cut_in_a_third():
     for r in cut:
         size = p.reply_len(bytes.fromhex(r.pdu), plan, r.unit)
         assert 0 < r.cuts[0] < size and (not r.cuts[1] or r.cuts[0] < r.cuts[1] < size)
+
+
+def test_subset_reads_are_nested_and_new():
+    for seed in (1, 2, 3, 4, 5):
+        plan = p.draw(seed, 1)
+        assert plan.counts()["subset"] == 6
+        subs = ops_of(plan, "subset")
+        assert len(subs) == 6
+        # pair the two requests of each subset event by near times
+        subs_sorted = sorted(((c, op) for c, op in subs), key=lambda x: x[1].t_ms)
+        seen_pairs = []
+        used = set()
+        for i, (c1, o1) in enumerate(subs_sorted):
+            if (c1, o1.t_ms) in used:
+                continue
+            partner = None
+            for c2, o2 in subs_sorted[i + 1:]:
+                if (c2, o2.t_ms) in used or c2 == c1:
+                    continue
+                if 80 <= o2.t_ms - o1.t_ms <= 300:
+                    partner = (c2, o2)
+                    break
+            assert partner is not None
+            used.add((c1, o1.t_ms)); used.add((partner[0], partner[1].t_ms))
+            seen_pairs.append((o1, partner[1]))
+        assert len(seen_pairs) == 3
+        for o1, o2 in seen_pairs:
+            d1, d2 = o1.adus[0], o2.adus[0]
+            p1, p2 = bytes.fromhex(d1.pdu), bytes.fromhex(d2.pdu)
+            assert d1.unit == d2.unit and p1[0] == p2[0] and p1[0] in (3, 4)
+            q = int.from_bytes(p1[3:5], "big"); q2 = int.from_bytes(p2[3:5], "big")
+            lo = int.from_bytes(p1[1:3], "big"); hi = int.from_bytes(p2[1:3], "big")
+            assert 8 <= q <= 40 and 1 <= q2 <= q - 1 and lo <= hi and hi + q2 <= lo + q
+            # both PDUs are new for the unit
+            rules = [r for r in plan.rules if r.unit == d1.unit and r.pdu in (d1.pdu, d2.pdu)]
+            assert len(rules) == 2

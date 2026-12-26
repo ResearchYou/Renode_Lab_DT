@@ -36,13 +36,14 @@ EVENTS = (
     "poll", "mixed", "split", "door_pulse", "twin", "exc01", "exc02", "silent", "absent", "slow",
     "bad_crc", "truncated", "wrong_addr", "wrong_func", "b2b", "late", "late_repeat", "stall",
     "pipe4", "pipe8", "pipe_other", "broadcast", "bcast_follow", "reserved", "reconn_half",
-    "reconn_bus", "reconn_clean", "after_reconn", "proto_id", "len300", "len1",
+    "reconn_bus", "reconn_clean", "after_reconn", "proto_id", "len300", "len1", "subset",
 )
 # The number of each event kind per level (SPEC: "fixed").  Unit: requests of a client, except
 # pipe4/pipe8 (pipelines) and door_pulse (pulses of three requests); "poll" is filler and not fixed.
 COUNTS_L1 = {
     "mixed": 26, "split": 6, "door_pulse": 1, "twin": 8, "exc01": 2, "exc02": 2, "silent": 3,
     "absent": 2, "slow": 3, "bad_crc": 2, "truncated": 2, "wrong_addr": 2, "wrong_func": 2, "b2b": 80,
+    "subset": 6,
 }
 COUNTS_L2 = dict(COUNTS_L1, **{
     "late": 2, "late_repeat": 2, "stall": 3, "pipe4": 2, "pipe8": 1, "pipe_other": 3, "broadcast": 2,
@@ -386,6 +387,51 @@ def _phase_start(d: _Draw) -> dict[str, int]:
     return connect
 
 
+def _phase_subset(d: _Draw) -> None:
+    """1 to 8 s: 3 times, X reads q registers and the other client reads q2 wholly inside them 80 to
+    300 ms later, same unit and function; both read PDUs are new for the unit (SPEC correction 12).
+    """
+    rng, plan = d.rng, d.plan
+    prev_end = {}
+    for c in CLIENTS:
+        prev_end[c] = max((op.t_ms + d.estimate(op) for op in plan.ops[c]), default=0)
+    for _ in range(3):
+        while True:
+            unit = d.unit()
+            fc = rng.choice((3, 4))
+            q = rng.randrange(8, 41)
+            base = table_base(plan, unit, fc)
+            addr = base + rng.randrange(0, MAP_SIZE - q + 1)
+            pdu_x = bytes([fc]) + addr.to_bytes(2, "big") + q.to_bytes(2, "big")
+            q2 = rng.randrange(1, q)
+            addr2 = addr + rng.randrange(0, q - q2 + 1)
+            pdu_o = bytes([fc]) + addr2.to_bytes(2, "big") + q2.to_bytes(2, "big")
+            if (unit, pdu_x) not in d.seen and (unit, pdu_o) not in d.seen and pdu_x != pdu_o:
+                d.seen.update(((unit, pdu_x), (unit, pdu_o)))
+                break
+        delta = rng.randrange(80, 301)
+        delay_x = rng.randrange(5, 151)
+        delay_o = rng.randrange(5, 151)
+        fits = None
+        for x in CLIENTS:
+            other = PANEL if x == SCADA else SCADA
+            t_x = max(1000, max(prev_end[x], prev_end[other] - delta) + 30)
+            if t_x + delta < 7950:
+                fits = (x, other, t_x)
+                break
+        if fits is None:
+            raise RuntimeError("subset pairs do not fit the mixed window")
+        x, other, t_x = fits
+        t_o = t_x + delta
+        a_x = d.adu(x, unit, pdu_x, "reply", delay=delay_x)
+        a_o = d.adu(other, unit, pdu_o, "reply", delay=delay_o)
+        d.send(x, t_x, "subset", [a_x], think=0)
+        d.send(other, t_o, "subset", [a_o], think=0)
+        finish = max(t_x + delay_x + 30, t_o + delay_x + delay_o + 30)
+        prev_end[x] = finish
+        prev_end[other] = finish
+
+
 def _phase_twin(d: _Draw) -> None:
     """8 to 10 s: both clients at once with equal ids, function and quantity."""
     rng, plan = d.rng, d.plan
@@ -656,7 +702,7 @@ def draw(seed: int, level: int = 1) -> Plan:
     if level not in END_MS:
         raise ValueError("level is 1 or 2")
     d = _Draw(seed)
-    for phase in (_phase_start, _phase_twin, _phase_exceptions, _phase_dead, _phase_broken,
+    for phase in (_phase_start, _phase_subset, _phase_twin, _phase_exceptions, _phase_dead, _phase_broken,
                   _phase_b2b, _phase_late, _phase_stall, _phase_pipe, _phase_broadcast,
                   _phase_reconnect, _phase_bad):
         phase(d)

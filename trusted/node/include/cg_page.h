@@ -31,7 +31,7 @@ static const char *const cg_event_names[] = {
 	"poll", "mixed", "split", "door_pulse", "twin", "exc01", "exc02", "silent", "absent", "slow",
 	"bad_crc", "truncated", "wrong_addr", "wrong_func", "b2b", "late", "late_repeat", "stall",
 	"pipe4", "pipe8", "pipe_other", "broadcast", "bcast_follow", "reserved", "reconn_half",
-	"reconn_bus", "reconn_clean", "after_reconn", "proto_id", "len300", "len1",
+	"reconn_bus", "reconn_clean", "after_reconn", "proto_id", "len300", "len1", "subset",
 };
 #define CG_EVENTS (sizeof(cg_event_names) / sizeof(cg_event_names[0]))
 
