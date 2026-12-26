@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 06:04
+Last update: 2026-12-26 06:36
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,22 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 06:36: w44 cg05 (DeepSeek) done 06:32 after 27 minutes: ColdGate step 2d, accepted.** Head
+  `fb4a4b89` (pushed), report `~/lab-reports/20261226/cg05.md`, table `docs/cg05-mutants.md`.
+  Reviewed: suite 151 passed (42 s); four of the six cluster rows judged here with `cg_checks.py`
+  give the report's verdicts (`poll_200` and `threads_450` pass all nine; `own_tid` ends with
+  `STAT ops=29 of=105` and END; `silence_1ms` fails `bus-timing` with 1500 us on the board);
+  `read_cache_1s` flown by me at seeds 4242 and 4243 fails `rtu-request` and `own-answer`.
+  **28 wrong gateways at 1000 draws: none passes a seed, no run without END.** Both accepted
+  gateways 1000 of 1000. Prediction 06:18:43, first flight 06:18:54, seven differences named.
+  Left open by the worker and by me: `rtu-request` still fails for part of the seeds of four
+  timing mutants (a glued request is in neither list); a cascade, not a hole. The cluster rows ran
+  on base `...-kit1.6.1`; STATUS names `kit1.6.0` as the base: find out who built 1.6.1 and which
+  one the scenario images are to use.
+  **Running: w45 cg06** (uuid `e30264bc-cf23-4708-8639-6543da5c1a90`, since 06:36, limit 3 h: the
+  level 2 checks R15 to R22 and a correct level 2 gateway `accepted/l2_poll`, 1000 draws, four
+  cluster rows; brief `~/lab-reports/20261226/briefs/w45-cg06.txt`, report `cg06.md`). After it:
+  3b host suite, given files and typed-line counts; 3c the level 2 wrong gateways (rows 29 to 40).
 - **26 Dec 06:04: w42 cg04 (DeepSeek) done 06:02 after 30 minutes: ColdGate step 2c, accepted.** Head
   `314086cd` (pushed), report `~/lab-reports/20261226/cg04.md`, table `docs/cg04-mutants.md`.
   Reviewed: suite 138 passed (40 s); seeds 549 and 970 pass every check with both accepted
