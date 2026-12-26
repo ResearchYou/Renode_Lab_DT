@@ -91,7 +91,12 @@ The exact bit positions are in `vangate.dbc` and `firmware/include/vangate_dbc.h
    - `BrakeWarn` = BrakeFault of the latest accepted `0x130`.
    - `PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away
      from zero), saturated to -127..+127, signed 8 bit.
-   - before any accepted `0x1A0`/`0x130`, those values are 0.
+   - **Before the first accepted frame of a source**, the gateway starts from accepted
+     values of 0: `SpeedValid` 0 and `DispSpeed` 0 (no accepted `0x101`, rule 3); `SoC` 0,
+     `BattLow` 1 and `PackPower` 0 (no accepted `0x1A0`: the unrounded charge starts at 0 %,
+     below 10.0 %, so `BattLow` is 1, and PackV and PackI start at 0); `BrakeWarn` 0 (no
+     accepted `0x130`). The counter is the gateway's own: it increments by 1 modulo 16 on
+     every `0x300` frame, starting from its first frame.
 3. **`0x101` timeout: 30 ms and 2 good frames.** If no accepted `0x101` has arrived yet or the
    latest is older than 30 ms when a `0x300` is assembled, `SpeedValid` is 0 and DispSpeed is
    0. SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**; an invalid
