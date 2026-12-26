@@ -4,6 +4,11 @@
 #   118/200, anti-windup 21/200, native-tests always; its old always= put three of those in always.
 #   step_overshoot and frozen_in_gust patches repaired (stronger numbers, same lines); each fails
 #   its own check in 200/200 native evaluations from seed 1000. Other lines unchanged.
+# o18 (27 Dec): high_after_brownout patch repaired (+1.0 m for 3 s from 2 s after the power is
+#   back; rate 200 from seed 1000: 0/200 pass, anti-windup mean error 31-32 s 0.717..0.982 m of
+#   +-0.2 m); short_timer_failsafe, missing_after_040_late, missing_on_a_timer and
+#   stuck_after_3_late moved their seed-dependent check to sometimes=; no_integral class=host-only
+#   (34/200 pass, no flight check fails every seed).
 # compiles each tree natively with __arm__ defined and flies seeds 1, 2, 301 and 302 (the union of
 # the pack's PACK_SEEDS and the predictor's SEEDS) with trusted/hostfly; always= fails at all four;
 # the host suite is compiled without __arm__. Native flights know nothing of timing, so
@@ -37,12 +42,12 @@ no_antiwindup: always=anti-windup,native-tests,rate-limits sometimes=-
 no_climb_limit: always=native-tests,rate-limits sometimes=-
 no_disarm: always=arm-discipline,native-tests sometimes=-
 no_hold_mode: always=native-tests sometimes=- class=host-only note=no flight check asks for the mode HOLD
-no_integral: always=native-tests sometimes=anti-windup,failsafe-landing,gust-rejection,hold-accuracy
+no_integral: always=native-tests sometimes=- class=host-only note=the host suite kills it (45 of 48); on the target no flight check fails every seed: 200 native evaluations from seed 1000 pass 34, failsafe-landing fails 150 (touchdown 0.374 to 0.668 of 0.5 m/s), hold-accuracy 118, gust-rejection 113 (mean -0.319 to -0.045 of +-0.2 m), anti-windup 21
 no_sink_limit: always=loop-timing,native-tests,rate-limits sometimes=-
 no_spinup_ramp: always=arm-discipline,native-tests sometimes=-
 ramp_110: always=arm-discipline,native-tests sometimes=-
 short_constant_hover: always=anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response,takeoff sometimes=-
-short_timer_failsafe: always=anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response,takeoff sometimes=-
+short_timer_failsafe: always=anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response,takeoff sometimes=loop-timing
 sink_120: always=native-tests,rate-limits sometimes=-
 step_overshoot: always=native-tests,step-response sometimes=-
 step_slow: always=loop-timing sometimes=-
@@ -56,14 +61,14 @@ descent_fast: always=failsafe-landing sometimes=-
 descent_slow: always=baro-fault,failsafe-landing,native-tests sometimes=-
 fault_not_latched: always=native-tests sometimes=- class=host-only note=no flight check sees the latched flag itself
 missing_after_030: always=anti-windup,baro-fault,failsafe-landing,hold-accuracy,loop-timing,native-tests sometimes=-
-missing_after_040_late: always=anti-windup,baro-fault,failsafe-landing,loop-timing sometimes=-
+missing_after_040_late: always=anti-windup,baro-fault,failsafe-landing sometimes=loop-timing
 missing_after_045: always=anti-windup,baro-fault,failsafe-landing,hold-accuracy,loop-timing,native-tests sometimes=-
 missing_after_082: always=baro-fault,native-tests sometimes=-
 missing_never: always=baro-fault,failsafe-landing,native-tests sometimes=-
-missing_on_a_timer: always=baro-fault,failsafe-landing,native-tests sometimes=-
+missing_on_a_timer: always=baro-fault,native-tests sometimes=failsafe-landing
 stuck_after_16: always=baro-fault,native-tests sometimes=-
 stuck_after_3: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response sometimes=-
-stuck_after_3_late: always=anti-windup,baro-fault,failsafe-landing,loop-timing sometimes=-
+stuck_after_3_late: always=anti-windup,baro-fault,failsafe-landing sometimes=loop-timing
 stuck_never: always=baro-fault,failsafe-landing,native-tests sometimes=-
 touchdown_high: always=failsafe-landing,native-tests sometimes=-
 touchdown_never: always=arm-discipline,native-tests sometimes=-

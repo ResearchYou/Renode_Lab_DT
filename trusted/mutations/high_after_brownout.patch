@@ -1,6 +1,6 @@
 Level: 1
 Base: reference
-Why: Aims 0.9 m too high for 3 s once the power is back.
+Why: Aims 1.0 m too high for 3 s from 2 s after the power is back.
 
 --- a/src/control.c
 +++ b/src/control.c
@@ -11,7 +11,7 @@ Why: Aims 0.9 m too high for 3 s once the power is back.
 -		const float ez = setpoint_m - z;
 +		static float armed_s;
 +		armed_s += dt;
-+		const float ez = setpoint_m + (armed_s > 26.5f && armed_s < 29.6f ? 0.9f : 0.0f) - z;
++		const float ez = setpoint_m + (armed_s > 28.5f && armed_s < 31.6f ? 1.0f : 0.0f) - z;
  		vz_cmd = clampf(KP_Z * ez, -SINK_MAX_MS, CLIMB_MAX_MS);
  	}
  	const float ev = vz_cmd - vz;
