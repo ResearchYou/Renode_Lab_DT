@@ -2,6 +2,7 @@
 bench firmware's own loop compared with it."""
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 import tempfile
@@ -40,7 +41,7 @@ def test_the_traces_have_the_recipe_and_the_margins_of_draw_run() -> None:
                     assert t.disturbance in ("", "truck", "pump", "lid")
                 else:
                     assert t.disturbance in ("", "truck", "knock")
-            blob = bt.encode(tr)
+            blob = bt.encode(tr, seed)
             assert blob[:4] == bt.MAGIC.to_bytes(4, "little") and len(blob) <= 0x1C000
 
 
@@ -53,6 +54,7 @@ def _bench_firmware_host(tmp: Path, firmware: Path) -> Path:
     subprocess.run(["cc", "-std=gnu11", "-O2", "-w", "-ffp-contract=off", "-DQN_SIM_ARM",
                     "-DQN_BENCH_HOST_TEST", "-Dmain=bench_firmware_main",
                     f"-I{ROOT / 'tests/bench/zstub'}", f"-I{firmware / 'include'}",
+                    f"-I{ROOT / 'trusted/bench'}",
                     "-c", str(ROOT / "trusted/bench/src/main.c"), "-o", str(tmp / "fw_main.o")],
                    check=True)
     subprocess.run(["cc", "-std=gnu11", "-O2", "-w", "-ffp-contract=off",
@@ -69,7 +71,7 @@ def test_the_bench_firmware_and_the_host_model_print_the_same_lines(level: int, 
     firmware = REF_L2 if level == 2 else REF / "station"
     tr = bt.traces(seed, level)
     blob = tmp_path / "bench_traces.bin"
-    blob.write_bytes(bt.encode(tr))
+    blob.write_bytes(bt.encode(tr, seed))
     model = bench.build_host_model(firmware, tmp_path)
     got_model = bench.run_host_model(model, blob)
     fw_exe = _bench_firmware_host(tmp_path, firmware)
@@ -78,6 +80,19 @@ def test_the_bench_firmware_and_the_host_model_print_the_same_lines(level: int, 
     assert got_model == got_firmware
     assert got_model.splitlines() == bench.expected_lines(tr)
     assert bench.judge(got_model, tr)[0]
+
+
+def test_the_reference_detector_picks_are_the_same_as_qn18() -> None:
+    """Driving the bench's sync and retransmission calls as the station does must not move the
+    specified detector's answer on any trace: seeds 1 to 20 of both levels, recorded before."""
+    gold = json.loads((Path(__file__).with_name("reference_picks_qn18.json")).read_text())
+    for level in (1, 2):
+        firmware = REF_L2 if level == 2 else REF / "station"
+        for seed in range(1, 21):
+            lines, tr = bench.host_model_lines(firmware, seed, level)
+            assert lines.splitlines() == gold[f"l{level}/s{seed}"]["lines"]
+            assert lines.splitlines() == bench.expected_lines(tr)
+            assert bench.judge(lines, tr)[0]
 
 
 def test_fewer_lines_than_traces_fails_not_void() -> None:

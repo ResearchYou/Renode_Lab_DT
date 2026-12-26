@@ -129,7 +129,7 @@ def host_model_lines(firmware: Path, seed: int, level: int,
                      work: Path | None = None) -> tuple[str, list[bt.Trace]]:
     traces_ = bt.traces(seed, level)
     blob = (work or Path(tempfile.mkdtemp(prefix="qn-bench-"))) / "bench_traces.bin"
-    blob.write_bytes(bt.encode(traces_))
+    blob.write_bytes(bt.encode(traces_, seed))
     exe = build_host_model(firmware, blob.parent)
     return run_host_model(exe, blob), traces_
 

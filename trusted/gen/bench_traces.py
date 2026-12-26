@@ -15,7 +15,9 @@ least MIN_KNOCK samples). Samples are stored as the sensor's 14-bit steps (i16, 
 decoded to the generator's micro-g exactly in the bench.
 
 Binary layout (little endian, loaded at BENCH_DATA_ADDR in the bench firmware):
-  u32 magic 0x514E4243, u32 ntrace; then per trace: u32 n, i16 steps[n], pad to 4 bytes.
+  u32 magic 0x514E4243, u32 ntrace, u32 seed; then per trace: u32 n, i16 steps[n], pad to 4
+  bytes. The seed draws the beacon clock offset, drift and ACK bitmaps the bench feeds the
+  participant's sync and retransmission functions (trusted/bench/bench_loop.h).
 """
 from __future__ import annotations
 
@@ -230,8 +232,8 @@ def traces(seed: int, level: int) -> list[Trace]:
     return out
 
 
-def encode(traces_: list[Trace]) -> bytes:
-    buf = bytearray(struct.pack("<II", MAGIC, len(traces_)))
+def encode(traces_: list[Trace], seed: int = 1) -> bytes:
+    buf = bytearray(struct.pack("<III", MAGIC, len(traces_), seed & 0xFFFFFFFF))
     for t in traces_:
         n = len(t.steps)
         buf += struct.pack("<I", n)
@@ -244,7 +246,7 @@ def encode(traces_: list[Trace]) -> bytes:
 def write(seed: int, level: int, out: Path) -> list[Trace]:
     out.mkdir(parents=True, exist_ok=True)
     tr = traces(seed, level)
-    blob = encode(tr)
+    blob = encode(tr, seed)
     if len(blob) > 0x1C000:
         raise RuntimeError(f"bench traces {len(blob)} bytes do not fit 0x{BENCH_REGION_LIMIT:#x}")
     (out / "bench_traces.bin").write_bytes(blob)

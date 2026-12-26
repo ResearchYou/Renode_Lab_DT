@@ -3,5 +3,5 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(qn_bench)
 
 target_sources(app PRIVATE src/main.c src/quakenet.c)
-target_include_directories(app PRIVATE include)
+target_include_directories(app PRIVATE include ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(app PRIVATE -ffp-contract=off)
