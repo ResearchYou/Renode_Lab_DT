@@ -42,7 +42,7 @@ static void write_mask(uint32_t mask)
 	for (int i = 0; i < 8; i++) {
 		lamp_state[i] = (mask >> i) & 1u;
 	}
-	gpio_port_write(lamp_gpio, mask);
+	gpio_port_set_masked_raw(lamp_gpio, 0xFFu, mask);
 }
 
 static void toggle_lamp(int bit)
@@ -185,7 +185,7 @@ int main(void)
 				       (unsigned)bcast_n, (long long)k_uptime_get(),
 				       (unsigned)c0, (unsigned)c1);
 				bcast_n++;
-				next_bcast = bcast_n < 20 ? next_bcast + 1000 : (int64_t)1 << 60;
+				next_bcast = bcast_n < 20 ? next_bcast + 1000 : ((int64_t)1 << 60);
 			}
 		}
 	}
