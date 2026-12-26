@@ -103,7 +103,10 @@ static uint32_t payload_power_w10(int64_t now)
 	if (pay_latched) {
 		return 56u;
 	}
-	if (plan.level >= 2u && !pay_latch_done && pay_total_ms + elapsed >= 3000) {
+	/* Not in the first sun: what is left of it may not recharge to where R14 asks for the
+	 * payload back, and a computer that never asks again would pass. */
+	if (plan.level >= 2u && !pay_latch_done && now >= (int64_t)plan.t0_ms + plan.orbit_ms &&
+	    pay_total_ms + elapsed >= 3000) {
 		pay_latched = true;
 		pay_latch_done = true; /* one latch-up per level 2 run (SPEC section 4) */
 		return 56u;
