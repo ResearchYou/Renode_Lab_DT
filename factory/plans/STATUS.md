@@ -969,9 +969,9 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     rows, packs, gate (expected: no FAIL). Then its matrix joins the queue.
   - **VoltChain round 2** (`factory/results/personas/voltchain/README.md`): level 1 six of six
     (four first run), level 2 six of six (none first run), level 3 six of six (two first run),
-    no hint taken in eighteen sessions. Round 1 on `bms09k` had 2 of 6. **VoltChain is the
-    third scenario with all thirteen gate items PASS** (with GaraVoce and, but for its round,
-    GridSync). Seven findings for a text pass `bms17`; level 1 is near the easy edge.
+    no hint taken in eighteen sessions. Round 1 on `bms09k` had 2 of 6. **VoltChain has all thirteen
+    gate items PASS on complete rounds, as GaraVoce has**; GridSync reads 13 of 13 in the
+    table too, but its round is still running and (g) counts only the sessions on disk. Seven findings for a text pass `bms17`; level 1 is near the easy edge.
   - GridSync `gs06-l1` round running since 13:26 (two at a time), then `gs06-l2`.
   - ColdGate cg11: level 2 matrix done 13:22, level 1 matrix since 13:24.
   - FEP streams: 6 of 6 (w61, w63, w64, w65, two persona sessions).
