@@ -3261,3 +3261,14 @@ meant not one line of the launch path had executed, and my queue script printed 
 pack whose six batches returned 2. Two rules: (1) a prepared pack is accepted with a dry start:
 the script run with `lab` replaced by `echo`, the printed commands in the report; (2) a queue
 stops and says so when a step's log has a non-zero `rc=`, it does not write "done".
+
+## 26 Dec 15:58: packs in a line leave the cluster idle; the first build step of a scenario measures the twin's time
+
+- Three packs waited one behind the other while 6 of 16 processors were free: a line of packs is
+  an order of importance, not a schedule. `lab` already queues every pod for the quota, so packs
+  start together and the order is given by the number of pods each asks for.
+- TideMark's design assumed SPI bytes of 8 us, a workqueue delay of 2.6 to 3.2 ms and UART lines
+  of 2.6 ms. On the twin all three are zero or nearly: a deadline tuned to the assumed delay has
+  no meaning and one mutant row has nothing to bite on. It cost one task because the spec named
+  the three measurements as step 1 and no reference, limit or statement existed yet. Keep that
+  order for every new scenario: model and smoke firmware, measure, then fix the numbers.

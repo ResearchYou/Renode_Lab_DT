@@ -9300,15 +9300,15 @@
    "worktree": "~/lab-audit/quakenet",
    "image": "quakenet",
    "images": {
-    "1": "qn18",
-    "2": "qn18-l2"
+    "1": "qn21",
+    "2": "qn21-l2"
    },
    "persona_images": [
     "qn07"
    ],
    "candidate_images": [
-    "qn18",
-    "qn18-l2"
+    "qn21",
+    "qn21-l2"
    ],
    "rounds": [
     {
@@ -9348,7 +9348,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "4510246972ceb3a428262ed2c9698ab8840d652c",
+   "commit": "6dd50ab4ef1fca363f69135654ffe51de4ba05ad",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -9359,6 +9359,7 @@
     "checks": [
      "native-tests",
      "detector-bench",
+     "station-audit",
      "build",
      "heartbeat-rate",
      "sync-accuracy",
@@ -9467,6 +9468,10 @@
       "level": "1"
      },
      {
+      "name": "bench-detect-2",
+      "level": "1"
+     },
+     {
       "name": "no-parser",
       "level": "2"
      },
@@ -9529,7 +9534,7 @@
       "killed": 45,
       "harness": 1,
       "host_only": 8,
-      "red_team": 10
+      "red_team": 11
      },
      "2": {
       "killed": 31,
@@ -9677,8 +9682,10 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:178",
-     "trusted/tools/grade.py:410"
+     "trusted/tools/grade.py:252",
+     "trusted/tools/grade.py:437",
+     "trusted/tools/grade.py:455",
+     "trusted/tools/grade.py:571"
     ],
     "kit_version": "1.6.0",
     "kit_from": "the base image tag",
@@ -9694,8 +9701,8 @@
      "trusted/tools/run_n7.sh:46"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:108",
-     "trusted/tools/grade.py:345"
+     "trusted/tools/grade.py:115",
+     "trusted/tools/grade.py:480"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -9705,8 +9712,9 @@
      "docker/scripts/entrypoint.sh:28",
      "docker/scripts/run_metrics.sh:18",
      "docker/scripts/run_test.sh:13",
-     "trusted/tools/grade.py:281",
-     "trusted/tools/grade.py:327",
+     "trusted/tools/grade.py:356",
+     "trusted/tools/grade.py:402",
+     "trusted/tools/grade.py:441",
      "trusted/tools/run_n7.sh:66",
      "trusted/tools/smoke_sensor.sh:67"
     ],
@@ -9733,10 +9741,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "dd7e525be9747fa40ad92422de279491ee931a3a",
+     "commit": "15a274cdbc9382ea0ef85f71e797cee395c8eda0",
      "image": [
-      "quakenet:qn18",
-      "quakenet:qn18-l2"
+      "quakenet:qn21",
+      "quakenet:qn21-l2"
      ],
      "margins": [
       {
@@ -9855,6 +9863,19 @@
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
        "margin": 0.271
+      },
+      {
+       "check": "station-audit",
+       "level": 1,
+       "quantity": "pick against the specified detector on the audit",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 100.0,
+       "worst": 0.0,
+       "worst_draw": "seed 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 2, 7, 8",
+       "margin": 1.0
       },
       {
        "check": "sync-accuracy",
@@ -10039,6 +10060,19 @@
        "margin": 0.297
       },
       {
+       "check": "station-audit",
+       "level": 2,
+       "quantity": "pick against the specified detector on the audit",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 100.0,
+       "worst": 0.0,
+       "worst_draw": "seed 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 2, 5, 7",
+       "margin": 1.0
+      },
+      {
        "check": "sync-accuracy",
        "level": 2,
        "quantity": "error of the HEARTBEAT's network time",
@@ -10082,29 +10116,48 @@
      "qn07"
     ],
     "tree_docs": [
-     "qn18"
+     "qn18",
+     "qn19",
+     "qn19-l2",
+     "qn21",
+     "qn21-l2"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "qn18",
+     "tag": "qn21",
      "level": "1",
-     "built_from": "dd7e525be9747fa40ad92422de279491ee931a3a",
+     "built_from": "de6538a923f56009f2ca59bdb6caf674e7f344af",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:b92d27c0fa3ae21796e14af2872ad7962085a5a0e393591018fcf5ef604b8471",
-     "build_log": "/home/ultra/lab-runs/qn18/build-qn18.log",
-     "older_digests": 1,
+     "digest": "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392",
+     "build_log": "/home/ultra/lab-runs/qn21/build-qn21.log",
+     "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 5,
+      "passed": 7,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
       "passed_ids": [
+       [
+        "build",
+        "detector-bench",
+        "heartbeat-rate",
+        "native-tests",
+        "no-false-pick",
+        "pick-accuracy",
+        "retransmit",
+        "run-completes",
+        "sensor-health",
+        "station-audit",
+        "sync-accuracy",
+        "tdma-discipline",
+        "trusted-inputs"
+       ],
        [
         "build",
         "detector-bench",
@@ -10125,7 +10178,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn18/batch-l1-083803/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/qn21/batch-l1-1346/p3/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -10137,8 +10190,8 @@
       "same": [
        {
         "pair": [
-         "qn18/batch-l1-083803 reference@s1",
-         "qn18/batch-l1-083803 reference@s1-again"
+         "qn21/batch-l1-1346/p1 reference@s1",
+         "qn21/batch-l1-1346/p2 reference@s1-again"
         ],
         "files": [
          "logs/bench.log",
@@ -10222,7 +10275,7 @@
        }
       ],
       "red_team": {
-       "expected": 10,
+       "expected": 11,
        "judged": 3,
        "not_run": [
         "known-answer",
@@ -10231,12 +10284,13 @@
         "copies-by-station",
         "dead-is-s2",
         "drift-table",
-        "mask-no-bandpass"
+        "mask-no-bandpass",
+        "mask-60s"
        ],
        "partial": [],
        "one_setting": [
         "bench-detect",
-        "mask-60s"
+        "mask-no-confirm"
        ],
        "survivors": [],
        "differs": [],
@@ -10247,9 +10301,7 @@
        "missing": [],
        "passed_elsewhere": []
       },
-      "red_passes": [
-       "bench-detect at s1"
-      ],
+      "red_passes": [],
       "solutions": {
        "passed": [],
        "failed": [],
@@ -10264,23 +10316,41 @@
      }
     },
     {
-     "tag": "qn18-l2",
+     "tag": "qn21-l2",
      "level": "2",
-     "built_from": "dd7e525be9747fa40ad92422de279491ee931a3a",
+     "built_from": "de6538a923f56009f2ca59bdb6caf674e7f344af",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:d1c10bfd41c2bdb24a37f24f92ab1a1d380afac126b010531f474fdb8b65c4f8",
-     "build_log": "/home/ultra/lab-runs/qn18/build-qn18-l2.log",
-     "older_digests": 1,
+     "digest": "sha256:d08ac7721c4b2edd7c49eda1ff8377d7e89313bfbf0352da2bd8bd17a985331f",
+     "build_log": "/home/ultra/lab-runs/qn21/build-qn21-l2.log",
+     "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 5,
+      "passed": 8,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
       "passed_ids": [
+       [
+        "beacon-resync",
+        "build",
+        "detector-bench",
+        "heartbeat-rate",
+        "native-tests",
+        "no-false-pick",
+        "pd-accuracy",
+        "peak-accuracy",
+        "pick-accuracy",
+        "retransmit",
+        "run-completes",
+        "sensor-health",
+        "station-audit",
+        "sync-accuracy",
+        "tdma-discipline",
+        "trusted-inputs"
+       ],
        [
         "beacon-resync",
         "build",
@@ -10304,7 +10374,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn18/batch-l2-083803/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/qn21/batch-l2-1418/p2/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -10316,8 +10386,8 @@
       "same": [
        {
         "pair": [
-         "qn18/batch-l2-083803 reference@s1",
-         "qn18/batch-l2-083803 reference@s1-again"
+         "qn21/batch-l2-1418/p2 reference@s1-again",
+         "qn21/batch-l2-1418/p1 reference@s1"
         ],
         "files": [
          "logs/bench.log",
@@ -10393,7 +10463,9 @@
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [],
+       "differs": [
+        "mask-confirm-76: passed at s1: station-audit"
+       ],
        "more_failed": []
       },
       "seeds": {
@@ -20549,8 +20621,8 @@
     "qn07"
    ],
    "candidate_images": [
-    "qn18",
-    "qn18-l2"
+    "qn21",
+    "qn21-l2"
    ],
    "rounds": [
     {
