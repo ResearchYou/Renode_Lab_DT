@@ -3389,3 +3389,9 @@ it calls worst are among them.
 - The audit (pa01) regenerated 786 row trees from their images' commits; four differ, all in one older GhostTag pack: level 1's `reference` rows had flown the level 3 reference. Both passed. The gate's "repeatable" line for level 1 rested on that pair.
 - Second case of the same defect in one day (ColdGate was the first), in packs made by two different workers in two different ways: a copied pack and a pack command run with the wrong level default. The check that finds it costs minutes and no cluster time; it now becomes a command (`pack-check`, w86) instead of a habit.
 - An EXPECTED row can go missing between two images without any table saying so (GridSync `reference_asym`: in gs06's batch, not in gs07's pack). The compare judges the rows it is given; only a comparison of the rows files with EXPECTED says which rows nobody flew.
+
+## 26 Dec 21:43: a mutant is a patch on the reference; when the reference moves, the mutant moves
+
+- UnderDeck flew reference rows only for four images (o12 to o15) while the reference got a stronger integral and a slower final descent. The first full matrix since then shows the single mutant of `step-response` and the single mutant of `gust-rejection` passing the whole run: the better reference absorbs what the patch adds (overshoot 0.456 m of 0.5 m).
+- A matrix that is green on reference rows says the reference passes. Whether the checks can still fail is a second question, and only mutant rows answer it. After any change of the reference or of a limit, the mutants of the checks it touches fly on the same image as the reference rows, not "at the next full matrix".
+- A mutant needs a margin like the reference does, on the other side: beyond the limit by a stated amount in the worst draw, or it is one reference tweak away from being an accepted solution.
