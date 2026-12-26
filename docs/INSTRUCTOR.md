@@ -68,8 +68,8 @@ from the 25 % rule after 33 draws; at 1.75 the margin is 31.9 % (A) and 31.8 % (
 reference keeps 25 % as long as A stays under 43008 B while the largest value any model ever
 gave, right or wrong, is 42465 B. The reference's radio bytes move in whole frames from seed to
 seed and no model predicts the worst seed: `trusted/tools/sp_airtime.py` was refuted on unseen
-rows twice (`docs/sp18-proof.md` on seeds 139 and 594 for sp17, and on 5 of 8 unseen rows for
-sp18), so its numbers are not evidence. The mutants whose EXPECTED has `always=airtime` stay
+rows twice (`docs/sp18-two-rows.md` on seeds 139 and 594, and `docs/sp18-proof.md` on 5 of 8
+unseen rows), so its numbers are not evidence. The mutants whose EXPECTED has `always=airtime` stay
 killed with room: `retry_20ms` 72995 B (A, seed 47), `erase_twice` 74640, `size_not_checked`
 75181, `guess_first_forged` 75590, the smallest 27.3 % beyond 57344 B; the rows with
 `sometimes=airtime` (`no_resume`, `no_progress_record`, `ram_progress`,

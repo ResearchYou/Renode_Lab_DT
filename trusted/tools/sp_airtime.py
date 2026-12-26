@@ -8,6 +8,13 @@ airtime).  The interval returned beside each number covers the sub-millisecond
 Renode/CPU timing phase that decides whether a retry GET crosses a DATA in
 flight (a repeated DATA frame); the plan alone does not fix that phase.
 
+This predictor is NOT evidence.  It was refuted on unseen rows twice:
+`docs/sp18-two-rows.md` (seeds 139 and 594, where its claimed worst values
+were wrong) and `docs/sp18-proof.md` (5 of 8 unseen rows outside its interval;
+it over-predicted its own worst seeds by five DATA frames and under-predicted
+one random seed by 3504 B).  No margin and no EXPECTED line may be taken from
+it; its tests are regression tests of the 25 measured fixture rows only.
+
     python3 trusted/tools/sp_airtime.py SEED [SEED...]
 """
 from __future__ import annotations
