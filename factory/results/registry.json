@@ -1585,7 +1585,7 @@
   {
    "name": "voltchain",
    "title": "VoltChain",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "~/lab-audit/bms",
    "image": "bms",
    "images": {
@@ -1594,13 +1594,11 @@
     "3": "bms16-l3"
    },
    "persona_images": [
-    "bms09k"
-   ],
-   "candidate_images": [
     "bms16-l1",
     "bms16-l2",
     "bms16-l3"
    ],
+   "candidate_images": [],
    "rounds": [
     {
      "tag": "bms09k",
@@ -1622,7 +1620,7 @@
    ],
    "error": null,
    "branch": "audit/bms",
-   "commit": "28ebaed0e78c9a518614c01ffca1f041268a435e",
+   "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
    "manifest": {
     "present": true,
     "id": "stm32f4-multi-bms-daisy-chain",
@@ -1901,11 +1899,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "f538ee8",
+     "commit": "28ebaed",
      "image": [
-      "bms:bms15-l1",
-      "bms:bms15-l2",
-      "bms:bms15-l3"
+      "bms:bms16-l1",
+      "bms:bms16-l2",
+      "bms:bms16-l3"
      ],
      "margins": [
       {
@@ -1915,11 +1913,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 1200,
-       "worst": 279.034,
+       "worst": 219.223,
        "worst_draw": "seed 7",
        "draws": 2,
        "drawn": "seeds of whole runs on Renode",
-       "margin": 0.767
+       "margin": 0.817
       },
       {
        "check": "measure-rate",
@@ -2327,11 +2325,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 1200,
-       "worst": 242.908,
+       "worst": 220.067,
        "worst_draw": "seed 7",
        "draws": 2,
        "drawn": "seeds of whole runs on Renode",
-       "margin": 0.798
+       "margin": 0.817
       },
       {
        "check": "measure-rate",
@@ -2739,11 +2737,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 1200,
-       "worst": 277.732,
+       "worst": 207.454,
        "worst_draw": "seed 8",
        "draws": 2,
        "drawn": "seeds of whole runs on Renode",
-       "margin": 0.769
+       "margin": 0.827
       },
       {
        "check": "measure-rate",
@@ -3810,7 +3808,7 @@
    ],
    "error": null,
    "branch": "audit/ghosttag",
-   "commit": "c8565e2d5c1db2f2609de387022dbfda0f93e3a3",
+   "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
    "manifest": {
     "present": true,
     "id": "nrf52840-swarm-ghosttag-apocalypse",
@@ -4656,11 +4654,7 @@
      "level": "1",
      "built_from": "8327d045392199daabce214c3c295c2e03d38af6",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "docker/Dockerfile",
-      "docker/scripts/render_problem.py",
-      "ide/problem/problem.md"
-     ],
+     "changed_since": [],
      "digest": "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83",
      "build_log": "/home/ultra/lab-runs/gt24/build-l1.log",
      "older_digests": 0,
@@ -4779,11 +4773,7 @@
      "level": "2",
      "built_from": "8327d045392199daabce214c3c295c2e03d38af6",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "docker/Dockerfile",
-      "docker/scripts/render_problem.py",
-      "ide/problem/problem.md"
-     ],
+     "changed_since": [],
      "digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
      "build_log": "/home/ultra/lab-runs/gt24/build-l2.log",
      "older_digests": 0,
@@ -4924,11 +4914,7 @@
      "level": "3",
      "built_from": "8327d045392199daabce214c3c295c2e03d38af6",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "docker/Dockerfile",
-      "docker/scripts/render_problem.py",
-      "ide/problem/problem.md"
-     ],
+     "changed_since": [],
      "digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
      "build_log": "/home/ultra/lab-runs/gt24/build.log",
      "older_digests": 0,
@@ -13494,43 +13480,8 @@
      },
      "matrix": {
       "expected": 34,
-      "judged": 0,
-      "not_run": [
-       "announce_timeout_long",
-       "announce_timeout_short",
-       "asymmetry_ignored",
-       "asymmetry_sign",
-       "bmca_first_wins",
-       "bmca_larger_accuracy",
-       "bmca_larger_clock_class",
-       "bmca_larger_identity",
-       "bmca_larger_priority1",
-       "bmca_larger_priority2",
-       "bmca_larger_variance",
-       "bmca_last_wins",
-       "bmca_skip_accuracy",
-       "bmca_skip_clock_class",
-       "bmca_skip_identity",
-       "bmca_skip_priority1",
-       "bmca_skip_priority2",
-       "bmca_skip_variance",
-       "bmca_split",
-       "bmca_variance_high_byte",
-       "filter_split",
-       "hold_last_rate",
-       "hold_split",
-       "holdover_flag_missing",
-       "holdover_rate_zero",
-       "holdover_unsync",
-       "level1_solution",
-       "lost_split",
-       "masters_split",
-       "mean_filter",
-       "median_of_three",
-       "no_filter",
-       "quality_holdover_always",
-       "step_on_recovery"
-      ],
+      "judged": 34,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -15209,7 +15160,7 @@
    "rounds": [],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "16c43582d266ce26ee81961c1faccabc644fdf0a",
+   "commit": "8b47114124b1e1c640a7b9e44da21402979fddac",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -15313,22 +15264,67 @@
     "red_team": [],
     "solutions": [
      {
-      "name": "gate_planner",
+      "name": "alt1_ccsds_bits",
+      "level": "1"
+     },
+     {
+      "name": "alt2_tc_window",
+      "level": "1"
+     },
+     {
+      "name": "alt3_modes_guards",
+      "level": "1"
+     },
+     {
+      "name": "alt4_hk_be32",
+      "level": "1"
+     },
+     {
+      "name": "alt5_tc_xor",
+      "level": "1"
+     },
+     {
+      "name": "alt6_keepalive_late",
+      "level": "1"
+     },
+     {
+      "name": "alt1_ccsds_bits",
+      "level": "2"
+     },
+     {
+      "name": "alt2_tc_window",
+      "level": "2"
+     },
+     {
+      "name": "alt3_modes_guards",
+      "level": "2"
+     },
+     {
+      "name": "alt4_hk_be32",
+      "level": "2"
+     },
+     {
+      "name": "alt5_tc_xor",
       "level": "2"
      },
      {
       "name": "alt6_keepalive_late",
+      "level": "2"
+     },
+     {
+      "name": "gate_planner",
       "level": "2"
      }
     ],
     "harness": [],
     "counts": {
      "1": {
-      "killed": 8
+      "killed": 8,
+      "solution": 6
      },
      "2": {
       "killed": 18,
-      "solution": 2
+      "solution": 7
      }
     },
     "classes": {},
@@ -16003,17 +15999,23 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
+       "passed": [
+        "alt1_ccsds_bits"
+       ],
        "failed": [],
-       "not_run": []
+       "not_run": [
+        "alt2_tc_window",
+        "alt3_modes_guards",
+        "alt4_hk_be32",
+        "alt5_tc_xor",
+        "alt6_keepalive_late"
+       ]
       },
       "void_settings": [],
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "alt1_ccsds_bits"
-      ],
+      "without_row": [],
       "from_siblings": ""
      }
     },
@@ -16149,6 +16151,11 @@
        ],
        "failed": [],
        "not_run": [
+        "alt1_ccsds_bits",
+        "alt2_tc_window",
+        "alt3_modes_guards",
+        "alt4_hk_be32",
+        "alt5_tc_xor",
         "alt6_keepalive_late"
        ]
       },
@@ -16180,7 +16187,7 @@
    "rounds": [],
    "error": null,
    "branch": "coldgate/scenario",
-   "commit": "573abfad25a6102feebf3e7ff28a81fb302dd6d5",
+   "commit": "33b166faca20ba874557cbc81a2556ae400c91a4",
    "manifest": {
     "present": true,
     "id": "coldgate",
@@ -16263,10 +16270,10 @@
    "size": [
     {
      "level": "1",
-     "typed": 99,
+     "typed": 189,
      "files": {
-      "src/gateway.c": 41,
-      "src/mbap.c": 21,
+      "src/gateway.c": 124,
+      "src/mbap.c": 28,
       "src/rtu.c": 33,
       "src/rtu_rx.h": 4
      },
@@ -16744,7 +16751,9 @@
      "cg08-l1",
      "cg08-l2",
      "cg09-l1",
-     "cg09-l2"
+     "cg09-l2",
+     "cg10-l1",
+     "cg10-l2"
     ],
     "recovered_runs": []
    },
@@ -17074,291 +17083,6 @@
   }
  ],
  "of_record": [
-  {
-   "name": "voltchain",
-   "title": "VoltChain",
-   "basis": "record",
-   "worktree": "bms",
-   "image": "bms",
-   "images": {
-    "all": "bms09k"
-   },
-   "persona_images": [
-    "bms09k"
-   ],
-   "candidate_images": [
-    "bms16-l1",
-    "bms16-l2",
-    "bms16-l3"
-   ],
-   "rounds": [
-    {
-     "tag": "bms09k",
-     "level": null,
-     "last_started": "20261224T075654Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 2,
-     "passed_in_budget": 2,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 47.1,
-     "hints_taken": 3,
-     "sessions_with_hints": 3,
-     "blocks_rejected": null,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
-    }
-   ],
-   "error": null,
-   "branch": "bms/recovered",
-   "commit": "4af235c1d3d38fb62487eacf4c27a0b4c7884422",
-   "manifest": {
-    "present": true,
-    "id": "stm32f4-multi-bms-daisy-chain",
-    "levels": [],
-    "checks": [
-     "chain-crc",
-     "auto-address",
-     "measure-rate",
-     "snapshot-sync",
-     "limits-rate",
-     "precharge",
-     "comms-loss",
-     "bad-record",
-     "contactor-under-load",
-     "chain-utilization",
-     "charge-taper",
-     "undervoltage",
-     "thermal",
-     "soc-accuracy",
-     "balancing"
-    ],
-    "check_variants": {},
-    "baseline": [
-     "chain-crc",
-     "contactor-under-load",
-     "undervoltage"
-    ],
-    "evidence_files": []
-   },
-   "levels": [],
-   "default_level": null,
-   "size": [
-    {
-     "level": null,
-     "typed": 553,
-     "files": {
-      "src/bms.c": 248,
-      "src/chain.c": 97,
-      "src/proto.c": 208
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "reference/firmware",
-     "note": null
-    }
-   ],
-   "hints": 11,
-   "mutants": {
-    "expected_files": [
-     "trusted/mutations/EXPECTED"
-    ],
-    "patches": 16,
-    "mutants": 16,
-    "red_team": [],
-    "solutions": [],
-    "harness": [],
-    "counts": {
-     "all": {
-      "killed": 16
-     }
-    },
-    "classes": {},
-    "excused": [],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [],
-    "host_suite": [],
-    "labkit_error": null,
-    "covers": {}
-   },
-   "evidence": {
-    "file": null,
-    "header": null,
-    "checks_missing": [],
-    "near": null
-   },
-   "void": {
-    "calls": [
-     "trusted/tools/lab_results.py:155"
-    ],
-    "kit_version": null,
-    "kit_from": null,
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
-   },
-   "run": {
-    "sandbox": [],
-    "other_user": [],
-    "builds": [
-     "trusted/tools/chain.sh:25",
-     "trusted/tools/run_bms.sh:111",
-     "trusted/tools/run_bms.sh:129",
-     "trusted/tools/scenario.sh:34",
-     "trusted/tools/smoke.sh:40"
-    ],
-    "trusted_record": [],
-    "mutants_in_image": [
-     "docker/Dockerfile:18"
-    ],
-    "completion": [],
-    "renode_starts": [
-     "trusted/tools/chain.sh:40",
-     "trusted/tools/run_bms.sh:157",
-     "trusted/tools/scenario.sh:52",
-     "trusted/tools/smoke.sh:65"
-    ],
-    "matrix_only": []
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_resc.py",
-     "several": true,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": null,
-    "doc": null,
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [
-     "bms09k"
-    ],
-    "tree_docs": [
-     "bms07",
-     "bms09i"
-    ],
-    "recovered_runs": []
-   },
-   "on_disk": [
-    {
-     "tag": "bms09k",
-     "level": null,
-     "built_from": null,
-     "built_from_how": "no build of this tag is on disk",
-     "changed_since": null,
-     "digest": "sha256:280be182c685af9effd35ec8777d6db41cb986d7c37c2a3571293069939feece",
-     "build_log": null,
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 1,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "auto-address",
-        "bad-record",
-        "balancing",
-        "chain-crc",
-        "chain-utilization",
-        "charge-taper",
-        "comms-loss",
-        "contactor-under-load",
-        "limits-rate",
-        "measure-rate",
-        "precharge",
-        "snapshot-sync",
-        "soc-accuracy",
-        "thermal",
-        "undervoltage"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 1,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/bms09rv/bms09-rv-k-starter",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "chain-crc",
-        "contactor-under-load",
-        "undervoltage"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 16,
-      "judged": 0,
-      "not_run": [
-       "crc_not_checked",
-       "no_retry",
-       "address_fixed",
-       "measure_slow",
-       "no_snapshot",
-       "limits_slow",
-       "precharge_no_timeout",
-       "comms_loss_ignored",
-       "stale_record_used",
-       "open_under_load",
-       "no_taper",
-       "uv_ignored",
-       "ot_ignored",
-       "soc_no_ocv",
-       "soc_sign",
-       "balance_always"
-      ],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    }
-   ]
-  },
   {
    "name": "halo",
    "title": "HALO",
@@ -19094,7 +18818,7 @@
    ],
    "error": null,
    "branch": "gridsync/scenario",
-   "commit": "510b7744f149995c7d803c1983ea837458c3bd44",
+   "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
    "manifest": {
     "present": true,
     "id": "gridsync",
@@ -19266,7 +18990,7 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:219"
+     "trusted/tools/grade.py:218"
     ],
     "kit_version": "1.6.0",
     "kit_from": "the base image tag",
@@ -19274,26 +18998,26 @@
    },
    "run": {
     "sandbox": [
-     "trusted/tools/grade.py:37"
+     "trusted/tools/grade.py:36"
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/grade.py:92"
+     "trusted/tools/grade.py:91"
     ],
     "trusted_record": [
      "trusted/tools/checks.py:37",
      "trusted/tools/checks.py:53",
-     "trusted/tools/grade.py:204"
+     "trusted/tools/grade.py:203"
     ],
     "mutants_in_image": [],
     "completion": [
      "trusted/tools/grade.py:33"
     ],
     "renode_starts": [
-     "trusted/tools/grade.py:157"
+     "trusted/tools/grade.py:156"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:193"
+     "trusted/tools/grade.py:192"
     ]
    },
    "machines": [
@@ -19307,10 +19031,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "61ed82d",
+     "commit": "f51b3fa",
      "image": [
-      "gridsync:gs06-l1",
-      "gridsync:gs06-l2"
+      "gridsync:gs05-l1",
+      "gridsync:gs05-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -19324,11 +19048,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 15.0,
-       "worst": 5.664,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.6224
+       "worst": 5.748,
+       "worst_draw": "seed 2059",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.6168
       },
       {
        "check": "accuracy",
@@ -19337,11 +19061,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 48,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.952
+       "worst": 67,
+       "worst_draw": "seed 2126",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.933
       },
       {
        "check": "thermal",
@@ -19350,11 +19074,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 160,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.84
+       "worst": 170,
+       "worst_draw": "seed 2083",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.83
       },
       {
        "check": "foreign-messages",
@@ -19363,11 +19087,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 112,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.888
+       "worst": 131,
+       "worst_draw": "seed 2059",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.869
       },
       {
        "check": "honest-quality",
@@ -19376,11 +19100,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 186,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.814
+       "worst": 194,
+       "worst_draw": "seed 2059",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.806
       },
       {
        "check": "honest-quality",
@@ -19390,9 +19114,9 @@
        "sense": "max",
        "limit": 5.0,
        "worst": 0.0,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 1.0
       },
       {
@@ -19402,11 +19126,11 @@
        "unit": "ppb",
        "sense": "max",
        "limit": 50000,
-       "worst": 329.8,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.9934
+       "worst": 353.7,
+       "worst_draw": "seed 2101",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.9929
       },
       {
        "check": "request-rate",
@@ -19415,11 +19139,11 @@
        "unit": "1",
        "sense": "max",
        "limit": 12,
-       "worst": 9,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.25
+       "worst": 8,
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.3333
       },
       {
        "check": "request-rate",
@@ -19430,8 +19154,8 @@
        "limit": 2,
        "worst": 6,
        "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 2.0
       },
       {
@@ -19441,11 +19165,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 15.0,
-       "worst": 8.336,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.4443
+       "worst": 9.23,
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.3847
       },
       {
        "check": "accuracy",
@@ -19454,11 +19178,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 107,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.893
+       "worst": 174,
+       "worst_draw": "seed 2147",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.826
       },
       {
        "check": "thermal",
@@ -19467,11 +19191,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 348,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.652
+       "worst": 408,
+       "worst_draw": "seed 2180",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.592
       },
       {
        "check": "foreign-messages",
@@ -19480,11 +19204,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 339,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.661
+       "worst": 408,
+       "worst_draw": "seed 2180",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.592
       },
       {
        "check": "honest-quality",
@@ -19493,11 +19217,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 348,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.652
+       "worst": 495,
+       "worst_draw": "seed 2157",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.505
       },
       {
        "check": "honest-quality",
@@ -19507,9 +19231,9 @@
        "sense": "max",
        "limit": 5.0,
        "worst": 0.0,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 1.0
       },
       {
@@ -19519,11 +19243,11 @@
        "unit": "ppb",
        "sense": "max",
        "limit": 50000,
-       "worst": 1760.1,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.9648
+       "worst": 2732.0,
+       "worst_draw": "seed 2126",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.9454
       },
       {
        "check": "request-rate",
@@ -19533,9 +19257,9 @@
        "sense": "max",
        "limit": 12,
        "worst": 9,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.25
       },
       {
@@ -19546,9 +19270,9 @@
        "sense": "min",
        "limit": 2,
        "worst": 6,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
+       "worst_draw": "seed 11",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 2.0
       },
       {
@@ -19560,8 +19284,8 @@
        "limit": 1000,
        "worst": 348,
        "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.652
       },
       {
@@ -19571,11 +19295,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 157,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.843
+       "worst": 244,
+       "worst_draw": "seed 2157",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.756
       },
       {
        "check": "holdover",
@@ -19584,11 +19308,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 8000,
-       "worst": 876,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.8905
+       "worst": 1230,
+       "worst_draw": "seed 2126",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.8462
       },
       {
        "check": "holdover",
@@ -19597,11 +19321,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 2.5,
-       "worst": 1.701,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.3196
+       "worst": 1.7,
+       "worst_draw": "seed 2083",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.32
       },
       {
        "check": "recovery",
@@ -19610,11 +19334,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 5.0,
-       "worst": 2.155,
-       "worst_draw": "seed 12",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 12",
-       "margin": 0.569
+       "worst": 3.401,
+       "worst_draw": "seed 2126",
+       "draws": 13,
+       "drawn": "Renode, seeds 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.3198
       }
      ],
      "not_numeric": [
@@ -19633,8 +19357,8 @@
     ],
     "tree_docs": [
      "gs03-l1",
-     "gs06-l1",
-     "gs06-l2"
+     "gs05-l1",
+     "gs05-l2"
     ],
     "recovered_runs": []
    },
@@ -19644,21 +19368,7 @@
      "level": "1",
      "built_from": "f51b3faaa0b8e9c40afeae099c8e06e0e1a2dda9",
      "built_from_how": "recorded by lab build",
-     "changed_since": [
-      "firmware/include/gridclock.h",
-      "firmware/src/gridclock.c",
-      "ide/problem/problem.md",
-      "levels/2/firmware/include/gridclock.h",
-      "levels/2/firmware/src/bmca.c",
-      "levels/2/firmware/src/filter.c",
-      "levels/2/firmware/src/gridclock.c",
-      "levels/2/problem/problem.md",
-      "trusted/given/common/include/gridclock.h",
-      "trusted/given/common/src/gridclock.c",
-      "trusted/native/driver.c",
-      "trusted/native/suite.py",
-      "trusted/tools/grade.py"
-     ],
+     "changed_since": [],
      "digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
      "build_log": "/home/ultra/lab-runs/_builds/gridsync-gs05-l1-20261225T064628Z.json",
      "older_digests": 0,
@@ -19769,21 +19479,7 @@
      "level": "2",
      "built_from": "f51b3faaa0b8e9c40afeae099c8e06e0e1a2dda9",
      "built_from_how": "recorded by lab build",
-     "changed_since": [
-      "firmware/include/gridclock.h",
-      "firmware/src/gridclock.c",
-      "ide/problem/problem.md",
-      "levels/2/firmware/include/gridclock.h",
-      "levels/2/firmware/src/bmca.c",
-      "levels/2/firmware/src/filter.c",
-      "levels/2/firmware/src/gridclock.c",
-      "levels/2/problem/problem.md",
-      "trusted/given/common/include/gridclock.h",
-      "trusted/given/common/src/gridclock.c",
-      "trusted/native/driver.c",
-      "trusted/native/suite.py",
-      "trusted/tools/grade.py"
-     ],
+     "changed_since": [],
      "digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
      "build_log": "/home/ultra/lab-runs/_builds/gridsync-gs05-l2-20261225T064701Z.json",
      "older_digests": 0,
@@ -20449,7 +20145,7 @@
    "rounds": [],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "16c43582d266ce26ee81961c1faccabc644fdf0a",
+   "commit": "8b47114124b1e1c640a7b9e44da21402979fddac",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -20553,22 +20249,67 @@
     "red_team": [],
     "solutions": [
      {
-      "name": "gate_planner",
+      "name": "alt1_ccsds_bits",
+      "level": "1"
+     },
+     {
+      "name": "alt2_tc_window",
+      "level": "1"
+     },
+     {
+      "name": "alt3_modes_guards",
+      "level": "1"
+     },
+     {
+      "name": "alt4_hk_be32",
+      "level": "1"
+     },
+     {
+      "name": "alt5_tc_xor",
+      "level": "1"
+     },
+     {
+      "name": "alt6_keepalive_late",
+      "level": "1"
+     },
+     {
+      "name": "alt1_ccsds_bits",
+      "level": "2"
+     },
+     {
+      "name": "alt2_tc_window",
+      "level": "2"
+     },
+     {
+      "name": "alt3_modes_guards",
+      "level": "2"
+     },
+     {
+      "name": "alt4_hk_be32",
+      "level": "2"
+     },
+     {
+      "name": "alt5_tc_xor",
       "level": "2"
      },
      {
       "name": "alt6_keepalive_late",
+      "level": "2"
+     },
+     {
+      "name": "gate_planner",
       "level": "2"
      }
     ],
     "harness": [],
     "counts": {
      "1": {
-      "killed": 8
+      "killed": 8,
+      "solution": 6
      },
      "2": {
       "killed": 18,
-      "solution": 2
+      "solution": 7
      }
     },
     "classes": {},
@@ -21144,7 +20885,7 @@
    "rounds": [],
    "error": null,
    "branch": "coldgate/scenario",
-   "commit": "573abfad25a6102feebf3e7ff28a81fb302dd6d5",
+   "commit": "33b166faca20ba874557cbc81a2556ae400c91a4",
    "manifest": {
     "present": true,
     "id": "coldgate",
@@ -21227,10 +20968,10 @@
    "size": [
     {
      "level": "1",
-     "typed": 99,
+     "typed": 189,
      "files": {
-      "src/gateway.c": 41,
-      "src/mbap.c": 21,
+      "src/gateway.c": 124,
+      "src/mbap.c": 28,
       "src/rtu.c": 33,
       "src/rtu_rx.h": 4
      },
@@ -21708,7 +21449,9 @@
      "cg08-l1",
      "cg08-l2",
      "cg09-l1",
-     "cg09-l2"
+     "cg09-l2",
+     "cg10-l1",
+     "cg10-l2"
     ],
     "recovered_runs": []
    },

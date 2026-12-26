@@ -3119,3 +3119,17 @@ statement is a reader: the statement jury (`factory/personas/JURY.md`) exists fo
 in either brief's goal check. From now on a statement change is reviewed by the jury before its
 image is built, and the orchestrator reads level 1 top to bottom before accepting it; both
 defects were visible in the first screen of the rendered text.
+
+## 11:14 on 26 December: a record that moved with its branch
+
+Four scenarios had passed all thirteen items an hour earlier. The 11:14 gate gave two of them a
+FAIL and three UNKNOWN. Nothing about the scenarios had changed: the registry's `record:` line
+named a worktree, the gate judges that worktree's head, and two workers had been sent to the same
+branches to repair what the rounds found. The record was a pointer to wherever work happened to
+stand. A record is a commit and its images; the line now says `ref: <commit>`. The gate had been
+right in its own terms each time, which is how it went unnoticed for a day: until this morning no
+scenario had both a passing record and a worker on its branch.
+
+**Count at 11:23.** Through the gate: GhostTag, VanGate, GaraVoce, GridSync (gs05). One item open,
+the round: VoltChain (started), PinVault. Too easy for these personas: AquaLine, YubiKey. Every
+round so far ended with six of six sessions passing; the item still says nothing about a floor.

@@ -10,8 +10,8 @@ candidate or its tree of record; persona rounds run on the images of record.
 | Scenario | Judged | Branch | HEAD | Checks | Baseline | Typed lines, starter to reference | Hints | Mutants (from EXPECTED) |
 |---|---|---|---|---|---|---|---|---|
 | AquaLine | record | `audit/aqualine` | `8536983` | 30 | L1: 18, L2: 19 | L1: 131, L2: 249 | 8 | 78 (L1: 4 killed, 6 red_team, 1 solution; L2: 4 not_applicable, 3 red_team, 1 solution; 1 harness, 2 host_only, 69 killed, 3 survives) |
-| VoltChain | candidate | `audit/bms` | `28ebaed` | 18 | L1: 10, L2: 3, L3: 5 | L1: 136, L2: 171, L3: 232 | 11 | 58 (L1: 3 red_team; L2: 3 red_team; L3: 3 red_team; 58 killed, 2 red_team, 6 solution) |
-| GhostTag | record | `audit/ghosttag` | `c8565e2` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 45 (L1: 8 killed; L2: 1 harness, 10 host_only, 34 killed, 1 survives; L3: 1 harness, 10 host_only, 34 killed, 1 survives) |
+| VoltChain | record | `audit/bms` | `e9708ac` | 18 | L1: 10, L2: 3, L3: 5 | L1: 136, L2: 171, L3: 232 | 11 | 58 (L1: 3 red_team; L2: 3 red_team; L3: 3 red_team; 58 killed, 2 red_team, 6 solution) |
+| GhostTag | record | `audit/ghosttag` | `e82a64e` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 45 (L1: 8 killed; L2: 1 harness, 10 host_only, 34 killed, 1 survives; L3: 1 harness, 10 host_only, 34 killed, 1 survives) |
 | HALO | candidate | `audit/halo` | `a7ec876` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
 | PressGuard | candidate | `audit/pressguard` | `2a1ad39` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
 | UnderDeck | candidate | `audit/underdeck` | `1ba6a8b` | 16 | L1: 6, L2: 13, L3: 6 | L1: 144, L2: 59, L3: 180 | 8 | 57 (8 host_only, 48 killed, 4 red_team, 1 solution, 1 survives) |
@@ -22,8 +22,8 @@ candidate or its tree of record; persona rounds run on the images of record.
 | GridSync | candidate | `gridsync/scenario` | `510b774` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 2 solution; L2: 33 killed, 3 solution, 1 survives) |
 | PinVault | candidate | `pinvault/scenario` | `d42e6dc` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
 | GaraVoce | record | `garavoce/scenario` | `cefd4d2` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
-| CarpatSat | candidate | `carpatsat/scenario` | `16c4358` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed; L2: 18 killed, 2 solution) |
-| ColdGate | candidate | `coldgate/scenario` | `573abfa` | 18 | L1: 2, L2: 15 | L1: 99, L2: 183 | n/a | 45 (L1: 28 killed, 1 red_team, 2 solution; L2: 17 killed, 1 red_team, 5 solution) |
+| CarpatSat | candidate | `carpatsat/scenario` | `8b47114` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 7 solution) |
+| ColdGate | candidate | `coldgate/scenario` | `33b166f` | 18 | L1: 2, L2: 15 | L1: 189, L2: 183 | n/a | 45 (L1: 28 killed, 1 red_team, 2 solution; L2: 17 killed, 1 red_team, 5 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -65,7 +65,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | YubiKey | 3 | `yk17` | 8c7cdb9 | 81779aefb413 | 4 of 4 | 2 of 2 | 37 of 37 | 0 | 0 |
 | YubiKey | 4 | `yk17-l4` | 8c7cdb9 | 612dfdd11e05 | 4 of 4 | 2 of 2 | 25 of 25 | 0 | 0 |
 | GridSync | 1 | `gs06-l1` | 61ed82d | 746a5401afe4 | 13 of 13 | 2 of 2 | 5 of 38 | 0 | 0 |
-| GridSync | 2 | `gs06-l2` | 61ed82d | 80cceab29ad2 | 13 of 13 | 2 of 2 | 0 of 34 | 0 | 0 |
+| GridSync | 2 | `gs06-l2` | 61ed82d | 80cceab29ad2 | 13 of 13 | 2 of 2 | 34 of 34 | 0 | 0 |
 | PinVault | 1 | `pv08-l1` | 3e9a8a8 | 484e445cdc45 | 4 of 4 | 3 of 3 | 40 of 40 | 0 | 0 |
 | PinVault | 2 | `pv08-l2` | 3e9a8a8 | 78c9add6a1da | 3 of 3 | 2 of 2 | 33 of 33 | 0 | 0 |
 | GaraVoce | 1 | `gv04-l1` | 38da2f3 | cc3b0d653dfa | 27 of 27 | 3 of 3 | 46 of 46 | 0 | 0 |
@@ -113,7 +113,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | GaraVoce | 2 | firmware with levels/2/firmware | 40 | `src/notch.c` 19, `src/engine.c` 9, `src/gain.c` 6, `src/notch_state.h` 4, `src/gain_state.h` 2 |
 | CarpatSat | 1 | firmware | 188 | `src/modes.c` 53, `src/telecommand.c` 51, `src/ccsds.c` 34, `src/record.c` 15, `src/housekeeping.c` 12, `src/planner.c` 12, `src/fault.c` 11 (its reference is the starter of level 2, whose open stubs count too) |
 | CarpatSat | 2 | firmware with levels/2/firmware | 99 | `src/fault.c` 43, `src/record.c` 31, `src/planner.c` 15, `CMakeLists.txt` 10 |
-| ColdGate | 1 | firmware | 99 | `src/gateway.c` 41, `src/rtu.c` 33, `src/mbap.c` 21, `src/rtu_rx.h` 4 |
+| ColdGate | 1 | firmware | 189 | `src/gateway.c` 124, `src/rtu.c` 33, `src/mbap.c` 28, `src/rtu_rx.h` 4 |
 | ColdGate | 2 | firmware with levels/2/firmware | 183 | `src/gateway.c` 183 |
 
 ## Checks and baseline
@@ -148,7 +148,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | AquaLine | `aql13c` | 6 | 6 | 6 | n/a | 68.8 | 0 | n/a | 6 |
 | AquaLine | `aql15` | 6 | 6 | 6 | 51.7 | 75.8 | 0 | 0 | 6 |
 | AquaLine | `aql21` (current) | 6 | 6 | 6 | 41.5 | 73.8 | 0 | 0 | 6 |
-| VoltChain | `bms09k` (current) | 6 | 2 | 2 | n/a | 47.1 | 3 | n/a | 0 |
+| VoltChain | `bms09k` | 6 | 2 | 2 | n/a | 47.1 | 3 | n/a | 0 |
 | GhostTag | `nrf52840-swarm-ghosttag-apocalypse` | 11 | 1 | 1 | n/a | 38 | 6 | n/a | 0 |
 | GhostTag | `r3fix` | 5 | 1 | 1 | n/a | 39.5 | 8 | n/a | 0 |
 | GhostTag | `r4fix2` | 5 | 1 | 1 | n/a | 55 | 17 | n/a | 0 |
@@ -198,7 +198,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | Scenario | Image of record | Candidate | In persona rounds | In the tree's documents | In the recovered runs |
 |---|---|---|---|---|---|
 | AquaLine | `aql21`, `aql21-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21` | `aql10`, `aql11`, `aql13`, `aql14`, `aql18` | `r1`, `r2` |
-| VoltChain | `bms09k` | `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms09k` | `bms07`, `bms09i` | none |
+| VoltChain | `bms16-l1`, `bms16-l2`, `bms16-l3` | none | `bms09k` | `bms07`, `bms09i` | none |
 | GhostTag | `gt24-l1`, `gt24-l2`, `gt24` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc12-l1`, `hc12-l2` | `hc23-l1`, `hc23-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
 | PressGuard | `ps10` | `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | `ps10` | `ps07` | none |
@@ -211,4 +211,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PinVault | none | `pv08-l1`, `pv08-l2` | none | none | none |
 | GaraVoce | `gv04-l1`, `gv04-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
 | CarpatSat | none | `cs10-l1`, `cs10-l2` | none | none | none |
-| ColdGate | none | `cg08-l1`, `cg08-l2` | none | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2` | none |
+| ColdGate | none | `cg08-l1`, `cg08-l2` | none | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2` | none |
