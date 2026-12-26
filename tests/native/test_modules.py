@@ -202,9 +202,9 @@ def test_planner_wants_sun_and_enough_charge_at_the_end_of_it(obc):
     assert wants(146) and not wants(145)                        # 73 % to switch on
     assert wants(144, on=True) and not wants(143, on=True)      # 72 % to stay on
     assert not wants(200, sun=False)
-    # 19 s of sun left to use: at 150:1 the array charges 0.253 half-percents in each tenth of one
+    # 19 s of sun left to use: at 110:1 the array charges 0.186 half-percents in each tenth of one
     gain = int(190 * (4.7 - 1.6 * 1.04) * ORBIT_RATIO / 3600 / 10 * 100 * 2 / 10)
-    assert gain == 48
+    assert gain == 35
     assert wants(146 - gain, entry_ds=200) and not wants(145 - gain, entry_ds=200)
 
 

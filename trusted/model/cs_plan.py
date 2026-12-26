@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Everything one CarpatSat run draws: the plant, the ground commands and the stimulus table.
 
-    plan = draw(seed, level)          # level 1: 41 to 43 s, level 2: 82 s
+    plan = draw(seed, level)          # level 1: 41 to 43 s, level 2: 104.5 s
     python3 -m trusted.model.cs_plan --seed 1 --level 2 --json
 
 The energy part is a copy of the offline model in factory/plans/carpatsat/budget.py (draw and the
@@ -27,7 +27,7 @@ from typing import Any
 # The one place where the time compression is set: how many seconds of orbit one bench second is.
 # Everything the orbit sets (sun, eclipse, charge and discharge) follows from it; the bus node gets
 # the three numbers in its plan page. What the ground and the faults do keeps its bench time.
-ORBIT_RATIO = 150
+ORBIT_RATIO = 110
 SPEED = ORBIT_RATIO / 3600.0                        # hours of orbit per virtual second
 T_SUN_MS, T_ECL_MS = 3570_000 // ORBIT_RATIO, 2130_000 // ORBIT_RATIO   # a 95-minute orbit
 T_ORBIT_MS = T_SUN_MS + T_ECL_MS
@@ -35,13 +35,16 @@ T_SUN, T_ECL = T_SUN_MS / 1000, T_ECL_MS / 1000
 DT = 0.1                 # EPS report period, virtual s
 FLOOR = 50.0             # % true state of charge after the first NOMINAL
 BASE, ADCS, HEATER, PAYLOAD = 0.90, 0.70, 1.20, 3.20   # W
-END_MS = {2: 82000}
+# Level 2 ends a fixed bench time after eclipse 3 begins, which is one sun and one orbit after the
+# end of the first eclipse (10 s at the latest): cut 2 and its two commands are over by then.
+LAST_SUN_1_MS, L2_TAIL_MS = 10_000, 10_200
+END_MS = {2: LAST_SUN_1_MS + T_SUN_MS + T_ORBIT_MS + L2_TAIL_MS}
 # The events of SPEC section 4 that hang on the orbit, in ms after the orbit event they follow. The
 # level 1 run ends after command set B, so its length follows the drawn end of the first eclipse.
 SET_A_AFTER_SUN_MS = 100                     # command set A: 100 to 300 ms after sun 1
 RATE2_AFTER_ECLIPSE_MS, SET_B_AFTER_ECLIPSE_MS = 500, 2000          # both +- 0.5 s
 L1_END_AFTER_ECLIPSE_MS = 9400
-CUT1_AFTER_ECLIPSE_MS = 10000                # over before sun 2, 14.2 s after eclipse 2
+CUT1_AFTER_ECLIPSE_MS = 10000                # over before sun 2, 19.4 s after eclipse 2
 GAP_AFTER_SUN_MS = 6000                      # ADCS gap in sun 2
 CUT2_AFTER_ECLIPSE_MS = 5000                 # in eclipse 3
 MRAM = {"cfg": 0x60000000, "copy_a": 0x60000040, "copy_b": 0x60000060}

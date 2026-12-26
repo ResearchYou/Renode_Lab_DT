@@ -39,8 +39,8 @@ depends on each of these, so the statement has to say it. This is a list, not th
 
 ## Time
 
-- One bench second is 150 s of orbit: a 95-minute orbit takes 38 s, 23.8 s in sun and 14.2 s in
+- One bench second is 110 s of orbit: a 95-minute orbit takes 51.8 s, 32.5 s in sun and 19.4 s in
   eclipse. Only the battery, the sun and the eclipse are compressed; packets, timeouts, commands and
   faults run in bench time.
-- A level 1 run is 41 to 43 s long (it ends 9.4 s after the second eclipse begins), a level 2 run
-  82 s.
+- A level 1 run is 50 to 52 s long (it ends 9.4 s after the second eclipse begins), a level 2 run
+  104.5 s.

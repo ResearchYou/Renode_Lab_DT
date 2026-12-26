@@ -1,4 +1,4 @@
-"""The orbit at 150:1 (SPEC section 8) and the events of SPEC section 4 replanned around it."""
+"""The orbit at 110:1 (SPEC section 8) and the events of SPEC section 4 replanned around it."""
 
 import pytest
 
@@ -9,9 +9,9 @@ from hostnode import run_node
 SEEDS = range(1, 1001)
 
 
-def test_a_95_minute_orbit_takes_38_bench_seconds():
-    assert ORBIT_RATIO == 150 and SPEED == 150 / 3600
-    assert (T_SUN_MS, T_ECL_MS, T_ORBIT_MS) == (23800, 14200, 38000)
+def test_a_95_minute_orbit_takes_52_bench_seconds():
+    assert ORBIT_RATIO == 110 and SPEED == 110 / 3600
+    assert (T_SUN_MS, T_ECL_MS, T_ORBIT_MS) == (32454, 19363, 51817)
 
 
 @pytest.mark.parametrize("level", [1, 2])
@@ -20,11 +20,11 @@ def test_the_bus_node_flies_the_orbit_of_the_plan(level, tmp_path):
     log = run_node("bus", plan, [], tmp_path)
     events = {line.split("name=")[1]: int(line.split()[0]) for line in log if " EVT " in line}
     suns = [events[n] for n in ("sun_1", "eclipse_2", "sun_2", "eclipse_3") if n in events]
-    at = [plan.t0_ms + x for x in (0, 23800, 38000, 61800)]
+    at = [plan.t0_ms + x for x in (0, 32454, 51817, 84271)]
     assert suns == at[:len(suns)] and len(suns) == {1: 2, 2: 4}[level]
     assert events["level_1_end"] == plan.l1_end_ms
     assert int(log[-1].split()[0]) == plan.end_ms
-    assert plan.end_ms == {1: plan.t0_ms + 33200, 2: 82000}[level]
+    assert plan.end_ms == {1: plan.t0_ms + 41854, 2: 104471}[level]
     # ten seconds of sun with nothing switched on; at 100:1 the gain would be two thirds of this
     eps = [line for line in log if " EPS " in line]
     soc = [int(line.split("soc_mp=")[1].split()[0]) / 1000 for line in eps]

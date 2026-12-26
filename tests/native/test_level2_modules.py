@@ -71,8 +71,8 @@ def test_planner_switches_at_its_reserve(obc):
     assert wants(146) and not wants(145)                    # 50 + 18 + 4 %, and 1 % of hysteresis
     assert wants(144, on=True) and not wants(143, on=True)
     assert not wants(200, sun=False)
-    # 19 s of sun left to use: 0.253 half-percents in each tenth of a second at 150:1
-    assert wants(98, entry_ds=200) and not wants(97, entry_ds=200)
+    # 19 s of sun left to use: 0.186 half-percents in each tenth of a second at 110:1
+    assert wants(111, entry_ds=200) and not wants(110, entry_ds=200)
 
 
 # ---- record -------------------------------------------------------------------------------------
