@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 06:42
+Last update: 2026-12-26 07:08
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,27 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 07:08: w45 cg06 (DeepSeek) done 06:58 after 22 minutes: ColdGate step 3a, accepted.** Head
+  `c139c672`: `trusted/tools/cg_checks_l2.py` (six level 2 checks, R15 to R22), `accepted/l2_poll`
+  (one thread, queue of 8, round robin, flush, turnaround; 360 code lines), `tests/test_cg_checks_l2.py`.
+  Prediction `8d75edce` 06:42, first flight 06:46. Twin: `l2_poll` 1000 of 1000 at level 2; all three
+  accepted gateways 1000 of 1000 at level 1; `poll_200` fails `queue`, `broadcast`, `bad-requests` on
+  200 of 200 at level 2, `threads_450` fails `reconnect`, `broadcast`, `bad-requests` (predicted
+  `queue`; it passes it). Smallest margins: R16 203 ms of 250, R20 8.5 ms over 95, R21 and R17 at
+  200 us. Four cluster rows (`~/lab-runs/cg06/`, base `kit1.6.1`, 114 to 124 s of Renode with two
+  CPUs, limit 160).
+  **Checked here:** suite 160 passed (44 s); the four rows judged here, 15 of 15 each; five damages
+  of my own on a copy of the seed 2 board log: broadcast answered -> `broadcast`; 0x0A after 150 ms ->
+  `bad-requests`; `took=600000` -> `reconnect`; 0x06 after 150 ms -> `queue`; **0x06 on time for a
+  request the device executed: all fifteen pass (hole)**.
+  **Open, in brief cg07:** that hole; R18's 0x06 branch is never taken by the reference (its queue
+  holds the largest pipeline), so a second accepted gateway with a queue of 4; rows 30 to 40 and six
+  more wrong gateways. **Not in a brief:** at seed 1 the board puts requests 57, 65, 74 on the bus in
+  another order than the twin and one answer differs (both pass; cg07 item 6 only measures it).
+  The base `kit1.6.1` is the current one (`factory/kit/RUNTIME.md` section 6, built 25 December).
+  **Running: w47 cg07** (uuid `abc3335b-45ad-4894-86cd-5abc8651439a`, since 07:05, limit 3 h; brief
+  `~/lab-reports/20261226/briefs/w47-cg07.txt`, report `cg07.md`). After it: step 3b (host suite,
+  given files, typed lines against a starter), then the validator (step 4).
 - **26 Dec 06:42: w43 cs09 (DeepSeek) done 06:38 after 56 minutes: CarpatSat build step 4, accepted.**
   Head `ff4bef0f` (pushed), images `cs09-l1` (`b9b10867…`), `cs09-l2` (`106f843f…`) from `3f1111ff`,
   report `~/lab-reports/20261226/cs09.md`, rows `~/lab-runs/cs09/l1`, `l2`. Reviewed: validator
@@ -976,7 +997,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   timing mutants (a glued request is in neither list); a cascade, not a hole. The cluster rows ran
   on base `...-kit1.6.1`; STATUS names `kit1.6.0` as the base: find out who built 1.6.1 and which
   one the scenario images are to use.
-  **Running: w45 cg06** (uuid `e30264bc-cf23-4708-8639-6543da5c1a90`, since 06:36, limit 3 h: the
+  **Was running (done, see 07:08): w45 cg06** (uuid `e30264bc-cf23-4708-8639-6543da5c1a90`, since 06:36, limit 3 h: the
   level 2 checks R15 to R22 and a correct level 2 gateway `accepted/l2_poll`, 1000 draws, four
   cluster rows; brief `~/lab-reports/20261226/briefs/w45-cg06.txt`, report `cg06.md`). After it:
   3b host suite, given files and typed-line counts; 3c the level 2 wrong gateways (rows 29 to 40).
