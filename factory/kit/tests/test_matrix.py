@@ -547,3 +547,15 @@ def test_a_null_check_without_stage_off_is_still_void(tmp_path: Path) -> None:
     comparison = judge(tmp_path, "always=limit sometimes=-", doc, results("limit"))
     row = next(r for r in comparison.rows if r.mutant == "m")
     assert any("void" in problem for problem in row.problems), row.problems
+
+
+def test_a_bare_pod_name_is_not_a_batch_name(tmp_path: Path) -> None:
+    """A pod p1 of a batch is cited by its run_id or the batch forms, not as bare p1."""
+    root = tmp_path / "matrix-l1-1948"
+    root.mkdir()
+    (root / "ROWS.tsv").write_text("# label\ttree\tenvironment\nreference@s0\tbase\t\n")
+    pod = batch_with_id(root / "p1", "o15-matrix-l1-1948-p1",
+                        {"reference@s0": results(), "m@s0": results()})
+    names = matrix.batch_names(pod)
+    assert "p1" not in names
+    assert {"o15-matrix-l1-1948-p1", "matrix-l1-1948", "matrix-l1-1948/p1", "matrix-l1-1948-p1"} <= names

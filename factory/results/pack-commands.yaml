@@ -6,9 +6,10 @@
 #
 #   pack-check --all [--scenario NAME] [--level N] [--file YAML]
 #
-# The single-pack form of pack-check is unchanged.  A supplementary pack adds rows to a pack
-# that was already flown; it says no_controls: true (--no-controls) because the pair and the
-# starter are in the flown pack, not in its rows.
+# The single-pack form of pack-check is unchanged.  A supplementary pack is another pack of
+# the same level flown beside it: its rows join the level's controls, EXPECTED rows and
+# settings, and every tree of it is checked at the commit it names (replaces: labels it
+# deliberately re-flies; generator: another command; no_controls is accepted and ignored).
 scenarios:
   VanGate:
     worktree: ~/lab-audit/vangate
@@ -60,6 +61,77 @@ scenarios:
         rows: ['ROWS.tsv']
         given: []
         expected: ['tests/mutations/EXPECTED', 'tests/equivalent/mutations/EXPECTED']
+        image: renode-lab/ghosttag:gt26
+    supplementary:
+      - level: 1
+        name: rows-b
+        pack: ~/lab-runs/gt26/rows-packs-b/l1
+        rows: ['ROWS.tsv']
+        given: []
+        expected: []
+        image: renode-lab/ghosttag:gt26-l1
+      - level: 1
+        name: polls1
+        pack: ~/lab-runs/gt26/packs/polls1
+        rows: ['ROWS.tsv']
+        given: []
+        expected: []
+        image: renode-lab/ghosttag:gt26-l1
+      - level: 2
+        name: rows-l2
+        pack: ~/lab-runs/gt26/rows-packs/l2
+        rows: ['ROWS.tsv']
+        given: []
+        expected: []
+        image: renode-lab/ghosttag:gt26-l2
+      - level: 2
+        name: polls2
+        pack: ~/lab-runs/gt26/packs/polls2
+        rows: ['ROWS.tsv']
+        given: []
+        expected: []
+        image: renode-lab/ghosttag:gt26-l2
+      - level: 3
+        name: rows-l3
+        pack: ~/lab-runs/gt26/rows-packs/l3
+        rows: ['ROWS.tsv']
+        given: []
+        expected: []
+        image: renode-lab/ghosttag:gt26
+      - level: 3
+        name: p
+        pack: ~/lab-runs/gt26/packs/p
+        rows: ['ROWS.tsv']
+        given: []
+        expected: []
+        image: renode-lab/ghosttag:gt26
+      - level: 3
+        name: polls3
+        pack: ~/lab-runs/gt26/packs/polls3
+        rows: ['ROWS.tsv']
+        given: []
+        expected: []
+        image: renode-lab/ghosttag:gt26
+      - level: 3
+        name: q1
+        pack: ~/lab-runs/gt26/packs/q1
+        rows: ['ROWS.tsv']
+        given: []
+        expected: []
+        image: renode-lab/ghosttag:gt26
+      - level: 3
+        name: q2
+        pack: ~/lab-runs/gt26/packs/q2
+        rows: ['ROWS.tsv']
+        given: []
+        expected: []
+        image: renode-lab/ghosttag:gt26
+      - level: 3
+        name: q3
+        pack: ~/lab-runs/gt26/packs/q3
+        rows: ['ROWS.tsv']
+        given: []
+        expected: []
         image: renode-lab/ghosttag:gt26
   PressGuard:
     worktree: ~/lab-audit/pressguard
@@ -128,6 +200,49 @@ scenarios:
         given: ['CMakeLists.txt', 'prj.conf', 'include/*', 'src/hub.c', 'src/motors.c']
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/underdeck:o15-l3
+    supplementary:
+      - level: 1
+        name: first-pack-l1
+        generator: "python3 -c \"import sys, shutil; from pathlib import Path; sys.path.insert(0, 'tools/study'); import mutants; out = Path('{out}'); mutants.prepare(out); shutil.rmtree(out / 'starter'); mutants.starter({level}, out / 'starter')\""
+        pack: ~/lab-runs/o15/first-pack-l1
+        rows: ['ROWS.tsv']
+        given: ['CMakeLists.txt', 'prj.conf', 'include/*', 'src/hub.c', 'src/motors.c']
+        expected: []
+        image: renode-lab/underdeck:o15-l1
+      - level: 1
+        name: o17
+        commit: 631ee255cba5941a96f86d9135d6062567df47fd
+        pack: ~/lab-scratch/o17/pack-l1
+        rows: ['ROWS.tsv']
+        given: ['CMakeLists.txt', 'prj.conf', 'include/*', 'src/hub.c', 'src/motors.c']
+        expected: []
+        image: renode-lab/underdeck:o15-l1
+        replaces: ['step_overshoot', 'frozen_in_gust']
+      - level: 1
+        name: o18
+        commit: 139fc9d54d28dcf5ad06fa3f838e93086912e78b
+        pack: ~/lab-scratch/o18/pack-l1
+        rows: ['ROWS.tsv']
+        given: ['CMakeLists.txt', 'prj.conf', 'include/*', 'src/hub.c', 'src/motors.c']
+        expected: []
+        image: renode-lab/underdeck:o15-l1
+        replaces: ['high_after_brownout']
+      - level: 2
+        name: first-pack-l2
+        generator: "python3 -c \"import sys, shutil; from pathlib import Path; sys.path.insert(0, 'tools/study'); import mutants; out = Path('{out}'); mutants.prepare(out); shutil.rmtree(out / 'starter'); mutants.starter({level}, out / 'starter')\""
+        pack: ~/lab-runs/o15/first-pack-l2
+        rows: ['ROWS.tsv']
+        given: ['CMakeLists.txt', 'prj.conf', 'include/*', 'src/hub.c', 'src/motors.c']
+        expected: []
+        image: renode-lab/underdeck:o15-l2
+      - level: 3
+        name: first-pack-l3
+        generator: "python3 -c \"import sys, shutil; from pathlib import Path; sys.path.insert(0, 'tools/study'); import mutants; out = Path('{out}'); mutants.prepare(out); shutil.rmtree(out / 'starter'); mutants.starter({level}, out / 'starter')\""
+        pack: ~/lab-runs/o15/first-pack-l3
+        rows: ['ROWS.tsv']
+        given: ['CMakeLists.txt', 'prj.conf', 'include/*', 'src/hub.c', 'src/motors.c']
+        expected: []
+        image: renode-lab/underdeck:o15-l3
   GridSync:
     worktree: ~/lab-wt/gridsync-scn
     commit: a7867fb0df6fd28671c72bab76b17440499b6641
@@ -181,6 +296,23 @@ scenarios:
         rows: ['~/lab-runs/qn21/batch-l2-1418/ROWS.tsv', '~/lab-runs/qn21/batch-l2m-1456/ROWS.tsv', '~/lab-runs/qn21/batch-l2ma-1506/ROWS.tsv', '~/lab-runs/qn21/l2-cheap-1555/ROWS.tsv', '~/lab-runs/qn21/l2-rest-1555/ROWS.tsv']
         given: []
         expected: ['tests/mutations_l2/EXPECTED']
+        image: renode-lab/quakenet:qn21-l2
+    supplementary:
+      - level: 1
+        name: pack-s2
+        pack: ~/lab-scratch/qn23/pack-s2/l1
+        rows: ['CHEAP.tsv', 'REST.tsv']
+        generator: 'python3 tests/mutations/pack.py {level} {out} --seeds 2'
+        given: []
+        expected: []
+        image: renode-lab/quakenet:qn21
+      - level: 2
+        name: pack-s2
+        pack: ~/lab-scratch/qn23/pack-s2/l2
+        rows: ['CHEAP.tsv', 'REST.tsv']
+        generator: 'python3 tests/mutations/pack.py {level} {out} --seeds 2'
+        given: []
+        expected: []
         image: renode-lab/quakenet:qn21-l2
   ColdGate:
     worktree: ~/lab-wt/coldgate-scn
