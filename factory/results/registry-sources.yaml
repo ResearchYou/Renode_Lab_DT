@@ -55,7 +55,7 @@ scenarios:
     personas: quakenet
     image: quakenet
     record:    {worktree: quakenet, images: {all: qn07}}
-    candidate: {worktree: ~/lab-audit/quakenet, ref: 45102469, images: {1: qn18, 2: qn18-l2}}
+    candidate: {worktree: ~/lab-audit/quakenet, ref: 6dd50ab4, images: {1: qn21, 2: qn21-l2}}
   skypatch:
     title: SkyPatch
     personas: skypatch

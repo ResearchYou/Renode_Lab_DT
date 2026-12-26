@@ -15,7 +15,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | HALO | candidate | `audit/halo` | `a7ec876` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
 | PressGuard | candidate | `audit/pressguard` | `2a1ad39` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
 | UnderDeck | candidate | `audit/underdeck` | `eb3d6bb` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 59, L3: 180 | 8 | 57 (8 host_only, 48 killed, 4 red_team, 1 solution, 1 survives) |
-| QuakeNet | candidate | `audit/quakenet` | `4510246` | 12 | 1 | L1: 173, L2: 136 | 10 | 91 (L1: 1 harness, 8 host_only, 45 killed, 10 red_team; L2: 7 host_only, 31 killed, 8 red_team, 4 solution) |
+| QuakeNet | candidate | `audit/quakenet` | `6dd50ab` | 13 | 1 | L1: 173, L2: 136 | 10 | 91 (L1: 1 harness, 8 host_only, 45 killed, 11 red_team; L2: 7 host_only, 31 killed, 8 red_team, 4 solution) |
 | SkyPatch | candidate | `audit/skypatch` | `2d6fc7f` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 7 red_team, 4 solution, 1 survives) |
 | VanGate | candidate | `audit/vangate` | `36e6529` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
 | YubiKey | record | `audit/yubikey` | `2cd35f2` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
@@ -55,8 +55,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | UnderDeck | 1 | `o11-l1` | e9067b3 | ebbbff271714 | 2 of 2 | 2 of 2 | 0 of 57 | 0 | 0 |
 | UnderDeck | 2 | `o11-l2` | e9067b3 | 0a464fa8a206 | 0 of 0 | 0 of 0 | 0 of 57 | 0 | 0 |
 | UnderDeck | 3 | `o11-l3` | e9067b3 | 52d97aca8f07 | 0 of 0 | 0 of 0 | 0 of 57 | 0 | 0 |
-| QuakeNet | 1 | `qn18` | dd7e525 | b92d27c0fa3a | 5 of 5 | 1 of 1 | 0 of 53 | 0 | 0 |
-| QuakeNet | 2 | `qn18-l2` | dd7e525 | d1c10bfd41c2 | 5 of 5 | 1 of 1 | 0 of 38 | 0 | 0 |
+| QuakeNet | 1 | `qn21` | de6538a | e0bdb58654a0 | 7 of 7 | 1 of 1 | 0 of 53 | 0 | 0 |
+| QuakeNet | 2 | `qn21-l2` | de6538a | d08ac7721c4b | 8 of 8 | 1 of 1 | 0 of 38 | 0 | 0 |
 | SkyPatch | 1 | `sp16-l1` | 85ac721 | ac1971f73316 | 3 of 3 | 2 of 2 | 25 of 25 | 0 | 0 |
 | VanGate | 1 | `vg10-l1` | 36e6529 | e0a95d59bddf | 2 of 2 | 1 of 1 | 0 of 54 | 0 | 0 |
 | VanGate | 2 | `vg10-l2` | 36e6529 | 7cf7c5592a53 | 2 of 2 | 1 of 1 | 0 of 64 | 0 | 0 |
@@ -127,7 +127,7 @@ baseline is given per level).
 - HALO: **build**, **run-completes**, **boot**, hk-deadline, hk-latency, **hk-consistent**, **meteo-fresh**, science, uplink, dump-log, no-safe-mode, **trace**
 - PressGuard: native-suite, boot-ready, production, curtain-stop, curtain-share, mute-and-return, two-hand, estop-reset, **hmi-no-motion**, comm-detect, comm-classify, comm-benign, input-discrepancy, valve-monitor, channel-loss, crosslink-reject, **run-completes**
 - UnderDeck: **trusted-inputs**, **build**, native-tests, run-completes, arm-discipline, takeoff, step-response, hold-accuracy, gust-rejection, payload-drop, anti-windup, rate-limits, baro-fault, failsafe-landing, loop-timing, actuator-smoothness
-- QuakeNet: native-tests, detector-bench, **build**, heartbeat-rate, sync-accuracy, tdma-discipline, pick-accuracy, no-false-pick, sensor-health, retransmit, trusted-inputs, run-completes
+- QuakeNet: native-tests, detector-bench, station-audit, **build**, heartbeat-rate, sync-accuracy, tdma-discipline, pick-accuracy, no-false-pick, sensor-health, retransmit, trusted-inputs, run-completes
 - SkyPatch: **build**, **trusted-inputs**, **run-completes**, all-updated, resume-after-cut, commit-cut, trial-cut, rollback, forged-rejected, downgrade-rejected, truncated-rejected, erase-discipline, airtime, **no-silence**
 - VanGate: **build**, native-tests, **trusted-inputs**, run-completes, cluster-period, signal-packing, door-routing, e2e-drop, timeout, firewall, uds-session, uds-read, uds-security, uds-timing, no-flood
 - YubiKey: **run-completes**, get_info, auth_first, replay_next_seq, auth_101, auth_102, auth_103, low_nonce_not_full, replay_distance_2, replay_same_seq, replay_no_touch, bad_crc_replay, unknown_cmd, nonce_new_challenge, nonce_last_byte, auth_104, auth_105, auth_106, auth_107, auth_108, auth_109, replay_stale, stale_boundary, replay_in_window, auth_fresh, bad_crc_unknown_cmd, ring_holds_eight, ring_order, bad_guard, state_in_flash, flash_program, flash_wear, answers, low_nonce_seven_pairs, cut_first_word, cut_mid_record, cut_last_word, cut_twice, cut_in_erase, cut_after_erase, cut_new_sector, cut_other_sector, cut_back_again, last_eight_refused, always_a_copy, auth_10a, auth_10b, auth_10c, ring_forgets_ninth
@@ -209,7 +209,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | HALO | `hc12-l1`, `hc12-l2` | `hc23-l1`, `hc23-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
 | PressGuard | `ps10` | `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | `ps10` | `ps07` | none |
 | UnderDeck | `qd05` | `o11-l1`, `o11-l2`, `o11-l3` | `qd05` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
-| QuakeNet | `qn07` | `qn18`, `qn18-l2` | `qn06`, `qn07` | `qn18` | none |
+| QuakeNet | `qn07` | `qn21`, `qn21-l2` | `qn06`, `qn07` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | none | `sp16-l1` | none | none | none |
 | VanGate | `vg09-l1`, `vg09-l2`, `vg09-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | `vg09-l1`, `vg09-l2`, `vg09-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk17-l2`, `yk17`, `yk17-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |

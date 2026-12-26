@@ -949,6 +949,37 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 15:58: w68 tm02 (TideMark step 1) and w61 qn21 (QuakeNet audit stage) accepted;
+  FEP fast again (0.3 s), two workers out; three packs now run side by side.**
+  - **TideMark step 1 (`tidemark/scenario` `5482f2d0`):** `trusted/renode/TM24.cs` (854
+    lines), run generator, smoke firmware, log parser, oracle. Rerun by me: tests **78
+    passed**; `tm24.py` copy byte-equal to the hub's; the oracle on six of the ten saved
+    runs of pod `tm02-main-6`, **0 differences** (920 bytes at level 1; 26249 and 26282 at
+    level 2; fault runs 10516, 888, 885); a reply byte changed by hand is found (line 12,
+    0x25 against 0x24); the pair `l2-s1`/`l2-s1-again` byte-identical. Level 2 alone: 23.6 s
+    wall for 30 virtual s, 0.79 GiB (the worker's; `time.txt` read).
+  - **What the board does differently from the design's host model** (the reason step 1
+    came before everything else): bus time is zero (all bytes of a frame in one
+    microsecond); the watermark interrupt is served in 3 us (at most 23), not 2.6 to 3.2 ms;
+    sleeps end on the 500 us tick; UART output seems to cost no virtual time. So R9's 5 ms
+    deadline is far from the reference, and mutant row 21 (time taken at the drain) cannot
+    be told from the reference. **w72 tm03** (limit 18:50) brings `tm24.py`, SPEC and the
+    datasheet's fourteen defects to the measured facts and reports every margin and mutant
+    row again; the chip side must not change (ten oracles stay at 0).
+  - **QuakeNet qn21 (`audit/quakenet` `6dd50ab4`, images from `de6538a9`):** the audit stage
+    behind `QN_AUDIT=1` (two more 62 s runs of the network run's own station ELF on the
+    eight bench traces; check `station-audit`). The red-team survivor `bench-detect-2` fails
+    it on 200 of 200 draws and at seeds 1 and 2 on the image; `OPEN_SURVIVORS` is empty.
+    Rerun by me: the 33 audit tests pass (76 s); the 17 cluster rows read from the tables:
+    as the report says. The full suites (275 and 262 passed) are the worker's counts.
+    Candidate registered; gate: PASS except (c) level 1, (g), (l) UNKNOWN (matrix not run).
+  - **Packs:** 6 of 16 processors were idle while three packs waited in a line behind
+    CarpatSat's. Queue dissolved: VanGate `orch-run-3.sh` and QuakeNet `orch-run-2.sh`
+    (no `room`, compare over all its directories, dry-started first: 111 rows to run)
+    started 15:55; pods of both confirmed Running at 15:58 (15 of 16 used). GhostTag
+    follows CarpatSat in `queue-1515.sh`.
+  - **w71 mg01** (margin survey, limit 19:00) dispatched 15:52 after two probes of 0.3 s.
+    Streams: w70, w71, w72 = 3 of 6; two are kept for CarpatSat's round.
 - **26 Dec 15:46: ColdGate passes all 13 gate items (fourth scenario after VoltChain, GridSync,
   GaraVoce).** Round `cg12-l2` (15:07 to 15:43, with the quick check): 6 of 6 in budget, 5
   on the first judged run, 29 to 98 of 180 minutes, 0 hints, 70 to 137 typed lines, SUS 30
