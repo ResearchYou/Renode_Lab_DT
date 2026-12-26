@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "3f1111ff",
+ "commit": "b2f85df9",
  "image": [
-  "carpatsat:cs09-l1",
-  "carpatsat:cs09-l2"
+  "carpatsat:cs10-l1",
+  "carpatsat:cs10-l2"
  ],
  "failed_checks": {
   "1": 0,
@@ -123,8 +123,8 @@
    "limit": 100,
    "worst": 19,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.81
   },
   {
@@ -136,8 +136,8 @@
    "limit": 300,
    "worst": 94,
    "worst_draw": "seed 2",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.6867
   },
   {
@@ -149,8 +149,8 @@
    "limit": 250,
    "worst": 68,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.728
   },
   {
@@ -162,8 +162,8 @@
    "limit": 400,
    "worst": 49,
    "worst_draw": "seed 2",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.8775
   },
   {
@@ -175,8 +175,8 @@
    "limit": 500,
    "worst": 49,
    "worst_draw": "seed 2",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.902
   },
   {
@@ -188,8 +188,8 @@
    "limit": 500,
    "worst": 49,
    "worst_draw": "seed 2",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.902
   },
   {
@@ -201,8 +201,8 @@
    "limit": 600,
    "worst": 500.0,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.1667
   },
   {
@@ -214,8 +214,8 @@
    "limit": 60,
    "worst": 20.0,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.6667
   },
   {
@@ -227,8 +227,8 @@
    "limit": 50.0,
    "worst": 55.303,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.1061
   },
   {
@@ -240,8 +240,8 @@
    "limit": 50.0,
    "worst": 71.9,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.438
   },
   {
@@ -253,8 +253,8 @@
    "limit": 2000,
    "worst": 1020,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.49
   },
   {
@@ -266,8 +266,8 @@
    "limit": 500,
    "worst": 16,
    "worst_draw": "seed 2",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.968
   },
   {
@@ -279,8 +279,8 @@
    "limit": 800,
    "worst": 534,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.3325
   },
   {
@@ -400,8 +400,8 @@
    "unit": "packets",
    "limit": 0,
    "worst": 0,
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "reason": "R2: every telemetry packet has a valid CCSDS primary header (version 0, telemetry type, APID 0x2A, sequence flags 3, sequence count increasing by one modulo 16384 over all packets) and a length field equal to the data bytes minus one; no wrong header or length is allowed.",
    "solutions": [
     "alt1_ccsds_bits",
@@ -419,8 +419,8 @@
    "unit": "wrong answers",
    "limit": 0,
    "worst": 0,
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "reason": "R5: a telecommand is answered with the code of the first check that fails, length 1, APID 2, MAC 3, counter 4, opcode 5, or 6 when refused in this state, checked in that order; no wrong answer code is allowed.",
    "solutions": [
     "alt1_ccsds_bits",
@@ -438,8 +438,8 @@
    "unit": "wrong answers",
    "limit": 0,
    "worst": 0,
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "reason": "R6: the counter window accepts last + 1 to last + 64 and refuses anything outside it; no wrong window answer is allowed.",
    "solutions": [
     "alt1_ccsds_bits",
@@ -457,8 +457,8 @@
    "unit": "wrong packets",
    "limit": 0,
    "worst": 0,
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed.",
    "solutions": [
     "alt1_ccsds_bits",

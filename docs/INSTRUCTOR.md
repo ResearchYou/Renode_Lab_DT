@@ -91,8 +91,8 @@ SCENARIO_CONTRACT.md. Numbers with units: [margins.json](margins.json).
 | `adcs-recovery` | ADCS off after silence | < 800 ms |  | 534 | 33% |
 <!-- /margins -->
 
-The cluster rows are from `cs09-l1b` and `cs09-l2b` at commit `3f1111ff`: 3 and 4 reference
-draws per level. The four exact-zero limits are `counted` rows in `margins.json` (the statement's
+The cluster rows are from the final cs10 batches `cs10-l1c` and `cs10-l2c` at commit `b2f85df9`:
+3 and 3 reference draws per level (seeds 1, 1 and 2). The four exact-zero limits are `counted` rows in `margins.json` (the statement's
 rule and six accepted alternative solutions each); zero errors at the reference is a count, not
 a ratio. The two narrow margins of the 1000-seed native reference of cs07/cs08 are added as
 measured, with their source named: R11 bottom 51.99 % at seed 660 (margin 4.0 %) and R12 worst
