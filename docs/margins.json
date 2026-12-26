@@ -472,7 +472,7 @@
    "unit": "us",
    "sense": "max",
    "limit": 100,
-   "worst": 30,
+   "worst": 30.0,
    "worst_draw": "seed 289106716",
    "draws": 4800,
    "margin": 0.7,
@@ -632,7 +632,25 @@
    "worst_draw": "seed 597266126",
    "draws": 4800,
    "margin": 0.214,
-   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)",
+   "class": "noise",
+   "mean": -0.001305,
+   "sd": 0.04057,
+   "kurtosis": -0.0188,
+   "failures": 0,
+   "sigma": 4.9,
+   "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of -0.000548 m (0.3% of the 0.2 m limit; largest 0.006059)",
+   "_moments": [
+    -6.2628134200000005,
+    7.906852582510048,
+    -0.03378084980021115,
+    0.03884466864131115
+   ],
+   "_zero": [
+    4800,
+    -2.630230926,
+    0.006059453
+   ]
   },
   {
    "check": "hold-accuracy",
@@ -644,7 +662,25 @@
    "worst_draw": "seed 1082604240",
    "draws": 4800,
    "margin": 0.189,
-   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)",
+   "class": "noise",
+   "mean": -0.001305,
+   "sd": 0.04057,
+   "kurtosis": -0.0188,
+   "failures": 0,
+   "sigma": 4.9,
+   "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of -0.000548 m (0.3% of the -0.2 m limit; largest 0.006059)",
+   "_moments": [
+    -6.2628134200000005,
+    7.906852582510048,
+    -0.03378084980021115,
+    0.03884466864131115
+   ],
+   "_zero": [
+    4800,
+    -2.630230926,
+    0.006059453
+   ]
   },
   {
    "check": "gust-rejection",
@@ -668,7 +704,25 @@
    "worst_draw": "seed 1526252097",
    "draws": 4800,
    "margin": 0.228,
-   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)",
+   "class": "noise",
+   "mean": 0.011014,
+   "sd": 0.04007,
+   "kurtosis": -0.0061,
+   "failures": 0,
+   "sigma": 4.72,
+   "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of 0.01255 m (6.3% of the 0.2 m limit; largest 0.02477)",
+   "_moments": [
+    52.867172031,
+    8.287489665170968,
+    0.26720841808877654,
+    0.042983363151948895
+   ],
+   "_zero": [
+    4800,
+    60.250120549,
+    0.024769584
+   ]
   },
   {
    "check": "gust-rejection",
@@ -820,10 +874,10 @@
    "unit": "",
    "sense": "max",
    "limit": 1.0,
-   "worst": 0.6982,
+   "worst": 0.7052,
    "worst_draw": "seed 1744099264",
    "draws": 4800,
-   "margin": 0.302,
+   "margin": 0.295,
    "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
@@ -856,10 +910,10 @@
    "unit": "m/s",
    "sense": "max",
    "limit": 0.5,
-   "worst": 0.3759,
-   "worst_draw": "seed 484041512",
+   "worst": 0.3656,
+   "worst_draw": "seed 168572769",
    "draws": 4800,
-   "margin": 0.248,
+   "margin": 0.269,
    "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
@@ -869,7 +923,7 @@
    "sense": "max",
    "limit": 0.1,
    "worst": 0.0,
-   "worst_draw": "seed 99123386",
+   "worst_draw": "seed 1269075730",
    "draws": 4800,
    "margin": 1.0,
    "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
@@ -881,7 +935,7 @@
    "sense": "min",
    "limit": 99.0,
    "worst": 99.9954,
-   "worst_draw": "seed 43820925",
+   "worst_draw": "seed 1032846902",
    "draws": 4800,
    "margin": 0.995,
    "scale": 1.0,
@@ -910,6 +964,99 @@
    "draws": 2400,
    "margin": 0.293,
    "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
+  },
+  {
+   "check": "hold-accuracy",
+   "quantity": "mean altitude error in 25-26 s",
+   "unit": "m",
+   "sense": "max",
+   "limit": 0.2,
+   "worst": 0.1594,
+   "worst_draw": "seed 597266126",
+   "draws": 4800,
+   "margin": 0.203,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226) accepted_slow_but_right",
+   "class": "noise",
+   "mean": -0.001374,
+   "sd": 0.040531,
+   "kurtosis": -0.0178,
+   "failures": 0,
+   "sigma": 4.9,
+   "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of -0.0004791 m (0.2% of the 0.2 m limit; largest 0.005938)",
+   "_moments": [
+    -6.596768247,
+    7.892544606304026,
+    -0.03489345023011987,
+    0.03871539743527123
+   ],
+   "_zero": [
+    4800,
+    -2.299730643,
+    0.005938386
+   ],
+   "solution": "accepted_slow_but_right"
+  },
+  {
+   "check": "hold-accuracy",
+   "quantity": "mean altitude error in 25-26 s",
+   "unit": "m",
+   "sense": "min",
+   "limit": -0.2,
+   "worst": -0.1577,
+   "worst_draw": "seed 1082604240",
+   "draws": 4800,
+   "margin": 0.212,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226) accepted_slow_but_right",
+   "class": "noise",
+   "mean": -0.001374,
+   "sd": 0.040531,
+   "kurtosis": -0.0178,
+   "failures": 0,
+   "sigma": 4.9,
+   "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of -0.0004791 m (0.2% of the -0.2 m limit; largest 0.005938)",
+   "_moments": [
+    -6.596768247,
+    7.892544606304026,
+    -0.03489345023011987,
+    0.03871539743527123
+   ],
+   "_zero": [
+    4800,
+    -2.299730643,
+    0.005938386
+   ],
+   "solution": "accepted_slow_but_right"
+  },
+  {
+   "check": "gust-rejection",
+   "quantity": "mean altitude error in 18-20 s",
+   "unit": "m",
+   "sense": "max",
+   "limit": 0.2,
+   "worst": 0.1596,
+   "worst_draw": "seed 1526252097",
+   "draws": 4800,
+   "margin": 0.202,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226) accepted_slow_but_right",
+   "class": "noise",
+   "mean": 0.010911,
+   "sd": 0.040093,
+   "kurtosis": -0.0004,
+   "failures": 0,
+   "sigma": 4.72,
+   "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of 0.01263 m (6.3% of the 0.2 m limit; largest 0.02471)",
+   "_moments": [
+    52.373563334,
+    8.285789470139685,
+    0.267649406076427,
+    0.043156216409699646
+   ],
+   "_zero": [
+    4800,
+    60.642757045,
+    0.024706977
+   ],
+   "solution": "accepted_slow_but_right"
   }
  ],
  "not_numeric": [

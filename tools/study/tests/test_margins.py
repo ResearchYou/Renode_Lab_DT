@@ -16,6 +16,12 @@ import validate
 DOC = json.loads((Path(__file__).resolve().parents[3] / "docs" / "margins.json").read_text())
 NATIVE = [row for row in DOC["margins"] if str(row.get("drawn", "")).startswith("native")]
 IMAGE = [row for row in DOC["margins"] if str(row.get("drawn", "")).startswith("Renode")]
+# The rule of item (h) of factory/SCENARIO_CONTRACT.md, class noise. The gate has the same numbers;
+# they are stated once here because the study tools import nothing from the hub.
+MIN_SIGMA = 4.5
+MIN_SIGMA_ACCEPTED = 4.0
+MIN_NOISE_DRAWS = 2000
+MAX_KURTOSIS = 0.5
 
 
 def test_every_check_is_accounted_for():
@@ -34,18 +40,31 @@ def test_both_kinds_are_kept_and_every_row_says_where_it_was_measured():
 
 @pytest.mark.parametrize("row", DOC["margins"],
                          ids=lambda row: f"{row['check']}-{row['quantity'][:30]}-{row['sense']}-"
-                                         f"{'native' if str(row.get('drawn', '')).startswith('native') else 'image'}")
-def test_the_margin_follows_from_its_numbers_and_is_a_quarter(row):
+                                         f"{'native' if str(row.get('drawn', '')).startswith('native') else 'image'}-"
+                                         f"{row.get('solution', 'reference')}")
+def test_the_margin_follows_from_its_numbers_and_is_a_quarter_or_a_noise_rule(row):
     gap = row["limit"] - row["worst"] if row["sense"] == "max" else row["worst"] - row["limit"]
     assert row["margin"] == pytest.approx(gap / abs(row.get("scale", row["limit"])), abs=0.001)
-    assert row["margin"] >= 0.25
+    if row.get("class") == "noise":
+        assert row["sd"] > 0
+        sigma = (abs(row["limit"]) - abs(row["mean"])) / row["sd"]
+        assert row["sigma"] == pytest.approx(sigma, abs=0.05)
+        need = MIN_SIGMA_ACCEPTED if row.get("solution") not in (None, "reference") else MIN_SIGMA
+        assert sigma >= need, row
+        assert row["draws"] >= MIN_NOISE_DRAWS, row["draws"]
+        assert row["failures"] == 0
+        assert abs(row["kurtosis"]) <= MAX_KURTOSIS
+        assert str(row["noise_evidence"]).strip()
+        assert row["worst_draw"]
+    else:
+        assert row["margin"] >= 0.25
     native = str(row["drawn"]).startswith("native")
     assert row["draws"] >= (300 if native else 9), row["drawn"]
 
 
 def test_the_image_worst_lies_inside_the_native_range_where_both_have_it():
     key = lambda row: (row["check"], row["quantity"], row["sense"], row["unit"], row["limit"])  # noqa: E731
-    native = {key(row): row for row in NATIVE}
+    native = {key(row): row for row in NATIVE if row.get("solution") in (None, "reference")}
     image = {key(row): row for row in IMAGE}
     outside = []
     for k in sorted(set(native) & set(image)):
@@ -54,6 +73,23 @@ def test_the_image_worst_lies_inside_the_native_range_where_both_have_it():
         if not inside:
             outside.append(f"{k[0]} {k[1]} ({k[2]}): image {i['worst']:g} outside native worst {n['worst']:g}")
     assert not outside, "image worst outside the native draws: " + "; ".join(outside)
+
+
+def test_the_accepted_solutions_noise_rows_are_its_own_and_marked():
+    accepted = [row for row in DOC["margins"] if row.get("solution") == "accepted_slow_but_right"]
+    assert accepted and all(row.get("class") == "noise" for row in accepted)
+    assert all(row["sigma"] >= MIN_SIGMA_ACCEPTED for row in accepted)
+
+
+def test_a_noise_row_needs_the_zero_noise_flights_within_a_tenth_of_the_limit():
+    key = ("hold-accuracy", "mean altitude error in 25-26 s", "m")
+    row = {"check": key[0], "quantity": key[1], "unit": "m", "sense": "max", "limit": 0.2}
+    values = [0.01, -0.01, 0.02, -0.02] * 600
+    zero = [(1, [(*key, "max", 0.2, None, 0.01)])]
+    marked = margins.add_noise(row, values, [v[-1] for _, vals in zero for v in vals])
+    assert marked["class"] == "noise" and marked["failures"] == 0 and marked["draws"] == 2400
+    marked = margins.add_noise(row, values, [0.05] * 2400)
+    assert "class" not in marked
 
 
 def test_the_worst_draw_is_kept_on_either_side():

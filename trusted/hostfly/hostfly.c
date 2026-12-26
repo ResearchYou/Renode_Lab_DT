@@ -84,6 +84,9 @@ static FILE *csv, *events, *uart;
 
 static double gauss(void)
 {
+    static int no_noise = -1;
+    if (no_noise < 0) no_noise = getenv("NO_NOISE") != NULL;
+    if (no_noise) return 0.0;
     if (have_spare) { have_spare = false; return spare; }
     double u1 = 1.0 - rng_next(&noise), u2 = rng_next(&noise);
     double radius = sqrt(-2.0 * log(u1));
