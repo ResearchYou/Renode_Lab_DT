@@ -134,7 +134,7 @@ def report(tmp_path: Path, drop: str | None = None, fail: str | None = None,
                **({"expected": "a", "actual": "b", "at": 3.0} if i == fail else {})}
               for i in cc.CHECKS if i != drop]
     results = grade.Results(grade.SCENARIO_ID, grade.SCENARIO_TITLE)
-    for i in ("native-tests", "build", "trusted-inputs", "run-completes"):
+    for i in ("native-tests", "detector-bench", "build", "trusted-inputs", "run-completes"):
         grade.add_check(results, i, True, "d")
     grade.add_run_checks(results, {"void": void, "checks": checks})
     code = results.write(tmp_path)
@@ -143,9 +143,9 @@ def report(tmp_path: Path, drop: str | None = None, fail: str | None = None,
 
 def test_pass_and_fail(tmp_path: Path) -> None:
     code, doc = report(tmp_path)
-    assert (code, doc["verdict"], doc["score"]["earned"]) == (0, "pass", 18)
+    assert (code, doc["verdict"], doc["score"]["earned"]) == (0, "pass", 21)
     code, doc = report(tmp_path, fail="retransmit")
-    assert (code, doc["verdict"], doc["score"]["earned"]) == (1, "fail", 17)
+    assert (code, doc["verdict"], doc["score"]["earned"]) == (1, "fail", 20)
     row = next(c for c in doc["checks"] if c["id"] == "retransmit")
     assert (row["expected"], row["actual"], row["at"]) == ("a", "b", [3.0]) and row["see"]
 
@@ -164,7 +164,8 @@ def test_the_validators_own_void_is_reported(tmp_path: Path) -> None:
 
 def test_scenario_yaml_lists_the_checks_of_the_report() -> None:
     ids = list(grade.CHECKS)
-    assert set(cc.CHECKS) | {"native-tests", "build", "trusted-inputs", "run-completes"} == set(ids)
+    assert set(cc.CHECKS) | {"native-tests", "detector-bench", "build", "trusted-inputs",
+                             "run-completes"} == set(ids)
     text = (ROOT / "scenario.yaml").read_text()
 
     def listed(key: str) -> list[str]:
@@ -258,6 +259,16 @@ run = base / "work/run"
 (base / "renode-ran").touch()
 if (base / "no-renode").exists():
     sys.exit(5)
+if sys.argv[-1].endswith("bench.resc"):
+    sys.path[:0] = [str(base / "harness/tools"), str(base / "harness/gen")]
+    import json
+    import bench as bench_tool
+    import bench_traces as bt
+    truth = json.loads((run / "truth.json").read_text())
+    tr = bt.traces(truth["run"]["seed"], truth.get("level", 1))
+    (run / "bench.log").write_text("\\n".join(bench_tool.expected_lines(tr)) + "\\n")
+    print(next(ln for ln in Path(sys.argv[-1]).read_text().splitlines() if ln.startswith("echo"))[6:-1])
+    sys.exit(0)
 lines = flow.good(run, flow.cc.load_truth(run / "truth.json"))
 stall, dead, early = ((base / name).exists() for name in ("stall", "dead", "early"))
 if stall or early:
@@ -315,7 +326,7 @@ needs_reference = pytest.mark.skipif(not REFERENCE.is_dir(), reason="no referenc
 @needs_reference
 def test_the_reference_passes_and_its_build_sees_nothing(base: Path) -> None:
     code, doc, err = run_grade(base, REFERENCE)
-    assert (code, doc["verdict"], doc["score"]["earned"]) == (0, "pass", 18), (doc, err)
+    assert (code, doc["verdict"], doc["score"]["earned"]) == (0, "pass", 21), (doc, err)
     log = (base / "out/build.log").read_text()
     assert log.splitlines()[0] == "61234" and log.lower().count("permission denied") == 3
     assert err.index("host suite") < err.index("draw the run of seed 7")
@@ -331,10 +342,10 @@ def test_level_2_comes_from_the_images_file(base: Path) -> None:
     found = states(doc)
     assert code == 1 and found.pop("build") is True and found.pop("native-tests") is False
     assert set(found.values()) == {"not run"} and set(cc.CHECKS_L2) <= set(found)
-    assert doc["score"] == {**doc["score"], "earned": 1, "possible": 25}
+    assert doc["score"] == {**doc["score"], "earned": 1, "possible": 28}
     assert not doc["task"]["regressions"]
     code, doc, err = run_grade(base, ROOT / "reference/station_l2")
-    assert (code, doc["verdict"], doc["score"]["earned"]) == (0, "pass", 25), (doc, err)
+    assert (code, doc["verdict"], doc["score"]["earned"]) == (0, "pass", 28), (doc, err)
     assert {w["label"].split(" (")[0] for w in doc["windows"]} >= {"knock at S5", "beacon cut off"}
 
 
@@ -343,7 +354,7 @@ def test_a_red_build_or_host_suite_ends_the_run(base: Path) -> None:
     code, doc, _err = run_grade(base, ROOT / "firmware")
     found = states(doc)
     assert code == 1 and found.pop("native-tests") is False and found.pop("build") is True
-    assert set(found.values()) == {"not run"} and doc["score"]["possible"] == 18
+    assert set(found.values()) == {"not run"} and doc["score"]["possible"] == 21
     assert not doc["task"]["regressions"]
     (base / "fail-build").touch()
     code, doc, _err = run_grade(base, ROOT / "firmware")
@@ -387,7 +398,7 @@ def test_who_ended_the_run_decides_between_failed_and_void(base: Path) -> None:
     code, doc, _err = run_grade(base, REFERENCE, QN_CPU_BUDGET="4", RENODE_TIMEOUT="60")
     found = states(doc)
     assert (code, doc["verdict"], found["run-completes"]) == (1, "fail", False)
-    assert found["heartbeat-rate"] == "not run" and doc["score"]["possible"] == 18
+    assert found["heartbeat-rate"] == "not run" and doc["score"]["possible"] == 21
     (base / "stall").unlink()
     for flag, text in (("dead", "wall clock limit"), ("early", "stopped before its end marker"),
                        ("no-renode", "exit code 5")):

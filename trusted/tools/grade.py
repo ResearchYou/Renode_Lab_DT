@@ -42,9 +42,11 @@ sys.path[:0] = [str(TOOLS), str(TRUSTED / "gen")]
 sys.path.insert(0, os.environ.get("LABKIT_DIR", "/opt/labkit"))
 from labkit import Results, completion  # noqa: E402
 from labkit.hostjudge import build_producer, judge, not_built  # noqa: E402
-from labkit.resc import RENODE_ARGS, run_renode  # noqa: E402
+from labkit.resc import RENODE_ARGS, Resc, run_renode  # noqa: E402
 from labkit.sandbox import FetchError, Limits, Manifest, Sandbox, SandboxError  # noqa: E402
 
+import bench as bench_tool  # noqa: E402
+import bench_traces  # noqa: E402
 import check_core  # noqa: E402
 import draw_run  # noqa: E402
 import hostsuite  # noqa: E402
@@ -60,6 +62,9 @@ MAX_ELF = 16 << 20
 # the budget of Renode alone; a loaded node adds wall time, not processor time.
 CPU_BUDGET_S = 820.0
 RENODE_TIMEOUT_S = 1300.0
+BENCH_SECONDS = 6.0
+BENCH_TIMEOUT_S = 180.0
+BENCH_CPU_BUDGET_S = 120.0
 
 # id -> (group, weight, title, hint, section of the statement); docs/SCENARIO.md section 7.
 CHECKS: dict[str, tuple[str, int, str, str, str]] = {
@@ -67,6 +72,10 @@ CHECKS: dict[str, tuple[str, int, str, str, str]] = {
         "build", 1, "The host suite passes on your quakenet.c",
         "Run it yourself: cd firmware/tests && make.",
         "What is already in the starter"),
+    "detector-bench": (
+        "functional", 3, "The detector passes the bench traces",
+        "See the detector bench in the statement: every pick within 100 ms of the specified detector's, none where it has none.",
+        "Your task, 3. Detection"),
     "build": ("build", 1, "The station firmware builds for stm32f4_disco", "", ""),
     "heartbeat-rate": (
         "functional", 1, "Every station sends a HEARTBEAT in every 10th superframe, to the end",
@@ -217,6 +226,69 @@ def build_station(box: Sandbox, firmware: Path, cache: Path | None, results: Res
     return False
 
 
+def build_bench(box: Sandbox, firmware: Path, cache: Path | None, run: Path,
+                work: Path) -> str:
+    """Stage trusted/bench with the participant's quakenet.c and headers and build it in the
+    sandbox; returns "" when the ELF was fetched, else the compiler's complaint."""
+    stage = work / "bench_stage"
+    shutil.copytree(TRUSTED / "bench", stage, ignore=shutil.ignore_patterns("host_driver.c"))
+    (stage / "src" / "quakenet.c").unlink(missing_ok=True)
+    shutil.copy(firmware / "src" / "quakenet.c", stage / "src" / "quakenet.c")
+    inc = stage / "include"
+    inc.mkdir(exist_ok=True)
+    for h in (firmware / "include").glob("*.h"):
+        shutil.copy(h, inc / h.name)
+    box.put(stage, "bench")
+    shutil.rmtree(stage, ignore_errors=True)
+    if cache is not None:
+        box.put(cache, "zcache")
+    west = os.environ.get("WEST_PYTHON", "west")
+    built = box.run([west, "build", "-p", "always", "-b", "stm32f4_disco", "-d", "bench_build",
+                     "bench", "--", f"-DUSER_CACHE_DIR={box.work}/zcache"], limits=BUILD_LIMITS)
+    if not built.ok:
+        errors = [ln.strip() for ln in built.text.splitlines()
+                  if re.search(r"error:|undefined reference", ln)]
+        return errors[0] if errors else built.why()
+    try:
+        box.fetch("bench_build/zephyr/zephyr.elf", run / "bench.elf", magic=b"\x7fELF",
+                  max_size=MAX_ELF)
+    except FetchError as err:
+        return str(err)
+    return ""
+
+
+def emulate_bench(run: Path, bench_elf: Path, traces_: list[bench_traces.Trace]) -> str:
+    """Run the detector bench in Renode with the traces of the drawn run; return its log."""
+    trace_text = ""
+    data = run / "bench_traces.bin"
+    data.write_bytes(bench_traces.encode(traces_))
+    script = Resc()
+    script.comment("QuakeNet detector bench, one station board, no sensor and no radio")
+    renode_dir = Path(shutil.which("renode") or "renode").resolve().parent
+    script.path_add(str(renode_dir))
+    script.path_add(str(renode_dir / "platforms/boards"))
+    script.raw("emulation SetGlobalSerialExecution true")
+    script.mach_create("bench")
+    script.mach_set("bench")
+    script.platform("stm32f4_discovery-kit.repl")
+    script.load_elf(str(bench_elf.resolve()))
+    script.raw(f"sysbus LoadBinary @{data.resolve()} 0x{bench_traces.DATA_ADDR:08X}")
+    script.uart_file("usart2", str((run / "bench.log").resolve()))
+    script.run_for(BENCH_SECONDS)
+    script.finish(BENCH_SECONDS)
+    script.write(run / "bench.resc")
+    say(f"detector bench, {bench_traces.TRACE_COUNT} traces")
+    info = run_renode(run / "bench.resc", run / "bench-console.log", hold_stdin=True,
+                      args=(*RENODE_ARGS, "--plain"), timeout_s=BENCH_TIMEOUT_S,
+                      cpu_budget_s=BENCH_CPU_BUDGET_S)
+    say(f"bench renode: {json.dumps(info)}")
+    try:
+        trace_text = (run / "bench.log").read_text(errors="replace")
+    except OSError:
+        trace_text = ""
+    return trace_text
+
+
 def host_suite(box: Sandbox, results: Results, level: int) -> bool:
     made = build_producer(box, hostsuite.DRIVER, hostsuite.SOURCES, include=hostsuite.INCLUDE,
                           cflags=(*hostsuite.CFLAGS, f"-DQN_LEVEL={level}"), libs=hostsuite.LIBS)
@@ -277,6 +349,8 @@ def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
         say("build the station")
         if not build_station(box, args.firmware, args.cache, results, out):
             return results.stop_after("build", rows, out)
+        say("detector bench build")
+        bench_err = build_bench(box, args.firmware, args.cache, run, work)
         say("host suite")
         suite_ok = host_suite(box, results, args.level)
         if not suite_ok and args.matrix:
@@ -311,6 +385,18 @@ def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
     code = ending.stop(results, rows, out)
     if code is not None:
         return code
+    seed = truth["run"]["seed"]
+    traces_ = bench_traces.traces(seed, args.level)
+    if bench_err:
+        add_check(results, "detector-bench", False,
+                  f"the bench firmware did not build: {bench_err}", args.level)
+    else:
+        bench_text = emulate_bench(run, run / "bench.elf", traces_)
+        if (run / "bench.log").is_file():
+            (out / "logs").mkdir(exist_ok=True)
+            shutil.copy(run / "bench.log", out / "logs/bench.log")
+        bench_ok, bench_detail = bench_tool.judge(bench_text, traces_)
+        add_check(results, "detector-bench", bench_ok, bench_detail, args.level)
     say("validate")
     doc = check_core.judge(run / "n7.log", run / "truth.json", run)
     (work / "checks.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
