@@ -16,6 +16,11 @@ void health_init(health_state_t *s)
 	memset(s, 0, sizeof(*s));
 }
 
+/* The final descent rate below the last switch sets the touchdown speed: -0.34 m/s keeps
+ * 25 % of the 0.5 m/s limit on every drawn set (was -0.35 m/s). */
+#undef DESCENT_LOW_VZ
+#define DESCENT_LOW_VZ (-0.34f)
+
 void health_begin_flight(health_state_t *s, uint32_t baro_seq)
 {
 	s->have_baro = 1;
