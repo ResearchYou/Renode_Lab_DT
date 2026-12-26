@@ -1,0 +1,187 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs06-l1--andrei-ionescu--20261226T113049Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/gridsync:gs06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 48.86,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 138,
+      "minutes": 39.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 674169,
+        "output": 6281,
+        "reasoning": 6809
+      },
+      "wall_seconds": 139.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 33,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 198621,
+        "output": 1564,
+        "reasoning": 1566
+      },
+      "wall_seconds": 396.9,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T11:32:33Z",
+      "minute": 39.43,
+      "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+      "wall_seconds": 20.3,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 14.836,
+      "memory_peak_bytes": 689655808,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T11:33:33Z",
+      "minute": 48.86,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+      "wall_seconds": 368.1,
+      "queue_seconds": 322.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 45.24,
+      "memory_peak_bytes": 970719232,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs06-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gs05-l1: 5 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now gs06-l1, gs06-l2); gs05-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3 (the persona image is now gs06-l1, gs06-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs06/l1-pair-0941/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs06/l1-controls-0941/p1/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e"
+  ],
+  "tokens_total": {
+    "input": 872790,
+    "output": 7845,
+    "reasoning": 8375
+  },
+  "wall_seconds": 536.6,
+  "queue_seconds_total": 328.4,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 59,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "parse-sync failed because the grader expected time_ns to be filled from Sync's body even though problem.md calls it a time that means nothing; the truncated failure line only showed part of the struct so I had to guess",
+        "minutes": 8,
+        "resolved_by": "re-read problem.md and guessed from the expected/got dump"
+      }
+    ],
+    "confusing_terms": [
+      "correctionField units and negative truncation",
+      "Sync body time described as meaningless but still checked by the grader",
+      "twin/run-twin naming when the brief also mentions check"
+    ],
+    "best_moment": "Seeing all 11 checks go green on the first real run after the stub: LOCKED at 2.3 s and 0.085 us maximum error.",
+    "worst_moment": "The host suite printing only five failure names with truncated expected/got lines and no quick tests/run.sh inside the session, so I was debugging blind on parse-sync.",
+    "suggestions": [
+      "Put the exact reason for each host-suite failure on its own line instead of one truncated semicolon-joined line.",
+      "Let participants run tests/run.sh natively; a 3-minute twin wait just to check a byte order bug is painful compared to a 1-second gcc test.",
+      "Say plainly in section 3 that ptp_parse must fill time_ns for Sync and Delay_Req too, even if the value is unused.",
+      "The brief mentions a check command but the lab rejected it; either provide it or remove it from the instructions."
+    ],
+    "quote": "It is a decent PTP state-machine exercise once you get your head around the Zephyr wrapper, but I would rather have CubeIDE and the native test binary than wait on the Renode twin for every parse bug."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

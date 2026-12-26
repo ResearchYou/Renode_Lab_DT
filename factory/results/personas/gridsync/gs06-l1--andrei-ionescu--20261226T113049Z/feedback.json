@@ -1,0 +1,34 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "parse-sync failed because the grader expected time_ns to be filled from Sync's body even though problem.md calls it a time that means nothing; the truncated failure line only showed part of the struct so I had to guess", "minutes": 8, "resolved_by": "re-read problem.md and guessed from the expected/got dump"}
+  ],
+  "confusing_terms": [
+    "correctionField units and negative truncation",
+    "Sync body time described as meaningless but still checked by the grader",
+    "twin/run-twin naming when the brief also mentions check"
+  ],
+  "best_moment": "Seeing all 11 checks go green on the first real run after the stub: LOCKED at 2.3 s and 0.085 us maximum error.",
+  "worst_moment": "The host suite printing only five failure names with truncated expected/got lines and no quick tests/run.sh inside the session, so I was debugging blind on parse-sync.",
+  "suggestions": [
+    "Put the exact reason for each host-suite failure on its own line instead of one truncated semicolon-joined line.",
+    "Let participants run tests/run.sh natively; a 3-minute twin wait just to check a byte order bug is painful compared to a 1-second gcc test.",
+    "Say plainly in section 3 that ptp_parse must fill time_ns for Sync and Delay_Req too, even if the value is unused.",
+    "The brief mentions a check command but the lab rejected it; either provide it or remove it from the instructions."
+  ],
+  "quote": "It is a decent PTP state-machine exercise once you get your head around the Zephyr wrapper, but I would rather have CubeIDE and the native test binary than wait on the Renode twin for every parse bug."
+}

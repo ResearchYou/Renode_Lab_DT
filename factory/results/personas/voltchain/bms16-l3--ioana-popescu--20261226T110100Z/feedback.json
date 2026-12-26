@@ -1,0 +1,29 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 115,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 4, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The strict per-block typing allowance refused my edits until I compressed control and balancing into fewer lines.", "minutes": 25, "resolved_by": "reverting and re-adding the status/open/balance code compactly in the next block"},
+    {"what": "Getting the 120 ms safe-opening deferral and STATUS flags right so F7 and F4 passed without opening contactors under load.", "minutes": 15, "resolved_by": "reading the report messages and implementing open_safe_active/opened handling"}
+  ],
+  "confusing_terms": ["daisy-chain hop counter PING semantics", "charge latch wording", "typing pace vs hard allowance"],
+  "best_moment": "When the final twin run printed 34 of 34 points and every single check turned green, including precharge, F4, F7 and balancing.",
+  "worst_moment": "Realising I had kept editing after running the twin and was 35 lines over the block allowance, so I had to revert my STATUS and balance code and rewrite it smaller.",
+  "suggestions": [
+    "Show the typed-line counter in the editor before saving, not only when running typing-left or run-twin.",
+    "Clarify the allowed line budget per block and whether formatting compaction affects typed lines."
+  ],
+  "quote": "It was a hard lab but the report told me exactly what was wrong each time, and seeing 34/34 was very satisfying."
+}

@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 95,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "correctionField is in 1/65536 ns and I forgot to divide; also the grader wanted time_ns parsed for Sync and Announce", "minutes": 40, "resolved_by": "run report output"},
+    {"what": "servo gains and the quality threshold looked like hardware math", "minutes": 22, "resolved_by": "problem section 5 and glossary PI"}
+  ],
+  "confusing_terms": ["correctionField units", "ppb vs ppm", "portIdentity vs clock identity", "master to node / node to master ms and sm", "servo integral in holdover"],
+  "best_moment": "The report said 56 of 56 host cases right and then every simulation check went green.",
+  "worst_moment": "Spending a whole block reading the message format and then still getting parse wrong because of a divide by 65536.",
+  "suggestions": ["Put the correctionField divide-by-65536 right next to the field formula, not only in the glossary.", "Keep the host test failure output shorter so the expected/got fields are easier to read."],
+  "quote": "It looks scary like hardware at first, but it is mostly byte parsing and a PID loop, and the twin gives a verdict fast."
+}

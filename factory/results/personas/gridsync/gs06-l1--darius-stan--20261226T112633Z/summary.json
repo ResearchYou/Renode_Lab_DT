@@ -1,0 +1,226 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs06-l1--darius-stan--20261226T112633Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 95.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 287065,
+        "output": 2655,
+        "reasoning": 2188
+      },
+      "wall_seconds": 147.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 33,
+      "minutes": 33.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 145015,
+        "output": 1671,
+        "reasoning": 1862
+      },
+      "wall_seconds": 87.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 22,
+      "minutes": 22.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 168601,
+        "output": 1282,
+        "reasoning": 2352
+      },
+      "wall_seconds": 94.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T11:27:05Z",
+      "minute": 40.0,
+      "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+      "wall_seconds": 95.8,
+      "queue_seconds": 80.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 15.145,
+      "memory_peak_bytes": 681963520,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T11:29:26Z",
+      "minute": 73.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+      "wall_seconds": 55.5,
+      "queue_seconds": 40.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 15.072,
+      "memory_peak_bytes": 698884096,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T11:30:57Z",
+      "minute": 95.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+      "wall_seconds": 59.7,
+      "queue_seconds": 16.0,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 43.734,
+      "memory_peak_bytes": 963944448,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs06-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gs05-l1: 5 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now gs06-l1, gs06-l2); gs05-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3 (the persona image is now gs06-l1, gs06-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs06/l1-pair-0941/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs06/l1-controls-0941/p1/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e"
+  ],
+  "tokens_total": {
+    "input": 600681,
+    "output": 5608,
+    "reasoning": 6402
+  },
+  "wall_seconds": 328.8,
+  "queue_seconds_total": 137.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 95,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "correctionField is in 1/65536 ns and I forgot to divide; also the grader wanted time_ns parsed for Sync and Announce",
+        "minutes": 40,
+        "resolved_by": "run report output"
+      },
+      {
+        "what": "servo gains and the quality threshold looked like hardware math",
+        "minutes": 22,
+        "resolved_by": "problem section 5 and glossary PI"
+      }
+    ],
+    "confusing_terms": [
+      "correctionField units",
+      "ppb vs ppm",
+      "portIdentity vs clock identity",
+      "master to node / node to master ms and sm",
+      "servo integral in holdover"
+    ],
+    "best_moment": "The report said 56 of 56 host cases right and then every simulation check went green.",
+    "worst_moment": "Spending a whole block reading the message format and then still getting parse wrong because of a divide by 65536.",
+    "suggestions": [
+      "Put the correctionField divide-by-65536 right next to the field formula, not only in the glossary.",
+      "Keep the host test failure output shorter so the expected/got fields are easier to read."
+    ],
+    "quote": "It looks scary like hardware at first, but it is mostly byte parsing and a PID loop, and the twin gives a verdict fast."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

@@ -1,0 +1,169 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs06-l1--ana-georgescu--20261226T112641Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/gridsync:gs06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 43.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 135,
+      "minutes": 33.8,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 203970,
+        "output": 4062,
+        "reasoning": 14839
+      },
+      "wall_seconds": 135.9,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 37,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 211918,
+        "output": 2268,
+        "reasoning": 778
+      },
+      "wall_seconds": 78.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T11:29:09Z",
+      "minute": 43.0,
+      "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+      "wall_seconds": 51.3,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 45.063,
+      "memory_peak_bytes": 972771328,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs06-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gs05-l1: 5 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now gs06-l1, gs06-l2); gs05-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3 (the persona image is now gs06-l1, gs06-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs06/l1-pair-0941/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs06/l1-controls-0941/p1/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e"
+  ],
+  "tokens_total": {
+    "input": 415888,
+    "output": 6330,
+    "reasoning": 15617
+  },
+  "wall_seconds": 214.5,
+  "queue_seconds_total": 6.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 54,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Making sure the foreign Follow_Ups and Delay_Resps could not disturb the running exchange, especially matching all 10 bytes of source and requester and the domain.",
+        "minutes": 8,
+        "resolved_by": "reading problem.md section 4"
+      }
+    ],
+    "confusing_terms": [
+      "ms and sm look like milliseconds at first, but are the two path times in nanoseconds",
+      "correctionField in 1/65536 ns requires care with signed 64-bit big-endian values",
+      "the glossary mentions level 2 terms (BMCA, holdover, late messages, filter) that level 1 does not use"
+    ],
+    "best_moment": "The first twin run came back green on every check, with LOCKED at 1.86 s and a worst error of 0.101 us through the thermal ramp.",
+    "worst_moment": "Reading the whole glossary and wondering which level 2 machinery actually applied to level 1 before discovering it was only the exchange, servo and quality functions.",
+    "suggestions": [
+      "Tell students up front that gc_now_ns() only moves in ~1 ms steps and that timestamps must come from frame arrival/departure.",
+      "State explicitly that level 1 needs only the listed functions and that the level 2 glossary entries can be skipped.",
+      "Make the thermal crystal ramp larger so that a proportional-only servo cannot pass without learning the crystal error.",
+      "Expose a fast local test command separate from the twin run; tests/run.sh is useful but easy to miss in the statement."
+    ],
+    "quote": "A realistic little PTP exchange exercise with a sharp decoy-filtering twist, though the emulated clock behaves unlike a real STM32 and the servo is more forgiving than the spec suggests."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

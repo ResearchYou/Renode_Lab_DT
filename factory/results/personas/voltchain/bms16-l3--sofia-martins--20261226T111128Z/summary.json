@@ -1,0 +1,228 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l3--sofia-martins--20261226T111128Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/bms:bms16-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 112.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 49,
+      "minutes": 32.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 1066670,
+        "output": 3999,
+        "reasoning": 33250
+      },
+      "wall_seconds": 263.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 23,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 589895,
+        "output": 1403,
+        "reasoning": 1169
+      },
+      "wall_seconds": 33.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 33,
+      "minutes": 22.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 610034,
+        "output": 1333,
+        "reasoning": 3808
+      },
+      "wall_seconds": 57.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 33,
+      "minutes": 22.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 537590,
+        "output": 1316,
+        "reasoning": 2518
+      },
+      "wall_seconds": 36.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 24,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 779806,
+        "output": 1282,
+        "reasoning": 1402
+      },
+      "wall_seconds": 373.8,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T11:18:18Z",
+      "minute": 112.67,
+      "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+      "wall_seconds": 340.6,
+      "queue_seconds": 130.9,
+      "n": 1,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 209.697,
+      "memory_peak_bytes": 1032531968,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l3",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l3-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l3-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d"
+  ],
+  "tokens_total": {
+    "input": 3583995,
+    "output": 9333,
+    "reasoning": 42147
+  },
+  "wall_seconds": 763.8,
+  "queue_seconds_total": 130.9,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 117,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Problem.md and the brief mention fast host tests, but the terminal's check command said there is no quick check; I could not run make/test_bms and had to wait for run-twin.",
+        "minutes": 5,
+        "resolved_by": "used run-twin"
+      },
+      {
+        "what": "The PING wording says 'hop counter 1', but the starter code sends hop=0 and the host-test fake expects payload + addr; I was unsure which value to send in bms_ping_localize.",
+        "minutes": 4,
+        "resolved_by": "read the starter bms_startup and test_bms.c fake"
+      }
+    ],
+    "confusing_terms": [
+      "BMU",
+      "CMU",
+      "PDU",
+      "OCV",
+      "RC pair",
+      "p95",
+      "latch",
+      "0.1 pack minute",
+      "stale vs missing round",
+      "comms-loss",
+      "hop counter"
+    ],
+    "best_moment": "The first run-twin report came back with all 18 checks green and 34/34 points.",
+    "worst_moment": "Discovering that check was unavailable even though the problem statement told me to run the host tests first.",
+    "suggestions": [
+      "Make the host-test quick check available in the session terminal, or remove the command from problem.md.",
+      "Clarify the PING hop counter wording and make it match the starter code and host tests.",
+      "Define abbreviations at first use or put a short glossary link near the top before the detailed sections.",
+      "State the balance duration units directly in the SET_BALANCE row/description instead of only in the glossary."
+    ],
+    "quote": "It is a very complete lab and the report explains every failure clearly, but read the glossary carefully because many abbreviations and units are only defined there."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
