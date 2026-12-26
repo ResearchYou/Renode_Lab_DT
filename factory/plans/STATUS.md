@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 01:30
+Last update: 2026-12-27 01:46
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,31 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 01:46: TideMark tm06 (w95) accepted: the reference driver in C passes on the
+  board; tm07 written and held (FEP probe 53.8 s).**
+  - **What the runs show** (`~/lab-runs/tm06/all`, 1442 s, exit 0; read by me): reference 5
+    of 5 seeds at both levels, both runs; smallest margins 46.22 % (level 1 busy-read) and
+    46.5 % (level 2 fifo-samples), nothing under 25 %; oracle 0 differences on 24 logs;
+    seed 1 repeat equal in 8 of 8 files. Variants: 24 rows (12 patches, seeds 1 and 2,
+    `starter_l2` reflown in `tm06-starter2` after a patch bug): failed checks equal
+    EXPECTED in 24 of 24 (my script over `judge.json`). Prediction committed 00:02, first
+    run 00:06. The four test files it touched: 17 passed (my rerun); the whole suite (103
+    passed, 8 minutes) is the worker's count.
+  - **Read in the diff.** Verdict: a failed check now beats a void one; `por-recovery`
+    with no BROWNOUT line in a complete log is a fail, not a void. The oracle accepts the
+    first FIFO push 5799 or 5800 us after CONT_START, read from the log it checks (the C#
+    model's timer fires 1 us early on some re-arms): the firmware cannot write that log, so
+    it opens no door, but the oracle no longer proves the C# model equal to the Python one
+    to the microsecond there. Open: find the 1 us in `TM24.cs` instead.
+  - **Not as the spec says:** the driver is in `src/main.c` (140 and 222 lines) and
+    `src/tm24.c` holds only the pure functions; SPEC section 7 gives `main.c` to the
+    harness and `tm24_run` in `tm24.c` to the student. Typed lines 175 and 245 of 250 were
+    counted over both files; level 2 is 5 lines under the limit. **tm07** (brief
+    `w104-tm07.txt`): move the driver, prove the same numbers on the board, starter trees
+    the gate can count, starter rows. Not dispatched: FEP first token 53.8 s at 01:45 with
+    five streams (rule: none above 30 s). It goes out when a probe is under 5 s and at
+    least an hour is left before 03:10, otherwise at 05:14 with new clock limits.
+  - Workers now (five streams): w96 uv03, w100 sk01, w101 sk02, w102 pc03, w103 sk03.
 - **27 Dec 01:28: check-in. UnderDeck `o15`, PressGuard `ps19` and GhostTag `gt26` promoted;
   seven records now lack only the persona round; two feasibility spikes out.**
   - **kt01 (w99) accepted and merged** (`bb9724d7`, merge in the hub): a `host-only` mutant
