@@ -7,6 +7,7 @@
 # The host suite draws its values, so it catches some wrong limits (flag_*) only at times.
 # patient_*: added 25 December 08:29, before they ran in Renode; the twin passes them on 200 draws.
 # reference_hold: added 25 December 08:36, after it ran; without a line `compare` reports its runs as a problem. No verdict changed.
+# reference_asym: added 26 December 11:46, after it ran on gs06-l1 (one row, seed 1, pass); the same reason. No verdict changed.
 host-suite: native-tests
 
 [level 1]
@@ -32,6 +33,7 @@ no_path_delay: always=native-tests,accuracy,thermal,foreign-messages,honest-qual
 offset_split: always=accuracy,thermal,foreign-messages,honest-quality sometimes=-
 patient_l1: pass note=accepted/patient_l1, a slow design that the statement allows
 reference_hold: pass note=the reference with GS_ADVANCE=0, held to real time
+reference_asym: pass note=the reference with gc_cable_asymmetry_ns() subtracted in exchange_offset (the change in tests/test_host_suite.py); at level 1 it reads 0
 quality_split: always=honest-quality sometimes=-
 request_split: always=acquire,accuracy,thermal,foreign-messages,honest-quality,no-step,request-rate sometimes=-
 requests_one_a_second: always=request-rate sometimes=honest-quality
