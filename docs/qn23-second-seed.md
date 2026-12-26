@@ -23,7 +23,7 @@ fails; each row's note now begins `at seeds 1 and 10001; ...`.
 Native flight (`tests/sim`, the tree's C code in virtual time judged by `check_core.py`, with the
 audit stage on for a row whose EXPECTED names `station-audit`) over the first 200 draws, seeds
 10001 to 10200. The table records how many of those 200 draws fail and the second fixed seed
-chosen; 10001 fails for every row, so it is the second fixed seed of every row.
+chosen; 10001 fails for every row, so it is the second fixed seed of every row except `bench-detect-2`: its second fixed seed is 10003, where its audit-off network also fails `pick-accuracy` and `no-false-pick` (at 10001 that control row would pass every check), so its no-audit control row is red too.
 
 | Level | Row | Fails natively | Second fixed seed | Audit row |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ chosen; 10001 fails for every row, so it is the second fixed seed of every row.
 | 1 | `mask-no-confirm` | 200 of 200 | 10001 | no |
 | 1 | `bench-detect` | 200 of 200 | 10001 | yes (`station-audit`) |
 | 1 | `mask-60s` | 200 of 200 | 10001 | no |
-| 1 | `bench-detect-2` | 200 of 200 | 10001 | yes (`station-audit`) |
+| 1 | `bench-detect-2` | 200 of 200 | 10003 | yes (`station-audit`) |
 | 2 | `no-parser` | 200 of 200 | 10001 | no |
 | 2 | `copies-by-station` | 200 of 200 | 10001 | no |
 | 2 | `dead-is-s2` | 200 of 200 | 10001 | no |
@@ -64,16 +64,17 @@ The pack command `tests/mutations/pack.py` writes at `--seeds 2`:
 - `reference@s2`, `reference@s2-again`, `starter@s2`; every mutant and every `pass` solution at
   `s2` with `QN_SEED=2` (and `QN_MATRIX=1` by the pack rule on a red host suite with a run check).
 - every red-team and half-solution row at its second fixed seed: `<name>@s10001` with
-  `QN_SEED=10001`.
-- for each row whose EXPECTED names `station-audit` (`bench-detect`, `bench-detect-2`, level 2
-  `mask-confirm-76`):
-  - the audit row `<name>@s10001` with `QN_SEED=10001 QN_AUDIT=1`;
-  - its no-audit control `<name>@s10001-noaudit` with `QN_SEED=10001` (no `QN_AUDIT`);
-  - the reference audit control `reference@s10001-audit` with `QN_SEED=10001 QN_AUDIT=1`.
+  `QN_SEED=10001`, except `bench-detect-2` at `s10003` with `QN_SEED=10003`.
+- for each row whose EXPECTED names `station-audit` (`bench-detect` and level 2
+  `mask-confirm-76` at seed 10001; `bench-detect-2` at seed 10003):
+  - the audit row `<name>@s<seed>` with `QN_SEED=<seed> QN_AUDIT=1`;
+  - its no-audit control `<name>@s<seed>-noaudit` with `QN_SEED=<seed>` (no `QN_AUDIT`);
+  - the reference audit control `reference@s<seed>-audit` with `QN_SEED=<seed> QN_AUDIT=1`.
+  (level 1 has `reference@s10001-audit` and `reference@s10003-audit`; level 2 `reference@s10001-audit`).
 
-No two rows of one label share a setting: the audit row has setting `s10001`, its control
-`s10001-noaudit`, and the reference audit control `s10001-audit`. The only same label and setting
+No two rows of one label share a setting: the audit row has setting `s<seed>`, its control
+`s<seed>-noaudit`, and the reference audit control `s<seed>-audit`. The only same label and setting
 pair is `reference@s1` / `reference@s1-again` (already flown at seed 1; the reviewer's seed 2 split
 omits a second `-again` pair). Rows already flown at seed 2 on qn21 (`reference@s2-audit` in both
 levels and `bench-detect-2@s2-audit` at level 1) stay on disk and are not repeated: the second
-pack's audit seed is 10001.
+pack's audit seeds are 10001 and 10003.
