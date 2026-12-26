@@ -1,4 +1,5 @@
-"""Tests for trusted/tools/sp_airtime.py against the 23 measured reference rows (20 mg01 + 3 sp16)."""
+"""Tests for trusted/tools/sp_airtime.py against the 25 measured reference rows
+(20 mg01 + 3 sp16 + the 2 sp17 worst seeds 139 and 594 reflowed on sp16-l1)."""
 from __future__ import annotations
 
 from functools import lru_cache
@@ -8,7 +9,7 @@ import pytest
 
 import sp_airtime
 
-ROWS = Path(__file__).resolve().parent / "sp17_rows.tsv"
+ROWS = Path(__file__).resolve().parent / "sp18_rows.tsv"
 
 
 def load_rows():
@@ -32,13 +33,41 @@ def _pred(seed: int):
     return sp_airtime.predict(seed)
 
 
-def test_sp17_fixture_has_23_rows():
-    assert len(ROWS_DATA) == 23
-    assert len({r["seed"] for r in ROWS_DATA}) == 22  # seed 11 ran twice (s11, s11-again)
+def test_sp18_fixture_has_25_rows():
+    assert len(ROWS_DATA) == 25
+    assert len({r["seed"] for r in ROWS_DATA}) == 24  # seed 11 ran twice (s11, s11-again)
 
 
-@pytest.mark.parametrize("row", ROWS_DATA, ids=[str(s) for s in SEEDS])
-def test_sp17_data_row(row):
+def test_sp18_stats():
+    """6 rows exact on all six numbers, 19 rows by interval; widest interval 2800 B."""
+    exact = 0
+    for row in ROWS_DATA:
+        pred = _pred(row["seed"])
+        ok = True
+        for sid in (1, 2, 3):
+            if pred[sid]["data"] != row[f"data_{sid}"]:
+                ok = False
+            if pred[sid]["radio"] != row[f"radio_{sid}"]:
+                ok = False
+        assert ok or all(
+            pred[sid]["data_interval"][0] <= row[f"data_{sid}"] <= pred[sid]["data_interval"][1]
+            and pred[sid]["radio_interval"][0] <= row[f"radio_{sid}"] <= pred[sid]["radio_interval"][1]
+            for sid in (1, 2, 3)
+        )
+        exact += int(ok)
+    assert exact == 6
+    widths = {
+        hi - lo
+        for row in ROWS_DATA
+        for sid in (1, 2, 3)
+        for lo, hi in (_pred(row["seed"])[sid]["data_interval"], _pred(row["seed"])[sid]["radio_interval"])
+    }
+    assert widths == {2 * sp_airtime.DATA_HALF, 2 * sp_airtime.RADIO_HALF}
+    assert max(widths) == 2800
+
+
+@pytest.mark.parametrize("row", ROWS_DATA, ids=[f"{s}-{i}" for i, s in enumerate(SEEDS)])
+def test_sp18_data_row(row):
     """DATA bytes for every station lie in the predictor's interval; A matches the measured check."""
     pred = _pred(row["seed"])
     station = row["a"]
@@ -52,8 +81,8 @@ def test_sp17_data_row(row):
         assert lo <= measured <= hi
 
 
-@pytest.mark.parametrize("row", ROWS_DATA, ids=[str(s) for s in SEEDS])
-def test_sp17_airtime_row(row):
+@pytest.mark.parametrize("row", ROWS_DATA, ids=[f"{s}-{i}" for i, s in enumerate(SEEDS)])
+def test_sp18_airtime_row(row):
     """airtime radio bytes for every station: measured bytes lie in the predictor's interval."""
     pred = _pred(row["seed"])
     for sid in (1, 2, 3):
