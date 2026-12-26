@@ -36,6 +36,34 @@ table and wins over section 4 wherever a time, count or range differs):
    level 2. Reason: rule 7's "under 2 % of 1000 draws" needs verdicts, so the checks are written
    on the host before step 4 wraps them.
 
+**Corrections after build step 2a** (`cg02`, 26 Dec, scenario head `9d169916`; `docs/TWIN.md` there
+holds the tables):
+
+7. The bus of the cluster has no time per character: a frame's bytes arrive in one microsecond
+   (`cg01-l1-c`, 255 bytes with end = start). Section 3's 573 us a character describes a real line.
+   In a run a gap inside a frame is 0 or whole ticks, so R5's 860 us is crossed only by a gateway
+   that waits between bytes.
+8. A participant writes four files, not three: `mbap.c`, `rtu.c`, `gateway.c` and `rtu_rx.h`
+   (`rtu.h` includes it). The starter and the host suite of step 3 carry it.
+9. The host twin runs both admitted designs unchanged (`accepted/poll_200`, `accepted/threads_450`;
+   both also pass on the board: `cg02-accepted-a`, `cg02-threads-b`). Against the board, same seed:
+   1797 of 1797 answers have the board's bytes and the devices saw the requests in the board's
+   order; a client's TX to RX differs by at most 2 ms. NOT trusted in the twin: a silence within one
+   tick (500 us) of R5's 1.75 ms. `threads_450` leaves 2500 to 3100 us on the board and 2900 or
+   3000 in the twin; the cause is not shown (the reviewer's guess: code on the board takes time, in
+   the twin none, so a wait starts at another place inside its tick). Rows 12, 20 and 43 of section
+   6 are judged on the board only.
+10. The twin's shim has no `k_timer`, work queues, atomics or logging. A participant may use them:
+    the verdict comes from the board. The shim is widened only if the reference of step 3 needs it.
+11. Step 2b is split again: 2b the level 1 checks as functions over the four logs (`cg03`), 2c the
+    lazy trees of R1 to R14 against them (rule 7). Level 2 checks and lazy trees follow the level 2
+    reference of step 3, which they need to exist.
+12. OPEN, rule 7 for R13: the plan gives every unit each PDU once (the devices recognise a request
+    by its content), so a gateway that caches answers by unit and PDU is never asked the same thing
+    twice and `read_cache_1s` (section 6, row 26) would pass. Step 2c decides: either a device rule
+    that counts occurrences, so that a read can be repeated inside a second, or the row is replaced
+    by a cache keyed on register addresses, which overlapping reads do hit.
+
 "[nc]" marks a citation nobody has compared with its text (this worker had no network): MB-TCP =
 *MODBUS Messaging on TCP/IP Implementation Guide* V1.0b, MB-AP = *MODBUS Application Protocol* V1.1b3,
 MB-SL = *MODBUS over Serial Line* V1.02. "Estimate" means no run has shown it.
