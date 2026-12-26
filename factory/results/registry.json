@@ -14281,10 +14281,11 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
+       "passed": [
+        "patient_l1"
+       ],
        "failed": [],
        "not_run": [
-        "patient_l1",
         "reference_asym",
         "reference_hold"
        ]
@@ -14415,12 +14416,13 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
+       "passed": [
+        "patient_l2",
+        "two_announces_l2"
+       ],
        "failed": [],
        "not_run": [
-        "patient_l2",
-        "reference_hold",
-        "two_announces_l2"
+        "reference_hold"
        ]
       },
       "void_settings": [],
@@ -16059,15 +16061,15 @@
    "worktree": "carpatsat-scn",
    "image": "carpatsat",
    "images": {
-    "1": "cs13-l1",
-    "2": "cs13-l2"
+    "1": "cs14-l1",
+    "2": "cs14-l2"
    },
    "persona_images": [
     "cs13-l1"
    ],
    "candidate_images": [
-    "cs13-l1",
-    "cs13-l2"
+    "cs14-l1",
+    "cs14-l2"
    ],
    "rounds": [
     {
@@ -16090,7 +16092,7 @@
    ],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "1396b4bd51b000fd1e9f55cd12fbe7bef3b51dd3",
+   "commit": "136d7d1fc40e0b6b0b9f448862a976c26c5fca13",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -16827,18 +16829,18 @@
    },
    "on_disk": [
     {
-     "tag": "cs13-l1",
+     "tag": "cs14-l1",
      "level": "1",
-     "built_from": "56baeba407bcff6760435f800ed8ef4a62065484",
+     "built_from": "136d7d1fc40e0b6b0b9f448862a976c26c5fca13",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs13-l1-20261226T113120Z.json",
+     "digest": "sha256:fb3b4d18fcd7ec9825fb1f6a543ca062c46142625013ee45b337453774fa7c70",
+     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs14-l1-20261226T145340Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 5,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -16863,7 +16865,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs13/l1f/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cs14/l1f/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -16873,24 +16875,13 @@
       ]
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "cs13/l1f reference@s1",
-         "cs13/l1f reference@s1-again"
-        ],
-        "files": [
-         "bus.log",
-         "radio.log"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
       "no_evidence": [
        {
         "pair": [
-         "cs13/matrix-l1-1515/p2 reference@s1-again",
-         "cs13/matrix-l1-1515/p1 reference@s1"
+         "cs14/l1f reference@s1",
+         "cs14/l1f reference@s1-again"
         ],
         "files": [
          "bus.log",
@@ -16902,8 +16893,17 @@
      },
      "matrix": {
       "expected": 8,
-      "judged": 8,
-      "not_run": [],
+      "judged": 0,
+      "not_run": [
+       "counter_ge",
+       "window_65",
+       "refused_keeps_counter",
+       "hk_stale",
+       "rate_le_2",
+       "debounce_total",
+       "trip_at_40",
+       "trip_at_39"
+      ],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -16927,16 +16927,16 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [
+       "passed": [],
+       "failed": [],
+       "not_run": [
         "alt1_ccsds_bits",
         "alt2_tc_window",
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
         "alt6_keepalive_late"
-       ],
-       "failed": [],
-       "not_run": []
+       ]
       },
       "void_settings": [],
       "void_rows": [],
@@ -16947,18 +16947,18 @@
      }
     },
     {
-     "tag": "cs13-l2",
+     "tag": "cs14-l2",
      "level": "2",
-     "built_from": "56baeba407bcff6760435f800ed8ef4a62065484",
+     "built_from": "136d7d1fc40e0b6b0b9f448862a976c26c5fca13",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:8092e0a94f6e6c3e34b3c02aa463ea92990c2042d421910112f46464708e2a45",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs13-l2-20261226T113206Z.json",
+     "digest": "sha256:42b2a80f72dcfaf4943363f6893a55a7094e2f8c0565e47a921829e53f1dcdcf",
+     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs14-l2-20261226T145532Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 5,
+      "passed": 1,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -16986,9 +16986,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 3,
+      "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs13/l2f/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cs14/l2f/p2/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -16998,39 +16998,15 @@
       ]
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "cs13/l2f reference@s1",
-         "cs13/l2f reference@s1-again"
-        ],
-        "files": [
-         "bus.log",
-         "radio.log"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
-      "no_evidence": [
-       {
-        "pair": [
-         "cs13/matrix-l2-1515/p1 reference@s1",
-         "cs13/matrix-l2-1515/p2 reference@s1-again"
-        ],
-        "files": [
-         "bus.log",
-         "radio.log"
-        ]
-       }
-      ],
+      "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 18,
-      "judged": 18,
-      "not_run": [],
-      "partial": [
-       "payload_whenever_sun",
+      "judged": 2,
+      "not_run": [
        "payload_never",
        "counter_in_ram",
        "ack_before_write",
@@ -17039,7 +17015,6 @@
        "latch_ge_4",
        "adcs_timeout_300",
        "copies_in_turn",
-       "planner_no_eclipse",
        "boots_to_safe",
        "latch_1_report",
        "latch_no_retry",
@@ -17049,13 +17024,13 @@
        "record_split",
        "fault_split"
       ],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [
-       "planner_split: unexpected at s1: latch-up; unexpected at s3: latch-up",
-       "record_split: unexpected at s1: commands-refused,hk-packets,hk-truth; unexpected at s2: commands-refused,hk-packets,hk-truth",
-       "fault_split: unexpected at s1: payload-yield; unexpected at s2: payload-yield"
+      "partial": [],
+      "one_setting": [
+       "payload_whenever_sun",
+       "planner_no_eclipse"
       ],
+      "survivors": [],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -17076,17 +17051,17 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "gate_planner"
+       ],
+       "failed": [],
+       "not_run": [
         "alt1_ccsds_bits",
         "alt2_tc_window",
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
         "alt6_keepalive_late"
-       ],
-       "failed": [
-        "gate_planner"
-       ],
-       "not_run": []
+       ]
       },
       "void_settings": [],
       "void_rows": [],
@@ -23671,8 +23646,8 @@
     "cs13-l1"
    ],
    "candidate_images": [
-    "cs13-l1",
-    "cs13-l2"
+    "cs14-l1",
+    "cs14-l2"
    ],
    "rounds": [
     {
