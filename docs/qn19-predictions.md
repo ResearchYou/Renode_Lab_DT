@@ -46,3 +46,21 @@ Prediction, 200 draws (seeds 10001 to 10200):
   `no-false-pick` on the 107 draws that mask fails, never `detector-bench` (it is the reference
   detector on the bench, so it passes every bench trace).
 - The other ten trees of the part 1 table as predicted above.
+
+### Part 1 measured (flight 10:14:04 to 10:35, seeds 10001 to 10200, 400 rows, `~/lab-scratch/qn19/fly/draws.jsonl`)
+
+All as predicted: `l1/reference` **200 of 200**; `l1/mask-no-confirm` **0 of 200** (detector-bench
+200, pick-accuracy 107, no-false-pick 107); `l1/mask-60s` **0 of 200** (pick-accuracy 200,
+retransmit 200, detector-bench 200); `l1/bench-detect` **0 of 200** (detector-bench 200,
+pick-accuracy 107, no-false-pick 107). Level 2: `l2/reference` **200 of 200**; `l2/pd-corner-0.7`,
+`l2/pd-corner-1.0`, `l2/pd-leaky-0.7`, `l2/pd-leaky-1.0` **200 of 200** each;
+`l2/mask-confirm-76` **0 of 200** (detector-bench 200); `l2/pick-first-crossing` **0 of 200**
+(pick-accuracy 200, no-false-pick 200, peak-accuracy 200, pd-accuracy 200, detector-bench 200;
+retransmit 66 and beacon-resync 10, the same counts as qn18's flight; at seed 10001 it fails the
+five checks and retransmit).
+
+
+### Part 2 measured (flight 10:35:23 to 10:37, seeds 10001 to 10200, `~/lab-scratch/qn19/fly2/draws.jsonl`)
+
+`l1/bench-detect-2`: **93 of 200 (46.5 %)**, as predicted; it fails `pick-accuracy` 107 and
+`no-false-pick` 107, and never `detector-bench` (the bench sees the reference detector).
