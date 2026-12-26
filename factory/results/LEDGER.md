@@ -3320,3 +3320,15 @@ stay free (two sessions of 4), which means packs of at most 8 pods in all while 
 round's runs ask what the scenario's pack rows ask (CarpatSat: 2 and 2200Mi), which the persona
 clock does not notice because it charges modelled minutes, not wall time. To settle with one
 measurement before the next round: the same reference run at 2 and at 4 processors.
+
+## 26 Dec 17:34: a fault that ends the run must not be drawn for the run that is judged
+
+TideMark drew a corrupt PROM on a quarter of the seeds, from boot. The right behaviour is to
+stop, so on those seeds nothing after the PROM read existed to judge, the checks said "nothing
+expected: pass", and a wrong driver passed one evaluation in four. Three things let it through:
+the design put a run-ending fault into the main run; checks passed where they had nothing to
+judge (that is void, never pass); and the row comparison accepted `always=-`, so a mutant that
+failed on some seeds "matched". Rules: a fault whose correct answer is to stop gets a run of its
+own; a check with nothing to judge is void; every mutant row names at least one check that
+fails on every seed, and the comparison refuses a row that does not. And for reviews: fly a
+few variants by hand on seeds the worker did not use. It took one command to see exit 0.
