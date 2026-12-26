@@ -1,0 +1,203 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs06-l2--cristian-neagu--20261226T121113Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs06-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 38.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 89,
+      "minutes": 35.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 386059,
+        "output": 3296,
+        "reasoning": 4747
+      },
+      "wall_seconds": 164.1,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 8,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 765351,
+        "output": 2153,
+        "reasoning": 5231
+      },
+      "wall_seconds": 686.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T12:11:42Z",
+      "minute": 35.6,
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 96.0,
+      "queue_seconds": 30.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 65.801,
+      "memory_peak_bytes": 975085568,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:14:06Z",
+      "minute": 38.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 279.4,
+      "queue_seconds": 207.7,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 71.721,
+      "memory_peak_bytes": 980922368,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:19:43Z",
+      "minute": 38.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 330.6,
+      "queue_seconds": 262.5,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 68.08,
+      "memory_peak_bytes": 982294528,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs06-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs06/l2-margins-0941/p2/output/batch/reference@s2147",
+    "starter_run": "/home/ultra/lab-runs/gs06/l2-controls-0941/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6"
+  ],
+  "tokens_total": {
+    "input": 1151410,
+    "output": 5449,
+    "reasoning": 9978
+  },
+  "wall_seconds": 850.7,
+  "queue_seconds_total": 500.4,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 56,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Servo oscillated +/-50 us with the median filter in the loop and never reached LOCKED; the clipped error plot hid the real amplitude, so I had to read the offset/rate print lines and retune the PI a second time.",
+        "minutes": 30,
+        "resolved_by": "myself (raised Kp/Ki ratio)"
+      }
+    ],
+    "confusing_terms": [
+      "correctionField units (1/65536 ns)",
+      "asymmetry sign in ms/sm",
+      "rate error vs rate command",
+      "policing late messages with the 2-of-8 rule"
+    ],
+    "best_moment": "One gain change took it from never LOCKED straight to 31/31 with 0.311 us worst error.",
+    "worst_moment": "The second run still never locked and the 3 us clipped plot made it look like a tiny wobble instead of a 50 us swing.",
+    "suggestions": [
+      "Print the actual min/max offset and rate in the run summary so you don't need to dig through report.html.",
+      "Show offset samples directly in the terminal on failure instead of only the clipped plot.",
+      "Make the typed-line accounting less punishing for an initial multi-file implementation."
+    ],
+    "quote": "Fun one-shot embedded lab, but be ready to tune the servo PI once you put the median filter in."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

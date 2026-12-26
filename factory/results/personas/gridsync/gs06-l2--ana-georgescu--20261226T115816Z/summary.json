@@ -1,0 +1,221 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs06-l2--ana-georgescu--20261226T115816Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/gridsync:gs06-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 30.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 118,
+      "minutes": 29.5,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 451057,
+        "output": 4476,
+        "reasoning": 18687
+      },
+      "wall_seconds": 414.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 3,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 564335,
+        "output": 1883,
+        "reasoning": 11952
+      },
+      "wall_seconds": 426.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T11:58:34Z",
+      "minute": 0.0,
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 20.4,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.392,
+      "memory_peak_bytes": 690384896,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:00:28Z",
+      "minute": 29.5,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 132.3,
+      "queue_seconds": 69.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 62.356,
+      "memory_peak_bytes": 974712832,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:07:23Z",
+      "minute": 30.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 136.3,
+      "queue_seconds": 70.9,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 65.449,
+      "memory_peak_bytes": 968962048,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:10:01Z",
+      "minute": 30.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 124.3,
+      "queue_seconds": 60.9,
+      "n": 4,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 63.377,
+      "memory_peak_bytes": 1017245696,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs06-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs06/l2-margins-0941/p2/output/batch/reference@s2147",
+    "starter_run": "/home/ultra/lab-runs/gs06/l2-controls-0941/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6"
+  ],
+  "tokens_total": {
+    "input": 1015392,
+    "output": 6359,
+    "reasoning": 30639
+  },
+  "wall_seconds": 841.2,
+  "queue_seconds_total": 207.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 50,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The 8-sample median filter adds about 0.44 s of phase lag, so the level-1 PI gains oscillate the clock at +-25 us and saturate the rate; I had to retune Kp/Ki",
+        "minutes": 20,
+        "resolved_by": "own analysis of the simulator log (no hint taken)"
+      }
+    ],
+    "confusing_terms": [
+      "The starter servo formula's SAMPLES_PER_S divisor makes KI look like a per-sample gain, but KI=2 already behaves as 2 per second squared; changing it to 6/s^2 wound up the integral to millions of ppb",
+      "The reference median window length is not stated; only the 8-message late bound hints that an 8-sample window is intended",
+      "filter_offset may return false while warming up, but the problem does not say how many samples are required after pmu.c resets the filter"
+    ],
+    "best_moment": "Seeing all 15 simulation checks turn green once the PI gains matched the median filter's delay \u2014 worst locked error 0.512 us, holdover 0.389 us, recovery 1.10 s.",
+    "worst_moment": "Watching the offset swing +-25 us and the integral wind up to millions of ppb because of my own KI scaling slip and the filter delay.",
+    "suggestions": [
+      "Add a note in the starter about the loop delay of the median filter so students expect to retune the PI gains, or give a hint pointing directly at the delay.",
+      "Make the KI units explicit in servo.c (e.g. a macro KI_X10 or a comment that KI is per second squared).",
+      "State in problem.md that the filter state is reset to zeros on a step or master change and how long the filter may stay silent before returning an offset.",
+      "In the report, show the actual host test command or a short diff summary when native tests fail, as the IDE check does."
+    ],
+    "quote": "This is a realistic PTP-like timing lab: the median filter against late messages is textbook, but be ready to explain why it destabilises the level-1 servo."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

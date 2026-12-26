@@ -1,0 +1,187 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs06-l2--ioana-popescu--20261226T121241Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs06-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 32.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 32.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 682845,
+        "output": 5424,
+        "reasoning": 11423
+      },
+      "wall_seconds": 1174.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T12:14:04Z",
+      "minute": 23.2,
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 304.1,
+      "queue_seconds": 288.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 15.218,
+      "memory_peak_bytes": 703496192,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:19:25Z",
+      "minute": 32.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 419.9,
+      "queue_seconds": 356.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 63.002,
+      "memory_peak_bytes": 973877248,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:27:20Z",
+      "minute": 32.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 287.1,
+      "queue_seconds": 226.7,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 60.432,
+      "memory_peak_bytes": 980623360,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs06-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs06/l2-margins-0941/p2/output/batch/reference@s2147",
+    "starter_run": "/home/ultra/lab-runs/gs06/l2-controls-0941/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6"
+  ],
+  "tokens_total": {
+    "input": 682845,
+    "output": 5424,
+    "reasoning": 11423
+  },
+  "wall_seconds": 1174.2,
+  "queue_seconds_total": 872.5,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 32,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The node never became LOCKED because the 9-sample median filter delayed the offset too much and the PI servo oscillated by tens of microseconds.",
+        "minutes": 15,
+        "resolved_by": "I looked at the firmware printk in the report and guessed the filter delay, then shortened the median window from 9 to 5 samples."
+      }
+    ],
+    "confusing_terms": [
+      "correctionField units (1/65536 ns)",
+      "cable asymmetry sign (whether to add or subtract)",
+      "rate error versus commanded rate",
+      "void report"
+    ],
+    "best_moment": "Seeing all 15 checks turn green and the quiet-period clock error drop to 0.057 us after changing the median window to 5.",
+    "worst_moment": "The second run passed every host test but all three nodes said UNSYNC forever, and the report only said 'never reported LOCKED'.",
+    "suggestions": [
+      "When the simulation fails with 'never reported LOCKED', show the node offset/rate trace in the summary so it is easier to see servo oscillation.",
+      "The host-test failures for filter could explain in words that late messages add positive delay.",
+      "Make the asymmetry sign clearer with a worked example near the function stub."
+    ],
+    "quote": "It is a hard lab but the story with the congested switch and the blackout actually makes sense once the median filter and holdover click, and the report printk saved me when the servo was oscillating."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}
