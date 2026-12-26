@@ -104,3 +104,8 @@ Measured margins (`margins.json`, images of 39cbb0d5, seeds as qn16): level 1 un
 NOT as P1 predicted ("no margin moves by more than 2 points"): pick against the P 36 -> 26 % and pick before the P
 36 -> 26 % (worst 74.4 ms at seed 5, under the draw rule's 75 ms: the dead station of a seed changed, so another
 station is judged). The other level 2 margins move by 2 points at most. None under 20 %.
+
+## P3: 1000 draws (no prediction asked; no draw changed)
+`l1/reference` 999 (seed 10821, `no-false-pick`: the station that dies later picks noise before it dies, which no
+draw rule looks at; level 1's draws are those of qn16), `l2/reference` and the four accepted trees 1000,
+`l1/drift-table` 2, `l1/copies-by-station` 2, `l2/drift-table` 5. No tree of these is over 2 %.

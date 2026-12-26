@@ -132,17 +132,22 @@ an hour of processor time, can be stopped and goes on where it was; it needs num
 
     PYTHONPATH=<labkit> python3 tests/half_solutions/fly.py --out DIR --draws 1000 --jobs 4
 
-**State on 26 December (qn17): 306 draws of each level; the 1000 the rule asks for only for the trees named
-below.** None passed in 306 means below 1.0 % with 95 % confidence. `l1/drift-table` and `l1/copies-by-station`
-passed 1 each (0.3 %), `l2/drift-table` 3 (1.0 %, which 306 draws can not tell from 2 %). Under Host suite: the
-draws of the graded host suite a tree passes; the two trees it refuses (`known-answer`, `no-parser`) pass none of
-306 and are not flown.
+**State on 26 December (qn17): 306 draws of each level, 1000 for the references, the accepted trees and every
+tree that passed between 1 and 6 of its 306.** None passed in 306 means below 1.0 % with 95 % confidence.
+`l1/drift-table` and `l1/copies-by-station` passed 2 of 1000 each, `l2/drift-table` 5 of 1000. Under Host suite:
+the draws of the graded host suite a tree passes; the two trees it refuses (`known-answer`, `no-parser`) pass none
+of 306 and are not flown.
+
+**The level 1 reference fails 1 of 1000 draws** (seed 10821, `no-false-pick`): the sensor of S1 dies at 12.71 s,
+and before that its noise holds the ratio for 56 samples from 11.40 s on, so a station that does what the
+statement says sends a PICK. `draw_run.py` judges no sample of the station that will die (it did not measure
+until qn16). Not repaired in qn17.
 
 | Tree | Lacks | Does instead | Host suite | Draws passed | Most frequent failures |
 |---|---|---|---|---|---|
-| `l1/reference` | nothing | - | 5 of 5 | 306 of 306 (100.0 %) | - |
+| `l1/reference` | nothing | - | 5 of 5 | 999 of 1000 (99.9 %) | no-false-pick 1 |
 | `l1/arm-no-drift` | drift in the clock model | offset only | 5 of 5 | 0 of 50 (0.0 %) | sync-accuracy 50, tdma-discipline 50 |
-| `l1/drift-table` | drift in the clock model | each station's ppm from an earlier report | 5 of 5 | 1 of 306 (0.3 %) | sync-accuracy 305, tdma-discipline 295 |
+| `l1/drift-table` | drift in the clock model | each station's ppm from an earlier report | 5 of 5 | 2 of 1000 (0.2 %) | sync-accuracy 998, tdma-discipline 984, no-false-pick 1 |
 | `l1/arm-no-bandpass` | band-pass | the raw Z | 5 of 5 | 0 of 50 (0.0 %) | pick-accuracy 50, no-false-pick 50, retransmit 45 |
 | `l1/mask-no-bandpass` | band-pass | the raw Z, no pick before sample 2800 | 5 of 5 | 0 of 306 (0.0 %) | pick-accuracy 306, retransmit 296 |
 | `l1/arm-no-confirm` | confirmation of a crossing | the first crossing | 5 of 5 | 0 of 50 (0.0 %) | pick-accuracy 50, no-false-pick 50, retransmit 11 |
@@ -153,14 +158,14 @@ draws of the graded host suite a tree passes; the two trees it refuses (`known-a
 | `l1/dead-is-s2` | flat-line test | S2 is the dead one | 5 of 5 | 0 of 306 (0.0 %) | sensor-health 306 |
 | `l1/rms-constant` | noise RMS | 900 ug | 5 of 5 | 0 of 306 (0.0 %) | sensor-health 306 |
 | `l1/arm-no-retry` | ACK bit | one copy | 5 of 5 | 0 of 50 (0.0 %) | pick-accuracy 50, retransmit 50 |
-| `l1/copies-by-station` | ACK bit | S1 sends 4 copies, S4 2, the others 1 | 5 of 5 | 1 of 306 (0.3 %) | retransmit 305 |
+| `l1/copies-by-station` | ACK bit | S1 sends 4 copies, S4 2, the others 1 | 5 of 5 | 2 of 1000 (0.2 %) | retransmit 998, no-false-pick 1 |
 | `l1/heartbeat-after-pick-dropped` | HEARTBEAT beside a PICK | PICK only | 5 of 5 | 0 of 306 (0.0 %) | heartbeat-rate 306 |
 | `l1/slot-plus-1` | the own slot | the next one | 5 of 5 | 0 of 306 (0.0 %) | tdma-discipline 306, retransmit 306 |
-| `l2/reference` | nothing | - | 5 of 5 | 306 of 306 (100.0 %) | - |
-| `l2/pd-corner-0.7` | nothing | the high-passes of Pd at 0.7 Hz | 5 of 5 | 306 of 306 (100.0 %) | - |
-| `l2/pd-corner-1.0` | nothing | the high-passes of Pd at 1.0 Hz | 5 of 5 | 306 of 306 (100.0 %) | - |
-| `l2/pd-leaky-0.7` | nothing | Pd by a fourth-order high-pass and leaky integrators, 0.7 Hz | 5 of 5 | 306 of 306 (100.0 %) | - |
-| `l2/pd-leaky-1.0` | nothing | Pd by a fourth-order high-pass and leaky integrators, 1.0 Hz | 5 of 5 | 306 of 306 (100.0 %) | - |
+| `l2/reference` | nothing | - | 5 of 5 | 1000 of 1000 (100.0 %) | - |
+| `l2/pd-corner-0.7` | nothing | the high-passes of Pd at 0.7 Hz | 5 of 5 | 1000 of 1000 (100.0 %) | - |
+| `l2/pd-corner-1.0` | nothing | the high-passes of Pd at 1.0 Hz | 5 of 5 | 1000 of 1000 (100.0 %) | - |
+| `l2/pd-leaky-0.7` | nothing | Pd by a fourth-order high-pass and leaky integrators, 0.7 Hz | 5 of 5 | 1000 of 1000 (100.0 %) | - |
+| `l2/pd-leaky-1.0` | nothing | Pd by a fourth-order high-pass and leaky integrators, 1.0 Hz | 5 of 5 | 1000 of 1000 (100.0 %) | - |
 | `l2/arm-parser` | parser behind junk | level 1's | 5 of 5 | 0 of 50 (0.0 %) | beacon-resync 50, retransmit 46, pick-accuracy 6 |
 | `l2/level1-parser-copies` | parser behind junk | level 1's; S1 sends 4 copies, S4 2, S3 3 | 5 of 5 | 0 of 306 (0.0 %) | retransmit 306, beacon-resync 206 |
 | `l2/copies-by-station` | ACK bit | S1 sends 4 copies, S4 2, S3 3 | 5 of 5 | 0 of 306 (0.0 %) | retransmit 306, beacon-resync 206 |
@@ -171,7 +176,7 @@ draws of the graded host suite a tree passes; the two trees it refuses (`known-a
 | `l2/pd-from-peak` | displacement | a constant times the peak acceleration | 5 of 5 | 0 of 306 (0.0 %) | pd-accuracy 306 |
 | `l2/amp-none` | AMP | none | 5 of 5 | 0 of 306 (0.0 %) | pd-accuracy 306 |
 | `l2/dead-is-s2` | flat-line test | S2 is the dead one | 5 of 5 | 0 of 306 (0.0 %) | sensor-health 306 |
-| `l2/drift-table` | drift in the clock model | each station's ppm from an earlier report | 5 of 5 | 3 of 306 (1.0 %) | sync-accuracy 303, tdma-discipline 297 |
+| `l2/drift-table` | drift in the clock model | each station's ppm from an earlier report | 5 of 5 | 5 of 1000 (0.5 %) | sync-accuracy 995, tdma-discipline 974 |
 | `l1/known-answer` | everything | constants of one event | 0 of 306 | not flown | - |
 | `l2/no-parser` | parser behind junk | level 1's, S1 sends 4 copies | 0 of 306 | not flown | - |
 
