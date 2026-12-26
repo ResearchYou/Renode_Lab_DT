@@ -287,7 +287,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 return;
             }
             var now = Us();
-            var delta = events[nextEvent].T - now;
+            var delta = (long)(events[nextEvent].T - now);
             if(delta < 1) delta = 1;
             eventTimer.Enabled = false;
             eventTimer.Limit = (ulong)delta;
