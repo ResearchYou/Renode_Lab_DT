@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 import cg_checks
+import checks as check_table
 import mutant_tree
 import twin_run
 from labkit.matrix import parse_expected
@@ -57,7 +58,7 @@ def test_expected_has_one_row_per_patch_and_only_checks_that_exist():
     l2_patches = {p.stem for p in L2_MUTATIONS.glob("*.patch")}
     assert names_l1 == l1_patches | {"poll_200", "threads_450", "silent"}
     assert names_l2 == l2_patches | {"l2_poll", "queue4", "l2_queue16", "l2_t400", "l2_t250", "silent"}
-    checks = set(cg_checks.CHECKS)
+    checks = set(check_table.TABLE)
     for (name, level), (always, sometimes, declared, note) in ROWS.items():
         is_l2 = name in l2_patches
         if name in PATCHES:
