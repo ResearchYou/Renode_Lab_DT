@@ -74,9 +74,9 @@ static int64_t now;
 
 static int64_t tick_up(int64_t us) /* a sleep ends on a tick, at least us from now */
 {
-    int64_t n = (us + TICK_US - 1) / TICK_US;
+    int64_t t = now + us;
 
-    return (now / TICK_US + n + 1) * TICK_US;
+    return ((t + TICK_US - 1) / TICK_US) * TICK_US;
 }
 
 static void tramp(void)

@@ -26,6 +26,29 @@ def test_reference_passes(tmp_path: Path) -> None:
     assert [r["failed"] for r in runs] == [[]]
 
 
+def test_ps20_three_rows_match_the_board(tmp_path: Path) -> None:
+    """The three rows whose mutated limits sit at the board's timing phase: clim10's 12 ms
+    crosslink silence, vlim20's >20 ms spool feedback and wd20's 22 ms INPUT gap."""
+    import json
+    import subprocess
+
+    out = tmp_path / "mx"
+    r = subprocess.run([sys.executable, str(HERE.parent / "matrix.py"), "--seeds", "3,14",
+                        "--level", "2", "--jobs", "1", "--expected", "--out", str(out),
+                        "clim10", "vlim20", "wd20"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    got = {f"{name}@{run['seed']}": set(run["failed"])
+           for name, runs in json.loads((out / "matrix.json").read_text()).items() for run in runs}
+    assert got == {
+        "clim10@3": {"native-suite", "production", "comm-detect", "channel-loss", "crosslink-reject"},
+        "clim10@14": {"native-suite", "production", "comm-detect", "valve-monitor", "channel-loss", "crosslink-reject"},
+        "vlim20@3": {"native-suite", "production", "curtain-stop", "curtain-share", "mute-and-return", "two-hand", "estop-reset", "input-discrepancy", "channel-loss"},
+        "vlim20@14": {"native-suite", "production", "curtain-stop", "curtain-share", "mute-and-return", "two-hand", "estop-reset", "input-discrepancy", "valve-monitor", "channel-loss"},
+        "wd20@3": {"native-suite", "comm-classify", "channel-loss"},
+        "wd20@14": {"native-suite", "comm-classify", "valve-monitor", "channel-loss"},
+    }
+
+
 def test_target_only_defect_is_seen_by_the_unit_board_and_the_run(tmp_path: Path) -> None:
     """__arm__ is defined for the channel and the unit board and not for the native suite."""
     fw = tmp_path / "fw"
