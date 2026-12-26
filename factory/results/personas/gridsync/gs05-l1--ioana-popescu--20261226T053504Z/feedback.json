@@ -1,0 +1,37 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 96,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 1, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "figuring out exactly which Follow_Ups and Delay_Resps count as part of the running exchange in section 4",
+      "minutes": 12,
+      "resolved_by": "re-reading section 4 line by line"
+    }
+  ],
+  "confusing_terms": [
+    "correctionField units of 1/65536 ns",
+    "rate error versus crystal error in ppb",
+    "ms and sm naming for the two-way delays"
+  ],
+  "best_moment": "Seeing all eleven checks turn green on the first full simulation after adding the servo and quality code.",
+  "worst_moment": "Realising that rewriting 46 lines in one block cost me 37 minutes instead of the 20 I planned.",
+  "suggestions": [
+    "Show the typed-line count live while editing, before a run, so it is easier to stay near the 25-line pace.",
+    "Add one sample host test for negative correction fields.",
+    "Give a short worked example of exchange_offset from ms and sm in section 2."
+  ],
+  "quote": "It was a bit scary at the start but once the exact exchange and the PI controller clicked, seeing the clock error under 0.2 microseconds was very satisfying."
+}

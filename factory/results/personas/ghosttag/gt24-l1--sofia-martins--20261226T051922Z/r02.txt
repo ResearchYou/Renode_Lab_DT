@@ -1,0 +1,273 @@
+======================================================
+  GHOSTTAG APOCALYPSE // OFFLINE FIND-MESH HACKATHON
+  nRF52840 + Zephyr + Renode + Kubernetes
+======================================================
+sector=0 tags=6 gateways=3
+
+[INFO] ghost_protocol.c sha256=3af469a99858a35640892ae5c800369a307f6d0813235d6bcd7a3adbab77d6d6
+=== Building trusted observer gateway firmware ===
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /workspace/support/gateway
+-- CMake version: 3.28.3
+-- Found Python3: /opt/zephyr-venv/bin/python3 (found suitable version "3.12.3", minimum required is "3.12") found components: Interpreter 
+-- Cache files will be written to: /root/.cache/zephyr
+-- Zephyr version: 4.4.1 (/opt/zephyrproject/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: nrf52840dk, qualifiers: nrf52840
+-- Found host-tools: zephyr 1.0.1 (/opt/zephyr-sdk)
+-- Found toolchain: zephyr 1.0.1 (/opt/zephyr-sdk)
+-- Found Dtc: /opt/zephyr-sdk/hosttools/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.7.0", minimum required is "1.4.6") 
+-- Found BOARD.dts: /opt/zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts
+-- Generated zephyr.dts: /workspace/build/gateway/zephyr/zephyr.dts
+-- Generated pickled edt: /workspace/build/gateway/zephyr/edt.pickle
+-- Generated devicetree_generated.h: /workspace/build/gateway/zephyr/include/generated/zephyr/devicetree_generated.h
+Parsing /opt/zephyrproject/zephyr/Kconfig
+Loaded configuration '/opt/zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840_defconfig'
+Merged configuration '/workspace/support/gateway/prj.conf'
+Configuration saved to '/workspace/build/gateway/zephyr/.config'
+Kconfig header saved to '/workspace/build/gateway/zephyr/include/generated/zephyr/autoconf.h'
+-- Found GnuLd: /opt/zephyr-sdk/gnu/arm-zephyr-eabi/arm-zephyr-eabi/bin/ld.bfd (found version "2.43.1") 
+-- The C compiler identification is GNU 14.3.0
+-- The CXX compiler identification is GNU 14.3.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /opt/zephyr-sdk/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+-- Found gen_kobject_list: /opt/zephyrproject/zephyr/scripts/build/gen_kobject_list.py
+-- Configuring done (6.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/build/gateway
+ninja: Entering directory `/workspace/build/gateway'
+[1/210] Preparing syscall dependency handling
+
+[2/210] Generating include/generated/zephyr/version.h
+-- Zephyr version: 4.4.1 (/opt/zephyrproject/zephyr), build: v4.4.1
+[3/210] Generating misc/generated/syscalls_subdirs.trigger
+[4/210] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[5/210] Generating include/generated/device-api-sections.ld, include/generated/device-api-sections.cmake
+[6/210] Generating include/generated/zephyr/syscall_dispatch.c, include/generated/zephyr/syscall_exports_llext.c, syscall_weakdefs_llext.c, include/generated/zephyr/syscall_list.h
+[7/210] Generating include/generated/zephyr/driver-validation.h
+[8/210] Generating include/generated/zephyr/kobj-types-enum.h, include/generated/zephyr/otype-to-str.h, include/generated/zephyr/otype-to-size.h
+[9/210] Building C object zephyr/lib/heap/CMakeFiles/heap_constants.dir/heap_constants.c.obj
+[10/210] Generating ../../include/generated/zephyr/heap_constants.h
+[11/210] Building C object zephyr/CMakeFiles/offsets.dir/arch/arm/core/offsets/offsets.c.obj
+[12/210] Generating include/generated/zephyr/offsets.h
+[13/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/set.c.obj
+[14/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/dec.c.obj
+[15/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/hex.c.obj
+[16/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/assert.c.obj
+[17/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/sem.c.obj
+[18/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/timeutil.c.obj
+[19/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/libc/validate_libc.c.obj
+[... 196 lines not shown here; the whole log is in logs/run-02.log ...]
+=== Host known-answer and tamper tests (uid 61234) ===
+[suite] --- SipHash and wire contract ---
+[suite] [PASS] SipHash-2-4 vector length=0
+[suite] [PASS] SipHash-2-4 vector length=1
+[suite] [PASS] SipHash-2-4 vector length=2
+[suite] [PASS] SipHash-2-4 vector length=3
+[suite] [PASS] SipHash-2-4 vector length=4
+[suite] [PASS] SipHash-2-4 vector length=5
+[suite] [PASS] SipHash-2-4 vector length=6
+[suite] [PASS] SipHash-2-4 vector length=7
+[suite] [PASS] SipHash-2-4 vector length=8
+[suite] [PASS] SipHash-2-4 vector length=9
+[suite] [PASS] SipHash-2-4 vector length=10
+[suite] [PASS] SipHash-2-4 vector length=11
+[suite] [PASS] SipHash-2-4 vector length=12
+[suite] [PASS] SipHash-2-4 vector length=13
+[suite] [PASS] SipHash-2-4 vector length=14
+[suite] [PASS] SipHash-2-4 vector length=15
+[suite] [PASS] SipHash-2-4 vector length=16
+[suite] [PASS] SipHash-2-4 vector length=17
+[suite] [PASS] SipHash-2-4 vector length=18
+[suite] [PASS] SipHash-2-4 vector length=19
+[suite] [PASS] SipHash-2-4 vector length=20
+[suite] [PASS] SipHash-2-4 vector length=21
+[suite] [PASS] SipHash-2-4 vector length=22
+[suite] [PASS] SipHash-2-4 vector length=23
+[suite] [PASS] SipHash-2-4 vector length=24
+[suite] [PASS] SipHash-2-4 vector length=25
+[suite] [PASS] SipHash-2-4 vector length=26
+[suite] [PASS] SipHash-2-4 vector length=27
+[suite] [PASS] SipHash-2-4 vector length=28
+[suite] [PASS] SipHash-2-4 vector length=29
+[suite] [PASS] SipHash-2-4 vector length=30
+[suite] [PASS] SipHash-2-4 vector length=31
+[suite] [PASS] SipHash-2-4 vector length=32
+[suite] [PASS] SipHash-2-4 vector length=33
+[suite] [PASS] SipHash-2-4 vector length=34
+[suite] [PASS] SipHash-2-4 vector length=35
+[suite] [PASS] SipHash-2-4 vector length=36
+[suite] [PASS] SipHash-2-4 vector length=37
+[suite] [PASS] SipHash-2-4 vector length=38
+[suite] [PASS] SipHash-2-4 vector length=39
+[suite] [PASS] SipHash-2-4 vector length=40
+[suite] [PASS] SipHash-2-4 vector length=41
+[suite] [PASS] SipHash-2-4 vector length=42
+[suite] [PASS] SipHash-2-4 vector length=43
+[suite] [PASS] SipHash-2-4 vector length=44
+[suite] [PASS] SipHash-2-4 vector length=45
+[suite] [PASS] SipHash-2-4 vector length=46
+[suite] [PASS] SipHash-2-4 vector length=47
+[suite] [PASS] SipHash-2-4 vector length=48
+[suite] [PASS] SipHash-2-4 vector length=49
+[suite] [PASS] SipHash-2-4 vector length=50
+[suite] [PASS] SipHash-2-4 vector length=51
+[suite] [PASS] SipHash-2-4 vector length=52
+[suite] [PASS] SipHash-2-4 vector length=53
+[suite] [PASS] SipHash-2-4 vector length=54
+[suite] [PASS] SipHash-2-4 vector length=55
+[suite] [PASS] SipHash-2-4 vector length=56
+[suite] [PASS] SipHash-2-4 vector length=57
+[suite] [PASS] SipHash-2-4 vector length=58
+[suite] [PASS] SipHash-2-4 vector length=59
+[suite] [PASS] SipHash-2-4 vector length=60
+[suite] [PASS] SipHash-2-4 vector length=61
+[suite] [PASS] SipHash-2-4 vector length=62
+[suite] [PASS] SipHash-2-4 vector length=63
+[suite] [PASS] ratchet reaches the epoch-16 known answer
+[suite] [PASS] ratchet changes the complete key schedule by epoch
+[suite] [PASS] complete 28-byte v3 payload contract vector
+[suite] [PASS] payload generation is deterministic
+[suite] [PASS] company id is encoded little-endian
+[suite] [PASS] protocol version is encoded
+[suite] [PASS] flags are encoded
+[suite] [PASS] epoch is encoded little-endian
+[suite] [PASS] sector is encoded little-endian
+[suite] [PASS] valid payload is accepted
+[suite] [PASS] ephemeral id rotates with the ratcheted epoch
+[suite] [PASS] ephemeral id is bound to sector
+[suite] [PASS] ephemeral id is bound to device seed
+[suite] [PASS] wrong fleet seed is rejected
+[suite] [PASS] verification does not modify the packet
+[suite] [PASS] tamper at byte 0 is rejected
+[suite] [PASS] tamper at byte 1 is rejected
+[suite] [PASS] tamper at byte 2 is rejected
+[suite] [PASS] tamper at byte 3 is rejected
+[suite] [PASS] tamper at byte 4 is rejected
+[suite] [PASS] tamper at byte 5 is rejected
+[suite] [PASS] tamper at byte 6 is rejected
+[suite] [PASS] tamper at byte 7 is rejected
+[suite] [PASS] tamper at byte 8 is rejected
+[suite] [PASS] tamper at byte 9 is rejected
+[suite] [PASS] tamper at byte 10 is rejected
+[suite] [PASS] tamper at byte 11 is rejected
+[suite] [PASS] tamper at byte 12 is rejected
+[suite] [PASS] tamper at byte 13 is rejected
+[suite] [PASS] tamper at byte 14 is rejected
+[suite] [PASS] tamper at byte 15 is rejected
+[suite] [PASS] tamper at byte 16 is rejected
+[suite] [PASS] tamper at byte 17 is rejected
+[suite] [PASS] tamper at byte 18 is rejected
+[suite] [PASS] tamper at byte 19 is rejected
+[suite] [PASS] tamper at byte 20 is rejected
+[suite] [PASS] tamper at byte 21 is rejected
+[suite] [PASS] tamper at byte 22 is rejected
+[suite] [PASS] tamper at byte 23 is rejected
+[suite] [PASS] tamper at byte 24 is rejected
+[suite] [PASS] tamper at byte 25 is rejected
+[suite] [PASS] tamper at byte 26 is rejected
+[suite] [PASS] tamper at byte 27 is rejected
+[suite] [PASS] re-signed wrong company id is rejected
+[suite] [PASS] re-signed wrong protocol version is rejected
+[suite] [PASS] re-signed wrong ephemeral id is rejected
+[suite] [PASS] unreasonable ratchet epoch is rejected before derivation
+[suite] [PASS] stable seed is absent in little-endian form
+[suite] [PASS] stable seed is absent in big-endian form
+[suite] Suite summary by area:
+[suite]   SipHash and wire contract          113/113
+[suite] PROTOCOL_CONTRACT_TESTS failures=0
+=== Building participant nRF52840 tag firmware (Zephyr) ===
+[INFO] 89559 trusted files are unchanged
+[INFO] participant build and host suite took 19 s
+=== Firmware builds complete ===
+-rwxr-xr-x. 1 root root 1.4M Dec 26 05:21 /workspace/build/gateway/zephyr/zephyr.elf
+-rw-r--r--. 1 root root 1.5M Dec 26 05:22 /workspace/build/tag/zephyr/zephyr.elf
+
+=== Generating deterministic BLE city sector ===
+Generated /workspace/build/ghosttag.resc: sector=0 tags=6 gateways=3 rogues=1 replays=1 power_cuts=0 field_history=0 level=1
+=== Running position-aware BLE fleet in Renode ===
+[INFO] Renode Mono GC parameters: soft-heap-limit=2g
+Renode exit status: 0
+[INFO] Renode run: {  "exit_code": 0,  "wall_seconds": 155.911,  "cpu_seconds": 198.56,  "cpu_budget_seconds": 960.0,  "timed_out": false,  "cpu_exceeded": false,  "end_reached": true,  "planned_seconds": 8.0}
+=== Gateway evidence (condensed) ===
+GHOST_GATEWAY_READY gateway=0 sector=0 fleet=6
+GHOST_ROGUE gateway=0 sector=0 epoch=0 reason=untrusted
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=0 eid=124ea1571241bd12 first=1
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=0 eid=4762973163d716d8 first=1
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=0 eid=c8ed01710bd4f0d0 first=1
+GHOST_SUMMARY gateway=0 sector=0 unique=3 valid=56 rotations=0 rogues=18 replays=0
+GHOST_ROGUE gateway=0 sector=0 epoch=1 reason=untrusted
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=1 eid=87488d68856146d0 rotated=1
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=1 eid=fd28b5311af4f202 rotated=1
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=1 eid=9e36da6d8b1ee3a3 rotated=1
+GHOST_REPLAY gateway=0 tag=1 sector=0 epoch=0 last=1
+GHOST_SUMMARY gateway=0 sector=0 unique=3 valid=113 rotations=3 rogues=38 replays=10
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=2 eid=00e043b2ddf6c2fd rotated=1
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=2 eid=c836fb22bddf0605 rotated=1
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=2 eid=961dab29b974eb8a rotated=1
+GHOST_ROGUE gateway=0 sector=0 epoch=2 reason=untrusted
+GHOST_SUMMARY gateway=0 sector=0 unique=3 valid=172 rotations=6 rogues=57 replays=27
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=3 eid=c0d84a20e28cb4ed rotated=1
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=3 eid=09f3e4e8247e1cf2 rotated=1
+GHOST_ROGUE gateway=0 sector=0 epoch=3 reason=untrusted
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=3 eid=a5354d06bc0d1e69 rotated=1
+GHOST_GATEWAY_READY gateway=1 sector=0 fleet=6
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=0 eid=c62090f8b616458a first=1
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=0 eid=c8ed01710bd4f0d0 first=1
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=0 eid=cce0170064b84bb9 first=1
+GHOST_SUMMARY gateway=1 sector=0 unique=3 valid=57 rotations=0 rogues=0 replays=0
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=1 eid=5e4df255f87d17f5 rotated=1
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=1 eid=0e5882ad8fc31190 rotated=1
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=1 eid=9e36da6d8b1ee3a3 rotated=1
+GHOST_SUMMARY gateway=1 sector=0 unique=3 valid=116 rotations=3 rogues=0 replays=0
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=2 eid=c836fb22bddf0605 rotated=1
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=2 eid=a8b1c703dd19d569 rotated=1
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=2 eid=3130f516514fc791 rotated=1
+GHOST_SUMMARY gateway=1 sector=0 unique=3 valid=176 rotations=6 rogues=0 replays=0
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=3 eid=09f3e4e8247e1cf2 rotated=1
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=3 eid=6cdd91df3112d989 rotated=1
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=3 eid=1bce728323140758 rotated=1
+GHOST_GATEWAY_READY gateway=2 sector=0 fleet=6
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=0 eid=c62090f8b616458a first=1
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=0 eid=4762973163d716d8 first=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=0 eid=d242edfe8e379628 first=1
+GHOST_SUMMARY gateway=2 sector=0 unique=3 valid=58 rotations=0 rogues=0 replays=0
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=1 eid=0e5882ad8fc31190 rotated=1
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=1 eid=fd28b5311af4f202 rotated=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=1 eid=c17cfed58816ebd5 rotated=1
+GHOST_SUMMARY gateway=2 sector=0 unique=3 valid=115 rotations=3 rogues=0 replays=0
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=2 eid=00e043b2ddf6c2fd rotated=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=2 eid=85cae4bb57365af5 rotated=1
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=2 eid=3130f516514fc791 rotated=1
+GHOST_SUMMARY gateway=2 sector=0 unique=3 valid=175 rotations=6 rogues=0 replays=0
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=3 eid=c0d84a20e28cb4ed rotated=1
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=3 eid=1bce728323140758 rotated=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=3 eid=e7e9fa2c16e4149d rotated=1
+=== Validating fleet behavior ===
+[PASS] protocol, persistence, and endurance suite: exit=0
+[PASS] The simulation runs to the end of its plan: Renode reached 8 s
+[PASS] all observer gateways boot: ready=3/3
+[PASS] entire authorized fleet is discoverable: all tags seen
+[PASS] every stable identity rotates on air: all tags rotated
+[PASS] unregistered clone traffic is rejected: rogue_packets=57
+[PASS] captured authorized traffic is rejected as replay: replay_packets=27
+[PASS] no firmware fatal errors: none
+GHOST_VALIDATION passed=1 sector=0 tags=6/6 rotated=6/6 valid=523 rogues=57 replays=27 recovered=0 energy=4/80 void=0
+[PASS] report.html written to /workspace/output
+Since the earlier run: 1 fixed, 0 broken, 0 still failing (points 0 -> 8).
+  fixed    protocol_persistence_and_endurance_suite: protocol, persistence, and endurance suite
+LAB_RESULT scenario=nrf52840-swarm-ghosttag-apocalypse variant=participant passed=1 score=8/8 checks=8/8 task=5/5 verdict=pass
+>>> GHOSTTAG FLEET SURVIVED THE APOCALYPSE <<<
+=== Report ===
+8 of 8 points; task progress 5 of 5 checks beyond the starter
+[PASS] protocol, persistence, and endurance suite
+[PASS] The simulation runs to the end of its plan
+[PASS] all observer gateways boot
+[PASS] entire authorized fleet is discoverable
+[PASS] every stable identity rotates on air
+[PASS] unregistered clone traffic is rejected
+[PASS] captured authorized traffic is rejected as replay
+[PASS] no firmware fatal errors
+Full log: logs/run-02.log
+Full report: output/report.html

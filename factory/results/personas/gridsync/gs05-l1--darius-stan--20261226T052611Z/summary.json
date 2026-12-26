@@ -1,0 +1,245 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs05-l1--darius-stan--20261226T052611Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs05-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 114.0,
+  "passed_in_budget": false,
+  "overrun_minutes": 14.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 300396,
+        "output": 4755,
+        "reasoning": 4283
+      },
+      "wall_seconds": 108.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 1436336,
+        "output": 8679,
+        "reasoning": 6140
+      },
+      "wall_seconds": 192.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 36,
+      "minutes": 36.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 522450,
+        "output": 2315,
+        "reasoning": 4151
+      },
+      "wall_seconds": 125.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T05:27:22Z",
+      "minute": 38.0,
+      "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+      "wall_seconds": 22.5,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 16.151,
+      "memory_peak_bytes": 659144704,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T05:28:14Z",
+      "minute": 56.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+      "wall_seconds": 21.4,
+      "queue_seconds": 5.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 15.79,
+      "memory_peak_bytes": 669032448,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T05:29:18Z",
+      "minute": 78.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+      "wall_seconds": 46.7,
+      "queue_seconds": 30.9,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 15.817,
+      "memory_peak_bytes": 674058240,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T05:32:19Z",
+      "minute": 114.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+      "wall_seconds": 52.4,
+      "queue_seconds": 5.6,
+      "n": 4,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 46.761,
+      "memory_peak_bytes": 979165184,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs05-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs05/l1-pair-0902/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs05/l1-controls-0902/p2/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c"
+  ],
+  "tokens_total": {
+    "input": 2259182,
+    "output": 15749,
+    "reasoning": 14574
+  },
+  "wall_seconds": 427.0,
+  "queue_seconds_total": 48.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 114,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The 40-typed-line block cap kept rejecting my edits before run-twin would start",
+        "minutes": 35,
+        "resolved_by": "self: deleted code to fit and rewrote more compactly"
+      },
+      {
+        "what": "Exchange.c host-test failures showed only 'x_rx returned 0, 0, 0, 0' without saying which message was rejected",
+        "minutes": 15,
+        "resolved_by": "self: re-read section 4 and implemented matching one case at a time"
+      }
+    ],
+    "confusing_terms": [
+      "correctionField units of 1/65536 ns",
+      "ppb vs ppm",
+      "portIdentity / clock identity",
+      "cable asymmetry register",
+      "PI controller gains"
+    ],
+    "best_moment": "Seeing all 22/22 green on the first real servo and quality run after four failed host-test verdicts.",
+    "worst_moment": "Getting the 'block has 67 typed lines, 27 over allowance' error twice before I could even run the twin.",
+    "suggestions": [
+      "Show a live typed-line counter while editing so the allowance is not a surprise at run-twin time",
+      "Make host-test failures say which field or message failed instead of dumping the whole struct",
+      "Give a shorter C starter or fewer stub files since a lot of block time went to boilerplate"
+    ],
+    "quote": "It's like submit-and-verdict on Codeforces, except C is way more verbose and the judge refused my code before running because of a typing limit."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 07:10
+Last update: 2026-12-26 07:42
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,36 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 07:42: w46 cs10 (DeepSeek) done 07:32 after 50 minutes: CarpatSat step 5, accepted.** Head
+  `bb381a54`, images `cs10-l1` `sha256:a5c2a8b1…`, `cs10-l2` `sha256:d8387414…` from `b2f85df9`. Host
+  suite through `labkit.hostjudge` (66 cases at level 1, 105 at level 2; the starter gets 15 and 74
+  right), starters (188 and 99 typed lines to the reference), statements of 214 and 244 lines with a
+  glossary, 10 and 11 hints, evidence table, EXPECTED in check ids, counted limits in `margins.json`.
+  The starter's baseline is now `build`, `trusted-inputs` (a red host suite ends the run before
+  Renode). The worker changed two drawn cases of the host suite after its own reference failed one
+  at seed 2 (a planner case where two admitted designs differ, a parse case of one payload byte).
+  **Checked here:** suite 389 passed (170 s); the 12 final rows' result files (references pass 16 and
+  11 checks, starters fail from `native-tests` on); both reference pairs `cmp`-equal in `bus.log`,
+  `radio.log`; the reference through the host suite at 150 fresh seeds per level, 0 failing.
+  Registry candidate moved to `cs10-l1/-l2`. **Gate:** eleven PASS, **(h) FAIL**: energy floor 4 %
+  (worst 51.99 against 50.0), 0x200 gap 17 % (500 of 600 ms), payload share 20 % (60 against 50);
+  (g), (l) UNKNOWN.
+  **Running: w49 cs11** (uuid `adbb4bbf-8c38-4264-af36-d44ddc41c1c2`, since 07:41, limit 3 h: a
+  study that picks a planner reserve and the two limits so that reference and the fixed-threshold
+  design keep 25 % while the owned mutants still die, or says what blocks; 0x200 limit 700 ms; images
+  `cs11-l1/-l2`; the matrix as a pack for `~/lab-runs/cs11/run-matrix.sh`, which I run; brief
+  `~/lab-reports/20261226/briefs/w49-cs11.txt`, report `cs11.md`). After it: the matrix, the
+  statement jury (`factory/personas/JURY.md`), the round.
+- **26 Dec 07:42: rounds.** `gt24-l1` done 07:25: 6 of 6 passed in budget (22.8 to 69 of 300 min), 3
+  on the first run, 1 hint. `gs05-l1` done 07:40: 6 of 6 passed, 5 in budget (Darius at 114 of 100
+  min), 2 on the first run, no hint. Neither is FAIL-EASY. **My error:** `vg09-l1` and `gv04-l1` did
+  not run: I copied the trees' `docs/hints.md`, which number their hints in a list under `## Level`
+  headings, and `session.py` wants `## Hint N` (every session exit 2 in under a minute). Converted
+  mechanically, one file per level (`factory/personas/hints/vangate-vg09-l{1,2,3}.md`,
+  `garavoce-gv04-l{1,2}.md`; level 2 of VanGate leaves the hints marked level 3 out);
+  `~/lab-sessions/logs/chain-four-b.sh` waits for `FOUR DONE` and runs the five rounds (last line
+  `FOUR-B DONE`). `chain-four.sh` goes on with gt24-l2, gs05-l2, gt24; its three VanGate and GaraVoce
+  rounds will end at once again.
 - **26 Dec 07:10: 07:14 check-in (done early, after the cg06 review).** FEP answers (probes 0.2 s with
   two and with four streams). Token ends 21:05 today: no launch after 19:30.
   - **Promoted** (record <- candidate in `registry-sources.yaml`; every gate item PASS but (g)):
@@ -965,7 +995,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     QuakeNet draw repair for seed 10821, a detector bench on the target against the time masks
     (hole H5), tags `qn18`, `qn18-l2`; brief `~/lab-reports/20261226/briefs/w48-qn18.txt`, report
     `qn18.md`). Its own stop condition: a tree that tells the bench from the station and passes.
-  - **Running: w47 cg07** (see 07:06) and **w46 cs10** (see 06:42). Five FEP streams with the rounds.
+  - **Running: w47 cg07** (see 07:06); w46 cs10 done (see above). Five FEP streams with the rounds.
   - **PressGuard `ps19-l2` matrix done 06:19** (`~/lab-runs/ps19mx/compare-l2.txt`): 73 of 76 rows as
     EXPECTED; `clim10`, `vlim20`, `wd20` are killed but fail more checks than their line says at
     seeds 3 and 14 (`comm-detect`, `crosslink-reject`; `channel-loss`; `channel-loss`,

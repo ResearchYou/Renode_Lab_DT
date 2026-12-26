@@ -1,0 +1,168 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs05-l1--ana-georgescu--20261226T052619Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/gridsync:gs05-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 51.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 160,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 170467,
+        "output": 4224,
+        "reasoning": 8383
+      },
+      "wall_seconds": 126.3,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 46,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 314762,
+        "output": 2380,
+        "reasoning": 1005
+      },
+      "wall_seconds": 86.3,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T05:28:45Z",
+      "minute": 51.5,
+      "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+      "wall_seconds": 54.4,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 48.699,
+      "memory_peak_bytes": 974057472,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs05-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs05/l1-pair-0902/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs05/l1-controls-0902/p2/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c"
+  ],
+  "tokens_total": {
+    "input": 485229,
+    "output": 6604,
+    "reasoning": 9388
+  },
+  "wall_seconds": 212.6,
+  "queue_seconds_total": 5.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Deciding exactly when a Follow_Up or Delay_Resp still belongs to the running exchange (Sync used up, request unanswered, requester identity) and picking honest LOCKED thresholds against the stamp noise",
+        "minutes": 10,
+        "resolved_by": "re-reading problem.md section 4 and the header comments in gridsync.h"
+      }
+    ],
+    "confusing_terms": [
+      "correctionField is in 1/65536 ns but struct ptp_msg stores whole ns, so truncation is implicit",
+      "gc_cable_asymmetry_ns exists in level 1 although section 2 says the cable is symmetric",
+      "HOLDOVER is listed in the quality table as level 2 in a level 1 task"
+    ],
+    "best_moment": "The first twin run came back 22/22 with max error 0.160 us and 100% LOCKED after 15 s.",
+    "worst_moment": "Waiting for the single twin run knowing a bad gain or early LOCKED would show up only in the 10 ms error trace.",
+    "suggestions": [
+      "Add a native sample test covering the section 4 foreign-message cases so students can catch matching bugs without spending a twin run.",
+      "Say explicitly whether gc_cable_asymmetry_ns should be ignored in level 1.",
+      "Give an example of the expected magnitude of stamp noise and a hint that a consecutive-good-sample debounce is enough for honest quality."
+    ],
+    "quote": "It is a tight, well-specified PTP/PI-control exercise: the bookkeeping in section 4 is the real work, and the honest quality flag makes you think about measurement noise rather than just passing."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

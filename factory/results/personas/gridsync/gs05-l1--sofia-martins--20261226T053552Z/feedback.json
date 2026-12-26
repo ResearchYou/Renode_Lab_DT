@@ -1,0 +1,38 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 76,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The first version of ptp_msg.c was 89 typed lines and exceeded the 60-line block allowance; I had to rewrite it compactly before I could run anything.", "minutes": 6, "resolved_by": "rewriting the file more compactly and checking typing-left"},
+    {"what": "The wording around correctionField and version high nibble was ambiguous; I decided truncation toward zero and masking the low 4 bits from the sample test and table.", "minutes": 5, "resolved_by": "reading tests/test_samples.c carefully"}
+  ],
+  "confusing_terms": [
+    "ms and sm look like milliseconds, but they are the master-to-node and node-to-master delay variables",
+    "correctionField rounding: 1/65536 ns units are converted to whole ns without saying whether to truncate or round (sample test implies truncate)",
+    "version field says 'low 4 bits: 2' but only type explicitly says to ignore the high 4 bits",
+    "gc_cable_asymmetry_ns() exists in gridclock.h with a nonzero asymmetry definition, while section 2 says the cable takes equally long both directions; it is unclear whether level 1 should use it",
+    "the hint list mentions grandmasters and forgetting a master, which are not in the level 1 problem statement"
+  ],
+  "best_moment": "Seeing the PI servo equations from my journal work on the first simulation attempt: 56 of 56 host cases passed and every node locked by 1.57 s.",
+  "worst_moment": "Getting the typing-left warning that my 89-line parser rewrite was over the block allowance and having to compress the code immediately.",
+  "suggestions": [
+    "State explicitly in section 3 how correctionField is converted to whole nanoseconds (truncation toward zero).",
+    "Clarify whether the high 4 bits of the version byte are ignored, the same way type says it.",
+    "Either explain what gc_cable_asymmetry_ns() is for in level 1 or mark it as unused until level 2.",
+    "Mention the typing allowance and typing-left clearly at the start of the lab, not only after a large edit.",
+    "In the report, show a bit more detail for failing host cases without needing another full twin run."
+  ],
+  "quote": "It is a challenging but rewarding lab: once I wrote the two-way time transfer and PI equations down carefully, the simulation matched the maths beautifully."
+}

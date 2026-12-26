@@ -1,0 +1,169 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs05-l1--andrei-ionescu--20261226T053008Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/gridsync:gs05-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 38.29,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 134,
+      "minutes": 38.3,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 503399,
+        "output": 5761,
+        "reasoning": 15311
+      },
+      "wall_seconds": 273.0,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T05:32:35Z",
+      "minute": 38.29,
+      "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+      "wall_seconds": 22.5,
+      "queue_seconds": 7.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 15.213,
+      "memory_peak_bytes": 652947456,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T05:33:45Z",
+      "minute": 38.29,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+      "wall_seconds": 50.4,
+      "queue_seconds": 4.6,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 45.812,
+      "memory_peak_bytes": 978132992,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs05-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs05/l1-pair-0902/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs05/l1-controls-0902/p2/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c"
+  ],
+  "tokens_total": {
+    "input": 503399,
+    "output": 5761,
+    "reasoning": 15311
+  },
+  "wall_seconds": 273.0,
+  "queue_seconds_total": 11.9,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 38,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "Host tests offset-ahead/offset-behind crashed with signal 11 because exchange_offset called gc_cable_asymmetry_ns(), which dereferences the hardware register at 0x50000000 \u2014 unmapped on the PC; problem.md says the cable is symmetric anyway.",
+        "minutes": 5,
+        "resolved_by": "read output/host_tests.log and removed the hardware call from exchange_offset"
+      }
+    ],
+    "confusing_terms": [
+      "typing pace/allowance and session-minute charging (not how any IDE or hackathon works)",
+      "gc_cable_asymmetry_ns register vs problem.md saying the cable takes equally long both directions"
+    ],
+    "best_moment": "Seeing the first twin report: 22/22, LOCKED at 5.28 s, 0.037 us quiet error and 0.160 us through the thermal ramp.",
+    "worst_moment": "Losing a full host-suite run and 8 checks to a segfault in a pure offset function that called a hardware getter the host cannot map.",
+    "suggestions": [
+      "Make host tests either stub or mmap the GridClock registers so calling gc_cable_asymmetry_ns from exchange_offset does not segfault.",
+      "Report the failing host test case's abort reason or stack instead of just 'killed by signal 11'.",
+      "Do not charge 38 minutes of session time for 134 typed lines; use real elapsed work or a much more generous per-block typing budget for a first pass."
+    ],
+    "quote": "It is a solid PTP timing exercise that I finished in two runs, but the typing-minute accounting and the host-test segfault feel like tooling from a different decade."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

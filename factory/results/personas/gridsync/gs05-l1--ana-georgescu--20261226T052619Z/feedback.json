@@ -1,0 +1,37 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Deciding exactly when a Follow_Up or Delay_Resp still belongs to the running exchange (Sync used up, request unanswered, requester identity) and picking honest LOCKED thresholds against the stamp noise",
+      "minutes": 10,
+      "resolved_by": "re-reading problem.md section 4 and the header comments in gridsync.h"
+    }
+  ],
+  "confusing_terms": [
+    "correctionField is in 1/65536 ns but struct ptp_msg stores whole ns, so truncation is implicit",
+    "gc_cable_asymmetry_ns exists in level 1 although section 2 says the cable is symmetric",
+    "HOLDOVER is listed in the quality table as level 2 in a level 1 task"
+  ],
+  "best_moment": "The first twin run came back 22/22 with max error 0.160 us and 100% LOCKED after 15 s.",
+  "worst_moment": "Waiting for the single twin run knowing a bad gain or early LOCKED would show up only in the 10 ms error trace.",
+  "suggestions": [
+    "Add a native sample test covering the section 4 foreign-message cases so students can catch matching bugs without spending a twin run.",
+    "Say explicitly whether gc_cable_asymmetry_ns should be ignored in level 1.",
+    "Give an example of the expected magnitude of stamp noise and a hint that a consecutive-good-sample debounce is enough for honest quality."
+  ],
+  "quote": "It is a tight, well-specified PTP/PI-control exercise: the bookkeeping in section 4 is the real work, and the honest quality flag makes you think about measurement noise rather than just passing."
+}

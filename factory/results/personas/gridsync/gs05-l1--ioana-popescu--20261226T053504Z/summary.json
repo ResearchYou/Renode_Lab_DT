@@ -1,0 +1,220 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs05-l1--ioana-popescu--20261226T053504Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs05-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 96.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 46,
+      "minutes": 36.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 164528,
+        "output": 2828,
+        "reasoning": 1752
+      },
+      "wall_seconds": 60.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 43,
+      "minutes": 34.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 101619,
+        "output": 1587,
+        "reasoning": 1719
+      },
+      "wall_seconds": 45.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 31,
+      "minutes": 24.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 119601,
+        "output": 1430,
+        "reasoning": 2178
+      },
+      "wall_seconds": 77.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T05:35:27Z",
+      "minute": 36.8,
+      "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+      "wall_seconds": 30.4,
+      "queue_seconds": 15.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 15.012,
+      "memory_peak_bytes": 694411264,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T05:36:24Z",
+      "minute": 71.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+      "wall_seconds": 20.4,
+      "queue_seconds": 5.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 15.163,
+      "memory_peak_bytes": 671711232,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T05:37:10Z",
+      "minute": 96.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+      "wall_seconds": 49.4,
+      "queue_seconds": 5.2,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 44.178,
+      "memory_peak_bytes": 970526720,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs05-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs05/l1-pair-0902/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs05/l1-controls-0902/p2/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c"
+  ],
+  "tokens_total": {
+    "input": 385748,
+    "output": 5845,
+    "reasoning": 5649
+  },
+  "wall_seconds": 182.2,
+  "queue_seconds_total": 25.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 96,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "figuring out exactly which Follow_Ups and Delay_Resps count as part of the running exchange in section 4",
+        "minutes": 12,
+        "resolved_by": "re-reading section 4 line by line"
+      }
+    ],
+    "confusing_terms": [
+      "correctionField units of 1/65536 ns",
+      "rate error versus crystal error in ppb",
+      "ms and sm naming for the two-way delays"
+    ],
+    "best_moment": "Seeing all eleven checks turn green on the first full simulation after adding the servo and quality code.",
+    "worst_moment": "Realising that rewriting 46 lines in one block cost me 37 minutes instead of the 20 I planned.",
+    "suggestions": [
+      "Show the typed-line count live while editing, before a run, so it is easier to stay near the 25-line pace.",
+      "Add one sample host test for negative correction fields.",
+      "Give a short worked example of exchange_offset from ms and sm in section 2."
+    ],
+    "quote": "It was a bit scary at the start but once the exact exchange and the PI controller clicked, seeing the clock error under 0.2 microseconds was very satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

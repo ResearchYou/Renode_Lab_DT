@@ -1,0 +1,195 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs05-l1--sofia-martins--20261226T053552Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/gridsync:gs05-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 68.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 43,
+      "minutes": 28.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 216489,
+        "output": 4842,
+        "reasoning": 6634
+      },
+      "wall_seconds": 73.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 888288,
+        "output": 5617,
+        "reasoning": 9153
+      },
+      "wall_seconds": 176.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T05:37:24Z",
+      "minute": 56.67,
+      "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+      "wall_seconds": 20.4,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 15.06,
+      "memory_peak_bytes": 715091968,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T05:39:07Z",
+      "minute": 68.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+      "wall_seconds": 50.4,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 44.86,
+      "memory_peak_bytes": 970821632,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs05-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs05/l1-pair-0902/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs05/l1-controls-0902/p2/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:ca21dae25695eeedcb3bc0d0cb66809807d6c164ddcab41da05ac23e46d4e56c"
+  ],
+  "tokens_total": {
+    "input": 1104777,
+    "output": 10459,
+    "reasoning": 15787
+  },
+  "wall_seconds": 249.9,
+  "queue_seconds_total": 10.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 76,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The first version of ptp_msg.c was 89 typed lines and exceeded the 60-line block allowance; I had to rewrite it compactly before I could run anything.",
+        "minutes": 6,
+        "resolved_by": "rewriting the file more compactly and checking typing-left"
+      },
+      {
+        "what": "The wording around correctionField and version high nibble was ambiguous; I decided truncation toward zero and masking the low 4 bits from the sample test and table.",
+        "minutes": 5,
+        "resolved_by": "reading tests/test_samples.c carefully"
+      }
+    ],
+    "confusing_terms": [
+      "ms and sm look like milliseconds, but they are the master-to-node and node-to-master delay variables",
+      "correctionField rounding: 1/65536 ns units are converted to whole ns without saying whether to truncate or round (sample test implies truncate)",
+      "version field says 'low 4 bits: 2' but only type explicitly says to ignore the high 4 bits",
+      "gc_cable_asymmetry_ns() exists in gridclock.h with a nonzero asymmetry definition, while section 2 says the cable takes equally long both directions; it is unclear whether level 1 should use it",
+      "the hint list mentions grandmasters and forgetting a master, which are not in the level 1 problem statement"
+    ],
+    "best_moment": "Seeing the PI servo equations from my journal work on the first simulation attempt: 56 of 56 host cases passed and every node locked by 1.57 s.",
+    "worst_moment": "Getting the typing-left warning that my 89-line parser rewrite was over the block allowance and having to compress the code immediately.",
+    "suggestions": [
+      "State explicitly in section 3 how correctionField is converted to whole nanoseconds (truncation toward zero).",
+      "Clarify whether the high 4 bits of the version byte are ignored, the same way type says it.",
+      "Either explain what gc_cable_asymmetry_ns() is for in level 1 or mark it as unused until level 2.",
+      "Mention the typing allowance and typing-left clearly at the start of the lab, not only after a large edit.",
+      "In the report, show a bit more detail for failing host cases without needing another full twin run."
+    ],
+    "quote": "It is a challenging but rewarding lab: once I wrote the two-way time transfer and PI equations down carefully, the simulation matched the maths beautifully."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

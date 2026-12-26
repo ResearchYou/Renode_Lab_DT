@@ -3268,42 +3268,23 @@
      },
      "matrix": {
       "expected": 58,
-      "judged": 43,
-      "not_run": [
-       "precharge_no_timeout",
-       "stale_record_used",
-       "open_under_load",
-       "uv_ignored",
-       "ot_ignored",
-       "soc_sign",
-       "only_auto_address",
-       "only_chain_crc",
-       "only_chain_utilization",
-       "only_comms_no_flag",
-       "only_comms_no_ping",
-       "only_contactor_no_flag",
-       "only_precharge_no_flag",
-       "only_status_soc",
-       "silent_after_f4"
-      ],
+      "judged": 58,
+      "not_run": [],
       "partial": [
        "crc_not_checked",
        "no_retry",
-       "address_fixed",
        "measure_slow",
        "no_snapshot",
        "limits_slow",
+       "precharge_no_timeout",
        "comms_loss_ignored",
+       "stale_record_used",
+       "open_under_load",
        "no_taper",
+       "uv_ignored",
+       "ot_ignored",
+       "soc_sign",
        "balance_always",
-       "arm_charge_unlatched",
-       "arm_crc_accepted",
-       "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_no_balancing",
-       "arm_no_retry",
-       "arm_soc_no_rest",
-       "arm_temp_low_byte",
        "near_balance_3s",
        "near_cut_2901",
        "near_derate_51c",
@@ -3320,18 +3301,18 @@
        "near_status_module1_temp",
        "near_taper_4155",
        "near_taper_4179",
-       "near_taper_4181"
+       "near_taper_4181",
+       "only_auto_address",
+       "only_chain_crc",
+       "only_chain_utilization",
+       "only_comms_no_flag",
+       "only_comms_no_ping",
+       "only_contactor_no_flag",
+       "only_precharge_no_flag",
+       "only_status_soc",
+       "silent_after_f4"
       ],
       "one_setting": [
-       "address_fixed",
-       "arm_charge_unlatched",
-       "arm_crc_accepted",
-       "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_no_balancing",
-       "arm_no_retry",
-       "arm_soc_no_rest",
-       "arm_temp_low_byte",
        "balance_always",
        "comms_loss_ignored",
        "crc_not_checked",
@@ -3356,7 +3337,22 @@
        "near_taper_4181",
        "no_retry",
        "no_snapshot",
-       "no_taper"
+       "no_taper",
+       "only_auto_address",
+       "only_chain_crc",
+       "only_chain_utilization",
+       "only_comms_no_flag",
+       "only_comms_no_ping",
+       "only_contactor_no_flag",
+       "only_precharge_no_flag",
+       "only_status_soc",
+       "open_under_load",
+       "ot_ignored",
+       "precharge_no_timeout",
+       "silent_after_f4",
+       "soc_sign",
+       "stale_record_used",
+       "uv_ignored"
       ],
       "survivors": [],
       "differs": [],
@@ -3902,19 +3898,19 @@
     {
      "tag": "gt24-l1",
      "level": "1",
-     "last_started": "20261226T050809Z",
-     "sessions": 2,
-     "personas": 2,
-     "passed": 2,
-     "passed_in_budget": 2,
-     "median_minutes_at_pass": 45.9,
-     "minutes_known": 2,
-     "mean_sus": 80.0,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
+     "last_started": "20261226T051922Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 47.5,
+     "minutes_known": 6,
+     "mean_sus": 61.2,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
      "blocks_rejected": 0,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3
     }
    ],
    "error": null,
@@ -7406,12 +7402,32 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 2,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "boot-ready",
+        "channel-loss",
+        "comm-benign",
+        "comm-classify",
+        "comm-detect",
+        "crosslink-reject",
+        "curtain-share",
+        "curtain-stop",
+        "estop-reset",
+        "hmi-no-motion",
+        "input-discrepancy",
+        "mute-and-return",
+        "native-suite",
+        "production",
+        "run-completes",
+        "two-hand",
+        "valve-monitor"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
@@ -7422,7 +7438,22 @@
       "passed_ids": []
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "ps19mx/pair-l4 reference@s3",
+         "ps19mx/pair-l4 reference@s3-again"
+        ],
+        "files": [
+         "nodes/E-n2.log",
+         "nodes/N-n2.log",
+         "nodes/N-n3.log",
+         "nodes/N-n4.log",
+         "nodes/P-n2.log",
+         "nodes/P-n4.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -8916,7 +8947,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "bfe1d134a1b8e87589d28252a8a14769db8826e5",
+   "commit": "e971e797a15f27074af59a78b492299532f189c6",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -12607,7 +12638,25 @@
     "gs05-l2"
    ],
    "candidate_images": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "gs05-l1",
+     "level": "1",
+     "last_started": "20261226T053504Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 4,
+     "median_minutes_at_pass": 51.5,
+     "minutes_known": 5,
+     "mean_sus": 72.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
+    }
+   ],
    "error": null,
    "branch": "gridsync/scenario",
    "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
@@ -13143,7 +13192,9 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "gs05-l1"
+    ],
     "tree_docs": [
      "gs03-l1",
      "gs05-l1",
@@ -14967,18 +15018,18 @@
    "worktree": "carpatsat-scn",
    "image": "carpatsat",
    "images": {
-    "1": "cs09-l1",
-    "2": "cs09-l2"
+    "1": "cs10-l1",
+    "2": "cs10-l2"
    },
    "persona_images": [],
    "candidate_images": [
-    "cs09-l1",
-    "cs09-l2"
+    "cs10-l1",
+    "cs10-l2"
    ],
    "rounds": [],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "2b3ca56b9eef77bdf64ad5f52ebdbcb302267165",
+   "commit": "bb381a54aeb0b594241c45389786dd577bf4d9a0",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -15172,10 +15223,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "3f1111ff",
+     "commit": "b2f85df9",
      "image": [
-      "carpatsat:cs09-l1",
-      "carpatsat:cs09-l2"
+      "carpatsat:cs10-l1",
+      "carpatsat:cs10-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -15295,8 +15346,8 @@
        "limit": 100,
        "worst": 19,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.81
       },
       {
@@ -15308,8 +15359,8 @@
        "limit": 300,
        "worst": 94,
        "worst_draw": "seed 2",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.6867
       },
       {
@@ -15321,8 +15372,8 @@
        "limit": 250,
        "worst": 68,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.728
       },
       {
@@ -15334,8 +15385,8 @@
        "limit": 400,
        "worst": 49,
        "worst_draw": "seed 2",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.8775
       },
       {
@@ -15347,8 +15398,8 @@
        "limit": 500,
        "worst": 49,
        "worst_draw": "seed 2",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.902
       },
       {
@@ -15360,8 +15411,8 @@
        "limit": 500,
        "worst": 49,
        "worst_draw": "seed 2",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.902
       },
       {
@@ -15373,8 +15424,8 @@
        "limit": 600,
        "worst": 500.0,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.1667
       },
       {
@@ -15386,8 +15437,8 @@
        "limit": 60,
        "worst": 20.0,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.6667
       },
       {
@@ -15399,8 +15450,8 @@
        "limit": 50.0,
        "worst": 55.303,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.1061
       },
       {
@@ -15412,8 +15463,8 @@
        "limit": 50.0,
        "worst": 71.9,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.438
       },
       {
@@ -15425,8 +15476,8 @@
        "limit": 2000,
        "worst": 1020,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.49
       },
       {
@@ -15438,8 +15489,8 @@
        "limit": 500,
        "worst": 16,
        "worst_draw": "seed 2",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.968
       },
       {
@@ -15451,8 +15502,8 @@
        "limit": 800,
        "worst": 534,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.3325
       },
       {
@@ -15572,8 +15623,8 @@
        "unit": "packets",
        "limit": 0,
        "worst": 0,
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "reason": "R2: every telemetry packet has a valid CCSDS primary header (version 0, telemetry type, APID 0x2A, sequence flags 3, sequence count increasing by one modulo 16384 over all packets) and a length field equal to the data bytes minus one; no wrong header or length is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -15591,8 +15642,8 @@
        "unit": "wrong answers",
        "limit": 0,
        "worst": 0,
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "reason": "R5: a telecommand is answered with the code of the first check that fails, length 1, APID 2, MAC 3, counter 4, opcode 5, or 6 when refused in this state, checked in that order; no wrong answer code is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -15610,8 +15661,8 @@
        "unit": "wrong answers",
        "limit": 0,
        "worst": 0,
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "reason": "R6: the counter window accepts last + 1 to last + 64 and refuses anything outside it; no wrong window answer is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -15629,8 +15680,8 @@
        "unit": "wrong packets",
        "limit": 0,
        "worst": 0,
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -15652,29 +15703,13 @@
    },
    "on_disk": [
     {
-     "tag": "cs09-l1",
+     "tag": "cs10-l1",
      "level": "1",
-     "built_from": "3f1111ff57dd058f16c5e915207db98fd3f61cba",
+     "built_from": "b2f85df94cb92f2d24b406b978ab74166f857726",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "docker/Dockerfile",
-      "firmware/src/ccsds.c",
-      "firmware/src/housekeeping.c",
-      "firmware/src/modes.c",
-      "firmware/src/telecommand.c",
-      "ide/problem/problem.md",
-      "levels/2/firmware/src/fault.c",
-      "levels/2/firmware/src/planner.c",
-      "levels/2/firmware/src/record.c",
-      "levels/2/problem/problem.md",
-      "trusted/native/driver.c",
-      "trusted/native/host_include/zephyr/kernel.h",
-      "trusted/native/suite.py",
-      "trusted/tools/checks.py",
-      "trusted/tools/grade.py"
-     ],
-     "digest": "sha256:b9b10867dfbf0d0cdef0a3106637876cdf99b3a7214eb3d7b300f036034986f8",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs09-l1-20261226T042047Z.json",
+     "changed_since": [],
+     "digest": "sha256:a5c2a8b13c6da6c0fdcf0958f5310a5806f8587daddc7b85ad193a0153e76df6",
+     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs10-l1-20261226T051750Z.json",
      "older_digests": 2,
      "by_digest": {},
      "stopped_runs": 0,
@@ -15693,6 +15728,7 @@
         "hk-packets",
         "hk-truth",
         "mode-logic",
+        "native-tests",
         "run-completes",
         "safe-mode",
         "trusted-inputs"
@@ -15703,13 +15739,11 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs09/l1/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cs10/l1c/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
         "build",
-        "bus-discipline",
-        "run-completes",
         "trusted-inputs"
        ]
       ]
@@ -15718,8 +15752,8 @@
       "same": [
        {
         "pair": [
-         "cs09/l1 reference@s1",
-         "cs09/l1 reference@s1-again"
+         "cs10/l1c reference@s1",
+         "cs10/l1c reference@s1-again"
         ],
         "files": [
          "bus.log",
@@ -15780,34 +15814,18 @@
      }
     },
     {
-     "tag": "cs09-l2",
+     "tag": "cs10-l2",
      "level": "2",
-     "built_from": "3f1111ff57dd058f16c5e915207db98fd3f61cba",
+     "built_from": "b2f85df94cb92f2d24b406b978ab74166f857726",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "docker/Dockerfile",
-      "firmware/src/ccsds.c",
-      "firmware/src/housekeeping.c",
-      "firmware/src/modes.c",
-      "firmware/src/telecommand.c",
-      "ide/problem/problem.md",
-      "levels/2/firmware/src/fault.c",
-      "levels/2/firmware/src/planner.c",
-      "levels/2/firmware/src/record.c",
-      "levels/2/problem/problem.md",
-      "trusted/native/driver.c",
-      "trusted/native/host_include/zephyr/kernel.h",
-      "trusted/native/suite.py",
-      "trusted/tools/checks.py",
-      "trusted/tools/grade.py"
-     ],
-     "digest": "sha256:106f843f82a7c17a9bbbeda4827b969e5bca4b05e3f2c51810cebe4256965bf3",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs09-l2-20261226T042141Z.json",
+     "changed_since": [],
+     "digest": "sha256:d8387414f11e67aa1b63111a777855a99fa2742a7807d7cc791571a4a25285a3",
+     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs10-l2-20261226T051842Z.json",
      "older_digests": 2,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -15824,6 +15842,7 @@
         "hk-truth",
         "latch-up",
         "mode-logic",
+        "native-tests",
         "payload-yield",
         "power-cut",
         "run-completes",
@@ -15836,16 +15855,11 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs09/l2/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cs10/l2c/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
         "build",
-        "bus-discipline",
-        "commands-accepted",
-        "energy-floor",
-        "run-completes",
-        "safe-mode",
         "trusted-inputs"
        ]
       ]
@@ -15854,8 +15868,8 @@
       "same": [
        {
         "pair": [
-         "cs09/l2 reference@s1",
-         "cs09/l2 reference@s1-again"
+         "cs10/l2c reference@s1",
+         "cs10/l2c reference@s1-again"
         ],
         "files": [
          "bus.log",
@@ -15923,9 +15937,7 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "silent"
-      ],
+      "without_row": [],
       "from_siblings": ""
      }
     }
@@ -18446,13 +18458,13 @@
    "images": {},
    "persona_images": [],
    "candidate_images": [
-    "cs09-l1",
-    "cs09-l2"
+    "cs10-l1",
+    "cs10-l2"
    ],
    "rounds": [],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "2b3ca56b9eef77bdf64ad5f52ebdbcb302267165",
+   "commit": "bb381a54aeb0b594241c45389786dd577bf4d9a0",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -18646,10 +18658,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "3f1111ff",
+     "commit": "b2f85df9",
      "image": [
-      "carpatsat:cs09-l1",
-      "carpatsat:cs09-l2"
+      "carpatsat:cs10-l1",
+      "carpatsat:cs10-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -18769,8 +18781,8 @@
        "limit": 100,
        "worst": 19,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.81
       },
       {
@@ -18782,8 +18794,8 @@
        "limit": 300,
        "worst": 94,
        "worst_draw": "seed 2",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.6867
       },
       {
@@ -18795,8 +18807,8 @@
        "limit": 250,
        "worst": 68,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.728
       },
       {
@@ -18808,8 +18820,8 @@
        "limit": 400,
        "worst": 49,
        "worst_draw": "seed 2",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.8775
       },
       {
@@ -18821,8 +18833,8 @@
        "limit": 500,
        "worst": 49,
        "worst_draw": "seed 2",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.902
       },
       {
@@ -18834,8 +18846,8 @@
        "limit": 500,
        "worst": 49,
        "worst_draw": "seed 2",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.902
       },
       {
@@ -18847,8 +18859,8 @@
        "limit": 600,
        "worst": 500.0,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.1667
       },
       {
@@ -18860,8 +18872,8 @@
        "limit": 60,
        "worst": 20.0,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.6667
       },
       {
@@ -18873,8 +18885,8 @@
        "limit": 50.0,
        "worst": 55.303,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.1061
       },
       {
@@ -18886,8 +18898,8 @@
        "limit": 50.0,
        "worst": 71.9,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.438
       },
       {
@@ -18899,8 +18911,8 @@
        "limit": 2000,
        "worst": 1020,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.49
       },
       {
@@ -18912,8 +18924,8 @@
        "limit": 500,
        "worst": 16,
        "worst_draw": "seed 2",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.968
       },
       {
@@ -18925,8 +18937,8 @@
        "limit": 800,
        "worst": 534,
        "worst_draw": "seed 1",
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.3325
       },
       {
@@ -19046,8 +19058,8 @@
        "unit": "packets",
        "limit": 0,
        "worst": 0,
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "reason": "R2: every telemetry packet has a valid CCSDS primary header (version 0, telemetry type, APID 0x2A, sequence flags 3, sequence count increasing by one modulo 16384 over all packets) and a length field equal to the data bytes minus one; no wrong header or length is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -19065,8 +19077,8 @@
        "unit": "wrong answers",
        "limit": 0,
        "worst": 0,
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "reason": "R5: a telecommand is answered with the code of the first check that fails, length 1, APID 2, MAC 3, counter 4, opcode 5, or 6 when refused in this state, checked in that order; no wrong answer code is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -19084,8 +19096,8 @@
        "unit": "wrong answers",
        "limit": 0,
        "worst": 0,
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "reason": "R6: the counter window accepts last + 1 to last + 64 and refuses anything outside it; no wrong window answer is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -19103,8 +19115,8 @@
        "unit": "wrong packets",
        "limit": 0,
        "worst": 0,
-       "draws": 4,
-       "drawn": "Renode, seeds 1, 1, 2, 3",
+       "draws": 3,
+       "drawn": "Renode, seeds 1, 1, 2",
        "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed.",
        "solutions": [
         "alt1_ccsds_bits",

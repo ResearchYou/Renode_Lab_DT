@@ -1,0 +1,36 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 38,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "Host tests offset-ahead/offset-behind crashed with signal 11 because exchange_offset called gc_cable_asymmetry_ns(), which dereferences the hardware register at 0x50000000 — unmapped on the PC; problem.md says the cable is symmetric anyway.",
+      "minutes": 5,
+      "resolved_by": "read output/host_tests.log and removed the hardware call from exchange_offset"
+    }
+  ],
+  "confusing_terms": [
+    "typing pace/allowance and session-minute charging (not how any IDE or hackathon works)",
+    "gc_cable_asymmetry_ns register vs problem.md saying the cable takes equally long both directions"
+  ],
+  "best_moment": "Seeing the first twin report: 22/22, LOCKED at 5.28 s, 0.037 us quiet error and 0.160 us through the thermal ramp.",
+  "worst_moment": "Losing a full host-suite run and 8 checks to a segfault in a pure offset function that called a hardware getter the host cannot map.",
+  "suggestions": [
+    "Make host tests either stub or mmap the GridClock registers so calling gc_cable_asymmetry_ns from exchange_offset does not segfault.",
+    "Report the failing host test case's abort reason or stack instead of just 'killed by signal 11'.",
+    "Do not charge 38 minutes of session time for 134 typed lines; use real elapsed work or a much more generous per-block typing budget for a first pass."
+  ],
+  "quote": "It is a solid PTP timing exercise that I finished in two runs, but the typing-minute accounting and the host-test segfault feel like tooling from a different decade."
+}

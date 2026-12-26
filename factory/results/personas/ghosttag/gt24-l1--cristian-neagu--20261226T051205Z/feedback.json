@@ -1,0 +1,30 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 44,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 3, 3, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Pasted the whole solution at once and run-twin refused because I was 233 lines over the 100-line block allowance; had to trim back to SipHash and ratchet and do the rest next block", "minutes": 10, "resolved_by": "typing-left and trimming the file"}
+  ],
+  "confusing_terms": [
+    "the problem text talks about level 3 and the journal, but the twin ran level 1 with no power cuts, so the journal work wasn't needed"
+  ],
+  "best_moment": "All 64 SipHash vectors passed on the first try and then the whole fleet survived on the second run.",
+  "worst_moment": "Getting the line-count refusal after writing everything in one go, because the brief says about 50 lines per block but it's easy to miss when you just paste code.",
+  "suggestions": [
+    "Show the typed-line count before the block starts, or warn earlier when a big paste/rewrite is about to blow the allowance.",
+    "Make it clearer up front which level the twin will run, so I don't spend time guessing whether the journal is graded."
+  ],
+  "quote": "Sink the crypto and the fleet goes green in two runs; just watch the typed-line counter when you paste."
+}

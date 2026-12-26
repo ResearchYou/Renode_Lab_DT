@@ -1,0 +1,151 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt24-l1--andrei-ionescu--20261226T051157Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt24-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 28.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 98,
+      "minutes": 28.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 334435,
+        "output": 4478,
+        "reasoning": 2181
+      },
+      "wall_seconds": 221.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T05:12:50Z",
+      "minute": 28.0,
+      "image_digest": "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83",
+      "wall_seconds": 160.9,
+      "queue_seconds": 7.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "node": "k8s-worker2",
+      "cmd_seconds": 153.782,
+      "memory_peak_bytes": 1015443456,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt24-l1",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gt20: 5 of 5 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now gt24-l1, gt24-l2, gt24)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt24/rows1-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt24/rows1-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83"
+  ],
+  "tokens_total": {
+    "input": 334435,
+    "output": 4478,
+    "reasoning": 2181
+  },
+  "wall_seconds": 221.7,
+  "queue_seconds_total": 7.1,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 28,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      4,
+      3,
+      4
+    ],
+    "nps": 5,
+    "stuck_points": [
+      {
+        "what": "No quick check command in this lab; every host-test result required a full Zephyr build plus Renode run",
+        "minutes": 4,
+        "resolved_by": "run-twin"
+      }
+    ],
+    "confusing_terms": [
+      "torn slot",
+      "uncertain slot"
+    ],
+    "best_moment": "Seeing all 113 host wire checks and the 8/8 twin validation pass on the first run.",
+    "worst_moment": "Waiting through the noisy west/Zephyr build and Renode run just to find out whether the host unit tests passed.",
+    "suggestions": [
+      "Expose a native host-test target like the problem text's check command so crypto and journal tests run in seconds.",
+      "Trim the west build log shown during run-twin to compiler errors and test output.",
+      "Either give the level-1 work the journal state machine too or state at the top that this image is level 1 only."
+    ],
+    "quote": "The crypto task is fair and the twin report is clear, but the tooling made me wait minutes for what should take a second."
+  },
+  "feedback_problems": [],
+  "sus": 37.5
+}

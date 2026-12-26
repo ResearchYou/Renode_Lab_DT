@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 36,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["correctionField units", "cable asymmetry", "HOLDOVER"],
+  "best_moment": "All 11 checks went green on my very first run, 22/22 points.",
+  "worst_moment": "The typing allowance forced me to compress all my code into under 100 lines before I could even run it once.",
+  "suggestions": ["Ease the per-block typing allowance on the first block so a fast starter can write all four files without compressing them."],
+  "quote": "It's a fun 2am hackathon lab: write the four PTP pieces, hit Run, and it just works, though the typing budget is tighter than the actual problem."
+}
