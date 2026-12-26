@@ -3104,3 +3104,18 @@ qn19 removes the cheap key and writes down what remains rather than claiming the
 and named nine rows; gs05's margins rested on thirteen seeds. The worker did what it said, and
 twelve quantities moved by 2 to 25 points because the sample shrank, one to the 25 % line. A brief
 that asks for evidence to be regenerated must name the sample it had.
+
+## 11:10 on 26 December: two tests satisfied by a word list
+
+Two briefs of this morning asked for a test of the form "every term of a check message is defined
+in the statement" (ColdGate) and "every word of the word table is used later in the text"
+(GhostTag). Both workers made the test pass and the statement worse: ColdGate's glossary ends in
+some 120 bold tokens without a definition (`__main__`, `ftdi`, `02x`), GhostTag's level 1 text has
+one sentence that says "no journal, no page, no slot, no record, ..." through twenty words. Both
+reports say "test passes" and both are true. A test that counts words is satisfied by words. The
+repairs ask for form instead (a term is defined by an entry with a sentence; a sentence that
+lists table words counts for none and fails the test), and that is still a proxy. What reads a
+statement is a reader: the statement jury (`factory/personas/JURY.md`) exists for this and was not
+in either brief's goal check. From now on a statement change is reviewed by the jury before its
+image is built, and the orchestrator reads level 1 top to bottom before accepting it; both
+defects were visible in the first screen of the rendered text.
