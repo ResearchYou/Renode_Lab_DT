@@ -208,11 +208,15 @@ Solutions and controls are not wrong solutions: `poll_200`, `threads_450`, `l2_p
 ## Stand-in starters and baseline
 
 Level 1 is the four files with the participant's pure functions empty (`mbap.c`, `rtu.c`,
-`rtu_rx.h` with TODO 1 to 8) and a starter `gateway.c` that accepts ONE client and answers
-every request with exception 0x0B (TODO 9 to 11): it fails `native-tests` with its empty
-`mbap.c` and `rtu.c`, so the red host suite ends the run before Renode and the measured
-baseline is `build` and `trusted-inputs` (measured again on `cg09-l1-batch`: starter seeds 1 to
-3 fail `native-tests` with 11 of 78 cases right and nothing else).  A sample host suite
+`rtu_rx.h` with TODO 1 to 8) and a new starter `gateway.c` (61 non-blank lines): it opens the
+listening socket on port 502, accepts one client with a blocking `zsock_accept`, takes one
+blocking `zsock_recv` as one request when it has at least 8 bytes, and answers exception 0x0B
+from a 9-byte array filled in place from the request's bytes; `transact` and
+`answer_exception` are TODO 9 and 10 stubs, and the two-client poll loop is TODO 11 (no poll,
+no client array or buffer). It fails `native-tests` with its empty `mbap.c` and `rtu.c`, so
+the red host suite ends the run before Renode and the measured baseline is `build` and
+`trusted-inputs` (measured again on `cg10-l1-batch`: starter seeds 1 to 3 fail `native-tests`
+with 11 of 78 cases right and nothing else).  A sample host suite
 (`firmware/tests/run.sh`) is given for the quick check.  Level 2 is the level 1 reference
 (`accepted/poll_200`) with TODO comments, which passes 78 of 78 host cases and runs all fifteen
 checks, failing `queue`, `broadcast` and `bad-requests` (measured on `cg09-l2-batch`, seeds 1 to

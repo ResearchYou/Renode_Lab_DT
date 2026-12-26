@@ -25,7 +25,7 @@ Before sending a request, flush the RS-485 receive queue and wait for the bus to
 `rtu_check` must look at four things: length, CRC, the unit address and the function (or the function with bit 0x80 for an exception). A trimmed or wrong frame is never forwarded; the client gets exception 0x0B. A valid device exception is forwarded unchanged.
 
 ## Hint 8: two clients, one loop
-The starter has one client slot. `gateway_run` must keep a client slot and a receive buffer per connection, poll the listener and both sockets together, and accept a second client while the first is open. A request split across recv calls waits in its client's buffer; it does not block the other client.
+The starter accepts one client with a blocking `zsock_accept` and handles one blocking `zsock_recv` as one request; it has no slot, buffer or poll loop. `gateway_run` must keep a connection, a receive buffer and a slot per client, poll the listener and both sockets together, and accept a second client while the first is open. A request split across recv calls waits in its client's buffer; it does not block the other client.
 
 ## Hint 9: exceptions, timeouts and the dead unit
 A silent unit is not retried: wait for the reply timeout (300 ms), then answer the client that asked with function | 0x80 and code 0x0B. The 200 to 500 ms window is measured from the request frame on the bus; the usual mistake is to answer 0x0B with the wrong code (0x04) or to hold the other client behind that timeout, so the loop must keep serving the other socket while the bus transaction is in progress.

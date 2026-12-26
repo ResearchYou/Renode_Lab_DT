@@ -54,3 +54,12 @@ def test_the_hints_do_not_reach_the_participant_workspace(level):
     for name in files:
         if name.endswith(".md"):
             assert "## Hint" not in (ROOT / files[name]).read_text(), name
+
+def test_hint_8_and_the_instructor_note_describe_the_new_level_1_starter():
+    hint = HINTS[1].read_text()
+    assert "one client slot" not in hint
+    assert "blocking `zsock_accept`" in hint and "blocking `zsock_recv`" in hint
+    instructor = (ROOT / "docs" / "INSTRUCTOR.md").read_text()
+    assert "61 non-blank lines" in instructor
+    assert "blocking `zsock_accept`" in instructor and "9-byte array" in instructor
+    assert "11 of 78" in instructor and "`build` and" in instructor and "`trusted-inputs`" in instructor
