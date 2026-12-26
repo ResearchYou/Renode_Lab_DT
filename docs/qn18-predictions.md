@@ -79,3 +79,14 @@ Prediction for the row pack `~/lab-runs/qn18/P/`:
   bench could remove the key by making its station context call `qn_sync_on_beacon` or run a radio
   stub, but "no sensor and no radio" is the bench's design; a detector that checks for a missing
   radio path is therefore still a way through.
+
+### Part 1 measured (seeds 10001 to 11000; changed-draw scan 07:39-09:42)
+
+- Seeds whose draw changed from 2fd58b69's: level 1 **10821 only** (old event 2725101804,
+  candidate 181, refused `deadpick`: S1 dies at 12.71 s and its noise picked before; new event
+  1864504401, candidate 206); level 2 **none** (0 of 1000). Predicted 1 and 0.
+- Six trees over the same 1000 seeds: `l1/reference` **1000 of 1000** (was 999 of 1000, seed
+  10821 now passes; it is the only changed draw and the host model passes it),
+  `l2/reference` **1000 of 1000**, `l2/pd-corner-0.7`, `l2/pd-corner-1.0`,
+  `l2/pd-leaky-0.7`, `l2/pd-leaky-1.0` **1000 of 1000** each (level 2 draw unchanged).
+  The qn17 1000-draw flights gave those five 1000 of 1000 and l1/reference 999 of 1000.
