@@ -70,7 +70,7 @@ all three stations together.
    this image. After a power cut go on from the journal. The journal's sectors may be erased at most
    **4 times** per station in a run.
 4. **Lost frames.** Answers get lost. Ask again when DATA does not come. Repeats have a price: GET, DATA and RESULT
-   together may take at most **1.6 bytes** of radio per byte of image, and station A's interrupted image at most
+   together may take at most **1.75 bytes** of radio per byte of image, and station A's interrupted image at most
    1.5 times its size in DATA.
 5. **Size.** The size in the signed header and the size in the offer must agree. If they do not, answer code 4. You may
    find out as soon as you have the header or at the end.
@@ -130,7 +130,7 @@ The line `winter seed N; to repeat it: SP_SEED=N` lets you see the same winter a
 | `downgrade-rejected` | 2 | old releases get code 2 at the offer, without a GET (rule 1) |
 | `truncated-rejected` | 2 | the image cut short gets code 4 (rule 5) |
 | `erase-discipline` | 1 | slots are blank before they are written, the running slot is never touched, code 3 is given (rules 1, 2, 3) |
-| `airtime` | 1 | at most 1.6 bytes of radio per byte of image (rule 4) |
+| `airtime` | 1 | at most 1.75 bytes of radio per byte of image (rule 4) |
 | `no-silence` | 1 | no station is silent for more than 25 s (rule 8) |
 
 The unchanged starter passes `build`, `trusted-inputs`, `run-completes` and `no-silence`.

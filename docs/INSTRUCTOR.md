@@ -54,11 +54,28 @@ that verifies, ignores the result and still answers right would have to know whi
 |---|---|---|---|
 | `resume-after-cut` | 8,192 bytes beyond the journal | statement: a quarter of an image may be lost to a cut | 0: it records every block |
 | `resume-after-cut` | 49,152 bytes of DATA for A's image | 1.5 images: a cut at 85 % and a new start need 1.85 | about 33,200 |
-| `airtime` | 1.6 | the same, frames and repeats included | 1.16 |
+| `airtime` | 1.75 | the same, frames and repeats included | 1.16 |
 | `no-silence` | 25 s between two frames | five HELLO periods | 5.2 s |
 | `erase-discipline` | 4 erases of the journal | 511 records a page; 73 blocks an image, 3 images | 0 |
 | `rollback` | 3 starts | counted by the given bootloader | 3 |
 | `run-completes` | 1000 s of processor time | about 5 times the reference | 180 to 214 s |
+
+The airtime limit is 1.75 (57344 B for one image, 116480 B for two), moved from 1.6 by the
+reviewer's decision on measurements only. On the 33 reference rows flown on `sp16-l1` (the 25
+rows of `trusted/tests/sp18_rows.tsv` and the 8 of `~/lab-runs/sp18/proof`), 1.6 left only 25.43 %
+on station B (79417 of 106496 B, seed 72969) and 25.51 % on station A (39055 of 52428 B), 0.4 %
+from the 25 % rule after 33 draws; at 1.75 the margin is 31.9 % (A) and 31.8 % (B), and the
+reference keeps 25 % as long as A stays under 43008 B while the largest value any model ever
+gave, right or wrong, is 42465 B. The reference's radio bytes move in whole frames from seed to
+seed and no model predicts the worst seed: `trusted/tools/sp_airtime.py` was refuted on unseen
+rows twice (`docs/sp18-proof.md` on seeds 139 and 594 for sp17, and on 5 of 8 unseen rows for
+sp18), so its numbers are not evidence. The mutants whose EXPECTED has `always=airtime` stay
+killed with room: `retry_20ms` 72995 B (A, seed 47), `erase_twice` 74640, `size_not_checked`
+75181, `guess_first_forged` 75590, the smallest 27.3 % beyond 57344 B; the rows with
+`sometimes=airtime` (`no_resume`, `no_progress_record`, `ram_progress`,
+`external_ram_progress`: 66611 to 68647 B) are killed always by `resume-after-cut` and stay
+above the new limit too. `TRANSFER_FACTOR` (the DATA limit of `resume-after-cut`, 1.5) does not
+move.
 
 The slowest and most sparing correct designs stand in `accepted/`: a repeat after 1 s, a record every 7,888 bytes, erase at the
 first block, size compared at the end.
