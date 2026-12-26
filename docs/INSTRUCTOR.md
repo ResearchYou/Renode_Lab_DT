@@ -77,8 +77,9 @@ reached it, or a trusted node whose receive queue overflowed under gateway traff
 ## Margins
 
 Written by `python tests/margins.py` from the reference rows of the two `lab batch` packs
-(`~/lab-runs/cg08/l1`, `~/lab-runs/cg08/l2`) and the 1000-seed twin flights (`tests/twin_margins.py`,
-`~/lab-scratch/cg08/twin_margins_l2_poll.json`), in the format of SCENARIO_CONTRACT.md.
+(`~/lab-runs/cg09/l1`, `~/lab-runs/cg09/l2`, batches `cg09-l1-batch` and `cg09-l2-batch`) and the
+1000-seed twin flight of the level 2 reference (`tests/twin_margins.py`,
+`~/lab-scratch/cg09/twin_after.json`), in the format of SCENARIO_CONTRACT.md.
 
 <!-- margins -->
 | Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |
@@ -87,7 +88,7 @@ Written by `python tests/margins.py` from the reference rows of the two `lab bat
 | `replies` | reply latency from the device's last byte (twin + cluster where present) | < 52000 us | 2998 | 2689 | 94% |
 | `stalled-client` | other client's latency during a stall (twin + cluster where present) | < 250000 us |  | 47002 | 81% |
 | `reconnect` | reconnect accept time (twin + cluster where present) | < 500000 us |  | 200 | 100% |
-| `broadcast` | next bus frame after a broadcast (twin + cluster where present) | > 95000 us |  | 103500 | 9% |
+| `broadcast` | next bus frame after a broadcast (twin + cluster where present) | > 95000 us |  | 153500 | 62% |
 | `bad-requests` | 0x0A latency (twin + cluster where present) | < 100000 us |  | 200 | 100% |
 | `queue` | 0x06 latency (twin + cluster where present) | < 100000 us |  | 400 | 100% |
 | `queue` | pipeline ADUs served (at least 4) | >= 4 ADUs | - | 4 | counted |
@@ -96,13 +97,13 @@ Written by `python tests/margins.py` from the reference rows of the two `lab bat
 | `queue` | backlog REQs ahead of the other client (at most 1), twin | <= 1 requests | - | 0 | counted |
 <!-- /margins -->
 
-The cluster rows are the reference rows of the cg08 batches `cg08-l1-batch3` and
-`cg08-l2-batch3` (seeds 1, 1, 2, 3; plus the `queue4` row for R18's 0x06).  Twin rows are
-marked in `drawn`; R18's 0x06 worst is from the `l2_queue4` twin flight.
+The cluster rows are the reference rows of the cg09 batches `cg09-l1-batch` and `cg09-l2-batch`
+(seeds 1, 1, 2, 3; plus the `queue4` row for R18's 0x06).  Twin rows are marked in `drawn`;
+R18's 0x06 worst is from the `l2_queue4` twin flight.
 
-Under 25 %: R20 `broadcast`, next bus frame after a broadcast, worst 103501 us of 95000 us at
-seed 1 in the cluster (margin 8.9 %) and 103500 us in the twin (8.9 %).  It is reported as it
-is; the limit (95 ms, the device turnaround) is not moved.
+Under 25 %: none.  R20 `broadcast`, next bus frame after a broadcast, is 153501 us in the cluster
+and 153500 us in the twin at seed 1 (margin 61.6 %, limit 95 ms), after the reference took the
+150 ms middle of the standard's 100 to 200 ms range.  The limit is not moved.
 
 ## Accepted designs
 
@@ -149,56 +150,56 @@ the first field of its note; patches are in `trusted/mutations/` and `trusted/mu
 
 | Mutant | Always fails | Sometimes fails | What is wrong |
 |---|---|---|---|
-| `always_0b` | bus-timing, no-answer, own-answer, replies, rtu-request | - | Answers |
-| `one_client` | broken-reply, mbap, no-answer, own-answer, rtu-request, two-clients | - | The |
-| `own_tid` | mbap | - | mbap_build |
-| `length_is_pdu` | mbap | - | mbap_build |
-| `unit_fixed_in_answer` | mbap | - | mbap_build |
-| `one_recv_one_request` | mbap, own-answer, rtu-request | - | serve |
-| `crc_high_first` | no-answer, own-answer, replies, rtu-request | - | rtu_build |
-| `crc_init_0` | no-answer, own-answer, replies, rtu-request | - | crc16_modbus |
-| `address_fixed_1` | no-answer, own-answer, replies, rtu-request | - | rtu_build |
-| `pdu_truncated_12` | own-answer, rtu-request | - | Requests |
-| `no_silence` | bus-timing | - | transact |
-| `silence_1ms` | bus-timing | - | SILENCE_US |
-| `sleep_between_bytes` | bus-timing | - | rs485_send |
-| `no_wait_for_reply` | bus-timing, no-answer, own-answer, replies | - | transact |
-| `reply_is_first_read` | replies | - | The |
-| `exception_becomes_0b` | replies | - | After |
-| `no_crc_check` | broken-reply | - | rtu_check |
-| `no_address_check` | broken-reply | - | rtu_check |
-| `no_function_check` | broken-reply | - | rtu_check |
-| `timeout_100ms` | no-answer, replies | bus-timing, own-answer | The |
-| `timeout_2s` | broken-reply, no-answer, own-answer, rtu-request, two-clients | - | The |
-| `silent_no_response` | broken-reply, no-answer, own-answer, rtu-request | - | No |
-| `code_04_for_timeout` | broken-reply, no-answer | - | The |
-| `answer_to_last_accepted` | broken-reply, mbap, no-answer, own-answer, rtu-request, two-clients | - | One |
-| `route_by_tid` | mbap, own-answer | - | An |
-| `retry_once` | broken-reply, no-answer, own-answer | - | A |
-| `periodic_poll` | bus-timing, own-answer | - | The |
-| `read_cache_1s` | own-answer, rtu-request | broken-reply, no-answer | The |
+| `always_0b` | bus-timing, no-answer, own-answer, replies, rtu-request | - | Answers every request at once with exception 0x0B and sends nothing on the bus. |
+| `one_client` | broken-reply, mbap, no-answer, own-answer, rtu-request, two-clients | - | The server monitors the listener only while the first client slot is free, so the second connection is never accepted and its requests get no answer. |
+| `own_tid` | mbap | - | mbap_build numbers the answer transaction ids itself from 0 instead of copying the request's. |
+| `length_is_pdu` | mbap | - | mbap_build writes the PDU length without the unit byte. |
+| `unit_fixed_in_answer` | mbap | - | mbap_build always puts unit 1 in the answer. |
+| `one_recv_one_request` | mbap, own-answer, rtu-request | - | serve accepts only a whole request in the buffer from one recv and drops partial split segments. |
+| `crc_high_first` | no-answer, own-answer, replies, rtu-request | - | rtu_build writes the CRC high byte first, so devices reject requests and the gateway rejects replies. |
+| `crc_init_0` | no-answer, own-answer, replies, rtu-request | - | crc16_modbus starts from 0, so request CRCs do not match the devices' and reply CRCs do not match the gateway's. |
+| `address_fixed_1` | no-answer, own-answer, replies, rtu-request | - | rtu_build sends unit 1 instead of the requested unit, so no device answers and the frames match no request on the bus. |
+| `pdu_truncated_12` | own-answer, rtu-request | - | Requests are copied into a 12 byte PDU buffer, so longer PDUs go on the bus truncated and their device replies carry no rule number. |
+| `no_silence` | bus-timing | - | transact sends the next request without the 2500 us silence, so a request right after a reply has only the tick gap. |
+| `silence_1ms` | bus-timing | - | SILENCE_US is 1000, so requests after a reply leave about 1 to 1.5 ms of silence. |
+| `sleep_between_bytes` | bus-timing | - | rs485_send sends the request one byte at a time with 1 ms sleeps between bytes, so gaps inside frames exceed 860 us. |
+| `no_wait_for_reply` | bus-timing, no-answer, own-answer, replies | - | transact returns right after sending, so clients get 0x0B at once while replies are ignored and requests follow each other without waiting. |
+| `reply_is_first_read` | replies | - | The receiver drains only the bytes already queued after the first one, so a reply cut into parts is checked on its first part only and becomes 0x0B. |
+| `exception_becomes_0b` | replies | - | After a device exception reply the gateway replaces its exception code with 0x0B. |
+| `no_crc_check` | broken-reply | - | rtu_check accepts any frame of at least 5 bytes with the right unit and function without checking the CRC. |
+| `no_address_check` | broken-reply | - | rtu_check no longer compares the reply's unit address with the request's. |
+| `no_function_check` | broken-reply | - | rtu_check no longer checks the reply's function byte. |
+| `timeout_100ms` | no-answer, replies | bus-timing, own-answer | The reply timeout is 100 ms, so slow replies (130 to 150 ms) and some normal replies time out to 0x0B and 0x0B for dead units comes before 200 ms. |
+| `timeout_2s` | broken-reply, no-answer, own-answer, rtu-request, two-clients | - | The reply timeout is 2 s while the client waits 1 s, so every dead request holds the single bus loop for 2 s and clients and checks fall behind to the end of the run. |
+| `silent_no_response` | broken-reply, no-answer, own-answer, rtu-request | - | No 0x0B is sent at all when the bus transaction fails, so clients wait out their 1 s timeout on every dead and broken request. |
+| `code_04_for_timeout` | broken-reply, no-answer | - | The gateway answers a failed bus transaction with exception code 0x04 instead of 0x0B. |
+| `answer_to_last_accepted` | broken-reply, mbap, no-answer, own-answer, rtu-request, two-clients | - | One global answer_fd holds the last accepted socket, so after the panel connects all answers of both clients go to the panel and the scada gets none. |
+| `route_by_tid` | mbap, own-answer | - | An answer goes to the other client when both last asked the same transaction id, so the twin pairs exchange their answers. |
+| `retry_once` | broken-reply, no-answer, own-answer | - | A failed bus transaction resends the request once; the second copy matches no unused device rule and gets a normal reply, and the request appears twice on the bus. |
+| `periodic_poll` | bus-timing, own-answer | - | The gateway sends a read of unit 1 on its own every second, an unasked valid frame on the bus right before the next request. |
+| `read_cache_1s` | own-answer, rtu-request | broken-reply, no-answer | The gateway caches the last read per unit and function 03/04 for 1 s and answers a read wholly inside that range from memory without a bus frame; the 3 subset pairs make it miss the bus and its device every run, and incidental cache hits on a dead or broken read can change those replies on some seeds. |
 
 ### Level 2
 
 | Mutant | Always fails | Sometimes fails | What is wrong |
 |---|---|---|---|
-| `no_flush_before_send` | bad-requests, broadcast, late-reply, queue, reconnect, replies, stalled-client | - | transact |
-| `blocking_recv_exact` | stalled-client | replies, two-clients | after |
-| `no_close_on_eof` | bad-requests, reconnect | - | EOF |
-| `buffer_kept_across_connections` | reconnect | bad-requests | neither |
-| `drop_when_full` | queue | - | the |
-| `lifo_queue` | queue | - | the |
-| `fifo_global` | queue | - | one |
-| `broadcast_waits_reply` | broadcast | - | unit |
-| `no_turnaround` | broadcast | - | the |
-| `reserved_to_bus` | bad-requests | - | reserved |
-| `protocol_id_ignored` | bad-requests | - | an |
-| `turnaround_50ms` | broadcast | - | the |
-| `busy_but_served` | own-answer, queue | - | a |
-| `bad_length_closes_both` | own-answer | two-clients | a |
-| `stall_closes_client` | stalled-client | - | a |
-| `old_reply_to_new_connection` | reconnect | - | a |
-| `reserved_silent` | bad-requests | - | reserved |
+| `no_flush_before_send` | bad-requests, broadcast, late-reply, queue, reconnect, replies, stalled-client | - | transact does not flush stale receive bytes, so a late reply is read as the next reply and its bytes keep being consumed one per later transaction. |
+| `blocking_recv_exact` | stalled-client | replies, two-clients | after a partial ADU the gateway blocks in recv until the whole ADU arrives, so the other client waits out a stall and a pending reply can be sent late. |
+| `no_close_on_eof` | bad-requests, reconnect | - | EOF marks the slot dead without closing its socket or freeing it, so a reconnect is never accepted into the slot and its after_reconn requests get no response. |
+| `buffer_kept_across_connections` | reconnect | bad-requests | neither drop nor accept clears the slot's receive buffer, so a half request left by a closed client prefixes the next connection's bytes. |
+| `drop_when_full` | queue | - | the queue holds 4 and a 5th request is dropped without 0x06, so the last 4 requests of the 8-request pipeline get no response. |
+| `lifo_queue` | queue | - | the newest queued request of a client is taken first, so a pipeline reaches the bus in reverse order. |
+| `fifo_global` | queue | - | one queue for both clients in arrival order replaces round robin, so the other client's request waits behind the whole backlog. |
+| `broadcast_waits_reply` | broadcast | - | unit 0 is transacted like a normal unit: no reply is awaited for 300 ms and then 0x0B is answered to the client. |
+| `no_turnaround` | broadcast | - | the 100 ms rest after a broadcast is removed, so the next bus frame follows after only the gateway's 2.5 ms silence. |
+| `reserved_to_bus` | bad-requests | - | reserved units 248 to 255 are not answered 0x0A at parse time but queued and sent on the bus like any unit. |
+| `protocol_id_ignored` | bad-requests | - | an ADU with protocol id not 0 is queued and served like any other instead of skipped. |
+| `turnaround_50ms` | broadcast | - | the rest after a broadcast is 50 ms, so the next bus frame is about 52.5 ms after it (limit 95 ms). |
+| `busy_but_served` | own-answer, queue | - | a queue of 4 answers the 5th at once with 0x06 but still queues and later serves it, giving two responses and a 0x06 request on the bus. |
+| `bad_length_closes_both` | own-answer | two-clients | a wrong length drops both client slots, so the other client's in-flight poll loses its response and it reconnects. |
+| `stall_closes_client` | stalled-client | - | a partial ADU older than 500 ms drops the client, so every stall request (pauses 1 to 3 s) is closed with no response. |
+| `old_reply_to_new_connection` | reconnect | - | a reply that arrives after its client closed is sent to the client now holding that slot, an old answer on a new connection. |
+| `reserved_silent` | bad-requests | - | reserved units 248 to 255 are skipped without any answer instead of 0x0A. |
 
 Solutions and controls are not wrong solutions: `poll_200`, `threads_450`, `l2_poll`, `queue4`
 (`accepted/l2_queue4`), `l2_queue16`, `l2_t400` and `l2_t250` are `pass` rows, and `silent` is a
@@ -210,9 +211,11 @@ Level 1 is the four files with the participant's pure functions empty (`mbap.c`,
 `rtu_rx.h` with TODO 1 to 8) and a starter `gateway.c` that accepts ONE client and answers
 every request with exception 0x0B (TODO 9 to 11): it fails `native-tests` with its empty
 `mbap.c` and `rtu.c`, so the red host suite ends the run before Renode and the measured
-baseline is `build` and `trusted-inputs`.  A sample host suite (`firmware/tests/run.sh`) is
-given for the quick check.  Level 2 is the level 1 reference
-(`accepted/poll_200`), which runs all fifteen checks and fails `queue`, `broadcast` and
-`bad-requests`; its baseline is the fifteen checks it passes.  `CG_SEED` replays a seed;
-`CG_RUN_ANYWAY=1` runs the emulation after a red host suite for mutant packs and records it in
-`run.matrix_only`.
+baseline is `build` and `trusted-inputs` (measured again on `cg09-l1-batch`: starter seeds 1 to
+3 fail `native-tests` with 11 of 78 cases right and nothing else).  A sample host suite
+(`firmware/tests/run.sh`) is given for the quick check.  Level 2 is the level 1 reference
+(`accepted/poll_200`) with TODO comments, which passes 78 of 78 host cases and runs all fifteen
+checks, failing `queue`, `broadcast` and `bad-requests` (measured on `cg09-l2-batch`, seeds 1 to
+3); its baseline is the fifteen checks it passes, as `scenario.yaml` and `checks.BASELINE` say.
+`CG_SEED` replays a seed; `CG_RUN_ANYWAY=1` runs the emulation after a red host suite for mutant
+packs and records it in `run.matrix_only`.

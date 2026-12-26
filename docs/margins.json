@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "7588834a",
+ "commit": "7be2a699",
  "image": [
-  "coldgate:cg08-l1",
-  "coldgate:cg08-l2"
+  "coldgate:cg09-l1",
+  "coldgate:cg09-l2"
  ],
  "failed_checks": {
   "1": 0,
@@ -46,7 +46,7 @@
    "worst": 5000,
    "worst_draw": "seed 1",
    "draws": 1000,
-   "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+   "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
    "margin": 1.6316
   },
   {
@@ -85,7 +85,7 @@
    "worst": 2002,
    "worst_draw": "seed 1",
    "draws": 1000,
-   "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+   "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
    "margin": 0.9615
   },
   {
@@ -111,7 +111,7 @@
    "worst": 47002,
    "worst_draw": "seed 10",
    "draws": 1000,
-   "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+   "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
    "margin": 0.812
   },
   {
@@ -137,7 +137,7 @@
    "worst": 200,
    "worst_draw": "seed 1",
    "draws": 1000,
-   "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+   "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
    "margin": 0.9996
   },
   {
@@ -147,11 +147,11 @@
    "unit": "us",
    "sense": "min",
    "limit": 95000,
-   "worst": 103501.0,
+   "worst": 153501.0,
    "worst_draw": "seed 1",
    "draws": 4,
    "drawn": "Renode, seeds 1, 1, 2, 3",
-   "margin": 0.0895
+   "margin": 0.6158
   },
   {
    "check": "broadcast",
@@ -160,11 +160,11 @@
    "unit": "us",
    "sense": "min",
    "limit": 95000,
-   "worst": 103500,
+   "worst": 153500,
    "worst_draw": "seed 1",
    "draws": 1000,
-   "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
-   "margin": 0.0895
+   "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
+   "margin": 0.6158
   },
   {
    "check": "bad-requests",
@@ -189,7 +189,7 @@
    "worst": 200,
    "worst_draw": "seed 1",
    "draws": 1000,
-   "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+   "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
    "margin": 0.998
   },
   {

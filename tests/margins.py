@@ -2,10 +2,10 @@
 """How far the reference stays from every numeric limit: docs/margins.json and the table in
 docs/INSTRUCTOR.md.
 
-    python tests/margins.py --l1 ~/lab-runs/cg08/l1 --l2 ~/lab-runs/cg08/l2
+    python tests/margins.py --l1 ~/lab-runs/cg09/l1 --l2 ~/lab-runs/cg09/l2
 
-The cluster rows are the `l1-reference@*` and `l2-reference@*` rows of the two cg08 batches
-(seeds 1, 1, 2, 3) and the l2_queue4 row for R18's 0x06; the numbers are measured from the four
+The cluster rows are the `reference@*` rows of the two cg09 batches
+(seeds 1, 1, 2, 3) and the queue4 row for R18's 0x06; the numbers are measured from the four
 trusted logs saved by `lab batch --full-output`.  The 1000-seed twin numbers are marked twin.
 """
 from __future__ import annotations
@@ -26,8 +26,9 @@ NOT_NUMERIC = ["build", "native-tests", "trusted-inputs", "run-completes", "two-
                "rtu-request", "no-answer", "broken-reply", "own-answer", "late-reply"]
 SOLUTIONS = ["l2_poll", "l2_queue4", "l2_queue16", "l2_t400", "l2_t250"]
 
-# 1000-seed twin flights: tests/twin_margins.py on accepted/l2_poll (seeds 1-1000) and the
-# cg07 flight of accepted/l2_queue4 (worst 0x06 latency 400 us, seed 1 n=252).
+# 1000-seed twin flights: tests/twin_margins.py on the level 2 reference with its 150 ms
+# broadcast rest (~/lab-scratch/cg09/twin_after.json, seeds 1-1000) and the cg07 flight of
+# accepted/l2_queue4 (worst 0x06 latency 400 us, seed 1 n=252; cg09 flight 1000/1000 too).
 TWIN = {
     "R5": {"worst": 5000, "seed": 1, "limit": 1900, "sense": "min", "unit": "us",
            "quantity": "silence before a request", "check": "bus-timing", "level": 2},
@@ -37,7 +38,7 @@ TWIN = {
             "quantity": "other client's latency during a stall", "check": "stalled-client", "level": 2},
     "R17": {"worst": 200, "seed": 1, "limit": 500000, "sense": "max", "unit": "us",
             "quantity": "reconnect accept time", "check": "reconnect", "level": 2},
-    "R20": {"worst": 103500, "seed": 1, "limit": 95000, "sense": "min", "unit": "us",
+    "R20": {"worst": 153500, "seed": 1, "limit": 95000, "sense": "min", "unit": "us",
             "quantity": "next bus frame after a broadcast", "check": "broadcast", "level": 2},
     "R21": {"worst": 200, "seed": 1, "limit": 100000, "sense": "max", "unit": "us",
             "quantity": "0x0A latency", "check": "bad-requests", "level": 2},
@@ -311,7 +312,7 @@ def main(argv=None) -> int:
         if ident != "r18.0x06_latency":
             t = TWIN[twin_key]
             out_rows.append(margin_row(ident, check, quantity, unit, sense, limit, t["worst"], 1000,
-                                       "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+                                       "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
                                        f"seed {t['seed']}"))
         else:
             t = TWIN["R18_0x06"]
@@ -349,8 +350,8 @@ def main(argv=None) -> int:
         "reason": "R19: a backlog of one client does not delay the other's request by more than one transaction.",
         "solutions": list(SOLUTIONS),
     }]
-    commit = "7588834a"
-    doc = {"schema": "lab.margins/1", "commit": commit, "image": ["coldgate:cg08-l1", "coldgate:cg08-l2"],
+    commit = "7be2a699"
+    doc = {"schema": "lab.margins/1", "commit": commit, "image": ["coldgate:cg09-l1", "coldgate:cg09-l2"],
            "failed_checks": {"1": 0, "2": 0}, "margins": out_rows, "counted": counted,
            "not_numeric": NOT_NUMERIC}
     (ROOT / "docs" / "margins.json").write_text(json.dumps(doc, indent=1) + "\n")
