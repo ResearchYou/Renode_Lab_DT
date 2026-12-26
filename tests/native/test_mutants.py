@@ -25,7 +25,9 @@ LEVEL2 = {"payload_whenever_sun": "R11", "payload_never": "R12", "counter_in_ram
           "planner_no_eclipse": "R11", "boots_to_safe": "R13", "latch_no_retry": "R14", "adcs_never": "R15",
           "level1_solution": "R13"}
 SPLIT = {"planner_split": "R11", "record_split": "R13", "fault_split": "R14"}
-ACCEPTED = ("gate_planner", "alt6_keepalive_late")     # level 2
+ACCEPTED_L1 = ("alt1_ccsds_bits", "alt2_tc_window", "alt3_modes_guards", "alt4_hk_be32",
+               "alt5_tc_xor", "alt6_keepalive_late")
+ACCEPTED = ACCEPTED_L1 + ("gate_planner",)     # level 2
 
 
 @pytest.fixture(scope="module")
@@ -50,7 +52,7 @@ def test_every_mutant_is_listed():
 def test_expected_names_every_mutant_and_the_requirement_it_is_there_for(level, names):
     text = (MUTANTS / "EXPECTED").read_text()
     expected = matrix.parse_expected(text, level).mutants
-    accepted = ACCEPTED if level == "2" else ()
+    accepted = ACCEPTED if level == "2" else ACCEPTED_L1
     assert set(expected) == set(names) | set(accepted)
     lines = dict(x.split(": ", 1) for x in text.split(f"[level {level}]")[1].split("\n[")[0].splitlines() if x)
     for name, requirement in names.items():
@@ -76,6 +78,17 @@ def test_an_accepted_computer_passes_the_level_2_checks(name, seed, tmp_path):
     problems, results = check_run.judge(tmp_path / "out")
     assert not problems
     assert len(results) == 15
+    assert not [r.line(rid) for rid, r in results.items() if not r.ok]
+
+
+@pytest.mark.parametrize("seed", [1, 2])
+@pytest.mark.parametrize("name", ACCEPTED_L1)
+def test_an_accepted_computer_passes_the_level_1_checks(name, seed, tmp_path):
+    lib = flight.build(tmp_path, ROOT / "accepted" / f"{name}.patch", 1)
+    flight.fly(seed, lib, tmp_path / "out", 1)
+    problems, results = check_run.judge(tmp_path / "out")
+    assert not problems
+    assert len(results) == 10
     assert not [r.line(rid) for rid, r in results.items() if not r.ok]
 
 
