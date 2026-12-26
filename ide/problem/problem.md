@@ -1,5 +1,29 @@
 # VanGate: the central gateway of an electric delivery van (level @LEVEL@)
 
+## Words used here
+
+| Term | What it means | Example on the wire |
+|---|---|---|
+| `DLC` | Data Length Code: how many data bytes of a CAN frame are valid, 0 to 8; every powertrain frame here has 8. | A `0x101` frame with `DLC` 7 is dropped; a frame with `DLC` 8 has bytes `00 0B B8 30 00 00 00 92`. |
+| `E2E` | End-to-End protection: the alive counter and the CRC-8 together protect a powertrain frame. | In `0x101` the low nibble of byte 0 is the alive counter and byte 7 is the CRC-8, `92` in `00 0B B8 30 00 00 00 92`. |
+| `CRC` | Cyclic Redundancy Check; here CRC-8 SAE J1850 over the big-endian data id and bytes 0 to 6, stored in byte 7. | For data id `0x0101` and bytes `00 0B B8 30 00 00 00` the check byte is `0x92`; a frame ending in `0x93` is dropped. |
+| `ISO 15765-2` (`ISO-TP`) | The CAN transport protocol that carries diagnostic messages of more than 8 bytes as a first frame and consecutive frames. | A 20-byte answer starts with `10 14 62 F1 90 57 47 41` (length `0x014` = 20) and continues with `21 54 45 56 41 4E 30 30` (consecutive frame 1). |
+| `UDS` | Unified Diagnostic Services (ISO 14229): the request and response protocol the tester speaks on `0x7E0`/`0x7E8`. | Request `22 F1 95` gets the positive response `62 F1 95 56 47 30 33`. |
+| `NRC` | Negative Response Code: the third byte of a `7F <service> <code>` negative answer. | `7F 22 31` is NRC `0x31` (request out of range) for service `0x22`. |
+| `DID` | Data Identifier: the two-byte address in a `0x22` read or a `0x2E` write. | `22 F1 95` reads DID `0xF195` (software version); `22 12 34` reads the unknown DID `0x1234` and gets `7F 22 31`. |
+| `P2` | The time limit from a request to the first response frame. | `P2` = 50 ms = 50 000 us; the first response frame must leave within 50 000 us of the request. |
+| `S3` | The session timeout: after this much silence the extended session has ended. | `S3` = 5 s = 5 000 000 us; a request 5 000 001 us after the previous one finds the default session, one at 5 000 000 us does not. |
+| `STmin` | Separation Time minimum: the least time between two consecutive frames, from the flow-control byte `ST`. | `ST` = `05` means 5 ms = 5 000 us between consecutive frames; `ST` = `F7` means 700 us. |
+| `BS` | Block Size: how many consecutive frames the sender may send before it must wait for another flow-control frame. | `BS` = `00` means no more flow control; `BS` = `03` allows three consecutive frames before the next flow-control frame. |
+| flow control | The `3S BS ST` frame the tester sends after a first frame to allow, pause or end the transfer; `S` = `0` continue, `S` = `1` wait, `S` = `2` give up. | `30 00 05 00 00 00 00 00` means status `S` = 0 (continue), `BS` = 0, `STmin` = 5 ms; `32 00 00 00 00 00 00 00` means status `S` = 2 (give up). |
+| alive counter | The 4-bit counter in bits 3..0 of byte 0 of every E2E-protected powertrain frame and of `0x210` and `0x300`. | After counter `0xE`, counter `0xF` has `d` = 1 and is accepted, and counter `0x0` after `0xF` has `d` = 1; a repeat of `0xF` has `d` = 0 and is dropped. |
+| `xorshift32` | The 32-bit pseudo-random generator used for the seed of `27 01`: `s ^= s << 13; s ^= s >> 17; s ^= s << 5`. | Starting from `0x9E3779B9`, one step gives `0x510C4619`, sent big-endian as bytes `51 0C 46 19`. |
+| Motorola bit numbering | Big-endian bit numbering: the start bit is the most significant bit and the bits of a signal count down within a byte. | `0x101` VehSpeed at bit 15, 16 bits: 30.00 km/h is 3000 = `0x0BB8`, bytes 0 and 1 of `00 0B B8 30 00 00 00 92` are `0B B8`. |
+| Intel bit numbering | Little-endian bit numbering: bit 0 is the least significant bit of byte 0 and signal bits count up. | `0x300` DispSpeed at bit 0, 12 bits: 12.3 km/h is 123 = `0x07B`, bytes 0 and 1 of `7B 20 0B 01 0F 00 00 00` are `7B 00`. |
+| `PCI` | Protocol Control Information: the high nibble of byte 0 of an ISO 15765-2 frame, which says single, first, consecutive or flow-control frame. | `06` is a single frame of 6 bytes, `10 14` is a first frame of length `0x014`, `21` is consecutive frame 1, and `30 00 05` is a flow-control frame. |
+| `SF`, `FF`, `CF`, `FC` | Single frame, first frame, consecutive frame and flow-control frame of ISO 15765-2. | `06 62 F1 95 56 47 30 00` is an SF; `10 14 62 F1 90 57 47 41` is an FF; `21 54 45 56 41 4E 30 30` is a CF; `30 00 05 00 00 00 00 00` is an FC. |
+| `VIN` | Vehicle Identification Number: the 17 ASCII characters read by DID `0xF190`. | `22 F1 90` gets `62 F1 90` then `57 47 41 54 45 56 41 4E 30 30 30 30 30 30 30 30 31`, the bytes of `WGATEVAN000000001`. |
+
 ## Story
 
 A Craiova start-up converts diesel delivery vans to electric drive. The old body electronics

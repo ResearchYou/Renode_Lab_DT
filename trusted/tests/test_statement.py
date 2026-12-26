@@ -81,3 +81,58 @@ def test_the_rendered_statement_opens_with_what_is_the_levels_own(level, tmp_pat
         for lower_level in range(1, level):
             assert f"### Level {lower_level}:" in lower
             assert f"Level {lower_level}'s work" in lower
+
+
+TERMS = {
+    "DLC": ["DLC"],
+    "E2E": ["E2E"],
+    "CRC": ["CRC", "CRC-8", "SAE J1850"],
+    "ISO 15765-2": ["ISO 15765-2", "ISO-TP"],
+    "UDS": ["UDS"],
+    "NRC": ["NRC"],
+    "DID": ["DID"],
+    "P2": ["P2"],
+    "S3": ["S3"],
+    "STmin": ["STmin"],
+    "BS": ["BS"],
+    "flow control": ["flow control"],
+    "alive counter": ["alive counter"],
+    "xorshift32": ["xorshift32"],
+    "Motorola bit numbering": ["Motorola"],
+    "Intel bit numbering": ["Intel"],
+    "PCI": ["PCI"],
+}
+
+
+def glossary(text: str) -> tuple[str, int]:
+    match = re.search(r"^## Words used here\n(.*?)(?=^## )", text, re.S | re.M)
+    assert match, "the rendered statement needs a 'Words used here' table near the top"
+    return match.group(1), match.start()
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_every_term_is_defined_with_an_example_before_its_first_use(level, tmp_path):
+    text = render(level, tmp_path)
+    table, table_at = glossary(text)
+    rows = {}
+    for line in table.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) == 3 and cells[0] not in ("Term", "---"):
+            rows[cells[0]] = cells
+    assert rows, "the Words used here table needs rows"
+    outside = text[:table_at] + text[table_at + len(table):]
+    for canonical, aliases in TERMS.items():
+        matching = [row for term, row in rows.items()
+                    if any(alias.lower() in term.lower() for alias in aliases)]
+        assert matching, (level, canonical, "no row in Words used here")
+        term, meaning, example = matching[0]
+        assert len(meaning) >= 30, (level, canonical, meaning)
+        assert re.search(r"\d", example), (level, canonical, "the example needs a number on the wire")
+        for alias in aliases:
+            pattern = rf"(?<![A-Za-z0-9_]){re.escape(alias)}(?![A-Za-z0-9_])"
+            flags = 0 if alias in ("DLC", "E2E", "CRC", "CRC-8", "UDS", "NRC", "DID", "P2",
+                                   "S3", "BS", "PCI", "ISO 15765-2", "ISO-TP") else re.I
+            first = re.search(pattern, outside, flags)
+            if first:
+                position = first.start() if first.start() < table_at else first.start() + len(table)
+                assert table_at < position, (level, alias, "used before the table")
