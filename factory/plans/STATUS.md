@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 05:42
+Last update: 2026-12-26 05:54
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 05:54: the 05:14 review is closed.** The suites owed: QuakeNet `tests` at 2fd58b69 253
+  passed, 5 skipped (346 s); CarpatSat at 8e7894d7 374 passed (123 s, from an archive, the worker
+  cs09 is in the tree). The first rerun was cut by my own 10-minute limit on a background command:
+  long suites go detached (`~/lab-scratch/orch/review-suites.sh` is the pattern). **AquaLine
+  round on `aql21`, level 1: 6 of 6 at the first run** (README of the round); gate (g) FAIL-EASY.
+  Three personas met the typing allowance and one packed lines to get under it.
 - **26 Dec 05:42: 05:14 check-in.** FEP answers (probe 0.2 to 0.7 s all through, up to five streams);
   **new workers are DeepSeek on FEP again**, no Sonnet runs. **The owner token ends today 21:05**
   (`fep-probe.py`): no launch after 19:30, the owner mints a new one.

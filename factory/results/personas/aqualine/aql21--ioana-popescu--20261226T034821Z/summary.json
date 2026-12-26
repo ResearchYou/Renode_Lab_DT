@@ -1,0 +1,185 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql21--ioana-popescu--20261226T034821Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql21",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 78.95,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 75,
+      "minutes": 59.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 281927,
+        "output": 3796,
+        "reasoning": 1653
+      },
+      "wall_seconds": 63.8,
+      "launcher_exit": 0,
+      "allowance": 76,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 25,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 156498,
+        "output": 1042,
+        "reasoning": 135
+      },
+      "wall_seconds": 181.9,
+      "launcher_exit": 0,
+      "allowance": 76,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:49:43Z",
+      "minute": 78.95,
+      "image_digest": "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9",
+      "wall_seconds": 159.6,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 153.718,
+      "memory_peak_bytes": 965697536,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-26T03:49:11Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-26T03:49:33Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql21",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "85369830f714034eae602fc264fbddfcc5fe3b3c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: aql15: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now aql21, aql21-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql21/l1-first-25093745/p2/output/batch/reference@p211",
+    "starter_run": "/home/ultra/lab-runs/aql21/l1-first-25093745/p1/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9"
+  ],
+  "tokens_total": {
+    "input": 438425,
+    "output": 4838,
+    "reasoning": 1788
+  },
+  "wall_seconds": 245.7,
+  "queue_seconds_total": 5.9,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 89,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Typing too much code in one block put me over the line allowance, so check refused to start and I had to delete my whole chlorine PI function and rewrite it next block",
+        "minutes": 25,
+        "resolved_by": "myself: compacted code and rewrote control_chlorine in block 2"
+      }
+    ],
+    "confusing_terms": [
+      "typed-lines allowance / why count and rewriting both cost block time",
+      "anti-windup wording with the two clamp conditions",
+      "PLANT_STATE_DEGRADED vs STARTING before the first call"
+    ],
+    "best_moment": "Seeing all 12 task checks PASS on the very first twin run after the control tests went green.",
+    "worst_moment": "The check command refusing to start because I was 32 lines over the typing allowance and having to delete the chlorine function I had just written.",
+    "suggestions": [
+      "Show the typed-line budget more prominently while editing so I do not blow past the allowance in one block",
+      "The problem statement is long; a short checklist of the exact constants per function would help",
+      "Let the native tests show the expected value next to the actual one for the PI steps (it already does, which was useful)"
+    ],
+    "quote": "It is a lot of reading at first, but once you map the four functions to the problem sections, the twin run passing all checks feels great."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

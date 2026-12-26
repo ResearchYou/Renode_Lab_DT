@@ -1,0 +1,77 @@
+AQL_SEED=594875887 AQL_PHASE_MS=151 AQL_LEVEL0_MM=1469 AQL_STORM_MS=17698 AQL_BACK_X100=40 AQL_BACK2_X100=125 (from AQL_SEED; replay with these six)
+/tmp/plc/dump/aqualine.resc
+{
+  "exit_code": 0,
+  "wall_seconds": 134.216,
+  "cpu_seconds": 145.261,
+  "cpu_budget_seconds": 900.0,
+  "timed_out": false,
+  "cpu_exceeded": false,
+  "end_reached": true,
+  "planned_seconds": 30.0
+}
+logs in /tmp/plc/dump
+PASS build                   PLC Zephyr ELF built
+PASS native-tests            36 of 36 frame-layer cases right
+PASS trusted-inputs          104864 files of the grader are unchanged
+PASS run-completes           Renode reached 30 s
+PASS crc-valid               541 requests, 0 with a bad CRC
+PASS poll-coverage           u1 scheduled 59 seen 59, u2 scheduled 30 seen 133, u3 scheduled 148 seen 144, u4 scheduled 113 seen 112, u5 scheduled 30 seen 47
+PASS register-map            541 requests, 0 off the map
+PASS hmi-heartbeat           47 beats, mean gap 0.61 s, 0 gaps over 1.5 s
+PASS frame-gap               0 broken frames (0 by the F5 burst, 0 caused by the PLC)
+PASS poll-period             u3 median 201 ms p95 211 ms, u4 median 201 ms p95 225 ms
+PASS response-timeout        3 F2 retries in a chain, 2 spacings, 0 ms outside 50..200 (min 162, max 162), longest wait for the next probe 856 ms (limit 1200)
+PASS corrupt-frame-rejected  2 of 2 corrupted replies, at ['5.163', '7.679'], absurd values 0, poll after 68 ms, 68 ms (limit 300 ms)
+PASS offline-detected        bit 0 after 683 ms, cleared after 821 ms
+PASS busy-retry              2 busy replies, 134 setpoint applies, 2 retried, 65 ms shortest, applied 99 ms after the last busy answer
+PASS noise-resync            burst at 25.003 s, next request 68 ms after it, 87 later
+PASS bus-utilization         18.4 % over 29.7 s
+PASS scada-mirror            28/28 samples within tolerance (100%, limit 100%)
+PASS level-band              level 1010..1866 mm, 0 out of band, 0 overflow/dry
+PASS chlorine-band           89% in 0.50..1.00 after 8 s, 0 over 1.50, low run 1.2 s; settled 21.0..24.5 s true cl 79..79 x100 mean 79.0 (limit 80 +/- 2)
+PASS dose-response           dose 194 mL/h before 16 s, peak 219 mL/h in the next 10 s (rise 25 mL/h, need 16)
+PASS turbidity-interlock     first reading above 4.00 NTU at 18.00 s, close 31 ms, reopen 28.26 s, alarm bit 1 set
+PASS failsafe-dose           4/15 samples off 180, 0 after 10.0 s; first off t=9.00 s got 53 mL/h expected 180 (passes within the 1.0 s start allowance and 0.25 s end allowance); analyzer back at 12.73 s, first dose after it 192 mL/h at 12.76 s (limit 190..194 mL/h: 190 + 8 * error, +/- 2); after the second outage 0.40 mg/L at 26.84 s, new dose 193 mL/h at 26.86 s (limit 192.2..194.2), then 1.25 at 27.04 s, new dose 187 mL/h at 27.06 s (limit 184.3..188.4)
+PASS alarm-word              47 HMI samples match plant truth
+PASS pump-cycling            4 pump starts, overtemp 0
+PASS dose-clamp              132 dose writes in 0..400, saturation to 0 mL/h in 1.0..5.8 s
+PASS dose-antiwindup         dose after over-report 36 mL/h at 6.60 s (limit >= 22 mL/h by 6.7 s)
+PASS pump-overtemp           2 samples later than 1.0 s after VFD fault 3 appeared, pump off in all
+PASS level-invalid-hold      4 samples in 16.0..17.0 s, pump held on while the level sample is invalid
+PASS interlock-invalid       valve reopened at 28.26 s, 2.16 s after the first answer that followed the analyzer's silence, at 26.10 s (limit 2.0 s, 0.1 s early at most)
+PASS level-hysteresis        2 starts and 1 stops by level judged
+=== Report ===
+47 of 47 points; task progress 12 of 12 checks beyond the starter
+[PASS] The PLC firmware builds
+[PASS] The frame layer returns the right values on the host
+[PASS] The grader's own files are unchanged after your build
+[PASS] The simulation runs to the end of its plan
+[PASS] No PLC request on the bus has a bad CRC
+[PASS] Every unit is polled at >= 90% of its scheduled rate
+[PASS] No request outside the register map
+[PASS] The HMI heartbeat advances by one per write on a ~1 s cadence
+[PASS] No broken frames caused by the PLC
+[PASS] Units 3 and 4 are polled every 200 ms (p95 <= 260 ms)
+[PASS] During F2 retries are spaced 50..200 ms
+[PASS] The F1 value is never mirrored; unit 1 is re-polled
+[PASS] Alarm bit 0 follows the F2 analyzer outage
+[PASS] F3 busy: retried >= 50 ms later, no offline alarm
+[PASS] Next valid request within 500 ms after the F5 burst
+[PASS] Bus traffic is under 50% of the run time
+[PASS] The HMI mirror agrees with plant truth in every 1 s sample
+[PASS] Tank level stays within 800..2200 mm
+[PASS] Chlorine stays in 0.50..1.00 mg/L and settles on target
+[PASS] Dose rises >= 16 mL/h within 10 s of the low chlorine readings from 16 s
+[PASS] Valve closes in 500 ms, reopens after 2 s below 2 NTU
+[PASS] During F2 the dose is 180 mL/h and resets to base on recovery
+[PASS] Alarm bits 2-5 and plant state follow the plant truth
+[PASS] At most 6 pump starts and no overtemp fault
+[PASS] Dose setpoint clamped to 0..400 mL/h under analyzer over-report
+[PASS] Anti-windup holds the integrator through dose saturation
+[PASS] VFD overtemp reply stops the running pump within 1.0 s
+[PASS] Invalid level sample holds the pump state
+[PASS] Invalid analyzer reading holds the storm interlock latch
+[PASS] The pump starts below 1200 mm, stops above 1800 mm and runs at 70 %
+Full log: logs/run-01.log
+Full report: output/report.html

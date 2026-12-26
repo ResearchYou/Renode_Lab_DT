@@ -1,0 +1,31 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 39,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 1, 4, 1, 5, 2],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": [
+    "the typing-meter wording ('block costs 34.3 minutes') was not obvious at first",
+    "level_valid/turb_valid/cl_valid are clear from the text, but the fact that turb_valid ignores STATUS bit 0 is easy to skim past"
+  ],
+  "best_moment": "The first twin run came back 47/47 with every control check green, done in under 40 minutes.",
+  "worst_moment": "The typing meter charged me 34.3 minutes for a 120-line first block on the very first check, before I even had a bug.",
+  "suggestions": [
+    "Actually make the participant touch Zephyr: devicetree overlay, Kconfig, west — right now the Zephyr side is an invisible black box and I learned nothing for my CV.",
+    "Give the PI gains and pseudo-code as hints instead of in the statement; it felt like copying an exercise sheet.",
+    "Show the minutes/typing charge before I submit code, not only when I call check or run-twin.",
+    "Keep the bus and fault simulation, that part is genuinely well done and realistic."
+  ],
+  "quote": "It is a solid Modbus PLC exercise that passes on the first try if you have done STM32 control loops, but it is not a Zephyr lab because you never see a single devicetree line."
+}

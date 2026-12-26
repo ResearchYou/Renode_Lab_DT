@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 36,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["anti-windup wording took a second read", "why typing lines are charged like session minutes is a bit odd at first"],
+  "best_moment": "Writing all four functions in one go and seeing 47/47 green on the very first twin run.",
+  "worst_moment": "The twin run took over two minutes of waiting just to confirm what a one-second native check already told me.",
+  "suggestions": ["Show the native check result before charging typed lines, or make the twin build incremental so the loop is faster.", "Put the one-line formula for the dose clamp and anti-windup in a comment next to the stub."],
+  "quote": "Honestly a pretty clean hackathon problem: the spec basically hands you the code, and the fast native check makes it easy to stay in the green."
+}

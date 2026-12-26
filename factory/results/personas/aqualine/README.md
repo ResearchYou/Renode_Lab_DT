@@ -118,3 +118,26 @@ Six of six passed on the first twin run, without a hint, as in round 4. Mean SUS
    level 0 doubles as "invalid" (Ana).
 4. A twin run takes about three minutes, which Andrei compares unfavourably with flashing a
    board.
+
+## Round on `aql21`, level 1 (2026-12-26 03:40Z to 03:52Z): the first after the gate
+
+Tree `audit/aqualine` 8536983, image `aql21` (promoted to record; the preflight passed with the
+warning that the last round was FAIL-EASY). Six personas, 150 minutes, 30-minute blocks, `check` =
+`firmware/tests/run.sh`. Table: `round_table.py factory/results/personas/aqualine --tag aql21`.
+
+**6 of 6 passed at the first run**, 25.8 to 79 minutes of 150, 47 to 120 typed lines, no hint, SUS
+62.5 to 82.5. Gate item (g): FAIL-EASY, as on `aql15`. Like YubiKey's rounds of the same morning
+this shows a ceiling and no floor: the model does not keep a persona's ignorance.
+
+**Level 2 (`aql21-l2`) was not played**: the preflight refuses it. The starter run on disk at
+phase 211 differs from the declared baseline in `busy-retry` and `interlock-invalid`, while gate
+item (f) says PASS. One of the two is wrong; open, together with `busy-retry` at phase 149.
+
+To be checked against the tree before any change:
+- Three of six ran into the typing allowance of a 30-minute block (90 lines) with a first version
+  of `control.c` of 108 to 119 lines; Darius "squashed everything into one-liners" to get under
+  it. The meter counts lines, so it can be met by writing longer lines: an artefact of the
+  instrument, not of the lab.
+- Terms named: "twin" is used and not defined in the statement; RTU, PDU, SCADA only in the
+  glossary; the wording of the anti-windup rule (two clamp conditions) took a second reading; the
+  first line of the `failsafe-dose` detail ("4/15 samples off 180, 0 after 10.0 s").

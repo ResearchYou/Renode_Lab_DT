@@ -135,6 +135,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | AquaLine | `aql10` | 6 | 6 | 6 | n/a | 74.2 | 0 | n/a | 3 |
 | AquaLine | `aql13c` | 6 | 6 | 6 | n/a | 68.8 | 0 | n/a | 6 |
 | AquaLine | `aql15` | 6 | 6 | 6 | 51.7 | 75.8 | 0 | 0 | 6 |
+| AquaLine | `aql21` (current) | 6 | 6 | 6 | 41.5 | 73.8 | 0 | 0 | 6 |
 | VoltChain | `bms09k` (current) | 6 | 2 | 2 | n/a | 47.1 | 3 | n/a | 0 |
 | GhostTag | `nrf52840-swarm-ghosttag-apocalypse` | 11 | 1 | 1 | n/a | 38 | 6 | n/a | 0 |
 | GhostTag | `r3fix` | 5 | 1 | 1 | n/a | 39.5 | 8 | n/a | 0 |
@@ -175,7 +176,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 
 | Scenario | Image of record | Candidate | In persona rounds | In the tree's documents | In the recovered runs |
 |---|---|---|---|---|---|
-| AquaLine | `aql21`, `aql21-l2` | none | `aql10`, `aql13c`, `aql15` | `aql10`, `aql11`, `aql13`, `aql14`, `aql18` | `r1`, `r2` |
+| AquaLine | `aql21`, `aql21-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21` | `aql10`, `aql11`, `aql13`, `aql14`, `aql18` | `r1`, `r2` |
 | VoltChain | `bms09k` | `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms09k` | `bms07`, `bms09i` | none |
 | GhostTag | `gt20` | `gt24-l1`, `gt24-l2`, `gt24` | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc12-l1`, `hc12-l2` | `hc23-l1`, `hc23-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
