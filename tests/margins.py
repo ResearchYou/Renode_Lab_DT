@@ -2,9 +2,9 @@
 """How far the reference stays from every numeric limit: docs/margins.json and the table in
 docs/INSTRUCTOR.md.
 
-    python tests/margins.py --l1 ~/lab-runs/cg09/l1 --l2 ~/lab-runs/cg09/l2
+    python tests/margins.py --l1 ~/lab-runs/cg10/l1 --l2 ~/lab-runs/cg10/l2
 
-The cluster rows are the `reference@*` rows of the two cg09 batches
+The cluster rows are the `reference@*` rows of the two cg10 batches
 (seeds 1, 1, 2, 3) and the queue4 row for R18's 0x06; the numbers are measured from the four
 trusted logs saved by `lab batch --full-output`.  The 1000-seed twin numbers are marked twin.
 """
@@ -26,9 +26,9 @@ NOT_NUMERIC = ["build", "native-tests", "trusted-inputs", "run-completes", "two-
                "rtu-request", "no-answer", "broken-reply", "own-answer", "late-reply"]
 SOLUTIONS = ["l2_poll", "l2_queue4", "l2_queue16", "l2_t400", "l2_t250"]
 
-# 1000-seed twin flights: tests/twin_margins.py on the level 2 reference with its 150 ms
-# broadcast rest (~/lab-scratch/cg09/twin_after.json, seeds 1-1000) and the cg07 flight of
-# accepted/l2_queue4 (worst 0x06 latency 400 us, seed 1 n=252; cg09 flight 1000/1000 too).
+# 1000-seed twin flights reused from cg09 because the reference did not change: the level 2
+# reference with its 150 ms broadcast rest (~/lab-scratch/cg09/twin_after.json, seeds 1-1000)
+# and the cg07/cg09 flight of accepted/l2_queue4 (worst 0x06 latency 400 us, seed 1 n=252).
 TWIN = {
     "R5": {"worst": 5000, "seed": 1, "limit": 1900, "sense": "min", "unit": "us",
            "quantity": "silence before a request", "check": "bus-timing", "level": 2},
@@ -275,6 +275,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--l1", type=Path, required=True)
     ap.add_argument("--l2", type=Path, required=True)
+    ap.add_argument("--commit", default=None)
     a = ap.parse_args(argv)
     runs = collect_runs([a.l1, a.l2])
     if not runs:
@@ -350,8 +351,10 @@ def main(argv=None) -> int:
         "reason": "R19: a backlog of one client does not delay the other's request by more than one transaction.",
         "solutions": list(SOLUTIONS),
     }]
-    commit = "7be2a699"
-    doc = {"schema": "lab.margins/1", "commit": commit, "image": ["coldgate:cg09-l1", "coldgate:cg09-l2"],
+    import subprocess
+    commit = a.commit or subprocess.check_output(["git", "rev-parse", "--short=8", "HEAD"],
+                                                  cwd=ROOT, text=True).strip()
+    doc = {"schema": "lab.margins/1", "commit": commit, "image": ["coldgate:cg10-l1", "coldgate:cg10-l2"],
            "failed_checks": {"1": 0, "2": 0}, "margins": out_rows, "counted": counted,
            "not_numeric": NOT_NUMERIC}
     (ROOT / "docs" / "margins.json").write_text(json.dumps(doc, indent=1) + "\n")

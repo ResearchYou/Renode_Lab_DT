@@ -77,9 +77,10 @@ reached it, or a trusted node whose receive queue overflowed under gateway traff
 ## Margins
 
 Written by `python tests/margins.py` from the reference rows of the two `lab batch` packs
-(`~/lab-runs/cg09/l1`, `~/lab-runs/cg09/l2`, batches `cg09-l1-batch` and `cg09-l2-batch`) and the
+(`~/lab-runs/cg10/l1`, `~/lab-runs/cg10/l2`, batches `cg10-l1-batch` and `cg10-l2-batch`) and the
 1000-seed twin flight of the level 2 reference (`tests/twin_margins.py`,
-`~/lab-scratch/cg09/twin_after.json`), in the format of SCENARIO_CONTRACT.md.
+`~/lab-scratch/cg09/twin_after.json`, reused because the reference did not change), in the format of
+SCENARIO_CONTRACT.md.
 
 <!-- margins -->
 | Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |
@@ -97,7 +98,7 @@ Written by `python tests/margins.py` from the reference rows of the two `lab bat
 | `queue` | backlog REQs ahead of the other client (at most 1), twin | <= 1 requests | - | 0 | counted |
 <!-- /margins -->
 
-The cluster rows are the reference rows of the cg09 batches `cg09-l1-batch` and `cg09-l2-batch`
+The cluster rows are the reference rows of the cg10 batches `cg10-l1-batch` and `cg10-l2-batch`
 (seeds 1, 1, 2, 3; plus the `queue4` row for R18's 0x06).  Twin rows are marked in `drawn`;
 R18's 0x06 worst is from the `l2_queue4` twin flight.
 
