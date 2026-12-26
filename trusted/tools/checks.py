@@ -224,15 +224,23 @@ def bus_discipline(out: Path) -> Finding:
 
 def judge_output(out: Path) -> tuple[list[str], dict[str, Finding]]:
     """Judge one output directory (logs, plan.json): (void problems, finding per run check)."""
+    import json
     import check_run
     problems, results = check_run.judge(out)
     if problems:
         return problems, {}
+    try:
+        level = int(json.loads((out / "plan.json").read_text())["level"])
+    except (OSError, ValueError, KeyError, TypeError):
+        level = 2 if "R11" in results else 1
     by_check: dict[str, list[str]] = {}
     for rid, check_id in REQUIREMENT_CHECK.items():
-        by_check.setdefault(check_id, []).append(rid)
+        if rid in results:
+            by_check.setdefault(check_id, []).append(rid)
     findings: dict[str, Finding] = {}
     for ident in RUN_CHECKS:
+        if not TABLE[ident][level]:
+            continue
         if ident == "bus-discipline":
             findings[ident] = bus_discipline(out)
         else:
