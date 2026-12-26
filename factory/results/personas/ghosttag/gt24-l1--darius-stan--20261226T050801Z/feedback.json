@@ -1,0 +1,29 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 69,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "no quick check command, had to guess and spend a twin run to see if SipHash worked", "minutes": 39, "resolved_by": "run-twin"}
+  ],
+  "confusing_terms": ["resume epoch", "lease", "ratchet", "journal slot", "torn slot"],
+  "best_moment": "First twin submit and all 8/8 checks went green, felt like an AC on Codeforces.",
+  "worst_moment": "Trying `check` and getting told this lab has none, after typing 39 lines blind.",
+  "suggestions": [
+    "Add the quick `check` command from the statement",
+    "Too much text in problem.md, put the worked example packet at the top",
+    "Show a compile error before spending a whole twin run"
+  ],
+  "quote": "It's like Python with types and a pretty long spec, the packet example is all you need."
+}

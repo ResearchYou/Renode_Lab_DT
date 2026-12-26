@@ -1,0 +1,148 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt24-l1--ana-georgescu--20261226T050809Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt24-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 22.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 91,
+      "minutes": 22.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 325593,
+        "output": 3336,
+        "reasoning": 2199
+      },
+      "wall_seconds": 216.3,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T05:08:54Z",
+      "minute": 22.75,
+      "image_digest": "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83",
+      "wall_seconds": 163.3,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "node": "k8s-worker1",
+      "cmd_seconds": 157.572,
+      "memory_peak_bytes": 1334288384,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt24-l1",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt24/rows1-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt24/rows1-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83"
+  ],
+  "tokens_total": {
+    "input": 325593,
+    "output": 3336,
+    "reasoning": 2199
+  },
+  "wall_seconds": 216.3,
+  "queue_seconds_total": 5.7,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The statement's 'Test locally' section tells you to run `check`, but this lab has no quick check and replies 'use run-twin'; I had to spend a full twin run to see whether a first-draft implementation compiled and passed.",
+        "minutes": 5,
+        "resolved_by": "run-twin"
+      }
+    ],
+    "confusing_terms": [
+      "level 1 vs. the full problem.md: TODOs 5-6 and the power-cut/journal sections read as if they apply, yet level 1 runs with power_cuts=0 and field_history=0",
+      "torn slot / uncertain slot / lease wording is clear once read carefully, but is dead text at level 1"
+    ],
+    "best_moment": "The worked 28-byte packet and epoch-16 key vectors matched on the first run, so I could trust the crypto contract without a debugger.",
+    "worst_moment": "Typing `check` as the statement instructs and being told this lab has no quick check.",
+    "suggestions": [
+      "Either ship the `check` command at level 1 or state in the block brief that only `run-twin` exists.",
+      "Mark in problem.md which sections apply to which level, so level-1 students do not hunt for missing journal TODOs."
+    ],
+    "quote": "A clean, well-specified crypto-and-packet exercise that level-1 students can pass in one sitting, though the brief should say upfront which parts of the full scenario apply to their level."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

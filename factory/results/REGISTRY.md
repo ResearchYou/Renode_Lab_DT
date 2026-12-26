@@ -15,14 +15,14 @@ candidate or its tree of record; persona rounds run on the images of record.
 | HALO | candidate | `audit/halo` | `a7ec876` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
 | PressGuard | candidate | `audit/pressguard` | `2a1ad39` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
 | UnderDeck | candidate | `audit/underdeck` | `1ba6a8b` | 16 | L1: 6, L2: 13, L3: 6 | L1: 144, L2: 59, L3: 180 | 8 | 57 (8 host_only, 48 killed, 4 red_team, 1 solution, 1 survives) |
-| QuakeNet | candidate | `audit/quakenet` | `2fd58b6` | 11 | 1 | L1: 173, L2: 136 | 9 | 90 (L1: 1 harness, 8 host_only, 44 killed, 8 red_team; L2: 7 host_only, 31 killed, 7 red_team, 4 solution) |
+| QuakeNet | candidate | `audit/quakenet` | `bfe1d13` | 11 | 1 | L1: 173, L2: 136 | 9 | 90 (L1: 1 harness, 8 host_only, 44 killed, 8 red_team; L2: 7 host_only, 31 killed, 7 red_team, 4 solution) |
 | SkyPatch | candidate | `audit/skypatch` | `2d6fc7f` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 7 red_team, 4 solution, 1 survives) |
 | VanGate | record | `audit/vangate` | `a2799f5` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
 | YubiKey | record | `audit/yubikey` | `2cd35f2` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
 | GridSync | record | `gridsync/scenario` | `194de04` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 2 solution; L2: 33 killed, 3 solution, 1 survives) |
 | PinVault | candidate | `pinvault/scenario` | `d42e6dc` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
 | GaraVoce | record | `garavoce/scenario` | `cefd4d2` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
-| CarpatSat | candidate | `carpatsat/scenario` | `26ff1b2` | 16 | L1: 4, L2: 7 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed; L2: 18 killed, 1 solution) |
+| CarpatSat | candidate | `carpatsat/scenario` | `2b3ca56` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed; L2: 18 killed, 1 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -129,7 +129,7 @@ baseline is given per level).
 - GridSync: **build**, native-tests, **trusted-inputs**, run-completes, acquire, accuracy, thermal, foreign-messages, honest-quality, no-step, request-rate, congestion, best-master, holdover, recovery
 - PinVault: **build**, native-tests, **trusted-inputs**, run-completes, answers, bolt, lockout, battery-pull, constant-time, slot-hiding, journal-cuts, tamper, pin-change, wear
 - GaraVoce: **build**, native-tests, **trusted-inputs**, run-completes, stream-order, block-deadline, filter-accuracy, whine-rejection, hum-rejection, idle-noise, loud-passage, gain-ramp, clock-loss
-- CarpatSat: **build**, native-tests, **trusted-inputs**, **run-completes**, hk-packets, hk-truth, commands-accepted, commands-refused, safe-mode, mode-logic, **bus-discipline**, energy-floor, payload-yield, power-cut, latch-up, adcs-recovery
+- CarpatSat: **build**, native-tests, **trusted-inputs**, run-completes, hk-packets, hk-truth, commands-accepted, commands-refused, safe-mode, mode-logic, bus-discipline, energy-floor, payload-yield, power-cut, latch-up, adcs-recovery
 
 ## Persona rounds
 
@@ -153,6 +153,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GhostTag | `gt18` | 5 | 5 | 5 | n/a | 71 | 0 | n/a | 3 |
 | GhostTag | `gt19` | 5 | 5 | 5 | 195.4 | 77.5 | 0 | n/a | 3 |
 | GhostTag | `gt20` | 5 | 5 | 5 | 164.6 | 75 | 0 | 0 | 3 |
+| GhostTag | `gt24-l1` (current) | 2 | 2 | 2 | 45.9 | 80 | 0 | 0 | 2 |
 | HALO | `hc06-l1` | 6 | 6 | 6 | n/a | 67.5 | 0 | n/a | 2 |
 | HALO | `hc07-l2` | 6 | 6 | 6 | n/a | 69.2 | 0 | n/a | 1 |
 | HALO | `hc12-l1` (current) | 6 | 6 | 6 | n/a | 64.2 | 1 | n/a | 0 |
@@ -185,7 +186,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 |---|---|---|---|---|---|
 | AquaLine | `aql21`, `aql21-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21` | `aql10`, `aql11`, `aql13`, `aql14`, `aql18` | `r1`, `r2` |
 | VoltChain | `bms09k` | `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms09k` | `bms07`, `bms09i` | none |
-| GhostTag | `gt24-l1`, `gt24-l2`, `gt24` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
+| GhostTag | `gt24-l1`, `gt24-l2`, `gt24` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc12-l1`, `hc12-l2` | `hc23-l1`, `hc23-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
 | PressGuard | `ps10` | `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | `ps10` | `ps07` | none |
 | UnderDeck | `qd05` | `o11-l1`, `o11-l2`, `o11-l3` | `qd05` | `o8-l1`, `qd05`, `qd06` | none |

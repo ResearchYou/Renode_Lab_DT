@@ -8,11 +8,11 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AquaLine | record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | VoltChain | candidate 28ebaed (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN (L1, L2) | PASS |
-| GhostTag | record e82a64e (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| GhostTag | record e82a64e (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
 | PressGuard | candidate 2a1ad39 (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN (L4) |
 | UnderDeck | candidate 1ba6a8b (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
-| QuakeNet | candidate 2fd58b6 (audit/quakenet), level 1: qn17, level 2: qn17-l2 | PASS | PASS | UNKNOWN (L1) | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | FAIL | PASS |
+| QuakeNet | candidate bfe1d13 (audit/quakenet), level 1: qn17, level 2: qn17-l2 | PASS | PASS | UNKNOWN (L1) | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | FAIL | PASS |
 | SkyPatch | candidate 2d6fc7f (audit/skypatch), level 1: sp16-l1 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | VanGate | record a2799f5 (audit/vangate), level 1: vg09-l1, level 2: vg09-l2, level 3: vg09-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record 2cd35f2 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -46,8 +46,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | UnderDeck | 1ba6a8b | 1 | `o11-l1` | ebbbff271714 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
 | UnderDeck | 1ba6a8b | 2 | `o11-l2` | 0a464fa8a206 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
 | UnderDeck | 1ba6a8b | 3 | `o11-l3` | 52d97aca8f07 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
-| QuakeNet | 2fd58b6 | 1 | `qn17` | 2cfbd21ef6b0 | 39cbb0d | no, but nothing that goes into the image differs |
-| QuakeNet | 2fd58b6 | 2 | `qn17-l2` | 58f214c5f6ee | 39cbb0d | no, but nothing that goes into the image differs |
+| QuakeNet | bfe1d13 | 1 | `qn17` | 2cfbd21ef6b0 | 39cbb0d | no, but nothing that goes into the image differs |
+| QuakeNet | bfe1d13 | 2 | `qn17-l2` | 58f214c5f6ee | 39cbb0d | no, but nothing that goes into the image differs |
 | SkyPatch | 2d6fc7f | 1 | `sp16-l1` | ac1971f73316 | 85ac721 | no, but nothing that goes into the image differs |
 | VanGate | a2799f5 | 1 | `vg09-l1` | 5f7401360f43 | 717276f | no, but nothing that goes into the image differs |
 | VanGate | a2799f5 | 2 | `vg09-l2` | 56f6542c58cb | 717276f | no, but nothing that goes into the image differs |
@@ -143,7 +143,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 3 of 11 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 2: PASS. scenario.yaml baseline: 2 of 11 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 3: PASS. scenario.yaml baseline: 2 of 11 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **PASS**. gt20: 5 of 5 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now gt24-l1, gt24-l2, gt24)
+- (g) ceiling and floor: **FAIL-EASY**. gt24-l1: 2 of 2 passed in budget, 2 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on gt24, gt24-l1, gt24-l2; smallest margin: run-completes processor time of Renode 59% (worst 394.738, limit 960.0 s, 4 draws); counted limits, no margin asked: every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (14 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (14 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tag 1 5 of 4 epochs (14 draws, 9 solutions), flash_and_advertising_energy_stays_within_budget energy of tag 1 in the run 75 of 80 units (14 draws, 9 solutions), protocol_persistence_and_endurance_suite flash writes in 2000 epochs 250 of 252 writes (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (18 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tag 1 5 of 4 epochs (18 draws, 9 solutions), flash_and_advertising_energy_stays_within_budget energy of tag 1 in the run 75 of 80 units (18 draws, 9 solutions), protocol_persistence_and_endurance_suite flash writes in 2000 epochs 250 of 252 writes (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at docker/scripts/participant_build.py:8, docker/scripts/participant_build.py:219, docker/scripts/participant_build.py:296; the trusted files are compared at docker/scripts/participant_build.py:302, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at docker/scripts/validate_swarm.py:898; run-completes is a check
@@ -262,7 +262,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; o11-l2: its runs are about another tree than the judged one, see (k)
   - level 3: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; o11-l3: its runs are about another tree than the judged one, see (k)
 
-## QuakeNet: candidate 2fd58b6 (audit/quakenet), level 1: qn17, level 2: qn17-l2
+## QuakeNet: candidate bfe1d13 (audit/quakenet), level 1: qn17, level 2: qn17-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 173 typed lines (firmware to reference/station), its reference is the starter of level 2, whose open stubs count too; limit 250
@@ -281,8 +281,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:46; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:43; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. qn17 = commit 39cbb0d, digest 2cfbd21ef6b0 (as the caller of lab build said); not the head 2fd58b6, but nothing that goes into the image differs
-  - level 2: PASS. qn17-l2 = commit 39cbb0d, digest 58f214c5f6ee (as the caller of lab build said); not the head 2fd58b6, but nothing that goes into the image differs
+  - level 1: PASS. qn17 = commit 39cbb0d, digest 2cfbd21ef6b0 (as the caller of lab build said); not the head bfe1d13, but nothing that goes into the image differs
+  - level 2: PASS. qn17-l2 = commit 39cbb0d, digest 58f214c5f6ee (as the caller of lab build said); not the head bfe1d13, but nothing that goes into the image differs
 - (l) runs on this image: **FAIL**.
   - level 1: FAIL. qn17 2cfbd21ef6b0: reference passed 5, starter failed 1, 0 of 52 mutants judged; 1 of 8 red-team rows judged; red-team firmware passes: mask-no-confirm at s1; 52 of 52 mutants without a verdict on this build; 7 red-team rows without a verdict: known-answer, build-oracle, clock-pilot, copies-by-station and 3 more; 1 red-team rows judged at one setting: mask-no-confirm
   - level 2: FAIL. qn17-l2 58f214c5f6ee: reference passed 5, starter failed 1, 1 of 38 mutants judged; 1 of 7 red-team rows judged; solutions passed: pd-corner-0.7, pd-corner-1.0, pd-leaky-0.7, pd-leaky-1.0; red-team firmware passes: mask-confirm-76 at s1; 37 of 38 mutants without a verdict on this build; 6 red-team rows without a verdict: no-parser, copies-by-station, dead-is-s2, drift-table and 2 more; 1 red-team rows judged at one setting: mask-confirm-76

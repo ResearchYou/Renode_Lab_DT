@@ -536,7 +536,7 @@ def test_old_summaries_leave_unrecorded_numbers_out(world) -> None:
 
 def test_gate_ceiling_and_floor(world) -> None:
     easy = [summary(f"d1--{p}--20260101T000000Z", "demo:d1") for p in ("ana", "bob")]
-    assert items(world(rounds=easy))["g"].shown == "FAIL-EASY"
+    assert items(world(rounds=easy, images={"all": "d1"}))["g"].shown == "FAIL-EASY"
     hard = [summary("d2--ana--20260102T000000Z", "demo:d2", passed_in_budget=False, runs=[{"passed": False}])]
     item = items(world(rounds=hard))["g"]  # the later round decides
     assert item.shown == "FAIL-HARD" and item.status == "FAIL"
@@ -544,14 +544,15 @@ def test_gate_ceiling_and_floor(world) -> None:
 
 def test_a_hint_on_the_way_to_a_first_run_pass_is_not_too_easy(world) -> None:
     docs = [summary("d1--ana--20260101T000000Z", "demo:d1", hints=[{"n": 1}])]
-    item = items(world(rounds=docs))["g"]
-    assert item.status == "PASS" and "persona image is now d2" in item.evidence
+    assert items(world(rounds=docs, images={"all": "d1"}))["g"].status == "PASS"
+    item = items(world(rounds=docs))["g"]  # the record moved on to d2: the round on d1 is history
+    assert item.status == "UNKNOWN" and "before it, PASS on d1" in item.evidence and "persona image is now d2" in item.evidence
 
 
 def test_every_level_of_the_last_round_is_judged(world) -> None:
     docs = [summary("d2-l1--ana--20260101T000000Z", "demo:d2-l1"),
             summary("d2-l2--ana--20260102T000000Z", "demo:d2-l2", runs=[{"passed": False}, {"passed": True}])]
-    assert items(world(rounds=docs))["g"].shown == "FAIL-EASY"
+    assert items(world(rounds=docs, images={1: "d2-l1", 2: "d2-l2"}))["g"].shown == "FAIL-EASY"
 
 
 
@@ -650,6 +651,18 @@ def test_a_round_on_the_old_image_says_nothing_about_the_candidate(two_trees) ->
     assert items(registry["of_record"][0])["g"].status == "PASS"
     item = items(registry["scenarios"][0])["g"]
     assert item.status == "UNKNOWN" and "no persona round on the candidate" in item.evidence
+
+
+def test_a_round_on_the_old_image_says_nothing_after_the_promotion_either(two_trees, tmp_path: Path) -> None:
+    """Found on 26 December: GhostTag was promoted to gt24 and (g) read PASS from a round on gt20."""
+    sources = yaml.safe_load((tmp_path / "sources.yaml").read_text())
+    scenario = sources["scenarios"]["demo"]
+    scenario["record"] = scenario.pop("candidate")
+    (tmp_path / "sources.yaml").write_text(yaml.safe_dump(sources))
+    entry = two_trees[0]()["scenarios"][0]
+    assert entry["basis"] == "record"
+    item = items(entry)["g"]
+    assert item.status == "UNKNOWN" and "no persona round on the images of record" in item.evidence
 
 
 def test_of_record_can_be_judged_alone(two_trees) -> None:
