@@ -1,0 +1,13 @@
+include @/work/p/ProbeDevices.cs
+mach create "n0"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+machine LoadPlatformDescriptionFromString "probe: Miscellaneous.I2cProbe @ i2c1 0x38 { IRQ -> nvic@62 }"
+sysbus.nvic Frequency 168000000
+sysbus LoadELF @/tmp/b/zephyr/zephyr.elf
+sysbus.usart2 CreateFileBackend @/workspace/output/uart_q4_b.log true
+sysbus.i2c1.probe LogPath "/workspace/output/model_q4_b.log"
+emulation SetGlobalQuantum "00:00:00.000100"
+emulation SetGlobalAdvanceImmediately true
+emulation SetGlobalSerialExecution true
+emulation RunFor "00:00:00.600000"
+quit

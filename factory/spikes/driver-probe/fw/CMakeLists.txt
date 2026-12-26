@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20.0)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(driver_probe)
+if(NOT DEFINED APP_TEST)
+  set(APP_TEST 1)
+endif()
+target_sources(app PRIVATE src/main.c)
+target_compile_definitions(app PRIVATE DRV_TEST=${APP_TEST})
