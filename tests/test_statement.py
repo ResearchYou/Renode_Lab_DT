@@ -183,3 +183,14 @@ def test_the_packet_functions_are_named_for_given_and_todo_levels(level: int) ->
     assert "mac_key" in flat
     if level == 2:
         assert "given at this level" in flat
+
+
+def test_lab_image_installs_check_on_the_participant_path() -> None:
+    dockerfile = (ROOT / "docker/Dockerfile").read_text(encoding="utf-8")
+    assert "ln -s /workspace/scripts/check.sh /usr/local/bin/check" in dockerfile
+    assert (ROOT / "docker/scripts/check.sh").is_file()
+    assert "chmod 0755" in dockerfile and "/workspace/scripts/check.sh" in dockerfile
+    for level in (1, 2, 3):
+        text = statement(level)
+        section = text[text.index("## Test locally") : text.index("## Where to start")]
+        assert "`check`" in section and "/workspace/scripts/check.sh" in section

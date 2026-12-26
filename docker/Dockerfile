@@ -150,6 +150,7 @@ RUN chown -R root:root /workspace \
         /workspace/scripts/generate_swarm_resc.py /workspace/scripts/run_test.sh \
         /workspace/scripts/start_ide.sh /workspace/scripts/validate_swarm.py \
     && chmod -R go-rwx /workspace/support /workspace/harness /workspace/scripts \
-        /workspace/build
+        /workspace/build \
+    && ln -s /workspace/scripts/check.sh /usr/local/bin/check
 
 ENTRYPOINT ["/bin/bash", "/workspace/scripts/entrypoint.sh"]

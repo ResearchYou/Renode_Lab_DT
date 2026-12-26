@@ -110,7 +110,7 @@ In the terminal (or in the IDE at `/home/coder/challenge/firmware`), run:
 check
 ```
 
-You can also pass another directory: `check path/to/firmware`. It compiles
+If `check` is not on your `PATH`, run `/workspace/scripts/check.sh` instead. You can also pass another directory: `check path/to/firmware`. It compiles
 `ghost_protocol.c` alone with the graded flags and runs the same object
 inspection as the graded build, printing `[ERROR] protocol suite refused: <reason>`
 if the object breaks one of the rules listed under "How your file is built"
