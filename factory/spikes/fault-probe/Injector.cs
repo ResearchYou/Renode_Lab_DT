@@ -122,3 +122,4 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         public long Size { get { return 0x100; } }
     }
+}

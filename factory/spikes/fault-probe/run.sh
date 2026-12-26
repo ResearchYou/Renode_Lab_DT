@@ -67,11 +67,15 @@ do_q4() {
 open('/tmp/ram_20000000.bin','wb').write(bytes([0xA5])*(128*1024))
 open('/tmp/ram_10000000.bin','wb').write(bytes([0xA5])*(64*1024))
 PY
-  for mode in fill nofill cpureset; do
+  for mode in fill nofill cpureset flash; do
     local tag="q4_$mode"
+    local sel=0x3
+    [ "$mode" = flash ] && sel=0x7
+    local limit=15
+    [ "$mode" = flash ] && limit=30
     local reset_cmd='mach set "n0"
 machine Reset'
-    if [ "$mode" = fill ]; then
+    if [ "$mode" = fill ] || [ "$mode" = flash ]; then
       reset_cmd='mach set "n0"
 machine Reset
 sysbus LoadBinary @/tmp/ram_20000000.bin 0x20000000
@@ -84,7 +88,7 @@ cpu Reset'
 mach create "n0"
 machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
 sysbus.nvic Frequency 168000000
-sysbus WriteDoubleWord 0x60000000 0x7
+sysbus WriteDoubleWord 0x60000000 $sel
 macro reset "sysbus LoadELF @$ELF; sysbus.nvic Frequency 168000000"
 runMacro \$reset
 sysbus.usart2 CreateFileBackend @$O/uart_$tag.log true
@@ -96,7 +100,7 @@ echo "PROBE post-reset $tag"
 python "import struct; from Antmicro.Renode.Core import EmulationManager; m=list(EmulationManager.Instance.CurrentEmulation.Machines)[0]; v=[int(m.SystemBus.ReadDoubleWord(0x60000100+4*i))&0xffffffff for i in range(8)]; open('$O/dump_$tag.bin','wb').write(struct.pack('<8I',*v)); open('$O/dump_$tag.txt','w').write(' '.join('%08x'%x for x in v))"
 quit
 EOF
-    run_r $tag n0 /tmp/r_$tag.resc 15
+    run_r $tag n0 /tmp/r_$tag.resc $limit
     echo "== UART $tag"; cat $O/uart_$tag.log 2>/dev/null
     echo "== DUMP $tag"; cat $O/dump_$tag.txt 2>/dev/null; ls -l $O/dump_$tag.bin 2>/dev/null
     echo "== RENODE $tag"; grep -aiE "error|exception|fault|invalid|python" $O/renode_$tag.log | grep -v "Loaded monitor\|Including script" | head -8
@@ -210,7 +214,11 @@ EOF
 do_q5() {
   build inject 4 || return 1
   local ELF=/tmp/b_inject/zephyr/zephyr.elf
-  local NM=arm-zephyr-eabi-nm; command -v $NM >/dev/null || NM=arm-none-eabi-nm
+  local NM=$(command -v arm-zephyr-eabi-nm || true)
+  [ -z "$NM" ] && NM=/opt/zephyr-sdk/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-nm
+  echo "NM=$NM"
+  $NM $ELF | grep -E "udf_table|fault_undef_label" > $O/nm_inject.txt 2>&1
+  cat $O/nm_inject.txt
   local UDF=$($NM $ELF | awk '$3=="udf_table"{print $1}')
   echo "UDF_TABLE=0x$UDF"
   python3 - <<'PY2'

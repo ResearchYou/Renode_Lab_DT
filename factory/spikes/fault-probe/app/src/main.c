@@ -131,9 +131,10 @@ static void install_raw(void)
 static int flash_wait(void)
 {
     volatile uint32_t *sr = (volatile uint32_t *)(F4_FLASH_BASE + 0x0Cu);
-    for (int n = 0; n < 10000000; n++) {
+    for (int n = 0; n < 2000; n++) {
         if (!(*sr & (1u << 16))) return 0;
     }
+    printk("FLASH_WAIT_TIMEOUT sr=%08x\n", *sr);
     return -1;
 }
 
@@ -168,18 +169,22 @@ static int flash_prog(const uint32_t *words, int n)
 {
     volatile uint32_t *cr = (volatile uint32_t *)(F4_FLASH_BASE + 0x10u);
     volatile uint32_t *sr = (volatile uint32_t *)(F4_FLASH_BASE + 0x0Cu);
+    printk("FLASH_PROG start cr=%08x sr=%08x\n", *cr, *sr);
     flash_unlock();
-    *cr = 1u;
+    printk("FLASH_PROG unlocked cr=%08x\n", *cr);
+    *cr = (*cr & ~0x300u) | 0x200u | 1u; /* PSIZE word + PG, as Zephyr flash_stm32f4x */
+    printk("FLASH_PROG pg cr=%08x\n", *cr);
     for (int i = 0; i < n; i++) {
         *(volatile uint32_t *)(FLASH_REC_ADDR + 4u * i) = words[i];
-        if (flash_wait() != 0 || (*sr & 0xF3u) != 0) {
+        if (flash_wait() != 0) {
             printk("FLASH_PROG_ERR i=%d sr=%08x\n", i, *sr);
-            *cr = 0;
+            *cr &= ~1u;
             flash_lock();
             return -1;
         }
     }
-    *cr = 0;
+    *cr &= ~1u;
+    printk("FLASH_PROG done sr=%08x\n", *sr);
     flash_lock();
     return 0;
 }
@@ -253,7 +258,7 @@ static struct k_thread ovf_thread;
 static void recurse(int depth)
 {
     volatile uint32_t buf[64];
-    buf[depth & 63] = (uint32_t)depth;
+    for (int i = 0; i < 64; i++) buf[i] = (uint32_t)depth;
     if ((depth & 7) == 0) {
         printk("OVF depth=%d sp=%p\n", depth, (void *)&buf[0]);
     }
