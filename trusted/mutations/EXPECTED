@@ -4,32 +4,33 @@
 # of a line is the one the mutant is there for. Flown natively with trusted/native/flight.py
 # (--level 1: the patches beside this file, --level 2: those in l2/). Written before the new
 # mutants were flown. A `pass` line is a correct computer of its own, a patch in accepted/.
+host-suite: native-tests
 [level 1]
-counter_ge: always=commands-refused sometimes=-
-window_65: always=commands-refused,hk-truth sometimes=- note=cs08: it accepts the counter last+65 that should be refused, so its last accepted counter jumps ahead and later HK packets carry a counter the radio never accepted (R3 at 14018, seed 1)
-refused_keeps_counter: always=commands-refused sometimes=hk-truth note=cs08: after the code 6 refusal at 22711 the old counter is kept, so the HK at 23018 carries the counter the radio last held 307 ms earlier (R3 at seed 2) and the repeated command answers 6 not 4 (R6)
+counter_ge: always=commands-refused,native-tests sometimes=-
+window_65: always=commands-refused,hk-truth,native-tests sometimes=- note=cs08: it accepts the counter last+65 that should be refused, so its last accepted counter jumps ahead and later HK packets carry a counter the radio never accepted (R3 at 14018, seed 1)
+refused_keeps_counter: always=commands-refused,native-tests sometimes=hk-truth note=cs08: after the code 6 refusal at 22711 the old counter is kept, so the HK at 23018 carries the counter the radio last held 307 ms earlier (R3 at seed 2) and the repeated command answers 6 not 4 (R6)
 hk_stale: always=hk-truth sometimes=- note=cs08: hk_fill freezes the unit values at the first packet (first second), so later packets carry values older than 300 ms from the first differing report
-rate_le_2: always=mode-logic sometimes=-
-debounce_total: always=mode-logic sometimes=-
-trip_at_40: always=safe-mode sometimes=mode-logic note=predicted for cs07: at 110:1 40.0 % stays reported long enough for R10's 500 ms on some seeds
-trip_at_39: always=safe-mode sometimes=mode-logic note=cs08: SAFE waits for rep_u8<79 (6075) instead of <80 (5475), so the switch-off is 635 ms late (R7/R10) and the HK at 6018 still says mode 1 while the judge has been SAFE since 5475 (R8, seed 1)
+rate_le_2: always=mode-logic,native-tests sometimes=-
+debounce_total: always=mode-logic,native-tests sometimes=-
+trip_at_40: always=safe-mode,native-tests sometimes=mode-logic note=predicted for cs07: at 110:1 40.0 % stays reported long enough for R10's 500 ms on some seeds
+trip_at_39: always=safe-mode,native-tests sometimes=mode-logic note=cs08: SAFE waits for rep_u8<79 (6075) instead of <80 (5475), so the switch-off is 635 ms late (R7/R10) and the HK at 6018 still says mode 1 while the judge has been SAFE since 5475 (R8, seed 1)
 
 [level 2]
-payload_whenever_sun: always=energy-floor sometimes=latch-up note=predicted for cs07: on all through sun, it leaves a transient to judge only early in sun 1
-payload_never: always=payload-yield,latch-up sometimes=-
-counter_in_ram: always=power-cut,hk-packets,hk-truth,commands-refused sometimes=-
-ack_before_write: always=power-cut,hk-packets,hk-truth,commands-refused sometimes=-
-one_copy: always=power-cut,hk-packets,hk-truth,commands-refused sometimes=-
-no_crc: always=power-cut,hk-truth,commands-refused sometimes=-
+payload_whenever_sun: always=energy-floor,native-tests sometimes=latch-up note=predicted for cs07: on all through sun, it leaves a transient to judge only early in sun 1
+payload_never: always=payload-yield,latch-up,native-tests sometimes=-
+counter_in_ram: always=power-cut,hk-packets,hk-truth,commands-refused,native-tests sometimes=-
+ack_before_write: always=power-cut,hk-packets,hk-truth,commands-refused,native-tests sometimes=-
+one_copy: always=power-cut,hk-packets,hk-truth,commands-refused,native-tests sometimes=-
+no_crc: always=power-cut,hk-truth,commands-refused,native-tests sometimes=-
 latch_ge_4: always=latch-up sometimes=-
 adcs_timeout_300: always=adcs-recovery,mode-logic sometimes=-
-copies_in_turn: always=power-cut,hk-packets,hk-truth,commands-refused sometimes=-
-planner_no_eclipse: always=energy-floor sometimes=latch-up,adcs-recovery note=predicted for cs07: as payload_whenever_sun, and its own threshold lies above the judged level
-boots_to_safe: always=power-cut,safe-mode,mode-logic,payload-yield,latch-up,adcs-recovery sometimes=-
+copies_in_turn: always=power-cut,hk-packets,hk-truth,commands-refused,native-tests sometimes=-
+planner_no_eclipse: always=energy-floor,native-tests sometimes=latch-up,adcs-recovery note=predicted for cs07: as payload_whenever_sun, and its own threshold lies above the judged level
+boots_to_safe: always=power-cut,safe-mode,mode-logic,payload-yield,latch-up,adcs-recovery,native-tests sometimes=-
 latch_1_report: always=latch-up,payload-yield sometimes=-
 latch_no_retry: always=latch-up,payload-yield sometimes=- note=predicted for cs07: the latch-up comes in sun 2, with 5 s of sun and 74 % left after it
 adcs_never: always=adcs-recovery,hk-truth sometimes=- note=cs08: the silent ADCS is never switched off, so it never reports again and after the cut at 98532 the rebooted HK carries rate=0, which ADCS never sent (R3 at 99800, seed 1)
-level1_solution: always=power-cut,latch-up,adcs-recovery,hk-packets,hk-truth,commands-refused,mode-logic,payload-yield sometimes=energy-floor note=cs08: the level 1 record is lost at the cuts (R13/R2/R3/R6) and the latch-up is ignored, leaving the payload at 5.6 W until true charge falls to 49.573 % at 70115 (R11, seed 5); R9 at all 20 and R12 at all 20
+level1_solution: always=power-cut,latch-up,adcs-recovery,hk-packets,hk-truth,commands-refused,mode-logic,payload-yield,native-tests sometimes=energy-floor note=cs08: the level 1 record is lost at the cuts (R13/R2/R3/R6) and the latch-up is ignored, leaving the payload at 5.6 W until true charge falls to 49.573 % at 70115 (R11, seed 5); R9 at all 20 and R12 at all 20
 planner_split: always=energy-floor sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster
 record_split: always=power-cut sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster
 fault_split: always=latch-up sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster
