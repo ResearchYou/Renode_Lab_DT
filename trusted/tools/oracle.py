@@ -28,7 +28,30 @@ import plan as tm_plan  # noqa: E402
 import tm24  # noqa: E402
 
 
-def _emulate_frame(chip: "tm24.Chip", frame: logparse.Frame) -> bytes:
+def _cont_deltas(lines: list[str]) -> dict[int, int]:
+    """First FIFO_PUSH delay after each CONT_START: 5800 us, or 5799 us when Renode's
+    LimitTimer loses 1 us when arming.  Any other delay is left at 5800 so it shows."""
+    deltas: dict[int, int] = {}
+    times = []
+    for line in lines:
+        w = line.split()
+        if len(w) < 2:
+            continue
+        times.append((int(w[0]), w[1]))
+    for i, (t, kind) in enumerate(times):
+        if kind != "CONT_START":
+            continue
+        for t2, kind2 in times[i + 1:]:
+            if kind2 == "FIFO_PUSH":
+                delta = t2 - t
+                if delta in (5800, 5799):
+                    deltas[t] = delta
+                break
+    return deltas
+
+
+def _emulate_frame(chip: "tm24.Chip", frame: logparse.Frame,
+                   cont_deltas: dict[int, int] | None = None) -> bytes:
     """tm24.Chip.frame() at the logged per-byte times and logged CS rise time."""
     chip.advance_to(frame.start_us)
     fn = chip.frame_no + 1
@@ -89,6 +112,13 @@ def _emulate_frame(chip: "tm24.Chip", frame: logparse.Frame) -> bytes:
             else:
                 data_index += 1
                 chip._write_reg(addr, tx)
+                # Renode's LimitTimer fires the first continuous conversion 1 us early on
+                # some re-arms (board: FIFO_PUSH at CONT_START + 5799 instead of 5800).
+                if (addr == tm24.REG_CONTROL and (tx & 3) == tm24.MODE_CONTINUOUS
+                        and chip.continuous and chip.next_push is not None
+                        and cont_deltas):
+                    delta = cont_deltas.get(chip.now, 5800)
+                    chip.next_push = chip.now + delta
                 if not chip.pending_reset:
                     addr = (addr + 1) & 0x3F
                 rx = 0
@@ -139,8 +169,9 @@ def replay(log_text: str, plan_d: dict, level: int, end_us: int | None = None) -
     tm24.BYTE_US = 0
     try:
         chip = tm24.Chip(plan_d, level, log_enabled=True)
+        deltas = _cont_deltas(actual_lines)
         for frame in parsed.frames:
-            _emulate_frame(chip, frame)
+            _emulate_frame(chip, frame, deltas)
         if end_us is not None:
             chip.advance_to(end_us)
         expected_lines = list(chip.log_lines)

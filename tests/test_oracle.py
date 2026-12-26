@@ -89,3 +89,15 @@ def test_end_marker_is_not_a_model_line():
     assert result["ok"] is True
     assert result["differences"] == 0
     assert result["lines_actual"] == len(HAND_LOG.splitlines())
+
+
+def test_first_push_delta_accepts_the_renode_1us_timer_quirk():
+    normal = ["100 CONT_START conv_us=5800 period_us=10000",
+              "5900 FIFO_PUSH sample=1 level=1 p_raw=1 t_raw=2"]
+    early = ["100 CONT_START conv_us=5800 period_us=10000",
+             "5899 FIFO_PUSH sample=1 level=1 p_raw=1 t_raw=2"]
+    other = ["100 CONT_START conv_us=5800 period_us=10000",
+             "5898 FIFO_PUSH sample=1 level=1 p_raw=1 t_raw=2"]
+    assert oracle._cont_deltas(normal) == {100: 5800}
+    assert oracle._cont_deltas(early) == {100: 5799}
+    assert oracle._cont_deltas(other) == {}
