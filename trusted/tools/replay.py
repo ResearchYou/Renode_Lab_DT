@@ -139,6 +139,33 @@ def specified_pick(ratios: list[float], confirm: int = QN_STA_SAMPLES + 1) -> in
     return None
 
 
+def specified_picks(ratios: list[float], confirm: int = QN_STA_SAMPLES + 1) -> list[int]:
+    """Every pick the specified detector returns on one ratio trace (qn_detector_step's state
+    machine: armed, pending confirmation, triggered until the ratio falls below 1.5)."""
+    picks: list[int] = []
+    armed, triggered, pending = True, False, False
+    pending_n = 0
+    for i, ratio in enumerate(ratios):
+        if i < QN_LTA_SAMPLES - 1:
+            continue
+        if not triggered:
+            if pending:
+                if ratio < QN_TRIGGER_RATIO:
+                    pending = False
+                elif i - pending_n >= confirm - 1:
+                    triggered = True
+                    armed = False
+                    pending = False
+                    picks.append(pending_n - QN_STA_GROUP_DELAY_SAMPLES)
+            elif armed and ratio >= QN_TRIGGER_RATIO:
+                pending = True
+                pending_n = i
+        elif ratio < QN_REARM_RATIO:
+            triggered = False
+            armed = True
+    return picks
+
+
 def displacement_um(samples_ug: list[int], corner_hz: float = PD_CORNER_HZ) -> list[float]:
     """Vertical displacement: high-pass, integrate, high-pass, integrate, high-pass."""
     w0 = 2.0 * math.pi * corner_hz / QN_RATE_HZ
