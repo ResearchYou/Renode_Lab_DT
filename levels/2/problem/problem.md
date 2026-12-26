@@ -61,7 +61,7 @@ Every master on air sends an Announce every 0.5 s. It says how good the clock is
 | Function | What it does |
 |---|---|
 | `filter_offset` | from one exchange (`ms`, `sm`) and the asymmetry to an offset the servo can use, although some messages waited. Return false when you have none to give |
-| `bmca_compare` | the comparison of section 3 |
+| `bmca_compare` | the ordered comparison of grandmasters in section 3 |
 | `masters_announce` | remember who announced what, and when |
 | `masters_best` | the portIdentity (`source`) of the best master that is on air; false when there is none |
 | `servo_hold` | the rate at which the clock runs without a master, called about ten times a second while there is none |
@@ -118,9 +118,10 @@ If the report says **void**, the platform failed, not you. Run again.
 
 1. `bmca_compare`, `masters_announce`, `masters_best`: without a master nothing runs. With `filter_offset` as it is
    the node then behaves as in level 1.
-2. The asymmetry. Is it added or subtracted? Section 2 has the definition.
+2. The asymmetry. Is it added or subtracted? Section 2 defines the asymmetry and its sign.
 3. The filter. Look at what waiting does to `ms` and to `sm`, and at how often it can happen.
 4. `servo_hold` and `quality_lost`.
 
 - `tests/run.sh` runs a few sample tests on your computer in a second.
-- `renode/README.md` describes the emulated hardware. `docs/hints.md` has hints, from gentle to specific.
+- `renode/README.md` describes the emulated hardware.
+- Hints, from gentle to specific, are available from your instructor.

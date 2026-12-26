@@ -3,7 +3,7 @@
 
 int bmca_compare(const struct announce *a, const struct announce *b)
 {
-	/* TODO (ordered comparison): problem.md, section 5. */
+	/* TODO (ordered comparison): problem.md, section 3. */
 	(void)a;
 	(void)b;
 	return 0;

@@ -165,4 +165,4 @@ If the report says **void**, the platform failed, not you. Run again.
   shows neither as a real chip would.
 - Zephyr has a PTP stack of its own (`subsys/net/lib/ptp`). It needs a network driver and does not run
   here, but you may read it.
-- `docs/hints.md` has hints, from gentle to specific.
+- Hints, from gentle to specific, are available from your instructor.
