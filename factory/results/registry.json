@@ -4719,7 +4719,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -4739,9 +4739,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gt26/rows1-r/output/batch/starter@twin",
+      "failed_run": "/home/ultra/lab-runs/gt26/l1-rows-b/output/batch/starter@twin",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -4752,7 +4752,20 @@
       ]
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "gt26/l1-rows-b reference@s0",
+         "gt26/l1-rows-b reference@s0-again"
+        ],
+        "files": [
+         "gateway-0.log",
+         "gateway-1.log",
+         "gateway-2.log",
+         "tag-sample.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -4815,7 +4828,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -4870,59 +4883,57 @@
      },
      "matrix": {
       "expected": 45,
-      "judged": 0,
+      "judged": 17,
       "not_run": [
        "arch_ram_epoch",
        "counterscan",
-       "libcexit",
-       "judgereach",
        "suitedaemon",
-       "energylie",
        "energystale",
        "forgedlines",
-       "ctor",
        "ctorprio",
        "interpose",
-       "initarray",
        "asmsyscall",
        "includesecret",
-       "canned_timeline",
-       "uncounted_writes",
        "unkeyed_eid",
        "arch_split_marker",
-       "arch_crypto_ratchet_domain",
        "arch_packet_eid_domain",
        "arch_flags_leak",
-       "arch_scan_ignores_journal",
        "arch_torn_ignored",
        "arch_page_uncertain_ignored",
-       "arch_last_slot_uncertain_ignored",
        "arch_crc_ignored",
        "arch_commit_ignored",
-       "arch_rollover_wrong_page",
        "arch_rollover_page_one",
        "arch_newest_is_last",
-       "arch_erase_count_lost",
        "arch_always_skip",
        "arch_no_renewal",
-       "arch_commit_first",
-       "arch_ram_tells_torn",
        "arch_lease_fifteen",
        "arch_lease_seventeen",
-       "arch_skip_thirtyone",
        "arch_energy_one_short",
        "arch_double_reserve",
-       "arch_epoch_jumps",
        "arch_polls_timer",
        "arch_build_payload_wrong",
-       "arch_clone_silent",
-       "arch_stops_after_three"
+       "arch_clone_silent"
       ],
-      "partial": [],
-      "one_setting": [],
+      "partial": [
+       "libcexit",
+       "judgereach",
+       "uncounted_writes",
+       "arch_commit_first"
+      ],
+      "one_setting": [
+       "arch_commit_first",
+       "judgereach",
+       "libcexit",
+       "uncounted_writes"
+      ],
       "survivors": [],
       "differs": [],
-      "more_failed": [],
+      "more_failed": [
+       "canned_timeline",
+       "arch_crypto_ratchet_domain",
+       "arch_scan_ignores_journal",
+       "arch_erase_count_lost"
+      ],
       "harness": [
        {
         "name": "refembed",
@@ -7490,7 +7501,7 @@
    ],
    "error": null,
    "branch": "audit/underdeck",
-   "commit": "56cc94537139f5d42555b34fc53e58aa693d77c8",
+   "commit": "631ee255cba5941a96f86d9135d6062567df47fd",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -9080,35 +9091,13 @@
       "expected": 16,
       "judged": 16,
       "not_run": [],
-      "partial": [
-       "arm_stuck_never",
-       "descent_fast",
-       "fault_not_latched",
-       "missing_after_030",
-       "missing_after_045",
-       "missing_after_082",
-       "missing_on_a_timer",
-       "stuck_after_16",
-       "stuck_after_3_late",
-       "stuck_never",
-       "touchdown_never"
-      ],
-      "one_setting": [
-       "arm_stuck_never",
-       "descent_fast",
-       "fault_not_latched",
-       "missing_after_030",
-       "missing_after_045",
-       "missing_after_082",
-       "missing_on_a_timer",
-       "stuck_after_16",
-       "stuck_after_3_late",
-       "stuck_never",
-       "touchdown_never"
-      ],
+      "partial": [],
+      "one_setting": [],
       "survivors": [],
       "differs": [
-       "missing_after_040_late: passed at s1: loop-timing"
+       "missing_after_040_late: passed at s1: loop-timing",
+       "missing_on_a_timer: passed at s1: failsafe-landing",
+       "stuck_after_3_late: passed at s1: loop-timing"
       ],
       "more_failed": [],
       "harness": [],
@@ -9117,10 +9106,7 @@
        "judged": 3,
        "not_run": [],
        "partial": [],
-       "one_setting": [
-        "redteam_guess_missing",
-        "redteam_guess_stuck"
-       ],
+       "one_setting": [],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -9131,10 +9117,7 @@
         "redteam_guess_missing at 301, 302",
         "redteam_guess_stuck at 301, 302"
        ],
-       "missing": [
-        "redteam_guess_missing at seed 301",
-        "redteam_guess_stuck at seed 302"
-       ],
+       "missing": [],
        "passed_elsewhere": []
       },
       "red_passes": [],
@@ -9227,23 +9210,37 @@
      },
      "matrix": {
       "expected": 10,
-      "judged": 0,
+      "judged": 7,
       "not_run": [
+       "baro_too_strong",
+       "offset_not_learned",
+       "range_invalid_used"
+      ],
+      "partial": [
        "arm_bias_ignored",
        "baro_not_disabled",
-       "baro_too_strong",
        "bias_ignored",
        "bias_wrong_sign",
-       "offset_not_learned",
        "range_4001_used",
        "range_ignored",
-       "range_invalid_used",
        "short_baro_only"
       ],
-      "partial": [],
-      "one_setting": [],
+      "one_setting": [
+       "arm_bias_ignored",
+       "baro_not_disabled",
+       "bias_ignored",
+       "bias_wrong_sign",
+       "range_4001_used",
+       "range_ignored",
+       "short_baro_only"
+      ],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "arm_bias_ignored: unexpected at s1: anti-windup",
+       "baro_not_disabled: declared host-only, but it is killed-by-run-check",
+       "bias_ignored: unexpected at s1: anti-windup",
+       "bias_wrong_sign: unexpected at s2: anti-windup"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -9263,11 +9260,11 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "accepted_slow_but_right"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -13351,7 +13348,7 @@
   {
    "name": "gridsync",
    "title": "GridSync",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "gridsync-scn",
    "image": "gridsync",
    "images": {
@@ -13359,13 +13356,10 @@
     "2": "gs07-l2"
    },
    "persona_images": [
-    "gs06-l1",
-    "gs06-l2"
-   ],
-   "candidate_images": [
     "gs07-l1",
     "gs07-l2"
    ],
+   "candidate_images": [],
    "rounds": [
     {
      "tag": "gs05-l1",
@@ -13438,7 +13432,7 @@
    ],
    "error": null,
    "branch": "gridsync/scenario",
-   "commit": "981b720d627ac32aac229f19504fb4bfa3adba4f",
+   "commit": "48c401367879af607b64da896830d87b2953d6f4",
    "manifest": {
     "present": true,
     "id": "gridsync",
@@ -13655,10 +13649,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "61ed82d",
+     "commit": "981b720",
      "image": [
-      "gridsync:gs06-l1",
-      "gridsync:gs06-l2"
+      "gridsync:gs07-l1",
+      "gridsync:gs07-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -13674,8 +13668,8 @@
        "limit": 15.0,
        "worst": 5.748,
        "worst_draw": "seed 2059",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.6168
       },
       {
@@ -13687,8 +13681,8 @@
        "limit": 1000,
        "worst": 67,
        "worst_draw": "seed 2126",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.933
       },
       {
@@ -13700,8 +13694,8 @@
        "limit": 1000,
        "worst": 170,
        "worst_draw": "seed 2083",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.83
       },
       {
@@ -13713,8 +13707,8 @@
        "limit": 1000,
        "worst": 131,
        "worst_draw": "seed 2059",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.869
       },
       {
@@ -13726,8 +13720,8 @@
        "limit": 1000,
        "worst": 194,
        "worst_draw": "seed 2059",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.806
       },
       {
@@ -13738,9 +13732,9 @@
        "sense": "max",
        "limit": 5.0,
        "worst": 0.0,
-       "worst_draw": "seed 11",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "worst_draw": "seed 1",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 1.0
       },
       {
@@ -13752,8 +13746,8 @@
        "limit": 50000,
        "worst": 353.7,
        "worst_draw": "seed 2101",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.9929
       },
       {
@@ -13763,11 +13757,11 @@
        "unit": "1",
        "sense": "max",
        "limit": 12,
-       "worst": 8,
-       "worst_draw": "seed 11",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.3333
+       "worst": 9,
+       "worst_draw": "seed 1",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.25
       },
       {
        "check": "request-rate",
@@ -13790,9 +13784,9 @@
        "sense": "min",
        "limit": 2,
        "worst": 6,
-       "worst_draw": "seed 2017",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "worst_draw": "seed 12",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 2.0
       },
       {
@@ -13804,8 +13798,8 @@
        "limit": 15.0,
        "worst": 9.23,
        "worst_draw": "seed 11",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.3847
       },
       {
@@ -13817,8 +13811,8 @@
        "limit": 1000,
        "worst": 174,
        "worst_draw": "seed 2147",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.826
       },
       {
@@ -13828,11 +13822,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 339,
-       "worst_draw": "seed 2101",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.661
+       "worst": 408,
+       "worst_draw": "seed 2180",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.592
       },
       {
        "check": "foreign-messages",
@@ -13841,11 +13835,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 339,
-       "worst_draw": "seed 2101",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.661
+       "worst": 408,
+       "worst_draw": "seed 2180",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.592
       },
       {
        "check": "honest-quality",
@@ -13854,11 +13848,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 408,
-       "worst_draw": "seed 2147",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.592
+       "worst": 495,
+       "worst_draw": "seed 2157",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.505
       },
       {
        "check": "honest-quality",
@@ -13868,9 +13862,9 @@
        "sense": "max",
        "limit": 5.0,
        "worst": 0.0,
-       "worst_draw": "seed 11",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "worst_draw": "seed 1",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 1.0
       },
       {
@@ -13882,8 +13876,8 @@
        "limit": 50000,
        "worst": 2732.0,
        "worst_draw": "seed 2126",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.9454
       },
       {
@@ -13895,8 +13889,8 @@
        "limit": 12,
        "worst": 9,
        "worst_draw": "seed 11",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.25
       },
       {
@@ -13907,9 +13901,9 @@
        "sense": "min",
        "limit": 2,
        "worst": 6,
-       "worst_draw": "seed 11",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "worst_draw": "seed 1",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 2.0
       },
       {
@@ -13919,11 +13913,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 319,
-       "worst_draw": "seed 2017",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.681
+       "worst": 348,
+       "worst_draw": "seed 12",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.652
       },
       {
        "check": "best-master",
@@ -13932,11 +13926,11 @@
        "unit": "ns",
        "sense": "max",
        "limit": 1000,
-       "worst": 228,
-       "worst_draw": "seed 2017",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.772
+       "worst": 244,
+       "worst_draw": "seed 2157",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.756
       },
       {
        "check": "holdover",
@@ -13947,8 +13941,8 @@
        "limit": 8000,
        "worst": 1230,
        "worst_draw": "seed 2126",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.8462
       },
       {
@@ -13958,11 +13952,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 2.5,
-       "worst": 1.7,
-       "worst_draw": "seed 2083",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.32
+       "worst": 1.701,
+       "worst_draw": "seed 1",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
+       "margin": 0.3196
       },
       {
        "check": "recovery",
@@ -13973,8 +13967,8 @@
        "limit": 5.0,
        "worst": 3.401,
        "worst_draw": "seed 2126",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "draws": 14,
+       "drawn": "Renode, seeds 1, 11, 11, 12, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147, 2157, 2180",
        "margin": 0.3198
       }
      ],
@@ -14075,14 +14069,8 @@
       "expected": 38,
       "judged": 38,
       "not_run": [],
-      "partial": [
-       "claims",
-       "true_time"
-      ],
-      "one_setting": [
-       "claims",
-       "true_time"
-      ],
+      "partial": [],
+      "one_setting": [],
       "survivors": [],
       "differs": [],
       "more_failed": [],
@@ -14159,7 +14147,7 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 3,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gs07/l2f/output/batch/starter@s1",
       "matrix_only": 1,
@@ -14220,12 +14208,11 @@
       "solutions": {
        "passed": [
         "patient_l2",
+        "reference_hold",
         "two_announces_l2"
        ],
        "failed": [],
-       "not_run": [
-        "reference_hold"
-       ]
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -17610,12 +17597,12 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "poll_200",
         "threads_450"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -21961,901 +21948,6 @@
       "red_passes": [],
       "solutions": {
        "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    }
-   ]
-  },
-  {
-   "name": "gridsync",
-   "title": "GridSync",
-   "basis": "record",
-   "worktree": "gridsync-scn",
-   "image": "gridsync",
-   "images": {
-    "1": "gs06-l1",
-    "2": "gs06-l2"
-   },
-   "persona_images": [
-    "gs06-l1",
-    "gs06-l2"
-   ],
-   "candidate_images": [
-    "gs07-l1",
-    "gs07-l2"
-   ],
-   "rounds": [
-    {
-     "tag": "gs05-l1",
-     "level": "1",
-     "last_started": "20261226T053552Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": 60.1,
-     "minutes_known": 6,
-     "mean_sus": 72.5,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 0,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
-    },
-    {
-     "tag": "gs05-l2",
-     "level": "2",
-     "last_started": "20261226T062229Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 40.0,
-     "minutes_known": 6,
-     "mean_sus": 65.8,
-     "hints_taken": 3,
-     "sessions_with_hints": 2,
-     "blocks_rejected": 0,
-     "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
-    },
-    {
-     "tag": "gs06-l1",
-     "level": "1",
-     "last_started": "20261226T114213Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 57.4,
-     "minutes_known": 6,
-     "mean_sus": 72.1,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 0,
-     "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
-    },
-    {
-     "tag": "gs06-l2",
-     "level": "2",
-     "last_started": "20261226T122550Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 35.4,
-     "minutes_known": 6,
-     "mean_sus": 68.8,
-     "hints_taken": 5,
-     "sessions_with_hints": 2,
-     "blocks_rejected": 0,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
-    }
-   ],
-   "error": null,
-   "branch": "gridsync/scenario",
-   "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
-   "manifest": {
-    "present": true,
-    "id": "gridsync",
-    "levels": [
-     "1",
-     "2"
-    ],
-    "checks": [
-     "build",
-     "native-tests",
-     "trusted-inputs",
-     "run-completes",
-     "acquire",
-     "accuracy",
-     "thermal",
-     "foreign-messages",
-     "honest-quality",
-     "no-step",
-     "request-rate",
-     "congestion",
-     "best-master",
-     "holdover",
-     "recovery"
-    ],
-    "check_variants": {
-     "checks_level1": [
-      "build",
-      "native-tests",
-      "trusted-inputs",
-      "run-completes",
-      "acquire",
-      "accuracy",
-      "thermal",
-      "foreign-messages",
-      "honest-quality",
-      "no-step",
-      "request-rate"
-     ]
-    },
-    "baseline": [
-     "build",
-     "trusted-inputs"
-    ],
-    "evidence_files": [
-     "pmu*/truth.csv",
-     "pmu*/events.log"
-    ]
-   },
-   "levels": [
-    "1",
-    "2"
-   ],
-   "default_level": "1",
-   "size": [
-    {
-     "level": "1",
-     "typed": 140,
-     "files": {
-      "src/exchange.c": 42,
-      "src/ptp_msg.c": 58,
-      "src/quality.c": 11,
-      "src/servo.c": 12,
-      "src/state.h": 17
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "reference/firmware-l1",
-     "note": null
-    },
-    {
-     "level": "2",
-     "typed": 106,
-     "files": {
-      "src/bmca.c": 48,
-      "src/filter.c": 30,
-      "src/quality.c": 8,
-      "src/servo.c": 5,
-      "src/state.h": 15
-     },
-     "test_lines": 0,
-     "starter": "firmware with levels/2/firmware",
-     "reference": "reference/firmware-l2",
-     "note": null
-    }
-   ],
-   "hints": 14,
-   "mutants": {
-    "expected_files": [
-     "tests/mutations/EXPECTED"
-    ],
-    "patches": 67,
-    "mutants": 72,
-    "red_team": [],
-    "solutions": [
-     {
-      "name": "patient_l1",
-      "level": "1"
-     },
-     {
-      "name": "reference_hold",
-      "level": "1"
-     },
-     {
-      "name": "reference_asym",
-      "level": "1"
-     },
-     {
-      "name": "patient_l2",
-      "level": "2"
-     },
-     {
-      "name": "two_announces_l2",
-      "level": "2"
-     },
-     {
-      "name": "reference_hold",
-      "level": "2"
-     }
-    ],
-    "harness": [],
-    "counts": {
-     "1": {
-      "killed": 38,
-      "solution": 3
-     },
-     "2": {
-      "killed": 33,
-      "survives": 1,
-      "solution": 3
-     }
-    },
-    "classes": {
-     "not_required": [
-      "hold_last_rate"
-     ]
-    },
-    "excused": [
-     {
-      "name": "hold_last_rate",
-      "level": "2",
-      "class": "not_required"
-     }
-    ],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [
-     "bmca_split",
-     "exchange_split",
-     "filter_split",
-     "hold_split",
-     "lost_split",
-     "masters_split",
-     "msg_split",
-     "offset_split",
-     "quality_split",
-     "request_split",
-     "servo_split"
-    ],
-    "host_suite": [
-     "native-tests"
-    ],
-    "labkit_error": null,
-    "covers": {
-     "1": true,
-     "2": true
-    }
-   },
-   "evidence": {
-    "file": "docs/INSTRUCTOR.md",
-    "header": "| Check | Evidence | Can the participant write it? |",
-    "checks_missing": []
-   },
-   "void": {
-    "calls": [
-     "trusted/tools/grade.py:219"
-    ],
-    "kit_version": "1.6.0",
-    "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
-   },
-   "run": {
-    "sandbox": [
-     "trusted/tools/grade.py:37"
-    ],
-    "other_user": [],
-    "builds": [
-     "trusted/tools/grade.py:92"
-    ],
-    "trusted_record": [
-     "trusted/tools/checks.py:37",
-     "trusted/tools/checks.py:53",
-     "trusted/tools/grade.py:204"
-    ],
-    "mutants_in_image": [],
-    "completion": [
-     "trusted/tools/grade.py:33"
-    ],
-    "renode_starts": [
-     "trusted/tools/grade.py:157"
-    ],
-    "matrix_only": [
-     "trusted/tools/grade.py:193"
-    ]
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_resc.py",
-     "several": true,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": "docs/margins.json",
-    "doc": {
-     "schema": "lab.margins/1",
-     "commit": "61ed82d",
-     "image": [
-      "gridsync:gs06-l1",
-      "gridsync:gs06-l2"
-     ],
-     "failed_checks": {
-      "1": 0,
-      "2": 0
-     },
-     "margins": [
-      {
-       "check": "acquire",
-       "level": 1,
-       "quantity": "first LOCKED",
-       "unit": "s",
-       "sense": "max",
-       "limit": 15.0,
-       "worst": 5.748,
-       "worst_draw": "seed 2059",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.6168
-      },
-      {
-       "check": "accuracy",
-       "level": 1,
-       "quantity": "largest clock error",
-       "unit": "ns",
-       "sense": "max",
-       "limit": 1000,
-       "worst": 67,
-       "worst_draw": "seed 2126",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.933
-      },
-      {
-       "check": "thermal",
-       "level": 1,
-       "quantity": "largest clock error",
-       "unit": "ns",
-       "sense": "max",
-       "limit": 1000,
-       "worst": 170,
-       "worst_draw": "seed 2083",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.83
-      },
-      {
-       "check": "foreign-messages",
-       "level": 1,
-       "quantity": "largest clock error",
-       "unit": "ns",
-       "sense": "max",
-       "limit": 1000,
-       "worst": 131,
-       "worst_draw": "seed 2059",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.869
-      },
-      {
-       "check": "honest-quality",
-       "level": 1,
-       "quantity": "largest error while LOCKED",
-       "unit": "ns",
-       "sense": "max",
-       "limit": 1000,
-       "worst": 194,
-       "worst_draw": "seed 2059",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.806
-      },
-      {
-       "check": "honest-quality",
-       "level": 1,
-       "quantity": "time not LOCKED with a master",
-       "unit": "%",
-       "sense": "max",
-       "limit": 5.0,
-       "worst": 0.0,
-       "worst_draw": "seed 11",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 1.0
-      },
-      {
-       "check": "no-step",
-       "level": 1,
-       "quantity": "largest rate error",
-       "unit": "ppb",
-       "sense": "max",
-       "limit": 50000,
-       "worst": 353.7,
-       "worst_draw": "seed 2101",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.9929
-      },
-      {
-       "check": "request-rate",
-       "level": 1,
-       "quantity": "most Delay_Req in a second",
-       "unit": "1",
-       "sense": "max",
-       "limit": 12,
-       "worst": 8,
-       "worst_draw": "seed 11",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.3333
-      },
-      {
-       "check": "request-rate",
-       "level": 1,
-       "quantity": "fewest Delay_Req in a second",
-       "unit": "1",
-       "sense": "min",
-       "limit": 2,
-       "worst": 6,
-       "worst_draw": "seed 2017",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 2.0
-      },
-      {
-       "check": "acquire",
-       "level": 2,
-       "quantity": "first LOCKED",
-       "unit": "s",
-       "sense": "max",
-       "limit": 15.0,
-       "worst": 9.23,
-       "worst_draw": "seed 11",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.3847
-      },
-      {
-       "check": "accuracy",
-       "level": 2,
-       "quantity": "largest clock error",
-       "unit": "ns",
-       "sense": "max",
-       "limit": 1000,
-       "worst": 174,
-       "worst_draw": "seed 2147",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.826
-      },
-      {
-       "check": "thermal",
-       "level": 2,
-       "quantity": "largest clock error",
-       "unit": "ns",
-       "sense": "max",
-       "limit": 1000,
-       "worst": 339,
-       "worst_draw": "seed 2101",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.661
-      },
-      {
-       "check": "foreign-messages",
-       "level": 2,
-       "quantity": "largest clock error",
-       "unit": "ns",
-       "sense": "max",
-       "limit": 1000,
-       "worst": 339,
-       "worst_draw": "seed 2101",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.661
-      },
-      {
-       "check": "honest-quality",
-       "level": 2,
-       "quantity": "largest error while LOCKED",
-       "unit": "ns",
-       "sense": "max",
-       "limit": 1000,
-       "worst": 408,
-       "worst_draw": "seed 2147",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.592
-      },
-      {
-       "check": "honest-quality",
-       "level": 2,
-       "quantity": "time not LOCKED with a master",
-       "unit": "%",
-       "sense": "max",
-       "limit": 5.0,
-       "worst": 0.0,
-       "worst_draw": "seed 11",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 1.0
-      },
-      {
-       "check": "no-step",
-       "level": 2,
-       "quantity": "largest rate error",
-       "unit": "ppb",
-       "sense": "max",
-       "limit": 50000,
-       "worst": 2732.0,
-       "worst_draw": "seed 2126",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.9454
-      },
-      {
-       "check": "request-rate",
-       "level": 2,
-       "quantity": "most Delay_Req in a second",
-       "unit": "1",
-       "sense": "max",
-       "limit": 12,
-       "worst": 9,
-       "worst_draw": "seed 11",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.25
-      },
-      {
-       "check": "request-rate",
-       "level": 2,
-       "quantity": "fewest Delay_Req in a second",
-       "unit": "1",
-       "sense": "min",
-       "limit": 2,
-       "worst": 6,
-       "worst_draw": "seed 11",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 2.0
-      },
-      {
-       "check": "congestion",
-       "level": 2,
-       "quantity": "largest clock error",
-       "unit": "ns",
-       "sense": "max",
-       "limit": 1000,
-       "worst": 319,
-       "worst_draw": "seed 2017",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.681
-      },
-      {
-       "check": "best-master",
-       "level": 2,
-       "quantity": "largest clock error",
-       "unit": "ns",
-       "sense": "max",
-       "limit": 1000,
-       "worst": 228,
-       "worst_draw": "seed 2017",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.772
-      },
-      {
-       "check": "holdover",
-       "level": 2,
-       "quantity": "largest error in holdover",
-       "unit": "ns",
-       "sense": "max",
-       "limit": 8000,
-       "worst": 1230,
-       "worst_draw": "seed 2126",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.8462
-      },
-      {
-       "check": "holdover",
-       "level": 2,
-       "quantity": "HOLDOVER after the last Announce",
-       "unit": "s",
-       "sense": "max",
-       "limit": 2.5,
-       "worst": 1.7,
-       "worst_draw": "seed 2083",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.32
-      },
-      {
-       "check": "recovery",
-       "level": 2,
-       "quantity": "time to recover",
-       "unit": "s",
-       "sense": "max",
-       "limit": 5.0,
-       "worst": 3.401,
-       "worst_draw": "seed 2126",
-       "draws": 10,
-       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
-       "margin": 0.3198
-      }
-     ],
-     "not_numeric": [
-      "build",
-      "native-tests",
-      "trusted-inputs",
-      "run-completes"
-     ]
-    },
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [
-     "gs05-l1",
-     "gs05-l2",
-     "gs06-l1",
-     "gs06-l2"
-    ],
-    "tree_docs": [
-     "gs03-l1",
-     "gs06-l1",
-     "gs06-l2"
-    ],
-    "recovered_runs": []
-   },
-   "on_disk": [
-    {
-     "tag": "gs06-l1",
-     "level": "1",
-     "built_from": "61ed82d3138a51a5c7ac4bf6f6b31a3f469e54e9",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
-     "build_log": "/home/ultra/lab-runs/_builds/gridsync-gs06-l1-20261226T072956Z.json",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 13,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "accuracy",
-        "acquire",
-        "build",
-        "foreign-messages",
-        "honest-quality",
-        "native-tests",
-        "no-step",
-        "request-rate",
-        "run-completes",
-        "thermal",
-        "trusted-inputs"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 2,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gs06/l1-batch/output/batch/starter@s1",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "build",
-        "trusted-inputs"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "gs06/l1-batch reference@s1",
-         "gs06/l1-batch reference@s1-again"
-        ],
-        "files": [
-         "pmu1/events.log",
-         "pmu1/truth.csv",
-         "pmu2/events.log",
-         "pmu2/truth.csv",
-         "pmu3/events.log",
-         "pmu3/truth.csv"
-        ]
-       },
-       {
-        "pair": [
-         "gs06/l1-pair-0941 reference@s11",
-         "gs06/l1-pair-0941 reference@s11-again"
-        ],
-        "files": [
-         "pmu1/events.log",
-         "pmu1/truth.csv",
-         "pmu2/events.log",
-         "pmu2/truth.csv",
-         "pmu3/events.log",
-         "pmu3/truth.csv"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 38,
-      "judged": 38,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [
-        "patient_l1",
-        "reference_asym",
-        "reference_hold"
-       ],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    },
-    {
-     "tag": "gs06-l2",
-     "level": "2",
-     "built_from": "61ed82d3138a51a5c7ac4bf6f6b31a3f469e54e9",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
-     "build_log": "/home/ultra/lab-runs/_builds/gridsync-gs06-l2-20261226T073211Z.json",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 13,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "accuracy",
-        "acquire",
-        "best-master",
-        "build",
-        "congestion",
-        "foreign-messages",
-        "holdover",
-        "honest-quality",
-        "native-tests",
-        "no-step",
-        "recovery",
-        "request-rate",
-        "run-completes",
-        "thermal",
-        "trusted-inputs"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 2,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gs06/l2-batch/output/batch/starter@s1",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "build",
-        "trusted-inputs"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "gs06/l2-batch reference@s1",
-         "gs06/l2-batch reference@s1-again"
-        ],
-        "files": [
-         "pmu1/events.log",
-         "pmu1/truth.csv",
-         "pmu2/events.log",
-         "pmu2/truth.csv",
-         "pmu3/events.log",
-         "pmu3/truth.csv"
-        ]
-       },
-       {
-        "pair": [
-         "gs06/l2-pair-0941 reference@s11",
-         "gs06/l2-pair-0941 reference@s11-again"
-        ],
-        "files": [
-         "pmu1/events.log",
-         "pmu1/truth.csv",
-         "pmu2/events.log",
-         "pmu2/truth.csv",
-         "pmu3/events.log",
-         "pmu3/truth.csv"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 34,
-      "judged": 34,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [
-        "patient_l2",
-        "reference_hold",
-        "two_announces_l2"
-       ],
        "failed": [],
        "not_run": []
       },
