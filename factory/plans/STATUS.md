@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 22:09
+Last update: 2026-12-26 22:38
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,11 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 22:38: w88 pk-cg reviewed and accepted (ColdGate `b5cda795`); ColdGate level 2 matrix compares clean.**
+  - `trusted/twin/pack.py LEVEL OUT` (imports `trusted/tools/mutant_tree.py` for mutants), `tests/test_pack.py` (10), `docs/INSTRUCTOR.md` paragraph, and `trusted/redteam/silent/src/gateway.c`: the red-team control `silent` had its source only in packs, now committed byte-equal to the flying one. My checks: the four changed paths do not reach the image (`lab_runs.reaches_image` on Dockerfile and `.dockerignore`; the gate's (k) line cannot show this because the candidate is pinned at `b82e1e48`); pack-check at HEAD on `~/lab-runs/cg15/pack/l1` and `l2` with all six rows files and `--expected`: 36 of 36 and 28 of 28 equal, expected 0/0/0, as the worker reported. Suite 229 passed by the worker's count (not rerun by me).
+  - **cg15 level 2**: `l2-matrix-1945` ended 22:21 rc 0. My compare over the five level 2 directories: `mutants=20 killed-by-run-check=20 survives=0 red-team=1 solution=5 mismatch=0 OK`. Level 1: controls done 22:08, accepted running, matrix still to come.
+  - `factory/results/pack-commands.yaml`: ColdGate's line written; UnderDeck's generator noted as `prepare {out} --level {level}` from `2ed06c2d`.
+  - Running: w82 sp18, w83 qn22, w87 o17, w89 pk-cs, w90 pk-gs (five).
 - **26 Dec 22:09: w86 pc01 reviewed and merged (`factory/bin/pack-check`, contract rule 11); three pack-command workers out. Six FEP streams (the cap).**
   - **pc01**: `factory/bin/pack_check.py` + `pack-check`, `factory/bin/tests/test_pack_check.py`, `factory/results/pack-commands.yaml`. No scenario name in the code (one docstring mentions the older EXPECTED format). My change: a label flown from two trees in two rows files had only its first tree compared; now every (label, tree) is compared and named, with a test. Hub tool tests: 313 passed (pack-check 17, gate 296). Repeated by me: GhostTag `rows-packs/l1` → `DIFFERS reference: ghost_protocol.c`, `DIFFERS starter: tests/test_protocol.c`; my repaired `rows-packs-b/l1` → 2 of 2 EQUAL; VanGate level 3 with all 17 rows files and `--image` → 85 of 85 EQUAL. The worker's other numbers match the audit (VanGate 211, PressGuard 261, UnderDeck 67, GhostTag 9/47/43, all equal).
   - **Contract rule 11 (packs)** added to `factory/SCENARIO_CONTRACT.md`: a scenario commits one pack command; a pack is flown only after `pack-check --image TAG` exits 0. The gate does not check it yet.
