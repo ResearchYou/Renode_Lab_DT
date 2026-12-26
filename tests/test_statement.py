@@ -72,3 +72,67 @@ def test_the_statement_and_hints_have_the_required_shape():
     for path, count in ((ROOT / "docs/hints.md", 8), (ROOT / "docs/hints-l2.md", 8)):
         headings = [line for line in path.read_text().splitlines() if line.startswith("## Hint ")]
         assert len(headings) >= count, path
+
+
+def hk_table_after_service(statement: str) -> tuple[int, int]:
+    """(number of bytes after the service byte, last packet byte) from the statement's HK table."""
+    import re
+    block = statement.split("Telemetry housekeeping HK (17 bytes, computer to radio):", 1)
+    assert len(block) == 2, "no HK packet layout table in the statement"
+    rows: list[str] = []
+    for line in block[1].splitlines():
+        if line.startswith("|"):
+            if "---" not in line:
+                rows.append(line)
+        elif rows:
+            break
+    service_row = next(r for r in rows if "| service |" in r)
+    service = int(service_row.split("|")[1].strip())
+    last_row = next(r for r in rows if "last accepted counter" in r)
+    last = int(last_row.split("|")[1].strip().split("-")[-1])
+    total = int(re.search(r"HK \((\d+) bytes", statement).group(1))
+    assert last == total - 1 and service == 6
+    return total - service - 1, last
+
+
+def reference_hk_fill_bytes() -> int:
+    import re
+    text = (ROOT / "reference/firmware/src/housekeeping.c").read_text()
+    body = re.search(r"void hk_fill\([^)]*\)\s*\{(.*?)\n\}", text, re.S).group(1)
+    indices = {int(m) for m in re.findall(r"out\[(\d+)\]\s*=", body)}
+    assert indices == set(range(len(indices))), f"hk_fill writes non-contiguous offsets {sorted(indices)}"
+    return len(indices)
+
+
+def test_hk_fill_byte_count_and_packet_bytes_match_the_hk_table_and_reference():
+    import re
+    text = (ROOT / "ide/problem/problem.md").read_text()
+    m = re.search(r"`hk_fill` writes the (\d+) bytes of a housekeeping packet that follow the service byte "
+                  r"\(packet bytes (\d+) to (\d+)\)", text)
+    assert m is not None, "the statement does not say which bytes after the service byte hk_fill writes"
+    count, first, last = int(m[1]), int(m[2]), int(m[3])
+    table_count, table_last = hk_table_after_service(text)
+    assert count == table_count, (count, table_count)
+    assert (first, last) == (7, table_last), ((first, last), (7, table_last))
+    assert count == reference_hk_fill_bytes(), (count, reference_hk_fill_bytes())
+
+
+def obc_init_start_mode() -> int:
+    import re
+    text = (ROOT / "firmware/src/main.c").read_text()
+    init = re.search(r"void obc_init\(void\)\s*\{(.*?)\n\}", text, re.S).group(1)
+    before_load = init.split("record_load", 1)[0]
+    m = re.search(r"modes\.mode\s*=\s*MODE_(\w+)\s*;", before_load)
+    assert m is not None, "obc_init sets no mode before record_load"
+    return {"SAFE": 0, "DETUMBLE": 1, "NOMINAL": 2}[m[1]]
+
+
+def test_main_starts_in_the_mode_the_statement_names():
+    import re
+    code_mode = obc_init_start_mode()
+    for path in (ROOT / "ide/problem/problem.md", ROOT / "levels/2/problem/problem.md"):
+        text = path.read_text()
+        m = re.search(r"The given `main\.c` starts the computer in (SAFE|DETUMBLE|NOMINAL) \(mode (\d+)\)\.", text)
+        assert m is not None, f"{path.relative_to(ROOT)} does not name the mode the given main.c starts in"
+        stated = {"SAFE": 0, "DETUMBLE": 1, "NOMINAL": 2}[m[1]]
+        assert stated == int(m[2]) == code_mode, (path.relative_to(ROOT), stated, int(m[2]), code_mode)
