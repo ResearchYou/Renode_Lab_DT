@@ -1,0 +1,37 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 107,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "`check` was mentioned in the problem but the terminal said this lab has no quick check, so I could not compile-test before spending a twin run", "minutes": 5, "resolved_by": "waited and used run-twin only when the code was complete"},
+    {"what": "The uncertain-slot rule and where the next record goes (first erased slot after the newest valid record, not the slot right after it) took me a long time to read carefully", "minutes": 20, "resolved_by": "rereading the worked examples and pseudocode in problem.md"}
+  ],
+  "confusing_terms": [
+    "uncertain slot",
+    "resume epoch",
+    "lease_end",
+    "RAM epoch",
+    "torn slot",
+    "newest valid record when no record was found"
+  ],
+  "best_moment": "The very first run-twin passed the whole protocol suite and the Renode swarm with 11/11 and energy 75/80.",
+  "worst_moment": "Being 2 typed lines over the block allowance and having to delete journal_write and retype it in the next block.",
+  "suggestions": [
+    "Make the `check` command work as described, or say clearly in the brief that only run-twin exists.",
+    "Show the current typed-line count before editing, not only when typing-left is called.",
+    "Add one more worked example for a torn slot after the newest record, showing the exact next record offset."
+  ],
+  "quote": "Read the lease table and the worked examples slowly; once the journal rules click the whole lab is very satisfying, but the line-typing budget and the missing check are annoying."
+}

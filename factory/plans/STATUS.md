@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 07:42
+Last update: 2026-12-26 08:09
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,24 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 08:09: w47 cg07 (DeepSeek) done 08:05 after 60 minutes: ColdGate step 3c, accepted.** Head
+  `9b1c08dc`. `queue` fails a request answered 0x06 that reached the bus; `accepted/l2_queue4`
+  (queue of 4; 1000 of 1000 twin draws, 4000 answers 0x06, the slowest after 400 us of 100 ms);
+  17 wrong level 2 gateways as patches against `l2_poll` (`trusted/mutations/l2/`), prediction
+  `26ebb94e` 07:13:44, first flight 07:13:51: **none passes one of 1000 draws**, 13 as predicted, 4
+  fail other or more checks (SPEC correction 18). At level 1 all pass 200 of 200 but
+  `blocking_recv_exact` (165). Six cluster rows agree with the twin.
+  **Checked here:** suite 161 passed (94 s); the six rows judged here (`l2q4` 15 of 15 at two seeds;
+  `noturn` broadcast; `blockrecv` replies, no-answer, stalled-client; `dropfull` queue; `oldreply`
+  reconnect); two patches read. One level 2 row took 158 s of Renode (limit 160). Two `lab run`
+  started in the same second failed with a missing `/work` in the pod; retried one after the other
+  (not looked into: `lab batch` is the way for pairs).
+  SPEC corrections 17 to 19 written. **Running: w50 cg08** (uuid
+  `924f8502-25e1-415c-a40f-78775c7cb4bf`, since 08:09, limit 3 h: step 4: `grade.py` on labkit,
+  check table, images `cg08-l1/-l2` on base kit1.6.1, stand-in starters, margins, 18 rows, and one
+  rule in `bad-requests` for "closes that connection only"; brief
+  `~/lab-reports/20261226/briefs/w50-cg08.txt`, report `cg08.md`). After it: step 5 (starters,
+  statement, hints), then matrix and round.
 - **26 Dec 07:42: w46 cs10 (DeepSeek) done 07:32 after 50 minutes: CarpatSat step 5, accepted.** Head
   `bb381a54`, images `cs10-l1` `sha256:a5c2a8b1…`, `cs10-l2` `sha256:d8387414…` from `b2f85df9`. Host
   suite through `labkit.hostjudge` (66 cases at level 1, 105 at level 2; the starter gets 15 and 74

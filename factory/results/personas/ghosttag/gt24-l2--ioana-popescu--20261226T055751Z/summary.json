@@ -1,0 +1,206 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt24-l2--ioana-popescu--20261226T055751Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt24-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 106.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 37,
+      "minutes": 29.6,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 453006,
+        "output": 2755,
+        "reasoning": 6415
+      },
+      "wall_seconds": 75.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 30,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 234940,
+        "output": 1014,
+        "reasoning": 2103
+      },
+      "wall_seconds": 23.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 40,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 301503,
+        "output": 1381,
+        "reasoning": 1677
+      },
+      "wall_seconds": 25.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 26,
+      "minutes": 20.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 328636,
+        "output": 1624,
+        "reasoning": 766
+      },
+      "wall_seconds": 268.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T06:00:11Z",
+      "minute": 106.4,
+      "image_digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
+      "wall_seconds": 249.8,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 243.85,
+      "memory_peak_bytes": 1141260288,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt24-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt24/rows2-r/p2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt24/rows2-r/p3/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46"
+  ],
+  "tokens_total": {
+    "input": 1318085,
+    "output": 6774,
+    "reasoning": 10961
+  },
+  "wall_seconds": 394.3,
+  "queue_seconds_total": 6.0,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 107,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "`check` was mentioned in the problem but the terminal said this lab has no quick check, so I could not compile-test before spending a twin run",
+        "minutes": 5,
+        "resolved_by": "waited and used run-twin only when the code was complete"
+      },
+      {
+        "what": "The uncertain-slot rule and where the next record goes (first erased slot after the newest valid record, not the slot right after it) took me a long time to read carefully",
+        "minutes": 20,
+        "resolved_by": "rereading the worked examples and pseudocode in problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot",
+      "resume epoch",
+      "lease_end",
+      "RAM epoch",
+      "torn slot",
+      "newest valid record when no record was found"
+    ],
+    "best_moment": "The very first run-twin passed the whole protocol suite and the Renode swarm with 11/11 and energy 75/80.",
+    "worst_moment": "Being 2 typed lines over the block allowance and having to delete journal_write and retype it in the next block.",
+    "suggestions": [
+      "Make the `check` command work as described, or say clearly in the brief that only run-twin exists.",
+      "Show the current typed-line count before editing, not only when typing-left is called.",
+      "Add one more worked example for a torn slot after the newest record, showing the exact next record offset."
+    ],
+    "quote": "Read the lease table and the worked examples slowly; once the journal rules click the whole lab is very satisfying, but the line-typing budget and the missing check are annoying."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
