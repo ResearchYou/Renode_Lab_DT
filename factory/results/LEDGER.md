@@ -3296,3 +3296,16 @@ rows. So the weakness is not general, and "N draws" beside a margin says nothing
 3 draws of a constant are enough, 600 draws of a tail were not. What a margins file should
 say is the class of the quantity. GridSync's level 1 file gave 8 where 1000 draws give 9:
 ten image draws of a quantised count had not reached its top value.
+
+## 26 Dec 17:10: a margin rule that asks more the more one measures
+
+UnderDeck's hold accuracy kept 27.8 % on 600 evaluations and 18.9 % on 2400, with no failure in
+4800 flights: the quantity is sensor noise through a correct controller, normal, sd a fifth of
+the limit. "25 % of the worst draw" cannot be met by measuring honestly: every further set can
+only lower it. The two repairs that fit the old rule were both worse than the fault: a stiffer
+reference that broke another check and the accepted solution, or wider mission numbers. The
+rule now has a second form for rows a scenario proves to be noise: sigma to the limit, a
+minimum number of draws, zero failures, a normal tail. Lesson for rules in general: a threshold
+on an extreme value needs a sample size in its wording, or it is a threshold on the effort.
+Also: study helpers were committed under `trusted/`, which the Dockerfile copies whole; the
+gate's (k) caught it. Tools that no graded run imports do not live under `trusted/`.
