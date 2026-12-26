@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 23:54
+Last update: 2026-12-27 00:09
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,45 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 00:09: VanGate `vg10` promoted (three levels); QuakeNet's second seed flying (w91
+  qn23 accepted); UnderDeck's two repaired mutants fail on the board; PressGuard's matrix
+  complete with three rows to explain (w98 ps20 out).**
+  - **VanGate.** Compare with the scenario's label pattern over pair, starter, red-team and
+    matrix directories: level 1 `mutants=82 killed-by-run-check=55 not-applicable=27
+    red-team=2 solution=1 mismatch=0`, level 2 `killed-by-run-check=65 not-applicable=17
+    mismatch=0`, level 3 `mutants=81 killed-by-run-check=81 red-team=3 mismatch=0`. Gate at
+    `8cf30923`: every item PASS, (g) open. Record is now vg10 (vg09 before); hints
+    `vangate-vg10-l1..l3.md` (they differ from vg09's).
+  - **QuakeNet (w91 qn23, accepted).** One pack command (`tests/mutations/pack.py LEVEL OUT
+    [--seeds N]`), 8 tests; pack-check on the qn21 packs 67 of 67 and 52 of 52 equal. The
+    second setting: mutants and solutions at seed 2; red-team rows at fixed seeds 1 and
+    10001, each failing natively in at least 199 of 200 draws. Prediction committed alone at
+    23:50 (`0f4732d5`): 113 rows SAME, 1 DIFFERENT (`ack-bit-minus-1`), 1 not predictable
+    (`ctrl-polls`). None of the nine changed paths reaches the image. pack-check on the seed
+    2 packs rerun by me: 67 of 67 and 52 of 52 equal, one explained settings line. Flying
+    since 00:05 (`~/lab-runs/qn21s2`, CHEAP then REST per level, 688 pod-minutes estimated).
+    To look at when the rows land: `bench-detect-2`'s second seed (10003) was chosen because
+    its audit-off control row would pass everything at 10001. The mutant row itself fails in
+    200 of 200 draws, so its verdict does not rest on that choice; the control row's does.
+  - **UnderDeck.** Refly on `o15-l1` (ended 23:52 rc 0): `frozen_in_gust` fails only
+    gust-rejection at both seeds (1.058 and 1.064 m of 0.6), `step_overshoot` fails
+    native-tests and step-response at both seeds (0.853 to 0.928 m of 0.5); the reference
+    passes. The old rows of the two labels are still in `matrix-l1-1948` (rows of patches
+    that no longer exist), so a compare over both directories calls them `sometimes`. I do
+    not edit evidence: after o18 the next image (`o16`, with the `DESCENT_LOW_VZ` fold) flies
+    a whole clean matrix against the four-seed EXPECTED. Level 3 matrix ended 23:55 rc 0.
+  - **PressGuard.** Level 4 ended 23:49 rc 0: `mutants=66 killed-by-run-check=58 host-only=5
+    red-team=8 solution=1 mismatch=3`; the same three on every level at both seeds: `clim10`
+    also fails comm-detect and crosslink-reject, `vlim20` also channel-loss, `wd20` also
+    channel-loss (and valve-monitor at seed 14). EXPECTED came from the host simulation: ps20
+    finds why it did not see them, predicts which other mutants the mechanism touches before
+    reading their rows, and corrects the three lines; no image change.
+  - **GhostTag.** `rows2-r` ended 23:54; the script is flying the three `arch_polls_timer`
+    rows one after the other and then writes the margins from gt26's rows. Gate now: (c)
+    PASS; (h) and (l) wait for that.
+  - **SkyPatch.** sp19's first rows were on the cluster at 00:04.
+  - FEP streams: 5 (o18, tm06, uv03, sp19, ps20; probe 0.3 s). Cluster 00:05: 7 of 16 CPUs
+    before QuakeNet's eight pods.
 - **26 Dec 23:54: SkyPatch: the predictor is refuted a second time (w82 sp18); decision: the
   airtime limit goes from 1.6 to 1.75 (w97 sp19 out). ColdGate and VanGate margins rebuilt on
   their new images.**

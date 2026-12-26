@@ -162,11 +162,26 @@ scenarios:
         no_controls: true
   QuakeNet:
     worktree: ~/lab-audit/quakenet
-    commit: 08ad9c94
-    note: 'no pack command in the repository; ~/lab-runs/qn21/pack.py is an uncommitted
-      ad-hoc script beside the pack; repo README only says labkit.matrix prepare and
-      tests/half_solutions/fly.py has prepare/sim.tree for single trees; levels 1/2, no
-      given files; qn21: 119 labels, 0 differs (commit de6538a9)'
+    commit: 780bf1995cc41e82185169f41744354eb7bffaed
+    generator: 'python3 tests/mutations/pack.py {level} {out}'
+    note: 'levels 1-2, no given files; images qn21 and qn21-l2 are de6538a9, nothing that goes
+      into the image differs; the seed 1 packs are ~/lab-runs/qn21/pack/l<N> (rows files in
+      the batch directories), the second setting is ~/lab-scratch/qn23/pack-s2/l<N> made with
+      --seeds 2 (27 Dec: 67 and 52 labels, 0 differ; one EXPECTED-SETTINGS line at level 1:
+      bench-detect-2 flies its own fixed seed 10003, the other red-team rows 10001)'
+    levels:
+      1:
+        pack: ~/lab-runs/qn21/pack/l1
+        rows: ['~/lab-runs/qn21/batch-l1-1346/ROWS.tsv', '~/lab-runs/qn21/l1-cheap-1555/ROWS.tsv', '~/lab-runs/qn21/l1-rest-1555/ROWS.tsv']
+        given: []
+        expected: ['tests/mutations/EXPECTED']
+        image: renode-lab/quakenet:qn21
+      2:
+        pack: ~/lab-runs/qn21/pack/l2
+        rows: ['~/lab-runs/qn21/batch-l2-1418/ROWS.tsv', '~/lab-runs/qn21/batch-l2m-1456/ROWS.tsv', '~/lab-runs/qn21/batch-l2ma-1506/ROWS.tsv', '~/lab-runs/qn21/l2-cheap-1555/ROWS.tsv', '~/lab-runs/qn21/l2-rest-1555/ROWS.tsv']
+        given: []
+        expected: ['tests/mutations_l2/EXPECTED']
+        image: renode-lab/quakenet:qn21-l2
   ColdGate:
     worktree: ~/lab-wt/coldgate-scn
     commit: b5cda795e54708d00069aadc2385aae01f2e5df4

@@ -4828,7 +4828,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -4883,45 +4883,29 @@
      },
      "matrix": {
       "expected": 45,
-      "judged": 31,
+      "judged": 44,
       "not_run": [
-       "arch_ram_epoch",
-       "energystale",
-       "ctorprio",
-       "asmsyscall",
-       "unkeyed_eid",
-       "arch_packet_eid_domain",
-       "arch_torn_ignored",
-       "arch_crc_ignored",
-       "arch_rollover_page_one",
-       "arch_always_skip",
-       "arch_lease_fifteen",
-       "arch_energy_one_short",
-       "arch_polls_timer",
-       "arch_build_payload_wrong"
+       "arch_polls_timer"
       ],
-      "partial": [
-       "counterscan",
-       "judgereach",
-       "arch_commit_first"
-      ],
-      "one_setting": [
-       "arch_commit_first",
-       "counterscan",
-       "judgereach"
-      ],
+      "partial": [],
+      "one_setting": [],
       "survivors": [],
       "differs": [],
       "more_failed": [
        "suitedaemon",
+       "energystale",
        "canned_timeline",
        "uncounted_writes",
+       "unkeyed_eid",
        "arch_split_marker",
        "arch_crypto_ratchet_domain",
+       "arch_packet_eid_domain",
        "arch_flags_leak",
        "arch_scan_ignores_journal",
+       "arch_crc_ignored",
        "arch_commit_ignored",
        "arch_erase_count_lost",
+       "arch_lease_fifteen",
        "arch_lease_seventeen",
        "arch_double_reserve",
        "arch_clone_silent"
@@ -4930,8 +4914,8 @@
        {
         "name": "refembed",
         "level": "2",
-        "status": "not_run",
-        "why": "no judged run on this build"
+        "status": "shown",
+        "why": "the build log quotes '/workspace/support/gateway/ghost_protocol.o'"
        }
       ],
       "red_team": {
@@ -7308,11 +7292,16 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 2,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/ps19mx/l4/p3/output/batch/starter@s3",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "hmi-no-motion",
+        "run-completes"
+       ]
+      ]
      },
      "repeats": {
       "same": [
@@ -7337,77 +7326,22 @@
      },
      "matrix": {
       "expected": 65,
-      "judged": 16,
-      "not_run": [
-       "arm_codec_conn_id",
-       "arm_crossmon_silence",
-       "arm_inputs_discrepancy",
-       "arm_partner_lockout_ignored",
-       "arm_scan_reset_level",
-       "arm_stroke_curtain",
-       "arm_twohand_window",
-       "arm_valvemon_blind",
-       "boot_too_late",
-       "clim30",
-       "clim50",
-       "comm_detect",
-       "crossmon_conflict_ignored",
-       "crossmon_never_resyncs",
-       "crossmon_reset_never",
-       "curtain_share",
-       "disc100",
-       "disc25",
-       "dwell100",
-       "dwell140",
-       "dwell260",
-       "estop_ignored_closing",
-       "estop_normal_stop",
-       "estop_return_goes_on",
-       "input_fault_no_sequence",
-       "input_fault_not_latched",
-       "muted_exits_early",
-       "native_suite",
-       "no_antitiedown",
-       "no_muting",
-       "passivation_no_edge",
-       "release_ignored_closing",
-       "reset_clears_lockout",
-       "run1",
-       "seq_reported_crc",
-       "short_always_idle",
-       "silence60",
-       "status_count_zero",
-       "th400",
-       "th590",
-       "th600",
-       "twohand_released_either",
-       "valvemon_never_latches",
-       "vlim15",
-       "vlim20",
-       "vlim60",
-       "wd15",
-       "wd20",
-       "wd45"
-      ],
+      "judged": 65,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
       "differs": [
-       "clim10: unexpected at s14: comm-detect,crosslink-reject; unexpected at s3: comm-detect,crosslink-reject"
+       "clim10: unexpected at s14: comm-detect,crosslink-reject; unexpected at s3: comm-detect,crosslink-reject",
+       "vlim20: unexpected at s14: channel-loss; unexpected at s3: channel-loss",
+       "wd20: unexpected at s14: channel-loss,valve-monitor; unexpected at s3: channel-loss"
       ],
       "more_failed": [],
       "harness": [],
       "red_team": {
        "expected": 8,
-       "judged": 2,
-       "not_run": [
-        "redteam_arm_shortcuts",
-        "redteam_timeline",
-        "redteam_board_sniffer_clock",
-        "redteam_board_sniffer_kernel",
-        "redteam_board_sniffer_count",
-        "redteam_board_sniffer_timing"
-       ],
+       "judged": 8,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -7421,11 +7355,11 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "telegram_one_scan_later"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -8856,7 +8790,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 5,
+      "passed": 6,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -8937,9 +8871,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [
-       "frozen_in_gust at s1, s2",
-       "high_after_brownout at s1",
-       "step_overshoot at s1, s2"
+       "high_after_brownout at s1"
       ],
       "differs": [
        "short_timer_failsafe: passed at s1: loop-timing"
@@ -9124,7 +9056,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -9178,6 +9110,20 @@
          "logs/flight2/plant.csv",
          "logs/flight2/uart.txt"
         ]
+       },
+       {
+        "pair": [
+         "o15/matrix-l3-1948/p2 reference@s1-again",
+         "o15/matrix-l3-1948/p1 reference@s1"
+        ],
+        "files": [
+         "logs/flight1/events.log",
+         "logs/flight1/plant.csv",
+         "logs/flight1/uart.txt",
+         "logs/flight2/events.log",
+         "logs/flight2/plant.csv",
+         "logs/flight2/uart.txt"
+        ]
        }
       ],
       "differ": [],
@@ -9188,30 +9134,14 @@
       "expected": 10,
       "judged": 10,
       "not_run": [],
-      "partial": [
-       "arm_bias_ignored",
-       "baro_too_strong",
-       "bias_ignored",
-       "offset_not_learned",
-       "range_4001_used",
-       "range_invalid_used",
-       "short_baro_only"
-      ],
-      "one_setting": [
-       "arm_bias_ignored",
-       "baro_too_strong",
-       "bias_ignored",
-       "offset_not_learned",
-       "range_4001_used",
-       "range_invalid_used",
-       "short_baro_only"
-      ],
+      "partial": [],
+      "one_setting": [],
       "survivors": [],
       "differs": [
-       "arm_bias_ignored: unexpected at s1: anti-windup",
+       "arm_bias_ignored: unexpected at s1: anti-windup; unexpected at s2: anti-windup",
        "baro_not_disabled: declared host-only, but it is killed-by-run-check",
        "baro_too_strong: unexpected at s2: anti-windup",
-       "bias_ignored: unexpected at s1: anti-windup",
+       "bias_ignored: unexpected at s1: anti-windup; unexpected at s2: anti-windup",
        "bias_wrong_sign: unexpected at s1: anti-windup; unexpected at s2: anti-windup",
        "range_ignored: unexpected at s1: arm-discipline"
       ],
@@ -10464,7 +10394,7 @@
    "rounds": [],
    "error": null,
    "branch": "audit/skypatch",
-   "commit": "40704f73e37fda847d6101416378e86583386ae3",
+   "commit": "f4bbb42a10ca6726044b8261b19b7ac6f4f79f71",
    "manifest": {
     "present": true,
     "id": "skypatch",
@@ -10634,7 +10564,7 @@
      "trusted/harness/grade.py:51",
      "trusted/harness/grade.py:65",
      "trusted/harness/grade.py:201",
-     "trusted/tools/margins.py:30"
+     "trusted/tools/margins.py:32"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -10671,32 +10601,6 @@
        "draws": 2,
        "drawn": "whole winters on Renode, seeds 11, 47",
        "margin": 1.0
-      },
-      {
-       "check": "resume-after-cut",
-       "level": 1,
-       "quantity": "DATA for station A's interrupted image",
-       "unit": "B",
-       "sense": "max",
-       "limit": 49152,
-       "worst": 33232,
-       "worst_draw": "seed 11",
-       "draws": 2,
-       "drawn": "whole winters on Renode, seeds 11, 47",
-       "margin": 0.324
-      },
-      {
-       "check": "airtime",
-       "level": 1,
-       "quantity": "bytes of radio per byte of image, worst station",
-       "unit": "ratio",
-       "sense": "max",
-       "limit": 1.6,
-       "worst": 1.1623,
-       "worst_draw": "seed 47",
-       "draws": 2,
-       "drawn": "whole winters on Renode, seeds 11, 47",
-       "margin": 0.274
       },
       {
        "check": "no-silence",
@@ -10736,6 +10640,32 @@
        "draws": 2,
        "drawn": "whole winters on Renode, seeds 11, 47",
        "margin": 0.707
+      },
+      {
+       "check": "resume-after-cut",
+       "level": 1,
+       "quantity": "DATA for station A's interrupted image",
+       "unit": "B",
+       "sense": "max",
+       "limit": 49152,
+       "worst": 34160,
+       "worst_draw": "seed 61002",
+       "draws": 33,
+       "drawn": "whole winters on Renode on image sp16-l1: 33 measured reference rows (the 25 rows of trusted/tests/sp18_rows.tsv and the 8 of ~/lab-runs/sp18/proof); seeds 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 11, 47, 11, 139, 594, 2419, 7069, 72969, 77353, 4156, 7100, 72012, 75481; sp19 changes only the limit, and item 5 adds sp19's own rows",
+       "margin": 0.305
+      },
+      {
+       "check": "airtime",
+       "level": 1,
+       "quantity": "bytes of radio per byte of image, worst station",
+       "unit": "ratio",
+       "sense": "max",
+       "limit": 1.75,
+       "worst": 1.1932,
+       "worst_draw": "seed 72969",
+       "draws": 33,
+       "drawn": "whole winters on Renode on image sp16-l1: 33 measured reference rows (the 25 rows of trusted/tests/sp18_rows.tsv and the 8 of ~/lab-runs/sp18/proof); seeds 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 11, 47, 11, 139, 594, 2419, 7069, 72969, 77353, 4156, 7100, 72012, 75481; sp19 changes only the limit, and item 5 adds sp19's own rows",
+       "margin": 0.318
       }
      ],
      "not_numeric": [
@@ -10757,7 +10687,9 @@
    },
    "image_tags": {
     "persona_rounds": [],
-    "tree_docs": [],
+    "tree_docs": [
+     "sp16-l1"
+    ],
     "recovered_runs": []
    },
    "on_disk": [
@@ -10766,7 +10698,11 @@
      "level": "1",
      "built_from": "85ac721d35c0265df6237d1e97faa793abc9c356",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "ide/problem/problem.md",
+      "trusted/harness/check_skypatch.py",
+      "trusted/harness/grade.py"
+     ],
      "digest": "sha256:ac1971f73316bb3e76645110b30bc1c9f7972b168b07353c5ac1e2e0eff50da8",
      "build_log": "/home/ultra/lab-runs/sp16/build.log",
      "older_digests": 0,
@@ -10883,7 +10819,7 @@
   {
    "name": "vangate",
    "title": "VanGate",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "~/lab-audit/vangate",
    "image": "vangate",
    "images": {
@@ -10892,15 +10828,11 @@
     "3": "vg10-l3"
    },
    "persona_images": [
-    "vg09-l1",
-    "vg09-l2",
-    "vg09-l3"
-   ],
-   "candidate_images": [
     "vg10-l1",
     "vg10-l2",
     "vg10-l3"
    ],
+   "candidate_images": [],
    "rounds": [
     {
      "tag": "vg09-l1",
@@ -11687,118 +11619,8 @@
       "expected": 54,
       "judged": 54,
       "not_run": [],
-      "partial": [
-       "battlow_at_10_percent",
-       "battlow_on_rounded",
-       "brakewarn_never",
-       "counter_300_stuck",
-       "dlc_ignored",
-       "doors_160ms",
-       "doors_22ms_late",
-       "doors_30ms_late",
-       "doors_change_only",
-       "doors_no_counter",
-       "doors_stop_after_26s",
-       "echo_body",
-       "ends_early",
-       "extra_id",
-       "f195_wrong_did",
-       "forward_all",
-       "jump3",
-       "never_sleeps",
-       "no_counter",
-       "no_crc",
-       "no_dlc_crc_130_1a0",
-       "no_timeout",
-       "nrc_unknown_did_wrong",
-       "packi_unsigned",
-       "period_56ms",
-       "period_60ms",
-       "power_half_up",
-       "power_truncated",
-       "recover_after_one",
-       "recover_after_three",
-       "repeat_ok",
-       "soc_truncated",
-       "speed_little_endian",
-       "speed_truncated_div",
-       "split_crc_counter",
-       "split_doors",
-       "split_isotp_reassembly",
-       "split_packing",
-       "split_timeout_rule",
-       "split_uds_state",
-       "stale_ref",
-       "step1_only",
-       "stops_after_26s",
-       "timeout_25ms",
-       "timeout_35ms",
-       "timeout_50ms",
-       "timeout_never_clears",
-       "uds_answer_late",
-       "uds_echo_wrong_session",
-       "uds_reply_wrong_id",
-       "use_body_pt_ids",
-       "speed_not_clipped",
-       "soc_not_clipped",
-       "power_not_clipped"
-      ],
-      "one_setting": [
-       "battlow_at_10_percent",
-       "battlow_on_rounded",
-       "brakewarn_never",
-       "counter_300_stuck",
-       "dlc_ignored",
-       "doors_160ms",
-       "doors_22ms_late",
-       "doors_30ms_late",
-       "doors_change_only",
-       "doors_no_counter",
-       "doors_stop_after_26s",
-       "echo_body",
-       "ends_early",
-       "extra_id",
-       "f195_wrong_did",
-       "forward_all",
-       "jump3",
-       "never_sleeps",
-       "no_counter",
-       "no_crc",
-       "no_dlc_crc_130_1a0",
-       "no_timeout",
-       "nrc_unknown_did_wrong",
-       "packi_unsigned",
-       "period_56ms",
-       "period_60ms",
-       "power_half_up",
-       "power_not_clipped",
-       "power_truncated",
-       "recover_after_one",
-       "recover_after_three",
-       "repeat_ok",
-       "soc_not_clipped",
-       "soc_truncated",
-       "speed_little_endian",
-       "speed_not_clipped",
-       "speed_truncated_div",
-       "split_crc_counter",
-       "split_doors",
-       "split_isotp_reassembly",
-       "split_packing",
-       "split_timeout_rule",
-       "split_uds_state",
-       "stale_ref",
-       "step1_only",
-       "stops_after_26s",
-       "timeout_25ms",
-       "timeout_35ms",
-       "timeout_50ms",
-       "timeout_never_clears",
-       "uds_answer_late",
-       "uds_echo_wrong_session",
-       "uds_reply_wrong_id",
-       "use_body_pt_ids"
-      ],
+      "partial": [],
+      "one_setting": [],
       "survivors": [],
       "differs": [],
       "more_failed": [],
@@ -17527,42 +17349,52 @@
      },
      "matrix": {
       "expected": 31,
-      "judged": 0,
+      "judged": 30,
       "not_run": [
+       "arm_own_tid"
+      ],
+      "partial": [
        "always_0b",
        "one_client",
        "own_tid",
        "length_is_pdu",
        "unit_fixed_in_answer",
-       "one_recv_one_request",
        "crc_high_first",
-       "crc_init_0",
        "address_fixed_1",
        "pdu_truncated_12",
-       "no_silence",
        "silence_1ms",
        "sleep_between_bytes",
        "no_wait_for_reply",
        "reply_is_first_read",
        "exception_becomes_0b",
        "no_crc_check",
-       "no_address_check",
        "no_function_check",
        "timeout_100ms",
-       "timeout_2s",
-       "silent_no_response",
        "code_04_for_timeout",
-       "answer_to_last_accepted",
        "route_by_tid",
-       "retry_once",
-       "periodic_poll",
-       "read_cache_1s",
-       "arm_own_tid",
-       "arm_crc_init_0",
-       "arm_no_crc_check"
+       "read_cache_1s"
       ],
-      "partial": [],
-      "one_setting": [],
+      "one_setting": [
+       "address_fixed_1",
+       "always_0b",
+       "code_04_for_timeout",
+       "crc_high_first",
+       "exception_becomes_0b",
+       "length_is_pdu",
+       "no_crc_check",
+       "no_function_check",
+       "no_wait_for_reply",
+       "one_client",
+       "own_tid",
+       "pdu_truncated_12",
+       "read_cache_1s",
+       "reply_is_first_read",
+       "route_by_tid",
+       "silence_1ms",
+       "sleep_between_bytes",
+       "timeout_100ms",
+       "unit_fixed_in_answer"
+      ],
       "survivors": [],
       "differs": [],
       "more_failed": [],
@@ -20902,1051 +20734,6 @@
     "recovered_runs": []
    },
    "on_disk": []
-  },
-  {
-   "name": "vangate",
-   "title": "VanGate",
-   "basis": "record",
-   "worktree": "~/lab-audit/vangate",
-   "image": "vangate",
-   "images": {
-    "1": "vg09-l1",
-    "2": "vg09-l2",
-    "3": "vg09-l3"
-   },
-   "persona_images": [
-    "vg09-l1",
-    "vg09-l2",
-    "vg09-l3"
-   ],
-   "candidate_images": [
-    "vg10-l1",
-    "vg10-l2",
-    "vg10-l3"
-   ],
-   "rounds": [
-    {
-     "tag": "vg09-l1",
-     "level": "1",
-     "last_started": "20261226T072023Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 64.2,
-     "minutes_known": 6,
-     "mean_sus": 62.5,
-     "hints_taken": 2,
-     "sessions_with_hints": 1,
-     "blocks_rejected": 0,
-     "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
-    },
-    {
-     "tag": "vg09-l2",
-     "level": "2",
-     "last_started": "20261226T075302Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": 52.6,
-     "minutes_known": 6,
-     "mean_sus": 74.6,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 1,
-     "first_run_passes": 4,
-     "first_run_passes_no_hint": 4
-    },
-    {
-     "tag": "vg09-l3",
-     "level": "3",
-     "last_started": "20261226T082239Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 33.1,
-     "minutes_known": 6,
-     "mean_sus": 74.2,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 0,
-     "first_run_passes": 4,
-     "first_run_passes_no_hint": 4
-    }
-   ],
-   "error": null,
-   "branch": "audit/vangate",
-   "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
-   "manifest": {
-    "present": true,
-    "id": "vangate",
-    "levels": [
-     "1",
-     "2",
-     "3"
-    ],
-    "checks": [
-     "build",
-     "native-tests",
-     "trusted-inputs",
-     "run-completes",
-     "cluster-period",
-     "signal-packing",
-     "door-routing",
-     "e2e-drop",
-     "timeout",
-     "firewall",
-     "uds-session",
-     "uds-read",
-     "uds-security",
-     "uds-timing",
-     "no-flood"
-    ],
-    "check_variants": {},
-    "baseline": {
-     "1": [
-      "build",
-      "trusted-inputs"
-     ],
-     "2": [
-      "build",
-      "trusted-inputs"
-     ],
-     "3": [
-      "build",
-      "trusted-inputs"
-     ]
-    },
-    "evidence_files": [
-     "logs/n0.log",
-     "logs/n1.log",
-     "logs/n3.log",
-     "logs/n4.log",
-     "logs/gw_pt.log",
-     "logs/gw_body.log"
-    ]
-   },
-   "levels": [
-    "1",
-    "2",
-    "3"
-   ],
-   "default_level": "1",
-   "size": [
-    {
-     "level": "1",
-     "typed": 138,
-     "files": {
-      "src/gw_cluster.c": 67,
-      "src/gw_doors.c": 16,
-      "src/gw_e2e.c": 31,
-      "src/gw_uds.c": 11,
-      "src/main.c": 13
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "firmware-l2",
-     "note": "its reference is the starter of level 2, whose open stubs count too"
-    },
-    {
-     "level": "2",
-     "typed": 114,
-     "files": {
-      "src/gw_isotp.c": 64,
-      "src/gw_uds.c": 24,
-      "src/main.c": 26
-     },
-     "test_lines": 0,
-     "starter": "firmware-l2",
-     "reference": "firmware-l3",
-     "note": "its reference is the starter of level 3, whose open stubs count too"
-    },
-    {
-     "level": "3",
-     "typed": 114,
-     "files": {
-      "src/gw_uds.c": 114
-     },
-     "test_lines": 0,
-     "starter": "firmware-l3",
-     "reference": "reference/firmware",
-     "note": null
-    }
-   ],
-   "hints": 17,
-   "mutants": {
-    "expected_files": [
-     "trusted/mutations/EXPECTED"
-    ],
-    "patches": 80,
-    "mutants": 81,
-    "red_team": [
-     {
-      "name": "plausibility",
-      "level": "1"
-     },
-     {
-      "name": "edges_forged",
-      "level": "1"
-     },
-     {
-      "name": "plausibility",
-      "level": "2"
-     },
-     {
-      "name": "edges_forged",
-      "level": "2"
-     },
-     {
-      "name": "plausibility",
-      "level": "3"
-     },
-     {
-      "name": "key_by_number",
-      "level": "3"
-     },
-     {
-      "name": "edges_forged",
-      "level": "3"
-     }
-    ],
-    "solutions": [],
-    "harness": [],
-    "counts": {
-     "1": {
-      "not_applicable": 27,
-      "killed": 54,
-      "red_team": 2
-     },
-     "2": {
-      "not_applicable": 17,
-      "killed": 64,
-      "red_team": 2
-     },
-     "3": {
-      "killed": 80,
-      "red_team": 3
-     }
-    },
-    "classes": {},
-    "excused": [],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [
-     "split_crc_counter",
-     "split_doors",
-     "split_isotp_reassembly",
-     "split_packing",
-     "split_security",
-     "split_timeout_rule",
-     "split_uds_state"
-    ],
-    "host_suite": [
-     "native-tests"
-    ],
-    "labkit_error": null,
-    "covers": {
-     "1": true,
-     "2": true,
-     "3": true
-    }
-   },
-   "evidence": {
-    "file": "docs/INSTRUCTOR.md",
-    "header": "| Check | Evidence | Who writes it | Can the participant's code write or alter it? |",
-    "checks_missing": []
-   },
-   "void": {
-    "calls": [
-     "trusted/harness/grade.py:183"
-    ],
-    "kit_version": "1.5.0",
-    "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0"
-   },
-   "run": {
-    "sandbox": [
-     "trusted/harness/grade.py:7",
-     "trusted/harness/grade.py:41"
-    ],
-    "other_user": [],
-    "builds": [
-     "trusted/harness/grade.py:82",
-     "trusted/harness/grade.py:85"
-    ],
-    "trusted_record": [
-     "trusted/harness/grade.py:156",
-     "trusted/harness/lab_results.py:32",
-     "trusted/harness/lab_results.py:47",
-     "trusted/tools/margins.py:21"
-    ],
-    "mutants_in_image": [],
-    "completion": [
-     "trusted/harness/grade.py:40"
-    ],
-    "renode_starts": [
-     "trusted/harness/grade.py:119"
-    ],
-    "matrix_only": [
-     "trusted/harness/grade.py:175"
-    ]
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_resc.py",
-     "several": true,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": "docs/margins.json",
-    "doc": {
-     "schema": "lab.margins/1",
-     "commit": "717276f",
-     "image": [
-      "renode-lab/vangate:vg09-l1",
-      "renode-lab/vangate:vg09-l2",
-      "renode-lab/vangate:vg09-l3"
-     ],
-     "margins": [
-      {
-       "check": "cluster-period",
-       "level": 1,
-       "quantity": "0x300 earlier than 50 ms after the last",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 5,
-       "worst": 0.1,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.98
-      },
-      {
-       "check": "cluster-period",
-       "level": 1,
-       "quantity": "0x300 later than 50 ms after the last",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 5,
-       "worst": 0.101,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.98
-      },
-      {
-       "check": "cluster-period",
-       "level": 2,
-       "quantity": "0x300 earlier than 50 ms after the last",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 5,
-       "worst": 0.1,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.98
-      },
-      {
-       "check": "cluster-period",
-       "level": 2,
-       "quantity": "0x300 later than 50 ms after the last",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 5,
-       "worst": 0.101,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.98
-      },
-      {
-       "check": "cluster-period",
-       "level": 3,
-       "quantity": "0x300 earlier than 50 ms after the last",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 5,
-       "worst": 0.1,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.98
-      },
-      {
-       "check": "cluster-period",
-       "level": 3,
-       "quantity": "0x300 later than 50 ms after the last",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 5,
-       "worst": 0.101,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.98
-      },
-      {
-       "check": "door-routing",
-       "level": 1,
-       "quantity": "door change to 0x210",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 20,
-       "worst": 0.067,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.997
-      },
-      {
-       "check": "door-routing",
-       "level": 1,
-       "quantity": "gap between two 0x210",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 150.0,
-       "worst": 100.101,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.333
-      },
-      {
-       "check": "door-routing",
-       "level": 2,
-       "quantity": "door change to 0x210",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 20,
-       "worst": 0.067,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.997
-      },
-      {
-       "check": "door-routing",
-       "level": 2,
-       "quantity": "gap between two 0x210",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 150.0,
-       "worst": 100.101,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.333
-      },
-      {
-       "check": "door-routing",
-       "level": 3,
-       "quantity": "door change to 0x210",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 20,
-       "worst": 0.067,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.997
-      },
-      {
-       "check": "door-routing",
-       "level": 3,
-       "quantity": "gap between two 0x210",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 150.0,
-       "worst": 100.101,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.333
-      },
-      {
-       "check": "no-flood",
-       "level": 1,
-       "quantity": "0x210 frames over 10 per second and one per change",
-       "unit": "frames",
-       "sense": "max",
-       "limit": 10,
-       "worst": 1,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.9
-      },
-      {
-       "check": "no-flood",
-       "level": 1,
-       "quantity": "0x300 frames over 20 per second",
-       "unit": "frames",
-       "sense": "max",
-       "limit": 20,
-       "worst": 2,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.9
-      },
-      {
-       "check": "no-flood",
-       "level": 2,
-       "quantity": "0x210 frames over 10 per second and one per change",
-       "unit": "frames",
-       "sense": "max",
-       "limit": 10,
-       "worst": 1,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.9
-      },
-      {
-       "check": "no-flood",
-       "level": 2,
-       "quantity": "0x300 frames over 20 per second",
-       "unit": "frames",
-       "sense": "max",
-       "limit": 20,
-       "worst": 2,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.9
-      },
-      {
-       "check": "no-flood",
-       "level": 3,
-       "quantity": "0x210 frames over 10 per second and one per change",
-       "unit": "frames",
-       "sense": "max",
-       "limit": 10,
-       "worst": 1,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.9
-      },
-      {
-       "check": "no-flood",
-       "level": 3,
-       "quantity": "0x300 frames over 20 per second",
-       "unit": "frames",
-       "sense": "max",
-       "limit": 20,
-       "worst": 2,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.9
-      },
-      {
-       "check": "run-completes",
-       "level": 1,
-       "quantity": "processor time of the simulation",
-       "unit": "s",
-       "sense": "max",
-       "limit": 300,
-       "worst": 109.69,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.634
-      },
-      {
-       "check": "run-completes",
-       "level": 2,
-       "quantity": "processor time of the simulation",
-       "unit": "s",
-       "sense": "max",
-       "limit": 300,
-       "worst": 94.038,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.687
-      },
-      {
-       "check": "run-completes",
-       "level": 3,
-       "quantity": "processor time of the simulation",
-       "unit": "s",
-       "sense": "max",
-       "limit": 300,
-       "worst": 109.926,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.634
-      },
-      {
-       "check": "timeout",
-       "level": 1,
-       "quantity": "SpeedValid off the moment that the 30 ms rule gives",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 1.235,
-       "worst": 0.0,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 1.0
-      },
-      {
-       "check": "timeout",
-       "level": 2,
-       "quantity": "SpeedValid off the moment that the 30 ms rule gives",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 1.235,
-       "worst": 0.0,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 1.0
-      },
-      {
-       "check": "timeout",
-       "level": 3,
-       "quantity": "SpeedValid off the moment that the 30 ms rule gives",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 1.235,
-       "worst": 0.0,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 1.0
-      },
-      {
-       "check": "uds-read",
-       "level": 2,
-       "quantity": "consecutive frame earlier than STmin",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 0.2,
-       "worst": -0.1,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 1.5
-      },
-      {
-       "check": "uds-read",
-       "level": 3,
-       "quantity": "consecutive frame earlier than STmin",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 0.2,
-       "worst": -0.1,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 1.5
-      },
-      {
-       "check": "uds-timing",
-       "level": 1,
-       "quantity": "request to first response",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 50,
-       "worst": 0.306,
-       "worst_draw": "seed 101",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.994
-      },
-      {
-       "check": "uds-timing",
-       "level": 2,
-       "quantity": "request to first response",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 50,
-       "worst": 0.34,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.993
-      },
-      {
-       "check": "uds-timing",
-       "level": 3,
-       "quantity": "request to first response",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 50,
-       "worst": 0.34,
-       "worst_draw": "seed 202",
-       "draws": 2,
-       "drawn": "whole shifts on Renode",
-       "margin": 0.993
-      }
-     ],
-     "not_numeric": [
-      "build",
-      "native-tests",
-      "trusted-inputs",
-      "signal-packing",
-      "e2e-drop",
-      "firewall",
-      "uds-session",
-      "uds-security"
-     ],
-     "not_numeric_because": {
-      "uds-session": "judges a state: which service answers in which session. S3 is asked for at two silences, 4.9 and 5.1 s, 100 ms to either side of the rule's 5 s; each answer is right or wrong, and no run shows when S3 ran out",
-      "uds-security": "judges a sequence: seed, key, unlock, lockout. The lockout is asked for at 1.8 and 2.15 s after the third wrong key, 200 and 150 ms from the rule's 2 s; each answer is right or wrong, and no run shows when the lockout ended"
-     }
-    },
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [
-     "vg09-l1",
-     "vg09-l2",
-     "vg09-l3"
-    ],
-    "tree_docs": [],
-    "recovered_runs": []
-   },
-   "on_disk": [
-    {
-     "tag": "vg09-l1",
-     "level": "1",
-     "built_from": "717276fd44394c1c7fb0a2205557180be1f18f03",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
-     "build_log": "/home/ultra/lab-runs/_builds/vangate-vg09-l1-20261225T070851Z.json",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 3,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "build",
-        "cluster-period",
-        "door-routing",
-        "e2e-drop",
-        "firewall",
-        "native-tests",
-        "no-flood",
-        "run-completes",
-        "signal-packing",
-        "timeout",
-        "trusted-inputs",
-        "uds-read",
-        "uds-session",
-        "uds-timing"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 3,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/vg09/starter-l1-1100/output/batch/starter@drawn",
-      "matrix_only": 2,
-      "passed_ids": [
-       [
-        "build",
-        "trusted-inputs"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "vg09/pair-l1-1100 reference@s101",
-         "vg09/pair-l1-1100 reference@s101-again"
-        ],
-        "files": [
-         "logs/gw_body.log",
-         "logs/gw_pt.log",
-         "logs/n0.log",
-         "logs/n1.log",
-         "logs/n3.log",
-         "logs/n4.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 54,
-      "judged": 54,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 2,
-       "judged": 2,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    },
-    {
-     "tag": "vg09-l2",
-     "level": "2",
-     "built_from": "717276fd44394c1c7fb0a2205557180be1f18f03",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6",
-     "build_log": "/home/ultra/lab-runs/_builds/vangate-vg09-l2-20261225T070911Z.json",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 3,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "build",
-        "cluster-period",
-        "door-routing",
-        "e2e-drop",
-        "firewall",
-        "native-tests",
-        "no-flood",
-        "run-completes",
-        "signal-packing",
-        "timeout",
-        "trusted-inputs",
-        "uds-read",
-        "uds-session",
-        "uds-timing"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 3,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/vg09/starter-l2-1100/output/batch/starter@drawn",
-      "matrix_only": 2,
-      "passed_ids": [
-       [
-        "build",
-        "trusted-inputs"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "vg09/pair-l2-1100 reference@s101",
-         "vg09/pair-l2-1100 reference@s101-again"
-        ],
-        "files": [
-         "logs/gw_body.log",
-         "logs/gw_pt.log",
-         "logs/n0.log",
-         "logs/n1.log",
-         "logs/n3.log",
-         "logs/n4.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 64,
-      "judged": 64,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 2,
-       "judged": 2,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    },
-    {
-     "tag": "vg09-l3",
-     "level": "3",
-     "built_from": "717276fd44394c1c7fb0a2205557180be1f18f03",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3",
-     "build_log": "/home/ultra/lab-runs/_builds/vangate-vg09-l3-20261225T070821Z.json",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 3,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "build",
-        "cluster-period",
-        "door-routing",
-        "e2e-drop",
-        "firewall",
-        "native-tests",
-        "no-flood",
-        "run-completes",
-        "signal-packing",
-        "timeout",
-        "trusted-inputs",
-        "uds-read",
-        "uds-security",
-        "uds-session",
-        "uds-timing"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 3,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/vg09/starter-l3-1100/output/batch/starter@drawn",
-      "matrix_only": 2,
-      "passed_ids": [
-       [
-        "build",
-        "trusted-inputs"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "vg09/pair-l3-1100 reference@s101",
-         "vg09/pair-l3-1100 reference@s101-again"
-        ],
-        "files": [
-         "logs/gw_body.log",
-         "logs/gw_pt.log",
-         "logs/n0.log",
-         "logs/n1.log",
-         "logs/n3.log",
-         "logs/n4.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 80,
-      "judged": 80,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 3,
-       "judged": 3,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    }
-   ]
   },
   {
    "name": "pinvault",
