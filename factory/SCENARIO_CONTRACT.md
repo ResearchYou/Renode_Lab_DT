@@ -180,6 +180,12 @@ many settings as the others share, and its own setting is asked of no other muta
   requirement, not from the reference. (YubiKey refused a correct token that waits 10 ms before each answer.)
 - **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
   whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
+- **Rule 11, packs.** A scenario commits one command that writes the pack of a level (`{level}`, `{out}`); a pack is flown
+  only after `factory/bin/pack-check --image TAG` exits 0 on it: every tree a rows file flies equals the tree that command
+  gives at the image's commit, and every applicable EXPECTED row is flown at its class's settings. A copied or hand-made pack
+  is checked the same way. The commands are in `factory/results/pack-commands.yaml`. The gate does not check it yet.
+  (On 26 December two packs flew a `reference` row that was another tree, ColdGate's an accepted solution and GhostTag's the
+  reference of another level; both passed, and GhostTag's pair was the gate's evidence for item (m).)
 - **The grader's own directory.** The grader writes only below its own run directory and deletes nothing it did not create.
   The gate does not check it. (yk14 emptied `/workspace/output` at its start, and with it the batch's results.)
 

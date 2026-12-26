@@ -1,0 +1,318 @@
+"""pack-check on a tiny scenario repository built in a temporary directory."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+BIN = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(BIN)]
+import pack_check  # noqa: E402
+
+MAIN = "int main(void)\n{\n    return 0;\n}\n"
+PATCH_A = """--- a/main.c
++++ b/main.c
+@@ -1,4 +1,4 @@
+ int main(void)
+ {
+-    return 0;
++    return 10;
+ }
+"""
+PATCH_B = PATCH_A.replace("return 10;", "return 20;")
+
+GEN = """import shutil, subprocess, sys
+from pathlib import Path
+out, root = Path(sys.argv[1]), Path(__file__).resolve().parents[1]
+shutil.copytree(root / "reference", out / "base")
+for name in ("starter", "mut_a", "mut_b"):
+    src = root / "starter" if name == "starter" else root / "reference"
+    shutil.copytree(src, out / "overlay" / name)
+    if name != "starter":
+        subprocess.run(["patch", "-s", "-p1", "-i", str(root / "patches" / f"{name}.patch")], cwd=out / "overlay" / name, check=True)
+(out / "overlay/mut_b/extra.txt").unlink()
+(out / "overlay/mut_b/.lab-delete").write_text("extra.txt\\n")
+rows = [(n, "base" if n == "reference" else f"base=base overlay=overlay/{n}") for n in ("reference", "starter", "mut_a", "mut_b")]
+(out / "ROWS.tsv").write_text("# label\\ttree\\tenvironment\\n" + "".join(f"{n}@s{s}\\t{t}\\tSEED={s}\\n" for n, t in rows for s in (1, 2)))
+"""
+
+GEN_WHOLE = """import shutil, sys
+from pathlib import Path
+out = Path(sys.argv[1])
+root = Path(__file__).resolve().parents[1]
+out.mkdir(parents=True, exist_ok=True)
+shutil.copytree(root / "reference", out / "reference")
+shutil.copytree(root / "starter", out / "starter")
+shutil.copytree(root / "reference", out / "mut_a")
+(out / "mut_a/main.c").write_text("int main(void)\\n{\\n    return 10;\\n}\\n")
+rows = ["# label\\ttree\\tenvironment"]
+for name in ("reference", "starter", "mut_a"):
+    for seed in (1, 2):
+        rows.append(f"{name}@s{seed}\\t{name}\\tSEED={seed}")
+(out / "ROWS.tsv").write_text("\\n".join(rows) + "\\n")
+"""
+
+FAIL = """import sys
+for number in range(1, 31):
+    print(f"out-{number:02d}")
+sys.exit(3)
+"""
+
+
+def write(root: Path, files: dict[str, str]) -> None:
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+
+@pytest.fixture()
+def repo(tmp_path: Path) -> Path:
+    root = tmp_path / "scenario"
+    write(root, {
+        "reference/main.c": MAIN,
+        "reference/extra.txt": "removed by mut_b\n",
+        "reference/given.h": "int given(void);\n",
+        "starter/main.c": "int main(void)\n{\n    return 1;\n}\n",
+        "starter/tests/check.c": "int check(void) { return 0; }\n",
+        "patches/mut_a.patch": PATCH_A,
+        "patches/mut_b.patch": PATCH_B,
+        "tools/gen.py": GEN,
+        "tools/gen_whole.py": GEN_WHOLE,
+        "tools/fail.py": FAIL,
+    })
+    for command in (["init", "-q", "-b", "demo/main"], ["add", "-A"],
+                    ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "x"]):
+        subprocess.run(["git", "-C", str(root), *command], check=True, capture_output=True)
+    return root
+
+
+def generate(repo: Path, pack: Path, script: str = "tools/gen.py") -> None:
+    subprocess.run([sys.executable, script, str(pack), "1"], cwd=repo, check=True)
+
+
+def command(script: str = "tools/gen.py") -> str:
+    return f"{sys.executable} {script} {{out}} {{level}}"
+
+
+def run(capsys: pytest.CaptureFixture[str], args: list[str], runs_root: Path | None = None) -> tuple[int, str]:
+    code = pack_check.main(args, runs_root=runs_root)
+    out = capsys.readouterr()
+    return code, out.out + out.err
+
+
+def base_args(repo: Path, pack: Path, rows: Path | None = None) -> list[str]:
+    return ["--worktree", str(repo), "--commit", "HEAD", "--level", "1", "--pack", str(pack),
+            "--rows", str(rows or pack / "ROWS.tsv")]
+
+
+def test_all_equal(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """No defect: the generator's own pack must be reported equal, and stale trees only warned about."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command()])
+    assert code == 0, out
+    for label in ("reference", "starter", "mut_a", "mut_b"):
+        assert f"EQUAL {label}" in out
+    assert "labels 4: equal 4, differs 0, unknown 0; expected: missing 0, unknown 0, settings 0" in out
+
+
+def test_reference_another_tree_coldgate(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Stands for ColdGate's pack: the row named reference ran an accepted solution, not the reference tree."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    (pack / "base/main.c").write_text("int main(void) { return 99; }\n")
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command()])
+    assert code == 1
+    assert "DIFFERS reference: main.c" in out
+
+
+def test_starter_missing_overlay_file_ghosttag(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Stands for GhostTag rows-packs: the starter overlay dropped tests/test_protocol.c."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    (pack / "overlay/starter/tests/check.c").unlink()
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command()])
+    assert code == 1
+    assert "DIFFERS starter: tests/check.c" in out
+    assert "missing in pack" in out
+
+
+def test_overlay_stale_extra_file(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """An overlay carries a file the generator does not produce: the student tree is not the one regenerated."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    (pack / "overlay/mut_a/stale.c").write_text("stale\n")
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command()])
+    assert code == 1
+    assert "DIFFERS mut_a: stale.c" in out
+    assert "extra in pack" in out
+
+
+def test_overlay_lab_delete(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """An overlay's .lab-delete must be applied: without it the shipped mut_b keeps base's extra.txt."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    (pack / "overlay/mut_b/.lab-delete").unlink()
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command()])
+    assert code == 1
+    assert "DIFFERS mut_b: extra.txt" in out
+    assert "extra in pack" in out
+
+
+def test_stale_tree_warning(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """An overlay tree no rows file names is a STALE warning, not a failure."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    (pack / "overlay/orphan").mkdir()
+    (pack / "overlay/orphan/x.c").write_text("x\n")
+    rows = tmp_path / "rows.tsv"
+    rows.write_text((pack / "ROWS.tsv").read_text())
+    code, out = run(capsys, base_args(repo, pack, rows) + ["--generate", command()])
+    assert code == 0, out
+    assert "STALE overlay/orphan" in out
+
+
+def test_label_generator_does_not_know(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """The pack's rows file flies a label the scenario's generator has no tree for."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    rows = tmp_path / "rows.tsv"
+    rows.write_text((pack / "ROWS.tsv").read_text() + "mystery@s1\tbase\tSEED=1\n")
+    code, out = run(capsys, base_args(repo, pack, rows) + ["--generate", command()])
+    assert code == 1
+    assert "UNKNOWN mystery" in out
+
+
+def test_whole_tree_pack(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Stands for UnderDeck's whole-tree packs: tree specs are directory names, with no base/overlay."""
+    pack = tmp_path / "pack"
+    generate(repo, pack, "tools/gen_whole.py")
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command("tools/gen_whole.py")])
+    assert code == 0, out
+    assert "labels 3: equal 3, differs 0, unknown 0" in out
+    (pack / "starter/main.c").write_text("int main(void) { return 77; }\n")
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command("tools/gen_whole.py")])
+    assert code == 1
+    assert "DIFFERS starter: main.c" in out
+
+
+def test_given_file_differs_not_failing(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A given file the grader replaces differs: listed as given: differs, but the verdict is EQUAL."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    (pack / "base/given.h").write_text("int other_given(void);\n")
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command(), "--given", "given.h"])
+    assert code == 0, out
+    assert "EQUAL reference" in out
+    assert "given: differs given.h" in out
+    assert "DIFFERS" not in out
+
+
+def test_expected_missing_and_unknown(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """EXPECTED names a row no rows file flies and does not know a label that is flown."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    expected = tmp_path / "EXPECTED"
+    expected.write_text("[level 1]\nreference: pass\nstarter: always=x sometimes=-\n"
+                        "mut_a: always=x sometimes=-\nmissing_one: always=x sometimes=-\n")
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command(), "--expected", str(expected)])
+    assert code == 1
+    assert "missing 1, unknown 1, settings 0" in out
+    assert "missing_one" in out
+    assert "mut_b" in out
+
+
+def test_label_flown_at_other_settings(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Stands for GhostTag's arch_rollover_page_one and refembed: one label is not flown at the settings of its class."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    rows = tmp_path / "rows.tsv"
+    rows.write_text("\n".join(line for line in (pack / "ROWS.tsv").read_text().splitlines()
+                              if not line.startswith("mut_a@s2")) + "\n")
+    expected = tmp_path / "EXPECTED"
+    expected.write_text("[level 1]\nreference: pass\nstarter: always=x sometimes=-\n"
+                        "mut_a: always=x sometimes=-\nmut_b: always=x sometimes=-\n")
+    code, out = run(capsys, base_args(repo, pack, rows) + ["--generate", command(), "--expected", str(expected)])
+    assert code == 1
+    assert "missing 0, unknown 0, settings 1" in out
+    assert "mut_a" in out
+
+
+def test_build_record_other_commit(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """The newest build record of the image tag names another commit than the one checked."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    runs = tmp_path / "runs"
+    write(runs, {"_builds/demo-1.json": json.dumps({
+        "command": "build", "ok": True, "image": "h:5000/renode-lab/demo:d2",
+        "digest": "sha256:" + "1" * 64, "revision": "0" * 40}) + "\n"})
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command(), "--image", "renode-lab/demo:d2"],
+                    runs_root=runs)
+    assert code == 1
+    assert f"image built from {'0' * 40}" in out
+
+
+def test_build_record_matches(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A build record naming the checked commit passes."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True,
+                          text=True).stdout.strip()
+    runs = tmp_path / "runs"
+    write(runs, {"_builds/demo-1.json": json.dumps({
+        "command": "build", "ok": True, "image": "h:5000/renode-lab/demo:d2",
+        "digest": "sha256:" + "1" * 64, "revision": head}) + "\n"})
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command(), "--image", "renode-lab/demo:d2"],
+                    runs_root=runs)
+    assert code == 0, out
+
+
+def test_json_output(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """--json prints one JSON object with the same counts instead of the text lines."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    (pack / "base/main.c").write_text("int main(void) { return 99; }\n")
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command(), "--json"])
+    assert code == 1
+    doc = json.loads(out)
+    assert doc["labels"] == 4 and doc["differs"] == 1 and doc["equal"] == 3
+    assert any(item["label"] == "reference" and item["status"] == "DIFFERS" for item in doc["results"])
+
+
+def test_generator_fails(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A generator that exits nonzero ends pack-check with 2 and its last 20 lines."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command("tools/fail.py")])
+    assert code == 2
+    assert "out-30" in out
+    assert "out-11" in out
+    assert "out-10" not in out
+
+
+def test_generator_no_rows(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A generator that succeeds without writing a rows file ends pack-check with 2."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    script = tmp_path / "empty.py"
+    script.write_text("import sys\n")
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", f"{sys.executable} {script} {{out}} {{level}}"])
+    assert code == 2
+
+def test_label_flown_from_two_trees_has_both_compared(repo: Path, tmp_path: Path,
+                                                      capsys: pytest.CaptureFixture[str]) -> None:
+    """A second rows file flies `reference` from another tree: the first row being right must not hide it."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    second = pack / "PAIR.tsv"
+    second.write_text("reference@s3\tbase=base overlay=overlay/mut_a\tSEED=3\n")
+    code, out = run(capsys, base_args(repo, pack) + ["--rows", str(second), "--generate", command()])
+    assert code == 1, out
+    assert "EQUAL reference [base]" in out
+    assert "DIFFERS reference [base + overlay/mut_a]: main.c" in out
+    assert "labels 5: equal 4, differs 1" in out
