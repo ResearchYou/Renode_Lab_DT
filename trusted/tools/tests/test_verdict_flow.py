@@ -297,6 +297,7 @@ def base(tmp_path: Path) -> Iterator[Path]:
     shutil.copytree(s.TOOLS.parent, out / "harness",
                     ignore=shutil.ignore_patterns("tests", "__pycache__"))
     (out / "harness/n7.elf").write_bytes(b"\x7fELF")
+    (out / "zcache").mkdir()
     (out / "harness").chmod(0o700)
     out.chmod(0o755)
     yield out
@@ -305,7 +306,8 @@ def base(tmp_path: Path) -> Iterator[Path]:
 
 def run_grade(base: Path, firmware: Path, *args: str, **env: str) -> tuple[int, dict, str]:
     command = [sys.executable, "-P", str(base / "harness/tools/grade.py"), "--firmware",
-               str(firmware), "--out", str(base / "out"), "--work", str(base / "work"), *args]
+               str(firmware), "--out", str(base / "out"), "--work", str(base / "work"),
+               "--cache", str(base / "zcache"), *args]
     done = subprocess.run(
         [*UNSHARE, "sh", "-c", f"cd / && exec {shlex.join(command)}"],
         env={**os.environ, "PATH": f"{base}/bin:{os.environ['PATH']}", "QN_SEED": "7", **env},
