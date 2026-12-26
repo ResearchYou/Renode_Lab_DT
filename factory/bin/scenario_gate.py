@@ -16,6 +16,11 @@ MAX_TYPED_LINES = 250
 MIN_MARGIN = 0.25
 MIN_SOLUTIONS = 5  # independent correct solutions that meet a counted limit
 MARGIN_TOLERANCE = 0.005
+MIN_SIGMA = 4.5  # class noise: the limit's distance from the mean in sd
+MIN_SIGMA_ACCEPTED = 4.0  # the same for an accepted solution's own noise rows
+MIN_NOISE_DRAWS = 2000
+MAX_NOISE_KURTOSIS = 0.5  # excess kurtosis between -0.5 and +0.5 is normal enough
+SIGMA_TOLERANCE = 0.05
 MAX_HOST_ONLY = 0.30  # share of a level's mutants that only the host suite kills
 KIT_WITH_VOID_RUNS = (1, 2, 0)
 # WARN: the item holds, and somebody should look at it. Nothing waits for it.
@@ -370,7 +375,8 @@ def margin_values(entry: dict[str, Any]) -> tuple[str, str]:
     try:
         rows = facts["doc"].get("counted") or []
         wrong, counted = counted_limits(rows)
-        found, covered = [], set(facts["doc"].get("not_numeric") or []) | {row["check"] for row in rows}
+        found, noise, noise_bad = [], [], []
+        covered = set(facts["doc"].get("not_numeric") or []) | {row["check"] for row in rows}
         for row in facts["doc"]["margins"]:
             sign = {"max": 1, "min": -1}[row["sense"]]
             scale = abs(float(row.get("scale") or row["limit"]))
@@ -378,6 +384,14 @@ def margin_values(entry: dict[str, Any]) -> tuple[str, str]:
             if abs(value - float(row["margin"])) > MARGIN_TOLERANCE:
                 return FAIL, f"{facts['file']}: {row['check']} says margin {row['margin']}, its numbers give {value:.3f}"
             covered.add(row["check"])
+            if row.get("class") == "noise":
+                noise_judged = noise_stats(row, facts["file"])
+                if noise_judged is not None:
+                    sigma, text, faults = noise_judged
+                    noise.append(text)
+                    if faults:
+                        noise_bad.append(f"{text}: {', '.join(faults)}")
+                    continue
             found.append((value, f"{row['check']} {row['quantity']} {value:.0%} (worst {row['worst']}, limit "
                                  f"{row['limit']} {row['unit']}, {row['draws']} draws)"))
     except (KeyError, TypeError, ValueError, ZeroDivisionError, AttributeError) as exc:
@@ -385,12 +399,51 @@ def margin_values(entry: dict[str, Any]) -> tuple[str, str]:
     found.sort()
     small = [text for value, text in found if value < MIN_MARGIN]
     beside = f"; counted limits, no margin asked: {', '.join(counted)}" if counted else ""
-    if small or wrong:
-        return FAIL, "; ".join([*([f"under {MIN_MARGIN:.0%}: {'; '.join(small)}"] if small else []), *wrong]) + beside
+    quoted = f"noise rows: {'; '.join(noise)}" if noise else ""
+    parts = [*([f"under {MIN_MARGIN:.0%}: {'; '.join(small)}"] if small else []), *wrong,
+             *([f"noise rows under their sigma: {'; '.join(noise_bad)}"] if noise_bad else [])]
+    if parts:
+        return FAIL, "; ".join(parts + ([quoted] if quoted and noise_bad else [])) + beside
     missing = [c for c in entry["manifest"]["checks"] or [] if c not in covered]
-    if missing or not found and not counted:
+    if missing or not found and not counted and not noise:
         return UNKNOWN, f"{facts['file']} says nothing about: {', '.join(missing) or 'any limit'}{beside}"
-    return PASS, (f"smallest margin: {found[0][1]}" if found else "no measured limit") + beside
+    head = f"smallest margin: {found[0][1]}" if found else "no measured limit"
+    return PASS, "; ".join([head, *([quoted] if quoted else [])]) + beside
+
+
+def noise_stats(row: dict[str, Any], file: str) -> tuple[float, str, list[str]] | None:
+    """(sigma, words, faults) of a class noise row judged by sigma, or None to fall back to 25 %.
+
+    A row with no noise_evidence or without a kurtosis between -0.5 and +0.5 is judged by its worst.
+    Sigma is the distance from the mean to the limit on the limit's own side (sense max: limit - mean,
+    sense min: mean - limit) in sd, recomputed from the row; the row's own sigma is only compared.
+    """
+    if row.get("class") != "noise":
+        return None
+    if not str(row.get("noise_evidence") or "").strip() or row.get("kurtosis") is None:
+        return None
+    kurtosis = float(row["kurtosis"])
+    if abs(kurtosis) > MAX_NOISE_KURTOSIS:
+        return None
+    limit, mean, sd = float(row["limit"]), float(row["mean"]), float(row["sd"])
+    draws, failures = int(row["draws"]), int(row["failures"])
+    if sd <= 0:
+        raise ValueError("a noise row needs sd > 0")
+    sigma = {"max": 1, "min": -1}[row["sense"]] * (limit - mean) / sd  # towards the limit, whatever the signs
+    accepted = str(row.get("solution") or "").strip() not in ("", "reference")
+    need = MIN_SIGMA_ACCEPTED if accepted else MIN_SIGMA
+    faults = []
+    if row.get("sigma") is not None and abs(sigma - float(row["sigma"])) > SIGMA_TOLERANCE:
+        faults.append(f"says sigma {row['sigma']}, its numbers give {sigma:.2f}")
+    if sigma < need:
+        faults.append(f"{sigma:.1f} sd below {need:g} sd")
+    if draws < MIN_NOISE_DRAWS:
+        faults.append(f"{draws} draws below {MIN_NOISE_DRAWS}")
+    if failures:
+        faults.append(f"{failures} failures")
+    text = (f"{row['check']} {row['quantity']} {sigma:.1f} sd (mean {mean:g}, sd {sd:g}, limit {limit:g} "
+            f"{row['unit']}, {draws} draws, {failures} failures, worst {row['worst']} at {row['worst_draw']})")
+    return sigma, text, faults
 
 
 def short(digest: str | None) -> str:

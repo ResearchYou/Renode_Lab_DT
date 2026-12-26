@@ -588,6 +588,55 @@ def test_margins_must_account_for_every_check(world) -> None:
     assert item.status == "UNKNOWN" and "takeoff" in item.evidence
 
 
+NOISE = {"class": "noise", "mean": 0.1, "sd": 0.1, "kurtosis": 0.1, "failures": 0, "draws": 2400,
+         "sigma": 7.0, "worst_draw": "seed 1",
+         "noise_evidence": "the same 2400 flights with the noise sources at zero leave 0.02 of the 0.8 limit"}
+
+
+def noise_doc(change: dict) -> dict:
+    doc = json.loads(GOOD["docs/margins.json"])
+    row = doc["margins"][0] | NOISE | {"margin": (0.8 - (change.get("worst", 0.5))) / 0.8}
+    row.update(change)
+    doc["margins"][0] = row
+    return doc
+
+
+@pytest.mark.parametrize("change, status, words", [
+    ({}, "PASS", "noise rows: landing sink 7.0 sd (mean 0.1, sd 0.1, limit 0.8 m/s, 2400 draws, 0 failures, "
+                 "worst 0.5 at seed 1)"),
+    ({"mean": 0.0, "sd": 0.8 / 4.4, "sigma": 4.4}, "FAIL", "4.4 sd below 4.5 sd"),
+    ({"draws": 1999}, "FAIL", "1999 draws below 2000"),
+    ({"failures": 1}, "FAIL", "1 failures"),
+    ({"kurtosis": 0.6, "worst": 0.7}, "FAIL", "under 25%: landing sink"),
+    ({"kurtosis": 0.6, "worst": 0.5}, "PASS", "smallest margin: landing sink 38%"),
+    ({"noise_evidence": "" , "worst": 0.7}, "FAIL", "under 25%: landing sink"),
+    ({"noise_evidence": None, "worst": 0.5}, "PASS", "smallest margin: landing sink 38%"),
+    ({"mean": 0.0, "sd": 0.2, "sigma": 4.0}, "FAIL", "4.0 sd below 4.5 sd"),
+    ({"solution": "accepted_slow_but_right", "mean": 0.0, "sd": 0.2, "sigma": 4.0}, "PASS", "landing sink 4.0 sd"),
+    ({"solution": "accepted_slow_but_right", "mean": 0.0, "sd": 0.8 / 3.9, "sigma": 3.9}, "FAIL", "3.9 sd below 4 sd"),
+    ({"sigma": 5.0}, "FAIL", "says sigma 5.0, its numbers give 7.00"),
+    # the distance is taken on the limit's own side: a lower limit below a positive mean, and both signs
+    ({"sense": "min", "limit": 0.3, "mean": 1.2, "sd": 0.1, "sigma": 9.0, "worst": 0.9, "margin": 2.0},
+     "PASS", "landing sink 9.0 sd"),
+    ({"sense": "min", "limit": 0.3, "mean": 0.7, "sd": 0.1, "sigma": 4.0, "worst": 0.5, "margin": 0.667},
+     "FAIL", "4.0 sd below 4.5 sd"),
+    ({"sense": "max", "limit": 0.2, "mean": -0.1, "sd": 0.05, "sigma": 6.0, "worst": 0.1, "margin": 0.5},
+     "PASS", "landing sink 6.0 sd"),
+    ({"sense": "min", "limit": -0.2, "mean": 0.1, "sd": 0.05, "sigma": 6.0, "worst": -0.1, "margin": 0.5},
+     "PASS", "landing sink 6.0 sd"),
+])
+def test_a_noise_row_is_judged_by_its_sigma_not_its_worst(world, change: dict, status: str, words: str) -> None:
+    item = items(world({"docs/margins.json": json.dumps(noise_doc(change))}))["h"]
+    assert item.status == status and words in item.evidence, item.evidence
+
+
+def test_a_row_without_class_keeps_the_quarter_rule(world) -> None:
+    doc = json.loads(GOOD["docs/margins.json"])
+    doc["margins"][0] |= {"worst": 0.7, "margin": 0.125}
+    item = items(world({"docs/margins.json": json.dumps(doc)}))["h"]
+    assert item.status == "FAIL" and "under 25%: landing sink" in item.evidence and "noise rows" not in item.evidence
+
+
 # ---- the commands
 
 def reg_entry(tmp_path: Path) -> dict:
