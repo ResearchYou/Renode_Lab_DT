@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Fly the host model's reference or a named driver variant and judge its logs.
+
+    flight.py --variant reference --seed 1 --level 1 --out DIR
+    flight.py --variant drain_delayed_6ms --seed 2 --level 2 --out DIR
+    flight.py --judge-dir DIR [--level L]
+
+Writes tm24.log, uart.log (trusted `<t_us> <text>` lines) and plan.txt into DIR, runs the
+SPEC section 5 checks (plus the harness's run-completes for a hang), prints one line per
+check and exits 0 (all passed), 1 (a check failed) or 3 (void).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TOOLS = HERE.parent / "tools"
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import checks  # noqa: E402
+import logparse  # noqa: E402
+import plan as tm_plan  # noqa: E402
+import tm24  # noqa: E402
+import variants  # noqa: E402
+
+LOG_UART_RE = re.compile(r"^\d+ UART ")
+TRUNCATION_SLACK_US = 100000
+
+
+def _write_results(path: Path, findings: list[checks.Finding], level: int, seed: int,
+                   variant: str) -> None:
+    any_void = any(f.status == "void" for f in findings)
+    any_fail = any(f.status == "fail" for f in findings)
+    passed = not any_void and not any_fail
+    verdict = "void" if any_void else ("pass" if passed else "fail")
+    doc = {
+        "scenario": {"id": "tidemark", "title": "TideMark", "variant": f"level-{level}"},
+        "passed": passed,
+        "void": any_void,
+        "verdict": verdict,
+        "run": {"seed": seed, "level": level, "variant": variant},
+        "build": {"ok": True},
+        "checks": [
+            {"id": f.id, "title": f.id, "group": "functional", "required": True,
+             "passed": None if f.status == "void" else (f.status == "pass"), "detail": f.detail}
+            for f in findings
+        ],
+    }
+    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+
+def _findings_for_files(log_path: Path, uart_path: Path, plan_path: Path, level: int,
+                        assume_complete: bool) -> tuple[list[checks.Finding], str]:
+    ids = checks.RUN_CHECKS_L1 if level == 1 else checks.RUN_CHECKS_L2
+    if not log_path.is_file():
+        return [checks.Finding(c, "void", f"not judged: missing {log_path.name}") for c in ids], "void"
+    if not uart_path.is_file():
+        return [checks.Finding(c, "void", f"not judged: missing {uart_path.name}") for c in ids], "void"
+    try:
+        parsed = logparse.parse(log_path.read_text(encoding="utf-8"))
+    except logparse.LogParseError as exc:
+        return [checks.Finding(c, "void", f"not judged: tm24.log truncated/cut: {exc}")
+                for c in ids], "void"
+    except Exception as exc:  # noqa: BLE001
+        return [checks.Finding(c, "void", f"not judged: unreadable tm24.log: {exc}")
+                for c in ids], "void"
+    uart = checks.parse_uart(uart_path.read_text(encoding="utf-8", errors="replace"))
+    try:
+        plan_d = tm_plan.load(plan_path)
+    except Exception as exc:  # noqa: BLE001
+        return [checks.Finding(c, "void", f"not judged: unreadable plan.txt: {exc}")
+                for c in ids], "void"
+    if not parsed.frames and not parsed.events:
+        # An empty model log is a legal silent starter only when the simulation ran; an
+        # externally supplied cut file with no end marker is void.
+        if not assume_complete:
+            return [checks.Finding(c, "void", "not judged: tm24.log has no lines (no end marker)")
+                    for c in ids], "void"
+    log_last = checks._last_time(parsed)
+    timed_uart = [u.t_us for u in uart if u.t_us is not None]
+    has_end = any(len(line.split()) >= 2 and line.split()[1] == "END" for line in parsed.lines)
+    if timed_uart and not has_end:
+        return [checks.Finding(c, "void", "not judged: tm24.log has no END marker "
+                                         "(log truncated or last line missing)") for c in ids], "void"
+    if timed_uart:
+        uart_last = max(timed_uart)
+        if log_last + TRUNCATION_SLACK_US < uart_last:
+            return [checks.Finding(c, "void",
+                                   f"not judged: tm24.log ends at {log_last} us, uart.log at "
+                                   f"{uart_last} us (log truncated)") for c in ids], "void"
+    findings = checks.run_checks(parsed, uart, plan_d, level, complete=True)
+    return findings, "void" if any(f.status == "void" for f in findings) else ""
+
+
+def run_variant(name: str, seed: int, level: int, out: Path,
+                quiet: bool = False) -> tuple[list[checks.Finding], int]:
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    d = tm_plan.draw(seed, level)
+    tm_plan.write(d, out / "plan.txt", level)
+    chip = tm24.Chip(d, level, log_enabled=True)
+    end_us = tm24.L1_END_US if level == 1 else tm24.L2_END_US
+    if name in ("reference", "ref"):
+        drv = tm24.RefDriver(chip, level, end_us)
+    else:
+        drv = variants.make(name, chip, level, end_us)
+    uart = drv.run()
+    hung = bool(getattr(drv, "hung", False))
+    model_log = [line for line in chip.log_lines if not LOG_UART_RE.match(line)]
+    if not hung:
+        model_log.append(f"{end_us} END")
+    (out / "tm24.log").write_text("\n".join(model_log) + ("\n" if model_log else ""),
+                                  encoding="utf-8")
+    uart_lines = "".join(f"{int(round(t))} {text}\n" for t, text in uart)
+    (out / "uart.log").write_text(uart_lines, encoding="utf-8")
+    if hung:
+        ids = ["run-completes"]
+        findings = [checks.Finding("run-completes", "fail",
+                                   f"the run did not reach its end: firmware hang, model log "
+                                   f"stops at {chip.now} us of {end_us} us (no end marker)")]
+        code = 1
+        _write_results(out / "results.json", findings, level, seed, name)
+        if not quiet:
+            for f in findings:
+                print(f"{f.id}: {f.status.upper()} {f.detail}")
+        return findings, code
+    findings, _ = _findings_for_files(out / "tm24.log", out / "uart.log", out / "plan.txt",
+                                      level, assume_complete=True)
+    if any(f.status == "void" for f in findings):
+        code = 3
+    elif any(f.status == "fail" for f in findings):
+        code = 1
+    else:
+        code = 0
+    _write_results(out / "results.json", findings, level, seed, name)
+    if not quiet:
+        for f in findings:
+            print(f"{f.id}: {f.status.upper()} {f.detail}")
+    return findings, code
+
+
+def judge_dir(directory: Path, level: int | None = None, out: Path | None = None,
+              quiet: bool = False) -> tuple[list[checks.Finding], int]:
+    directory = Path(directory)
+    plan_path = directory / "plan.txt"
+    if level is None:
+        try:
+            level = int(tm_plan.load(plan_path).get("level", 2))
+        except Exception as exc:  # noqa: BLE001
+            findings = [checks.Finding(c, "void", f"not judged: unreadable plan.txt: {exc}")
+                        for c in checks.RUN_CHECKS_L1]
+            return findings, 3
+    findings, _ = _findings_for_files(directory / "tm24.log", directory / "uart.log",
+                                      plan_path, level, assume_complete=False)
+    if any(f.status == "void" for f in findings):
+        code = 3
+    elif any(f.status == "fail" for f in findings):
+        code = 1
+    else:
+        code = 0
+    if out is not None:
+        out = Path(out)
+        out.mkdir(parents=True, exist_ok=True)
+        _write_results(out / "results.json", findings, level, 0, f"judge:{directory.name}")
+    if not quiet:
+        for f in findings:
+            print(f"{f.id}: {f.status.upper()} {f.detail}")
+    return findings, code
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Fly one TideMark host-model driver and judge it.")
+    ap.add_argument("--variant", default="reference")
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--level", type=int, choices=(1, 2))
+    ap.add_argument("--out", type=Path)
+    ap.add_argument("--judge-dir", type=Path)
+    args = ap.parse_args(argv)
+    if args.judge_dir is not None:
+        level = args.level
+        findings, code = judge_dir(args.judge_dir, level, args.out, quiet=False)
+        return code
+    if args.level is None or args.out is None:
+        ap.error("--level and --out are required unless --judge-dir is given")
+    findings, code = run_variant(args.variant, args.seed, args.level, args.out, quiet=False)
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

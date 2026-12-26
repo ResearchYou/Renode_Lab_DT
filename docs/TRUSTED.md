@@ -197,3 +197,45 @@ behave, not driver margins.
   152002 us returns `rx=0x24`; the forced bad PROM logs `STATUS value=0x23` (bit 5 set, vs
   `0x03` on the good seed 2) and the smoke prints `SMOKE PROM crc=d9fb stored=d8fb ok=0` with
   raw ending `...d8fb`.
+## Checks (build step 2, tm04)
+
+`trusted/tools/checks.py` has one function per SPEC section 5 run check (`build`, `host-tests`
+and `run-completes` are the harness's). Every function takes the parsed `tm24.log`, the
+trusted UART lines (`<t_us> <text>`), the plan and the level, and returns `pass`, `fail` or
+`void`. A failure detail names the first offending line (time, frame/line, value, limit); a
+pass detail gives the worst value against its limit and the margin in percent. Limits are
+constants at the top of `checks.py`, each citing its requirement and SPEC line.
+
+Global void: a missing `tm24.log` or `uart.log`, a `tm24.log` that does not parse (cut inside
+a frame, including a missing last `CS_EDGE 1`), a `tm24.log` without its `END` marker when
+judging a directory with timed UART lines (a cut log or one without its last line), an empty
+log with no end marker when judging an unflown directory, or a `tm24.log` that ends more than
+100 ms before the last timed UART line (cut log) makes every check void. `flight.py` writes
+`tm24.log`'s END line (`<end_us> END`) after the model's last line and exits 3 when any check
+is void, never 1 or 0. The step-1 smoke `uart.log` has no trusted timestamps: its lines are
+parsed with `t_us=None` and only text is read (no END marker is required for those untimed
+board directories); a check that needs a time fails with the line named (the smoke prints no
+`T=`/`FAULT` lines, so it fails those checks anyway).
+
+| Check | L | Evidence read | Limit | Void condition | First check of EXPECTED rows |
+|---|---:|---|---|---|---|
+| `reset-timing` | 1/2 | first frame tx (`0x0f 0x5a`), its CS rise, next frame CS fall, `IGNORED_FRAME reason=reset` | gap >= 2800 us; reset frame first | truncated log / no end marker (global) | `no_soft_reset`, `reset_nowait` |
+| `identity` | 1/2 | read frames of 0x00 (`rx=0x24`), first PROM read, writes 0x02/0x03 | exact `0x24` before PROM/config | global | `no_id_check` |
+| `prom-crc` | 1/2 | PROM read frame at 0x20 (25 bytes), rx vs plan draw, UART `FAULT PROM`, `T=` lines | 25 bytes; one FAULT PROM and no data on bad PROM; none on good | global | `crc_span20`..`crc_byte_sum` (pure), `prom_crc_unchecked`, `bad_prom_no_fault` |
+| `busy-read` | 1 | `BUSY_START`/`BUSY_DONE`/`BUSY_READ`, raw read `FRAME_START`, trigger times | `conv_us=4100`; wait >= 4100 us; trigger period 100000 +- 5000 us; no `BUSY_READ` | global | `no_wait` |
+| `raw-one-frame` | 1 | raw read frames (0x10..0x15), `BUSY_DONE`, `LATCH` | one 7-byte command-0x90 frame and one LATCH per sample | global | `two_frames` |
+| `line-period` | 1 | timed UART `T=` line timestamps and count | >= 90 of 100 lines; consecutive period 100000 +- 5000 us | global; an untimed `T=` line fails (not void) | `sleep_after_work` |
+| `line-values` | 1 | UART `T=/P=/C=` lines against `LATCH` events and plan cal | P/C exact `compensate`; T within 1500 us of LATCH; one line per LATCH | global (a missing LATCH/data pair in a complete run is fail) | `comp32`..`comp_identity` (pure), `t_at_busy_done` |
+| `protocol` | 1/2 | frames, `FRAME_END bytes`, `FRAME_OVER`, `RESERVED_WRITE`, `BAD_CMD` | >=1 frame; every frame <= 97 bytes; none of the three events | global | `reserved_write` |
+| `fifo-config` | 2 | `WRITE 0x03` bit1, `WRITE 0x02=0x12`, `CONT_START`, `IRQ 1` and FIFO level tracking | bit1 set; 0x12; conv_us=5800 period_us=10000; IRQ 1 at level 4; >=1 IRQ 1 | global | `irq_not_used` |
+| `fifo-drain` | 2 | `FIFO_READ_FRAME` frame bytes vs `FIFO_POP` count, tracked FIFO level, IRQ state/rise time | data bytes = 6 x samples and equals level; IRQ high; FRAME_START - IRQ rise <= 5000 us | global; missing frame for a logged `FIFO_READ_FRAME` is void | `fifo_per_sample`, `drain_delayed_6ms` |
+| `fifo-overrun` | 2 | `FIFO_OVERRUN`, `STATUS` bit 3, FIFO level after `FIFO_PUSH`/`FIFO_POP` | 0 overruns; bit3 clear; max level <= 12 | global | `overrun_ignored` |
+| `fifo-samples` | 2 | UART data lines against `FIFO_POP` and plan cal | one line per pop in order; P/C exact; T within 1500 us of pop push time | global | `comp32`..`fifo_times_shift2` (pure), `fifo_out_of_order` |
+| `por-recovery` | 2 | `BROWNOUT`, UART `FAULT POR`/data timing, `STATUS_CLEAR por=1`, `FIFO_PUSH` | exactly one `FAULT POR` <= 50000 us after BROWNOUT and before new data; clear; FIFO_PUSH <= 100000 us | global; BROWNOUT missing when the log reaches the planned brown-out time is void; not reached (planned brown-out after last line) or bad-PROM stop is pass not applicable | `por_not_checked`, `por_print_always`, `por_resume_slow` |
+| `boot-retry` | 2 | frames before `FF_MS`*1000, CHIP_ID `rx=0x24` after it, first UART data line | >=1 frame in window; valid ID after window; first data <= 100000 us after window end | global | `start_delayed_150ms` |
+
+Every check is the first check of at least one EXPECTED row; no check is without a mutant row
+aimed at it. Counts: 14 run checks, 14 with at least one row. The 27 run-only variants of
+SPEC section 6 (12 at level 1, 15 at level 2) plus the two starter shortcuts and three
+accepted alternatives are in `trusted/native/variants.py`; no run-only row could not be
+expressed as a variant of `RefDriver`.
