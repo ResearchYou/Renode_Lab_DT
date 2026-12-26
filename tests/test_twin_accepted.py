@@ -9,7 +9,7 @@ import twin_run
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("gateway", ["poll_200"])
+@pytest.mark.parametrize("gateway", ["poll_200", "threads_450"])
 def test_an_accepted_gateway_answers_every_request_of_level_1(gateway, tmp_path):
     binary = twin_run.build(ROOT / "accepted" / gateway, tmp_path / "build")
     for seed in (1, 2, 3, 17, 113):
@@ -26,7 +26,7 @@ def test_the_check_sees_a_gateway_that_forwards_broken_replies(tmp_path):
         assert any(f" {kind}:" in line for line in wrong), kind
 
 
-@pytest.mark.parametrize("gateway", ["poll_200"])
+@pytest.mark.parametrize("gateway", ["poll_200", "threads_450"])
 def test_an_accepted_tree_has_no_branch_for_the_twin(gateway):
     for path in sorted((ROOT / "accepted" / gateway / "src").glob("*.[ch]")):
         conditionals = [line for line in path.read_text().splitlines() if line.startswith(("#if", "#el"))]
