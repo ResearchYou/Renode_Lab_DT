@@ -47,7 +47,7 @@ def test_the_margin_follows_from_its_numbers_and_is_a_quarter_or_a_noise_rule(ro
     assert row["margin"] == pytest.approx(gap / abs(row.get("scale", row["limit"])), abs=0.001)
     if row.get("class") == "noise":
         assert row["sd"] > 0
-        sigma = (abs(row["limit"]) - abs(row["mean"])) / row["sd"]
+        sigma = {"max": 1, "min": -1}[row["sense"]] * (row["limit"] - row["mean"]) / row["sd"]
         assert row["sigma"] == pytest.approx(sigma, abs=0.05)
         need = MIN_SIGMA_ACCEPTED if row.get("solution") not in (None, "reference") else MIN_SIGMA
         assert sigma >= need, row

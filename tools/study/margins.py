@@ -122,6 +122,11 @@ def stats_from_moments(moments: list[float], n: int) -> tuple[float, float, floa
     return mean, sd, kurt
 
 
+def side(sense: str) -> int:
+    """+1 for an upper limit, -1 for a lower one: sigma is counted from the mean towards the limit."""
+    return {"max": 1, "min": -1}[sense]
+
+
 def add_noise(row: dict, values: list[float], zero_values: list[float], solution: str | None = None) -> dict:
     """The fields of a class noise row, when its zero-noise flights leave at most 10 % of the limit."""
     key = (row["check"], row["quantity"], row["sense"])
@@ -134,7 +139,7 @@ def add_noise(row: dict, values: list[float], zero_values: list[float], solution
         return row
     mean, sd, kurt = stats_from_moments(moments_of(values), len(values))
     failures = sum(1 for v in values if (v > limit if row["sense"] == "max" else v < limit))
-    sigma = (abs(limit) - abs(mean)) / sd if sd > 0 else math.inf
+    sigma = side(row["sense"]) * (limit - mean) / sd if sd > 0 else math.inf
     out = row | {
         "draws": len(values), "class": "noise", "mean": round(mean, 6), "sd": round(sd, 6), "kurtosis": round(kurt, 4),
         "failures": failures, "sigma": round(sigma, 2),
@@ -232,7 +237,7 @@ def merge_set(old_native: list[dict], new_rows: list[dict], first: int, count: i
             zero_mean = zero[1] / zero[0]
             merged |= {"mean": round(mean, 6), "sd": round(sd, 6), "kurtosis": round(kurt, 4),
                        "failures": old["failures"] + new["failures"],
-                       "sigma": round((abs(limit) - abs(mean)) / sd, 2) if sd > 0 else 0,
+                       "sigma": round(side(sense) * (limit - mean) / sd, 2) if sd > 0 else 0,
                        "noise_evidence": (f"the same {merged['draws']} flights with the noise sources at zero leave "
                                           f"a mean error of {zero_mean:.4g} {old['unit']} "
                                           f"({abs(zero_mean) / abs(limit):.1%} of the {limit:g} {old['unit']} limit; "
