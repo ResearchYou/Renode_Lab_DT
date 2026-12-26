@@ -93,9 +93,9 @@ def l1_report(parsed: logparse.ParsedLog, uart: list[str]) -> dict:
             unexpected.append({"frame": f.number, "kind": k, "bytes": len(f.bytes)})
         if k == "fifo_data" and (len(f.bytes) - 1) % 6 != 0:
             unexpected.append({"frame": f.number, "kind": k, "bytes": len(f.bytes)})
-        if f.bytes and any(b.t_us != f.start_us for b in f.bytes):
-            bad_shape += 1
-        if f.end_us != f.start_us or f.cs_rise_us != f.start_us:
+        if f.bytes and (any(b.t_us < f.start_us for b in f.bytes)
+                        or any(a.t_us > b.t_us for a, b in zip(f.bytes, f.bytes[1:]))
+                        or f.cs_rise_us < f.bytes[-1].t_us):
             bad_shape += 1
     # reset CS rise to next CS fall
     reset_gaps = []
@@ -116,6 +116,8 @@ def l1_report(parsed: logparse.ParsedLog, uart: list[str]) -> dict:
                                "lengths": dict(lengths[k])} for k in sorted(kinds)},
         "unexpected_shapes": unexpected[:10],
         "frames_with_odd_timing": bad_shape,
+        "frame_cs_fall_to_rise_us": stats([f.cs_rise_us - f.start_us for f in frames]),
+        "byte_time_from_cs_fall_us": stats([b.t_us - f.start_us for f in frames for b in f.bytes]),
         "reset_cs_rise_to_next_cs_fall_us": stats(reset_gaps),
         "trigger_to_raw_read_us": stats(trig_to_read),
         "busy_done_to_raw_read_us": stats(reset_to_raw),
@@ -203,6 +205,8 @@ def l2_report(parsed: logparse.ParsedLog, uart: list[str]) -> dict:
         "isr_ms_count": len(isr_ms_values),
         "isr_uptime_minus_model_irq_us": stats(isr_diffs),
         "isr_floor_minus_model_irq_us": stats(isr_floor_diff),
+        "frame_cs_fall_to_rise_us": stats([f.cs_rise_us - f.start_us for f in frames]),
+        "byte_time_from_cs_fall_us": stats([b.t_us - f.start_us for f in frames for b in f.bytes]),
         "ignored_frames": len(ignored),
         "uart_por_lines": uart_por[:5],
         "uart_reconfig_lines": uart_reconfig[:3],

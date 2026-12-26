@@ -47,6 +47,15 @@
 
 #define IRQ_LINE 62
 
+/* Clear the NVIC pending bit: the level line is still high when the ISR masks it, so after the
+ * drain brings it low a stale pending interrupt would otherwise run the work item a second time. */
+static inline void nvic_clear_pending(unsigned int irq)
+{
+	volatile uint32_t *icpr = (volatile uint32_t *)0xE000E280u;
+
+	icpr[irq >> 5] = 1u << (irq & 31u);
+}
+
 static const struct device *const spi = DEVICE_DT_GET(DT_NODELABEL(spi1));
 static const struct gpio_dt_spec cs_gpio = SPI_CS_GPIOS_DT_SPEC_GET(DT_NODELABEL(tm24));
 static const struct spi_config cfg = {
@@ -150,6 +159,7 @@ static void drain_work_fn(struct k_work *work)
 
 	if (read_reg(REG_FIFO_LEVEL, lvl, 1) != 0) {
 		printk("SMOKE XFER_ERR fifo_level\n");
+		nvic_clear_pending(IRQ_LINE);
 		irq_enable(IRQ_LINE);
 		return;
 	}
@@ -164,6 +174,7 @@ static void drain_work_fn(struct k_work *work)
 	to_hex(rx + 1, (size_t)(6 * n), hex);
 	printk("SMOKE L2 seq=%u n=%d isr_ms=%lld at=%lld raw=%s ret=%d\n",
 	       (unsigned)seq, n, (long long)when, (long long)k_uptime_get(), hex, ret);
+	nvic_clear_pending(IRQ_LINE);
 	irq_enable(IRQ_LINE);
 }
 
@@ -281,6 +292,7 @@ int main(void)
 		cmd_write2(REG_STATUS, ST_POR_SEEN);
 		cmd_write2(REG_INT_ENABLE, 0x02);
 		IRQ_CONNECT(IRQ_LINE, 2, tm24_isr, NULL, 0);
+		nvic_clear_pending(IRQ_LINE);
 		irq_enable(IRQ_LINE);
 		cmd_write2(REG_CONTROL, (uint8_t)((4 << 2) | 2));
 
