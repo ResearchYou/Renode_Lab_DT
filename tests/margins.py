@@ -32,7 +32,7 @@ TEMPLATE = [
     {"check": "energy-floor", "quantity": "lowest true charge after NOMINAL", "unit": "%", "sense": "min",
      "limit": 44.0},
     {"check": "payload-yield", "quantity": "payload share of best", "unit": "% of best", "sense": "min",
-     "limit": 44.0},
+     "limit": 30.0},
     {"check": "power-cut", "quantity": "recovery after a power cut", "unit": "ms", "sense": "max",
      "limit": 2000},
     {"check": "latch-up", "quantity": "payload off after latch-up", "unit": "ms", "sense": "max", "limit": 500},

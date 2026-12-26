@@ -39,8 +39,8 @@ compression and every level 1 rule.
 | reference worst payload share, % of best | 60.000 (seed 316) | 41.667 (seed 1067) |
 | gate_planner reserve 4 worst charge / share | 52.651 (1461) / 57.561 (316) | 46.791 (1461) / 84.502 (316) |
 | gate_planner reserve 10 worst charge / share | n/a | 52.906 (1106) / 69.318 (1067) |
-| wrong planner `planner_no_eclipse` (55 %): draws failing energy-floor / passing both of 1000 | 877 / 123 | 996 / 4 |
-| wrong planner `payload_whenever_sun`: failing energy-floor / passing of 1000 | 1000 / 0 | 1000 / 0 |
+| wrong planner `planner_no_eclipse` (55 %): draws failing energy-floor / passing both of 1000 | 331 / 669 | 996 / 4 |
+| wrong planner `payload_whenever_sun`: failing energy-floor / passing of 1000 | 925 / 75 | 1000 / 0 |
 | wrong planner `payload_never`: failing payload-yield / passing of 1000 | 1000 / 0 | 1000 / 0 |
 | lazy `never_on` / `always_nominal` / `fixed_timer` passes of 1000 | 0 / 0 / 0 | 0 / 0 / 0 |
 | SAFE trip t_safe, bench s (min .. max) | 2.4 .. 6.7 | 2.5 .. 6.8 |

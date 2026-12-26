@@ -15,6 +15,13 @@ debounce_total: always=mode-logic,native-tests sometimes=-
 trip_at_40: always=safe-mode,native-tests sometimes=mode-logic note=predicted for cs07: at 110:1 40.0 % stays reported long enough for R10's 500 ms on some seeds
 trip_at_39: always=safe-mode,native-tests sometimes=mode-logic note=cs12: SAFE waits for rep_u8<79 (6210) instead of <80 (5575), so the switch-off is 635 ms late (R7 at 6210, R10 at 5575, seed 1)
 
+alt1_ccsds_bits: pass note=accepted alternative design (accepted/alt1_ccsds_bits.patch)
+alt2_tc_window: pass note=accepted alternative design (accepted/alt2_tc_window.patch)
+alt3_modes_guards: pass note=accepted alternative design (accepted/alt3_modes_guards.patch)
+alt4_hk_be32: pass note=accepted alternative design (accepted/alt4_hk_be32.patch)
+alt5_tc_xor: pass note=accepted alternative design (accepted/alt5_tc_xor.patch)
+alt6_keepalive_late: pass note=the 0x200 keepalive from a timer serviced up to 20 ms late (520 ms gap; accepted/alt6_keepalive_late.patch)
+
 [level 2]
 payload_whenever_sun: always=energy-floor,native-tests sometimes=latch-up note=predicted for cs07: on all through sun, it leaves a transient to judge only early in sun 1
 payload_never: always=payload-yield,latch-up,native-tests sometimes=-
@@ -34,5 +41,10 @@ level1_solution: always=power-cut,latch-up,adcs-recovery,hk-packets,hk-truth,com
 planner_split: always=energy-floor sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster
 record_split: always=power-cut sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster
 fault_split: always=latch-up sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster
-gate_planner: pass note=a fixed threshold with hysteresis, budget.py's gate(10) (accepted/gate_planner.patch)
+alt1_ccsds_bits: pass note=accepted alternative design (accepted/alt1_ccsds_bits.patch)
+alt2_tc_window: pass note=accepted alternative design (accepted/alt2_tc_window.patch)
+alt3_modes_guards: pass note=accepted alternative design (accepted/alt3_modes_guards.patch)
+alt4_hk_be32: pass note=accepted alternative design (accepted/alt4_hk_be32.patch)
+alt5_tc_xor: pass note=accepted alternative design (accepted/alt5_tc_xor.patch)
 alt6_keepalive_late: pass note=the 0x200 keepalive from a timer serviced up to 20 ms late (520 ms gap; accepted/alt6_keepalive_late.patch)
+gate_planner: pass note=a fixed threshold with hysteresis, budget.py's gate(10) (accepted/gate_planner.patch)

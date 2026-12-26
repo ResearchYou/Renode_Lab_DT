@@ -7,7 +7,7 @@ import json, os, sys, time, shutil
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 SCRATCH = Path.home() / "lab-scratch/cs12/native"
 TMP = Path.home() / "lab-scratch/cs12/flight-tmp"
 CHUNK = 200
