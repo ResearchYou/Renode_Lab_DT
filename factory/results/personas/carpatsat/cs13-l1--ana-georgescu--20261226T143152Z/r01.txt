@@ -1,0 +1,31 @@
+[PASS] The firmware builds: the firmware built
+[PASS] Your functions return the right values on the host: 66 of 66 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104931 trusted files unchanged
+CS_SEED=2140837731 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 79.1, 'cpu_seconds': 80.427, 'cpu_budget_seconds': 210.0, 'timed_out': False, 'cpu_exceeded': False, 'end_reached': True, 'planned_seconds': 55.89}
+[PASS] The simulation runs to the end of its plan: Renode reached 55.89 s
+[PASS] Housekeeping packets every second with a valid CCSDS header: R1  PASS worst=19 limit=100 unit=ms t=1019; R2  PASS worst=0 limit=0 unit=packets t=-
+[PASS] Housekeeping carries the values the units sent: R3  PASS worst=43 limit=300 unit=ms t=11030
+[PASS] Accepted telecommands are acknowledged in time: R4  PASS worst=44 limit=250 unit=ms t=50024
+[PASS] Bad telecommands are refused with the right code and window: R5  PASS worst=0 limit=0 unit=wrong answers t=-; R6  PASS worst=0 limit=0 unit=wrong answers t=-
+[PASS] SAFE below 40.0 % and leave it only by command at 55.0 %: R7  PASS worst=23 limit=400 unit=ms t=5210; R8  PASS worst=23 limit=500 unit=ms t=21310
+[PASS] Modes follow the rate thresholds and switches follow the mode table: R9  PASS worst=0 limit=0 unit=wrong packets t=-; R10 PASS worst=23 limit=500 unit=ms t=5187
+[PASS] Only the OBC's ids, a keepalive every 700 ms and at most 60 frames/s: 0 foreign frames, longest 0x200 gap 500 ms, most OBC frames 15/s
+LAB_RESULT scenario=carpatsat variant=level-1 passed=1 score=24/24 checks=11/11 task=9/9 verdict=pass
+=== Report ===
+24 of 24 points; task progress 9 of 9 checks beyond the starter
+[PASS] The firmware builds
+[PASS] Your functions return the right values on the host
+    hint: Each line names a call and what your function returned; the host suite is the same check the grader runs.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] Housekeeping packets every second with a valid CCSDS header
+[PASS] Housekeeping carries the values the units sent
+[PASS] Accepted telecommands are acknowledged in time
+[PASS] Bad telecommands are refused with the right code and window
+[PASS] SAFE below 40.0 % and leave it only by command at 55.0 %
+[PASS] Modes follow the rate thresholds and switches follow the mode table
+[PASS] Only the OBC's ids, a keepalive every 700 ms and at most 60 frames/s
+Full log: logs/run-01.log
+Full report: output/report.html

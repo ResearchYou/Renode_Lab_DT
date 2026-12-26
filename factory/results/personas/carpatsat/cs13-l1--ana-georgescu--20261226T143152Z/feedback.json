@@ -1,0 +1,31 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 35,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "R3 wording 'a silent unit's repeated last value is not aged past its report chain' and 'aged from the first report that differs from it' took a second read",
+    "the level 2 planner/record/fault scaffolding is already called from main.c at level 1, which makes the level boundary unclear"
+  ],
+  "best_moment": "The host suite (66/66) and the whole bench (11/11 checks) went green on the very first run.",
+  "worst_moment": "Realising that housekeeping must report the power board's true switch bits rather than my requested switches, since that is the easiest thing to get subtly wrong.",
+  "suggestions": [
+    "State explicitly in the HK section that the switches byte comes from the last EPS report, not from the mode table or our own 0x200 request.",
+    "Add a short note explaining why main.c already wires planner, record and fault at level 1, or gate them out of the level 1 starter.",
+    "Clarify the R3 ageing sentence with a one-line example of a silent unit and a value change.",
+    "Show the value of the last accepted counter and the sequence count in the run report header so participants can cross-check MRAM boot state."
+  ],
+  "quote": "A clean, realistic Zephyr-style firmware exercise that rewards reading the spec carefully and passed on the first try."
+}

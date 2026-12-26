@@ -1,0 +1,152 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs13-l1--andrei-ionescu--20261226T143600Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/carpatsat:cs13-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 33.43,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 117,
+      "minutes": 33.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 297721,
+        "output": 4077,
+        "reasoning": 2461
+      },
+      "wall_seconds": 974.0,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T14:37:20Z",
+      "minute": 33.43,
+      "image_digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
+      "wall_seconds": 885.0,
+      "queue_seconds": 797.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 87.988,
+      "memory_peak_bytes": 1016721408,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs13-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "1396b4bd51b000fd1e9f55cd12fbe7bef3b51dd3",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round.",
+      "Gate item (h) reference margin is UNKNOWN: measured on cs13-l1, cs13-l2, not the judged tag: no verdict on this image (smallest margin: bus-discipline longest 0x200 gap 29% (worst 500.0, limit 700 ms, 3 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs13/matrix-l1-1515/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs13/l1f/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5"
+  ],
+  "tokens_total": {
+    "input": 297721,
+    "output": 4077,
+    "reasoning": 2461
+  },
+  "wall_seconds": 974.0,
+  "queue_seconds_total": 797.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 37,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "run-twin sat in the queue for 13 minutes before the run started",
+        "minutes": 13,
+        "resolved_by": "waiting; the harness said the queue wait is not counted"
+      }
+    ],
+    "confusing_terms": [
+      "R3 wording: 'a value that differs from the newest report is aged from the first report that differs from it'",
+      "level 2 references in planner.c, record.c and fault.c when the task is level 1"
+    ],
+    "best_moment": "The very first run came back green on every check and 66/66 host cases, which is rare for a hand-written protocol stack.",
+    "worst_moment": "Watching 117 typed lines turn a short coding burst into a 33-minute block charge while the twin queue added another 13 minutes of waiting.",
+    "suggestions": [
+      "Show queue position and an ETA while run-twin is waiting for the twin instead of just a busy message",
+      "Do not charge a whole block's time for a burst of typing when the actual work was well under 20 minutes; the pace model punishes engineers who write whole files at once",
+      "Expose the host-suite log and individual test names in the report so a failing function can be debugged natively without spending a run"
+    ],
+    "quote": "It is a clean, realistic CAN/CCSDS protocol exercise in plain C, but the time accounting and the twin queue feel harsher than the actual engineering; it barely touches Zephyr, so don't expect that on your CV."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

@@ -1,0 +1,145 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs13-l1--cristian-neagu--20261226T143728Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs13-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 31.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 78,
+      "minutes": 31.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 231882,
+        "output": 3654,
+        "reasoning": 1459
+      },
+      "wall_seconds": 974.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T14:38:31Z",
+      "minute": 31.2,
+      "image_digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
+      "wall_seconds": 907.0,
+      "queue_seconds": 819.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 87.385,
+      "memory_peak_bytes": 1020973056,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs13-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "1396b4bd51b000fd1e9f55cd12fbe7bef3b51dd3",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round.",
+      "Gate item (h) reference margin is UNKNOWN: measured on cs13-l1, cs13-l2, not the judged tag: no verdict on this image (smallest margin: bus-discipline longest 0x200 gap 29% (worst 500.0, limit 700 ms, 3 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs13/matrix-l1-1515/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs13/l1f/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5"
+  ],
+  "tokens_total": {
+    "input": 231882,
+    "output": 3654,
+    "reasoning": 1459
+  },
+  "wall_seconds": 974.2,
+  "queue_seconds_total": 819.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 31,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "debounce and hysteresis wording in the rules table was a bit dense to skim",
+      "trusted-inputs check hint wording"
+    ],
+    "best_moment": "Everything went green on the very first run, all 11 checks and 24/24 points.",
+    "worst_moment": "The twin sat in the queue for 14 minutes before it even started, which killed the hackathon rhythm.",
+    "suggestions": [
+      "Make the run queue wait visible or faster so the edit-run loop stays snappy",
+      "Put a tiny failing sample in the starter to make the first failure easier to see"
+    ],
+    "quote": "It's a fast bit-packing C puzzle with a slow emulator queue, but I walked out with full marks first try and that's all I came for."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

@@ -1,0 +1,32 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 37,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 1, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "run-twin sat in the queue for 13 minutes before the run started", "minutes": 13, "resolved_by": "waiting; the harness said the queue wait is not counted"}
+  ],
+  "confusing_terms": [
+    "R3 wording: 'a value that differs from the newest report is aged from the first report that differs from it'",
+    "level 2 references in planner.c, record.c and fault.c when the task is level 1"
+  ],
+  "best_moment": "The very first run came back green on every check and 66/66 host cases, which is rare for a hand-written protocol stack.",
+  "worst_moment": "Watching 117 typed lines turn a short coding burst into a 33-minute block charge while the twin queue added another 13 minutes of waiting.",
+  "suggestions": [
+    "Show queue position and an ETA while run-twin is waiting for the twin instead of just a busy message",
+    "Do not charge a whole block's time for a burst of typing when the actual work was well under 20 minutes; the pace model punishes engineers who write whole files at once",
+    "Expose the host-suite log and individual test names in the report so a failing function can be debugged natively without spending a run"
+  ],
+  "quote": "It is a clean, realistic CAN/CCSDS protocol exercise in plain C, but the time accounting and the twin queue feel harsher than the actual engineering; it barely touches Zephyr, so don't expect that on your CV."
+}
