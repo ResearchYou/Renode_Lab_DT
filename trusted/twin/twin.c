@@ -38,13 +38,14 @@ int main(int argc, char **argv)
 		uint64_t boot;
 		int contexts, poll_max, connect_ms;
 		bool on_bus, page;
+		int bus_rank;
 	} machines[] = {
 		/* limits: given/prj.conf; trusted/node/client/prj.conf */
-		{"gw", gw_main, CAL_BOOT_GW_US, 8, 5, 3000, true, false},
-		{"scada", scada_main, CAL_BOOT_CLIENT_US, 20, 3, 500, false, true},
-		{"panel", panel_main, CAL_BOOT_CLIENT_US, 20, 3, 500, false, true},
-		{"fridge", fridge_main, CAL_BOOT_DEVICE_US, 0, 0, 0, true, true},
-		{"rack", rack_main, CAL_BOOT_DEVICE_US, 0, 0, 0, true, true},
+		{"gw", gw_main, CAL_BOOT_GW_US, 8, 5, 3000, true, false, 0},
+		{"scada", scada_main, CAL_BOOT_CLIENT_US, 20, 3, 500, false, true, 0},
+		{"panel", panel_main, CAL_BOOT_CLIENT_US, 20, 3, 500, false, true, 0},
+		{"fridge", fridge_main, CAL_BOOT_DEVICE_US, 0, 0, 0, true, true, 2},
+		{"rack", rack_main, CAL_BOOT_DEVICE_US, 0, 0, 0, true, true, 1},
 	};
 	static char logs[5][4096];
 	char path[4096];
@@ -74,6 +75,7 @@ int main(int argc, char **argv)
 			.poll_max = machines[i].poll_max,
 			.connect_ms = machines[i].connect_ms,
 			.on_bus = machines[i].on_bus,
+			.bus_rank = machines[i].bus_rank,
 			.page = machines[i].page ? load(argv[2], machines[i].name) : NULL,
 		});
 	}

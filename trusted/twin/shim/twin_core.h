@@ -23,6 +23,7 @@ struct twin_node_cfg {
 	int contexts, poll_max; /* NET_MAX_CONTEXTS, ZVFS_POLL_MAX */
 	int connect_ms;         /* NET_SOCKETS_CONNECT_TIMEOUT */
 	bool on_bus;
+	int bus_rank;           /* its place on the bus within a quantum (twin_cal.h) */
 	const uint8_t *page;    /* plan page of a trusted node */
 };
 

@@ -63,7 +63,8 @@ def test_semaphore_queue_priority_and_thread_define(binary):
 def test_rs485_get_times_out_and_then_hears_the_bus(binary):
     lines = run(binary, "bus")
     assert lines[:2] == [(20002, "wait"), (22502, "got=0")]
-    assert lines[2] == (30100, "got=1 c=5a t=30100")
+    # the device is later on this bus than the machine that listens: it hears the byte in the next quantum
+    assert lines[2] == (30102, "got=1 c=5a t=30102")
 
 
 def test_a_loop_that_never_waits_is_stopped(binary):

@@ -21,15 +21,19 @@
  */
 #define CAL_ETH_FROM_GW_US 2
 
-/* A byte of the gateway is at a device in the same microsecond: fridge.log line 2 has the frame at
- * 221502, when the gateway's sleep ended (tick 221500 and the next constants).
+/* The bus has its own order within a quantum: gw, then rack, then fridge.  A machine later in it
+ * hears a byte in the same microsecond: fridge.log line 2 has the gateway's frame at 221502, when
+ * the gateway's sleep ended (tick 221500 and the next constants), and fridge.log line 9 the rack's
+ * reply at 765007, sent at 765005 (rack.log line 8).
  */
-#define CAL_BUS_FROM_GW_US 0
+#define CAL_BUS_AT_ONCE_US 0
 
-/* A byte of a device is at the gateway at the start of the next quantum: fridge.log line 4 (TX at
- * 301003) and gw.log line 3 (rx at 304502, the tick after 3000 us of silence from 301100).
+/* A machine earlier in it hears the byte at the start of the next quantum: the fridge sends at
+ * 301003 (fridge.log line 4), the rack hears it at 301103 (rack.log line 3), and the gateway's
+ * 3000 us of silence end on the tick 304500 (gw.log line 3).
  */
-#define CAL_BUS_TO_GW_QUANTA 1
+#define CAL_BUS_LATE_QUANTA 1
+#define CAL_BUS_LATE_US 2
 
 /* Time a byte takes on the line, one after the other.  The board of the cluster has none: fridge.log
  * line 9 sends 255 bytes with end equal to start (TX end=1187511 gap=0).  A real 19200 8E1 line
