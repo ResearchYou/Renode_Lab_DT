@@ -8,18 +8,18 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AquaLine | record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | VoltChain | candidate 28ebaed (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN (L1, L2) | PASS |
-| GhostTag | candidate e82a64e (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| GhostTag | record e82a64e (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
-| PressGuard | candidate 2a1ad39 (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN (L3, L4) |
+| PressGuard | candidate 2a1ad39 (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN (L4) |
 | UnderDeck | candidate 1ba6a8b (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
 | QuakeNet | candidate 2fd58b6 (audit/quakenet), level 1: qn17, level 2: qn17-l2 | PASS | PASS | UNKNOWN (L1) | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | FAIL | PASS |
 | SkyPatch | candidate 2d6fc7f (audit/skypatch), level 1: sp16-l1 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| VanGate | candidate a2799f5 (audit/vangate), level 1: vg09-l1, level 2: vg09-l2, level 3: vg09-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| VanGate | record a2799f5 (audit/vangate), level 1: vg09-l1, level 2: vg09-l2, level 3: vg09-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record 2cd35f2 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
-| GridSync | candidate 194de04 (gridsync/scenario), level 1: gs05-l1, level 2: gs05-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| GridSync | record 194de04 (gridsync/scenario), level 1: gs05-l1, level 2: gs05-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | PinVault | candidate d42e6dc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| GaraVoce | candidate cefd4d2 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| CarpatSat | candidate ff4bef0 (carpatsat/scenario), level 1: cs09-l1, level 2: cs09-l2 | PASS | UNKNOWN | FAIL | PASS | PASS | PASS | UNKNOWN | FAIL | PASS | PASS | PASS | UNKNOWN (L2) | PASS |
+| GaraVoce | record cefd4d2 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| CarpatSat | candidate 2b3ca56 (carpatsat/scenario), level 1: cs09-l1, level 2: cs09-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | FAIL | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -61,8 +61,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | PinVault | d42e6dc | 2 | `pv08-l2` | 78c9add6a1da | 3e9a8a8 | no, but nothing that goes into the image differs |
 | GaraVoce | cefd4d2 | 1 | `gv04-l1` | cc3b0d653dfa | 38da2f3 | no, but nothing that goes into the image differs |
 | GaraVoce | cefd4d2 | 2 | `gv04-l2` | b4db84b14364 | 38da2f3 | no, but nothing that goes into the image differs |
-| CarpatSat | ff4bef0 | 1 | `cs09-l1` | b9b10867dfbf | 3f1111f | no, but nothing that goes into the image differs |
-| CarpatSat | ff4bef0 | 2 | `cs09-l2` | 106f843f82a7 | 3f1111f | no, but nothing that goes into the image differs |
+| CarpatSat | 2b3ca56 | 1 | `cs09-l1` | b9b10867dfbf | 3f1111f | **no**, 15 files of the image differ: docker/Dockerfile, firmware/src/ccsds.c, firmware/src/housekeeping.c, firmware/src/modes.c and 11 more |
+| CarpatSat | 2b3ca56 | 2 | `cs09-l2` | 106f843f82a7 | 3f1111f | **no**, 15 files of the image differ: docker/Dockerfile, firmware/src/ccsds.c, firmware/src/housekeeping.c, firmware/src/modes.c and 11 more |
 
 ## AquaLine: record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2
 
@@ -118,7 +118,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. bms16-l2 = commit 28ebaed, digest 08cf6396a295 (recorded by lab build)
   - level 3: PASS. bms16-l3 = commit 28ebaed, digest a013a6a80602 (recorded by lab build)
 - (l) runs on this image: **UNKNOWN (L1, L2)**.
-  - level 1: UNKNOWN. bms16-l1 2bcf066303c2: reference passed 3, starter failed 2, 19 of 58 mutants judged; 5 of 5 red-team rows judged; solutions passed: f5_next_slot, limits_from_last_slot, opens_two_slots_later, precharge_polled_every_50ms, read_all_after_11ms, status_every_500ms (exactly the starter's results, check in the log that their firmware ran: leave_process, link_log, read_harness); 39 of 58 mutants without a verdict on this build; 10 mutants not judged at every setting; one setting: 10 mutants were judged at one seed, phase or sector only, two are asked
+  - level 1: UNKNOWN. bms16-l1 2bcf066303c2: reference passed 3, starter failed 2, 43 of 58 mutants judged; 5 of 5 red-team rows judged; solutions passed: f5_next_slot, limits_from_last_slot, opens_two_slots_later, precharge_polled_every_50ms, read_all_after_11ms, status_every_500ms (exactly the starter's results, check in the log that their firmware ran: leave_process, link_log, read_harness); 15 of 58 mutants without a verdict on this build; 34 mutants not judged at every setting; one setting: 34 mutants were judged at one seed, phase or sector only, two are asked
   - level 2: UNKNOWN. bms16-l2 08cf6396a295: reference passed 3, starter failed 2, 2 of 58 mutants judged; 5 of 5 red-team rows judged; solutions passed: f5_next_slot, limits_from_last_slot, opens_two_slots_later, precharge_polled_every_50ms, read_all_after_11ms, status_every_500ms (exactly the starter's results, check in the log that their firmware ran: leave_process, link_log, read_harness); 56 of 58 mutants without a verdict on this build
   - level 3: PASS. bms16-l3 a013a6a80602: reference passed 3, starter failed 2, 58 of 58 mutants judged; 5 of 5 red-team rows judged; solutions passed: f5_next_slot, limits_from_last_slot, opens_two_slots_later, precharge_polled_every_50ms, read_all_after_11ms, status_every_500ms (exactly the starter's results, check in the log that their firmware ran: leave_process, link_log, read_harness)
 - (m) repeatable: **PASS**.
@@ -126,7 +126,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; bms16-l2: bms16/l2-pair-260123 reference@s7 and bms16/l2-pair-260123 reference@s7-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
   - level 3: PASS. serial execution is set in trusted/tools/gen_resc.py; bms16-l3: bms16/l3-pair-260123 reference@s7 and bms16/l3-pair-260123 reference@s7-again left the same evidence: logs/n1.log, logs/n2.log, logs/n3.log, logs/n4.log and 1 more
 
-## GhostTag: candidate e82a64e (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24
+## GhostTag: record e82a64e (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24
 
 - (a) size: **PASS**.
   - level 1: PASS. 84 typed lines (firmware with firmware_levels/level1.c to reference/firmware with reference/level1); limit 250
@@ -143,7 +143,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 3 of 11 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 2: PASS. scenario.yaml baseline: 2 of 11 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 3: PASS. scenario.yaml baseline: 2 of 11 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on gt20: 5 of 5 passed in budget, 3 on the first run, hints taken: 0
+- (g) ceiling and floor: **PASS**. gt20: 5 of 5 passed in budget, 3 on the first run, hints taken: 0 (the persona image is now gt24-l1, gt24-l2, gt24)
 - (h) reference margin: **PASS**. measured on gt24, gt24-l1, gt24-l2; smallest margin: run-completes processor time of Renode 59% (worst 394.738, limit 960.0 s, 4 draws); counted limits, no margin asked: every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (14 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (14 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tag 1 5 of 4 epochs (14 draws, 9 solutions), flash_and_advertising_energy_stays_within_budget energy of tag 1 in the run 75 of 80 units (14 draws, 9 solutions), protocol_persistence_and_endurance_suite flash writes in 2000 epochs 250 of 252 writes (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (18 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tag 1 5 of 4 epochs (18 draws, 9 solutions), flash_and_advertising_energy_stays_within_budget energy of tag 1 in the run 75 of 80 units (18 draws, 9 solutions), protocol_persistence_and_endurance_suite flash writes in 2000 epochs 250 of 252 writes (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at docker/scripts/participant_build.py:8, docker/scripts/participant_build.py:219, docker/scripts/participant_build.py:296; the trusted files are compared at docker/scripts/participant_build.py:302, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at docker/scripts/validate_swarm.py:898; run-completes is a check
@@ -220,12 +220,12 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. ps19-l1 ed105a9e2894: reference passed 2, starter failed 0, 0 of 22 mutants judged; 0 of 8 red-team rows judged; no starter run; 22 of 22 mutants without a verdict on this build; 8 red-team rows without a verdict: redteam_arm_shortcuts, redteam_timeline, redteam_board_sniffer, redteam_board_sniffer_clock and 4 more; 1 solutions without a verdict: telegram_one_scan_later
   - level 2: UNKNOWN. ps19-l2 3246c0c3900c: reference passed 6, starter failed 2, 65 of 65 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later; 3 mutants failed otherwise than EXPECTED says: clim10: unexpected at s14: comm-detect,crosslink-reject; unexpected at s3: comm-detect,crosslink-reject, vlim20: unexpected at s14: channel-loss; unexpected at s3: channel-loss and 1 more
-  - level 3: UNKNOWN. ps19-l3 8c1a024e3d4f: reference passed 0, starter failed 0, 0 of 65 mutants judged; 0 of 8 red-team rows judged; no reference run; no starter run; 65 of 65 mutants without a verdict on this build; 8 red-team rows without a verdict: redteam_arm_shortcuts, redteam_timeline, redteam_board_sniffer, redteam_board_sniffer_clock and 4 more; 1 solutions without a verdict: telegram_one_scan_later
+  - level 3: UNKNOWN. ps19-l3 8c1a024e3d4f: reference passed 2, starter failed 0, 0 of 65 mutants judged; 0 of 8 red-team rows judged; no starter run; 65 of 65 mutants without a verdict on this build; 8 red-team rows without a verdict: redteam_arm_shortcuts, redteam_timeline, redteam_board_sniffer, redteam_board_sniffer_clock and 4 more; 1 solutions without a verdict: telegram_one_scan_later
   - level 4: UNKNOWN. ps19-l4 7a214478a382: reference passed 0, starter failed 0, 0 of 65 mutants judged; 0 of 8 red-team rows judged; no reference run; no starter run; 65 of 65 mutants without a verdict on this build; 8 red-team rows without a verdict: redteam_arm_shortcuts, redteam_timeline, redteam_board_sniffer, redteam_board_sniffer_clock and 4 more; 1 solutions without a verdict: telegram_one_scan_later
-- (m) repeatable: **UNKNOWN (L3, L4)**.
+- (m) repeatable: **UNKNOWN (L4)**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps19-l1: ps19mx/pair-l1 reference@s3 and ps19mx/pair-l1 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps19-l2: ps19/pair-l2 reference@s3 and ps19/pair-l2 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
-  - level 3: UNKNOWN. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps19-l3: no two reference rows with the same environment in one batch
+  - level 3: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps19-l3: ps19mx/pair-l3 reference@s3 and ps19mx/pair-l3 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
   - level 4: UNKNOWN. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps19-l4: no two reference rows with the same environment in one batch
 
 ## UnderDeck: candidate 1ba6a8b (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3
@@ -306,7 +306,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (l) runs on this image: **PASS**. sp16-l1 ac1971f73316: reference passed 3, starter failed 2, 25 of 25 mutants judged; 7 of 7 red-team rows judged; solutions passed: erase_at_first_block, progress_every_8k, retry_1s, size_checked_at_the_end (exactly the starter's results, check in the log that their firmware ran: prints_the_logs)
 - (m) repeatable: **PASS**. serial execution is set in trusted/tools/gen_resc.py; sp16-l1: sp16/mx/p1 reference@s11 and sp16/mx/p2 reference@s11-again left the same evidence: logs/draw.json, logs/driver.log, logs/flash.txt, logs/n3.log and 1 more
 
-## VanGate: candidate a2799f5 (audit/vangate), level 1: vg09-l1, level 2: vg09-l2, level 3: vg09-l3
+## VanGate: record a2799f5 (audit/vangate), level 1: vg09-l1, level 2: vg09-l2, level 3: vg09-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 138 typed lines (firmware to firmware-l2), its reference is the starter of level 2, whose open stubs count too; limit 250
@@ -374,7 +374,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk17: yk17/pair3 reference@s1 and yk17/pair3 reference@s1-again left the same evidence: flash_cr.log, script.txt, token_uart.txt
   - level 4: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk17-l4: yk17/pair4 reference@s1 and yk17/pair4 reference@s1-again left the same evidence: bench.log, flash_cr.log, script.txt, token_uart.txt
 
-## GridSync: candidate 194de04 (gridsync/scenario), level 1: gs05-l1, level 2: gs05-l2
+## GridSync: record 194de04 (gridsync/scenario), level 1: gs05-l1, level 2: gs05-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 140 typed lines (firmware to reference/firmware-l1); limit 250
@@ -430,7 +430,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; pv08-l1: pv08/pv08-l1-again-12251038 reference@s11 and pv08/pv08-l1-again-12251038 reference@s11-again left the same evidence: front.log
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; pv08-l2: pinvault/pv08-l2-first reference@s11 and pinvault/pv08-l2-first reference@s11-again left the same evidence: front.log
 
-## GaraVoce: candidate cefd4d2 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2
+## GaraVoce: record cefd4d2 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 54 typed lines (firmware to reference/firmware-l1); limit 250
@@ -458,28 +458,30 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; gv04-l1: gv04/pair-l1 reference@s201 and gv04/pair-l1 reference@s201-again left the same evidence: dac.s16, events.log
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; gv04-l2: gv04/pair-l2 reference@s201 and gv04/pair-l2 reference@s201-again left the same evidence: dac.s16, events.log
 
-## CarpatSat: candidate ff4bef0 (carpatsat/scenario), level 1: cs09-l1, level 2: cs09-l2
+## CarpatSat: candidate 2b3ca56 (carpatsat/scenario), level 1: cs09-l1, level 2: cs09-l2
 
 - (a) size: **PASS**.
-  - level 1: PASS. 144 typed lines (firmware to firmware with levels/2/firmware), its reference is the starter of level 2, whose open stubs count too; limit 250
-  - level 2: PASS. 90 typed lines (firmware with levels/2/firmware to reference/firmware with reference/level2); limit 250
-- (b) evidence table: **UNKNOWN**. no table with an evidence source column and a can-write column in docs/
-- (c) mutants: **FAIL**. trusted/mutations/EXPECTED has no readable mutant row; 26 lines not parsed, first: trusted/mutations/EXPECTED:8: counter_ge: always=R6 sometimes=-; beside the mutants 1 solutions
+  - level 1: PASS. 188 typed lines (firmware to firmware with levels/2/firmware), its reference is the starter of level 2, whose open stubs count too; limit 250
+  - level 2: PASS. 99 typed lines (firmware with levels/2/firmware to reference/firmware with reference/level2); limit 250
+- (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Requirement / Trusted evidence source (file and line kind it reads) / Can the firmware write it? /
+- (c) mutants: **PASS**.
+  - level 1: PASS. 8 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor
+  - level 2: PASS. 18 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 1 solutions
 - (d) host/target split: **PASS**. 3 patches with an __arm__ branch: fault_split, planner_split, record_split
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:114, trusted/tools/grade.py:161, trusted/tools/grade.py:214, trusted/tools/grade.py:219
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:116, trusted/tools/grade.py:163, trusted/tools/grade.py:249, trusted/tools/grade.py:254
 - (f) baseline: **PASS**.
-  - level 1: PASS. scenario.yaml baseline: 4 of 16 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-  - level 2: PASS. scenario.yaml baseline: 7 of 16 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
+  - level 1: PASS. scenario.yaml baseline: 2 of 16 checks; no graded starter run of the judged tree on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 16 checks; no graded starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round
-- (h) reference margin: **FAIL**. measured on cs09-l1, cs09-l2; under 25%: commands-refused counter window errors 0% (worst 0, limit 0 wrong answers, 3 draws); commands-refused counter window errors 0% (worst 0, limit 0 wrong answers, 4 draws); commands-refused wrong answer codes 0% (worst 0, limit 0 wrong answers, 3 draws); commands-refused wrong answer codes 0% (worst 0, limit 0 wrong answers, 4 draws); hk-packets wrong packet headers or lengths 0% (worst 0, limit 0 packets, 3 draws); hk-packets wrong packet headers or lengths 0% (worst 0, limit 0 packets, 4 draws); mode-logic wrong mode packets 0% (worst 0, limit 0 wrong packets, 3 draws); mode-logic wrong mode packets 0% (worst 0, limit 0 wrong packets, 4 draws); energy-floor lowest true charge after NOMINAL 11% (worst 55.303, limit 50.0 %, 4 draws); bus-discipline longest 0x200 gap 17% (worst 500.0, limit 600 ms, 3 draws); bus-discipline longest 0x200 gap 17% (worst 500.0, limit 600 ms, 4 draws)
-- (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:7, trusted/tools/grade.py:34; trusted-inputs is a check
-- (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:10, trusted/tools/grade.py:32; run-completes is a check
-- (k) image = commit: **PASS**.
-  - level 1: PASS. cs09-l1 = commit 3f1111f, digest b9b10867dfbf (as the caller of lab build said); not the head ff4bef0, but nothing that goes into the image differs
-  - level 2: PASS. cs09-l2 = commit 3f1111f, digest 106f843f82a7 (as the caller of lab build said); not the head ff4bef0, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN (L2)**.
-  - level 1: PASS. cs09-l1 b9b10867dfbf: reference passed 3, starter failed 3, 0 of 0 mutants judged
-  - level 2: UNKNOWN. cs09-l2 106f843f82a7: reference passed 4, starter failed 3, 0 of 0 mutants judged; 1 solutions without a verdict: gate_planner; runs without a row in EXPECTED: silent
-- (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cs09-l1: cs09/l1 reference@s1 and cs09/l1 reference@s1-again left the same evidence: bus.log, radio.log
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cs09-l2: cs09/l2 reference@s1 and cs09/l2 reference@s1-again left the same evidence: bus.log, radio.log
+- (h) reference margin: **FAIL**. measured on cs09-l1, cs09-l2; under 25%: energy-floor lowest true charge after NOMINAL 4% (worst 51.99, limit 50.0 %, 1000 draws); energy-floor lowest true charge after NOMINAL 11% (worst 55.303, limit 50.0 %, 4 draws); bus-discipline longest 0x200 gap 17% (worst 500.0, limit 600 ms, 3 draws); bus-discipline longest 0x200 gap 17% (worst 500.0, limit 600 ms, 4 draws); payload-yield payload share of best 20% (worst 60.0, limit 50.0 % of best, 1000 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 6 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 6 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 6 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 6 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (4 draws, 6 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (4 draws, 6 solutions), commands-refused counter window errors 0 of 0 wrong answers (4 draws, 6 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (4 draws, 6 solutions)
+- (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:7, trusted/tools/grade.py:36; trusted-inputs is a check
+- (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:10, trusted/tools/grade.py:33; run-completes is a check
+- (k) image = commit: **FAIL**.
+  - level 1: FAIL. cs09-l1 = commit 3f1111f, digest b9b10867dfbf (as the caller of lab build said); 15 files that go into the image are different in the judged commit 2b3ca56: docker/Dockerfile, firmware/src/ccsds.c, firmware/src/housekeeping.c, firmware/src/modes.c and 11 more
+  - level 2: FAIL. cs09-l2 = commit 3f1111f, digest 106f843f82a7 (as the caller of lab build said); 15 files that go into the image are different in the judged commit 2b3ca56: docker/Dockerfile, firmware/src/ccsds.c, firmware/src/housekeeping.c, firmware/src/modes.c and 11 more
+- (l) runs on this image: **UNKNOWN**.
+  - level 1: UNKNOWN. cs09-l1 b9b10867dfbf: its runs are about another tree than the judged one, see (k)
+  - level 2: UNKNOWN. cs09-l2 106f843f82a7: its runs are about another tree than the judged one, see (k)
+- (m) repeatable: **UNKNOWN**.
+  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; cs09-l1: its runs are about another tree than the judged one, see (k)
+  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; cs09-l2: its runs are about another tree than the judged one, see (k)

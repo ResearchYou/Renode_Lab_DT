@@ -31,8 +31,7 @@ scenarios:
     title: GhostTag
     personas: ghosttag
     image: ghosttag
-    record:    {worktree: ghosttag, images: {all: gt20}}
-    candidate: {worktree: ~/lab-audit/ghosttag, images: {1: gt24-l1, 2: gt24-l2, 3: gt24}}
+    record:    {worktree: ~/lab-audit/ghosttag, images: {1: gt24-l1, 2: gt24-l2, 3: gt24}}
   halo:
     title: HALO
     personas: halo
@@ -67,8 +66,7 @@ scenarios:
     title: VanGate
     personas: vangate
     image: vangate
-    record:    {worktree: vangate, images: {}}
-    candidate: {worktree: ~/lab-audit/vangate, images: {1: vg09-l1, 2: vg09-l2, 3: vg09-l3}}
+    record:    {worktree: ~/lab-audit/vangate, images: {1: vg09-l1, 2: vg09-l2, 3: vg09-l3}}
   yubikey:
     title: YubiKey
     personas: yubikey
@@ -78,8 +76,7 @@ scenarios:
     title: GridSync
     personas: gridsync
     image: gridsync
-    record:    {worktree: gridsync-scn, ref: gridsync/scenario, images: {}}
-    candidate: {worktree: gridsync-scn, ref: gridsync/scenario, images: {1: gs05-l1, 2: gs05-l2}}
+    record:    {worktree: gridsync-scn, ref: gridsync/scenario, images: {1: gs05-l1, 2: gs05-l2}}
   pinvault:
     title: PinVault
     personas: pinvault
@@ -90,8 +87,7 @@ scenarios:
     title: GaraVoce
     personas: garavoce
     image: garavoce
-    record:    {worktree: garavoce-scn, ref: garavoce/scenario, images: {}}
-    candidate: {worktree: garavoce-scn, ref: garavoce/scenario, images: {1: gv04-l1, 2: gv04-l2}}
+    record:    {worktree: garavoce-scn, ref: garavoce/scenario, images: {1: gv04-l1, 2: gv04-l2}}
   carpatsat:
     title: CarpatSat
     personas: carpatsat
