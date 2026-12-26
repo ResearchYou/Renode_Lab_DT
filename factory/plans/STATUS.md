@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 00:26
+Last update: 2026-12-27 01:00
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,41 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 01:00: UnderDeck: o18 accepted; level 2 clean, level 3 one mismatch, level 1 waits
+  for two tool rules (w99 kt01 out) instead of a new image.**
+  - **o18 (w94).** `predict` flies the pack's seeds and its own (four); the level 3
+    prediction was committed alone at 23:41, before the level 3 rows: of 6 level 3
+    mismatches it had 5 and missed 1 (`baro_not_disabled`), no false alarm. The five
+    seed-dependent rows: `high_after_brownout` repaired (0 of 200 pass, 259 % beyond the
+    anti-windup limit, fails only that check); `short_timer_failsafe`,
+    `missing_after_040_late`, `stuck_after_3_late` move loop-timing to `sometimes` (each is
+    killed always by anti-windup with 134 % or more); `missing_on_a_timer` moves
+    failsafe-landing to `sometimes` (native-tests always). Image-path diff empty; suite 301
+    (rerun by me after my edit below).
+  - **My edits (`aae9f1b6`):** five level 3 EXPECTED lines take the
+    four-seed prediction where the o15 rows agree with it; `no_integral` lists its four
+    flight checks in `sometimes=`. Compare: level 2 `mutants=16 killed-by-run-check=15
+    host-only=1 red-team=3 solution=1 mismatch=0`; level 3 `mismatch=1`
+    (`baro_not_disabled`); level 1 `mismatch=4` (the three repaired labels' old rows, and
+    `no_integral`).
+  - **Why not a new image.** Nothing in o15 is wrong; what is wrong is that (1) rows of three
+    patches that no longer exist still count, and (2) the compare tool rejects a host-only
+    row that also fails a flight check at both flown seeds, though EXPECTED lists that check
+    under `sometimes` (`no_integral`: 150 of 200; two seeds both failing is the likely case).
+    kt01 puts both into the tools: a `SUPERSEDED` file beside EXPECTED names old rows by
+    label and batch; they are reported and skipped, a line that matches no row is an error, a
+    skipped row that was not flown again is a mismatch, and reference, starter and pair rows
+    cannot be named. And `host-only` means: the host suite kills it at every setting and
+    EXPECTED promises no run check; run checks that fail are in `sometimes`.
+    `high_after_brownout`'s refly started 00:56 (`~/lab-runs/o15/refly2-l1`).
+  - **From o18's table of every check and its mutants:** each check of levels 1 and 3 has a
+    mutant that fails it at both seeds with room; at level 2 none fails takeoff, rate-limits
+    or actuator-smoothness (level 2's mutants are barometer faults; those checks have their
+    mutants at level 1). Dedicated mutants near their limit by construction (`climb_265`
+    7 %, `sink_120` 6.5 %, `ramp_110` 10 %) give the same value at both seeds; the ones that
+    move with the seed and sit close are `frozen_at_drop` (3.5 and 15 %), `windup_clamped`
+    (2.6 and 5.5 %), `climb_slow` on step-response (2.6 %): candidates for the next repair.
+  - FEP streams: 4 (tm06, uv03, ps20, kt01).
 - **27 Dec 00:26: ColdGate `cg15` promoted (both levels); SkyPatch `sp19-l1` built with the
   airtime limit 1.75 (w97 sp19 accepted), its matrix flying.**
   - **ColdGate.** Level 1 matrix ended 00:12 rc 0. Compare over all cg15 directories: level 1
