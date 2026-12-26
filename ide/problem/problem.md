@@ -335,9 +335,11 @@ For a packet at epoch `e`, in `build_with_epoch_key`:
 - reject malformed headers and epochs above `1,000,000`.
 <!-- end level -->
 <!-- level 3 -->
-The MAC key helper `mac_key(epoch_key, auth_key)` is given at this level: it
-copies the epoch key and XORs bytes 0, 7, 8 and 15 with `0x4d`, `0x41`, `0x43`
-and `0xa7` as below.
+#### Given MAC key
+
+given at this level: `mac_key(epoch_key, auth_key)` copies the epoch key and
+XORs bytes 0, 7, 8 and 15 with `0x4d`, `0x41`, `0x43` and `0xa7`; the formula
+above is what it implements.
 <!-- end level -->
 
 <!-- level 2,3 -->
