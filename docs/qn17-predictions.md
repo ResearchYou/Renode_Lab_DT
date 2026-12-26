@@ -86,3 +86,16 @@ Pair per level (`reference@s1`, `reference@s1-again`): pass, the same `logs/n7.l
 | 2 | parser-waits-for-length@s3 (`QN_MATRIX=1`) | fail | native-tests, beacon-resync |
 | 2 | mask-confirm-76@s1 | pass | - |
 | 2 | pd-corner-0.7, -1.0, pd-leaky-0.7, -1.0 @s1 | pass | - |
+
+Measured rows (images of 39cbb0d5, `qn17` sha256:2cfbd21e..., `qn17-l2` sha256:58f214c5...): every row as
+predicted (runs `qn17-pair-l1-035904`, `qn17-pair-l2-035904`, `qn17-first-l1-040908`, `qn17-first-l2-040916`);
+each pair has the same `logs/n7.log`.
+
+Measured, the flights of the final draw (306 per level, seeds from 10001): both references and the four accepted
+trees 306 of 306; `l2/copies-by-station` and `l2/level1-parser-copies` 0 of 306 (3 before P1, not predicted),
+`l2/drift-table` 3, `l1/drift-table` 1, `l1/copies-by-station` 1; over 2 %: `l1/mask-no-confirm` 23 of 50,
+`l2/mask-confirm-76` 50 of 50.
+
+## P4: draw time (no draw changed by P2, so nothing to predict)
+Seeds 1 to 20, two fly.py processes beside it: level 1 median 1.0 s, mean 1.1 s, worst 3.8 s (seed 19, 1564
+candidates); level 2 median 6.2 s, mean 9.7 s, worst 28.6 s (seed 5, 6753 candidates); qn16 had 6.0, 7.5, 27.5 s.
