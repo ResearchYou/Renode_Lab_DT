@@ -1,0 +1,18 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -62,7 +62,6 @@
+ 		zsock_close(c->fd);
+ 	}
+ 	c->fd = -1;
+-	c->len = 0;
+ 	c->qhead = 0;
+ 	c->qcount = 0;
+ 	c->gen++;
+@@ -177,7 +176,6 @@
+ 		}
+ 		if (fd >= 0 && c != NULL) {
+ 			c->fd = fd;
+-			c->len = 0;
+ 			c->qhead = 0;
+ 			c->qcount = 0;
+ 			c->gen++;

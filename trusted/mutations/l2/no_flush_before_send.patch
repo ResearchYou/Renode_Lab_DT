@@ -1,0 +1,10 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -199,7 +199,6 @@
+ 	uint32_t t;
+ 	int got;
+ 
+-	rs485_flush();
+ 	k_usleep(SILENCE_US);
+ 	rs485_send(frame, len);
+ 	if (!rs485_get(&byte, &t, K_MSEC(TIMEOUT_MS))) {

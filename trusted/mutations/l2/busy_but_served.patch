@@ -1,0 +1,21 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -15,6 +15,7 @@
+ #define CLIENTS 2
+ #define ADU_MAX 260
+ #define QUEUE_MAX 8
++#define QUEUE_BUSY 4
+ #define TIMEOUT_MS 300
+ #define SILENCE_US 2500 /* rest of the bus before a request */
+ #define BCAST_REST_US 100000 /* MB-SL turnaround after a broadcast */
+@@ -109,9 +110,8 @@
+ 			(void)send_exception(c, &rq, 0x0A);
+ 			continue;
+ 		}
+-		if (c->qcount >= QUEUE_MAX) {
++		if (c->qcount >= QUEUE_BUSY) {
+ 			(void)send_exception(c, &rq, 0x06);
+-			continue;
+ 		}
+ 		c->q[(c->qhead + c->qcount) % QUEUE_MAX] = rq;
+ 		c->qcount++;

@@ -4,7 +4,8 @@
     mutant_tree.py NAME OUT
 
 NAME is a row of trusted/mutations/EXPECTED (its base= says which accepted gateway src is copied
-to OUT/src) and trusted/mutations/NAME.patch is applied with patch -p1 inside OUT.
+to OUT/src) and trusted/mutations/NAME.patch is applied with patch -p1 inside OUT.  A name whose
+patch is in trusted/mutations/l2/ takes its base from that directory: accepted/l2_poll/src.
 """
 from __future__ import annotations
 
@@ -19,7 +20,17 @@ ROOT = HERE.parents[1]
 MUTATIONS = ROOT / "trusted" / "mutations"
 
 
-def base_of(name: str) -> str:
+def find_patch(name: str) -> Path | None:
+    for directory in (MUTATIONS, MUTATIONS / "l2"):
+        patch = directory / f"{name}.patch"
+        if patch.is_file():
+            return patch
+    return None
+
+
+def base_of(name: str, patch: Path | None = None) -> str:
+    if patch is not None and patch.parent.name == "l2":
+        return "l2_poll"
     for line in (MUTATIONS / "EXPECTED").read_text().splitlines():
         line = line.strip()
         if not line or line.startswith("#"):
@@ -30,7 +41,7 @@ def base_of(name: str) -> str:
         for field in fields[1:]:
             if field.startswith("base="):
                 base = field[5:]
-                if base not in ("poll_200", "threads_450"):
+                if base not in ("poll_200", "threads_450", "l2_poll"):
                     raise SystemExit(f"EXPECTED row {name}: bad base {base}")
                 return base
         raise SystemExit(f"EXPECTED row {name}: no base=")
@@ -42,11 +53,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("name")
     ap.add_argument("out", type=Path)
     a = ap.parse_args(argv)
-    patch = MUTATIONS / f"{a.name}.patch"
-    if not patch.is_file():
-        print(f"mutant_tree: missing {patch}", file=sys.stderr)
+    patch = find_patch(a.name)
+    if patch is None:
+        print(f"mutant_tree: missing {a.name}.patch", file=sys.stderr)
         return 2
-    base = base_of(a.name)
+    base = base_of(a.name, patch)
     dst = a.out / "src"
     if dst.exists():
         shutil.rmtree(dst)

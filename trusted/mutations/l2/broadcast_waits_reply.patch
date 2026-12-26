@@ -1,0 +1,13 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -263,10 +263,6 @@
+ 			c->qhead = (c->qhead + 1) % QUEUE_MAX;
+ 			c->qcount--;
+ 			next = (idx + 1) % CLIENTS;
+-			if (rq.h.unit == 0) {
+-				broadcast(rq.pdu, rq.pdu_len);
+-				continue;
+-			}
+ 			{
+ 				static uint8_t reply[ADU_MAX];
+ 				static uint8_t out[ADU_MAX + 7];

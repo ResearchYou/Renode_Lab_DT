@@ -1,0 +1,14 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -257,10 +257,9 @@
+ 		}
+ 		if (idx >= 0) {
+ 			struct client *c = &clients[idx];
+-			struct request rq = c->q[c->qhead];
++			struct request rq = c->q[(c->qhead + c->qcount - 1) % QUEUE_MAX];
+ 			unsigned int gen = c->gen;
+ 
+-			c->qhead = (c->qhead + 1) % QUEUE_MAX;
+ 			c->qcount--;
+ 			next = (idx + 1) % CLIENTS;
+ 			if (rq.h.unit == 0) {
