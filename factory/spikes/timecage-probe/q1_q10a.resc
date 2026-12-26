@@ -1,0 +1,14 @@
+include @/work/p/PinLog.cs
+mach create "n0"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+machine LoadPlatformDescriptionFromString "pinlog: Miscellaneous.PinLog @ sysbus 0x50000000"
+machine LoadPlatformDescriptionFromString "gpioPortB: { 0 -> pinlog@0; 1 -> pinlog@1; 2 -> pinlog@2; 3 -> pinlog@3 }"
+sysbus.nvic Frequency 168000000
+sysbus LoadELF @/tmp/b/zephyr/zephyr.elf
+sysbus.usart2 CreateFileBackend @/workspace/output/uart_q1_q10a.log true
+sysbus.pinlog LogPath "/workspace/output/pin_q1_q10a.log"
+emulation SetGlobalQuantum "00:00:00.000010"
+emulation SetGlobalAdvanceImmediately true
+emulation SetGlobalSerialExecution true
+emulation RunFor "00:00:16.500000"
+quit
