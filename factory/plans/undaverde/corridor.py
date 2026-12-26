@@ -15,6 +15,7 @@ import argparse
 import heapq
 import math
 import random
+import sys
 import time
 from functools import lru_cache
 
@@ -347,7 +348,7 @@ def draw(seed):
     clocks = []
     for i in range(4):
         sign = -1 if rng.random() < 0.5 else 1
-        clocks.append(sign * rng.randint(100, 300))
+        clocks.append(sign * rng.randint(150, 300))
     # level 2 fault schedule
     base = plans[0]
     newp = plans[1]
@@ -365,10 +366,10 @@ def draw(seed):
     plan_change_t = rng.randint(44000, 45000)
     silence_start = rng.randint(60000, 62000)
     silence_dur = rng.randint(6000, 8000)
-    fault_seed = rng.random() < 0.5
-    fault_t = rng.randint(81000, 82000) if fault_seed else None
-    fault_group = rng.randrange(2) if fault_seed else None
-    reset_t = fault_t + rng.randint(4000, 4500) if fault_seed else None
+    fault_seed = True
+    fault_t = rng.randint(81000, 82000)
+    fault_group = rng.randrange(2)
+    reset_t = fault_t + rng.randint(4000, 4500)
     # injected bad-CRC and foreign frames (RESET, no effect if ignored)
     inject = []
     for _ in range(4):
@@ -386,15 +387,19 @@ def draw(seed):
         while cross_start < 14000:
             cross_start += cyc
         t_lost = cross_start + WALK_MS + clearance_ms(widths[i]) // 2
+        # the single setup press starts the walk at cross_start whose clearance t_lost lands in;
+        # on node k it is also the preemption clearance press (preempt_t == t_lost)
+        t_setup = cross_start - 250
         if i == k:      # the preemption clearance press
-            t_pre_press = preempt_t - WALK_MS - clearance_ms(widths[i]) // 2 - 250
+            t_pre_press = t_setup
         else:
             t_pre_press = None
-        # HOLD: random presses, spaced, away from guaranteed clearances and preemption
-        busy = [(t_lost - cyc, t_lost + cyc),
+        # HOLD: random presses, spaced, away from the guaranteed presses and preemption
+        busy = [(t_lost - cyc - 1, t_lost + cyc + 1),
+                (t_setup - cyc - 1, t_setup + cyc + 1),
                 (preempt_t - 800, preempt_t + preempt_dur + base["cycle"] + 800)]
         if t_pre_press is not None:
-            busy.append((t_pre_press - cyc, t_pre_press + cyc))
+            busy.append((t_pre_press - cyc - 1, t_pre_press + cyc + 1))
         n_rand = rng.randint(3, 5)
         tries = 0
         while len(presses) < n_rand and tries < 300:
@@ -406,8 +411,7 @@ def draw(seed):
                 continue
             presses.append(tp)
         presses.append(t_lost)
-        if t_pre_press is not None:
-            presses.append(t_pre_press)
+        presses.append(t_setup)
         presses.sort()
         press_records = []
         for tp in presses:
@@ -465,6 +469,7 @@ class Plant:
         self.lamp_logs = [[] for _ in range(4)]
         self.bus_log = []
         self.centre_log = []
+        self.io_logs = []
         self.controllers = []
         for i in range(4):
             self.controllers.append(Controller(self, i))
@@ -492,6 +497,7 @@ class Plant:
             elif kind == "BTN":
                 self.controllers[node].on_btn(t, data)
             elif kind == "FAULT":
+                self.io_logs.append((t, "FAULT_" + data[0], data[1]))
                 if node < 0:
                     for ci in self.controllers:
                         ci.on_fault(t, data)
@@ -1617,6 +1623,10 @@ def evaluate(plant):
     end_us = plant.end_us
     failed = set()
     metrics = {}
+    voided = set()
+
+    def void(name):
+        voided.add(name)
 
     def note(name, value):
         metrics[name] = value
@@ -1629,6 +1639,18 @@ def evaluate(plant):
         metrics["_lim_" + name] = limit
 
     intervals = [events_to_intervals(plant.lamp_logs[i], end_us) for i in range(4)]
+    if any(len(plant.lamp_logs[i]) == 0 for i in range(4)):
+        lamp_checks = ["startup-sequence", "conflict-free", "phase-order", "min-green",
+                       "cycle-split", "pedestrian", "no-dark"]
+        if level == 2:
+            lamp_checks += ["bus-filter", "corridor-offset", "slew-limit", "green-wave",
+                            "plan-change", "preemption", "holdover-silence", "fail-safe-flash"]
+        metrics["_void"] = sorted(set(lamp_checks))
+        return set(), metrics
+    centre_log = getattr(plant, "centre_log", [])
+    io_logs = getattr(plant, "io_logs", [])
+    sync_ev = [e for e in centre_log if e[1] == "SYNC"]
+    has_sync = bool(sync_ev)
     base = d["base"]
     newp = d["new"]
     plan_change_us = d["plan_change_t_ms"] * 1000
@@ -1770,6 +1792,7 @@ def evaluate(plant):
 
     # ---- phase order / yellow / all-red
     normal_wins_excl = excluded_recovery
+    phase_judged = 0
     for i in range(4):
         seq = []
         for t0, t1, m in intervals[i]:
@@ -1779,6 +1802,8 @@ def evaluate(plant):
             else:
                 seq.append((t0, t1, c, m))
         for idx, (t0, t1, c, m) in enumerate(seq):
+            if c in ("MY", "CY", "MG", "CG"):
+                phase_judged += 1
             dur_ms = (t1 - t0) / 1000.0
             truncated = (idx == len(seq) - 1 and t1 >= end_us - 2)
             fault_touch = (level == 2 and fault_us is not None and t1 >= fault_us and t0 <= reset_us + 3000 * 1000)
@@ -1822,8 +1847,12 @@ def evaluate(plant):
                 if nc not in ("CY", "CG"):
                     if not (level == 2 and nc in ("FL", "OFF")):
                         failed.add("phase-order")
+    if phase_judged == 0:
+        failed.discard("phase-order")
+        void("phase-order")
 
     # ---- minimum green
+    min_judged = 0
     for i in range(4):
         for on, off in main_green_intervals(intervals[i]) + cross_green_intervals(intervals[i]):
             dur_ms = (off - on) / 1000.0
@@ -1833,13 +1862,18 @@ def evaluate(plant):
                 continue
             if level == 2 and preempt_us <= on <= release_us:
                 pass
+            min_judged += 1
             worst_min = metrics.get("min_green_min")
             if worst_min is None or dur_ms < worst_min:
                 metrics["min_green_min"] = dur_ms
             if dur_ms < MIN_GREEN_MS:
                 failed.add("min-green")
+    if min_judged == 0:
+        failed.discard("min-green")
+        void("min-green")
 
     # ---- cycle and split
+    split_judged = 0
     for i in range(4):
         gs = main_green_intervals(intervals[i])
         for k, (on, off) in enumerate(gs):
@@ -1852,6 +1886,7 @@ def evaluate(plant):
             dur = t_off_ms - t_on_ms
             if off >= end_us - 2:
                 continue
+            split_judged += 1
             dev = abs(dur - plan["main"])
             worst_ratio("split_dev", dev, float(TOL_SPLIT_MS))
             if dev > TOL_SPLIT_MS:
@@ -1865,8 +1900,14 @@ def evaluate(plant):
                 worst_ratio("cycle_dev", cdev, float(TOL_CYCLE_MS))
                 if cdev > TOL_CYCLE_MS:
                     failed.add("cycle-split")
+    if split_judged == 0:
+        failed.discard("cycle-split")
+        void("cycle-split")
 
     # ---- pedestrian requests, bounce, walk, clearance
+    any_press = any(pr["t_us"] < end_us for nd in d["nodes"] for pr in nd["presses"])
+    if not any_press:
+        void("pedestrian")
     for i in range(4):
         nd = d["nodes"][i]
         eps = ped_episodes(intervals[i])
@@ -1939,6 +1980,7 @@ def evaluate(plant):
     # ---- level 2 checks
     if level == 2:
         # corridor offset: cycle starts at offset in corridor time within tolerance
+        off_judged = 0
         for i in range(4):
             gs = main_green_intervals(intervals[i])
             for on, off in gs:
@@ -1952,38 +1994,68 @@ def evaluate(plant):
                 offm = plan["offsets"][i]
                 pos = (t_ms - offm) % cyc
                 err = min(pos, cyc - pos)
+                off_judged += 1
                 worst_ratio("corridor_offset", err, float(CORRIDOR_OFFSET_TOL_MS))
                 if err > CORRIDOR_OFFSET_TOL_MS:
                     failed.add("corridor-offset")
+        if off_judged == 0:
+            failed.discard("corridor-offset")
+            void("corridor-offset")
 
         # slew limit: consecutive cycle length change <= MAX_CYCLE_CHANGE_MS
-        slew_excl = [(preempt_us / 1000.0, release_us / 1000.0 + base["cycle"] + 500),
-                     (plan_change_us / 1000.0, plan_change_us / 1000.0 + newp["cycle"] + 4000)]
+        # transition cycles (preemption recovery, the cycle that reaches the new plan
+        # offset grid) are excluded; after the first aligned start of the new plan the
+        # clean window to the fault (81..82 s) holds at least three starts for the drawn
+        # cycles (worst 10 s: 45 + 12.4 + 20 = 77.4 s < 81 s).
+        slew_excl = [(preempt_us / 1000.0, release_us / 1000.0 + base["cycle"] + 500)]
         if fault_us is not None:
             slew_excl.append((fault_us / 1000.0, end_ms + 1))
+        pc_ms = plan_change_us / 1000.0
+        slew_judged = 0
         for i in range(4):
             gs = main_green_intervals(intervals[i])
-            starts = [on / 1000.0 for on, off in gs if on / 1000.0 >= 14000
-                      and not in_any(on / 1000.0, slew_excl)]
+            first_new = None
+            for on, off in gs:
+                t_ms = on / 1000.0
+                if t_ms < pc_ms or in_any(t_ms, slew_excl):
+                    continue
+                pos = (t_ms - newp["offsets"][i]) % newp["cycle"]
+                if min(pos, newp["cycle"] - pos) <= CORRIDOR_OFFSET_TOL_MS:
+                    first_new = t_ms
+                    break
+            starts = []
+            for on, off in gs:
+                t_ms = on / 1000.0
+                if t_ms < 14000 or in_any(t_ms, slew_excl):
+                    continue
+                if t_ms < pc_ms:
+                    starts.append(t_ms)
+                elif first_new is not None and t_ms >= first_new - 1e-6:
+                    starts.append(t_ms)
             for a, b, c in zip(starts, starts[1:], starts[2:]):
                 if b - a > 2 * all_cycle_max or c - b > 2 * all_cycle_max:
                     continue
-                if level == 2 and (any(a <= bb and b >= aa for aa, bb in slew_excl) or
-                                   any(b <= bb and c >= aa for aa, bb in slew_excl)):
+                if any(a <= bb and b >= aa for aa, bb in slew_excl) or \
+                   any(b <= bb and c >= aa for aa, bb in slew_excl):
+                    continue
+                # only compare within the same plan
+                if (a < pc_ms) != (c < pc_ms):
                     continue
                 d1, d2 = b - a, c - b
-                # only compare within the same plan
-                if (a < plan_change_us / 1000.0) != (c < plan_change_us / 1000.0):
-                    continue
                 ch = abs(d2 - d1)
+                slew_judged += 1
                 worst_ratio("slew_cycle_change", ch, float(MAX_CYCLE_CHANGE_MS))
                 if ch > MAX_CYCLE_CHANGE_MS:
                     failed.add("slew-limit")
+        if slew_judged == 0:
+            failed.discard("slew-limit")
+            void("slew-limit")
 
         # green wave
         for i in range(4):
             pass
         wave_widths = []
+        wave_cand = 0
         for seg_plan, seg_start_ms, seg_end_ms in (
                 (base, 14000.0, plan_change_us / 1000.0),
                 (newp, plan_change_us / 1000.0 + PLAN_CHANGE_CYCLES * newp["cycle"],
@@ -2000,6 +2072,7 @@ def evaluate(plant):
                     continue
                 if any(in_any(s_ms + travel[i], excluded_recovery) for i in range(1, 4)):
                     continue
+                wave_cand += 1
                 lo = -1e9
                 up = 1e9
                 ok = True
@@ -2043,23 +2116,32 @@ def evaluate(plant):
         if wave_widths:
             note("wave_width_min_ms", min(wave_widths))
             note("wave_width_med_ms", sorted(wave_widths)[len(wave_widths) // 2])
+        elif wave_cand == 0:
+            failed.discard("green-wave")
+            void("green-wave")
         else:
             failed.add("green-wave")
 
         # plan change reach within two new cycles
+        plan_ev = [e[0] for e in centre_log if e[1] == "PLAN"]
+        pc_us = plan_ev[0] if plan_ev else None
+        if pc_us is None:
+            void("plan-change")
         for i in range(4):
+            if pc_us is None:
+                continue
             gs = main_green_intervals(intervals[i])
             reach = None
             for on, off in gs:
                 t_ms = on / 1000.0
-                if t_ms < plan_change_us / 1000.0:
+                if t_ms < pc_us / 1000.0:
                     continue
                 cyc = newp["cycle"]
                 offm = newp["offsets"][i]
                 pos = (t_ms - offm) % cyc
                 err = min(pos, cyc - pos)
                 if err <= CORRIDOR_OFFSET_TOL_MS:
-                    reach = t_ms - plan_change_us / 1000.0
+                    reach = t_ms - pc_us / 1000.0
                     break
             if reach is None:
                 failed.add("plan-change")
@@ -2070,25 +2152,34 @@ def evaluate(plant):
 
         # preemption
         cmd_group = d["preempt_group"]
+        pre_ev = [e for e in centre_log if e[1] == "PREEMPT"]
+        rel_ev = [e for e in centre_log if e[1] == "RELEASE"]
+        pre_us = pre_ev[0][0] if pre_ev else None
+        rel_us = rel_ev[0][0] if rel_ev else None
+        if pre_us is None or rel_us is None:
+            failed.discard("preemption")
+            void("preemption")
         for i in range(4):
+            if pre_us is None or rel_us is None:
+                continue
             ivs = intervals[i]
             # find commanded group green onset after cmd (within response limit) and held until release
             green_on = None
             for t0, t1, m in ivs:
-                if t1 <= preempt_us:
+                if t1 <= pre_us:
                     continue
                 aspect = MAIN_G if cmd_group == 0 else CROSS_G
                 if m & aspect:
-                    if t0 >= preempt_us:
+                    if t0 >= pre_us:
                         green_on = t0
                     else:
-                        green_on = preempt_us
+                        green_on = pre_us
                     break
             if green_on is None:
                 failed.add("preemption")
                 resp = 1e9
             else:
-                resp = (green_on - preempt_us) / 1000.0
+                resp = (green_on - pre_us) / 1000.0
                 worst_ratio("preempt_response", max(0.0, resp), float(PREEMPT_RESPONSE_MS))
                 if resp > PREEMPT_RESPONSE_MS:
                     failed.add("preemption")
@@ -2096,7 +2187,7 @@ def evaluate(plant):
             if green_on is not None:
                 aspect = MAIN_G if cmd_group == 0 else CROSS_G
                 for t0, t1, m in ivs:
-                    if t1 <= green_on or t0 >= release_us:
+                    if t1 <= green_on or t0 >= rel_us:
                         continue
                     if not (m & aspect):
                         failed.add("preemption")
@@ -2106,7 +2197,7 @@ def evaluate(plant):
             cyc = newp["cycle"]
             for on, off in main_green_intervals(ivs):
                 t_ms = on / 1000.0
-                if on < release_us:
+                if on < rel_us:
                     continue
                 plan = base if t_ms < plan_change_us / 1000.0 else newp
                 cyc = plan["cycle"]
@@ -2114,7 +2205,7 @@ def evaluate(plant):
                 pos = (t_ms - offm) % cyc
                 err = min(pos, cyc - pos)
                 if err <= CORRIDOR_OFFSET_TOL_MS:
-                    rec = t_ms - release_us / 1000.0
+                    rec = t_ms - rel_us / 1000.0
                     break
             if rec is None:
                 failed.add("preemption")
@@ -2124,6 +2215,14 @@ def evaluate(plant):
                 failed.add("preemption")
 
         # silence: no flash, carry on last plan, rejoin without jump
+        sil_in = [e for e in centre_log if e[1] == "SYNC" and
+                  silence_start_us <= e[0] < silence_end_us]
+        sil_before = any(e[1] == "SYNC" and e[0] < silence_start_us for e in centre_log)
+        sil_after = any(e[1] == "SYNC" and e[0] >= silence_end_us for e in centre_log)
+        has_sil = (d["silence_dur_ms"] > 0 and not sil_in and sil_before and sil_after)
+        if not has_sil:
+            failed.discard("holdover-silence")
+            void("holdover-silence")
         for i in range(4):
             ivs = intervals[i]
             for t0, t1, m in ivs:
@@ -2147,7 +2246,13 @@ def evaluate(plant):
                     failed.add("holdover-silence")
 
         # fail-safe flash on lamp fault
-        if d["fault_seed"]:
+        fault_ev = [e for e in io_logs if len(e) >= 2 and e[1] == "FAULT_ASSERT"]
+        reset_ev = [e for e in io_logs if len(e) >= 2 and e[1] == "FAULT_CLEAR"]
+        has_fault = bool(d["fault_seed"] and fault_ev and reset_ev)
+        if not has_fault:
+            failed.discard("fail-safe-flash")
+            void("fail-safe-flash")
+        if has_fault:
             for i in range(4):
                 ivs = intervals[i]
                 t_flash = None
@@ -2188,6 +2293,10 @@ def evaluate(plant):
                 # startup after RESET
                 check_startup(i, reset_us, "reset")
         # bus filter: poisoned frames must have no effect (no unexpected flash)
+        poison = [e for e in getattr(plant, "bus_log", [])
+                  if len(e) >= 4 and e[2] == "inject"]
+        if not poison:
+            void("bus-filter")
         for i in range(4):
             ivs = intervals[i]
             for t0, t1, m in ivs:
@@ -2201,6 +2310,13 @@ def evaluate(plant):
                         if metrics.get("_flash_times_seen") is None:
                             metrics["_flash_times_seen"] = []
                         failed.add("bus-filter")
+        if not poison:
+            failed.discard("bus-filter")
+        if not has_sync:
+            for nm in ("corridor-offset", "slew-limit", "green-wave",
+                       "plan-change", "preemption", "holdover-silence"):
+                failed.discard(nm)
+                void(nm)
 
     # ============================================ metric margins
     lims = {
@@ -2222,7 +2338,18 @@ def evaluate(plant):
             "holdover_offset": (float(CORRIDOR_OFFSET_TOL_MS), "max", "varies"),
             "fault_response": (float(FAULT_RESPONSE_MS), "max", "fixed"),
         })
+    if voided:
+        metrics["_void"] = sorted(voided)
     return failed, metrics
+
+
+def verdict(failed, metrics):
+    """Evaluation outcome: fail if any check failed, void if any had nothing to judge, else pass."""
+    if failed:
+        return "fail"
+    if metrics.get("_void"):
+        return "void"
+    return "pass"
 
 
 
@@ -2372,6 +2499,7 @@ def main():
     print("  crc16_ccitt_false: '123456789'=0x{:04x}, SYNC frame crc=0x{:04x}, empty=0x{:04x}".format(*ex["crc"]))
 
     # bases and margins
+    any_void = False
     for base in bases:
         tb = time.time()
         mets = {1: [], 2: []}
@@ -2383,6 +2511,9 @@ def main():
                 f, m = evaluate(p)
                 if f:
                     print(f"  REFERENCE FAILED seed {s} level {lv}: {sorted(f)}")
+                if m.get("_void"):
+                    print(f"  REFERENCE VOID seed {s} level {lv}: {m['_void']}")
+                    any_void = True
                 mets[lv].append(m)
                 if lv == 2:
                     if "wave_width_min_ms" in m:
@@ -2432,6 +2563,10 @@ def main():
     for a, (ok1, ok2) in zip(ALTS, alt_res):
         print(f"  {a:20s} share passing everything: L1={ok1/n:.3f} L2={ok2/n:.3f} combined={(ok1+ok2)/(2*n):.3f}")
     print(f"\ntotal wall seconds: {time.time()-t_all:.2f}")
+    if any_void:
+        print("evaluation void (reference seed had nothing to judge); exit 3")
+        return 3
+    return 0
 
 
 def _mut_worker(args):
@@ -2463,10 +2598,10 @@ def _alt_worker(args):
         for s in range(seed_base, seed_base + n):
             p = Plant(s, level=lv, alt=alt).run()
             f, m = evaluate(p)
-            if not f:
+            if not f and not m.get("_void"):
                 ok[li] += 1
     return ok[0], ok[1]
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main() or 0)
