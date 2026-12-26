@@ -188,7 +188,9 @@ def test_the_statement_does_not_give_check_tolerances_or_matrix_switches(level):
 def test_level_1_statement_has_nothing_of_level_2_except_one_closing_sentence():
     lines = STATEMENTS[1].read_text().splitlines()
     level_2 = [line for line in lines if "level 2" in line.lower()]
-    assert len(level_2) == 1 and level_2[0] in lines[-3:], level_2
+    # two lines may name level 2: what level 1's runs never send (section 1), and the closing sentence
+    assert len(level_2) == 2 and level_2[1] in lines[-3:], level_2
+    assert level_2[0].startswith("At level 1 the clients send only unit ids 1 to 247."), level_2[0]
     body = "\n".join(line for line in lines if line not in level_2)
     for word in ("0x0A", "0x06", "pipe4", "bcast_follow", "late_repeat", "late-reply",
                  "stalled-client", "reconnect", "queue", "bad-requests", "protocol id is skipped"):
