@@ -4,6 +4,7 @@
     mutants.py make NAME DEST          one mutant's firmware tree
     mutants.py prepare DEST [--level L]  the pack of one level for `lab batch`: its trees, and DEST/ROWS.tsv
     mutants.py predict [NAME..]        EXPECTED lines from the host suite and native flights, in their sections
+                                       (NAME is a mutant, redteam_NAME or accepted_NAME; default every row)
     mutants.py rate NAME COUNT FIRST  how many of COUNT native evaluations a red-team tree, a mutant or an
                                       accepted solution passes
 
@@ -110,6 +111,36 @@ def patch_levels(name: str, folder: Path = PATCHES) -> list[str]:
 def redteam_levels(name: str) -> list[str]:
     """The levels the rule gives a red-team tree: where the module(s) it replaces are not given."""
     return levels_for_files(redteam_files(name))
+
+
+def all_rows() -> list[str]:
+    """Every EXPECTED row name: the mutants, the red-team rows and the accepted solutions."""
+    return sorted(names() + [f"redteam_{name}" for name in red_teams()]
+                  + [f"accepted_{name}" for name in accepted()])
+
+
+def row_levels(name: str) -> list[str]:
+    """The levels at which a row is judged: a mutant's or red-team tree's rule, every level for a solution."""
+    if name.startswith("redteam_") and name[len("redteam_"):] in red_teams():
+        return redteam_levels(name[len("redteam_"):])
+    if name.startswith("accepted_") and name[len("accepted_"):] in accepted():
+        return list(LEVELS)
+    return patch_levels(name)
+
+
+def make_row(name: str, dest: Path, level: int | str | None = None) -> Path:
+    """The tree of one EXPECTED row, effective at LEVEL when given (the given modules of that
+    level come from the reference, as the grader replaces them)."""
+    if name.startswith("redteam_") and name[len("redteam_"):] in red_teams():
+        return red_team(name[len("redteam_"):], dest)
+    if name.startswith("accepted_") and name[len("accepted_"):] in accepted():
+        tree = make(name[len("accepted_"):], dest, ACCEPTED)
+    else:
+        tree = make(name, dest)
+    if level is not None:
+        for module in given_modules(level):
+            shutil.copyfile(ROOT / "reference" / "firmware" / "src" / module, tree / "src" / module)
+    return tree
 
 
 def expected(level: int | str | None = None) -> dict[str, matrix.Expectation]:
@@ -259,14 +290,19 @@ def host_suite(tree: Path, work: Path, seed: int = 1, cflags=()) -> list[dict]:
 
 
 def place_rows(rows: list[tuple[str, str]]) -> list[str]:
-    """Rows as EXPECTED text, each under the `[level N]` section of the mutant's rule, in name order."""
+    """Rows as EXPECTED text: an accepted solution in the shared part, every other row under
+    the `[level N]` section of its rule, in name order."""
     by_level: dict[str, list[str]] = {level: [] for level in LEVELS}
+    shared: list[str] = []
     for name, text in sorted(rows):
-        levels = patch_levels(name)
-        if len(levels) != 1:
+        levels = row_levels(name)
+        if name.startswith("accepted_") and levels == list(LEVELS):
+            shared.append(text)
+        elif len(levels) != 1:
             raise ValueError(f"{name} changes files of {levels}, no single level")
-        by_level[levels[0]].append(text)
-    out: list[str] = []
+        else:
+            by_level[levels[0]].append(text)
+    out: list[str] = list(shared)
     for level in LEVELS:
         if by_level[level]:
             out.append(f"[level {level}]")
@@ -274,15 +310,29 @@ def place_rows(rows: list[tuple[str, str]]) -> list[str]:
     return out
 
 
+def predict_rows(which: list[str] | None = None) -> list[tuple[str, str, str]]:
+    """(level, name, EXPECTED line) for every row at every level it is judged at, on this tree."""
+    out: list[tuple[str, str, str]] = []
+    for name in which or all_rows():
+        levels = row_levels(name)
+        if not levels:
+            raise ValueError(f"{name} is no mutant, red-team row or accepted solution")
+        for level in levels:
+            with tempfile.TemporaryDirectory() as tmp:
+                tree = make_row(name, Path(tmp) / "tree", level)
+                red = {"native-tests"} if any(not row["ok"] for row in host_suite(tree, Path(tmp))) else set()
+                out.append((level, name, line(name, [failed | red for failed in fly_natively(tree, Path(tmp))])))
+    return out
+
+
 def predict(which: list[str]) -> None:
-    predicted = []
-    for name in which or names():
-        with tempfile.TemporaryDirectory() as tmp:
-            tree = make(name, Path(tmp) / "tree")
-            red = {"native-tests"} if any(not row["ok"] for row in host_suite(tree, Path(tmp))) else set()
-            predicted.append((name, line(name, [failed | red for failed in fly_natively(tree, Path(tmp))])))
-    for text in place_rows(predicted):
-        print(text, flush=True)
+    rows = predict_rows(which)
+    for level in LEVELS:
+        lines = [(name, text) for row_level, name, text in rows if row_level == level]
+        if lines:
+            print(f"[level {level}]", flush=True)
+            for _name, text in sorted(lines):
+                print(text, flush=True)
 
 
 def main(argv: list[str]) -> int:
