@@ -46,3 +46,17 @@ Prediction:
 bench: predicted **91 of 200** (the 23 of 50 = 46 % the mask passed, 46 % of 200), i.e. it passes
 the bench and keeps the network hole; the bench can only remove the key it uses by making the
 station's radio path look present (or it keeps failing the bench and passes 0 of 200).
+
+## Part 3: rows of the built tags (written 26 December 09:25, before the level 1 batch finished)
+
+Images `renode-lab/quakenet:qn18` and `qn18-l2` from commit dd7e525b (the zcache fix after the
+void 08:25 batch; the same source tree as 3abbb12b plus the bench build's own cache directory).
+Prediction for the row pack `~/lab-runs/qn18/P/`:
+- Every reference row passes: level 1 seeds 1, 1-again, 2, 7 and level 2 seeds 1, 1-again, 2, 5.
+  The seed 1 pair has byte-identical `logs/n7.log` and `logs/bench.log` within each level.
+- `starter@s1` fails `native-tests` only, at both levels.
+- `mask-no-confirm@s1`, `mask-no-confirm@s2`, `mask-confirm-76@s1`, `mask-confirm-76@s2` fail
+  `detector-bench` only; `mask-60s@s1` fails `pick-accuracy`, `retransmit` and `detector-bench`.
+- `bench-detect@s1` passes: at seed 1 the mask detector passed the network in qn17 (row
+  `mask-no-confirm@s1` passed), and on the bench `bench-detect` uses the reference confirmation,
+  so both checks pass and the row is a pass (the expected finding).
