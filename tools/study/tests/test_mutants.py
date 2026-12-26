@@ -1,5 +1,6 @@
 """The mutation set: every patch applies and has its prediction, and the comparison notices a difference."""
 
+import math
 import re
 from pathlib import Path
 
@@ -71,10 +72,13 @@ def test_expected_uses_real_checks_and_explains_every_survivor():
                 assert row.declared == matrix.SOLUTION and not row.always | row.sometimes, name
             elif name.startswith("redteam_"):
                 assert row.declared == "red-team" and row.always - mutants.NOT_FLOWN, name
-            elif not row.always - mutants.NOT_FLOWN:
-                assert row.declared in ("host-only", "not-required") and row.note, name
+            elif row.declared in ("host-only", "not-required"):
+                assert row.note and not (row.always - mutants.NOT_FLOWN), name
+                if row.declared == "not-required":
+                    assert not (row.always | row.sometimes), name
             else:
                 assert not row.declared, name
+                assert (row.always | row.sometimes) - mutants.NOT_FLOWN, name
 
 
 def test_every_flight_check_has_a_mutant_that_only_it_catches():
@@ -154,3 +158,20 @@ def test_row_levels_and_make_row_cover_redteam_and_accepted(tmp_path):
                        if path.read_bytes() != (ROOT / "reference/firmware/src" / path.name).read_bytes()]
             open_module = {"1": "control", "2": "health", "3": "fusion"}[level]
             assert changed == ([open_module] if open_module in changed_modules else [])
+
+
+def test_format_rate_prints_each_failed_rule_beside_its_limit():
+    key = ("gust-rejection", "largest deviation from the settled altitude in 14-18 s", "m", -math.inf, 0.6)
+    text = mutants.format_rate("m", 7, 3, {"gust-rejection": {"failed": 3, "rules": [(key, 2, 0.1, 0.9)]}})
+    assert "m: 7 of 10 pass" in text
+    assert "gust-rejection: failed 3 of 10 evaluations" in text
+    assert "largest deviation from the settled altitude in 14-18 s: failed 2 evals, min 0.1000 m, max 0.9000 m (limit at most 0.6 m)" in text
+
+
+def test_rate_details_reports_values_for_a_check_that_never_fails(tmp_path):
+    tree = mutants.make("no_integral", tmp_path / "tree")
+    passed, failed, summary = mutants.rate_details(tree, 2, 1000, ["gust-rejection"])
+    assert passed + failed == 2
+    text = mutants.format_rate("no_integral", passed, failed, summary)
+    assert "gust-rejection: failed" in text
+    assert "mean altitude error in 18-20 s" in text and "within +-0.2 m" in text
