@@ -19,9 +19,20 @@ using Antmicro.Renode.Time;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
-    public class PinLog : IGPIOReceiver
+    public class PinLog : IDoubleWordPeripheral, IKnownSize, IGPIOReceiver
     {
         private readonly IMachine machine;
+
+        public long Size => 0x100;
+
+        public uint ReadDoubleWord(long offset)
+        {
+            return 0;
+        }
+
+        public void WriteDoubleWord(long offset, uint value)
+        {
+        }
         private readonly bool[] state = new bool[8];
         private StreamWriter log;
         private string logPath;
