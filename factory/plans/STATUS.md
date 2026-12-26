@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 11:23
+Last update: 2026-12-26 11:22
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,7 +949,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
-- **26 Dec 11:23: 11:14 check-in.** FEP answers again (0.2 to 0.5 s; one probe of 68 s at 11:10).
+- **26 Dec 11:22: 11:14 check-in.** FEP answers again (0.2 to 0.5 s; one probe of 68 s at 11:10).
   Token ends 21:05: no launch after 19:30.
   - **Gate now** (`factory/results/GATE.md`): all thirteen PASS for **GhostTag, VanGate, GaraVoce**
     (records) and GridSync's record gs05 (its candidate gs06 shows (g), (l) UNKNOWN until its

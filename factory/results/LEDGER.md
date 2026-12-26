@@ -3130,6 +3130,6 @@ stand. A record is a commit and its images; the line now says `ref: <commit>`. T
 right in its own terms each time, which is how it went unnoticed for a day: until this morning no
 scenario had both a passing record and a worker on its branch.
 
-**Count at 11:23.** Through the gate: GhostTag, VanGate, GaraVoce, GridSync (gs05). One item open,
+**Count at 11:22.** Through the gate: GhostTag, VanGate, GaraVoce, GridSync (gs05). One item open,
 the round: VoltChain (started), PinVault. Too easy for these personas: AquaLine, YubiKey. Every
 round so far ended with six of six sessions passing; the item still says nothing about a floor.
