@@ -1,0 +1,43 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Block 1 typing allowance: I filled measurement, PING and control in one edit, hit 166 typed lines against a 100-line allowance, and had to revert balancing just to make the block fit.",
+      "minutes": 18,
+      "resolved_by": "re-read the typing-left counter and moved balancing to block 2"
+    },
+    {
+      "what": "The problem statement says to run host tests with make and ./test_bms, but the lab tool had no quick check and just said to use run-twin.",
+      "minutes": 10,
+      "resolved_by": "burned twin runs instead of host tests"
+    }
+  ],
+  "confusing_terms": [
+    "pack minute vs virtual second",
+    "stale round vs missing round",
+    "charge latch arm/release wording",
+    "typing allowance vs pace"
+  ],
+  "best_moment": "The second twin run went from 8/34 to 32/34 with only balancing left red, so the whole measurement and control rewrite landed in one shot.",
+  "worst_moment": "Seeing the typing-left counter at 166 lines after writing the core control code and realizing I had to delete part of it before I was even allowed to run the twin.",
+  "suggestions": [
+    "Show the typed-line budget next to the edit tools before a big paste so it is not a surprise after the fact.",
+    "Make the host test gate actually available from the lab terminal instead of telling participants to use run-twin for every compile check.",
+    "Let a single block carry more typed lines or charge in smaller granularity than a whole extra 20 minutes."
+  ],
+  "quote": "It is a fun, fast green-check loop once your code runs, but the typing budget and missing host test command are annoying speed bumps at 2 a.m."
+}

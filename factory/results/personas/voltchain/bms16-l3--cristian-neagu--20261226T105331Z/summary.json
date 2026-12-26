@@ -1,0 +1,208 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l3--cristian-neagu--20261226T105331Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/bms:bms16-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 56.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 96,
+      "minutes": 38.4,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 729676,
+        "output": 5375,
+        "reasoning": 9785
+      },
+      "wall_seconds": 643.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 44,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 426687,
+        "output": 1655,
+        "reasoning": 703
+      },
+      "wall_seconds": 414.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T10:53:46Z",
+      "minute": 0.0,
+      "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+      "wall_seconds": 185.1,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 5,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 178.757,
+      "memory_peak_bytes": 1004535808,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T10:58:30Z",
+      "minute": 38.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+      "wall_seconds": 341.5,
+      "queue_seconds": 132.3,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 17,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 209.189,
+      "memory_peak_bytes": 1028546560,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T11:04:27Z",
+      "minute": 56.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+      "wall_seconds": 398.0,
+      "queue_seconds": 181.7,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 216.312,
+      "memory_peak_bytes": 1055526912,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l3",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l3-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l3-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d"
+  ],
+  "tokens_total": {
+    "input": 1156363,
+    "output": 7030,
+    "reasoning": 10488
+  },
+  "wall_seconds": 1058.2,
+  "queue_seconds_total": 320.3,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Block 1 typing allowance: I filled measurement, PING and control in one edit, hit 166 typed lines against a 100-line allowance, and had to revert balancing just to make the block fit.",
+        "minutes": 18,
+        "resolved_by": "re-read the typing-left counter and moved balancing to block 2"
+      },
+      {
+        "what": "The problem statement says to run host tests with make and ./test_bms, but the lab tool had no quick check and just said to use run-twin.",
+        "minutes": 10,
+        "resolved_by": "burned twin runs instead of host tests"
+      }
+    ],
+    "confusing_terms": [
+      "pack minute vs virtual second",
+      "stale round vs missing round",
+      "charge latch arm/release wording",
+      "typing allowance vs pace"
+    ],
+    "best_moment": "The second twin run went from 8/34 to 32/34 with only balancing left red, so the whole measurement and control rewrite landed in one shot.",
+    "worst_moment": "Seeing the typing-left counter at 166 lines after writing the core control code and realizing I had to delete part of it before I was even allowed to run the twin.",
+    "suggestions": [
+      "Show the typed-line budget next to the edit tools before a big paste so it is not a surprise after the fact.",
+      "Make the host test gate actually available from the lab terminal instead of telling participants to use run-twin for every compile check.",
+      "Let a single block carry more typed lines or charge in smaller granularity than a whole extra 20 minutes."
+    ],
+    "quote": "It is a fun, fast green-check loop once your code runs, but the typing budget and missing host test command are annoying speed bumps at 2 a.m."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}
