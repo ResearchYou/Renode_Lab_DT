@@ -1,5 +1,6 @@
-/* Stand-in starter: accepts both clients and answers every request with exception 0x0B
- * (gateway target device failed to respond).  It never uses the RS-485 bus.
+/* The gateway.  Starter: accepts ONE client and answers every request with exception 0x0B
+ * (gateway target device failed to respond).  It never uses the RS-485 bus.  See the statement,
+ * TODO 9 to TODO 11.
  */
 #include <zephyr/kernel.h>
 #include <zephyr/net/socket.h>
@@ -7,8 +8,11 @@
 #include <string.h>
 
 #include "gateway.h"
+#include "gw_bus.h"
+#include "mbap.h"
+#include "rtu.h"
 
-#define CLIENTS 2
+#define CLIENTS 1
 #define ADU_MAX 260
 
 static struct client {
@@ -22,6 +26,7 @@ static uint16_t be16(const uint8_t *p)
 	return (uint16_t)((p[0] << 8) | p[1]);
 }
 
+/* The starter's own framing, so that it answers even while mbap.c is still a stub. */
 static int mb_parse(const uint8_t *buf, size_t n, uint16_t *tid, uint16_t *proto, uint8_t *unit,
 		    int *total)
 {
@@ -77,12 +82,38 @@ static void drop(struct client *c)
 	c->len = 0;
 }
 
+/* TODO 9: send one RTU request and receive its reply.  Wait 2.5 ms of bus silence, flush
+ * stale receive bytes with rs485_flush, build the frame with rtu_build, send it with
+ * rs485_send, read the reply with rtu_rx_byte and rtu_rx_done (timeout 300 ms), and check it
+ * with rtu_check; copy the reply PDU into reply and return its length, negative on failure.
+ */
+static int transact(uint8_t unit, const uint8_t *pdu, size_t n, uint8_t *reply)
+{
+	(void)unit;
+	(void)pdu;
+	(void)n;
+	(void)reply;
+	return -1;
+}
+
+/* TODO 10: send an exception response to the client: function | 0x80 and code, with the
+ * request's transaction id and unit id.  The starter only sends 0x0B for every request;
+ * forward a device's exception PDU unchanged and use 0x0B only when no usable reply came.
+ */
+static bool answer_exception(int fd, uint16_t tid, uint8_t unit, uint8_t function, uint8_t code)
+{
+	uint8_t pdu[2] = {(uint8_t)(function | 0x80), code};
+	uint8_t out[16];
+
+	return send_all(fd, out, mb_build(out, tid, unit, pdu, sizeof(pdu)));
+}
+
 static bool serve(struct client *c)
 {
 	uint16_t tid, proto;
 	uint8_t unit;
-	int total;
-	uint8_t pdu[2], out[16];
+	int total, got;
+	uint8_t pdu[ADU_MAX], out[ADU_MAX + 7];
 
 	if (c->fd < 0) {
 		return false;
@@ -97,9 +128,13 @@ static bool serve(struct client *c)
 		return false;
 	}
 	if (proto == 0) {
-		pdu[0] = c->buf[7] | 0x80;
-		pdu[1] = 0x0B;
-		if (!send_all(c->fd, out, mb_build(out, tid, unit, pdu, 2))) {
+		got = transact(unit, c->buf + 7, (size_t)total - 7, pdu);
+		if (got <= 0) {
+			if (!answer_exception(c->fd, tid, unit, c->buf[7], 0x0B)) {
+				drop(c);
+				return false;
+			}
+		} else if (!send_all(c->fd, out, mb_build(out, tid, unit, pdu, (size_t)got))) {
 			drop(c);
 			return false;
 		}
@@ -109,6 +144,10 @@ static bool serve(struct client *c)
 	return true;
 }
 
+/* TODO 11: serve TWO clients at once: poll the listener and both client sockets in one loop,
+ * keep a receive buffer per client, and answer every request on the connection that sent it
+ * (the starter has one client slot and never touches the bus).
+ */
 void gateway_run(void)
 {
 	struct sockaddr_in any = {.sin_family = AF_INET, .sin_port = htons(502),
@@ -117,7 +156,7 @@ void gateway_run(void)
 	int server = zsock_socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
 	if (server < 0 || zsock_bind(server, (struct sockaddr *)&any, sizeof(any)) < 0 ||
-	    zsock_listen(server, CLIENTS) < 0) {
+	    zsock_listen(server, 1) < 0) {
 		return;
 	}
 	for (int i = 0; i < CLIENTS; i++) {

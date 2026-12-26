@@ -78,6 +78,11 @@ static void drop(struct client *c)
 	c->len = 0;
 }
 
+/* TODO 12: queue.  Keep parsed requests of each client in a bounded queue of its own (size 4 or
+ * 16): q_push adds one, q_next takes the next client's request in round-robin order between the
+ * two clients, and a request that finds the queue full is answered at once with exception 0x06
+ * without reaching the bus.  The starter serves one request at a time directly in this loop.
+ */
 /* Answers the first whole request of a client; false when there is none. */
 static bool serve(struct client *c)
 {
@@ -96,7 +101,14 @@ static bool serve(struct client *c)
 		drop(c);
 		return false;
 	}
+	/* TODO 16: wrong headers.  An ADU with protocol id not 0 is skipped unanswered; a length of
+	 * 0, 1 or above 254 closes only that connection (the starter's mbap_parse already returns
+	 * negative for those lengths, but it reaches the same close for both clients' requests). */
+	/* TODO 15: reserved units 248 to 255 answer exception 0x0A at once and never reach the bus. */
 	if (h.proto == 0) {
+		/* TODO 14: broadcast.  A write to unit id 0 goes on the bus once as a broadcast, gets
+		 * no response and no reply to the client, and the bus rests at least 100 ms before
+		 * the next frame. */
 		got = transact(h.unit, c->buf + 7, total - 7, pdu);
 		if (got <= 0) {
 			pdu[0] = c->buf[7] | 0x80;
@@ -113,6 +125,11 @@ static bool serve(struct client *c)
 	return true;
 }
 
+/* TODO 13: stalls and closes.  A client that stops in the middle of a request must not hold
+ * the other up: keep polling both, keep each client's partial request in its own buffer, and
+ * on EOF or error close that socket, free its slot and clear its buffer so the next connection
+ * is accepted and gets no old answer; flush a late reply before sending a new request.
+ */
 void gateway_run(void)
 {
 	struct sockaddr_in any = {.sin_family = AF_INET, .sin_port = htons(502),
