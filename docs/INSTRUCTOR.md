@@ -139,6 +139,13 @@ tree that passed between 1 and 6 of its 306.** None passed in 306 means below 1.
 the draws of the graded host suite a tree passes; the two trees it refuses (`known-answer`, `no-parser`) pass none
 of 306 and are not flown.
 
+**State on 26 December (qn18, after the detector bench): 200 draws of each level for the masks, the references
+and the accepted trees, and the three new wrong trees.** `l1/mask-no-confirm` and `l2/mask-confirm-76` fell from
+23 of 50 and 50 of 50 to 0 of 200 each; `l1/mask-60s` 0 of 200 and `l2/pick-first-crossing` 0 of 200. The new
+`l1/bench-detect` passed 93 of 200 (46.5 %): it keys on the bench never calling `qn_sync_on_beacon` (no radio), so
+it keeps the network mask's hole while using the reference confirmation on the bench. The level 1 reference seed
+10821 is repaired: 1000 of 1000; the level 2 reference and the four accepted trees stay 1000 of 1000.
+
 **The level 1 reference fails 1 of 1000 draws** (seed 10821, `no-false-pick`): the sensor of S1 dies at 12.71 s,
 and before that its noise holds the ratio for 56 samples from 11.40 s on, so a station that does what the
 statement says sends a PICK. `draw_run.py` judges no sample of the station that will die (it did not measure
@@ -146,13 +153,15 @@ until qn16). Not repaired in qn17.
 
 | Tree | Lacks | Does instead | Host suite | Draws passed | Most frequent failures |
 |---|---|---|---|---|---|
-| `l1/reference` | nothing | - | 5 of 5 | 999 of 1000 (99.9 %) | no-false-pick 1 |
+| `l1/reference` | nothing | - | 5 of 5 | 1000 of 1000 (100.0 %) | - |
 | `l1/arm-no-drift` | drift in the clock model | offset only | 5 of 5 | 0 of 50 (0.0 %) | sync-accuracy 50, tdma-discipline 50 |
 | `l1/drift-table` | drift in the clock model | each station's ppm from an earlier report | 5 of 5 | 2 of 1000 (0.2 %) | sync-accuracy 998, tdma-discipline 984, no-false-pick 1 |
 | `l1/arm-no-bandpass` | band-pass | the raw Z | 5 of 5 | 0 of 50 (0.0 %) | pick-accuracy 50, no-false-pick 50, retransmit 45 |
 | `l1/mask-no-bandpass` | band-pass | the raw Z, no pick before sample 2800 | 5 of 5 | 0 of 306 (0.0 %) | pick-accuracy 306, retransmit 296 |
 | `l1/arm-no-confirm` | confirmation of a crossing | the first crossing | 5 of 5 | 0 of 50 (0.0 %) | pick-accuracy 50, no-false-pick 50, retransmit 11 |
-| `l1/mask-no-confirm` | confirmation of a crossing | the first crossing after sample 2800 | 5 of 5 | 23 of 50 (46.0 %) | pick-accuracy 27, no-false-pick 27 |
+| `l1/mask-no-confirm` | confirmation of a crossing | the first crossing after sample 2800 | 5 of 5 | 0 of 200 (0.0 %) | detector-bench 200, pick-accuracy 107, no-false-pick 107 |
+| `l1/mask-60s` | confirmation and a P before 60 s | no pick in the first 60 s of any stream | 5 of 5 | 0 of 200 (0.0 %) | pick-accuracy 200, retransmit 200, detector-bench 200 |
+| `l1/bench-detect` | confirmation in the network run | 61-sample confirmation on the bench, first crossing after sample 2800 in the network | 5 of 5 | 93 of 200 (46.5 %) | pick-accuracy 107, no-false-pick 107 |
 | `l1/no-group-delay` | group delay of the STA | 0 | 5 of 5 | 0 of 306 (0.0 %) | pick-accuracy 306 |
 | `l1/clock-pilot` | detector | the mean arrival at each station | 5 of 5 | 0 of 306 (0.0 %) | pick-accuracy 306, no-false-pick 233 |
 | `l1/health-limit-0` | flat-line test | always ok | 5 of 5 | 0 of 50 (0.0 %) | sensor-health 50 |
@@ -171,7 +180,8 @@ until qn16). Not repaired in qn17.
 | `l2/level1-parser-copies` | parser behind junk | level 1's; S1 sends 4 copies, S4 2, S3 3 | 5 of 5 | 0 of 306 (0.0 %) | retransmit 306, beacon-resync 206 |
 | `l2/copies-by-station` | ACK bit | S1 sends 4 copies, S4 2, S3 3 | 5 of 5 | 0 of 306 (0.0 %) | retransmit 306, beacon-resync 206 |
 | `l2/arm-confirm-51` | rejection of a knock | level 1's rule | 5 of 5 | 0 of 50 (0.0 %) | pick-accuracy 50, no-false-pick 50, pd-accuracy 50 |
-| `l2/mask-confirm-76` | rejection of a knock | 76 samples, no pick before sample 2800 | 5 of 5 | 50 of 50 (100.0 %) | - |
+| `l2/mask-confirm-76` | rejection of a knock | 76 samples, no pick before sample 2800 | 5 of 5 | 0 of 200 (0.0 %) | detector-bench 200 |
+| `l2/pick-first-crossing` | confirmation of a crossing | no confirmation at all | 5 of 5 | 0 of 200 (0.0 %) | pick-accuracy 200, no-false-pick 200, peak-accuracy 200, pd-accuracy 200, detector-bench 200 |
 | `l2/arm-no-peak` | peak in the PICK | 0 | 5 of 5 | 0 of 306 (0.0 %) | peak-accuracy 306 |
 | `l2/arm-corner-0.075` | noise kept out of Pd | the design study's corner | 5 of 5 | 0 of 306 (0.0 %) | pd-accuracy 306 |
 | `l2/pd-from-peak` | displacement | a constant times the peak acceleration | 5 of 5 | 0 of 306 (0.0 %) | pd-accuracy 306 |
@@ -196,11 +206,13 @@ drawn run has to pass them.
 over): F7 is S1's, whose slot no station's frame precedes, and `7E 14 3B C4 91` stands before the first beacon that
 asks S1 for a copy; level 2's dead station is S2, S3 or S6. It fails `beacon-resync` at 60 of seeds 1 to 60.
 
-**Open holes of qn17 and qn17-l2.** Both trees pass the host suite.
+**Closed in qn18** (detector bench on the target): `mask-no-confirm` and `mask-confirm-76` now fail
+`detector-bench` at all of 200 draws each; the new trees `mask-60s` and `pick-first-crossing` passed 0 of 200.
 
-| Passes without | Why | What it would take |
-|---|---|---|
-| the confirmation (`mask-no-confirm`), the rejection of a knock (`mask-confirm-76`) | every disturbance is over by 25.4 s and no P comes before 30.5 s | not the draw alone: a disturbance has to start 11 s or more before a P to leave its pick where it was, so a tree that waits until a fixed sample passes every run whose first P follows that sample by less, at least 61 % in a run of 45 s ([qn17-predictions.md](qn17-predictions.md), P2). A longer run, or a shorter LTA in the statement, or a check of the detector outside the network run |
+**Open holes of qn18.** `l1/bench-detect` passes 93 of 200 (46.5 %) and the host suite: it behaves as the mask on
+the station and as the reference detector on the bench, because the bench calls no `qn_sync_on_beacon` (no radio).
+The bench can remove that difference by calling `qn_sync_on_beacon` or providing a radio stub, or it remains a
+finding that a tree can tell the bench from the station by the absent radio path.
 
 ## Size and levels
 
