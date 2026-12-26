@@ -1,5 +1,6 @@
 """Each small mutant of the reference (trusted/mutations) fails the requirement it breaks. A split
-mutant is wrong only under __arm__: natively it is the reference."""
+mutant is wrong only under __arm__: natively it is the reference. A correct computer of another
+design (accepted/) passes every check."""
 
 import sys
 from pathlib import Path
@@ -15,13 +16,14 @@ from labkit import matrix  # noqa: E402
 
 MUTANTS = ROOT / "trusted/mutations"
 REQUIREMENT = {"counter_ge": "R6", "window_65": "R6", "refused_keeps_counter": "R6",
-               "rate_le_2": "R9", "debounce_total": "R9", "trip_at_40": "R7"}
+               "rate_le_2": "R9", "debounce_total": "R9", "trip_at_40": "R7", "trip_at_39": "R7"}
 LEVEL2 = {"payload_whenever_sun": "R11", "payload_never": "R12", "counter_in_ram": "R13",
           "ack_before_write": "R13", "one_copy": "R13", "no_crc": "R13", "latch_ge_4": "R14",
           "adcs_timeout_300": "R15", "latch_1_report": "R14", "copies_in_turn": "R13",
           "planner_no_eclipse": "R11", "boots_to_safe": "R13", "latch_no_retry": "R14", "adcs_never": "R15",
           "level1_solution": "R13"}
 SPLIT = {"planner_split": "R11", "record_split": "R13", "fault_split": "R14"}
+ACCEPTED = ("gate_planner",)     # level 2
 
 
 @pytest.fixture(scope="module")
@@ -46,10 +48,13 @@ def test_every_mutant_is_listed():
 def test_expected_names_every_mutant_and_the_requirement_it_is_there_for(level, names):
     text = (MUTANTS / "EXPECTED").read_text()
     expected = matrix.parse_expected(text, level).mutants
-    assert set(expected) == set(names)
+    accepted = ACCEPTED if level == "2" else ()
+    assert set(expected) == set(names) | set(accepted)
     lines = dict(x.split(": ", 1) for x in text.split(f"[level {level}]")[1].split("\n[")[0].splitlines() if x)
     for name, requirement in names.items():
         assert lines[name].startswith(f"always={requirement}"), name
+    for name in accepted:
+        assert lines[name].startswith("pass "), name
 
 
 @pytest.mark.parametrize("mutant", SPLIT)
@@ -59,6 +64,17 @@ def test_a_split_mutant_is_wrong_only_on_arm(build, mutant, tmp_path):
     problems, results = check_run.judge(tmp_path)
     assert not problems
     assert not [rid for rid, r in results.items() if not r.ok]
+
+
+@pytest.mark.parametrize("seed", [1, 2])
+@pytest.mark.parametrize("name", ACCEPTED)
+def test_an_accepted_computer_passes_the_level_2_checks(name, seed, tmp_path):
+    lib = flight.build(tmp_path, ROOT / "accepted" / f"{name}.patch", 2)
+    flight.fly(seed, lib, tmp_path / "out", 2)
+    problems, results = check_run.judge(tmp_path / "out")
+    assert not problems
+    assert len(results) == 15
+    assert not [r.line(rid) for rid, r in results.items() if not r.ok]
 
 
 CASES = [(m, s) for m in REQUIREMENT for s in (1, 2)] + [("refused_keeps_counter", 86)]

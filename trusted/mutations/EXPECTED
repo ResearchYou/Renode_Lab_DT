@@ -2,6 +2,7 @@
 # R15 of SPEC section 3 in the place of check ids until the validator exists. The first id of a line
 # is the one the mutant is there for. Flown natively with trusted/native/flight.py (--level 1: the
 # patches beside this file, --level 2: those in l2/). Written before the new mutants were flown.
+# A `pass` line is a correct computer of its own, a patch of the reference in accepted/.
 
 [level 1]
 counter_ge: always=R6 sometimes=-
@@ -9,10 +10,11 @@ window_65: always=R6 sometimes=-
 refused_keeps_counter: always=R6 sometimes=-
 rate_le_2: always=R9 sometimes=-
 debounce_total: always=R9 sometimes=-
-trip_at_40: always=R7 sometimes=-
+trip_at_40: always=R7 sometimes=R10 note=predicted for cs07: at 110:1 40.0 % stays reported long enough for R10's 500 ms on some seeds
+trip_at_39: always=R7 sometimes=- note=predicted for cs07: 39.5 % is reported for 0.5 s or more at 110:1, over R7's 400 ms
 
 [level 2]
-payload_whenever_sun: always=R11 sometimes=-
+payload_whenever_sun: always=R11 sometimes=R14 note=predicted for cs07: on all through sun, it leaves a transient to judge only early in sun 1
 payload_never: always=R12,R14 sometimes=-
 counter_in_ram: always=R13,R2,R3,R6 sometimes=-
 ack_before_write: always=R13,R2,R3,R6 sometimes=-
@@ -21,12 +23,13 @@ no_crc: always=R13,R3,R6 sometimes=-
 latch_ge_4: always=R14 sometimes=-
 adcs_timeout_300: always=R15,R10 sometimes=-
 copies_in_turn: always=R13,R2,R3,R6 sometimes=-
-planner_no_eclipse: always=R11 sometimes=R15
+planner_no_eclipse: always=R11 sometimes=R14,R15 note=predicted for cs07: as payload_whenever_sun, and its own threshold lies above the judged level
 boots_to_safe: always=R13,R7,R10,R12,R14,R15 sometimes=-
 latch_1_report: always=R14,R12 sometimes=-
-latch_no_retry: always=R14,R12 sometimes=- note=R14 is what SPEC section 6 asks; I doubt that 74 % is reported for 5 s after the latch-up at every seed
+latch_no_retry: always=R14,R12 sometimes=- note=predicted for cs07: the latch-up comes in sun 2, with 5 s of sun and 74 % left after it
 adcs_never: always=R15 sometimes=-
 level1_solution: always=R13,R14,R15,R2,R3,R6 sometimes=R9
 planner_split: always=R11 sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster
 record_split: always=R13 sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster
 fault_split: always=R14 sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster
+gate_planner: pass note=a fixed threshold with hysteresis, budget.py's gate(4) (accepted/gate_planner.patch)
