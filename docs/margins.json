@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "7be2a699",
+ "commit": "33b166fa",
  "image": [
-  "coldgate:cg09-l1",
-  "coldgate:cg09-l2"
+  "coldgate:cg10-l1",
+  "coldgate:cg10-l2"
  ],
  "failed_checks": {
   "1": 0,

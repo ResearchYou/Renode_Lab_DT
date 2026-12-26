@@ -113,10 +113,10 @@ different ones, measured in the host twin and on the board.
 
 | Tree | Level | Design | Twin | Cluster |
 |---|---|---|---|---|
-| `poll_200` | 1 | one poll loop, reply timeout 200 ms, broadcast rest 100 ms | 200/200 (cg08 item 0, cg09); 1000/1000 level 1 not re-run | cg08 rows, cg09 rows |
-| `threads_450` | 1 | one thread per client with a mutex, reply timeout 450 ms | 200/200 (cg08 item 0, cg09) | cg08 and cg09 seed 1 rows pass |
-| `l2_poll` | 2 | poll, queue of 8, timeout 300 ms, broadcast rest 100 ms | 1000/1000 (cg09 flight) | cg08 reference rows, cg09 reference rows |
-| `l2_queue4` | 2 | queue of 4, answers 0x06 when full | 1000/1000 (cg09 flight) | cg08 and cg09 seed 1 rows pass |
+| `poll_200` | 1 | one poll loop, reply timeout 200 ms, broadcast rest 100 ms | 200/200 (cg08 item 0, cg09); 1000/1000 level 1 not re-run | cg08 rows, cg10 rows |
+| `threads_450` | 1 | one thread per client with a mutex, reply timeout 450 ms | 200/200 (cg08 item 0, cg09) | cg08 and cg10 seed 1 rows pass |
+| `l2_poll` | 2 | poll, queue of 8, timeout 300 ms, broadcast rest 100 ms | 1000/1000 (cg09 flight) | cg08 reference rows, cg10 reference rows |
+| `l2_queue4` | 2 | queue of 4, answers 0x06 when full | 1000/1000 (cg09 flight) | cg08 and cg10 seed 1 rows pass |
 | `l2_queue16` | 2 | queue of 16 | 200/200 (cg08); 1000/1000 (cg09 flight) | twin only |
 | `l2_t400` | 2 | one thread per client, timeout 400 ms | 200/200 (cg08); 1000/1000 (cg09 flight) | twin only |
 | `l2_t250` | 2 | one thread per client, timeout 250 ms | 200/200 (cg08); 1000/1000 (cg09 flight) | twin only |
@@ -216,8 +216,8 @@ from a 9-byte array filled in place from the request's bytes; `transact` and
 `answer_exception` are TODO 9 and 10 stubs, and the two-client poll loop is TODO 11 (no poll,
 no client array or buffer). It fails `native-tests` with its empty `mbap.c` and `rtu.c`, so
 the red host suite ends the run before Renode and the measured baseline is `build` and
-`trusted-inputs` (measured again on `cg10-l1-batch`: starter seeds 1 to 3 fail `native-tests`
-with 11 of 78 cases right and nothing else).  A sample host suite
+`trusted-inputs` (measured on `cg10-l1-batch`: starter seeds 1 to 3 fail `native-tests`
+with 7, 10 and 9 of 78 cases right and nothing else).  A sample host suite
 (`firmware/tests/run.sh`) is given for the quick check.  Level 2 is the level 1 reference
 (`accepted/poll_200`) with TODO comments, which passes 78 of 78 host cases and runs all fifteen
 checks, failing `queue`, `broadcast` and `bad-requests` (measured on `cg09-l2-batch`, seeds 1 to
