@@ -319,6 +319,18 @@ def judge_l2(plan, requests, logs, rxs, dtx, reqs, req_dev, on_bus, first_tx, la
                     problems.append(f"n={a.n} {op.event}: NOCLOSE line")
                 if on_bus[a.n] or reqs[a.n]:
                     problems.append(f"n={a.n} {op.event}: sent on the bus")
+                # R22: a wrong length closes THAT connection only.  The trusted client logs EOF
+                # when its peer closes: from this op's TX until the other client's next TX none
+                # may appear in the other client's log.
+                if a.n in ttx:
+                    other = PANEL if c == SCADA else SCADA
+                    t0 = ttx[a.n]
+                    t_next = min((t for t, k, _f in logs[other] if k == "TX" and t > t0),
+                                 default=None)
+                    closed = any(k == "EOF" and t >= t0 and (t_next is None or t < t_next)
+                                 for t, k, _f in logs[other])
+                    if closed:
+                        problems.append(f"n={a.n} {op.event}: the other client's connection was closed too")
                 ar_op = next((o for o in ops[oi + 1:] if o.event == "after_reconn"), None)
                 if ar_op is None or not ar_op.adus:
                     problems.append(f"n={a.n} {op.event}: no after_reconn request")
