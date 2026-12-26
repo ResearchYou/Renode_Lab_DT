@@ -104,12 +104,114 @@ Under 25 %: R20 `broadcast`, next bus frame after a broadcast, worst 103501 us o
 seed 1 in the cluster (margin 8.9 %) and 103500 us in the twin (8.9 %).  It is reported as it
 is; the limit (95 ms, the device turnaround) is not moved.
 
+## Accepted designs
+
+The statement does not forbid any design that meets R1 to R22; `accepted/` holds the slow and
+different ones, measured in the host twin and on the board.
+
+| Tree | Level | Design | Twin | Cluster |
+|---|---|---|---|---|
+| `poll_200` | 1 | one poll loop, reply timeout 200 ms, broadcast rest 100 ms | 200/200 (cg08 item 0, cg09); 1000/1000 level 1 not re-run | cg08 rows, cg09 rows |
+| `threads_450` | 1 | one thread per client with a mutex, reply timeout 450 ms | 200/200 (cg08 item 0, cg09) | cg08 and cg09 seed 1 rows pass |
+| `l2_poll` | 2 | poll, queue of 8, timeout 300 ms, broadcast rest 100 ms | 1000/1000 (cg09 flight) | cg08 reference rows, cg09 reference rows |
+| `l2_queue4` | 2 | queue of 4, answers 0x06 when full | 1000/1000 (cg09 flight) | cg08 and cg09 seed 1 rows pass |
+| `l2_queue16` | 2 | queue of 16 | 200/200 (cg08); 1000/1000 (cg09 flight) | twin only |
+| `l2_t400` | 2 | one thread per client, timeout 400 ms | 200/200 (cg08); 1000/1000 (cg09 flight) | twin only |
+| `l2_t250` | 2 | one thread per client, timeout 250 ms | 200/200 (cg08); 1000/1000 (cg09 flight) | twin only |
+
+The level 2 reference (`reference/level2`, `l2_poll` with `BCAST_REST_US=150000` and its note in
+`EXPECTED`) uses the middle of MB-SL's 100 to 200 ms turnaround, not the edge: 1000/1000 twin
+draws, next bus frame 153.5 ms after a broadcast (margin 61.6 %).  The accepted trees keep their
+own 100 ms rest (margin 8.9 %, reported as it is; the limit is not moved).
+
+## What each level teaches
+
+- **Level 1** (32 s, eight run checks): parse and build the MBAP header of a TCP byte stream;
+  reassemble split requests (`mbap_parse` returns 0 for a partial ADU); build and receive Modbus
+  RTU frames with CRC-16 and T3.5 silence; serve two clients over one bus, one transaction at a
+  time, every answer to its own asker; turn bus failures into exception 0x0B within the 200 to
+  500 ms window; forward device exceptions unchanged; never cache or retry.  The usual student
+  order is the pure functions (`crc16_modbus`, `mbap_parse`, `mbap_build`, `rtu_build`,
+  `rtu_check`), then `rtu_rx_byte`/`rtu_rx_done`, then `transact` and the two-client poll loop.
+- **Level 2** (60 s, fifteen run checks): start from the level 1 solution and survive clients that
+  misbehave: bounded queues with 0x06 when full and round-robin fairness, stalls, EOF and
+  reconnect without leaking a slot or an old answer, late replies flushed before a new request,
+  broadcast with no reply and a 100 ms bus rest, reserved units 0x0A at parse time, protocol id
+  skip and a wrong length closing only its connection.
+
+## Typical wrong solutions and the check that answers each
+
+From the notes of `trusted/mutations/EXPECTED` (twin seeds 1 to 1000, docs/cg05-mutants.md and
+docs/cg07-mutants.md; `l2_poll`'s accepted trees are in the table above).  A row's base tree is
+the first field of its note; patches are in `trusted/mutations/` and `trusted/mutations/l2/`.
+
+### Level 1
+
+| Mutant | Always fails | Sometimes fails | What is wrong |
+|---|---|---|---|
+| `always_0b` | bus-timing, no-answer, own-answer, replies, rtu-request | - | Answers |
+| `one_client` | broken-reply, mbap, no-answer, own-answer, rtu-request, two-clients | - | The |
+| `own_tid` | mbap | - | mbap_build |
+| `length_is_pdu` | mbap | - | mbap_build |
+| `unit_fixed_in_answer` | mbap | - | mbap_build |
+| `one_recv_one_request` | mbap, own-answer, rtu-request | - | serve |
+| `crc_high_first` | no-answer, own-answer, replies, rtu-request | - | rtu_build |
+| `crc_init_0` | no-answer, own-answer, replies, rtu-request | - | crc16_modbus |
+| `address_fixed_1` | no-answer, own-answer, replies, rtu-request | - | rtu_build |
+| `pdu_truncated_12` | own-answer, rtu-request | - | Requests |
+| `no_silence` | bus-timing | - | transact |
+| `silence_1ms` | bus-timing | - | SILENCE_US |
+| `sleep_between_bytes` | bus-timing | - | rs485_send |
+| `no_wait_for_reply` | bus-timing, no-answer, own-answer, replies | - | transact |
+| `reply_is_first_read` | replies | - | The |
+| `exception_becomes_0b` | replies | - | After |
+| `no_crc_check` | broken-reply | - | rtu_check |
+| `no_address_check` | broken-reply | - | rtu_check |
+| `no_function_check` | broken-reply | - | rtu_check |
+| `timeout_100ms` | no-answer, replies | bus-timing, own-answer | The |
+| `timeout_2s` | broken-reply, no-answer, own-answer, rtu-request, two-clients | - | The |
+| `silent_no_response` | broken-reply, no-answer, own-answer, rtu-request | - | No |
+| `code_04_for_timeout` | broken-reply, no-answer | - | The |
+| `answer_to_last_accepted` | broken-reply, mbap, no-answer, own-answer, rtu-request, two-clients | - | One |
+| `route_by_tid` | mbap, own-answer | - | An |
+| `retry_once` | broken-reply, no-answer, own-answer | - | A |
+| `periodic_poll` | bus-timing, own-answer | - | The |
+| `read_cache_1s` | own-answer, rtu-request | broken-reply, no-answer | The |
+
+### Level 2
+
+| Mutant | Always fails | Sometimes fails | What is wrong |
+|---|---|---|---|
+| `no_flush_before_send` | bad-requests, broadcast, late-reply, queue, reconnect, replies, stalled-client | - | transact |
+| `blocking_recv_exact` | stalled-client | replies, two-clients | after |
+| `no_close_on_eof` | bad-requests, reconnect | - | EOF |
+| `buffer_kept_across_connections` | reconnect | bad-requests | neither |
+| `drop_when_full` | queue | - | the |
+| `lifo_queue` | queue | - | the |
+| `fifo_global` | queue | - | one |
+| `broadcast_waits_reply` | broadcast | - | unit |
+| `no_turnaround` | broadcast | - | the |
+| `reserved_to_bus` | bad-requests | - | reserved |
+| `protocol_id_ignored` | bad-requests | - | an |
+| `turnaround_50ms` | broadcast | - | the |
+| `busy_but_served` | own-answer, queue | - | a |
+| `bad_length_closes_both` | own-answer | two-clients | a |
+| `stall_closes_client` | stalled-client | - | a |
+| `old_reply_to_new_connection` | reconnect | - | a |
+| `reserved_silent` | bad-requests | - | reserved |
+
+Solutions and controls are not wrong solutions: `poll_200`, `threads_450`, `l2_poll`, `queue4`
+(`accepted/l2_queue4`), `l2_queue16`, `l2_t400` and `l2_t250` are `pass` rows, and `silent` is a
+`class=red-team` control that fails every run check.
+
 ## Stand-in starters and baseline
 
-Level 1 is the four files with the participant's pure functions empty and a gateway that
-accepts both clients and answers every request with exception 0x0B: it fails `native-tests`
-with its empty `mbap.c` and `rtu.c`, so the red host suite ends the run before Renode and the
-measured baseline is `build` and `trusted-inputs`.  Level 2 is the level 1 reference
+Level 1 is the four files with the participant's pure functions empty (`mbap.c`, `rtu.c`,
+`rtu_rx.h` with TODO 1 to 8) and a starter `gateway.c` that accepts ONE client and answers
+every request with exception 0x0B (TODO 9 to 11): it fails `native-tests` with its empty
+`mbap.c` and `rtu.c`, so the red host suite ends the run before Renode and the measured
+baseline is `build` and `trusted-inputs`.  A sample host suite (`firmware/tests/run.sh`) is
+given for the quick check.  Level 2 is the level 1 reference
 (`accepted/poll_200`), which runs all fifteen checks and fails `queue`, `broadcast` and
 `bad-requests`; its baseline is the fifteen checks it passes.  `CG_SEED` replays a seed;
 `CG_RUN_ANYWAY=1` runs the emulation after a red host suite for mutant packs and records it in
