@@ -98,3 +98,10 @@ the spool feedback at exactly 20 ms. In Renode the same limits see 12 ms, 22 ms 
 that the 2 to 8 ms difference between hostsim and board observed reactions (reference
 valve-monitor LOCKOUT +32 ms in hostsim vs +40 ms on the board; comm-detect F8 +26 ms vs +33 ms)
 does not change its rows.
+
+Item 4 correction (tools/hostsim, after this finding): `hostsim.c`'s `tick_up()` now ends a
+sleep on the first 500 us tick at or after its expiry (the old `+ 1` added a whole tick), and
+`hostsim.py` boots trusted n2 1 ms into the run as Renode's Zephyr boot does (its first IO
+tx_input is 9.000 ms in the ps19 reference log, not the 8.000 ms the old stand-in gave). With
+those two phase corrections hostsim's failed lists for clim10, vlim20 and wd20 equal the board
+lists at both seeds; see `tools/hostsim/tests/test_hostsim.py`.

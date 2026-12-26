@@ -39,6 +39,7 @@ from labkit.resc import END_WORD  # noqa: E402
 HEADERS = ("pg_codec", "supervision", "inputs", "twohand", "stroke", "valvemon", "crossmon", "scan")
 CFLAGS = ["-std=gnu11", "-O1", "-g", "-fPIC", "-shared", "-ffp-contract=off", "-w",
           "-fno-builtin-printf", f"-I{HERE / 'zshim'}"]
+PLANT_BOOT_US = 1000  # Zephyr boot time of trusted n2's work thread in Renode (ps19 reference)
 
 
 class SimError(RuntimeError):
@@ -97,6 +98,12 @@ def config_from_resc(resc: str, bld: Path, dump: Path, phase_us: int = 0) -> str
             t += round((int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3])) * 1e6)
     lines = [f"node {n} {bld / so[n]} {r} {dump / (n + '.log')}" for n, r in roles.items()]
     lines += words + ["hub " + " ".join(p) for p in hubs.values()] + tail + [f"run {t}"]
+    if "n2" in roles:
+        # In Renode Zephyr boot puts n2's work loop about 1 ms into the run (ps19 reference logs:
+        # first IO tx_input at 9.000 ms, first OUTPUT processed at 5.000 ms); hostsim starts all
+        # mains at t=0, so n2's 8 ms INPUT grid would otherwise be 1 ms early against the
+        # channel's 4 ms scan grid (first tx_input at 8.000 ms).
+        lines += [f"boot n2 {PLANT_BOOT_US}"]
     if phase_us:  # both channel boards start later than the plant, B half as much as A
         lines += [f"boot n0 {phase_us}", f"boot n1 {phase_us // 200 * 100}"]
     return "\n".join(lines) + "\n"
