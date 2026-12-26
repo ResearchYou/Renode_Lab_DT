@@ -39,14 +39,17 @@ TRUNCATION_SLACK_US = 100000
 
 def _write_results(path: Path, findings: list[checks.Finding], level: int, seed: int,
                    variant: str) -> None:
-    any_void = any(f.status == "void" for f in findings)
     any_fail = any(f.status == "fail" for f in findings)
+    any_void = any(f.status == "void" for f in findings)
+    # A failed check always makes the verdict fail; void only when nothing failed and
+    # something on the trusted side was not judged (task tm06 item 5).
+    is_void = any_void and not any_fail
     passed = not any_void and not any_fail
-    verdict = "void" if any_void else ("pass" if passed else "fail")
+    verdict = "fail" if any_fail else ("void" if any_void else "pass")
     doc = {
         "scenario": {"id": "tidemark", "title": "TideMark", "variant": f"level-{level}"},
         "passed": passed,
-        "void": any_void,
+        "void": is_void,
         "verdict": verdict,
         "run": {"seed": seed, "level": level, "variant": variant,
                 "runs": ["a", "b"]},
@@ -116,8 +119,6 @@ def _findings_for_pair(dir_a: Path, dir_b: Path, level: int,
         why = why_a or why_b
         return _void_findings(level, why), "void"
     findings = checks.run_checks(run_a, run_b, level)
-    if any(f.status == "void" for f in findings):
-        return findings, "void"
     findings.append(checks.Finding(
         "run-completes", "pass",
         "run A and run B reached their end markers (run B ends within its 2 s)"))
@@ -168,10 +169,10 @@ def run_variant(name: str, seed: int, level: int, out: Path,
                 print(f"{f.id}: {f.status.upper()} {f.detail}")
         return findings, code
     findings, _ = _findings_for_pair(a_dir, b_dir, level, assume_complete=True)
-    if any(f.status == "void" for f in findings):
-        code = 3
-    elif any(f.status == "fail" for f in findings):
+    if any(f.status == "fail" for f in findings):
         code = 1
+    elif any(f.status == "void" for f in findings):
+        code = 3
     else:
         code = 0
     _write_results(out / "results.json", findings, level, seed, name)
@@ -193,10 +194,10 @@ def judge_dir(directory: Path, level: int | None = None, out: Path | None = None
             return findings, 3
     findings, _ = _findings_for_pair(directory / "a", directory / "b", level,
                                      assume_complete=False)
-    if any(f.status == "void" for f in findings):
-        code = 3
-    elif any(f.status == "fail" for f in findings):
+    if any(f.status == "fail" for f in findings):
         code = 1
+    elif any(f.status == "void" for f in findings):
+        code = 3
     else:
         code = 0
     if out is not None:

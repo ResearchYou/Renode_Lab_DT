@@ -1,0 +1,14 @@
+Level: 1
+Base: reference
+Why: L1 row 24: writes reserved address 0x0E (R7).
+
+--- a/src/main.c
++++ b/src/main.c
+@@ -97,6 +97,7 @@
+ 		return 0;
+ 	}
+ 
++	write_reg(0x0E, 0x00);
+ 	/* The 24-byte PROM in one 25-byte frame, CRC-16 over bytes 0..21. */
+ 	memset(tx, 0, sizeof(tx));
+ 	memset(rx, 0, sizeof(rx));

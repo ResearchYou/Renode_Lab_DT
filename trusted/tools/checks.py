@@ -856,8 +856,9 @@ def check_por_recovery(parsed: logparse.ParsedLog, uart: list[UartLine], plan: d
         if last_t < int(plan_bo):
             return _void(cid, f"brown-out at {int(plan_bo)} us is after the last log line "
                               f"{last_t} us; not reached in this run, nothing to judge")
-        return _void(cid, f"BROWNOUT line missing though tm24.log reaches {last_t} us and the "
-                          f"plan draws a brown-out at {int(plan_bo)} us")
+        return _fail(cid, f"no BROWNOUT line in tm24.log though the log reaches {last_t} us "
+                          f"and the plan draws a brown-out at {int(plan_bo)} us; limit: brown-out "
+                          f"logged at the drawn time")
     t_bo = brown[0].t_us
     if len(brown) > 1:
         return _void(cid, f"more than one BROWNOUT line: second at {brown[1].t_us} us")

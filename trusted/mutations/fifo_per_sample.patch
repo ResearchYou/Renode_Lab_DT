@@ -1,0 +1,36 @@
+Level: 2
+Base: reference
+Why: L2 row 19: drains one sample per FIFO_DATA frame, 4 frames (R9 one frame).
+
+--- a/src/main.c
++++ b/src/main.c
+@@ -111,19 +111,18 @@
+ 		rearm_irq();
+ 		return;
+ 	}
+-	memset(tx, 0, sizeof(tx));
+-	memset(rx, 0, sizeof(rx));
+-	tx[0] = (uint8_t)(0x80 | TM24_REG_FIFO_DATA);
+-	ret = xfer(tx, rx, (size_t)(1 + 6 * n));
+-	if (ret != 0) {
+-		rearm_irq();
+-		return;
+-	}
+ 	tm24_fifo_times((int32_t)t_irq_ms, n, times);
+ 	for (int k = 0; k < n; k++) {
+-		struct tm24_reading r = tm24_compensate(s24(rx + 1 + 6 * k),
+-							s24(rx + 4 + 6 * k), g_cal);
+-
++		struct tm24_reading r;
++
++		memset(tx, 0, 7);
++		memset(rx, 0, 7);
++		tx[0] = (uint8_t)(0x80 | TM24_REG_FIFO_DATA);
++		ret = xfer(tx, rx, 7);
++		if (ret != 0) {
++			break;
++		}
++		r = tm24_compensate(s24(rx + 1), s24(rx + 4), g_cal);
+ 		printk("T=%d P=%d C=%d\n", (int)times[k], (int)r.p_pa, (int)r.t_centi);
+ 	}
+ 	rearm_irq();

@@ -1,0 +1,20 @@
+Level: 2
+Base: reference
+Why: L2 row 21: the drain work item sleeps 6 ms and takes T at the drain (R9, R10 T).
+
+--- a/src/main.c
++++ b/src/main.c
+@@ -95,10 +95,12 @@
+ 	uint8_t tx[1 + 6 * TM24_FIFO_CAP];
+ 	uint8_t rx[1 + 6 * TM24_FIFO_CAP];
+ 	int32_t times[16];
+-	int64_t t_irq_ms = isr_ms;
++	int64_t t_irq_ms;
+ 	int n;
+ 	int ret;
+ 
++	k_sleep(K_MSEC(6));
++	t_irq_ms = k_uptime_get();
+ 	if (read_reg(TM24_REG_FIFO_LEVEL, &lvl, 1) != 0) {
+ 		rearm_irq();
+ 		return;

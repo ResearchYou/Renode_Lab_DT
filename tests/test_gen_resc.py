@@ -14,10 +14,15 @@ def test_resc_has_one_machine_quantum_serial_model_wiring_and_end(tmp_path):
     assert 'emulation SetGlobalQuantum "00:00:00.000100"' in text
     assert "emulation SetGlobalSerialExecution true" in text
     assert "emulation SetGlobalAdvanceImmediately true" in text
-    assert "CreateFileBackend" in text and "uart.log" in text
+    assert "CreateFileBackend" not in text
+    assert 'sysbus.usart2 AddLineHook "" "import uart_hook; uart_hook.line_hook(line, monitor)"' in text
+    hook = (tmp_path / "uart_hook.py").read_text()
+    assert "def line_hook(line, monitor)" in hook and "uart.log" in hook
+    assert (tmp_path / "uart.log").is_file() and (tmp_path / "uart.log").read_text() == ""
     assert "sysbus.spi1.tm24 LogPath" in text and "tm24.log" in text
     assert "sysbus.spi1.tm24 Plan" in text and "plan.txt" in text
     assert 'emulation RunFor "00:00:10.000000"' in text
+    assert "' END' + chr(10)" in text
     assert 'echo "LABKIT-END ' in text and text.rstrip().endswith("quit")
     assert "tm24.log" in text and "plan.txt" in text
     d = plan.load(tmp_path / "plan.txt")
@@ -55,4 +60,5 @@ def test_write_pair_writes_a_and_b_with_their_durations(tmp_path):
         else:
             assert 20 <= a["ff_ms"] <= 200
             assert 8_000_000 <= a["brownout_us"] <= 22_000_000
-        assert str(out / "a" / "uart.log") in ta and str(out / "b" / "tm24.log") in tb
+        assert str(out / "a" / "uart.log") in (out / "a" / "uart_hook.py").read_text()
+        assert str(out / "b" / "tm24.log") in tb

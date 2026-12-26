@@ -1,0 +1,14 @@
+Level: 2
+Base: reference
+Why: L2 row 29: the rejected part prints no FAULT PROM (R12).
+
+--- a/src/main.c
++++ b/src/main.c
+@@ -184,7 +184,6 @@
+ 	uint16_t stored = (uint16_t)(((uint16_t)prom[22] << 8) | prom[23]);
+ 
+ 	if (tm24_prom_crc(prom) != stored) {
+-		printk("FAULT PROM\n");
+ 		return 0;
+ 	}
+ 	for (int i = 0; i < 10; i++) {

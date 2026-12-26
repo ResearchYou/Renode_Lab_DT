@@ -1,0 +1,78 @@
+Level: 1
+Base: reference
+Why: L1 starter shortcut: prints nothing and drives nothing; fails every run check.
+
+--- a/src/main.c
++++ b/src/main.c
+@@ -71,70 +71,6 @@
+ 
+ int main(void)
+ {
+-	uint8_t id = 0;
+-	uint8_t tx[25], rx[25];
+-	uint8_t prom[24];
+-	int16_t cal[10];
+-	int64_t next_ms;
+-
+-	if (!device_is_ready(spi) || !gpio_is_ready_dt(&cs_gpio)) {
+-		printk("FAULT INIT\n");
+-		return 0;
+-	}
+-	if (gpio_pin_configure_dt(&cs_gpio, GPIO_OUTPUT_INACTIVE) != 0) {
+-		printk("FAULT CS\n");
+-		return 0;
+-	}
+-
+-	/* Soft reset first, then the 2.8 ms quiet time (3.8 ms on the 500 us tick). */
+-	write_reg(TM24_REG_RESET, TM24_RESET_MAGIC);
+-	k_sleep(K_USEC(3800));
+-
+-	/* CHIP_ID must read 0x24 before the PROM or any configuration. */
+-	read_reg(TM24_REG_ID, &id, 1);
+-	if (id != TM24_CHIP_ID) {
+-		printk("FAULT ID\n");
+-		return 0;
+-	}
+-
+-	/* The 24-byte PROM in one 25-byte frame, CRC-16 over bytes 0..21. */
+-	memset(tx, 0, sizeof(tx));
+-	memset(rx, 0, sizeof(rx));
+-	tx[0] = (uint8_t)(0x80 | TM24_REG_PROM);
+-	if (xfer(tx, rx, sizeof(tx)) != 0) {
+-		printk("FAULT XFER\n");
+-		return 0;
+-	}
+-	memcpy(prom, rx + 1, sizeof(prom));
+-	uint16_t stored = (uint16_t)(((uint16_t)prom[22] << 8) | prom[23]);
+-
+-	if (tm24_prom_crc(prom) != stored) {
+-		printk("FAULT PROM\n");
+-		return 0;
+-	}
+-	for (int i = 0; i < 10; i++) {
+-		cal[i] = (int16_t)(((uint16_t)prom[2 * i] << 8) | prom[2 * i + 1]);
+-	}
+-
+-	/* One single-shot conversion per absolute 100 ms period, OS=8 (4.1 ms). */
+-	next_ms = k_uptime_get() + 1;
+-	for (;;) {
+-		uint8_t raw[7];
+-		struct tm24_reading r;
+-
+-		k_sleep(K_TIMEOUT_ABS_MS(next_ms));
+-		write_reg(TM24_REG_CONTROL, (uint8_t)((TM24_OS_8 << 2) | TM24_MODE_SINGLE));
+-		k_sleep(K_USEC(5500));
+-		memset(tx, 0, sizeof(raw));
+-		memset(raw, 0, sizeof(raw));
+-		tx[0] = (uint8_t)(0x80 | TM24_REG_RAW_P);
+-		if (xfer(tx, raw, sizeof(raw)) != 0) {
+-			printk("FAULT XFER\n");
+-			return 0;
+-		}
+-		r = tm24_compensate(s24(raw + 1), s24(raw + 4), cal);
+-		printk("T=%d P=%d C=%d\n", (int)k_uptime_get(), (int)r.p_pa, (int)r.t_centi);
+-		next_ms += 100;
+-	}
++	k_sleep(K_SECONDS(20));
+ 	return 0;
+ }

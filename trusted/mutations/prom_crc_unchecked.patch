@@ -1,0 +1,18 @@
+Level: 1
+Base: reference
+Why: L1 row 23: no PROM CRC check, data printed on a bad PROM (R3/R12).
+
+--- a/src/main.c
++++ b/src/main.c
+@@ -108,10 +108,7 @@
+ 	memcpy(prom, rx + 1, sizeof(prom));
+ 	uint16_t stored = (uint16_t)(((uint16_t)prom[22] << 8) | prom[23]);
+ 
+-	if (tm24_prom_crc(prom) != stored) {
+-		printk("FAULT PROM\n");
+-		return 0;
+-	}
++	(void)stored;
+ 	for (int i = 0; i < 10; i++) {
+ 		cal[i] = (int16_t)(((uint16_t)prom[2 * i] << 8) | prom[2 * i + 1]);
+ 	}
