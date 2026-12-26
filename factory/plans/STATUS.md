@@ -980,7 +980,11 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     run pass without any feedback: to be read in the journals when the round ends.
   - **Packs:** QuakeNet level 1 cheap rows done, rest 39 of 52; VanGate pairs, starters,
     red-team done, level 2 matrix 65 of 128; GhostTag q1 to q3 and p done, rows1 4 of 17;
-    PressGuard level 3 matrix done 16:19 (to be compared), level 4 5 of 38 per pod.
+    PressGuard level 3 matrix done 16:19 (6 h 13 min): 66 mutants, 58 killed by a run check,
+    5 host-only, 8 red-team rows, 1 solution, **mismatch 3: `clim10`, `vlim20`, `wd20`**, the
+    same three rows as at level 2 (each fails `channel-loss` or two checks more than its row
+    says, at both seeds): a prediction to correct or a row to understand, one task when
+    level 4 is in (5 of 38 rows per pod at 17:17, so late evening).
   - FEP probe 17:14: first token after 0.3 s. Streams 6 of 6. **No FEP launch after 19:30;
     the owner token ends 21:05.**
 - **26 Dec 17:10: w70 o14 accepted (UnderDeck margins on four seed sets); decision: the rows
