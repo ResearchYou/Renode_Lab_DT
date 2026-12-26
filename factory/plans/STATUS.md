@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 03:40
+Last update: 2026-12-26 03:35
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,7 +949,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
-- **26 Dec 03:40: w37 cg02 (Sonnet) done 03:30 after 32 minutes: ColdGate build step 2a, accepted.**
+- **26 Dec 03:35: w37 cg02 (Sonnet) done 03:30 after 32 minutes: ColdGate build step 2a, accepted.**
   Scenario head `9d169916` (pushed), report `~/lab-reports/20261226/cg02.md`. Reviewed: host suite 110
   passed (9 s); both accepted gateways rerun twice in the twin at seed 1, five logs `cmp`-equal;
   `twin_compare.py` against the board run `cg02-threads-b` gives the report's numbers (205 of 205
