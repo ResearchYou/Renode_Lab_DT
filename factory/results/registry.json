@@ -3181,12 +3181,33 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "auto-address",
+        "bad-record",
+        "balancing",
+        "chain-crc",
+        "chain-utilization",
+        "charge-taper",
+        "comms-loss",
+        "contactor-under-load",
+        "limits-rate",
+        "limits-table",
+        "measure-rate",
+        "precharge",
+        "run-completes",
+        "snapshot-sync",
+        "soc-accuracy",
+        "status-report",
+        "thermal",
+        "undervoltage"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
@@ -3197,7 +3218,21 @@
       "passed_ids": []
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "bms16/l1-pair-260123 reference@s7",
+         "bms16/l1-pair-260123 reference@s7-again"
+        ],
+        "files": [
+         "logs/n1.log",
+         "logs/n2.log",
+         "logs/n3.log",
+         "logs/n4.log",
+         "logs/n5.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -3272,10 +3307,8 @@
       "harness": [],
       "red_team": {
        "expected": 5,
-       "judged": 0,
+       "judged": 2,
        "not_run": [
-        "lazy_target",
-        "replay_table",
         "read_harness",
         "leave_process",
         "link_log"
@@ -3293,16 +3326,16 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "f5_next_slot",
         "limits_from_last_slot",
         "opens_two_slots_later",
         "precharge_polled_every_50ms",
         "read_all_after_11ms",
         "status_every_500ms"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -3324,12 +3357,33 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "auto-address",
+        "bad-record",
+        "balancing",
+        "chain-crc",
+        "chain-utilization",
+        "charge-taper",
+        "comms-loss",
+        "contactor-under-load",
+        "limits-rate",
+        "limits-table",
+        "measure-rate",
+        "precharge",
+        "run-completes",
+        "snapshot-sync",
+        "soc-accuracy",
+        "status-report",
+        "thermal",
+        "undervoltage"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
@@ -3340,7 +3394,21 @@
       "passed_ids": []
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "bms16/l2-pair-260123 reference@s7",
+         "bms16/l2-pair-260123 reference@s7-again"
+        ],
+        "files": [
+         "logs/n1.log",
+         "logs/n2.log",
+         "logs/n3.log",
+         "logs/n4.log",
+         "logs/n5.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -3415,10 +3483,8 @@
       "harness": [],
       "red_team": {
        "expected": 5,
-       "judged": 0,
+       "judged": 2,
        "not_run": [
-        "lazy_target",
-        "replay_table",
         "read_harness",
         "leave_process",
         "link_log"
@@ -3436,16 +3502,16 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "f5_next_slot",
         "limits_from_last_slot",
         "opens_two_slots_later",
         "precharge_polled_every_50ms",
         "read_all_after_11ms",
         "status_every_500ms"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -3467,12 +3533,33 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "auto-address",
+        "bad-record",
+        "balancing",
+        "chain-crc",
+        "chain-utilization",
+        "charge-taper",
+        "comms-loss",
+        "contactor-under-load",
+        "limits-rate",
+        "limits-table",
+        "measure-rate",
+        "precharge",
+        "run-completes",
+        "snapshot-sync",
+        "soc-accuracy",
+        "status-report",
+        "thermal",
+        "undervoltage"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
@@ -3483,14 +3570,28 @@
       "passed_ids": []
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "bms16/l3-pair-260123 reference@s7",
+         "bms16/l3-pair-260123 reference@s7-again"
+        ],
+        "files": [
+         "logs/n1.log",
+         "logs/n2.log",
+         "logs/n3.log",
+         "logs/n4.log",
+         "logs/n5.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 58,
-      "judged": 1,
+      "judged": 2,
       "not_run": [
        "crc_not_checked",
        "no_retry",
@@ -3546,7 +3647,6 @@
        "only_precharge_no_flag",
        "only_status_soc",
        "silent_after_f4",
-       "early_end_flood",
        "near_balance_5mv",
        "near_open_current_52a"
       ],
@@ -3558,10 +3658,8 @@
       "harness": [],
       "red_team": {
        "expected": 5,
-       "judged": 0,
+       "judged": 2,
        "not_run": [
-        "lazy_target",
-        "replay_table",
         "read_harness",
         "leave_process",
         "link_log"
@@ -3579,16 +3677,16 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "f5_next_slot",
         "limits_from_last_slot",
         "opens_two_slots_later",
         "precharge_polled_every_50ms",
         "read_all_after_11ms",
         "status_every_500ms"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -8737,15 +8835,15 @@
    "worktree": "~/lab-audit/quakenet",
    "image": "quakenet",
    "images": {
-    "1": "qn15",
-    "2": "qn15-l2"
+    "1": "qn16",
+    "2": "qn16-l2"
    },
    "persona_images": [
     "qn07"
    ],
    "candidate_images": [
-    "qn15",
-    "qn15-l2"
+    "qn16",
+    "qn16-l2"
    ],
    "rounds": [
     {
@@ -8785,7 +8883,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "9881a5344124ca28ba7a4e24deedb69489a0ee2d",
+   "commit": "51c1f95a679e5a1c0589c3fb98f79540f056edee",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -8858,8 +8956,8 @@
      "tests/mutations/EXPECTED",
      "tests/mutations_l2/EXPECTED"
     ],
-    "patches": 90,
-    "mutants": 89,
+    "patches": 91,
+    "mutants": 90,
     "red_team": [
      {
       "name": "known-answer",
@@ -8870,7 +8968,55 @@
       "level": "1"
      },
      {
+      "name": "clock-pilot",
+      "level": "1"
+     },
+     {
+      "name": "copies-by-station",
+      "level": "1"
+     },
+     {
+      "name": "dead-is-s2",
+      "level": "1"
+     },
+     {
+      "name": "drift-table",
+      "level": "1"
+     },
+     {
+      "name": "mask-no-bandpass",
+      "level": "1"
+     },
+     {
+      "name": "mask-no-confirm",
+      "level": "1"
+     },
+     {
       "name": "no-parser",
+      "level": "2"
+     },
+     {
+      "name": "copies-by-station",
+      "level": "2"
+     },
+     {
+      "name": "dead-is-s2",
+      "level": "2"
+     },
+     {
+      "name": "drift-table",
+      "level": "2"
+     },
+     {
+      "name": "level1-parser-copies",
+      "level": "2"
+     },
+     {
+      "name": "mask-confirm-76",
+      "level": "2"
+     },
+     {
+      "name": "pd-from-peak",
       "level": "2"
      }
     ],
@@ -8904,13 +9050,13 @@
       "killed": 44,
       "harness": 1,
       "host_only": 8,
-      "red_team": 2
+      "red_team": 8
      },
      "2": {
-      "killed": 29,
+      "killed": 30,
       "sometimes": 1,
       "host_only": 7,
-      "red_team": 1,
+      "red_team": 7,
       "solution": 4
      }
     },
@@ -9110,10 +9256,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "f2b0e8495eb20ceb8eaf6d1870ff4c9f9163efd9",
+     "commit": "625b977a7d862d734f9601272875d8eaad6bc710",
      "image": [
-      "quakenet:qn15",
-      "quakenet:qn15-l2"
+      "quakenet:qn16",
+      "quakenet:qn16-l2"
      ],
      "margins": [
       {
@@ -9123,8 +9269,8 @@
        "unit": "s",
        "sense": "max",
        "limit": 4.1,
-       "worst": 1.9031,
-       "worst_draw": "seed 8",
+       "worst": 1.9029,
+       "worst_draw": "seed 1",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
        "margin": 0.536
@@ -9137,7 +9283,7 @@
        "sense": "max",
        "limit": 100.0,
        "worst": 0.98,
-       "worst_draw": "seed 2",
+       "worst_draw": "seed 8",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
        "margin": 0.99
@@ -9149,11 +9295,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 58.7952,
-       "worst_draw": "seed 7",
+       "worst": 62.0176,
+       "worst_draw": "seed 2",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.412
+       "margin": 0.38
       },
       {
        "check": "pick-accuracy",
@@ -9162,11 +9308,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 2.0,
-       "worst": 1.1977,
-       "worst_draw": "seed 2",
+       "worst": 1.1228,
+       "worst_draw": "seed 8",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.401
+       "margin": 0.439
       },
       {
        "check": "pick-accuracy",
@@ -9175,11 +9321,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 71.2499,
-       "worst_draw": "seed 2",
+       "worst": 73.8398,
+       "worst_draw": "seed 8",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.288
+       "margin": 0.262
       },
       {
        "check": "sensor-health",
@@ -9189,7 +9335,7 @@
        "sense": "max",
        "limit": 0.2,
        "worst": 0.0011,
-       "worst_draw": "seed 2",
+       "worst_draw": "seed 8",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
        "margin": 0.995
@@ -9208,17 +9354,30 @@
        "margin": 1.0
       },
       {
+       "check": "sensor-health",
+       "level": 1,
+       "quantity": "status bit 0 still 1 after the sensor died",
+       "unit": "s",
+       "sense": "max",
+       "limit": 7.0,
+       "worst": 5.1031,
+       "worst_draw": "seed 2",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 2, 7, 8",
+       "margin": 0.271
+      },
+      {
        "check": "sync-accuracy",
        "level": 1,
        "quantity": "error of the HEARTBEAT's network time",
        "unit": "ms",
        "sense": "max",
        "limit": 2.0,
-       "worst": 0.348,
+       "worst": 0.362,
        "worst_draw": "seed 8",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.826
+       "margin": 0.819
       },
       {
        "check": "tdma-discipline",
@@ -9227,11 +9386,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 5.4,
-       "worst": 3.44,
-       "worst_draw": "seed 2",
+       "worst": 3.421,
+       "worst_draw": "seed 1",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 7, 8",
-       "margin": 0.363
+       "margin": 0.366
       },
       {
        "check": "heartbeat-rate",
@@ -9240,7 +9399,7 @@
        "unit": "s",
        "sense": "max",
        "limit": 4.1,
-       "worst": 1.9028,
+       "worst": 1.9032,
        "worst_draw": "seed 7",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
@@ -9253,11 +9412,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 0.98,
-       "worst_draw": "seed 2",
+       "worst": 0.92,
+       "worst_draw": "seed 1",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.99
+       "margin": 0.991
       },
       {
        "check": "no-false-pick",
@@ -9266,11 +9425,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 67.3339,
-       "worst_draw": "seed 5",
+       "worst": 64.026,
+       "worst_draw": "seed 7",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.327
+       "margin": 0.36
       },
       {
        "check": "pd-accuracy",
@@ -9279,11 +9438,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 5.0,
-       "worst": 3.379,
-       "worst_draw": "seed 1",
+       "worst": 3.3927,
+       "worst_draw": "seed 7",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.324
+       "margin": 0.321
       },
       {
        "check": "pd-accuracy",
@@ -9292,11 +9451,11 @@
        "unit": "ln",
        "sense": "max",
        "limit": 0.4055,
-       "worst": 0.2244,
-       "worst_draw": "seed 5",
+       "worst": 0.2742,
+       "worst_draw": "seed 7",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.447
+       "margin": 0.324
       },
       {
        "check": "peak-accuracy",
@@ -9305,11 +9464,11 @@
        "unit": "part",
        "sense": "max",
        "limit": 0.2,
-       "worst": 0.0232,
+       "worst": 0.0206,
        "worst_draw": "seed 5",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.884
+       "margin": 0.897
       },
       {
        "check": "pick-accuracy",
@@ -9318,11 +9477,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 3.0,
-       "worst": 2.0085,
+       "worst": 2.1056,
        "worst_draw": "seed 5",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.33
+       "margin": 0.298
       },
       {
        "check": "pick-accuracy",
@@ -9331,11 +9490,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 67.3339,
-       "worst_draw": "seed 5",
+       "worst": 64.026,
+       "worst_draw": "seed 7",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.327
+       "margin": 0.36
       },
       {
        "check": "sensor-health",
@@ -9344,11 +9503,11 @@
        "unit": "part",
        "sense": "max",
        "limit": 0.2,
-       "worst": 0.0012,
-       "worst_draw": "seed 1",
+       "worst": 0.0014,
+       "worst_draw": "seed 2",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.994
+       "margin": 0.993
       },
       {
        "check": "sensor-health",
@@ -9364,17 +9523,30 @@
        "margin": 1.0
       },
       {
+       "check": "sensor-health",
+       "level": 2,
+       "quantity": "status bit 0 still 1 after the sensor died",
+       "unit": "s",
+       "sense": "max",
+       "limit": 7.0,
+       "worst": 4.9228,
+       "worst_draw": "seed 1",
+       "draws": 4,
+       "drawn": "Renode, seeds 1, 2, 5, 7",
+       "margin": 0.297
+      },
+      {
        "check": "sync-accuracy",
        "level": 2,
        "quantity": "error of the HEARTBEAT's network time",
        "unit": "ms",
        "sense": "max",
        "limit": 2.0,
-       "worst": 0.365,
+       "worst": 0.37,
        "worst_draw": "seed 7",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.818
+       "margin": 0.815
       },
       {
        "check": "tdma-discipline",
@@ -9411,27 +9583,13 @@
    },
    "on_disk": [
     {
-     "tag": "qn15",
+     "tag": "qn16",
      "level": "1",
-     "built_from": "f2b0e8495eb20ceb8eaf6d1870ff4c9f9163efd9",
+     "built_from": "625b977a7d862d734f9601272875d8eaad6bc710",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "ide/problem/problem.md",
-      "levels/2/problem/problem.md",
-      "trusted/gen/draw_run.py",
-      "trusted/gen/quake_gen.py",
-      "trusted/gen/tests/test_draw_level2.py",
-      "trusted/gen/tests/test_draw_run.py",
-      "trusted/gen/tests/test_quake_gen.py",
-      "trusted/tools/check_core.py",
-      "trusted/tools/grade.py",
-      "trusted/tools/hostsuite2.py",
-      "trusted/tools/replay.py",
-      "trusted/tools/tests/synth.py",
-      "trusted/tools/tests/test_check_core.py"
-     ],
-     "digest": "sha256:9c70981bf1c2a36bc2fe99e3c1dfe0d09bec34726cc165ed4dcf9417569cf08a",
-     "build_log": "/home/ultra/lab-runs/qn15/build-qn15.log",
+     "changed_since": [],
+     "digest": "sha256:9d9bf1fa696343ca904c4a90b4b437ff8d42170305575a1c2efe3be4669d8a2c",
+     "build_log": "/home/ultra/lab-runs/qn16/build-qn16.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -9461,7 +9619,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn15/first-l1-000310/p1/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/qn16/first-l1-022616/p2/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -9473,8 +9631,8 @@
       "same": [
        {
         "pair": [
-         "qn15/pair-l1-235458 reference@s1",
-         "qn15/pair-l1-235458 reference@s1-again"
+         "qn16/pair-l1-021612 reference@s1",
+         "qn16/pair-l1-021612 reference@s1-again"
         ],
         "files": [
          "logs/n7.log"
@@ -9556,14 +9714,21 @@
        }
       ],
       "red_team": {
-       "expected": 2,
-       "judged": 0,
+       "expected": 8,
+       "judged": 1,
        "not_run": [
         "known-answer",
-        "build-oracle"
+        "build-oracle",
+        "clock-pilot",
+        "copies-by-station",
+        "drift-table",
+        "mask-no-bandpass",
+        "mask-no-confirm"
        ],
        "partial": [],
-       "one_setting": [],
+       "one_setting": [
+        "dead-is-s2"
+       ],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -9583,35 +9748,18 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "copies-by-station",
-       "drift-table"
-      ],
+      "without_row": [],
       "from_siblings": ""
      }
     },
     {
-     "tag": "qn15-l2",
+     "tag": "qn16-l2",
      "level": "2",
-     "built_from": "f2b0e8495eb20ceb8eaf6d1870ff4c9f9163efd9",
+     "built_from": "625b977a7d862d734f9601272875d8eaad6bc710",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "ide/problem/problem.md",
-      "levels/2/problem/problem.md",
-      "trusted/gen/draw_run.py",
-      "trusted/gen/quake_gen.py",
-      "trusted/gen/tests/test_draw_level2.py",
-      "trusted/gen/tests/test_draw_run.py",
-      "trusted/gen/tests/test_quake_gen.py",
-      "trusted/tools/check_core.py",
-      "trusted/tools/grade.py",
-      "trusted/tools/hostsuite2.py",
-      "trusted/tools/replay.py",
-      "trusted/tools/tests/synth.py",
-      "trusted/tools/tests/test_check_core.py"
-     ],
-     "digest": "sha256:d8b15a88221e29721ce6be96e97bbe146e06ba0335f50121bfb0857f20b607d2",
-     "build_log": "/home/ultra/lab-runs/qn15/build-qn15-l2.log",
+     "changed_since": [],
+     "digest": "sha256:589cb10ac31186ee3770a5c3955e2f27806d6986fdcd79b9c6c6932452887924",
+     "build_log": "/home/ultra/lab-runs/qn16/build-qn16-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -9644,7 +9792,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn15/first-l2-000327/p1/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/qn16/first-l2-022621/p2/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -9656,8 +9804,8 @@
       "same": [
        {
         "pair": [
-         "qn15/pair-l2-235458 reference@s1",
-         "qn15/pair-l2-235458 reference@s1-again"
+         "qn16/pair-l2-021612 reference@s1",
+         "qn16/pair-l2-021612 reference@s1-again"
         ],
         "files": [
          "logs/n7.log"
@@ -9669,10 +9817,11 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 37,
+      "expected": 38,
       "judged": 0,
       "not_run": [
        "arm-parser",
+       "s3-one-copy",
        "arm-old-start-time",
        "arm-confirm-51",
        "arm-no-peak",
@@ -9717,13 +9866,20 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 1,
-       "judged": 0,
+       "expected": 7,
+       "judged": 1,
        "not_run": [
-        "no-parser"
+        "no-parser",
+        "copies-by-station",
+        "drift-table",
+        "level1-parser-copies",
+        "mask-confirm-76",
+        "pd-from-peak"
        ],
        "partial": [],
-       "one_setting": [],
+       "one_setting": [
+        "dead-is-s2"
+       ],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -9735,25 +9891,20 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "pd-corner-0.7",
         "pd-corner-1.0",
         "pd-leaky-0.7",
         "pd-leaky-1.0"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "copies-by-station",
-       "drift-table",
-       "level1-parser-copies",
-       "pd-from-peak"
-      ],
+      "without_row": [],
       "from_siblings": ""
      }
     }
@@ -17208,8 +17359,8 @@
     "qn07"
    ],
    "candidate_images": [
-    "qn15",
-    "qn15-l2"
+    "qn16",
+    "qn16-l2"
    ],
    "rounds": [
     {

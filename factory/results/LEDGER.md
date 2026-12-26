@@ -3002,3 +3002,15 @@ something else. Three things to keep:
    is the only row that sends the instrument an input a correct solution never sends. That is
    the argument for running every mutant on the cluster and not only on the host twin.
 
+## 03:11 on 26 December: a decision rule written before the data, and what it chose
+
+CarpatSat's time ratio took three briefs. The first applied a rule (150:1 for wall time) without
+its side effects; the second tested one repair and refuted it; the third was given seven ratios, a
+table to fill, and the rule that reads the table, all before any flight. The rule chose 110. The
+worker had predicted 120 and I had expected 125; both of us were wrong by the same column (the
+first eclipse's floor), which nobody had named as the binding one. Two things to keep: (1) when
+a parameter trades cost against margins, the brief carries the acceptance rule and the candidate
+values, and the reviewer does not choose afterwards; (2) a rule with thresholds picks a value AT a
+threshold (R12 exactly 60.0 %, the eclipse 0.11 points above its floor), so the value it picks has
+no room left by construction, and the next change to the scenario must fly the table again.
+
