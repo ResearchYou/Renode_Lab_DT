@@ -14,7 +14,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | GhostTag | candidate | `audit/ghosttag` | `f7b77a0` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 45 (L1: 8 killed; L2: 1 harness, 10 host_only, 34 killed, 1 survives; L3: 1 harness, 10 host_only, 34 killed, 1 survives) |
 | HALO | candidate | `audit/halo` | `a7ec876` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
 | PressGuard | candidate | `audit/pressguard` | `2a1ad39` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
-| UnderDeck | candidate | `audit/underdeck` | `aee2f61` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 63, L3: 180 | 8 | 57 (L1: 5 host_only, 25 killed, 1 red_team, 1 sometimes; L2: 1 host_only, 15 killed, 3 red_team; L3: 2 host_only, 7 killed, 1 survives; 1 solution) |
+| UnderDeck | candidate | `audit/underdeck` | `d87ca8b` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 63, L3: 180 | 8 | 57 (L1: 5 host_only, 25 killed, 1 red_team, 1 sometimes; L2: 1 host_only, 15 killed, 3 red_team; L3: 2 host_only, 7 killed, 1 survives; 1 solution) |
 | QuakeNet | candidate | `audit/quakenet` | `08ad9c9` | 13 | 1 | L1: 173, L2: 136 | 10 | 91 (L1: 1 harness, 8 host_only, 45 killed, 11 red_team; L2: 7 host_only, 31 killed, 8 red_team, 4 solution) |
 | SkyPatch | candidate | `audit/skypatch` | `40704f7` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 7 red_team, 4 solution, 1 survives) |
 | VanGate | candidate | `audit/vangate` | `36e6529` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
@@ -23,7 +23,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | PinVault | candidate | `pinvault/scenario` | `d42e6dc` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
 | GaraVoce | record | `garavoce/scenario` | `cefd4d2` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
 | CarpatSat | record | `carpatsat/scenario` | `c05c3fd` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 7 solution) |
-| ColdGate | candidate | `coldgate/scenario` | `b82e1e4` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
+| ColdGate | candidate | `coldgate/scenario` | `c619182` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every

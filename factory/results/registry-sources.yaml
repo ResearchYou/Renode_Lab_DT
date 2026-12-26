@@ -101,4 +101,4 @@ scenarios:
     personas: coldgate
     image: coldgate
     record:    {worktree: coldgate-scn, ref: dae46f57, images: {1: cg12-l1, 2: cg12-l2}}
-    candidate: {worktree: coldgate-scn, ref: b82e1e48, images: {1: cg15-l1, 2: cg15-l2}}
+    candidate: {worktree: coldgate-scn, ref: c619182c, images: {1: cg15-l1, 2: cg15-l2}}
