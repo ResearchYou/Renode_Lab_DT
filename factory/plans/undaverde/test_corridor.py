@@ -1,0 +1,260 @@
+import copy
+import pytest
+import corridor
+
+
+def parse_hand_log(text):
+    ev = []
+    for ln in text.strip().splitlines():
+        t, tag, m = ln.split()
+        assert tag == "MASK"
+        ev.append((int(t), int(m)))
+    return ev
+
+
+def hand_log_text(events):
+    return "\n".join(f"{t} MASK {m}" for t, m in events)
+
+
+def build_safe_log(plan, cycles=3, width_mm=8000, ped_press_ms=None,
+                   conflict=False, dark_yellow=False, yellow_ms=300,
+                   allred_ms=100, main_ms=None, cycle_jitter_ms=0,
+                   startup=True, startup_allred=True, startup_flash_ms=1500,
+                   ped_walk_ms=300, ped_clear_ms=None, extra_ped=False,
+                   extra_dark_mask=False):
+    """Hand-made level 1 lamp log with exact masks and edge times."""
+    if main_ms is None:
+        main_ms = plan["main"]
+    if ped_clear_ms is None:
+        ped_clear_ms = corridor.clearance_ms(width_mm)
+    cross_ms = cycle_jitter_ms + plan["cycle"] - main_ms - yellow_ms * 2 - allred_ms * 2
+    ev = [(0, corridor.ALL_RED)]
+    t = 10000
+    if startup:
+        if startup_flash_ms > 0:
+            n = max(1, startup_flash_ms // 100)
+            for i in range(n):
+                ev.append((t, corridor.FLASH_ON))
+                ev.append((t + 50000, corridor.FLASH_OFF))
+                t += 100000
+        if startup_allred:
+            ev.append((t, corridor.ALL_RED))
+            t += 500000
+    cyc = 0
+    press_us = int(ped_press_ms * 1000) if ped_press_ms is not None else None
+    served_press = False
+    while cyc < cycles:
+        ev.append((t, corridor.MAIN_G | corridor.CROSS_R | corridor.PED_R))
+        t += main_ms * 1000
+        mg = corridor.MAIN_Y | corridor.CROSS_R | corridor.PED_R
+        if conflict:
+            mg = corridor.MAIN_G | corridor.MAIN_Y | corridor.CROSS_R | corridor.PED_R
+        ev.append((t, mg))
+        t += yellow_ms * 1000
+        ev.append((t, 0 if dark_yellow else corridor.ALL_RED))
+        t += allred_ms * 1000
+        # cross green, optionally with one pedestrian episode
+        served = False
+        if press_us is not None and t >= press_us and not served_press:
+            served = True
+            served_press = True
+        if extra_ped and not served and cyc == 1:
+            served = True
+        ev.append((t, corridor.CROSS_G | corridor.MAIN_R | corridor.PED_R))
+        if served:
+            ev.append((t, corridor.CROSS_G | corridor.MAIN_R | corridor.PED_G))
+            t_walk_end = t + ped_walk_ms * 1000
+            ev.append((t_walk_end, corridor.CROSS_G | corridor.MAIN_R))
+            # flashing green clearance at 50 ms on / 50 ms off
+            tt = t_walk_end
+            clear_us = ped_clear_ms * 1000
+            on = True
+            while tt + 50000 < t_walk_end + clear_us:
+                tt += 50000
+                on = not on
+                ev.append((tt, corridor.CROSS_G | corridor.MAIN_R |
+                           (corridor.PED_G if on else 0)))
+            ev.append((t_walk_end + clear_us, corridor.CROSS_G | corridor.MAIN_R | corridor.PED_R))
+        t += cross_ms * 1000
+        ev.append((t, corridor.CROSS_Y | corridor.MAIN_R | corridor.PED_R))
+        t += yellow_ms * 1000
+        ev.append((t, corridor.ALL_RED))
+        t += allred_ms * 1000
+        cyc += 1
+    ev.append((t, corridor.ALL_RED))
+    return ev, t
+
+
+class FakePlant:
+    def __init__(self, events, draw_d, end_us, level=1):
+        self.level = level
+        self.d = draw_d
+        self.end_us = end_us
+        self.lamp_logs = [events for _ in range(4)]
+        self.bus_log = []
+        self.centre_log = []
+
+
+def make_hand_plant(seed=1, **kw):
+    d = copy.deepcopy(corridor.draw(seed))
+    for n in d["nodes"]:
+        n["presses"] = []
+        n["width_mm"] = 8000
+    plan = d["base"]
+    if kw.get("ped_press_ms") is not None:
+        for n in d["nodes"]:
+            n["presses"] = [{"t_us": int(kw["ped_press_ms"] * 1000),
+                             "edges": [], "bounce_ms": 1, "hold_ms": 120}]
+    ev, end_us = build_safe_log(plan, **kw)
+    # parse through the hand log text format
+    parsed = parse_hand_log(hand_log_text(ev))
+    fp = FakePlant(parsed, d, end_us, level=1)
+    return fp, d, plan
+
+
+# ------------------------------------------------------------ worked examples
+def test_worked_examples():
+    ex = corridor.worked_examples()
+    assert ex["seq"][0][3] == (None, 0)
+    assert ex["seq"][1][3] == ("Y_MAIN", 0)
+    assert ex["seq"][2][3] == ("G_CROSS", 1)
+    assert ex["plan"] == [5145, 1852, -400]
+    assert ex["crc"][0] == 0x29B1
+    assert ex["frames"][0][1] == ("0xf", "0x1", "0001e240")
+    assert ex["frames"][1][1] == ("0x12", "0x3", "01")
+    assert ex["frames"][2][1] is None
+
+
+# ------------------------------------------------------------ pure functions
+def test_pure_clearance_and_plan():
+    assert corridor.clearance_ms(12000) == 1000
+    assert corridor.clearance_ms(12001) == 1001
+    assert corridor.offset_for_travel(1442.4, 6000) == 1440
+    assert corridor.corridor_phase(12345, 1200, 6000) == 5145
+    assert corridor.slew_ppm(2.0) == -400
+    assert corridor.slew_ppm(100.0) == -corridor.MAX_ADJ_PPM
+    plan = {"cycle": 8000, "main": 3000, "cross": 4000,
+            "offsets": [0, 0, 0, 0]}
+    assert corridor.seq_step("G_MAIN", 2999, 1, plan, 8000) == (None, 0)
+    assert corridor.seq_step("G_MAIN", 3000, 1, plan, 8000) == ("Y_MAIN", 0)
+    assert corridor.seq_step("AR_MAIN", 100, 1, plan, 8000) == ("G_CROSS", 1)
+    assert corridor.seq_step("G_CROSS", 4000, 0, plan, 8000) == ("Y_CROSS", 0)
+    # pure seq_aspects: no dark group, no conflict outside flash
+    for ph in ("G_MAIN", "Y_MAIN", "AR_MAIN", "G_CROSS", "Y_CROSS", "AR_CROSS"):
+        m = corridor.seq_aspects(ph, 0, 0, False)
+        assert not corridor.conflict_pair(m)
+        assert not corridor.group_dark(m)
+    assert corridor.conflict_pair(corridor.MAIN_G | corridor.CROSS_G)
+    assert corridor.conflict_pair(corridor.MAIN_Y | corridor.PED_G)
+    assert not corridor.conflict_pair(corridor.MAIN_G | corridor.CROSS_R | corridor.PED_R)
+
+
+def test_frame_parser():
+    f = corridor.build_frame(0x10, corridor.TYPE_PLAN,
+                             corridor.encode_plan({"cycle": 7000, "main": 2500,
+                                                   "offsets": [0, 100, 200, 300]}))
+    p = corridor.parse_frame(f)
+    assert p is not None and p[0] == 0x10 and p[1] == corridor.TYPE_PLAN
+    pl = corridor.decode_plan(p[2])
+    assert pl["cycle"] == 7000 and pl["main"] == 2500 and pl["offsets"] == [0, 100, 200, 300]
+    # bad CRC
+    b = bytearray(f)
+    b[-1] ^= 0x5A
+    assert corridor.parse_frame(bytes(b)) is None
+    # foreign address parses, controller ignores it by address
+    ff = corridor.build_frame(0x14, corridor.TYPE_RESET, bytes([0]))
+    pf = corridor.parse_frame(ff)
+    assert pf is not None and pf[0] == 0x14
+    assert pf[0] not in (corridor.ADDR_BROADCAST, corridor.NODE_ADDR[0])
+    # length mismatch
+    assert corridor.parse_frame(f[:-1]) is None
+    assert corridor.parse_frame(b"\x00" * 4) is None
+
+
+# ------------------------------------------------------------ level 1 rules from a hand-made lamp log
+def test_clean_hand_log_passes_all_level1():
+    fp, d, plan = make_hand_plant()
+    failed, metrics = corridor.evaluate(fp)
+    assert failed == set()
+
+
+def test_rule_conflict_free():
+    fp, d, plan = make_hand_plant(conflict=True)
+    failed, _ = corridor.evaluate(fp)
+    assert "conflict-free" in failed
+    fp2, _, _ = make_hand_plant(conflict=False)
+    assert "conflict-free" not in corridor.evaluate(fp2)[0]
+
+
+def test_rule_startup_sequence():
+    fp, d, plan = make_hand_plant(startup=False)
+    assert "startup-sequence" in corridor.evaluate(fp)[0]
+    fp2, d2, plan2 = make_hand_plant(startup_allred=False)
+    assert "startup-sequence" in corridor.evaluate(fp2)[0]
+    fp3, _, _ = make_hand_plant()
+    assert "startup-sequence" not in corridor.evaluate(fp3)[0]
+
+
+def test_rule_phase_order_yellow_allred():
+    fp, d, plan = make_hand_plant(yellow_ms=500)
+    assert "phase-order" in corridor.evaluate(fp)[0]
+    fp2, d2, plan2 = make_hand_plant(yellow_ms=50)
+    assert "phase-order" in corridor.evaluate(fp2)[0]
+    fp3, d3, plan3 = make_hand_plant(allred_ms=250)
+    assert "phase-order" in corridor.evaluate(fp3)[0]
+    fp4, _, _ = make_hand_plant(allred_ms=100)
+    assert "phase-order" not in corridor.evaluate(fp4)[0]
+
+
+def test_rule_min_green():
+    fp, d, plan = make_hand_plant(main_ms=900)
+    assert "min-green" in corridor.evaluate(fp)[0]
+    fp2, _, _ = make_hand_plant(main_ms=plan["main"])
+    assert "min-green" not in corridor.evaluate(fp2)[0]
+
+
+def test_rule_cycle_split():
+    fp, d, plan = make_hand_plant(cycle_jitter_ms=50)
+    assert "cycle-split" in corridor.evaluate(fp)[0]
+    fp2, d2, plan2 = make_hand_plant(main_ms=plan["main"] + 200)
+    assert "cycle-split" in corridor.evaluate(fp2)[0]
+    fp3, _, _ = make_hand_plant()
+    assert "cycle-split" not in corridor.evaluate(fp3)[0]
+
+
+def test_rule_pedestrian():
+    press_ms = 2500
+    fp, d, plan = make_hand_plant(ped_press_ms=press_ms)
+    assert "pedestrian" not in corridor.evaluate(fp)[0]
+    fp2, _, _ = make_hand_plant(ped_press_ms=press_ms, extra_ped=True)
+    assert "pedestrian" in corridor.evaluate(fp2)[0]
+    fp3, _, _ = make_hand_plant(ped_press_ms=press_ms, ped_clear_ms=200)
+    assert "pedestrian" in corridor.evaluate(fp3)[0]
+    fp4, _, _ = make_hand_plant(ped_press_ms=press_ms, ped_walk_ms=100)
+    assert "pedestrian" in corridor.evaluate(fp4)[0]
+
+
+def test_rule_no_dark():
+    fp, d, plan = make_hand_plant(dark_yellow=True)
+    assert "no-dark" in corridor.evaluate(fp)[0]
+    fp2, _, _ = make_hand_plant(dark_yellow=False)
+    assert "no-dark" not in corridor.evaluate(fp2)[0]
+
+
+def test_reference_smoke():
+    p = corridor.Plant(1, level=1).run()
+    f, _ = corridor.evaluate(p)
+    assert f == set()
+    p = corridor.Plant(1, level=2).run()
+    f, _ = corridor.evaluate(p)
+    assert f == set()
+
+
+def test_accepted_design_parameters_are_not_pinned():
+    # alternate designs all pass a short smoke
+    for alt in corridor.ALTS:
+        for lv in (1, 2):
+            for seed in (1, 2):
+                p = corridor.Plant(seed, level=lv, alt=alt).run()
+                f, _ = corridor.evaluate(p)
+                assert f == set(), (alt, lv, seed, f)
