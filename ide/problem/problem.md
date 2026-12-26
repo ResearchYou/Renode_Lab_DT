@@ -142,10 +142,10 @@ flash journal and a power cut; the run judges all eleven checks.
 | endurance | the 2000-epoch journal test: at most 252 flash writes and exactly one page erase | `2000 epochs need at most 252 flash writes` |
 <!-- end level -->
 <!-- level 1,2,3 -->
-| domain-separated | kept apart for different uses by a domain byte or mask so one hash cannot serve as another | the EID input starts with `0x45`; the MAC key XORs bytes 0, 7, 8, 15 with `0x4d 0x41 0x43 0xa7` |
+| domain-separated | kept apart for different uses by a domain byte or mask so one hash cannot serve as another | the hash used for the EID is kept apart from the MAC key and its input, so neither output can stand in for the other |
 <!-- end level -->
 <!-- level 1,2,3 -->
-| constant-time comparison | comparing all bytes (here the 8 EID and 8 MAC bytes) with an accumulated XOR and no early return, so timing does not leak a matching prefix | `difference \|= expected[i] ^ payload[i]` over bytes `12..27` |
+| constant-time comparison | comparing all bytes (here the 8 EID and 8 MAC bytes) with an accumulated XOR and no early return, so timing does not leak a matching prefix | all 8 EID bytes and all 8 MAC bytes are compared before the single final test, so a mismatch in the first byte still checks the other fifteen |
 <!-- end level -->
 <!-- level 1,2,3 -->
 | packet | one 28-byte BLE advertisement. It holds the payload with the company ID, then the protocol version and flags. The rest carries the epoch, then the sector, with the EID and the MAC | `complete 28-byte v3 payload contract vector` |
