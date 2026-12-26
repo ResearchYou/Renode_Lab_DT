@@ -105,7 +105,10 @@ def batch_names(directory: Path) -> frozenset[str]:
     name, and for a pod of a ``--parallel`` batch the batch directory's name and the visible
     ``<batch>/<pod>`` and ``<batch>-<pod>`` forms.
     """
-    names = {directory.name} if directory.name else set()
+    parent = directory.parent
+    pod = bool(re.fullmatch(r"p\d+", directory.name)
+               and ((parent / "ROWS.tsv").is_file() or (parent / "table.tsv").is_file()))
+    names = set() if pod else ({directory.name} if directory.name else set())
     try:
         doc = json.loads((directory / "metrics.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -113,8 +116,7 @@ def batch_names(directory: Path) -> frozenset[str]:
     for key in ("run_id", "id"):
         if isinstance(doc, dict) and doc.get(key):
             names.add(str(doc[key]))
-    parent = directory.parent
-    if re.fullmatch(r"p\d+", directory.name) and ((parent / "ROWS.tsv").is_file() or (parent / "table.tsv").is_file()):
+    if pod:
         names.update({parent.name, f"{parent.name}/{directory.name}", f"{parent.name}-{directory.name}"})
     return frozenset(n for n in names if n)
 
