@@ -69,3 +69,25 @@ devices saw the requests in the board's order; the smoke gateway's table of `che
 board (shortest 2518) and are 2900 or 3000 in the twin (shortest 2900; `cg02-threads-b`): the twin is
 up to a tick optimistic. No run shows why. A gateway whose silence is within one tick (500 us) of
 1.75 ms can get another verdict in the twin than on the board.
+
+## Known limits found by the cg11 matrix (26 December 2026)
+
+Three wrong gateways got one verdict in the cg11 Renode matrix that this twin does not give.
+They stay as named limits rather than fitted constants:
+
+- `reply_is_first_read`, level 1 seed 2: the twin separates the late reply tail and the next
+  request by 1900 us (`rack.log`: `REQ txn=20 rule=49 ... off=0 silence=1900`) and passes
+  `bus-timing`; on the board the same request starts 1687 us after the tail (`rack.log`:
+  `REQ txn=20 rule=49 ... off=119 silence=116081`), the device fuses the frames and the board
+  fails `bus-timing: n=49 request off=119`.  At this tick boundary (300 us apart) the twin is
+  optimistic by about half a tick.
+- `periodic_poll`, level 1 seed 2: the twin puts the periodic unit-1 frame 2000 us after the
+  125-byte rack reply (`fridge.log`: `RX end=8184002 n=125`, then `RX end=8186002 n=8`) and
+  passes `rtu-request`; on the board the frame arrives 1700 us after the reply
+  (`fridge.log`: `RX end=9622116 gap=1687 ... n=127`, reply and `010300000001840a` fused),
+  failing `rtu-request: n=-1 bad CRC on the bus` and `bus-timing: gap=1700 inside a frame`.
+- `no_close_on_eof`, level 2 seeds 1 and 2: when the gateway accepts a connection into no free
+  slot and immediately closes it, the board client logs `CONNFAIL ... errno=111` five times
+  before `CONNECTED conn=9 attempt=6` and fails `two-clients: panel: CONNFAIL`; the twin's
+  connect succeeds (`CONNECTED conn=9 attempt=1`, then `EOF`) and passes `two-clients`.  The
+  twin does not model the refused-handshake outcome of an accept-then-close race.

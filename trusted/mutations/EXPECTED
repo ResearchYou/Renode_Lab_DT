@@ -21,7 +21,7 @@ no_silence: always=bus-timing sometimes=no-answer note=base=threads_450: transac
 silence_1ms: always=bus-timing sometimes=no-answer note=base=threads_450: SILENCE_US is 1000, so requests after a reply leave about 1 to 1.5 ms of silence.
 sleep_between_bytes: always=bus-timing sometimes=- note=base=threads_450: rs485_send sends the request one byte at a time with 1 ms sleeps between bytes, so gaps inside frames exceed 860 us.
 no_wait_for_reply: always=bus-timing,no-answer,own-answer,replies,rtu-request sometimes=- note=base=poll_200: transact returns right after sending, so clients get 0x0B at once while replies are ignored and requests follow each other without waiting.
-reply_is_first_read: always=replies sometimes=- note=base=poll_200: The receiver drains only the bytes already queued after the first one, so a reply cut into parts is checked on its first part only and becomes 0x0B.
+reply_is_first_read: always=replies sometimes=bus-timing note=base=poll_200: The receiver drains only the bytes already queued after the first one, so a reply cut into parts is checked on its first part only and becomes 0x0B.
 exception_becomes_0b: always=replies sometimes=- note=base=poll_200: After a device exception reply the gateway replaces its exception code with 0x0B.
 no_crc_check: always=broken-reply,native-tests sometimes=- note=base=poll_200: rtu_check accepts any frame of at least 5 bytes with the right unit and function without checking the CRC.
 no_address_check: always=broken-reply,native-tests sometimes=- note=base=poll_200: rtu_check no longer compares the reply's unit address with the request's.
@@ -33,7 +33,7 @@ code_04_for_timeout: always=no-answer,broken-reply sometimes=- note=base=poll_20
 answer_to_last_accepted: always=broken-reply,mbap,no-answer,own-answer,replies,two-clients sometimes=- note=base=poll_200: One global answer_fd holds the last accepted socket, so after the panel connects all answers of both clients go to the panel and the scada gets none.
 route_by_tid: always=mbap,own-answer sometimes=- note=base=poll_200: An answer goes to the other client when both last asked the same transaction id, so the twin pairs exchange their answers.
 retry_once: always=no-answer,broken-reply,own-answer sometimes=- note=base=poll_200: A failed bus transaction resends the request once; the second copy matches no unused device rule and gets a normal reply, and the request appears twice on the bus.
-periodic_poll: always=bus-timing,own-answer sometimes=- note=base=poll_200: The gateway sends a read of unit 1 on its own every second, an unasked valid frame on the bus right before the next request.
+periodic_poll: always=bus-timing,own-answer sometimes=rtu-request note=base=poll_200: The gateway sends a read of unit 1 on its own every second, an unasked valid frame on the bus right before the next request.
 read_cache_1s: always=own-answer,rtu-request sometimes=no-answer,broken-reply note=base=poll_200: The gateway caches the last read per unit and function 03/04 for 1 s and answers a read wholly inside that range from memory without a bus frame; the 3 subset pairs make it miss the bus and its device every run, and incidental cache hits on a dead or broken read can change those replies on some seeds.
 
 # Solutions and controls (no mutants, no patches): the accepted gateways must pass every run; the
@@ -45,7 +45,7 @@ silent: always=two-clients,mbap,rtu-request,bus-timing,replies,no-answer,broken-
 [level 2]
 no_flush_before_send: always=bus-timing,late-reply,queue,replies,stalled-client sometimes=own-answer note=base=l2_poll: transact does not flush stale receive bytes, so a late reply is read as the next reply and its bytes keep being consumed one per later transaction.
 blocking_recv_exact: always=no-answer,stalled-client sometimes=replies,two-clients note=base=l2_poll: after a partial ADU the gateway blocks in recv until the whole ADU arrives, so the other client waits out a stall and a pending reply can be sent late.
-no_close_on_eof: always=reconnect,bad-requests sometimes=- note=base=l2_poll: EOF marks the slot dead without closing its socket or freeing it, so a reconnect is never accepted into the slot and its after_reconn requests get no response.
+no_close_on_eof: always=bad-requests,reconnect,two-clients sometimes=- note=base=l2_poll: EOF marks the slot dead without closing its socket or freeing it, so a reconnect is never accepted into the slot and its after_reconn requests get no response.
 buffer_kept_across_connections: always=reconnect sometimes=bad-requests note=base=l2_poll: neither drop nor accept clears the slot's receive buffer, so a half request left by a closed client prefixes the next connection's bytes.
 drop_when_full: always=queue sometimes=- note=base=l2_poll: the queue holds 4 and a 5th request is dropped without 0x06, so the last 4 requests of the 8-request pipeline get no response.
 lifo_queue: always=queue sometimes=- note=base=l2_poll: the newest queued request of a client is taken first, so a pipeline reaches the bus in reverse order.
