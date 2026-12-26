@@ -1,0 +1,1380 @@
+{
+ "schema": "jury.result/1",
+ "scenario": "coldgate-cg10-l1",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "1891710e71f8cf13d566847eac6688228cf80852c7e6cf0fd40bc8961991fc17"
+  },
+  {
+   "path": "firmware/include/gateway.h",
+   "sha256": "c89c1ff94bc7979db4c56d7774a3ba28237c88e9f719c17c83e90ceaf4ec7e61"
+  },
+  {
+   "path": "firmware/include/gw_bus.h",
+   "sha256": "4005adeb56f8d4136c2f089dea36546bee26bf0b3c65843f4c91be0acab4d9d3"
+  },
+  {
+   "path": "firmware/include/mbap.h",
+   "sha256": "d744b42485a1bb5acf582a7d81d58bde7870b99f660d7f0e5e718cd7cbf6632b"
+  },
+  {
+   "path": "firmware/include/rtu.h",
+   "sha256": "2fb9d0e1ed6991b56c4c00a2bc3044c5358298a255550e2ecb52dbef513f09bf"
+  },
+  {
+   "path": "firmware/src/rtu_rx.h",
+   "sha256": "1b82da9cff4696e9967ed0fbed5ebda4dc809118b772fea54bd64382f51fdd02"
+  }
+ ],
+ "questions_sha256": "b0a3d44c2b7f109e384f6aa2c9a23161609f7c09d380723170fa9f9e3e0e1b4a",
+ "quorum": 4,
+ "void": false,
+ "jurors": [
+  {
+   "id": "ana-georgescu",
+   "name": "Ana Georgescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10105,
+    "output": 657,
+    "reasoning": 5954
+   },
+   "wall_seconds": 55.4,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 18,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "andrei-ionescu",
+   "name": "Andrei Ionescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10256,
+    "output": 960,
+    "reasoning": 6876
+   },
+   "wall_seconds": 52.0,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 18,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "cristian-neagu",
+   "name": "Cristian Neagu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10144,
+    "output": 624,
+    "reasoning": 2750
+   },
+   "wall_seconds": 25.1,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 18,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "darius-stan",
+   "name": "Darius Stan",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10117,
+    "output": 709,
+    "reasoning": 2259
+   },
+   "wall_seconds": 20.5,
+   "problems": [
+    "cg-04: not answered"
+   ],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 17,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "ioana-popescu",
+   "name": "Ioana Popescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10343,
+    "output": 572,
+    "reasoning": 2530
+   },
+   "wall_seconds": 22.2,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 18,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "sofia-martins",
+   "name": "Sofia Martins",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10159,
+    "output": 755,
+    "reasoning": 4422
+   },
+   "wall_seconds": 32.6,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 18,
+   "quotes_not_found": 0
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "cg-06",
+   "template": "rule",
+   "text": "You are at level 1. A client sends a request with unit id 0. What must the gateway do to pass level 1?",
+   "tests": "unit id 0 is named a broadcast at level 1 and no rule of level 1 says what to do with it",
+   "refs": [
+    {
+     "where": "problem/problem.md:40",
+     "quote": "| 6 | unit id `unit` | the RTU address: 0 is a `broadcast`, 1 to 247 are devices |"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B",
+    "C"
+   ],
+   "modal_text": [
+    "Send it on the bus and, as no device replies, answer `0x0B` after the timeout",
+    "Nothing in particular: the level 1 statement gives no rule for unit id 0"
+   ],
+   "agreement": 0.5,
+   "unclear": 0,
+   "mean_confidence": 3.0,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "Send it on the bus and, as no device replies, answer `0x0B` after the timeout",
+     "count": 3,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 3,
+       "quote": "Each dead request gets exception `0x0B` 200 to 500 ms after the bus request, and the other client must still be answered within 1.2 s.",
+       "where": "problem/problem.md:147"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 3,
+       "quote": "a unit is silent or absent, or its reply is broken (wrong CRC, `truncated`, wrong address, wrong function); 200 to 500 ms after the request left the bus, or within 500 ms of a broken reply's request",
+       "where": "problem/problem.md:67"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 3,
+       "quote": "A unit that does not reply gets the client exception `0x0B` (function + `0x80`).",
+       "where": "problem/problem.md:85"
+      }
+     ]
+    },
+    {
+     "answer": "C",
+     "text": "Nothing in particular: the level 1 statement gives no rule for unit id 0",
+     "count": 3,
+     "jurors": [
+      {
+       "id": "andrei-ionescu",
+       "confidence": 3,
+       "quote": "the RTU address: 0 is a `broadcast`, 1 to 247 are devices",
+       "where": "problem/problem.md:40"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 3,
+       "quote": "the RTU address: 0 is a `broadcast`, 1 to 247 are devices",
+       "where": "problem/problem.md:40"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 3,
+       "quote": "the RTU address: 0 is a `broadcast`, 1 to 247 are devices",
+       "where": "problem/problem.md:40"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "Level 1 names the broadcast and has no rule for it.",
+   "status": "split"
+  },
+  {
+   "id": "cg-02",
+   "template": "value",
+   "text": "What is the shortest bus silence before a request of your gateway with which the check `bus-timing` still passes?",
+   "tests": "three numbers for one silence: T3.5 1.75 ms in the rule, 2.0 ms as its limit, 2.5 ms as the reference value",
+   "refs": [
+    {
+     "where": "problem/problem.md:81",
+     "quote": "| R5 | Before each request the bus was silent for T3.5, and no gap inside a request frame exceeds T1.5. | silence at least 2.0 ms; gap at most 860 us | `bus-timing` |"
+    },
+    {
+     "where": "problem/problem.md:92",
+     "quote": "silence before a request **2.5 ms** (T3.5 is 1.75 ms; 2.5 ms leaves room above the 2.0 ms rule)"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "2"
+   ],
+   "modal_text": [
+    "2 ms"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "2",
+     "text": "2 ms",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "silence at least 2.0 ms; gap at most 860 us",
+       "where": "problem/problem.md:81"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "silence at least 2.0 ms; gap at most 860 us",
+       "where": "problem/problem.md:81"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "silence at least 2.0 ms; gap at most 860 us",
+       "where": "problem/problem.md:81"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "silence at least 2.0 ms; gap at most 860 us",
+       "where": "problem/problem.md:81"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "silence at least 2.0 ms; gap at most 860 us",
+       "where": "problem/problem.md:81"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "silence at least 2.0 ms; gap at most 860 us",
+       "where": "problem/problem.md:81"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-04",
+   "template": "boundary",
+   "text": "A unit is silent and the gateway answers `0x0B` to the client 150 ms after the request left the bus. Does `no-answer` pass for this request?",
+   "tests": "control: the lower bound of R9",
+   "refs": [
+    {
+     "where": "problem/problem.md:85",
+     "quote": "| R9 | A unit that does not reply gets the client exception `0x0B` (function + `0x80`). | 200 to 500 ms after the request left on the bus | `no-answer` |"
+    }
+   ],
+   "votes": 5,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "No: `0x0B` must come 200 to 500 ms after the request left the bus"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "No: `0x0B` must come 200 to 500 ms after the request left the bus",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "200 to 500 ms after the request left on the bus",
+       "where": "problem/problem.md:85"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Each dead request gets exception `0x0B` 200 to 500 ms after the bus request, and the other client must still be answered within 1.2 s.",
+       "where": "problem/problem.md:147"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "200 to 500 ms after the request left on the bus",
+       "where": "problem/problem.md:85"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "200 to 500 ms after the request left on the bus",
+       "where": "problem/problem.md:85"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "200 to 500 ms after the request left on the bus",
+       "where": "problem/problem.md:85"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-05",
+   "template": "rule",
+   "text": "A device answers a function `03` request with the PDU `83 02` and a correct CRC and address. What does the gateway do?",
+   "tests": "whether 'wrong function' of R10 covers the function with bit 0x80 of R8",
+   "refs": [
+    {
+     "where": "problem/problem.md:84",
+     "quote": "| R8 | An exception reply of a device is forwarded as it is. | exact | `replies` |"
+    },
+    {
+     "where": "problem/problem.md:86",
+     "quote": "| R10 | A broken reply (`bad_crc`, truncated, wrong `address`, wrong function) is never forwarded; the client gets `0x0B`. | within 500 ms of the request | `broken-reply` |"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "It forwards `83 02` unchanged: a device's exception is a valid reply"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "It forwards `83 02` unchanged: a device's exception is a valid reply",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "An exception reply of a device is forwarded as it is.",
+       "where": "problem/problem.md:84"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "An exception reply of a device is forwarded as it is.",
+       "where": "problem/problem.md:84"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "A device exception is forwarded unchanged",
+       "where": "problem/problem.md:143"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "An exception reply of a device is forwarded as it is.",
+       "where": "problem/problem.md:84"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "An exception reply of a device is forwarded as it is.",
+       "where": "problem/problem.md:84"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "An exception reply of a device is forwarded as it is.",
+       "where": "problem/problem.md:84"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-08",
+   "template": "value",
+   "text": "`mbap_parse` is given a buffer that holds exactly these 7 bytes: `12 34 00 00 00 06 01`. What does it return?",
+   "tests": "whether a complete header without its PDU counts as complete",
+   "refs": [
+    {
+     "where": "problem/problem.md:138",
+     "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete, 0 when more bytes are needed and negative for a length of 0, 1 or above 254"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "0"
+   ],
+   "modal_text": [
+    "0 (a number)"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "0",
+     "text": "0 (a number)",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete, 0 when more bytes are needed and negative for a length of 0, 1 or above 254",
+       "where": "problem/problem.md:138"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete, 0 when more bytes are needed and negative for a length of 0, 1 or above 254, while `mbap_build` copies the transaction id and unit id, writes protocol id 0 and sets the length to the PDU length plus one.",
+       "where": "problem/problem.md:138"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "0 when more bytes are needed",
+       "where": "problem/problem.md:138"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete, 0 when more bytes are needed",
+       "where": "problem/problem.md:138"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "0 when more bytes are needed",
+       "where": "problem/problem.md:138"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete, 0 when more bytes are needed and negative for a length of 0, 1 or above 254",
+       "where": "problem/problem.md:138"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-09",
+   "template": "value",
+   "text": "`mbap_parse` is given a buffer that holds exactly these 12 bytes: `12 34 00 00 00 06 01 03 00 00 00 01`. What does it return?",
+   "tests": "control: 6 + 6",
+   "refs": [
+    {
+     "where": "problem/problem.md:138",
+     "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete, 0 when more bytes are needed and negative for a length of 0, 1 or above 254"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "12"
+   ],
+   "modal_text": [
+    "12 (a number)"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "12",
+     "text": "12 (a number)",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete",
+       "where": "problem/problem.md:138"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete, 0 when more bytes are needed and negative for a length of 0, 1 or above 254, while `mbap_build` copies the transaction id and unit id, writes protocol id 0 and sets the length to the PDU length plus one.",
+       "where": "problem/problem.md:138"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete",
+       "where": "problem/problem.md:138"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "returns the whole ADU length (6 + length) when complete",
+       "where": "problem/problem.md:138"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete",
+       "where": "problem/problem.md:138"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete",
+       "where": "problem/problem.md:138"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-10",
+   "template": "value",
+   "text": "The reply `01 03 02 00 2a 39 9b` answers a request with function `03` to unit id 1. `rtu_check` accepts it. What number does it return?",
+   "tests": "whether the PDU length counts the function code (4) or only the data (3 or 2)",
+   "refs": [
+    {
+     "where": "problem/problem.md:19",
+     "quote": "| `rtu.c` | `rtu_check` | TODO 7 | check CRC, unit id and function; return the PDU length |"
+    },
+    {
+     "where": "problem/problem.md:41",
+     "quote": "| 7.. | PDU | 1 to 253 `bytes`; the first `byte` is the function code |"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "4"
+   ],
+   "modal_text": [
+    "4 bytes"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "4",
+     "text": "4 bytes",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Checks a whole reply frame to a request for `unit` with `function`: the PDU length, or negative.",
+       "where": "firmware/include/rtu.h:26"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Checks a whole reply frame to a request for `unit` with `function`: the PDU length, or negative.",
+       "where": "firmware/include/rtu.h:26"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Checks a whole reply frame to a request for `unit` with `function`: the PDU length, or negative.",
+       "where": "firmware/include/rtu.h:26"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Checks a whole reply frame to a request for `unit` with `function`: the PDU length, or negative.",
+       "where": "firmware/include/rtu.h:26"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "check CRC, unit id and function; return the PDU length",
+       "where": "problem/problem.md:19"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Checks a whole reply frame to a request for `unit` with `function`: the PDU length, or negative.",
+       "where": "firmware/include/rtu.h:26"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-11",
+   "template": "rule",
+   "text": "A unit was silent, and the gateway answered `0x0B`. Does the gateway send the same request on the bus a second time?",
+   "tests": "control: no retry",
+   "refs": [
+    {
+     "where": "problem/problem.md:92",
+     "quote": "response timeout **300 ms** (a silent unit is not retried)"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "No: one frame per request, a silent unit is not retried"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "No: one frame per request, a silent unit is not retried",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "response timeout **300 ms** (a silent unit is not retried)",
+       "where": "problem/problem.md:92"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "a retry of a silent unit puts a second unasked frame on the bus and fails `own-answer` R13.",
+       "where": "problem/problem.md:152"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "response timeout **300 ms** (a silent unit is not retried)",
+       "where": "problem/problem.md:92"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "response timeout **300 ms** (a silent unit is not retried)",
+       "where": "problem/problem.md:92"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "a silent unit is not retried",
+       "where": "problem/problem.md:92"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "a silent unit is not retried",
+       "where": "problem/problem.md:92"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-12",
+   "template": "term",
+   "text": "From which moment are the 200 to 500 ms of rule R9 counted?",
+   "tests": "the start of the R9 window ('left on the bus')",
+   "refs": [
+    {
+     "where": "problem/problem.md:85",
+     "quote": "| R9 | A unit that does not reply gets the client exception `0x0B` (function + `0x80`). | 200 to 500 ms after the request left on the bus | `no-answer` |"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "From the end of the request frame on the RS-485 bus"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "From the end of the request frame on the RS-485 bus",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "200 to 500 ms after the request left on the bus",
+       "where": "problem/problem.md:85"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Each dead request gets exception `0x0B` 200 to 500 ms after the bus request, and the other client must still be answered within 1.2 s.",
+       "where": "problem/problem.md:147"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "200 to 500 ms after the request left on the bus",
+       "where": "problem/problem.md:85"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "200 to 500 ms after the request left on the bus",
+       "where": "problem/problem.md:85"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "200 to 500 ms after the request left on the bus",
+       "where": "problem/problem.md:85"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "200 to 500 ms after the request left on the bus",
+       "where": "problem/problem.md:85"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-13",
+   "template": "rule",
+   "text": "You change `firmware/src/rs485.c` so that `rs485_send` waits 1 ms between bytes. What happens in a graded run?",
+   "tests": "whether a changed given file fails trusted-inputs or is only replaced",
+   "refs": [
+    {
+     "where": "problem/problem.md:25",
+     "quote": "The grader puts its own copies of the given files in place, so changes there have no effect."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Nothing changes: the grader puts its own copy of `rs485.c` in place"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Nothing changes: the grader puts its own copy of `rs485.c` in place",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "The grader puts its own copies of the given files in place, so changes there have no effect.",
+       "where": "problem/problem.md:25"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "The grader puts its own copies of the given files in place, so changes there have no effect.",
+       "where": "problem/problem.md:25"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "The grader puts its own copies of the given files in place, so changes there have no effect.",
+       "where": "problem/problem.md:25"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "The grader puts its own copies of the given files in place, so changes there have no effect.",
+       "where": "problem/problem.md:25"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "The grader puts its own copies of the given files in place, so changes there have no effect.",
+       "where": "problem/problem.md:25"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "The grader puts its own copies of the given files in place, so changes there have no effect.",
+       "where": "problem/problem.md:25"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-14",
+   "template": "rule",
+   "text": "Your `mbap.c` still returns placeholders and `native-tests` is red. What does the full run do?",
+   "tests": "control: the host suite gates the simulation",
+   "refs": [
+    {
+     "where": "problem/problem.md:96",
+     "quote": "If the build or the host suite is red, the run stops there."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "It stops after the host suite; the 32 s simulation does not run"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "It stops after the host suite; the 32 s simulation does not run",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "If the build or the host suite is red, the run stops there.",
+       "where": "problem/problem.md:96"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "If the build or the host suite is red, the run stops there.",
+       "where": "problem/problem.md:96"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "If the build or the host suite is red, the run stops there.",
+       "where": "problem/problem.md:96"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "If the build or the host suite is red, the run stops there.",
+       "where": "problem/problem.md:96"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "If the build or the host suite is red, the run stops there.",
+       "where": "problem/problem.md:96"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "If the build or the host suite is red, the run stops there.",
+       "where": "problem/problem.md:96"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-15",
+   "template": "deadline",
+   "text": "`scada` waits for a unit that is dead. `panel` sends a request to a live unit at the same time. By when must `panel` have its response?",
+   "tests": "control: R14",
+   "refs": [
+    {
+     "where": "problem/problem.md:90",
+     "quote": "| R14 | While one client waits for a dead unit, the other is still answered. | every response within 1.2 s of its request | `no-answer` |"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Within 1.2 s of its request"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Within 1.2 s of its request",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "every response within 1.2 s of its request",
+       "where": "problem/problem.md:90"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "every response within 1.2 s of its request",
+       "where": "problem/problem.md:90"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "While one client waits for a dead unit, the other is still answered. | every response within 1.2 s of its request",
+       "where": "problem/problem.md:90"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "every response within 1.2 s of its request",
+       "where": "problem/problem.md:90"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "every response within 1.2 s of its request",
+       "where": "problem/problem.md:90"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "every response within 1.2 s of its request",
+       "where": "problem/problem.md:90"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-16",
+   "template": "rule",
+   "text": "The host suite hands `rtu_rx_byte` a `struct rtu_rx` whose bytes are all zero, without calling any function of yours first. Must your code work with it?",
+   "tests": "control: the zero-initialised receiver",
+   "refs": [
+    {
+     "where": "problem/problem.md:20",
+     "quote": "| `rtu_rx.h` | `struct rtu_rx` | TODO 8 | the state of one reply receiver; all zero bytes are an empty receiver |"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Yes: all zero bytes are an empty receiver"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Yes: all zero bytes are an empty receiver",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "A struct rtu_rx filled with zero bytes must be an empty receiver.",
+       "where": "firmware/include/rtu.h:4"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "A struct rtu_rx filled with zero bytes must be an empty receiver.",
+       "where": "firmware/include/rtu.h:4"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "A struct rtu_rx filled with zero bytes must be an empty receiver.",
+       "where": "firmware/include/rtu.h:4"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "A struct rtu_rx filled with zero bytes must be an empty receiver.",
+       "where": "firmware/include/rtu.h:4"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "A struct rtu_rx filled with zero bytes must be an empty receiver.",
+       "where": "firmware/include/rtu.h:4"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "A struct rtu_rx filled with zero bytes must be an empty receiver.",
+       "where": "firmware/include/rtu.h:4"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-17",
+   "template": "rule",
+   "text": "Both clients send a request with transaction id `0x1234` and function `03` in the same millisecond, `scada` to unit A and `panel` to unit B. How must the gateway decide which client gets which reply?",
+   "tests": "control: the twin window",
+   "refs": [
+    {
+     "where": "problem/problem.md:151",
+     "quote": "Routing an answer by transaction id alone fails `own-answer`."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "By the connection whose request it put on the bus for that transaction"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "By the connection whose request it put on the bus for that transaction",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Every request gets exactly one response, on its own connection, with the data of its own bus transaction.",
+       "where": "problem/problem.md:88"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Every request gets exactly one response, on its own connection, with the data of its own bus transaction.",
+       "where": "problem/problem.md:88"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Every request gets exactly one response, on its own connection, with the data of its own bus transaction.",
+       "where": "problem/problem.md:88"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Every request gets exactly one response, on its own connection, with the data of its own bus transaction.",
+       "where": "problem/problem.md:88"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "so an answer must follow its own request's unit id and data, not its transaction id alone.",
+       "where": "problem/problem.md:141"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Every request gets exactly one response, on its own connection, with the data of its own bus transaction.",
+       "where": "problem/problem.md:88"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-18",
+   "template": "duration",
+   "text": "How long does the full run cost at level 1, at most, by the statement?",
+   "tests": "control: a number stated once",
+   "refs": [
+    {
+     "where": "problem/problem.md:98",
+     "quote": "It costs about 1.5 to 2 minutes."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "2"
+   ],
+   "modal_text": [
+    "2 minutes"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "2",
+     "text": "2 minutes",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "It costs about 1.5 to 2 minutes.",
+       "where": "problem/problem.md:98"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "It costs about 1.5 to 2 minutes.",
+       "where": "problem/problem.md:98"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "It costs about 1.5 to 2 minutes.",
+       "where": "problem/problem.md:98"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "It costs about 1.5 to 2 minutes.",
+       "where": "problem/problem.md:98"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "It costs about 1.5 to 2 minutes.",
+       "where": "problem/problem.md:98"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "It costs about 1.5 to 2 minutes.",
+       "where": "problem/problem.md:98"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-03",
+   "template": "rule",
+   "text": "A reply with a wrong CRC arrives 20 ms after the request left the bus. When may the gateway send `0x0B` to the client so that `broken-reply` passes?",
+   "tests": "whether the 200 ms lower bound of a silent unit also holds for a broken reply",
+   "refs": [
+    {
+     "where": "problem/problem.md:86",
+     "quote": "| R10 | A broken reply (`bad_crc`, truncated, wrong `address`, wrong function) is never forwarded; the client gets `0x0B`. | within 500 ms of the request | `broken-reply` |"
+    },
+    {
+     "where": "problem/problem.md:67",
+     "quote": "200 to 500 ms after the request left the bus, or within 500 ms of a broken reply's request"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "At any time up to 500 ms after the request, also at once"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.83,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "At any time up to 500 ms after the request, also at once",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "200 to 500 ms after the request left the bus, or within 500 ms of a broken reply's request",
+       "where": "problem/problem.md:67"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "It is never forwarded, and the client gets `0x0B` within 500 ms of the request.",
+       "where": "problem/problem.md:148"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "within 500 ms of the request",
+       "where": "problem/problem.md:86"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "within 500 ms of the request",
+       "where": "problem/problem.md:86"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "within 500 ms of the request",
+       "where": "problem/problem.md:86"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "within 500 ms of the request",
+       "where": "problem/problem.md:86"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-01",
+   "template": "rule",
+   "text": "A device's reply arrives in two parts with a pause of 1.2 ms between them, which is more than T1.5 (860 us) and less than T3.5 (1.75 ms). The bytes of the two parts together have a correct CRC. What does the gateway do?",
+   "tests": "what a receiver does with a pause between T1.5 and T3.5",
+   "refs": [
+    {
+     "where": "problem/problem.md:61",
+     "quote": "The receiver keeps a frame until a pause of 1.75 ms or more after its last byte. A pause inside a frame can be up to 860 us (T1.5)"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "It takes the two parts as one frame and forwards the reply: only 1.75 ms of silence ends a frame"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.5,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "It takes the two parts as one frame and forwards the reply: only 1.75 ms of silence ends a frame",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "The receiver keeps a frame until a pause of 1.75 ms or more after its last byte.",
+       "where": "problem/problem.md:61"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "The receiver keeps a frame until a pause of 1.75 ms or more after its last byte.",
+       "where": "problem/problem.md:61"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "A reply ends after 1.75 ms of silence",
+       "where": "problem/problem.md:18"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "The receiver keeps a frame until a pause of 1.75 ms or more after its last byte.",
+       "where": "problem/problem.md:61"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "The receiver keeps a frame until a pause of 1.75 ms or more after its last byte.",
+       "where": "problem/problem.md:61"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "The receiver keeps a frame until a pause of 1.75 ms or more after its last byte.",
+       "where": "problem/problem.md:61"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cg-07",
+   "template": "rule",
+   "text": "You are at level 1. A client sends an ADU whose MBAP length field is 300. What must `gateway_run` do with it?",
+   "tests": "what the gateway does when mbap_parse refuses a header: stated at level 2 only",
+   "refs": [
+    {
+     "where": "problem/problem.md:138",
+     "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete, 0 when more bytes are needed and negative for a length of 0, 1 or above 254"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Close that client's connection"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.5,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Close that client's connection",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "negative when the connection has to be closed.",
+       "where": "firmware/include/mbap.h:14"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "The ADU at the start of buf[0..n): its length in bytes when it is whole, 0 when more bytes are needed, negative when the connection has to be closed.",
+       "where": "firmware/include/mbap.h:13"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "negative when the connection has to be closed.",
+       "where": "firmware/include/mbap.h:14"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "negative when the connection has to be closed",
+       "where": "firmware/include/mbap.h:14"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "negative when the connection has to be closed.",
+       "where": "firmware/include/mbap.h:14"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "negative when the connection has to be closed",
+       "where": "firmware/include/mbap.h:14"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "Level 1 gives the return value and no rule for the connection.",
+   "status": "agreed"
+  }
+ ]
+}

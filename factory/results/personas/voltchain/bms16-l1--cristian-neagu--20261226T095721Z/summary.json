@@ -1,0 +1,151 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l1--cristian-neagu--20261226T095721Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/bms:bms16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 20.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 50,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 947590,
+        "output": 7097,
+        "reasoning": 4166
+      },
+      "wall_seconds": 266.7,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T09:58:42Z",
+      "minute": 20.0,
+      "image_digest": "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca",
+      "wall_seconds": 181.9,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 176.023,
+      "memory_peak_bytes": 1019551744,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l1",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: bms16-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l1-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l1-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca"
+  ],
+  "tokens_total": {
+    "input": 947590,
+    "output": 7097,
+    "reasoning": 4166
+  },
+  "wall_seconds": 266.7,
+  "queue_seconds_total": 5.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "My first implementation was 117 typed lines and the block allowance stopped run-twin; I had to compact the code to fit the 50-line pace.",
+        "minutes": 4,
+        "resolved_by": "typing-left"
+      }
+    ],
+    "confusing_terms": [
+      "pack minute vs virtual second conversions",
+      "0.1 pack minute balance duration units",
+      "charge latch wording"
+    ],
+    "best_moment": "The twin went green on all 18 checks on the very first run after filling the three proto.c stubs.",
+    "worst_moment": "Getting blocked by the typed-line allowance before I could press Run.",
+    "suggestions": [
+      "Show a live typed-line counter in the editor before saving",
+      "Keep starter stubs shorter or pre-fill more so a one-shot fix fits the pace"
+    ],
+    "quote": "Mostly wired starter, fill three functions, hit Run and you are done, just watch the typed-line budget."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 11:58
+Last update: 2026-12-26 12:02
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 12:02: ColdGate jury done; w59 cg11 out.** The jury on `cg10-l1` (18 questions by me,
+  six readers, `factory/results/jury/coldgate/`): 17 agreed, **1 split**: what a level 1 gateway
+  does with unit id 0 (three say bus then `0x0B`, three say the text gives no rule). The majority
+  answers are the reference's on silence 2.0 ms, one frame until 1.75 ms, exception PDUs forwarded,
+  `0x0B` at once after a broken reply, PDU length 4. **w59 cg11** (uuid
+  `71615235-fc44-4df6-bfa7-a62d345e3aae`, since 12:02, limit 120 min; brief
+  `~/lab-reports/20261226/briefs/w59-cg11.txt`): the term test and its word lists are removed
+  (their rule was mine, in the cg10 brief: "in backticks in a sentence with a verb" is satisfied
+  by putting backticks on ordinary words), exact replacement text for both statements, one
+  sentence for unit ids 0 and 248 to 255 at level 1 after a proof from the plan, two small tables
+  (log fields, kinds of request) from the code, images `cg11-l1/-l2`, four rows a level, the
+  pack copied to `~/lab-runs/cg11/` (not run). Then: candidate cg11, pack, promote, round.
 - **26 Dec 11:58: gs06 promoted, vg10 accepted (jury read level 1), cg10 accepted in part.**
   - **GridSync gs06 is the record** (`gridsync/scenario` `96cf79c0`, images `gs06-l1`, `gs06-l2`).
     The gs05 pack run whole on the gs06 images (done 11:37): level 1 38 of 38 mutants killed, 3
