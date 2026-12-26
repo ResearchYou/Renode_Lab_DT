@@ -1,0 +1,149 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l3--ana-georgescu--20261226T104035Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/bms:bms16-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 38.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 154,
+      "minutes": 38.5,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 880246,
+        "output": 5041,
+        "reasoning": 25641
+      },
+      "wall_seconds": 420.7,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T10:43:18Z",
+      "minute": 38.5,
+      "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+      "wall_seconds": 250.1,
+      "queue_seconds": 36.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 213.475,
+      "memory_peak_bytes": 1025265664,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l3",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l3-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l3-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d"
+  ],
+  "tokens_total": {
+    "input": 880246,
+    "output": 5041,
+    "reasoning": 25641
+  },
+  "wall_seconds": 420.7,
+  "queue_seconds_total": 36.6,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 42,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      1,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The brief mentions a host-test 'check' command, but the lab has no quick check; the scenario run was the only feedback path.",
+        "minutes": 2,
+        "resolved_by": "run-twin on the first attempt"
+      }
+    ],
+    "confusing_terms": [
+      "hold the limits for one missing round (apply_records marks the missing module invalid immediately, so only the in-slot retry makes it look like a hold)",
+      "1 virtual second = 1 pack minute is clear in the glossary but easy to forget when reasoning about the 120 ms open hold"
+    ],
+    "best_moment": "The first twin run came back 34/34 with every scripted fault handled, and the report showed exact fault timings for F4, F5, F6, F7 and F9.",
+    "worst_moment": "Finding that the documented check command does not exist, so there was no fast host-test gate before spending a twin run.",
+    "suggestions": [
+      "Make the check command actually available, or remove it from the brief.",
+      "In the report, distinguish SNAPSHOT/READ_ALL retry pairs from grid pairs so snapshot-sync timing is unambiguous.",
+      "Add a short note that bms_control runs at 100 ms slots, so the 120 ms open-hold effectively means waiting two slots."
+    ],
+    "quote": "A well-built emulated BMS lab: realistic fault coverage and a very readable report, though a bit easy for a senior Zephyr engineer and missing its advertised quick check."
+  },
+  "feedback_problems": [],
+  "sus": 87.5
+}

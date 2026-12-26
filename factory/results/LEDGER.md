@@ -3160,3 +3160,14 @@ ten minutes each at one juror at a time and found one sentence to add.
 - Three juries today (VanGate, ColdGate, GhostTag; 57 questions, 18 juror calls, about ten
   minutes each): two findings a session would have paid for (unit id 0 at ColdGate level 1; the
   flags byte at GhostTag, where six of six read a rule the reference does not have).
+
+## 26 December 12:52: what a slow check is for
+
+QuakeNet's bench could always be told from the station because it is another program. qn20
+measured the bench that cannot: the station's own firmware on designed ground motion. It works
+(reference 8 of 8 traces at three seeds, the three masks 5 of 8) and doubles a run (390 s to 760 s).
+The tree it stops holds the whole right detector and a mask beside it: nobody saves work with it.
+So the cost goes where the claim is made: the participant's loop keeps the 10 s bench, the run that
+decides the grade has the audit, and red-team rows are judged there. A check's place follows from
+who needs its answer: the participant needs the bench every few minutes, the instructor needs the
+audit once.

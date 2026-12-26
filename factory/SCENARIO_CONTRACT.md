@@ -224,6 +224,14 @@ compiles, not only code under `__arm__` (read in the whole patched file, so a gu
 above the change counts). It excuses no survivor. Any other class, such as `defect`, is an open
 grader defect.
 
+A grader may have an **audit**: a stage that is too slow for the participant's everyday run and is
+part of the run that decides the grade (QuakeNet: `QN_AUDIT=1`, the station's own firmware on the
+bench traces, about six minutes). Its check is a graded check, reported as not run where the stage
+is off, and the statement says what it is and how to start it. Rows of class `red-team` are judged
+in the mode that decides the grade, so with the audit on; mutants are judged without it unless
+their row names the audit's check. An audit is not a class and excuses nothing: a tree that passes
+with the audit on is a survivor.
+
 A row `always=build sometimes=-`, where `build` is a graded check, or GhostTag's kind `build:`, is a
 harness row: firmware that must not build. It is no mutant and in no mutant count; item (c) lists
 these rows apart. It holds when the runs of the judged tree are red for the build alone at every
