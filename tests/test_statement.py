@@ -283,6 +283,7 @@ def test_the_reply_timeout_comments_match_the_statements_300_ms(path):
     comment = (ROOT / path).read_text().split("*/", 1)[0]
     assert "awaited for 300 ms" in comment
     assert "awaited for 200 ms" not in comment
+    assert "#define TIMEOUT_MS 300\n" in (ROOT / path).read_text()  # the comment is true of the code
     for level in (1, 2):
         assert "300 ms" in STATEMENTS[level].read_text()
 

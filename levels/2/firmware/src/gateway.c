@@ -13,7 +13,7 @@
 
 #define CLIENTS 2
 #define ADU_MAX 260
-#define TIMEOUT_MS 200
+#define TIMEOUT_MS 300
 #define SILENCE_US 2500 /* rest of the bus before a request */
 
 static struct client {

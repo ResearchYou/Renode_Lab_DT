@@ -37,7 +37,7 @@ The CRC starts at `0xFFFF` and uses reflected polynomial `0xA001`, over the unit
 ```
 01 | 03 02 00 2a | 39 9b          unit | function 03, byte count 02, value 002A | CRC low 39, high 9b
 ```
-T3.5 is 1.75 ms of silence on the RS-485 bus (the end of an RTU frame), and T1.5 is 860 us (the largest gap inside a frame). A good reply can arrive in two or three parts with pauses of 300 to 600 us.
+A frame on the RS-485 bus ends after 1.75 ms of silence; T1.5 is 860 us (the largest gap inside a frame) and T3.5 is 2.0 ms (the silence before a request, R5). A good reply can arrive in two or three parts with pauses of 300 to 600 us.
 
 **Exception reply PDUs** have the function code with bit `0x80` set, then one byte code:
 
@@ -146,7 +146,7 @@ Each failed check in the report has a hint and the detail line that follows its 
 - **PDU**: protocol data unit, the function code and data after the MBAP header or after the unit id, 1 to 253 bytes; the gateway forwards any PDU without interpreting the function code.
 - **exception**: a reply whose function code has bit `0x80` set followed by one code; device exceptions `0x01` and `0x02` are forwarded unchanged (R8). The gateway's own codes are `0x0B` (gateway target device failed to respond), `0x0A` (gateway path unavailable) and `0x06` (server device busy), while `0x04` is not its timeout code.
 - **CRC-16/MODBUS**: reflected polynomial `0xA001`, start `0xFFFF`, low byte first; over the bytes `010300000001` it is `84 0a` and over `010302002a` it is `39 9b`.
-- **T3.5 and T1.5**: T3.5 is 1750 us of silence that ends an RTU frame, and T1.5 is 860 us, the largest gap allowed inside a frame. Silence is the time in us since the previous frame, gap is the largest pause inside one frame, and `end=` is the time of a reply's last byte.
+- **T3.5 and T1.5**: 3.5 and 1.5 character times of MB-SL, which are 2.0 ms and 860 us on the 19200 8E1 line: the silence before a request and the largest gap allowed inside a frame; a receiver ends a frame after 1750 us of silence. Silence is the time in us since the previous frame, gap is the largest pause inside one frame, and `end=` is the time of a reply's last byte.
 - **split request and buffer**: TCP keeps no message borders, so a request can arrive over two or three segments with pauses of 5 to 50 ms and must be served like a whole one (R3). One receive is not one request, so keep a per-client byte buffer and wait when a read is short or a partial ADU has arrived.
 - **pipeline**: a client sending 4 requests (`pipe4`) or 8 requests (`pipe8`) in one TCP segment, while `pipe_other` is the other client's request 10 to 60 ms in. Pipelines are served in order per client without starving the other.
 - **late reply and stale reply**: a late reply arrives 600 ms after its request if the bus stayed quiet; the same request is repeated 1.2 s later (`late_repeat`) and must get its own new reply, never the stale late one (R15). Flush stale receive bytes before sending a new request.
