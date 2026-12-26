@@ -139,6 +139,7 @@ class Saved(NamedTuple):
     logs: dict[tuple[str, str], Path]  # {(row name, setting): directory with the row's log.txt}
     reference_rows: set[str]           # names of rows that run the reference's own tree
     seeds: dict[tuple[str, str], str]  # {(row name, setting): the seed the judged row set}
+    occurrences: dict[str, set[str]]   # {row label: batch names it was seen in, for SUPERSEDED}
 
 
 def at_level(row_level: str | None, level: str | None) -> bool:
@@ -467,16 +468,20 @@ def batch_outcomes(metrics: list[tuple[Path, dict[str, Any]]], digest: str,
         if ".lab-batch/" not in str(doc.get("cmd")) or digest_of(doc.get("image_id")) not in ("", digest):
             continue
         planned, seeds = planned_rows(run_dir), planned_seeds(run_dir)
+        aliases = matrix.batch_names(run_dir)
+        table = table_rows(run_dir / "output/batch/table.tsv") \
+            if doc.get("status") == "completed" and digest_of(doc.get("image_id")) else []
         if saved is not None:
             saved.reference_rows.update(reference_rows(run_dir))
+            for label in [*planned, *(row[0] for row in table if row)]:
+                saved.occurrences.setdefault(label, set()).update(aliases)
         for label, row_level in planned.items():
             if wanted(row_level):
-                note(label, matrix.Outcome(unjudged="not run"))
-        if doc.get("status") == "completed" and digest_of(doc.get("image_id")):
-            for row in table_rows(run_dir / "output/batch/table.tsv"):
-                if len(row) > 2 and wanted(planned.get(row[0])):
-                    note(row[0], matrix.read_outcome(run_dir / "output/batch" / row[0] / "results.json", row[2]),
-                         run_dir / "output/batch" / row[0])
+                note(label, matrix.Outcome(unjudged="not run", batches=aliases))
+        for row in table:
+            if len(row) > 2 and wanted(planned.get(row[0])):
+                outcome = matrix.read_outcome(run_dir / "output/batch" / row[0] / "results.json", row[2])
+                note(row[0], outcome._replace(batches=aliases), run_dir / "output/batch" / row[0])
     return found
 
 
@@ -544,7 +549,8 @@ def at_fixed_seeds(rows: list[dict[str, Any]], outcomes: dict[str, dict[str, mat
 
 def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
                  outcomes: dict[str, dict[str, matrix.Outcome]],
-                 saved: Saved | None = None, attacks: Iterable[str] = ()) -> dict[str, Any]:
+                 saved: Saved | None = None, attacks: Iterable[str] = (),
+                 superseded: Iterable[matrix.Superseded] = ()) -> dict[str, Any]:
     """EXPECTED rows against the judged rows of a build, by the rules of ``labkit.matrix``.
 
     The facts of the mutants (``tally_rows``) and beside them, in no mutant count: ``harness``, rows that
@@ -556,7 +562,18 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
     reference's own tree and pass.
     """
     host = frozenset(host_suite)
-    saved = saved or Saved({}, set(), {})
+    saved = saved or Saved({}, set(), {}, {})
+    seen = {label: set(names) for label, names in saved.occurrences.items()}
+    for mutant, runs in outcomes.items():
+        for setting, outcome in runs.items():
+            seen.setdefault(f"{mutant}@{setting}" if setting else mutant, set()).update(outcome.batches)
+    row_names = {row["name"] for row in rows}
+    superseded_entries = [entry for entry in superseded if entry.label.partition("@")[0] in row_names]
+    matched: list[matrix.Superseded] = []
+    absent: list[matrix.Superseded] = []
+    missing: list[tuple[str, str]] = []
+    if superseded_entries:
+        outcomes, matched, absent, missing = matrix.supersede_rows(outcomes, superseded_entries, seen)
     kinds: dict[str, list[dict[str, Any]]] = {kind: [r for r in rows if r["verdict"] == kind] for kind in NO_MUTANT}
     mutants = [row for row in rows if row["verdict"] not in NO_MUTANT]
     harness = [harness_facts(row, outcomes, host, saved.logs) for row in kinds["harness"]]
@@ -585,6 +602,11 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
     ours = {name: [o for o in outcomes[name].values() if not o.unjudged] for name in strangers & saved.reference_rows}
     facts["reference_rows"] = sorted(name for name, judged in ours.items() if judged and not any(o.blocking for o in judged))
     facts["without_row"] = sorted(name for name in strangers if name not in ours or any(o.blocking for o in ours[name]))
+    facts["superseded"] = len(matched)
+    facts["superseded_rows"] = [f"{entry.label} at {entry.batch}" for entry in matched]
+    facts["superseded_problems"] = [f"SUPERSEDED names no row: {entry.label} at {entry.batch}" for entry in absent]
+    facts["differs"].extend(f"{name}: superseded and not flown again{(' at ' + setting) if setting else ''}"
+                            for name, setting in missing)
     return facts
 
 

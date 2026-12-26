@@ -66,6 +66,59 @@ class Expected(NamedTuple):
     mutants: dict[str, Expectation]
 
 
+class Superseded(NamedTuple):
+    """One old row that a repaired patch replaced: label at the batch it ran in."""
+
+    label: str
+    batch: str
+    reason: str
+
+
+def parse_superseded(text: str) -> list[Superseded]:
+    """SUPERSEDED rows: ``label<TAB>batch<TAB>reason``; ``#`` comments allowed."""
+    entries: list[Superseded] = []
+    for number, raw in enumerate(text.splitlines(), 1):
+        line = re.sub(r"(^|\s)#.*$", "", raw).rstrip()
+        if not line.strip():
+            continue
+        parts = line.split("\t")
+        if len(parts) < 3:
+            raise MatrixError(f"SUPERSEDED line {number}: needs label<TAB>batch<TAB>reason")
+        label, batch, reason = parts[0].strip(), parts[1].strip(), "\t".join(parts[2:]).strip()
+        if not label or not batch or not reason:
+            raise MatrixError(f"SUPERSEDED line {number}: needs label<TAB>batch<TAB>reason")
+        name, _, setting = label.partition("@")
+        if name == REFERENCE:
+            raise MatrixError(f"SUPERSEDED line {number}: {label} is a reference row: cannot be superseded")
+        if name == STARTER:
+            raise MatrixError(f"SUPERSEDED line {number}: {label} is a starter row: cannot be superseded")
+        if label.endswith("-again") or setting.endswith("-again"):
+            raise MatrixError(f"SUPERSEDED line {number}: {label} is a pair row: cannot be superseded")
+        entries.append(Superseded(label, batch, reason))
+    return entries
+
+
+def batch_names(directory: Path) -> frozenset[str]:
+    """Names by which SUPERSEDED may cite the batch of a row in ``directory``.
+
+    The run id of its ``metrics.json`` (``run_id``, or ``id`` in older records), its directory
+    name, and for a pod of a ``--parallel`` batch the batch directory's name and the visible
+    ``<batch>/<pod>`` and ``<batch>-<pod>`` forms.
+    """
+    names = {directory.name} if directory.name else set()
+    try:
+        doc = json.loads((directory / "metrics.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        doc = {}
+    for key in ("run_id", "id"):
+        if isinstance(doc, dict) and doc.get(key):
+            names.add(str(doc[key]))
+    parent = directory.parent
+    if re.fullmatch(r"p\d+", directory.name) and ((parent / "ROWS.tsv").is_file() or (parent / "table.tsv").is_file()):
+        names.update({parent.name, f"{parent.name}/{directory.name}", f"{parent.name}-{directory.name}"})
+    return frozenset(n for n in names if n)
+
+
 def _ids(text: str) -> frozenset[str]:
     if text == "-":
         return frozenset()
@@ -155,9 +208,12 @@ def parse_expected(text: str, level: str | None = None) -> Expected:
     if not mutants:
         raise MatrixError("EXPECTED names no mutant")
     for number, name, always in host_only:
-        if not always <= host_suite:
+        run_checks = always - host_suite - {"build"}
+        if run_checks:
             raise MatrixError(f"EXPECTED line {number}: class=host-only, but always= names "
-                              f"{', '.join(sorted(always - host_suite))}, not in the host-suite: line")
+                              f"{', '.join(sorted(run_checks))}, not in the host-suite: line")
+        if not always & host_suite:
+            raise MatrixError(f"EXPECTED line {number}: class=host-only needs the host suite's check in always=")
     return Expected(host_suite, mutants)
 
 
@@ -174,6 +230,7 @@ class Outcome(NamedTuple):
     unjudged: str = ""                      # why there is no verdict, e.g. "timeout"
     print_: tuple = ()                      # check ids, verdicts and details, to spot equal runs
     off: frozenset[str] = frozenset()       # checks whose stage this run does not have (`stage_off`)
+    batches: frozenset[str] = frozenset()   # names of the batch this row came from, for SUPERSEDED
 
 
 def read_outcome(path: Path | None, table_verdict: str = "") -> Outcome:
@@ -220,8 +277,10 @@ def read_runs(directory: Path) -> dict[str, Outcome]:
     planned = [line.split("\t")[0] for line in rows_file.read_text(encoding="utf-8").splitlines()
                if line.strip() and not line.lstrip().startswith("#")] if rows_file.is_file() else []
     if not tables and not planned:
-        runs = {child.name: read_outcome(_find_results(child))
-                for child in sorted(directory.iterdir()) if child.is_dir()}
+        runs = {}
+        for child in sorted(directory.iterdir()):
+            if child.is_dir():
+                runs[child.name] = read_outcome(_find_results(child))._replace(batches=batch_names(child))
         if not runs:
             raise MatrixError(f"{directory} holds neither a table.tsv nor run directories")
         return runs
@@ -236,8 +295,10 @@ def read_runs(directory: Path) -> dict[str, Outcome]:
             label, _, verdict = line.split("\t")[:3]
             if label in runs:
                 raise MatrixError(f"row {label} is in two tables")
-            runs[label] = read_outcome(saved.get(label), verdict)
-    return {**{label: Outcome(unjudged="not-run") for label in planned}, **runs}
+            path = saved.get(label)
+            home = path.parents[3] if path is not None and len(path.parents) > 3 else directory
+            runs[label] = read_outcome(path, verdict)._replace(batches=batch_names(home))
+    return {**{label: Outcome(unjudged="not-run", batches=batch_names(directory)) for label in planned}, **runs}
 
 
 def collect(directories: Iterable[Path], label_re: str = DEFAULT_LABEL) -> tuple[dict[str, dict[str, Outcome]], list[str]]:
@@ -336,10 +397,15 @@ def classify(name: str, want: Expectation, runs: dict[str, Outcome], settings: l
     if klass == "host-suite-only" and want.always == {"build"} and not want.sometimes and not want.declared:
         klass = HARNESS
     if want.declared == HOST_ONLY:
-        if klass == "host-suite-only":
+        run_checks = want.always - host_suite - {"build"}
+        if run_checks:
+            problems.append(f"declared host-only, but always= promises a run check: {','.join(sorted(run_checks))}")
+        suite = want.always & host_suite
+        for setting, outcome in sorted(judged.items()):
+            if not outcome.failed & suite:
+                problems.append(f"declared host-only, but the host suite passed{_at(setting)}")
+        if judged and not run_checks and all(o.failed & suite for o in judged.values()):
             klass = HOST_ONLY
-        elif judged:
-            problems.append(f"declared host-only, but it is {klass}")
     elif want.declared == RED_TEAM:
         through = [s for s, o in sorted(judged.items()) if o.built and not o.blocking]
         if through:
@@ -359,6 +425,7 @@ class Comparison(NamedTuple):
     rows: list[Row]
     problems: list[str]
     warnings: list[str]
+    superseded: tuple[tuple[str, str], ...] = ()
 
     @property
     def counts(self) -> dict[str, int]:
@@ -371,7 +438,67 @@ class Comparison(NamedTuple):
         return not (self.problems or counts["mismatch"] or counts["survives"])
 
 
-def compare(expected: Expected, matrix: dict[str, dict[str, Outcome]]) -> Comparison:
+def _row_label(mutant: str, setting: str) -> str:
+    base = setting.split(AGAIN)[0]
+    return f"{mutant}@{base}" if base else mutant
+
+
+def supersede_rows(matrix: dict[str, dict[str, Outcome]], entries: Iterable[Superseded],
+                   occurrences: dict[str, set[str]] | None = None
+                   ) -> tuple[dict[str, dict[str, Outcome]], list[Superseded], list[Superseded],
+                              list[tuple[str, str]]]:
+    """Drop the superseded rows; returns (matrix, matched lines, lines naming no row, not-flown-again).
+
+    ``occurrences`` maps row labels to the batch names they were seen in (rows replaced in a gate's
+    outcomes are still rows on disk). Without it the names come from the matrix's own outcomes."""
+    entries = list(entries)
+    if not entries:
+        return matrix, [], [], []
+    seen: dict[str, set[str]] = occurrences if occurrences is not None else {}
+    if occurrences is None:
+        for mutant, runs in matrix.items():
+            for setting, outcome in runs.items():
+                seen.setdefault(_row_label(mutant, setting), set()).update(outcome.batches)
+    matched, absent, remove = [], [], {}
+    for entry in entries:
+        if any(entry.batch in names for names in seen.get(entry.label, ())):
+            matched.append(entry)
+            remove.setdefault(entry.label, set()).add(entry.batch)
+        else:
+            absent.append(entry)
+    result: dict[str, dict[str, Outcome]] = {}
+    for mutant, runs in matrix.items():
+        kept = {}
+        for setting, outcome in runs.items():
+            tokens = remove.get(_row_label(mutant, setting))
+            if tokens and tokens & outcome.batches:
+                continue
+            kept[setting] = outcome
+        for base in {s.split(AGAIN)[0] for s in kept}:
+            if base and base not in kept:
+                again = sorted(s for s in kept if s.split(AGAIN)[0] == base)
+                if again:
+                    kept[base] = kept.pop(again[0])
+        result[mutant] = kept
+    missing = []
+    for entry in matched:
+        name, _, setting = entry.label.partition("@")
+        if not any(not outcome.unjudged for key, outcome in result.get(name, {}).items()
+                   if key.split(AGAIN)[0] == setting):
+            missing.append((name, setting))
+    return result, matched, absent, missing
+
+
+def compare(expected: Expected, matrix: dict[str, dict[str, Outcome]],
+            superseded: Iterable[Superseded] = (),
+            occurrences: dict[str, set[str]] | None = None) -> Comparison:
+    entries = tuple(entry for entry in superseded
+                    if entry.label.partition("@")[0] in expected.mutants)
+    matched: list[Superseded] = []
+    missing: list[tuple[str, str]] = []
+    absent: list[Superseded] = []
+    if entries:
+        matrix, matched, absent, missing = supersede_rows(matrix, entries, occurrences)
     # Attacks and solutions are tried at settings of their own; a mutant needs every setting of the mutants.
     others = {name for name, want in expected.mutants.items() if want.declared in NO_MUTANT}
     settings = sorted({s for name, runs in matrix.items() if name in expected.mutants and name not in others for s in runs
@@ -379,6 +506,22 @@ def compare(expected: Expected, matrix: dict[str, dict[str, Outcome]]) -> Compar
     rows = [classify(name, want, matrix.get(name, {}), [] if name in others else settings, expected.host_suite)
             for name, want in expected.mutants.items()]
     problems, warnings = [], []
+    if missing:
+        by_mutant: dict[str, list[str]] = {}
+        for name, setting in missing:
+            by_mutant.setdefault(name, []).append(f"superseded and not flown again{_at(setting)}")
+        changed = []
+        for row in rows:
+            if row.mutant in by_mutant:
+                extra = tuple(p for p in dict.fromkeys(by_mutant[row.mutant]) if p not in row.problems)
+                row = row._replace(klass="mismatch", problems=row.problems + extra)
+            changed.append(row)
+        rows = changed
+        named = {row.mutant for row in rows}
+        for name, extras in by_mutant.items():
+            if name not in named:
+                problems.extend(f"{name}: {extra}" for extra in extras)
+    problems.extend(f"SUPERSEDED names no row: {entry.label} at {entry.batch}" for entry in absent)
 
     reference = matrix.get(REFERENCE, {})
     if REFERENCE not in expected.mutants:
@@ -407,7 +550,7 @@ def compare(expected: Expected, matrix: dict[str, dict[str, Outcome]]) -> Compar
         if same and name != STARTER:
             warnings.append(f"{name} gives the starter's results to the letter{_at(same[0])}: "
                             "check that its firmware was run")
-    return Comparison(rows, problems, warnings)
+    return Comparison(rows, problems, warnings, tuple((e.label, e.batch) for e in matched))
 
 
 def render(result: Comparison) -> str:
@@ -422,6 +565,9 @@ def render(result: Comparison) -> str:
         elif row.note:
             line += f" note={row.note}"
         lines.append(line)
+    if result.superseded:
+        listed = ", ".join(f"{label} at {batch}" for label, batch in result.superseded)
+        lines.append(f"superseded: {len(result.superseded)} rows ({listed})")
     lines += [f"WARNING {text}" for text in result.warnings]
     lines += [f"PROBLEM {text}" for text in result.problems]
     counts = " ".join(f"{klass}={count}" for klass, count in result.counts.items())
@@ -569,6 +715,9 @@ def main(argv: list[str] | None = None) -> int:
                    help="patches whose name matches GLOB apply to DIR instead of the reference (repeat)")
     c = sub.add_parser("compare", help="results + EXPECTED -> class per mutant")
     c.add_argument("--expected", type=Path, required=True)
+    c.add_argument("--superseded", type=Path,
+                   help="old rows not judged: label<TAB>batch<TAB>reason (default: SUPERSEDED beside "
+                        "--expected when that file exists)")
     c.add_argument("--level", help="the [level N] section of EXPECTED to use")
     c.add_argument("--label", default=DEFAULT_LABEL, metavar="REGEX",
                    help="how a row label gives (?P<mutant>) and (?P<setting>); others are ignored "
@@ -584,11 +733,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{count} rows in {args.out / 'ROWS.tsv'}")
             return 0
         expected = parse_expected(args.expected.read_text(encoding="utf-8"), args.level)
+        superseded_path = args.superseded
+        if superseded_path is None and (args.expected.parent / "SUPERSEDED").is_file():
+            superseded_path = args.expected.parent / "SUPERSEDED"
+        superseded = parse_superseded(superseded_path.read_text(encoding="utf-8")) if superseded_path else []
         matrix, ignored = collect(args.runs, args.label)
     except (MatrixError, OSError, UnicodeDecodeError) as exc:
         print(f"labkit.matrix: {exc}", file=sys.stderr)
         return 2
-    result = compare(expected, matrix)
+    result = compare(expected, matrix, superseded)
     if ignored:
         print(f"ignored (label does not match): {', '.join(ignored)}")
     print(render(result))

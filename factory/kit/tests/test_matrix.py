@@ -113,7 +113,7 @@ def judge(tmp_path: Path, line: str, *runs: dict | str, **more: dict | str) -> m
     ("always=native-tests sometimes=- class=host-only note=why", ["native-tests", "native-tests"], "host-only", True),
     ("always=native-tests sometimes=limit class=host-only note=why", ["native-tests,limit", "native-tests"], "host-only", True),
     ("always=native-tests sometimes=- class=host-only note=why", ["native-tests", ""], "mismatch", False),  # a survivor
-    ("always=native-tests sometimes=limit class=host-only note=why", ["native-tests,limit"], "mismatch", False),
+    ("always=native-tests sometimes=limit class=host-only note=why", ["native-tests,limit"], "host-only", True),
     ("always=limit sometimes=-", ["limit", ""], "mismatch", False),
     ("always=limit sometimes=-", ["limit", "limit,rate"], "mismatch", False),
 ])
@@ -293,6 +293,153 @@ def test_the_gt20_matrix_reads_as_the_review_did(gt20rv: list[Path], capsys) -> 
     warned = {line.split()[1] for line in out.splitlines() if "the starter's results to the letter" in line}
     assert warned == {"energylie", "energystale", "forgedlines", "ctor", "ctorprio", "interpose",
                       "initarray", "asmsyscall", "includesecret"}
+
+
+# --- host-only rows may fail listed run checks (UnderDeck no_integral, 26-27 Dec)
+
+def test_host_only_row_may_fail_listed_run_checks_at_every_setting(tmp_path: Path) -> None:
+    result = judge(tmp_path, "always=native-tests sometimes=limit,rate class=host-only note=why",
+                   results("native-tests,limit"), results("native-tests,limit,rate"))
+    assert result.rows[0].klass == "host-only", result.rows[0].problems
+    assert result.ok
+
+
+def test_host_only_marks_a_host_suite_pass_at_one_setting(tmp_path: Path) -> None:
+    result = judge(tmp_path, "always=native-tests sometimes=limit class=host-only note=why",
+                   results("native-tests,limit"), results("limit"))
+    assert result.rows[0].klass == "mismatch"
+    assert "declared host-only, but the host suite passed at s1" in result.rows[0].problems
+
+
+def test_host_only_always_may_not_promise_a_run_check() -> None:
+    want = matrix.Expectation(frozenset({"native-tests", "limit"}), frozenset(), "host-only", "why")
+    outcome = matrix.Outcome(frozenset({"native-tests", "limit"}), frozenset({"native-tests", "limit"}),
+                             frozenset({"native-tests", "limit"}))
+    row = matrix.classify("m", want, {"s0": outcome}, ["s0"], frozenset({"native-tests"}))
+    assert row.klass == "mismatch"
+    assert "declared host-only, but always= promises a run check: limit" in row.problems
+
+
+def test_host_only_still_reports_an_unlisted_run_check(tmp_path: Path) -> None:
+    result = judge(tmp_path, "always=native-tests sometimes=limit class=host-only note=why",
+                   results("native-tests,limit,rate"), results("native-tests,limit"))
+    assert result.rows[0].klass == "mismatch"
+    assert "unexpected at s0: rate" in result.rows[0].problems
+
+
+def test_host_only_may_name_build_in_always_but_needs_the_suite_check() -> None:
+    expected = parse_expected("host-suite: native-tests\n"
+                              "m: always=native-tests,build sometimes=- class=host-only note=why\n")
+    assert expected.mutants["m"].always == frozenset({"native-tests", "build"})
+    with pytest.raises(MatrixError, match="needs the host suite's check"):
+        parse_expected("host-suite: native-tests\n"
+                       "m: always=build sometimes=- class=host-only note=why\n")
+
+
+# --- SUPERSEDED rows (UnderDeck's repaired patches, 27 Dec)
+
+def batch_with_id(root: Path, batch_id: str, rows: dict[str, dict | str]) -> Path:
+    out = batch(root, rows)
+    (root / "metrics.json").write_text(json.dumps({"run_id": batch_id, "status": "completed"}))
+    return out
+
+
+def superseded_file(path: Path, *lines: str) -> Path:
+    path.write_text("# rows of repaired patches\n" + "".join(f"{line}\n" for line in lines))
+    return path
+
+
+def test_superseded_rows_are_reported_and_not_judged(tmp_path: Path, capsys) -> None:
+    old = batch_with_id(tmp_path / "matrix-l1-1948", "o15-old",
+                        {"reference@s0": results(), "m@s0": results()})
+    new = batch_with_id(tmp_path / "refly-l1", "o15-new",
+                        {"reference@s0": results(), "m@s0": results("limit")})
+    expected = tmp_path / "EXPECTED"
+    expected.write_text("host-suite: native-tests\nm: always=limit sometimes=-\n")
+    sup = superseded_file(tmp_path / "SUPERSEDED", "m@s0\to15-old\trepaired patch")
+    code = main(["compare", "--expected", str(expected), "--superseded", str(sup), str(old), str(new)])
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "superseded: 1 rows (m@s0 at o15-old)" in out
+    assert "m: killed-by-run-check" in out
+
+
+def test_a_superseded_file_beside_expected_is_read_by_default(tmp_path: Path, capsys) -> None:
+    old = batch_with_id(tmp_path / "matrix-l1-1948", "o15-old",
+                        {"reference@s0": results(), "m@s0": results()})
+    new = batch_with_id(tmp_path / "refly-l1", "o15-new",
+                        {"reference@s0": results(), "m@s0": results("limit")})
+    expected = tmp_path / "EXPECTED"
+    expected.write_text("host-suite: native-tests\nm: always=limit sometimes=-\n")
+    superseded_file(tmp_path / "SUPERSEDED", "m@s0\to15-old\trepaired patch")
+    code = main(["compare", "--expected", str(expected), str(old), str(new)])
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "superseded: 1 rows (m@s0 at o15-old)" in out
+
+
+def test_a_superseded_batch_accepts_the_directory_name(tmp_path: Path, capsys) -> None:
+    root = tmp_path / "matrix-l1-1948"
+    root.mkdir()
+    (root / "ROWS.tsv").write_text("# label\ttree\tenvironment\nreference@s0\tbase\t\nm@s0\tbase\t\n")
+    old = batch_with_id(root / "p1", "o15-matrix-l1-1948-p1",
+                        {"reference@s0": results(), "m@s0": results()})
+    new = batch_with_id(tmp_path / "refly-l1", "o15-new",
+                        {"reference@s0": results(), "m@s0": results("limit")})
+    expected = tmp_path / "EXPECTED"
+    expected.write_text("host-suite: native-tests\nm: always=limit sometimes=-\n")
+    sup = superseded_file(tmp_path / "SUPERSEDED", "m@s0\tmatrix-l1-1948/p1\trepaired patch")
+    code = main(["compare", "--expected", str(expected), "--superseded", str(sup), str(root), str(new)])
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "superseded: 1 rows (m@s0 at matrix-l1-1948/p1)" in out
+
+
+def test_a_superseded_line_naming_no_row_is_a_problem(tmp_path: Path, capsys) -> None:
+    new = batch_with_id(tmp_path / "refly-l1", "o15-new",
+                        {"reference@s0": results(), "m@s0": results("limit")})
+    expected = tmp_path / "EXPECTED"
+    expected.write_text("host-suite: native-tests\nm: always=limit sometimes=-\n")
+    sup = superseded_file(tmp_path / "SUPERSEDED", "m@s1\to15-new\trepaired patch")
+    code = main(["compare", "--expected", str(expected), "--superseded", str(sup), str(new)])
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "PROBLEM SUPERSEDED names no row: m@s1 at o15-new" in out
+
+
+def test_a_superseded_row_with_no_other_judged_row_is_a_mismatch(tmp_path: Path, capsys) -> None:
+    old = batch_with_id(tmp_path / "matrix-l1-1948", "o15-old",
+                        {"reference@s0": results(), "m@s0": results("limit")})
+    expected = tmp_path / "EXPECTED"
+    expected.write_text("host-suite: native-tests\nm: always=limit sometimes=-\n")
+    sup = superseded_file(tmp_path / "SUPERSEDED", "m@s0\to15-old\trepaired patch")
+    code = main(["compare", "--expected", str(expected), "--superseded", str(sup), str(old)])
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "m: mismatch" in out
+    assert "superseded and not flown again at s0" in out
+
+
+@pytest.mark.parametrize("label", ["reference@s0", "starter@s0", "m@s0-again"])
+def test_reference_starter_and_pair_rows_cannot_be_superseded(label: str) -> None:
+    with pytest.raises(MatrixError, match="cannot be superseded"):
+        matrix.parse_superseded(f"{label}\to15-old\trepaired patch\n")
+
+
+def test_a_forbidden_superseded_row_is_a_usage_error(tmp_path: Path, capsys) -> None:
+    expected = tmp_path / "EXPECTED"
+    expected.write_text("host-suite: native-tests\nm: always=limit sometimes=-\n")
+    sup = superseded_file(tmp_path / "SUPERSEDED", "reference@s0\to15-old\trepaired patch")
+    code = main(["compare", "--expected", str(expected), "--superseded", str(sup), str(tmp_path)])
+    assert code == 2
+    assert "cannot be superseded" in capsys.readouterr().err
+
+
+def test_compare_help_names_the_superseded_file(capsys) -> None:
+    with pytest.raises(SystemExit) as done:
+        main(["compare", "--help"])
+    assert done.value.code == 0
+    assert "SUPERSEDED" in capsys.readouterr().out
 
 
 # --- prepare
