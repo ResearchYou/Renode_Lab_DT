@@ -61,6 +61,7 @@ BYTE_US = 0
 BOOT_US = 5112
 L1_END_US = 10_000_000
 L2_END_US = 30_000_000
+RUN_B_END_US = 2_000_000
 L1_PROM_BAD_P = 0.25
 
 # reference driver timings (the C driver's parameters)
@@ -237,7 +238,13 @@ def decode_fifo(buf, n):
 
 
 # ---------------------------------------------------------------- seed draw
-def draw(seed):
+def _draw_base(seed):
+    """The seed draw shared by run A and run B (calibration, profile, fault times).
+
+    The random stream is the historical one, so the calibration words, profile, 0xFF
+    window and brown-out time of every seed are unchanged.  Returns (d, rolled_bad,
+    rolled_bit); the roll is the old 0.25 bad-PROM draw and its drawn CRC bit.
+    """
     r = random.Random(seed)
     cal = (
         r.randint(-12000, 12000),
@@ -264,10 +271,34 @@ def draw(seed):
     d["w2_phase"] = r.uniform(0, 2 * math.pi)
     d["t0"] = r.randint(*T_START)
     d["t_drift"] = r.randint(*T_DRIFT)
-    d["prom_bad"] = r.random() < L1_PROM_BAD_P
-    d["prom_bit"] = r.randrange(16) if d["prom_bad"] else -1
+    d["prom_bad"] = False
+    d["prom_bit"] = -1
+    rolled_bad = r.random() < L1_PROM_BAD_P
+    rolled_bit = r.randrange(16) if rolled_bad else -1
     d["ff_ms"] = r.randint(20, 200)
     d["brownout_us"] = r.randint(8_000_000, 22_000_000)
+    return d, rolled_bad, rolled_bit
+
+
+def draw(seed):
+    """Run A ("the gauge"): the seed's part with a good PROM (always)."""
+    d, _rolled_bad, _rolled_bit = _draw_base(seed)
+    return d
+
+
+def draw_b(seed):
+    """Run B ("the rejected part"): the same part, one PROM CRC bit flipped.
+
+    Same calibration words and profile as run A; PROM_BAD true with the bit drawn from
+    the seed (the old draw's bit when the old roll was bad, otherwise a seed-derived
+    bit); no 0xFF boot window and no brown-out; 2 virtual s at both levels.
+    """
+    d, rolled_bad, rolled_bit = _draw_base(seed)
+    bit = rolled_bit if rolled_bad else random.Random((seed << 8) ^ 0x5245).randrange(16)
+    d["prom_bad"] = True
+    d["prom_bit"] = int(bit)
+    d["ff_ms"] = 0
+    d["brownout_us"] = None
     return d
 
 
@@ -1091,12 +1122,10 @@ def _l2_timing(d):
 
 
 def drain_range(runs):
-    """(min, max) FIFO drains in 30 s over the good-PROM level 2 seeds, or (None, None)."""
+    """(min, max) FIFO drains in 30 s over the level 2 run A seeds, or (None, None)."""
     lo = hi = None
     for s in range(runs):
         d = draw(s)
-        if d["prom_bad"]:
-            continue
         n = _l2_timing(d)["drains"]
         lo = n if lo is None else min(lo, n)
         hi = n if hi is None else max(hi, n)
@@ -1140,8 +1169,6 @@ def margins(runs):
          float(REF_IRQ_DELAY_MAX_US + REF_IRQ_DELAY_ALLOWANCE_US), 0)
     for s in range(runs):
         d = draw(s)
-        if d["prom_bad"]:
-            continue
         t = _l2_timing(d)
         for ti in t["irqs"]:
             isr_err = abs(uptime_ms(ti) * 1000 - ti)
@@ -1170,6 +1197,63 @@ def margins(runs):
         margin = (worst - lim) / lim if sense == "min" else (lim - worst) / lim
         rows.append((k, lim, worst, margin, sense, seed, unit))
     return rows
+
+
+def rejected_stats(runs):
+    """Run B (the rejected part) over `runs` seeds at both levels.
+
+    Returns {level: {one_fault, no_data, no_post_write, worst_fault_us,
+    worst_after_boot_us, worst_seed}}.  Run B is 2 virtual s, no 0xFF window, no
+    brown-out, one flipped PROM CRC bit; the reference prints FAULT PROM and stops.
+    """
+    out = {}
+    for level in (1, 2):
+        one_fault = no_data = no_post_write = 0
+        worst_us = -1
+        worst_seed = None
+        for s in range(runs):
+            d = draw_b(s)
+            chip, _drv, uart = run_reference(s, level, end_us=RUN_B_END_US,
+                                             log_enabled=True, d_override=d)
+            faults = [int(round(t)) for t, text in uart if text == "FAULT PROM"]
+            data = [text for _t, text in uart if text.startswith("T=")]
+            if len(faults) == 1:
+                one_fault += 1
+            if not data:
+                no_data += 1
+            prom_frame = None
+            for line in chip.log_lines:
+                w = line.split()
+                if (len(w) >= 5 and w[1] == "BYTE" and w[3] == "n=1"
+                        and w[4] == "tx=0xa0"):
+                    prom_frame = w[2].split("=", 1)[1]
+                    break
+            post = 0
+            if prom_frame is not None:
+                prom_end = None
+                for line in chip.log_lines:
+                    w = line.split()
+                    if (len(w) >= 3 and w[1] == "FRAME_END"
+                            and w[2] == f"n={prom_frame}"):
+                        prom_end = int(w[0])
+                        break
+                if prom_end is not None:
+                    for line in chip.log_lines:
+                        w = line.split()
+                        if (len(w) >= 4 and int(w[0]) > prom_end and w[1] == "WRITE"
+                                and w[2] in ("addr=0x02", "addr=0x03",
+                                             "addr=0x04", "addr=0x05")):
+                            post += 1
+            if post == 0:
+                no_post_write += 1
+            if faults and max(faults) > worst_us:
+                worst_us = max(faults)
+                worst_seed = s
+        out[level] = dict(one_fault=one_fault, no_data=no_data,
+                          no_post_write=no_post_write, worst_fault_us=worst_us,
+                          worst_after_boot_us=worst_us - BOOT_US,
+                          worst_seed=worst_seed)
+    return out
 
 
 # ------------------------------------------------------------ worked examples
@@ -1258,6 +1342,15 @@ def main():
     good = sum(1 for s in range(n) if not draw(s)["prom_bad"])
     print(f"L2 good-PROM seeds: {good}; FIFO drains in 30 s: {dlo}..{dhi}, overruns 0")
     print(f"all margins >= 25%: {'yes' if ok else 'NO'}")
+
+    print(f"\n== run B (rejected part) over {n} seeds, level 1 and level 2, "
+          f"{RUN_B_END_US // 1000} ms virtual ==")
+    for level, st in rejected_stats(n).items():
+        print(f"  L{level}: one FAULT PROM {st['one_fault']}/{n}; no T= line "
+              f"{st['no_data']}/{n}; no write after PROM read {st['no_post_write']}/{n}; "
+              f"worst FAULT PROM at {st['worst_fault_us']} us from power-on "
+              f"({st['worst_after_boot_us']} us after firmware boot at {BOOT_US} us, "
+              f"seed {st['worst_seed']})")
     print(f"wall seconds: {time.time() - t0:.2f}")
 
 
