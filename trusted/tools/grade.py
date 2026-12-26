@@ -227,10 +227,17 @@ def participant_steps(results: Results, level: int, app: Path, cases: list, run_
                    HARNESS_ROOT / "trusted" / "given" / "include" / "rtu.h"],
             cflags=("-std=gnu11", "-O1", "-Wall"))
         verdict = judge(box, cases) if made.ok else not_built(cases, made)
-        good = verdict.check(results, "native-tests", checks.TABLE["native-tests"][3],
-                             hint="Each line names a call and what your function returned; this is the "
-                                  "same host suite the grader runs.",
-                             see="SPEC section 7")
+        failed_cases = verdict.failed
+        detail = f"{len(cases) - len(failed_cases)} of {len(cases)} cases right"
+        if failed_cases:
+            detail += "; " + "; ".join(f"{r.id}: {r.detail}" for r in failed_cases[:5])
+        good = results.check(
+            "native-tests", checks.TABLE["native-tests"][3], verdict.ok, group="build", detail=detail,
+            evidence=[f"{r.id}: {r.detail}" for r in failed_cases][:12],
+            expected="" if verdict.ok else f"all {len(cases)} cases right",
+            actual="" if verdict.ok else detail, at=None if verdict.ok else [0.0],
+            hint="Each line names a call and what your function returned; this is the same host "
+                 "suite the grader runs.", see="SPEC section 7")
         (OUT / "host_tests.log").write_text("".join(
             f"{'PASS' if r.ok else 'FAIL'} {r.id}{': ' + r.detail if r.detail else ''}\n"
             for r in verdict.results), encoding="utf-8")
