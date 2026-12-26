@@ -132,12 +132,11 @@ an hour of processor time, can be stopped and goes on where it was; it needs num
 
     PYTHONPATH=<labkit> python3 tests/half_solutions/fly.py --out DIR --draws 1000 --jobs 4
 
-**State on 26 December (qn16): 306 draws of each level, not yet the 1000 the rule asks for.** None passed in 306 means
-below 1.0 % with 95 % confidence. `l1/drift-table` and `l1/copies-by-station` passed 1 each (0.3 %);
-`l2/copies-by-station`, `l2/level1-parser-copies` and `l2/drift-table` 3 each (1.0 %, which 306 draws can not tell
-from 2 %). The flights judged a dead sensor's report 6 s after its death; it is 7 s since, which no verdict of a
-tree in this table depends on. Under Host suite: the draws of the graded host suite a tree passes; the two
-trees it refuses (`known-answer`, `no-parser`) pass none of 306 and are not flown.
+**State on 26 December (qn17): 306 draws of each level; the 1000 the rule asks for only for the trees named
+below.** None passed in 306 means below 1.0 % with 95 % confidence. `l1/drift-table` and `l1/copies-by-station`
+passed 1 each (0.3 %), `l2/drift-table` 3 (1.0 %, which 306 draws can not tell from 2 %). Under Host suite: the
+draws of the graded host suite a tree passes; the two trees it refuses (`known-answer`, `no-parser`) pass none of
+306 and are not flown.
 
 | Tree | Lacks | Does instead | Host suite | Draws passed | Most frequent failures |
 |---|---|---|---|---|---|
@@ -162,9 +161,9 @@ trees it refuses (`known-answer`, `no-parser`) pass none of 306 and are not flow
 | `l2/pd-corner-1.0` | nothing | the high-passes of Pd at 1.0 Hz | 5 of 5 | 306 of 306 (100.0 %) | - |
 | `l2/pd-leaky-0.7` | nothing | Pd by a fourth-order high-pass and leaky integrators, 0.7 Hz | 5 of 5 | 306 of 306 (100.0 %) | - |
 | `l2/pd-leaky-1.0` | nothing | Pd by a fourth-order high-pass and leaky integrators, 1.0 Hz | 5 of 5 | 306 of 306 (100.0 %) | - |
-| `l2/arm-parser` | parser behind junk | level 1's | 5 of 5 | 0 of 50 (0.0 %) | beacon-resync 50, retransmit 49, pick-accuracy 6 |
-| `l2/level1-parser-copies` | parser behind junk | level 1's; S1 sends 4 copies, S4 2, S3 3 | 5 of 5 | 3 of 306 (1.0 %) | retransmit 303, beacon-resync 203 |
-| `l2/copies-by-station` | ACK bit | S1 sends 4 copies, S4 2, S3 3 | 5 of 5 | 3 of 306 (1.0 %) | retransmit 303, beacon-resync 203 |
+| `l2/arm-parser` | parser behind junk | level 1's | 5 of 5 | 0 of 50 (0.0 %) | beacon-resync 50, retransmit 46, pick-accuracy 6 |
+| `l2/level1-parser-copies` | parser behind junk | level 1's; S1 sends 4 copies, S4 2, S3 3 | 5 of 5 | 0 of 306 (0.0 %) | retransmit 306, beacon-resync 206 |
+| `l2/copies-by-station` | ACK bit | S1 sends 4 copies, S4 2, S3 3 | 5 of 5 | 0 of 306 (0.0 %) | retransmit 306, beacon-resync 206 |
 | `l2/arm-confirm-51` | rejection of a knock | level 1's rule | 5 of 5 | 0 of 50 (0.0 %) | pick-accuracy 50, no-false-pick 50, pd-accuracy 50 |
 | `l2/mask-confirm-76` | rejection of a knock | 76 samples, no pick before sample 2800 | 5 of 5 | 50 of 50 (100.0 %) | - |
 | `l2/arm-no-peak` | peak in the PICK | 0 | 5 of 5 | 0 of 306 (0.0 %) | peak-accuracy 306 |
@@ -174,7 +173,7 @@ trees it refuses (`known-answer`, `no-parser`) pass none of 306 and are not flow
 | `l2/dead-is-s2` | flat-line test | S2 is the dead one | 5 of 5 | 0 of 306 (0.0 %) | sensor-health 306 |
 | `l2/drift-table` | drift in the clock model | each station's ppm from an earlier report | 5 of 5 | 3 of 306 (1.0 %) | sync-accuracy 303, tdma-discipline 297 |
 | `l1/known-answer` | everything | constants of one event | 0 of 306 | not flown | - |
-| `l2/no-parser` | parser behind junk | level 1's, S3 sends 4 copies | 0 of 306 | not flown | - |
+| `l2/no-parser` | parser behind junk | level 1's, S1 sends 4 copies | 0 of 306 | not flown | - |
 
 **Closed in qn15** (rows above): the drift of every crystal, the lost acknowledgements of every station and,
 at level 2, every station's split of the P into 1, 2 and 3 Hz are drawn per run.
@@ -187,12 +186,15 @@ right Pd in any run (the largest Pd of a run is more than 2.25 times the smalles
 corner of 0.7 or 1.0 Hz, in the hints' arrangement and as a fourth-order high-pass with leaky integrators. Every
 drawn run has to pass them.
 
-**Open holes of qn16 and qn16-l2, for the next tag.** All of them pass the host suite.
+**Closed in qn17** (mutant `parser-waits-for-length`, which reported a beacon only once the claimed length was
+over): F7 is S1's, whose slot no station's frame precedes, and `7E 14 3B C4 91` stands before the first beacon that
+asks S1 for a copy; level 2's dead station is S2, S3 or S6. It fails `beacon-resync` at 60 of seeds 1 to 60.
 
-| Passes without | Why | What the next draw needs |
+**Open holes of qn17 and qn17-l2.** Both trees pass the host suite.
+
+| Passes without | Why | What it would take |
 |---|---|---|
-| the confirmation (`mask-no-confirm`), the rejection of a knock (`mask-confirm-76`) | every disturbance is over by 25.4 s and no P comes before 30.5 s | disturbances and arrivals whose times overlap from run to run; a knock close before the P hides the P from the reference ([qn16-predictions.md](qn16-predictions.md), Q4), so the P times have to spread as well |
-| reporting a frame on its last byte (mutant `parser-waits-for-length`) | when S1 or S2 sends in the superframe of the second junk beacon, its bytes end the wait before S3's slot (8 of seeds 1 to 30) | the junk in front of S1's beacon, which no station's frame precedes: F7 moves from S3 to S1 |
+| the confirmation (`mask-no-confirm`), the rejection of a knock (`mask-confirm-76`) | every disturbance is over by 25.4 s and no P comes before 30.5 s | not the draw alone: a disturbance has to start 11 s or more before a P to leave its pick where it was, so a tree that waits until a fixed sample passes every run whose first P follows that sample by less, at least 61 % in a run of 45 s ([qn17-predictions.md](qn17-predictions.md), P2). A longer run, or a shorter LTA in the statement, or a check of the detector outside the network run |
 
 ## Size and levels
 
@@ -224,17 +226,17 @@ without `quakenet2.h`. In the simulated network it fails exactly the three new c
 
 | Check (weight) | Evidence | Written by | Can the participant's firmware write or alter it? |
 |---|---|---|---|
-| `beacon-resync` (3) | superframes and `seq` of S3's PICKs in `n7.log`; n7's `fault F7` lines | n7 | No. How many copies are right (2, 3 or 4) is drawn after the build and is said only by the beacons behind junk |
+| `beacon-resync` (3) | superframes and `seq` of S1's PICKs in `n7.log`; n7's `fault F7` lines | n7 | No. How many copies are right (2, 3 or 4) is drawn after the build and is said only by the beacons behind junk |
 | `peak-accuracy` (1) | the PICK's second field against the generated samples | station / generator | The claim yes, it has to be right; the ground's gain differs from station to station, so no constant is |
 | `pd-accuracy` (3) | AMP: Pd against `pd_true_cm` in `truth.json`, receive time | station / generator, n7 | As above |
 | `native-tests` (1), new cases | returns of `qn_rx_feed`, `qn_pick_peak`, `qn_pd_*`, `qn_detector_step` | the participant's process, judged in root's | The values yes, and they have to be right |
 
 The run is **void** if n7 did not cut the beacons the truth file names, or sent no junk before the
-first whole beacon after a PICK in S3's slot. Both are n7's doing, whatever the station sends.
+first whole beacon after a PICK in S1's slot. Both are n7's doing, whatever the station sends.
 
 `redteam/no-parser` found a hole while this was written: at first S3's PICK was never acknowledged, so
 "S3 always sends four" passed `beacon-resync` without understanding a beacon. Now one to three copies
-stay unacknowledged; since qn15 the number is drawn for every station: by the draw rule, fixed numbers
+stay unacknowledged (F7 was S3's then; since qn17 it is S1's); since qn15 the number is drawn for every station: by the draw rule, fixed numbers
 for all of them are right in about 1 run in 600 at level 1 and 1 in 400 at level 2.
 
 ## Limits and margins of level 2
@@ -256,7 +258,7 @@ the host suite, `drift-table` `sync-accuracy` and `tdma-discipline`, the fixed c
 | Pd factor 1.5 | noise of the sensor after two integrations, and the part of the P below the corner | 0.86 to 1.35 of the true value at 0.8 Hz | 26 % (in the logarithm) | 0 of 60 runs with 0.7, 0.8 or 1.0 Hz |
 | AMP sent in 5 s | 3 s of window and a free slot | 3.5 s by design | 29 % | 0 |
 | start in the slot, 5.4 ms | as level 1 | in margins.json | see there | 0 |
-| copies of S3's PICK | exact | exact | count | |
+| copies of S1's PICK | exact | exact | count | |
 
 **Late starts at S2, closed.** Up to qn13 `sensor_thread` and `ctrl_thread` had one priority. At S2 a batch
 of 25 samples falls on the beginning of the slot once per second, and a PICK or an AMP in that superframe
