@@ -1,5 +1,5 @@
 /* One thread: zsock_poll over the server and the clients, one bus transaction at a time, a reply
- * awaited for 200 ms.
+ * awaited for 300 ms.
  */
 #include <zephyr/kernel.h>
 #include <zephyr/net/socket.h>
