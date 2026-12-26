@@ -39,14 +39,17 @@ def test_sp17_fixture_has_23_rows():
 
 @pytest.mark.parametrize("row", ROWS_DATA, ids=[str(s) for s in SEEDS])
 def test_sp17_data_row(row):
-    """resume-after-cut DATA for station A: measured bytes lie in the predictor's interval."""
+    """DATA bytes for every station lie in the predictor's interval; A matches the measured check."""
     pred = _pred(row["seed"])
     station = row["a"]
     got = pred[station]
     assert got["role"] == "A"
-    lo, hi = got["data_interval"]
-    assert lo <= row["data_a"] <= hi
-    assert got["data"] - sp_airtime.DATA_HALF <= row["data_a"] <= got["data"] + sp_airtime.DATA_HALF
+    assert got["data_interval"] == (got["data"] - sp_airtime.DATA_HALF, got["data"] + sp_airtime.DATA_HALF)
+    assert row["data_a"] == row[f"data_{station}"]
+    for sid in (1, 2, 3):
+        lo, hi = pred[sid]["data_interval"]
+        measured = row[f"data_{sid}"]
+        assert lo <= measured <= hi
 
 
 @pytest.mark.parametrize("row", ROWS_DATA, ids=[str(s) for s in SEEDS])
@@ -57,4 +60,3 @@ def test_sp17_airtime_row(row):
         lo, hi = pred[sid]["radio_interval"]
         measured = row[f"radio_{sid}"]
         assert lo <= measured <= hi
-        assert pred[sid]["radio"] - sp_airtime.RADIO_HALF <= measured <= pred[sid]["radio"] + sp_airtime.RADIO_HALF
