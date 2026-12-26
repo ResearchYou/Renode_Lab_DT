@@ -1,4 +1,9 @@
 # PREDICTED, NOT RUN. Written before any run of these patches on the emulator: `mutants.py predict`
+# o17 (26 Dec): no_integral changed on 200 native evaluations from seed 1000 (mutants.py rate
+#   no_integral 200 1000): gust-rejection failed 113/200, failsafe-landing 150/200, hold-accuracy
+#   118/200, anti-windup 21/200, native-tests always; its old always= put three of those in always.
+#   step_overshoot and frozen_in_gust patches repaired (stronger numbers, same lines); each fails
+#   its own check in 200/200 native evaluations from seed 1000. Other lines unchanged.
 # compiles each tree natively with __arm__ defined and flies seeds 301 and 302 with trusted/hostfly;
 # the host suite is compiled without __arm__. Native flights know nothing of timing, so
 # step_slow is predicted from its instruction count (about 1 ms of 2 ms at 100 MIPS). Compare a run with `labkit.matrix compare`.
@@ -31,7 +36,7 @@ no_antiwindup: always=anti-windup,native-tests,rate-limits sometimes=-
 no_climb_limit: always=native-tests,rate-limits sometimes=-
 no_disarm: always=arm-discipline,native-tests sometimes=-
 no_hold_mode: always=native-tests sometimes=- class=host-only note=no flight check asks for the mode HOLD
-no_integral: always=failsafe-landing,gust-rejection,native-tests sometimes=-
+no_integral: always=native-tests sometimes=anti-windup,failsafe-landing,gust-rejection,hold-accuracy
 no_sink_limit: always=loop-timing,native-tests,rate-limits sometimes=-
 no_spinup_ramp: always=arm-discipline,native-tests sometimes=-
 ramp_110: always=arm-discipline,native-tests sometimes=-
