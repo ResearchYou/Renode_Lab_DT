@@ -55,7 +55,7 @@ checks_level1:
 # Measured from the stand-in starter rows on the cluster, seeds 1 to 3, the same at every seed.
 baseline:
   1: [build, trusted-inputs]
-  2: [build, native-tests, trusted-inputs, run-completes, two-clients, mbap, rtu-request, bus-timing, replies, no-answer, broken-reply, own-answer]
+  2: [build, native-tests, trusted-inputs, run-completes, two-clients, mbap, rtu-request, bus-timing, replies, no-answer, broken-reply, own-answer, late-reply, stalled-client, reconnect]
 # Trusted logs written in virtual time, below output/: the same seed leaves the same bytes.
 evidence_files:
   - scada.log

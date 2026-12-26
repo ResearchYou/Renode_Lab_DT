@@ -53,7 +53,8 @@ L2_RUN_CHECKS = RUN_CHECKS[8:]
 BASELINE = {
     1: ("build", "trusted-inputs"),
     2: ("build", "native-tests", "trusted-inputs", "run-completes", "two-clients", "mbap",
-        "rtu-request", "bus-timing", "replies", "no-answer", "broken-reply", "own-answer"),
+        "rtu-request", "bus-timing", "replies", "no-answer", "broken-reply", "own-answer",
+        "late-reply", "stalled-client", "reconnect"),
 }
 
 HINTS = {
