@@ -415,7 +415,8 @@ def noise_stats(row: dict[str, Any], file: str) -> tuple[float, str, list[str]] 
     """(sigma, words, faults) of a class noise row judged by sigma, or None to fall back to 25 %.
 
     A row with no noise_evidence or without a kurtosis between -0.5 and +0.5 is judged by its worst.
-    Sigma is recomputed from the row's mean, sd and limit; the row's own sigma is only compared.
+    Sigma is the distance from the mean to the limit on the limit's own side (sense max: limit - mean,
+    sense min: mean - limit) in sd, recomputed from the row; the row's own sigma is only compared.
     """
     if row.get("class") != "noise":
         return None
@@ -428,7 +429,7 @@ def noise_stats(row: dict[str, Any], file: str) -> tuple[float, str, list[str]] 
     draws, failures = int(row["draws"]), int(row["failures"])
     if sd <= 0:
         raise ValueError("a noise row needs sd > 0")
-    sigma = (abs(limit) - abs(mean)) / sd
+    sigma = {"max": 1, "min": -1}[row["sense"]] * (limit - mean) / sd  # towards the limit, whatever the signs
     accepted = str(row.get("solution") or "").strip() not in ("", "reference")
     need = MIN_SIGMA_ACCEPTED if accepted else MIN_SIGMA
     faults = []
