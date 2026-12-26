@@ -30,8 +30,7 @@ scenarios:
     title: GhostTag
     personas: ghosttag
     image: ghosttag
-    record:    {worktree: ~/lab-audit/ghosttag, ref: e82a64e0, images: {1: gt24-l1, 2: gt24-l2, 3: gt24}}
-    candidate: {worktree: ~/lab-audit/ghosttag, ref: f7b77a00, images: {1: gt26-l1, 2: gt26-l2, 3: gt26}}
+    record:    {worktree: ~/lab-audit/ghosttag, ref: 716c0e9e, images: {1: gt26-l1, 2: gt26-l2, 3: gt26}}
   halo:
     title: HALO
     personas: halo
@@ -42,14 +41,12 @@ scenarios:
     title: PressGuard
     personas: pressguard
     image: pressguard
-    record:    {worktree: ps, images: {all: ps10}}
-    candidate: {worktree: ~/lab-audit/pressguard, images: {1: ps19-l1, 2: ps19-l2, 3: ps19-l3, 4: ps19-l4}}
+    record:    {worktree: ~/lab-audit/pressguard, ref: 9e7d4cee, images: {1: ps19-l1, 2: ps19-l2, 3: ps19-l3, 4: ps19-l4}}
   underdeck:
     title: UnderDeck
     personas: underdeck
     image: underdeck
-    record:    {worktree: quad, images: {all: qd05}}
-    candidate: {worktree: ~/lab-audit/underdeck, images: {1: o15-l1, 2: o15-l2, 3: o15-l3}}
+    record:    {worktree: ~/lab-audit/underdeck, ref: 2ed2ac2c, images: {1: o15-l1, 2: o15-l2, 3: o15-l3}}
   quakenet:
     title: QuakeNet
     personas: quakenet

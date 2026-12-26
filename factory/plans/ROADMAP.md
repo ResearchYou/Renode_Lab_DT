@@ -41,6 +41,12 @@
 > `gust-rejection` pass; repair in work), SkyPatch (margin 25.5 %, predictor refuted). New in the hub:
 > `factory/bin/pack-check` and contract rule 11 (a pack is flown only after it is compared with the commit).
 > The idea rows below are used up; scouting lane S3 writes `CANDIDATES-S3.md` (branch `dev/scout-s3`).
+> **27 Dec 01:28**: promoted since 26 Dec evening, each with every gate item but the persona round:
+> GridSync `gs07`, VanGate `vg10`, ColdGate `cg15`, UnderDeck `o15`, PressGuard `ps19`, GhostTag `gt26`
+> (CarpatSat `cs15` before them). Candidates: QuakeNet `qn21` (second seed flying), SkyPatch `sp19-l1`
+> (airtime factor 1.75, matrix flying). Scout S3 is merged (`CANDIDATES-S3.md`, 14 candidates); order
+> taken: Tickless (sleep and wake latency), StackWatch (fault handler and crash record), TimeCage
+> (pulse width). The first two have feasibility spikes out (`dev/spike-tickless`, `dev/spike-stackwatch`).
 
 Each scenario goes through the same pipeline (see `../SCENARIO_CONTRACT.md`):
 design spec -> Renode spike (if the hardware path is new) -> trusted nodes and plant model ->
