@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 19:03
+Last update: 2026-12-26 19:14
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,29 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 19:14: UndaVerde's spec accepted and merged (`6e1c4b14`; branch head `c0534833`)
+  after uv02.** Lamp fault on every level 2 seed, the clearance press kept alone (with the one
+  setup press that makes a clearance exist), crystal error 150 to 300 ppm (smallest drift the
+  5 ms limit can see over the judged 67.5 s: 74 ppm). The audit found that 13 of 15 checks of
+  the model's validator could pass when their event was not in the logs; now none can: each
+  returns void, 16 new tests remove the event and expect void (29 tests, rerun by me: 29
+  passed). A failed check still makes the verdict fail; void is only for "nothing failed and
+  something was not judged".
+  - Rerun by me, base 77001, 1000 seeds (292 s): reference 0 failures; 32 of 32 mutants
+    caught on every seed, each by its target check; three accepted alternatives pass
+    everything at both levels. Smallest margins on my base: commanded green after a
+    preemption 1770 of 2500 ms, 29.2 % (worker's bases: 31.8 % and 29.0 %); level 2 minimum
+    green 30.0 % (the reference's own floor of 1300 ms); green band 33.3 %; pedestrian served
+    36.1 %. The preemption row is called fixed: its corner is walk 300 + longest clearance
+    1084 + yellow 300 + all-red 100 = 1784 ms, 28.6 %. The build makes that corner a test, not
+    a draw's luck.
+  - One number moved that nobody asked to move: level 2 all-red deviation 0.001 -> 1.000 ms on
+    two of three bases (limit 10 ms). One seed in a thousand has a whole millisecond; to be
+    explained in the build's step 1 (it smells of the reset after the lamp fault).
+  - Next (uv03, the build's step 1; needs the cluster and a token): five machines in one
+    Renode, the trusted signal head and centre models, the seven delays the model assumes,
+    the level 2 wall time (estimate 237 s of 300).
+  - FEP streams: 3 (w76, w78, w80).
 - **26 Dec 19:03: w73 cs14 (CarpatSat host suite) partial: the repair is done and accepted,
   the rows on the image were cut short by the full cluster; candidate registered at `136d7d1f`
   (`cs14-l1`, `cs14-l2`); matrix started by me at 19:00; w80 sp17 (SkyPatch bound) out.**
