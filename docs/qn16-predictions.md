@@ -36,6 +36,8 @@ less than 15 % of the factor.
 
 Measured (fly-q2, 50 draws): the four accepted trees 50 of 50 each, both references 50 of 50, l2/pd-from-peak
 0 of 50. The 306 draws are in docs/INSTRUCTOR.md.
+Measured on Renode (qn16, seeds 1, 2, 5 and 7): the Pd margin of level 2 is 32 %, not within 45 % +- 10. Seed 7
+holds the worst run (logarithm of the ratio 0.274 of 0.405). Above the 25 % of rule 9.
 
 ## Q3: a sensor that dies during the run (written 26 December 01:18, before any flight of the new draw)
 Draw: the station is one of S1, S2, S6, its sensor reads a flat line from a drawn time between 12.5 and 24 s on.
@@ -80,6 +82,8 @@ The 6 s above leave the reference (5.25 s at most: its 500-sample window and the
 the 25 % of rule 9. It becomes 7 s before anything is built. No tree of the flights changes its verdict at a
 the half solutions of the flat-line test fail on a station that works or in the last
 HEARTBEATs of the run. margins.json gets the quantity "status bit 0 still 1 after the sensor died".
+Measured on Renode (runs qn16-pair-l*, qn16-first-l*): the report comes at most 5.10 s (level 1) and 4.92 s
+(level 2) after the death: margins of 27 % and 30 %.
 
 ## Q4: confirmation and knock (26 December: measured, not implemented; nothing changed, so no prediction)
 The aim was disturbances and arrivals that overlap from run to run, so that "no pick before sample 2800" stops
