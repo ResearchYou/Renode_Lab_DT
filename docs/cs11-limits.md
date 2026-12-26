@@ -38,7 +38,9 @@ worst charge 52.935 % >= 43 and worst shares 47.317, 37.073, 24.375 %. So b is n
 planner (`planner_no_eclipse`, and `planner_split` on ARM) fails 997 of 1000 draws (seeds 1
 to 1000), `payload_whenever_sun` 1000 of 1000. `payload_never` has share 0 and fails
 payload-yield 1000 of 1000. The lazy planners pass 0 of 1000 (never on: share 0; always on in
-NOMINAL: worst charge below 43 on 1000 of 1000). At F = 42 the 55 % planner fails only 975 of
+NOMINAL: worst charge below 43 on 1000 of 1000; the fixed timer on the first 5 s of each sun,
+ignoring charge, 0 of 1000 at F = 43 with S = 45 or 35 and at 50.0 % / 50.0 %; patches in
+`tests/half_solutions/`). At F = 42 the 55 % planner fails only 975 of
 1000 draws (25 passes, 2.5 % > 2 %), and at F = 41 only 906 of 1000; **c fails for F <= 42.**
 So a wants F <= 42 (and the SAFE-trip rule wants F >= 43), while c rules out every F <= 42
 that the 55 % mutant passes: no whole-number F satisfies a, b and c together.
