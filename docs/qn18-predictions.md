@@ -39,3 +39,10 @@ Prediction:
   `l1/bench-detect` passes the bench (it keys on what the bench does not do, planned: no
   qn_sync_on_beacon / radio path) and keeps the network share of whatever it does there; if it
   passes draws, the bench can be told from the station and the key is reported.
+
+### Part 2 addendum, before the flights (26 December 07:56)
+
+`l1/bench-detect` behaves as `mask-no-confirm` on the station and as the reference detector on the
+bench: predicted **91 of 200** (the 23 of 50 = 46 % the mask passed, 46 % of 200), i.e. it passes
+the bench and keeps the network hole; the bench can only remove the key it uses by making the
+station's radio path look present (or it keeps failing the bench and passes 0 of 200).
