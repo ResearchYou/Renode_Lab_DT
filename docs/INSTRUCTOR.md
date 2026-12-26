@@ -125,6 +125,21 @@ a row which expects a red suite and a red run check shows both. The verdict stay
 says `run.matrix_after_red_suite`. It is read by trusted code and never reaches the participant's processes;
 do not set it for a participant's run. Rows with `class=host-only` name numbers that no run offers.
 
+The pack of a level is written by one committed command:
+`python3 tests/mutations/pack.py LEVEL OUT [--seeds N]`. It writes `OUT/ROWS.tsv`, `OUT/CHEAP.tsv`
+and `OUT/REST.tsv`, the base tree and one overlay per applicable EXPECTED row from the
+repository's own source of each row (the patches in `tests/mutations`, `tests/mutations_l2`,
+`tests/half_solutions/l<LEVEL>` and `accepted/`, or the `redteam/` tree), applied through
+`tests/half_solutions/fly.py`'s tree rule; `--seeds 1` is the seed 1 pack and `--seeds 2` the second
+setting (mutants and accepted solutions at seed 2, red-team rows at their fixed second seed from
+their EXPECTED note). A pack, copied ones too, is flown only after
+`factory/bin/pack-check` exits 0 on it (contract rule 11): `pack-check --worktree <tree> --commit
+<image commit> --level L --pack <pack> --rows <rows file> ... --generate 'python3
+tests/mutations/pack.py {level} {out}' --expected tests/mutations/EXPECTED` checks that every tree
+a rows file flies is the tree that command gives, that every applicable EXPECTED row is present at
+its class's settings, and for the seed 2 pack (which has no second `reference@...-again` pair) add
+`--no-controls`.
+
 ## Half solutions (contract rule 7)
 
 A tree that lacks a behaviour the statement asks for should pass fewer than 2 % of the draws.
