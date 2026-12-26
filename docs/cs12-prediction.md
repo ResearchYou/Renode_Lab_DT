@@ -99,3 +99,84 @@ stops after the red host suite before Renode.
 | 2 | starter@s1 | 1 | fail | native-tests | - | 650 |
 | 2 | starter@s2 | 1 | fail | native-tests | - | 650 |
 | 2 | starter@s3 | 1 | fail | native-tests | - | 650 |
+## Measured native flights (after this prediction)
+
+`tests/cs12_native.py`, seeds 1 to 1000 per tree per level, 3 workers, scratch
+`~/lab-scratch/cs12/native/` (`summary.json`), finished 2026-12-26 12:54. Measured passes
+beside the prediction:
+
+| Tree | Level 1 predicted / measured | Level 2 predicted / measured | Failing checks (measured, draws of 1000) |
+|---|---:|---:|---|
+| reference | 1000/1000 / 1000/1000 | 1000/1000 / 1000/1000 | - |
+| alt1_ccsds_bits | 1000/1000 / 1000/1000 | 1000/1000 / 1000/1000 | - |
+| alt2_tc_window | 1000/1000 / 1000/1000 | 1000/1000 / 1000/1000 | - |
+| alt3_modes_guards | 1000/1000 / 1000/1000 | 1000/1000 / 1000/1000 | - |
+| alt4_hk_be32 | 1000/1000 / 1000/1000 | 1000/1000 / 1000/1000 | - |
+| alt5_tc_xor | 1000/1000 / 1000/1000 | 1000/1000 / 1000/1000 | - |
+| alt6_keepalive_late | 1000/1000 / 1000/1000 | 1000/1000 / 1000/1000 | - |
+| gate_planner (L2 only) | n/a / n/a | n/a / 1000/1000 | - |
+| counter_ge | 0/1000 / 0/1000 | n/a / n/a | 1: R6 1000 |
+| window_65 | 0/1000 / 0/1000 | n/a / n/a | 1: R3 1000, R6 1000 |
+| refused_keeps_counter | 0/1000 / 0/1000 | n/a / n/a | 1: R3 79, R6 1000 |
+| hk_stale | 0/1000 / 0/1000 | n/a / n/a | 1: R3 1000 |
+| rate_le_2 | 0/1000 / 0/1000 | n/a / n/a | 1: R9 1000 |
+| debounce_total | 0/1000 / 0/1000 | n/a / n/a | 1: R9 1000 |
+| trip_at_40 | 0/1000 / 0/1000 | n/a / n/a | 1: R10 1000, R7 1000 |
+| trip_at_39 | 0/1000 / 0/1000 | n/a / n/a | 1: R10 986, R7 1000, R8 77 |
+| payload_whenever_sun | - | 0/1000 / 0/1000 | R11 1000, R14 1000, R15 742 |
+| payload_never | - | 0/1000 / 0/1000 | R12 1000, R14 1000 |
+| planner_no_eclipse | - | 0/1000 (R11 at most 4 survived) / 0/1000 | R11 995, R14 1000 |
+| counter_in_ram | - | 0/1000 / 0/1000 | R13 1000, R2 1000, R3 1000, R6 1000 |
+| ack_before_write | - | 0/1000 / 0/1000 | R13 1000, R2 1000, R3 1000, R6 1000 |
+| one_copy | - | 0/1000 / 0/1000 | R13 1000, R2 1000, R3 1000, R6 1000 |
+| no_crc | - | 0/1000 / 0/1000 | R13 1000, R3 1000, R6 1000 |
+| latch_ge_4 | - | 0/1000 / 0/1000 | R12 1000, R14 1000 |
+| adcs_timeout_300 | - | 0/1000 / 0/1000 | R10 1000, R15 1000 |
+| copies_in_turn | - | 0/1000 / 0/1000 | R13 1000, R2 1000, R3 1000, R6 1000 |
+| boots_to_safe | - | 0/1000 / 0/1000 | R10 1000, R12 1000, R13 1000, R14 1000, R15 1000, R7 1000 |
+| latch_1_report | - | 0/1000 / 0/1000 | R12 1000, R14 1000 |
+| latch_no_retry | - | 0/1000 / 0/1000 | R12 1000, R14 1000 |
+| adcs_never | - | 0/1000 / 0/1000 | R15 1000, R3 1000 |
+| level1_solution | - | 0/1000 / 0/1000 | R12 1000, R13 1000, R14 1000, R15 1000, R2 1000, R3 1000, R6 1000, R9 1000 |
+| planner_split | - | 1000/1000 native (0 on ARM) / 1000/1000 | - |
+| record_split | - | 1000/1000 native (0 on ARM) / 1000/1000 | - |
+| fault_split | - | 1000/1000 native (0 on ARM) / 1000/1000 | - |
+| lazy never_on | - | 0/1000 / 0/1000 | R12 1000, R14 1000 |
+| lazy always_nominal | - | 0/1000 / 0/1000 | R11 1000, R14 1000, R15 742 |
+| lazy fixed_timer | - | 0/1000 / 0/1000 | R12 1000, R14 840 |
+
+The only trees passing more than 2 % natively are the three split mutants (1000 of 1000,
+by construction because their `__arm__` branch is absent on the host); no limit was moved for
+them, and seeds 1 and 3 are kept for `planner_split` and `planner_no_eclipse` in the level 2
+pack. `planner_no_eclipse` passes R11 on 5 draws (995 failures) rather than the predicted 4,
+but fails R14 (latch-up) on 1000 of 1000, so 0 of 1000 full runs pass. The extra measured
+check failures not predicted before the flight are `payload_whenever_sun` failing
+`adcs-recovery` on 742 draws and `latch_ge_4` failing `payload-yield` on 1000 draws; they are
+recorded in `trusted/mutations/EXPECTED` (`sometimes=adcs-recovery` and
+`always=latch-up,payload-yield`).
+
+
+## Measured 12 rows of item 3
+
+Final images `renode-lab/carpatsat:cs12-l1` and `cs12-l2` built from clean commit
+`8b471141` (`git archive`, `--revision`): digests `sha256:5a00b24954c7dd8f3ac2178ec36f303931c7c0daf43b8e901b1e9d70efddcb9b`
+and `sha256:69ea5b4424384ea10438f0d3ddb4960650b8d3d224cedd05b5a09bd325300aa4`. Batches
+`cs12-l1f` and `cs12-l2f` (cpu 1 each, seeds 1, 1, 2 reference and seeds 1 to 3 starter) ran
+on 2026-12-26 between 11:31 and 11:54; `reference@s1` and `reference@s1-again` are `cmp`-equal
+in `bus.log` and `radio.log` at both levels. Wall times are above the predictions because the
+batch asked for one CPU while the shared cluster was full.
+
+| Level | Row | Exit | Verdict | Failed | Renode wall s | Peak MiB |
+|---:|---|---:|---|---|---:|---:|
+| 1 | reference@s1 | 0 | pass | - | 105 | 874 |
+| 1 | reference@s1-again | 0 | pass | - | 107 | 878 |
+| 1 | reference@s2 | 0 | pass | - | 107 | 870 |
+| 1 | starter@s1 | 1 | fail | native-tests | 32 | 675 |
+| 1 | starter@s2 | 1 | fail | native-tests | 31 | 639 |
+| 1 | starter@s3 | 1 | fail | native-tests | 32 | 665 |
+| 2 | reference@s1 | 0 | pass | - | 210 | 882 |
+| 2 | reference@s1-again | 0 | pass | - | 197 | 887 |
+| 2 | reference@s2 | 0 | pass | - | 232 | 896 |
+| 2 | starter@s1 | 1 | fail | native-tests | 37 | 620 |
+| 2 | starter@s2 | 1 | fail | native-tests | 36 | 629 |
+| 2 | starter@s3 | 1 | fail | native-tests | 36 | 647 |
