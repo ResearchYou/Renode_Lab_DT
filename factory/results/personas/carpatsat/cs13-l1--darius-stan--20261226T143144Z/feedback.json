@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 3, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Getting past the wall of text in the problem statement to find the actual byte layouts; the starter file comments were much faster to read.", "minutes": 10, "resolved_by": "starter comments in firmware/src"},
+    {"what": "Fitting the mode machine under the 40-line typing allowance; had to squash lines.", "minutes": 5, "resolved_by": "rewriting modes.c compactly"}
+  ],
+  "confusing_terms": ["APID", "CCSDS sequence flags", "HMAC-SHA-256", "debounce and hysteresis", "big-endian vs little-endian"],
+  "best_moment": "Submitting once and seeing all 11 checks green, like a one-shot Codeforces AC.",
+  "worst_moment": "Seeing the typing-left warning at 49/40 lines after writing modes.c and having to rewrite it.",
+  "suggestions": ["The problem statement is way too much text; put the packet byte tables closer to the top or let the starter comments carry more.", "Show which check failed in the host tests line by line without needing to open the log."],
+  "quote": "It's basically copy the spec into C if you read the comments, and the emulator verdict is pretty cool."
+}

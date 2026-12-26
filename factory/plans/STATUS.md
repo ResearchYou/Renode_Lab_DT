@@ -949,6 +949,30 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 16:55: w72 tm03 accepted and merged (TideMark host model, SPEC and datasheet at the
+  measured board); w74 tm04 (the validator, on the host model) dispatched.**
+  - Rerun by me: `tm24.py --runs 1000`: every margin at least 25 % (reset quiet 56.8 %, busy
+    wait 46.3 %, FIFO sample time 51.8 %, the smallest of all), 18 pure mutants wrong on
+    1000 of 1000 seeds; the ten oracle replays with the new file, 0 differences with the
+    byte counts of before; `test_tm24.py` 14 passed; scenario tests 78 passed after the
+    merge. The diff of `tm24.py` touches constants and `RefDriver`, not `class Chip`.
+  - Read by me: the datasheet diff. One sentence put back (`b8dfaece`): "answers 0xFF for 20
+    to 200 ms" was false at level 1, where the window is 0; again "may answer ... for up to
+    200 ms". The worker's finding on M4: Zephyr's time base runs about 10 ppm fast on the
+    twin, so the firmware's millisecond is ahead by up to 0.3 ms after 30 s; the 1.5 ms
+    tolerance keeps 33 % in theory.
+  - Three mutant rows replaced by ones the twin can see: `t_at_busy_done` (level 1),
+    `drain_delayed_6ms` and `start_delayed_150ms` (level 2; the old `retry_slow_100ms` was
+    caught on 270 of 744 seeds only).
+  - **Not built yet and named for the next step (tm05, with the reference driver):** a
+    trusted time for UART lines. The board's `uart.log` is a plain file backend with no
+    time; `line-period` and the T checks need the line's virtual time from a trusted
+    listener.
+  - **w74 tm04** (limit 19:10, no cluster): `checks.py` for SPEC section 5, EXPECTED committed
+    before any flight, a Python driver variant per run-only mutant row, reference on 40
+    seeds per level, every variant on 20, void on cut logs, the ten board runs through the
+    checks.
+  - Streams: w70, w71, w73, w74 and two persona sessions = 6 of 6.
 - **26 Dec 16:33: CarpatSat's first matrix on the image (cs13): level 1 clean, level 2 finds a
   grader defect. w73 cs14 repairs it; level 1 round started on cs13-l1.**
   - **Level 1** (30 rows, 15:15 to 15:35): compare with the first rows: 8 mutants, 8 killed by
