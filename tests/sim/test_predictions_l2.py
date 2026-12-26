@@ -31,8 +31,8 @@ STARTER_FAILS = {"native-tests", "detector-bench", "pick-accuracy", "no-false-pi
                  "peak-accuracy", "pd-accuracy"}
 
 
-def predict(tree: Path, patch: Path | None = None) -> dict[int, set[str]]:
-    result = sim.predict(tree, patch, SEEDS, level=2)
+def predict(tree: Path, patch: Path | None = None, audit: bool = False) -> dict[int, set[str]]:
+    result = sim.predict(tree, patch, SEEDS, level=2, audit=audit)
     return {seed: set(sim.failed(result, seed)) for seed in SEEDS}
 
 
@@ -82,8 +82,14 @@ def test_every_half_solution_has_a_red_team_row() -> None:
 @pytest.mark.parametrize("name", HALF_TREES)
 def test_a_half_solution_fails_no_more_than_its_row_names(name: str) -> None:
     always, maybe = RED_ROWS[name]
-    for seed, failed in predict(sim.REFERENCE_L2, HALF / f"{name}.patch").items():
+    audit = "station-audit" in (always | maybe)
+    for seed, failed in predict(sim.REFERENCE_L2, HALF / f"{name}.patch", audit=audit).items():
         assert always <= failed <= always | maybe, seed
+
+
+def test_the_reference_passes_the_level_2_audit_on_the_host_model() -> None:
+    for seed in SEEDS:
+        assert predict(sim.REFERENCE_L2, audit=True)[seed] == set()
 
 
 def test_the_red_team_without_a_parser_fails() -> None:

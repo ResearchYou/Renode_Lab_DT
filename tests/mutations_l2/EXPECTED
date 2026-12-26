@@ -67,7 +67,7 @@ copies-by-station: always=- sometimes=beacon-resync,retransmit class=red-team no
 dead-is-s2: always=sensor-health sometimes=- class=red-team note=takes S2 for the dead station; the run draws the station and when its sensor dies
 drift-table: always=sync-accuracy sometimes=tdma-discipline class=red-team note=each station's ppm from an earlier report
 level1-parser-copies: always=- sometimes=beacon-resync,retransmit class=red-team note=level 1's parser and the copies of one run; passed 1 of 74 drawn events
-mask-confirm-76: always=detector-bench sometimes=pick-accuracy,no-false-pick class=red-team note=closed by detector-bench: 76 samples confirm, no pick before sample 2800; passed 50 of 50 drawn events before the bench
+mask-confirm-76: always=detector-bench,station-audit sometimes=pick-accuracy,no-false-pick class=red-team note=closed by detector-bench and station-audit: 76 samples confirm and no pick before sample 2800; the audit misses the early event trace at every draw; passed 50 of 50 drawn events before the bench
 pd-from-peak: always=pd-accuracy sometimes=- class=red-team note=a constant times the peak acceleration
 #
 # accepted/: right designs that differ from the reference (the ends of the corners the statement admits, in

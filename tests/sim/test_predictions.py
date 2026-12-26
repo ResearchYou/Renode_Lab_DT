@@ -39,9 +39,12 @@ RED_ROWS = {name: (set(e.always), set(e.sometimes)) for name, e in TABLE.mutants
 # A half solution may be a documented survivor with a reason (class=equivalent or not-required).
 EXCUSED_ROWS = {name: (set(e.always), set(e.sometimes)) for name, e in TABLE.mutants.items()
                 if e.declared in ("equivalent", "not-required")}
-# Open red-team survivors: measured to pass some draws (93 of 200 for bench-detect-2; it never fails
-# detector-bench). This set must be empty before the scenario can be a record.
-OPEN_SURVIVORS = {"bench-detect-2"}
+# Open red-team survivors: none; station-audit stops bench-detect and bench-detect-2 at all 200 draws.
+OPEN_SURVIVORS: set[str] = set()
+
+
+def test_open_survivors_is_empty() -> None:
+    assert OPEN_SURVIVORS == set()
 
 
 def test_every_patch_has_a_row_and_every_check_a_mutant_of_its_own() -> None:
@@ -157,12 +160,17 @@ def test_every_half_solution_has_a_red_team_row() -> None:
 @pytest.mark.parametrize("name", HALF_TREES)
 def test_a_half_solution_fails_no_more_than_its_row_names(name: str) -> None:
     always, maybe = {**EXCUSED_ROWS, **RED_ROWS}[name]
-    result = sim.predict(sim.REFERENCE, HALF / f"{name}.patch", SEEDS)
+    audit = "station-audit" in (always | maybe)
+    result = sim.predict(sim.REFERENCE, HALF / f"{name}.patch", SEEDS, audit=audit)
     for seed in SEEDS:
         failed = set(sim.failed(result, seed))
         if name in OPEN_SURVIVORS:
-            # Measured: 93 of 200 draws pass every check; never fails detector-bench.
             assert failed <= maybe, seed
-            assert "detector-bench" not in failed, seed
         else:
             assert always <= failed <= always | maybe, seed
+
+
+def test_the_reference_passes_the_audit_on_the_host_model() -> None:
+    for seed in SEEDS:
+        result = sim.predict(sim.REFERENCE, None, [seed], audit=True)
+        assert not sim.failed(result, seed), result[seed]

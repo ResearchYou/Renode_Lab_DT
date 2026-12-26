@@ -49,6 +49,8 @@ REFERENCE_L2 = ROOT / "reference/station_l2"
 CACHE = HERE / "build"
 GENERATOR = ("trusted/gen/draw_run.py", "trusted/gen/quake_gen.py", "trusted/tools/gen_resc.py",
              "trusted/tools/replay.py")
+AUDIT_DRIVER = HERE / "audit_driver.c"
+_AUDIT_BUILT: dict[str, Path] = {}
 CFLAGS = ["-std=gnu11", "-O2", "-w", "-ffp-contract=off", "-fPIE", "-pie", "-DQN_SIM_ARM"]
 REG_READ = "*(volatile uint32_t *)(QN_ACCEL_BASE + offset)"
 
@@ -128,6 +130,75 @@ def bench_check(exe: Path, seed: int, level: int, fw: Path | None = None) -> tup
         return False, f"the bench host model did not build or run: {err}"
 
 
+def build_audit_model(fw: Path) -> Path:
+    """Compile audit_driver.c with the tree's quakenet.c as the target station builds it
+    (__arm__ branches taken, as QN_SIM_ARM; tests/sim and bench.py do the same)."""
+    import hashlib
+    fw = fw.resolve()
+    qsrc = fw / "src" / "quakenet.c"
+    inc = fw / "include"
+    h = hashlib.sha256()
+    for part in (qsrc, AUDIT_DRIVER, *sorted(inc.glob("*.h"))):
+        h.update(part.read_bytes())
+    key = h.hexdigest()[:16]
+    if key in _AUDIT_BUILT and _AUDIT_BUILT[key].is_file():
+        return _AUDIT_BUILT[key]
+    folder = Path(tempfile.mkdtemp(prefix="qn-audit-"))
+    transformed = folder / "quakenet.c"
+    transformed.write_text(qsrc.read_text().replace("__arm__", "QN_SIM_ARM"))
+    exe = folder / "audit_host"
+    subprocess.run(["cc", "-std=gnu11", "-O2", "-w", "-ffp-contract=off", "-DQN_SIM_ARM",
+                    f"-I{inc}", "-o", str(exe), str(AUDIT_DRIVER), str(transformed), "-lm"],
+                   check=True)
+    _AUDIT_BUILT[key] = exe
+    return exe
+
+
+def _audit_blob(seed: int, level: int, traces_: list[bt.Trace]) -> Path:
+    key = (seed, level)
+    blob = _BENCH_BLOBS.get(key)
+    if blob is None or not blob.is_file():
+        folder = Path(tempfile.mkdtemp(prefix="qn-audit-sim-"))
+        blob = folder / "bench_traces.bin"
+        blob.write_bytes(bt.encode(traces_, seed))
+        _BENCH_BLOBS[key] = blob
+    return blob
+
+
+def audit_check(fw: Path, seed: int, level: int) -> tuple[bool, str]:
+    """station-audit on the host model: the station's detector after accel_skip(boot) on each
+    trace, judged per trace against the specified detector with bench.PICK_TOL_SAMPLES."""
+    try:
+        traces_ = list(bench_traces_for(seed, level))
+        model = build_audit_model(fw)
+        blob = _audit_blob(seed, level, traces_)
+        skips = ([gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[k]) for k in range(1, 7)]
+                 + [gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[1]),
+                    gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[2])])
+        done = subprocess.run([str(model), str(blob), *map(str, skips)],
+                              capture_output=True, text=True, check=True)
+        got: dict[int, list[int]] = {}
+        for line in done.stdout.splitlines():
+            if not line.startswith("AUDIT "):
+                continue
+            head, _, tail = line.partition("picks=")
+            idx = int(head.split("trace=")[1])
+            got[idx] = [] if tail.strip() == "none" else [int(x) for x in tail.split(",")]
+        wrong = []
+        for t in traces_:
+            have = got.get(t.index, [])
+            want = list(t.picks)
+            ok = (len(have) == len(want)
+                  and all(abs(a - b) <= bench_tool.PICK_TOL_SAMPLES for a, b in zip(have, want)))
+            if not ok:
+                wrong.append(f"trace {t.index}: expected {want or 'none'}, got {have or 'none'}")
+        if wrong:
+            return False, "; ".join(wrong)
+        return True, f"traces={len(traces_)} right={len(traces_)}"
+    except Exception as err:  # noqa: BLE001 - a tree whose detector does not build fails the check
+        return False, f"the audit host model did not build or run: {err}"
+
+
 def host_suite(src: Path, draw: int = 1, level: int = 1) -> tuple[bool, str]:
     """The graded host suite (hostsuite.py) on this tree."""
     work = src.parent / "judge"
@@ -176,7 +247,7 @@ def build(src: Path) -> Path:
 
 
 def network(exe: Path, seed: int, timeout_s: float = 60, level: int = 1,
-            bench_fw: Path | None = None) -> dict:
+            bench_fw: Path | None = None, audit: bool = False) -> dict:
     run_dir = event(seed, level)
     truth = cc.load_truth(run_dir / "truth.json")
     drift = gen_resc.drift_from_truth(run_dir / "truth.json")
@@ -224,17 +295,21 @@ def network(exe: Path, seed: int, timeout_s: float = 60, level: int = 1,
         raise RuntimeError(f"void: {doc['void']['text']}")
     out = {c["id"]: (c["passed"], c["detail"]) for c in doc["checks"]}
     out["detector-bench"] = bench_check(exe, seed, level, bench_fw)
+    if audit:
+        out["station-audit"] = audit_check(bench_fw if bench_fw is not None else Path(exe).parent,
+                                           seed, level)
     return out
 
 
-def predict(firmware: Path, patch: Path | None, seeds: list[int], level: int = 1) -> dict:
+def predict(firmware: Path, patch: Path | None, seeds: list[int], level: int = 1,
+            audit: bool = False) -> dict:
     """{"native-tests": (ok, detail), seed: {check: (ok, detail)}, ...}"""
     with tempfile.TemporaryDirectory(prefix="qn-sim-") as tmp:
         src = tree(firmware, patch, Path(tmp))
         out: dict = {"native-tests": host_suite(src, level=level)}
         exe = build(src)
         for seed in seeds:
-            out[seed] = network(exe, seed, level=level)
+            out[seed] = network(exe, seed, level=level, audit=audit)
         return out
 
 
