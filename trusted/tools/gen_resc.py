@@ -11,6 +11,7 @@ The optional fault switches force a bad PROM CRC, the 0xFF boot window or the br
 from __future__ import annotations
 
 import argparse
+import secrets
 import sys
 from pathlib import Path
 
@@ -33,6 +34,26 @@ QUANTUM_S = 0.0001
 DEFAULT_SECONDS = {1: 10.0, 2: 30.0}
 
 
+def _duration(seconds: float) -> str:
+    whole = int(seconds)
+    hours, rest = divmod(whole, 3600)
+    minutes, secs = divmod(rest, 60)
+    micros = round((seconds - whole) * 1_000_000)
+    if micros >= 1_000_000:
+        secs, micros = secs + 1, 0
+    return f"{hours:02d}:{minutes:02d}:{secs:02d}.{micros:06d}"
+
+
+def _end_marker(planned_s: float) -> list[str]:
+    """The same two lines as labkit.resc.end_marker (the base image's labkit predates it)."""
+    marker = f"LABKIT-END {secrets.token_hex(8)} t={planned_s:.6f}"
+    write = ("import os; from Antmicro.Renode.Core import EmulationManager; "
+             f"path = os.environ.get('LABKIT_END_FILE'); f = open(path or os.devnull, 'a'); f.write('{marker} at=' + "
+             "str(EmulationManager.Instance.CurrentEmulation.MasterTimeSource.ElapsedVirtualTime.TotalSeconds) "
+             "+ chr(10)); f.close()")
+    return [f'python "{write}"', f'echo "{marker}"']
+
+
 def write(seed: int, level: int, elf: str | Path, out: str | Path, *,
           seconds: float | None = None, force_prom_bad: bool = False,
           force_ff_ms: int | None = None, brownout_us: int | None = None,
@@ -47,25 +68,33 @@ def write(seed: int, level: int, elf: str | Path, out: str | Path, *,
     tm24_log = out / "tm24.log"
     uart_log = out / "uart.log"
     model_path = Path(model).resolve() if model is not None else ROOT / "trusted" / "renode" / "TM24.cs"
+    planned = DEFAULT_SECONDS[level] if seconds is None else float(seconds)
+    lines = [
+        f"include @{model_path}",
+        'mach create "n0"',
+        "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
+        'machine LoadPlatformDescriptionFromString "tm24: Miscellaneous.TM24 @ spi1 { IRQ -> nvic@62 }"',
+        'machine LoadPlatformDescriptionFromString "gpioPortA: { 4 -> tm24@0 }"',
+        "sysbus.nvic Frequency 168000000",
+        f"sysbus LoadELF @{Path(elf).resolve()}",
+        f"sysbus.usart2 CreateFileBackend @{uart_log} true",
+        f'sysbus.tm24 LogPath "{tm24_log}"',
+        f'sysbus.tm24 Plan "{plan_path}"',
+        f'emulation SetGlobalQuantum "00:00:00.000100"',
+        "emulation SetGlobalSerialExecution true",
+        # The base image's labkit predates Resc.lift_realtime_hold; the monitor command is the
+        # same one the driver probe used (spike drv01-q5e/q7).
+        "emulation SetGlobalAdvanceImmediately true",
+        f'emulation RunFor "{_duration(planned)}"',
+        *_end_marker(planned),
+        "quit",
+    ]
     resc = Resc()
-    resc.include(str(model_path))
-    resc.mach_create("n0")
-    resc.raw("machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl")
-    resc.raw('machine LoadPlatformDescriptionFromString "tm24: Miscellaneous.TM24 @ spi1 { IRQ -> nvic@62 }"')
-    resc.raw('machine LoadPlatformDescriptionFromString "gpioPortA: { 4 -> tm24@0 }"')
-    resc.raw("sysbus.nvic Frequency 168000000")
-    resc.load_elf(str(Path(elf).resolve()))
-    resc.uart_file("usart2", str(uart_log))
-    resc.raw(f'sysbus.tm24 LogPath "{tm24_log}"')
-    resc.raw(f'sysbus.tm24 Plan "{plan_path}"')
-    resc.quantum(QUANTUM_S)
-    resc.serial_execution()
-    # The base image's labkit predates Resc.lift_realtime_hold; the monitor command is the same
-    # (spike drv01-q5e/q7).
-    resc.raw("emulation SetGlobalAdvanceImmediately true")
-    resc.run_for(DEFAULT_SECONDS[level] if seconds is None else float(seconds))
-    resc.finish()
-    return resc.write(out / "run.resc")
+    for line in lines:
+        resc.raw(line)
+    path = out / "run.resc"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
 
 
 def main(argv=None) -> int:
