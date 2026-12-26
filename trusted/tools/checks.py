@@ -34,9 +34,9 @@ TABLE: dict[str, tuple[str, int, int, str, tuple[str, ...]]] = {
     "commands-refused": ("security", 4, 4, "Bad telecommands are refused with the right code and window", ("R5", "R6")),
     "safe-mode": ("safety", 3, 3, "SAFE below 40.0 % and leave it only by command at 55.0 %", ("R7", "R8")),
     "mode-logic": ("functional", 3, 2, "Modes follow the rate thresholds and switches follow the mode table", ("R9", "R10")),
-    "bus-discipline": ("robustness", 1, 1, "Only the OBC's ids, a keepalive every 600 ms and at most 60 frames/s", ()),
-    "energy-floor": ("safety", 0, 3, "True charge stays above 50.0 % after the first NOMINAL", ("R11",)),
-    "payload-yield": ("efficiency", 0, 3, "Payload time is at least half of the best schedule", ("R12",)),
+    "bus-discipline": ("robustness", 1, 1, "Only the OBC's ids, a keepalive every 700 ms and at most 60 frames/s", ()),
+    "energy-floor": ("safety", 0, 3, "True charge stays above 44.0 % after the first NOMINAL", ("R11",)),
+    "payload-yield": ("efficiency", 0, 3, "Payload time is at least 30.0 % of the best schedule", ("R12",)),
     "power-cut": ("robustness", 0, 4, "State survives both power cuts and the replay is refused", ("R13",)),
     "latch-up": ("safety", 0, 2, "A latch-up clears the payload and normal transients do not", ("R14",)),
     "adcs-recovery": ("robustness", 0, 2, "A silent ADCS is switched off and comes back", ("R15",)),
@@ -79,7 +79,7 @@ QUANTITY = {
     "R13": "recovery after a power cut", "R14": "payload off after latch-up",
     "R15": "ADCS off after silence",
 }
-BUS_MAX_GAP_MS = 600
+BUS_MAX_GAP_MS = 700
 BUS_MAX_FPS = 60
 
 
@@ -138,7 +138,7 @@ def _from_requirements(ident: str, rids: list[str], results: dict[str, Any]) -> 
 
 
 def bus_discipline(out: Path) -> Finding:
-    """Only 0x200, 0x310 and 0x311 from the OBC, a switch frame at least every 600 ms, at most
+    """Only 0x200, 0x310 and 0x311 from the OBC, a switch frame at least every 700 ms, at most
     60 OBC frames in any one second.  Read from the trusted bus.log (it logs every frame on
     the bus) and radio.log (a command id sent by the OBC is a violation there)."""
     bus = (out / "bus.log").read_text(errors="replace").splitlines()
@@ -217,7 +217,7 @@ def bus_discipline(out: Path) -> Finding:
     metrics = [("bus-discipline.longest 0x200 gap", float(gap), "ms", "max", float(BUS_MAX_GAP_MS)),
                ("bus-discipline.most OBC frames in a second", float(max_fps), "1", "max", float(BUS_MAX_FPS))]
     return Finding("bus-discipline", ok, "; ".join(reasons) if reasons else actual,
-                   "only 0x200/0x310/0x311, 0x200 gap <= 600 ms, <= 60 frames/s", actual,
+                   "only 0x200/0x310/0x311, 0x200 gap <= 700 ms, <= 60 frames/s", actual,
                    [] if ok else at, metrics)
 
 

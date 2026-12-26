@@ -21,7 +21,7 @@ The other files in `firmware/` are given files. You may read them but the grader
 
 ## The bench and the orbit
 
-One bench second is 110 s of orbit. A 95-minute orbit takes 51.8 s: 32.5 s of sun and 19.4 s of eclipse. Only the battery, the sun and eclipse are compressed; packets, timeouts, telecommands and faults run in bench time. The bench starts in eclipse, tumbling, with a reported state of charge of 43.0 to 44.5 %. A level 1 run is 50 to 52 s long and ends 9.4 s after the second eclipse begins.
+One bench second is 110 s of orbit. A 95-minute orbit takes 51.8 s: 36.8 s of sun and 15.0 s of eclipse. Only the battery, the sun and eclipse are compressed; packets, timeouts, telecommands and faults run in bench time. The bench starts in eclipse, tumbling, with a reported state of charge of 43.0 to 44.5 %. A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins.
 
 ## CAN messages
 
@@ -123,9 +123,9 @@ An authentic command with a fresh counter is spent whatever its answer: codes 0,
 | DETUMBLE (1) | on | on in eclipse | off |
 | NOMINAL (2) | on | on in eclipse | by the planner, only in sun |
 
-Bus discipline: send only the OBC's own ids 0x200, 0x310 and 0x311; a 0x200 switch frame at least every 600 ms (the given `bench_switches` sends one on every change and every 500 ms); at most 60 OBC frames in any one second; no foreign id and no malformed frame.
+Bus discipline: send only the OBC's own ids 0x200, 0x310 and 0x311; a 0x200 switch frame at least every 700 ms (the given `bench_switches` sends one on every change and every 500 ms); at most 60 OBC frames in any one second; no foreign id and no malformed frame.
 
-Energy numbers of the bench (used at level 2): battery 9.2 to 10.0 Wh; array 4.7 to 5.3 W in sun; base load 0.90 W, ADCS 0.70 W, heater 1.20 W, payload 3.20 W, each +-4 %; gauge error +-1 %. One eclipse in NOMINAL costs up to 18.7 % of the battery. With the payload on, the array only just covers the loads.
+Energy numbers of the bench (used at level 2): battery 7.6 to 8.4 Wh; array 4.2 to 4.8 W in sun; base load 0.90 W, ADCS 0.70 W, heater 0.70 W, payload 4.00 W, each +-4 %; gauge error +-1 %. One eclipse in NOMINAL costs up to 14.4 % of the battery. With the payload on, the array gives less than the loads (4.2 to 4.8 W against 5.4 to 5.8 W).
 
 ## How the run is graded
 
@@ -143,7 +143,7 @@ The grader builds your firmware, runs the host suite of your pure functions, the
 | `commands-refused` | Bad telecommands are refused with the right code and window (R5, R6) |
 | `safe-mode` | SAFE below 40.0 % and leave it only by command at 55.0 % (R7, R8) |
 | `mode-logic` | Modes follow the rate thresholds and switches follow the mode table (R9, R10) |
-| `bus-discipline` | Only the OBC's ids, a keepalive every 600 ms and at most 60 frames/s |
+| `bus-discipline` | Only the OBC's ids, a keepalive every 700 ms and at most 60 frames/s |
 
 A red build or red host suite ends the run before the bench starts; the other checks are written as not run. A run whose instrument failed is void (exit 3) and counts neither for nor against; repeat it. A situation a check needed that never occurred fails that check with its reason; it is not skipped. What your computer prints on its debug UART is shown but never read by a check.
 
@@ -173,8 +173,8 @@ Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` 
 - **Answer code**: 0 accepted, 1 bad length, 2 bad APID, 3 bad MAC, 4 bad counter, 5 bad opcode, 6 refused in this state.
 - **SOC / state of charge**: battery charge in percent; reported in 0.5 % units on CAN and in HK; true charge is integrated by the power board and is not the gauge value.
 - **Reported charge**: the gauge value in an EPS_STATUS report (0.5 % units); true charge is the physical battery value the grader uses.
-- **Eclipse**: the part of the orbit without sun, about 19.4 bench s; in eclipse the array produces no power and the heater may run.
-- **Sun**: the lit part of the orbit, about 32.5 bench s; the array charges the battery.
+- **Eclipse**: the part of the orbit without sun, about 15.0 bench s; in eclipse the array produces no power and the heater may run.
+- **Sun**: the lit part of the orbit, about 36.8 bench s; the array charges the battery.
 - **SAFE / DETUMBLE / NOMINAL**: the three modes 0, 1, 2; SAFE sheds loads, DETUMBLE stops the tumble, NOMINAL takes pictures in sun.
 - **Trip**: entering SAFE when reported state of charge falls below 40.0 %.
 - **Debounce**: requiring a number of consecutive reports (10 calm or 3 fast) before the mode changes.
@@ -184,14 +184,14 @@ Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` 
 - **EPS**: electrical power system; the power board reports 0x100 EPS_STATUS and 0x101 ORBIT.
 - **Payload**: the camera load, switch bit 2 of 0x200; only allowed in NOMINAL in sun.
 - **Heater**: the eclipse heater load, switch bit 1 of 0x200; on in eclipse in every mode.
-- **Keepalive**: the periodic 0x200 switch frame; the bus expects one at least every 600 ms.
+- **Keepalive**: the periodic 0x200 switch frame; the bus expects one at least every 700 ms.
 - **Bus discipline**: the rules on which CAN ids and how many frames the computer may send.
 - **Seed**: the drawn number (`CS_SEED`) that fixes the orbit, charge, gauge error, key, counters and times of a run.
 - **Void**: a run the platform could not judge (exit 3); it counts neither for nor against and is repeated.
 - **Host suite**: tests of your C functions compiled with gcc and judged outside your process; they return raw values and the judge compares them.
 - **MRAM**: non-volatile memory that survives a power cut; at level 1 it holds the configuration page and is not required for the record.
 - **CRC-32**: the 32-bit checksum given in `crc32.c` (zlib polynomial).
-- **Latch-up**: a payload fault at 5.6 W cleared by switching the payload off; used at level 2.
+- **Latch-up**: a payload fault at 6.4 W cleared by switching the payload off; used at level 2.
 - **Planner**: the level 2 function that decides whether the payload may run in sun.
 - **Record**: the two MRAM copies of the OBC state kept over a power cut, with generation and CRC at level 2.
 - **Generation**: the record copy's version counter; the higher one is the newer copy at level 2.

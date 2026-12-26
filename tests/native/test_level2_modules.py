@@ -54,7 +54,7 @@ def orbits(obc, p_sun, cap, load, bias, soc=75.0):
     return lowest, on_ms / 1000
 
 
-@pytest.mark.parametrize("p_sun, cap", list(itertools.product((4.7, 5.3), (9.2, 10.0))))
+@pytest.mark.parametrize("p_sun, cap", list(itertools.product((4.2, 4.8), (7.6, 8.4))))
 def test_planner_keeps_the_floor_at_a_corner_of_the_energy_ranges(obc, p_sun, cap):
     """Array and battery at a corner, loads 4 % high and a gauge that reads 1 point high."""
     lowest, payload = orbits(obc, p_sun, cap, load=1.04, bias=1.0)
@@ -68,11 +68,11 @@ def test_planner_switches_at_its_reserve(obc):
         return obc.planner_payload(ctypes.byref(Planner(on=on)), ctypes.byref(
             Inputs(soc=soc, sun=sun, eclipse_entry_ds=entry_ds)))
 
-    assert wants(146) and not wants(145)                    # 50 + 18 + 4 %, and 1 % of hysteresis
-    assert wants(144, on=True) and not wants(143, on=True)
+    assert wants(162) and not wants(161)                    # 46 + 14 + 20 %, and 1 % of hysteresis
+    assert wants(160, on=True) and not wants(159, on=True)
     assert not wants(200, sun=False)
-    # 19 s of sun left to use: 0.186 half-percents in each tenth of a second at 110:1
-    assert wants(111, entry_ds=200) and not wants(110, entry_ds=200)
+    # 19 s of sun left to use: 0.1845 half-percents in each tenth of a second at 110:1
+    assert wants(162 - 35, entry_ds=200) and not wants(161 - 35, entry_ds=200)
 
 
 # ---- record -------------------------------------------------------------------------------------

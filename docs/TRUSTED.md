@@ -10,19 +10,19 @@ smoke OBC (`trusted/smoke/obc`, not a solution). The seeded scenario is
 The bench plays the orbit 110 times faster than real (`ORBIT_RATIO` in `cs_plan.py`, the one place:
 the twin, `cs_best.py` and the bus node's page take sun, eclipse and speed from it; the gain per
 second in the two `planner.c` is the computer's own knowledge of it, tested against it). A 95-minute
-orbit takes 51.8 s: 32.5 s of sun, 19.4 s of eclipse.
+orbit takes 51.8 s: 36.8 s of sun, 15.0 s of eclipse.
 
 | What | Level 2 time |
 |---|---|
 | sun 1 (end of the first eclipse) | 8 to 10 s, drawn |
 | command set A | from sun 1 + 0.2 s, +- 0.1 s, 13 commands 0.7 s apart |
-| eclipse 2 / sun 2 / eclipse 3 | sun 1 + 32.5 / 51.8 / 84.3 s |
+| eclipse 2 / sun 2 / eclipse 3 | sun 1 + 36.8 / 51.8 / 88.6 s |
 | rate script 2; command set B | eclipse 2 + 0.5 s; + 2 s (+- 0.5 s each) |
 | level 1 ends | eclipse 2 + 9.4 s (49.9 to 51.9 s) |
 | cut 1 command | eclipse 2 + 10 s +- 0.5 s |
 | ADCS gap; silence | sun 2 + 6 s +- 0.5 s; 3 s later |
 | cut 2 command | eclipse 3 + 5 s +- 0.5 s |
-| level 2 ends | 104.5 s (10 s + one sun + one orbit + 10.2 s) |
+| level 2 ends | 108.8 s (10 s + one sun + one orbit + 10.2 s) |
 
 `cs_plan.draw(seed, level)` draws the energy quantities of
 `budget.py` with the same generator calls (array power, capacity, gauge error, load factor, boot
@@ -177,7 +177,7 @@ report (a value never sent fails), and R10 allows the ADCS off time of an answer
 `trusted/model/cs_best.py`, the copy of `budget.best`. R14's "must not act" is judged per transient, because a planner may switch off at any moment. A
 transient (the reports of 4.5 W or of 4.0 W after a switch-on) has a window from its first report to
 500 ms after its last, which a latch-up ends early. It is judged when in all of the window the sun
-shines, the computer is in NOMINAL, there is no cut and every reported charge is 5 points or more above `cs_best.switch_off_level`: 68 % less what the
+shines, the computer is in NOMINAL, there is no cut and every reported charge is 25 points or more above `cs_best.switch_off_level`: 68 % less what the
 rest of the sun still charges, the level of the predictive schedule without reserve. There a
 switch-off fails R14; elsewhere nothing is judged, and the line says how many were. At least one of
 each kind must be judged. (The best schedule of a draw is often a fixed threshold of 65 to 69 %;

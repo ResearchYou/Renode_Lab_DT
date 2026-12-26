@@ -29,7 +29,7 @@ def test_all_drawn_ranges():
     for seed in SEEDS:
         for level in LEVELS:
             p = draw(seed, level)
-            assert 4.7 <= p.p_sun <= 5.3 and 9.2 <= p.cap <= 10.0
+            assert 4.2 <= p.p_sun <= 4.8 and 7.6 <= p.cap <= 8.4
             assert -1.0 <= p.bias <= 1.0 and 0.96 <= p.load <= 1.04
             assert 43.0 <= p.soc0 <= 44.5 and 8.0 <= p.t0 <= 10.0
             assert 8.0 <= p.rate0 <= 12.0 and 5.0 <= p.half_life <= 7.0
@@ -38,7 +38,7 @@ def test_all_drawn_ranges():
             assert all(0 <= v <= 100 for v in p.phases.values())
             assert {f["which"] for f in p.flips} == {"newer", "older"}
             assert [f["cut"] for f in p.flips] == [1, 2]
-            assert p.end_ms == {1: p.l1_end_ms, 2: 104471}[level]
+            assert p.end_ms == {1: p.l1_end_ms, 2: 108836}[level]
 
 
 # One assert per row of the SPEC section 4 table, named after the row.
@@ -151,7 +151,7 @@ def test_table_row_cut_2():
 
 
 def test_table_row_end():
-    assert all(any(e.kind == "T" and e.t_ms == 104471 for e in _events(s, l, "end"))
+    assert all(any(e.kind == "T" and e.t_ms == 108836 for e in _events(s, l, "end"))
                for s in SEEDS for l in LEVELS)
 
 

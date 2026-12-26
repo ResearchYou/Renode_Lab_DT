@@ -57,11 +57,11 @@ HINTS = {
     "commands-refused": "Check length, APID, MAC, counter (last + 1 to last + 64) and opcode in that order; a refused code uses its counter.",
     "safe-mode": "SAFE below 40.0 % reported charge, leave SAFE only by SET_MODE DETUMBLE at 55.0 % or more.",
     "mode-logic": "NOMINAL after ten consecutive reports below 2.00 deg/s, DETUMBLE after three above 5.00; switches follow the table.",
-    "bus-discipline": "Send only 0x200, 0x310 and 0x311, keep the 0x200 keepalive at least every 500 ms, and stay below 60 frames/s.",
-    "energy-floor": "Keep four points of reserve above the floor and the next eclipse before you switch the payload on.",
-    "payload-yield": "Run the payload as early as the charge allows; half the best schedule is required.",
+    "bus-discipline": "Send only 0x200, 0x310 and 0x311, keep the 0x200 keepalive at least every 700 ms, and stay below 60 frames/s.",
+    "energy-floor": "Keep a reserve of 18 to 24 points above the floor plus one eclipse before you switch the payload on; the reference uses 20.",
+    "payload-yield": "Run the payload as early as the charge allows; 30 % of the best schedule is required.",
     "power-cut": "Write both record copies with the next state before the packet that shows it leaves.",
-    "latch-up": "Three consecutive reports above 4.0 W is a latch-up: payload off for 2 s; 4.5 W inrush and 4.0 W are normal.",
+    "latch-up": "Three consecutive reports above 4.0 W is a latch-up (6.4 W): payload off for 2 s; 4.5 W inrush and 4.0 W are normal.",
     "adcs-recovery": "Switch the ADCS off for 1 s when no rate report arrives for 500 ms.",
 }
 

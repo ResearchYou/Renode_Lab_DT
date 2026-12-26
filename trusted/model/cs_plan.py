@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Everything one CarpatSat run draws: the plant, the ground commands and the stimulus table.
 
-    plan = draw(seed, level)          # level 1: 41 to 43 s, level 2: 104.5 s
+    plan = draw(seed, level)          # level 1: 54 to 56 s, level 2: 108.8 s
     python3 -m trusted.model.cs_plan --seed 1 --level 2 --json
 
 The energy part is a copy of the offline model in factory/plans/carpatsat/budget.py (draw and the
@@ -29,12 +29,13 @@ from typing import Any
 # the three numbers in its plan page. What the ground and the faults do keeps its bench time.
 ORBIT_RATIO = 110
 SPEED = ORBIT_RATIO / 3600.0                        # hours of orbit per virtual second
-T_SUN_MS, T_ECL_MS = 3570_000 // ORBIT_RATIO, 2130_000 // ORBIT_RATIO   # a 95-minute orbit
+T_SUN_MS, T_ECL_MS = 4050_000 // ORBIT_RATIO, 1650_000 // ORBIT_RATIO   # a 95-minute orbit
 T_ORBIT_MS = T_SUN_MS + T_ECL_MS
 T_SUN, T_ECL = T_SUN_MS / 1000, T_ECL_MS / 1000
 DT = 0.1                 # EPS report period, virtual s
-FLOOR = 50.0             # % true state of charge after the first NOMINAL
-BASE, ADCS, HEATER, PAYLOAD = 0.90, 0.70, 1.20, 3.20   # W
+FLOOR = 46.0             # % true state of charge after the first NOMINAL
+BASE, ADCS, HEATER, PAYLOAD = 0.90, 0.70, 0.70, 4.00   # W
+P_SUN_RANGE, CAP_RANGE = (4.2, 4.8), (7.6, 8.4)   # W, Wh
 # Level 2 ends a fixed bench time after eclipse 3 begins, which is one sun and one orbit after the
 # end of the first eclipse (10 s at the latest): cut 2 and its two commands are over by then.
 LAST_SUN_1_MS, L2_TAIL_MS = 10_000, 10_200
@@ -44,7 +45,7 @@ END_MS = {2: LAST_SUN_1_MS + T_SUN_MS + T_ORBIT_MS + L2_TAIL_MS}
 SET_A_AFTER_SUN_MS = 100                     # command set A: 100 to 300 ms after sun 1
 RATE2_AFTER_ECLIPSE_MS, SET_B_AFTER_ECLIPSE_MS = 500, 2000          # both +- 0.5 s
 L1_END_AFTER_ECLIPSE_MS = 9400
-CUT1_AFTER_ECLIPSE_MS = 10000                # over before sun 2, 19.4 s after eclipse 2
+CUT1_AFTER_ECLIPSE_MS = 10000                # over before sun 2, 15.0 s after eclipse 2
 GAP_AFTER_SUN_MS = 6000                      # ADCS gap in sun 2
 CUT2_AFTER_ECLIPSE_MS = 5000                 # in eclipse 3
 MRAM = {"cfg": 0x60000000, "copy_a": 0x60000040, "copy_b": 0x60000060}
@@ -159,7 +160,7 @@ class Plan:
     def _nominal_trace(self) -> list[dict[str, Any]]:
         """A plausible reference trace, used only for the nominal time of S rows in the table."""
         p_sun, cap, bias, load, soc0, t0 = self.p_sun, self.cap, self.bias, self.load, self.soc0, self.t0
-        eclipse_need = (BASE + ADCS + HEATER) * T_ECL * SPEED / 9.2 * 100.0
+        eclipse_need = (BASE + ADCS + HEATER) * T_ECL * SPEED / CAP_RANGE[0] * 100.0
         level = FLOOR + eclipse_need + 3.0
         soc, t, mode, pay, pay_total = soc0, 0.0, "NOMINAL0", False, 0.0
         rows: list[dict[str, Any]] = []
@@ -443,7 +444,7 @@ class Plan:
 def draw_energy(seed: int) -> dict[str, float]:
     """The six draws of budget.draw(seed), copied verbatim (same generator, same call order)."""
     r = random.Random(seed)
-    return dict(p_sun=r.uniform(4.7, 5.3), cap=r.uniform(9.2, 10.0), bias=r.uniform(-1, 1),
+    return dict(p_sun=r.uniform(*P_SUN_RANGE), cap=r.uniform(*CAP_RANGE), bias=r.uniform(-1, 1),
                 load=r.uniform(0.96, 1.04), soc0=r.uniform(43.0, 44.5), t0=r.uniform(8.0, 10.0))
 
 

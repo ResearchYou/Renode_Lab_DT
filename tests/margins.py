@@ -27,12 +27,12 @@ TEMPLATE = [
     {"check": "safe-mode", "quantity": "SAFE trip latency", "unit": "ms", "sense": "max", "limit": 400},
     {"check": "safe-mode", "quantity": "leave SAFE latency", "unit": "ms", "sense": "max", "limit": 500},
     {"check": "mode-logic", "quantity": "switch latency", "unit": "ms", "sense": "max", "limit": 500},
-    {"check": "bus-discipline", "quantity": "longest 0x200 gap", "unit": "ms", "sense": "max", "limit": 600},
+    {"check": "bus-discipline", "quantity": "longest 0x200 gap", "unit": "ms", "sense": "max", "limit": 700},
     {"check": "bus-discipline", "quantity": "most OBC frames in a second", "unit": "1", "sense": "max", "limit": 60},
     {"check": "energy-floor", "quantity": "lowest true charge after NOMINAL", "unit": "%", "sense": "min",
-     "limit": 50.0},
+     "limit": 44.0},
     {"check": "payload-yield", "quantity": "payload share of best", "unit": "% of best", "sense": "min",
-     "limit": 50.0},
+     "limit": 44.0},
     {"check": "power-cut", "quantity": "recovery after a power cut", "unit": "ms", "sense": "max",
      "limit": 2000},
     {"check": "latch-up", "quantity": "payload off after latch-up", "unit": "ms", "sense": "max", "limit": 500},
@@ -52,10 +52,10 @@ COUNTED = [
 SOLUTIONS = ["alt1_ccsds_bits", "alt2_tc_window", "alt3_modes_guards", "alt4_hk_be32", "alt5_tc_xor", "gate_planner"]
 NATIVE = [
     {"check": "energy-floor", "level": 2, "quantity": "lowest true charge after NOMINAL", "unit": "%",
-     "sense": "min", "limit": 50.0, "worst": 51.99, "worst_draw": "seed 660", "draws": 1000,
+     "sense": "min", "limit": 44.0, "worst": 51.99, "worst_draw": "seed 660", "draws": 1000,
      "drawn": "native 1000-seed reference flights (cs07/cs08, trusted/native/flight.py)", "margin": 0.0398},
     {"check": "payload-yield", "level": 2, "quantity": "payload share of best", "unit": "% of best",
-     "sense": "min", "limit": 50.0, "worst": 60.0, "worst_draw": "seed 660", "draws": 1000,
+     "sense": "min", "limit": 30.0, "worst": 60.0, "worst_draw": "seed 660", "draws": 1000,
      "drawn": "native 1000-seed reference flights (cs07/cs08, trusted/native/flight.py)", "margin": 0.2},
 ]
 

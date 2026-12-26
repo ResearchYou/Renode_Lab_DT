@@ -83,11 +83,11 @@ def test_twin_battery_trace_equals_budget_level1_seeds_1_to_10(seed):
 def test_twin_starts_at_boot_soc_and_follows_the_drawn_sun():
     plan = draw(1, 2)
     rows = fly(plan, plan.smoke_frames, phase_ms=0)
-    assert len(rows) == 1045 and rows[0].t_ms == 10 and abs(rows[0].soc - plan.soc0) < 1e-9
+    assert len(rows) == 1089 and rows[0].t_ms == 10 and abs(rows[0].soc - plan.soc0) < 1e-9
     assert not rows[0].sun
     first_sun = next(r for r in rows if r.sun)
     assert abs(first_sun.t_ms - plan.t0_ms) <= 100
-    assert rows[len(rows) - 1].t_ms == 104400
+    assert rows[len(rows) - 1].t_ms == 108800
 
 
 def test_twin_switch_frames_apply_from_their_time():
@@ -95,7 +95,7 @@ def test_twin_switch_frames_apply_from_their_time():
     rows = fly(plan, [(0, 0), (1000, 7)], phase_ms=0)
     assert rows[0].switches == 0 and rows[9].switches == 0
     assert rows[10].adcs and rows[10].heater and rows[10].payload
-    assert rows[10].payload_w == 3.2
+    assert rows[10].payload_w == 4.0
 
 
 def test_twin_body_rate_decays_with_half_life_while_adcs_is_on():

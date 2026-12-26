@@ -199,13 +199,13 @@ def test_planner_wants_sun_and_enough_charge_at_the_end_of_it(obc):
         return obc.planner_payload(ctypes.byref(p), ctypes.byref(
             Inputs(soc=soc, sun=sun, eclipse_entry_ds=entry_ds)))
 
-    assert wants(146) and not wants(145)                        # 73 % to switch on
-    assert wants(144, on=True) and not wants(143, on=True)      # 72 % to stay on
+    assert wants(162) and not wants(161)                        # 81 % to switch on
+    assert wants(160, on=True) and not wants(159, on=True)      # 80 % to stay on
     assert not wants(200, sun=False)
-    # 19 s of sun left to use: at 110:1 the array charges 0.186 half-percents in each tenth of one
-    gain = int(190 * (4.7 - 1.6 * 1.04) * ORBIT_RATIO / 3600 / 10 * 100 * 2 / 10)
+    # 19 s of sun left to use: at 110:1 the array charges 0.1845 half-percents in each tenth
+    gain = int(190 * (4.2 - 1.6 * 1.04) * ORBIT_RATIO / 3600 / 8.4 * 100 * 2 / 10)
     assert gain == 35
-    assert wants(146 - gain, entry_ds=200) and not wants(145 - gain, entry_ds=200)
+    assert wants(162 - gain, entry_ds=200) and not wants(161 - gain, entry_ds=200)
 
 
 # ---- packets ------------------------------------------------------------------------------------

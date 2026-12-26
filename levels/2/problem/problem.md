@@ -12,7 +12,7 @@ Tonight is the last bench test before the flight model is closed; your level 2 f
 
 The level 1 modules (`src/ccsds.c`, `src/telecommand.c`, `src/modes.c`, `src/housekeeping.c`) are already the level 1 solution and stay as they are. You write three files, each present with empty functions and contract comments in `firmware/src/` (types are in `firmware/include/obc_modules.h`):
 
-- `src/planner.c`: `planner_payload` decides every control pass whether the payload may run, from sun, reported charge, seconds to eclipse entry, payload and array power, and its own last decision. Respect the 50.0 % floor and reach at least half of the best payload time.
+- `src/planner.c`: `planner_payload` decides every control pass whether the payload may run, from sun, reported charge, seconds to eclipse entry, payload and array power, and its own last decision. Respect the 46.0 % floor (the check accepts 44.0 %, 2 points lower for the gauge bias and report step) and reach at least 30.0 % of the best payload time.
 - `src/record.c`: `record_store` writes the state to both MRAM copies with a generation and a CRC before the telemetry packet that shows it leaves; `record_load` returns the newest valid copy, or false on the first boot.
 - `src/fault.c`: `fault_step` detects a payload latch-up and an ADCS silence and returns which load to keep off.
 
@@ -20,7 +20,7 @@ The other files are given and restored by the grader before every build: `main.c
 
 ## The bench and the orbit
 
-One bench second is 110 s of orbit. A 95-minute orbit takes 51.8 s: 32.5 s of sun and 19.4 s of eclipse. Only the battery, the sun and eclipse are compressed; packets, timeouts, telecommands and faults run in bench time. The bench starts in eclipse, tumbling, with a reported state of charge of 43.0 to 44.5 %. A level 1 run is 50 to 52 s long and ends 9.4 s after the second eclipse begins.
+One bench second is 110 s of orbit. A 95-minute orbit takes 51.8 s: 36.8 s of sun and 15.0 s of eclipse. Only the battery, the sun and eclipse are compressed; packets, timeouts, telecommands and faults run in bench time. The bench starts in eclipse, tumbling, with a reported state of charge of 43.0 to 44.5 %. A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins.
 
 ## CAN messages
 
@@ -115,8 +115,8 @@ An authentic command with a fresh counter is spent whatever its answer: codes 0,
 | R8 | Leave SAFE | only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110); 54.5 % is refused with code 6; ADCS returns within 500 ms of the accepted command |
 | R9 | Mode from body rate | DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200); NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500); exactly 2.00 is not below and 5.00 is not above; act within 500 ms |
 | R10 | Switches follow the mode table | within 500 ms of a mode or sun change; the table is below; the ADCS off time of an answered silence is not counted |
-| R11 | True charge floor | true state of charge never below 50.0 % after the first NOMINAL; needs a NOMINAL housekeeping packet and an ended eclipse to be judged at all |
-| R12 | Payload yield | payload time at least 50.0 % of the best schedule for the drawn orbit; the validator computes the best fixed threshold or planner for that draw |
+| R11 | True charge floor | true state of charge never below 46.0 % after the first NOMINAL; the check's floor is 44.0 %, 2 points of tolerance for the 1-point gauge bias and the 0.5-point report step; needs a NOMINAL housekeeping packet and an ended eclipse to be judged at all |
+| R12 | Payload yield | payload time at least 30.0 % of the best schedule for the drawn orbit; the validator computes the best fixed threshold or planner for that draw |
 | R13 | Power-cut survival | after each of the two power cuts: housekeeping again within 2 s of power, same mode, last accepted counter kept, sequence count continues with at most one missing packet and never repeats; the replayed command is refused with code 4 and the next command accepted with code 0 |
 | R14 | Payload latch-up | 3 consecutive EPS reports above 4.0 W (payload power > 40 in 0.1 W units) means a latch-up: payload off within 500 ms, off for at least 2 s, then allowed again when the planner allows it; inrush (two reports of 4.5 W) and 4.0 W reports are normal and must not switch the payload off where the planner had no energy reason; the check allows 1.9 s of off time for tick rounding |
 | R15 | ADCS silence recovery | an ADCS that sends no rate report for 500 ms while switched on is kept off for 0.5 to 1.5 s (act 500 to 800 ms after the last report), then switched on again; a 400 ms gap is normal; the board answers again after 0.45 s |
@@ -127,11 +127,11 @@ An authentic command with a fresh counter is spent whatever its answer: codes 0,
 | DETUMBLE (1) | on | on in eclipse | off |
 | NOMINAL (2) | on | on in eclipse | by the planner, only in sun |
 
-Bus discipline: send only the OBC's own ids 0x200, 0x310 and 0x311; a 0x200 switch frame at least every 600 ms (the given `bench_switches` sends one on every change and every 500 ms); at most 60 OBC frames in any one second; no foreign id and no malformed frame.
+Bus discipline: send only the OBC's own ids 0x200, 0x310 and 0x311; a 0x200 switch frame at least every 700 ms (the given `bench_switches` sends one on every change and every 500 ms); at most 60 OBC frames in any one second; no foreign id and no malformed frame.
 
 ### Energy planning (level 2)
 
-Battery capacity is 9.2 to 10.0 Wh. The array gives 4.7 to 5.3 W in sun and 0 W in eclipse. Loads are base 0.90 W, ADCS 0.70 W, heater 1.20 W and payload 3.20 W, each +-4 %. The gauge error is +-1 percentage point. One eclipse in NOMINAL costs up to 18.7 % of the battery. With the payload on the array only just covers the loads, so the computer must charge first and take pictures later. A draw gives enough charge for some payload time. A reserve chosen between 3 and 5 points above the floor passes in two design styles (a fixed threshold with hysteresis, or a prediction from the seconds of sun left); a reserve of 1 point fails about 1 % of draws, so decide the reserve from these tolerances. The planner may switch the payload off for energy at any moment; a transient is judged only where the reported charge is plainly high enough for the payload.
+Battery capacity is 7.6 to 8.4 Wh. The array gives 4.2 to 4.8 W in sun and 0 W in eclipse. Loads are base 0.90 W, ADCS 0.70 W, heater 0.70 W and payload 4.00 W, each +-4 %. The gauge error is +-1 percentage point. One eclipse in NOMINAL costs up to 14.4 % of the battery. With the payload on the array gives less than the loads (4.2 to 4.8 W against 5.4 to 5.8 W), so the computer must charge first and take pictures later. A draw gives enough charge for some payload time. The statement's floor is 46.0 % true charge; the check accepts 44.0 %, 2 points lower for the 1-point gauge bias and the 0.5-point report step. A predictive planner with a reserve from 18 to 24 points above the floor plus one eclipse passes both limits (the reference uses 20 points), and a fixed threshold with hysteresis with a reserve from 2 to 10 points also passes; a smaller reserve can end under the floor or below the share limit, so decide the reserve from these tolerances. The planner may switch the payload off for energy at any moment; a transient is judged only where the reported charge is plainly high enough for the payload. The planner may switch the payload off for energy at any moment; a transient is judged only where the reported charge is plainly high enough for the payload.
 
 ### The record over a power cut (level 2)
 
@@ -139,11 +139,11 @@ The bench cuts power twice: right after the ACK of a cut command has fully arriv
 
 ### Faults (level 2)
 
-A payload latch-up appears as payload power 5.6 W. The board's fuse opens after 2 s, so the computer has to switch the payload off within 500 ms for at least 2 s. Every payload switch-on produces two reports at 4.5 W (inrush), then one second of reports at 4.0 W; those are normal. A switch-off within 500 ms of an inrush or of the second 4.0 W report fails where the reported charge is 5 points or more above the level where the predictive schedule without reserve would switch off, in sun and NOMINAL. The latch-up comes in sun 2 or later, and after it the payload is allowed again when the planner allows it (the check asks for it when 74 % or more is reported in sun and NOMINAL for 5 s). The ADCS sends a 400 ms gap (no action), then 3 s later goes silent until its switch has been off for 0.5 s; a silence of 500 ms switches it off for 1 s and then it answers again.
+A payload latch-up appears as payload power 6.4 W (the 4.00 W payload plus a 2.4 W fault). The board's fuse opens after 2 s, so the computer has to switch the payload off within 500 ms for at least 2 s. Every payload switch-on produces two reports at 4.5 W (inrush), then one second of reports at 4.0 W; those are normal. A switch-off within 500 ms of an inrush or of the second 4.0 W report fails where the reported charge is 25 points or more above the level where the predictive schedule without reserve would switch off (above the largest passing reserve, 24 points), in sun and NOMINAL. The latch-up comes in sun 2 or later, and after it the payload is allowed again when the planner allows it (the check asks for it when 84 % or more is reported in sun and NOMINAL for 5 s). The ADCS sends a 400 ms gap (no action), then 3 s later goes silent until its switch has been off for 0.5 s; a silence of 500 ms switches it off for 1 s and then it answers again.
 
 ### Timing of a level 2 run
 
-A level 2 run lasts 104.5 s: 10 s (the latest end of the first eclipse), one sun of 32.5 s, one orbit of 51.8 s and 10.2 s. Command set A runs in the first sun (13 commands 0.7 s apart); the first rate script runs in sun 1 and the second in eclipse 2; command set B runs in eclipse 2; cut 1 is at eclipse 2 + 10 s +- 0.5 s; the ADCS gap and silence are at sun 2 + 6 s and 3 s later; cut 2 is at eclipse 3 + 5 s; the level 1 end marker is at eclipse 2 + 9.4 s, 50 to 52 s after boot. All delays above are bench time.
+A level 2 run lasts 108.8 s: 10 s (the latest end of the first eclipse), one sun of 36.8 s, one orbit of 51.8 s and 10.2 s. Command set A runs in the first sun (13 commands 0.7 s apart); the first rate script runs in sun 1 and the second in eclipse 2; command set B runs in eclipse 2; cut 1 is at eclipse 2 + 10 s +- 0.5 s; the ADCS gap and silence are at sun 2 + 6 s and 3 s later; cut 2 is at eclipse 3 + 5 s; the level 1 end marker is at eclipse 2 + 9.4 s, 54 to 56 s after boot. All delays above are bench time.
 
 ## How the run is graded
 
@@ -161,9 +161,9 @@ The grader builds your firmware, runs the host suite of your pure functions, the
 | `commands-refused` | Bad telecommands are refused with the right code and window (R5, R6) |
 | `safe-mode` | SAFE below 40.0 % and leave it only by command at 55.0 % (R7, R8) |
 | `mode-logic` | Modes follow the rate thresholds and switches follow the mode table (R9, R10) |
-| `bus-discipline` | Only the OBC's ids, a keepalive every 600 ms and at most 60 frames/s |
-| `energy-floor` | True charge stays above 50.0 % after the first NOMINAL (R11) |
-| `payload-yield` | Payload time is at least half of the best schedule (R12) |
+| `bus-discipline` | Only the OBC's ids, a keepalive every 700 ms and at most 60 frames/s |
+| `energy-floor` | True charge stays above 44.0 % after the first NOMINAL (R11) |
+| `payload-yield` | Payload time is at least 30.0 % of the best schedule (R12) |
 | `power-cut` | State survives both power cuts and the replay is refused (R13) |
 | `latch-up` | A latch-up clears the payload and normal transients do not (R14) |
 | `adcs-recovery` | A silent ADCS is switched off and comes back (R15) |
@@ -194,8 +194,8 @@ Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` 
 - **Answer code**: 0 accepted, 1 bad length, 2 bad APID, 3 bad MAC, 4 bad counter, 5 bad opcode, 6 refused in this state.
 - **SOC / state of charge**: battery charge in percent; reported in 0.5 % units on CAN and in HK; true charge is integrated by the power board and is not the gauge value.
 - **Reported charge**: the gauge value in an EPS_STATUS report (0.5 % units); true charge is the physical battery value the grader uses.
-- **Eclipse**: the part of the orbit without sun, about 19.4 bench s; in eclipse the array produces no power and the heater may run.
-- **Sun**: the lit part of the orbit, about 32.5 bench s; the array charges the battery.
+- **Eclipse**: the part of the orbit without sun, about 15.0 bench s; in eclipse the array produces no power and the heater may run.
+- **Sun**: the lit part of the orbit, about 36.8 bench s; the array charges the battery.
 - **SAFE / DETUMBLE / NOMINAL**: the three modes 0, 1, 2; SAFE sheds loads, DETUMBLE stops the tumble, NOMINAL takes pictures in sun.
 - **Trip**: entering SAFE when reported state of charge falls below 40.0 %.
 - **Debounce**: requiring a number of consecutive reports (10 calm or 3 fast) before the mode changes.
@@ -205,7 +205,7 @@ Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` 
 - **EPS**: electrical power system; the power board reports 0x100 EPS_STATUS and 0x101 ORBIT.
 - **Payload**: the camera load, switch bit 2 of 0x200; only allowed in NOMINAL in sun.
 - **Heater**: the eclipse heater load, switch bit 1 of 0x200; on in eclipse in every mode.
-- **Keepalive**: the periodic 0x200 switch frame; the bus expects one at least every 600 ms.
+- **Keepalive**: the periodic 0x200 switch frame; the bus expects one at least every 700 ms.
 - **Bus discipline**: the rules on which CAN ids and how many frames the computer may send.
 - **Seed**: the drawn number (`CS_SEED`) that fixes the orbit, charge, gauge error, key, counters and times of a run.
 - **Void**: a run the platform could not judge (exit 3); it counts neither for nor against and is repeated.
@@ -220,11 +220,11 @@ Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` 
 - **Switch request**: the 0x200 frame your computer sends to ask the power board to set the ADCS, heater and payload switches.
 - **UART**: the serial debug output of the OBC (`obc.log`); shown to you and never read by a check.
 
-- **Latch-up**: a payload fault at 5.6 W that needs the payload switched off; three consecutive reports above 4.0 W are the sign.
+- **Latch-up**: a payload fault at 6.4 W that needs the payload switched off; three consecutive reports above 4.0 W are the sign.
 - **Inrush**: the two 4.5 W reports at the start of every payload switch-on; normal, not a latch-up.
 - **Transient**: a normal inrush (4.5 W) or 4.0 W report stretch after switch-on; it must not switch the payload off where the planner had no energy reason.
 - **Planner**: the level 2 module that decides whether the payload may run in sun from the charge, sun left and hidden last decision.
-- **Reserve**: the extra battery charge a planner keeps above the 50.0 % floor to cover gauge error, load tolerance and the next eclipse.
+- **Reserve**: the extra battery charge a planner keeps above the 46.0 % floor to cover gauge error, load tolerance and the next eclipse.
 - **True charge**: the battery charge integrated by the trusted power board; the grader judges R11 on it, not on the reported gauge.
 - **Payload yield**: payload time divided by the best schedule's payload time for the drawn orbit, in percent (R12).
 - **Power cut**: one of two resets of the OBC, 300 ms off, with one bit flipped in one MRAM record copy (R13).
@@ -233,12 +233,12 @@ Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` 
 - **Cut / replay**: the command sent right before a cut and repeated 2.5 s after it; the repeat must be refused with code 4.
 - **Gauge error**: the +-1 percentage point error of the reported state of charge against true charge.
 - **Gap / silence**: an ADCS report gap of 400 ms is normal; silence of 500 ms triggers R15, switching the ADCS off for 0.5 to 1.5 s.
-- **Energy floor**: the 50.0 % true-charge limit after the first NOMINAL (R11).
+- **Energy floor**: the 46.0 % true-charge floor after the first NOMINAL (R11); the check accepts 44.0 %.
 - **Host suite**: the same host tests of your C functions as at level 1; at level 2 they also check the planner bounds and the two record copies.
 
 ## Discussion questions
 
 1. Why does the statement ask for both MRAM copies to hold the same state before the packet leaves, instead of writing the copies in turn? What can a single flipped bit do to a design that writes them in turn?
 2. A reserve of 1 point passes most runs and fails about 1 in 100. Why does the statement give a passing range of 3 to 5 points instead of one exact reserve, and how would you test your planner against the gauge error?
-3. Why must the latch-up rule distinguish 4.5 W inrush and 4.0 W reports from a 5.6 W latch-up, and why does the grader judge a switch-off only where the planner had no energy reason?
+3. Why must the latch-up rule distinguish 4.5 W inrush and 4.0 W reports from a 6.4 W latch-up, and why does the grader judge a switch-off only where the planner had no energy reason?
 

@@ -227,21 +227,21 @@ def _level2_cases(r: random.Random) -> list[Case]:
     out: list[Case] = []
 
     # ---- planner ------------------------------------------------------------------------------
-    high = r.randrange(150, 250)
-    low = r.randrange(30, 100)
+    high = r.randrange(180, 250)
+    low = r.randrange(30, 120)
     out += [
         Case("planner-eclipse-off", "planner", (1, 200, 0, 0, 0, 0, 0), (0, 0)),
         Case("planner-off-in-eclipse", "planner", (0, 200, 0, 300, 0, 0, 0), (0, 0)),
-        Case("planner-high-charge-on", "planner", (0, 150, 1, 0, 0, 0, 0), (1, 1)),
-        Case("planner-high-charge-on-state", "planner", (1, 150, 1, 0, 0, 0, 0), (1, 1)),
+        Case("planner-high-charge-on", "planner", (0, 170, 1, 0, 0, 0, 0), (1, 1)),
+        Case("planner-high-charge-on-state", "planner", (1, 170, 1, 0, 0, 0, 0), (1, 1)),
         Case("planner-random-high-on", "planner", (0, high, 1, 0, 0, 0, 0), (1, 1)),
         Case("planner-random-high-on-state", "planner", (1, high, 1, 0, 0, 0, 0), (1, 1)),
-        Case("planner-low-charge-off", "planner", (0, 100, 1, 0, 0, 0, 0), (0, 0)),
+        Case("planner-low-charge-off", "planner", (0, 150, 1, 0, 0, 0, 0), (0, 0)),
         Case("planner-random-low-with-sun", "planner", (0, low, 1, 200, 0, 0, 0), (0, 0)),
-        Case("planner-hysteresis-stays-on", "planner", (1, 144, 1, 0, 0, 0, 0), (1, 1)),
-        Case("planner-hysteresis-stays-off", "planner", (0, 144, 1, 0, 0, 0, 0), (0, 0)),
-        Case("planner-off-already-on-140", "planner", (1, 140, 1, 0, 0, 0, 0), (0, 0)),
-        Case("planner-on-at-147", "planner", (0, 147, 1, 0, 0, 0, 0), (1, 1)),
+        Case("planner-hysteresis-stays-on", "planner", (1, 160, 1, 0, 0, 0, 0), (1, 1)),
+        Case("planner-hysteresis-stays-off", "planner", (0, 160, 1, 0, 0, 0, 0), (0, 0)),
+        Case("planner-off-already-on-159", "planner", (1, 159, 1, 0, 0, 0, 0), (0, 0)),
+        Case("planner-on-at-163", "planner", (0, 163, 1, 0, 0, 0, 0), (1, 1)),
     ]
 
     # ---- record -------------------------------------------------------------------------------
