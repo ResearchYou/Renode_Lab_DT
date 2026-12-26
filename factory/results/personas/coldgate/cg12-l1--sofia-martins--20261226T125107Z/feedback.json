@@ -1,0 +1,47 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 141,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 3, 3, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "I wrote the whole two-client poll loop in one edit and got 95 typed lines, 35 over the 60-line block allowance; I did not know over-pace typing charged extra minutes until typing-left told me, and I had to revert gateway_run to the starter and rewrite it next block.",
+      "minutes": 15,
+      "resolved_by": "typing-left output, then reverted part of the change myself and rewrote it next block"
+    },
+    {
+      "what": "The abbreviation ADU is used everywhere (mbap_parse return value, host suite) without ever being spelled out; I guessed Application Data Unit and verified it from the sample test result value.",
+      "minutes": 5,
+      "resolved_by": "sample host test mbap-parse-whole and glossary wording"
+    }
+  ],
+  "confusing_terms": [
+    "ADU (never expanded in the statement or glossary)",
+    "RS-485",
+    "SCADA",
+    "MB-AP / MB-SL / MB-TCP",
+    "flaky unit (only explained later in the request-kinds table)",
+    "the character time of the 19200 8E1 line is not modelled",
+    "typing pace vs hard allowance and the extra session minutes charged above the pace"
+  ],
+  "best_moment": "The first full twin run passed all 12 checks and 78 of 78 host cases on the first try, so my hand-written CRC and timing equations were right.",
+  "worst_moment": "When typing-left said my single gateway_run edit was 95 lines of a 60-line allowance and I had to delete the whole poll loop to stay in the block.",
+  "suggestions": [
+    "Expand ADU on first use and define RS-485, SCADA and the MB-AP/MB-SL/MB-TCP reference names in the glossary.",
+    "State in the block-start message that typing beyond the 30-line pace costs proportionally more session minutes, not only at twice the pace.",
+    "Add a sample host test for a device exception reply and for two frames back-to-back in rtu_rx.",
+    "Explain what 'flaky unit' means where it is first mentioned, not only in the request-kinds table."
+  ],
+  "quote": "It is a dense but very well specified lab: write the CRC and T3.5 equations in your notebook first, test the pure functions with check, and the gateway passes on the first run."
+}

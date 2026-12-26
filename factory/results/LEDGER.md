@@ -3243,3 +3243,11 @@ at least two seed bases, one of them chosen after the last tuning, and keep the 
 (Counted limits and deadlines met by construction do not have this problem.) The worker that
 found it had two instructions of mine that contradicted each other and reported the number it
 did not use; a brief that says "restore X" must say what to do when X is the thing in doubt.
+
+## 26 Dec 15:16: a wait for N free processors at once starves on a full cluster
+
+The pack scripts' `room N` polls the quota every two minutes and proceeds when N processors are
+free together. `lab` clients take each processor as it frees. With the quota at 16 of 16 all
+day the VanGate pack waited 36 minutes at noon and 76 in the afternoon without a pod. I treated
+the first as an ordering problem. A queue needs one waiting discipline: `lab`'s own, pod by pod.
+`room` is removed from pack scripts written from now on; briefs that say "as orch-run.sh" say so.

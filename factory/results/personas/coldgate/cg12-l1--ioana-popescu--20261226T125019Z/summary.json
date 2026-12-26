@@ -1,0 +1,272 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg12-l1--ioana-popescu--20261226T125019Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/coldgate:cg12-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 162.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 1.6,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 45,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 215171,
+        "output": 2447,
+        "reasoning": 558
+      },
+      "wall_seconds": 55.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 26,
+      "minutes": 20.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 100593,
+        "output": 1274,
+        "reasoning": 784
+      },
+      "wall_seconds": 36.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 36,
+      "minutes": 28.8,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 118072,
+        "output": 1317,
+        "reasoning": 3607
+      },
+      "wall_seconds": 124.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 48,
+      "minutes": 38.4,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 197736,
+        "output": 1119,
+        "reasoning": 1122
+      },
+      "wall_seconds": 62.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 47,
+      "minutes": 37.6,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 143416,
+        "output": 1375,
+        "reasoning": 1349
+      },
+      "wall_seconds": 68.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 194187,
+        "output": 1203,
+        "reasoning": 999
+      },
+      "wall_seconds": 211.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T12:56:13Z",
+      "minute": 161.6,
+      "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+      "wall_seconds": 14.2,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 8.867,
+      "memory_peak_bytes": 821641216,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:57:09Z",
+      "minute": 162.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+      "wall_seconds": 104.9,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 6,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 99.425,
+      "memory_peak_bytes": 1088090112,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-26T12:50:56Z",
+      "exit_code": 1,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-26T12:51:39Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg12-l1",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "0fd35b1a26fc06963b595b54d74dfcf629434e54",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "UNKNOWN",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+    "reasons": [],
+    "warnings": [
+      "Gate item (d) host/target split is UNKNOWN: no patch contains __arm__; the host suite check is native-tests."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg12/l1/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cg12/l1/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57"
+  ],
+  "tokens_total": {
+    "input": 969175,
+    "output": 8735,
+    "reasoning": 8419
+  },
+  "wall_seconds": 558.5,
+  "queue_seconds_total": 10.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 182,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The board build failed with 'array type has incomplete element type struct pollfd'; I had to guess Zephyr's struct zsock_pollfd.",
+        "minutes": 4,
+        "resolved_by": "compiler error and guessing Zephyr's zsock_pollfd"
+      },
+      {
+        "what": "The 50-line typing allowance was tight for writing gateway.c; I had to split it across several blocks.",
+        "minutes": 20,
+        "resolved_by": "splitting the work across blocks"
+      }
+    ],
+    "confusing_terms": [
+      "MBAP length field counting unit id plus PDU",
+      "T3.5 vs T1.5 silence timing",
+      "exception 0x0B vs 0x04",
+      "zsock_pollfd"
+    ],
+    "best_moment": "Seeing all 12 checks and 31 of 31 points pass on my second twin run after fixing one struct name.",
+    "worst_moment": "The first twin run failed to build on struct pollfd after I had typed the whole gateway loop.",
+    "suggestions": [
+      "Mention the Zephyr socket types like zsock_pollfd in the starter or notes.",
+      "Allow a bit more typing per block for gateway.c."
+    ],
+    "quote": "It was long and a little scary at first, but the rules were clear and it felt great when the whole simulation went green."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

@@ -1,0 +1,235 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg12-l1--sofia-martins--20261226T125107Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/coldgate:cg12-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 140.66,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 26.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 223394,
+        "output": 3873,
+        "reasoning": 3700
+      },
+      "wall_seconds": 157.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 32,
+      "minutes": 21.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 125969,
+        "output": 1855,
+        "reasoning": 4662
+      },
+      "wall_seconds": 166.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 44,
+      "minutes": 29.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 190924,
+        "output": 2781,
+        "reasoning": 1873
+      },
+      "wall_seconds": 83.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 56,
+      "minutes": 37.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 323138,
+        "output": 3598,
+        "reasoning": 4350
+      },
+      "wall_seconds": 242.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 39,
+      "minutes": 26.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 547152,
+        "output": 3251,
+        "reasoning": 1482
+      },
+      "wall_seconds": 265.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T13:03:07Z",
+      "minute": 140.66,
+      "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+      "wall_seconds": 83.3,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 78.17,
+      "memory_peak_bytes": 1068797952,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2026-12-26T12:54:14Z",
+      "exit_code": 0,
+      "wall_seconds": 7.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg12-l1",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "0fd35b1a26fc06963b595b54d74dfcf629434e54",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "UNKNOWN",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+    "reasons": [],
+    "warnings": [
+      "Gate item (d) host/target split is UNKNOWN: no patch contains __arm__; the host suite check is native-tests."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg12/l1/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cg12/l1/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57"
+  ],
+  "tokens_total": {
+    "input": 1410577,
+    "output": 15358,
+    "reasoning": 16067
+  },
+  "wall_seconds": 915.3,
+  "queue_seconds_total": 5.1,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 141,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "I wrote the whole two-client poll loop in one edit and got 95 typed lines, 35 over the 60-line block allowance; I did not know over-pace typing charged extra minutes until typing-left told me, and I had to revert gateway_run to the starter and rewrite it next block.",
+        "minutes": 15,
+        "resolved_by": "typing-left output, then reverted part of the change myself and rewrote it next block"
+      },
+      {
+        "what": "The abbreviation ADU is used everywhere (mbap_parse return value, host suite) without ever being spelled out; I guessed Application Data Unit and verified it from the sample test result value.",
+        "minutes": 5,
+        "resolved_by": "sample host test mbap-parse-whole and glossary wording"
+      }
+    ],
+    "confusing_terms": [
+      "ADU (never expanded in the statement or glossary)",
+      "RS-485",
+      "SCADA",
+      "MB-AP / MB-SL / MB-TCP",
+      "flaky unit (only explained later in the request-kinds table)",
+      "the character time of the 19200 8E1 line is not modelled",
+      "typing pace vs hard allowance and the extra session minutes charged above the pace"
+    ],
+    "best_moment": "The first full twin run passed all 12 checks and 78 of 78 host cases on the first try, so my hand-written CRC and timing equations were right.",
+    "worst_moment": "When typing-left said my single gateway_run edit was 95 lines of a 60-line allowance and I had to delete the whole poll loop to stay in the block.",
+    "suggestions": [
+      "Expand ADU on first use and define RS-485, SCADA and the MB-AP/MB-SL/MB-TCP reference names in the glossary.",
+      "State in the block-start message that typing beyond the 30-line pace costs proportionally more session minutes, not only at twice the pace.",
+      "Add a sample host test for a device exception reply and for two frames back-to-back in rtu_rx.",
+      "Explain what 'flaky unit' means where it is first mentioned, not only in the request-kinds table."
+    ],
+    "quote": "It is a dense but very well specified lab: write the CRC and T3.5 equations in your notebook first, test the pure functions with check, and the gateway passes on the first run."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

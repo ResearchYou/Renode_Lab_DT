@@ -1,0 +1,26 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 182,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The board build failed with 'array type has incomplete element type struct pollfd'; I had to guess Zephyr's struct zsock_pollfd.", "minutes": 4, "resolved_by": "compiler error and guessing Zephyr's zsock_pollfd"},
+    {"what": "The 50-line typing allowance was tight for writing gateway.c; I had to split it across several blocks.", "minutes": 20, "resolved_by": "splitting the work across blocks"}
+  ],
+  "confusing_terms": ["MBAP length field counting unit id plus PDU", "T3.5 vs T1.5 silence timing", "exception 0x0B vs 0x04", "zsock_pollfd"],
+  "best_moment": "Seeing all 12 checks and 31 of 31 points pass on my second twin run after fixing one struct name.",
+  "worst_moment": "The first twin run failed to build on struct pollfd after I had typed the whole gateway loop.",
+  "suggestions": ["Mention the Zephyr socket types like zsock_pollfd in the starter or notes.", "Allow a bit more typing per block for gateway.c."],
+  "quote": "It was long and a little scary at first, but the rules were clear and it felt great when the whole simulation went green."
+}

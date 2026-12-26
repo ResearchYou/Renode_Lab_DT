@@ -1,0 +1,32 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 3, 5, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Block 1 typing-left counted 207/140 lines after writing the whole gateway at once; I had to revert gateway_run to the starter and retype it next block.", "minutes": 20, "resolved_by": "reverted gateway_run myself and retyped it in block 2"}
+  ],
+  "confusing_terms": [
+    "typed lines (new or rewritten; deleting and moving code is free) and hard allowance",
+    "the block being rejected and firmware restored to the block-start snapshot"
+  ],
+  "best_moment": "The first twin run came back 78/78 host cases and 12/12 checks on the board with nothing to fix.",
+  "worst_moment": "typing-left suddenly told me I was 67 lines over the block allowance and made me delete perfectly good gateway_run code I had just written.",
+  "suggestions": [
+    "Show the typed-line counter before the edit is submitted, not only after typing-left or run-twin.",
+    "Do not count braces, blank lines or formatting-only rewrites as typed lines; 140 lines for a 260-line starter is tight.",
+    "Let a block carry over a small overage instead of forcing a revert that throws away work."
+  ],
+  "quote": "It is a proper Modbus TCP-to-RTU gateway task and the emulated twin is fine, but the line-typing quota is an odd gimmick that almost made me delete working code for no technical reason."
+}

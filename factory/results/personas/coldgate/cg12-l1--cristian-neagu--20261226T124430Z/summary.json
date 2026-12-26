@@ -1,0 +1,175 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg12-l1--cristian-neagu--20261226T124430Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/coldgate:cg12-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 66.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 78,
+      "minutes": 31.2,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 316195,
+        "output": 5232,
+        "reasoning": 4689
+      },
+      "wall_seconds": 184.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 87,
+      "minutes": 34.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 171938,
+        "output": 2175,
+        "reasoning": 1043
+      },
+      "wall_seconds": 149.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T12:48:32Z",
+      "minute": 66.0,
+      "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+      "wall_seconds": 86.2,
+      "queue_seconds": 4.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 81.304,
+      "memory_peak_bytes": 1080840192,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-26T12:47:10Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg12-l1",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "0fd35b1a26fc06963b595b54d74dfcf629434e54",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "UNKNOWN",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+    "reasons": [],
+    "warnings": [
+      "Gate item (d) host/target split is UNKNOWN: no patch contains __arm__; the host suite check is native-tests."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg12/l1/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cg12/l1/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57"
+  ],
+  "tokens_total": {
+    "input": 488133,
+    "output": 7407,
+    "reasoning": 5732
+  },
+  "wall_seconds": 334.6,
+  "queue_seconds_total": 4.9,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 66,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The per-block typing allowance rejected my first check because I had written too many lines at once and had to split the work across blocks.",
+        "minutes": 8,
+        "resolved_by": "moved gateway.c work to the next block"
+      }
+    ],
+    "confusing_terms": [
+      "T3.5 and T1.5 silence timing",
+      "MBAP length versus ADU length"
+    ],
+    "best_moment": "The whole gateway passed all 12 checks on the very first twin run.",
+    "worst_moment": "Getting blocked by the typing allowance when I just wanted to paste the whole gateway and run it.",
+    "suggestions": [
+      "Make it clearer up front that the typing allowance is checked even by the quick check.",
+      "Allow a larger single-block typing allowance so a small file can be written in one go."
+    ],
+    "quote": "The twin loop is fast and the report tells you exactly what failed, but the line-typing budget made me split an otherwise straightforward task."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
