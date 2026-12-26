@@ -1,0 +1,222 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l2--darius-stan--20261226T074441Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg09-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 104.0,
+  "passed_in_budget": false,
+  "overrun_minutes": 4.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 23,
+      "minutes": 23.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 189292,
+        "output": 2266,
+        "reasoning": 2024
+      },
+      "wall_seconds": 37.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 31,
+      "minutes": 31.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 108418,
+        "output": 1791,
+        "reasoning": 820
+      },
+      "wall_seconds": 17.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 49,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 77630,
+        "output": 1177,
+        "reasoning": 1326
+      },
+      "wall_seconds": 15.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": true
+    },
+    {
+      "n": 4,
+      "lines_changed": 30,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 575512,
+        "output": 2462,
+        "reasoning": 2217
+      },
+      "wall_seconds": 222.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 1,
+  "runs": [
+    {
+      "started": "2026-12-26T07:46:02Z",
+      "minute": 103.0,
+      "image_digest": "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6",
+      "wall_seconds": 99.7,
+      "queue_seconds": 85.0,
+      "n": 1,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.657,
+      "memory_peak_bytes": 731885568,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:48:02Z",
+      "minute": 104.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6",
+      "wall_seconds": 89.4,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 83.862,
+      "memory_peak_bytes": 1041895424,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l2",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l2-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l2-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6"
+  ],
+  "tokens_total": {
+    "input": 950852,
+    "output": 7696,
+    "reasoning": 6387
+  },
+  "wall_seconds": 292.5,
+  "queue_seconds_total": 90.5,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 104,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Typed too many lines rewriting the ISO-TP flow control and got the block rolled back",
+        "minutes": 20,
+        "resolved_by": "kept it to the 40-line allowance and wrote the same code compactly"
+      },
+      {
+        "what": "isotp-blocks-14 failed because I was still waiting for flow control after the last frame",
+        "minutes": 5,
+        "resolved_by": "reading the host_tests.log failure and fixing the done/waiting_fc state"
+      }
+    ],
+    "confusing_terms": [
+      "flow control block size / STmin",
+      "first frame and consecutive frame PCI bytes",
+      "DLC",
+      "native-tests"
+    ],
+    "best_moment": "Second run went all green, 230/230 host tests and 23/23 points, and the multi-frame VIN read worked on the first try.",
+    "worst_moment": "Block 3 got rolled back for typing 49 lines after the allowance was 40, which felt like a compilation error after doing the work.",
+    "suggestions": [
+      "Show the typed-line count only for new lines, blank lines should not count",
+      "The host test failure line is kind of cryptic, a clearer expected vs actual would help",
+      "The statement is long, put the level 2 example frames near the top"
+    ],
+    "quote": "It's basically CAN bus Codeforces with a line limit, cool sim tho, would do it with my hackathon team again."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

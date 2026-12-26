@@ -55,7 +55,7 @@ scenarios:
     personas: quakenet
     image: quakenet
     record:    {worktree: quakenet, images: {all: qn07}}
-    candidate: {worktree: ~/lab-audit/quakenet, images: {1: qn17, 2: qn17-l2}}
+    candidate: {worktree: ~/lab-audit/quakenet, images: {1: qn18, 2: qn18-l2}}
   skypatch:
     title: SkyPatch
     personas: skypatch
@@ -95,3 +95,9 @@ scenarios:
     image: carpatsat
     record:    {worktree: carpatsat-scn, ref: carpatsat/scenario, images: {}}
     candidate: {worktree: carpatsat-scn, ref: carpatsat/scenario, images: {1: cs10-l1, 2: cs10-l2}}
+  coldgate:
+    title: ColdGate
+    personas: coldgate
+    image: coldgate
+    record:    {worktree: coldgate-scn, ref: coldgate/scenario, images: {}}
+    candidate: {worktree: coldgate-scn, ref: coldgate/scenario, images: {1: cg08-l1, 2: cg08-l2}}

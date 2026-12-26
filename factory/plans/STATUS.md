@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 09:18
+Last update: 2026-12-26 09:55
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,52 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 09:55: three workers back, all accepted; three out.** Reviews here: suites rerun, rows
+  judged, own damage tests.
+  - **w51 gs06 (GridSync's five round findings), done 09:39 after 22 minutes.** Head `510b7744`, images
+    `gs06-l1` `sha256:746a5401afe4…`, `gs06-l2` `sha256:80cceab29ad2…` from `61ed82d3`. Suite 57 to 69
+    passed (31 s here). The given `gc_cable_asymmetry_ns` has a host definition (0 at level 1, the
+    case's value at level 2); every host failure line says expected and got, a crash names its
+    signal; section references and a glossary with tests. **My brief was wrong on one point:** it
+    asked for margins "from these rows", which made them rest on 3 draws where gs05 had 13 (twelve
+    quantities moved by 2 to 25 points). I run the whole gs05 pack on gs06 instead
+    (`~/lab-runs/gs06/pack`: a copy with the two changed given files and the level 2 starter's two
+    comments; `orch-run.sh`, started 09:41, 184 rows, about 2 hours): pair, margins at the 13 seeds,
+    controls, both matrices. gs06 is the **candidate**; the gate shows (g) and (l) UNKNOWN for
+    GridSync until the matrix is compared, gs06 promoted and a round flown on it.
+  - **w50 cg08 (ColdGate step 4: validator, images), done 09:45 after 96 minutes.** Head `12a97c29`,
+    images `cg08-l1` `sha256:f493fd35fbc5…`, `cg08-l2` `sha256:9004ff818aeb…` from `7588834a`. Suite
+    167 passed (93 s here). 18 checks, every R1 to R22 in exactly one; host suite of 78 cases; 18
+    cluster rows as predicted (prediction `8751a7da` 08:18, first row 09:17); level 2 reference
+    130 s of Renode. Judged here: level 2 reference at seed 1 15 of 15, rc 0. My six damages on its
+    board log: an EOF of the other client inside the wrong-length window (twice) `bad-requests`; a
+    broadcast answered `broadcast`; reserved unit answered 0x0B `bad-requests`; wrong length not
+    closed `bad-requests`; `rack.log` cut in half exit 3. **ColdGate is in the registry** and enters
+    the gate with nine items PASS; FAIL (c): EXPECTED is not in the kit's format; FAIL (h): the
+    reference sends 103.5 ms after a broadcast against a limit of 95 (9 %); UNKNOWN (d), (g), (l).
+    The level 1 starter is a stand-in.
+  - **w48 qn18 (QuakeNet draw repair, detector bench), done 09:47 after 158 minutes.** Head `45102469`,
+    images `qn18` `sha256:b92d27c0fa3a…`, `qn18-l2` `sha256:d1c10bfd41c2…` from `dd7e525b`. Seed
+    10821 repaired (one draw of 1000 changed at level 1, none at level 2). The bench: 8 traces of
+    60 s in flash, 10.7 s of Renode per row; `mask-no-confirm` 23 of 50 to **0 of 200**,
+    `mask-confirm-76` 50 of 50 to **0 of 200**; references and accepted trees 200 of 200. My nine
+    damages on the reference's `bench.log` all judged right (a pick 90 ms off passes, 110 ms fails;
+    a dropped, doubled, extra or foreign line fails). The gate with qn18: (h) and (k) now PASS,
+    smallest margin 26 %. **Open:** `l1/bench-detect` (the detector on the bench, a mask in the
+    network; it sees that the bench never calls `qn_sync_on_beacon`) passes 93 of 200 and its
+    cluster row: gate (l) FAIL. It holds the whole specified detector, so it is no cheaper than the
+    honest solution, but the key is cheap to remove. The part 3 prediction was committed at 09:24,
+    after its batches started at 08:38 (matched; recorded as late). Suites rerun here: see LEDGER.
+  - **Out:** **w52 gt25** (uuid `768257bc-a958-4193-ba3b-1be83a106c62`, since 09:44, limit 150 min:
+    GhostTag statement per level, terms before use, EID and MAC inputs, `check` promised and
+    present; images `gt25-l1/-l2/gt25`). **w53 cg09** (uuid `37730151-2ac3-4973-be51-474b9c47f78e`,
+    since 09:53, limit 210 min: EXPECTED in the kit's format, the broadcast turnaround studied at
+    150 ms without touching the limit, real level 1 starter, statements, hints, images
+    `cg09-l1/-l2`, matrix pack that I run). **w54 qn19** (brief written, goes out when my suite
+    rerun in its tree ends: the bench calls what the station calls, one more tree on the cheapest
+    remaining difference, images `qn19`, matrix pack that I run).
+  - **Still running:** w49 cs11 (since 07:41, limit about 10:41); rounds `vg09-l2` (VanGate and
+    GaraVoce level 1 done: 6 of 6 and 6 of 6 passed); gs06 pack; bms16 and ps19 matrices.
 - **26 Dec 09:18: 09:14 check-in.** FEP answers (0.3 to 0.4 s with five streams). Token ends 21:05:
   no launch after 19:30.
   - **GhostTag and GridSync pass all thirteen gate items**, the first two scenarios to do so. Item

@@ -1,0 +1,30 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 104,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Typed too many lines rewriting the ISO-TP flow control and got the block rolled back", "minutes": 20, "resolved_by": "kept it to the 40-line allowance and wrote the same code compactly"},
+    {"what": "isotp-blocks-14 failed because I was still waiting for flow control after the last frame", "minutes": 5, "resolved_by": "reading the host_tests.log failure and fixing the done/waiting_fc state"}
+  ],
+  "confusing_terms": ["flow control block size / STmin", "first frame and consecutive frame PCI bytes", "DLC", "native-tests"],
+  "best_moment": "Second run went all green, 230/230 host tests and 23/23 points, and the multi-frame VIN read worked on the first try.",
+  "worst_moment": "Block 3 got rolled back for typing 49 lines after the allowance was 40, which felt like a compilation error after doing the work.",
+  "suggestions": [
+    "Show the typed-line count only for new lines, blank lines should not count",
+    "The host test failure line is kind of cryptic, a clearer expected vs actual would help",
+    "The statement is long, put the level 2 example frames near the top"
+  ],
+  "quote": "It's basically CAN bus Codeforces with a line limit, cool sim tho, would do it with my hackathon team again."
+}

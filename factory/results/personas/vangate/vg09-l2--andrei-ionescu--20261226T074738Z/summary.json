@@ -1,0 +1,142 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l2--andrei-ionescu--20261226T074738Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/vangate:vg09-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 31.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 109,
+      "minutes": 31.1,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 366593,
+        "output": 5292,
+        "reasoning": 2915
+      },
+      "wall_seconds": 206.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T07:48:21Z",
+      "minute": 31.14,
+      "image_digest": "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6",
+      "wall_seconds": 159.7,
+      "queue_seconds": 76.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 83.701,
+      "memory_peak_bytes": 1028796416,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l2",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l2-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l2-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6"
+  ],
+  "tokens_total": {
+    "input": 366593,
+    "output": 5292,
+    "reasoning": 2915
+  },
+  "wall_seconds": 206.7,
+  "queue_seconds_total": 76.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 31,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "level 2 starter already contains the level 1 rules while problem.md says you write them",
+      "TODO(level 2) vs higher-level TODOs that should be left alone"
+    ],
+    "best_moment": "The build, host tests and all 12 shift checks went green on the very first run.",
+    "worst_moment": "Realizing half the claimed level-1 work was already done in the starter, so there was little real Zephyr work to show.",
+    "suggestions": [
+      "Make the starter match the problem statement so the participant actually writes the level 1 rules as described",
+      "In this lab use a Makefile or CMake directly rather than a wrapper script so it feels closer to a normal embedded toolchain"
+    ],
+    "quote": "It's a clean ISO-TP segmentation exercise on top of a working STM32/Zephyr gateway skeleton, just too easy if you've done CAN and UDS before."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

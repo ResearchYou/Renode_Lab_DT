@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 37,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["STmin block size semantics in ISO 15765-2 took a second read"],
+  "best_moment": "The first run came back all green, 14/14 checks, with zero hints and no debug loop.",
+  "worst_moment": "Seeing the typing counter jump to 93 lines and charge me 37 minutes for a single block, that hurts when the code is already tiny.",
+  "suggestions": ["Show the typed-line cost next to the Run button before I type, not only when I run.", "Let me run the host tests alone without paying for a full twin run."],
+  "quote": "It's a fun speedrun if you pattern-match the TODOs, just don't blow the typing budget on one call."
+}
