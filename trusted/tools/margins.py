@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """How far the reference stays from every limit: writes docs/margins.json (lab.margins/1).
 
-    margins.py native COUNT [FIRST] [--workers N] [--commit SHA]
-                                         fly COUNT random seed pairs with trusted/hostfly; keep image rows
+    margins.py native COUNT [FIRST] [--add] [--workers N] [--commit SHA]
+                                         fly COUNT random seed pairs with trusted/hostfly; keep image rows;
+                                         with --add merge the set into the native rows (worst over all sets,
+                                         summed draws, every FIRST in drawn) instead of replacing them
     margins.py runs TAG[,TAG...] DIR... [--commit SHA]
                                          read flight directories (plant.csv, events.log) of real runs;
                                          keep native rows
@@ -20,6 +22,7 @@ import concurrent.futures
 import json
 import math
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -97,6 +100,56 @@ def table(flights) -> list[dict]:
     return out
 
 
+def drawn_of(count: int, firsts: list[int]) -> str:
+    """The drawn field of a native row: per-set evaluations and every FIRST that contributed."""
+    return (f"native {count} random evaluations of two flights per set, {len(firsts)} "
+            f"{'set' if len(firsts) == 1 else 'sets'} (trusted/hostfly, FIRST {', '.join(map(str, firsts))})")
+
+
+def firsts_of(row: dict) -> list[int]:
+    """The FIRST values recorded in a native row's drawn field (old or current format)."""
+    found = re.search(r"FIRST ([0-9, ]+)", str(row.get("drawn", "")))
+    return [int(part) for part in re.split(r"[,\s]+", found.group(1).strip()) if part] if found else []
+
+
+def per_set_of(row: dict) -> int:
+    found = re.match(r"native (\d+) random evaluations", str(row.get("drawn", "")))
+    if not found:
+        raise SystemExit(f"native row has no evaluation count in drawn: {row.get('drawn')!r}")
+    return int(found.group(1))
+
+
+def row_key(row: dict) -> tuple:
+    return (row["check"], row["quantity"], row["unit"], row["sense"], row["limit"], row.get("scale"))
+
+
+def merge_set(old_native: list[dict], new_rows: list[dict], first: int, count: int) -> list[dict]:
+    """Add one flown set to the native rows: worst over all sets, summed draws, all FIRST values."""
+    if not old_native:
+        return [row | {"drawn": drawn_of(count, [first])} for row in new_rows]
+    if {row_key(row) for row in old_native} != {row_key(row) for row in new_rows}:
+        raise SystemExit("the new set's rows do not match the native rows already in the file")
+    by_key = {row_key(row): row for row in new_rows}
+    out = []
+    for old in old_native:
+        new = by_key[row_key(old)]
+        firsts = firsts_of(old)
+        if first in firsts:
+            raise SystemExit(f"FIRST {first} is already in the file")
+        if per_set_of(old) != count:
+            raise SystemExit(f"the file holds {per_set_of(old)} evaluations per set, not {count}")
+        sense = old["sense"]
+        if new["worst"] != old["worst"] and (new["worst"] > old["worst"]) == (sense == "max"):
+            worst, worst_draw = new["worst"], new["worst_draw"]
+        else:
+            worst, worst_draw = old["worst"], old["worst_draw"]
+        limit = old["limit"]
+        margin = (limit - worst if sense == "max" else worst - limit) / abs(old.get("scale") or limit)
+        out.append(old | {"worst": worst, "worst_draw": worst_draw, "draws": old["draws"] + new["draws"],
+                          "margin": round(margin, 3), "drawn": drawn_of(count, firsts + [first])})
+    return out
+
+
 def option(argv: list[str], name: str) -> tuple[list[str], str | None]:
     """Remove `--name VALUE` from argv and return it."""
     if name not in argv:
@@ -157,12 +210,15 @@ def write_instructor_table(doc: dict) -> None:
 def main(argv: list[str]) -> int:
     argv, workers = option(argv, "--workers")
     argv, commit_opt = option(argv, "--commit")
+    add = "--add" in argv
+    argv = [part for part in argv if part != "--add"]
     existing = json.loads(OUT.read_text()) if OUT.is_file() else {}
     old = existing.get("margins", [])
     old_image = [row for row in old if kind(row) == "image"]
     old_native = [row for row in old if kind(row) == "native"]
     if len(argv) >= 2 and argv[0] == "native":
-        count, rng = int(argv[1]), random.Random(int(argv[2]) if len(argv) > 2 else 11)
+        first_value = int(argv[2]) if len(argv) > 2 else 11
+        count, rng = int(argv[1]), random.Random(first_value)
         first = [rng.randrange(1, 2_000_000_000) for _ in range(count)]
         seeds = [seed for one in first for seed in (one, seed_pair.second_seed(one))]
         with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(int(workers or WORKERS)) as pool:
@@ -170,8 +226,8 @@ def main(argv: list[str]) -> int:
             subprocess.run(["bash", str(ROOT / "trusted/hostfly/build.sh"), str(ROOT / "reference/firmware"), exe],
                            check=True)
             rows = table(pool.map(fly, [(exe, seed) for seed in seeds]))
-        drawn = f"native {count} random evaluations of two flights (trusted/hostfly, FIRST {int(argv[2]) if len(argv) > 2 else 11})"
-        rows = [row | {"drawn": drawn} for row in rows]
+        rows = merge_set(old_native, rows, first_value, count) if add else [
+            row | {"drawn": drawn_of(count, [first_value])} for row in rows]
         image_tags = existing.get("image", "none: native flights with trusted/hostfly")
         image_commit = existing.get("image_commit", existing.get("commit"))
         native_commit = commit_opt or git_head()
