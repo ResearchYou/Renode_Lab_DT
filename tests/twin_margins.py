@@ -21,6 +21,7 @@ ROOT = HERE.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "trusted" / "tools")]
 
 import cg06_flight  # noqa: E402
+import cg_checks  # noqa: E402
 import check_smoke  # noqa: E402
 import twin_run  # noqa: E402
 from trusted.model.cg_plan import CLIENTS, PANEL, SCADA, draw, rtu_frame  # noqa: E402
@@ -116,6 +117,8 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     binary = twin_run.build(a.gateway, out / ".twin-build")
     best = {}
+    passed = 0
+    failed_seeds = {}
 
     def note(key, value, seed):
         if value is None:
@@ -128,17 +131,22 @@ def main(argv=None) -> int:
         where = out / f"s{seed}"
         wrong = twin_run.run(binary, seed, a.level, where)
         if wrong:
-            return seed, None, None
+            return seed, None, None, ["no END line"]
+        bad = sorted(k for k, v in cg_checks.judge(where, seed, a.level).items() if v.status != "pass")
         m = cg06_flight.margins_of(where, seed, a.level)
         x = extra_margins(where, seed, a.level)
         shutil.rmtree(where)
-        return seed, m, x
+        return seed, m, x, bad
 
     for i in range(0, len(seeds), 100):
         chunk = seeds[i:i + 100]
         with ThreadPoolExecutor(a.jobs) as pool:
             rows = list(pool.map(one, chunk))
-        for seed, m, x in rows:
+        for seed, m, x, bad in rows:
+            if bad:
+                failed_seeds[seed] = bad
+                continue
+            passed += 1
             if m is None:
                 continue
             note("R16", m["R16"]["worst"], seed)
@@ -163,7 +171,8 @@ def main(argv=None) -> int:
                 cur = best.get("R19")
                 if cur is None or x["R19"]["worst"] > cur["worst"]:
                     best["R19"] = {"worst": x["R19"]["worst"], "seed": seed}
-    doc = {"gateway": str(a.gateway), "level": a.level, "seeds": [seeds[0], seeds[-1]], "worst": best}
+    doc = {"gateway": str(a.gateway), "level": a.level, "seeds": [seeds[0], seeds[-1]],
+           "passed": passed, "total": len(seeds), "failed_seeds": failed_seeds, "worst": best}
     a.out.write_text(json.dumps(doc, indent=1) + "\n")
     print(json.dumps(doc, indent=1))
     return 0
