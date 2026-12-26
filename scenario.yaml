@@ -35,6 +35,7 @@ prerequisites:
 checks:
   - native-tests
   - detector-bench
+  - station-audit
   - build
   - heartbeat-rate
   - sync-accuracy

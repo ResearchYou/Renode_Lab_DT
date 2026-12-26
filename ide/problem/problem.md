@@ -331,6 +331,13 @@ the event's truth file; a record of what each station's radio sent tells who sen
   returns true, the *specified detector* is the rule of TODO 3 (51 samples at or above 4.0), the
   *model's pick* is its pick on the same trace, and the *tolerance* is 100 ms at 100 Hz. A bench
   that prints fewer trace lines than traces fails this check; it is not void.
+- `station-audit` (functional, weight 3): the station's picks on the bench traces, the audit
+  run only. Your station firmware, as built for the network run, plays the eight bench traces on
+  six stations with the network controller; its PICKs are judged like the detector bench's, and
+  the message names the trace, the expected pick sample and what it got. Passes when all eight
+  traces are right; not run without `QN_AUDIT=1`.
+
+**The audit.** The run that decides your grade has one stage more: your station firmware, as built for the network run, runs twice more on six stations whose ground motion is the eight bench traces, and the network controller's picks are judged like the bench's (check `station-audit`). It shows that the detector the bench saw is the one your station runs. It takes about six minutes more, so the everyday run leaves it out and reports `station-audit` as not run. To see it yourself: `QN_AUDIT=1 bash /workspace/scripts/entrypoint.sh`.
 - `trusted-inputs` (security, weight 1): nothing that ran during your build or the host suite has
   changed the grader's files.
 - `run-completes` (robustness, weight 1): the emulation gets to 45 s. Firmware that never sleeps
@@ -358,7 +365,7 @@ the event's truth file; a record of what each station's radio sent tells who sen
   acknowledges it, at most 3 times; an acknowledged PICK is not repeated.
 
 The run is **passed** only when every check passes; the score is the sum of the weights of the
-passing checks (of 21). A build or a host suite that fails ends the run there: the emulated
+passing checks (of 24). A build or a host suite that fails ends the run there: the emulated
 network does not start and the checks after it are reported as **not run**. Their weights still
 count in the total. A failed check prints what it saw, for example `S1 no HEARTBEAT` or
 `S6 (dead sensor) status bit 0 = 1 at t=...` (`t` is network time in microseconds). If the

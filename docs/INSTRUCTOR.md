@@ -12,6 +12,7 @@ replays the run whose report names seed n. Exit status 0 pass, 1 fail, 3 void.
 | `build` (1) | `zephyr.elf` exists and is an ELF file | the participant's build | It is the thing judged; a false ELF only fails the run |
 | `native-tests` (1) | the values the functions return, case by case | the participant's process; judged by [hostsuite.py](../trusted/tools/hostsuite.py) in root's | The values yes, and they have to be right: expected values and count are not in that process |
 | `detector-bench` (3) | one line per bench trace with the sample index of every pick, from the trusted bench firmware on the run's traces | the trusted bench firmware (participant detector); compared by [bench.py](../trusted/tools/bench.py) with the model in root's | The picks yes; the traces and the model's answer are drawn from the seed after the build and the bench log is the trusted firmware's own output |
+| `station-audit` (3) | the audit run only: n7's log of two 62 s runs (six stations each) with the network run's own station ELF on the eight bench traces, picks mapped to trace samples by [judge_run.py](../trusted/stationbench/judge_run.py) and judged per trace against the specified detector with the bench's tolerance | n7, Renode; the traces and the model's answer are drawn from the seed after the build | The picks yes; the traces and specified detector's answer no |
 | `trusted-inputs` (1) | hashes of the grader's files before and after the participant's code ran | labkit | No |
 | `heartbeat-rate` (1) | receive times and `seq` in `n7.log` | n7 | No |
 | `sync-accuracy` (3) | `hb_t`, status bit 1 against n7's receive time | station / n7 | The claim yes, the reference no: it has to be right |
@@ -22,7 +23,7 @@ replays the run whose report names seed n. Exit status 0 pass, 1 fail, 3 void.
 | `retransmit` (1) | receive times, `seq` and CRC in `n7.log`; the faults n7 logged | n7 | No |
 | `run-completes` (1) | processor time of Renode, its end marker (a random word), n7's last beacon | labkit, n7 | Only by never sleeping, which fails it |
 
-**0 of 11** checks rest on a verdict the participant can write. [grade.py](../trusted/tools/grade.py)
+**0 of 12** checks rest on a verdict the participant can write. [grade.py](../trusted/tools/grade.py)
 follows the kit's order: participant code runs as uid 61234 in `labkit.sandbox`, a red build or host
 suite ends the run (the rest is "not run"), everything of that user is killed, the trusted files are
 compared, and only then is the seed drawn. A replay with `QN_SEED` on the pod's command line is
@@ -298,12 +299,40 @@ later; `qn_retx_on_sent` on a pick and on a resend. The remaining differences a 
 the reference detector when `qn_sync_net_now` ran before any beacon (the bench) and
 `mask-no-confirm` otherwise (the station). Flown over seeds 10001 to 10200: **93 of 200
 (46.5 %)**, the share `mask-no-confirm` passes in the network; it fails `pick-accuracy` and
-`no-false-pick` on the 107 draws that mask fails and never `detector-bench`. It is an open
-red-team survivor: its EXPECTED row is
-`bench-detect-2: always=detector-bench sometimes=pick-accuracy,no-false-pick class=red-team note=OPEN: ...`.
-It passes every check at 93 of 200 draws (46.5 %), seed 1 among them, so `labkit.matrix compare`
-reports its seed 1 run as a mismatch (`passed: detector-bench`) and the gate fails level 1 on it
-until the bench cannot be told from the station.
+`no-false-pick` on the 107 draws that mask fails and never `detector-bench`. It is stopped by
+`station-audit` at all 200 draws: the station masks out the first 2800 samples, so the early
+event trace of the bench traces is missed (at seed 1 traces 2, 3 and 5 are wrong, like
+`mask-no-confirm`). `bench-detect` is stopped by `detector-bench` and `station-audit` at all
+200 draws. Both EXPECTED rows are `class=red-team` with no open survivor.
+
+### The audit
+
+`QN_AUDIT=1` (the run that decides the grade) adds one stage after the network run and the linked
+bench: `station-audit` (functional, weight 3). It runs the network run's own station ELF (no
+second build) in two more Renode runs of 62 virtual seconds, n7 and six stations each, on the
+eight bench traces of the run's seed: run a has S1..S6 play traces 0..5; run b has S1 and S2 play
+traces 6 and 7 (judged) and S3..S6 repeat traces 0..3 (not judged), so six stations answer in
+both runs. Both carry the two n7 faults a network run of the seed draws, from
+`draw_run.draw(seed, level)`'s own fields: the run's F5 beacon gap (`f5_first_sf` with
+`F5_SKIPS` = 40 beacons and `f5_origin_ms = f5_first_sf * 200 - 3000`, as `draw_run.write()`
+writes it) and the run's F6 lost ACKs (`pick_nacks` in `truth.json`). The picks are read from each
+run's n7 log, mapped back to the trace's sample axis through `gen_resc.accel_skip()` and the
+drawn crystal drift, and judged per trace by `bench.judge` with the bench's 100 ms tolerance.
+Without `QN_AUDIT` the stage does not run and `station-audit` is reported not run; its weight is
+then outside the score total (21 level 1, 28 level 2), so a run without it has qn19's score and
+exit code. With `QN_AUDIT=1` it counts (24 level 1, 31 level 2). At level 2 the audit judges the
+picks only: the PICK frame carries the pick time and peak (ide/problem/problem.md:156), not Pd,
+which is in the AMP frame (levels/2/problem/problem.md:65).
+
+Measured in qn20 with the station's own firmware on the bench traces (`qn20-ref-s1`, `--cpu 2`):
+eight traces right of eight at seeds 1, 2 and 7; the six-station run took 272.5 to 288.6 s of
+Renode wall time (311 to 327 s processor) and the two-station run 93.6 to 106.9 s (107 to
+120 s); build 15.2 to 16.6 s. The linked bench stays in the everyday run (about 10 s).
+
+What the audit can still be told by: the audit runs are 62 s long against the network's 45 s;
+each station plays an unrelated bench trace (no shared event, no dead sensor, no F1 truck, F9
+pump, F10 lid, F4 collision, F7 junk, F8 knock); the traces are the 60 s bench traces. The
+mask-no-confirm, bench-detect and bench-detect-2 holes are closed by `station-audit`.
 ## Size and levels
 
 `python3 tests/task_size.py`: 209 changed lines from starter to reference (`main.c` +49 -6,
