@@ -92,3 +92,12 @@ def test_the_check_table_has_every_requirement_once_and_names_the_levels():
     for ident in checks.TABLE:
         assert f"  - {ident}\n" in text
     assert "evidence_files:\n  - scada.log\n  - panel.log\n  - fridge.log\n  - rack.log\n  - frames.txt\n" in text
+
+def test_the_matrix_switch_is_cg_run_anyway_and_a_graded_run_records_empty(passing, tmp_path):
+    source = (ROOT / "trusted" / "tools" / "grade.py").read_text()
+    assert 'os.environ.get("CG_RUN_ANYWAY") == "1"' in source
+    assert 'run_info(matrix_only="CG_RUN_ANYWAY=1: a red host suite does not end this run"' in source
+    code, _results = grade.judge_output(passing, 2, tmp_path / "graded")
+    assert code == 0
+    doc = json.loads((tmp_path / "graded" / "results.json").read_text())
+    assert doc["run"]["matrix_only"] == ""
