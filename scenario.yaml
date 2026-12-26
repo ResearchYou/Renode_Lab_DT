@@ -1,0 +1,65 @@
+id: coldgate
+title: "ColdGate: Modbus TCP to RTU gateway"
+hardware:
+  - 5x STM32 (3x STM32F746G-Discovery on Ethernet, 2x STM32F4-Discovery on an RS-485 bus)
+  - Ethernet switch and RS-485 multi-drop hub
+toolchain: zephyr-4.4.1
+difficulty: 4
+estimated_minutes: {novice: 180, intermediate: 120, expert: 60}
+learning_goals:
+  - Parse and build the MBAP header of a TCP byte stream: length, protocol id, transaction id, unit id.
+  - Reassemble Modbus TCP requests from a stream where a read is not a message.
+  - Frame Modbus RTU: CRC-16, silence between frames, and the end of a reply.
+  - Serve two TCP clients over one RS-485 bus, one transaction at a time, every answer to its own asker.
+  - Turn bus failures into Modbus exception codes within a time window.
+  - Survive a client that stalls, pipelines requests, closes mid-request or sends a bad header (level 2).
+prerequisites:
+  - C with fixed-width integers, arrays and byte buffers.
+  - Zephyr 4.4.1 build and run workflow and socket/RS-485 basics.
+  - Modbus TCP and RTU framing: MBAP header, function codes, CRC-16.
+levels:
+  1: Two Modbus TCP clients to two RTU devices; 32 s of mixed traffic, faults, broken replies and back-to-back exchanges
+  2: Adds late replies, stalls, pipelines, broadcasts, reconnects and bad headers; 60 s, starts from the level 1 solution
+checks:
+  - build
+  - native-tests
+  - trusted-inputs
+  - run-completes
+  - two-clients
+  - mbap
+  - rtu-request
+  - bus-timing
+  - replies
+  - no-answer
+  - broken-reply
+  - own-answer
+  - late-reply
+  - stalled-client
+  - reconnect
+  - queue
+  - broadcast
+  - bad-requests
+checks_level1:
+  - build
+  - native-tests
+  - trusted-inputs
+  - run-completes
+  - two-clients
+  - mbap
+  - rtu-request
+  - bus-timing
+  - replies
+  - no-answer
+  - broken-reply
+  - own-answer
+# Measured from the stand-in starter rows on the cluster, seeds 1 to 3, the same at every seed.
+baseline:
+  1: [build, trusted-inputs]
+  2: [build, native-tests, trusted-inputs, run-completes, two-clients, mbap, rtu-request, bus-timing, replies, no-answer, broken-reply, own-answer]
+# Trusted logs written in virtual time, below output/: the same seed leaves the same bytes.
+evidence_files:
+  - scada.log
+  - panel.log
+  - fridge.log
+  - rack.log
+  - frames.txt
