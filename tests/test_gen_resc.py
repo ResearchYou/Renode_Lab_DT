@@ -15,8 +15,8 @@ def test_resc_has_one_machine_quantum_serial_model_wiring_and_end(tmp_path):
     assert "emulation SetGlobalSerialExecution true" in text
     assert "emulation SetGlobalAdvanceImmediately true" in text
     assert "CreateFileBackend" in text and "uart.log" in text
-    assert "sysbus.tm24 LogPath" in text and "tm24.log" in text
-    assert "sysbus.tm24 Plan" in text and "plan.txt" in text
+    assert "sysbus.spi1.tm24 LogPath" in text and "tm24.log" in text
+    assert "sysbus.spi1.tm24 Plan" in text and "plan.txt" in text
     assert 'emulation RunFor "00:00:10.000000"' in text
     assert 'echo "LABKIT-END ' in text and text.rstrip().endswith("quit")
     assert "tm24.log" in text and "plan.txt" in text
