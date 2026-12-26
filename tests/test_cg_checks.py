@@ -254,7 +254,7 @@ def test_damage_e_broken_reply_with_device_pdu_fails_broken_reply(runs, tmp_path
     (out / "scada.log").write_text("\n".join(lines) + "\n")
     verdicts = cg_checks.judge(out, 1)
     assert fails(verdicts) == {"broken-reply"}, {k: verdicts[k] for k in fails(verdicts)}
-    assert "not 810b" in verdicts["broken-reply"].why
+    assert "response PDU" in verdicts["broken-reply"].why and " not 8" in verdicts["broken-reply"].why
 
 
 def test_damage_f_silence_1200_fails_bus_timing(runs, tmp_path):
