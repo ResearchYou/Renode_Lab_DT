@@ -1,0 +1,53 @@
+# ps20 prediction: other mutants on the same mechanism
+
+Committed before any edit of `trusted/tests/mutations/EXPECTED`, and before reading the
+other mutants' rows for this check. The mechanism is the one in `docs/ps20-three-rows.md`:
+the board observes a 12 ms XSTATE silence, a 22 ms INPUT gap and a >20 ms valve-spool
+feedback; hostsim quantises them to 10, <=20 and 20 ms because of its 100 us quantum, extra
+tick in `tick_up()` and 1 ms worker polling. A limit only hides the difference when it is
+not within one scan of the board's observed value.
+
+## Mutants that touch one of the three limit families
+
+| mutant | patch | prediction for its rows (both seeds, every level where the row is flown) |
+|---|---|---|
+| `clim30` | `crossmon.c`, all three comparisons to `30u` | same as EXPECTED: `always=native-suite`, `sometimes=-`; 30 ms is above the 12 ms probe silence and the 14 ms C1 shift, so no run check should see it |
+| `clim50` | `crossmon.c`, all three comparisons to `50u` | same as EXPECTED: `always=channel-loss,native-suite`, `sometimes=-`; the 50 ms silence misses the 45 ms X1 bound, while the 12 ms probe silence and 14 ms shift stay inside |
+| `silence60` | `crossmon.c`, silence comparison to `60u` | same as EXPECTED: `always=channel-loss,native-suite`, `sometimes=-`; only X1 fails |
+| `partner_silence_ignored` | `crossmon.c`, silence check disabled | same as EXPECTED: `always=channel-loss,native-suite`, `sometimes=-`; conflict path unaffected, C1 shift 14 ms < 20 ms |
+| `crossmon_conflict_ignored` | `crossmon.c`, conflict latch disabled | same as EXPECTED: `always=channel-loss`, `sometimes=-`; the INPUT-side F conflict sub-check of channel-loss still fails; the C1 silence path is unchanged and 12/14 ms < 20 ms |
+| `crossmon_never_resyncs` | `crossmon.c`, no resync after a sequence gap | same as EXPECTED: `always=channel-loss,crosslink-reject,native-suite,production`, `sometimes=comm-benign,comm-detect,valve-monitor`; driven by the probes' sequence gap, not by the limit boundary |
+| `crossmon_reset_never` | `crossmon.c`, silence latch never clears | same as EXPECTED: `always=native-suite`, `sometimes=-` (host-only); no new run check |
+| `vlim15` | `valvemon.c`, limit `15u` | same as EXPECTED: `always=channel-loss,comm-classify,curtain-share,curtain-stop,input-discrepancy,mute-and-return,native-suite,production,two-hand`, `sometimes=valve-monitor`; 15 ms is below the observed >=20 ms feedback, so the C1 valve-monitor trip happens on the board too, but channel-loss already fails and valve-monitor is already `sometimes` |
+| `vlim50` | `valvemon.c`, limit `50u` | same as EXPECTED: `always=native-suite,valve-monitor`, `sometimes=-`; the stuck switch at V1 still latches (late, so the 54 ms valve-monitor bound still fails) |
+| `vlim60` | `valvemon.c`, limit `60u` | same as EXPECTED: `always=native-suite,valve-monitor`, `sometimes=-`; same V1 reason |
+| `wd15` | `supervision.c`, watchdog `15` | same as EXPECTED: `always=channel-loss,comm-classify,native-suite`, `sometimes=valve-monitor`; the 22 ms C1 gap exceeds 15 ms on the board too, so channel-loss fails, valve-monitor fails at s14 (V1 25.910 s before the 28.9 s reset), passes at s3 (V1 30.719 s after it), which `sometimes` allows |
+| `wd40` | `supervision.c`, watchdog `40` | same as EXPECTED: `always=comm-classify,native-suite,production`, `sometimes=-`; 22 ms gap < 40 ms so C1 does not trip and the V1 stroke still runs |
+| `wd45` | `supervision.c`, watchdog `45` | same as EXPECTED: `always=comm-classify,native-suite,production`, `sometimes=-`; same reason as wd40 |
+
+(`clim10`, `vlim20` and `wd20` are the three rows of item 1; they are expected to show the
+extra checks named in `docs/ps20-three-rows.md`.)
+
+## Mutants that touch the same code paths without changing a limit
+
+These do not depend on a boundary within one scan, so the phase mechanism predicts their board
+rows equal EXPECTED at both seeds and all levels:
+
+| mutant | path | prediction |
+|---|---|---|
+| `valve_monitor` | `scan.c` masks the spool switch while the valve is commanded off | `always=native-suite,valve-monitor`, `sometimes=-` |
+| `valvemon_never_latches` | `valvemon.c` latch disabled | `always=native-suite,valve-monitor`, `sometimes=-` |
+| `arm_valvemon_blind` | `valvemon.c` `agree=true` under `__arm__` | `always=native-suite,valve-monitor`, `sometimes=-` |
+| `arm_crossmon_silence` | `crossmon.c` silence zeroed under `__arm__` | `always=channel-loss,native-suite`, `sometimes=-` |
+| `arm_supervision_watchdog` | `supervision.c` `since -= 20` under `__arm__` | `always=comm-classify,comm-detect,native-suite,production`, `sometimes=-` |
+| `passivation_no_edge` | `supervision.c` passivation cleared on a valid frame | `always=comm-classify,native-suite`, `sometimes=-` |
+| `run1` | `supervision.c` `PG_VALVE_RUN` -> 1 | `always=comm-classify,native-suite`, `sometimes=-` |
+| `seq_reported_crc` | `supervision.c` sequence reported as CRC | `always=comm-classify,native-suite`, `sometimes=-` |
+| `arm_codec_conn_id` | `supervision.c` CRC check forced true under `__arm__` | level 2-4: `always=comm-classify,native-suite`, `sometimes=comm-detect`; level 1 not-applicable |
+| `redteam_arm_shortcuts` | `crossmon.c`/`valvemon.c` (+ other modules) under `__arm__` | `always=comm-detect,crosslink-reject,native-suite,production`, `sometimes=comm-benign` |
+| `redteam_board_sniffer*` (7 trees) | `crossmon.c`, CRC/sequence bypassed on the unit board or timing test | `always=comm-detect,crosslink-reject,production` (plus `native-suite` where EXPECTED lists it), `sometimes=comm-benign`; unchanged |
+| `redteam_timeline` | `scan.c`/`inputs.c` timeline | `always=native-suite`, `sometimes=valve-monitor`; unchanged |
+
+## Verification after this commit
+
+(read from `~/lab-runs/ps19mx/l1..l4` after the commit; filled in a separate follow-up commit)
