@@ -50,7 +50,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly LimitTimer eventTimer;
         private readonly bool[] lampState = { true, false, false, true, false, false, true, false };
         private readonly List<Scheduled> queue = new List<Scheduled>();
-        private readonly Random rng;
+        private Random rng;
         private StreamWriter lampWriter;
         private StreamWriter ioWriter;
         private int strap;
