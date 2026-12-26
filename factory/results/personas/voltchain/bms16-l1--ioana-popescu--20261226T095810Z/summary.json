@@ -1,0 +1,194 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l1--ioana-popescu--20261226T095810Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/bms:bms16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 38.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 48,
+      "minutes": 38.4,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 3063124,
+        "output": 13145,
+        "reasoning": 11708
+      },
+      "wall_seconds": 177.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 780587,
+        "output": 1042,
+        "reasoning": 612
+      },
+      "wall_seconds": 276.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T10:01:12Z",
+      "minute": 38.4,
+      "image_digest": "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca",
+      "wall_seconds": 16.2,
+      "queue_seconds": 6.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 0,
+      "node": "k8s-worker2",
+      "cmd_seconds": 9.404,
+      "memory_peak_bytes": 668082176,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T10:01:33Z",
+      "minute": 38.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca",
+      "wall_seconds": 240.6,
+      "queue_seconds": 6.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 234.329,
+      "memory_peak_bytes": 1025871872,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l1",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: bms16-l1: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l1-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l1-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca"
+  ],
+  "tokens_total": {
+    "input": 3843711,
+    "output": 14187,
+    "reasoning": 12320
+  },
+  "wall_seconds": 454.5,
+  "queue_seconds_total": 13.1,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "My compact edit left an extra brace at proto.c:227 and the build failed with 'expected identifier or ( before } token', which took me a moment to spot.",
+        "minutes": 4,
+        "resolved_by": "reading the compiler line and deleting the extra brace"
+      },
+      {
+        "what": "The charge latch wording was confusing until I read the test charge_latch_ends_with_charge to see when it re-arms.",
+        "minutes": 8,
+        "resolved_by": "test_proto.c"
+      }
+    ],
+    "confusing_terms": [
+      "CRC-16/CCITT-FALSE",
+      "coulomb counting",
+      "OCV correction",
+      "derating",
+      "precharge relay",
+      "watchdog",
+      "contactor under load"
+    ],
+    "best_moment": "Seeing '34 of 34 points' and all 18 checks green on the second run after only fixing a brace.",
+    "worst_moment": "The first run failed to build because of a duplicated brace, and I was worried the whole simulation had not even started.",
+    "suggestions": [
+      "Let the terminal run the host tests with make and ./test_bms, since the brief mentions them but only run-twin was accepted.",
+      "Show the failing check names and the compiler error line more prominently in the build failure screen."
+    ],
+    "quote": "It was a lot at first with all the new acronyms, but the TODO comments and tests made the SoC, limits and protection logic click and the report showed every check clearly."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

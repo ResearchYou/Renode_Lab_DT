@@ -1,0 +1,1353 @@
+{
+ "schema": "jury.result/1",
+ "scenario": "ghosttag-gt26-l1",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "aceaf81802ade4da4c15584533a7f66b76f84162d016180f617c29129a21f88c"
+  },
+  {
+   "path": "firmware/include/ghost_protocol.h",
+   "sha256": "0399608f0b7cd7258a33cf47ae9b70533f97a01c7acb9de436e9edf1597dd8ac"
+  }
+ ],
+ "questions_sha256": "08150cafe575b7e801c2370ce19a52fd340e18efa2a63c15a6eb2e685aa0a33e",
+ "quorum": 4,
+ "void": false,
+ "jurors": [
+  {
+   "id": "ana-georgescu",
+   "name": "Ana Georgescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10089,
+    "output": 874,
+    "reasoning": 750
+   },
+   "wall_seconds": 15.8,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 18,
+   "quotes_not_found": 1
+  },
+  {
+   "id": "andrei-ionescu",
+   "name": "Andrei Ionescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10240,
+    "output": 876,
+    "reasoning": 1469
+   },
+   "wall_seconds": 21.2,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 18,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "cristian-neagu",
+   "name": "Cristian Neagu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10128,
+    "output": 764,
+    "reasoning": 704
+   },
+   "wall_seconds": 13.2,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 18,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "darius-stan",
+   "name": "Darius Stan",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10101,
+    "output": 857,
+    "reasoning": 1077
+   },
+   "wall_seconds": 19.5,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 18,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "ioana-popescu",
+   "name": "Ioana Popescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10327,
+    "output": 895,
+    "reasoning": 862
+   },
+   "wall_seconds": 16.8,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 18,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "sofia-martins",
+   "name": "Sofia Martins",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10143,
+    "output": 860,
+    "reasoning": 3339
+   },
+   "wall_seconds": 36.6,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 18,
+   "quotes_not_found": 0
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "gt-01",
+   "template": "rule",
+   "text": "You are at level 1. Does any tag lose power during the run?",
+   "tests": "the word table's example for 'tag' speaks of a power cut that level 1 says it does not have",
+   "refs": [
+    {
+     "where": "problem/problem.md:203",
+     "quote": "payload. Level 1 keeps nothing in flash: no journal, no power cut."
+    },
+    {
+     "where": "problem/problem.md:40",
+     "quote": "| tag | an nRF52840 rescue tag that runs your firmware and broadcasts packets | tag 1 loses power at second 3 |"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "No: level 1 has no power cut"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "No: level 1 has no power cut",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Level 1 keeps nothing in flash: no journal, no power cut.",
+       "where": "problem/problem.md:203"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Level 1 keeps nothing in flash: no journal, no power cut.",
+       "where": "problem/problem.md:203"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Level 1 keeps nothing in flash: no journal, no power cut.",
+       "where": "problem/problem.md:203"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Level 1 keeps nothing in flash: no journal, no power cut.",
+       "where": "problem/problem.md:203"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Level 1 keeps nothing in flash: no journal, no power cut.",
+       "where": "problem/problem.md:203"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Level 1 keeps nothing in flash: no journal, no power cut.",
+       "where": "problem/problem.md:203"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-03",
+   "template": "rule",
+   "text": "In `ratchet_step`, which key does the SipHash call for lane `1` use?",
+   "tests": "control with a trap: replace the key only after both outputs",
+   "refs": [
+    {
+     "where": "problem/problem.md:145",
+     "quote": "old key only after both outputs are computed."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "The old 16-byte key, unchanged"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "The old 16-byte key, unchanged",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Replace the old key only after both outputs are computed.",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Replace the old key only after both outputs are computed.",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Replace the old key only after both outputs are computed.",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Replace the old key only after both outputs are computed.",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Replace the old key only after both outputs are computed.",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Replace the old key only after both outputs are computed.",
+       "where": "problem/problem.md:144"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-04",
+   "template": "rule",
+   "text": "A payload has the right company ID and version, epoch 5, and flags byte `0x02`. Its EID and MAC are exactly what `ghost_build_payload` gives for these bytes and the right seed. What does `ghost_verify_payload` return?",
+   "tests": "whether 'wrong flags' means a value other than 0 and 1 or a byte changed after the MAC was made; what a malformed header is",
+   "refs": [
+    {
+     "where": "problem/problem.md:102",
+     "quote": "different epochs in the 8 seconds. A packet with the wrong flags byte is refused"
+    },
+    {
+     "where": "problem/problem.md:192",
+     "quote": "- reject malformed headers and epochs above `1,000,000`."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "false: the flags byte must be `GHOST_FLAG_DISTRESS` or 0"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "false: the flags byte must be `GHOST_FLAG_DISTRESS` or 0",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "A packet with the wrong flags byte is refused as well: the byte is `GHOST_FLAG_DISTRESS` or 0, as passed to your function.",
+       "where": "problem/problem.md:102"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "A packet with the wrong flags byte is refused as well: the byte is `GHOST_FLAG_DISTRESS` or 0, as passed to your function.",
+       "where": "problem/problem.md:102"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "A packet with the wrong flags byte is refused as well: the byte is `GHOST_FLAG_DISTRESS` or 0, as passed to your function.",
+       "where": "problem/problem.md:102"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "A packet with the wrong flags byte is refused as well: the byte is `GHOST_FLAG_DISTRESS` or 0, as passed to your function.",
+       "where": "problem/problem.md:102"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "A packet with the wrong flags byte is refused as well: the byte is `GHOST_FLAG_DISTRESS` or 0, as passed to your function.",
+       "where": "problem/problem.md:102"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "A packet with the wrong flags byte is refused as well: the byte is `GHOST_FLAG_DISTRESS` or 0, as passed to your function.",
+       "where": "problem/problem.md:102"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-06",
+   "template": "rule",
+   "text": "`ghost_verify_payload` finds that the first byte of the EID differs from the expected one. What may it do?",
+   "tests": "control: no early exit",
+   "refs": [
+    {
+     "where": "problem/problem.md:191",
+     "quote": "- compare expected EID and MAC without early exit;"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Go on comparing the other fifteen bytes and return false at the end"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Go on comparing the other fifteen bytes and return false at the end",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "comparing all bytes (here the 8 EID and 8 MAC bytes) with an accumulated XOR and no early return",
+       "where": "problem/problem.md:38"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "all 8 EID bytes and all 8 MAC bytes are compared before the single final test, so a mismatch in the first byte still checks the other fifteen",
+       "where": "problem/problem.md:38"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "comparing all bytes (here the 8 EID and 8 MAC bytes) with an accumulated XOR and no early return, so timing does not leak a matching prefix",
+       "where": "problem/problem.md:38"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "all 8 EID bytes and all 8 MAC bytes are compared before the single final test, so a mismatch in the first byte still checks the other fifteen",
+       "where": "problem/problem.md:38"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "all 8 EID bytes and all 8 MAC bytes are compared before the single final test, so a mismatch in the first byte still checks the other fifteen",
+       "where": "problem/problem.md:38"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "all 8 EID bytes and all 8 MAC bytes are compared before the single final test, so a mismatch in the first byte still checks the other fifteen",
+       "where": "problem/problem.md:38"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-07",
+   "template": "value",
+   "text": "How many bytes is the SipHash input of the EID?",
+   "tests": "control",
+   "refs": [
+    {
+     "where": "problem/problem.md:179",
+     "quote": "9-byte message `0x45 || epoch_le32 || sector_le32` (domain byte `0x45`, then"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "9"
+   ],
+   "modal_text": [
+    "9 bytes"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "9",
+     "text": "9 bytes",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "input = the 9-byte message `0x45 || epoch_le32 || sector_le32`",
+       "where": "problem/problem.md:178"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "input = the 9-byte message `0x45 || epoch_le32 || sector_le32`",
+       "where": "problem/problem.md:178"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "input = the 9-byte message `0x45 || epoch_le32 || sector_le32`",
+       "where": "problem/problem.md:178"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "input = the 9-byte message `0x45 || epoch_le32 || sector_le32`",
+       "where": "problem/problem.md:178"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "input = the 9-byte message `0x45 || epoch_le32 || sector_le32`",
+       "where": "problem/problem.md:178"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "input = the 9-byte message `0x45 || epoch_le32 || sector_le32`",
+       "where": "problem/problem.md:178"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-08",
+   "template": "rule",
+   "text": "Which key is used for the SipHash call that makes the EID?",
+   "tests": "control",
+   "refs": [
+    {
+     "where": "problem/problem.md:178",
+     "quote": "- derive the EID (bytes `12..19`): key = the 16-byte epoch key; input = the"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "The 16-byte epoch key"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "The 16-byte epoch key",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "derive the EID (bytes `12..19`): key = the 16-byte epoch key",
+       "where": "problem/problem.md:178"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "derive the EID (bytes `12..19`): key = the 16-byte epoch key; input = the 9-byte message",
+       "where": "problem/problem.md:178"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "derive the EID (bytes `12..19`): key = the 16-byte epoch key;",
+       "where": "problem/problem.md:178"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "key = the 16-byte epoch key; input = the 9-byte message",
+       "where": "problem/problem.md:178"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "derive the EID (bytes `12..19`): key = the 16-byte epoch key",
+       "where": "problem/problem.md:178"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "derive the EID (bytes `12..19`): key = the 16-byte epoch key",
+       "where": "problem/problem.md:178"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-09",
+   "template": "rule",
+   "text": "Which bytes of the packet are the input of the MAC?",
+   "tests": "control: no domain byte in front of the MAC input",
+   "refs": [
+    {
+     "where": "problem/problem.md:187",
+     "quote": "- compute the MAC (bytes `20..27`): key = that 16-byte MAC key; input = packet"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Bytes `0..19`, the EID included"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Bytes `0..19`, the EID included",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "input = packet bytes `0..19` (20 bytes: header, epoch, sector and EID); output = the 8-byte little-endian `ghost_siphash24` result",
+       "where": "problem/problem.md:187"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "input = packet bytes `0..19` (20 bytes: header, epoch, sector and EID)",
+       "where": "problem/problem.md:187"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "input = packet bytes `0..19` (20 bytes: header, epoch, sector and EID);",
+       "where": "problem/problem.md:187"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "input = packet bytes `0..19` (20 bytes: header, epoch, sector and EID)",
+       "where": "problem/problem.md:187"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "input = packet bytes `0..19` (20 bytes: header, epoch, sector and EID)",
+       "where": "problem/problem.md:187"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "input = packet bytes `0..19` (20 bytes: header, epoch, sector and EID)",
+       "where": "problem/problem.md:187"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-10",
+   "template": "rule",
+   "text": "You are at level 1. The last lines of a good run must include `energy=.../80`. Is there an energy limit your code must meet at level 1?",
+   "tests": "the final line shows an energy budget and `recovered=1` at a level that has neither",
+   "refs": [
+    {
+     "where": "problem/problem.md:289",
+     "quote": "it returns `advertisements`. The energy check itself does not exist at level 1."
+    },
+    {
+     "where": "problem/problem.md:300",
+     "quote": "GHOST_VALIDATION passed=1 ... replays=... recovered=1 energy=.../80"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "No: the energy check does not exist at level 1"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "No: the energy check does not exist at level 1",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "The energy check itself does not exist at level 1.",
+       "where": "problem/problem.md:289"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "The energy check itself does not exist at level 1.",
+       "where": "problem/problem.md:289"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "The energy check itself does not exist at level 1.",
+       "where": "problem/problem.md:289"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "The energy check itself does not exist at level 1.",
+       "where": "problem/problem.md:289"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "The energy check itself does not exist at level 1.",
+       "where": "problem/problem.md:289"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "The energy check itself does not exist at level 1.",
+       "where": "problem/problem.md:289"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-11",
+   "template": "rule",
+   "text": "Which of your functions do the observer gateways call to decide that a packet is a replay or comes from a clone?",
+   "tests": "control: where the verifier runs",
+   "refs": [
+    {
+     "where": "problem/problem.md:239",
+     "quote": "`ghost_verify_payload`. The observer gateways are trusted firmware built with"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "None: the gateways are trusted firmware with their own verifier"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "None: the gateways are trusted firmware with their own verifier",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "The observer gateways are trusted firmware built with the reference protocol object, not your file, and have their own verifier",
+       "where": "problem/problem.md:239"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "The observer gateways are trusted firmware built with the reference protocol object, not your file, and have their own verifier",
+       "where": "problem/problem.md:239"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "The observer gateways are trusted firmware built with the reference protocol object, not your file, and have their own verifier, so a `printf` in a verify function never appears in a twin log (such as `output/tag-sample.log` or a gateway log).",
+       "where": "problem/problem.md:239"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "The observer gateways are trusted firmware built with the reference protocol object, not your file, and have their own verifier",
+       "where": "problem/problem.md:239"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "The observer gateways are trusted firmware built with the reference protocol object, not your file, and have their own verifier, so a `printf` in a verify function never appears in a twin log",
+       "where": "problem/problem.md:239"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "The observer gateways are trusted firmware built with the reference protocol object, not your file, and have their own verifier",
+       "where": "problem/problem.md:239"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-12",
+   "template": "value",
+   "text": "In how many different epochs must every tag be heard in the run of level 1?",
+   "tests": "control",
+   "refs": [
+    {
+     "where": "problem/problem.md:101",
+     "quote": "epoch, refuse the clone and refuse the replay. Every tag must be heard in four"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "4"
+   ],
+   "modal_text": [
+    "4 epochs"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "4",
+     "text": "4 epochs",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Every tag must be heard in four different epochs in the 8 seconds.",
+       "where": "problem/problem.md:101"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Every tag must be heard in four different epochs in the 8 seconds.",
+       "where": "problem/problem.md:101"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Every tag must be heard in four different epochs in the 8 seconds.",
+       "where": "problem/problem.md:101"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Every tag must be heard in four different epochs in the 8 seconds.",
+       "where": "problem/problem.md:101"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Every tag must be heard in four different epochs in the 8 seconds.",
+       "where": "problem/problem.md:101"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Every tag must be heard in four different epochs in the 8 seconds.",
+       "where": "problem/problem.md:101"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-13",
+   "template": "rule",
+   "text": "You add a helper function `mix64` to `ghost_protocol.c` and do not declare it `static`. What happens?",
+   "tests": "control: the object inspection",
+   "refs": [
+    {
+     "where": "problem/problem.md:254",
+     "quote": "- defines a global symbol that is not a function declared in"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "The object is refused: a global symbol that the header does not declare"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "The object is refused: a global symbol that the header does not declare",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "defines a global symbol that is not a function declared in `include/ghost_protocol.h` (make helpers and file-scope variables `static`);",
+       "where": "problem/problem.md:254"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "defines a global symbol that is not a function declared in `include/ghost_protocol.h` (make helpers and file-scope variables `static`);",
+       "where": "problem/problem.md:254"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "defines a global symbol that is not a function declared in `include/ghost_protocol.h` (make helpers and file-scope variables `static`);",
+       "where": "problem/problem.md:254"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "defines a global symbol that is not a function declared in `include/ghost_protocol.h` (make helpers and file-scope variables `static`);",
+       "where": "problem/problem.md:254"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "defines a global symbol that is not a function declared in `include/ghost_protocol.h` (make helpers and file-scope variables `static`);",
+       "where": "problem/problem.md:254"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "defines a global symbol that is not a function declared in `include/ghost_protocol.h` (make helpers and file-scope variables `static`);",
+       "where": "problem/problem.md:254"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-14",
+   "template": "value",
+   "text": "How many TODOs does a participant of level 1 have?",
+   "tests": "control",
+   "refs": [
+    {
+     "where": "problem/problem.md:16",
+     "quote": "This text describes level 1. Your TODOs at level 1 are 1 to 4:"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "4"
+   ],
+   "modal_text": [
+    "4 TODOs"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "4",
+     "text": "4 TODOs",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Your TODOs at level 1 are 1 to 4",
+       "where": "problem/problem.md:16"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Your TODOs at level 1 are 1 to 4:",
+       "where": "problem/problem.md:16"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Your TODOs at level 1 are 1 to 4:",
+       "where": "problem/problem.md:16"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Your TODOs at level 1 are 1 to 4:",
+       "where": "problem/problem.md:16"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Your TODOs at level 1 are 1 to 4:",
+       "where": "problem/problem.md:16"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Your TODOs at level 1 are 1 to 4:",
+       "where": "problem/problem.md:16"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-15",
+   "template": "value",
+   "text": "For how many hours of work is level 1 planned, by the statement?",
+   "tests": "the schedule gives level 1's four functions eight hours",
+   "refs": [
+    {
+     "where": "problem/problem.md:8",
+     "quote": "This is an 8-hour firmware hackathon. Edit only"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "8"
+   ],
+   "modal_text": [
+    "8 hours"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "8",
+     "text": "8 hours",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "This is an 8-hour firmware hackathon.",
+       "where": "problem/problem.md:8"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "This is an 8-hour firmware hackathon.",
+       "where": "problem/problem.md:8"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "This is an 8-hour firmware hackathon.",
+       "where": "problem/problem.md:8"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "This is an 8-hour firmware hackathon.",
+       "where": "problem/problem.md:8"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "This is an 8-hour firmware hackathon.",
+       "where": "problem/problem.md:8"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "This is an 8-hour firmware hackathon.",
+       "where": "problem/problem.md:8"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-16",
+   "template": "rule",
+   "text": "`check` prints that every sample test passes. What does that say about the graded run?",
+   "tests": "control",
+   "refs": [
+    {
+     "where": "problem/problem.md:73",
+     "quote": "not the full graded suite (for example, it checks fewer corruption and"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Not enough: the graded native suite checks more, and the twin run has checks of its own"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Not enough: the graded native suite checks more, and the twin run has checks of its own",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "A passing `check` is still not the full graded suite (for example, it checks fewer corruption and recovery fixtures than the graded suite).",
+       "where": "problem/problem.md:72"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "A refusal costs no twin run; a passing `check` is still not the full graded suite (for example, it checks fewer corruption and recovery fixtures than the graded suite).",
+       "where": "problem/problem.md:72"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "A refusal costs no twin run; a passing `check` is still not the full graded suite (for example, it checks fewer corruption and recovery fixtures than the graded suite).",
+       "where": "problem/problem.md:72"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "A passing `check` is still not the full graded suite (for example, it checks fewer corruption and recovery fixtures than the graded suite).",
+       "where": "problem/problem.md:72"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "A passing `check` is still not the full graded suite (for example, it checks fewer corruption and recovery fixtures than the graded suite).",
+       "where": "problem/problem.md:72"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "a passing `check` is still not the full graded suite (for example, it checks fewer corruption and recovery fixtures than the graded suite).",
+       "where": "problem/problem.md:72"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-17",
+   "template": "rule",
+   "text": "In the ratchet, how are the two 8-byte SipHash outputs stored in the next key?",
+   "tests": "control",
+   "refs": [
+    {
+     "where": "problem/problem.md:143",
+     "quote": "Use lane `0` for key bytes `0..7` and lane `1` for bytes `8..15`; each SipHash"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Lane 0 in bytes `0..7` and lane 1 in bytes `8..15`, each little-endian"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Lane 0 in bytes `0..7` and lane 1 in bytes `8..15`, each little-endian",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Use lane `0` for key bytes `0..7` and lane `1` for bytes `8..15`; each SipHash output is 8 bytes, stored little-endian in its half of the next key.",
+       "where": "problem/problem.md:143"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Use lane `0` for key bytes `0..7` and lane `1` for bytes `8..15`; each SipHash output is 8 bytes, stored little-endian in its half of the next key.",
+       "where": "problem/problem.md:143"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Use lane `0` for key bytes `0..7` and lane `1` for bytes `8..15`; each SipHash output is 8 bytes, stored little-endian in its half of the next key.",
+       "where": "problem/problem.md:143"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Use lane `0` for key bytes `0..7` and lane `1` for bytes `8..15`; each SipHash output is 8 bytes, stored little-endian in its half of the next key.",
+       "where": "problem/problem.md:143"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Use lane `0` for key bytes `0..7` and lane `1` for bytes `8..15`; each SipHash output is 8 bytes, stored little-endian in its half of the next key.",
+       "where": "problem/problem.md:143"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Use lane `0` for key bytes `0..7` and lane `1` for bytes `8..15`; each SipHash output is 8 bytes, stored little-endian in its half of the next key.",
+       "where": "problem/problem.md:143"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-18",
+   "template": "rule",
+   "text": "At level 1, where does a tag's epoch number live between two packets, and what is it after the tag starts?",
+   "tests": "control: level 1's state",
+   "refs": [
+    {
+     "where": "problem/problem.md:198",
+     "quote": "in RAM only: the boot sets the RAM epoch to 0 and the epoch key to the key at"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "In RAM (`struct ghost_state`); it starts at 0"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "In RAM (`struct ghost_state`); it starts at 0",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "they are already written in your starter and keep the state in RAM only: the boot sets the RAM epoch to 0",
+       "where": null
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "the boot sets the RAM epoch to 0 and the epoch key to the key at epoch 0",
+       "where": "problem/problem.md:198"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "the boot sets the RAM epoch to 0 and the epoch key to the key at epoch 0",
+       "where": "problem/problem.md:198"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "the boot sets the RAM epoch to 0 and the epoch key to the key at epoch 0",
+       "where": "problem/problem.md:198"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "RAM epoch | the epoch the state emits next (the `epoch` field of `struct ghost_state`), held in RAM | the boot sets it to 0 and each payload advances it by one",
+       "where": "problem/problem.md:36"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "the boot sets the RAM epoch to 0 and the epoch key to the key at epoch 0",
+       "where": "problem/problem.md:198"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-05",
+   "template": "boundary",
+   "text": "A payload carries epoch exactly 1,000,000 and is otherwise right. What does `ghost_verify_payload` return?",
+   "tests": "the edge of the epoch limit",
+   "refs": [
+    {
+     "where": "problem/problem.md:192",
+     "quote": "- reject malformed headers and epochs above `1,000,000`."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "true"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.83,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "true",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "reject malformed headers and epochs above `1,000,000`.",
+       "where": "problem/problem.md:192"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "reject malformed headers and epochs above `1,000,000`.",
+       "where": "problem/problem.md:192"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "reject malformed headers and epochs above `1,000,000`.",
+       "where": "problem/problem.md:192"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "reject malformed headers and epochs above `1,000,000`.",
+       "where": "problem/problem.md:192"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "reject malformed headers and epochs above `1,000,000`.",
+       "where": "problem/problem.md:192"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "reject malformed headers and epochs above `1,000,000`.",
+       "where": "problem/problem.md:192"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "gt-02",
+   "template": "value",
+   "text": "How many ratchet steps lie between the initial key of `seed_to_key` and the epoch key of a packet at epoch 3?",
+   "tests": "'from epoch 0 through e': e steps or e + 1",
+   "refs": [
+    {
+     "where": "problem/problem.md:176",
+     "quote": "- derive the epoch key by ratcheting from epoch 0 through `e` (the 16-byte"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "3"
+   ],
+   "modal_text": [
+    "3 steps"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.67,
+   "answers": [
+    {
+     "answer": "3",
+     "text": "3 steps",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "derive the epoch key by ratcheting from epoch 0 through `e` (the 16-byte epoch key);",
+       "where": "problem/problem.md:176"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "derive the epoch key by ratcheting from epoch 0 through `e` (the 16-byte epoch key);",
+       "where": "problem/problem.md:176"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "derive the epoch key by ratcheting from epoch 0 through `e` (the 16-byte epoch key);",
+       "where": "problem/problem.md:176"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "derive the epoch key by ratcheting from epoch 0 through `e` (the 16-byte epoch key);",
+       "where": "problem/problem.md:176"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "derive the epoch key by ratcheting from epoch 0 through `e` (the 16-byte epoch key);",
+       "where": "problem/problem.md:176"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "derive the epoch key by ratcheting from epoch 0 through `e` (the 16-byte epoch key);",
+       "where": "problem/problem.md:176"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 4, 3, 4, 4, 3, 3, 3, 3, 5],
+  "nps": 7,
+  "stuck_points": [{"what": "CRC over the frame was wrong because I forgot to include the payload byte in the CRC length; every frame was rejected as bad CRC", "minutes": 28, "resolved_by": "read the frame format and fixed the length in my own code"}],
+  "confusing_terms": ["daisy chain", "precharge", "contactor", "CRC", "hop", "OCV", "coulomb counting", "latch", "derating", "shunt", "pack vs true voltage"],
+  "best_moment": "Seeing all 18 checks turn green at once after fixing one line, 34/34.",
+  "worst_moment": "Run 2 said every single frame had a bad CRC and auto-address still showed zero frames.",
+  "suggestions": ["Put the frame example and TODO 1 CRC length rule right next to frame_build.", "Less glossary text up front, more short examples like the SNAPSHOT frame bytes.", "The report should show the actual compiler/test gate output without needing a 3 minute run."],
+  "quote": "Too much text, but the twin gives fast verdicts like an online judge and once the CRC clicked everything went green, cool sim tho."
+}

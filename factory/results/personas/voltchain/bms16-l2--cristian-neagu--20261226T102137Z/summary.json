@@ -1,0 +1,186 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l2--cristian-neagu--20261226T102137Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/bms:bms16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 210,
+  "minutes_at_pass": 61.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 89,
+      "minutes": 35.6,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 588120,
+        "output": 4095,
+        "reasoning": 5531
+      },
+      "wall_seconds": 66.4,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 64,
+      "minutes": 25.6,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 685457,
+        "output": 2558,
+        "reasoning": 1268
+      },
+      "wall_seconds": 389.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T10:23:00Z",
+      "minute": 60.4,
+      "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+      "wall_seconds": 139.7,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 3,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 134.103,
+      "memory_peak_bytes": 1032441856,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T10:25:29Z",
+      "minute": 61.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+      "wall_seconds": 218.9,
+      "queue_seconds": 5.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 213.922,
+      "memory_peak_bytes": 1032019968,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l2",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: bms16-l1: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l2-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l2-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30"
+  ],
+  "tokens_total": {
+    "input": 1273577,
+    "output": 6653,
+    "reasoning": 6799
+  },
+  "wall_seconds": 455.9,
+  "queue_seconds_total": 10.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 70,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "CRC length off by one in frame_build and frame_parse; first run failed every frame with a bad CRC",
+        "minutes": 8,
+        "resolved_by": "run report showing the bad AUTO_ADDRESS frame hex, then recalculating the CRC byte count"
+      }
+    ],
+    "confusing_terms": [
+      "CMU/PING hop counter convention (why module m answers with m+1)",
+      "charge latch re-arm wording in section 6",
+      "0.1 pack minute units for balance duration"
+    ],
+    "best_moment": "Seeing the second run flip straight from 5/34 to 34/34 with all the fault checks green.",
+    "worst_moment": "The first run dying at 0.309 s on a bad CRC because I counted the CRC-covered length one byte too long.",
+    "suggestions": [
+      "Add the expected CRC byte span explicitly in the TODO comment (len through payload is flen+1 bytes) so people do not burn a run on an off-by-one.",
+      "Let the fast host tests run from the same tiny terminal as run-twin instead of making me trust compile-and-run only.",
+      "Put the did-not-know background (Zephyr, CAN, CRC math) in a short glossary at the top rather than a 280-line wall."
+    ],
+    "quote": "Once you find the two stub files it is a quick loop, and the fault checks all pass if your framing is not off by one."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

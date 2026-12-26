@@ -1,0 +1,32 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 35,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "problem.md tells participants to run the host tests with make and ./test_bms, but the workspace terminal only accepted run-twin/hint/typing-left, so I had no fast host-test feedback and had to burn a 2-4 minute twin run to validate the CRC and precharge code", "minutes": 5, "resolved_by": "run-twin report"}
+  ],
+  "confusing_terms": [
+    "TODO 5-8 comments in proto.c while the functions were already fully implemented",
+    "level table implies one level is assigned, but the workspace had a mix: proto complete, chain and startup/precharge stubbed"
+  ],
+  "best_moment": "Everything went green on the first real twin run after implementing the wire layer and precharge state machine: 34/34, F5 re-read in 24 ms, F4 zeros in 292 ms, cell 13 bled for the full 3 s rest window.",
+  "worst_moment": "The one-line edit to chain.c and bms.c counted 141 typed lines and pushed the block from 20 to 35 session minutes, which made me hesitate to touch anything else.",
+  "suggestions": [
+    "Expose the host test gate (check) in the participant terminal, or state clearly that it is unavailable.",
+    "Align the starter files with the level description so participants know proto.c is already done here.",
+    "Show remaining typed-line allowance before an edit, not only after it."
+  ],
+  "quote": "Solid, realistic BMS chain exercise with a very readable report, but check the level/starter mismatch and give students the fast host tests."
+}

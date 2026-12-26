@@ -1,0 +1,45 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 70,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The charge latch wording: 'released when a limit of 0 A has ended the charge and the table is back at 12 A' was not immediately clear to me; I had to reread the sentence together with the host-test cases to see that the charge limit stays 0 A while the table is between 2 A and 6 A and only re-arms at 12 A.",
+      "minutes": 10,
+      "resolved_by": "rereading problem.md and firmware/tests/test_proto.c"
+    },
+    {
+      "what": "The `check` command told me this lab has no quick check, so I could not run the host tests easily from the terminal even though problem.md says to run them with make; I only had the twin report to judge my code.",
+      "minutes": 5,
+      "resolved_by": "ran the twin instead"
+    }
+  ],
+  "confusing_terms": [
+    "p95 (only explained in the abbreviations line as 95th percentile, not used in the TODO contract)",
+    "raw units / 0.1 A units vs A in the formulas (the statement mixes them; I had to derive the conversion factor myself)",
+    "one-shot (used for the contactor opening in TODO 7 without a glossary entry)",
+    "0.1 pack minute for SET_BALANCE duration (clear from the table but easy to confuse with virtual seconds)",
+    "RC pair (defined in the glossary, but the physical meaning was still abstract to me)",
+    "permille in the OCV table (not defined in the abbreviations list)"
+  ],
+  "best_moment": "Seeing the charge taper hit 6 A exactly at 8.017 s and the thermal limit drop to 55 A right after module 3 crossed 50 degC, with 34/34 on the first full run.",
+  "worst_moment": "Reading the charge-latch sentences and worrying for a while that my interpretation of the stale-round behaviour would break the recovery check.",
+  "suggestions": [
+    "Make the `check` host-test gate available in this lab session; the statement tells us to use it but the command says there is no quick check.",
+    "Define 'one-shot' and 'permille' in the glossary, and give the coulomb-counting formula with the exact raw units (0.1 A and ms) so students do not have to derive the 60x/3600x factor from the host tests.",
+    "State explicitly that the OCV correction sets all 16 cells, including the aged cell 6, to the same mean value."
+  ],
+  "quote": "The maths of SoC and derating is very well explained and the tables are already given, so the lab is really about reading the contracts carefully and getting the units right."
+}

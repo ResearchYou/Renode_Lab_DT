@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 12:02
+Last update: 2026-12-26 12:35
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,60 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 12:35: cg11 accepted and its pack runs; gt26 accepted (jury 18 of 18); qn19 accepted in
+  part, w60 qn20 out; candidates pinned.**
+  - **ColdGate cg11** (w59, 12:02 to 12:30; `coldgate/scenario` `1b735063`; images `cg11-l1`
+    `sha256:6effca484810…`, `cg11-l2` `sha256:f1f5902ef69f…` from `57863737`): the term test and
+    its lists are gone, the replacements stand, level 1 says what its runs never send (proved over
+    seeds 1 to 50: units 2 to 246), two tables from the code (fields of a log line, kinds of
+    request). Eight rows as predicted (12:12, first pod 12:14). One test failed as the brief's own
+    conflict (level 1 names level 2 once): I changed the test to allow that paragraph; suite 214
+    passed here. Read: level 1 top to section 5. The worker removed blank lines to keep under the
+    line limit I set (175): headings follow text directly. **Candidate cg11; pack started 12:32**
+    (`~/lab-runs/cg11/orch-run.sh`, 105 rows, 3.7 pod hours). Then: compare, promote, round.
+  - **GhostTag gt26** (w58, 11:15 to 12:21; `audit/ghosttag` `f7b77a00`; images `gt26-l1`
+    `sha256:ef267c108a19…`, `gt26-l2` `sha256:56352c9c61c0…`, `gt26` `sha256:eb56b6bba9a9…`):
+    story, levels, then a word table per level (27 rows at level 1, 50 at levels 2 and 3), no
+    TODO code in an example cell. Suite 349 passed (418 s here); nine rows as predicted (11:29,
+    first row 11:46). **Jury on level 1** (18 questions, `factory/results/jury/ghosttag/`): 18
+    agreed. One answer is against the reference: all six say `ghost_verify_payload` refuses a
+    flags byte other than 0 and 1 ("the byte is `GHOST_FLAG_DISTRESS` or 0"); the reference checks
+    company id, version and epoch and lets the MAC decide. No test builds such a payload, so both
+    pass: one sentence for the next text pass. The table's example for "tag" ("tag 1 loses power
+    at second 3") did not mislead anyone at level 1 (6 of 6: no power cut). The schedule still
+    gives level 1's four functions eight hours. Candidate gt26; pack (209 rows, about 22 pod
+    hours) queued behind cg11 and vg10.
+  - **QuakeNet qn19** (w54, 10:04 to 12:10; `audit/quakenet` `9f015af0`; images `qn19`
+    `sha256:43e20f1f644b…`, `qn19-l2` `sha256:bf55a4da1775…`). Accepted: the bench makes the
+    station's calls (`trusted/bench/bench_loop.h`), the reference's picks are those of qn18 on 40
+    seeds, `bench-detect` fails `detector-bench` at 200 of 200 draws; suites 272 passed 5 skipped
+    and 253 passed here; 19 rows as predicted. **Not accepted:** `bench-detect-2` (keys on
+    `qn_sync_net_now` before the first beacon) passes every check at 93 of 200 draws and its row
+    says `class=equivalent`, which makes gate (c) pass. It is a red-team survivor. The worker's
+    own list has nine differences between bench and station; a bench that is another program can
+    always be told apart (a weak reference to a symbol of the station's `main.c` is two lines).
+    **Candidate stays qn18** (gate (l) FAIL level 1, the true state); qn19's pack (119 rows, 12
+    pod hours) is not run. **w60 qn20** (uuid `13cd1f46-5422-4d03-bbdf-0aed8000ba06`, since
+    12:13, limit 180 min; brief `w60-qn20.txt`): the row as `class=red-team` with an `OPEN:` note
+    and `OPEN_SURVIVORS` in the tests; then a measurement, nothing graded changes: the eight
+    bench traces as ground motion of six stations (and two) that all run the station firmware
+    under test, n7 beside them; picks judged by `bench.judge`; wall time; reference at seeds 1,
+    2, 7 and the three masks at seed 1; what such a run could still be told by. The decision
+    (station-bench, the traces inside the network run, or the linked bench named for what it is)
+    follows its numbers.
+  - **Candidates pinned to commits** too: QuakeNet (`45102469`), CarpatSat (`b81e5893`), ColdGate
+    (`1b735063`), VanGate, GhostTag. The 12:34 gate read FAIL (k) for QuakeNet and CarpatSat
+    because w60 and w55 had moved the branches the candidates named.
+  - **VoltChain round, level 1 done** (`bms16-l1`): 6 of 6 passed in budget, 4 on the first run,
+    no hint, 20 to 63 of 180 minutes, SUS 65 to 77.5. Gate (g) PASS so far (level 2: 4 of 4, none
+    on the first run). Said by four of six: the sentence on the charge latch; by three: the unit
+    "0.1 pack minute" of SET_BALANCE; by three: no quick check. Level 2 sessions since 12:16.
+  - **CarpatSat matrix on cs10, level 2** done 11:58: three mutants fail otherwise than EXPECTED
+    says (`~/lab-runs/cs11/compare-l2.txt`); read with the cs12 review.
+  - **Cluster queue** (`~/lab-runs/queue-1233.sh`): cg11's pack, then vg10's (stopped by me at
+    12:33 after 36 minutes of waiting for one free processor: nothing of it had started), then
+    gt26's. PressGuard level 3 matrix since 10:06 holds four pods.
+  - Running: w55 cs12 (limit 14:14), w60 qn20; two persona sessions. Four streams.
 - **26 Dec 12:02: ColdGate jury done; w59 cg11 out.** The jury on `cg10-l1` (18 questions by me,
   six readers, `factory/results/jury/coldgate/`): 17 agreed, **1 split**: what a level 1 gateway
   does with unit id 0 (three say bus then `0x0B`, three say the text gives no rule). The majority

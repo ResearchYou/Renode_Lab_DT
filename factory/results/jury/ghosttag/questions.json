@@ -1,0 +1,1270 @@
+{
+ "schema": "jury.questions/1",
+ "scenario": "ghosttag-gt26-l1",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "aceaf81802ade4da4c15584533a7f66b76f84162d016180f617c29129a21f88c"
+  },
+  {
+   "path": "firmware/include/ghost_protocol.h",
+   "sha256": "0399608f0b7cd7258a33cf47ae9b70533f97a01c7acb9de436e9edf1597dd8ac"
+  }
+ ],
+ "questions": [
+  {
+   "id": "gt-01",
+   "template": "rule",
+   "text": "You are at level 1. Does any tag lose power during the run?",
+   "options": {
+    "A": "No: level 1 has no power cut",
+    "B": "Yes: tag 1 loses power at second 3"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:203",
+     "quote": "payload. Level 1 keeps nothing in flash: no journal, no power cut."
+    },
+    {
+     "where": "problem/problem.md:40",
+     "quote": "| tag | an nRF52840 rescue tag that runs your firmware and broadcasts packets | tag 1 loses power at second 3 |"
+    }
+   ],
+   "tests": "the word table's example for 'tag' speaks of a power cut that level 1 says it does not have"
+  },
+  {
+   "id": "gt-02",
+   "template": "value",
+   "text": "How many ratchet steps lie between the initial key of `seed_to_key` and the epoch key of a packet at epoch 3?",
+   "unit": "steps",
+   "refs": [
+    {
+     "where": "problem/problem.md:176",
+     "quote": "- derive the epoch key by ratcheting from epoch 0 through `e` (the 16-byte"
+    }
+   ],
+   "tests": "'from epoch 0 through e': e steps or e + 1"
+  },
+  {
+   "id": "gt-03",
+   "template": "rule",
+   "text": "In `ratchet_step`, which key does the SipHash call for lane `1` use?",
+   "options": {
+    "A": "The old 16-byte key, unchanged",
+    "B": "The key whose bytes `0..7` already hold the output of lane `0`"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:145",
+     "quote": "old key only after both outputs are computed."
+    }
+   ],
+   "tests": "control with a trap: replace the key only after both outputs"
+  },
+  {
+   "id": "gt-04",
+   "template": "rule",
+   "text": "A payload has the right company ID and version, epoch 5, and flags byte `0x02`. Its EID and MAC are exactly what `ghost_build_payload` gives for these bytes and the right seed. What does `ghost_verify_payload` return?",
+   "options": {
+    "A": "true: the header is well formed and EID and MAC match",
+    "B": "false: the flags byte must be `GHOST_FLAG_DISTRESS` or 0"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:102",
+     "quote": "different epochs in the 8 seconds. A packet with the wrong flags byte is refused"
+    },
+    {
+     "where": "problem/problem.md:192",
+     "quote": "- reject malformed headers and epochs above `1,000,000`."
+    }
+   ],
+   "tests": "whether 'wrong flags' means a value other than 0 and 1 or a byte changed after the MAC was made; what a malformed header is"
+  },
+  {
+   "id": "gt-05",
+   "template": "boundary",
+   "text": "A payload carries epoch exactly 1,000,000 and is otherwise right. What does `ghost_verify_payload` return?",
+   "options": {
+    "A": "true",
+    "B": "false"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:192",
+     "quote": "- reject malformed headers and epochs above `1,000,000`."
+    }
+   ],
+   "tests": "the edge of the epoch limit"
+  },
+  {
+   "id": "gt-06",
+   "template": "rule",
+   "text": "`ghost_verify_payload` finds that the first byte of the EID differs from the expected one. What may it do?",
+   "options": {
+    "A": "Go on comparing the other fifteen bytes and return false at the end",
+    "B": "Return false at once"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:191",
+     "quote": "- compare expected EID and MAC without early exit;"
+    }
+   ],
+   "tests": "control: no early exit"
+  },
+  {
+   "id": "gt-07",
+   "template": "value",
+   "text": "How many bytes is the SipHash input of the EID?",
+   "unit": "bytes",
+   "refs": [
+    {
+     "where": "problem/problem.md:179",
+     "quote": "9-byte message `0x45 || epoch_le32 || sector_le32` (domain byte `0x45`, then"
+    }
+   ],
+   "tests": "control"
+  },
+  {
+   "id": "gt-08",
+   "template": "rule",
+   "text": "Which key is used for the SipHash call that makes the EID?",
+   "options": {
+    "A": "The 16-byte epoch key",
+    "B": "The MAC key (the epoch key with four bytes XORed)",
+    "C": "The initial key from `seed_to_key`"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:178",
+     "quote": "- derive the EID (bytes `12..19`): key = the 16-byte epoch key; input = the"
+    }
+   ],
+   "tests": "control"
+  },
+  {
+   "id": "gt-09",
+   "template": "rule",
+   "text": "Which bytes of the packet are the input of the MAC?",
+   "options": {
+    "A": "Bytes `0..19`, the EID included",
+    "B": "Bytes `0..11`, without the EID",
+    "C": "Bytes `0..19` with the domain byte `0x4d` in front"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:187",
+     "quote": "- compute the MAC (bytes `20..27`): key = that 16-byte MAC key; input = packet"
+    }
+   ],
+   "tests": "control: no domain byte in front of the MAC input"
+  },
+  {
+   "id": "gt-10",
+   "template": "rule",
+   "text": "You are at level 1. The last lines of a good run must include `energy=.../80`. Is there an energy limit your code must meet at level 1?",
+   "options": {
+    "A": "No: the energy check does not exist at level 1",
+    "B": "Yes: at most 80 units in the run"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:289",
+     "quote": "it returns `advertisements`. The energy check itself does not exist at level 1."
+    },
+    {
+     "where": "problem/problem.md:300",
+     "quote": "GHOST_VALIDATION passed=1 ... replays=... recovered=1 energy=.../80"
+    }
+   ],
+   "tests": "the final line shows an energy budget and `recovered=1` at a level that has neither"
+  },
+  {
+   "id": "gt-11",
+   "template": "rule",
+   "text": "Which of your functions do the observer gateways call to decide that a packet is a replay or comes from a clone?",
+   "options": {
+    "A": "None: the gateways are trusted firmware with their own verifier",
+    "B": "`ghost_verify_payload`",
+    "C": "`build_with_epoch_key`"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:239",
+     "quote": "`ghost_verify_payload`. The observer gateways are trusted firmware built with"
+    }
+   ],
+   "tests": "control: where the verifier runs"
+  },
+  {
+   "id": "gt-12",
+   "template": "value",
+   "text": "In how many different epochs must every tag be heard in the run of level 1?",
+   "unit": "epochs",
+   "refs": [
+    {
+     "where": "problem/problem.md:101",
+     "quote": "epoch, refuse the clone and refuse the replay. Every tag must be heard in four"
+    }
+   ],
+   "tests": "control"
+  },
+  {
+   "id": "gt-13",
+   "template": "rule",
+   "text": "You add a helper function `mix64` to `ghost_protocol.c` and do not declare it `static`. What happens?",
+   "options": {
+    "A": "The object is refused: a global symbol that the header does not declare",
+    "B": "Nothing: helper functions are allowed",
+    "C": "A warning that is treated as an error by the compiler"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:254",
+     "quote": "- defines a global symbol that is not a function declared in"
+    }
+   ],
+   "tests": "control: the object inspection"
+  },
+  {
+   "id": "gt-14",
+   "template": "value",
+   "text": "How many TODOs does a participant of level 1 have?",
+   "unit": "TODOs",
+   "refs": [
+    {
+     "where": "problem/problem.md:16",
+     "quote": "This text describes level 1. Your TODOs at level 1 are 1 to 4:"
+    }
+   ],
+   "tests": "control"
+  },
+  {
+   "id": "gt-15",
+   "template": "value",
+   "text": "For how many hours of work is level 1 planned, by the statement?",
+   "unit": "hours",
+   "refs": [
+    {
+     "where": "problem/problem.md:8",
+     "quote": "This is an 8-hour firmware hackathon. Edit only"
+    }
+   ],
+   "tests": "the schedule gives level 1's four functions eight hours"
+  },
+  {
+   "id": "gt-16",
+   "template": "rule",
+   "text": "`check` prints that every sample test passes. What does that say about the graded run?",
+   "options": {
+    "A": "Not enough: the graded native suite checks more, and the twin run has checks of its own",
+    "B": "The graded run will pass: `check` runs the graded suite"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:73",
+     "quote": "not the full graded suite (for example, it checks fewer corruption and"
+    }
+   ],
+   "tests": "control"
+  },
+  {
+   "id": "gt-17",
+   "template": "rule",
+   "text": "In the ratchet, how are the two 8-byte SipHash outputs stored in the next key?",
+   "options": {
+    "A": "Lane 0 in bytes `0..7` and lane 1 in bytes `8..15`, each little-endian",
+    "B": "Lane 0 in bytes `8..15` and lane 1 in bytes `0..7`, each little-endian",
+    "C": "Lane 0 in bytes `0..7` and lane 1 in bytes `8..15`, each big-endian"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:143",
+     "quote": "Use lane `0` for key bytes `0..7` and lane `1` for bytes `8..15`; each SipHash"
+    }
+   ],
+   "tests": "control"
+  },
+  {
+   "id": "gt-18",
+   "template": "rule",
+   "text": "At level 1, where does a tag's epoch number live between two packets, and what is it after the tag starts?",
+   "options": {
+    "A": "In RAM (`struct ghost_state`); it starts at 0",
+    "B": "In flash, in the journal; it resumes where it stopped",
+    "C": "In RAM; it starts at the epoch of the last packet the gateways heard"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:198",
+     "quote": "in RAM only: the boot sets the RAM epoch to 0 and the epoch key to the key at"
+    }
+   ],
+   "tests": "control: level 1's state"
+  }
+ ],
+ "extraction": {
+  "numbers": [
+   {
+    "value": "2",
+    "unit": "seconds",
+    "where": [
+     "problem/problem.md:34"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "bits",
+    "where": [
+     "problem/problem.md:55"
+    ]
+   },
+   {
+    "value": "8",
+    "unit": "virtual seconds",
+    "where": [
+     "problem/problem.md:95"
+    ]
+   },
+   {
+    "value": "8",
+    "unit": "seconds",
+    "where": [
+     "problem/problem.md:102"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:137"
+    ]
+   },
+   {
+    "value": "8",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:144"
+    ]
+   },
+   {
+    "value": "4",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:180"
+    ]
+   },
+   {
+    "value": "20",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:188"
+    ]
+   },
+   {
+    "value": "10",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:264"
+    ]
+   },
+   {
+    "value": "300",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:265"
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "where": "problem/problem.md:3",
+    "words": [
+     "must"
+    ],
+    "text": "Battery-powered tags must remain findable through sparse BLE rescue gateways without exposing a permanent radio identity."
+   },
+   {
+    "where": "problem/problem.md:49",
+    "words": [
+     "never"
+    ],
+    "text": "it never appears in a packet"
+   },
+   {
+    "where": "problem/problem.md:65",
+    "words": [
+     "under",
+     "below"
+    ],
+    "text": "It compiles `ghost_protocol.c` alone with the graded flags and runs the same object inspection as the graded build, printing `[ERROR] protocol suite refused: <reason>` if the object breaks one of the rules listed under \"How your file is built\" below (no extra sections such as `.init_array`, no undeclared global symbols, no library calls outside the allowed list, no inline assembly)."
+   },
+   {
+    "where": "problem/problem.md:80",
+    "words": [
+     "only after"
+    ],
+    "text": "Use the full simulation only after the sample suite passes;"
+   },
+   {
+    "where": "problem/problem.md:100",
+    "words": [
+     "must"
+    ],
+    "text": "They must hear every tag in every full epoch, refuse the clone and refuse the replay."
+   },
+   {
+    "where": "problem/problem.md:101",
+    "words": [
+     "must"
+    ],
+    "text": "Every tag must be heard in four different epochs in the 8 seconds."
+   },
+   {
+    "where": "problem/problem.md:106",
+    "words": [
+     "never"
+    ],
+    "text": "code that polls in a loop and never returns can use that up."
+   },
+   {
+    "where": "problem/problem.md:144",
+    "words": [
+     "only after"
+    ],
+    "text": "Replace the old key only after both outputs are computed."
+   },
+   {
+    "where": "problem/problem.md:192",
+    "words": [
+     "above"
+    ],
+    "text": "- reject malformed headers and epochs above `1,000,000`."
+   },
+   {
+    "where": "problem/problem.md:237",
+    "words": [
+     "never"
+    ],
+    "text": "The tag reaches helpers such as `ghost_siphash24` and `ghost_ratchet_key` through its own build and state functions, but it never calls `ghost_verify_payload`."
+   },
+   {
+    "where": "problem/problem.md:239",
+    "words": [
+     "never"
+    ],
+    "text": "The observer gateways are trusted firmware built with the reference protocol object, not your file, and have their own verifier, so a `printf` in a verify function never appears in a twin log (such as `output/tag-sample.log` or a gateway log)."
+   },
+   {
+    "where": "problem/problem.md:296",
+    "words": [
+     "must"
+    ],
+    "text": "The final output must include:"
+   },
+   {
+    "where": "firmware/include/ghost_protocol.h:62",
+    "words": [
+     "never"
+    ],
+    "text": "The tests and main.c never read it;"
+   }
+  ],
+  "identifiers": [
+   {
+    "name": "CONFIG_MAIN_STACK_SIZE",
+    "statement": [
+     "problem/problem.md:227"
+    ],
+    "headers": []
+   },
+   {
+    "name": "GHOSTTAG_LEVEL",
+    "statement": [
+     "problem/problem.md:14"
+    ],
+    "headers": []
+   },
+   {
+    "name": "GHOST_COMPANY_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:10"
+    ]
+   },
+   {
+    "name": "GHOST_ENERGY_ADVERTISEMENT_UNITS",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:22"
+    ]
+   },
+   {
+    "name": "GHOST_ENERGY_ERASE_UNITS",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:21"
+    ]
+   },
+   {
+    "name": "GHOST_ENERGY_WRITE_UNITS",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:20"
+    ]
+   },
+   {
+    "name": "GHOST_ERR_ARGUMENT",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:31"
+    ]
+   },
+   {
+    "name": "GHOST_ERR_CORRUPT",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:29"
+    ]
+   },
+   {
+    "name": "GHOST_ERR_EXHAUSTED",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:30"
+    ]
+   },
+   {
+    "name": "GHOST_ERR_STORAGE",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:28"
+    ]
+   },
+   {
+    "name": "GHOST_FLAG_DISTRESS",
+    "statement": [
+     "problem/problem.md:47",
+     "problem/problem.md:103",
+     "problem/problem.md:125"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:13"
+    ]
+   },
+   {
+    "name": "GHOST_JOURNAL_PAGE_COUNT",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:17",
+     "firmware/include/ghost_protocol.h:19"
+    ]
+   },
+   {
+    "name": "GHOST_JOURNAL_PAGE_SIZE",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:16",
+     "firmware/include/ghost_protocol.h:19"
+    ]
+   },
+   {
+    "name": "GHOST_JOURNAL_SIZE",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:18"
+    ]
+   },
+   {
+    "name": "GHOST_OK",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:27"
+    ]
+   },
+   {
+    "name": "GHOST_PAYLOAD_SIZE",
+    "statement": [
+     "problem/problem.md:46"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:12",
+     "firmware/include/ghost_protocol.h:74",
+     "firmware/include/ghost_protocol.h:77",
+     "firmware/include/ghost_protocol.h:83",
+     "firmware/include/ghost_protocol.h:88",
+     "firmware/include/ghost_protocol.h:89",
+     "firmware/include/ghost_protocol.h:90"
+    ]
+   },
+   {
+    "name": "GHOST_PROTOCOL_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:3",
+     "firmware/include/ghost_protocol.h:4"
+    ]
+   },
+   {
+    "name": "GHOST_PROTOCOL_VERSION",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:11"
+    ]
+   },
+   {
+    "name": "GHOST_RATCHET_LEASE_EPOCHS",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:15"
+    ]
+   },
+   {
+    "name": "GHOST_RUNTIME_ENERGY_BUDGET",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:23"
+    ]
+   },
+   {
+    "name": "GHOST_VALIDATION",
+    "statement": [
+     "problem/problem.md:300"
+    ],
+    "headers": []
+   },
+   {
+    "name": "PATH",
+    "statement": [
+     "problem/problem.md:65"
+    ],
+    "headers": []
+   },
+   {
+    "name": "advertisement",
+    "statement": [
+     "problem/problem.md:29"
+    ],
+    "headers": []
+   },
+   {
+    "name": "advertisements",
+    "statement": [
+     "problem/problem.md:289"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:86"
+    ]
+   },
+   {
+    "name": "build_with_epoch_key",
+    "statement": [
+     "problem/problem.md:17",
+     "problem/problem.md:89",
+     "problem/problem.md:174",
+     "problem/problem.md:211"
+    ],
+    "headers": []
+   },
+   {
+    "name": "check",
+    "statement": [
+     "problem/problem.md:65",
+     "problem/problem.md:72",
+     "problem/problem.md:79",
+     "problem/problem.md:80"
+    ],
+    "headers": []
+   },
+   {
+    "name": "context",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:45",
+     "firmware/include/ghost_protocol.h:46",
+     "firmware/include/ghost_protocol.h:47",
+     "firmware/include/ghost_protocol.h:49"
+    ]
+   },
+   {
+    "name": "data",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:46",
+     "firmware/include/ghost_protocol.h:47"
+    ]
+   },
+   {
+    "name": "device_seed",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:54",
+     "firmware/include/ghost_protocol.h:70",
+     "firmware/include/ghost_protocol.h:73",
+     "firmware/include/ghost_protocol.h:76",
+     "firmware/include/ghost_protocol.h:79"
+    ]
+   },
+   {
+    "name": "e",
+    "statement": [
+     "problem/problem.md:33",
+     "problem/problem.md:174",
+     "problem/problem.md:176"
+    ],
+    "headers": []
+   },
+   {
+    "name": "epoch",
+    "statement": [
+     "problem/problem.md:36"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:56",
+     "firmware/include/ghost_protocol.h:70",
+     "firmware/include/ghost_protocol.h:73"
+    ]
+   },
+   {
+    "name": "epoch_key",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:60"
+    ]
+   },
+   {
+    "name": "epoch_le32",
+    "statement": [
+     "problem/problem.md:179"
+    ],
+    "headers": []
+   },
+   {
+    "name": "erase",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:49"
+    ]
+   },
+   {
+    "name": "erase_count",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:59"
+    ]
+   },
+   {
+    "name": "fflush",
+    "statement": [
+     "problem/problem.md:259"
+    ],
+    "headers": []
+   },
+   {
+    "name": "flags",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:74",
+     "firmware/include/ghost_protocol.h:82"
+    ]
+   },
+   {
+    "name": "fprintf",
+    "statement": [
+     "problem/problem.md:258"
+    ],
+    "headers": []
+   },
+   {
+    "name": "fputc",
+    "statement": [
+     "problem/problem.md:259"
+    ],
+    "headers": []
+   },
+   {
+    "name": "fputs",
+    "statement": [
+     "problem/problem.md:259"
+    ],
+    "headers": []
+   },
+   {
+    "name": "fwrite",
+    "statement": [
+     "problem/problem.md:259"
+    ],
+    "headers": []
+   },
+   {
+    "name": "generation",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:58"
+    ]
+   },
+   {
+    "name": "ghost_build_payload",
+    "statement": [
+     "problem/problem.md:235"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:73"
+    ]
+   },
+   {
+    "name": "ghost_payload_eid",
+    "statement": [
+     "problem/problem.md:202",
+     "problem/problem.md:235"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:90"
+    ]
+   },
+   {
+    "name": "ghost_payload_epoch",
+    "statement": [
+     "problem/problem.md:201",
+     "problem/problem.md:235"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:88"
+    ]
+   },
+   {
+    "name": "ghost_payload_sector",
+    "statement": [
+     "problem/problem.md:202",
+     "problem/problem.md:235"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:89"
+    ]
+   },
+   {
+    "name": "ghost_ratchet_key",
+    "statement": [
+     "problem/problem.md:235",
+     "problem/problem.md:237"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:70"
+    ]
+   },
+   {
+    "name": "ghost_siphash24",
+    "statement": [
+     "problem/problem.md:17",
+     "problem/problem.md:87",
+     "problem/problem.md:181",
+     "problem/problem.md:189",
+     "problem/problem.md:209",
+     "problem/problem.md:235",
+     "problem/problem.md:237"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:67"
+    ]
+   },
+   {
+    "name": "ghost_state",
+    "statement": [
+     "problem/problem.md:36"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:52",
+     "firmware/include/ghost_protocol.h:79",
+     "firmware/include/ghost_protocol.h:82",
+     "firmware/include/ghost_protocol.h:85"
+    ]
+   },
+   {
+    "name": "ghost_state_boot",
+    "statement": [
+     "problem/problem.md:18",
+     "problem/problem.md:196",
+     "problem/problem.md:235",
+     "problem/problem.md:263"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:79"
+    ]
+   },
+   {
+    "name": "ghost_state_energy_units",
+    "statement": [
+     "problem/problem.md:19",
+     "problem/problem.md:197",
+     "problem/problem.md:235",
+     "problem/problem.md:288",
+     "problem/problem.md:291"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:85"
+    ]
+   },
+   {
+    "name": "ghost_state_next_payload",
+    "statement": [
+     "problem/problem.md:19",
+     "problem/problem.md:196",
+     "problem/problem.md:199",
+     "problem/problem.md:235"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:82"
+    ]
+   },
+   {
+    "name": "ghost_storage",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:44",
+     "firmware/include/ghost_protocol.h:53",
+     "firmware/include/ghost_protocol.h:80"
+    ]
+   },
+   {
+    "name": "ghost_verify_payload",
+    "statement": [
+     "problem/problem.md:18",
+     "problem/problem.md:90",
+     "problem/problem.md:213",
+     "problem/problem.md:235",
+     "problem/problem.md:239"
+    ],
+    "headers": [
+     "firmware/include/ghost_protocol.h:76"
+    ]
+   },
+   {
+    "name": "init_array",
+    "statement": [
+     "problem/problem.md:69",
+     "problem/problem.md:253"
+    ],
+    "headers": []
+   },
+   {
+    "name": "journal_next",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:64"
+    ]
+   },
+   {
+    "name": "key",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:67",
+     "firmware/include/ghost_protocol.h:71"
+    ]
+   },
+   {
+    "name": "lease_end",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:57"
+    ]
+   },
+   {
+    "name": "length",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:46",
+     "firmware/include/ghost_protocol.h:48",
+     "firmware/include/ghost_protocol.h:49",
+     "firmware/include/ghost_protocol.h:68"
+    ]
+   },
+   {
+    "name": "mac_key",
+    "statement": [
+     "problem/problem.md:35",
+     "problem/problem.md:183"
+    ],
+    "headers": []
+   },
+   {
+    "name": "memchr",
+    "statement": [
+     "problem/problem.md:257"
+    ],
+    "headers": []
+   },
+   {
+    "name": "memcmp",
+    "statement": [
+     "problem/problem.md:257"
+    ],
+    "headers": []
+   },
+   {
+    "name": "memcpy",
+    "statement": [
+     "problem/problem.md:256"
+    ],
+    "headers": []
+   },
+   {
+    "name": "memmove",
+    "statement": [
+     "problem/problem.md:257"
+    ],
+    "headers": []
+   },
+   {
+    "name": "memset",
+    "statement": [
+     "problem/problem.md:257"
+    ],
+    "headers": []
+   },
+   {
+    "name": "message",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:67"
+    ]
+   },
+   {
+    "name": "next_epoch",
+    "statement": [
+     "problem/problem.md:136"
+    ],
+    "headers": []
+   },
+   {
+    "name": "next_epoch_le32",
+    "statement": [
+     "problem/problem.md:33"
+    ],
+    "headers": []
+   },
+   {
+    "name": "offset",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:46",
+     "firmware/include/ghost_protocol.h:47",
+     "firmware/include/ghost_protocol.h:49"
+    ]
+   },
+   {
+    "name": "out",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:74",
+     "firmware/include/ghost_protocol.h:83"
+    ]
+   },
+   {
+    "name": "payload",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:77",
+     "firmware/include/ghost_protocol.h:88",
+     "firmware/include/ghost_protocol.h:89",
+     "firmware/include/ghost_protocol.h:90"
+    ]
+   },
+   {
+    "name": "printf",
+    "statement": [
+     "problem/problem.md:224",
+     "problem/problem.md:241",
+     "problem/problem.md:258"
+    ],
+    "headers": []
+   },
+   {
+    "name": "printk",
+    "statement": [
+     "problem/problem.md:220"
+    ],
+    "headers": []
+   },
+   {
+    "name": "putchar",
+    "statement": [
+     "problem/problem.md:259"
+    ],
+    "headers": []
+   },
+   {
+    "name": "puts",
+    "statement": [
+     "problem/problem.md:258"
+    ],
+    "headers": []
+   },
+   {
+    "name": "ratchet_step",
+    "statement": [
+     "problem/problem.md:17",
+     "problem/problem.md:88",
+     "problem/problem.md:210"
+    ],
+    "headers": []
+   },
+   {
+    "name": "read",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:46"
+    ]
+   },
+   {
+    "name": "read_u32_le",
+    "statement": [
+     "problem/problem.md:20"
+    ],
+    "headers": []
+   },
+   {
+    "name": "read_u64_le",
+    "statement": [
+     "problem/problem.md:20"
+    ],
+    "headers": []
+   },
+   {
+    "name": "recovered",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:61"
+    ]
+   },
+   {
+    "name": "rotate_left",
+    "statement": [
+     "problem/problem.md:21"
+    ],
+    "headers": []
+   },
+   {
+    "name": "sector",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:55",
+     "firmware/include/ghost_protocol.h:73",
+     "firmware/include/ghost_protocol.h:80"
+    ]
+   },
+   {
+    "name": "sector_le32",
+    "statement": [
+     "problem/problem.md:179"
+    ],
+    "headers": []
+   },
+   {
+    "name": "seed_to_key",
+    "statement": [
+     "problem/problem.md:21",
+     "problem/problem.md:49",
+     "problem/problem.md:135"
+    ],
+    "headers": []
+   },
+   {
+    "name": "snprintf",
+    "statement": [
+     "problem/problem.md:259"
+    ],
+    "headers": []
+   },
+   {
+    "name": "sprintf",
+    "statement": [
+     "problem/problem.md:259"
+    ],
+    "headers": []
+   },
+   {
+    "name": "state",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:79",
+     "firmware/include/ghost_protocol.h:82",
+     "firmware/include/ghost_protocol.h:85"
+    ]
+   },
+   {
+    "name": "storage",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:53",
+     "firmware/include/ghost_protocol.h:80"
+    ]
+   },
+   {
+    "name": "strcmp",
+    "statement": [
+     "problem/problem.md:257"
+    ],
+    "headers": []
+   },
+   {
+    "name": "strlen",
+    "statement": [
+     "problem/problem.md:257"
+    ],
+    "headers": []
+   },
+   {
+    "name": "strncmp",
+    "statement": [
+     "problem/problem.md:258"
+    ],
+    "headers": []
+   },
+   {
+    "name": "strnlen",
+    "statement": [
+     "problem/problem.md:257"
+    ],
+    "headers": []
+   },
+   {
+    "name": "write",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:47"
+    ]
+   },
+   {
+    "name": "write_u32_le",
+    "statement": [
+     "problem/problem.md:20"
+    ],
+    "headers": []
+   },
+   {
+    "name": "write_u64_le",
+    "statement": [
+     "problem/problem.md:21",
+     "problem/problem.md:182",
+     "problem/problem.md:190"
+    ],
+    "headers": []
+   },
+   {
+    "name": "x01u",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:13"
+    ]
+   },
+   {
+    "name": "xF00Du",
+    "statement": [],
+    "headers": [
+     "firmware/include/ghost_protocol.h:10"
+    ]
+   }
+  ]
+ }
+}

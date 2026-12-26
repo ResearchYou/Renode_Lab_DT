@@ -1,0 +1,169 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l2--ana-georgescu--20261226T100940Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/bms:bms16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 210,
+  "minutes_at_pass": 35.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 141,
+      "minutes": 35.2,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 749108,
+        "output": 6132,
+        "reasoning": 6462
+      },
+      "wall_seconds": 390.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T10:09:51Z",
+      "minute": 0.0,
+      "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+      "wall_seconds": 131.4,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 3,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 125.222,
+      "memory_peak_bytes": 987148288,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T10:12:56Z",
+      "minute": 35.25,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+      "wall_seconds": 179.2,
+      "queue_seconds": 5.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 173.307,
+      "memory_peak_bytes": 1040515072,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l2",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: bms16-l1: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l2-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l2-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30"
+  ],
+  "tokens_total": {
+    "input": 749108,
+    "output": 6132,
+    "reasoning": 6462
+  },
+  "wall_seconds": 390.1,
+  "queue_seconds_total": 12.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 35,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "problem.md tells participants to run the host tests with make and ./test_bms, but the workspace terminal only accepted run-twin/hint/typing-left, so I had no fast host-test feedback and had to burn a 2-4 minute twin run to validate the CRC and precharge code",
+        "minutes": 5,
+        "resolved_by": "run-twin report"
+      }
+    ],
+    "confusing_terms": [
+      "TODO 5-8 comments in proto.c while the functions were already fully implemented",
+      "level table implies one level is assigned, but the workspace had a mix: proto complete, chain and startup/precharge stubbed"
+    ],
+    "best_moment": "Everything went green on the first real twin run after implementing the wire layer and precharge state machine: 34/34, F5 re-read in 24 ms, F4 zeros in 292 ms, cell 13 bled for the full 3 s rest window.",
+    "worst_moment": "The one-line edit to chain.c and bms.c counted 141 typed lines and pushed the block from 20 to 35 session minutes, which made me hesitate to touch anything else.",
+    "suggestions": [
+      "Expose the host test gate (check) in the participant terminal, or state clearly that it is unavailable.",
+      "Align the starter files with the level description so participants know proto.c is already done here.",
+      "Show remaining typed-line allowance before an edit, not only after it."
+    ],
+    "quote": "Solid, realistic BMS chain exercise with a very readable report, but check the level/starter mismatch and give students the fast host tests."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}
