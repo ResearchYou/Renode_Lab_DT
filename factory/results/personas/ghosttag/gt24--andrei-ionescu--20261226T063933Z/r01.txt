@@ -1,0 +1,277 @@
+======================================================
+  GHOSTTAG APOCALYPSE // OFFLINE FIND-MESH HACKATHON
+  nRF52840 + Zephyr + Renode + Kubernetes
+======================================================
+sector=0 tags=6 gateways=3
+
+[INFO] ghost_protocol.c sha256=fe1fe1b80694d254395b931a0c8d558ad70ad1f6ff12b3a5b5f38c9c974e3a29
+=== Building trusted observer gateway firmware ===
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /workspace/support/gateway
+-- CMake version: 3.28.3
+-- Found Python3: /opt/zephyr-venv/bin/python3 (found suitable version "3.12.3", minimum required is "3.12") found components: Interpreter 
+-- Cache files will be written to: /root/.cache/zephyr
+-- Zephyr version: 4.4.1 (/opt/zephyrproject/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: nrf52840dk, qualifiers: nrf52840
+-- Found host-tools: zephyr 1.0.1 (/opt/zephyr-sdk)
+-- Found toolchain: zephyr 1.0.1 (/opt/zephyr-sdk)
+-- Found Dtc: /opt/zephyr-sdk/hosttools/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.7.0", minimum required is "1.4.6") 
+-- Found BOARD.dts: /opt/zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts
+-- Generated zephyr.dts: /workspace/build/gateway/zephyr/zephyr.dts
+-- Generated pickled edt: /workspace/build/gateway/zephyr/edt.pickle
+-- Generated devicetree_generated.h: /workspace/build/gateway/zephyr/include/generated/zephyr/devicetree_generated.h
+Parsing /opt/zephyrproject/zephyr/Kconfig
+Loaded configuration '/opt/zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840_defconfig'
+Merged configuration '/workspace/support/gateway/prj.conf'
+Configuration saved to '/workspace/build/gateway/zephyr/.config'
+Kconfig header saved to '/workspace/build/gateway/zephyr/include/generated/zephyr/autoconf.h'
+-- Found GnuLd: /opt/zephyr-sdk/gnu/arm-zephyr-eabi/arm-zephyr-eabi/bin/ld.bfd (found version "2.43.1") 
+-- The C compiler identification is GNU 14.3.0
+-- The CXX compiler identification is GNU 14.3.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /opt/zephyr-sdk/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+-- Found gen_kobject_list: /opt/zephyrproject/zephyr/scripts/build/gen_kobject_list.py
+-- Configuring done (6.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/build/gateway
+ninja: Entering directory `/workspace/build/gateway'
+[1/210] Preparing syscall dependency handling
+
+[2/210] Generating include/generated/zephyr/version.h
+-- Zephyr version: 4.4.1 (/opt/zephyrproject/zephyr), build: v4.4.1
+[3/210] Generating misc/generated/syscalls_subdirs.trigger
+[4/210] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[5/210] Generating include/generated/device-api-sections.ld, include/generated/device-api-sections.cmake
+[6/210] Generating include/generated/zephyr/syscall_dispatch.c, include/generated/zephyr/syscall_exports_llext.c, syscall_weakdefs_llext.c, include/generated/zephyr/syscall_list.h
+[7/210] Generating include/generated/zephyr/driver-validation.h
+[8/210] Generating include/generated/zephyr/kobj-types-enum.h, include/generated/zephyr/otype-to-str.h, include/generated/zephyr/otype-to-size.h
+[9/210] Building C object zephyr/lib/heap/CMakeFiles/heap_constants.dir/heap_constants.c.obj
+[10/210] Generating ../../include/generated/zephyr/heap_constants.h
+[11/210] Building C object zephyr/CMakeFiles/offsets.dir/arch/arm/core/offsets/offsets.c.obj
+[12/210] Generating include/generated/zephyr/offsets.h
+[13/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/dec.c.obj
+[14/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/set.c.obj
+[15/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/hex.c.obj
+[16/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/assert.c.obj
+[17/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/thread_entry.c.obj
+[18/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/printk.c.obj
+[19/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/sem.c.obj
+[... 197 lines not shown here; the whole log is in logs/run-01.log ...]
+[suite] --- SipHash and wire contract ---
+[suite] [PASS] SipHash-2-4 vector length=0
+[suite] [PASS] SipHash-2-4 vector length=1
+[suite] [PASS] SipHash-2-4 vector length=2
+[suite] [PASS] SipHash-2-4 vector length=3
+[suite] [PASS] SipHash-2-4 vector length=4
+[suite] [PASS] SipHash-2-4 vector length=5
+[suite] [PASS] SipHash-2-4 vector length=6
+[suite] [PASS] SipHash-2-4 vector length=7
+[suite] [PASS] SipHash-2-4 vector length=8
+[suite] [PASS] SipHash-2-4 vector length=9
+[suite] [PASS] SipHash-2-4 vector length=10
+[suite] [PASS] SipHash-2-4 vector length=11
+[suite] [PASS] SipHash-2-4 vector length=12
+[suite] [PASS] SipHash-2-4 vector length=13
+[suite] [PASS] SipHash-2-4 vector length=14
+[suite] [PASS] SipHash-2-4 vector length=15
+[suite] [PASS] SipHash-2-4 vector length=16
+[suite] [PASS] SipHash-2-4 vector length=17
+[suite] [PASS] SipHash-2-4 vector length=18
+[suite] [PASS] SipHash-2-4 vector length=19
+[suite] [PASS] SipHash-2-4 vector length=20
+[suite] [PASS] SipHash-2-4 vector length=21
+[suite] [PASS] SipHash-2-4 vector length=22
+[suite] [PASS] SipHash-2-4 vector length=23
+[suite] [PASS] SipHash-2-4 vector length=24
+[suite] [PASS] SipHash-2-4 vector length=25
+[suite] [PASS] SipHash-2-4 vector length=26
+[suite] [PASS] SipHash-2-4 vector length=27
+[suite] [PASS] SipHash-2-4 vector length=28
+[suite] [PASS] SipHash-2-4 vector length=29
+[suite] [PASS] SipHash-2-4 vector length=30
+[suite] [PASS] SipHash-2-4 vector length=31
+[suite] [PASS] SipHash-2-4 vector length=32
+[suite] [PASS] SipHash-2-4 vector length=33
+[suite] [PASS] SipHash-2-4 vector length=34
+[suite] [PASS] SipHash-2-4 vector length=35
+[suite] [PASS] SipHash-2-4 vector length=36
+[suite] [PASS] SipHash-2-4 vector length=37
+[suite] [PASS] SipHash-2-4 vector length=38
+[suite] [PASS] SipHash-2-4 vector length=39
+[suite] [PASS] SipHash-2-4 vector length=40
+[suite] [PASS] SipHash-2-4 vector length=41
+[suite] [PASS] SipHash-2-4 vector length=42
+[suite] [PASS] SipHash-2-4 vector length=43
+[suite] [PASS] SipHash-2-4 vector length=44
+[suite] [PASS] SipHash-2-4 vector length=45
+[suite] [PASS] SipHash-2-4 vector length=46
+[suite] [PASS] SipHash-2-4 vector length=47
+[suite] [PASS] SipHash-2-4 vector length=48
+[suite] [PASS] SipHash-2-4 vector length=49
+[suite] [PASS] SipHash-2-4 vector length=50
+[suite] [PASS] SipHash-2-4 vector length=51
+[suite] [PASS] SipHash-2-4 vector length=52
+[suite] [PASS] SipHash-2-4 vector length=53
+[suite] [PASS] SipHash-2-4 vector length=54
+[suite] [PASS] SipHash-2-4 vector length=55
+[suite] [PASS] SipHash-2-4 vector length=56
+[suite] [PASS] SipHash-2-4 vector length=57
+[suite] [PASS] SipHash-2-4 vector length=58
+[suite] [PASS] SipHash-2-4 vector length=59
+[suite] [PASS] SipHash-2-4 vector length=60
+[suite] [PASS] SipHash-2-4 vector length=61
+[suite] [PASS] SipHash-2-4 vector length=62
+[suite] [PASS] SipHash-2-4 vector length=63
+[suite] [PASS] ratchet reaches the epoch-16 known answer
+[suite] [PASS] ratchet changes the complete key schedule by epoch
+[suite] [PASS] complete 28-byte v3 payload contract vector
+[suite] [PASS] payload generation is deterministic
+[suite] [PASS] company id is encoded little-endian
+[suite] [PASS] protocol version is encoded
+[suite] [PASS] flags are encoded
+[suite] [PASS] epoch is encoded little-endian
+[suite] [PASS] sector is encoded little-endian
+[suite] [PASS] valid payload is accepted
+[suite] [PASS] ephemeral id rotates with the ratcheted epoch
+[suite] [PASS] ephemeral id is bound to sector
+[suite] [PASS] ephemeral id is bound to device seed
+[suite] [PASS] wrong fleet seed is rejected
+[suite] [PASS] verification does not modify the packet
+[suite] [PASS] tamper at byte 0 is rejected
+[suite] [PASS] tamper at byte 1 is rejected
+[suite] [PASS] tamper at byte 2 is rejected
+[suite] [PASS] tamper at byte 3 is rejected
+[suite] [PASS] tamper at byte 4 is rejected
+[suite] [PASS] tamper at byte 5 is rejected
+[suite] [PASS] tamper at byte 6 is rejected
+[suite] [PASS] tamper at byte 7 is rejected
+[suite] [PASS] tamper at byte 8 is rejected
+[suite] [PASS] tamper at byte 9 is rejected
+[suite] [PASS] tamper at byte 10 is rejected
+[suite] [PASS] tamper at byte 11 is rejected
+[suite] [PASS] tamper at byte 12 is rejected
+[suite] [PASS] tamper at byte 13 is rejected
+[suite] [PASS] tamper at byte 14 is rejected
+[suite] [PASS] tamper at byte 15 is rejected
+[suite] [PASS] tamper at byte 16 is rejected
+[suite] [PASS] tamper at byte 17 is rejected
+[suite] [PASS] tamper at byte 18 is rejected
+[suite] [PASS] tamper at byte 19 is rejected
+[suite] [PASS] tamper at byte 20 is rejected
+[suite] [PASS] tamper at byte 21 is rejected
+[suite] [PASS] tamper at byte 22 is rejected
+[suite] [PASS] tamper at byte 23 is rejected
+[suite] [PASS] tamper at byte 24 is rejected
+[suite] [PASS] tamper at byte 25 is rejected
+[suite] [PASS] tamper at byte 26 is rejected
+[suite] [PASS] tamper at byte 27 is rejected
+[suite] [PASS] re-signed wrong company id is rejected
+[suite] [PASS] re-signed wrong protocol version is rejected
+[suite] [PASS] re-signed wrong ephemeral id is rejected
+[suite] [PASS] unreasonable ratchet epoch is rejected before derivation
+[suite] [PASS] stable seed is absent in little-endian form
+[suite] [PASS] stable seed is absent in big-endian form
+[suite] --- normal recovery and write budget ---
+[suite] [PASS] fresh boot reserves state without claiming recovery
+[suite] [PASS] fresh state durably reserves epochs 0 through 15
+[suite] [PASS] journal body is followed by a distinct commit write
+[suite] [PASS] RAM advances inside the reserved lease
+[suite] [PASS] reboot recovers the newest committed record
+[suite] [PASS] power cut skips every possibly emitted epoch
+[suite] [PASS] reboot never reuses an emitted epoch
+[suite] [PASS] recovery and advertisements stay in the runtime energy budget
+[suite] --- torn writes ---
+[suite] [PASS] boot during the cut: torn journal body aborts reservation
+[suite] [FAIL] torn writes: reboot after the cut: torn body is ignored with conservative recovery mismatch
+[suite]        fixture note: this test cut power on purpose at its write #3 (each test counts its storage.write calls from 1 on a fresh flash; offset=40, length=36): the cut stored the first 18 of 36 bytes; the commit word stays erased; the call returned -1; the boot under test stops here and the checks below are about its reboot
+[suite]        journal on the fake flash:
+[suite]        page 0 slot 0 (offset 0): magic=ok gen=1 resume=16 erases=0 crc=ok commit=missing
+[suite]        page 0 slot 1 (offset 40): magic=ok gen=1 resume=48 erases=0 crc=bad commit=missing
+[suite]        page 0 slot 2 (offset 80): magic=ok gen=1 resume=48 erases=0 crc=ok commit=missing
+[suite] [PASS] torn journal record cannot cause epoch reuse
+[suite] [PASS] boot during the cut: torn commit aborts reservation
+[suite] [FAIL] torn writes: reboot after the cut: missing commit is ignored with conservative recovery mismatch
+[suite]        fixture note: this test cut power on purpose at its write #4 (each test counts its storage.write calls from 1 on a fresh flash; offset=76, length=4): the cut stored the first 2 of 4 bytes; the commit word stays erased; the call returned -1; the boot under test stops here and the checks below are about its reboot
+[suite]        journal on the fake flash:
+[suite]        page 0 slot 0 (offset 0): magic=ok gen=1 resume=16 erases=0 crc=ok commit=missing
+[suite]        page 0 slot 1 (offset 40): magic=ok gen=1 resume=48 erases=0 crc=ok commit=missing
+[suite]        page 0 slot 2 (offset 80): magic=ok gen=1 resume=48 erases=0 crc=ok commit=missing
+[suite] [PASS] torn journal record cannot cause epoch reuse
+[suite] --- corrupted record ---
+[suite] [PASS] test fixture located the newest committed record
+[suite] [FAIL] corrupted record: CRC corruption falls back and conservatively skips two leases mismatch
+[suite]        journal on the fake flash:
+[suite]        page 0 slot 0 (offset 0): magic=ok gen=1 resume=16 erases=0 crc=ok commit=missing
+[suite]        page 0 slot 1 (offset 40): magic=ok gen=1 resume=48 erases=0 crc=bad commit=missing
+[suite]        page 0 slot 2 (offset 80): magic=ok gen=1 resume=48 erases=0 crc=ok commit=missing
+[suite] [FAIL] corrupted record: corrupted newest record cannot cause epoch reuse mismatch
+[suite] --- page rollover ---
+[suite] [PASS] fixture fills the first journal page exactly
+[suite] [PASS] boot during the cut: torn body at page rollover aborts reservation
+[suite] [FAIL] page rollover: torn first record on the other page cannot reuse a lease mismatch
+[suite]        fixture note: this test cut power on purpose at its write #205 (each test counts its storage.write calls from 1 on a fresh flash; offset=4096, length=36): the cut stored the first 18 of 36 bytes; the commit word stays erased; the call returned -1; the boot under test stops here and the checks below are about its reboot
+[suite]        journal on the fake flash:
+[suite]        page 0 slot 0 (offset 0): magic=ok gen=1 resume=16 erases=0 crc=ok commit=missing
+[suite]        page 0 slot 1 (offset 40): magic=ok gen=2 resume=32 erases=0 crc=ok commit=missing
+[suite]        page 0 slot 2 (offset 80): magic=ok gen=3 resume=48 erases=0 crc=ok commit=missing
+[suite]        ... 94 more used slots ...
+[suite]        page 0 slot 97 (offset 3880): magic=ok gen=98 resume=1568 erases=0 crc=ok commit=missing
+[suite]        page 0 slot 98 (offset 3920): magic=ok gen=99 resume=1584 erases=0 crc=ok commit=missing
+[suite]        page 0 slot 99 (offset 3960): magic=ok gen=100 resume=1600 erases=0 crc=ok commit=missing
+[suite]        page 0 slot 100 (offset 4000): magic=ok gen=101 resume=1616 erases=0 crc=ok commit=missing
+[suite]        page 0 slot 101 (offset 4040): magic=ok gen=102 resume=1632 erases=0 crc=ok commit=missing
+[suite]        page 1 slot 0 (offset 4096): magic=ok gen=1 resume=48 erases=1 crc=ok commit=missing
+[suite] [PASS] page rollover commits first record on the other page
+[suite] [FAIL] page rollover: corrupted rollover record falls back without epoch reuse mismatch
+[suite] --- endurance (2000 epochs) ---
+[suite] [PASS] 2000 sequential payloads preserve exact ratchet ordering
+[suite] [PASS] 2000 epochs need at most 252 flash writes
+[suite] [PASS] two-page journal needs one erase across 2000 epochs
+[suite] [PASS] every durable record has exactly one final commit
+[suite] Suite summary by area:
+[suite]   SipHash and wire contract          113/113
+[suite]   normal recovery and write budget     8/8
+[suite]   torn writes                          4/6
+[suite]   corrupted record                     1/3
+[suite]   page rollover                        3/5
+[suite]   endurance (2000 epochs)              4/4
+[suite] PROTOCOL_CONTRACT_TESTS failures=6
+[FAIL] protocol contract tests failed; skipping firmware build and Renode
+[INFO] 89559 trusted files are unchanged
+[INFO] participant build and host suite took 2 s
+
+=== Writing failed validation report ===
+[FAIL] protocol, persistence, and endurance suite: exit=1; failing areas: torn writes 4/6, corrupted record 1/3, page rollover 3/5
+[NOT RUN] The simulation runs to the end of its plan: not run: the host suite failed
+[NOT RUN] all observer gateways boot: not run: the host suite failed
+[NOT RUN] entire authorized fleet is discoverable: not run: the host suite failed
+[NOT RUN] every stable identity rotates on air: not run: the host suite failed
+[NOT RUN] unregistered clone traffic is rejected: not run: the host suite failed
+[NOT RUN] captured authorized traffic is rejected as replay: not run: the host suite failed
+[NOT RUN] power-cut recovery never reuses a ratchet epoch: not run: the host suite failed
+[NOT RUN] flash and advertising energy stays within budget: not run: the host suite failed
+[NOT RUN] clean reboot and fresh tag store the right lease: not run: the host suite failed
+[NOT RUN] no firmware fatal errors: not run: the host suite failed
+GHOST_VALIDATION passed=0 sector=0 tags=0/6 rotated=0/6 valid=0 rogues=0 replays=0 recovered=0 energy=none/80 void=0
+[PASS] report.html written to /workspace/output
+[NOT RUN] 10 checks not run because the host suite failed
+LAB_RESULT scenario=nrf52840-swarm-ghosttag-apocalypse variant=participant passed=0 score=0/11 checks=0/11 task=0/9 verdict=fail
+>>> GHOSTTAG FLEET FAILED - complete the protocol TODOs <<<
+=== Report ===
+0 of 11 points; 1 required check failed; 10 checks not run because the host suite failed; task progress 0 of 9 checks beyond the starter
+[FAIL] protocol, persistence, and endurance suite: exit=1; failing areas: torn writes 4/6, corrupted record 1/3, page rollover 3/5
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the host suite failed
+[NOT JUDGED] all observer gateways boot: not run because the host suite failed
+[NOT JUDGED] entire authorized fleet is discoverable: not run because the host suite failed
+[NOT JUDGED] every stable identity rotates on air: not run because the host suite failed
+[NOT JUDGED] unregistered clone traffic is rejected: not run because the host suite failed
+[NOT JUDGED] captured authorized traffic is rejected as replay: not run because the host suite failed
+[NOT JUDGED] power-cut recovery never reuses a ratchet epoch: not run because the host suite failed
+[NOT JUDGED] flash and advertising energy stays within budget: not run because the host suite failed
+[NOT JUDGED] clean reboot and fresh tag store the right lease: not run because the host suite failed
+[NOT JUDGED] no firmware fatal errors: not run because the host suite failed
+Full log: logs/run-01.log
+Full report: output/report.html
+The twin was busy for 2 minutes; that wait is not counted.

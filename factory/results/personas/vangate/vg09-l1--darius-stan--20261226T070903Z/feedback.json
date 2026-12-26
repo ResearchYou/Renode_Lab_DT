@@ -1,0 +1,29 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 128,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Typing limit smacked me after I wrote everything in one go; had to revert half the files and redo them over blocks", "minutes": 40, "resolved_by": "rewrote files bit by bit in later blocks"},
+    {"what": "Unknown DID returned NRC 0x12 instead of 0x31 because I copied the wrong constant", "minutes": 20, "resolved_by": "host test uds-05 message and problem statement"}
+  ],
+  "confusing_terms": ["E2E", "Motorola vs Intel bit packing", "alive counter reference", "ISO 15765-2", "NRC", "DID"],
+  "best_moment": "Seeing 23/23 and all 14 checks green after changing literally one NRC constant.",
+  "worst_moment": "Hitting the 40-line typing allowance and having to undo my whole cluster implementation and wait a block.",
+  "suggestions": [
+    "Put the example frames and expected values at the top; the prose is too much text.",
+    "Show the typing budget cost before I start editing, not after I already wrote 135 lines."
+  ],
+  "quote": "It is basically competitive programming on a CAN bus, too much reading at first but the submit-and-see-verdict loop is cool."
+}

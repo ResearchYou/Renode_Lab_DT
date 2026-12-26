@@ -1,0 +1,30 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 5
+  },
+  "sus": [4, 4, 3, 4, 3, 3, 2, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The statement points to section 5 for the comparison order and section 11 for the asymmetry, but the ordering is in section 3 and the asymmetry definition is in section 2; I had to re-read the section numbers.", "minutes": 5, "resolved_by": "re-reading problem.md section 3"},
+    {"what": "My filter waited for 8 samples before giving an offset, which let the clock drift about 10 us and made the servo swing; choosing the right robust filter and gains was not obvious from the wording alone.", "minutes": 15, "resolved_by": "hint 12 and hint 13"}
+  ],
+  "confusing_terms": ["BMCA (never written out in full)", "PTP (never expanded)", "grandmaster (only used as a field name)", "portIdentity (only described as 10 bytes)", "servo (used in the statement but only defined implicitly by the code)", "wrong section references in problem.md and source comments (section 5 / section 11)"],
+  "best_moment": "Seeing the median-of-five filter and the softer servo turn the swinging clock into a steady one and make all 31 points pass.",
+  "worst_moment": "After the first run the report said LOCKED arrived at 38.97 s with 10 us errors, and I did not understand at first that my filter was delaying every offset by a full second.",
+  "suggestions": [
+    "Fix the section cross-references: the comparison order is in section 3, not section 5, and the asymmetry is defined in section 2.",
+    "Define BMCA, PTP, grandmaster, portIdentity and servo on first use.",
+    "Show in the report why native tests fail when a function returns false too long, so the delay effect is visible earlier."
+  ],
+  "quote": "It is a hard but rewarding lab: the maths of the filter and servo really connects to the implementation once the wording and section references stop tripping you up."
+}

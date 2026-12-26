@@ -1,0 +1,37 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 157,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 5,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 3, 4, 4, 2, 3, 4, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "`check` was not available, so I had to spend twin runs to test the host suite, and the prompt said `check` existed.", "minutes": 5, "resolved_by": "run-twin"},
+    {"what": "A block was rejected because I typed 60 lines instead of 50; the firmware reverted to the block start and I lost the reserve_lease and next_payload code I had just written.", "minutes": 20, "resolved_by": "rewrote it in smaller pieces in later blocks"},
+    {"what": "Working out the uncertain-slot scan and the journal_next rollover offset (102*40 = 4080) took a lot of careful reading of the pseudocode and worked examples.", "minutes": 30, "resolved_by": "re-read problem.md pseudocode and split boot across two blocks"}
+  ],
+  "confusing_terms": [
+    "uncertain slot",
+    "torn slot",
+    "lease / renewal / resume epoch",
+    "committed record",
+    "constant-time comparison"
+  ],
+  "best_moment": "When the whole Renode swarm passed with 11/11 points, energy 75/80, and `>>> GHOSTTAG FLEET SURVIVED THE APOCALYPSE <<<` on the second run after all the journal code was in place.",
+  "worst_moment": "When my whole block was rejected for typing 60 lines and the firmware was restored, losing the code I had just written.",
+  "suggestions": [
+    "Make the 50-line hard allowance visible while editing, not only when running typing-left.",
+    "The problem statement says to use `check`, but in this session `check` only replied that there is no quick check and to use run-twin.",
+    "Give a short note that boot, reserve_lease and next_payload can each fit the line allowance separately, because I had to split them across blocks."
+  ],
+  "quote": "It is a really interesting lab once it works, but be careful to count your typed lines per block and to read the journal pseudocode very slowly."
+}

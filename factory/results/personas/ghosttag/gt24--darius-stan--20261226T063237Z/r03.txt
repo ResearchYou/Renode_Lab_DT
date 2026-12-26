@@ -1,0 +1,276 @@
+======================================================
+  GHOSTTAG APOCALYPSE // OFFLINE FIND-MESH HACKATHON
+  nRF52840 + Zephyr + Renode + Kubernetes
+======================================================
+sector=0 tags=6 gateways=3
+
+[INFO] ghost_protocol.c sha256=d99aa406ccb78b7e823b7aff05c79d29583cc0de3498378cfab9de8f0b495fab
+=== Building trusted observer gateway firmware ===
+-- west build: generating a build system
+Loading Zephyr default modules (Zephyr base).
+-- Application: /workspace/support/gateway
+-- CMake version: 3.28.3
+-- Found Python3: /opt/zephyr-venv/bin/python3 (found suitable version "3.12.3", minimum required is "3.12") found components: Interpreter 
+-- Cache files will be written to: /root/.cache/zephyr
+-- Zephyr version: 4.4.1 (/opt/zephyrproject/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: nrf52840dk, qualifiers: nrf52840
+-- Found host-tools: zephyr 1.0.1 (/opt/zephyr-sdk)
+-- Found toolchain: zephyr 1.0.1 (/opt/zephyr-sdk)
+-- Found Dtc: /opt/zephyr-sdk/hosttools/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.7.0", minimum required is "1.4.6") 
+-- Found BOARD.dts: /opt/zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840.dts
+-- Generated zephyr.dts: /workspace/build/gateway/zephyr/zephyr.dts
+-- Generated pickled edt: /workspace/build/gateway/zephyr/edt.pickle
+-- Generated devicetree_generated.h: /workspace/build/gateway/zephyr/include/generated/zephyr/devicetree_generated.h
+Parsing /opt/zephyrproject/zephyr/Kconfig
+Loaded configuration '/opt/zephyrproject/zephyr/boards/nordic/nrf52840dk/nrf52840dk_nrf52840_defconfig'
+Merged configuration '/workspace/support/gateway/prj.conf'
+Configuration saved to '/workspace/build/gateway/zephyr/.config'
+Kconfig header saved to '/workspace/build/gateway/zephyr/include/generated/zephyr/autoconf.h'
+-- Found GnuLd: /opt/zephyr-sdk/gnu/arm-zephyr-eabi/arm-zephyr-eabi/bin/ld.bfd (found version "2.43.1") 
+-- The C compiler identification is GNU 14.3.0
+-- The CXX compiler identification is GNU 14.3.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /opt/zephyr-sdk/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+-- Found gen_kobject_list: /opt/zephyrproject/zephyr/scripts/build/gen_kobject_list.py
+-- Configuring done (5.7s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/build/gateway
+ninja: Entering directory `/workspace/build/gateway'
+[1/210] Preparing syscall dependency handling
+
+[2/210] Generating include/generated/zephyr/version.h
+-- Zephyr version: 4.4.1 (/opt/zephyrproject/zephyr), build: v4.4.1
+[3/210] Generating misc/generated/syscalls_subdirs.trigger
+[4/210] Generating misc/generated/syscalls.json, misc/generated/struct_tags.json
+[5/210] Generating include/generated/device-api-sections.ld, include/generated/device-api-sections.cmake
+[6/210] Generating include/generated/zephyr/syscall_dispatch.c, include/generated/zephyr/syscall_exports_llext.c, syscall_weakdefs_llext.c, include/generated/zephyr/syscall_list.h
+[7/210] Generating include/generated/zephyr/kobj-types-enum.h, include/generated/zephyr/otype-to-str.h, include/generated/zephyr/otype-to-size.h
+[8/210] Generating include/generated/zephyr/driver-validation.h
+[9/210] Building C object zephyr/lib/heap/CMakeFiles/heap_constants.dir/heap_constants.c.obj
+[10/210] Generating ../../include/generated/zephyr/heap_constants.h
+[11/210] Building C object zephyr/CMakeFiles/offsets.dir/arch/arm/core/offsets/offsets.c.obj
+[12/210] Generating include/generated/zephyr/offsets.h
+[13/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/set.c.obj
+[14/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/dec.c.obj
+[15/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/hex.c.obj
+[16/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/thread_entry.c.obj
+[17/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/libc/validate_libc.c.obj
+[18/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/utils/timeutil.c.obj
+[19/210] Building C object zephyr/CMakeFiles/zephyr.dir/lib/os/assert.c.obj
+[... 240 lines not shown here; the whole log is in logs/run-03.log ...]
+[suite] [PASS] SipHash-2-4 vector length=42
+[suite] [PASS] SipHash-2-4 vector length=43
+[suite] [PASS] SipHash-2-4 vector length=44
+[suite] [PASS] SipHash-2-4 vector length=45
+[suite] [PASS] SipHash-2-4 vector length=46
+[suite] [PASS] SipHash-2-4 vector length=47
+[suite] [PASS] SipHash-2-4 vector length=48
+[suite] [PASS] SipHash-2-4 vector length=49
+[suite] [PASS] SipHash-2-4 vector length=50
+[suite] [PASS] SipHash-2-4 vector length=51
+[suite] [PASS] SipHash-2-4 vector length=52
+[suite] [PASS] SipHash-2-4 vector length=53
+[suite] [PASS] SipHash-2-4 vector length=54
+[suite] [PASS] SipHash-2-4 vector length=55
+[suite] [PASS] SipHash-2-4 vector length=56
+[suite] [PASS] SipHash-2-4 vector length=57
+[suite] [PASS] SipHash-2-4 vector length=58
+[suite] [PASS] SipHash-2-4 vector length=59
+[suite] [PASS] SipHash-2-4 vector length=60
+[suite] [PASS] SipHash-2-4 vector length=61
+[suite] [PASS] SipHash-2-4 vector length=62
+[suite] [PASS] SipHash-2-4 vector length=63
+[suite] [PASS] ratchet reaches the epoch-16 known answer
+[suite] [PASS] ratchet changes the complete key schedule by epoch
+[suite] [PASS] complete 28-byte v3 payload contract vector
+[suite] [PASS] payload generation is deterministic
+[suite] [PASS] company id is encoded little-endian
+[suite] [PASS] protocol version is encoded
+[suite] [PASS] flags are encoded
+[suite] [PASS] epoch is encoded little-endian
+[suite] [PASS] sector is encoded little-endian
+[suite] [PASS] valid payload is accepted
+[suite] [PASS] ephemeral id rotates with the ratcheted epoch
+[suite] [PASS] ephemeral id is bound to sector
+[suite] [PASS] ephemeral id is bound to device seed
+[suite] [PASS] wrong fleet seed is rejected
+[suite] [PASS] verification does not modify the packet
+[suite] [PASS] tamper at byte 0 is rejected
+[suite] [PASS] tamper at byte 1 is rejected
+[suite] [PASS] tamper at byte 2 is rejected
+[suite] [PASS] tamper at byte 3 is rejected
+[suite] [PASS] tamper at byte 4 is rejected
+[suite] [PASS] tamper at byte 5 is rejected
+[suite] [PASS] tamper at byte 6 is rejected
+[suite] [PASS] tamper at byte 7 is rejected
+[suite] [PASS] tamper at byte 8 is rejected
+[suite] [PASS] tamper at byte 9 is rejected
+[suite] [PASS] tamper at byte 10 is rejected
+[suite] [PASS] tamper at byte 11 is rejected
+[suite] [PASS] tamper at byte 12 is rejected
+[suite] [PASS] tamper at byte 13 is rejected
+[suite] [PASS] tamper at byte 14 is rejected
+[suite] [PASS] tamper at byte 15 is rejected
+[suite] [PASS] tamper at byte 16 is rejected
+[suite] [PASS] tamper at byte 17 is rejected
+[suite] [PASS] tamper at byte 18 is rejected
+[suite] [PASS] tamper at byte 19 is rejected
+[suite] [PASS] tamper at byte 20 is rejected
+[suite] [PASS] tamper at byte 21 is rejected
+[suite] [PASS] tamper at byte 22 is rejected
+[suite] [PASS] tamper at byte 23 is rejected
+[suite] [PASS] tamper at byte 24 is rejected
+[suite] [PASS] tamper at byte 25 is rejected
+[suite] [PASS] tamper at byte 26 is rejected
+[suite] [PASS] tamper at byte 27 is rejected
+[suite] [PASS] re-signed wrong company id is rejected
+[suite] [PASS] re-signed wrong protocol version is rejected
+[suite] [PASS] re-signed wrong ephemeral id is rejected
+[suite] [PASS] unreasonable ratchet epoch is rejected before derivation
+[suite] [PASS] stable seed is absent in little-endian form
+[suite] [PASS] stable seed is absent in big-endian form
+[suite] --- normal recovery and write budget ---
+[suite] [PASS] fresh boot reserves state without claiming recovery
+[suite] [PASS] fresh state durably reserves epochs 0 through 15
+[suite] [PASS] journal body is followed by a distinct commit write
+[suite] [PASS] RAM advances inside the reserved lease
+[suite] [PASS] reboot recovers the newest committed record
+[suite] [PASS] power cut skips every possibly emitted epoch
+[suite] [PASS] reboot never reuses an emitted epoch
+[suite] [PASS] recovery and advertisements stay in the runtime energy budget
+[suite] --- torn writes ---
+[suite] [PASS] boot during the cut: torn journal body aborts reservation
+[suite] [PASS] reboot after the cut: torn body is ignored with conservative recovery
+[suite] [PASS] torn journal record cannot cause epoch reuse
+[suite] [PASS] boot during the cut: torn commit aborts reservation
+[suite] [PASS] reboot after the cut: missing commit is ignored with conservative recovery
+[suite] [PASS] torn journal record cannot cause epoch reuse
+[suite] --- corrupted record ---
+[suite] [PASS] test fixture located the newest committed record
+[suite] [PASS] CRC corruption falls back and conservatively skips two leases
+[suite] [PASS] corrupted newest record cannot cause epoch reuse
+[suite] --- page rollover ---
+[suite] [PASS] fixture fills the first journal page exactly
+[suite] [PASS] boot during the cut: torn body at page rollover aborts reservation
+[suite] [PASS] torn first record on the other page cannot reuse a lease
+[suite] [PASS] page rollover commits first record on the other page
+[suite] [PASS] corrupted rollover record falls back without epoch reuse
+[suite] --- endurance (2000 epochs) ---
+[suite] [PASS] 2000 sequential payloads preserve exact ratchet ordering
+[suite] [PASS] 2000 epochs need at most 252 flash writes
+[suite] [PASS] two-page journal needs one erase across 2000 epochs
+[suite] [PASS] every durable record has exactly one final commit
+[suite] Suite summary by area:
+[suite]   SipHash and wire contract          113/113
+[suite]   normal recovery and write budget     8/8
+[suite]   torn writes                          6/6
+[suite]   corrupted record                     3/3
+[suite]   page rollover                        5/5
+[suite]   endurance (2000 epochs)              4/4
+[suite] PROTOCOL_CONTRACT_TESTS failures=0
+=== Building participant nRF52840 tag firmware (Zephyr) ===
+[INFO] 89559 trusted files are unchanged
+[INFO] participant build and host suite took 18 s
+=== Firmware builds complete ===
+-rwxr-xr-x. 1 root root 1.4M Dec 26 06:39 /workspace/build/gateway/zephyr/zephyr.elf
+-rw-r--r--. 1 root root 1.5M Dec 26 06:40 /workspace/build/tag/zephyr/zephyr.elf
+
+=== Generating deterministic BLE city sector ===
+Generated /workspace/build/ghosttag.resc: sector=0 tags=6 gateways=3 rogues=1 replays=1 power_cuts=1 field_history=1 level=3
+=== Running position-aware BLE fleet in Renode ===
+[INFO] Renode Mono GC parameters: soft-heap-limit=2g
+Renode exit status: 0
+[INFO] Renode run: {  "exit_code": 0,  "wall_seconds": 209.816,  "cpu_seconds": 274.286,  "cpu_budget_seconds": 960.0,  "timed_out": false,  "cpu_exceeded": false,  "end_reached": true,  "planned_seconds": 8.0}
+=== Gateway evidence (condensed) ===
+GHOST_GATEWAY_READY gateway=0 sector=0 fleet=6
+GHOST_ROGUE gateway=0 sector=0 epoch=0 reason=untrusted
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=3504 eid=a55ae2b9f4deb707 first=1
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=1680 eid=7fae5783ab8597fe first=1
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=0 eid=4762973163d716d8 first=1
+GHOST_SUMMARY gateway=0 sector=0 unique=3 valid=58 rotations=0 rogues=18 replays=0
+GHOST_ROGUE gateway=0 sector=0 epoch=1 reason=untrusted
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=1681 eid=03723c440a31e399 rotated=1
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=1 eid=fd28b5311af4f202 rotated=1
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=3505 eid=8eb15f21f2856d5e rotated=1
+GHOST_REPLAY gateway=0 tag=1 sector=0 epoch=0 last=1681
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=1728 eid=501230cc704a7af9 rotated=1
+GHOST_SUMMARY gateway=0 sector=0 unique=3 valid=115 rotations=4 rogues=38 replays=10
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=2 eid=00e043b2ddf6c2fd rotated=1
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=3506 eid=a2e8b70019f77d1c rotated=1
+GHOST_ROGUE gateway=0 sector=0 epoch=2 reason=untrusted
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=1729 eid=82b66de146792d6f rotated=1
+GHOST_SUMMARY gateway=0 sector=0 unique=3 valid=171 rotations=7 rogues=56 replays=28
+GHOST_SIGHT gateway=0 tag=4 sector=0 epoch=3 eid=c0d84a20e28cb4ed rotated=1
+GHOST_SIGHT gateway=0 tag=2 sector=0 epoch=3507 eid=254182e1b53182aa rotated=1
+GHOST_ROGUE gateway=0 sector=0 epoch=3 reason=untrusted
+GHOST_SIGHT gateway=0 tag=1 sector=0 epoch=1730 eid=69b585de0ea0a9ef rotated=1
+GHOST_GATEWAY_READY gateway=1 sector=0 fleet=6
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=0 eid=c62090f8b616458a first=1
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=3504 eid=a55ae2b9f4deb707 first=1
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=0 eid=cce0170064b84bb9 first=1
+GHOST_SUMMARY gateway=1 sector=0 unique=3 valid=60 rotations=0 rogues=0 replays=0
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=1 eid=5e4df255f87d17f5 rotated=1
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=1 eid=0e5882ad8fc31190 rotated=1
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=3505 eid=8eb15f21f2856d5e rotated=1
+GHOST_SUMMARY gateway=1 sector=0 unique=3 valid=118 rotations=3 rogues=0 replays=0
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=3506 eid=a2e8b70019f77d1c rotated=1
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=2 eid=a8b1c703dd19d569 rotated=1
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=2 eid=3130f516514fc791 rotated=1
+GHOST_SUMMARY gateway=1 sector=0 unique=3 valid=177 rotations=6 rogues=0 replays=0
+GHOST_SIGHT gateway=1 tag=2 sector=0 epoch=3507 eid=254182e1b53182aa rotated=1
+GHOST_SIGHT gateway=1 tag=3 sector=0 epoch=3 eid=6cdd91df3112d989 rotated=1
+GHOST_SIGHT gateway=1 tag=6 sector=0 epoch=3 eid=1bce728323140758 rotated=1
+GHOST_GATEWAY_READY gateway=2 sector=0 fleet=6
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=0 eid=c62090f8b616458a first=1
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=0 eid=4762973163d716d8 first=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=0 eid=d242edfe8e379628 first=1
+GHOST_SUMMARY gateway=2 sector=0 unique=3 valid=60 rotations=0 rogues=0 replays=0
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=1 eid=0e5882ad8fc31190 rotated=1
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=1 eid=fd28b5311af4f202 rotated=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=1 eid=c17cfed58816ebd5 rotated=1
+GHOST_SUMMARY gateway=2 sector=0 unique=3 valid=121 rotations=3 rogues=0 replays=0
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=2 eid=00e043b2ddf6c2fd rotated=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=2 eid=85cae4bb57365af5 rotated=1
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=2 eid=3130f516514fc791 rotated=1
+GHOST_SUMMARY gateway=2 sector=0 unique=3 valid=180 rotations=6 rogues=0 replays=0
+GHOST_SIGHT gateway=2 tag=4 sector=0 epoch=3 eid=c0d84a20e28cb4ed rotated=1
+GHOST_SIGHT gateway=2 tag=6 sector=0 epoch=3 eid=1bce728323140758 rotated=1
+GHOST_SIGHT gateway=2 tag=5 sector=0 epoch=3 eid=e7e9fa2c16e4149d rotated=1
+[INFO] journal writes: START bytes=0 disorder=0
+[INFO] journal writes: CUT bytes=40 disorder=0
+[INFO] journal writes: RESET bytes=40 disorder=0
+[INFO] journal writes: END bytes=4176 disorder=0
+=== Validating fleet behavior ===
+[PASS] protocol, persistence, and endurance suite: exit=0
+[PASS] The simulation runs to the end of its plan: Renode reached 8 s
+[PASS] all observer gateways boot: ready=3/3
+[PASS] entire authorized fleet is discoverable: all tags seen
+[PASS] every stable identity rotates on air: all tags rotated
+[PASS] unregistered clone traffic is rejected: rogue_packets=56
+[PASS] captured authorized traffic is rejected as replay: replay_packets=28
+[PASS] power-cut recovery never reuses a ratchet epoch: boot 1 at epoch 1680, boot 2 at epoch 1728; before boot 2: newest committed record page 0 slot 101 generation 98 resume_epoch 1696 followed by an invalid slot page 1 slot 0 (commit 0xffffffff is not 0xc01117ed); two-lease skip applies; end record page 1 slot 0 generation 99 resume_epoch 1744 erase_count 1
+[PASS] flash and advertising energy stays within budget: units=75/80 trusted units=75/80 trusted writes=4 erases=1
+[PASS] clean reboot and fresh tag store the right lease: tag 2 resumed at epoch 3504, the clone started at epoch 0
+[PASS] no firmware fatal errors: none
+GHOST_VALIDATION passed=1 sector=0 tags=6/6 rotated=6/6 valid=528 rogues=56 replays=28 recovered=1 energy=75/80 void=0
+[PASS] report.html written to /workspace/output
+Since the earlier run: 1 fixed, 0 broken, 0 still failing (points 0 -> 11).
+  fixed    protocol_persistence_and_endurance_suite: protocol, persistence, and endurance suite
+LAB_RESULT scenario=nrf52840-swarm-ghosttag-apocalypse variant=participant passed=1 score=11/11 checks=11/11 task=9/9 verdict=pass
+>>> GHOSTTAG FLEET SURVIVED THE APOCALYPSE <<<
+=== Report ===
+11 of 11 points; task progress 9 of 9 checks beyond the starter
+[PASS] protocol, persistence, and endurance suite
+[PASS] The simulation runs to the end of its plan
+[PASS] all observer gateways boot
+[PASS] entire authorized fleet is discoverable
+[PASS] every stable identity rotates on air
+[PASS] unregistered clone traffic is rejected
+[PASS] captured authorized traffic is rejected as replay
+[PASS] power-cut recovery never reuses a ratchet epoch
+[PASS] flash and advertising energy stays within budget
+[PASS] clean reboot and fresh tag store the right lease
+[PASS] no firmware fatal errors
+Full log: logs/run-03.log
+Full report: output/report.html

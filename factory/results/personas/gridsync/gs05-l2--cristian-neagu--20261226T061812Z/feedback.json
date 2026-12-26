@@ -1,0 +1,32 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The min-per-direction filter lagged the moving offset, so one node reported LOCKED at 20.7 s and pmu2 stayed LOCKED only 90.9% of the time.", "minutes": 15, "resolved_by": "reading the report failure and switching to rejecting exchanges with round-trip delay above the minimum"}
+  ],
+  "confusing_terms": [
+    "correction field and asymmetry sign in ms/sm",
+    "HOLDOVER timeout wording relative to last Announce",
+    "rate error vs clock error"
+  ],
+  "best_moment": "The second run went green on all 15 checks with plenty of margin on lock time and accuracy.",
+  "worst_moment": "Seeing the first run fail two checks after the build and host tests were already fully green.",
+  "suggestions": [
+    "Include one congested-sample case in the host tests so the filter bug is caught before a twin run.",
+    "Show the measured offset over time near a late-LOCKED failure in the report."
+  ],
+  "quote": "It's a pretty satisfying speedrun once you see that the filter should just reject delayed exchanges, but the first run's failures were mostly guesswork from the report."
+}

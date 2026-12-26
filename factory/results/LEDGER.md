@@ -3058,3 +3058,21 @@ never met a log, and in review it accepted a request answered "busy" that the de
 The brief had specified that branch from the requirement's words (answered with the reply or with
 0x06) and nobody had asked what 0x06 promises. Lesson for briefs: every accepted alternative in a
 check needs one correct solution that takes it and one wrong one that abuses it, before it counts.
+
+## 09:14 on 26 December: two scenarios through the gate, and what the rounds were worth
+
+**The gate.** GhostTag (three levels) and GridSync (two) are the first scenarios with all thirteen
+items PASS. For both the last item was the persona round. What the rounds showed is not what the
+item's name says: thirty sessions, thirty passes; a ceiling. What they were worth is the list of
+defects no check had found: a given function that kills two host tests on the PC with signal 11, a
+statement that sends the reader to sections that do not hold the thing, eighteen sessions reading
+the level 3 text at level 1. A matrix judges the grader; a round reads the statement. Both are
+needed and neither stands in for a student.
+
+**Two faults of the orchestrator in one morning.** Two rounds did not start because the hint file
+was in the tree's format, not the harness's; three ran without the quick check their statement
+promises. Both were launch parameters copied from the scenario before it, and both were visible in
+the first minute of the first session's log. Lesson: after starting a round, read the first
+session's log before starting the next thing; a preflight that passes says the image may start,
+not that the launch line fits it. (A check that the statement's promised commands exist in the
+session belongs in `preflight.py`.)

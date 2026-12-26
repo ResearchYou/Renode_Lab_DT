@@ -1,0 +1,159 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs05-l2--andrei-ionescu--20261226T061507Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/gridsync:gs05-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 26.57,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 93,
+      "minutes": 26.6,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 436300,
+        "output": 4464,
+        "reasoning": 24926
+      },
+      "wall_seconds": 338.0,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T06:18:44Z",
+      "minute": 23.43,
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 20.6,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 15.171,
+      "memory_peak_bytes": 690921472,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:19:16Z",
+      "minute": 26.57,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 81.6,
+      "queue_seconds": 6.1,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 75.528,
+      "memory_peak_bytes": 978280448,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs05-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs05/l2-margins-0902/p2/output/batch/reference@s2157",
+    "starter_run": "/home/ultra/lab-runs/gs05/l2-controls-0902/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33"
+  ],
+  "tokens_total": {
+    "input": 436300,
+    "output": 4464,
+    "reasoning": 24926
+  },
+  "wall_seconds": 338.0,
+  "queue_seconds_total": 11.5,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 27,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      1,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "the problem refers to level-1 rules that are only summarized in level 2; I had to infer some details from the starter exchange.c"
+    ],
+    "best_moment": "Seeing 31/31 and every timing check green on the second run, with the minimum-delay filter rejecting the 20-200 us queue waits and no oscillation at the original PI gains.",
+    "worst_moment": "The host suite stopped before the Renode simulation on the first run because servo_hold and quality_lost were still TODOs, so I did not get to see how the filter behaved in the twin until both were filled in.",
+    "suggestions": [
+      "Run the twin even when a couple of host cases fail, or show the simulation checks separately, so you can see control-loop behaviour earlier.",
+      "Include the level-1 message-rule text instead of only referring back to level 1."
+    ],
+    "quote": "It is a nicely contained PTP synchronization problem that I could knock out in one sitting, closer to a good CANoe-style fault scenario than to the HAL fights I am used to."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

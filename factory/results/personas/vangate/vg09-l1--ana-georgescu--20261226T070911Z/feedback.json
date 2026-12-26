@@ -1,0 +1,38 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 54,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Whether BattLow is 0 or 1 before any 0x1A0 frame: rule 2 says those values are 0, but the host suite expects BattLow 1 because soc_x2=0 is below 10%.",
+      "minutes": 12,
+      "resolved_by": "re-reading rule 2 against hint 3 and the host_tests.log failures"
+    }
+  ],
+  "confusing_terms": [
+    "before any accepted 0x1A0/0x130, those values are 0 (ambiguous whether BattLow is included)",
+    "vg_can.c raw_filter_word(..., sub): the sub argument is ignored, so the second filter in each bank looks wrong on real bxCAN",
+    "PackPower: product of x10 raw values divided by 100000 for kW, while the header hint wording says units 0.01 kW and /1000"
+  ],
+  "best_moment": "Seeing the first full twin run pass every host case and every shift check at once, with the timing and door latency numbers matching what I would expect from real hardware.",
+  "worst_moment": "Spending a whole run on three host failures that all came down to one ambiguous sentence about BattLow defaults.",
+  "suggestions": [
+    "State explicitly that BattLow is computed from the stored unrounded SoC even before the first 0x1A0, so it is 1 at boot.",
+    "Fix or explain raw_filter_word's unused sub parameter in vg_can.c, since students and mentors will check the bxCAN filter setup on real hardware.",
+    "Align the PackPower hint wording with the actual divisor of 100000 used to get kW, or rename the intermediate unit.",
+    "Show the expected values for a failed host case in host_tests.log; with only the returned tuple, students have to infer arithmetic from the prose."
+  ],
+  "quote": "It is a compact, realistic gateway lab that a strong embedded student can finish in about an hour, and the three ambiguities in the spec are the main thing a TA should clarify up front."
+}

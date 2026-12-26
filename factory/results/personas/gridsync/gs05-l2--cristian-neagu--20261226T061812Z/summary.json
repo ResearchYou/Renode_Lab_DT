@@ -1,0 +1,167 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs05-l2--cristian-neagu--20261226T061812Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs05-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 24.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 60,
+      "minutes": 24.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 219053,
+        "output": 3787,
+        "reasoning": 7262
+      },
+      "wall_seconds": 235.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T06:19:06Z",
+      "minute": 25.6,
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 78.6,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 73.298,
+      "memory_peak_bytes": 979292160,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:20:44Z",
+      "minute": 24.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 79.4,
+      "queue_seconds": 5.3,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 74.129,
+      "memory_peak_bytes": 971710464,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs05-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs05/l2-margins-0902/p2/output/batch/reference@s2157",
+    "starter_run": "/home/ultra/lab-runs/gs05/l2-controls-0902/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33"
+  ],
+  "tokens_total": {
+    "input": 219053,
+    "output": 3787,
+    "reasoning": 7262
+  },
+  "wall_seconds": 235.6,
+  "queue_seconds_total": 10.6,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The min-per-direction filter lagged the moving offset, so one node reported LOCKED at 20.7 s and pmu2 stayed LOCKED only 90.9% of the time.",
+        "minutes": 15,
+        "resolved_by": "reading the report failure and switching to rejecting exchanges with round-trip delay above the minimum"
+      }
+    ],
+    "confusing_terms": [
+      "correction field and asymmetry sign in ms/sm",
+      "HOLDOVER timeout wording relative to last Announce",
+      "rate error vs clock error"
+    ],
+    "best_moment": "The second run went green on all 15 checks with plenty of margin on lock time and accuracy.",
+    "worst_moment": "Seeing the first run fail two checks after the build and host tests were already fully green.",
+    "suggestions": [
+      "Include one congested-sample case in the host tests so the filter bug is caught before a twin run.",
+      "Show the measured offset over time near a late-LOCKED failure in the report."
+    ],
+    "quote": "It's a pretty satisfying speedrun once you see that the filter should just reject delayed exchanges, but the first run's failures were mostly guesswork from the report."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

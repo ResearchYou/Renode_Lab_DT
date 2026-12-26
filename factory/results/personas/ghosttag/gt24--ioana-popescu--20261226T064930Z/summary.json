@@ -1,0 +1,260 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt24--ioana-popescu--20261226T064930Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt24",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 157.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 33,
+      "minutes": 26.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 233339,
+        "output": 2672,
+        "reasoning": 1265
+      },
+      "wall_seconds": 263.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 60,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 206243,
+        "output": 1560,
+        "reasoning": 8224
+      },
+      "wall_seconds": 58.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": true
+    },
+    {
+      "n": 3,
+      "lines_changed": 41,
+      "minutes": 32.8,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 99852,
+        "output": 912,
+        "reasoning": 1343
+      },
+      "wall_seconds": 16.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 18,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 103350,
+        "output": 652,
+        "reasoning": 346
+      },
+      "wall_seconds": 7.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 30,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 108049,
+        "output": 839,
+        "reasoning": 2589
+      },
+      "wall_seconds": 17.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 43,
+      "minutes": 34.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 238913,
+        "output": 1311,
+        "reasoning": 424
+      },
+      "wall_seconds": 269.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 1,
+  "runs": [
+    {
+      "started": "2026-12-26T06:49:53Z",
+      "minute": 26.4,
+      "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+      "wall_seconds": 235.0,
+      "queue_seconds": 213.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker2",
+      "cmd_seconds": 21.809,
+      "memory_peak_bytes": 718385152,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:55:42Z",
+      "minute": 157.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+      "wall_seconds": 255.9,
+      "queue_seconds": 16.1,
+      "n": 2,
+      "block": 6,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 239.762,
+      "memory_peak_bytes": 1117736960,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt24",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt24/sectors-r/p3/output/batch/reference@s49",
+    "starter_run": "/home/ultra/lab-runs/gt24/q3-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c"
+  ],
+  "tokens_total": {
+    "input": 989746,
+    "output": 7946,
+    "reasoning": 14191
+  },
+  "wall_seconds": 631.6,
+  "queue_seconds_total": 229.3,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 157,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 5,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      4,
+      2,
+      3,
+      4,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "`check` was not available, so I had to spend twin runs to test the host suite, and the prompt said `check` existed.",
+        "minutes": 5,
+        "resolved_by": "run-twin"
+      },
+      {
+        "what": "A block was rejected because I typed 60 lines instead of 50; the firmware reverted to the block start and I lost the reserve_lease and next_payload code I had just written.",
+        "minutes": 20,
+        "resolved_by": "rewrote it in smaller pieces in later blocks"
+      },
+      {
+        "what": "Working out the uncertain-slot scan and the journal_next rollover offset (102*40 = 4080) took a lot of careful reading of the pseudocode and worked examples.",
+        "minutes": 30,
+        "resolved_by": "re-read problem.md pseudocode and split boot across two blocks"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot",
+      "torn slot",
+      "lease / renewal / resume epoch",
+      "committed record",
+      "constant-time comparison"
+    ],
+    "best_moment": "When the whole Renode swarm passed with 11/11 points, energy 75/80, and `>>> GHOSTTAG FLEET SURVIVED THE APOCALYPSE <<<` on the second run after all the journal code was in place.",
+    "worst_moment": "When my whole block was rejected for typing 60 lines and the firmware was restored, losing the code I had just written.",
+    "suggestions": [
+      "Make the 50-line hard allowance visible while editing, not only when running typing-left.",
+      "The problem statement says to use `check`, but in this session `check` only replied that there is no quick check and to use run-twin.",
+      "Give a short note that boot, reserve_lease and next_payload can each fit the line allowance separately, because I had to split them across blocks."
+    ],
+    "quote": "It is a really interesting lab once it works, but be careful to count your typed lines per block and to read the journal pseudocode very slowly."
+  },
+  "feedback_problems": [],
+  "sus": 45.0
+}

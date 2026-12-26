@@ -1,0 +1,210 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt24--darius-stan--20261226T063237Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt24",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 71.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 626926,
+        "output": 6165,
+        "reasoning": 6062
+      },
+      "wall_seconds": 115.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 37,
+      "minutes": 37.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 749927,
+        "output": 3027,
+        "reasoning": 3327
+      },
+      "wall_seconds": 555.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T06:33:59Z",
+      "minute": 34.0,
+      "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+      "wall_seconds": 30.7,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker1",
+      "cmd_seconds": 24.217,
+      "memory_peak_bytes": 705732608,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:34:59Z",
+      "minute": 70.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+      "wall_seconds": 265.2,
+      "queue_seconds": 243.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker2",
+      "cmd_seconds": 21.776,
+      "memory_peak_bytes": 717406208,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:39:31Z",
+      "minute": 71.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+      "wall_seconds": 253.6,
+      "queue_seconds": 5.1,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 248.483,
+      "memory_peak_bytes": 1116250112,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt24",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt24/sectors-r/p3/output/batch/reference@s49",
+    "starter_run": "/home/ultra/lab-runs/gt24/q3-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c"
+  ],
+  "tokens_total": {
+    "input": 1376853,
+    "output": 9192,
+    "reasoning": 9389
+  },
+  "wall_seconds": 671.2,
+  "queue_seconds_total": 255.0,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 71,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      5
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "The journal tests failed because I forgot to write the final commit word, and the flash dump showed commit=missing.",
+        "minutes": 5,
+        "resolved_by": "report dump"
+      },
+      {
+        "what": "Had no quick check command, so every test run took the big twin run.",
+        "minutes": 4,
+        "resolved_by": "run-twin log"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch",
+      "torn slot",
+      "uncertain slot",
+      "commit word",
+      "lease",
+      "ratchet"
+    ],
+    "best_moment": "Seeing all 113 packet checks go green on the first try and then the full fleet passing 11/11.",
+    "worst_moment": "The first run failed all the journal areas and I had no check command to debug quickly.",
+    "suggestions": [
+      "Keep check available for quick host tests instead of only the slow twin run.",
+      "Put the commit word magic right in encode_record or make it harder to forget.",
+      "The statement is way too long; put the exact pseudocode and examples near the top."
+    ],
+    "quote": "It's a lot of C and flash words, but the twin is cool and the packet vector matching first try felt great."
+  },
+  "feedback_problems": [],
+  "sus": 30.0
+}

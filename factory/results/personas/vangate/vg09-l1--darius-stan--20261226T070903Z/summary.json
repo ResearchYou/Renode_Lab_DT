@@ -1,0 +1,261 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l1--darius-stan--20261226T070903Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg09-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 109.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 8.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 592017,
+        "output": 7253,
+        "reasoning": 2535
+      },
+      "wall_seconds": 80.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 313442,
+        "output": 2739,
+        "reasoning": 1245
+      },
+      "wall_seconds": 45.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 464544,
+        "output": 2356,
+        "reasoning": 1425
+      },
+      "wall_seconds": 48.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 1,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 244490,
+        "output": 471,
+        "reasoning": 119
+      },
+      "wall_seconds": 106.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T07:09:58Z",
+      "minute": 28.0,
+      "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+      "wall_seconds": 20.4,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 15.299,
+      "memory_peak_bytes": 706867200,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:10:46Z",
+      "minute": 68.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+      "wall_seconds": 20.5,
+      "queue_seconds": 5.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 15.114,
+      "memory_peak_bytes": 707059712,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:11:28Z",
+      "minute": 108.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+      "wall_seconds": 25.5,
+      "queue_seconds": 10.1,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 15.411,
+      "memory_peak_bytes": 735735808,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:12:03Z",
+      "minute": 109.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+      "wall_seconds": 98.8,
+      "queue_seconds": 6.6,
+      "n": 4,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 92.152,
+      "memory_peak_bytes": 1032540160,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l1",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l1-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l1-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0"
+  ],
+  "tokens_total": {
+    "input": 1614493,
+    "output": 12819,
+    "reasoning": 5324
+  },
+  "wall_seconds": 281.0,
+  "queue_seconds_total": 27.2,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 128,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Typing limit smacked me after I wrote everything in one go; had to revert half the files and redo them over blocks",
+        "minutes": 40,
+        "resolved_by": "rewrote files bit by bit in later blocks"
+      },
+      {
+        "what": "Unknown DID returned NRC 0x12 instead of 0x31 because I copied the wrong constant",
+        "minutes": 20,
+        "resolved_by": "host test uds-05 message and problem statement"
+      }
+    ],
+    "confusing_terms": [
+      "E2E",
+      "Motorola vs Intel bit packing",
+      "alive counter reference",
+      "ISO 15765-2",
+      "NRC",
+      "DID"
+    ],
+    "best_moment": "Seeing 23/23 and all 14 checks green after changing literally one NRC constant.",
+    "worst_moment": "Hitting the 40-line typing allowance and having to undo my whole cluster implementation and wait a block.",
+    "suggestions": [
+      "Put the example frames and expected values at the top; the prose is too much text.",
+      "Show the typing budget cost before I start editing, not after I already wrote 135 lines."
+    ],
+    "quote": "It is basically competitive programming on a CAN bus, too much reading at first but the submit-and-see-verdict loop is cool."
+  },
+  "feedback_problems": [],
+  "sus": 30.0
+}

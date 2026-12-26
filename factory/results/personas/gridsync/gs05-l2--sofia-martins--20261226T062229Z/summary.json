@@ -1,0 +1,203 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs05-l2--sofia-martins--20261226T062229Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/gridsync:gs05-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 53.34,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 58,
+      "minutes": 38.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 563797,
+        "output": 4008,
+        "reasoning": 15668
+      },
+      "wall_seconds": 263.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 22,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 372620,
+        "output": 1521,
+        "reasoning": 4039
+      },
+      "wall_seconds": 173.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T06:24:23Z",
+      "minute": 38.67,
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 113.5,
+      "queue_seconds": 41.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 72.041,
+      "memory_peak_bytes": 981356544,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:27:36Z",
+      "minute": 53.34,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 125.7,
+      "queue_seconds": 45.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 80.434,
+      "memory_peak_bytes": 984391680,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 13,
+      "block": 2,
+      "at": "2026-12-26T06:27:09Z"
+    },
+    {
+      "n": 12,
+      "block": 2,
+      "at": "2026-12-26T06:27:09Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs05-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs05/l2-margins-0902/p2/output/batch/reference@s2157",
+    "starter_run": "/home/ultra/lab-runs/gs05/l2-controls-0902/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33"
+  ],
+  "tokens_total": {
+    "input": 936417,
+    "output": 5529,
+    "reasoning": 19707
+  },
+  "wall_seconds": 437.4,
+  "queue_seconds_total": 86.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 59,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 5
+    },
+    "sus": [
+      4,
+      4,
+      3,
+      4,
+      3,
+      3,
+      2,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The statement points to section 5 for the comparison order and section 11 for the asymmetry, but the ordering is in section 3 and the asymmetry definition is in section 2; I had to re-read the section numbers.",
+        "minutes": 5,
+        "resolved_by": "re-reading problem.md section 3"
+      },
+      {
+        "what": "My filter waited for 8 samples before giving an offset, which let the clock drift about 10 us and made the servo swing; choosing the right robust filter and gains was not obvious from the wording alone.",
+        "minutes": 15,
+        "resolved_by": "hint 12 and hint 13"
+      }
+    ],
+    "confusing_terms": [
+      "BMCA (never written out in full)",
+      "PTP (never expanded)",
+      "grandmaster (only used as a field name)",
+      "portIdentity (only described as 10 bytes)",
+      "servo (used in the statement but only defined implicitly by the code)",
+      "wrong section references in problem.md and source comments (section 5 / section 11)"
+    ],
+    "best_moment": "Seeing the median-of-five filter and the softer servo turn the swinging clock into a steady one and make all 31 points pass.",
+    "worst_moment": "After the first run the report said LOCKED arrived at 38.97 s with 10 us errors, and I did not understand at first that my filter was delaying every offset by a full second.",
+    "suggestions": [
+      "Fix the section cross-references: the comparison order is in section 3, not section 5, and the asymmetry is defined in section 2.",
+      "Define BMCA, PTP, grandmaster, portIdentity and servo on first use.",
+      "Show in the report why native tests fail when a function returns false too long, so the delay effect is visible earlier."
+    ],
+    "quote": "It is a hard but rewarding lab: the maths of the filter and servo really connects to the implementation once the wording and section references stop tripping you up."
+  },
+  "feedback_problems": [],
+  "sus": 42.5
+}

@@ -1,0 +1,155 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs05-l2--ana-georgescu--20261226T061036Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/gridsync:gs05-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 23.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 95,
+      "minutes": 23.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 290446,
+        "output": 5866,
+        "reasoning": 12211
+      },
+      "wall_seconds": 253.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T06:13:11Z",
+      "minute": 23.75,
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 80.3,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 73.871,
+      "memory_peak_bytes": 982966272,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs05-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs05/l2-margins-0902/p2/output/batch/reference@s2157",
+    "starter_run": "/home/ultra/lab-runs/gs05/l2-controls-0902/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33"
+  ],
+  "tokens_total": {
+    "input": 290446,
+    "output": 5866,
+    "reasoning": 12211
+  },
+  "wall_seconds": 253.5,
+  "queue_seconds_total": 6.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 24,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Verifying the sign of the asymmetry correction rather than assuming it; resolved by deriving from section 2 and the host sample",
+        "minutes": 2,
+        "resolved_by": "problem.md section 2"
+      },
+      {
+        "what": "check was mentioned in the brief but the lab has no quick check; used run-twin instead",
+        "minutes": 1,
+        "resolved_by": "run-twin output"
+      }
+    ],
+    "confusing_terms": [
+      "bmca.c starter comment cites problem.md section 5 for the comparison rules, but they are in section 3",
+      "problem.md references docs/hints.md, which is not in the workspace"
+    ],
+    "best_moment": "Deriving offset = (ms - sm)/2 - asymmetry and seeing all five pieces fit together before the first run.",
+    "worst_moment": "Discovering that check does not exist in this lab and that the hint file referenced by the problem is missing.",
+    "suggestions": [
+      "Fix the bmca.c comment to point to problem.md section 3.",
+      "Either include docs/hints.md or remove the reference from problem.md.",
+      "State whether check is available per lab, or remove it from the generic brief.",
+      "Make SAMPLES_PER_S derive from the observed exchange interval rather than a fixed 8 Hz constant."
+    ],
+    "quote": "A clean, realistic timing lab: one careful read and derivation gets you through all 15 checks on the first run, with real lessons about asymmetry, queue delay and holdover."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}
