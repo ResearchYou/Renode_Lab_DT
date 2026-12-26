@@ -49,7 +49,7 @@ scenarios:
     personas: underdeck
     image: underdeck
     record:    {worktree: quad, images: {all: qd05}}
-    candidate: {worktree: ~/lab-audit/underdeck, images: {1: o11-l1, 2: o11-l2, 3: o11-l3}}
+    candidate: {worktree: ~/lab-audit/underdeck, images: {1: o15-l1, 2: o15-l2, 3: o15-l3}}
   quakenet:
     title: QuakeNet
     personas: quakenet
@@ -97,9 +97,10 @@ scenarios:
     # 26 Dec: level 1 of cs13 is the record (matrix clean, every gate item but (g)); level 2 is
     # not: its host suite refuses the accepted gate_planner (task cs14).
     record:    {worktree: carpatsat-scn, ref: 1396b4bd, images: {1: cs13-l1}}
-    candidate: {worktree: carpatsat-scn, ref: 136d7d1f, images: {1: cs14-l1, 2: cs14-l2}}
+    candidate: {worktree: carpatsat-scn, ref: ae0ca756, images: {1: cs15-l1, 2: cs15-l2}}
   coldgate:
     title: ColdGate
     personas: coldgate
     image: coldgate
     record:    {worktree: coldgate-scn, ref: dae46f57, images: {1: cg12-l1, 2: cg12-l2}}
+    candidate: {worktree: coldgate-scn, ref: b82e1e48, images: {1: cg15-l1, 2: cg15-l2}}
