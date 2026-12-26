@@ -139,6 +139,7 @@ COPY --from=gateway-protocol-builder /tmp/gateway-protocol/ghost_protocol.o \
 # 61234 (docker/scripts/participant_build.py), which must not read the suite, the
 # compiled reference next to the gateway, the provisioning keys or the validator:
 # labkit.sandbox checks that before any participant code runs.
+RUN ln -s /workspace/scripts/check.sh /usr/local/bin/check
 RUN chown -R root:root /workspace \
     && find /workspace -type f -exec chmod u+rw,go+r {} + \
     && find /workspace -type d -exec chmod u+rwx,go+rx {} + \
@@ -150,7 +151,6 @@ RUN chown -R root:root /workspace \
         /workspace/scripts/generate_swarm_resc.py /workspace/scripts/run_test.sh \
         /workspace/scripts/start_ide.sh /workspace/scripts/validate_swarm.py \
     && chmod -R go-rwx /workspace/support /workspace/harness /workspace/scripts \
-        /workspace/build \
-    && ln -s /workspace/scripts/check.sh /usr/local/bin/check
+        /workspace/build
 
 ENTRYPOINT ["/bin/bash", "/workspace/scripts/entrypoint.sh"]
