@@ -322,3 +322,23 @@ def test_damage_l2_noclose_line_fails_bad_requests(l2_run, tmp_path):
     verdicts = cg_checks.judge(out, 1, 2)
     assert fails(verdicts) == {"bad-requests"}, {k: verdicts[k] for k in fails(verdicts)}
     assert "no CLOSED_BY_SERVER line" in verdicts["bad-requests"].why
+
+def test_damage_l2_eof_in_other_client_during_bad_length_fails_bad_requests(l2_run, plan_maps, tmp_path):
+    """R22: a wrong length closes that connection only; an EOF in the other client's log from
+    the bad-length op's TX until its next TX means the gateway closed both."""
+    plan, by_n = plan_maps
+    out = copy_logs(l2_run, tmp_path)
+    op = next((c, o, a) for c, o, a in plan.requests() if o.event == "len300")
+    c, o, a = op
+    other = "panel" if c == "scada" else "scada"
+    logs = check_smoke.parse_log((out / f"{c}.log").read_text())
+    tx = next(t for t, k, f in logs if k == "TX" and int(f.get("n", "-1")) == a.n)
+    path = out / f"{other}.log"
+    lines = path.read_text().splitlines()
+    at = next((i for i, line in enumerate(lines)
+               if parsed(line) and parsed(line)[0] > tx + 1000), len(lines))
+    lines.insert(at, f"{tx + 1000} EOF conn=1 n=0 errno=0")
+    path.write_text("\n".join(lines) + "\n")
+    verdicts = cg_checks.judge(out, 1, 2)
+    assert fails(verdicts) == {"bad-requests"}, {k: verdicts[k] for k in fails(verdicts)}
+    assert f"n={a.n} len300: the other client's connection was closed too" in verdicts["bad-requests"].why
