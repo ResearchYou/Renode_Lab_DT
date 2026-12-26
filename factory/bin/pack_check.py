@@ -329,12 +329,13 @@ def main(argv: list[str] | None = None, *, runs_root: Path | None = None) -> int
 
     try:
         rows_files = args.rows
-        shipped: dict[str, Row] = {}
+        # one entry per label AND tree: a label flown from two trees has both compared
+        shipped: dict[tuple[str, str, tuple[str, ...]], Row] = {}
         settings_by_label: dict[str, set[frozenset[tuple[str, str]]]] = collections.defaultdict(set)
         referenced: set[str] = set()
         for path in rows_files:
             for row in read_rows(path):
-                shipped.setdefault(row.base_label, row)
+                shipped.setdefault((row.base_label, row.base, row.overlays), row)
                 settings_by_label[row.base_label].add(env_settings(row.env))
                 referenced.add(row.base)
                 referenced.update(row.overlays)
@@ -370,13 +371,17 @@ def main(argv: list[str] | None = None, *, runs_root: Path | None = None) -> int
 
         results: list[dict[str, Any]] = []
         counts = collections.Counter()
-        for label in sorted(shipped):
-            row = shipped[label]
-            if label not in regenerated:
+        trees_of: collections.Counter[str] = collections.Counter(key[0] for key in shipped)
+        for key in sorted(shipped):
+            row = shipped[key]
+            label = row.base_label
+            if trees_of[label] > 1:
+                label = f"{label} [{row.base}{''.join(' + ' + o for o in row.overlays)}]"
+            if row.base_label not in regenerated:
                 results.append({"label": label, "status": "UNKNOWN"})
                 counts["unknown"] += 1
                 continue
-            regen = regenerated[label]
+            regen = regenerated[row.base_label]
             try:
                 diffs, given = compare_trees(args.pack, (row.base, row.overlays),
                                              out, (regen.base, regen.overlays), args.given)
@@ -390,7 +395,7 @@ def main(argv: list[str] | None = None, *, runs_root: Path | None = None) -> int
     expected = None
     if args.expected:
         try:
-            expected = expected_facts(args.expected, args.level, set(shipped), settings_by_label)
+            expected = expected_facts(args.expected, args.level, {key[0] for key in shipped}, settings_by_label)
         except (matrix.MatrixError, OSError, UnicodeDecodeError) as exc:
             print(f"pack-check: {exc}", file=sys.stderr)
             return 2

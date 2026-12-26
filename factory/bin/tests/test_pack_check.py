@@ -303,3 +303,16 @@ def test_generator_no_rows(repo: Path, tmp_path: Path, capsys: pytest.CaptureFix
     script.write_text("import sys\n")
     code, out = run(capsys, base_args(repo, pack) + ["--generate", f"{sys.executable} {script} {{out}} {{level}}"])
     assert code == 2
+
+def test_label_flown_from_two_trees_has_both_compared(repo: Path, tmp_path: Path,
+                                                      capsys: pytest.CaptureFixture[str]) -> None:
+    """A second rows file flies `reference` from another tree: the first row being right must not hide it."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    second = pack / "PAIR.tsv"
+    second.write_text("reference@s3\tbase=base overlay=overlay/mut_a\tSEED=3\n")
+    code, out = run(capsys, base_args(repo, pack) + ["--rows", str(second), "--generate", command()])
+    assert code == 1, out
+    assert "EQUAL reference [base]" in out
+    assert "DIFFERS reference [base + overlay/mut_a]: main.c" in out
+    assert "labels 5: equal 4, differs 1" in out
