@@ -74,8 +74,7 @@ scenarios:
     title: YubiKey
     personas: yubikey
     image: yubikey
-    record:    {worktree: yubikey, images: {all: yk12}}
-    candidate: {worktree: ~/lab-audit/yubikey, images: {2: yk17-l2, 3: yk17, 4: yk17-l4}}
+    record:    {worktree: ~/lab-audit/yubikey, images: {2: yk17-l2, 3: yk17, 4: yk17-l4}}
   gridsync:
     title: GridSync
     personas: gridsync

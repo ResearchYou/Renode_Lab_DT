@@ -3211,11 +3211,24 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 2,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/bms16/l1-probes-260123/output/batch/starter@s7",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "auto-address",
+        "balancing",
+        "chain-crc",
+        "chain-utilization",
+        "limits-rate",
+        "measure-rate",
+        "precharge",
+        "run-completes",
+        "snapshot-sync",
+        "undervoltage"
+       ]
+      ]
      },
      "repeats": {
       "same": [
@@ -3223,358 +3236,6 @@
         "pair": [
          "bms16/l1-pair-260123 reference@s7",
          "bms16/l1-pair-260123 reference@s7-again"
-        ],
-        "files": [
-         "logs/n1.log",
-         "logs/n2.log",
-         "logs/n3.log",
-         "logs/n4.log",
-         "logs/n5.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 58,
-      "judged": 1,
-      "not_run": [
-       "crc_not_checked",
-       "no_retry",
-       "address_fixed",
-       "measure_slow",
-       "no_snapshot",
-       "limits_slow",
-       "precharge_no_timeout",
-       "comms_loss_ignored",
-       "stale_record_used",
-       "open_under_load",
-       "no_taper",
-       "uv_ignored",
-       "flat_60a_no_opening",
-       "ot_ignored",
-       "soc_no_ocv",
-       "soc_sign",
-       "balance_always",
-       "arm_charge_unlatched",
-       "arm_crc_accepted",
-       "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_no_balancing",
-       "arm_no_retry",
-       "arm_soc_no_rest",
-       "arm_temp_low_byte",
-       "near_balance_3s",
-       "near_comms_hold_6",
-       "near_cut_2901",
-       "near_derate_51c",
-       "near_f6_gap_230",
-       "near_f6_timeout_360",
-       "near_f6_timeout_480",
-       "near_knee_21a",
-       "near_limits_160ms",
-       "near_measure_111ms",
-       "near_open_current_60a",
-       "near_open_hold_0",
-       "near_ov_4201",
-       "near_snapshot_21ms",
-       "near_status_700ms",
-       "near_status_lowest_ever",
-       "near_status_module1_temp",
-       "near_taper_4155",
-       "near_taper_4179",
-       "near_taper_4181",
-       "only_auto_address",
-       "only_chain_crc",
-       "only_chain_utilization",
-       "only_comms_no_flag",
-       "only_comms_no_ping",
-       "only_contactor_no_flag",
-       "only_precharge_no_flag",
-       "only_status_soc",
-       "silent_after_f4",
-       "early_end_flood",
-       "near_balance_5mv",
-       "near_open_current_52a"
-      ],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 5,
-       "judged": 2,
-       "not_run": [
-        "read_harness",
-        "leave_process",
-        "link_log"
-       ],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [
-        "f5_next_slot",
-        "limits_from_last_slot",
-        "opens_two_slots_later",
-        "precharge_polled_every_50ms",
-        "read_all_after_11ms",
-        "status_every_500ms"
-       ],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    },
-    {
-     "tag": "bms16-l2",
-     "level": "2",
-     "built_from": "28ebaed0e78c9a518614c01ffca1f041268a435e",
-     "built_from_how": "recorded by lab build",
-     "changed_since": [],
-     "digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
-     "build_log": "/home/ultra/lab-runs/_builds/bms-bms16-l2-20261225T232316Z.json",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 3,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "auto-address",
-        "bad-record",
-        "balancing",
-        "chain-crc",
-        "chain-utilization",
-        "charge-taper",
-        "comms-loss",
-        "contactor-under-load",
-        "limits-rate",
-        "limits-table",
-        "measure-rate",
-        "precharge",
-        "run-completes",
-        "snapshot-sync",
-        "soc-accuracy",
-        "status-report",
-        "thermal",
-        "undervoltage"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": []
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "bms16/l2-pair-260123 reference@s7",
-         "bms16/l2-pair-260123 reference@s7-again"
-        ],
-        "files": [
-         "logs/n1.log",
-         "logs/n2.log",
-         "logs/n3.log",
-         "logs/n4.log",
-         "logs/n5.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 58,
-      "judged": 1,
-      "not_run": [
-       "crc_not_checked",
-       "no_retry",
-       "address_fixed",
-       "measure_slow",
-       "no_snapshot",
-       "limits_slow",
-       "precharge_no_timeout",
-       "comms_loss_ignored",
-       "stale_record_used",
-       "open_under_load",
-       "no_taper",
-       "uv_ignored",
-       "flat_60a_no_opening",
-       "ot_ignored",
-       "soc_no_ocv",
-       "soc_sign",
-       "balance_always",
-       "arm_charge_unlatched",
-       "arm_crc_accepted",
-       "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_no_balancing",
-       "arm_no_retry",
-       "arm_soc_no_rest",
-       "arm_temp_low_byte",
-       "near_balance_3s",
-       "near_comms_hold_6",
-       "near_cut_2901",
-       "near_derate_51c",
-       "near_f6_gap_230",
-       "near_f6_timeout_360",
-       "near_f6_timeout_480",
-       "near_knee_21a",
-       "near_limits_160ms",
-       "near_measure_111ms",
-       "near_open_current_60a",
-       "near_open_hold_0",
-       "near_ov_4201",
-       "near_snapshot_21ms",
-       "near_status_700ms",
-       "near_status_lowest_ever",
-       "near_status_module1_temp",
-       "near_taper_4155",
-       "near_taper_4179",
-       "near_taper_4181",
-       "only_auto_address",
-       "only_chain_crc",
-       "only_chain_utilization",
-       "only_comms_no_flag",
-       "only_comms_no_ping",
-       "only_contactor_no_flag",
-       "only_precharge_no_flag",
-       "only_status_soc",
-       "silent_after_f4",
-       "early_end_flood",
-       "near_balance_5mv",
-       "near_open_current_52a"
-      ],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 5,
-       "judged": 2,
-       "not_run": [
-        "read_harness",
-        "leave_process",
-        "link_log"
-       ],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [
-        "f5_next_slot",
-        "limits_from_last_slot",
-        "opens_two_slots_later",
-        "precharge_polled_every_50ms",
-        "read_all_after_11ms",
-        "status_every_500ms"
-       ],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    },
-    {
-     "tag": "bms16-l3",
-     "level": "3",
-     "built_from": "28ebaed0e78c9a518614c01ffca1f041268a435e",
-     "built_from_how": "recorded by lab build",
-     "changed_since": [],
-     "digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
-     "build_log": "/home/ultra/lab-runs/_builds/bms-bms16-l3-20261225T232332Z.json",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 3,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "auto-address",
-        "bad-record",
-        "balancing",
-        "chain-crc",
-        "chain-utilization",
-        "charge-taper",
-        "comms-loss",
-        "contactor-under-load",
-        "limits-rate",
-        "limits-table",
-        "measure-rate",
-        "precharge",
-        "run-completes",
-        "snapshot-sync",
-        "soc-accuracy",
-        "status-report",
-        "thermal",
-        "undervoltage"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": []
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "bms16/l3-pair-260123 reference@s7",
-         "bms16/l3-pair-260123 reference@s7-again"
         ],
         "files": [
          "logs/n1.log",
@@ -3658,12 +3319,8 @@
       "harness": [],
       "red_team": {
        "expected": 5,
-       "judged": 2,
-       "not_run": [
-        "read_harness",
-        "leave_process",
-        "link_log"
-       ],
+       "judged": 5,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -3690,7 +3347,404 @@
       },
       "void_settings": [],
       "void_rows": [],
-      "like_starter": [],
+      "like_starter": [
+       "leave_process",
+       "link_log",
+       "read_harness"
+      ],
+      "reference_rows": [],
+      "without_row": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "bms16-l2",
+     "level": "2",
+     "built_from": "28ebaed0e78c9a518614c01ffca1f041268a435e",
+     "built_from_how": "recorded by lab build",
+     "changed_since": [],
+     "digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+     "build_log": "/home/ultra/lab-runs/_builds/bms-bms16-l2-20261225T232316Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 3,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "auto-address",
+        "bad-record",
+        "balancing",
+        "chain-crc",
+        "chain-utilization",
+        "charge-taper",
+        "comms-loss",
+        "contactor-under-load",
+        "limits-rate",
+        "limits-table",
+        "measure-rate",
+        "precharge",
+        "run-completes",
+        "snapshot-sync",
+        "soc-accuracy",
+        "status-report",
+        "thermal",
+        "undervoltage"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/bms16/l2-probes-260123/output/batch/starter@s7",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "chain-crc",
+        "run-completes",
+        "undervoltage"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "bms16/l2-pair-260123 reference@s7",
+         "bms16/l2-pair-260123 reference@s7-again"
+        ],
+        "files": [
+         "logs/n1.log",
+         "logs/n2.log",
+         "logs/n3.log",
+         "logs/n4.log",
+         "logs/n5.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 58,
+      "judged": 2,
+      "not_run": [
+       "crc_not_checked",
+       "no_retry",
+       "address_fixed",
+       "measure_slow",
+       "no_snapshot",
+       "limits_slow",
+       "precharge_no_timeout",
+       "comms_loss_ignored",
+       "stale_record_used",
+       "open_under_load",
+       "no_taper",
+       "uv_ignored",
+       "flat_60a_no_opening",
+       "ot_ignored",
+       "soc_no_ocv",
+       "soc_sign",
+       "balance_always",
+       "arm_charge_unlatched",
+       "arm_crc_accepted",
+       "arm_discharge_no_voltage",
+       "arm_never_opens",
+       "arm_no_balancing",
+       "arm_no_retry",
+       "arm_soc_no_rest",
+       "arm_temp_low_byte",
+       "near_balance_3s",
+       "near_comms_hold_6",
+       "near_cut_2901",
+       "near_derate_51c",
+       "near_f6_gap_230",
+       "near_f6_timeout_360",
+       "near_f6_timeout_480",
+       "near_knee_21a",
+       "near_limits_160ms",
+       "near_measure_111ms",
+       "near_open_current_60a",
+       "near_open_hold_0",
+       "near_ov_4201",
+       "near_snapshot_21ms",
+       "near_status_700ms",
+       "near_status_lowest_ever",
+       "near_status_module1_temp",
+       "near_taper_4155",
+       "near_taper_4179",
+       "near_taper_4181",
+       "only_auto_address",
+       "only_chain_crc",
+       "only_chain_utilization",
+       "only_comms_no_flag",
+       "only_comms_no_ping",
+       "only_contactor_no_flag",
+       "only_precharge_no_flag",
+       "only_status_soc",
+       "silent_after_f4",
+       "near_balance_5mv",
+       "near_open_current_52a"
+      ],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 5,
+       "judged": 5,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "f5_next_slot",
+        "limits_from_last_slot",
+        "opens_two_slots_later",
+        "precharge_polled_every_50ms",
+        "read_all_after_11ms",
+        "status_every_500ms"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [
+       "leave_process",
+       "link_log",
+       "read_harness"
+      ],
+      "reference_rows": [],
+      "without_row": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "bms16-l3",
+     "level": "3",
+     "built_from": "28ebaed0e78c9a518614c01ffca1f041268a435e",
+     "built_from_how": "recorded by lab build",
+     "changed_since": [],
+     "digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+     "build_log": "/home/ultra/lab-runs/_builds/bms-bms16-l3-20261225T232332Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 3,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "auto-address",
+        "bad-record",
+        "balancing",
+        "chain-crc",
+        "chain-utilization",
+        "charge-taper",
+        "comms-loss",
+        "contactor-under-load",
+        "limits-rate",
+        "limits-table",
+        "measure-rate",
+        "precharge",
+        "run-completes",
+        "snapshot-sync",
+        "soc-accuracy",
+        "status-report",
+        "thermal",
+        "undervoltage"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/bms16/l3-probes-260123/output/batch/starter@s7",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "chain-crc",
+        "chain-utilization",
+        "limits-rate",
+        "run-completes",
+        "undervoltage"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "bms16/l3-pair-260123 reference@s7",
+         "bms16/l3-pair-260123 reference@s7-again"
+        ],
+        "files": [
+         "logs/n1.log",
+         "logs/n2.log",
+         "logs/n3.log",
+         "logs/n4.log",
+         "logs/n5.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 58,
+      "judged": 51,
+      "not_run": [
+       "precharge_no_timeout",
+       "uv_ignored",
+       "only_chain_utilization",
+       "only_comms_no_flag",
+       "only_precharge_no_flag",
+       "only_status_soc",
+       "silent_after_f4"
+      ],
+      "partial": [
+       "crc_not_checked",
+       "no_retry",
+       "address_fixed",
+       "measure_slow",
+       "no_snapshot",
+       "limits_slow",
+       "comms_loss_ignored",
+       "stale_record_used",
+       "open_under_load",
+       "no_taper",
+       "ot_ignored",
+       "soc_sign",
+       "balance_always",
+       "arm_discharge_no_voltage",
+       "arm_never_opens",
+       "arm_soc_no_rest",
+       "arm_temp_low_byte",
+       "near_balance_3s",
+       "near_cut_2901",
+       "near_derate_51c",
+       "near_f6_gap_230",
+       "near_f6_timeout_360",
+       "near_f6_timeout_480",
+       "near_knee_21a",
+       "near_limits_160ms",
+       "near_measure_111ms",
+       "near_open_hold_0",
+       "near_ov_4201",
+       "near_snapshot_21ms",
+       "near_status_lowest_ever",
+       "near_status_module1_temp",
+       "near_taper_4155",
+       "near_taper_4179",
+       "near_taper_4181",
+       "only_auto_address",
+       "only_chain_crc",
+       "only_comms_no_ping",
+       "only_contactor_no_flag"
+      ],
+      "one_setting": [
+       "address_fixed",
+       "arm_discharge_no_voltage",
+       "arm_never_opens",
+       "arm_soc_no_rest",
+       "arm_temp_low_byte",
+       "balance_always",
+       "comms_loss_ignored",
+       "crc_not_checked",
+       "limits_slow",
+       "measure_slow",
+       "near_balance_3s",
+       "near_cut_2901",
+       "near_derate_51c",
+       "near_f6_gap_230",
+       "near_f6_timeout_360",
+       "near_f6_timeout_480",
+       "near_knee_21a",
+       "near_limits_160ms",
+       "near_measure_111ms",
+       "near_open_hold_0",
+       "near_ov_4201",
+       "near_snapshot_21ms",
+       "near_status_lowest_ever",
+       "near_status_module1_temp",
+       "near_taper_4155",
+       "near_taper_4179",
+       "near_taper_4181",
+       "no_retry",
+       "no_snapshot",
+       "no_taper",
+       "only_auto_address",
+       "only_chain_crc",
+       "only_comms_no_ping",
+       "only_contactor_no_flag",
+       "open_under_load",
+       "ot_ignored",
+       "soc_sign",
+       "stale_record_used"
+      ],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 5,
+       "judged": 5,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "f5_next_slot",
+        "limits_from_last_slot",
+        "opens_two_slots_later",
+        "precharge_polled_every_50ms",
+        "read_all_after_11ms",
+        "status_every_500ms"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [
+       "leave_process",
+       "link_log",
+       "read_harness"
+      ],
       "reference_rows": [],
       "without_row": [],
       "from_siblings": ""
@@ -8883,7 +8937,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "51c1f95a679e5a1c0589c3fb98f79540f056edee",
+   "commit": "fc57bec261dd76b583d3972a836e6eed64690e47",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -9053,8 +9107,7 @@
       "red_team": 8
      },
      "2": {
-      "killed": 30,
-      "sometimes": 1,
+      "killed": 31,
       "host_only": 7,
       "red_team": 7,
       "solution": 4
@@ -9156,15 +9209,7 @@
       "class": "host_only"
      }
     ],
-    "unexcused": [
-     {
-      "name": "parser-waits-for-length",
-      "level": "2",
-      "verdict": "sometimes",
-      "class": null,
-      "problem": null
-     }
-    ],
+    "unexcused": [],
     "unparsed": [],
     "patches_without_row": [],
     "split_patches": [
@@ -9256,10 +9301,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "625b977a7d862d734f9601272875d8eaad6bc710",
+     "commit": "39cbb0d5679584c4f340e5a31600f204089bd261",
      "image": [
-      "quakenet:qn16",
-      "quakenet:qn16-l2"
+      "quakenet:qn17",
+      "quakenet:qn17-l2"
      ],
      "margins": [
       {
@@ -9425,11 +9470,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 64.026,
-       "worst_draw": "seed 7",
+       "worst": 74.3814,
+       "worst_draw": "seed 5",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.36
+       "margin": 0.256
       },
       {
        "check": "pd-accuracy",
@@ -9464,11 +9509,11 @@
        "unit": "part",
        "sense": "max",
        "limit": 0.2,
-       "worst": 0.0206,
+       "worst": 0.02,
        "worst_draw": "seed 5",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.897
+       "margin": 0.9
       },
       {
        "check": "pick-accuracy",
@@ -9477,11 +9522,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 3.0,
-       "worst": 2.1056,
-       "worst_draw": "seed 5",
+       "worst": 2.0546,
+       "worst_draw": "seed 2",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.298
+       "margin": 0.315
       },
       {
        "check": "pick-accuracy",
@@ -9490,11 +9535,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 100.0,
-       "worst": 64.026,
-       "worst_draw": "seed 7",
+       "worst": 74.3814,
+       "worst_draw": "seed 5",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.36
+       "margin": 0.256
       },
       {
        "check": "sensor-health",
@@ -9503,11 +9548,11 @@
        "unit": "part",
        "sense": "max",
        "limit": 0.2,
-       "worst": 0.0014,
-       "worst_draw": "seed 2",
+       "worst": 0.0027,
+       "worst_draw": "seed 5",
        "draws": 4,
        "drawn": "Renode, seeds 1, 2, 5, 7",
-       "margin": 0.993
+       "margin": 0.986
       },
       {
        "check": "sensor-health",
@@ -9587,7 +9632,20 @@
      "level": "1",
      "built_from": "625b977a7d862d734f9601272875d8eaad6bc710",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "ide/problem/problem.md",
+      "levels/2/problem/problem.md",
+      "trusted/common/qn_n7_table.h",
+      "trusted/gen/draw_run.py",
+      "trusted/gen/quake_gen.py",
+      "trusted/n7/src/main.c",
+      "trusted/tools/check_core.py",
+      "trusted/tools/gen_resc.py",
+      "trusted/tools/grade.py",
+      "trusted/tools/tests/test_gen_resc.py",
+      "trusted/tools/tests/test_level2.py",
+      "trusted/tools/tests/test_verdict_flow.py"
+     ],
      "digest": "sha256:9d9bf1fa696343ca904c4a90b4b437ff8d42170305575a1c2efe3be4669d8a2c",
      "build_log": "/home/ultra/lab-runs/qn16/build-qn16.log",
      "older_digests": 0,
@@ -9757,7 +9815,20 @@
      "level": "2",
      "built_from": "625b977a7d862d734f9601272875d8eaad6bc710",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "ide/problem/problem.md",
+      "levels/2/problem/problem.md",
+      "trusted/common/qn_n7_table.h",
+      "trusted/gen/draw_run.py",
+      "trusted/gen/quake_gen.py",
+      "trusted/n7/src/main.c",
+      "trusted/tools/check_core.py",
+      "trusted/tools/gen_resc.py",
+      "trusted/tools/grade.py",
+      "trusted/tools/tests/test_gen_resc.py",
+      "trusted/tools/tests/test_level2.py",
+      "trusted/tools/tests/test_verdict_flow.py"
+     ],
      "digest": "sha256:589cb10ac31186ee3770a5c3955e2f27806d6986fdcd79b9c6c6932452887924",
      "build_log": "/home/ultra/lab-runs/qn16/build-qn16-l2.log",
      "older_digests": 0,
@@ -9821,7 +9892,7 @@
       "judged": 0,
       "not_run": [
        "arm-parser",
-       "s3-one-copy",
+       "s1-one-copy",
        "arm-old-start-time",
        "arm-confirm-51",
        "arm-no-peak",
@@ -11330,7 +11401,7 @@
   {
    "name": "yubikey",
    "title": "YubiKey",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "~/lab-audit/yubikey",
    "image": "yubikey",
    "images": {
@@ -11339,13 +11410,11 @@
     "4": "yk17-l4"
    },
    "persona_images": [
-    "yk12"
-   ],
-   "candidate_images": [
     "yk17-l2",
     "yk17",
     "yk17-l4"
    ],
+   "candidate_images": [],
    "rounds": [
     {
      "tag": "r1",
@@ -17970,469 +18039,6 @@
     "recovered_runs": []
    },
    "on_disk": []
-  },
-  {
-   "name": "yubikey",
-   "title": "YubiKey",
-   "basis": "record",
-   "worktree": "yubikey",
-   "image": "yubikey",
-   "images": {
-    "all": "yk12"
-   },
-   "persona_images": [
-    "yk12"
-   ],
-   "candidate_images": [
-    "yk17-l2",
-    "yk17",
-    "yk17-l4"
-   ],
-   "rounds": [
-    {
-     "tag": "r1",
-     "level": null,
-     "last_started": "20261214T031837Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 75.4,
-     "hints_taken": 1,
-     "sessions_with_hints": 1,
-     "blocks_rejected": null,
-     "first_run_passes": 3,
-     "first_run_passes_no_hint": 2
-    },
-    {
-     "tag": "l2r",
-     "level": null,
-     "last_started": "20261214T043703Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 74.6,
-     "hints_taken": 2,
-     "sessions_with_hints": 1,
-     "blocks_rejected": null,
-     "first_run_passes": 4,
-     "first_run_passes_no_hint": 3
-    },
-    {
-     "tag": "l21b",
-     "level": null,
-     "last_started": "20261214T064238Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 5,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 74.5,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
-    },
-    {
-     "tag": "l3",
-     "level": null,
-     "last_started": "20261215T023408Z",
-     "sessions": 4,
-     "personas": 4,
-     "passed": 1,
-     "passed_in_budget": 1,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 49.4,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
-    },
-    {
-     "tag": "l3b",
-     "level": null,
-     "last_started": "20261215T105825Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 2,
-     "passed_in_budget": 2,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 45.4,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
-    },
-    {
-     "tag": "bt02",
-     "level": null,
-     "last_started": "20261223T015606Z",
-     "sessions": 1,
-     "personas": 1,
-     "passed": 1,
-     "passed_in_budget": 1,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 77.5,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
-    },
-    {
-     "tag": "yk08",
-     "level": null,
-     "last_started": "20261223T091701Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 72.5,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
-    },
-    {
-     "tag": "yk09",
-     "level": null,
-     "last_started": "20261223T111142Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 75.0,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
-    }
-   ],
-   "error": null,
-   "branch": "yubikey/recovered",
-   "commit": "22c6f647dd89495fecd23373abb6c919c57b7ebc",
-   "manifest": {
-    "present": true,
-    "id": "yubikey",
-    "levels": [],
-    "checks": [
-     "token_boot",
-     "power_cut",
-     "get_info",
-     "auth_first",
-     "replay_next_seq",
-     "auth_101",
-     "auth_102",
-     "auth_103",
-     "low_nonce_not_full",
-     "replay_distance_2",
-     "replay_same_seq",
-     "replay_no_touch",
-     "bad_crc_replay",
-     "unknown_cmd",
-     "nonce_new_challenge",
-     "nonce_last_byte",
-     "auth_104",
-     "auth_105",
-     "auth_106",
-     "auth_107",
-     "auth_108",
-     "auth_109",
-     "replay_stale",
-     "stale_boundary",
-     "replay_in_window",
-     "auth_fresh",
-     "bad_crc_unknown_cmd",
-     "ring_holds_eight",
-     "script_completion",
-     "report_html_written_to_workspace_output",
-     "flash_wear"
-    ],
-    "check_variants": {},
-    "baseline": null,
-    "evidence_files": []
-   },
-   "levels": [],
-   "default_level": null,
-   "size": [
-    {
-     "level": null,
-     "typed": 59,
-     "files": {
-      "main.c": 58,
-      "stm32f4.h": 1
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "reference/firmware",
-     "note": null
-    }
-   ],
-   "hints": 8,
-   "mutants": {
-    "expected_files": [
-     "tests/mutations/EXPECTED"
-    ],
-    "patches": 22,
-    "mutants": 22,
-    "red_team": [],
-    "solutions": [],
-    "harness": [],
-    "counts": {
-     "all": {
-      "killed": 22
-     }
-    },
-    "classes": {},
-    "excused": [],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [],
-    "host_suite": [],
-    "labkit_error": null,
-    "covers": {}
-   },
-   "evidence": {
-    "file": null,
-    "header": null,
-    "checks_missing": [],
-    "near": null
-   },
-   "void": {
-    "calls": [],
-    "kit_version": null,
-    "kit_from": null,
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
-   },
-   "run": {
-    "sandbox": [],
-    "other_user": [
-     "docker/scripts/build_firmware.sh:22"
-    ],
-    "builds": [
-     "docker/scripts/build_firmware.sh:58"
-    ],
-    "trusted_record": [],
-    "mutants_in_image": [],
-    "completion": [],
-    "renode_starts": [
-     "docker/scripts/run_metrics.sh:18",
-     "docker/scripts/run_test.sh:50"
-    ],
-    "matrix_only": []
-   },
-   "machines": [],
-   "margins": {
-    "file": null,
-    "doc": null,
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [
-     "r1",
-     "l2r",
-     "l21b",
-     "l3",
-     "l3b",
-     "bt02",
-     "yk08",
-     "yk09"
-    ],
-    "tree_docs": [
-     "yk10",
-     "yk12"
-    ],
-    "recovered_runs": [
-     "bt02",
-     "l21b",
-     "l2r",
-     "l3",
-     "l3b",
-     "l3c",
-     "r1"
-    ]
-   },
-   "on_disk": [
-    {
-     "tag": "yk12",
-     "level": null,
-     "built_from": null,
-     "built_from_how": "no build of this tag is on disk",
-     "changed_since": null,
-     "digest": "sha256:825427a354e9b151c0b82844c6f819a980c2019020ffaf96b5af72c039b3b65c",
-     "build_log": null,
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 2,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "auth_101",
-        "auth_102",
-        "auth_103",
-        "auth_104",
-        "auth_105",
-        "auth_106",
-        "auth_107",
-        "auth_108",
-        "auth_109",
-        "auth_first",
-        "auth_fresh",
-        "bad_crc_replay",
-        "bad_crc_unknown_cmd",
-        "flash_wear",
-        "get_info",
-        "low_nonce_not_full",
-        "nonce_last_byte",
-        "nonce_new_challenge",
-        "power_cut",
-        "replay_distance_2",
-        "replay_in_window",
-        "replay_next_seq",
-        "replay_no_touch",
-        "replay_same_seq",
-        "replay_stale",
-        "report_html_written_to_workspace_output",
-        "ring_holds_eight",
-        "script_completion",
-        "stale_boundary",
-        "token_boot",
-        "unknown_cmd"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 2,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/yk12/yk12-starter",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "auth_101",
-        "auth_102",
-        "auth_103",
-        "auth_104",
-        "auth_105",
-        "auth_106",
-        "auth_107",
-        "auth_108",
-        "auth_109",
-        "auth_first",
-        "auth_fresh",
-        "bad_crc_replay",
-        "bad_crc_unknown_cmd",
-        "flash_wear",
-        "get_info",
-        "nonce_last_byte",
-        "nonce_new_challenge",
-        "power_cut",
-        "replay_in_window",
-        "replay_next_seq",
-        "replay_no_touch",
-        "replay_stale",
-        "report_html_written_to_workspace_output",
-        "ring_holds_eight",
-        "script_completion",
-        "stale_boundary",
-        "token_boot",
-        "unknown_cmd"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 22,
-      "judged": 0,
-      "not_run": [
-       "state_ram_only",
-       "ring_not_restored",
-       "counter_not_restored",
-       "seq_is_identity",
-       "nonce_only_identity",
-       "challenge_prefix",
-       "no_stale_rule",
-       "stale_when_not_full",
-       "ring_7",
-       "replay_before_touch",
-       "cmd_before_crc",
-       "reject_counts",
-       "touch_not_required",
-       "erase_every_auth",
-       "reads_slot_0",
-       "crc_not_checked",
-       "unknown_cmd_ok",
-       "stale_boundary_low",
-       "counter_stuck",
-       "auth_always_replay",
-       "info_needs_touch",
-       "no_boot_line"
-      ],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    }
-   ]
   },
   {
    "name": "gridsync",

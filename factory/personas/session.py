@@ -49,6 +49,9 @@ LAUNCHER = HERE / "sandbox-launcher.sh"  # bubblewrap around run-block.sh
 BASE_CONFIG = HERE / "base-config" / "opencode.json"
 LAB = HERE.parent / "bin" / "lab"
 SURFACE_PARTS = ("firmware", "problem", "renode")
+# An image whose harness is closed to the participant ships no /workspace/renode: the part is
+# left out of the surface and of the brief, and nothing is put in its place.
+OPTIONAL_PARTS = ("renode",)
 JOURNAL_TAIL = 2000
 GIVE_UP = "I GIVE UP"
 BLOCK_TIMEOUT = 4 * 3600
@@ -136,7 +139,7 @@ def pace_lines(persona: dict[str, Any], block_minutes: int = pace.PACE_BLOCK_MIN
 
 def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int, max_block_runs: int,
                  block_minutes: int, hint_titles: list[str] | None = None, check: bool = False,
-                 max_block_checks: int = 6, overrun_factor: float = 2.0) -> str:
+                 max_block_checks: int = 6, overrun_factor: float = 2.0, renode: bool = True) -> str:
     pace_n = pace_lines(persona, block_minutes)
     limit = minutes * overrun_factor
     titles = [f"{n}. {title}" for n, title in enumerate(hint_titles or [], 1) if title]
@@ -151,7 +154,8 @@ def render_brief(persona: dict[str, Any], *, minutes: int, runs: int, hints: int
         "",
         "You work only inside this workspace:",
         "- `firmware/`: your code.",
-        "- `problem/`: the task statement. `renode/`: notes about the emulated hardware.",
+        "- `problem/`: the task statement."
+        + (" `renode/`: notes about the emulated hardware." if renode else ""),
         "- `output/`: the last run's report (`report.html`, and `results.json` if present).",
         "- `logs/`: the whole log of every run (`run-01.log`, ...) and check (`check-01.log`, ...); a long "
         "log is shortened on screen, so read the file with your file tools.",
@@ -373,12 +377,15 @@ def cmd_extract(args: argparse.Namespace) -> int:
         return 1
     for name, source in zip(SURFACE_PARTS, ("firmware_seed", "problem_seed", "renode")):
         origin = tmp / "output" / source
-        if not origin.exists():
-            print(f"extract: {origin} is missing; does the image build the participant surface?", file=sys.stderr)
-            return 1
         target = out / name
         if target.exists():
             shutil.rmtree(target)
+        if not origin.exists() and name in OPTIONAL_PARTS:
+            print(f"extract: the image has no {source}; the surface has no {name}/", file=sys.stderr)
+            continue
+        if not origin.exists():
+            print(f"extract: {origin} is missing; does the image build the participant surface?", file=sys.stderr)
+            return 1
         shutil.move(str(origin), str(target))
     print(out)
     return 0
@@ -394,6 +401,8 @@ def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_d
         folder.mkdir(parents=True)
     for name in SURFACE_PARTS:
         source = Path(args.surface) / name
+        if not source.is_dir() and name in OPTIONAL_PARTS:
+            continue
         if not source.is_dir():
             raise FileNotFoundError(f"surface is missing {source}")
         shutil.copytree(source, workspace / name)
@@ -416,7 +425,7 @@ def prepare_session(args: argparse.Namespace, persona: dict[str, Any], session_d
                      hints=persona["budget"]["hints"], max_block_runs=args.max_block_runs,
                      block_minutes=args.block_minutes, hint_titles=parse_hint_titles(hint_text),
                      check=bool(args.check_cmd), max_block_checks=args.max_block_checks,
-                     overrun_factor=args.overrun_factor),
+                     overrun_factor=args.overrun_factor, renode=(workspace / "renode").is_dir()),
         encoding="utf-8",
     )
     config = build_config(Path(args.base_config), private / "brief.md", persona.get("reasoning_effort", "medium"))

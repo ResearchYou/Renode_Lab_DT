@@ -1,32 +1,28 @@
-# Hint ladder: stm32f4/yubikey-challenge-response, level 2 (replay window)
+# Hint ladder: stm32f4/yubikey-challenge-response, level 2.1 (refuse replays)
 
 ## Hint 1: where to start
-Run the untouched firmware once and read the per-request lines. The functional requests pass;
-five replay requests fail. Everything you change is in two functions of firmware/main.c:
-`auth_is_replay` (decides) and `auth_remember` (records an accepted AUTH). `handle_auth`
-already calls them in the right order.
+Run the untouched firmware once. 26 checks pass and six fail, all of them replays the token
+accepted. Everything you write is auth_is_replay, auth_remember, the variables they use and
+the order of two checks in handle_auth.
 
-## Hint 2: what identifies a request
-The MAC covers the nonce and the challenge, so the pair (nonce, challenge) is the request's
-identity. The HID sequence number belongs to the transport: an attacker replays a captured
-report with whatever sequence number comes next. Never compare it.
+## Hint 2: what makes two requests the same
+The nonce and all 32 challenge bytes, nothing else. The starter also compares the sequence
+number; an attacker can choose a new one. `same_challenge` compares two challenges.
 
-## Hint 3: one remembered request is not enough
-REPLAY_DISTANCE_2 replays a request two steps back. You need a history of accepted pairs:
-an array of `TOKEN_REPLAY_WINDOW` entries `{nonce, challenge[32]}`, a write index that wraps
-around, and a count of how many slots are filled. Search only the filled slots.
+## Hint 3: a ring of eight
+Keep an array of `TOKEN_REPLAY_WINDOW` pairs, the number of pairs in it (0 to 8) and the place the
+next pair goes to. After each accepted AUTH write the pair there and move the place on by one, back
+to 0 after 7. With 8 pairs in the array the next one replaces the oldest. auth_is_replay looks at
+every pair that is there, not only at the last.
 
-## Hint 4: same nonce, different challenge
-NONCE_NEW_CHALLENGE reuses nonce 0x103 with a new challenge and must be accepted. A match needs
-both the nonce and the whole challenge to be equal. Use the existing `same_challenge`, which
-compares in constant time.
+## Hint 4: the stale rule
+It holds only when the ring is full: 8 pairs, not 7. Find the lowest nonce of the 8. A nonce lower than
+that is a replay; a nonce equal to it is not. Nonces are unsigned.
 
-## Hint 5: the stale rule
-After 8 accepted pairs the ring forgets the oldest ones, so an old capture would pass the
-window check. When the ring is full, also reject a nonce lower than the lowest nonce in the
-ring. Compute the lowest nonce over the filled slots each time (the ring is small).
+## Hint 5: two broken rules at once
+The checks run in the order of the statement and the first that fails gives the status: CRC, command,
+touch, replay. A replay without touch is `ERR_TOUCH`. The starter asks for the replay first.
 
-## Hint 6: what must not change
-A rejected request leaves the counter and the ring alone: only call `auth_remember` for an
-accepted AUTH (the starter already does). Keep the touch check before the replay check:
-REPLAY_NO_TOUCH must answer ERR_TOUCH even though it is also a replay.
+## Hint 6: a counter that is off
+A refused request changes nothing: not the counter and not the ring. If you call auth_remember for a
+refused request, a repeated replay pushes good pairs out of the ring.

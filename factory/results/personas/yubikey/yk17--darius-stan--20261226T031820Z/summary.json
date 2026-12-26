@@ -1,0 +1,149 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk17--darius-stan--20261226T031820Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk17",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 24.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 24,
+      "minutes": 24.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 167645,
+        "output": 1267,
+        "reasoning": 1885
+      },
+      "wall_seconds": 56.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:18:50Z",
+      "minute": 24.0,
+      "image_digest": "sha256:81779aefb41302a2db31e544bfc73e7f34f9cb045da6aa126a2895a2a142b79c",
+      "wall_seconds": 21.4,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker1",
+      "cmd_seconds": 16.675,
+      "memory_peak_bytes": 825856000,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk17",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "2cd35f2d424035a444944870c4c69540039c7f77",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:81779aefb41302a2db31e544bfc73e7f34f9cb045da6aa126a2895a2a142b79c",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk17/pair3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk17/m2/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:81779aefb41302a2db31e544bfc73e7f34f9cb045da6aa126a2895a2a142b79c"
+  ],
+  "tokens_total": {
+    "input": 167645,
+    "output": 1267,
+    "reasoning": 1885
+  },
+  "wall_seconds": 56.9,
+  "queue_seconds_total": 4.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 24,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "First boot sector reads zeros, not blank, so I had to remember to erase when no record is valid",
+        "minutes": 5,
+        "resolved_by": "problem statement note"
+      }
+    ],
+    "confusing_terms": [
+      "compact the sector",
+      "record slot",
+      "erase counts toward flash wear"
+    ],
+    "best_moment": "Seeing 32/32 green on the very first submit.",
+    "worst_moment": "The statement was way too long and I had to skim a lot before finding the worked example.",
+    "suggestions": [
+      "Put the worked example and the two helper functions earlier, less story before it.",
+      "Maybe hide the exact erase hint for people who want to figure it out."
+    ],
+    "quote": "It was basically find the free slot and take the max in Python, just with weird flash names, and it passed first try."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}
