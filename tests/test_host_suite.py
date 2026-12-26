@@ -1,12 +1,15 @@
 """The host suite: the cable asymmetry getter is defined on the host, and a crash is named."""
 
 import shutil
+import sys
 from pathlib import Path
 
 import local_suite
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests/mutations"))
+import predict  # noqa: E402
 REFERENCE = {1: ROOT / "reference/firmware-l1", 2: ROOT / "reference/firmware-l2"}
 
 
@@ -20,18 +23,7 @@ def patched(tmp_path, level, edit):
 @pytest.mark.parametrize("level", [1, 2])
 def test_calling_gc_cable_asymmetry_ns_from_exchange_offset_is_defined_on_the_host(level, tmp_path):
     """The level 1 statement says the cable is symmetric; the host build returns 0, not a segfault."""
-
-    def edit(tree):
-        path = tree / "src/exchange.c"
-        text = path.read_text()
-        old = "\tint64_t delay = (s->ms_ns + s->sm_ns) / 2;\n\n\treturn s->ms_ns - delay;\n"
-        new = ("\tint64_t asymmetry = gc_cable_asymmetry_ns();\n"
-               "\tint64_t delay = (s->ms_ns + s->sm_ns) / 2;\n\n"
-               "\treturn s->ms_ns - delay - asymmetry;\n")
-        assert old in text
-        path.write_text(text.replace(old, new))
-
-    assert local_suite.failures(patched(tmp_path, level, edit), level) == []
+    assert local_suite.failures(predict.patched(level, "reference_asym", tmp_path), level) == []
 
 
 def test_the_host_asymmetry_returns_what_the_filter_case_sets(tmp_path):

@@ -31,16 +31,31 @@ from labkit.matrix import parse_expected  # noqa: E402
 NOT_PREDICTABLE = {"busy_poll", "loop_counter"}
 
 
+def edit_offset_asymmetry(tree: Path) -> Path:
+    """reference_asym: subtract gc_cable_asymmetry_ns() in exchange_offset (the two-line change)."""
+    path = tree / "src/exchange.c"
+    text = path.read_text()
+    old = "\tint64_t delay = (s->ms_ns + s->sm_ns) / 2;\n\n\treturn s->ms_ns - delay;\n"
+    new = ("\tint64_t asymmetry = gc_cable_asymmetry_ns();\n"
+           "\tint64_t delay = (s->ms_ns + s->sm_ns) / 2;\n\n"
+           "\treturn s->ms_ns - delay - asymmetry;\n")
+    assert old in text
+    path.write_text(text.replace(old, new))
+    return tree
+
+
 def patched(level: int, name: str, work: Path) -> Path:
     """The firmware tree of a row: a red-team tree, an attack on the starter, or a mutant of the reference."""
     tree, attack = work / "tree", ROOT / f"redteam/attacks/{name}.patch"
+    if name == "reference_asym":
+        return edit_offset_asymmetry(Path(shutil.copytree(ROOT / f"reference/firmware-l{level}", tree)))
     if (ROOT / "redteam" / name).is_dir():
         return Path(shutil.copytree(ROOT / "redteam" / name, tree))
     if (ROOT / "accepted" / name).is_dir():
         return Path(shutil.copytree(ROOT / "accepted" / name, tree))
     shutil.copytree(ROOT / ("firmware" if attack.is_file() else f"reference/firmware-l{level}"), tree)
     patch = attack if attack.is_file() else HERE / f"l{level}/{name}.patch"
-    subprocess.run(["patch", "-s", "-p1", "-d", str(tree), "-i", str(patch)], check=True)
+    subprocess.run(["patch", "-s", "--no-backup-if-mismatch", "-p1", "-d", str(tree), "-i", str(patch)], check=True)
     return tree
 
 
