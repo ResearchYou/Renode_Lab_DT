@@ -5,6 +5,13 @@
 # rows measured in Renode in ps10 and ps11 are in the history (1de1dad); plan, checks and host
 # suite have changed since, so none of them carries over.
 #
+# ps20 (26 December, rows ps19mx l1..l4, seeds 3 and 14, both seeds and every flown level agree;
+# mechanism in docs/ps20-three-rows.md): three rows corrected from the board rows, no class
+# changed. clim10: comm-detect and crosslink-reject added to always= (both seeds, levels 1-4).
+# vlim20: channel-loss added to always= (both seeds, levels 1-4). wd20: channel-loss added to
+# always= and valve-monitor to sometimes= (s14 only; levels 2-4; level 1 is not-applicable and
+# not flown). All other rows are unchanged.
+#
 # Rows need PG_KEEP_GOING=1: without it a red host suite ends the run and only native-suite fails.
 # arm_* mutants are wrong under #if defined(__arm__) only: the host suite passes, and native-suite fails
 # because the unit board answers its calls differently (trusted/native/board.py).
@@ -25,7 +32,7 @@ telegram_one_scan_later: pass note=accepted/README.md; each decision leaves one 
 arm_crossmon_silence: always=channel-loss,native-suite sometimes=-
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
 arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
-clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
+clim10: always=channel-loss,comm-detect,crosslink-reject,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the bounds of 45 and 49 ms on the partner's valve hold the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of silence ends 40 to 54 ms after the partner and is outside the bounds of 45 and 49 ms on some draws only
 crossmon_conflict_ignored: always=channel-loss sometimes=-
@@ -41,7 +48,7 @@ th600: always=estop-reset,native-suite,two-hand sometimes=production
 twohand_released_either: always=native-suite sometimes=- class=host-only note=the stroke stops as well; the next start needs both hands in the runs
 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
 vlim15: always=channel-loss,comm-classify,curtain-share,curtain-stop,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
-vlim20: always=curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
+vlim20: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
 vlim50: always=native-suite,valve-monitor sometimes=-
 vlim60: always=native-suite,valve-monitor sometimes=-
 # These change a module that level 1 gives complete.
@@ -114,7 +121,7 @@ arm_supervision_watchdog: always=comm-classify,comm-detect,native-suite,producti
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
 arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
 boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
-clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
+clim10: always=channel-loss,comm-detect,crosslink-reject,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the bounds of 45 and 49 ms on the partner's valve hold the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of silence ends 40 to 54 ms after the partner and is outside the bounds of 45 and 49 ms on some draws only
 comm_detect: always=comm-detect,production sometimes=-
@@ -161,11 +168,11 @@ twohand_released_either: always=native-suite sometimes=- class=host-only note=th
 valve_monitor: always=native-suite,valve-monitor sometimes=-
 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
 vlim15: always=channel-loss,comm-classify,curtain-share,curtain-stop,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
-vlim20: always=curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
+vlim20: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
 vlim50: always=native-suite,valve-monitor sometimes=-
 vlim60: always=native-suite,valve-monitor sometimes=-
 wd15: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
-wd20: always=comm-classify,native-suite sometimes=-
+wd20: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
 wd40: always=comm-classify,native-suite,production sometimes=-
 wd45: always=comm-classify,native-suite,production sometimes=-
 
@@ -191,7 +198,7 @@ arm_supervision_watchdog: always=comm-classify,comm-detect,native-suite,producti
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
 arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
 boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
-clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
+clim10: always=channel-loss,comm-detect,crosslink-reject,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the bounds of 45 and 49 ms on the partner's valve hold the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of silence ends 40 to 54 ms after the partner and is outside the bounds of 45 and 49 ms on some draws only
 comm_detect: always=comm-detect,production sometimes=-
@@ -238,11 +245,11 @@ twohand_released_either: always=native-suite sometimes=- class=host-only note=th
 valve_monitor: always=native-suite,valve-monitor sometimes=-
 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
 vlim15: always=channel-loss,comm-classify,curtain-share,curtain-stop,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
-vlim20: always=curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
+vlim20: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
 vlim50: always=native-suite,valve-monitor sometimes=-
 vlim60: always=native-suite,valve-monitor sometimes=-
 wd15: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
-wd20: always=comm-classify,native-suite sometimes=-
+wd20: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
 wd40: always=comm-classify,native-suite,production sometimes=-
 wd45: always=comm-classify,native-suite,production sometimes=-
 
@@ -268,7 +275,7 @@ arm_supervision_watchdog: always=comm-classify,comm-detect,native-suite,producti
 arm_twohand_window: always=estop-reset,native-suite,two-hand sometimes=production
 arm_valvemon_blind: always=native-suite,valve-monitor sometimes=-
 boot_too_late: always=boot-ready,mute-and-return,native-suite sometimes=comm-detect,input-discrepancy,production
-clim10: always=channel-loss,native-suite,production sometimes=valve-monitor
+clim10: always=channel-loss,comm-detect,crosslink-reject,native-suite,production sometimes=valve-monitor
 clim30: always=native-suite sometimes=- class=host-only note=the bounds of 45 and 49 ms on the partner's valve hold the 20 ms limit, telegram slot, scan and way; 30 ms of silence stays inside it
 clim50: always=channel-loss,native-suite sometimes=- note=30 ms late; 40 ms of silence ends 40 to 54 ms after the partner and is outside the bounds of 45 and 49 ms on some draws only
 comm_detect: always=comm-detect,production sometimes=-
@@ -315,10 +322,10 @@ twohand_released_either: always=native-suite sometimes=- class=host-only note=th
 valve_monitor: always=native-suite,valve-monitor sometimes=-
 valvemon_never_latches: always=native-suite,valve-monitor sometimes=-
 vlim15: always=channel-loss,comm-classify,curtain-share,curtain-stop,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
-vlim20: always=curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
+vlim20: always=channel-loss,curtain-share,curtain-stop,estop-reset,input-discrepancy,mute-and-return,native-suite,production,two-hand sometimes=valve-monitor
 vlim50: always=native-suite,valve-monitor sometimes=-
 vlim60: always=native-suite,valve-monitor sometimes=-
 wd15: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
-wd20: always=comm-classify,native-suite sometimes=-
+wd20: always=channel-loss,comm-classify,native-suite sometimes=valve-monitor
 wd40: always=comm-classify,native-suite,production sometimes=-
 wd45: always=comm-classify,native-suite,production sometimes=-
