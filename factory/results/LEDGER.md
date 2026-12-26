@@ -3196,3 +3196,22 @@ message. That ended its turn 55 minutes into a 210-minute task, with no report. 
 disk was sound; a message in its thread got it going again. `WORKERS.md` rule 13 now says how
 to wait (block inside a command). On full days the wait for quota room is the longest step of a
 task: briefs with cluster rows name the blocking command.
+
+## 26 Dec 14:02: a hub model that a scenario's tests import is that scenario's code
+
+I ported the bench's DETUMBLE delay and fixed end into `factory/plans/carpatsat/budget.py` by
+changing what `fly()` does. CarpatSat's `tests/conftest.py` imports that file and 21 tests
+compare the scenario's twin with it. I had run the scenario's suite before the change and not
+after; the next worker met 21 failures it had not caused and said so (which is what a worker
+should do). Rule: before changing a file under `factory/plans/<scenario>/`, `grep -rn` the
+scenario's tree for its name; new behaviour goes in as an option with the old default; the
+scenario's suite runs after the change.
+
+## 26 Dec 14:02: ColdGate's first matrix: the twin predicts the verdict, not the checks
+
+45 wrong gateways, none survives in Renode, as the host twin said. But for 23 of them the set
+of failing checks differs from the twin's. Same as AquaLine and VanGate on 25 Dec. The twin is
+good for "does this tree pass" (which is what the 1000-draw sweeps use it for) and weak for
+"which check names it". Also: the pack's compare read `l1-*/` and missed the directory `l1/`
+with the reference rows; a compare without a reference row says so in its last lines, which
+is how it was found.

@@ -1,0 +1,38 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 93,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 3, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The section 4 wording 'that Sync is not used up yet' and 'its source is, in all 10 bytes, your master' was hard to turn into exact C checks at first.", "minutes": 10, "resolved_by": "rereading problem.md section 4 and the glossary"},
+    {"what": "The statement says tests/run.sh runs the sample tests in a second, but the terminal said this lab has no quick check and I had to use a full run-twin run while three files were still TODO.", "minutes": 5, "resolved_by": "ran run-twin and read output/host_tests.log"}
+  ],
+  "confusing_terms": [
+    "USART2 (only explained in renode/README.md, not in problem.md)",
+    "that Sync is not used up yet",
+    "its source is, in all 10 bytes, your master",
+    "IEEE 1588",
+    "BMCA",
+    "correctionField truncation toward zero (clear after the worked example, but easy to misread before it)"
+  ],
+  "best_moment": "Seeing the first full simulation run pass every check, especially the error staying below 0.10 us through the warm-up after I had derived the PI damping on paper.",
+  "worst_moment": "Realising my first file was 15 typed lines over the block allowance and having to compress it, then learning there was no quick test command after all.",
+  "suggestions": [
+    "Make the quick native-test command actually available to participants, or stop saying tests/run.sh runs in a second in the statement.",
+    "Explain 'Sync is not used up yet' and 'source is, in all 10 bytes, your master' with one concrete plain-English example in section 4.",
+    "Define USART2 in problem.md or avoid mentioning it there.",
+    "Show the full host-test case list or point clearly to output/host_tests.log when the on-screen summary only shows the first few failures."
+  ],
+  "quote": "Write the (ms - sm)/2 equation and the message-matching rules on paper first, and the controller almost falls out by itself."
+}

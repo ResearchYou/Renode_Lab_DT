@@ -1,0 +1,30 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 65,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Understanding how correctionField, ms/sm and the offset formula fit together in an exchange", "minutes": 15, "resolved_by": "problem.md glossary and section 2"},
+    {"what": "The typed-line limit filled up while I was writing exchange.c, so I had to squash functions onto very long lines", "minutes": 10, "resolved_by": "reduced code and moved servo/quality to the next block"}
+  ],
+  "confusing_terms": ["correctionField units (1/65536 ns) and truncation", "requester portIdentity in Delay_Resp", "portIdentity vs clock identity", "rate error vs commanded rate"],
+  "best_moment": "Seeing every check go green on the first try after I guessed the PI gains, with all nodes LOCKED at about 2 seconds.",
+  "worst_moment": "Running out of the typed-line allowance mid-block and having to rewrite working code onto cramped one-line functions.",
+  "suggestions": [
+    "Show the typed-line counter while editing, not only when typing-left or run-twin is run",
+    "Allow running the host sample tests without spending a twin run",
+    "Give a little more room in one block for the first implementation of exchange.c"
+  ],
+  "quote": "It was a nice hands-on lab and the servo worked better than I expected, but the typing budget made the code ugly."
+}

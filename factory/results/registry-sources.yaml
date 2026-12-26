@@ -94,7 +94,7 @@ scenarios:
     personas: carpatsat
     image: carpatsat
     record:    {worktree: carpatsat-scn, ref: carpatsat/scenario, images: {}}
-    candidate: {worktree: carpatsat-scn, ref: 9c023e2b, images: {1: cs12-l1, 2: cs12-l2}}
+    candidate: {worktree: carpatsat-scn, ref: 1396b4bd, images: {1: cs13-l1, 2: cs13-l2}}
   coldgate:
     title: ColdGate
     personas: coldgate

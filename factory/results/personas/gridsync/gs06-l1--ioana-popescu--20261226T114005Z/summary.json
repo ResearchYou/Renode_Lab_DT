@@ -1,0 +1,192 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs06-l1--ioana-popescu--20261226T114005Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 64.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 1010237,
+        "output": 13834,
+        "reasoning": 17337
+      },
+      "wall_seconds": 271.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 31,
+      "minutes": 24.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 249046,
+        "output": 1703,
+        "reasoning": 5228
+      },
+      "wall_seconds": 252.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T11:41:05Z",
+      "minute": 37.6,
+      "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+      "wall_seconds": 55.6,
+      "queue_seconds": 40.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 14.666,
+      "memory_peak_bytes": 647946240,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T11:45:18Z",
+      "minute": 64.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+      "wall_seconds": 205.9,
+      "queue_seconds": 161.7,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 44.227,
+      "memory_peak_bytes": 973565952,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs06-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gs05-l1: 5 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now gs06-l1, gs06-l2); gs05-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3 (the persona image is now gs06-l1, gs06-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs06/l1-pair-0941/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs06/l1-controls-0941/p1/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e"
+  ],
+  "tokens_total": {
+    "input": 1259283,
+    "output": 15537,
+    "reasoning": 22565
+  },
+  "wall_seconds": 523.6,
+  "queue_seconds_total": 202.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 65,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding how correctionField, ms/sm and the offset formula fit together in an exchange",
+        "minutes": 15,
+        "resolved_by": "problem.md glossary and section 2"
+      },
+      {
+        "what": "The typed-line limit filled up while I was writing exchange.c, so I had to squash functions onto very long lines",
+        "minutes": 10,
+        "resolved_by": "reduced code and moved servo/quality to the next block"
+      }
+    ],
+    "confusing_terms": [
+      "correctionField units (1/65536 ns) and truncation",
+      "requester portIdentity in Delay_Resp",
+      "portIdentity vs clock identity",
+      "rate error vs commanded rate"
+    ],
+    "best_moment": "Seeing every check go green on the first try after I guessed the PI gains, with all nodes LOCKED at about 2 seconds.",
+    "worst_moment": "Running out of the typed-line allowance mid-block and having to rewrite working code onto cramped one-line functions.",
+    "suggestions": [
+      "Show the typed-line counter while editing, not only when typing-left or run-twin is run",
+      "Allow running the host sample tests without spending a twin run",
+      "Give a little more room in one block for the first implementation of exchange.c"
+    ],
+    "quote": "It was a nice hands-on lab and the servo worked better than I expected, but the typing budget made the code ugly."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 13:47
+Last update: 2026-12-26 14:02
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,39 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 14:02: w64 cs13 done 13:55, accepted; ColdGate's first matrix ran: no survivor, 23
+  trees killed by other checks than predicted; w66 cg12 dispatched.**
+  - **cs13** (CarpatSat, head `1396b4bd`, images `cs13-l1` `3e48d66fa357`, `cs13-l2`
+    `8092e0a94f6e` from `56baeba4`): the four replacements where the old text stood (level 2
+    had neither the `hk_fill` clause nor the host-suite sentence), two tests that tie text to
+    code (`hk_fill`'s bytes, the boot mode), twelve rows as predicted with 2 CPUs (reference
+    93 s at level 1, 138 to 156 s at level 2; starter 22 s), no margin moved, gate: no FAIL,
+    (g) and (l) UNKNOWN. Candidate in the hub is now `cs13` at `1396b4bd`. The ready file is
+    written; the queue runs CarpatSat's matrix after VanGate's pack. Suite here: 420 passed.
+  - **My error, found by this worker's suite run (21 failed before it changed anything):** my
+    13:09 change to the hub's `factory/plans/carpatsat/budget.py` made the DETUMBLE delay and
+    the fixed end the behaviour of `fly()`, and the scenario's tests compare its twin and its
+    copy of `best()` with exactly that function (20 cases of `test_twin.py`, one of
+    `test_best.py`). Repaired: both are options (`nominal_after=`, `end=`), the defaults are
+    the old model, `main()` passes the bench's values; `budget.py --runs 2000` prints the same
+    table as at 13:09, and the scenario's suite passes again (420). I had rerun the suite
+    before my change, not after: a hub file that a scenario's tests import is that scenario's
+    code.
+  - **ColdGate cg11 matrix** (pack done 13:57; compare redone here with the reference and
+    starter rows, which the pack's glob had left out): level 1: 28 wrong gateways, none
+    survives, 2 solutions pass, 9 as predicted, 19 mismatches; level 2: 17, none survives, 5
+    solutions pass, 13 as predicted, 4 mismatches. Kinds: eight trees fail `native-tests`
+    too (the host suite grew after the rows were written); eleven fail one more run check
+    than predicted, some at one seed only; three pass a check the row calls "always"
+    (`timeout_2s`, `silent_no_response`, `answer_to_last_accepted`). Nothing passes that
+    should fail; what is wrong is the prediction, the twin, or in the worst case a check.
+  - **w66 cg12** (uuid `479d2cb7-8aea-4d0d-bdb2-1e0bfa3f7976`, brief `w66-cg12.txt`, limit 150
+    min, about 16:35): a table of the 23 trees with verdict P (prediction stale), T (twin
+    differs from Renode) or C (a check: no change, report); EXPECTED and twin corrected with
+    evidence; images `cg12-l1`, `cg12-l2`, eight rows, pack prepared and not run. Stops after
+    the table if more than five trees are C.
+  - Queue: VanGate vg10 pack running since 13:58, then CarpatSat cs13, then GhostTag gt26.
+  - FEP streams: 6 of 6 (w61, w63, w65, w66, two persona sessions).
 - **26 Dec 13:47: w61 qn21 ended its turn at 13:46 with "Waiting for the level 1 batch" and
   no report; continued in its own thread** (new task id ends `thread-send%3A21abdae0-ea05-4583-bee8-a50b4ec7ac22`,
   same limit 16:20). Left behind and sound: six commits on `audit/quakenet` up to `de6538a9`

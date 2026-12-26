@@ -1,0 +1,32 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 50,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 4, 3, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Typing allowance refused the first run after I had already written all the files; I had to revert half the work to stubs and redo it next block.", "minutes": 30, "resolved_by": "reverting to stubs and rewriting compactly next block"}
+  ],
+  "confusing_terms": [
+    "rate error vs rate",
+    "correctionField units",
+    "ms and sm names look like milliseconds"
+  ],
+  "best_moment": "Second run came back 22/22 with every node locked by 2.4 s.",
+  "worst_moment": "Getting blocked by the typing-line count after finishing the code, before I could even run it.",
+  "suggestions": [
+    "Show the typed-line count as you edit, not only when you call run-twin.",
+    "Do not count deleting/restoring the starter stubs against the typing allowance."
+  ],
+  "quote": "Once it runs it's a fast green-check loop, but the typing budget ambushed me before my first run."
+}
