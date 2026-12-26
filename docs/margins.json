@@ -2,7 +2,7 @@
  "schema": "lab.margins/1",
  "commit": "6c9a643d",
  "image_commit": "6c9a643d",
- "native_commit": "4a891fbb",
+ "native_commit": "9fc77d8c",
  "image": [
   "underdeck:o13-l1",
   "underdeck:o13-l2",
@@ -474,9 +474,9 @@
    "limit": 100,
    "worst": 30,
    "worst_draw": "seed 289106716",
-   "draws": 1200,
+   "draws": 4800,
    "margin": 0.7,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "takeoff",
@@ -484,11 +484,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 3.0,
-   "worst": 1.354,
-   "worst_draw": "seed 1102066482",
-   "draws": 1200,
-   "margin": 0.549,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 1.361,
+   "worst_draw": "seed 161625853",
+   "draws": 4800,
+   "margin": 0.546,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "takeoff",
@@ -496,11 +496,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.3,
-   "worst": 0.0202,
-   "worst_draw": "seed 1992850841",
-   "draws": 1200,
-   "margin": 0.933,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.0231,
+   "worst_draw": "seed 1319205690",
+   "draws": 4800,
+   "margin": 0.923,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "step-response",
@@ -508,11 +508,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 4.0,
-   "worst": 2.252,
-   "worst_draw": "seed 1718294105",
-   "draws": 1200,
-   "margin": 0.437,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 2.267,
+   "worst_draw": "seed 1176625413",
+   "draws": 4800,
+   "margin": 0.433,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "step-response",
@@ -522,9 +522,9 @@
    "limit": 0.5,
    "worst": 0.044,
    "worst_draw": "seed 971016327",
-   "draws": 1200,
+   "draws": 4800,
    "margin": 0.912,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "step-response",
@@ -532,11 +532,11 @@
    "unit": "s",
    "sense": "max",
    "limit": 6.0,
-   "worst": 2.817,
-   "worst_draw": "seed 123096428",
-   "draws": 1200,
+   "worst": 2.821,
+   "worst_draw": "seed 1272660597",
+   "draws": 4800,
    "margin": 0.53,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "hold-accuracy",
@@ -544,11 +544,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.1,
-   "worst": 0.0106,
-   "worst_draw": "seed 956600377",
-   "draws": 1200,
-   "margin": 0.894,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.0139,
+   "worst_draw": "seed 688428817",
+   "draws": 4800,
+   "margin": 0.861,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "hold-accuracy",
@@ -558,9 +558,9 @@
    "limit": 0.1,
    "worst": 0.0456,
    "worst_draw": "seed 1648615005",
-   "draws": 1200,
+   "draws": 4800,
    "margin": 0.544,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "hold-accuracy",
@@ -570,9 +570,9 @@
    "limit": 0.1,
    "worst": 0.0663,
    "worst_draw": "seed 840743709",
-   "draws": 1200,
+   "draws": 4800,
    "margin": 0.337,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "hold-accuracy",
@@ -582,9 +582,9 @@
    "limit": 0.2,
    "worst": 0.0148,
    "worst_draw": "seed 334296078",
-   "draws": 1200,
+   "draws": 4800,
    "margin": 0.926,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "hold-accuracy",
@@ -592,11 +592,11 @@
    "unit": "m",
    "sense": "min",
    "limit": -0.2,
-   "worst": -0.0171,
-   "worst_draw": "seed 708947812",
-   "draws": 1200,
-   "margin": 0.914,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": -0.0195,
+   "worst_draw": "seed 1319205690",
+   "draws": 4800,
+   "margin": 0.903,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "hold-accuracy",
@@ -604,11 +604,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.2,
-   "worst": 0.0799,
-   "worst_draw": "seed 596082489",
-   "draws": 1200,
-   "margin": 0.601,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.115,
+   "worst_draw": "seed 1176625413",
+   "draws": 4800,
+   "margin": 0.425,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "hold-accuracy",
@@ -618,9 +618,9 @@
    "limit": -0.2,
    "worst": -0.1206,
    "worst_draw": "seed 708180956",
-   "draws": 1200,
+   "draws": 4800,
    "margin": 0.397,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "hold-accuracy",
@@ -628,11 +628,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.2,
-   "worst": 0.1443,
-   "worst_draw": "seed 322688593",
-   "draws": 1200,
-   "margin": 0.278,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.1572,
+   "worst_draw": "seed 597266126",
+   "draws": 4800,
+   "margin": 0.214,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "hold-accuracy",
@@ -640,11 +640,11 @@
    "unit": "m",
    "sense": "min",
    "limit": -0.2,
-   "worst": -0.1229,
-   "worst_draw": "seed 663227596",
-   "draws": 1200,
-   "margin": 0.386,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": -0.1622,
+   "worst_draw": "seed 1082604240",
+   "draws": 4800,
+   "margin": 0.189,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "gust-rejection",
@@ -652,11 +652,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.6,
-   "worst": 0.194,
-   "worst_draw": "seed 1097155498",
-   "draws": 1200,
-   "margin": 0.677,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.1951,
+   "worst_draw": "seed 1759755382",
+   "draws": 4800,
+   "margin": 0.675,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "gust-rejection",
@@ -664,11 +664,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.2,
-   "worst": 0.1434,
-   "worst_draw": "seed 221265698",
-   "draws": 1200,
-   "margin": 0.283,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.1545,
+   "worst_draw": "seed 1526252097",
+   "draws": 4800,
+   "margin": 0.228,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "gust-rejection",
@@ -676,11 +676,11 @@
    "unit": "m",
    "sense": "min",
    "limit": -0.2,
-   "worst": -0.1094,
-   "worst_draw": "seed 352861017",
-   "draws": 1200,
-   "margin": 0.453,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": -0.1421,
+   "worst_draw": "seed 603212584",
+   "draws": 4800,
+   "margin": 0.29,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "payload-drop",
@@ -688,11 +688,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.4,
-   "worst": 0.1539,
-   "worst_draw": "seed 45399432",
-   "draws": 1200,
-   "margin": 0.615,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.1917,
+   "worst_draw": "seed 1010555774",
+   "draws": 4800,
+   "margin": 0.521,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "payload-drop",
@@ -700,11 +700,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.2,
-   "worst": 0.1287,
-   "worst_draw": "seed 1982929879",
-   "draws": 1200,
-   "margin": 0.356,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.1303,
+   "worst_draw": "seed 164691651",
+   "draws": 4800,
+   "margin": 0.349,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "payload-drop",
@@ -714,9 +714,9 @@
    "limit": -0.2,
    "worst": -0.1449,
    "worst_draw": "seed 259291094",
-   "draws": 1200,
+   "draws": 4800,
    "margin": 0.276,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "anti-windup",
@@ -724,11 +724,11 @@
    "unit": "m",
    "sense": "max",
    "limit": 0.5,
-   "worst": 0.0566,
-   "worst_draw": "seed 1696169454",
-   "draws": 600,
-   "margin": 0.887,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.0606,
+   "worst_draw": "seed 1697583595",
+   "draws": 2400,
+   "margin": 0.879,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "anti-windup",
@@ -738,9 +738,9 @@
    "limit": 0.2,
    "worst": 0.0728,
    "worst_draw": "seed 1722619524",
-   "draws": 600,
+   "draws": 2400,
    "margin": 0.636,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "anti-windup",
@@ -748,11 +748,11 @@
    "unit": "m",
    "sense": "min",
    "limit": -0.2,
-   "worst": -0.1304,
-   "worst_draw": "seed 1599706678",
-   "draws": 600,
-   "margin": 0.348,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": -0.1331,
+   "worst_draw": "seed 216995297",
+   "draws": 2400,
+   "margin": 0.335,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "rate-limits",
@@ -760,11 +760,11 @@
    "unit": "m/s",
    "sense": "max",
    "limit": 2.5,
-   "worst": 1.8363,
-   "worst_draw": "seed 87576419",
-   "draws": 1200,
-   "margin": 0.265,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 1.8395,
+   "worst_draw": "seed 1753551756",
+   "draws": 4800,
+   "margin": 0.264,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "rate-limits",
@@ -772,11 +772,11 @@
    "unit": "m/s",
    "sense": "max",
    "limit": 1.2,
-   "worst": 0.8613,
-   "worst_draw": "seed 1951617344",
-   "draws": 1200,
-   "margin": 0.282,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.8763,
+   "worst_draw": "seed 1347251561",
+   "draws": 4800,
+   "margin": 0.27,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "baro-fault",
@@ -786,9 +786,9 @@
    "limit": 0.67,
    "worst": 0.5,
    "worst_draw": "seed 289106716",
-   "draws": 600,
+   "draws": 2400,
    "margin": 0.254,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "baro-fault",
@@ -798,9 +798,9 @@
    "limit": 0.39,
    "worst": 0.5,
    "worst_draw": "seed 1979878391",
-   "draws": 600,
+   "draws": 2400,
    "margin": 0.282,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "baro-fault",
@@ -808,11 +808,11 @@
    "unit": "m/s",
    "sense": "min",
    "limit": 0.2,
-   "worst": 0.3142,
-   "worst_draw": "seed 1852023253",
-   "draws": 1200,
-   "margin": 0.571,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.2711,
+   "worst_draw": "seed 1252213139",
+   "draws": 4800,
+   "margin": 0.355,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "failsafe-landing",
@@ -820,11 +820,11 @@
    "unit": "",
    "sense": "max",
    "limit": 1.0,
-   "worst": 0.6854,
-   "worst_draw": "seed 953343011",
-   "draws": 1200,
-   "margin": 0.315,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.6982,
+   "worst_draw": "seed 1744099264",
+   "draws": 4800,
+   "margin": 0.302,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "failsafe-landing",
@@ -832,11 +832,11 @@
    "unit": "m/s",
    "sense": "min",
    "limit": 0.2,
-   "worst": 0.29,
-   "worst_draw": "seed 391738987",
-   "draws": 1200,
-   "margin": 0.45,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.2574,
+   "worst_draw": "seed 1035312431",
+   "draws": 4800,
+   "margin": 0.287,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "failsafe-landing",
@@ -844,11 +844,11 @@
    "unit": "m/s",
    "sense": "max",
    "limit": 0.8,
-   "worst": 0.5733,
-   "worst_draw": "seed 714238568",
-   "draws": 1200,
-   "margin": 0.283,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.5983,
+   "worst_draw": "seed 1739095233",
+   "draws": 4800,
+   "margin": 0.252,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "failsafe-landing",
@@ -856,11 +856,11 @@
    "unit": "m/s",
    "sense": "max",
    "limit": 0.5,
-   "worst": 0.369,
-   "worst_draw": "seed 832502027",
-   "draws": 1200,
-   "margin": 0.262,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 0.3759,
+   "worst_draw": "seed 484041512",
+   "draws": 4800,
+   "margin": 0.248,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "failsafe-landing",
@@ -870,9 +870,9 @@
    "limit": 0.1,
    "worst": 0.0,
    "worst_draw": "seed 99123386",
-   "draws": 1200,
+   "draws": 4800,
    "margin": 1.0,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "loop-timing",
@@ -882,10 +882,10 @@
    "limit": 99.0,
    "worst": 99.9954,
    "worst_draw": "seed 43820925",
-   "draws": 1200,
+   "draws": 4800,
    "margin": 0.995,
    "scale": 1.0,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "actuator-smoothness",
@@ -893,11 +893,11 @@
    "unit": "",
    "sense": "max",
    "limit": 3.5,
-   "worst": 1.288,
-   "worst_draw": "seed 1413288969",
-   "draws": 1200,
-   "margin": 0.632,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "worst": 1.341,
+   "worst_draw": "seed 973005003",
+   "draws": 4800,
+   "margin": 0.617,
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   },
   {
    "check": "baro-fault",
@@ -907,9 +907,9 @@
    "limit": 0.14,
    "worst": 0.099,
    "worst_draw": "seed 1116464554",
-   "draws": 600,
+   "draws": 2400,
    "margin": 0.293,
-   "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+   "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
   }
  ],
  "not_numeric": [

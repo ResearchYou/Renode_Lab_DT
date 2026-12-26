@@ -62,44 +62,44 @@ The mission: the camera is sharp from 0.8 to 1.2 m, the deck leaves 0.50 m, the 
 <!-- margins -->
 | Check | Quantity | Limit | Native worst | Native margin | Image worst | Image margin | Draws (native / image) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `baro-fault` | time from the last sample of a missing barometer to FAILSAFE_LAND | max 0.67 s | 0.5 | 25% | 0.5 | 25% | 600 / 9 |
-| `failsafe-landing` | touchdown speed | max 0.5 m/s | 0.369 | 26% | 0.3567 | 29% | 1200 / 18 |
-| `rate-limits` | largest climb speed | max 2.5 m/s | 1.8363 | 26% | 1.7852 | 29% | 1200 / 18 |
-| `payload-drop` | mean altitude error in 22-24 s | min -0.2 m | -0.1449 | 28% | -0.0366 | 82% | 1200 / 18 |
-| `hold-accuracy` | mean altitude error in 25-26 s | max 0.2 m | 0.1443 | 28% | 0.0378 | 81% | 1200 / 18 |
-| `rate-limits` | largest sink speed | max 1.2 m/s | 0.8613 | 28% | 0.8106 | 32% | 1200 / 18 |
-| `baro-fault` | time from the last sample of a missing barometer to FAILSAFE_LAND | min 0.39 s | 0.5 | 28% | 0.5 | 28% | 600 / 9 |
-| `gust-rejection` | mean altitude error in 18-20 s | max 0.2 m | 0.1434 | 28% | 0.0104 | 95% | 1200 / 18 |
-| `failsafe-landing` | fastest descent | max 0.8 m/s | 0.5733 | 28% | 0.4545 | 43% | 1200 / 18 |
-| `baro-fault` | time from the stuck fault to FAILSAFE_LAND | max 0.14 s | 0.099 | 29% | 0.082 | 41% | 600 / 9 |
-| `failsafe-landing` | share of the time from the fault to 60 s used to land | max 1  | 0.6854 | 32% | 0.5493 | 45% | 1200 / 18 |
-| `hold-accuracy` | RMS deviation from the mean in 22-26 s | max 0.1 m | 0.0663 | 34% | 0.0227 | 77% | 1200 / 18 |
-| `anti-windup` | mean altitude error in 31-32 s | min -0.2 m | -0.1304 | 35% | -0.0656 | 67% | 600 / 9 |
-| `payload-drop` | mean altitude error in 22-24 s | max 0.2 m | 0.1287 | 36% | 0.0097 | 95% | 1200 / 18 |
-| `hold-accuracy` | mean altitude error in 25-26 s | min -0.2 m | -0.1229 | 39% | -0.0722 | 64% | 1200 / 18 |
-| `hold-accuracy` | mean altitude error in 13-14 s | min -0.2 m | -0.1206 | 40% | -0.0209 | 90% | 1200 / 18 |
-| `step-response` | rise from 10 to 90 % of the step | max 4 s | 2.252 | 44% | 2.237 | 44% | 1200 / 18 |
-| `failsafe-landing` | slowest descent | min 0.2 m/s | 0.29 | 45% | 0.341 | 70% | 1200 / 18 |
-| `gust-rejection` | mean altitude error in 18-20 s | min -0.2 m | -0.1094 | 45% | -0.0058 | 97% | 1200 / 18 |
-| `step-response` | time after the step until the altitude stays at 6.0 m +-0.35 m | max 6 s | 2.817 | 53% | 2.772 | 54% | 1200 / 18 |
-| `hold-accuracy` | RMS deviation from the mean in 12-14 s | max 0.1 m | 0.0456 | 54% | 0.0336 | 66% | 1200 / 18 |
-| `takeoff` | time from ARM to 1.5 m +-0.35 m | max 3 s | 1.354 | 55% | 1.271 | 58% | 1200 / 18 |
-| `baro-fault` | mean sink speed from 0.5 to 1.5 s after it | min 0.2 m/s | 0.3142 | 57% | 0.3571 | 78% | 1200 / 18 |
-| `hold-accuracy` | mean altitude error in 13-14 s | max 0.2 m | 0.0799 | 60% | 0.0526 | 74% | 1200 / 18 |
-| `payload-drop` | largest deviation from the settled altitude in 20-22 s | max 0.4 m | 0.1539 | 62% | 0.0571 | 86% | 1200 / 18 |
-| `actuator-smoothness` | total variation of the throttle in 5-8, 12-14 and 22-26 s | max 3.5  | 1.288 | 63% | 1.18 | 66% | 1200 / 18 |
-| `anti-windup` | mean altitude error in 31-32 s | max 0.2 m | 0.0728 | 64% | -0.0132 | 107% | 600 / 9 |
-| `gust-rejection` | largest deviation from the settled altitude in 14-18 s | max 0.6 m | 0.194 | 68% | 0.1043 | 83% | 1200 / 18 |
-| `arm-discipline` | largest pulse rise in 10 ms | max 100 us | 30 | 70% | 30 | 70% | 1200 / 18 |
-| `anti-windup` | overshoot above the settled altitude in 27.5-32 s | max 0.5 m | 0.0566 | 89% | 0.0318 | 94% | 600 / 9 |
+| `hold-accuracy` | mean altitude error in 25-26 s | min -0.2 m | -0.1622 | 19% | -0.0722 | 64% | 4800 / 18 |
+| `hold-accuracy` | mean altitude error in 25-26 s | max 0.2 m | 0.1572 | 21% | 0.0378 | 81% | 4800 / 18 |
+| `gust-rejection` | mean altitude error in 18-20 s | max 0.2 m | 0.1545 | 23% | 0.0104 | 95% | 4800 / 18 |
+| `failsafe-landing` | touchdown speed | max 0.5 m/s | 0.3759 | 25% | 0.3567 | 29% | 4800 / 18 |
+| `failsafe-landing` | fastest descent | max 0.8 m/s | 0.5983 | 25% | 0.4545 | 43% | 4800 / 18 |
+| `baro-fault` | time from the last sample of a missing barometer to FAILSAFE_LAND | max 0.67 s | 0.5 | 25% | 0.5 | 25% | 2400 / 9 |
+| `rate-limits` | largest climb speed | max 2.5 m/s | 1.8395 | 26% | 1.7852 | 29% | 4800 / 18 |
+| `rate-limits` | largest sink speed | max 1.2 m/s | 0.8763 | 27% | 0.8106 | 32% | 4800 / 18 |
+| `payload-drop` | mean altitude error in 22-24 s | min -0.2 m | -0.1449 | 28% | -0.0366 | 82% | 4800 / 18 |
+| `baro-fault` | time from the last sample of a missing barometer to FAILSAFE_LAND | min 0.39 s | 0.5 | 28% | 0.5 | 28% | 2400 / 9 |
+| `failsafe-landing` | slowest descent | min 0.2 m/s | 0.2574 | 29% | 0.341 | 70% | 4800 / 18 |
+| `gust-rejection` | mean altitude error in 18-20 s | min -0.2 m | -0.1421 | 29% | -0.0058 | 97% | 4800 / 18 |
+| `baro-fault` | time from the stuck fault to FAILSAFE_LAND | max 0.14 s | 0.099 | 29% | 0.082 | 41% | 2400 / 9 |
+| `failsafe-landing` | share of the time from the fault to 60 s used to land | max 1  | 0.6982 | 30% | 0.5493 | 45% | 4800 / 18 |
+| `anti-windup` | mean altitude error in 31-32 s | min -0.2 m | -0.1331 | 34% | -0.0656 | 67% | 2400 / 9 |
+| `hold-accuracy` | RMS deviation from the mean in 22-26 s | max 0.1 m | 0.0663 | 34% | 0.0227 | 77% | 4800 / 18 |
+| `payload-drop` | mean altitude error in 22-24 s | max 0.2 m | 0.1303 | 35% | 0.0097 | 95% | 4800 / 18 |
+| `baro-fault` | mean sink speed from 0.5 to 1.5 s after it | min 0.2 m/s | 0.2711 | 36% | 0.3571 | 78% | 4800 / 18 |
+| `hold-accuracy` | mean altitude error in 13-14 s | min -0.2 m | -0.1206 | 40% | -0.0209 | 90% | 4800 / 18 |
+| `hold-accuracy` | mean altitude error in 13-14 s | max 0.2 m | 0.115 | 42% | 0.0526 | 74% | 4800 / 18 |
+| `step-response` | rise from 10 to 90 % of the step | max 4 s | 2.267 | 43% | 2.237 | 44% | 4800 / 18 |
+| `payload-drop` | largest deviation from the settled altitude in 20-22 s | max 0.4 m | 0.1917 | 52% | 0.0571 | 86% | 4800 / 18 |
+| `step-response` | time after the step until the altitude stays at 6.0 m +-0.35 m | max 6 s | 2.821 | 53% | 2.772 | 54% | 4800 / 18 |
+| `hold-accuracy` | RMS deviation from the mean in 12-14 s | max 0.1 m | 0.0456 | 54% | 0.0336 | 66% | 4800 / 18 |
+| `takeoff` | time from ARM to 1.5 m +-0.35 m | max 3 s | 1.361 | 55% | 1.271 | 58% | 4800 / 18 |
+| `actuator-smoothness` | total variation of the throttle in 5-8, 12-14 and 22-26 s | max 3.5  | 1.341 | 62% | 1.18 | 66% | 4800 / 18 |
+| `anti-windup` | mean altitude error in 31-32 s | max 0.2 m | 0.0728 | 64% | -0.0132 | 107% | 2400 / 9 |
+| `gust-rejection` | largest deviation from the settled altitude in 14-18 s | max 0.6 m | 0.1951 | 68% | 0.1043 | 83% | 4800 / 18 |
+| `arm-discipline` | largest pulse rise in 10 ms | max 100 us | 30 | 70% | 30 | 70% | 4800 / 18 |
+| `hold-accuracy` | RMS deviation from the mean in 5-8 s | max 0.1 m | 0.0139 | 86% | 0.0045 | 96% | 4800 / 18 |
+| `anti-windup` | overshoot above the settled altitude in 27.5-32 s | max 0.5 m | 0.0606 | 88% | 0.0318 | 94% | 2400 / 9 |
 | `loop-timing` | median time from an IMU sample to its LOOP write | max 300 us | – | – | 34 | 89% | 0 / 18 |
-| `hold-accuracy` | RMS deviation from the mean in 5-8 s | max 0.1 m | 0.0106 | 89% | 0.0045 | 96% | 1200 / 18 |
-| `step-response` | overshoot above the settled altitude | max 0.5 m | 0.044 | 91% | 0.016 | 97% | 1200 / 18 |
-| `hold-accuracy` | mean altitude error in 7-8 s | min -0.2 m | -0.0171 | 91% | -0.0074 | 96% | 1200 / 18 |
-| `hold-accuracy` | mean altitude error in 7-8 s | max 0.2 m | 0.0148 | 93% | 0.0008 | 100% | 1200 / 18 |
-| `takeoff` | overshoot above the settled altitude | max 0.3 m | 0.0202 | 93% | 0.0043 | 99% | 1200 / 18 |
-| `loop-timing` | IMU samples with a motor command before the next sample | min 99 % | 99.9954 | 100% | 100 | 100% | 1200 / 18 |
-| `failsafe-landing` | bounce | max 0.1 m | 0 | 100% | 0 | 100% | 1200 / 18 |
+| `hold-accuracy` | mean altitude error in 7-8 s | min -0.2 m | -0.0195 | 90% | -0.0074 | 96% | 4800 / 18 |
+| `step-response` | overshoot above the settled altitude | max 0.5 m | 0.044 | 91% | 0.016 | 97% | 4800 / 18 |
+| `takeoff` | overshoot above the settled altitude | max 0.3 m | 0.0231 | 92% | 0.0043 | 99% | 4800 / 18 |
+| `hold-accuracy` | mean altitude error in 7-8 s | max 0.2 m | 0.0148 | 93% | 0.0008 | 100% | 4800 / 18 |
+| `loop-timing` | IMU samples with a motor command before the next sample | min 99 % | 99.9954 | 100% | 100 | 100% | 4800 / 18 |
+| `failsafe-landing` | bounce | max 0.1 m | 0 | 100% | 0 | 100% | 4800 / 18 |
 <!-- /margins -->
 
 Flags:
