@@ -203,14 +203,18 @@ def measure_five(d: Path):
         # 1 s local edges: PED_R
         pedr = [e.t_us for e in lamps if e.lamp == "PED_R"]
         drift = None
+        ppm = None
         if len(pedr) >= 2:
             drift = (pedr[-1] - pedr[0]) - (len(pedr) - 1) * 1_000_000
+            slope = (pedr[-1] - pedr[0]) / (len(pedr) - 1)
+            ppm = round((1_000_000.0 - slope) / slope * 1_000_000.0, 1)
         nodes.append({"node": i, "bcast_reactions_us": stats(reactions),
                       "bcast_reaction_list": reactions,
                       "ped_r_edges": len(pedr),
                       "ped_r_first": pedr[0] if pedr else None,
                       "ped_r_last": pedr[-1] if pedr else None,
                       "drift_us_over_run": drift,
+                      "measured_ppm": ppm,
                       "good_frames": len(pedg)})
     out["nodes"] = nodes
     # broadcast reception/reaction of the first broadcast frame

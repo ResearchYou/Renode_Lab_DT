@@ -153,6 +153,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 return;
             }
             lampState[number] = value;
+            SyncProcessorTime();
             var t = NowUs();
             lampWriter.Write(t.ToString(CultureInfo.InvariantCulture));
             lampWriter.Write(' ');
@@ -358,7 +359,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private long NowUs()
         {
-            SyncProcessorTime();
             return (long)Math.Floor(machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds);
         }
     }

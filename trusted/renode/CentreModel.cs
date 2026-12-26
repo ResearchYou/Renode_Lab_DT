@@ -73,10 +73,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
-        public string Start
+        public int Start
         {
-            get { return started ? "1" : "0"; }
-            set { if (!started) { started = true; ScheduleNext(); } }
+            get { return started ? 1 : 0; }
+            set { if (!started && value != 0) { started = true; ScheduleNext(); } }
         }
 
         private string centrePath;

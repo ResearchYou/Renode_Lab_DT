@@ -70,7 +70,7 @@ HUB=builtin
 if python3 "$WORK/trusted/tools/gen_resc.py" --mode centre_only --seconds 0.8 --hub logger \
       --elf-centre "$ELF_CENTRE" --out "$d" > "$d/gen.log" 2>&1; then
   rc=$(run_renode "$d" 120)
-  n=$(grep -c "crc_ok=1" "$d/bus.log" 2>/dev/null || echo 0)
+  n=$(grep -c "crc_ok=1" "$d/bus.log" 2>/dev/null || true); n=${n:-0}
   echo "PROBE hub=logger rc=$rc crc_ok_lines=$n"
   if [ "$n" -ge 1 ]; then HUB=logger; else echo "BUSLOGGER_FAIL"; tail -20 "$d/renode.log"; fi
 else
@@ -107,8 +107,8 @@ if [ "$MODE" = "quick" ]; then
       --elf-ctl "$ELF_CTL" --out "$d" > "$d/gen.log" 2>&1 || true
   rc=0
   if [ -f "$d/run.resc" ]; then rc=$(run_renode "$d" 180); fi
-  edges=$(grep -c " PED_G " "$d/lamps0.log" 2>/dev/null || echo 0)
-  busl=$(grep -c "crc_ok=1" "$d/bus.log" 2>/dev/null || echo 0)
+  edges=$(grep -c " PED_G " "$d/lamps0.log" 2>/dev/null || true); edges=${edges:-0}
+  busl=$(grep -c "crc_ok=1" "$d/bus.log" 2>/dev/null || true); busl=${busl:-0}
   echo "PROBE csharp rc=$rc pedg=$edges bus=$busl"
   if [ "$edges" -ge 2 ] && [ "$busl" -ge 1 ]; then
     for pair in 60a 60b 90a 90b; do
