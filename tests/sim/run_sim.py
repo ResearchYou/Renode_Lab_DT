@@ -110,7 +110,7 @@ def bench_traces_for(seed: int, level: int) -> tuple:
     return tuple(bt.traces(seed, level))
 
 
-def bench_check(exe: Path, seed: int, level: int) -> tuple[bool, str]:
+def bench_check(exe: Path, seed: int, level: int, fw: Path | None = None) -> tuple[bool, str]:
     """The detector bench on the host model compiled from the tree's target sources."""
     try:
         traces_ = list(bench_traces_for(seed, level))
@@ -121,7 +121,7 @@ def bench_check(exe: Path, seed: int, level: int) -> tuple[bool, str]:
             blob = folder / "bench_traces.bin"
             blob.write_bytes(bt.encode(traces_))
             _BENCH_BLOBS[key] = blob
-        model = bench_tool.build_host_model(Path(exe).parent)
+        model = bench_tool.build_host_model(fw if fw is not None else Path(exe).parent)
         lines = bench_tool.run_host_model(model, blob)
         return bench_tool.judge(lines, traces_)
     except Exception as err:  # noqa: BLE001 - the bench of a broken tree fails, it is not void
@@ -175,7 +175,8 @@ def build(src: Path) -> Path:
     return exe
 
 
-def network(exe: Path, seed: int, timeout_s: float = 60, level: int = 1) -> dict:
+def network(exe: Path, seed: int, timeout_s: float = 60, level: int = 1,
+            bench_fw: Path | None = None) -> dict:
     run_dir = event(seed, level)
     truth = cc.load_truth(run_dir / "truth.json")
     drift = gen_resc.drift_from_truth(run_dir / "truth.json")
@@ -222,7 +223,7 @@ def network(exe: Path, seed: int, timeout_s: float = 60, level: int = 1) -> dict
     if doc["void"]:
         raise RuntimeError(f"void: {doc['void']['text']}")
     out = {c["id"]: (c["passed"], c["detail"]) for c in doc["checks"]}
-    out["detector-bench"] = bench_check(exe, seed, level)
+    out["detector-bench"] = bench_check(exe, seed, level, bench_fw)
     return out
 
 
