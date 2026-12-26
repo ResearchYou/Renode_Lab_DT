@@ -1,0 +1,179 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l2--sofia-martins--20261226T075302Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/vangate:vg09-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 68.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 54,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 423522,
+        "output": 4035,
+        "reasoning": 9037
+      },
+      "wall_seconds": 136.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 49,
+      "minutes": 32.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 258297,
+        "output": 1872,
+        "reasoning": 1714
+      },
+      "wall_seconds": 152.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T07:55:46Z",
+      "minute": 68.67,
+      "image_digest": "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6",
+      "wall_seconds": 117.6,
+      "queue_seconds": 26.3,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 91.319,
+      "memory_peak_bytes": 1044602880,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l2",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l2-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l2-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6"
+  ],
+  "tokens_total": {
+    "input": 681819,
+    "output": 5907,
+    "reasoning": 10751
+  },
+  "wall_seconds": 289.6,
+  "queue_seconds_total": 26.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 72,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The level 1 section said I had to write gw_e2e.c, gw_cluster.c and gw_doors.c, but those files already contained code; I was not sure whether I should rewrite them or only do the level 2 TODOs.",
+        "minutes": 10,
+        "resolved_by": "reading the source files and the TODO markers"
+      },
+      {
+        "what": "The ISO 15765-2 flow-control fields (S, BS, STmin) and the STmin conversion were not explained as abbreviations; I had to map 3S BS ST byte by byte from the level 2 text.",
+        "minutes": 8,
+        "resolved_by": "re-reading the level 2 section carefully"
+      }
+    ],
+    "confusing_terms": [
+      "ISO 15765-2",
+      "PCI",
+      "SF/FF/CF/FC",
+      "BS",
+      "STmin",
+      "P2",
+      "DID",
+      "NRC",
+      "E2E",
+      "S3",
+      "xorshift32"
+    ],
+    "best_moment": "The first twin run came back all green, including the multi-frame VIN and drop-counter reads and the 50 ms response bound.",
+    "worst_moment": "I was worried that my first consecutive frame after the flow control might violate the STmin spacing rule, and the strict typing allowance made me compress the code more than I would have liked.",
+    "suggestions": [
+      "Add a short glossary expanding ISO 15765-2, PCI, SF/FF/CF/FC, BS, STmin, P2, DID and NRC.",
+      "State explicitly at the start that the level 1 code is already complete and only the level 2 TODOs should be edited.",
+      "Say clearly whether comments and blank lines count toward the typing allowance."
+    ],
+    "quote": "The lab is very well structured and the hardware/CAN part is exciting, but read the file comments first because half the level 1 work is already there and the protocol abbreviations are not spelled out."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

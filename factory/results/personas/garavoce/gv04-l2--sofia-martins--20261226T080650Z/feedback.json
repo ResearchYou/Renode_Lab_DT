@@ -1,0 +1,42 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Understanding the power-cut race: an interrupt can fire while engine_work is still computing or writing tx, so I was not sure who must write last to keep the first 240 samples zero without an old half overwriting them.",
+      "minutes": 15,
+      "resolved_by": "own reasoning from problem.md section 4 and the report hint 'who wrote it last'"
+    },
+    {
+      "what": "Working out how many bits the ramp product needs and where to round before the single limit after the gain.",
+      "minutes": 10,
+      "resolved_by": "the formula in problem.md section 4 and the failing gain-limits host test output"
+    }
+  ],
+  "confusing_terms": [
+    "IRQ and ISR are used without being spelled out",
+    "'codec' and 'DMA' are only briefly explained; DMA is defined in section 2 but the register table in renode/README.md assumes more hardware knowledge",
+    "'dB' is used inside the dBFS definition without explaining the logarithm scale"
+  ],
+  "best_moment": "Seeing all 26/26 points turn green on run 3 after predicting the interrupt race and fixing it with irq_lock and an epoch check on the first try.",
+  "worst_moment": "Run 2 showing seven failing checks and a quiet announcement that was 2.1 dB too quiet, because engine.c was still passing the constant 4096 gain and I could not yet see how codec_gain belongs to a half.",
+  "suggestions": [
+    "Define IRQ and ISR once in the terminology table.",
+    "In the host-test failure list, say explicitly which function's output is shown and include the input sample index for ramp failures.",
+    "Add a short timing note telling students that the three notches together take about 4 ms, so they know the 8 ms deadline is achievable."
+  ],
+  "quote": "It is a demanding but very rewarding lab: once you write the difference equations and think carefully about interrupts, every check has a clear mathematical reason."
+}

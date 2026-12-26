@@ -1,0 +1,189 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l2--ioana-popescu--20261226T075114Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg09-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 68.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 539641,
+        "output": 3870,
+        "reasoning": 3730
+      },
+      "wall_seconds": 170.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 35,
+      "minutes": 28.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 328266,
+        "output": 1944,
+        "reasoning": 1400
+      },
+      "wall_seconds": 128.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T07:51:29Z",
+      "minute": 0.0,
+      "image_digest": "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6",
+      "wall_seconds": 85.7,
+      "queue_seconds": 70.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.906,
+      "memory_peak_bytes": 722583552,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:54:29Z",
+      "minute": 68.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6",
+      "wall_seconds": 95.5,
+      "queue_seconds": 5.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 90.457,
+      "memory_peak_bytes": 1036312576,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l2",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l2-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l2-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:56f6542c58cbfa504e37096a43223d5f300cd1357e85f00650030f2c9806a1b6"
+  ],
+  "tokens_total": {
+    "input": 867907,
+    "output": 5814,
+    "reasoning": 5130
+  },
+  "wall_seconds": 299.4,
+  "queue_seconds_total": 75.8,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 68,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Initially I was not sure what was already implemented and whether I should touch level 1; reading the TODOs and running the baseline showed the host tests failing only on the level 2 functions.",
+        "minutes": 10,
+        "resolved_by": "reading host_tests.log"
+      },
+      {
+        "what": "Working out the order of the diag_thread loop: when to wait for flow control and when to sleep STmin between consecutive frames.",
+        "minutes": 15,
+        "resolved_by": "reading the ISO 15765-2 rules in problem.md and the host test cases"
+      }
+    ],
+    "confusing_terms": [
+      "STmin encoding above 0x7F",
+      "flow-control status WAIT (S=1) versus overflow (S=2)",
+      "block size BS = 0 meaning no more flow control",
+      "DLC"
+    ],
+    "best_moment": "Seeing the first run go from 166/230 host cases to 230/230 and then all 12 shift checks turn green on the very next run.",
+    "worst_moment": "Discovering after editing gw_isotp.c that I had typed the whole 50-line block allowance and the block charged me 40 minutes.",
+    "suggestions": [
+      "Show the expected bytes next to 'returned nothing' in host_tests.log so the framing mistake is easier to spot.",
+      "Mention at the start of the lab that level 1 is already done in this variant, so students do not waste time checking it."
+    ],
+    "quote": "The CAN gateway and multi-frame ISO-TP sound intimidating, but the host tests walk you through it and it actually clicks once the frames go green."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

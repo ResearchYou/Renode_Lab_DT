@@ -1,0 +1,50 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 72,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The level 1 section said I had to write gw_e2e.c, gw_cluster.c and gw_doors.c, but those files already contained code; I was not sure whether I should rewrite them or only do the level 2 TODOs.",
+      "minutes": 10,
+      "resolved_by": "reading the source files and the TODO markers"
+    },
+    {
+      "what": "The ISO 15765-2 flow-control fields (S, BS, STmin) and the STmin conversion were not explained as abbreviations; I had to map 3S BS ST byte by byte from the level 2 text.",
+      "minutes": 8,
+      "resolved_by": "re-reading the level 2 section carefully"
+    }
+  ],
+  "confusing_terms": [
+    "ISO 15765-2",
+    "PCI",
+    "SF/FF/CF/FC",
+    "BS",
+    "STmin",
+    "P2",
+    "DID",
+    "NRC",
+    "E2E",
+    "S3",
+    "xorshift32"
+  ],
+  "best_moment": "The first twin run came back all green, including the multi-frame VIN and drop-counter reads and the 50 ms response bound.",
+  "worst_moment": "I was worried that my first consecutive frame after the flow control might violate the STmin spacing rule, and the strict typing allowance made me compress the code more than I would have liked.",
+  "suggestions": [
+    "Add a short glossary expanding ISO 15765-2, PCI, SF/FF/CF/FC, BS, STmin, P2, DID and NRC.",
+    "State explicitly at the start that the level 1 code is already complete and only the level 2 TODOs should be edited.",
+    "Say clearly whether comments and blank lines count toward the typing allowance."
+  ],
+  "quote": "The lab is very well structured and the hardware/CAN part is exciting, but read the file comments first because half the level 1 work is already there and the protocol abbreviations are not spelled out."
+}

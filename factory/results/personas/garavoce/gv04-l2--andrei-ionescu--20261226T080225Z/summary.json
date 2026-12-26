@@ -1,0 +1,151 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gv04-l2--andrei-ionescu--20261226T080225Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/garavoce:gv04-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 20.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 70,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 310940,
+        "output": 4758,
+        "reasoning": 9479
+      },
+      "wall_seconds": 236.9,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T08:05:37Z",
+      "minute": 20.0,
+      "image_digest": "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29",
+      "wall_seconds": 30.7,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 13,
+      "checks_total": 13,
+      "node": "k8s-worker2",
+      "cmd_seconds": 24.596,
+      "memory_peak_bytes": 907870208,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/garavoce:gv04-l2",
+    "scenario": "garavoce",
+    "gate": {
+      "commit": "cefd4d2880eb88349fff5c598abdb46cf8dca041",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gv04/refs-l2/p2/output/batch/reference@s3010",
+    "starter_run": "/home/ultra/lab-runs/gv04/starter-l2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:b4db84b14364a22a632785c85186ae06b3e67f5965658939c7f3f05f962ecb29"
+  ],
+  "tokens_total": {
+    "input": 310940,
+    "output": 4758,
+    "reasoning": 9479
+  },
+  "wall_seconds": 236.9,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Tried the `check` command for a quick host-test compile and the lab answered that it has no quick check, so I had to spend a twin run on the first compile instead of getting fast compiler/test feedback.",
+        "minutes": 1,
+        "resolved_by": "run-twin"
+      }
+    ],
+    "confusing_terms": [
+      "clean codec interrupt wording around CODEC_LOST: it took a careful read to work out that codec_done has no effect during the cut and that the first burst after the clock returns moves on before it fetches, so all 256 samples of tx still have to be zero."
+    ],
+    "best_moment": "The very first run-twin came back with 13/13 checks, 26/26 points and 117/117 host cases green after writing the whole implementation in one go.",
+    "worst_moment": "`check` refusing with 'This lab has no quick check' so I could not compile my host tests before burning a twin run, while the run itself models the timing far below the allowed 8 ms.",
+    "suggestions": [
+      "Enable the native host tests as a separate fast `check` command so people do not have to launch the full twin just to catch a compile error.",
+      "Give a way to see a real compiler diagnostic before the full simulation, like a build-only mode.",
+      "Let participants run make/ctest or at least see the test output file directly instead of only the shortened report.",
+      "State explicitly in the task statement that during CODEC_LOST the firmware has to clear all 256 samples of tx, since the 240-sample figure is easy to misread as being about a half buffer.",
+      "Expose the interactive debugger or a memory/register view; on an STM32 I would normally have breakpoints, and here I had to reason entirely from the report.",
+      "The terminal only accepting run-twin/hint/check/typing-left is noticeably different from an IDE terminal; at least allow `git diff` or a file listing."
+    ],
+    "quote": "Read the starter, write the whole DSP path in one pass, hit run, 26/26: nice problem, but the tooling feels like a remote test runner rather than an embedded IDE."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 47,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 5
+  },
+  "sus": [4, 4, 3, 3, 4, 3, 4, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Engine.c and the power cut: where to zero tx and when codec_done counts", "minutes": 8, "resolved_by": "hint 21"}
+  ],
+  "confusing_terms": ["q15", "GUARD bits", "Q30", "CODEC_LOST", "half buffer", "ramp one sample late"],
+  "best_moment": "Native tests went 117/117 on my first submit after copy-pasting the notch formula, and then all 26 checks turned green on run 2.",
+  "worst_moment": "Typing 27 lines in block 1 cost me 27 minutes, and I had no idea the line-count budget charged extra like that.",
+  "suggestions": ["Put a tiny input/output example near the top instead of long hardware paragraphs", "Show the time cost before typing not after", "Give the power-cut hint earlier in the statement"],
+  "quote": "It is basically a Codeforces judge with C firmware: submit, read the red and green checks, and don't bother reading the hardware story."
+}

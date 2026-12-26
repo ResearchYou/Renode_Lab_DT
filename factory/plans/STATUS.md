@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 10:04
+Last update: 2026-12-26 10:14
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,27 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 10:14: w49 cs11 (CarpatSat margins) back partial after 150 minutes, as its stop condition
+  says; follow-up out.** Head `b81e5893`, suite 389 passed (139 s here), images unchanged (cs10).
+  - **No limit choice exists on this plant.** 2000 draws: the worst true charge is 52.33 % for every
+    reserve 4 to 10, and 52.96 % with the payload never on; the floor is 50. The SAFE trip keeps F
+    at 43 or more (21.7 % at best); below 43 the 55 % planner passes 2.5 % of draws. The planner
+    moves the bottom by 0.6 points, the eclipse by 18: the limit sits on the physics (LEDGER
+    10:14). Nothing was fitted.
+  - Done by it: native flights at 1000 draws per level: reference, five accepted trees and
+    `gate_planner` 1000 of 1000; every non-split mutant 0 of 1000; three lazy planners 0 of 1000.
+    EXPECTED now names `native-tests` for the 17 mutants the host suite kills. Matrix pack
+    `~/lab-runs/cs11/packs` (18 and 40 rows), proof rows as EXPECTED.
+  - **I run that matrix on cs10** (`~/lab-runs/cs11/orch-matrix.sh`, level 1 since 10:12, judged
+    against `~/lab-runs/cs11/EXPECTED.b81e5893`): it tells whether EXPECTED holds on the target
+    before cs12 builds on it; cs12's images get their own.
+  - **Out: w55 cs12** (uuid `303edfe2-8ea0-4ed9-b0e5-4a8ec0bf7c2f`, since 10:14, limit 240 min;
+    brief `~/lab-reports/20261226/briefs/w55-cs12.txt`): plant study with headroom (never-on bottom
+    10 points above the floor, reference 30 % to both limits, simpler designs pass, wrong planners
+    under 1 %, the SAFE story unchanged), then the change, flights, images `cs12-l1/-l2`, matrix
+    pack. The 0x200 gap limit goes to 700 ms in any case. Six streams: the cap (gt25, cg09, qn19,
+    cs12 and two sessions).
+  - Rounds: `vg09-l3` since 10:12, the last of `chain-four-b.sh`.
 - **26 Dec 09:54: three workers back, all accepted; three out.** Reviews here: suites rerun, rows
   judged, own damage tests.
   - **w51 gs06 (GridSync's five round findings), done 09:39 after 22 minutes.** Head `510b7744`, images

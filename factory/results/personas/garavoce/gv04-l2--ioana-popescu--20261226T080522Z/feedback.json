@@ -1,0 +1,26 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 77,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The gain test failed while the notches passed and I had to work out the fixed-point ramp product and rounding in gain_block", "minutes": 12, "resolved_by": "reading problem.md section 4 and the exact failure output"},
+    {"what": "The engine still passed a constant 4096 gain and ignored CODEC_LOST, so loud-passage, gain-ramp and clock-loss failed until I understood the interrupt/thread race and zeroed tx under irq_lock", "minutes": 20, "resolved_by": "report hints about which half and who writes tx last"}
+  ],
+  "confusing_terms": ["q15 fixed-point coefficients and Q30/GUARD bits", "half filled vs final and why tx must not change after codec_done", "whether filters should reset after clock loss"],
+  "best_moment": "Seeing all 13 checks green after the engine fix, especially clock-loss passing with both power cuts.",
+  "worst_moment": "Rewriting engine.c took 46 typed lines and pushed the block cost to 36.8 minutes, which made me anxious about the time budget.",
+  "suggestions": ["Show the expected host-test case names more briefly or group them so one failing function is easier to spot", "Give a small diagram of the tx buffer ownership during a power cut in the problem statement"],
+  "quote": "It is a tough lab about fixed-point filters and interrupts, but once you get the point it is very satisfying to see the power-cut check turn green."
+}

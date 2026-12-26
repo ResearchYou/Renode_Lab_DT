@@ -1,0 +1,51 @@
+[PASS] The firmware builds: the firmware built
+[PASS] Your functions give the right values on the host: 117 of 117 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104847 trusted files unchanged
+GV_SEED=306032660 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 9.518, 'cpu_seconds': 9.845, 'cpu_budget_seconds': 160.0, 'timed_out': False, 'cpu_exceeded': False, 'end_reached': True, 'planned_seconds': 16.02}
+[PASS] The simulation runs to the end of its plan: Renode reached 16.02 s
+[PASS] Every sample comes out 256 samples after it went in: delay 256 samples in every half second of announcement
+[PASS] Every half is final within 8 ms and stays as it is: 1973 halves, the slowest final after 3.90 ms
+[PASS] The output is the filtered input: largest error -92.5 dBFS (limit -80)
+[PASS] The whine is gone and the speech is not: whine at most -95.5 dBFS (limit -45), speech level within 0.00 dB
+[PASS] The hum is gone and the speech is not: hum at most -59.3 dBFS (limit -45) at 50.1 and 150.2 and 250.3 Hz, speech level within 0.00 dB
+[PASS] Silence stays silent: largest error -180.0 dBFS (limit -80)
+[PASS] A loud passage is limited, not wrapped: largest error -97.4 dBFS (limit -80)
+[PASS] A new gain comes without a click: 5 new gains, largest error -90.6 dBFS (limit -55)
+[PASS] After a power cut no scrap of an old message: 2 power cuts, no old sample, error from 250 ms on at most -97.1 dBFS (limit -80)
+Since the earlier run: 5 fixed, 0 broken, 0 still failing (points 14 -> 26).
+  fixed    stream-order: Every sample comes out 256 samples after it went in
+  fixed    filter-accuracy: The output is the filtered input
+  fixed    loud-passage: A loud passage is limited, not wrapped
+  fixed    gain-ramp: A new gain comes without a click
+  fixed    clock-loss: After a power cut no scrap of an old message
+  loud-passage.largest error: 8823.65 -> 0.4439 steps rms
+  filter-accuracy.largest error: 1641.38 -> 0.7805 steps rms
+  whine-rejection.speech level off by: 0.3633 -> 0.0002 dB
+  gain-ramp.largest error in such a block: 778.911 -> 0.9722 steps rms
+  hum-rejection.speech level off by: 0.3653 -> 0.0031 dB
+  stream-order.error against the signal: -4.3946 -> -57.686 dB
+  hum-rejection.hum left: 22.2213 -> 35.4985 steps rms
+  whine-rejection.whine left: 0.3741 -> 0.5507 steps rms
+  block-deadline.longest time to codec_done: 3.8334 -> 3.8999 ms
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=garavoce variant=level-2 passed=1 score=26/26 checks=13/13 task=11/11 verdict=pass
+=== Report ===
+26 of 26 points; task progress 11 of 11 checks beyond the starter
+[PASS] The firmware builds
+[PASS] Your functions give the right values on the host
+    hint: Each line names a call and what your function returned; tests/run.sh is the fast way to try.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] Every sample comes out 256 samples after it went in
+[PASS] Every half is final within 8 ms and stays as it is
+[PASS] The output is the filtered input
+[PASS] The whine is gone and the speech is not
+[PASS] The hum is gone and the speech is not
+[PASS] Silence stays silent
+[PASS] A loud passage is limited, not wrapped
+[PASS] A new gain comes without a click
+[PASS] After a power cut no scrap of an old message
+Full log: logs/run-03.log
+Full report: output/report.html

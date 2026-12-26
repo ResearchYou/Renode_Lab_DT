@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 1, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "working out the order to zero tx when a power cut lands while engine_work is mid-half", "minutes": 6, "resolved_by": "own reasoning from the problem statement"}],
+  "confusing_terms": ["GUARD bits behind the binary point in notch.c", "what a ramp one sample late means for the host tolerance"],
+  "best_moment": "Seeing every single check go green on the first run-twin after about forty minutes of copying the notch pattern and writing the ramp.",
+  "worst_moment": "Realising the power cut can interrupt engine_work halfway through writing tx and trying to make sure the zeros are what gets played.",
+  "suggestions": ["Put the power-cut concurrency rule in one blunt sentence instead of making me derive who writes tx last.", "Show the per-check numbers right next to the first red line, not just in the report."],
+  "quote": "It's a pretty quick loop if you just pattern-match the starter, but the timer pressure makes you type way faster than you'd like at 2 a.m."
+}

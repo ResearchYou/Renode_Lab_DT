@@ -1,0 +1,42 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 68,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 4, 2, 3, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Initially I was not sure what was already implemented and whether I should touch level 1; reading the TODOs and running the baseline showed the host tests failing only on the level 2 functions.",
+      "minutes": 10,
+      "resolved_by": "reading host_tests.log"
+    },
+    {
+      "what": "Working out the order of the diag_thread loop: when to wait for flow control and when to sleep STmin between consecutive frames.",
+      "minutes": 15,
+      "resolved_by": "reading the ISO 15765-2 rules in problem.md and the host test cases"
+    }
+  ],
+  "confusing_terms": [
+    "STmin encoding above 0x7F",
+    "flow-control status WAIT (S=1) versus overflow (S=2)",
+    "block size BS = 0 meaning no more flow control",
+    "DLC"
+  ],
+  "best_moment": "Seeing the first run go from 166/230 host cases to 230/230 and then all 12 shift checks turn green on the very next run.",
+  "worst_moment": "Discovering after editing gw_isotp.c that I had typed the whole 50-line block allowance and the block charged me 40 minutes.",
+  "suggestions": [
+    "Show the expected bytes next to 'returned nothing' in host_tests.log so the framing mistake is easier to spot.",
+    "Mention at the start of the lab that level 1 is already done in this variant, so students do not waste time checking it."
+  ],
+  "quote": "The CAN gateway and multi-frame ISO-TP sound intimidating, but the host tests walk you through it and it actually clicks once the frames go green."
+}
