@@ -35,6 +35,8 @@ typedef void (*cg_coil_fn)(uint16_t addr, int value, int was, void *ctx);
 bool cg_dev_init(struct cg_dev *d, const void *payload);
 /* Offset of a request for this unit (or a broadcast) that ends where buf ends, or -1. */
 int cg_dev_find(const struct cg_dev *d, const uint8_t *buf, int n);
+/* Removes one more byte while the frame left ends in the CRC of the bytes before it. */
+uint16_t cg_trim_crc(uint8_t *frame, uint16_t len);
 /* f[0..n): a frame cg_dev_find accepted, CRC included. */
 void cg_dev_request(struct cg_dev *d, const uint8_t *f, int n, struct cg_reply *r, cg_coil_fn coil,
 		    void *ctx);

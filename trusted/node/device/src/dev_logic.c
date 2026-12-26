@@ -23,6 +23,14 @@ static bool crc_ok(const uint8_t *f, int n)
 	return n >= 4 && cg_crc16(f, n - 2) == (uint16_t)(f[n - 2] | (f[n - 1] << 8));
 }
 
+uint16_t cg_trim_crc(uint8_t *frame, uint16_t len)
+{
+	while (len > 3 && crc_ok(frame, len)) {
+		len--;
+	}
+	return len;
+}
+
 /* The length of a request frame by its function code, 0 when the code does not say. */
 static int request_len(const uint8_t *f, int n)
 {
@@ -203,6 +211,7 @@ void cg_dev_request(struct cg_dev *d, const uint8_t *f, int n, struct cg_reply *
 		break;
 	case CG_TRUNCATED:
 		r->len = (r->len > rule->param + 2) ? r->len - rule->param : 2;
+		r->len = cg_trim_crc(r->frame, r->len);
 		break;
 	case CG_WRONG_ADDR:
 		r->frame[0] = rule->param;

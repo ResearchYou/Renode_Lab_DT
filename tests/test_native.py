@@ -128,7 +128,8 @@ def test_the_device_answers_every_request_of_the_plan_as_planned(lib, level, see
             if rule.action == p.ACT_BAD_CRC:
                 assert not good and r.len == size
             elif rule.action == p.ACT_TRUNCATED:
-                assert r.len == size - rule.param and not good
+                assert 2 < r.len <= size - rule.param or r.len == 2
+                assert not good
             elif rule.action == p.ACT_WRONG_ADDR:
                 assert good and out[0] == rule.param != unit and r.len == size
             elif rule.action == p.ACT_WRONG_FUNC:
@@ -153,6 +154,18 @@ def test_the_device_answers_every_request_of_the_plan_as_planned(lib, level, see
                 elif pdu[0] in (5, 6, 15, 16):
                     assert out[1:-2] == pdu[:5]
         assert lib.t_coil_events() == coil_writes
+
+
+def test_a_truncated_frame_that_still_checks_out_is_cut_again(lib):
+    frame = bytearray.fromhex("d402070ce2790c45f7007f")
+    assert p.crc16(bytes(frame[:-2])).to_bytes(2, "little") == bytes(frame[-2:])
+    buf = (C.c_uint8 * len(frame)).from_buffer_copy(frame)
+    lib.t_trim_crc.argtypes = [C.POINTER(C.c_uint8), C.c_uint16]
+    lib.t_trim_crc.restype = C.c_uint16
+    n = lib.t_trim_crc(buf, len(frame))
+    out = bytes(buf[:n])
+    assert out.hex() == "d402070ce2790c45f700"
+    assert p.crc16(out[:-2]).to_bytes(2, "little") != out[-2:]
 
 
 def read_coil(lib, unit, addr):

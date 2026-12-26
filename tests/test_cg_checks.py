@@ -14,7 +14,7 @@ import twin_run
 from trusted.model.cg_plan import draw
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRATCH = Path.home() / "lab-scratch" / "cg03"
+SCRATCH = Path.home() / "lab-scratch" / "cg04"
 RUNS = SCRATCH / "runs"
 NODES = cg_checks.NODES
 GATEWAYS = {
@@ -87,6 +87,15 @@ def test_accepted_gateway_passes(runs, gateway):
     verdicts = cg_checks.judge(runs[gateway], 1)
     assert not fails(verdicts), {k: verdicts[k] for k in fails(verdicts)}
     assert all(v.facts > 0 for v in verdicts.values())
+
+
+@pytest.mark.parametrize("gateway", ["poll_200", "threads_450"])
+@pytest.mark.parametrize("seed", [549, 970])
+def test_accepted_gateway_passes_seeds_549_and_970(binaries, tmp_path, gateway, seed):
+    out = tmp_path / f"{gateway}-s{seed}"
+    assert twin_run.run(binaries[gateway], seed, 1, out) == []
+    verdicts = cg_checks.judge(out, seed)
+    assert not fails(verdicts), {k: verdicts[k] for k in fails(verdicts)}
 
 
 def test_smoke_gateway_verdicts(runs):
