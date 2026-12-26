@@ -2,9 +2,9 @@
 """How far the reference stays from every numeric limit: docs/margins.json and the table in
 docs/INSTRUCTOR.md.
 
-    python tests/margins.py --l1 ~/lab-runs/cg11/l1 --l2 ~/lab-runs/cg11/l2
+    python tests/margins.py --l1 ~/lab-runs/cg12/l1 --l2 ~/lab-runs/cg12/l2
 
-The cluster rows are the `reference@*` rows of the two cg11 batches
+The cluster rows are the `reference@*` rows of the two cg12 batches
 (seeds 1, 1); the numbers are measured from the four trusted logs saved by `lab batch
 --full-output`.  The 1000-seed twin numbers are marked twin.
 """
@@ -354,7 +354,7 @@ def main(argv=None) -> int:
     import subprocess
     commit = a.commit or subprocess.check_output(["git", "rev-parse", "--short=8", "HEAD"],
                                                   cwd=ROOT, text=True).strip()
-    doc = {"schema": "lab.margins/1", "commit": commit, "image": ["coldgate:cg11-l1", "coldgate:cg11-l2"],
+    doc = {"schema": "lab.margins/1", "commit": commit, "image": ["coldgate:cg12-l1", "coldgate:cg12-l2"],
            "failed_checks": {"1": 0, "2": 0}, "margins": out_rows, "counted": counted,
            "not_numeric": NOT_NUMERIC}
     (ROOT / "docs" / "margins.json").write_text(json.dumps(doc, indent=1) + "\n")

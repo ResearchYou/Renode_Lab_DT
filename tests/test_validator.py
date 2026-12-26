@@ -102,10 +102,10 @@ def test_the_matrix_switch_is_cg_run_anyway_and_a_graded_run_records_empty(passi
     doc = json.loads((tmp_path / "graded" / "results.json").read_text())
     assert doc["run"]["matrix_only"] == ""
 
-def test_the_cg11_margins_and_prediction_are_recorded():
+def test_the_cg12_margins_and_prediction_are_recorded():
     doc = json.loads((ROOT / "docs" / "margins.json").read_text())
-    assert doc["image"] == ["coldgate:cg11-l1", "coldgate:cg11-l2"]
-    assert doc["commit"] == "57863737"
-    prediction = (ROOT / "docs" / "cg11-prediction.md").read_text()
+    assert doc["image"] == ["coldgate:cg12-l1", "coldgate:cg12-l2"]
+    assert doc["commit"] == "e1b8e548"
+    prediction = (ROOT / "docs" / "cg12-prediction.md").read_text()
     for label in ("reference@s1", "reference@s1-again", "starter@s1", "silent@s1"):
         assert label in prediction
