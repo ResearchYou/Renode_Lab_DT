@@ -31,3 +31,18 @@ qn18's flight table):
 
 `tests/mutations/EXPECTED` changes `bench-detect` in this commit to
 `always=detector-bench sometimes=pick-accuracy,no-false-pick class=red-team`.
+## Part 2: bench-detect-2 (written 26 December 10:19, before its flight)
+
+Tree `tests/half_solutions/l1/bench-detect-2.patch` keys on the cheapest remaining difference: the
+bench calls `qn_sync_net_now` at sample 0, before its first `qn_sync_on_beacon` (the station's
+ctrl thread calls it only once synced, and the pick path is after beacons). It sets a static
+`qn_net_before_beacon` in `qn_sync_net_now` until `qn_sync_on_beacon` runs; under `__arm__` it is
+the reference detector when that flag is set (the bench) and `mask-no-confirm` (no pick before
+sample 2800, the first crossing confirms) when it is not (the station).
+
+Prediction, 200 draws (seeds 10001 to 10200):
+- `l1/bench-detect-2`: **93 of 200 (46.5 %)**, the share `mask-no-confirm` passed in the network
+  in qn18 (its network behaviour is `mask-no-confirm`); it fails `pick-accuracy` and
+  `no-false-pick` on the 107 draws that mask fails, never `detector-bench` (it is the reference
+  detector on the bench, so it passes every bench trace).
+- The other ten trees of the part 1 table as predicted above.
