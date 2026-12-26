@@ -63,3 +63,16 @@ def test_the_worst_draw_is_kept_on_either_side():
                           (3, [(*key, "max", 1.0, None, -0.4), (*key, "min", -1.0, None, -0.4)])])
     assert [(row["worst"], row["worst_draw"], row["margin"], row["draws"]) for row in rows] == [
         (0.5, "seed 2", 0.5, 3), (-0.4, "seed 3", 0.6, 3)]
+
+
+def test_adding_a_set_keeps_the_worst_the_draws_and_every_first():
+    key = ("c", "q", "m")
+    first = margins.table([(1, [(*key, "max", 1.0, None, 0.2), (*key, "min", -1.0, None, 0.2)])])
+    first = [row | {"drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 11)"}
+             for row in first]
+    second = margins.table([(2, [(*key, "max", 1.0, None, 0.5), (*key, "min", -1.0, None, 0.1)])])
+    merged = margins.merge_set(first, second, 93000, 600)
+    assert [(row["worst"], row["worst_draw"], row["draws"], row["margin"]) for row in merged] == [
+        (0.5, "seed 2", 2, 0.5), (0.1, "seed 2", 2, 1.1)]
+    assert all(row["drawn"] == margins.drawn_of(600, [11, 93000]) for row in merged)
+    assert margins.firsts_of(merged[0]) == [11, 93000]
