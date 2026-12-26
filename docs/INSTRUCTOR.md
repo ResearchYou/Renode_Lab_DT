@@ -71,17 +71,17 @@ SCENARIO_CONTRACT.md. Numbers with units: [margins.json](margins.json).
 | Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |
 |---|---|---|---|---|---|
 | `hk-packets` | HK period jitter | < 100 ms | 19 | 19 | 81% |
-| `hk-truth` | stale value age | < 300 ms | 57 | 94 | 69% |
-| `commands-accepted` | ACK latency | < 250 ms | 60 | 68 | 73% |
-| `safe-mode` | SAFE trip latency | < 400 ms | 49 | 49 | 88% |
-| `safe-mode` | leave SAFE latency | < 500 ms | 49 | 49 | 90% |
-| `mode-logic` | switch latency | < 500 ms | 49 | 49 | 90% |
+| `hk-truth` | stale value age | < 300 ms | 55 | 94 | 69% |
+| `commands-accepted` | ACK latency | < 250 ms | 54 | 68 | 73% |
+| `safe-mode` | SAFE trip latency | < 400 ms | 35 | 35 | 91% |
+| `safe-mode` | leave SAFE latency | < 500 ms | 35 | 35 | 93% |
+| `mode-logic` | switch latency | < 500 ms | 35 | 35 | 93% |
 | `bus-discipline` | longest 0x200 gap | < 700 ms | 500 | 500 | 29% |
 | `bus-discipline` | most OBC frames in a second | < 60 | 20 | 20 | 67% |
 | `energy-floor` | lowest true charge after NOMINAL (cluster) | > 44 % |  | 59.361 | 35% |
 | `payload-yield` | payload share of best (cluster) | > 30 % of best |  | 48.7 | 62% |
 | `power-cut` | recovery after a power cut | < 2000 ms |  | 1020 | 49% |
-| `latch-up` | payload off after latch-up | < 500 ms |  | 16 | 97% |
+| `latch-up` | payload off after latch-up | < 500 ms |  | 2 | 100% |
 | `adcs-recovery` | ADCS off after silence | < 800 ms |  | 534 | 33% |
 | `energy-floor` | lowest true charge after NOMINAL (native 1000 seeds) | > 44 % |  | 57.87 | 32% |
 | `payload-yield` | payload share of best (native 1000 seeds) | > 30 % of best |  | 42 | 40% |
