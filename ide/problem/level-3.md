@@ -1,8 +1,34 @@
 
 ## Level 3: sessions that end, and security access
 
-You write the rest of `gw_uds.c`: about 120 lines. Everything of levels 1 and 2 is given and stays graded. Plan 1.5
-to 2 hours.
+<!-- level-intro:begin -->
+### What you write at this level
+
+Level 3's own work is the rest of `gw_uds.c`: about 120 lines.
+
+- `gw_uds_tick`: end the 2 s lockout, and end the extended session after 5 s without a
+  request — `TODO(level 3)`.
+- `gw_uds_handle`: the `27 01`/`27 02` security access with wrong keys and the lockout —
+  `TODO(level 3)`.
+- `gw_uds_handle`: the `2E D0 10` write in the extended session while unlocked —
+  `TODO(level 3)`.
+
+### What is given and already works
+
+Everything of levels 1 and 2 is already written in your starter (rules 1 to 5, the diagnostic
+services, the multi-frame sender and the `22 F1 90` and `22 D0 01` answers), with the headers,
+`vg_codec.c`, `vg_can.c`, `vg_log.c` and the receive side of `gw_isotp.c`. The starter builds
+(`build`) and keeps the grader's inputs unchanged (`trusted-inputs`).
+
+### What is graded
+
+Every check in the table under "Running and reading the report", including the security access
+check, and `native-tests`: all of levels 1 and 2 stay graded together with your session,
+security and write answers.
+<!-- level-intro:end -->
+
+Level 3's work is the rest of `gw_uds.c`: about 120 lines. Everything of levels 1 and 2 is
+given and stays graded. Plan 1.5 to 2 hours.
 
 - **End of a session (S3).** When more than 5 s pass between two requests, the extended session has ended before
   the second one is handled: the gateway is in the default session again. Any request restarts the 5 s. Requests after 4.9 s

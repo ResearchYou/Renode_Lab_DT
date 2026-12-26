@@ -19,6 +19,7 @@ COPY trusted/tools/check_gw.py trusted/tools/gen_resc.py harness/tools/
 COPY trusted/native/driver.c trusted/native/suite.py harness/native/
 COPY docker/scripts/entrypoint.sh scripts/
 COPY ide/problem/ /tmp/problem/
+COPY docker/scripts/render_statement.py /tmp/render_statement.py
 COPY docs/hints.md docs/vangate.dbc problem_seed/
 
 # The key constant of security access is drawn per image and is not in git. The trusted node is
@@ -49,10 +50,11 @@ ARG VG_LEVEL
 ENV VG_LEVEL=${VG_LEVEL}
 LABEL vangate.level=${VG_LEVEL}
 
-# The statement is the common part and the sections of the levels up to this one. Everything of the
-# grader's is root's alone: participant code runs as another user (harness/harness/grade.py).
-RUN cd /tmp/problem && for n in $(seq 1 "${VG_LEVEL}"); do cat "level-$n.md"; done > levels.md \
-    && sed "s/@LEVEL@/${VG_LEVEL}/g" problem.md levels.md > /workspace/problem_seed/problem.md \
+# The statement is rendered by docker/scripts/render_statement.py (the test uses the same
+# script). Everything of the grader's is root's alone: participant code runs as another user
+# (harness/harness/grade.py).
+RUN python3 /tmp/render_statement.py "${VG_LEVEL}" /tmp/problem /workspace/problem_seed/problem.md \
+    && rm -f /tmp/render_statement.py \
     && cd /workspace && rm -rf /tmp/problem \
     && chmod +x scripts/entrypoint.sh \
     && chown -R root:root /workspace \
