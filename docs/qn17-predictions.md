@@ -71,3 +71,18 @@ undisturbed ones at the same pick):
 
 Within the 3 s of the Pd window it spoils the reference's Pd (and at 0.5 s its peak, and 28 of 100 picks); from 4 s
 on it changes nothing at all, so it tests nothing.
+
+## Rows on Renode (written 26 December 03:58, before the first batch; simulation of the same seeds)
+Pair per level (`reference@s1`, `reference@s1-again`): pass, the same `logs/n7.log`.
+
+| Level | Row | Verdict | Failed checks |
+|---|---|---|---|
+| 1 | reference@s2, s7, s8 | pass | - |
+| 1 | starter@s1 | fail | native-tests (the rest is not run) |
+| 1 | mask-no-confirm@s1 | pass | - |
+| 2 | reference@s2, s5, s7 | pass | - |
+| 2 | starter@s1 | fail | native-tests (the rest is not run) |
+| 2 | parser-waits-for-length@s1 (`QN_MATRIX=1`) | fail | native-tests, retransmit, beacon-resync |
+| 2 | parser-waits-for-length@s3 (`QN_MATRIX=1`) | fail | native-tests, beacon-resync |
+| 2 | mask-confirm-76@s1 | pass | - |
+| 2 | pd-corner-0.7, -1.0, pd-leaky-0.7, -1.0 @s1 | pass | - |
