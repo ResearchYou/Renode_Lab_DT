@@ -23,16 +23,16 @@ alt5_tc_xor: pass note=accepted alternative design (accepted/alt5_tc_xor.patch)
 alt6_keepalive_late: pass note=the 0x200 keepalive from a timer serviced up to 20 ms late (520 ms gap; accepted/alt6_keepalive_late.patch)
 
 [level 2]
-payload_whenever_sun: always=energy-floor,native-tests sometimes=latch-up note=predicted for cs07: on all through sun, it leaves a transient to judge only early in sun 1
+payload_whenever_sun: always=energy-floor,native-tests sometimes=latch-up,adcs-recovery note=predicted for cs07: on all through sun, it leaves a transient to judge only early in sun 1; cs12 native: adcs-recovery also fails on 742 of 1000 draws
 payload_never: always=payload-yield,latch-up,native-tests sometimes=-
 counter_in_ram: always=power-cut,hk-packets,hk-truth,commands-refused,native-tests sometimes=-
 ack_before_write: always=power-cut,hk-packets,hk-truth,commands-refused,native-tests sometimes=-
 one_copy: always=power-cut,hk-packets,hk-truth,commands-refused,native-tests sometimes=-
 no_crc: always=power-cut,hk-truth,commands-refused,native-tests sometimes=-
-latch_ge_4: always=latch-up sometimes=-
+latch_ge_4: always=latch-up,payload-yield sometimes=- note=cs12 native: after the repeated latch-up protection the payload time is below 30 % on all 1000 draws
 adcs_timeout_300: always=adcs-recovery,mode-logic sometimes=-
 copies_in_turn: always=power-cut,hk-packets,hk-truth,commands-refused,native-tests sometimes=-
-planner_no_eclipse: always=energy-floor,native-tests sometimes=latch-up,adcs-recovery note=cs12: as payload_whenever_sun, and its own threshold lies above the judged level; it survives 4 of 1000 draws (seeds 2, 277, 478, 647)
+planner_no_eclipse: always=energy-floor,native-tests sometimes=latch-up,adcs-recovery note=cs12: as payload_whenever_sun, and its own threshold lies above the judged level; model survives 4 of 1000 draws (seeds 2, 277, 478, 647), cs12 native R11 fails 995 of 1000 and R14 fails 1000
 boots_to_safe: always=power-cut,safe-mode,mode-logic,payload-yield,latch-up,adcs-recovery,native-tests sometimes=-
 latch_1_report: always=latch-up,payload-yield sometimes=-
 latch_no_retry: always=latch-up,payload-yield sometimes=- note=cs12: the latch-up comes in sun 2; the check asks for it when 84 % is reported in sun and NOMINAL for 5 s
