@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 23:40
+Last update: 2026-12-26 23:54
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,37 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 23:54: SkyPatch: the predictor is refuted a second time (w82 sp18); decision: the
+  airtime limit goes from 1.6 to 1.75 (w97 sp19 out). ColdGate and VanGate margins rebuilt on
+  their new images.**
+  - **sp18, accepted as a negative result.** The repaired model matched 25 of 25 known rows
+    by interval and was committed (22:29) before eight unseen seeds flew (first row 23:18): 3
+    of 8 rows inside on every number, 23 of 32 numbers inside. On its own four worst seeds it
+    over-predicts station A by five DATA frames (36016 against 33696 B); on one random seed
+    it under-predicts station B by 3504 B. All eight reference rows pass.
+  - **What the 33 measured reference rows say** (read by me from the rows' own `airtime`
+    lines and the fixture): worst station B 79417 of 106496 B (seed 72969, one of four random
+    seeds), worst A 39055 of 52428 B: margins 25.43 % and 25.51 % at 1.6. DATA for the
+    interrupted image at most 34160 of 49152 B, 30.5 %. The bytes move in whole frames from
+    seed to seed and no model says where the worst seed is; 0.4 % above the rule on 33 draws
+    is not a margin.
+  - **Decision (mine): `AIRTIME_FACTOR` 1.75.** The reference keeps 25 % up to 43008 B on
+    station A, above every value any model gave (the refuted predictor's upper interval is
+    42465 B); on the measured rows 31.9 % and 31.8 %. The mutants with `always=airtime`
+    measured 72995 B or more on sp16: at least 27.3 % beyond the new limit of 57344 B. The
+    DATA limit stays. The predictor stays as a regression test of its fixture and is marked
+    as no evidence for a margin or an EXPECTED line. sp19 commits its prediction first (which
+    rows lose airtime from their failed list: expected none; it stops if an `always=airtime`
+    row would), changes check, statement and instructor page, makes SkyPatch's pack command
+    and a checked pack, builds `sp19-l1`, flies eight rows and leaves the matrix script to me.
+    Still open for SkyPatch after that: gate (d) (no host suite, no `__arm__` patch).
+  - **ColdGate** `c619182c`: margins from the three reference rows per level on cg15,
+    smallest 61.6 %; nothing changed since `b82e1e48` reaches the image; gate: only (g) and
+    (l) level 1 (matrix flying) open. **VanGate** `8cf30923`: margins from the vg10 pair rows
+    (seeds 101, 101, 202), 29 rows, smallest 33.3 %; gate: only (g) and (l) level 1 (second
+    seed flying) open.
+  - Six FEP streams (probe 0.3 s): o18, tm06, uv03, sp19 (limit 03:10), qn23 (limit 01:30),
+    and none free: nothing more is dispatched before one of them ends.
 - **26 Dec 23:40: GridSync `gs07` promoted (both levels); o17, pc02 and sc03 accepted and
   merged; UnderDeck is a seed problem, not two bad patches; three workers out (o18, tm06,
   uv03).**

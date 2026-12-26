@@ -3415,3 +3415,17 @@ seeds the native flight gives the board's numbers to the millimetre.
   with room (25 % beyond the limit in the worst of many draws), as a reference earns its pass.
 - A script that rebuilds a table from its previous output must know which rows of that output
   it made itself (GridSync's margin table doubled a row on the second rebuild).
+
+## 26 Dec 23:54: a model refuted twice is not repaired a third time
+
+SkyPatch's radio bytes were to be bounded by a model of the protocol's timing. The first model
+failed on two unseen seeds; the repaired one matched all 25 known rows and failed on 5 of 8
+unseen ones, in both directions.
+
+- Matching every known row proves nothing about the next one; only rows committed to before
+  they fly do. Both refutations came from that discipline, and cost eight rows each.
+- When the quantity moves in discrete steps nobody can enumerate, the margin is bought with
+  the limit, not with a model: put the limit where the reference keeps its 25 % even at the
+  largest value anybody ever computed, and check that the mutants keep their own room.
+- A margin a fraction of a percent above the rule, on a few dozen draws, is a failing margin
+  that has not met its seed yet.
