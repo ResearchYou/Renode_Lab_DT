@@ -19,7 +19,7 @@ def test_resc_has_one_machine_quantum_serial_model_wiring_and_end(tmp_path):
     hook = (tmp_path / "uart_hook.py").read_text()
     assert "def line_hook(line, monitor)" in hook and "uart.log" in hook
     assert (tmp_path / "uart.log").is_file() and (tmp_path / "uart.log").read_text() == ""
-    assert "sysbus.spi1.tm24 LogPath" in text and "tm24.log" in text
+    assert "sysbus.spi1.tm24 LogPath" in text and "tm24.raw.log" in text and "tm24.log" in text
     assert "sysbus.spi1.tm24 Plan" in text and "plan.txt" in text
     assert 'emulation RunFor "00:00:10.000000"' in text
     assert "' END' + chr(10)" in text
@@ -61,4 +61,4 @@ def test_write_pair_writes_a_and_b_with_their_durations(tmp_path):
             assert 20 <= a["ff_ms"] <= 200
             assert 8_000_000 <= a["brownout_us"] <= 22_000_000
         assert str(out / "a" / "uart.log") in (out / "a" / "uart_hook.py").read_text()
-        assert str(out / "b" / "tm24.log") in tb
+        assert str(out / "b" / "tm24.log") in tb and str(out / "b" / "tm24.raw.log") in tb

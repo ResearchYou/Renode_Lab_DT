@@ -106,22 +106,29 @@ def _uart_hook_source(uart_log: Path) -> str:
         "        _f = open(LOG, 'a')\n"
         "    t = int(round(monitor.Machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds))\n"
         "    text = line\n"
-        "    if text.endswith('\\r\\n'):\n"
-        "        text = text[:-2]\n"
-        "    elif text.endswith('\\n') or text.endswith('\\r'):\n"
+        "    while text.endswith('\\n') or text.endswith('\\r'):\n"
         "        text = text[:-1]\n"
+        "    if text == '':\n"
+        "        return\n"
         "    _f.write('%d %s\\n' % (t, text))\n"
         "    _f.flush()\n"
     )
 
 
-def _end_log_command(tm24_log: Path) -> str:
-    """Append `<t_us> END` to tm24.log after the RunFor, from the trusted monitor."""
+def _end_log_command(raw_log: Path, tm24_log: Path) -> str:
+    """Copy the model's raw log to tm24.log and append `<t_us> END` after the RunFor.
+
+    TM24.cs keeps its StreamWriter open until the machine is disposed (sharing violation
+    on a second writer), but it flushes every line: the trusted monitor reads the raw log
+    and writes tm24.log with the last line.
+    """
     code = (
-        "from Antmicro.Renode.Core import EmulationManager; "
+        "from Antmicro.Renode.Core import EmulationManager; import os; "
         "t = int(round(EmulationManager.Instance.CurrentEmulation.MasterTimeSource"
-        ".ElapsedVirtualTime.TotalMicroseconds)); "
-        f"open({str(tm24_log)!r}, 'a').write(str(t) + ' END' + chr(10))"
+        ".ElapsedVirtualTime.TotalSeconds * 1000000)); "
+        f"p = {str(raw_log)!r}; q = {str(tm24_log)!r}; "
+        "d = open(p, 'rb').read() if os.path.exists(p) else b''; "
+        "open(q, 'wb').write(d + (str(t) + ' END' + chr(10)).encode('ascii'))"
     )
     return f'python "{code}"'
 
@@ -134,7 +141,9 @@ def _write(d: dict, level: int, elf: str | Path, out: str | Path, *,
     plan_path = out / "plan.txt"
     tm_plan.write(d, plan_path, level=level)
     tm24_log = out / "tm24.log"
+    tm24_raw = out / "tm24.raw.log"
     uart_log = out / "uart.log"
+    tm24_log.write_text("", encoding="utf-8")
     uart_log.write_text("", encoding="utf-8")
     hook_path = out / "uart_hook.py"
     hook_path.write_text(_uart_hook_source(uart_log), encoding="utf-8")
@@ -148,7 +157,7 @@ def _write(d: dict, level: int, elf: str | Path, out: str | Path, *,
         'machine LoadPlatformDescriptionFromString "gpioPortA: { 4 -> tm24@0 }"',
         "sysbus.nvic Frequency 168000000",
         f"sysbus LoadELF @{Path(elf).resolve()}",
-        f'sysbus.spi1.tm24 LogPath "{tm24_log}"',
+        f'sysbus.spi1.tm24 LogPath "{tm24_raw}"',
         f'sysbus.spi1.tm24 Plan "{plan_path}"',
         f"python \"import sys; sys.path.insert(0, {str(out)!r})\"",
         'python "import uart_hook"',
@@ -159,7 +168,7 @@ def _write(d: dict, level: int, elf: str | Path, out: str | Path, *,
         # same one the driver probe used (spike drv01-q5e/q7).
         "emulation SetGlobalAdvanceImmediately true",
         f'emulation RunFor "{_duration(planned)}"',
-        _end_log_command(tm24_log),
+        _end_log_command(tm24_raw, tm24_log),
         *_end_marker(planned),
         "quit",
     ]

@@ -17,7 +17,7 @@ def test_gen_resc_writes_the_line_hook_and_end_marker(tmp_path):
     assert "CreateFileBackend" not in text
     assert 'sysbus.usart2 AddLineHook "" "import uart_hook; uart_hook.line_hook(line, monitor)"' in text
     assert "python \"import sys; sys.path.insert(0, " in text
-    assert "END' + chr(10)" in text
+    assert "str(t) + ' END'" in text
     hook = tmp_path / "uart_hook.py"
     assert hook.is_file()
     src = hook.read_text()

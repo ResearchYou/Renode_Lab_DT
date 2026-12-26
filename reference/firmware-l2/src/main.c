@@ -212,6 +212,7 @@ int main(void)
 			printk("FAULT POR\n");
 			write_reg(TM24_REG_STATUS, TM24_ST_POR_SEEN);
 			write_reg(TM24_REG_INT_ENABLE, 0x02);
+			k_sleep(K_USEC(200));
 			write_reg(TM24_REG_CONTROL,
 				  (uint8_t)((TM24_OS_16 << 2) | TM24_MODE_CONTINUOUS));
 			rearm_irq();
