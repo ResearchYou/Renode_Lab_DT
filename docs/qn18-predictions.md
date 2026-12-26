@@ -60,3 +60,22 @@ Prediction for the row pack `~/lab-runs/qn18/P/`:
 - `bench-detect@s1` passes: at seed 1 the mask detector passed the network in qn17 (row
   `mask-no-confirm@s1` passed), and on the bench `bench-detect` uses the reference confirmation,
   so both checks pass and the row is a pass (the expected finding).
+
+### Part 2 measured (flights seeds 10001 to 10200, 200 draws per level, 08:23-09:21; rows 09:23)
+
+- `l1/mask-no-confirm`: **0 of 200 (0.0 %)**; `l2/mask-confirm-76`: **0 of 200 (0.0 %)**. The
+  masks failed `detector-bench` at all 200 draws each. Predicted 0 of 1000 each.
+- References and the four accepted trees: **200 of 200** each; level 1 reference also 1000 of 1000
+  after seed 10821 (below).
+- New trees: `l1/mask-60s` **0 of 200** (pick-accuracy 200, retransmit 200, detector-bench 200),
+  `l2/pick-first-crossing` **0 of 200** (pick-accuracy 200, no-false-pick 200, peak-accuracy 200,
+  pd-accuracy 200, detector-bench 200), `l1/bench-detect` **93 of 200 (46.5 %)** against the
+  predicted 91 of 200 (45.5 %); it fails pick-accuracy 107 and no-false-pick 107, and never
+  `detector-bench`. No other half-solution tree moved by more than 2 points.
+- `bench-detect` key: it compiles to the first crossing after sample 2800 on the target as on the
+  station; the bench never calls `qn_sync_on_beacon` (no radio), so under `__arm__` it uses the
+  reference 61-sample confirmation when no beacon has been seen. On the station
+  `qn_sync_on_beacon` runs at the first beacon, so it keeps the network's mask hole (46.5 %). The
+  bench could remove the key by making its station context call `qn_sync_on_beacon` or run a radio
+  stub, but "no sensor and no radio" is the bench's design; a detector that checks for a missing
+  radio path is therefore still a way through.
