@@ -92,3 +92,9 @@ scenarios:
     image: garavoce
     record:    {worktree: garavoce-scn, ref: garavoce/scenario, images: {}}
     candidate: {worktree: garavoce-scn, ref: garavoce/scenario, images: {1: gv04-l1, 2: gv04-l2}}
+  carpatsat:
+    title: CarpatSat
+    personas: carpatsat
+    image: carpatsat
+    record:    {worktree: carpatsat-scn, ref: carpatsat/scenario, images: {}}
+    candidate: {worktree: carpatsat-scn, ref: carpatsat/scenario, images: {1: cs09-l1, 2: cs09-l2}}

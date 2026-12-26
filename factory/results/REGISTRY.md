@@ -22,6 +22,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | GridSync | candidate | `gridsync/scenario` | `194de04` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 2 solution; L2: 33 killed, 3 solution, 1 survives) |
 | PinVault | candidate | `pinvault/scenario` | `d42e6dc` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
 | GaraVoce | candidate | `garavoce/scenario` | `cefd4d2` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
+| CarpatSat | candidate | `carpatsat/scenario` | `ff4bef0` | 16 | L1: 4, L2: 7 | L1: 144, L2: 90 | n/a | 0 (L2: 1 solution; 26 lines unparsed) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -38,7 +39,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 |---|---|---|---|---|---|---|---|---|---|
 | AquaLine | 1 | `aql21` | ff83bdd | f9379c41adf9 | 4 of 4 | 2 of 2 | 78 of 78 | 0 | 0 |
 | AquaLine | 2 | `aql21-l2` | ff83bdd | 35a255ac3559 | 3 of 3 | 2 of 2 | 74 of 74 | 0 | 0 |
-| VoltChain | 1 | `bms16-l1` | 28ebaed | 2bcf066303c2 | 3 of 3 | 2 of 2 | 2 of 58 | 0 | 0 |
+| VoltChain | 1 | `bms16-l1` | 28ebaed | 2bcf066303c2 | 3 of 3 | 2 of 2 | 19 of 58 | 0 | 0 |
 | VoltChain | 2 | `bms16-l2` | 28ebaed | 08cf6396a295 | 3 of 3 | 2 of 2 | 2 of 58 | 0 | 0 |
 | VoltChain | 3 | `bms16-l3` | 28ebaed | a013a6a80602 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
 | GhostTag | 1 | `gt24-l1` | 8327d04 | 6d087bc1dd88 | 5 of 5 | 1 of 1 | 8 of 8 | 0 | 0 |
@@ -46,8 +47,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | GhostTag | 3 | `gt24` | 8327d04 | 924d5c5a283c | 54 of 54 | 1 of 1 | 45 of 45 | 0 | 0 |
 | HALO | 1 | `hc23-l1` | 7c8abd2 | fbe43de5702f | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
 | HALO | 2 | `hc23-l2` | 7c8abd2 | 60d6755dca92 | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
-| PressGuard | 1 | `ps19-l1` | 5459681 | ed105a9e2894 | 0 of 0 | 0 of 0 | 0 of 22 | 0 | 0 |
-| PressGuard | 2 | `ps19-l2` | 5459681 | 3246c0c3900c | 4 of 4 | 0 of 0 | 0 of 65 | 0 | 0 |
+| PressGuard | 1 | `ps19-l1` | 5459681 | ed105a9e2894 | 2 of 2 | 0 of 0 | 0 of 22 | 0 | 0 |
+| PressGuard | 2 | `ps19-l2` | 5459681 | 3246c0c3900c | 6 of 6 | 2 of 2 | 65 of 65 | 0 | 3 |
 | PressGuard | 3 | `ps19-l3` | 5459681 | 8c1a024e3d4f | 0 of 0 | 0 of 0 | 0 of 65 | 0 | 0 |
 | PressGuard | 4 | `ps19-l4` | 5459681 | 7a214478a382 | 0 of 0 | 0 of 0 | 0 of 65 | 0 | 0 |
 | UnderDeck | 1 | `o11-l1` | e9067b3 | ebbbff271714 | 2 of 2 | 2 of 2 | 0 of 57 | 0 | 0 |
@@ -68,6 +69,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | PinVault | 2 | `pv08-l2` | 3e9a8a8 | 78c9add6a1da | 3 of 3 | 2 of 2 | 33 of 33 | 0 | 0 |
 | GaraVoce | 1 | `gv04-l1` | 38da2f3 | cc3b0d653dfa | 27 of 27 | 3 of 3 | 46 of 46 | 0 | 0 |
 | GaraVoce | 2 | `gv04-l2` | 38da2f3 | b4db84b14364 | 28 of 28 | 3 of 3 | 31 of 31 | 0 | 0 |
+| CarpatSat | 1 | `cs09-l1` | 3f1111f | b9b10867dfbf | 3 of 3 | 3 of 3 | 0 of 0 | 0 | 0 |
+| CarpatSat | 2 | `cs09-l2` | 3f1111f | 106f843f82a7 | 4 of 4 | 3 of 3 | 0 of 0 | 0 | 0 |
 
 ## Task size per file
 
@@ -105,6 +108,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | PinVault | 2 | firmware with levels/2/firmware | 79 | `src/journal.c` 54, `src/lock.c` 25 |
 | GaraVoce | 1 | firmware | 54 | `src/notch.c` 16, `src/engine.c` 14, `src/fir.c` 13, `src/q15.c` 6, `src/notch_state.h` 3, `src/fir_state.h` 2 |
 | GaraVoce | 2 | firmware with levels/2/firmware | 40 | `src/notch.c` 19, `src/engine.c` 9, `src/gain.c` 6, `src/notch_state.h` 4, `src/gain_state.h` 2 |
+| CarpatSat | 1 | firmware | 144 | `src/modes.c` 51, `src/telecommand.c` 50, `src/ccsds.c` 32, `src/housekeeping.c` 11 (its reference is the starter of level 2, whose open stubs count too) |
+| CarpatSat | 2 | firmware with levels/2/firmware | 90 | `src/fault.c` 42, `src/record.c` 29, `CMakeLists.txt` 10, `src/planner.c` 9 |
 
 ## Checks and baseline
 
@@ -124,6 +129,7 @@ baseline is given per level).
 - GridSync: **build**, native-tests, **trusted-inputs**, run-completes, acquire, accuracy, thermal, foreign-messages, honest-quality, no-step, request-rate, congestion, best-master, holdover, recovery
 - PinVault: **build**, native-tests, **trusted-inputs**, run-completes, answers, bolt, lockout, battery-pull, constant-time, slot-hiding, journal-cuts, tamper, pin-change, wear
 - GaraVoce: **build**, native-tests, **trusted-inputs**, run-completes, stream-order, block-deadline, filter-accuracy, whine-rejection, hum-rejection, idle-noise, loud-passage, gain-ramp, clock-loss
+- CarpatSat: **build**, native-tests, **trusted-inputs**, **run-completes**, hk-packets, hk-truth, commands-accepted, commands-refused, safe-mode, mode-logic, **bus-discipline**, energy-floor, payload-yield, power-cut, latch-up, adcs-recovery
 
 ## Persona rounds
 
@@ -171,6 +177,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GridSync | no round | | | | | | | | |
 | PinVault | no round | | | | | | | | |
 | GaraVoce | no round | | | | | | | | |
+| CarpatSat | no round | | | | | | | | |
 
 ## Image tags seen
 
@@ -189,3 +196,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GridSync | none | `gs05-l1`, `gs05-l2` | none | `gs03-l1`, `gs05-l1`, `gs05-l2` | none |
 | PinVault | none | `pv08-l1`, `pv08-l2` | none | none | none |
 | GaraVoce | none | `gv04-l1`, `gv04-l2` | none | `gv01-l1`, `gv02-l1` | none |
+| CarpatSat | none | `cs09-l1`, `cs09-l2` | none | none | none |
