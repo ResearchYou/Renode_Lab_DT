@@ -1,0 +1,38 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 1, 4, 1, 4, 1, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Wording of the task: it says change three places but also says delete the starter's last_* variables; I was not sure if deletion was a fourth change or part of replacing the old memory.",
+      "minutes": 4,
+      "resolved_by": "rereading problem.md task and Rules"
+    },
+    {
+      "what": "The words 'ring' and 'stale' were not in the glossary; I had to re-read the Rules to confirm they were defined inline and that the stale rule only applies when the ring is full.",
+      "minutes": 5,
+      "resolved_by": "rereading problem.md Rules and worked example"
+    }
+  ],
+  "confusing_terms": ["ring (not in glossary)", "stale (not in glossary)", "seq abbreviation in code", "rsp abbreviation in code"],
+  "best_moment": "Seeing all 32 checks turn green on my first code change, with the six replay checks fixed and none of the starter's 26 broken.",
+  "worst_moment": "Worrying for a few minutes that my 2D array indexing for ring_challenge might be wrong in C, since I am more used to float math than pointer and array plumbing.",
+  "suggestions": [
+    "Add 'ring' and 'stale' to the glossary even though Rules defines them inline.",
+    "State explicitly that deleting the old last_* variables is part of replacing the single-pair memory, not a fourth separate change.",
+    "Spell out that seq means sequence number and rsp means response in a short code-notation note."
+  ],
+  "quote": "If you write the ring and stale rule as equations first, the C code is short and the report tells you exactly which request failed."
+}

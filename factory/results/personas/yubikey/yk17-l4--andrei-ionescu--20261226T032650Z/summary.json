@@ -1,0 +1,143 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk17-l4--andrei-ionescu--20261226T032650Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:yk17-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 17.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 60,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 219108,
+        "output": 2763,
+        "reasoning": 5608
+      },
+      "wall_seconds": 98.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:28:03Z",
+      "minute": 17.14,
+      "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+      "wall_seconds": 15.2,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 10.138,
+      "memory_peak_bytes": 759914496,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk17-l4",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "2cd35f2d424035a444944870c4c69540039c7f77",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk17/pair4/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk17/lv4/output/batch/starter@l4s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa"
+  ],
+  "tokens_total": {
+    "input": 219108,
+    "output": 2763,
+    "reasoning": 5608
+  },
+  "wall_seconds": 98.7,
+  "queue_seconds_total": 5.1,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "the FLASH_WEAR rule wording 'when it is full or when the other one is'",
+      "stale rule"
+    ],
+    "best_moment": "Seeing 16/16 green on the very first run, including every cut and erase check.",
+    "worst_moment": "The UART printed 'TOKEN: FLASH WRITE FAILED' during simulated cuts and I briefly thought my persist path was broken until I realised those were expected interrupted flash operations.",
+    "suggestions": [
+      "Print a distinct message such as 'FLASH OP INTERRUPTED BY CUT' instead of 'FLASH WRITE FAILED' when the power-cut simulator interrupts a write or erase.",
+      "Show the sector/slot state and the newest valid record in the report so it is easier to verify the flash layout without reading the whole UART log.",
+      "Make the report say explicitly which failures are expected simulation artefacts and which are real driver errors."
+    ],
+    "quote": "It is a solid bare-metal flash state-machine problem and my ping-pong sector design passed first try, but the emulator is slow and the UART error text makes an expected power cut sound like a real flash failure."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

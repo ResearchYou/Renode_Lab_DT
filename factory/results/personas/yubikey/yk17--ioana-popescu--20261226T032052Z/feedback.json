@@ -1,0 +1,23 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 35,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 3, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["record slot vs. flash sector wording", "stale rule"],
+  "best_moment": "Seeing all 32 checks turn green on my very first run after carefully reading the record helpers.",
+  "worst_moment": "Worrying before the run that my boot compaction might use too many erases or lose the newest record.",
+  "suggestions": ["Maybe mention more explicitly in the task that compacting at boot is optional but recommended, it took me a moment to be sure it was allowed."],
+  "quote": "It looked scary with flash sectors and records, but the helpers are already there, so once you read the statement carefully the two functions are actually quite short."
+}

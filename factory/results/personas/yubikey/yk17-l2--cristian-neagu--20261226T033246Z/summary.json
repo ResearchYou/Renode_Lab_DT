@@ -1,0 +1,141 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk17-l2--cristian-neagu--20261226T033246Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk17-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 12.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 31,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 138580,
+        "output": 2259,
+        "reasoning": 442
+      },
+      "wall_seconds": 36.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:33:05Z",
+      "minute": 12.4,
+      "image_digest": "sha256:2a39aecf5e9266e6a3fcb5ad03cff4d0efaa73a6303e448cca216db0661da207",
+      "wall_seconds": 11.1,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker2",
+      "cmd_seconds": 5.341,
+      "memory_peak_bytes": 756494336,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk17-l2",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "2cd35f2d424035a444944870c4c69540039c7f77",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2a39aecf5e9266e6a3fcb5ad03cff4d0efaa73a6303e448cca216db0661da207",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk17/pair2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk17/lv2/output/batch/starter@l2s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2a39aecf5e9266e6a3fcb5ad03cff4d0efaa73a6303e448cca216db0661da207"
+  ],
+  "tokens_total": {
+    "input": 138580,
+    "output": 2259,
+    "reasoning": 442
+  },
+  "wall_seconds": 36.5,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "stale rule wording at first",
+      "nonce vs sequence number"
+    ],
+    "best_moment": "Getting 32/32 on the very first run with a straightforward ring buffer.",
+    "worst_moment": "Skimming the rules and wondering for a second why the sequence number didn't matter.",
+    "suggestions": [
+      "Show a tiny inline diagram of the ring in the problem statement instead of only the worked example."
+    ],
+    "quote": "You copy the ring-buffer pattern from the starter, fix the check order, and you're on the leaderboard in one run."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

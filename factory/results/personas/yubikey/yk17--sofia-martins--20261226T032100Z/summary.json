@@ -1,0 +1,150 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk17--sofia-martins--20261226T032100Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/yubikey:yk17",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 35.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 53,
+      "minutes": 35.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 133139,
+        "output": 2330,
+        "reasoning": 1439
+      },
+      "wall_seconds": 58.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:21:30Z",
+      "minute": 35.33,
+      "image_digest": "sha256:81779aefb41302a2db31e544bfc73e7f34f9cb045da6aa126a2895a2a142b79c",
+      "wall_seconds": 21.5,
+      "queue_seconds": 4.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker2",
+      "cmd_seconds": 16.734,
+      "memory_peak_bytes": 797917184,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk17",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "2cd35f2d424035a444944870c4c69540039c7f77",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:81779aefb41302a2db31e544bfc73e7f34f9cb045da6aa126a2895a2a142b79c",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk17/pair3/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk17/m2/output/batch/starter@s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:81779aefb41302a2db31e544bfc73e7f34f9cb045da6aa126a2895a2a142b79c"
+  ],
+  "tokens_total": {
+    "input": 133139,
+    "output": 2330,
+    "reasoning": 1439
+  },
+  "wall_seconds": 58.7,
+  "queue_seconds_total": 4.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 35,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Some wording in the record comments and worked example was not in the Glossary: replay_count, replay_next and the word 'compact'.",
+        "minutes": 5,
+        "resolved_by": "careful reread of the record format comment and the worked example"
+      }
+    ],
+    "confusing_terms": [
+      "compact (used only in the worked example, not defined in the Glossary)",
+      "replay_count and replay_next (used in the record format comment but not listed in the Glossary)",
+      "slot (only understood from context and the worked example)",
+      "FLASH_WEAR / wear out (explained in the flash rules but not in the Glossary)"
+    ],
+    "best_moment": "Seeing all 32 checks turn green on the first run, especially FLASH_WEAR showing 1, 1, 1 erases per power-up.",
+    "worst_moment": "Pausing over the word 'compact' and the undefined record fields to make sure I understood the assignment literally before writing code.",
+    "suggestions": [
+      "Add 'compact', 'slot', 'replay_count', 'replay_next' and 'sector wear' to the Glossary.",
+      "State explicitly in the task that compacting at boot is allowed and counts as the boot erase."
+    ],
+    "quote": "It is a well-structured lab where the worked example makes the flash logic click, though a few undefined terms made me reread the statement carefully."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

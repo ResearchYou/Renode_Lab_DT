@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "Understanding why erasing at boot with the only copy of the record was unsafe after a second power cut", "minutes": 8, "resolved_by": "run 1 report hint and the CUT_TWICE message"}],
+  "confusing_terms": ["FLASH_WEAR wording about when a sector counts as full", "record_is_blank only checking the first word"],
+  "best_moment": "Seeing all 16 checks go green on the second run after a small change to persist_state and restore_state.",
+  "worst_moment": "The long UART log buried the check result, so I had to scroll to the bottom to see which check was red.",
+  "suggestions": ["Put the failed check summary at the top of the run output, not only after the UART spam.", "Make the report's hint links point straight to the relevant hint without needing the docs file."],
+  "quote": "It's a neat flash power-cut puzzle and the build/run loop is quick; I just wish the report put the red checks before the UART log."
+}

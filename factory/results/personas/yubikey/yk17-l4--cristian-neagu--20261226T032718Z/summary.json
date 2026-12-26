@@ -1,0 +1,166 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk17-l4--cristian-neagu--20261226T032718Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk17-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 10.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 26,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 236026,
+        "output": 1869,
+        "reasoning": 3406
+      },
+      "wall_seconds": 90.1,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:27:28Z",
+      "minute": 0.0,
+      "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+      "wall_seconds": 14.2,
+      "queue_seconds": 7.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 7.126,
+      "memory_peak_bytes": 762851328,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T03:28:28Z",
+      "minute": 10.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+      "wall_seconds": 15.3,
+      "queue_seconds": 6.0,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 9.334,
+      "memory_peak_bytes": 758489088,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk17-l4",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "2cd35f2d424035a444944870c4c69540039c7f77",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk17/pair4/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk17/lv4/output/batch/starter@l4s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa"
+  ],
+  "tokens_total": {
+    "input": 236026,
+    "output": 1869,
+    "reasoning": 3406
+  },
+  "wall_seconds": 90.1,
+  "queue_seconds_total": 13.1,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 25,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Understanding why erasing at boot with the only copy of the record was unsafe after a second power cut",
+        "minutes": 8,
+        "resolved_by": "run 1 report hint and the CUT_TWICE message"
+      }
+    ],
+    "confusing_terms": [
+      "FLASH_WEAR wording about when a sector counts as full",
+      "record_is_blank only checking the first word"
+    ],
+    "best_moment": "Seeing all 16 checks go green on the second run after a small change to persist_state and restore_state.",
+    "worst_moment": "The long UART log buried the check result, so I had to scroll to the bottom to see which check was red.",
+    "suggestions": [
+      "Put the failed check summary at the top of the run output, not only after the UART spam.",
+      "Make the report's hint links point straight to the relevant hint without needing the docs file."
+    ],
+    "quote": "It's a neat flash power-cut puzzle and the build/run loop is quick; I just wish the report put the red checks before the UART log."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

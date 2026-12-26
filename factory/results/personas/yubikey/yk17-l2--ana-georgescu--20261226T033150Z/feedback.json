@@ -1,0 +1,27 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 1, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["twin / emulated target: problem.md says Renode while the harness calls it the twin"],
+  "best_moment": "The 32/32 report went green on the first run after replacing the single-slot last_auth state with the 8-entry ring.",
+  "worst_moment": "Reading the starter's seq-comparing replay check and briefly wondering whether the sequence number was meant to matter anywhere.",
+  "suggestions": [
+    "State explicitly in problem.md that the nonce is assumed monotonically increasing by the host, and ask what breaks if the host skips or resets nonces.",
+    "Add a visible rubric note that the check order (touch before replay) is graded by REPLAY_NO_TOUCH, so students do not assume the old order is fine.",
+    "Mention the reset/power-loss limitation in the problem statement body rather than only in the discussion questions."
+  ],
+  "quote": "A clean 30-line bare-metal replay-window exercise: realistic enough for a hackathon warm-up, though an experienced embedded engineer will finish it in one run."
+}

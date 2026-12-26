@@ -1,0 +1,142 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk17-l2--ana-georgescu--20261226T033150Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:yk17-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 7.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 31,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 131625,
+        "output": 2284,
+        "reasoning": 698
+      },
+      "wall_seconds": 35.3,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:32:06Z",
+      "minute": 7.75,
+      "image_digest": "sha256:2a39aecf5e9266e6a3fcb5ad03cff4d0efaa73a6303e448cca216db0661da207",
+      "wall_seconds": 12.1,
+      "queue_seconds": 6.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker1",
+      "cmd_seconds": 5.334,
+      "memory_peak_bytes": 754053120,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk17-l2",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "2cd35f2d424035a444944870c4c69540039c7f77",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2a39aecf5e9266e6a3fcb5ad03cff4d0efaa73a6303e448cca216db0661da207",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk17/pair2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk17/lv2/output/batch/starter@l2s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2a39aecf5e9266e6a3fcb5ad03cff4d0efaa73a6303e448cca216db0661da207"
+  ],
+  "tokens_total": {
+    "input": 131625,
+    "output": 2284,
+    "reasoning": 698
+  },
+  "wall_seconds": 35.3,
+  "queue_seconds_total": 6.8,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "twin / emulated target: problem.md says Renode while the harness calls it the twin"
+    ],
+    "best_moment": "The 32/32 report went green on the first run after replacing the single-slot last_auth state with the 8-entry ring.",
+    "worst_moment": "Reading the starter's seq-comparing replay check and briefly wondering whether the sequence number was meant to matter anywhere.",
+    "suggestions": [
+      "State explicitly in problem.md that the nonce is assumed monotonically increasing by the host, and ask what breaks if the host skips or resets nonces.",
+      "Add a visible rubric note that the check order (touch before replay) is graded by REPLAY_NO_TOUCH, so students do not assume the old order is fine.",
+      "Mention the reset/power-loss limitation in the problem statement body rather than only in the discussion questions."
+    ],
+    "quote": "A clean 30-line bare-metal replay-window exercise: realistic enough for a hackathon warm-up, though an experienced embedded engineer will finish it in one run."
+  },
+  "feedback_problems": [],
+  "sus": 80.0
+}

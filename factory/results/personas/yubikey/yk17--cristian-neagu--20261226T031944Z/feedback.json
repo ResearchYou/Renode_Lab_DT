@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 1, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "deciding whether to compact at boot and where the next free slot could be after restore", "minutes": 5, "resolved_by": "read the worked example in problem.md"}],
+  "confusing_terms": ["slot that is neither blank nor valid", "stale rule", "PSIZE x32"],
+  "best_moment": "Seeing 32/32 green on the very first run after one small scan-and-compact implementation.",
+  "worst_moment": "Waiting a couple of minutes for the build and Renode run just to find out it already passed.",
+  "suggestions": ["Show only the failing checks first and collapse the green ones", "Cut the run turnaround time so iterating at 2 a.m. is less painful"],
+  "quote": "The helpers do the heavy lifting, so if you pattern-match the record API you can finish this in one shot and grab the leaderboard points."
+}

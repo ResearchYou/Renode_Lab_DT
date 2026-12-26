@@ -1,0 +1,144 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk17-l4--ana-georgescu--20261226T032441Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/yubikey:yk17-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 16.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 65,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 224543,
+        "output": 2950,
+        "reasoning": 9526
+      },
+      "wall_seconds": 129.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:26:32Z",
+      "minute": 16.25,
+      "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+      "wall_seconds": 11.1,
+      "queue_seconds": 4.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 6.814,
+      "memory_peak_bytes": 753676288,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk17-l4",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "2cd35f2d424035a444944870c4c69540039c7f77",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk17/pair4/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk17/lv4/output/batch/starter@l4s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa"
+  ],
+  "tokens_total": {
+    "input": 224543,
+    "output": 2950,
+    "reasoning": 9526
+  },
+  "wall_seconds": 129.5,
+  "queue_seconds_total": 4.3,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      5,
+      1,
+      5,
+      1,
+      5,
+      1,
+      5,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "sector 'full' when a never-erased sector reads 0x00000000",
+      "record_is_blank only checking the first word"
+    ],
+    "best_moment": "Seeing all 16 checks go green on the first run after reasoning through the torn-write and interrupted-erase cases.",
+    "worst_moment": "Realising the first boot's 0x00000000 flash and the first-word-only blank check were deliberate traps that could silently break the erase bookkeeping.",
+    "suggestions": [
+      "Add a short side-by-side note on how the simulator's 0x00000000 initial flash differs from real NOR 0xFFFFFFFF and what participants must handle.",
+      "Make record_is_blank's first-word-only semantics more prominent in the problem statement, since it changes how interrupted erases look.",
+      "Mention explicitly in the starter comments that restore_state must not erase or rewrite at boot.",
+      "If FLASH_WRITE/ERASE errors occur, print the sector and slot so debugging is less guessy."
+    ],
+    "quote": "This is a clean two-sector NOR flash logging problem: the task looks small but every line that erases or programs needs a power-cut story, and it is realistic enough to be worth mentoring."
+  },
+  "feedback_problems": [],
+  "sus": 97.5
+}

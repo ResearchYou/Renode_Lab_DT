@@ -1,0 +1,23 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 24,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["stale rule wording", "oldest pair / ring replacement", "MAC"],
+  "best_moment": "Seeing all 32 checks go green on my first real attempt after changing the ring and check order.",
+  "worst_moment": "The moment after the starter run showed 6 failing replay checks and I had to recount the ring examples to be sure about the stale rule.",
+  "suggestions": ["Add one more worked example that shows the ring after the ninth accepted pair replaces the oldest one."],
+  "quote": "It is a nice short bare-metal lab, and once you understand the ring and the stale rule the replay protection makes sense."
+}

@@ -1,0 +1,27 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["the FLASH_WEAR rule wording 'when it is full or when the other one is'", "stale rule"],
+  "best_moment": "Seeing 16/16 green on the very first run, including every cut and erase check.",
+  "worst_moment": "The UART printed 'TOKEN: FLASH WRITE FAILED' during simulated cuts and I briefly thought my persist path was broken until I realised those were expected interrupted flash operations.",
+  "suggestions": [
+    "Print a distinct message such as 'FLASH OP INTERRUPTED BY CUT' instead of 'FLASH WRITE FAILED' when the power-cut simulator interrupts a write or erase.",
+    "Show the sector/slot state and the newest valid record in the report so it is easier to verify the flash layout without reading the whole UART log.",
+    "Make the report say explicitly which failures are expected simulation artefacts and which are real driver errors."
+  ],
+  "quote": "It is a solid bare-metal flash state-machine problem and my ping-pong sector design passed first try, but the emulator is slow and the UART error text makes an expected power cut sound like a real flash failure."
+}

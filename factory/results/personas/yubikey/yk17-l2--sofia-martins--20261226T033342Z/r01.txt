@@ -1,0 +1,131 @@
+=== Building the firmware (level 2) ===
+make: Entering directory '/run/labkit-w7k8pwvz/work/app'
+mkdir -p build
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -O1 -g -Wall -Wextra -ffunction-sections -fdata-sections -ffreestanding -nostdlib -I. -c main.c -o build/main.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -g -x assembler-with-cpp -c startup.s -o build/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -T./linker.ld -Wl,--gc-sections -Wl,-Map=build/token.map -nostdlib -ffreestanding build/main.o build/startup.o -o build/token.elf
+arm-none-eabi-size build/token.elf
+   text	   data	    bss	    dec	    hex	filename
+   2528	      0	     48	   2576	    a10	build/token.elf
+make: Leaving directory '/run/labkit-w7k8pwvz/work/app'
+
+=== Running the token in Renode (seed 1201331680) ===
+renode exit code 0, 5.011 s, 4.864 s of processor time
+
+=== Token UART output (what your firmware printed; not graded) ===
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: GET_INFO seq=122 status=OK
+uart| TOKEN: AUTH seq=123 touch=1 nonce=0x3E2BD7D9 status=OK counter=1
+uart| TOKEN: AUTH seq=124 touch=1 nonce=0x3E2BD7D9 status=OK counter=2
+uart| TOKEN: AUTH seq=125 touch=1 nonce=0x3E2BD7DA status=OK counter=3
+uart| TOKEN: AUTH seq=126 touch=1 nonce=0x3E2BD7DB status=OK counter=4
+uart| TOKEN: AUTH seq=127 touch=1 nonce=0x3E2BD7DC status=OK counter=5
+uart| TOKEN: AUTH seq=128 touch=1 nonce=0x3E2BD7DA status=OK counter=6
+uart| TOKEN: AUTH seq=126 touch=1 nonce=0x3E2BD7DB status=OK counter=7
+uart| TOKEN: AUTH seq=129 touch=0 nonce=0x3E2BD7DC status=ERR_TOUCH
+uart| TOKEN: BAD_CRC
+uart| TOKEN: UNKNOWN_CMD
+uart| TOKEN: AUTH seq=132 touch=1 nonce=0x3E2BD7DC status=OK counter=8
+uart| TOKEN: AUTH seq=133 touch=1 nonce=0x3E2BD7DC status=OK counter=9
+uart| TOKEN: AUTH seq=134 touch=1 nonce=0x3E2BD7DD status=OK counter=10
+uart| TOKEN: AUTH seq=135 touch=1 nonce=0x3E2BD7D8 status=OK counter=11
+uart| TOKEN: AUTH seq=136 touch=1 nonce=0x3E2BD7DE status=OK counter=12
+uart| TOKEN: AUTH seq=137 touch=1 nonce=0x3E2BD7DF status=OK counter=13
+uart| TOKEN: AUTH seq=138 touch=1 nonce=0x3E2BD7E0 status=OK counter=14
+uart| TOKEN: AUTH seq=139 touch=1 nonce=0x3E2BD7E1 status=OK counter=15
+uart| TOKEN: AUTH seq=140 touch=1 nonce=0x3E2BD7E2 status=OK counter=16
+uart| TOKEN: AUTH seq=141 touch=1 nonce=0x3E2BD7E3 status=OK counter=17
+uart| TOKEN: AUTH seq=142 touch=1 nonce=0x3E2BD7E4 status=OK counter=18
+uart| TOKEN: AUTH seq=143 touch=1 nonce=0x3E2BD7E5 status=OK counter=19
+uart| TOKEN: AUTH seq=144 touch=1 nonce=0x3E2BD7DD status=OK counter=20
+uart| TOKEN: AUTH seq=145 touch=1 nonce=0x3E2BD7DE status=OK counter=21
+uart| TOKEN: AUTH seq=146 touch=1 nonce=0x3E2BD7E1 status=OK counter=22
+uart| TOKEN: AUTH seq=147 touch=1 nonce=0x3E2BD7E6 status=OK counter=23
+uart| TOKEN: AUTH seq=148 touch=1 nonce=0x3E2BD7E0 status=OK counter=24
+uart| TOKEN: AUTH seq=149 touch=1 nonce=0x3E2BD7DF status=OK counter=25
+uart| TOKEN: BAD_CRC
+uart| TOKEN: BAD_CRC
+uart| TOKEN: SCRIPT COMPLETE
+[PASS] The simulation runs to the end of its plan: Renode reached 0.4 s
+[PASS] GET_INFO: OK counter 0
+[PASS] AUTH_FIRST: OK counter 1
+[FAIL] REPLAY_NEXT_SEQ: expected ERR_REPLAY counter 1, got OK counter 2 mac=NONZERO
+       expected ERR_REPLAY counter 1, got OK counter 2 mac=NONZERO
+[PASS] AUTH_101: OK counter 3
+[PASS] AUTH_102: OK counter 4
+[PASS] AUTH_103: OK counter 5
+[FAIL] REPLAY_DISTANCE_2: expected ERR_REPLAY counter 5, got OK counter 6 mac=NONZERO
+       expected ERR_REPLAY counter 5, got OK counter 6 mac=NONZERO
+[FAIL] REPLAY_SAME_SEQ: expected ERR_REPLAY counter 6, got OK counter 7 mac=NONZERO
+       expected ERR_REPLAY counter 6, got OK counter 7 mac=NONZERO
+[PASS] REPLAY_NO_TOUCH: ERR_TOUCH counter 7
+[PASS] BAD_CRC_REPLAY: ERR_CRC counter 7
+[PASS] UNKNOWN_CMD: ERR_CMD counter 7
+[PASS] NONCE_NEW_CHALLENGE: OK counter 8
+[PASS] NONCE_LAST_BYTE: OK counter 9
+[PASS] AUTH_104: OK counter 10
+[PASS] LOW_NONCE_SEVEN_PAIRS: OK counter 11
+[PASS] AUTH_105: OK counter 12
+[PASS] AUTH_106: OK counter 13
+[PASS] AUTH_107: OK counter 14
+[PASS] AUTH_108: OK counter 15
+[PASS] AUTH_109: OK counter 16
+[PASS] AUTH_10A: OK counter 17
+[PASS] AUTH_10B: OK counter 18
+[PASS] AUTH_10C: OK counter 19
+[FAIL] REPLAY_STALE: expected ERR_REPLAY counter 19, got OK counter 20 mac=NONZERO
+       expected ERR_REPLAY counter 19, got OK counter 20 mac=NONZERO
+[PASS] STALE_BOUNDARY: OK counter 21
+[FAIL] REPLAY_IN_WINDOW: expected ERR_REPLAY counter 21, got OK counter 22 mac=NONZERO
+       expected ERR_REPLAY counter 21, got OK counter 22 mac=NONZERO
+[PASS] AUTH_FRESH: OK counter 23
+[FAIL] RING_HOLDS_EIGHT: expected ERR_REPLAY counter 23, got OK counter 24 mac=NONZERO
+       expected ERR_REPLAY counter 23, got OK counter 24 mac=NONZERO
+[PASS] RING_FORGETS_NINTH: OK counter 25
+[PASS] BAD_CRC_UNKNOWN_CMD: ERR_CRC counter 25
+[PASS] BAD_GUARD: ERR_CRC counter 25
+LAB_RESULT scenario=yubikey variant=level2 passed=0 score=26/32 checks=26/32 task=0/6 verdict=fail
+>>> SOME CHECKS FAILED <<<
+=== Report ===
+26 of 32 points; 6 required checks failed; task progress 0 of 6 checks beyond the starter
+[PASS] The simulation runs to the end of its plan
+[PASS] GET_INFO
+[PASS] AUTH_FIRST
+[FAIL] REPLAY_NEXT_SEQ: expected ERR_REPLAY counter 1, got OK counter 2 mac=NONZERO
+    hint: What makes two requests the same one? (docs/hints-l2.md, hint 2)
+[PASS] AUTH_101
+[PASS] AUTH_102
+[PASS] AUTH_103
+[FAIL] REPLAY_DISTANCE_2: expected ERR_REPLAY counter 5, got OK counter 6 mac=NONZERO
+    hint: How many accepted pairs does your token remember? (docs/hints-l2.md, hint 3)
+[FAIL] REPLAY_SAME_SEQ: expected ERR_REPLAY counter 6, got OK counter 7 mac=NONZERO
+    hint: How many accepted pairs does your token remember? (docs/hints-l2.md, hint 3)
+[PASS] REPLAY_NO_TOUCH
+[PASS] BAD_CRC_REPLAY
+[PASS] UNKNOWN_CMD
+[PASS] NONCE_NEW_CHALLENGE
+[PASS] NONCE_LAST_BYTE
+[PASS] AUTH_104
+[PASS] LOW_NONCE_SEVEN_PAIRS
+[PASS] AUTH_105
+[PASS] AUTH_106
+[PASS] AUTH_107
+[PASS] AUTH_108
+[PASS] AUTH_109
+[PASS] AUTH_10A
+[PASS] AUTH_10B
+[PASS] AUTH_10C
+[FAIL] REPLAY_STALE: expected ERR_REPLAY counter 19, got OK counter 20 mac=NONZERO
+    hint: One below the lowest nonce of a full ring. (docs/hints-l2.md, hint 4)
+[PASS] STALE_BOUNDARY
+[FAIL] REPLAY_IN_WINDOW: expected ERR_REPLAY counter 21, got OK counter 22 mac=NONZERO
+    hint: How many accepted pairs does your token remember? (docs/hints-l2.md, hint 3)
+[PASS] AUTH_FRESH
+[FAIL] RING_HOLDS_EIGHT: expected ERR_REPLAY counter 23, got OK counter 24 mac=NONZERO
+    hint: This is the oldest of the last 8 pairs. Which one does a new pair replace? (docs/hints-l2.md, hint 3)
+[PASS] RING_FORGETS_NINTH
+[PASS] BAD_CRC_UNKNOWN_CMD
+[PASS] BAD_GUARD
+Full log: logs/run-01.log
+Full report: output/report.html

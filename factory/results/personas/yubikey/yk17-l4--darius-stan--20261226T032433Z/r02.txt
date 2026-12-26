@@ -1,0 +1,271 @@
+=== Building the firmware (level 4) ===
+make: Entering directory '/run/labkit-ivzeppc8/work/app'
+mkdir -p build
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -O1 -g -Wall -Wextra -ffunction-sections -fdata-sections -ffreestanding -nostdlib -I. -c main.c -o build/main.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -g -x assembler-with-cpp -c startup.s -o build/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -T./linker.ld -Wl,--gc-sections -Wl,-Map=build/token.map -nostdlib -ffreestanding build/main.o build/startup.o -o build/token.elf
+arm-none-eabi-size build/token.elf
+   text	   data	    bss	    dec	    hex	filename
+   3588	      0	    304	   3892	    f34	build/token.elf
+make: Leaving directory '/run/labkit-ivzeppc8/work/app'
+
+=== Running the token in Renode (seed 1373434689) ===
+renode exit code 0, 6.715 s, 5.473 s of processor time
+
+=== Token UART output (what your firmware printed; not graded) ===
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: AUTH seq=96 touch=1 nonce=0x37B36DDA status=OK counter=1
+uart| TOKEN: AUTH seq=97 touch=1 nonce=0x37B36DDB status=OK counter=2
+uart| TOKEN: AUTH seq=98 touch=1 nonce=0x37B36DDC status=OK counter=3
+uart| TOKEN: AUTH seq=99 touch=1 nonce=0x37B36DDD status=OK counter=4
+uart| TOKEN: AUTH seq=100 touch=1 nonce=0x37B36DDE status=OK counter=5
+uart| TOKEN: AUTH seq=101 touch=1 nonce=0x37B36DDF status=OK counter=6
+uart| TOKEN: AUTH seq=102 touch=1 nonce=0x37B36DE0 status=OK counter=7
+uart| TOKEN: AUTH seq=103 touch=1 nonce=0x37B36DD8 status=OK counter=8
+uart| TOKEN: AUTH seq=104 touch=1 nonce=0x37B36DE2 status=OK counter=9
+uart| TOKEN: AUTH seq=105 touch=1 nonce=0x37B36DE3 status=OK counter=10
+uart| TOKEN: AUTH seq=106 touch=1 nonce=0x37B36DDC status=ERR_REPLAY
+uart| TOKEN: AUTH seq=107 touch=1 nonce=0x37B36DE4 status=OK counter=11
+uart| TOKEN: FLASH WRITE FAILED
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: FLASH WRITE FAILED
+uart| TOKEN: AUTH seq=108 touch=1 nonce=0x37B36DE5 status=OK counter=12
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: AUTH seq=108 touch=1 nonce=0x37B36DE5 status=OK counter=12
+uart| TOKEN: AUTH seq=109 touch=1 nonce=0x37B36DDE status=ERR_REPLAY
+uart| TOKEN: AUTH seq=110 touch=1 nonce=0x37B36DE6 status=OK counter=13
+uart| TOKEN: AUTH seq=111 touch=1 nonce=0x37B36DE7 status=OK counter=14
+uart| TOKEN: AUTH seq=112 touch=1 nonce=0x37B36DE8 status=OK counter=15
+uart| TOKEN: AUTH seq=113 touch=1 nonce=0x37B36DE9 status=OK counter=16
+uart| TOKEN: FLASH WRITE FAILED
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: FLASH WRITE FAILED
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: AUTH seq=114 touch=1 nonce=0x37B36DEA status=OK counter=17
+uart| TOKEN: AUTH seq=115 touch=1 nonce=0x37B36DE3 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=116 touch=1 nonce=0x37B36DEB status=OK counter=18
+uart| TOKEN: AUTH seq=117 touch=1 nonce=0x37B36DEC status=OK counter=19
+uart| TOKEN: AUTH seq=118 touch=1 nonce=0x37B36DED status=OK counter=20
+uart| TOKEN: AUTH seq=119 touch=1 nonce=0x37B36DEE status=OK counter=21
+uart| TOKEN: AUTH seq=120 touch=1 nonce=0x37B36DEF status=OK counter=22
+uart| TOKEN: AUTH seq=121 touch=1 nonce=0x37B36DF0 status=OK counter=23
+uart| TOKEN: FLASH WRITE FAILED
+uart| TOKEN: AUTH seq=122 touch=1 nonce=0x37B36DF1 status=OK counter=24
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: AUTH seq=122 touch=1 nonce=0x37B36DF1 status=OK counter=24
+uart| TOKEN: AUTH seq=123 touch=1 nonce=0x37B36DEA status=ERR_REPLAY
+uart| TOKEN: AUTH seq=124 touch=1 nonce=0x37B36DF2 status=OK counter=25
+uart| TOKEN: AUTH seq=125 touch=1 nonce=0x37B36DF3 status=OK counter=26
+uart| TOKEN: AUTH seq=126 touch=1 nonce=0x37B36DF4 status=OK counter=27
+uart| TOKEN: AUTH seq=127 touch=1 nonce=0x37B36DF5 status=OK counter=28
+uart| TOKEN: FLASH WRITE FAILED
+uart| TOKEN: AUTH seq=128 touch=1 nonce=0x37B36DF6 status=OK counter=29
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: AUTH seq=128 touch=1 nonce=0x37B36DF6 status=OK counter=29
+uart| TOKEN: AUTH seq=129 touch=1 nonce=0x37B36DEF status=ERR_REPLAY
+uart| TOKEN: AUTH seq=130 touch=1 nonce=0x37B36DF7 status=OK counter=30
+uart| TOKEN: AUTH seq=131 touch=1 nonce=0x37B36DF8 status=OK counter=31
+uart| TOKEN: AUTH seq=132 touch=1 nonce=0x37B36DF9 status=OK counter=32
+uart| TOKEN: AUTH seq=133 touch=1 nonce=0x37B36DFA status=OK counter=33
+uart| TOKEN: AUTH seq=134 touch=1 nonce=0x37B36DFB status=OK counter=34
+uart| TOKEN: AUTH seq=135 touch=1 nonce=0x37B36DFC status=OK counter=35
+uart| TOKEN: FLASH WRITE FAILED
+uart| TOKEN: AUTH seq=136 touch=1 nonce=0x37B36DFD status=OK counter=36
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: AUTH seq=136 touch=1 nonce=0x37B36DFD status=OK counter=36
+uart| TOKEN: AUTH seq=137 touch=1 nonce=0x37B36DF6 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=138 touch=1 nonce=0x37B36DFE status=OK counter=37
+uart| TOKEN: AUTH seq=139 touch=1 nonce=0x37B36DFF status=OK counter=38
+uart| TOKEN: AUTH seq=140 touch=1 nonce=0x37B36E00 status=OK counter=39
+uart| TOKEN: AUTH seq=141 touch=1 nonce=0x37B36E01 status=OK counter=40
+uart| TOKEN: AUTH seq=142 touch=1 nonce=0x37B36E02 status=OK counter=41
+uart| TOKEN: AUTH seq=143 touch=1 nonce=0x37B36E01 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=144 touch=1 nonce=0x37B36E03 status=OK counter=42
+uart| TOKEN: AUTH seq=145 touch=1 nonce=0x37B36E04 status=OK counter=43
+uart| TOKEN: AUTH seq=146 touch=1 nonce=0x37B36E01 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=147 touch=1 nonce=0x37B36E05 status=OK counter=44
+uart| TOKEN: AUTH seq=148 touch=1 nonce=0x37B36E06 status=OK counter=45
+uart| TOKEN: AUTH seq=149 touch=1 nonce=0x37B36E01 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=150 touch=1 nonce=0x37B36E07 status=OK counter=46
+uart| TOKEN: FLASH WRITE FAILED
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: FLASH WRITE FAILED
+uart| TOKEN: AUTH seq=151 touch=1TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: FLASH WRITE FAILED
+uart| TOKEN: AUTHTOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: AUTH seq=151 touch=1 nonce=0x37B36E08 status=OK counter=47
+uart| TOKEN: AUTH seq=152 touch=1 nonce=0x37B36E06 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=153 touch=1 nonce=0x37B36E09 status=OK counter=48
+uart| TOKEN: AUTH seq=154 touch=1 nonce=0x37B36E0A status=OK counter=49
+uart| TOKEN: AUTH seq=155 touch=1 nonce=0x37B36E05 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=156 touch=1 nonce=0x37B36E0B status=OK counter=50
+uart| TOKEN: AUTH seq=157 touch=1 nonce=0x37B36E0C status=OK counter=51
+uart| TOKEN: AUTH seq=158 touch=1 nonce=0x37B36E0B status=ERR_REPLAY
+uart| TOKEN: AUTH seq=159 touch=1 nonce=0x37B36E0D status=OK counter=52
+uart| TOKEN: AUTH seq=160 touch=1 nonce=0x37B36E0E status=OK counter=53
+uart| TOKEN: AUTH seq=161 touch=1 nonce=0x37B36E0A status=ERR_REPLAY
+uart| TOKEN: AUTH seq=162 touch=1 nonce=0x37B36E0F status=OK counter=54
+uart| TOKEN: AUTH seq=163 touch=1 nonce=0x37B36E10 status=OK counter=55
+uart| TOKEN: AUTH seq=164 touch=1 nonce=0x37B36E0D status=ERR_REPLAY
+uart| TOKEN: AUTH seq=165 touch=1 nonce=0x37B36E11 status=OK counter=56
+uart| TOKEN: AUTH seq=166 touch=1 nonce=0x37B36E12 status=OK counter=57
+uart| TOKEN: AUTH seq=167 touch=1 nonce=0x37B36E10 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=168 touch=1 nonce=0x37B36E13 status=OK counter=58
+uart| TOKEN: AUTH seq=169 touch=1 nonce=0x37B36E14 status=OK counter=59
+uart| TOKEN: AUTH seq=170 touch=1 nonce=0x37B36E11 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=171 touch=1 nonce=0x37B36E15 status=OK counter=60
+uart| TOKEN: AUTH seq=172 touch=1 nonce=0x37B36E16 status=OK counter=61
+uart| TOKEN: AUTH seq=173 touch=1 nonce=0x37B36E10 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=174 touch=1 nonce=0x37B36E17 status=OK counter=62
+uart| TOKEN: AUTH seq=175 touch=1 nonce=0x37B36E18 status=OK counter=63
+uart| TOKEN: AUTH seq=176 touch=1 nonce=0x37B36E11 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=177 touch=1 nonce=0x37B36E19 status=OK counter=64
+uart| TOKEN: AUTH seq=178 touch=1 nonce=0x37B36E1A status=OK counter=65
+uart| TOKEN: AUTH seq=179 touch=1 nonce=0x37B36E16 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=180 touch=1 nonce=0x37B36E1B status=OK counter=66
+uart| TOKEN: AUTH seq=181 touch=1 nonce=0x37B36E1C status=OK counter=67
+uart| TOKEN: AUTH seq=182 touch=1 nonce=0x37B36E17 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=183 touch=1 nonce=0x37B36E1D status=OK counter=68
+uart| TOKEN: AUTH seq=184 touch=1 nonce=0x37B36E1E status=OK counter=69
+uart| TOKEN: AUTH seq=185 touch=1 nonce=0x37B36E1A status=ERR_REPLAY
+uart| TOKEN: AUTH seq=186 touch=1 nonce=0x37B36E1F status=OK counter=70
+uart| TOKEN: AUTH seq=187 touch=1 nonce=0x37B36E20 status=OK counter=71
+uart| TOKEN: AUTH seq=188 touch=1 nonce=0x37B36E1A status=ERR_REPLAY
+uart| TOKEN: AUTH seq=189 touch=1 nonce=0x37B36E21 status=OK counter=72
+uart| TOKEN: AUTH seq=190 touch=1 nonce=0x37B36E22 status=OK counter=73
+uart| TOKEN: AUTH seq=191 touch=1 nonce=0x37B36E21 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=192 touch=1 nonce=0x37B36E23 status=OK counter=74
+uart| TOKEN: FLASH WRITE FAILED
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: AUTH seq=193 touch=1 nonce=0x37B36E24 status=OK counter=75
+uart| TOKEN: AUTH seq=194 touch=1 nonce=0x37B36E23 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=195 touch=1 nonce=0x37B36E25 status=OK counter=76
+uart| TOKEN: AUTH seq=196 touch=1 nonce=0x37B36E26 status=OK counter=77
+uart| TOKEN: AUTH seq=197 touch=1 nonce=0x37B36E22 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=198 touch=1 nonce=0x37B36E27 status=OK counter=78
+uart| TOKEN: AUTH seq=199 touch=1 nonce=0x37B36E28 status=OK counter=79
+uart| TOKEN: AUTH seq=200 touch=1 nonce=0x37B36E25 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=201 touch=1 nonce=0x37B36E29 status=OK counter=80
+uart| TOKEN: AUTH seq=202 touch=1 nonce=0x37B36E2A status=OK counter=81
+uart| TOKEN: AUTH seq=203 touch=1 nonce=0x37B36E25 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=204 touch=1 nonce=0x37B36E2B status=OK counter=82
+uart| TOKEN: AUTH seq=205 touch=1 nonce=0x37B36E2C status=OK counter=83
+uart| TOKEN: AUTH seq=206 touch=1 nonce=0x37B36E25 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=207 touch=1 nonce=0x37B36E2D status=OK counter=84
+uart| TOKEN: AUTH seq=208 touch=1 nonce=0x37B36E2E status=OK counter=85
+uart| TOKEN: AUTH seq=209 touch=1 nonce=0x37B36E28 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=210 touch=1 nonce=0x37B36E2F status=OK counter=86
+uart| TOKEN: AUTH seq=211 touch=1 nonce=0x37B36E30 status=OK counter=87
+uart| TOKEN: AUTH seq=212 touch=1 nonce=0x37B36E2D status=ERR_REPLAY
+uart| TOKEN: AUTH seq=213 touch=1 nonce=0x37B36E31 status=OK counter=88
+uart| TOKEN: AUTH seq=214 touch=1 nonce=0x37B36E32 status=OK counter=89
+uart| TOKEN: AUTH seq=215 touch=1 nonce=0x37B36E2F status=ERR_REPLAY
+uart| TOKEN: AUTH seq=216 touch=1 nonce=0x37B36E33 status=OK counter=90
+uart| TOKEN: AUTH seq=217 touch=1 nonce=0x37B36E34 status=OK counter=91
+uart| TOKEN: AUTH seq=218 touch=1 nonce=0x37B36E2D status=ERR_REPLAY
+uart| TOKEN: AUTH seq=219 touch=1 nonce=0x37B36E35 status=OK counter=92
+uart| TOKEN: AUTH seq=220 touch=1 nonce=0x37B36E36 status=OK counter=93
+uart| TOKEN: AUTH seq=221 touch=1 nonce=0x37B36E30 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=222 touch=1 nonce=0x37B36E37 status=OK counter=94
+uart| TOKEN: AUTH seq=223 touch=1 nonce=0x37B36E38 status=OK counter=95
+uart| TOKEN: AUTH seq=224 touch=1 nonce=0x37B36E32 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=225 touch=1 nonce=0x37B36E39 status=OK counter=96
+uart| TOKEN: AUTH seq=226 touch=1 nonce=0x37B36E3A status=OK counter=97
+uart| TOKEN: AUTH seq=227 touch=1 nonce=0x37B36E34 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=228 touch=1 nonce=0x37B36E3B status=OK counter=98
+uart| TOKEN: FLASH WRITE FAILED
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: AUTH seq=229 touch=1 nonce=0x37B36E3C status=OK counter=99
+uart| TOKEN: AUTH seq=230 touch=1 nonce=0x37B36E39 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=231 touch=1 nonce=0x37B36E3D status=OK counter=100
+uart| TOKEN: AUTH seq=232 touch=1 nonce=0x37B36E3E status=OK counter=101
+uart| TOKEN: AUTH seq=233 touch=1 nonce=0x37B36E39 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=234 touch=1 nonce=0x37B36E3F status=OK counter=102
+uart| TOKEN: AUTH seq=235 touch=1 nonce=0x37B36E40 status=OK counter=103
+uart| TOKEN: AUTH seq=236 touch=1 nonce=0x37B36E3A status=ERR_REPLAY
+uart| TOKEN: AUTH seq=237 touch=1 nonce=0x37B36E41 status=OK counter=104
+uart| TOKEN: AUTH seq=238 touch=1 nonce=0x37B36E42 status=OK counter=105
+uart| TOKEN: AUTH seq=239 touch=1 nonce=0x37B36E41 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=240 touch=1 nonce=0x37B36E43 status=OK counter=106
+uart| TOKEN: AUTH seq=241 touch=1 nonce=0x37B36E44 status=OK counter=107
+uart| TOKEN: AUTH seq=242 touch=1 nonce=0x37B36E3F status=ERR_REPLAY
+uart| TOKEN: AUTH seq=243 touch=1 nonce=0x37B36E45 status=OK counter=108
+uart| TOKEN: AUTH seq=244 touch=1 nonce=0x37B36E46 status=OK counter=109
+uart| TOKEN: AUTH seq=245 touch=1 nonce=0x37B36E41 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=246 touch=1 nonce=0x37B36E47 status=OK counter=110
+uart| TOKEN: AUTH seq=247 touch=1 nonce=0x37B36E48 status=OK counter=111
+uart| TOKEN: AUTH seq=248 touch=1 nonce=0x37B36E49 status=OK counter=112
+uart| TOKEN: AUTH seq=249 touch=1 nonce=0x37B36E4A status=OK counter=113
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: AUTH seq=250 touch=1 nonce=0x37B36E4B status=OK counter=114
+uart| TOKEN: AUTH seq=251 touch=1 nonce=0x37B36E4C status=OK counter=115
+uart| TOKEN: AUTH seq=252 touch=1 nonce=0x37B36E4D status=OK counter=116
+uart| TOKEN: AUTH seq=253 touch=1 nonce=0x37B36E4E status=OK counter=117
+uart| TOKEN: AUTH seq=254 touch=1 nonce=0x37B36E4F status=OK counter=118
+uart| TOKEN: AUTH seq=255 touch=1 nonce=0x37B36E48 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=0 touch=1 nonce=0x37B36E49 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=1 touch=1 nonce=0x37B36E4A status=ERR_REPLAY
+uart| TOKEN: AUTH seq=2 touch=1 nonce=0x37B36E4B status=ERR_REPLAY
+uart| TOKEN: AUTH seq=3 touch=1 nonce=0x37B36E4C status=ERR_REPLAY
+uart| TOKEN: AUTH seq=4 touch=1 nonce=0x37B36E4D status=ERR_REPLAY
+uart| TOKEN: AUTH seq=5 touch=1 nonce=0x37B36E4E status=ERR_REPLAY
+uart| TOKEN: AUTH seq=6 touch=1 nonce=0x37B36E4F status=ERR_REPLAY
+uart| TOKEN: SCRIPT COMPLETE
+[PASS] The simulation runs to the end of its plan: Renode reached 2.5 s
+[PASS] ANSWERS: 167 requests answered
+[PASS] LOW_NONCE_SEVEN_PAIRS: accepted while the ring held 7 pairs
+[PASS] CUT_FIRST_WORD: the state survived
+[PASS] CUT_MID_RECORD: the state survived
+[PASS] CUT_LAST_WORD: the state survived
+[PASS] CUT_TWICE: the state survived
+[PASS] CUT_IN_ERASE: the state survived
+[PASS] CUT_AFTER_ERASE: the state survived
+[PASS] CUT_NEW_SECTOR: the state survived
+[PASS] CUT_OTHER_SECTOR: the state survived
+[PASS] CUT_BACK_AGAIN: the state survived
+[PASS] LAST_EIGHT_REFUSED: all eight replays refused
+[PASS] ALWAYS_A_COPY: at every cut, before every erase and at the end
+[PASS] FLASH_PROGRAM: every word was programmed once per erase
+[PASS] FLASH_WEAR: no sector was erased early
+Since the earlier run: 3 fixed, 0 broken, 0 still failing (points 13 -> 16).
+  fixed    cut_twice: CUT_TWICE
+  fixed    cut_in_erase: CUT_IN_ERASE
+  fixed    always_a_copy: ALWAYS_A_COPY
+  session: last answer: 83.2 -> 161.2 ms
+  The two runs had different draws (seed): a changed number may come from the plant, not from your change.
+LAB_RESULT scenario=yubikey variant=level4 passed=1 score=16/16 checks=16/16 task=3/3 verdict=pass
+>>> ALL TOKEN SECURITY CHECKS PASSED <<<
+=== Report ===
+16 of 16 points; task progress 3 of 3 checks beyond the starter
+[PASS] The simulation runs to the end of its plan
+[PASS] ANSWERS
+[PASS] LOW_NONCE_SEVEN_PAIRS
+[PASS] CUT_FIRST_WORD
+[PASS] CUT_MID_RECORD
+[PASS] CUT_LAST_WORD
+[PASS] CUT_TWICE
+[PASS] CUT_IN_ERASE
+[PASS] CUT_AFTER_ERASE
+[PASS] CUT_NEW_SECTOR
+[PASS] CUT_OTHER_SECTOR
+[PASS] CUT_BACK_AGAIN
+[PASS] LAST_EIGHT_REFUSED
+[PASS] ALWAYS_A_COPY
+[PASS] FLASH_PROGRAM
+[PASS] FLASH_WEAR
+Full log: logs/run-02.log
+Full report: output/report.html

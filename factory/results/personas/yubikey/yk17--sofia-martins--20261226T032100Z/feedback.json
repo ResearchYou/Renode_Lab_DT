@@ -1,0 +1,37 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 35,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Some wording in the record comments and worked example was not in the Glossary: replay_count, replay_next and the word 'compact'.",
+      "minutes": 5,
+      "resolved_by": "careful reread of the record format comment and the worked example"
+    }
+  ],
+  "confusing_terms": [
+    "compact (used only in the worked example, not defined in the Glossary)",
+    "replay_count and replay_next (used in the record format comment but not listed in the Glossary)",
+    "slot (only understood from context and the worked example)",
+    "FLASH_WEAR / wear out (explained in the flash rules but not in the Glossary)"
+  ],
+  "best_moment": "Seeing all 32 checks turn green on the first run, especially FLASH_WEAR showing 1, 1, 1 erases per power-up.",
+  "worst_moment": "Pausing over the word 'compact' and the undefined record fields to make sure I understood the assignment literally before writing code.",
+  "suggestions": [
+    "Add 'compact', 'slot', 'replay_count', 'replay_next' and 'sector wear' to the Glossary.",
+    "State explicitly in the task that compacting at boot is allowed and counts as the boot erase."
+  ],
+  "quote": "It is a well-structured lab where the worked example makes the flash logic click, though a few undefined terms made me reread the statement carefully."
+}
