@@ -10,13 +10,13 @@ plan pages and the Renode script for CS_SEED, Renode runs under labkit.resc.run_
 end marker, labkit.completion decides whether the run came to its end, and check_run.judge reads
 the two trusted logs.  No check reads a line the OBC printed.
 
-Environment, set outside the participant's files: CS_SEED replays a draw.  The native-tests check
-is declared in checks.py; step 4 has no host suite for the participant's pure functions yet, so
-it is not recorded (see the report).
+Environment, set outside the participant's files: CS_SEED replays a draw.  CS_RUN_ANYWAY=1
+runs the emulation after a red host suite (mutant packs only; results.run_info says so).
 """
 from __future__ import annotations
 
 import os
+import random
 import secrets
 import shutil
 import sys
@@ -25,11 +25,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TRUSTED = HERE.parent
-sys.path[:0] = [str(TRUSTED / "tools"), str(TRUSTED / "model"), os.environ.get("LABKIT_DIR", "/opt/labkit")]
+sys.path[:0] = [str(TRUSTED / "tools"), str(TRUSTED / "model"), str(TRUSTED / "native"), os.environ.get("LABKIT_DIR", "/opt/labkit")]
 
 import checks  # noqa: E402
 import gen_resc  # noqa: E402
+import suite  # noqa: E402
 from labkit import Results, completion  # noqa: E402
+from labkit.hostjudge import build_producer, judge, not_built  # noqa: E402
 from labkit.resc import run_renode  # noqa: E402
 from labkit.sandbox import FetchError, Limits, Manifest, Sandbox, SandboxError  # noqa: E402
 
@@ -167,10 +169,58 @@ def emulate(results: Results, level: int, seed: int) -> int | None:
     return None
 
 
+def participant_steps(results: Results, level: int, app: Path, cases: list, run_anyway: bool) -> str:
+    """Build the firmware and run the host suite as the participant user. Returns the stage that
+    was red (build, host suite, or ''), and writes the build and host-suite logs."""
+    given_c = {"main.c", "bench.c", "crc32.c", "hmac_sha256.c"}
+    if level == 1:
+        given_c |= {"planner.c", "record.c", "fault.c"}
+    mine = sorted(f"app/src/{p.name}" for p in (app / "src").glob("*.c") if p.name not in given_c)
+    with Sandbox(hide=[HARNESS_ROOT, WORK], protect=[SCRIPTS, OUT]) as box:
+        box.put(app, "app")
+        build = box.run(["west", "build", "-p", "always", "-b", BOARD, "-d", "build", "app", "--",
+                         f"-DUSER_CACHE_DIR={box.work}/home/zcache"], limits=Limits(wall_s=600.0))
+        (OUT / "build.log").write_bytes(build.output)
+        results.build(build.ok, seconds=build.seconds, log_path=OUT / "build.log")
+        ok = build.ok
+        detail = "the firmware built" if ok else next(
+            (row.strip() for row in build.text.splitlines()
+             if "error:" in row or "undefined reference" in row), build.why())
+        if ok:
+            try:
+                box.fetch("build/zephyr/zephyr.elf", WORK / "obc.elf", magic=b"\x7fELF")
+            except FetchError as error:
+                ok, detail = False, f"the build left no usable ELF: {error}"
+                results.build(False, seconds=build.seconds, log_path=OUT / "build.log")
+        results.check("build", checks.TABLE["build"][3], ok, group="build", detail=detail)
+        if not ok:
+            return "build"
+        box.give(HARNESS_ROOT / "trusted" / "native" / "host_include", "host_include")
+        made = build_producer(
+            box, HARNESS_ROOT / "trusted" / "native" / "driver.c", mine,
+            include=["app/include", str(box.given / "host_include")],
+            given=[HARNESS_ROOT / "trusted" / "given" / "include" / "obc_bench.h",
+                   HARNESS_ROOT / "trusted" / "given" / "include" / "obc_modules.h",
+                   HARNESS_ROOT / "trusted" / "given" / "src" / "crc32.c",
+                   HARNESS_ROOT / "trusted" / "given" / "src" / "hmac_sha256.c"],
+            cflags=("-std=gnu11", "-O1", "-Wall", f"-DCS_LEVEL={level}"))
+        verdict = judge(box, cases) if made.ok else not_built(cases, made)
+        good = verdict.check(results, "native-tests", checks.TABLE["native-tests"][3], see="Section 6",
+                             hint="Each line names a call and what your function returned; the host suite is the same check the grader runs.")
+        (OUT / "host_tests.log").write_text("".join(
+            f"{'PASS' if r.ok else 'FAIL'} {r.id}{': ' + r.detail if r.detail else ''}\n"
+            for r in verdict.results), encoding="utf-8")
+    return "" if good or run_anyway else "host suite"
+
+
 def main() -> int:
     level = int((HARNESS_ROOT / "level" / "LEVEL").read_text())
     results = Results(SCENARIO, TITLE, variant=f"level-{level}")
     results.baseline(checks.baseline(level))
+    run_anyway = os.environ.get("CS_RUN_ANYWAY") == "1"
+    results.run_info(matrix_only="CS_RUN_ANYWAY=1: a red host suite does not end this run" if run_anyway else "")
+    if run_anyway:
+        print("CS_RUN_ANYWAY=1: a red host suite does not end this run. For mutant matrices only.")
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ("results.json", "report.html"):
         (OUT / name).unlink(missing_ok=True)
@@ -178,31 +228,16 @@ def main() -> int:
     WORK.mkdir(mode=0o700)
     table = checks.table(level)
     try:
+        cases = suite.cases(level, random.SystemRandom())
         app = assemble(level, WORK)
         trusted_paths = [p for p in (HARNESS_ROOT, SCRIPTS, "/opt/labkit") if Path(p).exists()]
         quick = [p for p in QUICK if Path(p).exists()]
         manifest = Manifest.take(trusted_paths, quick=quick)
-        with Sandbox(hide=[HARNESS_ROOT, WORK], protect=[SCRIPTS, OUT]) as box:
-            box.put(app, "app")
-            build = box.run(["west", "build", "-p", "always", "-b", BOARD, "-d", "build", "app", "--",
-                             f"-DUSER_CACHE_DIR={box.work}/home/zcache"], limits=Limits(wall_s=600.0))
-            (OUT / "build.log").write_bytes(build.output)
-            results.build(build.ok, seconds=build.seconds, log_path=OUT / "build.log")
-            ok = build.ok
-            detail = "the firmware built" if ok else next(
-                (row.strip() for row in build.text.splitlines()
-                 if "error:" in row or "undefined reference" in row), build.why())
-            if ok:
-                try:
-                    box.fetch("build/zephyr/zephyr.elf", WORK / "obc.elf", magic=b"\x7fELF")
-                except FetchError as error:
-                    ok, detail = False, f"the build left no usable ELF: {error}"
-                    results.build(False, seconds=build.seconds, log_path=OUT / "build.log")
-            results.check("build", checks.TABLE["build"][3], ok, group="build", detail=detail)
+        red = participant_steps(results, level, app, cases, run_anyway)
         if not manifest.check(results):
-            return results.stop_after("comparison of the trusted files", table, OUT)
-        if not ok:
-            return results.stop_after("build", table, OUT)
+            red = red or "comparison of the trusted files"
+        if red:
+            return results.stop_after(red, table, OUT)
         results.firmware(WORK / "obc.elf")
         # Drawn now, when nothing that ran for the participant is alive.
         seed = int(os.environ.get("CS_SEED") or secrets.randbelow(2**31 - 1) + 1)
