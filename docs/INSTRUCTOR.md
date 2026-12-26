@@ -71,39 +71,97 @@ SCENARIO_CONTRACT.md. Numbers with units: [margins.json](margins.json).
 | Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |
 |---|---|---|---|---|---|
 | `hk-packets` | HK period jitter | < 100 ms | 19 | 19 | 81% |
-| `hk-packets` | wrong packet headers or lengths | < 0 packets | 0 | 0 | 0% |
+| `hk-packets` | wrong packet headers or lengths | < 0 packets | 0 | 0 | counted |
 | `hk-truth` | stale value age | < 300 ms | 55 | 94 | 69% |
 | `commands-accepted` | ACK latency | < 250 ms | 60 | 68 | 73% |
-| `commands-refused` | wrong answer codes | < 0 wrong answers | 0 | 0 | 0% |
-| `commands-refused` | counter window errors | < 0 wrong answers | 0 | 0 | 0% |
+| `commands-refused` | wrong answer codes | < 0 wrong answers | 0 | 0 | counted |
+| `commands-refused` | counter window errors | < 0 wrong answers | 0 | 0 | counted |
 | `safe-mode` | SAFE trip latency | < 400 ms | 49 | 49 | 88% |
 | `safe-mode` | leave SAFE latency | < 500 ms | 49 | 49 | 90% |
-| `mode-logic` | wrong mode packets | < 0 wrong packets | 0 | 0 | 0% |
+| `mode-logic` | wrong mode packets | < 0 wrong packets | 0 | 0 | counted |
 | `mode-logic` | switch latency | < 500 ms | 49 | 49 | 90% |
 | `bus-discipline` | longest 0x200 gap | < 600 ms | 500 | 500 | 17% |
 | `bus-discipline` | most OBC frames in a second | < 60 | 20 | 20 | 67% |
-| `energy-floor` | lowest true charge after NOMINAL | > 50 % |  | 55.303 | 11% |
-| `payload-yield` | payload share of best | > 50 % of best |  | 71.9 | 44% |
+| `energy-floor` | lowest true charge after NOMINAL (cluster) | > 50 % |  | 55.303 | 11% |
+| `energy-floor` | lowest true charge after NOMINAL (native 1000 seeds) | > 50 % |  | 51.99 | 4% |
+| `payload-yield` | payload share of best (cluster) | > 50 % of best |  | 71.9 | 44% |
+| `payload-yield` | payload share of best (native 1000 seeds) | > 50 % of best |  | 60.0 | 20% |
 | `power-cut` | recovery after a power cut | < 2000 ms |  | 1020 | 49% |
 | `latch-up` | payload off after latch-up | < 500 ms |  | 16 | 97% |
 | `adcs-recovery` | ADCS off after silence | < 800 ms |  | 534 | 33% |
 <!-- /margins -->
 
-The cluster rows of item 6 were `cs09-l1b` (reference seed 1 twice, seed 2) and `cs09-l2b`
-(reference seed 1 twice, seeds 2 and 3) at commit `3f1111ff`: 3 and 4 reference draws per
-level. Exact limits (`limit` 0, `scale` 1) sit at 0 by construction and show margin 0 %. The
+The cluster rows are from `cs09-l1b` and `cs09-l2b` at commit `3f1111ff`: 3 and 4 reference
+draws per level. The four exact-zero limits are `counted` rows in `margins.json` (the statement's
+rule and six accepted alternative solutions each); zero errors at the reference is a count, not
+a ratio. The two narrow margins of the 1000-seed native reference of cs07/cs08 are added as
+measured, with their source named: R11 bottom 51.99 % at seed 660 (margin 4.0 %) and R12 worst
+60.0 % at seed 660 (margin 20.0 %). R3 worst was 99 ms level 1 and 201 ms level 2. The
 bus-discipline keepalive gap is 500 of 600 ms (17 %) because the switch frame is kept alive
-every 500 ms. The 1000-seed native reference of cs07/cs08 went closer than any of these four
-rows: R11 bottom 51.99 % at seed 660 (margin 4.0 %), R12 worst 60.0 % at seed 660 (margin
-20.0 %), R3 worst 99 ms level 1 and 201 ms level 2. They are reported as measured.
+every 500 ms. Gate item (h) reports these three rows under 25 % as they are.
 
 ## What a solution takes
 
 The level 1 reference is `reference/firmware` (four modules); the level 2 reference adds
-`reference/level2` (`planner.c`, `record.c`, `fault.c`). The stand-in starter at level 1 has the
-given files and four empty modules; at level 2 it is the level 1 reference plus the given
-planner and the do-nothing record and fault files. The staged reference passes 1000 of 1000
-native seeds at both levels (cs07, cs08).
+`reference/level2` (`planner.c`, `record.c`, `fault.c`). The level 1 starter has the given files
+and four empty modules with contract comments; the level 2 starter is the level 1 solution plus
+empty level 2 functions (`planner.c`, `record.c`, `fault.c`). Typed lines by the rule of the
+persona rounds: 187 at level 1 (187 of 250) and 99 at level 2. The staged reference passes 1000
+of 1000 native seeds at both levels (cs07, cs08). The host suite has 66 cases at level 1 and 105
+at level 2 (39 more); the reference passes all, the starter fails it (51 of 66 at level 1; 23 of
+105 at level 2 and, with the empty planner, more), and a `suite_forger` firmware that prints
+passing lines fails every case.
+
+### Solution outline
+
+- **Level 1:** `ccsds_build` packs the 6-byte big-endian header (version 0, type 0, APID 0x02A,
+  flags 3, 14-bit count, length = data bytes - 1), the service byte and data, then advances the
+  count modulo 16384; `ccsds_parse` extracts every field and returns 0 only when length + 7 is
+  the given length. `tc_check` fills counter/opcode/arg, then checks length, APID, the 8-byte
+  HMAC, the window last + 1 to last + 64 and the opcode in that order; opcodes 0 and 2 answer 0,
+  SET_MODE needs arg 1, SAFE and SoC >= 110 (else 6), a good fresh command spends the counter
+  for codes 0, 5 and 6. `modes_step` trips SAFE on an EPS report below u8 80, leaves SAFE only
+  on `leave_safe`, counts ten consecutive rates < 200 for DETUMBLE to NOMINAL and three
+  consecutive > 500 for the reverse, clearing counts on a mode enter or a non-qualifying report;
+  `modes_switches` is the mode table; `hk_fill` writes mode, SoC, big-endian rate, true switches,
+  sun and last accepted counter from the newest inputs.
+- **Level 2:** `planner_payload` in the reference predicts the charge gained in the seconds of
+  sun left (`eclipse_entry_ds`) and turns the payload on when the reported charge plus that gain
+  reaches floor 50 % + one eclipse 18 % + reserve 4 %, with 1 point of hysteresis once on.
+  `record_store` increments a static generation starting at 1, sets reserved 0 and crc = CRC-32
+  of the first 12 bytes, and writes the identical record to copy A and copy B before returning;
+  `record_load` checks each copy's CRC and returns the valid one with the higher generation
+  (copy A on equal) or false when neither is valid. `fault_step` holds the payload off for
+  2000 ms after three consecutive EPS reports above 40 (0.1 W), counts ADCS silence only after a
+  rate report has been heard and the ADCS switch is on, switches the ADCS off for 1000 ms after
+  500 ms without a report, and resets the timer when the off time ends.
+
+### Three most likely wrong turns per level
+
+| Level | Wrong turn | Check and message it gives |
+|---|---|---|
+| 1 | Checking the counter before the MAC, or spending the counter only on code 0 (not 5 and 6) | `commands-refused`: "Bad telecommands are refused with the right code and window" (for example `answered 4, expected 3` or a repeated code 6 where code 4 is due) |
+| 1 | Counting a spoiled rate report as one of the ten, or treating 2.00 deg/s as below 2.00 or 5.00 as above 5.00 | `mode-logic`: "Modes follow the rate thresholds and switches follow the mode table" |
+| 1 | Freezing the housekeeping values, packing rate or counter little-endian, or letting the 14-bit sequence count run into the flags without wrapping | `hk-truth`: "Housekeeping carries the values the units sent"; or `hk-packets`: "Housekeeping packets every second with a valid CCSDS header" |
+| 2 | A planner reserve of 1 point, or a fixed threshold that ignores the eclipse and the charge left to gain | `energy-floor`: "True charge stays above 50.0 % after the first NOMINAL"; or `payload-yield`: "Payload time is at least half of the best schedule" |
+| 2 | Writing the two record copies in turn or after the ACK, or a CRC/generation that lets a flipped copy win | `power-cut`: "State survives both power cuts and the replay is refused" (often a repeated counter or an accepted replay) |
+| 2 | Reacting to the 4.5 W inrush or 4.0 W reports as a latch-up, or using a 300 ms ADCS timeout on the 400 ms gap | `latch-up`: "A latch-up clears the payload and normal transients do not"; or `adcs-recovery`: "A silent ADCS is switched off and comes back" |
+
+### Timing for a 3-hour slot (180 minutes)
+
+| Minutes | What happens |
+|---|---|
+| 0-15 | Introduction, the bench, the CAN messages and the packet layouts; open the IDE and run the starter once |
+| 15-45 | `ccsds.c` and the host suite; sequence count and header fields |
+| 45-80 | `telecommand.c`: check order, MAC, counter window, answer codes; host and bench runs |
+| 80-110 | `modes.c` and `housekeeping.c`: debounce, hysteresis, mode table, HK fields |
+| 110-135 | First full level 1 bench run; debug with `output/report.html` and hints 8 to 10 |
+| 135-150 | Break |
+| 150-185 | Level 2 `planner.c`: units, reserve range, hysteresis, host cases |
+| 185-215 | `record.c`: two copies, generation, CRC, sequence count across cuts |
+| 215-240 | `fault.c`: latch-up and ADCS silence; remaining host cases |
+| 240-265 | Full level 2 bench runs and review of margins and hints 9 to 11 |
+| 265-300 | Discussion questions, wrap-up and optional extension (fixed-threshold planner) |
 
 `CS_SEED` replays a drawn seed. `CS_RUN_ANYWAY=1` runs the emulation after a red host suite (mutant
 packs only; `run.matrix_only` says so).
