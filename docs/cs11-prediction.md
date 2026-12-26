@@ -82,3 +82,49 @@ cs10 numbers on the existing cs10-l1 / cs10-l2 images; no cs11 images are built.
 | 2 | starter@s1 | 1 | fail | native-tests | - | 614 |
 | 2 | starter@s2 | 1 | fail | native-tests | - | 691 |
 | 2 | starter@s3 | 1 | fail | native-tests | - | 638 |
+
+## Measured native flights (after this prediction)
+
+`trusted/native/flight.py` through `trusted/tools/cs11_native.py`, seeds 1 to 1000 per level,
+3 workers, scratch `~/lab-scratch/cs11/native/` (summary.json); finished 2026-12-26 10:03.
+
+| Tree | Level 1 passed | Level 2 passed | First failing requirement(s) seen |
+|---|---:|---:|---|
+| reference | 1000/1000 | 1000/1000 | - |
+| accepted/alt1_ccsds_bits | 1000/1000 | 1000/1000 | - |
+| accepted/alt2_tc_window | 1000/1000 | 1000/1000 | - |
+| accepted/alt3_modes_guards | 1000/1000 | 1000/1000 | - |
+| accepted/alt4_hk_be32 | 1000/1000 | 1000/1000 | - |
+| accepted/alt5_tc_xor | 1000/1000 | 1000/1000 | - |
+| accepted/gate_planner | n/a | 1000/1000 | - |
+| counter_ge | 0/1000 | - | R6 1000 |
+| window_65 | 0/1000 | - | R6 1000, R3 1000 |
+| refused_keeps_counter | 0/1000 | - | R6 1000, R3 104 |
+| hk_stale | 0/1000 | - | R3 1000 |
+| rate_le_2 | 0/1000 | - | R9 1000, R10 195 |
+| debounce_total | 0/1000 | - | R9 1000, R10 195 |
+| trip_at_40 | 0/1000 | - | R7 1000, R10 1000 |
+| trip_at_39 | 0/1000 | - | R7 1000, R10 991, R8 62 |
+| payload_whenever_sun | - | 0/1000 | R11 1000, R14 972, R15 2 |
+| payload_never | - | 0/1000 | R12 1000, R14 1000 |
+| planner_no_eclipse | - | 0/1000 | R11 1000, R14 784, R15 1 |
+| counter_in_ram | - | 0/1000 | R13/R2/R3/R6 1000 |
+| ack_before_write | - | 0/1000 | R13/R2/R3/R6 1000 |
+| one_copy | - | 0/1000 | R13/R2/R3/R6 1000 |
+| no_crc | - | 0/1000 | R13/R3/R6 1000 |
+| latch_ge_4 | - | 0/1000 | R14 1000 |
+| adcs_timeout_300 | - | 0/1000 | R15 1000, R10 1000 |
+| copies_in_turn | - | 0/1000 | R13/R2/R3/R6 1000 |
+| boots_to_safe | - | 0/1000 | R13/R7/R10/R12/R14/R15 1000 |
+| latch_1_report | - | 0/1000 | R14 1000, R12 1000 |
+| latch_no_retry | - | 0/1000 | R14 1000, R12 1000 |
+| adcs_never | - | 0/1000 | R15 1000, R3 1000 |
+| level1_solution | - | 0/1000 | R12/R13/R14/R15/R2/R3/R6/R9 1000, R11 366 |
+| planner_split | - | 1000/1000 native (0 on ARM) | R11 on ARM |
+| record_split | - | 1000/1000 native (0 on ARM) | R13 on ARM |
+| fault_split | - | 1000/1000 native (0 on ARM) | R14 on ARM |
+
+Every count matched the prediction. The only trees passing more than 2 % natively are the three
+split mutants (1000 of 1000, by construction because their `__arm__` branch is absent on the
+host); no limit was moved for them. Both seeds 1 and 2 are kept for their matrix rows in
+`~/lab-runs/cs11/packs/l2/ROWS.tsv` (they fail their named check on ARM at both).
