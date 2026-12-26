@@ -27,8 +27,8 @@ sys.path.insert(0, str(ROOT / "tests" / "host_twin"))
 import host_twin as twin  # noqa: E402
 
 NOT_NUMERIC = ["build", "native-tests", "trusted-inputs", "run-completes"]
-RENODE_COMMIT = "f51b3fa"
-RENODE_IMAGE = ["gridsync:gs05-l1", "gridsync:gs05-l2"]
+RENODE_COMMIT = "61ed82d"
+RENODE_IMAGE = ["gridsync:gs06-l1", "gridsync:gs06-l2"]
 
 
 def share(job: tuple[int, int, int]) -> tuple[dict, dict]:
