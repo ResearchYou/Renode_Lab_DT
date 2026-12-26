@@ -1,0 +1,231 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l2--sofia-martins--20261226T102933Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/bms:bms16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 210,
+  "minutes_at_pass": 102.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 23,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 577644,
+        "output": 2961,
+        "reasoning": 12608
+      },
+      "wall_seconds": 116.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 42,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 429403,
+        "output": 1953,
+        "reasoning": 941
+      },
+      "wall_seconds": 18.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 28,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 623049,
+        "output": 2313,
+        "reasoning": 5341
+      },
+      "wall_seconds": 249.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 52,
+      "minutes": 34.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 518666,
+        "output": 2173,
+        "reasoning": 1573
+      },
+      "wall_seconds": 242.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T10:32:17Z",
+      "minute": 66.67,
+      "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+      "wall_seconds": 201.4,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 195.943,
+      "memory_peak_bytes": 1017425920,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T10:36:14Z",
+      "minute": 102.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+      "wall_seconds": 218.0,
+      "queue_seconds": 6.0,
+      "n": 2,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 211.954,
+      "memory_peak_bytes": 1028108288,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l2",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: bms16-l1: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l2-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l2-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30"
+  ],
+  "tokens_total": {
+    "input": 2148762,
+    "output": 9400,
+    "reasoning": 20463
+  },
+  "wall_seconds": 626.4,
+  "queue_seconds_total": 11.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 103,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "CRC and frame parsing order, especially the trailing-byte case expecting CHAIN_ERR_CRC",
+        "minutes": 20,
+        "resolved_by": "reading the worked CRC example in problem.md and the host test expectations in test_bms.c"
+      },
+      {
+        "what": "Precharge 400 ms timeout racing with the first measurement at 1.0 s, and whether the timeout should fire while pack voltage is unknown",
+        "minutes": 15,
+        "resolved_by": "careful reread of the precharge timing section in problem.md and using > 400 ms on the tick"
+      },
+      {
+        "what": "The statement says to run host tests with cd firmware/tests && make && ./test_bms, but the terminal had no quick check",
+        "minutes": 5,
+        "resolved_by": "used the run-twin report instead"
+      }
+    ],
+    "confusing_terms": [
+      "USART (I know UART, but USART was not defined)",
+      "PB10/PB11 pin names (not explained)",
+      "UART quantum (only said to be 100 us, term not defined in glossary)",
+      "BMS_SEED / BMS_PHASE_US / BMS_MATRIX environment variables (only described late and not available in the terminal)",
+      "CHAIN_MIN_LEN / CHAIN_OVERHEAD / CHAIN_STATUS_* (in headers, not in the problem glossary)"
+    ],
+    "best_moment": "When the second run printed all 18 checks PASS and 34/34 points, including the precharge retry at exactly the right times.",
+    "worst_moment": "After the first run, seeing soc-accuracy fail while the precharge was still missing and not knowing whether my SoC estimate or the missing main contactor was to blame.",
+    "suggestions": [
+      "Enable the fast host-test command (`check`) in the session terminal as the statement promises.",
+      "Define USART, the pin names and the word quantum in the glossary.",
+      "Say clearly in the session brief that the host tests may not be available and that run-twin is the only feedback.",
+      "In the report, also show the exact check window (380-470 ms etc.) next to the measured timing as you already do for passes."
+    ],
+    "quote": "The protocol and control logic are explained very carefully and the twin report is genuinely useful, but I spent time guessing because the fast host tests were missing and some hardware abbreviations were never defined."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

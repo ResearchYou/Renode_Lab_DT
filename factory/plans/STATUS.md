@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 12:35
+Last update: 2026-12-26 12:52
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,28 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 12:52: w60 qn20 done 12:48 after 35 minutes: accepted; decision: the station-bench
+  becomes an audit stage; w61 qn21 out.** `audit/quakenet` `77937cce`. The row is `class=red-team`
+  with an `OPEN:` note (`95db1821`; targeted test 10 passed here; the worker's suites 272 passed 5
+  skipped, 253 passed). **Measured** (six `lab run` on `qn19`, prediction 12:25:12, first run
+  12:25:25): with n7 and stations that all run the station firmware under test on the eight bench
+  traces, the reference is right on 8 of 8 traces at seeds 1, 2, 7; `mask-no-confirm`,
+  `bench-detect` and `bench-detect-2` are right on 5 of 8 at seed 1 (traces 2, 3, 5 wrong, as the
+  host model of the mask said). Renode wall 273 to 289 s for the six-station run and 94 to 107 s
+  for the two-station run; a network run is 318 s, the linked bench 10.6 s. A row would go from
+  390 s to about 760 s.
+  - **Decided:** the everyday run keeps the linked bench; the station-bench is the **audit**
+    (`QN_AUDIT=1`, check `station-audit`), part of the run that decides the grade and of the
+    matrix's red-team rows. A participant's loop does not pay six minutes for a tree nobody gains
+    by (it holds the whole right detector), and the two bench detectors are stopped by a check
+    where they are judged. Contract: paragraph "audit" under EXPECTED (an audit is no class and
+    excuses nothing). `tests/stationbench/` stays as the measuring tool.
+  - **w61 qn21** (uuid `74376ea5-cecb-42de-ad00-7786cb608248`, since 12:51, limit 210 min; brief
+    `w61-qn21.txt`): the stage in `grade.py` with the network run's own station ELF, two runs of
+    six stations with the n7 faults a network run draws, `station-audit`, the paragraph in both
+    statements, EXPECTED rows, `OPEN_SURVIVORS` empty, the audit flown on the host model over 200
+    draws (stop if under 200 of 200), images `qn21`, `qn21-l2`, 10 and 6 or 7 rows, pack prepared.
+  - Running: w55 cs12 (limit 14:14), w61 qn21; two persona sessions. Four streams.
 - **26 Dec 12:35: cg11 accepted and its pack runs; gt26 accepted (jury 18 of 18); qn19 accepted in
   part, w60 qn20 out; candidates pinned.**
   - **ColdGate cg11** (w59, 12:02 to 12:30; `coldgate/scenario` `1b735063`; images `cg11-l1`

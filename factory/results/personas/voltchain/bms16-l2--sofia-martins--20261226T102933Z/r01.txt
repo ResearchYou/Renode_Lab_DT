@@ -1,0 +1,72 @@
+labkit 1.6.0
+prebuilt cmu: /tmp/vc/cmu.elf
+prebuilt pdu: /tmp/vc/pdu.elf
+BMS_SEED=1543374857 BMS_PHASE_US=46000 (with BMS_MATRIX=1 they repeat this run)
+/tmp/vc/dump/voltchain.resc
+renode output bytes: 4207
+logs in /tmp/vc/dump
+[PASS] The simulation runs to the end of its plan: Renode reached 41.046 s
+[PASS] No BMU frame with a bad CRC or length on any link: 0 bad frames received by n1..n5
+[PASS] AUTO_ADDRESS once at startup, all four CMUs addressed before the first READ: AUTO_ADDRESS once at 0.347s, 4 CMUs addressed, first READ_ALL 1.050s
+[PASS] SNAPSHOT/READ_ALL pairs every 100 ms +-10 ms (median), p95 <= 130 ms: 391 pairs, median 100.0 ms, p95 100.5 ms
+[PASS] READ_ALL within 20 ms after its SNAPSHOT: 400 READ_ALL within 20 ms (max 2.5 ms)
+[PASS] LIMITS at least every 150 ms; no PDU WATCHDOG: 806 LIMITS frames, max gap 100 ms, no WATCHDOG
+[FAIL] Mains closed only after precharge; F6 found in 380-470 ms, retried once 180-220 ms later, F6 flag set: not reached: n5 no CONTACTORS answer that changed the state
+[PASS] F4: limits 0 within 700 ms, PING localisation, comms-loss flag, no contactor opening, back within 300 ms: last good module-3 data 22.951s, limits 0/0 at 23.436s (+485 ms), PING 3 seen by n1-n2, back at 23.852s (+62 ms)
+[PASS] F5: re-read within 100 ms; F8: repeated in the slot; F9 stale seq: limits 0/0, then recover: bad record at 11.151s, re-read at 11.174s (+22 ms), no limit change; F8 repeated in its slot; stale seq n2 at 18.952s: limits 0/0 at 18.961s, recovered at 19.056s
+[FAIL] F7: OV flag, mains open once the current was within 50 A for 120 ms, never earlier: not reached: n5 33.952s mains already open when F7 was reported
+[PASS] Every LIMITS frame follows the derating tables for the records received (F10): 792 of 792 LIMITS frames follow the tables within 200 ms
+[PASS] STATUS carries the voltages, temperature and OV/UV/OT flags of the records received: 392 of 392 STATUS frames repeat the records received within 200 ms
+[PASS] Chain busy < 40% (bytes x 11 bits / 115200 baud): busiest segment n1 UP busy 7.9% over 40.953s
+[FAIL] No cell above 4.20 V; taper steps match the table within 200 ms: not reached: true max cell never crossed 4.15 V in the charge
+[PASS] No cell below 2.80 V; cell 6 stays above 2.85 V: min cell 6 3.690 V > 2.85 V
+[FAIL] No module above 60 degC; derating active within 200 ms of crossing 50 degC: not reached: true module 3 never crossed 50 degC
+[FAIL] STATUS SoC within +-5% in >= 90% of samples, +-2% after the rest; a STATUS every 500 ms, gap at most 650 ms: n5 28.654s STATUS SoC 66.2% true 69.0% (> +-2% 1 s after the rest window)
+       expected 69.0 % +-2 points, got 66.2 %
+[PASS] Only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled in the rest: 80 balance decisions checked (80 active); cell 13 bled for 3.00 s of the rest window
+LAB_RESULT scenario=stm32f4-multi-bms-daisy-chain variant=participant passed=0 score=21/34 checks=13/18 task=10/15 verdict=fail
+run-completes: PASS Renode reached 41.046 s
+chain-crc: PASS 0 bad frames received by n1..n5
+auto-address: PASS AUTO_ADDRESS once at 0.347s, 4 CMUs addressed, first READ_ALL 1.050s
+measure-rate: PASS 391 pairs, median 100.0 ms, p95 100.5 ms
+snapshot-sync: PASS 400 READ_ALL within 20 ms (max 2.5 ms)
+limits-rate: PASS 806 LIMITS frames, max gap 100 ms, no WATCHDOG
+precharge: FAIL not reached: n5 no CONTACTORS answer that changed the state
+comms-loss: PASS last good module-3 data 22.951s, limits 0/0 at 23.436s (+485 ms), PING 3 seen by n1-n2, back at 23.852s (+62 ms)
+bad-record: PASS bad record at 11.151s, re-read at 11.174s (+22 ms), no limit change; F8 repeated in its slot; stale seq n2 at 18.952s: limits 0/0 at 18.961s, recovered at 19.056s
+contactor-under-load: FAIL not reached: n5 33.952s mains already open when F7 was reported
+limits-table: PASS 792 of 792 LIMITS frames follow the tables within 200 ms
+status-report: PASS 392 of 392 STATUS frames repeat the records received within 200 ms
+chain-utilization: PASS busiest segment n1 UP busy 7.9% over 40.953s
+charge-taper: FAIL not reached: true max cell never crossed 4.15 V in the charge
+undervoltage: PASS min cell 6 3.690 V > 2.85 V
+thermal: FAIL not reached: true module 3 never crossed 50 degC
+soc-accuracy: FAIL n5 28.654s STATUS SoC 66.2% true 69.0% (> +-2% 1 s after the rest window)
+balancing: PASS 80 balance decisions checked (80 active); cell 13 bled for 3.00 s of the rest window
+=== Report ===
+21 of 34 points; 5 required checks failed; task progress 10 of 15 checks beyond the starter
+[PASS] The simulation runs to the end of its plan
+[PASS] No BMU frame with a bad CRC or length on any link
+[PASS] AUTO_ADDRESS once at startup, all four CMUs addressed before the first READ
+[PASS] SNAPSHOT/READ_ALL pairs every 100 ms +-10 ms (median), p95 <= 130 ms
+[PASS] READ_ALL within 20 ms after its SNAPSHOT
+[PASS] LIMITS at least every 150 ms; no PDU WATCHDOG
+[FAIL] Mains closed only after precharge; F6 found in 380-470 ms, retried once 180-220 ms later, F6 flag set: not reached: n5 no CONTACTORS answer that changed the state
+    hint: Request precharge, wait 400 ms for the bus voltage, open all, retry once after 200 ms, report bit 0 in STATUS.
+[PASS] F4: limits 0 within 700 ms, PING localisation, comms-loss flag, no contactor opening, back within 300 ms
+[PASS] F5: re-read within 100 ms; F8: repeated in the slot; F9 stale seq: limits 0/0, then recover
+[FAIL] F7: OV flag, mains open once the current was within 50 A for 120 ms, never earlier: not reached: n5 33.952s mains already open when F7 was reported
+    hint: On an over-voltage set the OV flag, wait until |I| has been <= 50 A for 120 ms, then open.
+[PASS] Every LIMITS frame follows the derating tables for the records received (F10)
+[PASS] STATUS carries the voltages, temperature and OV/UV/OT flags of the records received
+[PASS] Chain busy < 40% (bytes x 11 bits / 115200 baud)
+[FAIL] No cell above 4.20 V; taper steps match the table within 200 ms: not reached: true max cell never crossed 4.15 V in the charge
+    hint: Use the per-cell maximum voltage and step the charge limit down (12 A, 6 A, 2 A, 0 A).
+[PASS] No cell below 2.80 V; cell 6 stays above 2.85 V
+[FAIL] No module above 60 degC; derating active within 200 ms of crossing 50 degC: not reached: true module 3 never crossed 50 degC
+    hint: Use the hottest module temperature in the discharge derating table.
+[FAIL] STATUS SoC within +-5% in >= 90% of samples, +-2% after the rest; a STATUS every 500 ms, gap at most 650 ms: n5 28.654s STATUS SoC 66.2% true 69.0% (> +-2% 1 s after the rest window)
+    hint: Coulomb-count from the shunt current and apply OCV correction after 2 s of rest.
+[PASS] Only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled in the rest
+Full log: logs/run-01.log
+Full report: output/report.html
