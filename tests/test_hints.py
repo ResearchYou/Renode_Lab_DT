@@ -62,4 +62,5 @@ def test_hint_8_and_the_instructor_note_describe_the_new_level_1_starter():
     instructor = (ROOT / "docs" / "INSTRUCTOR.md").read_text()
     assert "61 non-blank lines" in instructor
     assert "blocking `zsock_accept`" in instructor and "9-byte array" in instructor
-    assert "11 of 78" in instructor and "`build` and" in instructor and "`trusted-inputs`" in instructor
+    assert "7, 10 and 9 of 78" in instructor
+    assert "`build` and" in instructor and "`trusted-inputs`" in instructor
