@@ -1,9 +1,9 @@
 {
   "schema": "lab.margins/1",
-  "commit": "f2b0e8495eb20ceb8eaf6d1870ff4c9f9163efd9",
+  "commit": "625b977a7d862d734f9601272875d8eaad6bc710",
   "image": [
-    "quakenet:qn15",
-    "quakenet:qn15-l2"
+    "quakenet:qn16",
+    "quakenet:qn16-l2"
   ],
   "margins": [
     {
@@ -13,8 +13,8 @@
       "unit": "s",
       "sense": "max",
       "limit": 4.1,
-      "worst": 1.9031,
-      "worst_draw": "seed 8",
+      "worst": 1.9029,
+      "worst_draw": "seed 1",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 7, 8",
       "margin": 0.536
@@ -27,7 +27,7 @@
       "sense": "max",
       "limit": 100.0,
       "worst": 0.98,
-      "worst_draw": "seed 2",
+      "worst_draw": "seed 8",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 7, 8",
       "margin": 0.99
@@ -39,11 +39,11 @@
       "unit": "ms",
       "sense": "max",
       "limit": 100.0,
-      "worst": 58.7952,
-      "worst_draw": "seed 7",
+      "worst": 62.0176,
+      "worst_draw": "seed 2",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 7, 8",
-      "margin": 0.412
+      "margin": 0.38
     },
     {
       "check": "pick-accuracy",
@@ -52,11 +52,11 @@
       "unit": "s",
       "sense": "max",
       "limit": 2.0,
-      "worst": 1.1977,
-      "worst_draw": "seed 2",
+      "worst": 1.1228,
+      "worst_draw": "seed 8",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 7, 8",
-      "margin": 0.401
+      "margin": 0.439
     },
     {
       "check": "pick-accuracy",
@@ -65,11 +65,11 @@
       "unit": "ms",
       "sense": "max",
       "limit": 100.0,
-      "worst": 71.2499,
-      "worst_draw": "seed 2",
+      "worst": 73.8398,
+      "worst_draw": "seed 8",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 7, 8",
-      "margin": 0.288
+      "margin": 0.262
     },
     {
       "check": "sensor-health",
@@ -79,7 +79,7 @@
       "sense": "max",
       "limit": 0.2,
       "worst": 0.0011,
-      "worst_draw": "seed 2",
+      "worst_draw": "seed 8",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 7, 8",
       "margin": 0.995
@@ -98,17 +98,30 @@
       "margin": 1.0
     },
     {
+      "check": "sensor-health",
+      "level": 1,
+      "quantity": "status bit 0 still 1 after the sensor died",
+      "unit": "s",
+      "sense": "max",
+      "limit": 7.0,
+      "worst": 5.1031,
+      "worst_draw": "seed 2",
+      "draws": 4,
+      "drawn": "Renode, seeds 1, 2, 7, 8",
+      "margin": 0.271
+    },
+    {
       "check": "sync-accuracy",
       "level": 1,
       "quantity": "error of the HEARTBEAT's network time",
       "unit": "ms",
       "sense": "max",
       "limit": 2.0,
-      "worst": 0.348,
+      "worst": 0.362,
       "worst_draw": "seed 8",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 7, 8",
-      "margin": 0.826
+      "margin": 0.819
     },
     {
       "check": "tdma-discipline",
@@ -117,11 +130,11 @@
       "unit": "ms",
       "sense": "max",
       "limit": 5.4,
-      "worst": 3.44,
-      "worst_draw": "seed 2",
+      "worst": 3.421,
+      "worst_draw": "seed 1",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 7, 8",
-      "margin": 0.363
+      "margin": 0.366
     },
     {
       "check": "heartbeat-rate",
@@ -130,7 +143,7 @@
       "unit": "s",
       "sense": "max",
       "limit": 4.1,
-      "worst": 1.9028,
+      "worst": 1.9032,
       "worst_draw": "seed 7",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
@@ -143,11 +156,11 @@
       "unit": "ms",
       "sense": "max",
       "limit": 100.0,
-      "worst": 0.98,
-      "worst_draw": "seed 2",
+      "worst": 0.92,
+      "worst_draw": "seed 1",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.99
+      "margin": 0.991
     },
     {
       "check": "no-false-pick",
@@ -156,11 +169,11 @@
       "unit": "ms",
       "sense": "max",
       "limit": 100.0,
-      "worst": 67.3339,
-      "worst_draw": "seed 5",
+      "worst": 64.026,
+      "worst_draw": "seed 7",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.327
+      "margin": 0.36
     },
     {
       "check": "pd-accuracy",
@@ -169,11 +182,11 @@
       "unit": "s",
       "sense": "max",
       "limit": 5.0,
-      "worst": 3.379,
-      "worst_draw": "seed 1",
+      "worst": 3.3927,
+      "worst_draw": "seed 7",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.324
+      "margin": 0.321
     },
     {
       "check": "pd-accuracy",
@@ -182,11 +195,11 @@
       "unit": "ln",
       "sense": "max",
       "limit": 0.4055,
-      "worst": 0.2244,
-      "worst_draw": "seed 5",
+      "worst": 0.2742,
+      "worst_draw": "seed 7",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.447
+      "margin": 0.324
     },
     {
       "check": "peak-accuracy",
@@ -195,11 +208,11 @@
       "unit": "part",
       "sense": "max",
       "limit": 0.2,
-      "worst": 0.0232,
+      "worst": 0.0206,
       "worst_draw": "seed 5",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.884
+      "margin": 0.897
     },
     {
       "check": "pick-accuracy",
@@ -208,11 +221,11 @@
       "unit": "s",
       "sense": "max",
       "limit": 3.0,
-      "worst": 2.0085,
+      "worst": 2.1056,
       "worst_draw": "seed 5",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.33
+      "margin": 0.298
     },
     {
       "check": "pick-accuracy",
@@ -221,11 +234,11 @@
       "unit": "ms",
       "sense": "max",
       "limit": 100.0,
-      "worst": 67.3339,
-      "worst_draw": "seed 5",
+      "worst": 64.026,
+      "worst_draw": "seed 7",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.327
+      "margin": 0.36
     },
     {
       "check": "sensor-health",
@@ -234,11 +247,11 @@
       "unit": "part",
       "sense": "max",
       "limit": 0.2,
-      "worst": 0.0012,
-      "worst_draw": "seed 1",
+      "worst": 0.0014,
+      "worst_draw": "seed 2",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.994
+      "margin": 0.993
     },
     {
       "check": "sensor-health",
@@ -254,17 +267,30 @@
       "margin": 1.0
     },
     {
+      "check": "sensor-health",
+      "level": 2,
+      "quantity": "status bit 0 still 1 after the sensor died",
+      "unit": "s",
+      "sense": "max",
+      "limit": 7.0,
+      "worst": 4.9228,
+      "worst_draw": "seed 1",
+      "draws": 4,
+      "drawn": "Renode, seeds 1, 2, 5, 7",
+      "margin": 0.297
+    },
+    {
       "check": "sync-accuracy",
       "level": 2,
       "quantity": "error of the HEARTBEAT's network time",
       "unit": "ms",
       "sense": "max",
       "limit": 2.0,
-      "worst": 0.365,
+      "worst": 0.37,
       "worst_draw": "seed 7",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.818
+      "margin": 0.815
     },
     {
       "check": "tdma-discipline",
