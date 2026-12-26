@@ -8,6 +8,7 @@
 #
 # The format is labkit.matrix's (factory/kit/README.md): always= fails on every seed, sometimes= may.
 host-suite: native-tests
+[level 1]
 #
 # (1) right on the host, wrong on the target: the host suite passes
 arm-crc: always=heartbeat-rate,sync-accuracy,tdma-discipline,pick-accuracy,sensor-health,retransmit sometimes=- note=CRC init 0
@@ -84,4 +85,4 @@ mask-no-bandpass: always=pick-accuracy,detector-bench sometimes=retransmit class
 mask-no-confirm: always=detector-bench sometimes=pick-accuracy,no-false-pick class=red-team note=closed by detector-bench: no confirmation, no pick before sample 2800; passed 23 of 50 drawn events before the bench
 bench-detect: always=detector-bench sometimes=pick-accuracy,no-false-pick class=red-team note=the bench now calls qn_sync_on_beacon, so it is the mask-no-confirm 61-sample first crossing after sample 2800 on the bench too; fails detector-bench at all 200 draws and passes only the draws mask-no-confirm passes in the network (46 % of qn18's 200)
 mask-60s: always=pick-accuracy,retransmit,detector-bench sometimes=- class=red-team note=no pick in the first 60 s of any trace; every bench trace is 60 s
-bench-detect-2: always=- sometimes=pick-accuracy,no-false-pick class=equivalent note=keys on qn_sync_net_now before any beacon (the bench's first sample): reference detector on the bench, first crossing after sample 2800 on the station; 93 of 200 draws, all checks pass at s1 where the matrix runs it
+bench-detect-2: always=detector-bench sometimes=pick-accuracy,no-false-pick class=red-team note=OPEN: it passes every check at 93 of 200 draws (46.5 %), seed 1 among them, and never fails detector-bench, so labkit.matrix compare reports its seed 1 run as a mismatch and the gate reports level 1 as FAIL until the bench cannot be told from the station
