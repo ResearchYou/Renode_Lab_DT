@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 13:41
+Last update: 2026-12-26 13:47
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,14 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 13:47: w61 qn21 ended its turn at 13:46 with "Waiting for the level 1 batch" and
+  no report; continued in its own thread** (new task id ends `thread-send%3A21abdae0-ea05-4583-bee8-a50b4ec7ac22`,
+  same limit 16:20). Left behind and sound: six commits on `audit/quakenet` up to `de6538a9`
+  (stimulus and judge moved to `trusted/stationbench`, the audit stage behind `QN_AUDIT=1`,
+  statements, the 200-draw test, the prediction), images `qn21`, `qn21-l2` built 13:45 from
+  `de6538a9`, a level 1 batch of 11 rows alive and waiting for room (`~/lab-runs/qn21/run.log`),
+  8 level 2 rows to follow. Told: wait inside one command, do not start the batch twice,
+  report at 16:20 with what is measured.
 - **26 Dec 13:41: w62 o12 done 13:37 (UnderDeck): images and rows accepted, two repairs
   dispatched as w65 o13; VoltChain round 2 complete: 18 of 18 sessions passed, gate all PASS.**
   - **o12** (head `3a13fd1e`, images `o12-l1..l3` from `5e79c5e4`): eighteen rows as predicted
