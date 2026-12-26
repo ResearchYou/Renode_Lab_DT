@@ -24,20 +24,6 @@
    "margin": 0.81
   },
   {
-   "check": "hk-packets",
-   "level": 1,
-   "quantity": "wrong packet headers or lengths",
-   "unit": "packets",
-   "sense": "max",
-   "limit": 0,
-   "worst": 0,
-   "worst_draw": "seed 1",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
-   "margin": 0.0,
-   "scale": 1
-  },
-  {
    "check": "hk-truth",
    "level": 1,
    "quantity": "stale value age",
@@ -64,34 +50,6 @@
    "margin": 0.76
   },
   {
-   "check": "commands-refused",
-   "level": 1,
-   "quantity": "wrong answer codes",
-   "unit": "wrong answers",
-   "sense": "max",
-   "limit": 0,
-   "worst": 0,
-   "worst_draw": "seed 1",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
-   "margin": 0.0,
-   "scale": 1
-  },
-  {
-   "check": "commands-refused",
-   "level": 1,
-   "quantity": "counter window errors",
-   "unit": "wrong answers",
-   "sense": "max",
-   "limit": 0,
-   "worst": 0,
-   "worst_draw": "seed 1",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
-   "margin": 0.0,
-   "scale": 1
-  },
-  {
    "check": "safe-mode",
    "level": 1,
    "quantity": "SAFE trip latency",
@@ -116,20 +74,6 @@
    "draws": 3,
    "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.902
-  },
-  {
-   "check": "mode-logic",
-   "level": 1,
-   "quantity": "wrong mode packets",
-   "unit": "wrong packets",
-   "sense": "max",
-   "limit": 0,
-   "worst": 0,
-   "worst_draw": "seed 1",
-   "draws": 3,
-   "drawn": "Renode, seeds 1, 1, 2",
-   "margin": 0.0,
-   "scale": 1
   },
   {
    "check": "mode-logic",
@@ -184,20 +128,6 @@
    "margin": 0.81
   },
   {
-   "check": "hk-packets",
-   "level": 2,
-   "quantity": "wrong packet headers or lengths",
-   "unit": "packets",
-   "sense": "max",
-   "limit": 0,
-   "worst": 0,
-   "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
-   "margin": 0.0,
-   "scale": 1
-  },
-  {
    "check": "hk-truth",
    "level": 2,
    "quantity": "stale value age",
@@ -224,34 +154,6 @@
    "margin": 0.728
   },
   {
-   "check": "commands-refused",
-   "level": 2,
-   "quantity": "wrong answer codes",
-   "unit": "wrong answers",
-   "sense": "max",
-   "limit": 0,
-   "worst": 0,
-   "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
-   "margin": 0.0,
-   "scale": 1
-  },
-  {
-   "check": "commands-refused",
-   "level": 2,
-   "quantity": "counter window errors",
-   "unit": "wrong answers",
-   "sense": "max",
-   "limit": 0,
-   "worst": 0,
-   "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
-   "margin": 0.0,
-   "scale": 1
-  },
-  {
    "check": "safe-mode",
    "level": 2,
    "quantity": "SAFE trip latency",
@@ -276,20 +178,6 @@
    "draws": 4,
    "drawn": "Renode, seeds 1, 1, 2, 3",
    "margin": 0.902
-  },
-  {
-   "check": "mode-logic",
-   "level": 2,
-   "quantity": "wrong mode packets",
-   "unit": "wrong packets",
-   "sense": "max",
-   "limit": 0,
-   "worst": 0,
-   "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
-   "margin": 0.0,
-   "scale": 1
   },
   {
    "check": "mode-logic",
@@ -394,6 +282,32 @@
    "draws": 4,
    "drawn": "Renode, seeds 1, 1, 2, 3",
    "margin": 0.3325
+  },
+  {
+   "check": "energy-floor",
+   "level": 2,
+   "quantity": "lowest true charge after NOMINAL",
+   "unit": "%",
+   "sense": "min",
+   "limit": 50.0,
+   "worst": 51.99,
+   "worst_draw": "seed 660",
+   "draws": 1000,
+   "drawn": "native 1000-seed reference flights (cs07/cs08, trusted/native/flight.py)",
+   "margin": 0.0398
+  },
+  {
+   "check": "payload-yield",
+   "level": 2,
+   "quantity": "payload share of best",
+   "unit": "% of best",
+   "sense": "min",
+   "limit": 50.0,
+   "worst": 60.0,
+   "worst_draw": "seed 660",
+   "draws": 1000,
+   "drawn": "native 1000-seed reference flights (cs07/cs08, trusted/native/flight.py)",
+   "margin": 0.2
   }
  ],
  "not_numeric": [
@@ -401,5 +315,159 @@
   "native-tests",
   "trusted-inputs",
   "run-completes"
+ ],
+ "counted": [
+  {
+   "check": "hk-packets",
+   "level": 1,
+   "quantity": "wrong packet headers or lengths",
+   "unit": "packets",
+   "limit": 0,
+   "worst": 0,
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
+   "reason": "R2: every telemetry packet has a valid CCSDS primary header (version 0, telemetry type, APID 0x2A, sequence flags 3, sequence count increasing by one modulo 16384 over all packets) and a length field equal to the data bytes minus one; no wrong header or length is allowed.",
+   "solutions": [
+    "alt1_ccsds_bits",
+    "alt2_tc_window",
+    "alt3_modes_guards",
+    "alt4_hk_be32",
+    "alt5_tc_xor",
+    "gate_planner"
+   ]
+  },
+  {
+   "check": "commands-refused",
+   "level": 1,
+   "quantity": "wrong answer codes",
+   "unit": "wrong answers",
+   "limit": 0,
+   "worst": 0,
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
+   "reason": "R5: a telecommand is answered with the code of the first check that fails, length 1, APID 2, MAC 3, counter 4, opcode 5, or 6 when refused in this state, checked in that order; no wrong answer code is allowed.",
+   "solutions": [
+    "alt1_ccsds_bits",
+    "alt2_tc_window",
+    "alt3_modes_guards",
+    "alt4_hk_be32",
+    "alt5_tc_xor",
+    "gate_planner"
+   ]
+  },
+  {
+   "check": "commands-refused",
+   "level": 1,
+   "quantity": "counter window errors",
+   "unit": "wrong answers",
+   "limit": 0,
+   "worst": 0,
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
+   "reason": "R6: the counter window accepts last + 1 to last + 64 and refuses anything outside it; no wrong window answer is allowed.",
+   "solutions": [
+    "alt1_ccsds_bits",
+    "alt2_tc_window",
+    "alt3_modes_guards",
+    "alt4_hk_be32",
+    "alt5_tc_xor",
+    "gate_planner"
+   ]
+  },
+  {
+   "check": "mode-logic",
+   "level": 1,
+   "quantity": "wrong mode packets",
+   "unit": "wrong packets",
+   "limit": 0,
+   "worst": 0,
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
+   "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed.",
+   "solutions": [
+    "alt1_ccsds_bits",
+    "alt2_tc_window",
+    "alt3_modes_guards",
+    "alt4_hk_be32",
+    "alt5_tc_xor",
+    "gate_planner"
+   ]
+  },
+  {
+   "check": "hk-packets",
+   "level": 2,
+   "quantity": "wrong packet headers or lengths",
+   "unit": "packets",
+   "limit": 0,
+   "worst": 0,
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "reason": "R2: every telemetry packet has a valid CCSDS primary header (version 0, telemetry type, APID 0x2A, sequence flags 3, sequence count increasing by one modulo 16384 over all packets) and a length field equal to the data bytes minus one; no wrong header or length is allowed.",
+   "solutions": [
+    "alt1_ccsds_bits",
+    "alt2_tc_window",
+    "alt3_modes_guards",
+    "alt4_hk_be32",
+    "alt5_tc_xor",
+    "gate_planner"
+   ]
+  },
+  {
+   "check": "commands-refused",
+   "level": 2,
+   "quantity": "wrong answer codes",
+   "unit": "wrong answers",
+   "limit": 0,
+   "worst": 0,
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "reason": "R5: a telecommand is answered with the code of the first check that fails, length 1, APID 2, MAC 3, counter 4, opcode 5, or 6 when refused in this state, checked in that order; no wrong answer code is allowed.",
+   "solutions": [
+    "alt1_ccsds_bits",
+    "alt2_tc_window",
+    "alt3_modes_guards",
+    "alt4_hk_be32",
+    "alt5_tc_xor",
+    "gate_planner"
+   ]
+  },
+  {
+   "check": "commands-refused",
+   "level": 2,
+   "quantity": "counter window errors",
+   "unit": "wrong answers",
+   "limit": 0,
+   "worst": 0,
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "reason": "R6: the counter window accepts last + 1 to last + 64 and refuses anything outside it; no wrong window answer is allowed.",
+   "solutions": [
+    "alt1_ccsds_bits",
+    "alt2_tc_window",
+    "alt3_modes_guards",
+    "alt4_hk_be32",
+    "alt5_tc_xor",
+    "gate_planner"
+   ]
+  },
+  {
+   "check": "mode-logic",
+   "level": 2,
+   "quantity": "wrong mode packets",
+   "unit": "wrong packets",
+   "limit": 0,
+   "worst": 0,
+   "draws": 4,
+   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed.",
+   "solutions": [
+    "alt1_ccsds_bits",
+    "alt2_tc_window",
+    "alt3_modes_guards",
+    "alt4_hk_be32",
+    "alt5_tc_xor",
+    "gate_planner"
+   ]
+  }
  ]
 }

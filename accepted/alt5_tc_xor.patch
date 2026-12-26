@@ -1,0 +1,84 @@
+--- a/src/telecommand.c	2026-12-26 06:45:17.864293324 +0200
++++ b/src/telecommand.c	2026-12-26 06:45:17.864346970 +0200
+@@ -1,34 +1,35 @@
+ /* Telecommands: length, APID, MAC, counter and opcode, in this order; nothing depends on
+- * unauthenticated data. */
++ * unauthenticated data (bit-difference variant). */
+ #include "obc_modules.h"
+ 
+-#define MAC_AT 12u /* header (6), counter (4), opcode, arg */
+-#define MAC_LEN 8u
+-#define WINDOW 64u
+-#define LEAVE_SAFE_U8 110u /* 55.0 % */
++#define TC_MAC_AT 12u
++#define TC_MAC_BYTES 8u
++#define TC_WINDOW 64u
+ 
+-static uint32_t be32(const uint8_t *p)
++static uint32_t load_be32(const uint8_t *b)
+ {
+-	return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3];
++	return ((uint32_t)b[0] << 24) ^ ((uint32_t)b[1] << 16) ^ ((uint32_t)b[2] << 8) ^ (uint32_t)b[3];
+ }
+ 
+-static bool mac_ok(const struct tc_state *s, const uint8_t *p)
++static uint8_t mac_xor(const struct tc_state *s, const uint8_t *p)
+ {
+-	uint8_t mac[32], diff = 0;
++	uint8_t mac[32];
++	uint8_t acc = 0;
+ 
+-	hmac_sha256(s->key, sizeof(s->key), p, MAC_AT, mac);
+-	for (size_t i = 0; i < MAC_LEN; i++) {
+-		diff |= (uint8_t)(mac[i] ^ p[MAC_AT + i]);
++	hmac_sha256(s->key, sizeof(s->key), p, TC_MAC_AT, mac);
++	for (size_t i = 0; i < TC_MAC_BYTES; i++) {
++		acc = (uint8_t)(acc | (mac[i] ^ p[TC_MAC_AT + i]));
+ 	}
+-	return diff == 0;
++	return acc;
+ }
+ 
+ enum tc_code tc_check(struct tc_state *s, const uint8_t *p, size_t n, struct tc *out)
+ {
+ 	struct ccsds_hdr h;
++	uint32_t delta;
+ 
+-	if (n >= MAC_AT) {
+-		out->counter = be32(&p[6]);
++	if (n >= TC_MAC_AT) {
++		out->counter = load_be32(p + 6);
+ 		out->opcode = p[10];
+ 		out->arg = p[11];
+ 	}
+@@ -38,24 +39,23 @@
+ 	if (h.apid != OBC_APID) {
+ 		return TC_BAD_APID;
+ 	}
+-	if (!mac_ok(s, p)) {
++	if (mac_xor(s, p) != 0u) {
+ 		return TC_BAD_MAC;
+ 	}
+-	/* accepted: last + 1 to last + WINDOW */
+-	if (out->counter - s->last_counter - 1u >= WINDOW) {
++	delta = out->counter - s->last_counter - 1u;
++	if (delta >= TC_WINDOW) {
+ 		return TC_BAD_COUNTER;
+ 	}
+-	/* an authentic, fresh command is spent, whatever the answer */
+ 	s->last_counter = out->counter;
+ 	switch (out->opcode) {
+ 	case TC_NOOP:
+ 	case TC_RESERVED:
+ 		return TC_OK;
+ 	case TC_SET_MODE:
+-		if (out->arg != MODE_DETUMBLE || s->mode != MODE_SAFE || s->soc < LEAVE_SAFE_U8) {
+-			return TC_REFUSED;
++		if (out->arg == MODE_DETUMBLE && s->mode == MODE_SAFE && s->soc >= 110u) {
++			return TC_OK;
+ 		}
+-		return TC_OK;
++		return TC_REFUSED;
+ 	default:
+ 		return TC_BAD_OPCODE;
+ 	}
