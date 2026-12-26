@@ -59,12 +59,15 @@ CHECK_ORDER = list(CHECKS)
 FLIGHT_IDS = [cid for cid in CHECK_ORDER if cid not in ("trusted-inputs", "build", "native-tests", "run-completes")]
 SEE = "The checks"
 
-# The checks a level's untouched starter passes when it is flown (scenario.yaml has the same lists).
+# The checks a graded run of a level's untouched starter passes (scenario.yaml has the same lists).
+# Measured on the o12 images underdeck:o12-l1, o12-l2 and o12-l3 (commit 5e79c5e4): starter@s1,
+# starter@s2 and starter@s3 of ~/lab-runs/o12/l{1,2,3}-rows/output/batch/ all left the host suite
+# red (native-tests failed) and ended there, before any flight, so only trusted-inputs and build
+# passed and 13 checks were not run. The three seeds agree at every level.
 LEVEL_BASELINE = {
-    1: ["trusted-inputs", "build", "run-completes", "arm-discipline", "rate-limits", "actuator-smoothness"],
-    2: ["trusted-inputs", "build", "run-completes", "arm-discipline", "takeoff", "step-response",
-        "hold-accuracy", "gust-rejection", "payload-drop", "anti-windup", "rate-limits", "loop-timing", "actuator-smoothness"],
-    3: ["trusted-inputs", "build", "run-completes", "arm-discipline", "loop-timing", "actuator-smoothness"],
+    1: ["trusted-inputs", "build"],
+    2: ["trusted-inputs", "build"],
+    3: ["trusted-inputs", "build"],
 }
 
 # Limits, all inclusive. docs/INSTRUCTOR.md says where each comes from and the reference's margin.
