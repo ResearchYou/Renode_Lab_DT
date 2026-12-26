@@ -1,0 +1,36 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 49,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The level-1 PI gains oscillated once the median filter delay was in the loop (offsets swinging +/-50 us every second, rate saturating); fixed by shortening the median window and slowing the gains, without a hint.",
+      "minutes": 25,
+      "resolved_by": "own diagnosis on the second run"
+    }
+  ],
+  "confusing_terms": [
+    "ms/sm names for nanoseconds (reads like milliseconds)",
+    "how long an Announce gap is allowed before HOLDOVER is required versus what counts as a lost Announce"
+  ],
+  "best_moment": "Seeing 31/31 checks green on the second run after retuning the servo; the median filter and BMCA host tests were 115/115 on the first try.",
+  "worst_moment": "Discovering the PI oscillation through the once-per-second UART print after a 50 s twin run, with no quick native test command available.",
+  "suggestions": [
+    "Enable `check` (or a fast host test command) in this lab; the brief mentions it but it exits with 'no quick check'.",
+    "Put a higher-rate offset/rate trace in the report or a few more diagnostic columns so control-loop tuning does not require guessing from 1 Hz prints.",
+    "State explicitly in the problem that the servo gains may need retuning once the filter is added, as a hint topic rather than only a hidden sentence."
+  ],
+  "quote": "Solid control and BMCA problem, but bring your own PID tuning patience and expect to debug a 50 second simulation through a 1 Hz serial print."
+}

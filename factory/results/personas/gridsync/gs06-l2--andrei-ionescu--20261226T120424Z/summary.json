@@ -1,0 +1,183 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs06-l2--andrei-ionescu--20261226T120424Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/gridsync:gs06-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 29.72,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 101,
+      "minutes": 28.9,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 444559,
+        "output": 4969,
+        "reasoning": 13307
+      },
+      "wall_seconds": 289.4,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 3,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 271376,
+        "output": 1564,
+        "reasoning": 281
+      },
+      "wall_seconds": 105.6,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T12:07:11Z",
+      "minute": 28.86,
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 73.0,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 67.512,
+      "memory_peak_bytes": 981544960,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:09:26Z",
+      "minute": 29.72,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 87.1,
+      "queue_seconds": 21.7,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 65.378,
+      "memory_peak_bytes": 981557248,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs06-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs06/l2-margins-0941/p2/output/batch/reference@s2147",
+    "starter_run": "/home/ultra/lab-runs/gs06/l2-controls-0941/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6"
+  ],
+  "tokens_total": {
+    "input": 715935,
+    "output": 6533,
+    "reasoning": 13588
+  },
+  "wall_seconds": 395.0,
+  "queue_seconds_total": 27.2,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 49,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The level-1 PI gains oscillated once the median filter delay was in the loop (offsets swinging +/-50 us every second, rate saturating); fixed by shortening the median window and slowing the gains, without a hint.",
+        "minutes": 25,
+        "resolved_by": "own diagnosis on the second run"
+      }
+    ],
+    "confusing_terms": [
+      "ms/sm names for nanoseconds (reads like milliseconds)",
+      "how long an Announce gap is allowed before HOLDOVER is required versus what counts as a lost Announce"
+    ],
+    "best_moment": "Seeing 31/31 checks green on the second run after retuning the servo; the median filter and BMCA host tests were 115/115 on the first try.",
+    "worst_moment": "Discovering the PI oscillation through the once-per-second UART print after a 50 s twin run, with no quick native test command available.",
+    "suggestions": [
+      "Enable `check` (or a fast host test command) in this lab; the brief mentions it but it exits with 'no quick check'.",
+      "Put a higher-rate offset/rate trace in the report or a few more diagnostic columns so control-loop tuning does not require guessing from 1 Hz prints.",
+      "State explicitly in the problem that the servo gains may need retuning once the filter is added, as a hint topic rather than only a hidden sentence."
+    ],
+    "quote": "Solid control and BMCA problem, but bring your own PID tuning patience and expect to debug a 50 second simulation through a 1 Hz serial print."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

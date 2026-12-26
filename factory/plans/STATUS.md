@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 14:02
+Last update: 2026-12-26 14:12
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,35 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 14:12: w63 drv01 done 14:05 (driver spike, 50 min): feasible, with SPI as the
+  bus; a new scenario, TideMark, goes to spec (w67 tm01).**
+  - **What the spike settled** (`dev/driver-spike` 65a65a25, `factory/spikes/driver-probe/README.md`,
+    seven questions each with a run and a quoted log line; prediction committed first; I read
+    the table and the model source, I did not rerun the runs: the cluster is full): a C# device
+    model compiled by Renode at run time works on `stm32f4_disco`; on **SPI** the model gets
+    every byte and, with the chip-select pin wired to it, every frame; an interrupt line to
+    the board has a latency of exactly one 100 us quantum, twenty of twenty, and two runs give
+    byte-identical logs; time inside the device (an 8.2 ms conversion, a FIFO that overruns)
+    is exact and repeatable; one machine costs 39 s of wall for 30 virtual s and 0.86 GiB, the
+    cheapest in the lab.
+  - **What it ruled out:** on I2C the model sees neither how many bytes were read nor the
+    stop, and gets no address; a refused byte kills Renode; clock stretching and bus speed
+    are not representable; a transaction takes no bus time. So no scenario about bus faults,
+    and the design is SPI first.
+  - **Decided: TideMark**, a harbour tide gauge, one board, an invented pressure sensor chip
+    (TM24) on SPI; the participant gets a datasheet and writes the driver; the chip model is
+    the trusted side and knows the true pressure. Level 1 polled (reset timing, PROM and CRC,
+    conversion waits, one-frame latch, integer compensation whose intermediates need 64
+    bits, a line every 100 ms); level 2 interrupt, FIFO, brown-out, bad PROM, late chip.
+    Why it earns a place: no scenario teaches the commonest firmware task; one machine keeps
+    a matrix cheap on a cluster that is the bottleneck.
+  - **w67 tm01** (uuid `26fefd5e-6d01-49e3-9b57-080533890e57`, brief `w67-tm01.txt`, limit
+    180 min, about 17:10; worktree `~/lab-wt/tidemark-spec`, branch `dev/tidemark-spec`):
+    `factory/plans/tidemark/` with the datasheet, a host model `tm24.py` with a 1000-seed
+    study (worked examples, the share of seeds on which each value mutant is wrong, margins
+    of the reference), and the spec in the house's nine sections. No cluster use. Stops if
+    32-bit intermediates cannot be made to fail on 99 % of seeds inside a physical range.
+  - FEP streams: 6 of 6 (w61, w65, w66, w67, two persona sessions).
 - **26 Dec 14:02: w64 cs13 done 13:55, accepted; ColdGate's first matrix ran: no survivor, 23
   trees killed by other checks than predicted; w66 cg12 dispatched.**
   - **cs13** (CarpatSat, head `1396b4bd`, images `cs13-l1` `3e48d66fa357`, `cs13-l2`
