@@ -35,13 +35,15 @@ def draw(seed):
                 rng=r)
 
 
-def fly(d, planner, latchup=True):
+def fly(d, planner, latchup=True, nominal_after=0.0, end=None):
     """planner(reported SoC, sun, seconds to eclipse, payload on now) -> payload on."""
     soc, t, mode, pay, on_time = d["soc0"], 0.0, "NOMINAL0", False, 0.0
     low, trips, latched_until, latch_at = 100.0, 0, -1.0, 3.0
     t_safe = t_exit = t_pay = None
     bottom = 100.0
-    end = END_S
+    # defaults: NOMINAL at the command and two orbits after the first sunrise, the model the
+    # scenario's twin is tested against; main() passes the bench's delay and its fixed end
+    end = d["t0"] + 2 * (T_SUN + T_ECL) if end is None else end
     while t < end:
         phase = (t - d["t0"]) % (T_SUN + T_ECL)
         sun = t >= d["t0"] and phase < T_SUN
@@ -53,7 +55,7 @@ def fly(d, planner, latchup=True):
         if mode == "SAFE" and rep >= 55.0:
             mode = "DETUMBLE"           # the ground's command, sent once 55.0 % is reported
             t_exit = t_exit or t
-        if mode == "DETUMBLE" and t >= t_exit + NOMINAL_AFTER_55_S:
+        if mode == "DETUMBLE" and t >= t_exit + nominal_after:
             mode = "NOMINAL"
         want = mode == "NOMINAL" and sun and t > latched_until and \
             planner(rep, sun, T_SUN - phase, pay)
@@ -98,15 +100,15 @@ def predictive(margin):
     return f
 
 
-def best(d):
+def best(d, **bench):
     """Best payload time among fixed thresholds and the predictive rule, for this draw only."""
     top = 0.0
     for lvl in range(56, 90):
-        r = fly(d, lambda rep, sun, tte, on, l=lvl: rep >= (l - 1 if on else l), latchup=False)
+        r = fly(d, lambda rep, sun, tte, on, l=lvl: rep >= (l - 1 if on else l), latchup=False, **bench)
         if r["low"] >= FLOOR and not r["trips"]:
             top = max(top, r["pay"])
     p = predictive(0.0)
-    r = fly(d, p, latchup=False)
+    r = fly(d, p, latchup=False, **bench)
     if r["low"] >= FLOOR and not r["trips"]:
         top = max(top, r["pay"])
     return top
@@ -123,14 +125,15 @@ def main():
              "MUTANT payload whenever sun": lambda *a: True,
              "MUTANT floor only (55 %)": lambda rep, *a: rep >= 55,
              "MUTANT never": lambda *a: False}
-    rs = [fly(draw(s), gate(3)) for s in range(n)]
+    bench = dict(nominal_after=NOMINAL_AFTER_55_S, end=END_S)   # the level 2 bench as it runs
+    rs = [fly(draw(s), gate(3), **bench) for s in range(n)]
     for k in ("t_safe", "t_exit", "t_pay", "bottom"):
         v = [r[k] for r in rs]
         print(f"  {k:7s} {min(v):6.1f} .. {max(v):6.1f}")
-    tops = [best(draw(s)) for s in range(n)]
+    tops = [best(draw(s), **bench) for s in range(n)]
     print(f"best payload time: min {min(tops):.1f} s, median {sorted(tops)[n//2]:.1f} s")
     for name, p in plans.items():
-        rs = [fly(draw(s), p) for s in range(n)]
+        rs = [fly(draw(s), p, **bench) for s in range(n)]
         lows = sorted(r["low"] for r in rs)
         sh = sorted(r["pay"] / t for r, t in zip(rs, tops))
         fl = sum(r["low"] < FLOOR for r in rs)

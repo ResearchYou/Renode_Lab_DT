@@ -7571,7 +7571,7 @@
    ],
    "error": null,
    "branch": "audit/underdeck",
-   "commit": "3a13fd1e636198189dc3930fca3350245d217e33",
+   "commit": "4a891fbbdf4fd6e88a571d36f30394496241afe1",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -7602,34 +7602,15 @@
     "baseline": {
      "1": [
       "trusted-inputs",
-      "build",
-      "run-completes",
-      "arm-discipline",
-      "rate-limits",
-      "actuator-smoothness"
+      "build"
      ],
      "2": [
       "trusted-inputs",
-      "build",
-      "run-completes",
-      "arm-discipline",
-      "takeoff",
-      "step-response",
-      "hold-accuracy",
-      "gust-rejection",
-      "payload-drop",
-      "anti-windup",
-      "rate-limits",
-      "loop-timing",
-      "actuator-smoothness"
+      "build"
      ],
      "3": [
       "trusted-inputs",
-      "build",
-      "run-completes",
-      "arm-discipline",
-      "loop-timing",
-      "actuator-smoothness"
+      "build"
      ]
     },
     "evidence_files": [
@@ -7809,7 +7790,7 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/validate.py:405"
+     "trusted/tools/validate.py:408"
     ],
     "kit_version": "1.5.0",
     "kit_from": "the base image tag",
@@ -7829,11 +7810,11 @@
      "trusted/tools/margins.py:115",
      "trusted/tools/validate.py:41",
      "trusted/tools/validate.py:59",
-     "trusted/tools/validate.py:64",
-     "trusted/tools/validate.py:65",
-     "trusted/tools/validate.py:67",
-     "trusted/tools/validate.py:468",
-     "trusted/tools/validate.py:470"
+     "trusted/tools/validate.py:68",
+     "trusted/tools/validate.py:69",
+     "trusted/tools/validate.py:70",
+     "trusted/tools/validate.py:471",
+     "trusted/tools/validate.py:473"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -7845,7 +7826,7 @@
      "trusted/tools/run_case.sh:27"
     ],
     "matrix_only": [
-     "trusted/tools/validate.py:464"
+     "trusted/tools/validate.py:467"
     ]
    },
    "machines": [
@@ -8338,9 +8319,6 @@
      "qd05"
     ],
     "tree_docs": [
-     "o12-l1",
-     "o12-l2",
-     "o12-l3",
      "o8-l1",
      "qd05",
      "qd06"
@@ -12978,14 +12956,14 @@
     {
      "tag": "gs06-l1",
      "level": "1",
-     "last_started": "20261226T113049Z",
-     "sessions": 3,
-     "personas": 3,
-     "passed": 3,
-     "passed_in_budget": 3,
-     "median_minutes_at_pass": 48.9,
-     "minutes_known": 3,
-     "mean_sus": 75.8,
+     "last_started": "20261226T114213Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 57.4,
+     "minutes_known": 6,
+     "mean_sus": 72.1,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
@@ -15425,18 +15403,18 @@
    "worktree": "carpatsat-scn",
    "image": "carpatsat",
    "images": {
-    "1": "cs12-l1",
-    "2": "cs12-l2"
+    "1": "cs13-l1",
+    "2": "cs13-l2"
    },
    "persona_images": [],
    "candidate_images": [
-    "cs12-l1",
-    "cs12-l2"
+    "cs13-l1",
+    "cs13-l2"
    ],
    "rounds": [],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "9c023e2b8be9c3728c14bc1793072beb5b95a8d1",
+   "commit": "1396b4bd51b000fd1e9f55cd12fbe7bef3b51dd3",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -15681,10 +15659,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "8aa5a9b4",
+     "commit": "56baeba4",
      "image": [
-      "carpatsat:cs12-l1",
-      "carpatsat:cs12-l2"
+      "carpatsat:cs13-l1",
+      "carpatsat:cs13-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -16171,14 +16149,14 @@
    },
    "on_disk": [
     {
-     "tag": "cs12-l1",
+     "tag": "cs13-l1",
      "level": "1",
-     "built_from": "8aa5a9b4f5e864c5fe0d609214f5363f3a0b19e7",
+     "built_from": "56baeba407bcff6760435f800ed8ef4a62065484",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:5a00b24954c7dd8f3ac2178ec36f303931c7c0daf43b8e901b1e9d70efddcb9b",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs12-l1-20261226T105641Z.json",
-     "older_digests": 2,
+     "digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
+     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs13-l1-20261226T113120Z.json",
+     "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
@@ -16207,7 +16185,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs12/l1f/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cs13/l1f/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -16220,8 +16198,8 @@
       "same": [
        {
         "pair": [
-         "cs12/l1f reference@s1",
-         "cs12/l1f reference@s1-again"
+         "cs13/l1f reference@s1",
+         "cs13/l1f reference@s1-again"
         ],
         "files": [
          "bus.log",
@@ -16289,14 +16267,14 @@
      }
     },
     {
-     "tag": "cs12-l2",
+     "tag": "cs13-l2",
      "level": "2",
-     "built_from": "8aa5a9b4f5e864c5fe0d609214f5363f3a0b19e7",
+     "built_from": "56baeba407bcff6760435f800ed8ef4a62065484",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:69ea5b4424384ea10438f0d3ddb4960650b8d3d224cedd05b5a09bd325300aa4",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs12-l2-20261226T105646Z.json",
-     "older_digests": 2,
+     "digest": "sha256:8092e0a94f6e6c3e34b3c02aa463ea92990c2042d421910112f46464708e2a45",
+     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs13-l2-20261226T113206Z.json",
+     "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
@@ -16330,7 +16308,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs12/l2f/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cs13/l2f/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -16343,8 +16321,8 @@
       "same": [
        {
         "pair": [
-         "cs12/l2f reference@s1",
-         "cs12/l2f reference@s1-again"
+         "cs13/l2f reference@s1",
+         "cs13/l2f reference@s1-again"
         ],
         "files": [
          "bus.log",
@@ -17071,41 +17049,32 @@
      },
      "matrix": {
       "expected": 28,
-      "judged": 0,
-      "not_run": [
-       "always_0b",
-       "one_client",
-       "own_tid",
-       "length_is_pdu",
-       "unit_fixed_in_answer",
-       "one_recv_one_request",
-       "crc_high_first",
-       "crc_init_0",
-       "address_fixed_1",
-       "pdu_truncated_12",
-       "no_silence",
-       "silence_1ms",
-       "sleep_between_bytes",
-       "no_wait_for_reply",
-       "reply_is_first_read",
-       "exception_becomes_0b",
-       "no_crc_check",
-       "no_address_check",
-       "no_function_check",
-       "timeout_100ms",
-       "timeout_2s",
-       "silent_no_response",
-       "code_04_for_timeout",
-       "answer_to_last_accepted",
-       "route_by_tid",
-       "retry_once",
-       "periodic_poll",
-       "read_cache_1s"
-      ],
+      "judged": 28,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "one_client: unexpected at s1: replies; unexpected at s2: replies",
+       "own_tid: unexpected at s1: broken-reply,native-tests,no-answer,own-answer,replies; unexpected at s2: broken-reply,native-tests,no-answer,own-answer,replies",
+       "length_is_pdu: unexpected at s1: broken-reply,native-tests,no-answer,own-answer,replies; unexpected at s2: broken-reply,native-tests,no-answer,own-answer,replies",
+       "unit_fixed_in_answer: unexpected at s1: native-tests; unexpected at s2: native-tests",
+       "one_recv_one_request: unexpected at s2: two-clients",
+       "crc_high_first: unexpected at s1: native-tests; unexpected at s2: native-tests",
+       "crc_init_0: unexpected at s1: native-tests; unexpected at s2: native-tests",
+       "address_fixed_1: unexpected at s1: native-tests; unexpected at s2: native-tests",
+       "no_silence: unexpected at s1: no-answer",
+       "silence_1ms: unexpected at s1: no-answer",
+       "no_wait_for_reply: unexpected at s1: rtu-request; unexpected at s2: rtu-request",
+       "reply_is_first_read: unexpected at s2: bus-timing",
+       "no_crc_check: unexpected at s1: native-tests; unexpected at s2: native-tests",
+       "no_address_check: unexpected at s1: native-tests; unexpected at s2: native-tests",
+       "no_function_check: unexpected at s1: native-tests; unexpected at s2: native-tests",
+       "timeout_2s: passed at s1: broken-reply,own-answer,rtu-request; passed at s2: broken-reply,own-answer,rtu-request",
+       "silent_no_response: passed at s1: own-answer,rtu-request; passed at s2: own-answer,rtu-request",
+       "answer_to_last_accepted: passed at s1: rtu-request; unexpected at s1: replies; passed at s2: rtu-request; unexpected at s2: replies",
+       "periodic_poll: unexpected at s2: rtu-request"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -22047,13 +22016,13 @@
    "images": {},
    "persona_images": [],
    "candidate_images": [
-    "cs12-l1",
-    "cs12-l2"
+    "cs13-l1",
+    "cs13-l2"
    ],
    "rounds": [],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "56baeba407bcff6760435f800ed8ef4a62065484",
+   "commit": "1396b4bd51b000fd1e9f55cd12fbe7bef3b51dd3",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -22298,10 +22267,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "8aa5a9b4",
+     "commit": "56baeba4",
      "image": [
-      "carpatsat:cs12-l1",
-      "carpatsat:cs12-l2"
+      "carpatsat:cs13-l1",
+      "carpatsat:cs13-l2"
      ],
      "failed_checks": {
       "1": 0,

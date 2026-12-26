@@ -1,0 +1,227 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs06-l1--sofia-martins--20261226T114213Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/gridsync:gs06-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 85.34,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 55,
+      "minutes": 36.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 531751,
+        "output": 5619,
+        "reasoning": 5965
+      },
+      "wall_seconds": 426.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 55,
+      "minutes": 36.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 436555,
+        "output": 2770,
+        "reasoning": 6310
+      },
+      "wall_seconds": 115.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 18,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 486445,
+        "output": 2835,
+        "reasoning": 5669
+      },
+      "wall_seconds": 318.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T11:43:40Z",
+      "minute": 36.67,
+      "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+      "wall_seconds": 328.1,
+      "queue_seconds": 312.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 15.257,
+      "memory_peak_bytes": 698789888,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T11:49:56Z",
+      "minute": 67.34,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+      "wall_seconds": 65.7,
+      "queue_seconds": 50.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 14.904,
+      "memory_peak_bytes": 663969792,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T11:51:59Z",
+      "minute": 85.34,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+      "wall_seconds": 264.6,
+      "queue_seconds": 218.7,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 45.938,
+      "memory_peak_bytes": 970293248,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs06-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs06/l1-pair-0941/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs06/l1-controls-0941/p1/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e"
+  ],
+  "tokens_total": {
+    "input": 1454751,
+    "output": 11224,
+    "reasoning": 17944
+  },
+  "wall_seconds": 860.2,
+  "queue_seconds_total": 582.3,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 93,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The section 4 wording 'that Sync is not used up yet' and 'its source is, in all 10 bytes, your master' was hard to turn into exact C checks at first.",
+        "minutes": 10,
+        "resolved_by": "rereading problem.md section 4 and the glossary"
+      },
+      {
+        "what": "The statement says tests/run.sh runs the sample tests in a second, but the terminal said this lab has no quick check and I had to use a full run-twin run while three files were still TODO.",
+        "minutes": 5,
+        "resolved_by": "ran run-twin and read output/host_tests.log"
+      }
+    ],
+    "confusing_terms": [
+      "USART2 (only explained in renode/README.md, not in problem.md)",
+      "that Sync is not used up yet",
+      "its source is, in all 10 bytes, your master",
+      "IEEE 1588",
+      "BMCA",
+      "correctionField truncation toward zero (clear after the worked example, but easy to misread before it)"
+    ],
+    "best_moment": "Seeing the first full simulation run pass every check, especially the error staying below 0.10 us through the warm-up after I had derived the PI damping on paper.",
+    "worst_moment": "Realising my first file was 15 typed lines over the block allowance and having to compress it, then learning there was no quick test command after all.",
+    "suggestions": [
+      "Make the quick native-test command actually available to participants, or stop saying tests/run.sh runs in a second in the statement.",
+      "Explain 'Sync is not used up yet' and 'source is, in all 10 bytes, your master' with one concrete plain-English example in section 4.",
+      "Define USART2 in problem.md or avoid mentioning it there.",
+      "Show the full host-test case list or point clearly to output/host_tests.log when the on-screen summary only shows the first few failures."
+    ],
+    "quote": "Write the (ms - sm)/2 equation and the message-matching rules on paper first, and the controller almost falls out by itself."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}
