@@ -55,4 +55,4 @@ checks_level_2:
 baseline:
   - build
 # What n7 logged, in virtual time only: a repeated run leaves the same bytes (gate item m).
-evidence_files: ["logs/n7.log"]
+evidence_files: ["logs/n7.log", "logs/bench.log"]

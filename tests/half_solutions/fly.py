@@ -138,7 +138,7 @@ def fly(level: int, seed: int, exes: dict[str, str], scratch: str) -> dict:
             own = Path(tmp, name.replace("/", "-"))
             own.mkdir()
             shutil.copy(exe, own / "sim")
-            result = sim.network(own / "sim", seed, level=level)
+            result = sim.network(own / "sim", seed, level=level, bench_fw=Path(exe).parent)
             failed[name] = [i for i, (ok, _d) in result.items() if not ok]
             shutil.rmtree(own)
         return {"level": level, "seed": seed, "failed": failed}
