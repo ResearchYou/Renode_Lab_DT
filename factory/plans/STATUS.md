@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 01:48
+Last update: 2026-12-26 03:11
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,54 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 03:11: 03:14 check-in (done at 03:11).** **FEP answers again** (03:11: model list 200,
+  `deepseek-ai/DeepSeek-V4.1-Flash` replied to a one-word request). The engine restarts at 04:00 for
+  about half an hour, so nothing long starts on FEP before then: **at 05:14, after a probe, the
+  first persona round (two sessions at a time) for the scenarios that wait only for (g), and new
+  workers go to DeepSeek again (at most six, probe before each added stream).** The two Sonnet
+  workers below finish their tasks; no third Sonnet. Relay cgroup 1.5 GB. Cluster 8 of 16 CPUs:
+  ps19 level 2 matrix (4 pods since 00:54), bms16 (references 9 of 9 pass with equal pairs, red
+  team done, floods and probes running since 03:01, matrix next).
+  - **w36 cs07 (Sonnet) done 02:58 after 74 minutes, accepted: CarpatSat's orbit is played at
+    110:1.** The rule I fixed before the flights chose it; the worker predicted 120 and said so.
+    120 and 125 fail only the first eclipse's floor (34.75 %, 34.46 % against 35), from 130 up R12
+    and `trip_at_39` fail too. Branch `carpatsat/scenario` head `f0203df6`. My checks: suite 368
+    passed (116 s); seeds 660, 692, 968 at level 2 natively: pass, R11 51.994 %, R12 60 %, R3 300
+    ms, as reported; hub patch applied and committed (`2f9c2a63`), `test_budget.py` 4 passed with
+    no assertion changed (the cs05 patch for 150:1 is superseded). `gate_planner` (an allowed
+    planner, `accepted/`) passes 200 of 200; `latch_no_retry` fails R14 on 200 of 200 after the
+    latch-up moved to sun 2 or later. Cluster `cs07-l2-ref` (worker2): level 2 104.5 virtual s in
+    133 to 141 s of Renode, 165 to 173 s with one build (269 to 274 at 100:1 in cs04).
+  - **CarpatSat open, for the next brief (cs08):** (1) the reference's R3 reaches its limit, 300 ms
+    of 300, at native seed 692 (289 of 300 already in cs04 on 40 seeds), while the SPEC says "0 by
+    construction: age at most 202 ms". That sentence is wrong at level 2 and the limit has no
+    reserve: find the mechanism (TRUSTED.md: "R3 takes the last rate of a silent unit") and set
+    the limit or the exemption from it. (2) R12's worst is exactly the rule's 60 % and the first
+    eclipse 35.11 %: both pass the rule, neither has room for a change. (3) `trip_at_39` also
+    fails R10 and R8 (not predicted); `refused_keeps_counter` R3 at seed 2; `level1_solution` R11
+    at seed 5: EXPECTED lines to settle before the matrix. (4) busy-node time not measured; only
+    `no_crc` flown on the cluster. Then build step 4 (validator and images).
+  - **w35 qn16 (Sonnet) done 02:57, partial, accepted as far as it goes.** Branch `audit/quakenet`
+    head `51c1f95a`, images `qn16`, `qn16-l2` (625b977a), candidate in the registry moved to them.
+    My reruns: `trusted` 250 passed (192 s), `tests` 247 passed, 5 skipped (294 s), as reported.
+    Closed: the constant Pd (0 of 300), four accepted Pd designs (306 of 306 each), the flat-line
+    test (`dead-is-s2` 0 of 306 on both levels, was 29 and 23 of 50), red-team rows for all 12
+    half-solution trees. No reference margin under 26 %. The three things the statement now says
+    (Pd corner 0.7 to 1.0 Hz; no ratio at or below 1e-4 mg^2; 7 s for a dead sensor's report) I
+    accept: each is given to the participant with a mechanism behind it. NOT closed: the time
+    mask (`mask-no-confirm` 46 %, `mask-confirm-76` 100 % of 50) and `parser-waits-for-length`
+    (passes at 8 of seeds 1 to 30; gate (c) level 2 stays FAIL). **The qn16 matrix is not run:**
+    both open items change the draw, so its rows would be judged on a tag that is replaced.
+  - **w38 qn17 dispatched 03:10** (uuid 001fbd3a-62d8-410d-8709-dfb42b38472a, Sonnet, limit 180
+    minutes, brief `~/lab-reports/20261226/briefs/w38-qn17.txt`, report `…/20261226/qn17.md`): the
+    parser hole by the repair qn16 named; the time mask by my hypothesis (overlap from run to run,
+    a measured gap G within a run) with the result that refutes it named; 1000 draws for the
+    trees between 1 and 6 of 306.
+  - **w37 cg02 dispatched 02:58** (uuid d8fefdae-741f-4764-9154-be1342d818ee, Sonnet, limit 180
+    minutes: ColdGate host twin engine, report `~/lab-reports/20261226/cg02.md`).
+  - Slots: w37 cg02 (limit 05:58), w38 qn17 (limit 06:10). Briefs to write for DeepSeek at 05:14:
+    CarpatSat cs08 (above), UnderDeck rule 7, HALO (d)/(i), VanGate twin FIFO, AquaLine
+    `busy-retry` at phase 149, the reading of the Modbus documents for ColdGate's "[nc]".
 - **26 Dec 01:48: w34 cg01 (Sonnet) done 01:45 after 74 minutes: ColdGate build step 1, accepted.**
   Branch `coldgate/scenario` head `86f40ff4` (worker's 12 commits to 0ee96d2d, then my cherry-pick of
   PR #3's commit: the branch was cut from the blueprint and still tracked `.git-credentials`; the
