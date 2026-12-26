@@ -64,38 +64,38 @@ void. A void run proves nothing about the firmware; repeat it.
 ## Margins
 
 Written by `python tests/margins.py --runs` from the reference rows of the two `lab batch`
-packs on the cluster (seeds 1, 2, 3 and the seed 1 repeat at each level), in the format of
+packs on the cluster (seeds 1, 1 and 2 at each level), in the format of
 SCENARIO_CONTRACT.md. Numbers with units: [margins.json](margins.json).
 
 <!-- margins -->
 | Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |
 |---|---|---|---|---|---|
 | `hk-packets` | HK period jitter | < 100 ms | 19 | 19 | 81% |
-| `hk-packets` | wrong packet headers or lengths | < 0 packets | 0 | 0 | counted |
-| `hk-truth` | stale value age | < 300 ms | 55 | 94 | 69% |
+| `hk-truth` | stale value age | < 300 ms | 57 | 94 | 69% |
 | `commands-accepted` | ACK latency | < 250 ms | 60 | 68 | 73% |
-| `commands-refused` | wrong answer codes | < 0 wrong answers | 0 | 0 | counted |
-| `commands-refused` | counter window errors | < 0 wrong answers | 0 | 0 | counted |
 | `safe-mode` | SAFE trip latency | < 400 ms | 49 | 49 | 88% |
 | `safe-mode` | leave SAFE latency | < 500 ms | 49 | 49 | 90% |
-| `mode-logic` | wrong mode packets | < 0 wrong packets | 0 | 0 | counted |
 | `mode-logic` | switch latency | < 500 ms | 49 | 49 | 90% |
-| `bus-discipline` | longest 0x200 gap | < 600 ms | 500 | 500 | 17% |
+| `bus-discipline` | longest 0x200 gap | < 700 ms | 500 | 500 | 29% |
 | `bus-discipline` | most OBC frames in a second | < 60 | 20 | 20 | 67% |
-| `energy-floor` | lowest true charge after NOMINAL (cluster) | > 50 % |  | 55.303 | 11% |
-| `energy-floor` | lowest true charge after NOMINAL (native 1000 seeds) | > 50 % |  | 51.99 | 4% |
-| `payload-yield` | payload share of best (cluster) | > 50 % of best |  | 71.9 | 44% |
-| `payload-yield` | payload share of best (native 1000 seeds) | > 50 % of best |  | 60.0 | 20% |
+| `energy-floor` | lowest true charge after NOMINAL (cluster) | > 44 % |  | 59.361 | 35% |
+| `payload-yield` | payload share of best (cluster) | > 30 % of best |  | 48.7 | 62% |
 | `power-cut` | recovery after a power cut | < 2000 ms |  | 1020 | 49% |
 | `latch-up` | payload off after latch-up | < 500 ms |  | 16 | 97% |
 | `adcs-recovery` | ADCS off after silence | < 800 ms |  | 534 | 33% |
+| `energy-floor` | lowest true charge after NOMINAL (native 1000 seeds) | > 44 % |  | 57.87 | 32% |
+| `payload-yield` | payload share of best (native 1000 seeds) | > 30 % of best |  | 42 | 40% |
+| `hk-packets` | wrong packet headers or lengths | < 0 packets | 0 | 0 | counted |
+| `commands-refused` | wrong answer codes | < 0 wrong answers | 0 | 0 | counted |
+| `commands-refused` | counter window errors | < 0 wrong answers | 0 | 0 | counted |
+| `mode-logic` | wrong mode packets | < 0 wrong packets | 0 | 0 | counted |
 <!-- /margins -->
 
-The cluster rows are from the final cs10 batches `cs10-l1c` and `cs10-l2c` at commit `b2f85df9`:
+The cluster rows are from the final cs12 batches `cs12-l1f` and `cs12-l2f` at commit `8b471141`:
 3 and 3 reference draws per level (seeds 1, 1 and 2). The four exact-zero limits are `counted` rows in `margins.json` (the statement's
-rule and six accepted alternative solutions each); zero errors at the reference is a count, not
-a ratio. The 1000-seed native reference rows are added as measured, with their source named;
-they will be replaced from the cs12 native flights and the cs12 cluster batches. The
+rule and seven accepted alternative solutions each); zero errors at the reference is a count, not
+a ratio. The 1000-seed native reference rows are from `tests/cs12_native.py` (seeds 1 to 1000,
+worst charge 57.87 % at seed 559 and share 42.0 % at seed 303). The
 bus-discipline keepalive gap is 500 of 700 ms (28.6 %) because the switch frame is kept alive
 every 500 ms; the accepted slow timer (`alt6_keepalive_late`, 520 ms gap) is 25.7 % from the
 limit.
@@ -107,7 +107,7 @@ The level 1 reference is `reference/firmware` (four modules); the level 2 refere
 and four empty modules with contract comments; the level 2 starter is the level 1 solution plus
 empty level 2 functions (`planner.c`, `record.c`, `fault.c`). Typed lines by the rule of the
 persona rounds: 187 at level 1 (187 of 250) and 99 at level 2. The staged reference passes 1000
-of 1000 native seeds at both levels (cs07, cs08). The host suite has 66 cases at level 1 and 105
+of 1000 native seeds at both levels (cs12). The host suite has 66 cases at level 1 and 105
 at level 2 (39 more); the reference passes all, the starter fails it (51 of 66 at level 1; 23 of
 105 at level 2 and, with the empty planner, more), and a `suite_forger` firmware that prints
 passing lines fails every case.
@@ -164,6 +164,6 @@ passing lines fails every case.
 | 265-300 | Discussion questions, wrap-up and optional extension (fixed-threshold planner) |
 
 The starter baseline is `build` and `trusted-inputs` at both levels (measured at seeds 1 to 3 on
-cs10): a red host suite ends the starter run before Renode, so the old cs09 run-check baseline no
+cs12): a red host suite ends the starter run before Renode, so the old cs09 run-check baseline no
 longer applies. `CS_SEED` replays a drawn seed. `CS_RUN_ANYWAY=1` runs the emulation after a red
 host suite (mutant packs only; `run.matrix_only` says so).
