@@ -85,7 +85,7 @@ cs10 numbers on the existing cs10-l1 / cs10-l2 images; no cs11 images are built.
 
 ## Measured native flights (after this prediction)
 
-`trusted/native/flight.py` through `trusted/tools/cs11_native.py`, seeds 1 to 1000 per level,
+`trusted/native/flight.py` through `tests/cs11_native.py`, seeds 1 to 1000 per level,
 3 workers, scratch `~/lab-scratch/cs11/native/` (summary.json); finished 2026-12-26 10:03.
 
 | Tree | Level 1 passed | Level 2 passed | First failing requirement(s) seen |
