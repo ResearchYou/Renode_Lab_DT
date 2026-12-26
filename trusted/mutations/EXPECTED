@@ -4,7 +4,8 @@
 #   118/200, anti-windup 21/200, native-tests always; its old always= put three of those in always.
 #   step_overshoot and frozen_in_gust patches repaired (stronger numbers, same lines); each fails
 #   its own check in 200/200 native evaluations from seed 1000. Other lines unchanged.
-# compiles each tree natively with __arm__ defined and flies seeds 301 and 302 with trusted/hostfly;
+# compiles each tree natively with __arm__ defined and flies seeds 1, 2, 301 and 302 (the union of
+# the pack's PACK_SEEDS and the predictor's SEEDS) with trusted/hostfly; always= fails at all four;
 # the host suite is compiled without __arm__. Native flights know nothing of timing, so
 # step_slow is predicted from its instruction count (about 1 ms of 2 ms at 100 MIPS). Compare a run with `labkit.matrix compare`.
 #

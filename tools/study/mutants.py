@@ -5,6 +5,8 @@
     mutants.py prepare DEST [--level L]  the pack of one level for `lab batch`: its trees, and DEST/ROWS.tsv
     mutants.py predict [NAME..]        EXPECTED lines from the host suite and native flights, in their sections
                                        (NAME is a mutant, redteam_NAME or accepted_NAME; default every row)
+                                       Flies seeds 1, 2, 301 and 302 (the union of PACK_SEEDS and SEEDS): always=
+                                       means the check fails at all four, sometimes= that it fails at some.
     mutants.py rate NAME COUNT FIRST  how many of COUNT native evaluations a red-team tree, a mutant or an
                                       accepted solution passes
 
@@ -37,6 +39,7 @@ ACCEPTED = ROOT / "accepted"
 LEVELS = ("1", "2", "3")
 SEEDS = (301, 302)
 PACK_SEEDS = (1, 2)
+PREDICT_SEEDS = tuple(sorted(set(SEEDS) | set(PACK_SEEDS)))
 NOT_FLOWN = {"build", "native-tests"}
 
 
@@ -429,7 +432,8 @@ def predict_rows(which: list[str] | None = None) -> list[tuple[str, str, str]]:
             with tempfile.TemporaryDirectory() as tmp:
                 tree = make_row(name, Path(tmp) / "tree", level)
                 red = {"native-tests"} if any(not row["ok"] for row in host_suite(tree, Path(tmp))) else set()
-                out.append((level, name, line(name, [failed | red for failed in fly_natively(tree, Path(tmp))])))
+                out.append((level, name, line(name, [failed | red for failed in
+                                                    fly_natively(tree, Path(tmp), PREDICT_SEEDS)])))
     return out
 
 
@@ -473,6 +477,8 @@ def main(argv: list[str]) -> int:
         print(format_rate(rest[0], passed, failed, summary))
     elif command == "predict":
         predict(rest)
+    elif command in ("-h", "--help"):
+        print(__doc__)
     else:
         print(__doc__, file=sys.stderr)
         return 2
