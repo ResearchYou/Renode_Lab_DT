@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 01:28
+Last update: 2026-12-27 01:30
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -997,8 +997,11 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     seed flying since 00:14, six pods), SkyPatch sp19-l1 (70 rows flying since 00:24).
   - **Workers (FEP, all limit 03:10):** w95 tm06 (TideMark driver in C), w96 uv03
     (UndaVerde step 1), w100 sk01 (spike: tickless sleep and wake, `dev/spike-tickless`),
-    w101 sk02 (spike: CPU faults and a crash record, `dev/spike-stackwatch`). FEP first
-    token 0.3 s at 01:16. Token until 27 Dec 21:09.
+    w101 sk02 (spike: CPU faults and a crash record, `dev/spike-stackwatch`), and from
+    01:30 w102 pc03 (pack-check judges a level with its supplementary packs; bare pod
+    name no longer a batch name; `dev/pack-check-3`, no cluster) and w103 sk03 (spike: pin
+    pulses of a fixed-priority scheduler, `dev/spike-timecage`). Six streams. FEP first
+    token 0.3 s at 01:16 and 01:30. Token until 27 Dec 21:09.
   - **Cluster 01:28:** 10 of 16 CPUs, 15.7 of 22 Gi (qn21s2 six pods, sp19 three, tm06 one).
   - **Next:** 03:14 no launches (engine restart 04:00). 05:14: persona rounds, 8 CPUs kept
     free, CarpatSat cs15 first, then GridSync, VanGate, ColdGate, UnderDeck, PressGuard,
