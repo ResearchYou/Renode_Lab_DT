@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NOT_NUMERIC = ["build", "native-tests", "trusted-inputs", "run-completes"]
 RENODE_COMMIT = "PENDING"
-RENODE_IMAGE = ["carpatsat:cs09-l1", "carpatsat:cs09-l2"]
+RENODE_IMAGE = ["carpatsat:cs12-l1", "carpatsat:cs12-l2"]
 
 TEMPLATE = [
     {"check": "hk-packets", "quantity": "HK period jitter", "unit": "ms", "sense": "max", "limit": 100},
@@ -49,14 +49,15 @@ COUNTED = [
     {"check": "mode-logic", "quantity": "wrong mode packets", "unit": "wrong packets", "limit": 0,
      "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed."},
 ]
-SOLUTIONS = ["alt1_ccsds_bits", "alt2_tc_window", "alt3_modes_guards", "alt4_hk_be32", "alt5_tc_xor", "gate_planner"]
+SOLUTIONS = ["alt1_ccsds_bits", "alt2_tc_window", "alt3_modes_guards", "alt4_hk_be32", "alt5_tc_xor",
+             "alt6_keepalive_late", "gate_planner"]
 NATIVE = [
     {"check": "energy-floor", "level": 2, "quantity": "lowest true charge after NOMINAL", "unit": "%",
-     "sense": "min", "limit": 44.0, "worst": 51.99, "worst_draw": "seed 660", "draws": 1000,
-     "drawn": "native 1000-seed reference flights (cs07/cs08, trusted/native/flight.py)", "margin": 0.0398},
+     "sense": "min", "limit": 44.0, "worst": 57.87, "worst_draw": "seed 559", "draws": 1000,
+     "drawn": "native 1000-seed reference flights (cs12, tests/cs12_native.py)", "margin": 0.3152},
     {"check": "payload-yield", "level": 2, "quantity": "payload share of best", "unit": "% of best",
-     "sense": "min", "limit": 30.0, "worst": 60.0, "worst_draw": "seed 660", "draws": 1000,
-     "drawn": "native 1000-seed reference flights (cs07/cs08, trusted/native/flight.py)", "margin": 0.2},
+     "sense": "min", "limit": 30.0, "worst": 42.0, "worst_draw": "seed 303", "draws": 1000,
+     "drawn": "native 1000-seed reference flights (cs12, tests/cs12_native.py)", "margin": 0.4},
 ]
 
 
@@ -80,13 +81,17 @@ def template_rows() -> list[dict]:
 
 def table(rows: list[dict]) -> str:
     lines = ["| Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |", "|---|---|---|---|---|---|"]
-    for key in dict.fromkeys((r["check"], r["quantity"]) for r in rows):
-        mine = {r["level"]: r for r in rows if (r["check"], r["quantity"]) == key}
+    def kind(row: dict) -> str:
+        if str(row.get("drawn", "")).startswith("native"):
+            return " (native 1000 seeds)"
+        return " (cluster)" if row["check"] in ("energy-floor", "payload-yield") else ""
+    for key in dict.fromkeys((r["check"], r["quantity"], kind(r)) for r in rows):
+        mine = {r["level"]: r for r in rows if (r["check"], r["quantity"], kind(r)) == key}
         any_ = next(iter(mine.values()))
         sign = "<" if any_["sense"] == "max" else ">"
         unit = "" if any_["unit"] == "1" else f" {any_['unit']}"
         cells = [f"{mine[n]['worst']:g}" if n in mine else "" for n in (1, 2)]
-        lines.append(f"| `{key[0]}` | {key[1]} | {sign} {any_['limit']:g}{unit} | {cells[0]} | {cells[1]} |"
+        lines.append(f"| `{key[0]}` | {key[1]}{key[2]} | {sign} {any_['limit']:g}{unit} | {cells[0]} | {cells[1]} |"
                      f" {min(r['margin'] for r in mine.values()):.0%} |")
     return "\n".join(lines)
 
