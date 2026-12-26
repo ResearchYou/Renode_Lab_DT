@@ -99,3 +99,31 @@ def test_the_glossary_defines_the_terms_of_the_checks_and_the_host_suite(level):
         assert CASE_TERMS[token] in text.lower(), (level, token, CASE_TERMS[token])
     for term in CHECK_TERMS:
         assert term.lower() in text.lower(), (level, term)
+
+
+def test_the_parser_fills_time_ns_for_every_message_kind_and_sync_ignores_it():
+    body = sections(STATEMENTS[1].read_text())[3]
+    flat = " ".join(body.split())
+    assert "`time_ns`" in body
+    assert "every message kind" in flat
+    assert "does not use" in flat and "two-step Sync" in flat and "Follow_Up" in flat
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_every_section_that_uses_ms_sm_expands_them_at_first_use(level):
+    for number, body in sections(STATEMENTS[level].read_text()).items():
+        hits = [line for line in body.splitlines()
+                if re.search(r"`ms`|`sm`|\bms\s*=|\bsm\s*=", line)]
+        if not hits:
+            continue
+        assert "nanosecond" in hits[0].lower(), (level, number, hits[0])
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_locked_names_the_true_clock_error_not_the_offset_estimate(level):
+    text = STATEMENTS[level].read_text()
+    found = sections(text)
+    for number in (6, 8):
+        body = " ".join(found[number].split()).lower()
+        assert "true clock error" in body, (level, number)
+        assert "not your own offset estimate" in body or "not your offset estimate" in body, (level, number)
