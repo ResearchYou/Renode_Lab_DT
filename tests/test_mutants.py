@@ -72,3 +72,10 @@ def test_mutant_fails_its_named_check_at_seed_1(mutant_binaries, tmp_path, name,
     verdicts = cg_checks.judge(out, 1)
     failed = {k for k, v in verdicts.items() if v.status == "fail"}
     assert check in failed, {k: verdicts[k] for k in failed}
+
+def test_read_cache_1s_fails_own_answer_and_rtu_request_seed_1(mutant_binaries, tmp_path):
+    out = tmp_path / "read_cache_1s"
+    assert twin_run.run(mutant_binaries["read_cache_1s"], 1, 1, out) == []
+    verdicts = cg_checks.judge(out, 1)
+    failed = {k for k, v in verdicts.items() if v.status == "fail"}
+    assert {"own-answer", "rtu-request"} <= failed, {k: verdicts[k] for k in failed}

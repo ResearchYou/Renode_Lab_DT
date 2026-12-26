@@ -1,0 +1,112 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -27,6 +27,93 @@
+ 	return (uint32_t)k_cyc_to_us_floor64(k_cycle_get_64());
+ }
+ 
++/* A read cache kept for 1 s and four (unit, function) pairs: the last read's start address,
++ * quantity, data and time. A read wholly inside a remembered range and younger than 1 s is
++ * answered from memory without a bus frame (the read_cache_1s mutant of SPEC section 6).
++ */
++#define CACHE_SLOTS 4
++#define CACHE_AGE_US 1000000u
++struct cached_read {
++	bool valid;
++	uint8_t unit, fc;
++	uint16_t addr, qty;
++	uint32_t t_us;
++	uint8_t data[250];
++};
++static struct cached_read cache[CACHE_SLOTS];
++
++static struct cached_read *cache_slot(uint8_t unit, uint8_t fc)
++{
++	struct cached_read *oldest = &cache[0];
++
++	for (int i = 0; i < CACHE_SLOTS; i++) {
++		if (cache[i].valid && cache[i].unit == unit && cache[i].fc == fc) {
++			return &cache[i];
++		}
++		if (!cache[i].valid) {
++			return &cache[i];
++		}
++		if (cache[i].t_us < oldest->t_us) {
++			oldest = &cache[i];
++		}
++	}
++	return oldest;
++}
++
++static bool cached_answer(uint8_t unit, const uint8_t *pdu, size_t n, uint8_t *out, int *got)
++{
++	uint16_t addr, qty;
++
++	if (n < 5 || (pdu[0] != 3 && pdu[0] != 4) || unit == 0) {
++		return false;
++	}
++	addr = (uint16_t)((pdu[1] << 8) | pdu[2]);
++	qty = (uint16_t)((pdu[3] << 8) | pdu[4]);
++	for (int i = 0; i < CACHE_SLOTS; i++) {
++		struct cached_read *e = &cache[i];
++
++		if (!e->valid || e->unit != unit || e->fc != pdu[0]) {
++			continue;
++		}
++		if ((uint32_t)(now_us() - e->t_us) >= CACHE_AGE_US) {
++			continue;
++		}
++		if (qty == 0 || qty > 125 || addr < e->addr ||
++		    (uint32_t)addr + qty > (uint32_t)e->addr + e->qty) {
++			continue;
++		}
++		out[0] = pdu[0];
++		out[1] = (uint8_t)(2 * qty);
++		memcpy(out + 2, e->data + 2 * (addr - e->addr), 2 * qty);
++		*got = 2 + 2 * qty;
++		return true;
++	}
++	return false;
++}
++
++static void remember_read(uint8_t unit, const uint8_t *req, const uint8_t *pdu, int got)
++{
++	struct cached_read *e;
++	uint16_t addr, qty;
++
++	if (got < 2 || (req[0] != 3 && req[0] != 4) || unit == 0) {
++		return;
++	}
++	addr = (uint16_t)((req[1] << 8) | req[2]);
++	qty = (uint16_t)((req[3] << 8) | req[4]);
++	if (pdu[0] != req[0] || pdu[1] != 2 * qty || got != 2 + 2 * qty || qty > 125) {
++		return;
++	}
++	e = cache_slot(unit, req[0]);
++	e->valid = true;
++	e->unit = unit;
++	e->fc = req[0];
++	e->addr = addr;
++	e->qty = qty;
++	e->t_us = now_us();
++	memcpy(e->data, pdu + 2, (size_t)(got - 2));
++}
++
+ /* Sends one request and copies the reply's PDU; its length, or negative: no usable reply. */
+ static int transact(uint8_t unit, const uint8_t *pdu, size_t n, uint8_t *reply)
+ {
+@@ -97,7 +184,14 @@
+ 		return false;
+ 	}
+ 	if (h.proto == 0) {
+-		got = transact(h.unit, c->buf + 7, total - 7, pdu);
++		if (cached_answer(h.unit, c->buf + 7, (size_t)(total - 7), pdu, &got)) {
++			/* answered from memory: no bus frame */
++		} else {
++			got = transact(h.unit, c->buf + 7, total - 7, pdu);
++			if (got > 0) {
++				remember_read(h.unit, c->buf + 7, pdu, got);
++			}
++		}
+ 		if (got <= 0) {
+ 			pdu[0] = c->buf[7] | 0x80;
+ 			pdu[1] = 0x0B; /* gateway target device failed to respond */

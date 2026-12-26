@@ -407,9 +407,9 @@ def test_damage_i_cut_scada_exits_3(runs, tmp_path, capsys):
 # ------------------------------------------------------------------ 4 board runs
 HOME = Path.home()
 BOARD = [
-    (HOME / "lab-runs/cg02/accepted-a/output/output/poll_200/s1", 1, "poll_200-s1"),
-    (HOME / "lab-runs/cg02/accepted-a/output/output/poll_200/s2", 2, "poll_200-s2"),
-    (HOME / "lab-runs/cg02/threads-b/output/output/threads_450/s1", 1, "threads_450-s1"),
+    (HOME / "lab-runs/cg05/poll200-s1/output/output/s1", 1, "poll_200-s1"),
+    (HOME / "lab-runs/cg05/poll200-s2/output/output/s2", 2, "poll_200-s2"),
+    (HOME / "lab-runs/cg05/threads450-s1/output/output/s1", 1, "threads_450-s1"),
 ]
 
 
@@ -423,7 +423,7 @@ def test_board_accepted_run_passes(path, seed):
 
 
 def test_board_smoke_matches_twin(runs):
-    path = HOME / "lab-runs/cg01/l1-c/output/output/s1"
+    path = HOME / "lab-runs/cg05/smoke-s1/output/output/s1"
     if not path.is_dir():
         pytest.skip(f"board run absent: {path}")
     twin = cg_checks.judge(runs["smoke"], 1)
