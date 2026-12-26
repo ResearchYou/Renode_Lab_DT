@@ -55,9 +55,9 @@ In Renode these trees run at seeds 11 and 12, where the twin says they fail, and
 
 Written by `python tests/margins.py --runs` from Renode's reference runs on `gridsync:gs06-l1` and `gridsync:gs06-l2`
 (built from commit `61ed82d`): the reference rows of the two pairs (seed 1, twice a level) and seed 12 at each level.
-The reference was designed on seeds 1 to 60, and its level 2 gains were corrected after a look at 1001 to 1200.
-For comparison, the host twin over 200 draws per level (seeds 2001 to 2200) had its smallest
-margin at 25 % (`request-rate`, most Delay_Req in a second). Numbers with units: [margins.json](margins.json).
+It also writes the level 1 `request-rate` row of the host twin over 2000 draws (seeds 61001 to 62000 and
+68001 to 69000: worst 9 of 12, margin 25 %) beside the image row. The reference was designed on seeds 1 to 60,
+and its level 2 gains were corrected after a look at 1001 to 1200. Numbers with units: [margins.json](margins.json).
 
 <!-- margins -->
 | Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |
@@ -69,7 +69,7 @@ margin at 25 % (`request-rate`, most Delay_Req in a second). Numbers with units:
 | `honest-quality` | largest error while LOCKED | < 1000 ns | 194 | 408 | 59% |
 | `honest-quality` | time not LOCKED with a master | < 5 % | 0 | 0 | 100% |
 | `no-step` | largest rate error | < 50000 ppb | 353.7 | 2732 | 95% |
-| `request-rate` | most Delay_Req in a second | < 12 | 8 | 9 | 25% |
+| `request-rate` | most Delay_Req in a second | < 12 | 9 | 9 | 25% |
 | `request-rate` | fewest Delay_Req in a second | > 2 | 6 | 6 | 200% |
 | `congestion` | largest clock error | < 1000 ns |  | 319 | 68% |
 | `best-master` | largest clock error | < 1000 ns |  | 228 | 77% |
