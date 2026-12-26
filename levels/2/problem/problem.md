@@ -239,6 +239,6 @@ Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` 
 ## Discussion questions
 
 1. Why does the statement ask for both MRAM copies to hold the same state before the packet leaves, instead of writing the copies in turn? What can a single flipped bit do to a design that writes them in turn?
-2. A reserve of 1 point passes most runs and fails about 1 in 100. Why does the statement give a passing range of 3 to 5 points instead of one exact reserve, and how would you test your planner against the gauge error?
+2. A reserve much smaller than the passing range passes most runs and fails some. Why does the statement give a passing range of 18 to 24 points for a predictive planner (2 to 10 for a fixed threshold) instead of one exact reserve, and how would you test your planner against the gauge error?
 3. Why must the latch-up rule distinguish 4.5 W inrush and 4.0 W reports from a 6.4 W latch-up, and why does the grader judge a switch-off only where the planner had no energy reason?
 

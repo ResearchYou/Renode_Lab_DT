@@ -73,7 +73,7 @@ fill must be there after it) and the flipped word; a wrong one gives an `ERROR` 
 sends the next one 3.2 s after it (R13 gives the computer 2 s from power); the cut 1 command goes
 10 s +- 0.5 s after the start of eclipse 2, so that all of this is over before sun 2.
 
-The bus injects the payload latch-up (5.6 W after 3.0 s of payload in total, but not before sun 2: a
+The bus injects the payload latch-up (6.4 W after 3.0 s of payload in total, but not before sun 2: a
 latch-up late in sun 1 left no time to ask for the payload back) at level 2 only: at level 1
 the computer has no answer to it. The level reaches the node with the plan.
 
