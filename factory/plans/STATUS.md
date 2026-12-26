@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 03:11
+Last update: 2026-12-26 03:15
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,14 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 03:15: brief `~/lab-reports/20261226/briefs/w39-cs08.txt` written, waits for 05:14** (first
+  DeepSeek worker after the 04:00 restart, or the first free slot). My reading of `r3_content`
+  (`check_run.py` line 318): R3's "300 of 300" is made by the check, not by the computer. A
+  silent unit's last value is repeated (rightly) and its age is counted until the silence passes
+  300 ms, where the field is left out; so every silence carries the measured age up to the limit.
+  The brief has the worker verify that on seed 692 first, then measure staleness from the moment a
+  different newer value was sent, with a prediction before the change; Part 2 settles the five
+  EXPECTED lines cs07 left open.
 - **26 Dec 03:11: 03:14 check-in (done at 03:11).** **FEP answers again** (03:11: model list 200,
   `deepseek-ai/DeepSeek-V4.1-Flash` replied to a one-word request). The engine restarts at 04:00 for
   about half an hour, so nothing long starts on FEP before then: **at 05:14, after a probe, the
