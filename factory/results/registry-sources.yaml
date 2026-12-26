@@ -55,7 +55,7 @@ scenarios:
     personas: quakenet
     image: quakenet
     record:    {worktree: quakenet, images: {all: qn07}}
-    candidate: {worktree: ~/lab-audit/quakenet, ref: 6dd50ab4, images: {1: qn21, 2: qn21-l2}}
+    candidate: {worktree: ~/lab-audit/quakenet, ref: 08ad9c94, images: {1: qn21, 2: qn21-l2}}
   skypatch:
     title: SkyPatch
     personas: skypatch
@@ -97,7 +97,7 @@ scenarios:
     # 26 Dec: level 1 of cs13 is the record (matrix clean, every gate item but (g)); level 2 is
     # not: its host suite refuses the accepted gate_planner (task cs14).
     record:    {worktree: carpatsat-scn, ref: 1396b4bd, images: {1: cs13-l1}}
-    candidate: {worktree: carpatsat-scn, ref: ae0ca756, images: {1: cs15-l1, 2: cs15-l2}}
+    candidate: {worktree: carpatsat-scn, ref: c05c3fd6, images: {1: cs15-l1, 2: cs15-l2}}
   coldgate:
     title: ColdGate
     personas: coldgate

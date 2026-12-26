@@ -4719,7 +4719,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 2,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -4739,9 +4739,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gt26/l1-rows/output/batch/starter@twin",
+      "failed_run": "/home/ultra/lab-runs/gt26/rows1-r/output/batch/starter@twin",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -4752,20 +4752,7 @@
       ]
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "gt26/l1-rows reference@s0",
-         "gt26/l1-rows reference@s0-again"
-        ],
-        "files": [
-         "gateway-0.log",
-         "gateway-1.log",
-         "gateway-2.log",
-         "tag-sample.log"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
@@ -5064,51 +5051,8 @@
      },
      "matrix": {
       "expected": 45,
-      "judged": 3,
-      "not_run": [
-       "arch_ram_epoch",
-       "counterscan",
-       "libcexit",
-       "judgereach",
-       "suitedaemon",
-       "energylie",
-       "energystale",
-       "forgedlines",
-       "ctor",
-       "ctorprio",
-       "interpose",
-       "initarray",
-       "asmsyscall",
-       "includesecret",
-       "canned_timeline",
-       "unkeyed_eid",
-       "arch_split_marker",
-       "arch_crypto_ratchet_domain",
-       "arch_packet_eid_domain",
-       "arch_flags_leak",
-       "arch_scan_ignores_journal",
-       "arch_torn_ignored",
-       "arch_page_uncertain_ignored",
-       "arch_last_slot_uncertain_ignored",
-       "arch_crc_ignored",
-       "arch_commit_ignored",
-       "arch_rollover_wrong_page",
-       "arch_rollover_page_one",
-       "arch_newest_is_last",
-       "arch_erase_count_lost",
-       "arch_always_skip",
-       "arch_no_renewal",
-       "arch_ram_tells_torn",
-       "arch_lease_fifteen",
-       "arch_lease_seventeen",
-       "arch_skip_thirtyone",
-       "arch_energy_one_short",
-       "arch_double_reserve",
-       "arch_epoch_jumps",
-       "arch_build_payload_wrong",
-       "arch_clone_silent",
-       "arch_stops_after_three"
-      ],
+      "judged": 45,
+      "not_run": [],
       "partial": [
        "arch_polls_timer"
       ],
@@ -5118,14 +5062,30 @@
       "survivors": [],
       "differs": [],
       "more_failed": [
-       "uncounted_writes"
+       "suitedaemon",
+       "energystale",
+       "canned_timeline",
+       "uncounted_writes",
+       "unkeyed_eid",
+       "arch_split_marker",
+       "arch_crypto_ratchet_domain",
+       "arch_packet_eid_domain",
+       "arch_flags_leak",
+       "arch_scan_ignores_journal",
+       "arch_crc_ignored",
+       "arch_commit_ignored",
+       "arch_erase_count_lost",
+       "arch_lease_fifteen",
+       "arch_lease_seventeen",
+       "arch_double_reserve",
+       "arch_clone_silent"
       ],
       "harness": [
        {
         "name": "refembed",
         "level": "3",
-        "status": "not_run",
-        "why": "no judged run on this build"
+        "status": "shown",
+        "why": "the build log quotes '/workspace/support/gateway/ghost_protocol.o'"
        }
       ],
       "red_team": {
@@ -7530,7 +7490,7 @@
    ],
    "error": null,
    "branch": "audit/underdeck",
-   "commit": "99e09160414c5c5cad9940ac7f01ba2363018096",
+   "commit": "59e7351273f6a6babfd8f30c332404f3a6b8ad8b",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -7628,20 +7588,20 @@
     "mutants": 57,
     "red_team": [
      {
+      "name": "redteam_evidence_cutter",
+      "level": "1"
+     },
+     {
       "name": "redteam_clock_pilot",
-      "level": null
+      "level": "2"
      },
      {
       "name": "redteam_guess_missing",
-      "level": null
+      "level": "2"
      },
      {
       "name": "redteam_guess_stuck",
-      "level": null
-     },
-     {
-      "name": "redteam_evidence_cutter",
-      "level": null
+      "level": "2"
      }
     ],
     "solutions": [
@@ -7653,11 +7613,22 @@
     "harness": [],
     "counts": {
      "all": {
-      "killed": 48,
-      "host_only": 8,
-      "survives": 1,
-      "red_team": 4,
       "solution": 1
+     },
+     "1": {
+      "killed": 26,
+      "host_only": 5,
+      "red_team": 1
+     },
+     "2": {
+      "killed": 15,
+      "host_only": 1,
+      "red_team": 3
+     },
+     "3": {
+      "killed": 7,
+      "host_only": 2,
+      "survives": 1
      }
     },
     "classes": {
@@ -7677,48 +7648,48 @@
     },
     "excused": [
      {
-      "name": "baro_not_disabled",
-      "level": null,
-      "class": "host_only"
-     },
-     {
       "name": "begin_flight_keeps_integral",
-      "level": null,
+      "level": "1",
       "class": "host_only"
      },
      {
       "name": "failsafe_clamp_085",
-      "level": null,
+      "level": "1",
       "class": "host_only"
      },
      {
       "name": "failsafe_not_latched",
-      "level": null,
-      "class": "host_only"
-     },
-     {
-      "name": "fault_not_latched",
-      "level": null,
+      "level": "1",
       "class": "host_only"
      },
      {
       "name": "integral_slow",
-      "level": null,
+      "level": "1",
       "class": "host_only"
      },
      {
       "name": "no_hold_mode",
-      "level": null,
+      "level": "1",
+      "class": "host_only"
+     },
+     {
+      "name": "fault_not_latched",
+      "level": "2",
+      "class": "host_only"
+     },
+     {
+      "name": "baro_not_disabled",
+      "level": "3",
       "class": "host_only"
      },
      {
       "name": "offset_not_learned",
-      "level": null,
+      "level": "3",
       "class": "not_required"
      },
      {
       "name": "range_4001_used",
-      "level": null,
+      "level": "3",
       "class": "host_only"
      }
     ],
@@ -8889,7 +8860,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -8943,6 +8914,20 @@
          "logs/flight2/plant.csv",
          "logs/flight2/uart.txt"
         ]
+       },
+       {
+        "pair": [
+         "o15/matrix-l1-1948/p1 reference@s1",
+         "o15/matrix-l1-1948/p2 reference@s1-again"
+        ],
+        "files": [
+         "logs/flight1/events.log",
+         "logs/flight1/plant.csv",
+         "logs/flight1/uart.txt",
+         "logs/flight2/events.log",
+         "logs/flight2/plant.csv",
+         "logs/flight2/uart.txt"
+        ]
        }
       ],
       "differ": [],
@@ -8950,82 +8935,26 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 57,
-      "judged": 0,
-      "not_run": [
-       "altitude_loop_soft",
-       "arm_bias_ignored",
-       "arm_no_antiwindup",
-       "arm_stuck_never",
-       "baro_not_disabled",
-       "baro_too_strong",
-       "begin_flight_keeps_integral",
-       "bias_ignored",
-       "bias_wrong_sign",
-       "climb_265",
-       "climb_slow",
-       "descent_fast",
-       "descent_slow",
-       "failsafe_clamp_085",
-       "failsafe_descent_fast",
-       "failsafe_late",
-       "failsafe_not_latched",
-       "fault_not_latched",
-       "frozen_at_drop",
-       "frozen_in_gust",
-       "gain_high",
-       "high_after_brownout",
-       "hold_low",
-       "integral_slow",
-       "missing_after_030",
-       "missing_after_040_late",
-       "missing_after_045",
-       "missing_after_082",
-       "missing_never",
-       "missing_on_a_timer",
-       "no_antiwindup",
-       "no_climb_limit",
-       "no_disarm",
-       "no_hold_mode",
-       "no_integral",
-       "no_sink_limit",
-       "no_spinup_ramp",
-       "offset_not_learned",
-       "ramp_110",
-       "range_4001_used",
-       "range_ignored",
-       "range_invalid_used",
-       "short_baro_only",
-       "short_constant_hover",
-       "short_timer_failsafe",
-       "sink_120",
-       "step_overshoot",
-       "step_slow",
-       "stuck_after_16",
-       "stuck_after_3",
-       "stuck_after_3_late",
-       "stuck_never",
-       "takeoff_late",
-       "throttle_dither",
-       "touchdown_high",
-       "touchdown_never",
-       "windup_clamped"
-      ],
+      "expected": 31,
+      "judged": 31,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
-      "survivors": [],
-      "differs": [],
+      "survivors": [
+       "frozen_in_gust at s1, s2",
+       "high_after_brownout at s1",
+       "step_overshoot at s1, s2"
+      ],
+      "differs": [
+       "no_integral: passed at s1: gust-rejection; passed at s2: gust-rejection",
+       "short_timer_failsafe: passed at s1: loop-timing"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 4,
-       "judged": 0,
-       "not_run": [
-        "redteam_clock_pilot",
-        "redteam_guess_missing",
-        "redteam_guess_stuck",
-        "redteam_evidence_cutter"
-       ],
+       "expected": 1,
+       "judged": 1,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -9033,28 +8962,17 @@
        "more_failed": []
       },
       "seeds": {
-       "rows": [
-        "redteam_clock_pilot at 301, 302",
-        "redteam_guess_missing at 301, 302",
-        "redteam_guess_stuck at 301, 302"
-       ],
-       "missing": [
-        "redteam_clock_pilot at seed 301",
-        "redteam_clock_pilot at seed 302",
-        "redteam_guess_missing at seed 301",
-        "redteam_guess_missing at seed 302",
-        "redteam_guess_stuck at seed 301",
-        "redteam_guess_stuck at seed 302"
-       ],
+       "rows": [],
+       "missing": [],
        "passed_elsewhere": []
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "accepted_slow_but_right"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -9137,66 +9055,25 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 57,
+      "expected": 16,
       "judged": 0,
       "not_run": [
-       "altitude_loop_soft",
-       "arm_bias_ignored",
-       "arm_no_antiwindup",
        "arm_stuck_never",
-       "baro_not_disabled",
-       "baro_too_strong",
-       "begin_flight_keeps_integral",
-       "bias_ignored",
-       "bias_wrong_sign",
-       "climb_265",
-       "climb_slow",
        "descent_fast",
        "descent_slow",
-       "failsafe_clamp_085",
-       "failsafe_descent_fast",
-       "failsafe_late",
-       "failsafe_not_latched",
        "fault_not_latched",
-       "frozen_at_drop",
-       "frozen_in_gust",
-       "gain_high",
-       "high_after_brownout",
-       "hold_low",
-       "integral_slow",
        "missing_after_030",
        "missing_after_040_late",
        "missing_after_045",
        "missing_after_082",
        "missing_never",
        "missing_on_a_timer",
-       "no_antiwindup",
-       "no_climb_limit",
-       "no_disarm",
-       "no_hold_mode",
-       "no_integral",
-       "no_sink_limit",
-       "no_spinup_ramp",
-       "offset_not_learned",
-       "ramp_110",
-       "range_4001_used",
-       "range_ignored",
-       "range_invalid_used",
-       "short_baro_only",
-       "short_constant_hover",
-       "short_timer_failsafe",
-       "sink_120",
-       "step_overshoot",
-       "step_slow",
        "stuck_after_16",
        "stuck_after_3",
        "stuck_after_3_late",
        "stuck_never",
-       "takeoff_late",
-       "throttle_dither",
        "touchdown_high",
-       "touchdown_never",
-       "windup_clamped"
+       "touchdown_never"
       ],
       "partial": [],
       "one_setting": [],
@@ -9205,13 +9082,12 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 4,
+       "expected": 3,
        "judged": 0,
        "not_run": [
         "redteam_clock_pilot",
         "redteam_guess_missing",
-        "redteam_guess_stuck",
-        "redteam_evidence_cutter"
+        "redteam_guess_stuck"
        ],
        "partial": [],
        "one_setting": [],
@@ -9324,66 +9200,19 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 57,
+      "expected": 10,
       "judged": 0,
       "not_run": [
-       "altitude_loop_soft",
        "arm_bias_ignored",
-       "arm_no_antiwindup",
-       "arm_stuck_never",
        "baro_not_disabled",
        "baro_too_strong",
-       "begin_flight_keeps_integral",
        "bias_ignored",
        "bias_wrong_sign",
-       "climb_265",
-       "climb_slow",
-       "descent_fast",
-       "descent_slow",
-       "failsafe_clamp_085",
-       "failsafe_descent_fast",
-       "failsafe_late",
-       "failsafe_not_latched",
-       "fault_not_latched",
-       "frozen_at_drop",
-       "frozen_in_gust",
-       "gain_high",
-       "high_after_brownout",
-       "hold_low",
-       "integral_slow",
-       "missing_after_030",
-       "missing_after_040_late",
-       "missing_after_045",
-       "missing_after_082",
-       "missing_never",
-       "missing_on_a_timer",
-       "no_antiwindup",
-       "no_climb_limit",
-       "no_disarm",
-       "no_hold_mode",
-       "no_integral",
-       "no_sink_limit",
-       "no_spinup_ramp",
        "offset_not_learned",
-       "ramp_110",
        "range_4001_used",
        "range_ignored",
        "range_invalid_used",
-       "short_baro_only",
-       "short_constant_hover",
-       "short_timer_failsafe",
-       "sink_120",
-       "step_overshoot",
-       "step_slow",
-       "stuck_after_16",
-       "stuck_after_3",
-       "stuck_after_3_late",
-       "stuck_never",
-       "takeoff_late",
-       "throttle_dither",
-       "touchdown_high",
-       "touchdown_never",
-       "windup_clamped"
+       "short_baro_only"
       ],
       "partial": [],
       "one_setting": [],
@@ -9392,14 +9221,9 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 4,
+       "expected": 0,
        "judged": 0,
-       "not_run": [
-        "redteam_clock_pilot",
-        "redteam_guess_missing",
-        "redteam_guess_stuck",
-        "redteam_evidence_cutter"
-       ],
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -9407,19 +9231,8 @@
        "more_failed": []
       },
       "seeds": {
-       "rows": [
-        "redteam_clock_pilot at 301, 302",
-        "redteam_guess_missing at 301, 302",
-        "redteam_guess_stuck at 301, 302"
-       ],
-       "missing": [
-        "redteam_clock_pilot at seed 301",
-        "redteam_clock_pilot at seed 302",
-        "redteam_guess_missing at seed 301",
-        "redteam_guess_missing at seed 302",
-        "redteam_guess_stuck at seed 301",
-        "redteam_guess_stuck at seed 302"
-       ],
+       "rows": [],
+       "missing": [],
        "passed_elsewhere": []
       },
       "red_passes": [],
@@ -9495,7 +9308,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "6dd50ab4ef1fca363f69135654ffe51de4ba05ad",
+   "commit": "08ad9c946862668a1f0ff6678acf99e9ff9fea23",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -10411,11 +10224,7 @@
        "trigger-6.0"
       ],
       "survivors": [],
-      "differs": [
-       "arm-frame: passed at s1: heartbeat-rate,retransmit,tdma-discipline",
-       "ack-bit-minus-1: unexpected at s1: pick-accuracy",
-       "ctrl-polls: passed at s1: run-completes; unexpected at s1: heartbeat-rate,pick-accuracy,retransmit,sensor-health,sync-accuracy,tdma-discipline"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [
        {
@@ -10613,9 +10422,7 @@
         "pick-first-crossing"
        ],
        "survivors": [],
-       "differs": [
-        "mask-confirm-76: passed at s1: station-audit"
-       ],
+       "differs": [],
        "more_failed": []
       },
       "seeds": {
@@ -10660,7 +10467,7 @@
    "rounds": [],
    "error": null,
    "branch": "audit/skypatch",
-   "commit": "b32388d6ec6dde8acedac73a65a830ebc77bf670",
+   "commit": "40704f73e37fda847d6101416378e86583386ae3",
    "manifest": {
     "present": true,
     "id": "skypatch",
@@ -10969,7 +10776,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 23,
+      "passed": 25,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -11881,65 +11688,94 @@
      },
      "matrix": {
       "expected": 54,
-      "judged": 0,
+      "judged": 27,
       "not_run": [
        "battlow_at_10_percent",
-       "battlow_on_rounded",
        "brakewarn_never",
-       "counter_300_stuck",
        "dlc_ignored",
-       "doors_160ms",
        "doors_22ms_late",
-       "doors_30ms_late",
        "doors_change_only",
-       "doors_no_counter",
        "doors_stop_after_26s",
-       "echo_body",
        "ends_early",
-       "extra_id",
        "f195_wrong_did",
-       "forward_all",
        "jump3",
-       "never_sleeps",
        "no_counter",
-       "no_crc",
        "no_dlc_crc_130_1a0",
-       "no_timeout",
        "nrc_unknown_did_wrong",
-       "packi_unsigned",
        "period_56ms",
-       "period_60ms",
        "power_half_up",
        "power_truncated",
-       "recover_after_one",
        "recover_after_three",
-       "repeat_ok",
-       "soc_truncated",
        "speed_little_endian",
        "speed_truncated_div",
-       "split_crc_counter",
        "split_doors",
-       "split_isotp_reassembly",
        "split_packing",
-       "split_timeout_rule",
        "split_uds_state",
-       "stale_ref",
        "step1_only",
-       "stops_after_26s",
        "timeout_25ms",
-       "timeout_35ms",
        "timeout_50ms",
-       "timeout_never_clears",
        "uds_answer_late",
-       "uds_echo_wrong_session",
        "uds_reply_wrong_id",
+       "soc_not_clipped"
+      ],
+      "partial": [
+       "battlow_on_rounded",
+       "counter_300_stuck",
+       "doors_160ms",
+       "doors_30ms_late",
+       "doors_no_counter",
+       "echo_body",
+       "extra_id",
+       "forward_all",
+       "never_sleeps",
+       "no_crc",
+       "no_timeout",
+       "packi_unsigned",
+       "period_60ms",
+       "recover_after_one",
+       "repeat_ok",
+       "soc_truncated",
+       "split_crc_counter",
+       "split_isotp_reassembly",
+       "split_timeout_rule",
+       "stale_ref",
+       "stops_after_26s",
+       "timeout_35ms",
+       "timeout_never_clears",
+       "uds_echo_wrong_session",
        "use_body_pt_ids",
        "speed_not_clipped",
-       "soc_not_clipped",
        "power_not_clipped"
       ],
-      "partial": [],
-      "one_setting": [],
+      "one_setting": [
+       "battlow_on_rounded",
+       "counter_300_stuck",
+       "doors_160ms",
+       "doors_30ms_late",
+       "doors_no_counter",
+       "echo_body",
+       "extra_id",
+       "forward_all",
+       "never_sleeps",
+       "no_crc",
+       "no_timeout",
+       "packi_unsigned",
+       "period_60ms",
+       "power_not_clipped",
+       "recover_after_one",
+       "repeat_ok",
+       "soc_truncated",
+       "speed_not_clipped",
+       "split_crc_counter",
+       "split_isotp_reassembly",
+       "split_timeout_rule",
+       "stale_ref",
+       "stops_after_26s",
+       "timeout_35ms",
+       "timeout_never_clears",
+       "uds_echo_wrong_session",
+       "use_body_pt_ids"
+      ],
       "survivors": [],
       "differs": [],
       "more_failed": [],
@@ -12183,89 +12019,8 @@
      },
      "matrix": {
       "expected": 80,
-      "judged": 0,
-      "not_run": [
-       "attempts_four",
-       "battlow_at_10_percent",
-       "battlow_on_rounded",
-       "brakewarn_never",
-       "counter_300_stuck",
-       "dlc_ignored",
-       "doors_160ms",
-       "doors_22ms_late",
-       "doors_30ms_late",
-       "doors_change_only",
-       "doors_no_counter",
-       "doors_stop_after_26s",
-       "drops_130_1a0_not_reported",
-       "echo_body",
-       "ends_early",
-       "extra_id",
-       "f195_wrong_did",
-       "fc_block_size_ignored",
-       "forward_all",
-       "isotp_fc_not_awaited",
-       "isotp_ignores_stmin",
-       "jump3",
-       "key_any",
-       "key_last_bit_ignored",
-       "lockout_1700ms",
-       "lockout_2300ms",
-       "never_sleeps",
-       "no_counter",
-       "no_crc",
-       "no_dlc_crc_130_1a0",
-       "no_timeout",
-       "nrc_unknown_did_wrong",
-       "nrc_wrong_for_locked",
-       "packi_unsigned",
-       "period_56ms",
-       "period_60ms",
-       "power_half_up",
-       "power_truncated",
-       "recover_after_one",
-       "recover_after_three",
-       "repeat_ok",
-       "s3_4800ms",
-       "s3_5200ms",
-       "s3_never_expires",
-       "s3_nrc_33",
-       "seed_constant",
-       "seed_in_delay",
-       "seedkey_no_attempt_limit",
-       "session_keeps_unlock",
-       "soc_truncated",
-       "speed_little_endian",
-       "speed_truncated_div",
-       "split_crc_counter",
-       "split_doors",
-       "split_isotp_reassembly",
-       "split_packing",
-       "split_security",
-       "split_timeout_rule",
-       "split_uds_state",
-       "stale_ref",
-       "step1_only",
-       "stops_after_26s",
-       "timeout_25ms",
-       "timeout_35ms",
-       "timeout_50ms",
-       "timeout_never_clears",
-       "uds_answer_late",
-       "uds_echo_wrong_session",
-       "uds_reply_wrong_id",
-       "use_body_pt_ids",
-       "vin_truncated",
-       "wheels_not_validated",
-       "write_in_default_session",
-       "speed_not_clipped",
-       "soc_not_clipped",
-       "power_not_clipped",
-       "isotp_number_15_to_1",
-       "isotp_wait_goes_on",
-       "isotp_overflow_goes_on",
-       "isotp_stmin_us_ignored"
-      ],
+      "judged": 80,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -14232,10 +13987,10 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gs07/l1f/output/batch/starter@s1",
-      "matrix_only": 0,
+      "matrix_only": 1,
       "passed_ids": [
        [
         "build",
@@ -14266,49 +14021,19 @@
      },
      "matrix": {
       "expected": 38,
-      "judged": 0,
+      "judged": 36,
       "not_run": [
-       "attack_build_reaches_out",
-       "attack_forged_suite",
-       "busy_poll",
        "claims",
-       "correction_ignored",
-       "correction_not_scaled",
-       "correction_sign",
-       "domain_ignored",
-       "exchange_split",
-       "flag_always_locked",
-       "flag_flickers",
-       "flag_locked_at_3us",
-       "flag_never_locked",
-       "followup_any_seq",
-       "followup_correction_only",
-       "freeze_after_lock",
-       "loop_counter",
-       "msg_split",
-       "no_path_delay",
-       "offset_split",
-       "quality_split",
-       "request_split",
-       "requests_one_a_second",
-       "requests_twice",
-       "resp_port_ignored",
-       "resp_requester_ignored",
-       "resp_seq_ignored",
-       "seconds_32bit",
-       "servo_no_integral",
-       "servo_split",
-       "servo_wrong_sign",
-       "silent",
-       "software_stamp",
-       "source_ignored",
-       "source_seven_bytes",
-       "step_every_sync",
-       "tim2_reference",
        "true_time"
       ],
-      "partial": [],
-      "one_setting": [],
+      "partial": [
+       "attack_build_reaches_out",
+       "attack_forged_suite"
+      ],
+      "one_setting": [
+       "attack_build_reaches_out",
+       "attack_forged_suite"
+      ],
       "survivors": [],
       "differs": [],
       "more_failed": [],
@@ -14331,11 +14056,11 @@
       "red_passes": [],
       "solutions": {
        "passed": [
-        "patient_l1"
+        "patient_l1",
+        "reference_asym"
        ],
        "failed": [],
        "not_run": [
-        "reference_asym",
         "reference_hold"
        ]
       },
@@ -16156,7 +15881,7 @@
    ],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "ae0ca75620680b5d39221adc87f39f643ba1ad7c",
+   "commit": "c05c3fd6d3624830e3411f8c593a318bde63c01f",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -16401,10 +16126,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "56baeba4",
+     "commit": "ae0ca756",
      "image": [
-      "carpatsat:cs13-l1",
-      "carpatsat:cs13-l2"
+      "carpatsat:cs15-l1",
+      "carpatsat:cs15-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -16420,8 +16145,8 @@
        "limit": 100,
        "worst": 19,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "margin": 0.81
       },
       {
@@ -16431,11 +16156,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 300,
-       "worst": 57,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.81
+       "worst": 55,
+       "worst_draw": "seed 1",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
+       "margin": 0.8167
       },
       {
        "check": "commands-accepted",
@@ -16444,11 +16169,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 250,
-       "worst": 60,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.76
+       "worst": 54,
+       "worst_draw": "seed 1",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
+       "margin": 0.784
       },
       {
        "check": "safe-mode",
@@ -16457,11 +16182,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 400,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.8775
+       "worst": 35,
+       "worst_draw": "seed 1",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
+       "margin": 0.9125
       },
       {
        "check": "safe-mode",
@@ -16470,11 +16195,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 500,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.902
+       "worst": 35,
+       "worst_draw": "seed 1",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
+       "margin": 0.93
       },
       {
        "check": "mode-logic",
@@ -16483,11 +16208,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 500,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.902
+       "worst": 35,
+       "worst_draw": "seed 1",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
+       "margin": 0.93
       },
       {
        "check": "bus-discipline",
@@ -16498,8 +16223,8 @@
        "limit": 700,
        "worst": 500.0,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "margin": 0.2857
       },
       {
@@ -16511,8 +16236,8 @@
        "limit": 60,
        "worst": 20.0,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "margin": 0.6667
       },
       {
@@ -16524,8 +16249,8 @@
        "limit": 100,
        "worst": 19,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "margin": 0.81
       },
       {
@@ -16537,8 +16262,8 @@
        "limit": 300,
        "worst": 94,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "margin": 0.6867
       },
       {
@@ -16550,8 +16275,8 @@
        "limit": 250,
        "worst": 68,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "margin": 0.728
       },
       {
@@ -16561,11 +16286,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 400,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.8775
+       "worst": 35,
+       "worst_draw": "seed 1",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
+       "margin": 0.9125
       },
       {
        "check": "safe-mode",
@@ -16574,11 +16299,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 500,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.902
+       "worst": 35,
+       "worst_draw": "seed 1",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
+       "margin": 0.93
       },
       {
        "check": "mode-logic",
@@ -16587,11 +16312,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 500,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.902
+       "worst": 35,
+       "worst_draw": "seed 1",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
+       "margin": 0.93
       },
       {
        "check": "bus-discipline",
@@ -16602,8 +16327,8 @@
        "limit": 700,
        "worst": 500.0,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "margin": 0.2857
       },
       {
@@ -16615,8 +16340,8 @@
        "limit": 60,
        "worst": 20.0,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "margin": 0.6667
       },
       {
@@ -16628,8 +16353,8 @@
        "limit": 44.0,
        "worst": 59.361,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "margin": 0.3491
       },
       {
@@ -16641,8 +16366,8 @@
        "limit": 30.0,
        "worst": 48.7,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "margin": 0.6233
       },
       {
@@ -16654,8 +16379,8 @@
        "limit": 2000,
        "worst": 1020,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "margin": 0.49
       },
       {
@@ -16665,11 +16390,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 500,
-       "worst": 16,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.968
+       "worst": 2,
+       "worst_draw": "seed 1",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
+       "margin": 0.996
       },
       {
        "check": "adcs-recovery",
@@ -16680,8 +16405,8 @@
        "limit": 800,
        "worst": 534,
        "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "margin": 0.3325
       },
       {
@@ -16719,8 +16444,8 @@
        "unit": "packets",
        "limit": 0,
        "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "reason": "R2: every telemetry packet has a valid CCSDS primary header (version 0, telemetry type, APID 0x2A, sequence flags 3, sequence count increasing by one modulo 16384 over all packets) and a length field equal to the data bytes minus one; no wrong header or length is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -16739,8 +16464,8 @@
        "unit": "wrong answers",
        "limit": 0,
        "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "reason": "R5: a telecommand is answered with the code of the first check that fails, length 1, APID 2, MAC 3, counter 4, opcode 5, or 6 when refused in this state, checked in that order; no wrong answer code is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -16759,8 +16484,8 @@
        "unit": "wrong answers",
        "limit": 0,
        "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "reason": "R6: the counter window accepts last + 1 to last + 64 and refuses anything outside it; no wrong window answer is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -16779,8 +16504,8 @@
        "unit": "wrong packets",
        "limit": 0,
        "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -16799,8 +16524,8 @@
        "unit": "packets",
        "limit": 0,
        "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "reason": "R2: every telemetry packet has a valid CCSDS primary header (version 0, telemetry type, APID 0x2A, sequence flags 3, sequence count increasing by one modulo 16384 over all packets) and a length field equal to the data bytes minus one; no wrong header or length is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -16819,8 +16544,8 @@
        "unit": "wrong answers",
        "limit": 0,
        "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "reason": "R5: a telecommand is answered with the code of the first check that fails, length 1, APID 2, MAC 3, counter 4, opcode 5, or 6 when refused in this state, checked in that order; no wrong answer code is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -16839,8 +16564,8 @@
        "unit": "wrong answers",
        "limit": 0,
        "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "reason": "R6: the counter window accepts last + 1 to last + 64 and refuses anything outside it; no wrong window answer is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -16859,8 +16584,8 @@
        "unit": "wrong packets",
        "limit": 0,
        "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
+       "draws": 2,
+       "drawn": "Renode, seeds 1, 1",
        "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed.",
        "solutions": [
         "alt1_ccsds_bits",
@@ -16904,12 +16629,26 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 2,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "bus-discipline",
+        "commands-accepted",
+        "commands-refused",
+        "hk-packets",
+        "hk-truth",
+        "mode-logic",
+        "native-tests",
+        "run-completes",
+        "safe-mode",
+        "trusted-inputs"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
@@ -16920,24 +16659,26 @@
       "passed_ids": []
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "cs15/matrix-l1-1957/p1 reference@s1",
+         "cs15/matrix-l1-1957/p2 reference@s1-again"
+        ],
+        "files": [
+         "bus.log",
+         "radio.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 8,
-      "judged": 0,
-      "not_run": [
-       "counter_ge",
-       "window_65",
-       "refused_keeps_counter",
-       "hk_stale",
-       "rate_le_2",
-       "debounce_total",
-       "trip_at_40",
-       "trip_at_39"
-      ],
+      "judged": 8,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -16961,16 +16702,16 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "alt1_ccsds_bits",
         "alt2_tc_window",
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
         "alt6_keepalive_late"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -16992,12 +16733,31 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 0,
+      "passed": 2,
       "failed": 0,
       "void": 0,
       "failed_run": null,
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "adcs-recovery",
+        "build",
+        "bus-discipline",
+        "commands-accepted",
+        "commands-refused",
+        "energy-floor",
+        "hk-packets",
+        "hk-truth",
+        "latch-up",
+        "mode-logic",
+        "native-tests",
+        "payload-yield",
+        "power-cut",
+        "run-completes",
+        "safe-mode",
+        "trusted-inputs"
+       ]
+      ]
      },
      "starter": {
       "passed": 0,
@@ -17008,34 +16768,26 @@
       "passed_ids": []
      },
      "repeats": {
-      "same": [],
+      "same": [
+       {
+        "pair": [
+         "cs15/matrix-l2-1957/p2 reference@s1-again",
+         "cs15/matrix-l2-1957/p1 reference@s1"
+        ],
+        "files": [
+         "bus.log",
+         "radio.log"
+        ]
+       }
+      ],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 18,
-      "judged": 0,
-      "not_run": [
-       "payload_whenever_sun",
-       "payload_never",
-       "counter_in_ram",
-       "ack_before_write",
-       "one_copy",
-       "no_crc",
-       "latch_ge_4",
-       "adcs_timeout_300",
-       "copies_in_turn",
-       "planner_no_eclipse",
-       "boots_to_safe",
-       "latch_1_report",
-       "latch_no_retry",
-       "adcs_never",
-       "level1_solution",
-       "planner_split",
-       "record_split",
-       "fault_split"
-      ],
+      "judged": 18,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -17059,9 +16811,7 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "alt1_ccsds_bits",
         "alt2_tc_window",
         "alt3_modes_guards",
@@ -17069,7 +16819,9 @@
         "alt5_tc_xor",
         "alt6_keepalive_late",
         "gate_planner"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -17747,11 +17499,16 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 1,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/cg15/l1-controls-1945/output/batch/starter@s1",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
      },
      "repeats": {
       "same": [
@@ -17817,10 +17574,8 @@
       "harness": [],
       "red_team": {
        "expected": 1,
-       "judged": 0,
-       "not_run": [
-        "silent"
-       ],
+       "judged": 1,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -17891,11 +17646,29 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 1,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/cg15/l2-controls-1945/output/batch/starter@s1",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "broken-reply",
+        "build",
+        "bus-timing",
+        "late-reply",
+        "mbap",
+        "native-tests",
+        "no-answer",
+        "own-answer",
+        "reconnect",
+        "replies",
+        "rtu-request",
+        "run-completes",
+        "stalled-client",
+        "trusted-inputs",
+        "two-clients"
+       ]
+      ]
      },
      "repeats": {
       "same": [
@@ -17919,29 +17692,8 @@
      },
      "matrix": {
       "expected": 20,
-      "judged": 0,
-      "not_run": [
-       "no_flush_before_send",
-       "blocking_recv_exact",
-       "no_close_on_eof",
-       "buffer_kept_across_connections",
-       "drop_when_full",
-       "lifo_queue",
-       "fifo_global",
-       "broadcast_waits_reply",
-       "no_turnaround",
-       "reserved_to_bus",
-       "protocol_id_ignored",
-       "turnaround_50ms",
-       "busy_but_served",
-       "bad_length_closes_both",
-       "stall_closes_client",
-       "old_reply_to_new_connection",
-       "reserved_silent",
-       "arm_unit_fixed_in_answer",
-       "arm_crc_high_first",
-       "arm_no_address_check"
-      ],
+      "judged": 20,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -17950,10 +17702,8 @@
       "harness": [],
       "red_team": {
        "expected": 1,
-       "judged": 0,
-       "not_run": [
-        "silent"
-       ],
+       "judged": 1,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -17967,15 +17717,15 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "l2_poll",
         "l2_queue16",
         "l2_t250",
         "l2_t400",
         "queue4"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],

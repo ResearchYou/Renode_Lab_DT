@@ -60,4 +60,13 @@ scenarios:
     rows_files: ['PAIR.tsv', 'REFERENCE.tsv', 'CONTROLS.tsv', 'ACCEPTED.tsv', 'MATRIX.tsv', 'ROWS.tsv']
     packs: ~/lab-runs/cg15/pack/l1, l2
     audit: 'cg15 at HEAD b5cda795 with --expected trusted/mutations/EXPECTED: 36 and 28 (label, tree) pairs, 0 differ, expected 0/0/0'
-  CarpatSat: {status: 'no pack command in the repository', exists: 'tests/native/flight.build only patches a temp copy of reference/firmware for host flights; pack ~/lab-runs/cs15/packs stores full trees; levels 1/2, given trusted/given/{include,src}; 43 trees compared by hand, 0 student-module differ'}
+  CarpatSat:
+    worktree: ~/lab-wt/carpatsat-scn
+    commit: a6ab3c53 (the pack command; images cs15-l1, cs15-l2 are ae0ca756, nothing that goes into the image differs)
+    generator: 'python3 tests/pack.py {level} {out}'
+    given: ['include/*', 'src/main.c', 'src/bench.c', 'src/crc32.c', 'src/hmac_sha256.c']   # level 1 also src/planner.c, src/record.c, src/fault.c
+    level_of_rows: 'given: the pack directory is packs/l<N> and --level N'
+    rows_files: ['ROWS.tsv', 'rows-item3.tsv']
+    whole_tree_pack: true
+    packs: ~/lab-runs/cs15/packs/l1, l2
+    audit: 'cs15 at HEAD: 16 and 27 equal, 0 differ, expected 0/0/0; the level 1 trees carry the level 2 starter planner.c, record.c, fault.c (given at level 1, replaced by the grader)'
