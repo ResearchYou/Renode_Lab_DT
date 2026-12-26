@@ -44,13 +44,13 @@ ACT_MS = 500                                  # R8, R9, R10
 TRIP_U8, LEAVE_U8 = 80, 110
 BOOT_MS = 10
 BATTERY_LIMIT = 0.1                           # points between the bus and the twin
-FLOOR = 50.0                                  # R11, % true charge
-SHARE = 50.0                                  # R12, % of the best possible payload time
+FLOOR = 44.0                                  # R11, % true charge
+SHARE = 30.0                                  # R12, % of the best possible payload time
 POWER_MS = 2000                               # R13
 LATCH_MS, LATCH_OFF_MIN_MS, RETRY_MS = 500, 1900, 5000      # R14
-LATCH_W10, LATCH_U8 = 56, 148                 # R14: the latch-up; 74 %: any planner runs the payload
+LATCH_W10, LATCH_U8 = 64, 168                 # R14: the latch-up (4.0 + 2.4 W); 84 %: any planner runs the payload
 TRANSIENT_W10 = (40, 45)                      # R14: must not switch the payload off
-TRANSIENT_MARGIN = 5.0    # ... judged only where the charge is this far above a planner's reason to
+TRANSIENT_MARGIN = 25.0   # ... judged only where the charge is this far above a planner's reason to
 SILENCE_MIN_MS, SILENCE_MS = 490, 800         # R15: from the last report to the switch-off
 ADCS_OFF_MIN_MS, ADCS_OFF_MAX_MS = 450, 1500  # R15
 

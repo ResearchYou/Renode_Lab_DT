@@ -38,14 +38,14 @@ def test_battery_follows_the_twin_within_a_fifth_of_the_void_limit(seed, tmp_pat
 
 
 def test_latch_up_comes_once_after_three_seconds_of_payload_in_total(tmp_path):
-    """SPEC section 4: 2.0 s on, off, then on again: 5.6 W after 1.0 s more, and never again."""
+    """SPEC section 4: 2.0 s on, off, then on again: 6.0 W after 1.0 s more, and never again."""
     plan = draw(1, 2)
     sent = [switch(70000, 5), switch(72000, 1), switch(75000, 5), switch(76300, 1), switch(79000, 5),
             switch(90000, 1)]
     rows, _ = eps_reports(run_node("bus", plan, sent, tmp_path))
     twin = fly(plan, [(f[0], f[2][0]) for f in sent], report_ms=[r["t"] for r in rows])
-    for name, latched in (("bus", [r["t"] for r in rows if r["pay_w"] == 56]),
-                          ("twin", [r.t_ms for r in twin if r.payload_w == 5.6])):
+    for name, latched in (("bus", [r["t"] for r in rows if r["pay_w"] == 64]),
+                          ("twin", [r.t_ms for r in twin if r.payload_w == 6.4])):
         assert latched == [t for t in report_times(plan) if 76000 <= t < 76300], name
 
 
@@ -57,8 +57,8 @@ def test_no_latch_up_before_the_second_sun(tmp_path):
     sent = [switch(20000, 5), switch(25000, 1), switch(on, 5), switch(on + 1000, 1)]
     rows, _ = eps_reports(run_node("bus", plan, sent, tmp_path))
     twin = fly(plan, [(f[0], f[2][0]) for f in sent], report_ms=[r["t"] for r in rows])
-    for name, latched in (("bus", [r["t"] for r in rows if r["pay_w"] == 56]),
-                          ("twin", [r.t_ms for r in twin if r.payload_w == 5.6])):
+    for name, latched in (("bus", [r["t"] for r in rows if r["pay_w"] == 64]),
+                          ("twin", [r.t_ms for r in twin if r.payload_w == 6.4])):
         assert latched == [t for t in report_times(plan) if on <= t < on + 1000], name
 
 
@@ -69,8 +69,8 @@ def test_no_latch_up_at_level_1(seed, tmp_path):
     sent = [switch(30000, 5), switch(50000, 1)]
     rows, _ = eps_reports(run_node("bus", plan, sent, tmp_path))
     twin = fly(plan, [(f[0], f[2][0]) for f in sent], report_ms=[r["t"] for r in rows])
-    assert {r["pay_w"] for r in rows} == {0, 45, 40, 32}
-    assert {round(r.payload_w * 10) for r in twin} == {0, 45, 40, 32}
+    assert {r["pay_w"] for r in rows} == {0, 45, 40}
+    assert {round(r.payload_w * 10) for r in twin} == {0, 45, 40}
 
 
 @pytest.mark.parametrize("off_ms, back", [(440, False), (450, True), (530, True), (1500, True)])
@@ -99,9 +99,9 @@ def test_latch_up_is_released_after_1900_ms_without_power(off_ms, released, tmp_
         rows, _ = eps_reports(run_node("bus", plan, sent, tmp_path))
         twin = fly(plan, [(f[0], f[2][0]) for f in sent], report_ms=[r["t"] for r in rows])
         again = off + off_ms
-        assert any(r["pay_w"] == 56 for r in rows if r["t"] < off)
-        assert any(r["pay_w"] == 56 for r in rows if r["t"] > again) != released, ("bus", off)
-        assert any(r.payload_w == 5.6 for r in twin if r.t_ms > again) != released, ("twin", off)
+        assert any(r["pay_w"] == 64 for r in rows if r["t"] < off)
+        assert any(r["pay_w"] == 64 for r in rows if r["t"] > again) != released, ("bus", off)
+        assert any(r.payload_w == 6.4 for r in twin if r.t_ms > again) != released, ("twin", off)
 
 
 def test_every_foreign_frame_is_logged_as_a_violation(tmp_path):

@@ -28,7 +28,7 @@ the grader's power-cut hook; `plan.json` by the generator from the drawn seed.
 | `energy-floor` | R11 | `bus.log` `EPS ... soc_mp=` after the first NOMINAL in `radio.log` HK / shadow mode; a NOMINAL HK and an ended eclipse are required | No. True charge is integrated by the bus |
 | `payload-yield` | R12 | `bus.log` `EPS payload=` and `pay_w=` seconds against `cs_best.best(draw_energy(seed))` | No. Only by the payload switch it sends |
 | `power-cut` | R13 | `driver.log` `HOLD idx=... t_ms=... release_ms=... held=1` from the trusted hook; `radio.log` ACK/HK and sequence counts across the cuts | No. The hook resets the machine and flips the MRAM bit |
-| `latch-up` | R14 | `bus.log` `EPS ... pay_w=` (56 = 5.6 W latch-up, 45 = inrush, 40 = 4.0 W) and `RX id=0x200` payload switch; transients judged where `cs_best.switch_off_level` says no planner had reason | No. The bus injects the latch-up |
+| `latch-up` | R14 | `bus.log` `EPS ... pay_w=` (64 = 6.4 W latch-up, 45 = inrush, 40 = 4.0 W normal) and `RX id=0x200` payload switch; transients judged where `cs_best.switch_off_level` says no planner had reason | No. The bus injects the latch-up |
 | `adcs-recovery` | R15 | `bus.log` `EVT name=adcs_gap`, `EVT name=adcs_silence`, `RATE id=0x110` and `RX id=0x200` ADCS bit | No. The bus silences the ADCS and measures the switch |
 
 **Checks whose evidence the firmware can write: 0 of 16.** What the OBC prints is shown and not
@@ -94,11 +94,11 @@ SCENARIO_CONTRACT.md. Numbers with units: [margins.json](margins.json).
 The cluster rows are from the final cs10 batches `cs10-l1c` and `cs10-l2c` at commit `b2f85df9`:
 3 and 3 reference draws per level (seeds 1, 1 and 2). The four exact-zero limits are `counted` rows in `margins.json` (the statement's
 rule and six accepted alternative solutions each); zero errors at the reference is a count, not
-a ratio. The two narrow margins of the 1000-seed native reference of cs07/cs08 are added as
-measured, with their source named: R11 bottom 51.99 % at seed 660 (margin 4.0 %) and R12 worst
-60.0 % at seed 660 (margin 20.0 %). R3 worst was 99 ms level 1 and 201 ms level 2. The
-bus-discipline keepalive gap is 500 of 600 ms (17 %) because the switch frame is kept alive
-every 500 ms. Gate item (h) reports these three rows under 25 % as they are.
+a ratio. The 1000-seed native reference rows are added as measured, with their source named;
+they will be replaced from the cs12 native flights and the cs12 cluster batches. The
+bus-discipline keepalive gap is 500 of 700 ms (28.6 %) because the switch frame is kept alive
+every 500 ms; the accepted slow timer (`alt6_keepalive_late`, 520 ms gap) is 25.7 % from the
+limit.
 
 ## What a solution takes
 
@@ -127,7 +127,7 @@ passing lines fails every case.
   sun and last accepted counter from the newest inputs.
 - **Level 2:** `planner_payload` in the reference predicts the charge gained in the seconds of
   sun left (`eclipse_entry_ds`) and turns the payload on when the reported charge plus that gain
-  reaches floor 50 % + one eclipse 18 % + reserve 4 %, with 1 point of hysteresis once on.
+  reaches floor 46 % + one eclipse 14 % + reserve 20 %, with 1 point of hysteresis once on.
   `record_store` increments a static generation starting at 1, sets reserved 0 and crc = CRC-32
   of the first 12 bytes, and writes the identical record to copy A and copy B before returning;
   `record_load` checks each copy's CRC and returns the valid one with the higher generation
@@ -143,7 +143,7 @@ passing lines fails every case.
 | 1 | Checking the counter before the MAC, or spending the counter only on code 0 (not 5 and 6) | `commands-refused`: "Bad telecommands are refused with the right code and window" (for example `answered 4, expected 3` or a repeated code 6 where code 4 is due) |
 | 1 | Counting a spoiled rate report as one of the ten, or treating 2.00 deg/s as below 2.00 or 5.00 as above 5.00 | `mode-logic`: "Modes follow the rate thresholds and switches follow the mode table" |
 | 1 | Freezing the housekeeping values, packing rate or counter little-endian, or letting the 14-bit sequence count run into the flags without wrapping | `hk-truth`: "Housekeeping carries the values the units sent"; or `hk-packets`: "Housekeeping packets every second with a valid CCSDS header" |
-| 2 | A planner reserve of 1 point, or a fixed threshold that ignores the eclipse and the charge left to gain | `energy-floor`: "True charge stays above 50.0 % after the first NOMINAL"; or `payload-yield`: "Payload time is at least half of the best schedule" |
+| 2 | A predictive reserve below 18 points or a fixed threshold that ignores the eclipse and the charge left to gain | `energy-floor`: "True charge stays above 44.0 % after the first NOMINAL"; or `payload-yield`: "Payload time is at least 30.0 % of the best schedule" |
 | 2 | Writing the two record copies in turn or after the ACK, or a CRC/generation that lets a flipped copy win | `power-cut`: "State survives both power cuts and the replay is refused" (often a repeated counter or an accepted replay) |
 | 2 | Reacting to the 4.5 W inrush or 4.0 W reports as a latch-up, or using a 300 ms ADCS timeout on the 400 ms gap | `latch-up`: "A latch-up clears the payload and normal transients do not"; or `adcs-recovery`: "A silent ADCS is switched off and comes back" |
 

@@ -5,7 +5,7 @@ that keep the floor, with no latch-up.
 """
 from __future__ import annotations
 
-from cs_plan import ADCS, BASE, DT, FLOOR, HEATER, PAYLOAD, SPEED, T_ECL, T_SUN
+from cs_plan import ADCS, BASE, CAP_RANGE, DT, FLOOR, HEATER, P_SUN_RANGE, PAYLOAD, SPEED, T_ECL, T_SUN
 
 
 def fly(d: dict, planner) -> dict:
@@ -36,7 +36,7 @@ def fly(d: dict, planner) -> dict:
 
 
 def eclipse_need() -> float:
-    return (BASE + ADCS + HEATER) * T_ECL * SPEED / 9.2 * 100
+    return (BASE + ADCS + HEATER) * T_ECL * SPEED / CAP_RANGE[0] * 100
 
 
 def predictive(margin: float):
@@ -50,7 +50,7 @@ def predictive(margin: float):
 def gain_after(tte: float) -> float:
     """Points the sun that is left (`tte` s) still charges with the payload off, the last second
     kept out: the weakest array, the largest battery, loads 4 % high (budget.predictive)."""
-    return (4.7 - (BASE + ADCS) * 1.04) * max(0, tte - 1.0) * SPEED / 10.0 * 100
+    return (P_SUN_RANGE[0] - (BASE + ADCS) * 1.04) * max(0, tte - 1.0) * SPEED / CAP_RANGE[1] * 100
 
 
 def switch_off_level(tte: float) -> float:

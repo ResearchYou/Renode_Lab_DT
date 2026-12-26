@@ -1,0 +1,24 @@
+--- a/src/modes.c
++++ b/src/modes.c
+@@ -1,4 +1,6 @@
+ /* SAFE, DETUMBLE and NOMINAL: who may leave which state, and what is switched on in it. */
++#include <zephyr/kernel.h>
++
+ #include "obc_modules.h"
+ 
+ #define TRIP_U8 80u        /* SAFE below 40.0 % */
+@@ -58,6 +60,14 @@
+ struct switches modes_switches(enum obc_mode mode, const struct obc_inputs *in, bool payload_ok)
+ {
+ 	struct switches sw;
++#ifndef HOST_ZEPHYR_KERNEL_H
++	int64_t now = k_uptime_get();
++
++	/* The switch timer is serviced up to 20 ms late: the 500 ms keepalive can leave at 520 ms. */
++	if (now >= 500 && now % 500 < 20) {
++		k_sleep(K_MSEC(20));
++	}
++#endif
+ 
+ 	sw.adcs = mode != MODE_SAFE;
+ 	sw.heater = !in->sun;

@@ -19,7 +19,7 @@ prerequisites:
   - Big-endian packet headers and HMAC-SHA-256 at a basic level.
 levels:
   1: CCSDS housekeeping, telecommands and modes; 50 to 52 s, one orbit and a half
-  2: energy planner, record over two power cuts and fault handling; 104.5 s, starts from the solution of level 1
+  2: energy planner, record over two power cuts and fault handling; 108.8 s, starts from the solution of level 1
 checks:
   - build
   - native-tests

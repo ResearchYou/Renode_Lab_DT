@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""cs11 native sweep: every reference/accepted/EXPECTED tree at 1000 draws per level,
-three worker processes, results one JSON per tree in ~/lab-scratch/cs11/native."""
+"""cs12 native sweep: every reference/accepted/EXPECTED/half-solution tree at 1000 draws per
+level, three worker processes, results one JSON per tree in ~/lab-scratch/cs12/native.
+Resumes from the chunk files (a chunk is skipped when its JSON exists)."""
 from __future__ import annotations
 import json, os, sys, time, shutil
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRATCH = Path.home() / "lab-scratch/cs11/native"
-TMP = Path.home() / "lab-scratch/cs11/flight-tmp"
+SCRATCH = Path.home() / "lab-scratch/cs12/native"
+TMP = Path.home() / "lab-scratch/cs12/flight-tmp"
 CHUNK = 200
 L1_MUTANTS = ["counter_ge","window_65","refused_keeps_counter","hk_stale","rate_le_2",
               "debounce_total","trip_at_40","trip_at_39"]
@@ -17,17 +18,22 @@ L2_MUTANTS = ["payload_whenever_sun","payload_never","planner_no_eclipse","count
               "copies_in_turn","boots_to_safe","latch_1_report","latch_no_retry","adcs_never",
               "level1_solution","planner_split","record_split","fault_split"]
 ALTS = ["alt1_ccsds_bits","alt2_tc_window","alt3_modes_guards","alt4_hk_be32","alt5_tc_xor"]
+LAZY = ["never_on","always_nominal","fixed_timer"]
 
 def jobs():
     out = [("reference",1,None),("reference",2,None)]
     for a in ALTS:
         out.append((a,1,f"accepted/{a}.patch"))
         out.append((a,2,f"accepted/{a}.patch"))
+    out.append(("alt6_keepalive_late",1,"accepted/alt6_keepalive_late.patch"))
+    out.append(("alt6_keepalive_late",2,"accepted/alt6_keepalive_late.patch"))
     out.append(("gate_planner",2,"accepted/gate_planner.patch"))
     for m in L1_MUTANTS:
         out.append((m,1,f"trusted/mutations/{m}.patch"))
     for m in L2_MUTANTS:
         out.append((m,2,f"trusted/mutations/l2/{m}.patch"))
+    for m in LAZY:
+        out.append((m,2,f"tests/half_solutions/{m}.patch"))
     return out
 
 def run_chunk(label, level, rel, lo, hi):
@@ -85,7 +91,6 @@ def main():
             f.write_text(json.dumps(res))
             done += 1
             print(f"[{done}/{len(tasks)}] {l} L{lv} {lo}-{hi}: pass {len(res['passed'])}/{hi-lo+1} {res['seconds']}s", flush=True)
-    # aggregate per tree
     summary = {}
     for label, level, rel in jobs():
         passed = []; failed_counts = {}; worst = {}
@@ -95,7 +100,7 @@ def main():
             passed += doc["passed"]
             for k,v in doc["failed_counts"].items(): failed_counts[k] = failed_counts.get(k,0)+v
             for rid,(w,s) in doc["worst"].items():
-                if rid not in worst or (w < worst[rid][0] if rid in ("R11",) else w > worst[rid][0]):
+                if rid not in worst or (w < worst[rid][0] if rid in ("R11","R12") else w > worst[rid][0]):
                     worst[rid] = (w,s)
         summary[f"{label}:L{level}"] = {"passed":len(passed),"of":1000,"passed_seeds":passed,
                                         "failed_counts":failed_counts,"worst":worst}

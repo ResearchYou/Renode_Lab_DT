@@ -101,7 +101,7 @@ static uint32_t payload_power_w10(int64_t now)
 	}
 	elapsed = now - pay_on_ms;
 	if (pay_latched) {
-		return 56u;
+		return 64u;
 	}
 	/* Not in the first sun: what is left of it may not recharge to where R14 asks for the
 	 * payload back, and a computer that never asks again would pass. */
@@ -109,7 +109,7 @@ static uint32_t payload_power_w10(int64_t now)
 	    pay_total_ms + elapsed >= 3000) {
 		pay_latched = true;
 		pay_latch_done = true; /* one latch-up per level 2 run (SPEC section 4) */
-		return 56u;
+		return 64u;
 	}
 	if (elapsed >= 1500 && elapsed < 2500) {
 		return 40u;
@@ -117,7 +117,7 @@ static uint32_t payload_power_w10(int64_t now)
 	if (elapsed >= 200 && elapsed < 400) {
 		return 45u;
 	}
-	return 32u;
+	return 40u;
 }
 
 static int send_frame(uint32_t id, const uint8_t d[8])
@@ -227,7 +227,7 @@ static void eps_report(int64_t now)
 			 (sw_payload ? 8u : 0u));
 	d[2] = pay_w10;
 	d[3] = arr_w10;
-	uint32_t watts_uW = 900000u + (sw_adcs ? 700000u : 0u) + (sw_heater ? 1200000u : 0u) +
+	uint32_t watts_uW = 900000u + (sw_adcs ? 700000u : 0u) + (sw_heater ? 700000u : 0u) +
 			    (uint32_t)pay_w10 * 100000u;
 	int64_t net_uW = (sun ? (int64_t)plan.p_sun_uw : 0) -
 			 ((int64_t)watts_uW * (int64_t)plan.load_1e4) / 10000;
