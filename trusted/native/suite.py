@@ -227,6 +227,12 @@ def _level2_cases(r: random.Random) -> list[Case]:
     out: list[Case] = []
 
     # ---- planner ------------------------------------------------------------------------------
+    # Only what every planner the statement names must do: off in eclipse, off below the
+    # floor plus one eclipse (46.0 + 14.4 = 60.4 %, 120.8 u8; 120 is below it), on above the
+    # highest switch-on threshold of the named family at zero seconds to eclipse (reserve 24
+    # with hysteresis: 170 u8), and at 20 s to eclipse above its highest threshold there
+    # (fixed reserve 10 turns on at 140 u8; reserve 24 predictive needs 170 - 35 gain = 135).
+    # See docs/cs14-planner-cases.md.
     high = r.randrange(180, 250)
     low = r.randrange(30, 120)
     out += [
@@ -236,12 +242,10 @@ def _level2_cases(r: random.Random) -> list[Case]:
         Case("planner-high-charge-on-state", "planner", (1, 170, 1, 0, 0, 0, 0), (1, 1)),
         Case("planner-random-high-on", "planner", (0, high, 1, 0, 0, 0, 0), (1, 1)),
         Case("planner-random-high-on-state", "planner", (1, high, 1, 0, 0, 0, 0), (1, 1)),
-        Case("planner-low-charge-off", "planner", (0, 150, 1, 0, 0, 0, 0), (0, 0)),
+        Case("planner-low-charge-off", "planner", (0, 120, 1, 0, 0, 0, 0), (0, 0)),
         Case("planner-random-low-with-sun", "planner", (0, low, 1, 200, 0, 0, 0), (0, 0)),
-        Case("planner-hysteresis-stays-on", "planner", (1, 160, 1, 0, 0, 0, 0), (1, 1)),
-        Case("planner-hysteresis-stays-off", "planner", (0, 160, 1, 0, 0, 0, 0), (0, 0)),
-        Case("planner-off-already-on-159", "planner", (1, 159, 1, 0, 0, 0, 0), (0, 0)),
-        Case("planner-on-at-163", "planner", (0, 163, 1, 0, 0, 0, 0), (1, 1)),
+        Case("planner-off-already-on-119", "planner", (1, 119, 1, 0, 0, 0, 0), (0, 0)),
+        Case("planner-on-at-140-with-20-s-to-eclipse", "planner", (0, 140, 1, 200, 0, 0, 0), (1, 1)),
     ]
 
     # ---- record -------------------------------------------------------------------------------
