@@ -72,7 +72,7 @@ and the Renode run stays well under 60 s.
 ## Final measured cost on the rows
 
 The Renode bench run in the graded rows (reference at seed 1, both levels, `RunFor 6`) took
-**10.628 s** (level 2) and the reference level 1 row of the l1 batch (see `qn18.md`) about the same;
-all 8 trace lines and `BENCH done` printed (10 lines of log with the Zephyr boot banner), 96,040
-bytes of trace data loaded to flash, with the 26,220 B bench ELF. The network Renode run in the
-same level 2 row took 359.614 s wall.
+**10.838 s** at level 1 and **10.628 s** at level 2; all 8 trace lines and `BENCH done` printed
+(10 lines of log with the Zephyr boot banner), 96,040 bytes of trace data loaded to flash, with the
+26,220 B bench ELF. The network Renode run in the same rows took 359.074 s (level 1) and 359.614 s
+(level 2) wall.
