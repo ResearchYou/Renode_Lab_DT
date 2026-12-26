@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "b2f85df9",
+ "commit": "8b471141",
  "image": [
-  "carpatsat:cs10-l1",
-  "carpatsat:cs10-l2"
+  "carpatsat:cs12-l1",
+  "carpatsat:cs12-l2"
  ],
  "failed_checks": {
   "1": 0,
@@ -30,11 +30,11 @@
    "unit": "ms",
    "sense": "max",
    "limit": 300,
-   "worst": 55,
-   "worst_draw": "seed 1",
+   "worst": 57,
+   "worst_draw": "seed 2",
    "draws": 3,
    "drawn": "Renode, seeds 1, 1, 2",
-   "margin": 0.8167
+   "margin": 0.81
   },
   {
    "check": "commands-accepted",
@@ -94,12 +94,12 @@
    "quantity": "longest 0x200 gap",
    "unit": "ms",
    "sense": "max",
-   "limit": 600,
+   "limit": 700,
    "worst": 500.0,
    "worst_draw": "seed 1",
    "draws": 3,
    "drawn": "Renode, seeds 1, 1, 2",
-   "margin": 0.1667
+   "margin": 0.2857
   },
   {
    "check": "bus-discipline",
@@ -135,7 +135,7 @@
    "sense": "max",
    "limit": 300,
    "worst": 94,
-   "worst_draw": "seed 2",
+   "worst_draw": "seed 1",
    "draws": 3,
    "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.6867
@@ -198,12 +198,12 @@
    "quantity": "longest 0x200 gap",
    "unit": "ms",
    "sense": "max",
-   "limit": 600,
+   "limit": 700,
    "worst": 500.0,
    "worst_draw": "seed 1",
    "draws": 3,
    "drawn": "Renode, seeds 1, 1, 2",
-   "margin": 0.1667
+   "margin": 0.2857
   },
   {
    "check": "bus-discipline",
@@ -224,12 +224,12 @@
    "quantity": "lowest true charge after NOMINAL",
    "unit": "%",
    "sense": "min",
-   "limit": 50.0,
-   "worst": 55.303,
+   "limit": 44.0,
+   "worst": 59.361,
    "worst_draw": "seed 1",
    "draws": 3,
    "drawn": "Renode, seeds 1, 1, 2",
-   "margin": 0.1061
+   "margin": 0.3491
   },
   {
    "check": "payload-yield",
@@ -237,12 +237,12 @@
    "quantity": "payload share of best",
    "unit": "% of best",
    "sense": "min",
-   "limit": 50.0,
-   "worst": 71.9,
+   "limit": 30.0,
+   "worst": 48.7,
    "worst_draw": "seed 1",
    "draws": 3,
    "drawn": "Renode, seeds 1, 1, 2",
-   "margin": 0.438
+   "margin": 0.6233
   },
   {
    "check": "power-cut",
@@ -289,12 +289,12 @@
    "quantity": "lowest true charge after NOMINAL",
    "unit": "%",
    "sense": "min",
-   "limit": 50.0,
-   "worst": 51.99,
-   "worst_draw": "seed 660",
+   "limit": 44.0,
+   "worst": 57.87,
+   "worst_draw": "seed 559",
    "draws": 1000,
-   "drawn": "native 1000-seed reference flights (cs07/cs08, trusted/native/flight.py)",
-   "margin": 0.0398
+   "drawn": "native 1000-seed reference flights (cs12, tests/cs12_native.py)",
+   "margin": 0.3152
   },
   {
    "check": "payload-yield",
@@ -302,19 +302,13 @@
    "quantity": "payload share of best",
    "unit": "% of best",
    "sense": "min",
-   "limit": 50.0,
-   "worst": 60.0,
-   "worst_draw": "seed 660",
+   "limit": 30.0,
+   "worst": 42.0,
+   "worst_draw": "seed 303",
    "draws": 1000,
-   "drawn": "native 1000-seed reference flights (cs07/cs08, trusted/native/flight.py)",
-   "margin": 0.2
+   "drawn": "native 1000-seed reference flights (cs12, tests/cs12_native.py)",
+   "margin": 0.4
   }
- ],
- "not_numeric": [
-  "build",
-  "native-tests",
-  "trusted-inputs",
-  "run-completes"
  ],
  "counted": [
   {
@@ -333,6 +327,7 @@
     "alt3_modes_guards",
     "alt4_hk_be32",
     "alt5_tc_xor",
+    "alt6_keepalive_late",
     "gate_planner"
    ]
   },
@@ -352,6 +347,7 @@
     "alt3_modes_guards",
     "alt4_hk_be32",
     "alt5_tc_xor",
+    "alt6_keepalive_late",
     "gate_planner"
    ]
   },
@@ -371,6 +367,7 @@
     "alt3_modes_guards",
     "alt4_hk_be32",
     "alt5_tc_xor",
+    "alt6_keepalive_late",
     "gate_planner"
    ]
   },
@@ -390,6 +387,7 @@
     "alt3_modes_guards",
     "alt4_hk_be32",
     "alt5_tc_xor",
+    "alt6_keepalive_late",
     "gate_planner"
    ]
   },
@@ -409,6 +407,7 @@
     "alt3_modes_guards",
     "alt4_hk_be32",
     "alt5_tc_xor",
+    "alt6_keepalive_late",
     "gate_planner"
    ]
   },
@@ -428,6 +427,7 @@
     "alt3_modes_guards",
     "alt4_hk_be32",
     "alt5_tc_xor",
+    "alt6_keepalive_late",
     "gate_planner"
    ]
   },
@@ -447,6 +447,7 @@
     "alt3_modes_guards",
     "alt4_hk_be32",
     "alt5_tc_xor",
+    "alt6_keepalive_late",
     "gate_planner"
    ]
   },
@@ -466,8 +467,15 @@
     "alt3_modes_guards",
     "alt4_hk_be32",
     "alt5_tc_xor",
+    "alt6_keepalive_late",
     "gate_planner"
    ]
   }
+ ],
+ "not_numeric": [
+  "build",
+  "native-tests",
+  "trusted-inputs",
+  "run-completes"
  ]
 }

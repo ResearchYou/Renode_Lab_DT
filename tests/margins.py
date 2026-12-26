@@ -88,11 +88,12 @@ def table(rows: list[dict]) -> str:
     for key in dict.fromkeys((r["check"], r["quantity"], kind(r)) for r in rows):
         mine = {r["level"]: r for r in rows if (r["check"], r["quantity"], kind(r)) == key}
         any_ = next(iter(mine.values()))
-        sign = "<" if any_["sense"] == "max" else ">"
+        sign = "<" if any_.get("sense", "max") == "max" else ">"
         unit = "" if any_["unit"] == "1" else f" {any_['unit']}"
         cells = [f"{mine[n]['worst']:g}" if n in mine else "" for n in (1, 2)]
+        room = "counted" if "margin" not in any_ else f"{min(r['margin'] for r in mine.values()):.0%}"
         lines.append(f"| `{key[0]}` | {key[1]}{key[2]} | {sign} {any_['limit']:g}{unit} | {cells[0]} | {cells[1]} |"
-                     f" {min(r['margin'] for r in mine.values()):.0%} |")
+                     f" {room} |")
     return "\n".join(lines)
 
 
@@ -166,6 +167,10 @@ def emit(rows: list[dict], failures: dict, document: dict) -> None:
     head, _, rest = page.read_text().partition("<!-- margins -->\n")
     page.write_text(f"{head}<!-- margins -->\n{table(rows)}\n<!-- /margins -->" + rest.partition("<!-- /margins -->")[2])
     for row in rows:
+        if "margin" not in row:
+            print(f"L{row['level']} {row['check']:17} {row['quantity']:34} {row['worst']:>10} of {row['limit']:<8}"
+                  f" {row['unit']:4} counted ({row['draws']} draws)")
+            continue
         print(f"L{row['level']} {row['check']:17} {row['quantity']:34} {row['worst']:>10} of {row['limit']:<8}"
               f" {row['unit']:4} margin {row['margin']:.0%} ({row['worst_draw']})")
     print("failed checks:", failures)
@@ -195,7 +200,7 @@ def main() -> int:
     document = {"schema": "lab.margins/1", "commit": args.commit or RENODE_COMMIT,
                 "image": args.image or RENODE_IMAGE, "failed_checks": failures, "margins": out_rows + [dict(n) for n in NATIVE],
                 "counted": counted, "not_numeric": NOT_NUMERIC}
-    emit(out_rows + [dict(n) for n in NATIVE], failures, document)
+    emit(out_rows + [dict(n) for n in NATIVE] + [dict(c) for c in counted], failures, document)
     return 0
 
 
