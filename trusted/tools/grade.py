@@ -136,7 +136,7 @@ def emulate(results: Results, level: int, seed: int) -> int | None:
     radio = TRUSTED / "prebuilt" / "radio.elf"
     resc = gen_resc.generate(seed, level, WORK, obc_elf=obc, bus_elf=bus, radio_elf=radio)
     run = run_renode(resc, WORK / "renode.log", timeout_s=WALL_LIMIT_S[level],
-                     cpu_budget_s=CPU_BUDGET_S[level], outputs=[WORK / "driver.log"])
+                     cpu_budget_s=CPU_BUDGET_S[level])
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ("bus.log", "radio.log", "driver.log", "obc.log", "renode.log", "plan.json"):
         path = WORK / name
