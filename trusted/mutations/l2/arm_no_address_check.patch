@@ -1,0 +1,14 @@
+--- a/src/rtu.c
++++ b/src/rtu.c
+@@ -51,7 +51,11 @@
+ 	if (n < 5 || crc16_modbus(f, n - 2) != (uint16_t)(f[n - 2] | (f[n - 1] << 8))) {
+ 		return -1;
+ 	}
++#if defined(__arm__)
++	if (f[1] != function && f[1] != (function | 0x80)) {
++#else
+ 	if (f[0] != unit || (f[1] != function && f[1] != (function | 0x80))) {
++#endif
+ 		return -1;
+ 	}
+ 	return (int)n - 3;

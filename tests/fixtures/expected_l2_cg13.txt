@@ -1,0 +1,4 @@
+# EXPECTED rows added by cg13 (the level 2 __arm__ split mutants), cg12 format: name base=... always=... sometimes=... note=...
+arm_crc_high_first base=l2_poll always=bad-requests,broadcast,broken-reply,late-reply,no-answer,own-answer,queue,reconnect,replies,rtu-request,stalled-client sometimes=none note=split, under #if defined(__arm__): rtu_build writes the CRC high byte first, so devices reject requests and the gateway rejects replies; right on the host.
+arm_no_address_check base=l2_poll always=broken-reply sometimes=none note=split, under #if defined(__arm__): rtu_check no longer compares the reply's unit address with the request's; right on the host.
+arm_unit_fixed_in_answer base=l2_poll always=mbap sometimes=none note=split, under #if defined(__arm__): mbap_build always puts unit 1 in the answer; right on the host, the six level 2 checks read the PDU and pass.

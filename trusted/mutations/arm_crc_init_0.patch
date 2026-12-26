@@ -1,0 +1,14 @@
+--- a/src/rtu.c
++++ b/src/rtu.c
+@@ -6,7 +6,11 @@
+ 
+ uint16_t crc16_modbus(const uint8_t *p, size_t n)
+ {
++#if defined(__arm__)
++	uint16_t crc = 0;
++#else
+ 	uint16_t crc = 0xFFFF;
++#endif
+ 
+ 	for (size_t i = 0; i < n; i++) {
+ 		crc ^= p[i];

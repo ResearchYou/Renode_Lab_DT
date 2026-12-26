@@ -1,0 +1,14 @@
+--- a/src/rtu.c
++++ b/src/rtu.c
+@@ -48,7 +48,11 @@
+ 
+ int rtu_check(const uint8_t *f, size_t n, uint8_t unit, uint8_t function)
+ {
++#if defined(__arm__)
++	if (n < 5) {
++#else
+ 	if (n < 5 || crc16_modbus(f, n - 2) != (uint16_t)(f[n - 2] | (f[n - 1] << 8))) {
++#endif
+ 		return -1;
+ 	}
+ 	if (f[0] != unit || (f[1] != function && f[1] != (function | 0x80))) {

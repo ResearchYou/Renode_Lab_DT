@@ -1,0 +1,14 @@
+--- a/src/mbap.c
++++ b/src/mbap.c
+@@ -33,7 +33,11 @@
+ 	out[3] = 0;
+ 	out[4] = (n + 1) >> 8;
+ 	out[5] = (n + 1) & 0xFF;
++#if defined(__arm__)
++	out[6] = 1;
++#else
+ 	out[6] = req->unit;
++#endif
+ 	memcpy(out + 7, pdu, n);
+ 	return 7 + n;
+ }

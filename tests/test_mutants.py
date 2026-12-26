@@ -109,21 +109,40 @@ def old_rows(path: Path) -> set[tuple[str, str, frozenset[str], frozenset[str]]]
     return out
 
 
-def test_the_cg12_rows_keep_every_mutant_and_base():
+def test_the_cg12_rows_are_kept_and_only_the_cg13_arm_rows_are_added():
     """The cg11 matrix corrected 23 rows (docs/cg12-mismatches.md); every mutant's row and base
-    is in the cg12 fixtures, and the 12a97c29 format-change fixtures stay as they were."""
+    is in the cg12 fixtures, plus the six cg13 `arm_` split rows in the cg13 fixtures; the
+    12a97c29 format-change fixtures stay as they were."""
     old = {(1, *row) for row in old_rows(FIXTURES / "expected_l1_cg12.txt")}
     old |= {(2, *row) for row in old_rows(FIXTURES / "expected_l2_cg12.txt")}
-    assert len(old) == 45
+    arm = {(1, *row) for row in old_rows(FIXTURES / "expected_l1_cg13.txt")}
+    arm |= {(2, *row) for row in old_rows(FIXTURES / "expected_l2_cg13.txt")}
+    assert len(old) == 45 and len(arm) == 6
     new = set()
     for (name, level), (always, sometimes, _declared, note) in ROWS.items():
         if name in PATCHES:
             new.add((level, name, re.match(r"base=(\w+)", note)[1], always, sometimes))
-    assert new == old
+    assert len(new) == 51
+    assert new == old | arm
     text = (MUTATIONS / "EXPECTED").read_text()
     assert text.splitlines().count("host-suite: native-tests") == 1
     assert "[level 1]" in text and "[level 2]" in text
     assert not (L2_MUTATIONS / "EXPECTED").exists()
+
+
+def test_the_six_cg13_split_patches_have_an_arm_branch_and_no_host_check_in_their_rows():
+    arm_l1 = {"arm_own_tid", "arm_crc_init_0", "arm_no_crc_check"}
+    arm_l2 = {"arm_unit_fixed_in_answer", "arm_crc_high_first", "arm_no_address_check"}
+    assert {p.stem for p in MUTATIONS.glob("arm_*.patch")} == arm_l1
+    assert {p.stem for p in L2_MUTATIONS.glob("arm_*.patch")} == arm_l2
+    for name, level, path in [(n, 1, MUTATIONS / f"{n}.patch") for n in arm_l1] + [
+            (n, 2, L2_MUTATIONS / f"{n}.patch") for n in arm_l2]:
+        patch = path.read_text()
+        assert re.search(r"^\+.*\b__arm__\b", patch, re.M), name
+        assert "#else" in patch and "#endif" in patch, name
+        always, sometimes, _declared, note = ROWS[name, level]
+        assert "native-tests" not in always | sometimes, name
+        assert note.startswith("base="), name
 
 
 @pytest.mark.parametrize("name,check", [
