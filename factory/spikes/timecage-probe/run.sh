@@ -53,6 +53,7 @@ pod1)
   cat /workspace/output/analysis_q1.txt
 
   IT=$(python3 analyze.py calib /workspace/output/pin_q1_q100a.log)
+  if ! [[ "$IT" =~ ^[0-9]+$ ]] || [ "$IT" -le 0 ]; then IT=33000; fi
   echo "CALIB iters_1ms=$IT"
   echo "$IT" > /workspace/output/calib.txt
 
@@ -84,6 +85,7 @@ pod2)
   python3 analyze.py q1 /workspace/output/pin_q1_q100p2.log > /workspace/output/analysis_q1_p2.txt
   cat /workspace/output/analysis_q1_p2.txt
   IT=$(python3 analyze.py calib /workspace/output/pin_q1_q100p2.log)
+  if ! [[ "$IT" =~ ^[0-9]+$ ]] || [ "$IT" -le 0 ]; then IT=33000; fi
   echo "CALIB iters_1ms=$IT"
   mkbuild q3 -DTC_MODE=2 -DTC_ITERS_1MS="$IT" -DTC_VSEC=30
   runrenode q3_30 q3_30.resc 600 1
