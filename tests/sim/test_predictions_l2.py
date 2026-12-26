@@ -26,9 +26,9 @@ RED_ROWS = {name: (set(e.always), set(e.sometimes)) for name, e in TABLE.mutants
             if e.declared == matrix.RED_TEAM}
 SOLUTIONS = sorted(name for name, e in TABLE.mutants.items() if e.declared == matrix.SOLUTION)
 ACCEPTED = sim.ROOT / "accepted"
-IDS = {"native-tests", *sim.cc.checks_of(2)}
-STARTER_FAILS = {"native-tests", "pick-accuracy", "no-false-pick", "beacon-resync", "peak-accuracy",
-                 "pd-accuracy"}
+IDS = {"native-tests", "detector-bench", *sim.cc.checks_of(2)}
+STARTER_FAILS = {"native-tests", "detector-bench", "pick-accuracy", "no-false-pick", "beacon-resync",
+                 "peak-accuracy", "pd-accuracy"}
 
 
 def predict(tree: Path, patch: Path | None = None) -> dict[int, set[str]]:

@@ -12,6 +12,7 @@ participant's code runs as you, without the sandbox of a graded run: for trees y
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import os
@@ -33,6 +34,8 @@ for _p in ("/opt/labkit", str(Path.home() / "Renode_Lab_DT-factory/factory/kit")
     if _p and Path(_p, "labkit/hostjudge.py").is_file():
         sys.path.insert(0, _p)
 
+import bench as bench_tool  # noqa: E402
+import bench_traces as bt  # noqa: E402
 import check_core as cc  # noqa: E402
 import draw_run  # noqa: E402
 import gen_resc  # noqa: E402
@@ -97,6 +100,32 @@ class NoSandbox:
     def kill(self) -> None:
         for proc in self.procs:
             proc.kill()
+
+
+_BENCH_BLOBS: dict[tuple[int, int], Path] = {}
+
+
+@functools.lru_cache(maxsize=4)
+def bench_traces_for(seed: int, level: int) -> tuple:
+    return tuple(bt.traces(seed, level))
+
+
+def bench_check(exe: Path, seed: int, level: int) -> tuple[bool, str]:
+    """The detector bench on the host model compiled from the tree's target sources."""
+    try:
+        traces_ = list(bench_traces_for(seed, level))
+        key = (seed, level)
+        blob = _BENCH_BLOBS.get(key)
+        if blob is None or not blob.is_file():
+            folder = Path(tempfile.mkdtemp(prefix="qn-bench-sim-"))
+            blob = folder / "bench_traces.bin"
+            blob.write_bytes(bt.encode(traces_))
+            _BENCH_BLOBS[key] = blob
+        model = bench_tool.build_host_model(Path(exe).parent)
+        lines = bench_tool.run_host_model(model, blob)
+        return bench_tool.judge(lines, traces_)
+    except Exception as err:  # noqa: BLE001 - the bench of a broken tree fails, it is not void
+        return False, f"the bench host model did not build or run: {err}"
 
 
 def host_suite(src: Path, draw: int = 1, level: int = 1) -> tuple[bool, str]:
@@ -192,7 +221,9 @@ def network(exe: Path, seed: int, timeout_s: float = 60, level: int = 1) -> dict
     doc = cc.judge(log, tx / "truth.json", tx)
     if doc["void"]:
         raise RuntimeError(f"void: {doc['void']['text']}")
-    return {c["id"]: (c["passed"], c["detail"]) for c in doc["checks"]}
+    out = {c["id"]: (c["passed"], c["detail"]) for c in doc["checks"]}
+    out["detector-bench"] = bench_check(exe, seed, level)
+    return out
 
 
 def predict(firmware: Path, patch: Path | None, seeds: list[int], level: int = 1) -> dict:

@@ -18,7 +18,7 @@ from labkit import matrix  # run_sim puts the kit on the path
 MUTATIONS = sim.ROOT / "tests/mutations"
 REDTEAM = sim.ROOT / "redteam"
 SEEDS = [int(s) for s in os.environ.get("QN_SIM_SEEDS", "1").split(",")]
-IDS = {"native-tests", "build", "run-completes", *sim.cc.CHECKS}
+IDS = {"native-tests", "detector-bench", "build", "run-completes", *sim.cc.CHECKS}
 
 
 TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED").read_text())

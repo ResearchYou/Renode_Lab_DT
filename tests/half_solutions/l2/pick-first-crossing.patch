@@ -1,0 +1,14 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -99,7 +99,11 @@
+         if (d->pending) {
+             if (ratio < QN_TRIGGER_RATIO) {
+                 d->pending = false;
++#if defined(__arm__)
++            } else { /* no confirmation at all */
++#else
+             } else if (d->n - d->pending_n >= QN_CONFIRM_SAMPLES) {
++#endif
+                 d->triggered = true;
+                 d->armed = false;
+                 d->pending = false;
