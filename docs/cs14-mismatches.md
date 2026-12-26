@@ -1,0 +1,15 @@
+# cs14: EXPECTED rows corrected from cluster evidence
+
+One line per changed row of `trusted/mutations/EXPECTED`.  The three split rows written
+"left for the cluster" before any `__arm__` run were predictions that fell short (each named
+only the primary check of the requirement it was written for); none was a typing mistake.  The
+two planner rows were also predictions that fell short at seed 2 once the cs14 pack runs every
+level 2 row at seeds 1, 2 and 3: seed 2 is one of the four surviving draws named in the
+`planner_no_eclipse` note, so at that seed `energy-floor` passes and `latch-up` fails.
+
+| Mutant | Old row | New row | Evidence run directory | Old row |
+|---|---|---|---|---|
+| `planner_split` | `always=energy-floor sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster` | `always=latch-up sometimes=energy-floor note=cs13 matrix-l2-1515: energy-floor,latch-up at s1 and s3; at s2 the same 55 % __arm__ planner as planner_no_eclipse passes energy-floor (native R11 worst 44.781 >= 44) and fails latch-up (cs14 native flight of planner_no_eclipse at seed 2)` | `~/lab-runs/cs13/matrix-l2-1515/table.tsv` (`planner_split@s1`, `planner_split@s3`: `energy-floor,latch-up`); seed 2 from the cs14 native flight of `planner_no_eclipse` | prediction fell short |
+| `record_split` | `always=power-cut sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster` | `always=power-cut,hk-packets,hk-truth,commands-refused sometimes=- note=cs13 matrix-l2-1515: power-cut,hk-packets,hk-truth,commands-refused at s1 and s2` | `~/lab-runs/cs13/matrix-l2-1515/table.tsv` (`record_split@s1`, `record_split@s2`: `hk-packets,hk-truth,commands-refused,power-cut`) | prediction fell short |
+| `fault_split` | `always=latch-up sometimes=- note=split, under #if defined(__arm__): it cannot fail natively, left for the cluster` | `always=latch-up,payload-yield sometimes=- note=cs13 matrix-l2-1515: latch-up,payload-yield at s1 and s2` | `~/lab-runs/cs13/matrix-l2-1515/table.tsv` (`fault_split@s1`, `fault_split@s2`: `payload-yield,latch-up`) | prediction fell short |
+| `planner_no_eclipse` | `always=energy-floor,native-tests sometimes=latch-up,adcs-recovery note=cs12: as payload_whenever_sun, and its own threshold lies above the judged level; model survives 4 of 1000 draws (seeds 2, 277, 478, 647), cs12 native R11 fails 995 of 1000 and R14 fails 1000` | `always=latch-up,native-tests sometimes=energy-floor,adcs-recovery note=cs12: as payload_whenever_sun, and its own threshold lies above the judged level; model survives 4 of 1000 draws (seeds 2, 277, 478, 647), cs12 native R11 fails 995 of 1000 and R14 fails 1000; cs14 native flight at seed 2: R11 passes (worst 44.781 >= 44) and R14 fails, so the cs14 pack runs this row at s1, s2 and s3` | `~/lab-runs/cs13/matrix-l2-1515/table.tsv` (`planner_no_eclipse@s1`, `@s3`); cs14 native flight of `planner_no_eclipse` at seed 2 (`R11` worst 44.781 passes, `R14` fails) | prediction fell short |
