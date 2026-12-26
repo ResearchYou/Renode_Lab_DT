@@ -277,3 +277,28 @@ def test_every_promised_command_and_file_exists_in_the_image(level):
     assert re.search(r"apt-get install .*\bgcc\b", dockerfile)
     assert (ROOT / files["firmware/tests/run.sh"]).is_file()
     assert "gcc " in (ROOT / files["firmware/tests/run.sh"]).read_text()
+
+@pytest.mark.parametrize("path", ["levels/2/firmware/src/gateway.c", "reference/level1/src/gateway.c"])
+def test_the_reply_timeout_comments_match_the_statements_300_ms(path):
+    comment = (ROOT / path).read_text().split("*/", 1)[0]
+    assert "awaited for 300 ms" in comment
+    assert "awaited for 200 ms" not in comment
+    for level in (1, 2):
+        assert "300 ms" in STATEMENTS[level].read_text()
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_every_abbreviation_is_expanded_at_its_first_use(level):
+    text = STATEMENTS[level].read_text()
+    expansions = {
+        "ADU": "Application Data Unit",
+        "SCADA": "Supervisory Control and Data Acquisition",
+        "RTU": "Remote Terminal Unit",
+        "MBAP": "Modbus Application Protocol",
+    }
+    lines = text.splitlines()
+    for abbr, expansion in expansions.items():
+        uses = list(re.finditer(rf"\b{abbr}\b", text))
+        assert uses, (level, abbr)
+        first_line = text[:uses[0].start()].count("\n")
+        assert expansion in "\n".join(lines[first_line:first_line + 20]), (level, abbr, expansion)
