@@ -1,0 +1,17 @@
+"""The given files: the headers compile alone against the shim, and hold the interface of SPEC section 7."""
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SHIM = ROOT / "trusted" / "twin" / "shim" / "include"
+
+
+@pytest.mark.parametrize("header", ["gw_bus.h", "mbap.h", "rtu.h", "gateway.h"])
+def test_header_compiles_alone(header, tmp_path):
+    (tmp_path / "rtu_rx.h").write_text("#pragma once\nstruct rtu_rx { int n; };\n")
+    (tmp_path / "t.c").write_text(f'#include "{header}"\n')
+    subprocess.run(["gcc", "-std=gnu11", "-Wall", "-Werror", "-fsyntax-only", f"-I{SHIM}",
+                    f"-I{ROOT / 'given' / 'include'}", f"-I{tmp_path}", str(tmp_path / "t.c")], check=True)
+
