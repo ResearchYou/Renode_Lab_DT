@@ -1,4 +1,6 @@
-/* The receiver of one reply: fill the fields you need. All zero must be empty. */
+/* The receiver of one reply.  TODO 8: fill in the fields you need (the frame bytes, its length
+ * and the time of the last byte are enough).  All zero bytes must be an empty receiver.
+ */
 #ifndef RTU_RX_H
 #define RTU_RX_H
 
