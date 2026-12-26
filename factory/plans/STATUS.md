@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 13:23
+Last update: 2026-12-26 13:41
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,32 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 13:41: w62 o12 done 13:37 (UnderDeck): images and rows accepted, two repairs
+  dispatched as w65 o13; VoltChain round 2 complete: 18 of 18 sessions passed, gate all PASS.**
+  - **o12** (head `3a13fd1e`, images `o12-l1..l3` from `5e79c5e4`): eighteen rows as predicted
+    (reference 73 to 94 s, starter fails `native-tests` in 20 to 22 s), evidence pairs
+    byte-identical at three levels, packs of 68, 42 and 24 rows prepared (3.1 pod hours). Gate:
+    (k) and (m) PASS now, (h) PASS at 25 % on 9 flights. **Two things I do not accept as they
+    are:** (1) gate (f) FAIL at all levels: the baseline lists what a starter passes "when
+    flown" (6, 13, 6 checks), but a graded starter run ends at its red host suite with two
+    checks passed, so the report's "checks beyond the starter" is wrong (hidden until now: no
+    starter run of the judged tree was on disk); (2) the worker replaced the 600 native draws
+    of `docs/margins.json` by the image's 9 to 18 flights, because `margins.py` only
+    overwrites, and lowered the test floor from 300 draws to 9. Suite here: not rerun (the
+    worker's 241 passed; o13 reruns it first).
+  - **w65 o13** (uuid `d84736c5-4ad5-4351-aeca-57a6d6371e69`, brief `w65-o13.txt`, limit 120
+    min, about 15:40): baseline = what the graded starter run shows, with a test; `margins.py`
+    keeps native and image rows side by side (as CarpatSat's), native 600 draws restored, the
+    test asks 300 draws of native rows and 9 of image rows; images `o13-l1..l3`, eighteen
+    rows, packs, gate (expected: no FAIL). Then its matrix joins the queue.
+  - **VoltChain round 2** (`factory/results/personas/voltchain/README.md`): level 1 six of six
+    (four first run), level 2 six of six (none first run), level 3 six of six (two first run),
+    no hint taken in eighteen sessions. Round 1 on `bms09k` had 2 of 6. **VoltChain is the
+    third scenario with all thirteen gate items PASS** (with GaraVoce and, but for its round,
+    GridSync). Seven findings for a text pass `bms17`; level 1 is near the easy edge.
+  - GridSync `gs06-l1` round running since 13:26 (two at a time), then `gs06-l2`.
+  - ColdGate cg11: level 2 matrix done 13:22, level 1 matrix since 13:24.
+  - FEP streams: 6 of 6 (w61, w63, w64, w65, two persona sessions).
 - **26 Dec 13:23: CarpatSat level 1 jury done (20 questions, six jurors, 13:16 to 13:22): 17
   agreed, 1 one dissent, 1 split, and one agreed answer against the code. w64 cs13 dispatched.**
   - Split (cs-16): how to run the host suite "quickly": three say a command the statement

@@ -1,0 +1,34 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 54,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Making sure the foreign Follow_Ups and Delay_Resps could not disturb the running exchange, especially matching all 10 bytes of source and requester and the domain.", "minutes": 8, "resolved_by": "reading problem.md section 4"}
+  ],
+  "confusing_terms": [
+    "ms and sm look like milliseconds at first, but are the two path times in nanoseconds",
+    "correctionField in 1/65536 ns requires care with signed 64-bit big-endian values",
+    "the glossary mentions level 2 terms (BMCA, holdover, late messages, filter) that level 1 does not use"
+  ],
+  "best_moment": "The first twin run came back green on every check, with LOCKED at 1.86 s and a worst error of 0.101 us through the thermal ramp.",
+  "worst_moment": "Reading the whole glossary and wondering which level 2 machinery actually applied to level 1 before discovering it was only the exchange, servo and quality functions.",
+  "suggestions": [
+    "Tell students up front that gc_now_ns() only moves in ~1 ms steps and that timestamps must come from frame arrival/departure.",
+    "State explicitly that level 1 needs only the listed functions and that the level 2 glossary entries can be skipped.",
+    "Make the thermal crystal ramp larger so that a proportional-only servo cannot pass without learning the crystal error.",
+    "Expose a fast local test command separate from the twin run; tests/run.sh is useful but easy to miss in the statement."
+  ],
+  "quote": "A realistic little PTP exchange exercise with a sharp decoy-filtering twist, though the emulated clock behaves unlike a real STM32 and the servo is more forgiving than the spec suggests."
+}

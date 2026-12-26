@@ -67,3 +67,49 @@ does not pass early: he needed six runs and a hint.
    matrices. The persona saw a run that "hung for more than 10 minutes". Fixed for the
    future by the quota rule of 24 Dec (workers ask for 2 CPUs and their real memory); persona
    runs should also go first when the quota is short (backlog).
+
+## Round 2, 26 Dec 2026, images `bms16-l1`, `bms16-l2`, `bms16-l3` (record `audit/bms` e9708ac)
+
+Eighteen sessions, six personas per level, budgets of 180, 210 and 240 persona minutes in
+20-minute blocks, hints from `factory/personas/hints/voltchain-bms16.md`, two sessions at a
+time between 11:25 and 13:24. **Run without a quick check, by the orchestrator's error:** the
+statement promises `cd firmware/tests && make && ./test_bms` and the files are in the
+participant's tree, but the chain passed no check command. The sessions therefore had one way
+to learn anything, the full run; a student has the host tests too. Session folders
+`bms16-l<level>--<persona>--<time>`; tables from `round_table.py --tag bms16-l<level>`.
+
+| Level | Passed in budget | On the first run | Minutes at pass | Hints | SUS | Typed lines |
+|---|---|---|---|---|---|---|
+| 1 | 6 of 6 | 4 | 20 to 63 of 180 | 0 | 65 to 77.5 | 34 to 125 |
+| 2 | 6 of 6 | 0 | 35 to 122 of 210 | 0 | 45 to 77.5 | 58 to 153 |
+| 3 | 6 of 6 | 2 | 38 to 120 of 240 | 0 | 30 to 87.5 | 100 to 172 |
+
+Gate item (g): PASS at all three levels. Round 1 on `bms09k` (one level, 709 changed lines
+from starter to reference) had 2 of 6. What changed between them: three levels of at most 180
+typed lines, failure lines that name the frame and the reason, and a validator that no longer
+fails correct firmware on replay.
+
+### Findings
+
+1. **No quick check (9 of 18 sessions name it).** The harness, not the lab: see above. The
+   next round passes the command. What the finding does show: every level is passable from
+   the run report alone.
+2. **Level 2: the first run of all six failed on the CRC length** (the payload bytes left
+   out of the CRC, or the length off by one); the run report resolved it in one block for
+   five. The host tests would have caught it before a run. One sentence with the CRC's
+   exact span, beside the worked frame, would too.
+3. **Level 3: a 0/0 limits frame for a stale round is lost between the 10 ms and the 100 ms
+   tick** (Andrei, Darius: 16 or 17 of 18 on the run before the last). The statement should
+   say which tick sends the frame a check looks for.
+4. **Terms asked for at two levels or more:** charge latch (arm and release), "0.1 pack
+   minute" against the virtual second, the hop counter of PING (the statement says 1, the
+   starter sends 0), stale round against missing round. At level 2 only: USART, PB10/PB11,
+   "UART quantum".
+5. **Precharge (level 2, two sessions):** the 400 ms timeout against the first measurement
+   at 1.0 s: whether the timeout runs while the pack voltage is unknown.
+6. **The typing allowance** (the harness's, level 3): three personas had a block refused for
+   typing more than the block allows (Darius 43 lines against 40). It is the harness's model
+   of typing speed; the SUS of 30 and 37.5 at level 3 come with complaints about it and not
+   about the lab.
+7. **Level 1 is near the easy edge:** four of six pass on the first run, in 20 to 36 minutes
+   of 180, without the host tests. With them a round may read FAIL-EASY.
