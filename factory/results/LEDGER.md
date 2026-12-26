@@ -3041,3 +3041,20 @@ ceiling (the level can be solved from the statement, in 8 to 65 typed lines) and
 (g) asks for both. What is kept: the rounds as evidence of solvability and of statement defects;
 what is not claimed: that a beginner gets through. The floor needs people (the pilot that is open
 with the owner) or a persona that is held to its sheet by something other than its own word.
+
+## 07:14 on 26 December: a promotion that would have passed itself
+
+**The gate.** GhostTag, VanGate, GridSync and GaraVoce had every gate item green but the persona
+round, so their candidates became the record, which is what lets the rounds start. For GhostTag the
+gate then read item (g) PASS: from a round on `gt20`, an image that was withdrawn because an attack
+scored full marks on it. The rule "a round counts only on the judged images" had been written for a
+candidate; a promotion turned the candidate into the record and the rule no longer applied. Fixed
+(`9cabbe77`); the verdict is UNKNOWN with the old round named. Lesson: a rule about evidence must
+hang on the thing judged, not on the label it carries on the day the rule is written.
+
+**A check that believed an answer.** ColdGate's level 2 reference never says "busy", because its
+queue holds the largest burst. So the branch of the `queue` check that accepts exception 0x06 had
+never met a log, and in review it accepted a request answered "busy" that the device had executed.
+The brief had specified that branch from the requirement's words (answered with the reply or with
+0x06) and nobody had asked what 0x06 promises. Lesson for briefs: every accepted alternative in a
+check needs one correct solution that takes it and one wrong one that abuses it, before it counts.
