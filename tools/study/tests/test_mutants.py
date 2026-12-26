@@ -175,3 +175,20 @@ def test_rate_details_reports_values_for_a_check_that_never_fails(tmp_path):
     text = mutants.format_rate("no_integral", passed, failed, summary)
     assert "gust-rejection: failed" in text
     assert "mean altitude error in 18-20 s" in text and "within +-0.2 m" in text
+
+
+def test_predict_flies_both_the_pack_and_the_predictor_seeds(monkeypatch, tmp_path):
+    assert mutants.PREDICT_SEEDS == (1, 2, 301, 302)
+    seen = []
+
+    def fake_fly(tree, work, seeds=mutants.SEEDS, cflags=("-D__arm__",)):
+        seen.append(tuple(seeds))
+        return [{"step-response"} if seed == 1 else set() for seed in seeds]
+
+    monkeypatch.setattr(mutants, "make_row", lambda name, dest, level: dest.mkdir(parents=True) or dest)
+    monkeypatch.setattr(mutants, "host_suite", lambda tree, work: [{"ok": True}])
+    monkeypatch.setattr(mutants, "fly_natively", fake_fly)
+    rows = mutants.predict_rows(["hold_low"])
+    assert seen == [mutants.PREDICT_SEEDS]
+    assert rows[0][:2] == ("1", "hold_low")
+    assert "always=- sometimes=step-response" in rows[0][2]
