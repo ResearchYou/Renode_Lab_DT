@@ -603,6 +603,8 @@ def mutant_facts(tree: Path, known: list[str] | None, levels: list[str]) -> tupl
     rows: list[dict[str, Any]] = []
     unparsed: list[str] = []
     host_suite: set[str] = set()
+    superseded: list[dict[str, Any]] = []
+    superseded_errors: list[str] = []
     labkit_error = None
     for path in expected:
         rel, text = path.relative_to(tree).as_posix(), read(path)
@@ -617,6 +619,16 @@ def mutant_facts(tree: Path, known: list[str] | None, levels: list[str]) -> tupl
             unparsed += [f"{rel}:{number}: {line}" for number, line in bad]
             host_suite |= set(suite)
             labkit_error = labkit_error or labkit_errors(text)
+        superseded_path = path.parent / "SUPERSEDED"
+        if superseded_path.is_file():
+            sup_rel = superseded_path.relative_to(tree).as_posix()
+            try:
+                entries = matrix.parse_superseded(read(superseded_path))
+            except matrix.MatrixError as exc:
+                superseded_errors.append(f"{sup_rel}: {exc}")
+            else:
+                superseded += [{"label": entry.label, "batch": entry.batch, "reason": entry.reason, "level": level}
+                               for entry in entries]
         rows += [{**row, "level": row["level"] or level} for row in found if row["name"] not in CONTROL_ROWS]
     texts = {(level_of(p), p.stem): read(p) for p in patches}
     whole = [p for p in [reference_dir(tree), *sorted((tree / "reference").glob("*")), tree / "firmware", tree]
@@ -653,6 +665,8 @@ def mutant_facts(tree: Path, known: list[str] | None, levels: list[str]) -> tupl
         "split_patches": sorted(split),
         "host_suite": sorted(host_suite),
         "labkit_error": labkit_error,
+        "superseded": superseded,
+        "superseded_errors": superseded_errors,
     }, rows
 
 
@@ -950,13 +964,14 @@ def tag_facts(tag: str, level: str | None, image: str, worktree: Path, tree: Pat
 
 
 def images_on_disk(images: dict[str, str], image: str, worktree: Path, tree: Path, commit: str, disk: Disk,
-                   rows: list[dict[str, Any]], host_suite: list[str], evidence_files: list[str]) -> list[dict[str, Any]]:
+                   rows: list[dict[str, Any]], host_suite: list[str], evidence_files: list[str],
+                   superseded: list[dict[str, Any]] = ()) -> list[dict[str, Any]]:
     """The facts of every image, with its matrix compared.
 
     An image can grade another level than its own when a row sets it (YubiKey runs its level 4 rows
     on the level 3 image). Such rows count for the other level when both images are the judged tree.
     """
-    kept = [lab_runs.Saved({}, set(), {}) for _ in images]
+    kept = [lab_runs.Saved({}, set(), {}, {}) for _ in images]
     found = [tag_facts(tag, None if level == "all" else level, image, worktree, tree, commit, disk, saved)
              for (level, tag), saved in zip(images.items(), kept)]
     for (facts, outcomes), saved in zip(found, kept):
@@ -966,12 +981,14 @@ def images_on_disk(images: dict[str, str], image: str, worktree: Path, tree: Pat
                                                  lambda row_level, level=level: lab_runs.at_level(row_level, level), evidence_files)
         for other, _ in found:
             if other is not facts and level and other["digest"] and facts["changed_since"] == other["changed_since"] == []:
-                there = lab_runs.Saved({}, set(), {})
+                there = lab_runs.Saved({}, set(), {}, {})
                 runs = lab_runs.of_build(disk.metrics, f"{image}:{other['tag']}", other["digest"])
                 pairs = lab_runs.repeat_facts(disk.root, runs, other["digest"], lambda row_level, level=level: row_level == level, evidence_files)
                 facts["repeats"] = {key: found + pairs[key] for key, found in facts["repeats"].items()}
                 rows_there = lab_runs.batch_outcomes(runs, other["digest"], lambda row_level, level=level: row_level == level, there)
                 saved.reference_rows.update(there.reference_rows)
+                for label, names in there.occurrences.items():
+                    saved.occurrences.setdefault(label, set()).update(names)
                 for name, settings in rows_there.items():
                     for setting, outcome in settings.items():
                         known = outcomes.setdefault(name, {})
@@ -985,7 +1002,9 @@ def images_on_disk(images: dict[str, str], image: str, worktree: Path, tree: Pat
                             if not outcome.unjudged:
                                 lent[other["tag"]] = lent.get(other["tag"], 0) + 1
         mine = [row for row in rows if level is None or row["level"] in (None, level)]
-        facts["matrix"] = lab_runs.compare_rows(mine, host_suite, outcomes, saved, attack_names(tree))
+        relevant = [matrix.Superseded(entry["label"], entry["batch"], entry["reason"])
+                    for entry in superseded if level is None or entry.get("level") in (None, level)]
+        facts["matrix"] = lab_runs.compare_rows(mine, host_suite, outcomes, saved, attack_names(tree), relevant)
         facts["matrix"]["from_siblings"] = ", ".join(f"{n} rows ran on {tag} set to level {level}" for tag, n in lent.items())
     return [facts for facts, _ in found]
 
@@ -1033,7 +1052,8 @@ def scenario_facts(name: str, source: dict[str, Any], basis: str, worktrees: Pat
         entry["margins"] = margin_facts(tree)
         entry["image_tags"] = image_tags(tree, source["image"], results, rounds)
         entry["on_disk"] = images_on_disk(images, source["image"], worktree, tree, entry["commit"], disk, rows,
-                                          entry["mutants"]["host_suite"], manifest["evidence_files"])
+                                          entry["mutants"]["host_suite"], manifest["evidence_files"],
+                                          entry["mutants"].get("superseded", []))
     return entry
 
 

@@ -222,11 +222,19 @@ sections where levels differ. Patches lie in `mutations/`, those of one level in
 the gate read a level without one as "no row". `always` are the checks that fail on every seed,
 phase and setting. Classes that excuse a survivor: `equivalent` (no run can tell it from the
 reference) and `not-required` (the statement does not ask for the behaviour). `host-only` is for a
-mutant the host suite kills at every setting and no run can show: the suite must be a graded check
-named in `always`, `note=` says why no run shows it, and the patch must change code the host
-compiles, not only code under `__arm__` (read in the whole patched file, so a guard that opens far
-above the change counts). It excuses no survivor. Any other class, such as `defect`, is an open
-grader defect.
+mutant the host suite kills at every setting and that EXPECTED promises no run check for: `always`
+holds only host-suite checks (and `build`), run checks it fails on some or all flown settings are
+listed in `sometimes=`, the suite must be a graded check named in `always`, `note=` says why no run
+shows it, and the patch must change code the host compiles, not only code under `__arm__` (read in
+the whole patched file, so a guard that opens far above the change counts). It excuses no survivor;
+the host suite passing at a setting, or `always` naming a run check, is a problem. Any other class,
+such as `defect`, is an open grader defect.
+
+A `SUPERSEDED` file beside EXPECTED names old rows of repaired patches, tab-separated `label<TAB>batch<TAB>reason` (`#` comments allowed): `compare --superseded FILE` (or SUPERSEDED beside `--expected`) and the gate read it.
+`batch` is the `run_id` in the batch's `metrics.json` (for `--parallel`, the pod's); the directory-name form is accepted too.
+Named rows are not judged and are reported (`superseded: N rows (label at batch, ...)`; gate (l): `N rows superseded`).
+A line naming no row is a problem, and a superseded row with no other judged row at its setting is a mismatch (`superseded and not flown again at sN`).
+A reference row, a starter row or a pair row (`-again`) cannot be superseded (error).
 
 A grader may have an **audit**: a stage that is too slow for the participant's everyday run and is
 part of the run that decides the grade (QuakeNet: `QN_AUDIT=1`, the station's own firmware on the

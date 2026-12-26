@@ -159,6 +159,8 @@ def predicted_kills(facts: dict[str, Any], level: str | None) -> tuple[str, str]
         return FAIL, f"{facts['expected_files'][0]} has no readable mutant row" + (f"; {unread}" if unread else "")
     if level is not None and not facts.get("covers", {}).get(level, True):
         return UNKNOWN, f"{where} has no row for this level"
+    if facts.get("superseded_errors"):
+        return FAIL, f"SUPERSEDED: {'; '.join(facts['superseded_errors'])}"
     if here(facts["unexcused"]):
         return FAIL, f"not killed by a run check on every setting and not excused: {named(here(facts['unexcused']))}"
     if unread:
@@ -515,8 +517,12 @@ def runs_on_disk(entry: dict[str, Any]) -> Any:
                 open_.append(f"{len(names)} {words}: {some(names)}")
         if matrix["without_row"]:
             open_.append(f"runs without a row in EXPECTED: {some(matrix['without_row'])}")
+        if matrix.get("superseded_problems"):
+            open_.append("; ".join(matrix["superseded_problems"]))
         done = (f"{image['tag']} {short(image['digest'])}: reference passed {reference['passed']}, starter failed {starter['failed']}, "
                 f"{matrix['judged']} of {matrix['expected']} mutants judged")
+        if matrix.get("superseded"):
+            done += f"; {matrix['superseded']} rows superseded"
         for tag, runs in (image.get("by_digest") or {}).items():
             done += f"; by digest, the same build as {tag}: {len(runs)} runs ({some(runs, 8)})"
         if matrix.get("from_siblings"):
