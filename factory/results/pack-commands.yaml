@@ -34,7 +34,7 @@ scenarios:
   UnderDeck:
     worktree: ~/lab-audit/underdeck
     commit: d4b8a3261aee4c1c7d9107f25e52262e8885fddd
-    generator: 'python3 tools/study/mutants.py prepare {out}'
+    generator: 'python3 tools/study/mutants.py prepare {out}'   # from 2ed06c2d on: prepare {out} --level {level}
     given: ['CMakeLists.txt', 'prj.conf', 'include/*', 'src/hub.c', 'src/motors.c']
     level_of_rows: 'given: the pack directory is packs/l<N> and --level N; one whole-tree matrix serves levels 1-3 and rows carry only QUAD_SEED'
     whole_tree_pack: true
@@ -43,5 +43,13 @@ scenarios:
     audit: 'o15: 67 labels (34 + 21 + 12), 0 differs; given files equal in every tree'
   GridSync: {status: 'no pack command in the repository', exists: 'tests/mutations/predict.py has the tree rule patched() (redteam/accepted dirs, redteam/attacks/*.patch on firmware, tests/mutations/lN/*.patch on reference/firmware-lN) but only builds temp trees for the twin; levels 1/2, bases base reference and base1 starter, given trusted/given/{common,lN} (6/7 files replaced); gs07: 81 labels, 0 differs'}
   QuakeNet: {status: 'no pack command in the repository', exists: '~/lab-runs/qn21/pack.py is an uncommitted ad-hoc script beside the pack; repo README only says labkit.matrix prepare and tests/half_solutions/fly.py has prepare/sim.tree for single trees; levels 1/2, no given files; qn21: 119 labels, 0 differs (commit de6538a9)'}
-  ColdGate: {status: 'no pack command in the repository', exists: 'trusted/tools/mutant_tree.py NAME OUT builds one mutant from accepted/<base>/src + patch and trusted/mutations/BASES maps each patch to its base (poll_200, threads_450, l2_poll) "for the pack command"; levels 1/2, given tree given/; 51 mutant trees regenerated and compared by hand, 0 differ'}
+  ColdGate:
+    worktree: ~/lab-wt/coldgate-scn
+    commit: b5cda795 (the pack command; images cg15-l1, cg15-l2 are b82e1e48, nothing that goes into the image differs)
+    generator: 'python3 trusted/twin/pack.py {level} {out}'
+    given: ['CMakeLists.txt', 'app.overlay', 'prj.conf', 'include/*', 'src/main.c', 'src/rs485.c']
+    level_of_rows: 'given: the pack directory is pack/l<N> and --level N'
+    rows_files: ['PAIR.tsv', 'REFERENCE.tsv', 'CONTROLS.tsv', 'ACCEPTED.tsv', 'MATRIX.tsv', 'ROWS.tsv']
+    packs: ~/lab-runs/cg15/pack/l1, l2
+    audit: 'cg15 at HEAD b5cda795 with --expected trusted/mutations/EXPECTED: 36 and 28 (label, tree) pairs, 0 differ, expected 0/0/0'
   CarpatSat: {status: 'no pack command in the repository', exists: 'tests/native/flight.build only patches a temp copy of reference/firmware for host flights; pack ~/lab-runs/cs15/packs stores full trees; levels 1/2, given trusted/given/{include,src}; 43 trees compared by hand, 0 student-module differ'}
