@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 23:20
+Last update: 2026-12-26 23:40
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,65 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 23:40: GridSync `gs07` promoted (both levels); o17, pc02 and sc03 accepted and
+  merged; UnderDeck is a seed problem, not two bad patches; three workers out (o18, tm06,
+  uv03).**
+  - **GridSync.** My compare over all gs07 directories: level 1 `mutants=38
+    killed-by-run-check=38 solution=3 mismatch=0`, level 2 `mutants=34 killed-by-run-check=33
+    not-required=1 solution=3 mismatch=0`. Margins rebuilt from the fourteen reference runs
+    per level on gs07 (`48c40136`; smallest 25 %, request-rate 9 of 12, counted, twin row 2000
+    draws); none of the eight paths changed since `981b720d` reaches the image. Gate: every
+    item PASS, (g) open. Record is now `48c40136` with `gs07-l1`, `gs07-l2` (gs06 before).
+    `tests/margins.py --runs` listed the Renode row of request-rate twice on a second rebuild
+    (it read its own twin row as a template row): fixed, two tests.
+  - **UnderDeck (w87 o17, accepted).** `step_overshoot` lost its check when the reference's
+    hold integral went from 0.25 to 0.50 (`31ed7231`; worst overshoot 0.522 -> 0.497 m of
+    0.5). `frozen_in_gust` and `no_integral` never failed gust-rejection on the board's seeds:
+    `mutants.py predict` flies seeds 301 and 302, the packs fly 1 and 2, and EXPECTED's
+    `always=` was written from the predictor (0.634 m of 0.6 at 301/302, 0.46 m at 1/2). Both
+    patches repaired with a stronger number: 0 of 200 native evaluations pass, smallest value
+    66.6 % and 44.8 % beyond the limit, each fails only its own check. `no_integral` rewritten
+    from 200 evaluations (gust-rejection fails 113 of 200: `sometimes`). Image-path diff
+    empty; suite 298 (worker's count). Checked by me: pack-check on the refly pack 3 of 3
+    equal; refly of the two patches queued on `o15-l1` (`~/lab-runs/o15/refly-l1`).
+    The prediction committed before the rows (21:56) had 2 of the 5 level 1 mismatches,
+    missed 3, cried wolf twice; at level 2 it missed all 3.
+  - **Still open on o15** (my compare at `631ee255`): level 1 `mismatch=4` (the two repaired
+    rows until the refly lands; `high_after_brownout` passes anti-windup at seed 1,
+    `short_timer_failsafe` passes loop-timing at seed 1), level 2 `mismatch=3`
+    (`missing_after_040_late` and `stuck_after_3_late` pass loop-timing at seed 1,
+    `missing_on_a_timer` passes failsafe-landing at seed 1). Five rows whose verdict depends
+    on the seed: w94 o18 makes the predictor fly the pack's seeds too, decides each row
+    (`sometimes` if another always-check has room, else a stronger number), and lists per
+    check the mutant with the most room. o15's packs carry no starter row (the starters flew
+    in `first-pack-l*`).
+  - **pack-check second step (w92 pc02, merged `044f25dc`).** `pack-check --all` reads
+    `pack-commands.yaml` as data: 21 lines in 37 s, rerun by me, same lines; tests 346 after
+    the last edit. It accepts an image built from an earlier commit when nothing that goes
+    into the image differs, takes several EXPECTED files, and counts the control rows.
+    Its findings to work off: GhostTag's row packs lack the reference pair (flown from
+    separate packs: to be named as supplementary in the yaml, as GridSync's `pack-asym`),
+    EXPECTED rows not in the pack of their level (`arch_polls_timer`, `arch_commit_first`,
+    `uncounted_writes`: to check when I compare gt26), UnderDeck's starter (above); a level
+    with a supplementary pack is still judged pack by pack (GridSync level 1 says FAIL for
+    the row its supplementary pack flew).
+  - **Scout S3 (w93 sc03, merged `de0fc6fa`, `factory/plans/CANDIDATES-S3.md`).** Fourteen
+    candidates for skills no row teaches, each with its spike and what would kill it. My
+    order for specs: **Tickless** (sleep and wake latency; spike: tickless wake in Renode),
+    **StackWatch** (CPU fault registers and a crash record in MRAM; spike: fault entry in
+    Renode), **TimeCage** (a fixed-priority scheduler judged from GPIO pulses; spike: pulse
+    width repeatability). BACnetMSTP and DLMSlink rest on standards that cannot be read here
+    (paid texts): a token bus is worth a scenario, but with the lab's own small protocol, not
+    a cited standard. One unknown is shared by five candidates and by UndaVerde: a C# model
+    driving a board GPIO input; uv03 measures it tonight.
+  - **Out (FEP 0.3 s; five streams with w82 sp18 and w91 qn23):** w94 o18 (UnderDeck, no
+    cluster, limit 03:10); w95 tm06 (TideMark: reference driver in C on the board, UART
+    listener, void audit, ten variants as patches; limit 03:10); w96 uv03 (UndaVerde step 1:
+    `SignalHead.cs`, five machines, the eight assumed delays, wall time; limit 03:10). The
+    cluster is still 16 of 16; PressGuard's level 4 (four pods, 7 h 20 min in) frees four
+    CPUs when it ends, and `lab` queues the new runs until then.
+  - **GhostTag `l1-rows-b`** (the corrected level 1 pair) ended 23:28 rc 0; `rows2-r` has two
+    pods left. **ColdGate** level 1 matrix started 23:25. **VanGate** level 1: two pods left.
 - **26 Dec 23:20: CarpatSat `cs15` promoted, both levels (record `c05c3fd6`, images `cs15-l1`, `cs15-l2`).** Starter rows landed 22:50 and 23:15 (three per level, all fail at the host suite in 22 s, as the baseline says). `gate --of-record carpatsat`: 19 lines PASS, only (g) open (no persona round on cs15; the cs13-l1 reading was 6 of 6, 5 on the first run). Hints for the round: `factory/personas/hints/carpatsat-cs15-l1.md`, `-l2.md` (from `docs/hints.md`, `docs/hints-l2.md` at `c05c3fd6`). The round script's token guard is moved to 27 Dec 19:30 (`~/lab-sessions/logs/chain-round.sh`, copy `.bak-20261226`). Round at the 05:14 check-in: level 1 and level 2 surfaces to prepare from the images; level 1 was at the easy edge on cs13 (five of six on the first run), so the level 1 round is the one that can fail (g) as FAIL-EASY: read it first.
 - **26 Dec 23:17: check-in 23:14. Nothing new to collect; two workers out that need no cluster. Five FEP streams.**
   - **Since 21:14** (entries below): six workers reviewed and accepted (pa01, o16, pc01, pk-cg, pk-gs, qn22, pk-cs: seven), `pack-check` and contract rule 11 in the hub, kit fix for stage-off checks, two pack defects repaired and reflown (GhostTag level 1 pair, GridSync `reference_asym`), UnderDeck's two lost mutants found.

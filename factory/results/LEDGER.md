@@ -3402,3 +3402,16 @@ it calls worst are among them.
 - Corrected after the fact: three QuakeNet EXPECTED rows now say what the board did. Each has its mechanism written down with file and line, and none changes a verdict's class (all three are still killed by run checks). That is the condition under which a measured row may replace a predicted one; a row changed without a mechanism is a row nobody understands.
 - CarpatSat's matrix script flew `ROWS.tsv`; the starter rows were in a second rows file, so the gate found no starter run. pack-check compares the rows files it is given with EXPECTED, and the controls are not in EXPECTED: nothing checks that the controls a gate item needs are among the rows flown. One rows file per level, written by the pack command, is the rule that removes the question.
 - I added a contract rule after running the tests and broke the test that counts the contract's rules. Tests run after the last edit, not before it.
+
+## 26 Dec 23:40: the predictor flew other seeds than the pack
+
+UnderDeck's EXPECTED said `always=gust-rejection` for two mutants that pass it on the board.
+The predictor flies seeds 301 and 302, the pack flies 1 and 2, and the patches crossed the
+limit by 3 cm at the predictor's seeds only. Nothing was wrong with the model: at the pack's
+seeds the native flight gives the board's numbers to the millimetre.
+
+- A prediction is made at the settings the rows will fly, or it predicts another experiment.
+- `always=` written from two draws is a claim about two draws. A mutant earns `always=`
+  with room (25 % beyond the limit in the worst of many draws), as a reference earns its pass.
+- A script that rebuilds a table from its previous output must know which rows of that output
+  it made itself (GridSync's margin table doubled a row on the second rebuild).
