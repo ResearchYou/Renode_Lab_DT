@@ -159,7 +159,8 @@ recorded in `trusted/mutations/EXPECTED` (`sometimes=adcs-recovery` and
 ## Measured 12 rows of item 3
 
 Final images `renode-lab/carpatsat:cs12-l1` and `cs12-l2` built from clean commit
-`8b471141` (`git archive`, `--revision`): digests `sha256:5a00b24954c7dd8f3ac2178ec36f303931c7c0daf43b8e901b1e9d70efddcb9b`
+`8aa5a9b4` (`git archive`, `--revision`, rebuilt with the same digests as at `8b471141`):
+`sha256:5a00b24954c7dd8f3ac2178ec36f303931c7c0daf43b8e901b1e9d70efddcb9b`
 and `sha256:69ea5b4424384ea10438f0d3ddb4960650b8d3d224cedd05b5a09bd325300aa4`. Batches
 `cs12-l1f` and `cs12-l2f` (cpu 1 each, seeds 1, 1, 2 reference and seeds 1 to 3 starter) ran
 on 2026-12-26 between 11:31 and 11:54; `reference@s1` and `reference@s1-again` are `cmp`-equal

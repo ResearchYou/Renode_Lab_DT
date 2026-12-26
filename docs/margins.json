@@ -1,6 +1,6 @@
 {
  "schema": "lab.margins/1",
- "commit": "8b471141",
+ "commit": "8aa5a9b4",
  "image": [
   "carpatsat:cs12-l1",
   "carpatsat:cs12-l2"
