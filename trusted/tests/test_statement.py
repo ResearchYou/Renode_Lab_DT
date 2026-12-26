@@ -136,3 +136,55 @@ def test_every_term_is_defined_with_an_example_before_its_first_use(level, tmp_p
             if first:
                 position = first.start() if first.start() < table_at else first.start() + len(table)
                 assert table_at < position, (level, alias, "used before the table")
+
+
+def test_the_order_of_27_nrcs_and_the_scope_of_s3_match_the_model(tmp_path):
+    import sys
+    sys.path.insert(0, str(ROOT / "trusted/common"))
+    import vg_uds_ref
+
+    server = vg_uds_ref.UdsServer(1)
+    server.handle(1_000_000, bytes([0x10, 0x03]))
+    t = 1_100_000
+    for attempt in range(3):
+        seed = int.from_bytes(server.handle(t, bytes([0x27, 0x01]))[2:], "big")
+        wrong = vg_uds_ref.seed_key(seed) ^ 1
+        server.handle(t + 50_000, bytes([0x27, 0x02]) + wrong.to_bytes(4, "big"))
+        t += 100_000
+    # During the lockout: length first, then subfunction, then the lockout before the seed check.
+    assert server.handle(t + 10_000, bytes([0x27, 0x01]))[2] == 0x37
+    assert server.handle(t + 10_000, bytes([0x27, 0x02, 0, 0, 0, 0]))[2] == 0x37
+    assert server.handle(t + 10_000, bytes([0x27, 0x01, 0]))[2] == 0x13
+    assert server.handle(t + 10_000, bytes([0x27, 0x02, 0, 0, 0, 0, 0]))[2] == 0x13
+    assert server.handle(t + 10_000, bytes([0x27]))[2] == 0x13
+    assert server.handle(t + 10_000, bytes([0x27, 0x03]))[2] == 0x12
+    # S3 ends the session and forgets the seed, but does not clear unlocked; 10 03 locks again.
+    t += 3_000_000
+    seed = int.from_bytes(server.handle(t, bytes([0x27, 0x01]))[2:], "big")
+    assert server.handle(t + 10_000, bytes([0x27, 0x02]) + vg_uds_ref.seed_key(seed).to_bytes(4, "big")) == bytes([0x67, 0x02])
+    assert server.unlocked
+    after_s3 = t + 10_000 + 5_000_001
+    assert server.handle(after_s3, bytes([0x2E, 0xD0, 0x10, 0, 5]))[2] == 0x7F
+    assert server.session == 1 and server.unlocked and not server.seed_valid
+    assert server.handle(after_s3 + 10_000, bytes([0x10, 0x03])) == bytes([0x50, 0x03])
+    assert not server.unlocked
+
+    text = render(3, tmp_path)
+    order = next(p for p in text.split("\n\n") if "Order of the negative answers" in p)
+    assert "Length is checked first" in order
+    assert "`7F 27 13`" in order and "even during the" in order
+    assert "`7F 27 12`" in order
+    assert "`7F 27 37` before the seed check" in order
+    assert "`27 02` without a seed during the" in order and "`7F 27 37`, not `7F 27 22`" in order
+    s3 = next(p for p in text.split("\n\n") if "End of a session (S3)" in p)
+    assert "default session again" in s3 and "seed is forgotten" in s3
+    assert "does not clear the unlocked flag or the wrong-key count" in s3
+
+
+def test_hint_3_uses_the_codec_headers_unit_for_pack_power():
+    header = (ROOT / "firmware/include/vg_codec.h").read_text()
+    assert "pack_power_kw; /* 1 kW, signed */" in header
+    hints = (ROOT / "docs/hints.md").read_text()
+    hint3 = hints.split("3. **Rounding and signed values (R2).**", 1)[1].split("\n4. **", 1)[0]
+    assert "0.01 kW" not in hint3
+    assert "1 kW" in hint3

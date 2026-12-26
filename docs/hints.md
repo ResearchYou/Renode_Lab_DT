@@ -18,7 +18,8 @@ Each hint names the symptom, the file and the concept. Hints 1 to 10 are for lev
    `0.1 km/h`: `(veh + 5) / 10`, clipped 4095. `gw_soc_pct` converts `0.5 %` to `1 %`:
    `(soc_x2 + 1) / 2`, clipped 127. `BattLow` must use the unrounded `soc_x2 < 20`, not the
    rounded percent. `PackPower` multiplies the **signed** `packi_x10` by `packv_x10`
-   (units 0.01 kW), rounds halves away from zero and saturates -127..127.
+   (raw product in 0.01 W; the result is in the codec header's unit, 1 kW, as
+   `vg_300_t.pack_power_kw` says), rounds halves away from zero and saturates -127..127.
 4. **Timeout and recovery (R3).** `gw_cluster_tick` is timed out when `has_101` is false or
    `now_us - last_101_us > 30000` (strictly older than 30 ms; exactly 30 ms is still
    valid). On a timeout set `speed_valid = false` and `good_after_timeout = 0`. In
