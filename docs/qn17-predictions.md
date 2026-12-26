@@ -11,3 +11,8 @@ of level 2 is S2, S3 or S6.
 - tests/mutations_l2/EXPECTED: parser-waits-for-length gets always=beacon-resync,native-tests
   sometimes=retransmit and loses its note; s3-one-copy becomes s1-one-copy, same line. No other set changes.
   tests/mutations/EXPECTED: no line.
+
+Measured (simulation, seeds 1 to 60, level 2, this commit's parent): parser-waits-for-length passes 0 of 60 and
+fails beacon-resync at 60 of 60 (retransmit at 27); the reference and the four accepted trees 60 of 60 each. On
+51c1f95a the tree passes beacon-resync at all six seeds of the new test (1, 3, 7, 10, 19, 20). The margins are
+read from the Renode rows after the build.

@@ -53,7 +53,7 @@ def test_a_correct_run_passes_with_every_number_of_copies(nacks: int) -> None:
                                                                     s.make_truth())}
 
 
-def test_s3_must_send_what_the_beacons_ask_for() -> None:
+def test_s1_must_send_what_the_beacons_ask_for() -> None:
     log = s.lines(T)
     assert failed(drop(log, S1, 2)) == {"beacon-resync"}  # did not understand the last request
     # blind repetition, right for three nacks: one copy too many
@@ -61,7 +61,7 @@ def test_s3_must_send_what_the_beacons_ask_for() -> None:
     boot = next(i for i, line in enumerate(three) if "N7 boot" in line)
     three[boot] = log[boot]  # four copies, where a run with two nacks asks for three
     assert failed(three) == {"beacon-resync"}
-    assert failed(sub(log, S1, r"seq=3", "seq=4")) == set()  # any seq, the same in all copies
+    assert failed(sub(log, S1, r"seq=1", "seq=4")) == set()  # any seq, the same in all copies
 
 
 def test_pd_has_to_be_right_once_in_time_and_for_the_pick() -> None:
