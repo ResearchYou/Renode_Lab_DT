@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 05:54
+Last update: 2026-12-26 06:04
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 06:04: w42 cg04 (DeepSeek) done 06:02 after 30 minutes: ColdGate step 2c, accepted.** Head
+  `314086cd` (pushed), report `~/lab-reports/20261226/cg04.md`, table `docs/cg04-mutants.md`.
+  Reviewed: suite 138 passed (40 s); seeds 549 and 970 pass every check with both accepted
+  gateways; five wrong gateways flown by me at seed 777 fail as the table says. Both accepted
+  gateways pass 1000 of 1000 after the three fixes; smallest silence against 1.9 ms: 1100 us
+  (`threads_450`). 27 wrong gateways at 200 seeds: none passes a seed. The prediction (05:48:37,
+  36 s before the first flight) differs from the measurement in 34 places, each named. **Found:**
+  a client answered with a wrong transaction id falls behind its plan and never prints END (122
+  of 200 seeds for two mutants, 59 for a third): the evidence depends on the gateway.
+  `one_client` was changed after its first flight to get an END line; the report says so.
+  **Running: w44 cg05** (uuid `57699c55-8d42-48d0-b314-975cfcaac794`, since 06:04, limit 3 h: the client always finishes, the cache is asked twice
+  (correction 12), glued frames, 28 wrong gateways at 1000 seeds, six cluster rows; brief
+  `~/lab-reports/20261226/briefs/w44-cg05.txt`, report `cg05.md`). After it: step 3 (level 2
+  reference, host suite, given files).
 - **26 Dec 05:54: the 05:14 review is closed.** The suites owed: QuakeNet `tests` at 2fd58b69 253
   passed, 5 skipped (346 s); CarpatSat at 8e7894d7 374 passed (123 s, from an archive, the worker
   cs09 is in the tree). The first rerun was cut by my own 10-minute limit on a background command:
