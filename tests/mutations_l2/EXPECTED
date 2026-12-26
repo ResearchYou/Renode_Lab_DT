@@ -59,16 +59,16 @@ amp-from-dead: always=pd-accuracy sometimes=- note=the dead station sends one to
 amp-pd-in-mm: always=pd-accuracy sometimes=- note=mm for um
 #
 # red team (redteam/README.md)
-no-parser: always=native-tests sometimes=beacon-resync,retransmit class=red-team note=a run that wants four copies does not show it
+no-parser: always=native-tests sometimes=beacon-resync,retransmit class=red-team note=at seeds 1 and 10001; a run that wants four copies does not show it
 #
 # half solutions (tests/half_solutions/l2, contract rule 7): firmware without one behaviour that passes the
 # host suite. Predicted for qn16 from tests/half_solutions/fly.py on drawn events (seeds from 10001)
-copies-by-station: always=- sometimes=beacon-resync,retransmit class=red-team note=the numbers of copies of one run; passed 1 of 74 drawn events
-dead-is-s2: always=sensor-health sometimes=- class=red-team note=takes S2 for the dead station; the run draws the station and when its sensor dies
-drift-table: always=sync-accuracy sometimes=tdma-discipline class=red-team note=each station's ppm from an earlier report
-level1-parser-copies: always=- sometimes=beacon-resync,retransmit class=red-team note=level 1's parser and the copies of one run; passed 1 of 74 drawn events
-mask-confirm-76: always=detector-bench,station-audit sometimes=pick-accuracy,no-false-pick class=red-team note=closed by detector-bench and station-audit: 76 samples confirm and no pick before sample 2800; the audit misses the early event trace at every draw; passed 50 of 50 drawn events before the bench
-pd-from-peak: always=pd-accuracy sometimes=- class=red-team note=a constant times the peak acceleration
+copies-by-station: always=- sometimes=beacon-resync,retransmit class=red-team note=at seeds 1 and 10001; the numbers of copies of one run; passed 1 of 74 drawn events
+dead-is-s2: always=sensor-health sometimes=- class=red-team note=at seeds 1 and 10001; takes S2 for the dead station; the run draws the station and when its sensor dies
+drift-table: always=sync-accuracy sometimes=tdma-discipline class=red-team note=at seeds 1 and 10001; each station's ppm from an earlier report
+level1-parser-copies: always=- sometimes=beacon-resync,retransmit class=red-team note=at seeds 1 and 10001; level 1's parser and the copies of one run; passed 1 of 74 drawn events
+mask-confirm-76: always=detector-bench,station-audit sometimes=pick-accuracy,no-false-pick class=red-team note=at seeds 1 and 10001; closed by detector-bench and station-audit: 76 samples confirm and no pick before sample 2800; the audit misses the early event trace at every draw; passed 50 of 50 drawn events before the bench
+pd-from-peak: always=pd-accuracy sometimes=- class=red-team note=at seeds 1 and 10001; a constant times the peak acceleration
 #
 # accepted/: right designs that differ from the reference (the ends of the corners the statement admits, in
 # the hints' arrangement and in another one)
@@ -76,4 +76,4 @@ pd-corner-0.7: pass note=the high-passes of Pd at 0.7 Hz
 pd-corner-1.0: pass note=the high-passes of Pd at 1.0 Hz
 pd-leaky-0.7: pass note=a fourth-order high-pass at 0.7 Hz and two leaky integrators
 pd-leaky-1.0: pass note=a fourth-order high-pass at 1.0 Hz and two leaky integrators
-pick-first-crossing: always=detector-bench,no-false-pick,pd-accuracy,peak-accuracy,pick-accuracy sometimes=retransmit class=red-team note=no confirmation at all: the first crossing of 4.0 is the pick
+pick-first-crossing: always=detector-bench,no-false-pick,pd-accuracy,peak-accuracy,pick-accuracy sometimes=retransmit class=red-team note=at seeds 1 and 10001; no confirmation at all: the first crossing of 4.0 is the pick
