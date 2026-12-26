@@ -1,0 +1,23 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 94,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "The host test failed on tc-bad-length and tc-bad-apid because out->counter/opcode/arg were not filled before the length and APID checks; the failure line only showed the returned values, not the expected ones.", "minutes": 40, "resolved_by": "reading the starter comment and host_tests.log"}],
+  "confusing_terms": ["CCSDS", "APID", "MAC", "HMAC"],
+  "best_moment": "Seeing 66 of 66 host cases and all the bench checks turn green on the third run.",
+  "worst_moment": "Reading `tc returned 1, 0, 0, 0, 55849` and not knowing which of those numbers was wrong.",
+  "suggestions": ["Show the expected and actual values in host test failure lines.", "Mention in the tc_check comment that out fields are filled for every n >= 12 before any check returns.", "The twin was busy for 45 minutes once; a queue estimate would help."],
+  "quote": "It was scary at first because there are so many rules, but once the host tests passed the whole satellite bench went green and I actually understood the frame format."
+}

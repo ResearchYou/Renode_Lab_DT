@@ -3296,3 +3296,50 @@ rows. So the weakness is not general, and "N draws" beside a margin says nothing
 3 draws of a constant are enough, 600 draws of a tail were not. What a margins file should
 say is the class of the quantity. GridSync's level 1 file gave 8 where 1000 draws give 9:
 ten image draws of a quantised count had not reached its top value.
+
+## 26 Dec 17:10: a margin rule that asks more the more one measures
+
+UnderDeck's hold accuracy kept 27.8 % on 600 evaluations and 18.9 % on 2400, with no failure in
+4800 flights: the quantity is sensor noise through a correct controller, normal, sd a fifth of
+the limit. "25 % of the worst draw" cannot be met by measuring honestly: every further set can
+only lower it. The two repairs that fit the old rule were both worse than the fault: a stiffer
+reference that broke another check and the accepted solution, or wider mission numbers. The
+rule now has a second form for rows a scenario proves to be noise: sigma to the limit, a
+minimum number of draws, zero failures, a normal tail. Lesson for rules in general: a threshold
+on an extreme value needs a sample size in its wording, or it is a threshold on the effort.
+Also: study helpers were committed under `trusted/`, which the Dockerfile copies whole; the
+gate's (k) caught it. Tools that no graded run imports do not live under `trusted/`.
+
+## 26 Dec 17:18: a persona round needs processors kept for it, not only model streams
+
+Persona runs ask 4 processors and 4Gi each (the default of `session.py start`) and go before
+every other run. Batch pods hold their processor for the whole batch, an hour or more. With 13
+of 16 held by batches, two sessions waited 45 minutes for a run and, because a waiting persona
+run blocks the others, so did everything else. Before a round starts: 8 processors are free and
+stay free (two sessions of 4), which means packs of at most 8 pods in all while it runs; or the
+round's runs ask what the scenario's pack rows ask (CarpatSat: 2 and 2200Mi), which the persona
+clock does not notice because it charges modelled minutes, not wall time. To settle with one
+measurement before the next round: the same reference run at 2 and at 4 processors.
+
+## 26 Dec 17:34: a fault that ends the run must not be drawn for the run that is judged
+
+TideMark drew a corrupt PROM on a quarter of the seeds, from boot. The right behaviour is to
+stop, so on those seeds nothing after the PROM read existed to judge, the checks said "nothing
+expected: pass", and a wrong driver passed one evaluation in four. Three things let it through:
+the design put a run-ending fault into the main run; checks passed where they had nothing to
+judge (that is void, never pass); and the row comparison accepted `always=-`, so a mutant that
+failed on some seeds "matched". Rules: a fault whose correct answer is to stop gets a run of its
+own; a check with nothing to judge is void; every mutant row names at least one check that
+fails on every seed, and the comparison refuses a row that does not. And for reviews: fly a
+few variants by hand on seeds the worker did not use. It took one command to see exit 0.
+
+## 26 Dec 19:16: a dry start does not test what a script does with the output
+
+GridSync's night pack passed its dry start (every `lab batch` line printed, row counts right)
+and then wrote "pair l1: 0 of 6 logs the same" on a pair that is byte-equal: its comparison
+looked under `output/batch/` while a batch of three pods writes under `p1..p3/output/batch/`.
+With `echo lab batch` no directory exists, so the dry start could not see it. Rule: the part of
+a pack script that reads results (pair comparison, compare, margins) is tried on a finished
+run directory of the same shape (same `--parallel`) before the pack is accepted; and a line
+that says "different" names the two paths it compared, so a missing file is not read as a
+difference.

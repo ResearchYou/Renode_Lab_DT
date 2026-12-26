@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 15:16
+Last update: 2026-12-26 19:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,281 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 19:16: check-in. Since 17:14: accepted tm05 (TideMark), uv01 + uv02 (UndaVerde,
+  merged), gs07 (GridSync text), cs14's repair (CarpatSat); the cs13-l1 round written up;
+  w81 cs15 (CarpatSat text pass) out at 19:16 as the last FEP launch before the token ends.**
+  - **Running on FEP (4 streams):** w76 o15 (gate noise rule + UnderDeck, limit 19:45), w78
+    cg14 (ColdGate text, limit 20:10), w80 sp17 (SkyPatch bound, limit 20:30), w81 cs15
+    (CarpatSat text: seven statement findings, expected values in host suite failure lines,
+    the planner reserve range measured; relay and two builds only; limit 20:40; brief
+    `~/lab-reports/20261226/briefs/w81-cs15.txt`). **Nothing more is launched on FEP until the
+    owner mints a token (the current one ends 21:05).**
+  - **Cluster 19:17 (15 pods, nobody waiting):** vg10 matrix-l3 4, ps19 level 4 4, gt26 rows3
+    3, qn21 l2-rest 1, first rows of cg14 and o15 3. Queued by their scripts: gs07 (pairs done
+    19:05, margins rows started), cs14 matrix (19:00).
+  - **gs07's script printed "pair l1: 0 of 6 logs the same": the script's fault, not the
+    twin's.** It looks for the pair under `output/batch/` of the batch directory; with three
+    pods the rows are under `p1..p3/output/batch/`. Compared by hand: all six logs of
+    `reference@s11` and `reference@s11-again` are byte-equal (152 to 202 kB each). The gate
+    reads the run directories itself, so item (m) does not depend on that line. Lesson in the
+    LEDGER: a dry start shows the commands, not what the script does with their output.
+  - **Waiting for the token (rounds):** GridSync gs07 (both levels, with its check command),
+    CarpatSat on cs15, ColdGate cg14, then VanGate vg10, GhostTag gt26, QuakeNet qn21 as their
+    matrices end. Before the first: the same reference run at 2 and at 4 CPUs.
+  - **Waiting for the cluster:** TideMark tm06 (driver in C on the board), UndaVerde uv03
+    (five machines in one Renode).
+- **26 Dec 19:14: UndaVerde's spec accepted and merged (`6e1c4b14`; branch head `c0534833`)
+  after uv02.** Lamp fault on every level 2 seed, the clearance press kept alone (with the one
+  setup press that makes a clearance exist), crystal error 150 to 300 ppm (smallest drift the
+  5 ms limit can see over the judged 67.5 s: 74 ppm). The audit found that 13 of 15 checks of
+  the model's validator could pass when their event was not in the logs; now none can: each
+  returns void, 16 new tests remove the event and expect void (29 tests, rerun by me: 29
+  passed). A failed check still makes the verdict fail; void is only for "nothing failed and
+  something was not judged".
+  - Rerun by me, base 77001, 1000 seeds (292 s): reference 0 failures; 32 of 32 mutants
+    caught on every seed, each by its target check; three accepted alternatives pass
+    everything at both levels. Smallest margins on my base: commanded green after a
+    preemption 1770 of 2500 ms, 29.2 % (worker's bases: 31.8 % and 29.0 %); level 2 minimum
+    green 30.0 % (the reference's own floor of 1300 ms); green band 33.3 %; pedestrian served
+    36.1 %. The preemption row is called fixed: its corner is walk 300 + longest clearance
+    1084 + yellow 300 + all-red 100 = 1784 ms, 28.6 %. The build makes that corner a test, not
+    a draw's luck.
+  - One number moved that nobody asked to move: level 2 all-red deviation 0.001 -> 1.000 ms on
+    two of three bases (limit 10 ms). One seed in a thousand has a whole millisecond; to be
+    explained in the build's step 1 (it smells of the reset after the lamp fault).
+  - Next (uv03, the build's step 1; needs the cluster and a token): five machines in one
+    Renode, the trusted signal head and centre models, the seven delays the model assumes,
+    the level 2 wall time (estimate 237 s of 300).
+  - FEP streams: 3 (w76, w78, w80).
+- **26 Dec 19:03: w73 cs14 (CarpatSat host suite) partial: the repair is done and accepted,
+  the rows on the image were cut short by the full cluster; candidate registered at `136d7d1f`
+  (`cs14-l1`, `cs14-l2`); matrix started by me at 19:00; w80 sp17 (SkyPatch bound) out.**
+  - Done: the planner cases of the host suite now ask only what the statement asks of every
+    planner (`docs/cs14-planner-cases.md`: no design switches on at or below 120 of 200, every
+    design is on at 170 with the eclipse at hand; three cases moved, two went; 10 planner
+    cases). Six designs of the statement's two families (predictive reserve 18, 20, 24; fixed
+    threshold reserve 2, 6, 10) pass all of them; every level 2 mutant that the suite refused
+    is still refused. The test that was missing (every accepted patch through the whole host
+    suite) was red on `gate_planner` exactly on the three cases, green now. Four EXPECTED rows
+    rewritten to what the cs13 matrix showed. Suite rerun by me: 428 passed (420 before).
+  - On the image: level 1 six rows as predicted; level 2 six of twelve as predicted, among
+    them `gate_planner@s2` pass in 212 s (its first green on an image). The other six never got
+    a pod before 19:00. Not done by the worker: margins on cs14, the pair's logs (its rows ran
+    without `--full-output`).
+  - My copy `~/lab-runs/cs14/orch-matrix-2.sh` (dry-started; `--full-output`, levels side by
+    side, FAILED on a non-zero rc): 30 + 77 rows started 19:00, behind the other packs. The
+    compare over all directories, the margins and the gate are mine when it ends.
+  - Finding for the text pass (cs15): a predictive planner with reserve 10 passes the host
+    suite and 200 native draws (lowest charge 50.2 % against the floor of 44, share 67.5 %
+    against 30), though the statement names 18 to 24. The sentence is not false ("also
+    passes"), but its lower end is not a limit of anything; say so or drop the lower number.
+    A fixed threshold with reserve 0 is refused by two host cases and by `energy-floor` on 9
+    of 200 draws.
+  - w80 sp17 dispatched 18:52 (relay only): a predictor for SkyPatch's airtime and DATA bytes
+    that must reproduce 23 measured rows exactly, the worst over 20000 seeds and at the
+    corner of the draw ranges, three options without applying any. Limit 20:30.
+  - GridSync's gs07 pack (18:48) and CarpatSat's (19:00) wait for room; 16 of 16 CPUs in use.
+  - FEP streams: 4 (w75 uv02, w76, w78, w80). No FEP launch after 19:30.
+- **26 Dec 18:49: w79 gs07 (GridSync text pass) accepted, candidate registered at `981b720d`
+  (`gs07-l1`, `gs07-l2`), its matrix started 18:48; SkyPatch's 20-seed check read.**
+  - **gs07** (54 minutes): the six text findings repaired in both statements, each sentence
+    quoted against its source in the report (`~/lab-reports/20261226/gs07.md`): the parser
+    fills `time_ns` for every kind (host case `trusted/native/suite.py:38-50`), `ms`/`sm`
+    expanded where used (the names stay: `test_samples.c` prints them), the worked
+    `correctionField` number in the layout, what "used up" and "all 10 bytes" mean, LOCKED as
+    the true clock error (`trusted/tools/checks.py:178`), the delay of a median of n samples.
+    Nothing under `trusted/`, `accepted/` or EXPECTED in the diff (read by me); typed lines 140
+    and 106 unchanged. `margins.json` has the twin row: level 1's busiest second 9 of 12 on
+    2000 draws (bases 61001 and 68001), 25 %; my 250 draws on 77001 gave 9 too. Suite rerun by
+    me: 74 passed (69 before; 5 new statement cases, red at the old head by the worker's log).
+    Four rows on the new images as predicted (reference pass, starter fails `native-tests`).
+    Not changed by me though I would word it otherwise: the level 2 `ms`/`sm` table cell says
+    "in nanoseconds" three times. A rebuild for style is not worth a matrix.
+  - Pack `~/lab-runs/gs07/orch-run.sh` (184 rows, two levels side by side, 3 pods of 2 CPU
+    each, about 5 pod hours) started 18:48 behind the packs that fill the cluster. A pod waits
+    for room as long as its batch's budget, at least an hour; a small batch refused after an
+    hour is written FAILED and is started again by me (rows with a verdict are skipped).
+    Hints for the round: `factory/personas/hints/gridsync-gs07.md` (10 lines differ from gs06).
+    Gate on the candidate: (g), (h), (l), (m) UNKNOWN until the matrix and the round.
+  - **SkyPatch, the two margins the survey could not measure natively** (20 reference rows on
+    `sp16-l1`, seeds 61000 to 61019, 16:57 to 18:30, all pass): resume-after-cut DATA worst
+    34160 of 49152 bytes, 30.5 % (was 32.4 % on 2 seeds; values seen 33232, 33520, 33696,
+    34160); **airtime worst 39037 of 52428 bytes, 25.54 % (was 27.40 % on 2 seeds)**. Both
+    still pass the gate's 25 %, but airtime fell by 1.9 points from 2 to 20 seeds and stands
+    0.5 points above the limit: more seeds will take it under. It is a quantised quantity (one
+    repeated DATA frame is 480 bytes, 0.9 points). To do (`sp17`, no cluster needed first): the
+    bound from the draw ranges (how many repeated frames the worst draw can cause), then
+    either the row becomes class fixed with that proof or the limit of 1.6 moves.
+  - Cluster 18:48: 16 pods of 1 CPU (cs14 2, gt26 3, ps19 4, qn21 3, vg10 4), nobody waiting
+    before gs07 joined. FEP streams: 4 (w73, w75, w76, w78).
+- **26 Dec 18:38: w75 uv01 (UndaVerde spec and host model) accepted as a base; a second piece
+  (uv02) sent to the same worker; branch `dev/undaverde-spec` head `f9183a5a`, not merged
+  yet.** `corridor.py` (2472 lines: four controllers, bus, centre, validator, 32 mutants, 3
+  accepted alternatives), `SPEC.md` (396 lines, R1 to R14, 10 + 18 checks). Worker's numbers
+  on bases 1 and 50001, 1000 seeds each: every timed margin at least 30 % (lowest: level 2
+  minimum green 30.00 %, fixed; preemption response 32.1 %; level 1 pedestrian delay 33.6 %),
+  28 of 32 mutants caught on every seed, the three alternatives pass everything. Rerun by me
+  on base 77001, 100 seeds: reference 0 failures, same mutant picture (the four fault rows
+  0.430). Tests 13 passed (worker's count; not rerun by me, the pytest slot was taken).
+  - The four rows under 1.000 are the brief's fault (D3 drew the lamp fault on "some seeds"):
+    the rule of 17:34 forbids it. Decisions sent as uv02: lamp fault on every level 2 seed (it
+    sits at 81 to 82 s, after everything else is judged), the guaranteed clearance press kept
+    alone by a cycle on each side, crystal error 150 to 300 ppm; and an audit of every check
+    that can pass when its event did not happen (void, or guaranteed by a named draw).
+    Limit 19:50.
+  - All numbers are the host model's. Seven delays are assumptions that step 1 of the build
+    measures (boot, lamp write, loop, fault and frame reaction, press hold); the level 2 wall
+    time is an estimate of 237 s against the limit of 300 (five machines, 90 virtual s).
+  - FEP streams: 5 (w73, w75 again, w76, w78, w79).
+- **26 Dec 18:22: w77 tm05 (TideMark, the evaluation in two runs) accepted; spec branch merged
+  (`6d49ef70`), scenario head `78defe7a`.** Run A has a good PROM on every seed and carries
+  every check; run B is the same seed with one PROM bit flipped, 2 virtual seconds, judged by
+  `prom-crc` and `run-completes`. Every "nothing expected: pass" is gone from `checks.py`
+  (a check with nothing to judge is void, a void run voids the evaluation, exit 3).
+  - Worker's flight: 32 variants, both levels, seeds 1 to 40, 1280 evaluations: 0 mismatches
+    with the EXPECTED committed 12 seconds before the first flight; all 27 run-only rows have a
+    non-empty `always=` that failed on 40 of 40 seeds; no `sometimes=` row is left; the
+    reference passed 80 of 80 with the smallest margin 46.34 % (level 1, busy read).
+  - Rerun by me: 13 flights on seeds 977 to 986 and 4242. Reference level 1 and 2 exit 0,
+    `accepted_fifo_level` and `accepted_wait_10ms` exit 0; exit 1 on the row's own check for
+    `drain_delayed_6ms` (the hole of 17:34: `fifo-drain`, 6500 us against 5000, on two seeds),
+    `prom_crc_unchecked_l2` and `bad_prom_no_fault` (`prom-crc`, run B), `two_frames`,
+    `por_not_checked`, `fifo_drop_one`, `starter_l2`. Tests: model 15 passed, scenario 94
+    passed (418 s; the one red test of the worker's count was the copy test, green after the
+    merge). Oracle on six of the ten saved board runs: 0 differences, byte counts unchanged
+    (920; 26239; 26282; 10516; 888; 885).
+  - Not shown yet: nothing ran on a board. Run B's cost (about 5 s per level) is an estimate.
+  - To settle in the board step (tm06): `flight.py` gives "void" whenever any check is void,
+    even when another check failed. A student's firmware must not be able to turn a fail into
+    a void (which costs no run): every void in `checks.py` is to be shown to depend on the
+    trusted side only (plan, model log), or become a fail.
+  - Next (tm06, after the owner's token and when the cluster has room): the reference driver
+    in C on the board, a trusted listener that stamps UART lines with virtual time, both runs
+    of the evaluation in one pod, the ten variants that are cheapest to write in C.
+- **26 Dec 17:54: two text passes out on the two free streams (FEP probe 0.2 s): w78 `cg14`
+  (ColdGate: the `zsock_poll` names, 200 against 300 ms in the level 2 starter, ADU/SCADA/RTU/
+  MBAP, T3.5/T1.5) and w79 `gs07` (GridSync: `time_ns` for Sync, the servo behind a median
+  filter, `correctionField`, `ms`/`sm`, two unclear sentences, what LOCKED measures; a twin row
+  in `margins.json` for level 1's busiest second, worst 9 of 12).** Each proves that nothing
+  under `trusted/`, `accepted/` or EXPECTED moved, builds its images, flies two rows per level
+  and leaves a pack with a dry start; the matrices run tonight (cluster only), the rounds on
+  the new images wait for the owner's token. Limit 20:10 for both. Briefs:
+  `~/lab-reports/20261226/briefs/w78-cg14.txt`, `w79-gs07.txt`. The records (cg12, gs06) stay
+  until the new images have their matrix and round. FEP streams: 6 of 6 (w73, w75, w76, w77,
+  w78, w79). Read while waiting: the gate change of w76 (`a07faceb` on
+  `dev/gate-noise-margins`): sigma is computed as (|limit| - |mean|) / sd whatever the row's
+  `sense`; for a `min` row with a positive limit that is the wrong sign (it fails a good row,
+  so the error is on the safe side); to be made sense-aware at review before the merge.
+- **26 Dec 17:50: CarpatSat level 1 round on `cs13-l1` ended 17:46: 6 of 6 passed in budget,
+  5 on the first judged run, 0 hints, 31 to 99 of 180 minutes, 78 to 139 typed lines, SUS 67.5
+  to 85; no quick check exists at this level.** Ioana needed three runs (host suite 61 of 66:
+  the rule that `tc_check` fills its output for every packet of 12 bytes or more is only in a
+  starter comment). A first reading, not the gate's round (level 2 of cs13 has the host suite
+  defect; cs14 in work). Decision: level 1 is not made harder (entry level, statement meant to
+  be complete); if the round on the promoted image gives 6 of 6 on the first run the budget is
+  cut first. Seven text findings and one report finding (host suite lines show returned values
+  without the expected ones; error messages rated 2 of 5 by three sessions) go to a text pass
+  after cs14 (`cs15`), whose matrix can run at night. Write-up:
+  `factory/results/personas/carpatsat/README.md`. The waits for the twin of 13 and 45 minutes
+  that three sessions report are the cluster stall of 16:55 to 17:41 (my packs, see the entry
+  below). Cluster at 17:46: 16 of 16 CPUs in use, all packs moving again (`cs14-l1f` 1 pod,
+  `gt26-rows1` 1, `gt26-rows3` 3, `mg01-skycheck` 2, `ps19-mx` 4, `qn21-l2` 2, `vg10-matrix`
+  2). FEP streams: w73, w75, w76, w77 (4 of 6). No FEP launch after 19:30 (token ends 21:05).
+- **26 Dec 17:34: w74 tm04 (TideMark validator) accepted as a base, with a design hole found in
+  review; w77 tm05 closes it.**
+  - tm04 (`tidemark/scenario` `c750b660`): `checks.py` (14 run checks), 27 driver variants,
+    2 starters, 3 accepted alternatives, `flight.py`, EXPECTED committed 17:16:17 before the
+    first flight; reference on 40 seeds per level passes with the smallest margin 46.3 %;
+    cut logs give void. Its 91 tests are the worker's count: not rerun by me, the next
+    task changes them.
+  - **Found by flying by hand** (reference and four variants on seeds 77 to 80):
+    `drain_delayed_6ms` at level 2 seed 77 exits 0. Seed 77 draws a corrupt PROM (one seed
+    in four does); the correct driver then prints `FAULT PROM` and stops, and every other
+    check passed with "nothing expected". So a driver wrong in everything after the PROM
+    read passed one evaluation in four, and 21 rows of EXPECTED read `always=-`. The worker
+    reported the rows as matching: with an empty `always=` a row matches if it fails once.
+    The cause is my design (tm01's D6: "a wrong PROM CRC on some seeds, from boot").
+  - **Decided: an evaluation is two runs.** Run A, the gauge: always a good PROM, every
+    check. Run B, the rejected part: the same seed's part with one PROM bit flipped, 2
+    virtual seconds, judged by `prom-crc` and `run-completes` only; `prom-crc` needs both
+    (data in A; in B one `FAULT PROM`, no data line, no configuration write). No check
+    passes any more because nothing was expected: such a case is void.
+  - **w77 tm05** (limit 19:40, no cluster): host model, SPEC, plan, checks, flight and
+    EXPECTED to two runs; the row comparison strict (every `always=` id at 40 of 40 seeds,
+    an empty `always=` is a test failure); ten oracles stay at 0.
+  - Same question asked of every other scenario's EXPECTED (rows with an empty `always=`
+    and a non-empty `sometimes=`): only QuakeNet level 2 has any, 2 of 46, both with their
+    reason in the row. No other scenario has a seed that judges nothing.
+  - Streams: w73, w75, w76, w77 and two persona sessions = 6 of 6.
+- **26 Dec 17:18: scheduled check-in (17:14). Six workers accepted since 15:14, four running
+  inside their limits; the cluster has started nothing new since 16:55 and I know why.**
+  - **Accepted since 15:14** (each in its own entry below): w69 cg13 (ColdGate ARM-only
+    mutants; ColdGate 13 of 13), w68 tm02 (TideMark chip model), w61 qn21 (QuakeNet audit
+    stage), w72 tm03 (TideMark model, spec and datasheet to the measured board), w71 mg01
+    (margin survey), w70 o14 (UnderDeck margins; decision taken).
+  - **Running** (none past its limit): w73 cs14 (CarpatSat host suite; limit about 19:00;
+    three commits, prediction committed, its two first-row batches queued on the cluster
+    since 16:56), w74 tm04 (TideMark validator; 19:10; nothing committed yet), w75 uv01
+    (UndaVerde spec; 19:40; nothing committed yet), w76 o15 (noise rule and UnderDeck
+    images; 19:45; the gate commit `a07faceb` is on `dev/gate-noise-margins`).
+  - **Cluster stall, my scheduling.** At 17:18: 13 of 16 processors used by batch pods that
+    live for the whole of their batch (PressGuard level 4: 4, VanGate level 2 matrix: 4,
+    QuakeNet level 1: 3, GhostTag: 2). The last two CarpatSat sessions (Ioana, Sofia) each
+    ask 4 processors for a run (`session.py start --cpu 4 --mem 4Gi`, the default); 13 + 4
+    does not fit, and a waiting persona run rightly holds every other run back. So since
+    16:55 nothing has started: two persona runs, cs14's two first-row batches, three
+    GhostTag pods, the SkyPatch pack. I started the packs side by side at 15:55 to use
+    idle processors and kept two FEP streams for the round, but no processors. It clears by
+    itself when the first batch pod ends: QuakeNet's are at 13 of 17 rows (about 17:41),
+    VanGate's at 19 of 32 (about 17:47). `lab` refuses a run that waited 3600 s: 17:55 for
+    the persona runs and for cs14's batches; if the first pod ends later than that, the
+    sessions get a void run and cs14 an error to retry. Nothing is killed to make room:
+    every pod that could be stopped would lose rows.
+  - **CarpatSat round `cs13-l1`, first reading (4 of 6 sessions ended):** 4 of 4 passed on
+    the FIRST judged run, 31 to 99 of 180 minutes, 78 to 139 typed lines, no hint, and
+    this lab has no quick check at all. If the last two do the same the level is too easy
+    as built (the gate will say FAIL-EASY) and the question for cs14 is what makes a first
+    run pass without any feedback: to be read in the journals when the round ends.
+  - **Packs:** QuakeNet level 1 cheap rows done, rest 39 of 52; VanGate pairs, starters,
+    red-team done, level 2 matrix 65 of 128; GhostTag q1 to q3 and p done, rows1 4 of 17;
+    PressGuard level 3 matrix done 16:19 (6 h 13 min): 66 mutants, 58 killed by a run check,
+    5 host-only, 8 red-team rows, 1 solution, **mismatch 3: `clim10`, `vlim20`, `wd20`**, the
+    same three rows as at level 2 (each fails `channel-loss` or two checks more than its row
+    says, at both seeds): a prediction to correct or a row to understand, one task when
+    level 4 is in (5 of 38 rows per pod at 17:17, so late evening).
+  - FEP probe 17:14: first token after 0.3 s. Streams 6 of 6. **No FEP launch after 19:30;
+    the owner token ends 21:05.**
+- **26 Dec 17:10: w70 o14 accepted (UnderDeck margins on four seed sets); decision: the rows
+  are a noise tail, the rule changes for such rows and only for them; w76 o15 implements it.**
+  - o14's numbers (its report; `docs/margins.json` and the gate line read by me, the
+    flights not flown again): 2400 evaluations, 4800 flights, **0 failures**. Under 25 %:
+    `hold-accuracy` mean altitude error 25-26 s 18.9 % and 21.4 % (worst -0.162 and
+    +0.157 of 0.2 m), `gust-rejection` mean error 18-20 s 22.8 %, `failsafe-landing`
+    touchdown speed 24.8 %. The hold row is one mechanism: the seeded sensor noise through
+    the fusion and the slow integral loop (median draws leave 96 to 98 % of each excursion,
+    zero noise leaves under 6 mm); normal with sd 0.041 m, kurtosis 2.98; the worst grows
+    with N (0.144, 0.157, 0.157, 0.162 at 600 to 2400) and has no value where it stops.
+  - **Refused: A** (altitude gain 2 -> 8): buys the mean rows, sells `actuator-smoothness`
+    to -37 % and makes the accepted slow solution fail 100 of 100. **Refused: B** (camera
+    band 0.20 -> 0.25 m, touchdown 0.50 -> 0.55 m/s): changes the mission's numbers to fit
+    a table and fails again at a larger N.
+  - **Decided: C as a rule of the contract.** A `margins.json` row may be of class `noise`
+    when the scenario proves it (the same draws with the noise at zero leave at most 10 %
+    of the limit). Such a row is judged by the limit's distance from the mean in standard
+    deviations: at least 4.5 (about 7 false failures in a million flights), at least 2000
+    draws, 0 failures, kurtosis within 0.5 of normal; 4.0 for an accepted solution. Every
+    other row keeps 25 %. UnderDeck's hold row stands at 4.9. Why this is not moving the
+    post for one scenario: 25 % of a worst-of-N asks more the longer one measures, which
+    punishes measuring; the sigma rule asks more draws, not fewer, and a proof of class.
+    The gust and touchdown rows are NOT assumed noise: o15 classes each with evidence, and
+    a row that is not noise stays under 25 % until a repair that sells nothing is measured.
+  - **w76 o15** (limit 19:45; cluster until 19:00): part I the gate and the contract on
+    `dev/gate-noise-margins` (tests for every edge of the rule; `gate --all` before and
+    after must be identical); part II UnderDeck: classes with evidence, study tools out
+    of `trusted/` (o14's four helpers are in the image path: gate (k) FAILS on o13 for
+    that reason), images o15, eighteen first rows, pack with a dry start.
+  - FEP probe 17:10: first token after 0.3 s. Streams: w73, w74, w75, w76 and two
+    persona sessions = 6 of 6.
 - **26 Dec 17:00: w75 uv01 dispatched: the specification of the next new scenario, UndaVerde
   (roadmap row 10, traffic signals of four intersections on one boulevard).** Chosen because
   the cluster is full and a spec with a host model needs none; it brings what no scenario
