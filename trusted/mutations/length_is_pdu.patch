@@ -1,0 +1,13 @@
+--- a/src/mbap.c
++++ b/src/mbap.c
+@@ -31,8 +31,8 @@
+ 	out[1] = req->tid & 0xFF;
+ 	out[2] = 0;
+ 	out[3] = 0;
+-	out[4] = (n + 1) >> 8;
+-	out[5] = (n + 1) & 0xFF;
++	out[4] = n >> 8;
++	out[5] = n & 0xFF;
+ 	out[6] = req->unit;
+ 	memcpy(out + 7, pdu, n);
+ 	return 7 + n;

@@ -1,0 +1,11 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -40,7 +40,7 @@
+ 	k_usleep(SILENCE_US);
+ 	rs485_flush();
+ 	rs485_send(frame, len);
+-	if (!rs485_get(&byte, &t, K_MSEC(TIMEOUT_MS))) {
++	if (!rs485_get(&byte, &t, K_NO_WAIT)) {
+ 		return -1;
+ 	}
+ 	memset(&rx, 0, sizeof(rx));

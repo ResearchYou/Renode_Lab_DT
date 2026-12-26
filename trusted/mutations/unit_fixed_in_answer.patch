@@ -1,0 +1,11 @@
+--- a/src/mbap.c
++++ b/src/mbap.c
+@@ -33,7 +33,7 @@
+ 	out[3] = 0;
+ 	out[4] = (n + 1) >> 8;
+ 	out[5] = (n + 1) & 0xFF;
+-	out[6] = req->unit;
++	out[6] = 1;
+ 	memcpy(out + 7, pdu, n);
+ 	return 7 + n;
+ }

@@ -1,0 +1,16 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -39,7 +39,12 @@
+ 
+ 	k_usleep(SILENCE_US);
+ 	rs485_flush();
+-	rs485_send(frame, len);
++	for (size_t i = 0; i < len; i++) {
++		rs485_send(&frame[i], 1);
++		if (i + 1 < len) {
++			k_msleep(1);
++		}
++	}
+ 	if (!rs485_get(&byte, &t, K_MSEC(TIMEOUT_MS))) {
+ 		return -1;
+ 	}

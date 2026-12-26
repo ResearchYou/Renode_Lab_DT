@@ -1,0 +1,26 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -82,7 +82,7 @@
+ static bool serve(struct client *c)
+ {
+ 	struct mbap h;
+-	uint8_t pdu[ADU_MAX], out[ADU_MAX + 7];
++	uint8_t pdu[ADU_MAX], out[ADU_MAX + 7], req[12];
+ 	int total, got;
+ 
+ 	if (c->fd < 0) {
+@@ -97,7 +97,13 @@
+ 		return false;
+ 	}
+ 	if (h.proto == 0) {
+-		got = transact(h.unit, c->buf + 7, total - 7, pdu);
++		size_t plen = total - 7;
++
++		if (plen > sizeof(req)) {
++			plen = sizeof(req);
++		}
++		memcpy(req, c->buf + 7, plen);
++		got = transact(h.unit, req, plen, pdu);
+ 		if (got <= 0) {
+ 			pdu[0] = c->buf[7] | 0x80;
+ 			pdu[1] = 0x0B; /* gateway target device failed to respond */

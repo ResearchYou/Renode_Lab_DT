@@ -1,0 +1,16 @@
+--- a/src/mbap.c
++++ b/src/mbap.c
+@@ -27,8 +27,11 @@
+ 
+ size_t mbap_build(uint8_t *out, const struct mbap *req, const uint8_t *pdu, size_t n)
+ {
+-	out[0] = req->tid >> 8;
+-	out[1] = req->tid & 0xFF;
++	static uint16_t next_tid;
++
++	out[0] = next_tid >> 8;
++	out[1] = next_tid & 0xFF;
++	next_tid++;
+ 	out[2] = 0;
+ 	out[3] = 0;
+ 	out[4] = (n + 1) >> 8;

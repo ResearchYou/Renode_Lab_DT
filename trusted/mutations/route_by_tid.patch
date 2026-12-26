@@ -1,0 +1,36 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -20,6 +20,7 @@
+ 	int fd;
+ 	size_t len;
+ 	uint8_t buf[2 * ADU_MAX];
++	uint16_t last_tid;
+ } clients[CLIENTS];
+ 
+ static uint32_t now_us(void)
+@@ -103,7 +104,14 @@
+ 			pdu[1] = 0x0B; /* gateway target device failed to respond */
+ 			got = 2;
+ 		}
+-		if (!send_all(c->fd, out, mbap_build(out, &h, pdu, got))) {
++		int dest = c->fd;
++
++		for (int i = 0; i < CLIENTS; i++) {
++			if (&clients[i] != c && clients[i].fd >= 0 && clients[i].last_tid == h.tid) {
++				dest = clients[i].fd;
++			}
++		}
++		if (!send_all(dest, out, mbap_build(out, &h, pdu, got))) {
+ 			drop(c);
+ 			return false;
+ 		}
+@@ -147,6 +155,9 @@
+ 					drop(c);
+ 				} else {
+ 					c->len += n;
++					if (c->len >= 2) {
++						c->last_tid = (uint16_t)((c->buf[0] << 8) | c->buf[1]);
++					}
+ 				}
+ 			}
+ 		}

@@ -1,0 +1,27 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -21,6 +21,7 @@
+ 	size_t len;
+ 	uint8_t buf[2 * ADU_MAX];
+ } clients[CLIENTS];
++static int answer_fd = -1;
+ 
+ static uint32_t now_us(void)
+ {
+@@ -103,7 +104,7 @@
+ 			pdu[1] = 0x0B; /* gateway target device failed to respond */
+ 			got = 2;
+ 		}
+-		if (!send_all(c->fd, out, mbap_build(out, &h, pdu, got))) {
++		if (!send_all(answer_fd, out, mbap_build(out, &h, pdu, got))) {
+ 			drop(c);
+ 			return false;
+ 		}
+@@ -169,6 +170,7 @@
+ 			if (fd >= 0 && c != NULL) {
+ 				c->fd = fd;
+ 				c->len = 0;
++				answer_fd = fd;
+ 			} else if (fd >= 0) {
+ 				zsock_close(fd);
+ 			}
