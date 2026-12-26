@@ -49,6 +49,10 @@ RUN if [ "${GHOSTTAG_LEVEL}" != 3 ]; then \
             /opt/challenge-seed/firmware/ghost_protocol.c; \
     fi && rm -rf /tmp/firmware_levels
 COPY --chown=coder:coder ide/problem/ /opt/challenge-seed/problem/
+COPY docker/scripts/render_problem.py /tmp/render_problem.py
+RUN python3 /tmp/render_problem.py "${GHOSTTAG_LEVEL}" \
+        /opt/challenge-seed/problem/problem.md /opt/challenge-seed/problem/problem.md \
+    && rm /tmp/render_problem.py
 RUN mkdir -p /home/coder/challenge/output \
     && chown -R coder:coder /home/coder/challenge \
        /home/coder/docker-compose.yml /opt/challenge-seed
