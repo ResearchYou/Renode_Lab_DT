@@ -42,3 +42,33 @@ NOMINAL: worst charge below 43 on 1000 of 1000). At F = 42 the 55 % planner fail
 1000 draws (25 passes, 2.5 % > 2 %), and at F = 41 only 906 of 1000; **c fails for F <= 42.**
 So a wants F <= 42 (and the SAFE-trip rule wants F >= 43), while c rules out every F <= 42
 that the 55 % mutant passes: no whole-number F satisfies a, b and c together.
+
+## Decision
+
+**No (reserve, F, S) meets a, b and c. Part 1 stops here without a choice; the limits, the
+reference reserve (4 points) and the images stay as they are, and Part 2 goes on on the
+present limits (energy floor 50.0 %, payload share 50.0 % of best, 0x200 gap 600 ms).**
+
+- **a blocks.** With F = 43 (the smallest whole number at least 3 points above the 40.0 % SAFE
+  trip), 25 % needs worst true charge >= 53.75 %. The reference gets 52.330 % at reserve 10
+  (52.623 % without the latch-up), margins 21.7 % / 22.4 %. At F = 42, reserve 10 gets 24.6 %
+  with the latch-up (25.3 % without it); every F <= 41 is only 1 point above the trip.
+- **c also blocks below F = 43.** The 55 % mutant `planner_no_eclipse` (and `planner_split`
+  on ARM) fails energy-floor on 997 of 1000 draws at F = 43, but only 975 at F = 42 and 906
+  at F = 41: at F <= 42 it passes 2.5 % or more of draws, over the 2 % allowed. b is met:
+  `gate_planner` reserve 4 has worst charge 52.651 % and share 57.561 %, so it passes F = 43
+  with S <= 45 on all 2000 draws (and reserves 6, 8, 10 also pass F = 43).
+
+What else would have to change, one line of numbers each:
+
+- **Battery size against the loads:** one eclipse in NOMINAL takes 18.0 points of a 9.2 Wh
+  battery (18.7 with tolerances); the worst draw (seed 660: 9.71 Wh, array 4.71 W, load 1.037)
+  reaches 52.96 % with the payload never on, so 53.75 % needs 0.79 point more, about a 4.4 %
+  smaller eclipse drain or 5 % more net sun charge.
+- **Orbit eclipse share:** the eclipse is 19.363 s of the 51.817 s orbit (37.4 %); shortening
+  it to 18.5 s (36.3 %) lifts the no-payload bottom from 52.96 to 53.69 %, and to 18.0 s
+  (35.7 %) lifts predictive reserve 10 from 52.62 to 53.61 % (about 17.9 s, 35.5 %, reaches
+  53.75 %).
+- **SAFE trip:** lowering it from 40.0 to 39.0 % would admit F = 42, but that is not enough by
+  itself: the 55 % mutant would pass 25 of 1000 draws (2.5 %), so c would still have to be
+  answered (for example with F = 43, which needs the battery/loads or orbit changes above).
