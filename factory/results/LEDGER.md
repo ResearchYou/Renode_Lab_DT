@@ -3309,3 +3309,14 @@ minimum number of draws, zero failures, a normal tail. Lesson for rules in gener
 on an extreme value needs a sample size in its wording, or it is a threshold on the effort.
 Also: study helpers were committed under `trusted/`, which the Dockerfile copies whole; the
 gate's (k) caught it. Tools that no graded run imports do not live under `trusted/`.
+
+## 26 Dec 17:18: a persona round needs processors kept for it, not only model streams
+
+Persona runs ask 4 processors and 4Gi each (the default of `session.py start`) and go before
+every other run. Batch pods hold their processor for the whole batch, an hour or more. With 13
+of 16 held by batches, two sessions waited 45 minutes for a run and, because a waiting persona
+run blocks the others, so did everything else. Before a round starts: 8 processors are free and
+stay free (two sessions of 4), which means packs of at most 8 pods in all while it runs; or the
+round's runs ask what the scenario's pack rows ask (CarpatSat: 2 and 2200Mi), which the persona
+clock does not notice because it charges modelled minutes, not wall time. To settle with one
+measurement before the next round: the same reference run at 2 and at 4 processors.

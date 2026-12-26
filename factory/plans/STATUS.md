@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 15:16
+Last update: 2026-12-26 17:18
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,40 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 17:18: scheduled check-in (17:14). Six workers accepted since 15:14, four running
+  inside their limits; the cluster has started nothing new since 16:55 and I know why.**
+  - **Accepted since 15:14** (each in its own entry below): w69 cg13 (ColdGate ARM-only
+    mutants; ColdGate 13 of 13), w68 tm02 (TideMark chip model), w61 qn21 (QuakeNet audit
+    stage), w72 tm03 (TideMark model, spec and datasheet to the measured board), w71 mg01
+    (margin survey), w70 o14 (UnderDeck margins; decision taken).
+  - **Running** (none past its limit): w73 cs14 (CarpatSat host suite; limit about 19:00;
+    three commits, prediction committed, its two first-row batches queued on the cluster
+    since 16:56), w74 tm04 (TideMark validator; 19:10; nothing committed yet), w75 uv01
+    (UndaVerde spec; 19:40; nothing committed yet), w76 o15 (noise rule and UnderDeck
+    images; 19:45; the gate commit `a07faceb` is on `dev/gate-noise-margins`).
+  - **Cluster stall, my scheduling.** At 17:18: 13 of 16 processors used by batch pods that
+    live for the whole of their batch (PressGuard level 4: 4, VanGate level 2 matrix: 4,
+    QuakeNet level 1: 3, GhostTag: 2). The last two CarpatSat sessions (Ioana, Sofia) each
+    ask 4 processors for a run (`session.py start --cpu 4 --mem 4Gi`, the default); 13 + 4
+    does not fit, and a waiting persona run rightly holds every other run back. So since
+    16:55 nothing has started: two persona runs, cs14's two first-row batches, three
+    GhostTag pods, the SkyPatch pack. I started the packs side by side at 15:55 to use
+    idle processors and kept two FEP streams for the round, but no processors. It clears by
+    itself when the first batch pod ends: QuakeNet's are at 13 of 17 rows (about 17:41),
+    VanGate's at 19 of 32 (about 17:47). `lab` refuses a run that waited 3600 s: 17:55 for
+    the persona runs and for cs14's batches; if the first pod ends later than that, the
+    sessions get a void run and cs14 an error to retry. Nothing is killed to make room:
+    every pod that could be stopped would lose rows.
+  - **CarpatSat round `cs13-l1`, first reading (4 of 6 sessions ended):** 4 of 4 passed on
+    the FIRST judged run, 31 to 99 of 180 minutes, 78 to 139 typed lines, no hint, and
+    this lab has no quick check at all. If the last two do the same the level is too easy
+    as built (the gate will say FAIL-EASY) and the question for cs14 is what makes a first
+    run pass without any feedback: to be read in the journals when the round ends.
+  - **Packs:** QuakeNet level 1 cheap rows done, rest 39 of 52; VanGate pairs, starters,
+    red-team done, level 2 matrix 65 of 128; GhostTag q1 to q3 and p done, rows1 4 of 17;
+    PressGuard level 3 matrix done 16:19 (to be compared), level 4 5 of 38 per pod.
+  - FEP probe 17:14: first token after 0.3 s. Streams 6 of 6. **No FEP launch after 19:30;
+    the owner token ends 21:05.**
 - **26 Dec 17:10: w70 o14 accepted (UnderDeck margins on four seed sets); decision: the rows
   are a noise tail, the rule changes for such rows and only for them; w76 o15 implements it.**
   - o14's numbers (its report; `docs/margins.json` and the gate line read by me, the
