@@ -78,6 +78,7 @@ scenarios:
     personas: gridsync
     image: gridsync
     record:    {worktree: gridsync-scn, ref: 96cf79c0, images: {1: gs06-l1, 2: gs06-l2}}
+    candidate: {worktree: gridsync-scn, ref: 981b720d, images: {1: gs07-l1, 2: gs07-l2}}
   pinvault:
     title: PinVault
     personas: pinvault
@@ -96,7 +97,7 @@ scenarios:
     # 26 Dec: level 1 of cs13 is the record (matrix clean, every gate item but (g)); level 2 is
     # not: its host suite refuses the accepted gate_planner (task cs14).
     record:    {worktree: carpatsat-scn, ref: 1396b4bd, images: {1: cs13-l1}}
-    candidate: {worktree: carpatsat-scn, ref: 1396b4bd, images: {1: cs13-l1, 2: cs13-l2}}
+    candidate: {worktree: carpatsat-scn, ref: 136d7d1f, images: {1: cs14-l1, 2: cs14-l2}}
   coldgate:
     title: ColdGate
     personas: coldgate

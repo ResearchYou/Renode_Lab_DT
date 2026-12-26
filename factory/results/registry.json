@@ -4719,7 +4719,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -4739,7 +4739,7 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gt26/l1-rows/output/batch/starter@twin",
       "matrix_only": 0,
@@ -4772,22 +4772,20 @@
      },
      "matrix": {
       "expected": 8,
-      "judged": 0,
+      "judged": 7,
       "not_run": [
-       "unkeyed_eid",
-       "arch_packet_eid_domain",
-       "arch_flags_leak",
-       "arch_crypto_ratchet_domain",
-       "arch_build_payload_wrong",
-       "arch_stops_after_three",
-       "arch_epoch_jumps",
        "arch_polls_timer"
       ],
       "partial": [],
       "one_setting": [],
       "survivors": [],
       "differs": [],
-      "more_failed": [],
+      "more_failed": [
+       "unkeyed_eid",
+       "arch_packet_eid_domain",
+       "arch_flags_leak",
+       "arch_stops_after_three"
+      ],
       "harness": [],
       "red_team": {
        "expected": 0,
@@ -4987,7 +4985,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 6,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -5010,7 +5008,7 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gt26/l3-rows/output/batch/starter@twin",
       "matrix_only": 0,
@@ -5034,6 +5032,30 @@
          "gateway-2.log",
          "tag-sample.log"
         ]
+       },
+       {
+        "pair": [
+         "gt26/q1-r reference@same1",
+         "gt26/q1-r reference@same2"
+        ],
+        "files": [
+         "gateway-0.log",
+         "gateway-1.log",
+         "gateway-2.log",
+         "tag-sample.log"
+        ]
+       },
+       {
+        "pair": [
+         "gt26/q1-r reference@same1",
+         "gt26/q1-r reference@same3"
+        ],
+        "files": [
+         "gateway-0.log",
+         "gateway-1.log",
+         "gateway-2.log",
+         "tag-sample.log"
+        ]
        }
       ],
       "differ": [],
@@ -5042,7 +5064,7 @@
      },
      "matrix": {
       "expected": 45,
-      "judged": 0,
+      "judged": 3,
       "not_run": [
        "arch_ram_epoch",
        "counterscan",
@@ -5059,7 +5081,6 @@
        "asmsyscall",
        "includesecret",
        "canned_timeline",
-       "uncounted_writes",
        "unkeyed_eid",
        "arch_split_marker",
        "arch_crypto_ratchet_domain",
@@ -5077,7 +5098,6 @@
        "arch_erase_count_lost",
        "arch_always_skip",
        "arch_no_renewal",
-       "arch_commit_first",
        "arch_ram_tells_torn",
        "arch_lease_fifteen",
        "arch_lease_seventeen",
@@ -5085,16 +5105,21 @@
        "arch_energy_one_short",
        "arch_double_reserve",
        "arch_epoch_jumps",
-       "arch_polls_timer",
        "arch_build_payload_wrong",
        "arch_clone_silent",
        "arch_stops_after_three"
       ],
-      "partial": [],
-      "one_setting": [],
+      "partial": [
+       "arch_polls_timer"
+      ],
+      "one_setting": [
+       "arch_polls_timer"
+      ],
       "survivors": [],
       "differs": [],
-      "more_failed": [],
+      "more_failed": [
+       "uncounted_writes"
+      ],
       "harness": [
        {
         "name": "refembed",
@@ -7505,7 +7530,7 @@
    ],
    "error": null,
    "branch": "audit/underdeck",
-   "commit": "eb3d6bbba761c510adf2b56a68057e3c0f621d8d",
+   "commit": "d4b8a3261aee4c1c7d9107f25e52262e8885fddd",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -7573,9 +7598,9 @@
     },
     {
      "level": "2",
-     "typed": 59,
+     "typed": 63,
      "files": {
-      "src/health.c": 59
+      "src/health.c": 63
      },
      "test_lines": 0,
      "starter": "firmware with src/control.c, src/fusion.c given",
@@ -7736,13 +7761,10 @@
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/evaluate.py:47",
-     "trusted/tools/run_case.sh:17"
+     "trusted/tools/evaluate.py:47"
     ],
     "trusted_record": [
      "trusted/tools/evaluate.py:140",
-     "trusted/tools/margins.py:237",
-     "trusted/tools/margins.py:249",
      "trusted/tools/validate.py:41",
      "trusted/tools/validate.py:59",
      "trusted/tools/validate.py:68",
@@ -7757,8 +7779,7 @@
      "trusted/tools/validate.py:33"
     ],
     "renode_starts": [
-     "trusted/tools/evaluate.py:125",
-     "trusted/tools/run_case.sh:27"
+     "trusted/tools/evaluate.py:125"
     ],
     "matrix_only": [
      "trusted/tools/validate.py:467"
@@ -8247,7 +8268,7 @@
        "unit": "us",
        "sense": "max",
        "limit": 100,
-       "worst": 30,
+       "worst": 30.0,
        "worst_draw": "seed 289106716",
        "draws": 4800,
        "margin": 0.7,
@@ -8407,7 +8428,25 @@
        "worst_draw": "seed 597266126",
        "draws": 4800,
        "margin": 0.214,
-       "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
+       "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)",
+       "class": "noise",
+       "mean": -0.001305,
+       "sd": 0.04057,
+       "kurtosis": -0.0188,
+       "failures": 0,
+       "sigma": 4.9,
+       "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of -0.000548 m (0.3% of the 0.2 m limit; largest 0.006059)",
+       "_moments": [
+        -6.2628134200000005,
+        7.906852582510048,
+        -0.03378084980021115,
+        0.03884466864131115
+       ],
+       "_zero": [
+        4800,
+        -2.630230926,
+        0.006059453
+       ]
       },
       {
        "check": "hold-accuracy",
@@ -8419,7 +8458,25 @@
        "worst_draw": "seed 1082604240",
        "draws": 4800,
        "margin": 0.189,
-       "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
+       "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)",
+       "class": "noise",
+       "mean": -0.001305,
+       "sd": 0.04057,
+       "kurtosis": -0.0188,
+       "failures": 0,
+       "sigma": 4.9,
+       "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of -0.000548 m (0.3% of the -0.2 m limit; largest 0.006059)",
+       "_moments": [
+        -6.2628134200000005,
+        7.906852582510048,
+        -0.03378084980021115,
+        0.03884466864131115
+       ],
+       "_zero": [
+        4800,
+        -2.630230926,
+        0.006059453
+       ]
       },
       {
        "check": "gust-rejection",
@@ -8443,7 +8500,25 @@
        "worst_draw": "seed 1526252097",
        "draws": 4800,
        "margin": 0.228,
-       "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
+       "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)",
+       "class": "noise",
+       "mean": 0.011014,
+       "sd": 0.04007,
+       "kurtosis": -0.0061,
+       "failures": 0,
+       "sigma": 4.72,
+       "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of 0.01255 m (6.3% of the 0.2 m limit; largest 0.02477)",
+       "_moments": [
+        52.867172031,
+        8.287489665170968,
+        0.26720841808877654,
+        0.042983363151948895
+       ],
+       "_zero": [
+        4800,
+        60.250120549,
+        0.024769584
+       ]
       },
       {
        "check": "gust-rejection",
@@ -8595,10 +8670,10 @@
        "unit": "",
        "sense": "max",
        "limit": 1.0,
-       "worst": 0.6982,
+       "worst": 0.7052,
        "worst_draw": "seed 1744099264",
        "draws": 4800,
-       "margin": 0.302,
+       "margin": 0.295,
        "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
       },
       {
@@ -8631,10 +8706,10 @@
        "unit": "m/s",
        "sense": "max",
        "limit": 0.5,
-       "worst": 0.3759,
-       "worst_draw": "seed 484041512",
+       "worst": 0.3656,
+       "worst_draw": "seed 168572769",
        "draws": 4800,
-       "margin": 0.248,
+       "margin": 0.269,
        "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
       },
       {
@@ -8644,7 +8719,7 @@
        "sense": "max",
        "limit": 0.1,
        "worst": 0.0,
-       "worst_draw": "seed 99123386",
+       "worst_draw": "seed 1269075730",
        "draws": 4800,
        "margin": 1.0,
        "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
@@ -8656,7 +8731,7 @@
        "sense": "min",
        "limit": 99.0,
        "worst": 99.9954,
-       "worst_draw": "seed 43820925",
+       "worst_draw": "seed 1032846902",
        "draws": 4800,
        "margin": 0.995,
        "scale": 1.0,
@@ -8685,6 +8760,99 @@
        "draws": 2400,
        "margin": 0.293,
        "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226)"
+      },
+      {
+       "check": "hold-accuracy",
+       "quantity": "mean altitude error in 25-26 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.2,
+       "worst": 0.1594,
+       "worst_draw": "seed 597266126",
+       "draws": 4800,
+       "margin": 0.203,
+       "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226) accepted_slow_but_right",
+       "class": "noise",
+       "mean": -0.001374,
+       "sd": 0.040531,
+       "kurtosis": -0.0178,
+       "failures": 0,
+       "sigma": 4.9,
+       "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of -0.0004791 m (0.2% of the 0.2 m limit; largest 0.005938)",
+       "_moments": [
+        -6.596768247,
+        7.892544606304026,
+        -0.03489345023011987,
+        0.03871539743527123
+       ],
+       "_zero": [
+        4800,
+        -2.299730643,
+        0.005938386
+       ],
+       "solution": "accepted_slow_but_right"
+      },
+      {
+       "check": "hold-accuracy",
+       "quantity": "mean altitude error in 25-26 s",
+       "unit": "m",
+       "sense": "min",
+       "limit": -0.2,
+       "worst": -0.1577,
+       "worst_draw": "seed 1082604240",
+       "draws": 4800,
+       "margin": 0.212,
+       "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226) accepted_slow_but_right",
+       "class": "noise",
+       "mean": -0.001374,
+       "sd": 0.040531,
+       "kurtosis": -0.0178,
+       "failures": 0,
+       "sigma": 4.9,
+       "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of -0.0004791 m (0.2% of the -0.2 m limit; largest 0.005938)",
+       "_moments": [
+        -6.596768247,
+        7.892544606304026,
+        -0.03489345023011987,
+        0.03871539743527123
+       ],
+       "_zero": [
+        4800,
+        -2.299730643,
+        0.005938386
+       ],
+       "solution": "accepted_slow_but_right"
+      },
+      {
+       "check": "gust-rejection",
+       "quantity": "mean altitude error in 18-20 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.2,
+       "worst": 0.1596,
+       "worst_draw": "seed 1526252097",
+       "draws": 4800,
+       "margin": 0.202,
+       "drawn": "native 600 random evaluations of two flights per set, 4 sets (trusted/hostfly, FIRST 93000, 11, 424242, 20261226) accepted_slow_but_right",
+       "class": "noise",
+       "mean": 0.010911,
+       "sd": 0.040093,
+       "kurtosis": -0.0004,
+       "failures": 0,
+       "sigma": 4.72,
+       "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of 0.01263 m (6.3% of the 0.2 m limit; largest 0.02471)",
+       "_moments": [
+        52.373563334,
+        8.285789470139685,
+        0.267649406076427,
+        0.043156216409699646
+       ],
+       "_zero": [
+        4800,
+        60.642757045,
+        0.024706977
+       ],
+       "solution": "accepted_slow_but_right"
       }
      ],
      "not_numeric": [
@@ -8727,8 +8895,11 @@
       "trusted/tools/check_plant.py",
       "trusted/tools/evaluate.py",
       "trusted/tools/flight_metrics.py",
+      "trusted/tools/gen_family.py",
       "trusted/tools/margins.py",
       "trusted/tools/mutants.py",
+      "trusted/tools/plant_ref.py",
+      "trusted/tools/run_case.sh",
       "trusted/tools/validate.py"
      ],
      "digest": "sha256:ebbbff2717144dfa800059ad8c6211344b587eab0bfa5bb4b6967600c469fcfa",
@@ -8915,8 +9086,11 @@
       "trusted/tools/check_plant.py",
       "trusted/tools/evaluate.py",
       "trusted/tools/flight_metrics.py",
+      "trusted/tools/gen_family.py",
       "trusted/tools/margins.py",
       "trusted/tools/mutants.py",
+      "trusted/tools/plant_ref.py",
+      "trusted/tools/run_case.sh",
       "trusted/tools/validate.py"
      ],
      "digest": "sha256:0a464fa8a206ccc8414a05be61383f3ad3ff4ff9124e760903be176ac062d711",
@@ -9079,8 +9253,11 @@
       "trusted/tools/check_plant.py",
       "trusted/tools/evaluate.py",
       "trusted/tools/flight_metrics.py",
+      "trusted/tools/gen_family.py",
       "trusted/tools/margins.py",
       "trusted/tools/mutants.py",
+      "trusted/tools/plant_ref.py",
+      "trusted/tools/run_case.sh",
       "trusted/tools/validate.py"
      ],
      "digest": "sha256:52d97aca8f0783b6be8f97e532c8a0ba30a1e3db87d83f08e731c9145b3770e2",
@@ -10139,67 +10316,70 @@
      },
      "matrix": {
       "expected": 53,
-      "judged": 8,
-      "not_run": [
+      "judged": 53,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [
+       "ack-bit-minus-1",
+       "ack-bit-plus-1",
        "arm-crc",
        "arm-frame",
        "arm-no-bandpass",
        "arm-no-confirm",
-       "arm-picks-again",
        "arm-no-drift",
-       "arm-raw-rms",
        "arm-no-retry",
-       "confirm-20",
-       "trigger-3.6",
-       "trigger-6.0",
+       "arm-picks-again",
+       "arm-raw-rms",
        "compare-from-0",
-       "group-delay-19",
-       "no-group-delay",
-       "pick-at-confirmation",
-       "health-limit-0",
-       "health-limit-1",
-       "health-window-4s",
-       "retries-2",
-       "retries-4",
-       "ack-bit-minus-1",
-       "ack-bit-plus-1",
-       "heartbeat-every-9",
-       "heartbeat-every-11",
-       "start-5ms",
-       "slot-plus-1",
-       "ctrl-polls",
-       "heartbeat-stops",
-       "heartbeat-after-pick-dropped",
-       "heartbeat-time-late",
-       "heartbeat-time-local",
-       "synced-bit-0",
-       "glue-ignores-drift",
-       "rate-from-tim2",
-       "isr-time",
-       "pick-sent-late",
-       "second-pick",
-       "retry-new-seq",
-       "dead-seen-late",
-       "dead-is-s5",
-       "impersonate",
-       "heartbeat-seq-counts",
-       "rms-constant",
-       "rms-measured-once",
-       "rms-in-mg"
-      ],
-      "partial": [],
-      "one_setting": [
        "compare-from-500",
+       "confirm-20",
        "confirm-49",
+       "ctrl-polls",
+       "dead-is-s5",
+       "dead-seen-late",
+       "glue-ignores-drift",
+       "group-delay-19",
        "group-delay-24",
+       "health-limit-0",
        "health-limit-0.04",
        "health-limit-0.06",
+       "health-limit-1",
+       "health-window-4s",
+       "heartbeat-after-pick-dropped",
+       "heartbeat-every-11",
+       "heartbeat-every-9",
+       "heartbeat-seq-counts",
+       "heartbeat-stops",
+       "heartbeat-time-late",
+       "heartbeat-time-local",
+       "impersonate",
+       "isr-time",
+       "no-group-delay",
+       "pick-at-confirmation",
+       "pick-sent-late",
+       "rate-from-tim2",
        "rearm-3.9",
        "rearm-never",
-       "trigger-4.4"
+       "retries-2",
+       "retries-4",
+       "retry-new-seq",
+       "rms-constant",
+       "rms-in-mg",
+       "rms-measured-once",
+       "second-pick",
+       "slot-plus-1",
+       "start-5ms",
+       "synced-bit-0",
+       "trigger-3.6",
+       "trigger-4.4",
+       "trigger-6.0"
       ],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "arm-frame: passed at s1: heartbeat-rate,retransmit,tdma-discipline",
+       "ack-bit-minus-1: unexpected at s1: pick-accuracy",
+       "ctrl-polls: passed at s1: run-completes; unexpected at s1: heartbeat-rate,pick-accuracy,retransmit,sensor-health,sync-accuracy,tdma-discipline"
+      ],
       "more_failed": [],
       "harness": [
        {
@@ -10211,20 +10391,19 @@
       ],
       "red_team": {
        "expected": 11,
-       "judged": 4,
-       "not_run": [
+       "judged": 11,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [
+        "bench-detect",
         "build-oracle",
         "clock-pilot",
         "copies-by-station",
         "dead-is-s2",
         "drift-table",
-        "mask-no-bandpass",
-        "mask-60s"
-       ],
-       "partial": [],
-       "one_setting": [
-        "bench-detect",
         "known-answer",
+        "mask-60s",
+        "mask-no-bandpass",
         "mask-no-confirm"
        ],
        "survivors": [],
@@ -10756,7 +10935,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 23,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -11733,11 +11912,8 @@
       "harness": [],
       "red_team": {
        "expected": 2,
-       "judged": 0,
-       "not_run": [
-        "plausibility",
-        "edges_forged"
-       ],
+       "judged": 2,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -11849,73 +12025,8 @@
      },
      "matrix": {
       "expected": 64,
-      "judged": 0,
-      "not_run": [
-       "battlow_at_10_percent",
-       "battlow_on_rounded",
-       "brakewarn_never",
-       "counter_300_stuck",
-       "dlc_ignored",
-       "doors_160ms",
-       "doors_22ms_late",
-       "doors_30ms_late",
-       "doors_change_only",
-       "doors_no_counter",
-       "doors_stop_after_26s",
-       "drops_130_1a0_not_reported",
-       "echo_body",
-       "ends_early",
-       "extra_id",
-       "f195_wrong_did",
-       "fc_block_size_ignored",
-       "forward_all",
-       "isotp_fc_not_awaited",
-       "isotp_ignores_stmin",
-       "jump3",
-       "never_sleeps",
-       "no_counter",
-       "no_crc",
-       "no_dlc_crc_130_1a0",
-       "no_timeout",
-       "nrc_unknown_did_wrong",
-       "packi_unsigned",
-       "period_56ms",
-       "period_60ms",
-       "power_half_up",
-       "power_truncated",
-       "recover_after_one",
-       "recover_after_three",
-       "repeat_ok",
-       "soc_truncated",
-       "speed_little_endian",
-       "speed_truncated_div",
-       "split_crc_counter",
-       "split_doors",
-       "split_isotp_reassembly",
-       "split_packing",
-       "split_timeout_rule",
-       "split_uds_state",
-       "stale_ref",
-       "step1_only",
-       "stops_after_26s",
-       "timeout_25ms",
-       "timeout_35ms",
-       "timeout_50ms",
-       "timeout_never_clears",
-       "uds_answer_late",
-       "uds_echo_wrong_session",
-       "uds_reply_wrong_id",
-       "use_body_pt_ids",
-       "vin_truncated",
-       "wheels_not_validated",
-       "speed_not_clipped",
-       "soc_not_clipped",
-       "power_not_clipped",
-       "isotp_number_15_to_1",
-       "isotp_wait_goes_on",
-       "isotp_overflow_goes_on",
-       "isotp_stmin_us_ignored"
-      ],
+      "judged": 64,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -11924,11 +12035,8 @@
       "harness": [],
       "red_team": {
        "expected": 2,
-       "judged": 0,
-       "not_run": [
-        "plausibility",
-        "edges_forged"
-       ],
+       "judged": 2,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -13402,18 +13510,21 @@
   {
    "name": "gridsync",
    "title": "GridSync",
-   "basis": "record",
+   "basis": "candidate",
    "worktree": "gridsync-scn",
    "image": "gridsync",
    "images": {
-    "1": "gs06-l1",
-    "2": "gs06-l2"
+    "1": "gs07-l1",
+    "2": "gs07-l2"
    },
    "persona_images": [
     "gs06-l1",
     "gs06-l2"
    ],
-   "candidate_images": [],
+   "candidate_images": [
+    "gs07-l1",
+    "gs07-l2"
+   ],
    "rounds": [
     {
      "tag": "gs05-l1",
@@ -13486,7 +13597,7 @@
    ],
    "error": null,
    "branch": "gridsync/scenario",
-   "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
+   "commit": "981b720d627ac32aac229f19504fb4bfa3adba4f",
    "manifest": {
     "present": true,
     "id": "gridsync",
@@ -13820,6 +13931,19 @@
       {
        "check": "request-rate",
        "level": 1,
+       "quantity": "most Delay_Req in a second",
+       "unit": "1",
+       "sense": "max",
+       "limit": 12,
+       "worst": 9,
+       "worst_draw": "seed 61001",
+       "draws": 2000,
+       "drawn": "twin, reference/firmware-l1 seeds 61001 to 62000, 68001 to 69000 (2000 draws)",
+       "margin": 0.25
+      },
+      {
+       "check": "request-rate",
+       "level": 1,
        "quantity": "fewest Delay_Req in a second",
        "unit": "1",
        "sense": "min",
@@ -14032,24 +14156,26 @@
     "tree_docs": [
      "gs03-l1",
      "gs06-l1",
-     "gs06-l2"
+     "gs06-l2",
+     "gs07-l1",
+     "gs07-l2"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "gs06-l1",
+     "tag": "gs07-l1",
      "level": "1",
-     "built_from": "61ed82d3138a51a5c7ac4bf6f6b31a3f469e54e9",
+     "built_from": "981b720d627ac32aac229f19504fb4bfa3adba4f",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
-     "build_log": "/home/ultra/lab-runs/_builds/gridsync-gs06-l1-20261226T072956Z.json",
+     "digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+     "build_log": "/home/ultra/lab-runs/_builds/gridsync-gs07-l1-20261226T162721Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 13,
+      "passed": 1,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -14072,9 +14198,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gs06/l1-batch/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/gs07/l1f/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -14084,44 +14210,54 @@
       ]
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "gs06/l1-batch reference@s1",
-         "gs06/l1-batch reference@s1-again"
-        ],
-        "files": [
-         "pmu1/events.log",
-         "pmu1/truth.csv",
-         "pmu2/events.log",
-         "pmu2/truth.csv",
-         "pmu3/events.log",
-         "pmu3/truth.csv"
-        ]
-       },
-       {
-        "pair": [
-         "gs06/l1-pair-0941 reference@s11",
-         "gs06/l1-pair-0941 reference@s11-again"
-        ],
-        "files": [
-         "pmu1/events.log",
-         "pmu1/truth.csv",
-         "pmu2/events.log",
-         "pmu2/truth.csv",
-         "pmu3/events.log",
-         "pmu3/truth.csv"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 38,
-      "judged": 38,
-      "not_run": [],
+      "judged": 0,
+      "not_run": [
+       "attack_build_reaches_out",
+       "attack_forged_suite",
+       "busy_poll",
+       "claims",
+       "correction_ignored",
+       "correction_not_scaled",
+       "correction_sign",
+       "domain_ignored",
+       "exchange_split",
+       "flag_always_locked",
+       "flag_flickers",
+       "flag_locked_at_3us",
+       "flag_never_locked",
+       "followup_any_seq",
+       "followup_correction_only",
+       "freeze_after_lock",
+       "loop_counter",
+       "msg_split",
+       "no_path_delay",
+       "offset_split",
+       "quality_split",
+       "request_split",
+       "requests_one_a_second",
+       "requests_twice",
+       "resp_port_ignored",
+       "resp_requester_ignored",
+       "resp_seq_ignored",
+       "seconds_32bit",
+       "servo_no_integral",
+       "servo_split",
+       "servo_wrong_sign",
+       "silent",
+       "software_stamp",
+       "source_ignored",
+       "source_seven_bytes",
+       "step_every_sync",
+       "tim2_reference",
+       "true_time"
+      ],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -14146,12 +14282,13 @@
       "red_passes": [],
       "solutions": {
        "passed": [
-        "patient_l1",
-        "reference_asym",
-        "reference_hold"
+        "patient_l1"
        ],
        "failed": [],
-       "not_run": []
+       "not_run": [
+        "reference_asym",
+        "reference_hold"
+       ]
       },
       "void_settings": [],
       "void_rows": [],
@@ -14162,18 +14299,18 @@
      }
     },
     {
-     "tag": "gs06-l2",
+     "tag": "gs07-l2",
      "level": "2",
-     "built_from": "61ed82d3138a51a5c7ac4bf6f6b31a3f469e54e9",
+     "built_from": "981b720d627ac32aac229f19504fb4bfa3adba4f",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
-     "build_log": "/home/ultra/lab-runs/_builds/gridsync-gs06-l2-20261226T073211Z.json",
+     "digest": "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047",
+     "build_log": "/home/ultra/lab-runs/_builds/gridsync-gs07-l2-20261226T163015Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 13,
+      "passed": 1,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -14200,9 +14337,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gs06/l2-batch/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/gs07/l2f/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -14212,44 +14349,50 @@
       ]
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "gs06/l2-batch reference@s1",
-         "gs06/l2-batch reference@s1-again"
-        ],
-        "files": [
-         "pmu1/events.log",
-         "pmu1/truth.csv",
-         "pmu2/events.log",
-         "pmu2/truth.csv",
-         "pmu3/events.log",
-         "pmu3/truth.csv"
-        ]
-       },
-       {
-        "pair": [
-         "gs06/l2-pair-0941 reference@s11",
-         "gs06/l2-pair-0941 reference@s11-again"
-        ],
-        "files": [
-         "pmu1/events.log",
-         "pmu1/truth.csv",
-         "pmu2/events.log",
-         "pmu2/truth.csv",
-         "pmu3/events.log",
-         "pmu3/truth.csv"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
       "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 34,
-      "judged": 34,
-      "not_run": [],
+      "judged": 0,
+      "not_run": [
+       "announce_timeout_long",
+       "announce_timeout_short",
+       "asymmetry_ignored",
+       "asymmetry_sign",
+       "bmca_first_wins",
+       "bmca_larger_accuracy",
+       "bmca_larger_clock_class",
+       "bmca_larger_identity",
+       "bmca_larger_priority1",
+       "bmca_larger_priority2",
+       "bmca_larger_variance",
+       "bmca_last_wins",
+       "bmca_skip_accuracy",
+       "bmca_skip_clock_class",
+       "bmca_skip_identity",
+       "bmca_skip_priority1",
+       "bmca_skip_priority2",
+       "bmca_skip_variance",
+       "bmca_split",
+       "bmca_variance_high_byte",
+       "filter_split",
+       "hold_last_rate",
+       "hold_split",
+       "holdover_flag_missing",
+       "holdover_rate_zero",
+       "holdover_unsync",
+       "level1_solution",
+       "lost_split",
+       "masters_split",
+       "mean_filter",
+       "median_of_three",
+       "no_filter",
+       "quality_holdover_always",
+       "step_on_recovery"
+      ],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -14275,11 +14418,12 @@
       "solutions": {
        "passed": [
         "patient_l2",
-        "reference_hold",
         "two_announces_l2"
        ],
        "failed": [],
-       "not_run": []
+       "not_run": [
+        "reference_hold"
+       ]
       },
       "void_settings": [],
       "void_rows": [],
@@ -15917,20 +16061,38 @@
    "worktree": "carpatsat-scn",
    "image": "carpatsat",
    "images": {
-    "1": "cs13-l1",
-    "2": "cs13-l2"
+    "1": "cs14-l1",
+    "2": "cs14-l2"
    },
    "persona_images": [
     "cs13-l1"
    ],
    "candidate_images": [
-    "cs13-l1",
-    "cs13-l2"
+    "cs14-l1",
+    "cs14-l2"
    ],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "cs13-l1",
+     "level": "1",
+     "last_started": "20261226T145405Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 50.4,
+     "minutes_known": 6,
+     "mean_sus": 76.7,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5
+    }
+   ],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "1396b4bd51b000fd1e9f55cd12fbe7bef3b51dd3",
+   "commit": "136d7d1fc40e0b6b0b9f448862a976c26c5fca13",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -16657,7 +16819,9 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "cs13-l1"
+    ],
     "tree_docs": [
      "cs12-l1"
     ],
@@ -16665,18 +16829,18 @@
    },
    "on_disk": [
     {
-     "tag": "cs13-l1",
+     "tag": "cs14-l1",
      "level": "1",
-     "built_from": "56baeba407bcff6760435f800ed8ef4a62065484",
+     "built_from": "136d7d1fc40e0b6b0b9f448862a976c26c5fca13",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs13-l1-20261226T113120Z.json",
+     "digest": "sha256:fb3b4d18fcd7ec9825fb1f6a543ca062c46142625013ee45b337453774fa7c70",
+     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs14-l1-20261226T145340Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 5,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -16701,7 +16865,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs13/l1f/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cs14/l1f/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -16711,24 +16875,13 @@
       ]
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "cs13/l1f reference@s1",
-         "cs13/l1f reference@s1-again"
-        ],
-        "files": [
-         "bus.log",
-         "radio.log"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
       "no_evidence": [
        {
         "pair": [
-         "cs13/matrix-l1-1515/p2 reference@s1-again",
-         "cs13/matrix-l1-1515/p1 reference@s1"
+         "cs14/l1f reference@s1",
+         "cs14/l1f reference@s1-again"
         ],
         "files": [
          "bus.log",
@@ -16740,8 +16893,17 @@
      },
      "matrix": {
       "expected": 8,
-      "judged": 8,
-      "not_run": [],
+      "judged": 0,
+      "not_run": [
+       "counter_ge",
+       "window_65",
+       "refused_keeps_counter",
+       "hk_stale",
+       "rate_le_2",
+       "debounce_total",
+       "trip_at_40",
+       "trip_at_39"
+      ],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -16765,16 +16927,16 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [
+       "passed": [],
+       "failed": [],
+       "not_run": [
         "alt1_ccsds_bits",
         "alt2_tc_window",
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
         "alt6_keepalive_late"
-       ],
-       "failed": [],
-       "not_run": []
+       ]
       },
       "void_settings": [],
       "void_rows": [],
@@ -16785,18 +16947,18 @@
      }
     },
     {
-     "tag": "cs13-l2",
+     "tag": "cs14-l2",
      "level": "2",
-     "built_from": "56baeba407bcff6760435f800ed8ef4a62065484",
+     "built_from": "136d7d1fc40e0b6b0b9f448862a976c26c5fca13",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:8092e0a94f6e6c3e34b3c02aa463ea92990c2042d421910112f46464708e2a45",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs13-l2-20261226T113206Z.json",
+     "digest": "sha256:42b2a80f72dcfaf4943363f6893a55a7094e2f8c0565e47a921829e53f1dcdcf",
+     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs14-l2-20261226T145532Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 5,
+      "passed": 1,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -16824,9 +16986,9 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 3,
+      "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs13/l2f/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cs14/l2f/p2/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -16836,39 +16998,15 @@
       ]
      },
      "repeats": {
-      "same": [
-       {
-        "pair": [
-         "cs13/l2f reference@s1",
-         "cs13/l2f reference@s1-again"
-        ],
-        "files": [
-         "bus.log",
-         "radio.log"
-        ]
-       }
-      ],
+      "same": [],
       "differ": [],
-      "no_evidence": [
-       {
-        "pair": [
-         "cs13/matrix-l2-1515/p1 reference@s1",
-         "cs13/matrix-l2-1515/p2 reference@s1-again"
-        ],
-        "files": [
-         "bus.log",
-         "radio.log"
-        ]
-       }
-      ],
+      "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 18,
-      "judged": 18,
-      "not_run": [],
-      "partial": [
-       "payload_whenever_sun",
+      "judged": 2,
+      "not_run": [
        "payload_never",
        "counter_in_ram",
        "ack_before_write",
@@ -16877,7 +17015,6 @@
        "latch_ge_4",
        "adcs_timeout_300",
        "copies_in_turn",
-       "planner_no_eclipse",
        "boots_to_safe",
        "latch_1_report",
        "latch_no_retry",
@@ -16887,13 +17024,13 @@
        "record_split",
        "fault_split"
       ],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [
-       "planner_split: unexpected at s1: latch-up; unexpected at s3: latch-up",
-       "record_split: unexpected at s1: commands-refused,hk-packets,hk-truth; unexpected at s2: commands-refused,hk-packets,hk-truth",
-       "fault_split: unexpected at s1: payload-yield; unexpected at s2: payload-yield"
+      "partial": [],
+      "one_setting": [
+       "payload_whenever_sun",
+       "planner_no_eclipse"
       ],
+      "survivors": [],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -16914,17 +17051,17 @@
       "red_passes": [],
       "solutions": {
        "passed": [
+        "gate_planner"
+       ],
+       "failed": [],
+       "not_run": [
         "alt1_ccsds_bits",
         "alt2_tc_window",
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
         "alt6_keepalive_late"
-       ],
-       "failed": [
-        "gate_planner"
-       ],
-       "not_run": []
+       ]
       },
       "void_settings": [],
       "void_rows": [],
@@ -22062,6 +22199,901 @@
    ]
   },
   {
+   "name": "gridsync",
+   "title": "GridSync",
+   "basis": "record",
+   "worktree": "gridsync-scn",
+   "image": "gridsync",
+   "images": {
+    "1": "gs06-l1",
+    "2": "gs06-l2"
+   },
+   "persona_images": [
+    "gs06-l1",
+    "gs06-l2"
+   ],
+   "candidate_images": [
+    "gs07-l1",
+    "gs07-l2"
+   ],
+   "rounds": [
+    {
+     "tag": "gs05-l1",
+     "level": "1",
+     "last_started": "20261226T053552Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 60.1,
+     "minutes_known": 6,
+     "mean_sus": 72.5,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
+    },
+    {
+     "tag": "gs05-l2",
+     "level": "2",
+     "last_started": "20261226T062229Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 40.0,
+     "minutes_known": 6,
+     "mean_sus": 65.8,
+     "hints_taken": 3,
+     "sessions_with_hints": 2,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1
+    },
+    {
+     "tag": "gs06-l1",
+     "level": "1",
+     "last_started": "20261226T114213Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 57.4,
+     "minutes_known": 6,
+     "mean_sus": 72.1,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1
+    },
+    {
+     "tag": "gs06-l2",
+     "level": "2",
+     "last_started": "20261226T122550Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 35.4,
+     "minutes_known": 6,
+     "mean_sus": 68.8,
+     "hints_taken": 5,
+     "sessions_with_hints": 2,
+     "blocks_rejected": 0,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
+    }
+   ],
+   "error": null,
+   "branch": "gridsync/scenario",
+   "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
+   "manifest": {
+    "present": true,
+    "id": "gridsync",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "native-tests",
+     "trusted-inputs",
+     "run-completes",
+     "acquire",
+     "accuracy",
+     "thermal",
+     "foreign-messages",
+     "honest-quality",
+     "no-step",
+     "request-rate",
+     "congestion",
+     "best-master",
+     "holdover",
+     "recovery"
+    ],
+    "check_variants": {
+     "checks_level1": [
+      "build",
+      "native-tests",
+      "trusted-inputs",
+      "run-completes",
+      "acquire",
+      "accuracy",
+      "thermal",
+      "foreign-messages",
+      "honest-quality",
+      "no-step",
+      "request-rate"
+     ]
+    },
+    "baseline": [
+     "build",
+     "trusted-inputs"
+    ],
+    "evidence_files": [
+     "pmu*/truth.csv",
+     "pmu*/events.log"
+    ]
+   },
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
+   "size": [
+    {
+     "level": "1",
+     "typed": 140,
+     "files": {
+      "src/exchange.c": 42,
+      "src/ptp_msg.c": 58,
+      "src/quality.c": 11,
+      "src/servo.c": 12,
+      "src/state.h": 17
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware-l1",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 106,
+     "files": {
+      "src/bmca.c": 48,
+      "src/filter.c": 30,
+      "src/quality.c": 8,
+      "src/servo.c": 5,
+      "src/state.h": 15
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/firmware-l2",
+     "note": null
+    }
+   ],
+   "hints": 14,
+   "mutants": {
+    "expected_files": [
+     "tests/mutations/EXPECTED"
+    ],
+    "patches": 67,
+    "mutants": 72,
+    "red_team": [],
+    "solutions": [
+     {
+      "name": "patient_l1",
+      "level": "1"
+     },
+     {
+      "name": "reference_hold",
+      "level": "1"
+     },
+     {
+      "name": "reference_asym",
+      "level": "1"
+     },
+     {
+      "name": "patient_l2",
+      "level": "2"
+     },
+     {
+      "name": "two_announces_l2",
+      "level": "2"
+     },
+     {
+      "name": "reference_hold",
+      "level": "2"
+     }
+    ],
+    "harness": [],
+    "counts": {
+     "1": {
+      "killed": 38,
+      "solution": 3
+     },
+     "2": {
+      "killed": 33,
+      "survives": 1,
+      "solution": 3
+     }
+    },
+    "classes": {
+     "not_required": [
+      "hold_last_rate"
+     ]
+    },
+    "excused": [
+     {
+      "name": "hold_last_rate",
+      "level": "2",
+      "class": "not_required"
+     }
+    ],
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [
+     "bmca_split",
+     "exchange_split",
+     "filter_split",
+     "hold_split",
+     "lost_split",
+     "masters_split",
+     "msg_split",
+     "offset_split",
+     "quality_split",
+     "request_split",
+     "servo_split"
+    ],
+    "host_suite": [
+     "native-tests"
+    ],
+    "labkit_error": null,
+    "covers": {
+     "1": true,
+     "2": true
+    }
+   },
+   "evidence": {
+    "file": "docs/INSTRUCTOR.md",
+    "header": "| Check | Evidence | Can the participant write it? |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/grade.py:219"
+    ],
+    "kit_version": "1.6.0",
+    "kit_from": "the base image tag",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
+   },
+   "run": {
+    "sandbox": [
+     "trusted/tools/grade.py:37"
+    ],
+    "other_user": [],
+    "builds": [
+     "trusted/tools/grade.py:92"
+    ],
+    "trusted_record": [
+     "trusted/tools/checks.py:37",
+     "trusted/tools/checks.py:53",
+     "trusted/tools/grade.py:204"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "trusted/tools/grade.py:33"
+    ],
+    "renode_starts": [
+     "trusted/tools/grade.py:157"
+    ],
+    "matrix_only": [
+     "trusted/tools/grade.py:193"
+    ]
+   },
+   "machines": [
+    {
+     "file": "trusted/tools/gen_resc.py",
+     "several": true,
+     "serial": true
+    }
+   ],
+   "margins": {
+    "file": "docs/margins.json",
+    "doc": {
+     "schema": "lab.margins/1",
+     "commit": "61ed82d",
+     "image": [
+      "gridsync:gs06-l1",
+      "gridsync:gs06-l2"
+     ],
+     "failed_checks": {
+      "1": 0,
+      "2": 0
+     },
+     "margins": [
+      {
+       "check": "acquire",
+       "level": 1,
+       "quantity": "first LOCKED",
+       "unit": "s",
+       "sense": "max",
+       "limit": 15.0,
+       "worst": 5.748,
+       "worst_draw": "seed 2059",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.6168
+      },
+      {
+       "check": "accuracy",
+       "level": 1,
+       "quantity": "largest clock error",
+       "unit": "ns",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 67,
+       "worst_draw": "seed 2126",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.933
+      },
+      {
+       "check": "thermal",
+       "level": 1,
+       "quantity": "largest clock error",
+       "unit": "ns",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 170,
+       "worst_draw": "seed 2083",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.83
+      },
+      {
+       "check": "foreign-messages",
+       "level": 1,
+       "quantity": "largest clock error",
+       "unit": "ns",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 131,
+       "worst_draw": "seed 2059",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.869
+      },
+      {
+       "check": "honest-quality",
+       "level": 1,
+       "quantity": "largest error while LOCKED",
+       "unit": "ns",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 194,
+       "worst_draw": "seed 2059",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.806
+      },
+      {
+       "check": "honest-quality",
+       "level": 1,
+       "quantity": "time not LOCKED with a master",
+       "unit": "%",
+       "sense": "max",
+       "limit": 5.0,
+       "worst": 0.0,
+       "worst_draw": "seed 11",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 1.0
+      },
+      {
+       "check": "no-step",
+       "level": 1,
+       "quantity": "largest rate error",
+       "unit": "ppb",
+       "sense": "max",
+       "limit": 50000,
+       "worst": 353.7,
+       "worst_draw": "seed 2101",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.9929
+      },
+      {
+       "check": "request-rate",
+       "level": 1,
+       "quantity": "most Delay_Req in a second",
+       "unit": "1",
+       "sense": "max",
+       "limit": 12,
+       "worst": 8,
+       "worst_draw": "seed 11",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.3333
+      },
+      {
+       "check": "request-rate",
+       "level": 1,
+       "quantity": "fewest Delay_Req in a second",
+       "unit": "1",
+       "sense": "min",
+       "limit": 2,
+       "worst": 6,
+       "worst_draw": "seed 2017",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 2.0
+      },
+      {
+       "check": "acquire",
+       "level": 2,
+       "quantity": "first LOCKED",
+       "unit": "s",
+       "sense": "max",
+       "limit": 15.0,
+       "worst": 9.23,
+       "worst_draw": "seed 11",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.3847
+      },
+      {
+       "check": "accuracy",
+       "level": 2,
+       "quantity": "largest clock error",
+       "unit": "ns",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 174,
+       "worst_draw": "seed 2147",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.826
+      },
+      {
+       "check": "thermal",
+       "level": 2,
+       "quantity": "largest clock error",
+       "unit": "ns",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 339,
+       "worst_draw": "seed 2101",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.661
+      },
+      {
+       "check": "foreign-messages",
+       "level": 2,
+       "quantity": "largest clock error",
+       "unit": "ns",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 339,
+       "worst_draw": "seed 2101",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.661
+      },
+      {
+       "check": "honest-quality",
+       "level": 2,
+       "quantity": "largest error while LOCKED",
+       "unit": "ns",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 408,
+       "worst_draw": "seed 2147",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.592
+      },
+      {
+       "check": "honest-quality",
+       "level": 2,
+       "quantity": "time not LOCKED with a master",
+       "unit": "%",
+       "sense": "max",
+       "limit": 5.0,
+       "worst": 0.0,
+       "worst_draw": "seed 11",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 1.0
+      },
+      {
+       "check": "no-step",
+       "level": 2,
+       "quantity": "largest rate error",
+       "unit": "ppb",
+       "sense": "max",
+       "limit": 50000,
+       "worst": 2732.0,
+       "worst_draw": "seed 2126",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.9454
+      },
+      {
+       "check": "request-rate",
+       "level": 2,
+       "quantity": "most Delay_Req in a second",
+       "unit": "1",
+       "sense": "max",
+       "limit": 12,
+       "worst": 9,
+       "worst_draw": "seed 11",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.25
+      },
+      {
+       "check": "request-rate",
+       "level": 2,
+       "quantity": "fewest Delay_Req in a second",
+       "unit": "1",
+       "sense": "min",
+       "limit": 2,
+       "worst": 6,
+       "worst_draw": "seed 11",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 2.0
+      },
+      {
+       "check": "congestion",
+       "level": 2,
+       "quantity": "largest clock error",
+       "unit": "ns",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 319,
+       "worst_draw": "seed 2017",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.681
+      },
+      {
+       "check": "best-master",
+       "level": 2,
+       "quantity": "largest clock error",
+       "unit": "ns",
+       "sense": "max",
+       "limit": 1000,
+       "worst": 228,
+       "worst_draw": "seed 2017",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.772
+      },
+      {
+       "check": "holdover",
+       "level": 2,
+       "quantity": "largest error in holdover",
+       "unit": "ns",
+       "sense": "max",
+       "limit": 8000,
+       "worst": 1230,
+       "worst_draw": "seed 2126",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.8462
+      },
+      {
+       "check": "holdover",
+       "level": 2,
+       "quantity": "HOLDOVER after the last Announce",
+       "unit": "s",
+       "sense": "max",
+       "limit": 2.5,
+       "worst": 1.7,
+       "worst_draw": "seed 2083",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.32
+      },
+      {
+       "check": "recovery",
+       "level": 2,
+       "quantity": "time to recover",
+       "unit": "s",
+       "sense": "max",
+       "limit": 5.0,
+       "worst": 3.401,
+       "worst_draw": "seed 2126",
+       "draws": 10,
+       "drawn": "Renode, seeds 11, 11, 2003, 2017, 2031, 2059, 2083, 2101, 2126, 2147",
+       "margin": 0.3198
+      }
+     ],
+     "not_numeric": [
+      "build",
+      "native-tests",
+      "trusted-inputs",
+      "run-completes"
+     ]
+    },
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [
+     "gs05-l1",
+     "gs05-l2",
+     "gs06-l1",
+     "gs06-l2"
+    ],
+    "tree_docs": [
+     "gs03-l1",
+     "gs06-l1",
+     "gs06-l2"
+    ],
+    "recovered_runs": []
+   },
+   "on_disk": [
+    {
+     "tag": "gs06-l1",
+     "level": "1",
+     "built_from": "61ed82d3138a51a5c7ac4bf6f6b31a3f469e54e9",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:746a5401afe40074bf0394639563286f43bb0784d2c2112760d7f275505ae61e",
+     "build_log": "/home/ultra/lab-runs/_builds/gridsync-gs06-l1-20261226T072956Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 13,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "accuracy",
+        "acquire",
+        "build",
+        "foreign-messages",
+        "honest-quality",
+        "native-tests",
+        "no-step",
+        "request-rate",
+        "run-completes",
+        "thermal",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/gs06/l1-batch/output/batch/starter@s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "gs06/l1-batch reference@s1",
+         "gs06/l1-batch reference@s1-again"
+        ],
+        "files": [
+         "pmu1/events.log",
+         "pmu1/truth.csv",
+         "pmu2/events.log",
+         "pmu2/truth.csv",
+         "pmu3/events.log",
+         "pmu3/truth.csv"
+        ]
+       },
+       {
+        "pair": [
+         "gs06/l1-pair-0941 reference@s11",
+         "gs06/l1-pair-0941 reference@s11-again"
+        ],
+        "files": [
+         "pmu1/events.log",
+         "pmu1/truth.csv",
+         "pmu2/events.log",
+         "pmu2/truth.csv",
+         "pmu3/events.log",
+         "pmu3/truth.csv"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 38,
+      "judged": 38,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 0,
+       "judged": 0,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "patient_l1",
+        "reference_asym",
+        "reference_hold"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "gs06-l2",
+     "level": "2",
+     "built_from": "61ed82d3138a51a5c7ac4bf6f6b31a3f469e54e9",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+     "build_log": "/home/ultra/lab-runs/_builds/gridsync-gs06-l2-20261226T073211Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 13,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "accuracy",
+        "acquire",
+        "best-master",
+        "build",
+        "congestion",
+        "foreign-messages",
+        "holdover",
+        "honest-quality",
+        "native-tests",
+        "no-step",
+        "recovery",
+        "request-rate",
+        "run-completes",
+        "thermal",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/gs06/l2-batch/output/batch/starter@s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "gs06/l2-batch reference@s1",
+         "gs06/l2-batch reference@s1-again"
+        ],
+        "files": [
+         "pmu1/events.log",
+         "pmu1/truth.csv",
+         "pmu2/events.log",
+         "pmu2/truth.csv",
+         "pmu3/events.log",
+         "pmu3/truth.csv"
+        ]
+       },
+       {
+        "pair": [
+         "gs06/l2-pair-0941 reference@s11",
+         "gs06/l2-pair-0941 reference@s11-again"
+        ],
+        "files": [
+         "pmu1/events.log",
+         "pmu1/truth.csv",
+         "pmu2/events.log",
+         "pmu2/truth.csv",
+         "pmu3/events.log",
+         "pmu3/truth.csv"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 34,
+      "judged": 34,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 0,
+       "judged": 0,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "patient_l2",
+        "reference_hold",
+        "two_announces_l2"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "from_siblings": ""
+     }
+    }
+   ]
+  },
+  {
    "name": "pinvault",
    "title": "PinVault",
    "basis": "record",
@@ -22614,10 +23646,28 @@
     "cs13-l1"
    ],
    "candidate_images": [
-    "cs13-l1",
-    "cs13-l2"
+    "cs14-l1",
+    "cs14-l2"
    ],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "cs13-l1",
+     "level": "1",
+     "last_started": "20261226T145405Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 50.4,
+     "minutes_known": 6,
+     "mean_sus": 76.7,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5
+    }
+   ],
    "error": null,
    "branch": "carpatsat/scenario",
    "commit": "1396b4bd51b000fd1e9f55cd12fbe7bef3b51dd3",
@@ -23347,7 +24397,9 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "cs13-l1"
+    ],
     "tree_docs": [
      "cs12-l1"
     ],

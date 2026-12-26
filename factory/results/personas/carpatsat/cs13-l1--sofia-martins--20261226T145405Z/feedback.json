@@ -1,0 +1,32 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 66,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "I was 4 lines over the 60-line typing allowance after writing housekeeping.c and had to revert it to its stub for the rest of the block; I did not expect rewriting lines to be charged again.", "minutes": 4, "resolved_by": "typing-left output and reverting housekeeping.c"}
+  ],
+  "confusing_terms": [
+    "CCSDS and APID are explained only in the glossary, after the packet tables that use them",
+    "\"spent counter\" wording in the telecommand paragraph took a second read to understand",
+    "\"data field bytes minus one\" was unclear until the ACK length field (5) confirmed that the service byte counts as part of the data field"
+  ],
+  "best_moment": "Seeing all 11 bench checks and 66 of 66 host tests pass on the very first run.",
+  "worst_moment": "Typing-left telling me I was over the allowance after I had already written housekeeping.c, so I had to undo it.",
+  "suggestions": [
+    "Define CCSDS, APID and other abbreviations on first use or point to the glossary before the packet tables.",
+    "Show the data field byte count explicitly in the ACK and HK layout tables to make the length-field rule obviously consistent."
+  ],
+  "quote": "The bit layouts looked scary at first, but once I wrote the header equations in my journal the C code almost wrote itself."
+}
