@@ -49,6 +49,19 @@ def test_latch_up_comes_once_after_three_seconds_of_payload_in_total(tmp_path):
         assert latched == [t for t in report_times(plan) if 76000 <= t < 76300], name
 
 
+def test_no_latch_up_before_the_second_sun(tmp_path):
+    """Five seconds of payload in sun 1 bring no latch-up; the next switch-on in sun 2 does."""
+    plan = draw(1, 2)
+    sun2 = plan.t0_ms + T_ORBIT_MS
+    on = sun2 + 8037
+    sent = [switch(20000, 5), switch(25000, 1), switch(on, 5), switch(on + 1000, 1)]
+    rows, _ = eps_reports(run_node("bus", plan, sent, tmp_path))
+    twin = fly(plan, [(f[0], f[2][0]) for f in sent], report_ms=[r["t"] for r in rows])
+    for name, latched in (("bus", [r["t"] for r in rows if r["pay_w"] == 56]),
+                          ("twin", [r.t_ms for r in twin if r.payload_w == 5.6])):
+        assert latched == [t for t in report_times(plan) if on <= t < on + 1000], name
+
+
 @pytest.mark.parametrize("seed", range(1, 41))
 def test_no_latch_up_at_level_1(seed, tmp_path):
     """SPEC section 4: the bus injects the latch-up at level 2 only. Payload on for 20 s."""

@@ -29,7 +29,7 @@ except ImportError:  # imported from tests that put trusted/model on sys.path
 INRUSH_W = 4.5
 INRUSH_FROM_MS, INRUSH_TO_MS = 200, 400
 FOUR_W_FROM_MS, FOUR_W_TO_MS = 1500, 2500
-LATCH_ON_MS = 3000           # payload time in total; one latch-up per run
+LATCH_ON_MS = 3000           # payload time in total; one latch-up per run, not before sun 2
 LATCH_W = 5.6
 LATCH_OFF_RELEASE_MS = 1900  # off times the board accepts: R14 and R15 less their tolerance
 ADCS_OFF_MS = 450
@@ -212,7 +212,8 @@ class Twin:
             elapsed = t_ms - self._pay_on_ms
             if self._latched:
                 payload_w = LATCH_W
-            elif plan.level >= 2 and not self._latch_done and self._pay_total_ms + elapsed >= LATCH_ON_MS:
+            elif (plan.level >= 2 and not self._latch_done and t_ms >= plan.t0_ms + T_ORBIT_MS
+                  and self._pay_total_ms + elapsed >= LATCH_ON_MS):
                 self._latched = self._latch_done = True
                 payload_w = LATCH_W
             elif FOUR_W_FROM_MS <= elapsed < FOUR_W_TO_MS:
