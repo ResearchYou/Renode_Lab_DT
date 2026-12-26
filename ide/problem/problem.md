@@ -21,7 +21,7 @@ The other files in `firmware/` are given files. You may read them but the grader
 
 ## The bench and the orbit
 
-One bench second is 110 s of orbit. A 95-minute orbit takes 51.8 s: 32.5 s of sun and 19.4 s of eclipse. Only the battery, the sun and eclipse are compressed; packets, timeouts, telecommands and faults run in bench time. The bench starts in eclipse, tumbling, with a reported state of charge of about 43 to 44.5 %. A level 1 run is 50 to 52 s long and ends 9.4 s after the second eclipse begins.
+One bench second is 110 s of orbit. A 95-minute orbit takes 51.8 s: 32.5 s of sun and 19.4 s of eclipse. Only the battery, the sun and eclipse are compressed; packets, timeouts, telecommands and faults run in bench time. The bench starts in eclipse, tumbling, with a reported state of charge of 43.0 to 44.5 %. A level 1 run is 50 to 52 s long and ends 9.4 s after the second eclipse begins.
 
 ## CAN messages
 
@@ -198,6 +198,14 @@ Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` 
 - **Transient**: a normal inrush or 4.0 W payload report at level 2 that must not switch the payload off.
 - **Inrush**: the two 4.5 W reports at every payload switch-on at level 2.
 - **Power cut**: a reset of the OBC with its RAM lost, used at level 2.
+- **Framework**: the bench runs your firmware on Renode with three STM32F4 machines; Renode is the emulator.
+- **Bench time / virtual time**: the emulated clock; one bench second is 110 s of orbit. Packet periods, timeouts, telecommands and faults run in bench time.
+- **Forge / forged command**: a telecommand with a wrong MAC or another authentication failure; it must not move the last accepted counter.
+- **Frame**: one CAN message (11-bit id, DLC 8 data bytes); a malformed frame has a wrong length, extended id or remote bit.
+- **Mode table**: the table of ADCS, heater and payload states for SAFE, DETUMBLE and NOMINAL.
+- **Switch request**: the 0x200 frame your computer sends to ask the power board to set the ADCS, heater and payload switches.
+- **UART**: the serial debug output of the OBC (`obc.log`); shown to you and never read by a check.
+- **ADC**: analog-to-digital converter, unused by the checks; see ADCS for the attitude unit.
 
 ## Discussion questions
 
