@@ -1,6 +1,6 @@
 Level: 1
 Base: reference
-Why: Aims 0.65 m above a new set point for almost three seconds.
+Why: Aims 1.20 m above a new set point for almost three seconds.
 
 --- a/src/control.c
 +++ b/src/control.c
@@ -21,7 +21,7 @@ Why: Aims 0.65 m above a new set point for almost three seconds.
 +		static float last_sp, since_s;
 +		since_s = setpoint_m > last_sp && last_sp > 1.0f ? 0.0f : since_s + dt;
 +		last_sp = setpoint_m;
-+		const float ez = setpoint_m + (setpoint_m > 2.0f && since_s < 2.9f ? 0.65f : 0.0f) - z;
++		const float ez = setpoint_m + (setpoint_m > 2.0f && since_s < 2.9f ? 1.20f : 0.0f) - z;
  		vz_cmd = clampf(KP_Z * ez, -SINK_MAX_MS, CLIMB_MAX_MS);
  	}
  	const float ev = vz_cmd - vz;
