@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "e1b8e548",
+ "commit": "b82e1e48",
  "image": [
-  "coldgate:cg12-l1",
-  "coldgate:cg12-l2"
+  "coldgate:cg15-l1",
+  "coldgate:cg15-l2"
  ],
  "failed_checks": {
   "1": 0,
@@ -19,8 +19,8 @@
    "limit": 1900,
    "worst": 4500.0,
    "worst_draw": "seed 1",
-   "draws": 2,
-   "drawn": "Renode, seeds 1, 1",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 1.3684
   },
   {
@@ -32,8 +32,8 @@
    "limit": 1900,
    "worst": 4600.0,
    "worst_draw": "seed 1",
-   "draws": 2,
-   "drawn": "Renode, seeds 1, 1",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 1.4211
   },
   {
@@ -58,8 +58,8 @@
    "limit": 52000,
    "worst": 2998.0,
    "worst_draw": "seed 1",
-   "draws": 2,
-   "drawn": "Renode, seeds 1, 1",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.9423
   },
   {
@@ -71,8 +71,8 @@
    "limit": 52000,
    "worst": 2687.0,
    "worst_draw": "seed 1",
-   "draws": 2,
-   "drawn": "Renode, seeds 1, 1",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.9483
   },
   {
@@ -95,11 +95,11 @@
    "unit": "us",
    "sense": "max",
    "limit": 250000,
-   "worst": 44600.0,
-   "worst_draw": "seed 1",
-   "draws": 2,
-   "drawn": "Renode, seeds 1, 1",
-   "margin": 0.8216
+   "worst": 45600.0,
+   "worst_draw": "seed 2",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
+   "margin": 0.8176
   },
   {
    "check": "stalled-client",
@@ -123,8 +123,8 @@
    "limit": 500000,
    "worst": 200.0,
    "worst_draw": "seed 1",
-   "draws": 2,
-   "drawn": "Renode, seeds 1, 1",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.9996
   },
   {
@@ -149,8 +149,8 @@
    "limit": 95000,
    "worst": 153501.0,
    "worst_draw": "seed 1",
-   "draws": 2,
-   "drawn": "Renode, seeds 1, 1",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.6158
   },
   {
@@ -175,8 +175,8 @@
    "limit": 100000,
    "worst": 200.0,
    "worst_draw": "seed 1",
-   "draws": 2,
-   "drawn": "Renode, seeds 1, 1",
+   "draws": 3,
+   "drawn": "Renode, seeds 1, 1, 2",
    "margin": 0.998
   },
   {
@@ -191,6 +191,19 @@
    "draws": 1000,
    "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
    "margin": 0.998
+  },
+  {
+   "check": "queue",
+   "level": 2,
+   "quantity": "0x06 latency",
+   "unit": "us",
+   "sense": "max",
+   "limit": 100000,
+   "worst": 400.0,
+   "worst_draw": "seed 1",
+   "draws": 1,
+   "drawn": "Renode, l2_queue4 seed 1",
+   "margin": 0.996
   },
   {
    "check": "queue",
