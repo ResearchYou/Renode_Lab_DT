@@ -37,6 +37,7 @@ from cs_twin import fly, report_times  # noqa: E402
 SAFE, DETUMBLE, NOMINAL = 0, 1, 2
 HK_PERIOD_MS, HK_JITTER_MS = 1000, 100        # R1
 AGE_MS = 300                                  # R3
+CHAIN_MS = 202                                # R3: report period 100 + loop 100 + frames/quantum < 2
 ACK_MS = 250                                  # R4
 TRIP_MS = 400                                 # R7
 ACT_MS = 500                                  # R8, R9, R10
@@ -335,15 +336,22 @@ def r3_content(run: Run) -> Result:
     for t, p in run.hk:
         got = {"soc": p[8], "rate": int.from_bytes(p[9:11], "big"), "switches": p[11], "sun": p[12]}
         for name, sent in fields.items():
-            when = [at for at, v in sent if at <= t and v == got[name]]
-            if not when:
+            earlier = [(at, v) for at, v in sent if at <= t]
+            if not earlier:
                 j.fail(f"{name}={got[name]} never sent by the unit, packet at {t}")
                 continue
-            newest = next((at, v) for at, v in reversed(sent) if at <= t)
-            if newest[1] == got[name] and t - newest[0] > AGE_MS:
-                continue                    # the unit is silent: its last value is all there is
-            # the newest report may be older than the packet by its period: that age counts
-            j.value(t - when[-1], t)
+            newest_at, newest_v = earlier[-1]
+            if newest_v == got[name]:
+                if t - newest_at > CHAIN_MS:
+                    continue                # the unit is silent: its last value is all there is
+                j.value(t - newest_at, t)
+                continue
+            equal = [at for at, v in earlier if v == got[name]]
+            if not equal:
+                j.fail(f"{name}={got[name]} never sent by the unit, packet at {t}")
+                continue
+            first_diff = next(at for at, v in earlier if at > equal[-1] and v != got[name])
+            j.value(t - first_diff, t)
         counter = int.from_bytes(p[13:17], "big")
         ends = [t0 for t0, _ in counters[1:]] + [run.end_ms]
         until = [min(end, t) for (start, v), end in zip(counters, ends) if v == counter and start <= t]
