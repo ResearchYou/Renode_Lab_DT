@@ -1,5 +1,47 @@
 # GhostTag Apocalypse: build AirTag after the Internet
 
+The phones are dead, GPS is jammed, and the cloud is gone. Battery-powered
+tags must remain findable through sparse BLE rescue gateways without exposing a
+permanent radio identity. Power is unstable, attackers replay captured packets,
+and every flash operation consumes scarce energy.
+
+This is an 8-hour firmware hackathon. Edit only
+`firmware/ghost_protocol.c`; the application, header, gateway, Renode scenario,
+and validator are fixed contracts.
+
+## Levels
+
+An image is built for one level; `echo $GHOSTTAG_LEVEL` prints it.
+
+<!-- level 1 -->
+This text describes level 1. Your TODOs at level 1 are 1 to 4:
+`ghost_siphash24`, `ratchet_step`, `build_with_epoch_key` and
+`ghost_verify_payload`. The state functions `ghost_state_boot`,
+`ghost_state_next_payload` and `ghost_state_energy_units`, the payload getters
+and the helper functions `read_u32_le`, `read_u64_le`, `write_u32_le`,
+`write_u64_le`, `rotate_left` and `seed_to_key` are given and already work.
+Level 1 has no flash journal and no power cut: the given state functions keep
+the state in RAM only. The three journal checks do not exist; the run judges
+eight checks.
+<!-- end level -->
+<!-- level 2 -->
+This text describes level 2. Your TODOs at level 2 are 5 and 6:
+`ghost_state_boot` and `ghost_state_next_payload`. TODOs 1 to 4 and the
+record helpers `crc32`, `encode_record`, `decode_record`, `all_erased` and
+`mac_key` are given and already work: SipHash, the ratchet, the packet build
+and verification are written in your starter. Level 2 has a flash journal and
+a power cut; the run judges all eleven checks.
+<!-- end level -->
+<!-- level 3 -->
+This text describes level 3. Your TODOs at level 3 are 3 to 6:
+`build_with_epoch_key`, `ghost_verify_payload`, `ghost_state_boot` and
+`ghost_state_next_payload`. The SipHash-2-4 code `ghost_siphash24` and the
+two-lane ratchet `ratchet_step` / `ghost_ratchet_key` (the first two TODOs),
+the MAC key `mac_key`, and the record helpers `crc32`, `encode_record`,
+`decode_record` and `all_erased` are given and already work. Level 3 has a
+flash journal and a power cut; the run judges all eleven checks.
+<!-- end level -->
+
 ## Words used here
 
 | Word | Meaning | Example |
@@ -59,48 +101,6 @@ Words in the table that describe a state have a concrete example there: the flas
 are exactly the lines a failing journal check prints under `journal on the fake flash:`; the
 worked boot for `resume epoch` against `RAM epoch` is a record whose resume epoch is 48, a tag
 that emitted up to epoch 37 before the cut, and a next boot whose RAM epoch starts at 48.
-
-The phones are dead, GPS is jammed, and the cloud is gone. Battery-powered
-tags must remain findable through sparse BLE rescue gateways without exposing a
-permanent radio identity. Power is unstable, attackers replay captured packets,
-and every flash operation consumes scarce energy.
-
-This is an 8-hour firmware hackathon. Edit only
-`firmware/ghost_protocol.c`; the application, header, gateway, Renode scenario,
-and validator are fixed contracts.
-
-## Levels
-
-An image is built for one level; `echo $GHOSTTAG_LEVEL` prints it.
-
-<!-- level 1 -->
-This text describes level 1. Your TODOs at level 1 are 1 to 4:
-`ghost_siphash24`, `ratchet_step`, `build_with_epoch_key` and
-`ghost_verify_payload`. The state functions `ghost_state_boot`,
-`ghost_state_next_payload` and `ghost_state_energy_units`, the payload getters
-and the helper functions `read_u32_le`, `read_u64_le`, `write_u32_le`,
-`write_u64_le`, `rotate_left` and `seed_to_key` are given and already work.
-Level 1 has no flash journal and no power cut: the given state functions keep
-the state in RAM only. The three journal checks do not exist; the run judges
-eight checks.
-<!-- end level -->
-<!-- level 2 -->
-This text describes level 2. Your TODOs at level 2 are 5 and 6:
-`ghost_state_boot` and `ghost_state_next_payload`. TODOs 1 to 4 and the
-record helpers `crc32`, `encode_record`, `decode_record`, `all_erased` and
-`mac_key` are given and already work: SipHash, the ratchet, the packet build
-and verification are written in your starter. Level 2 has a flash journal and
-a power cut; the run judges all eleven checks.
-<!-- end level -->
-<!-- level 3 -->
-This text describes level 3. Your TODOs at level 3 are 3 to 6:
-`build_with_epoch_key`, `ghost_verify_payload`, `ghost_state_boot` and
-`ghost_state_next_payload`. The SipHash-2-4 code `ghost_siphash24` and the
-two-lane ratchet `ratchet_step` / `ghost_ratchet_key` (the first two TODOs),
-the MAC key `mac_key`, and the record helpers `crc32`, `encode_record`,
-`decode_record` and `all_erased` are given and already work. Level 3 has a
-flash journal and a power cut; the run judges all eleven checks.
-<!-- end level -->
 
 ## Test locally
 
