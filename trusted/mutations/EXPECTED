@@ -35,6 +35,9 @@ route_by_tid: always=mbap,own-answer sometimes=- note=base=poll_200: An answer g
 retry_once: always=no-answer,broken-reply,own-answer sometimes=- note=base=poll_200: A failed bus transaction resends the request once; the second copy matches no unused device rule and gets a normal reply, and the request appears twice on the bus.
 periodic_poll: always=bus-timing,own-answer sometimes=rtu-request note=base=poll_200: The gateway sends a read of unit 1 on its own every second, an unasked valid frame on the bus right before the next request.
 read_cache_1s: always=own-answer,rtu-request sometimes=no-answer,broken-reply note=base=poll_200: The gateway caches the last read per unit and function 03/04 for 1 s and answers a read wholly inside that range from memory without a bus frame; the 3 subset pairs make it miss the bus and its device every run, and incidental cache hits on a dead or broken read can change those replies on some seeds.
+arm_own_tid: always=broken-reply,mbap,no-answer,own-answer,replies sometimes=- note=base=poll_200: split, under #if defined(__arm__): mbap_build numbers the answer transaction ids itself from 0 instead of copying the request's; right on the host.
+arm_crc_init_0: always=no-answer,own-answer,replies,rtu-request sometimes=- note=base=poll_200: split, under #if defined(__arm__): crc16_modbus starts from 0, so request CRCs do not match the devices' and reply CRCs do not match the gateway's; right on the host.
+arm_no_crc_check: always=broken-reply sometimes=- note=base=poll_200: split, under #if defined(__arm__): rtu_check accepts any frame of at least 5 bytes with the right unit and function without checking the CRC; right on the host.
 
 # Solutions and controls (no mutants, no patches): the accepted gateways must pass every run; the
 # silent gateway (sleeps, never listens) fails every run check, a red-team control of the bench.
@@ -60,6 +63,9 @@ bad_length_closes_both: always=bad-requests,own-answer,rtu-request sometimes=- n
 stall_closes_client: always=stalled-client sometimes=- note=base=l2_poll: a partial ADU older than 500 ms drops the client, so every stall request (pauses 1 to 3 s) is closed with no response.
 old_reply_to_new_connection: always=reconnect sometimes=- note=base=l2_poll: a reply that arrives after its client closed is sent to the client now holding that slot, an old answer on a new connection.
 reserved_silent: always=bad-requests sometimes=- note=base=l2_poll: reserved units 248 to 255 are skipped without any answer instead of 0x0A.
+arm_unit_fixed_in_answer: always=mbap sometimes=- note=base=l2_poll: split, under #if defined(__arm__): mbap_build always puts unit 1 in the answer; right on the host, the six level 2 checks read the PDU and pass.
+arm_crc_high_first: always=bad-requests,broadcast,broken-reply,late-reply,no-answer,own-answer,queue,reconnect,replies,rtu-request,stalled-client sometimes=- note=base=l2_poll: split, under #if defined(__arm__): rtu_build writes the CRC high byte first, so devices reject requests and the gateway rejects replies; right on the host.
+arm_no_address_check: always=broken-reply sometimes=- note=base=l2_poll: split, under #if defined(__arm__): rtu_check no longer compares the reply's unit address with the request's; right on the host.
 
 # Solutions and controls at level 2.
 l2_poll: pass note=accepted/l2_poll, the level 2 reference design (poll, queue of 8, 300 ms timeout)

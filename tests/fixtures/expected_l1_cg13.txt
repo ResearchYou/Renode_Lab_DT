@@ -1,0 +1,4 @@
+# EXPECTED rows added by cg13 (the level 1 __arm__ split mutants), cg12 format: name base=... always=... sometimes=... note=...
+arm_crc_init_0 base=poll_200 always=no-answer,own-answer,replies,rtu-request sometimes=none note=split, under #if defined(__arm__): crc16_modbus starts from 0, so request CRCs do not match the devices' and reply CRCs do not match the gateway's; right on the host.
+arm_no_crc_check base=poll_200 always=broken-reply sometimes=none note=split, under #if defined(__arm__): rtu_check accepts any frame of at least 5 bytes with the right unit and function without checking the CRC; right on the host.
+arm_own_tid base=poll_200 always=broken-reply,mbap,no-answer,own-answer,replies sometimes=none note=split, under #if defined(__arm__): mbap_build numbers the answer transaction ids itself from 0 instead of copying the request's; right on the host.

@@ -1,0 +1,16 @@
+--- a/src/rtu.c
++++ b/src/rtu.c
+@@ -24,8 +24,13 @@
+ 	out[0] = unit;
+ 	memcpy(out + 1, pdu, n);
+ 	crc = crc16_modbus(out, n + 1);
++#if defined(__arm__)
++	out[n + 1] = crc >> 8;
++	out[n + 2] = crc & 0xFF;
++#else
+ 	out[n + 1] = crc & 0xFF;
+ 	out[n + 2] = crc >> 8;
++#endif
+ 	return n + 3;
+ }
+ 
