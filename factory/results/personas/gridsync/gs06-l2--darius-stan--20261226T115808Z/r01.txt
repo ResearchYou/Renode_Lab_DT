@@ -1,0 +1,26 @@
+[PASS] The firmware builds: the firmware built
+[FAIL] Your functions return the right values on the host: 88 of 115 cases right; filter-00: expected usable=0 or offset -4408 within 300 ns (late messages must not move it), got 1, -1366; filter-01: expected usable=0 or offset -4408 within 300 ns (late messages must not move it), got 1, -1366; filter-02: expected usable=0 or offset -4408 within 300 ns (late messages must not move it), got 1, -1366; filter-03: expected usable=0 or offset -4408 within 300 ns (late messages must not move it), got 1, -1366; filter-04: expected usable=0 or offset -4408 within 300 ns (late messages must not move it), got 1, -1366
+[PASS] The grader's own files are unchanged after your code was built and tested: 104845 trusted files unchanged
+[NOT RUN] 12 checks not run because the host suite failed
+LAB_RESULT scenario=gridsync variant=level-2 passed=0 score=2/31 checks=2/15 task=0/13 verdict=fail
+=== Report ===
+2 of 31 points; 1 required check failed; 12 checks not run because the host suite failed; task progress 0 of 13 checks beyond the starter
+[PASS] The firmware builds
+[FAIL] Your functions return the right values on the host: 88 of 115 cases right; filter-00: expected usable=0 or offset -4408 within 300 ns (late messages must not move it), got 1, -1366; filter-01: expected usable=0 or offset -4408 within 300 ns (late messages must not move it), got 1, -1366; filter-02: expected usable=0 or offset -4408 within 300 ns (late messages must not move it), got 1, -1366; filter-03: expected usable=0 or offset -4408 within 300 ns (late messages must not move it), got 1, -1366; filter-04: expected usable=0 or offset -4408 within 300 ns (late messages must not move it), got 1, -1366
+    hint: Each line names a call and what your function returned; tests/run.sh is the fast way to try.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the host suite failed
+[NOT JUDGED] Every node reports LOCKED within 15 s: not run because the host suite failed
+[NOT JUDGED] Clock error below 1 us in quiet conditions: not run because the host suite failed
+[NOT JUDGED] Clock error below 1 us while the crystal warms up: not run because the host suite failed
+[NOT JUDGED] Messages that are not for this exchange change nothing: not run because the host suite failed
+[NOT JUDGED] LOCKED only when the error is below 1 us, and then for 95 % of the time: not run because the host suite failed
+[NOT JUDGED] No jump and no rate error above 50 ppm after the first LOCKED: not run because the host suite failed
+[NOT JUDGED] 2 to 12 Delay_Req in every second: not run because the host suite failed
+[NOT JUDGED] Clock error below 1 us while messages wait in a switch: not run because the host suite failed
+[NOT JUDGED] The node follows the best master and no other: not run because the host suite failed
+[NOT JUDGED] 20 s without a master: HOLDOVER, and error below 8 us: not run because the host suite failed
+[NOT JUDGED] LOCKED and below 1 us again within 5 s of the master's return: not run because the host suite failed
+Full log: logs/run-01.log
+Full report: output/report.html

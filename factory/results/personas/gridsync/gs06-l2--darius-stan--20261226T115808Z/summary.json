@@ -1,0 +1,224 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs06-l2--darius-stan--20261226T115808Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs06-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 50.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 29,
+      "minutes": 29.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 289849,
+        "output": 3321,
+        "reasoning": 1264
+      },
+      "wall_seconds": 77.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 21,
+      "minutes": 21.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 443425,
+        "output": 2946,
+        "reasoning": 4293
+      },
+      "wall_seconds": 278.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T11:58:43Z",
+      "minute": 29.0,
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 34.5,
+      "queue_seconds": 20.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.463,
+      "memory_peak_bytes": 691892224,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:00:19Z",
+      "minute": 48.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 69.9,
+      "queue_seconds": 5.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 64.286,
+      "memory_peak_bytes": 978087936,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:01:44Z",
+      "minute": 50.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 132.3,
+      "queue_seconds": 66.5,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 65.794,
+      "memory_peak_bytes": 980135936,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 1,
+      "block": 1,
+      "at": "2026-12-26T11:58:22Z"
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "at": "2026-12-26T11:59:48Z"
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "at": "2026-12-26T11:59:50Z"
+    },
+    {
+      "n": 13,
+      "block": 2,
+      "at": "2026-12-26T12:01:39Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs06-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs06/l2-margins-0941/p2/output/batch/reference@s2147",
+    "starter_run": "/home/ultra/lab-runs/gs06/l2-controls-0941/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6"
+  ],
+  "tokens_total": {
+    "input": 733274,
+    "output": 6267,
+    "reasoning": 5557
+  },
+  "wall_seconds": 356.0,
+  "queue_seconds_total": 92.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 54,
+    "ratings": {
+      "task_clarity": 2,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      3,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Simulation never showed LOCKED, clock error swung +-3 us; my median window was 9 instead of 5 and servo gains too high.",
+        "minutes": 15,
+        "resolved_by": "hint 13"
+      }
+    ],
+    "confusing_terms": [
+      "portIdentity",
+      "correctionField units 1/65536 ns",
+      "BMCA field order wording",
+      "integral part of the servo vs last rate in holdover"
+    ],
+    "best_moment": "The host suite going 115 of 115 and then all 15 simulation checks turning green on the next run.",
+    "worst_moment": "Seeing the error plot swing between -3 and +3 us for the whole run and never reporting LOCKED.",
+    "suggestions": [
+      "Put a short worked example with real numbers near the top instead of 200 lines of glossary.",
+      "Make hint 1 match the starter code, ptp_parse was already finished.",
+      "Show the count of each failing host test group, not only the first five FAIL lines."
+    ],
+    "quote": "Too much text, but once you get the median and servo gain right it's a cool sim and the verdict feedback feels like Codeforces."
+  },
+  "feedback_problems": [],
+  "sus": 47.5
+}

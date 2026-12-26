@@ -1,0 +1,34 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 54,
+  "ratings": {
+    "task_clarity": 2,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 3, 4, 3, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Simulation never showed LOCKED, clock error swung +-3 us; my median window was 9 instead of 5 and servo gains too high.", "minutes": 15, "resolved_by": "hint 13"}
+  ],
+  "confusing_terms": [
+    "portIdentity",
+    "correctionField units 1/65536 ns",
+    "BMCA field order wording",
+    "integral part of the servo vs last rate in holdover"
+  ],
+  "best_moment": "The host suite going 115 of 115 and then all 15 simulation checks turning green on the next run.",
+  "worst_moment": "Seeing the error plot swing between -3 and +3 us for the whole run and never reporting LOCKED.",
+  "suggestions": [
+    "Put a short worked example with real numbers near the top instead of 200 lines of glossary.",
+    "Make hint 1 match the starter code, ptp_parse was already finished.",
+    "Show the count of each failing host test group, not only the first five FAIL lines."
+  ],
+  "quote": "Too much text, but once you get the median and servo gain right it's a cool sim and the verdict feedback feels like Codeforces."
+}
