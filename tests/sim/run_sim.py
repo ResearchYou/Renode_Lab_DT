@@ -119,7 +119,7 @@ def bench_check(exe: Path, seed: int, level: int, fw: Path | None = None) -> tup
         if blob is None or not blob.is_file():
             folder = Path(tempfile.mkdtemp(prefix="qn-bench-sim-"))
             blob = folder / "bench_traces.bin"
-            blob.write_bytes(bt.encode(traces_))
+            blob.write_bytes(bt.encode(traces_, seed))
             _BENCH_BLOBS[key] = blob
         model = bench_tool.build_host_model(fw if fw is not None else Path(exe).parent)
         lines = bench_tool.run_host_model(model, blob)

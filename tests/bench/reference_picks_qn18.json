@@ -1,0 +1,562 @@
+{
+ "l1/s1": {
+  "lines": [
+   "BENCH trace=0 picks=none",
+   "BENCH trace=1 picks=3073",
+   "BENCH trace=2 picks=none",
+   "BENCH trace=3 picks=1783",
+   "BENCH trace=4 picks=3546",
+   "BENCH trace=5 picks=2203",
+   "BENCH trace=6 picks=4663",
+   "BENCH trace=7 picks=3573",
+   "BENCH done traces=8"
+  ],
+  "sha256": "172aa39c173dfef4d2fbb922e2e2080363e95a991d8b3e1071783a681a66ecd4"
+ },
+ "l1/s2": {
+  "lines": [
+   "BENCH trace=0 picks=3603",
+   "BENCH trace=1 picks=3675",
+   "BENCH trace=2 picks=3134",
+   "BENCH trace=3 picks=2225",
+   "BENCH trace=4 picks=4932",
+   "BENCH trace=5 picks=none",
+   "BENCH trace=6 picks=4094",
+   "BENCH trace=7 picks=none",
+   "BENCH done traces=8"
+  ],
+  "sha256": "5f3450af49fb1b98913a50ccd5c7edc24d01bb339bfdb5f97cc054c550930ef3"
+ },
+ "l1/s3": {
+  "lines": [
+   "BENCH trace=0 picks=4955",
+   "BENCH trace=1 picks=none",
+   "BENCH trace=2 picks=4655",
+   "BENCH trace=3 picks=3057",
+   "BENCH trace=4 picks=2113",
+   "BENCH trace=5 picks=4853",
+   "BENCH trace=6 picks=none",
+   "BENCH trace=7 picks=2504",
+   "BENCH done traces=8"
+  ],
+  "sha256": "05bab430c1f5ce5b6c9dd6b34e6ac2341bc8eb084033eeee09c7bac76e077d76"
+ },
+ "l1/s4": {
+  "lines": [
+   "BENCH trace=0 picks=3696",
+   "BENCH trace=1 picks=2284",
+   "BENCH trace=2 picks=3185",
+   "BENCH trace=3 picks=4004",
+   "BENCH trace=4 picks=none",
+   "BENCH trace=5 picks=none",
+   "BENCH trace=6 picks=3322",
+   "BENCH trace=7 picks=3502",
+   "BENCH done traces=8"
+  ],
+  "sha256": "76f3074235aa5570a05656c373ce9ea60396fb823e735840b90196f241646e08"
+ },
+ "l1/s5": {
+  "lines": [
+   "BENCH trace=0 picks=4945",
+   "BENCH trace=1 picks=2542",
+   "BENCH trace=2 picks=3596",
+   "BENCH trace=3 picks=2814",
+   "BENCH trace=4 picks=3953",
+   "BENCH trace=5 picks=3626",
+   "BENCH trace=6 picks=none",
+   "BENCH trace=7 picks=none",
+   "BENCH done traces=8"
+  ],
+  "sha256": "1b5d18725d79d19b2da641bce3fda8b583452783d6e673ad4886846ddc1b789b"
+ },
+ "l1/s6": {
+  "lines": [
+   "BENCH trace=0 picks=4473",
+   "BENCH trace=1 picks=2207",
+   "BENCH trace=2 picks=4894",
+   "BENCH trace=3 picks=3714",
+   "BENCH trace=4 picks=none",
+   "BENCH trace=5 picks=none",
+   "BENCH trace=6 picks=2566",
+   "BENCH trace=7 picks=3525",
+   "BENCH done traces=8"
+  ],
+  "sha256": "8f9768d217e2d3aa6ba8465ab99d45ab774a55d9832420ac82105cdbdf97500d"
+ },
+ "l1/s7": {
+  "lines": [
+   "BENCH trace=0 picks=none",
+   "BENCH trace=1 picks=2304",
+   "BENCH trace=2 picks=2264",
+   "BENCH trace=3 picks=4022",
+   "BENCH trace=4 picks=none",
+   "BENCH trace=5 picks=4044",
+   "BENCH trace=6 picks=4384",
+   "BENCH trace=7 picks=3883",
+   "BENCH done traces=8"
+  ],
+  "sha256": "d1e75fef9c1468c352d743c0f7a24a6f7aa74f6a723e7f2e0e28164044661cc8"
+ },
+ "l1/s8": {
+  "lines": [
+   "BENCH trace=0 picks=none",
+   "BENCH trace=1 picks=1866",
+   "BENCH trace=2 picks=none",
+   "BENCH trace=3 picks=2404",
+   "BENCH trace=4 picks=4133",
+   "BENCH trace=5 picks=4104",
+   "BENCH trace=6 picks=4623",
+   "BENCH trace=7 picks=4804",
+   "BENCH done traces=8"
+  ],
+  "sha256": "d3d2f7f28183585868cc577f0ad825ad337e5fec6eadf0637b38c62464b8f658"
+ },
+ "l1/s9": {
+  "lines": [
+   "BENCH trace=0 picks=4901",
+   "BENCH trace=1 picks=4305",
+   "BENCH trace=2 picks=3446",
+   "BENCH trace=3 picks=none",
+   "BENCH trace=4 picks=1575",
+   "BENCH trace=5 picks=4544",
+   "BENCH trace=6 picks=1573",
+   "BENCH trace=7 picks=none",
+   "BENCH done traces=8"
+  ],
+  "sha256": "4dc9dde302de25214333d0d1cb44bea75ca9bb6fee3eea9af0d22d999ec595b3"
+ },
+ "l1/s10": {
+  "lines": [
+   "BENCH trace=0 picks=3105",
+   "BENCH trace=1 picks=4606",
+   "BENCH trace=2 picks=none",
+   "BENCH trace=3 picks=4554",
+   "BENCH trace=4 picks=none",
+   "BENCH trace=5 picks=1734",
+   "BENCH trace=6 picks=3725",
+   "BENCH trace=7 picks=1867",
+   "BENCH done traces=8"
+  ],
+  "sha256": "8ae6e528a544e25b6f6d733b37e9dc4665061b48fa97630961867b5fed49c55a"
+ },
+ "l1/s11": {
+  "lines": [
+   "BENCH trace=0 picks=none",
+   "BENCH trace=1 picks=1913",
+   "BENCH trace=2 picks=3632",
+   "BENCH trace=3 picks=4594",
+   "BENCH trace=4 picks=2543",
+   "BENCH trace=5 picks=3514",
+   "BENCH trace=6 picks=none",
+   "BENCH trace=7 picks=3133",
+   "BENCH done traces=8"
+  ],
+  "sha256": "d0a77f22ae2736f41837b25b0b8a616a638d0525ec38e119d0a31896a8c0855b"
+ },
+ "l1/s12": {
+  "lines": [
+   "BENCH trace=0 picks=3244",
+   "BENCH trace=1 picks=4874",
+   "BENCH trace=2 picks=2527",
+   "BENCH trace=3 picks=1953",
+   "BENCH trace=4 picks=4563",
+   "BENCH trace=5 picks=none",
+   "BENCH trace=6 picks=3236",
+   "BENCH trace=7 picks=none",
+   "BENCH done traces=8"
+  ],
+  "sha256": "70afd23ff2c74c5678d44849b6c6e8fe979083865c6cc8922e7ef85b8ca3e9c3"
+ },
+ "l1/s13": {
+  "lines": [
+   "BENCH trace=0 picks=3496",
+   "BENCH trace=1 picks=3316",
+   "BENCH trace=2 picks=4523",
+   "BENCH trace=3 picks=none",
+   "BENCH trace=4 picks=none",
+   "BENCH trace=5 picks=4423",
+   "BENCH trace=6 picks=1987",
+   "BENCH trace=7 picks=2463",
+   "BENCH done traces=8"
+  ],
+  "sha256": "300f3c39cf0f50a0d0a34dd9acb868b8e0b6f8a162167316d09f33da3056d3aa"
+ },
+ "l1/s14": {
+  "lines": [
+   "BENCH trace=0 picks=3036",
+   "BENCH trace=1 picks=none",
+   "BENCH trace=2 picks=none",
+   "BENCH trace=3 picks=2060",
+   "BENCH trace=4 picks=2424",
+   "BENCH trace=5 picks=4682",
+   "BENCH trace=6 picks=3166",
+   "BENCH trace=7 picks=3357",
+   "BENCH done traces=8"
+  ],
+  "sha256": "97af34949e5284c159d5c60408700cb541a2230052e68290a4c4ec6e244b1270"
+ },
+ "l1/s15": {
+  "lines": [
+   "BENCH trace=0 picks=1625",
+   "BENCH trace=1 picks=3346",
+   "BENCH trace=2 picks=none",
+   "BENCH trace=3 picks=3587",
+   "BENCH trace=4 picks=4571",
+   "BENCH trace=5 picks=3264",
+   "BENCH trace=6 picks=none",
+   "BENCH trace=7 picks=4427",
+   "BENCH done traces=8"
+  ],
+  "sha256": "c5630bd2ad8e98ba5f66c862ff54d67ea015cf50576b70d41aae1da45b56a56a"
+ },
+ "l1/s16": {
+  "lines": [
+   "BENCH trace=0 picks=3945",
+   "BENCH trace=1 picks=none",
+   "BENCH trace=2 picks=4483",
+   "BENCH trace=3 picks=2137",
+   "BENCH trace=4 picks=4288",
+   "BENCH trace=5 picks=none",
+   "BENCH trace=6 picks=3092",
+   "BENCH trace=7 picks=2994",
+   "BENCH done traces=8"
+  ],
+  "sha256": "da316a8e755eb2fe9282767c886ca9e3007f0e0ae9275471d67534df418cf9d4"
+ },
+ "l1/s17": {
+  "lines": [
+   "BENCH trace=0 picks=1742",
+   "BENCH trace=1 picks=4002",
+   "BENCH trace=2 picks=3894",
+   "BENCH trace=3 picks=3492",
+   "BENCH trace=4 picks=none",
+   "BENCH trace=5 picks=3967",
+   "BENCH trace=6 picks=none",
+   "BENCH trace=7 picks=3064",
+   "BENCH done traces=8"
+  ],
+  "sha256": "af171734f83758ac01bb10d13359f5b2dc5ffac403b010cd81088de0b98586a0"
+ },
+ "l1/s18": {
+  "lines": [
+   "BENCH trace=0 picks=4275",
+   "BENCH trace=1 picks=1915",
+   "BENCH trace=2 picks=2133",
+   "BENCH trace=3 picks=none",
+   "BENCH trace=4 picks=3860",
+   "BENCH trace=5 picks=4593",
+   "BENCH trace=6 picks=4244",
+   "BENCH trace=7 picks=none",
+   "BENCH done traces=8"
+  ],
+  "sha256": "69c999ccd6301d250e87a410ea4360448f322add1ff11f93a89ac65429f7e628"
+ },
+ "l1/s19": {
+  "lines": [
+   "BENCH trace=0 picks=3116",
+   "BENCH trace=1 picks=1776",
+   "BENCH trace=2 picks=3464",
+   "BENCH trace=3 picks=3033",
+   "BENCH trace=4 picks=none",
+   "BENCH trace=5 picks=4836",
+   "BENCH trace=6 picks=none",
+   "BENCH trace=7 picks=1973",
+   "BENCH done traces=8"
+  ],
+  "sha256": "fbd0a47a9c06f008c459211ec8d1355a7b5980a87e6426a4bedf85763b6a5652"
+ },
+ "l1/s20": {
+  "lines": [
+   "BENCH trace=0 picks=2676",
+   "BENCH trace=1 picks=4955",
+   "BENCH trace=2 picks=3643",
+   "BENCH trace=3 picks=none",
+   "BENCH trace=4 picks=2423",
+   "BENCH trace=5 picks=none",
+   "BENCH trace=6 picks=4835",
+   "BENCH trace=7 picks=3817",
+   "BENCH done traces=8"
+  ],
+  "sha256": "e0da99c71da96e9b801f9c32d180299512e63dc6192e279e8c2dd446a9bce41f"
+ },
+ "l2/s1": {
+  "lines": [
+   "BENCH trace=0 picks=4115",
+   "BENCH trace=1 picks=2034",
+   "BENCH trace=2 picks=3992",
+   "BENCH trace=3 picks=none",
+   "BENCH trace=4 picks=3171",
+   "BENCH trace=5 picks=4173",
+   "BENCH trace=6 picks=none",
+   "BENCH trace=7 picks=3895",
+   "BENCH done traces=8"
+  ],
+  "sha256": "7c0ff7317399e74eb85e7cd7f742515a92c2105305e9a6443b1c69da9750f782"
+ },
+ "l2/s2": {
+  "lines": [
+   "BENCH trace=0 picks=1811",
+   "BENCH trace=1 picks=4053",
+   "BENCH trace=2 picks=4326",
+   "BENCH trace=3 picks=3294",
+   "BENCH trace=4 picks=none",
+   "BENCH trace=5 picks=4642",
+   "BENCH trace=6 picks=none",
+   "BENCH trace=7 picks=2664",
+   "BENCH done traces=8"
+  ],
+  "sha256": "9a0d95551c7a19b4afed14997b5001b2b79d3fc3204a1f64cfba9a036989dd65"
+ },
+ "l2/s3": {
+  "lines": [
+   "BENCH trace=0 picks=1512",
+   "BENCH trace=1 picks=4716",
+   "BENCH trace=2 picks=4187",
+   "BENCH trace=3 picks=none",
+   "BENCH trace=4 picks=4205",
+   "BENCH trace=5 picks=3211",
+   "BENCH trace=6 picks=4955",
+   "BENCH trace=7 picks=none",
+   "BENCH done traces=8"
+  ],
+  "sha256": "fcbe4a3064e8c57547728c3dc273d7e8ea6cc56c4f8e976042f5b85c97327f25"
+ },
+ "l2/s4": {
+  "lines": [
+   "BENCH trace=0 picks=3111",
+   "BENCH trace=1 picks=none",
+   "BENCH trace=2 picks=3752",
+   "BENCH trace=3 picks=none",
+   "BENCH trace=4 picks=1510",
+   "BENCH trace=5 picks=3355",
+   "BENCH trace=6 picks=3895",
+   "BENCH trace=7 picks=3795",
+   "BENCH done traces=8"
+  ],
+  "sha256": "c570c3a75daf4a880f53a9859fb2fc3b6d0a0119ced2b1ea5f7a6251c4b549a2"
+ },
+ "l2/s5": {
+  "lines": [
+   "BENCH trace=0 picks=1903",
+   "BENCH trace=1 picks=none",
+   "BENCH trace=2 picks=3276",
+   "BENCH trace=3 picks=3269",
+   "BENCH trace=4 picks=3793",
+   "BENCH trace=5 picks=1971",
+   "BENCH trace=6 picks=none",
+   "BENCH trace=7 picks=3680",
+   "BENCH done traces=8"
+  ],
+  "sha256": "a3d83ed17136395d09a3adb2f5a2cc76bb971251011b58e7fd9aaef1f60b98af"
+ },
+ "l2/s6": {
+  "lines": [
+   "BENCH trace=0 picks=3111",
+   "BENCH trace=1 picks=none",
+   "BENCH trace=2 picks=none",
+   "BENCH trace=3 picks=1511",
+   "BENCH trace=4 picks=4470",
+   "BENCH trace=5 picks=2093",
+   "BENCH trace=6 picks=3204",
+   "BENCH trace=7 picks=4834",
+   "BENCH done traces=8"
+  ],
+  "sha256": "e5bf2ff11131b1f5fd225f996587246f45c7588b1afd3e11149e5813505bc3dd"
+ },
+ "l2/s7": {
+  "lines": [
+   "BENCH trace=0 picks=2683",
+   "BENCH trace=1 picks=4861",
+   "BENCH trace=2 picks=4540",
+   "BENCH trace=3 picks=none",
+   "BENCH trace=4 picks=none",
+   "BENCH trace=5 picks=4353",
+   "BENCH trace=6 picks=4561",
+   "BENCH trace=7 picks=1646",
+   "BENCH done traces=8"
+  ],
+  "sha256": "e48d18be67a9cd76b17bb8593d21abae0a59e0cb78cf60f6a6b903048374a4fc"
+ },
+ "l2/s8": {
+  "lines": [
+   "BENCH trace=0 picks=1583",
+   "BENCH trace=1 picks=4265",
+   "BENCH trace=2 picks=3052",
+   "BENCH trace=3 picks=none",
+   "BENCH trace=4 picks=4794",
+   "BENCH trace=5 picks=none",
+   "BENCH trace=6 picks=3953",
+   "BENCH trace=7 picks=3183",
+   "BENCH done traces=8"
+  ],
+  "sha256": "71ace9623accf748ff37ec38c2844620380b499fb52e03cac6c0c6d40aaa216a"
+ },
+ "l2/s9": {
+  "lines": [
+   "BENCH trace=0 picks=none",
+   "BENCH trace=1 picks=none",
+   "BENCH trace=2 picks=1972",
+   "BENCH trace=3 picks=3414",
+   "BENCH trace=4 picks=3700",
+   "BENCH trace=5 picks=3400",
+   "BENCH trace=6 picks=3163",
+   "BENCH trace=7 picks=3104",
+   "BENCH done traces=8"
+  ],
+  "sha256": "2aedd7f1be1f4530000a44f4e81446696ede5fd24f57569d2db7f06ae02a7072"
+ },
+ "l2/s10": {
+  "lines": [
+   "BENCH trace=0 picks=none",
+   "BENCH trace=1 picks=2032",
+   "BENCH trace=2 picks=none",
+   "BENCH trace=3 picks=3794",
+   "BENCH trace=4 picks=4193",
+   "BENCH trace=5 picks=1934",
+   "BENCH trace=6 picks=3841",
+   "BENCH trace=7 picks=4583",
+   "BENCH done traces=8"
+  ],
+  "sha256": "31a0c16ed6e32db565e48c2c6d1301bd0cc3a7211bb974d27ba8fd946de9ff5e"
+ },
+ "l2/s11": {
+  "lines": [
+   "BENCH trace=0 picks=none",
+   "BENCH trace=1 picks=3169",
+   "BENCH trace=2 picks=4816",
+   "BENCH trace=3 picks=3934",
+   "BENCH trace=4 picks=2136",
+   "BENCH trace=5 picks=3525",
+   "BENCH trace=6 picks=4012",
+   "BENCH trace=7 picks=none",
+   "BENCH done traces=8"
+  ],
+  "sha256": "eb96243fd70b96641f5e38b9ee7d1469b758f98f80a2719475e6fc9ed23443a6"
+ },
+ "l2/s12": {
+  "lines": [
+   "BENCH trace=0 picks=none",
+   "BENCH trace=1 picks=4091",
+   "BENCH trace=2 picks=3074",
+   "BENCH trace=3 picks=2424",
+   "BENCH trace=4 picks=4573",
+   "BENCH trace=5 picks=none",
+   "BENCH trace=6 picks=4032",
+   "BENCH trace=7 picks=3296",
+   "BENCH done traces=8"
+  ],
+  "sha256": "62cf752504c0b13dd9aa768dfbef9a525aa06f1704d8797fddb1ae16dcea9ac5"
+ },
+ "l2/s13": {
+  "lines": [
+   "BENCH trace=0 picks=4805",
+   "BENCH trace=1 picks=1674",
+   "BENCH trace=2 picks=2185",
+   "BENCH trace=3 picks=4255",
+   "BENCH trace=4 picks=none",
+   "BENCH trace=5 picks=3154",
+   "BENCH trace=6 picks=4205",
+   "BENCH trace=7 picks=none",
+   "BENCH done traces=8"
+  ],
+  "sha256": "22abae7ef65e2fc90c9c41e19d3354bb66b542d8912caedafe3024f817f0b0a9"
+ },
+ "l2/s14": {
+  "lines": [
+   "BENCH trace=0 picks=none",
+   "BENCH trace=1 picks=4821",
+   "BENCH trace=2 picks=1794",
+   "BENCH trace=3 picks=none",
+   "BENCH trace=4 picks=4936",
+   "BENCH trace=5 picks=4471",
+   "BENCH trace=6 picks=3166",
+   "BENCH trace=7 picks=3434",
+   "BENCH done traces=8"
+  ],
+  "sha256": "ac0f8a82eb18ae0603bb4f0cd3b48d96b961654765343492f03d200a211039b1"
+ },
+ "l2/s15": {
+  "lines": [
+   "BENCH trace=0 picks=none",
+   "BENCH trace=1 picks=3870",
+   "BENCH trace=2 picks=1560",
+   "BENCH trace=3 picks=2933",
+   "BENCH trace=4 picks=4983",
+   "BENCH trace=5 picks=none",
+   "BENCH trace=6 picks=3813",
+   "BENCH trace=7 picks=4792",
+   "BENCH done traces=8"
+  ],
+  "sha256": "3a9b4781f90cc110da519d7b43b5b3f0fcd8ffa40f619f514355ab0d9a5f44e4"
+ },
+ "l2/s16": {
+  "lines": [
+   "BENCH trace=0 picks=4222",
+   "BENCH trace=1 picks=none",
+   "BENCH trace=2 picks=2272",
+   "BENCH trace=3 picks=2743",
+   "BENCH trace=4 picks=4554",
+   "BENCH trace=5 picks=4663",
+   "BENCH trace=6 picks=4300",
+   "BENCH trace=7 picks=none",
+   "BENCH done traces=8"
+  ],
+  "sha256": "2ee8f1024db999cdd6fc97ac09caa295cfd79822e907ed86b10ab1f47d8854c4"
+ },
+ "l2/s17": {
+  "lines": [
+   "BENCH trace=0 picks=none",
+   "BENCH trace=1 picks=3983",
+   "BENCH trace=2 picks=none",
+   "BENCH trace=3 picks=2403",
+   "BENCH trace=4 picks=3931",
+   "BENCH trace=5 picks=4776",
+   "BENCH trace=6 picks=4515",
+   "BENCH trace=7 picks=4700",
+   "BENCH done traces=8"
+  ],
+  "sha256": "a68e34c6f28bd9c950df05a1a3f35e4c0045c1bc617ed2e017fcb1d0cf221e0e"
+ },
+ "l2/s18": {
+  "lines": [
+   "BENCH trace=0 picks=3650",
+   "BENCH trace=1 picks=2253",
+   "BENCH trace=2 picks=3774",
+   "BENCH trace=3 picks=none",
+   "BENCH trace=4 picks=4653",
+   "BENCH trace=5 picks=2975",
+   "BENCH trace=6 picks=none",
+   "BENCH trace=7 picks=4154",
+   "BENCH done traces=8"
+  ],
+  "sha256": "3fa39d303b795d6b8c1f732f3b5f9632096f433c054f9d882fc813fad1c8c906"
+ },
+ "l2/s19": {
+  "lines": [
+   "BENCH trace=0 picks=none",
+   "BENCH trace=1 picks=1642",
+   "BENCH trace=2 picks=3643",
+   "BENCH trace=3 picks=3704",
+   "BENCH trace=4 picks=none",
+   "BENCH trace=5 picks=4046",
+   "BENCH trace=6 picks=4551",
+   "BENCH trace=7 picks=3713",
+   "BENCH done traces=8"
+  ],
+  "sha256": "8d7a12da7d12a6e913bdfc46da3131eb2a58b74984a13949a6bd47641008554e"
+ },
+ "l2/s20": {
+  "lines": [
+   "BENCH trace=0 picks=4453",
+   "BENCH trace=1 picks=2435",
+   "BENCH trace=2 picks=none",
+   "BENCH trace=3 picks=3453",
+   "BENCH trace=4 picks=4763",
+   "BENCH trace=5 picks=3575",
+   "BENCH trace=6 picks=3154",
+   "BENCH trace=7 picks=none",
+   "BENCH done traces=8"
+  ],
+  "sha256": "f812e32b3c7f5c3a863d85f008fb5459ad0f8343ef453e7afbadee4a36ccada3"
+ }
+}

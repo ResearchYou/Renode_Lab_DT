@@ -1,5 +1,6 @@
-/* The bench's detector loop on the host, for fly.py and the equality test: reads a traces file
- * (trusted/gen/bench_traces.py format) and prints the same lines as trusted/bench/src/main.c. */
+/* The bench's drive of the participant's code on the host, for fly.py and the equality test:
+ * reads a traces file (trusted/gen/bench_traces.py format) and prints the same lines as
+ * trusted/bench/src/main.c. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,15 +12,12 @@
 #else
 #define QN_BENCH_HAS_L2 0
 #endif
+#include "bench_loop.h"
 
 #define BENCH_MAGIC 0x514E4243u
 #define MAX_PICKS 16u
 
-static struct qn_detector detector;
-static struct qn_health health;
-#if QN_BENCH_HAS_L2
-static struct qn_pd pd;
-#endif
+static struct qn_bench_state state;
 
 static uint32_t rd_u32(const uint8_t *p)
 {
@@ -32,39 +30,27 @@ static int16_t rd_i16(const uint8_t *p)
     return (int16_t)((uint16_t)p[0] | ((uint16_t)p[1] << 8));
 }
 
-static int32_t ug_of_steps(int16_t steps)
-{
-    int64_t num = (int64_t)steps * 1000000;
-    int64_t sign = num < 0 ? -1 : 1;
-    uint64_t a = (uint64_t)(num < 0 ? -num : num);
-    uint64_t q = a / 4096u;
-    uint64_t r = a % 4096u;
-
-    if (r > 2048u || (r == 2048u && (q & 1u) != 0u)) {
-        q++;
-    }
-    return (int32_t)(sign * (int64_t)q);
-}
-
 int main(int argc, char **argv)
 {
     FILE *f;
-    uint8_t hdr[8];
+    uint8_t hdr[12];
     uint32_t ntrace;
+    uint32_t seed;
 
     if (argc != 2) {
         fprintf(stderr, "usage: %s TRACES.bin\n", argv[0]);
         return 2;
     }
     f = fopen(argv[1], "rb");
-    if (f == NULL || fread(hdr, 1, 8, f) != 8 || rd_u32(hdr) != BENCH_MAGIC) {
+    if (f == NULL || fread(hdr, 1, 12, f) != 12 || rd_u32(hdr) != BENCH_MAGIC) {
         fprintf(stderr, "bad traces file\n");
         return 2;
     }
     ntrace = rd_u32(hdr + 4);
+    seed = rd_u32(hdr + 8);
     for (uint32_t t = 0; t < ntrace; t++) {
         uint8_t lb[4];
-        uint32_t n, picks[MAX_PICKS], npick = 0;
+        uint32_t n, picks[MAX_PICKS], npick;
         int16_t *steps;
 
         if (fread(lb, 1, 4, f) != 4) {
@@ -87,26 +73,7 @@ int main(int argc, char **argv)
             (void)fgetc(f);
             (void)fgetc(f);
         }
-        qn_detector_init(&detector);
-        qn_health_init(&health);
-#if QN_BENCH_HAS_L2
-        qn_pd_init(&pd);
-#endif
-        for (uint32_t k = 0; k < n; k++) {
-            int32_t ug = ug_of_steps(steps[k]);
-            double z_mg = (double)ug / (double)QN_ONE_G;
-            double z_bp = qn_biquad_step(&detector.bp2, qn_biquad_step(&detector.bp, z_mg));
-
-            qn_health_step(&health, z_mg);
-#if QN_BENCH_HAS_L2
-            qn_pd_step(&pd, z_mg);
-#endif
-            if (qn_detector_step(&detector, z_bp)) {
-                if (npick < MAX_PICKS) {
-                    picks[npick++] = detector.pick_n;
-                }
-            }
-        }
+        npick = qn_bench_run_trace(&state, steps, n, seed, t, picks, MAX_PICKS);
         free(steps);
         printf("BENCH trace=%u picks=", (unsigned)t);
         if (npick == 0u) {

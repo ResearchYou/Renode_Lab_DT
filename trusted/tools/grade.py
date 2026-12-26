@@ -257,11 +257,12 @@ def build_bench(box: Sandbox, firmware: Path, cache: Path | None, run: Path,
     return ""
 
 
-def emulate_bench(run: Path, bench_elf: Path, traces_: list[bench_traces.Trace]) -> str:
+def emulate_bench(run: Path, bench_elf: Path, traces_: list[bench_traces.Trace],
+                  seed: int = 1) -> str:
     """Run the detector bench in Renode with the traces of the drawn run; return its log."""
     trace_text = ""
     data = run / "bench_traces.bin"
-    data.write_bytes(bench_traces.encode(traces_))
+    data.write_bytes(bench_traces.encode(traces_, seed))
     script = Resc()
     script.comment("QuakeNet detector bench, one station board, no sensor and no radio")
     renode_dir = Path(shutil.which("renode") or "renode").resolve().parent
@@ -391,7 +392,7 @@ def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
         add_check(results, "detector-bench", False,
                   f"the bench firmware did not build: {bench_err}", args.level)
     else:
-        bench_text = emulate_bench(run, run / "bench.elf", traces_)
+        bench_text = emulate_bench(run, run / "bench.elf", traces_, seed)
         if (run / "bench.log").is_file():
             (out / "logs").mkdir(exist_ok=True)
             shutil.copy(run / "bench.log", out / "logs/bench.log")
