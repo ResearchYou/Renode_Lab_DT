@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,18 +15,29 @@ CHECKS = L1_CHECKS + L2_CHECKS
 
 
 def rows(path: Path) -> dict:
+    """The mutant rows of the level 2 section of trusted/mutations/EXPECTED."""
     out = {}
+    level = None
     for line in path.read_text().splitlines():
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        fields = line.split()
-        name = fields[0]
-        d = {"name": name}
-        for f in fields[1:]:
-            k, _, v = f.partition("=")
-            d[k] = v
-        out[name] = d
+        if line.startswith("[level "):
+            level = line[7:-1]
+            continue
+        if level != "2":
+            continue
+        name, _, rest = line.partition(":")
+        if not rest.strip() or rest.strip().startswith("pass") or "class=red-team" in rest:
+            continue
+        d = {"name": name.strip()}
+        for key in ("always", "sometimes"):
+            m = re.search(rf"(?:^|\s){key}=(\S+)", rest)
+            if m:
+                d[key] = m.group(1)
+        if d.get("always") in ("-", ""):
+            d["always"] = "none"
+        out[d["name"]] = d
     return out
 
 
@@ -35,7 +47,7 @@ def names(d: dict) -> set:
 
 
 def main() -> int:
-    exp = rows(ROOT / "trusted" / "mutations" / "l2" / "EXPECTED")
+    exp = rows(ROOT / "trusted" / "mutations" / "EXPECTED")
     names_l2 = sorted(exp)
     print("## Level 1 seeds 1-200 (9 checks)\n")
     print("| gateway | passed all nine | failing checks (seeds failed/200) |")
