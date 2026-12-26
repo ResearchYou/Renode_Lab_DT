@@ -15,13 +15,13 @@ You write four C files, each already present with empty functions in `firmware/s
 - `src/ccsds.c`: `ccsds_build` packs one telemetry packet with the 6-byte CCSDS primary header, service byte and data, advancing the 14-bit sequence count; `ccsds_parse` parses a header and checks that the length field agrees with the number of bytes.
 - `src/telecommand.c`: `tc_check` judges one 20-byte telecommand, performs the checks in the required order, fills the answer fields, and returns the answer code.
 - `src/modes.c`: `modes_step` runs the SAFE, DETUMBLE and NOMINAL mode machine with debounce and hysteresis; `modes_switches` returns the switch request for a mode, sun state and planner decision.
-- `src/housekeeping.c`: `hk_fill` writes the 10-byte housekeeping data field from the latest inputs, the current mode and the last accepted telecommand counter.
+- `src/housekeeping.c`: `hk_fill` writes the 10 bytes of a housekeeping packet that follow the service byte (packet bytes 7 to 16) from the latest inputs, the current mode and the last accepted telecommand counter.
 
 The other files in `firmware/` are given files. You may read them but the grader puts its own copies back before every build: `main.c` (the 50 ms loop), `bench.c` (CAN, radio link and MRAM drivers), `hmac_sha256.c`, `crc32.c`, and the given level 1 `planner.c`, `record.c` and `fault.c`. Do not change the interfaces in `include/obc_modules.h` or `include/obc_bench.h`.
 
 ## The bench and the orbit
 
-One bench second is 110 s of orbit. A 95-minute orbit takes 51.8 s: 36.8 s of sun and 15.0 s of eclipse. Only the battery, the sun and eclipse are compressed; packets, timeouts, telecommands and faults run in bench time. The bench starts in eclipse, tumbling, with a reported state of charge of 43.0 to 44.5 %. A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins.
+One bench second is 110 s of orbit. A 95-minute orbit takes 51.8 s: 36.8 s of sun and 15.0 s of eclipse. Only the battery, the sun and eclipse are compressed; packets, timeouts, telecommands and faults run in bench time. The bench starts in eclipse, tumbling, with a reported state of charge of 43.0 to 44.5 %. The given `main.c` starts the computer in DETUMBLE (mode 1). A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins.
 
 ## CAN messages
 
@@ -112,7 +112,7 @@ An authentic command with a fresh counter is spent whatever its answer: codes 0,
 | R4 | ACK for every telecommand | within 250 ms of the command reaching the radio; a stray ACK with an unseen counter fails |
 | R5 | Answer codes | exact, checked in the order of the section above; a bad MAC and a bad counter must give code 3; code 1 length, 2 APID, 3 MAC, 4 counter, 5 opcode, 6 refused, 0 accepted |
 | R6 | Counter window | last accepted + 1 to last accepted + 64, both ends inclusive; replay of last, last + 65 and older are refused with code 4 |
-| R7 | SAFE trip | any mode enters SAFE when reported state of charge is below 40.0 % (u8 < 80), within 400 ms; 40.0 % (u8 80) stays, 39.5 % (u8 79) trips; all loads switch off |
+| R7 | SAFE trip | any mode enters SAFE when reported state of charge is below 40.0 % (u8 < 80), within 400 ms; 40.0 % (u8 80) stays, 39.5 % (u8 79) trips; ADCS and payload switch off, the heater follows the mode table |
 | R8 | Leave SAFE | only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110); 54.5 % is refused with code 6; ADCS returns within 500 ms of the accepted command |
 | R9 | Mode from body rate | DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200); NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500); exactly 2.00 is not below and exactly 5.00 is not above; act within 500 ms |
 | R10 | Switches follow the mode table | within 500 ms of a mode or sun change; table below |
@@ -149,7 +149,7 @@ A red build or red host suite ends the run before the bench starts; the other ch
 
 ## How to run
 
-Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` and open `http://localhost:8443`; the task panel shows this statement, the results panel shows `output/report.html` after each run. Set `CS_SEED` to replay a drawn seed (the grader prints the seed of every run); leave it unset to draw a new one. The run leaves `output/results.json`, `output/report.html`, `output/host_tests.log` and the trusted logs `bus.log`, `radio.log` and `driver.log` for inspection. You can try the host suite quickly on every edit; a red line names the call and what your function returned. The bench run takes about one minute at level 1.
+Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` and open `http://localhost:8443`; the task panel shows this statement, the results panel shows `output/report.html` after each run. Set `CS_SEED` to replay a drawn seed (the grader prints the seed of every run); leave it unset to draw a new one. The run leaves `output/results.json`, `output/report.html`, `output/host_tests.log` and the trusted logs `bus.log`, `radio.log` and `driver.log` for inspection. The host suite has no command of its own: it runs first in every run, and a run whose host suite is red ends there, in about half a minute, before the bench starts; a red line names the call and what your function returned. A full run with the bench takes one to two minutes at level 1.
 
 ## Glossary
 
