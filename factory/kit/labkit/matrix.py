@@ -173,6 +173,7 @@ class Outcome(NamedTuple):
     built: bool = True
     unjudged: str = ""                      # why there is no verdict, e.g. "timeout"
     print_: tuple = ()                      # check ids, verdicts and details, to spot equal runs
+    off: frozenset[str] = frozenset()       # checks whose stage this run does not have (`stage_off`)
 
 
 def read_outcome(path: Path | None, table_verdict: str = "") -> Outcome:
@@ -190,6 +191,7 @@ def read_outcome(path: Path | None, table_verdict: str = "") -> Outcome:
         void = doc.get("void") or any(c.get("passed") is None and not c.get("not_run")
                                       for c in checks)
         known = frozenset(c["id"] for c in checks)
+        off = frozenset(c["id"] for c in checks if c.get("passed") is None and c.get("stage_off"))
         detail = tuple((c["id"], c.get("passed"), c.get("detail", "")) for c in checks)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         return Outcome(unjudged=f"unreadable results.json ({type(exc).__name__})")
@@ -197,7 +199,7 @@ def read_outcome(path: Path | None, table_verdict: str = "") -> Outcome:
         return Outcome(unjudged="void")
     if not known:
         return Outcome(unjudged="no checks in results.json")
-    return Outcome(frozenset(failed), frozenset(blocking), known, built, "", detail)
+    return Outcome(frozenset(failed), frozenset(blocking), known, built, "", detail, off)
 
 
 def _find_results(run: Path) -> Path | None:
@@ -306,7 +308,8 @@ def classify(name: str, want: Expectation, runs: dict[str, Outcome], settings: l
     problems = [f"{o.unjudged}{_at(s)}" for s, o in sorted(runs.items()) if o.unjudged]
     problems += [f"not run{_at(s)}" for s in settings if s not in runs] if runs else ["not run"]
     for setting, outcome in sorted(judged.items()):
-        lacking = want.always - outcome.failed
+        # a check whose stage the row does not run (an audit that only the audit row has) did not pass there
+        lacking = want.always - outcome.failed - outcome.off
         extra = outcome.failed - want.always - want.sometimes
         if lacking:
             problems.append(f"passed{_at(setting)}: {','.join(sorted(lacking))}")
@@ -315,6 +318,10 @@ def classify(name: str, want: Expectation, runs: dict[str, Outcome], settings: l
 
         if not outcome.built and not outcome.failed & host_suite and "build" not in want.always:
             problems.append(f"did not build{_at(setting)}")
+
+    never = want.always & frozenset.intersection(*(o.off for o in judged.values())) if judged else frozenset()
+    if never:
+        problems.append(f"no row runs the stage of: {','.join(sorted(never))}")
 
     # A firmware that was never simulated (build or host suite stopped the run) fails the run
     # checks as a consequence; that says nothing about them.
