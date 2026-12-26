@@ -65,8 +65,7 @@ Board runs: `cg01-l1-c`, `cg01-l2-c` (smoke), `cg02-accepted-a` (`poll_200`, see
 devices saw the requests in the board's order; the smoke gateway's table of `check_smoke.py` equals
 `check.txt` in every row.
 
-**Read before relying on R5.** The shortest silences of `threads_450` are 2518 us on the board and
-2900 in the twin (`cg02-threads-b`): when a reply is heard just before a tick the board's gateway
-wakes up to a tick earlier than the twin's. Why the board's ticks fall differently against the bytes is
-not shown by any run. A gateway whose silence is within one tick (500 us) of 1.75 ms can get another
-verdict in the twin than on the board; one that sends at once (about 100 us) or waits 2.5 ms cannot.
+**Read before relying on R5.** `threads_450`'s short silences spread over 2500 to 3100 us on the
+board (shortest 2518) and are 2900 or 3000 in the twin (shortest 2900; `cg02-threads-b`): the twin is
+up to a tick optimistic. No run shows why. A gateway whose silence is within one tick (500 us) of
+1.75 ms can get another verdict in the twin than on the board.
