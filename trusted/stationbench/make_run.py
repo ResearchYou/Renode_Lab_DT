@@ -44,6 +44,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 for _p in (Path("/workspace/harness/tools"), Path("/workspace/harness/gen"),
+           HERE.parent / "tools", HERE.parent / "gen",
            ROOT / "trusted/tools", ROOT / "trusted/gen"):
     if _p.is_dir() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
