@@ -4,7 +4,7 @@ Why: L2 starter shortcut: level 1 single-shot polling with FIFO and fault handli
 
 --- a/src/main.c
 +++ b/src/main.c
-@@ -191,32 +191,22 @@
+@@ -191,32 +191,23 @@
  		g_cal[i] = (int16_t)(((uint16_t)prom[2 * i] << 8) | prom[2 * i + 1]);
  	}
  
@@ -52,3 +52,4 @@ Why: L2 starter shortcut: level 1 single-shot polling with FIFO and fault handli
 +		printk("T=%d P=%d C=%d\n", (int)k_uptime_get(), (int)r.p_pa, (int)r.t_centi);
 +		next_ms += 100;
 +	}
++}
