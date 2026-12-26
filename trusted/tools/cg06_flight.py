@@ -76,18 +76,19 @@ def margins_of(out: Path, seed: int, level: int) -> dict:
     # R18: 0x06 answers to pipeline ADUs within 100 ms, and pipeline ADUs actually served
     busy = []
     min_served = None
-    for c, op, a in reqs:
-        if op.event not in ("pipe4", "pipe8"):
-            continue
-        served = 0
-        for x in op.adus:
-            if len(rxs[x.n]) == 1:
-                pdu = rxs[x.n][0][1].get("hex", "")[14:]
-                if pdu in own_pdus.get(x.n, ()):
-                    served += 1
-                if pdu == f"{int(x.pdu[:2], 16) | 0x80:02x}06" and first_tx.get(x.n) is not None:
-                    busy.append((rxs[x.n][0][0] - first_tx[x.n], x.n))
-        min_served = served if min_served is None else min(min_served, served)
+    for c in CLIENTS:
+        for op in plan.ops[c]:
+            if op.event not in ("pipe4", "pipe8"):
+                continue
+            served = 0
+            for x in op.adus:
+                if len(rxs[x.n]) == 1:
+                    pdu = rxs[x.n][0][1].get("hex", "")[14:]
+                    if pdu in own_pdus.get(x.n, ()):
+                        served += 1
+                    if pdu == f"{int(x.pdu[:2], 16) | 0x80:02x}06" and first_tx.get(x.n) is not None:
+                        busy.append((rxs[x.n][0][0] - first_tx[x.n], x.n))
+            min_served = served if min_served is None else min(min_served, served)
     res["R18"] = {"n06": len(busy), "min_served": min_served,
                   "worst": max((v for v, _ in busy), default=None),
                   "req": max(busy, key=lambda x: x[0])[1] if busy else None,
