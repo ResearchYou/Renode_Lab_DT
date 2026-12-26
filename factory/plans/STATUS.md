@@ -949,6 +949,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 17:00: w75 uv01 dispatched: the specification of the next new scenario, UndaVerde
+  (roadmap row 10, traffic signals of four intersections on one boulevard).** Chosen because
+  the cluster is full and a spec with a host model needs none; it brings what no scenario
+  has yet: one participant ELF on four nodes that must agree in time, an absolute safety
+  rule judged from lamp edges, free design choices with accepted alternatives named from
+  the start. Decisions fixed in the brief (`w75-uv01.txt`): bench time 10 times faster
+  than the street; a trusted C# signal head per controller that logs every lamp edge and
+  drives button, lamp-fault line and strap pins; trusted centre on RS-485; level 1 one
+  intersection's safety, level 2 clock discipline, green wave judged from the four lamp
+  logs alone, plan change, preemption, centre silence, fail-safe flash. Today's lessons are
+  in it as rules: every assumed delay is a named constant that step 1 measures; host cases
+  assert only what is obligatory for every design; each margin carries its class. Worktree
+  `~/lab-wt/undaverde-spec`, branch `dev/undaverde-spec`; limit 19:40.
+  - Streams: w70, w73, w74, w75 and two persona sessions = 6 of 6.
 - **26 Dec 16:58: w71 mg01 accepted: the margins under 35 % of seven scenarios do not depend
   on their seeds; UnderDeck's is the only one found that does.** Report
   `~/lab-reports/20261226/mg01.md` (no tree touched, no commit).
