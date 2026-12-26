@@ -188,3 +188,68 @@ def test_hint_3_uses_the_codec_headers_unit_for_pack_power():
     hint3 = hints.split("3. **Rounding and signed values (R2).**", 1)[1].split("\n4. **", 1)[0]
     assert "0.01 kW" not in hint3
     assert "1 kW" in hint3
+
+
+def image_files(level: int, tmp_path) -> dict[str, str]:
+    """Paths under the image's /workspace or /tmp after the Dockerfile's COPY and RUN."""
+    import shlex
+    files: dict[str, str] = {}
+    dockerfile = (ROOT / "docker/Dockerfile").read_text()
+    for line in dockerfile.splitlines():
+        if line.startswith("COPY "):
+            parts = shlex.split(line)[1:]
+            sources, dest = parts[:-1], parts[-1]
+            absolute = dest.startswith("/")
+            dest_key = dest.lstrip("/") if absolute else dest
+            if not dest_key.endswith("/"):
+                dest_key += "/" if len(sources) > 1 else ""
+            for source in sources:
+                path = ROOT / source
+                if source.endswith("/"):
+                    for item in sorted(path.rglob("*")):
+                        if item.is_file():
+                            files[(dest_key + item.relative_to(path).as_posix()).lstrip("/")] = \
+                                str(item.relative_to(ROOT))
+                else:
+                    target = dest_key + path.name if dest_key.endswith("/") or len(sources) > 1 else dest_key
+                    files[target.lstrip("/")] = str(path.relative_to(ROOT))
+    # The statement is rendered into problem_seed/problem.md and /tmp is cleared afterwards.
+    files = {key: value for key, value in files.items()
+             if not key.startswith("tmp/problem/") and key != "tmp/render_statement.py"}
+    files["problem_seed/problem.md"] = render(level, tmp_path)
+    return files
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_the_image_ships_no_hint_file_to_the_participant(level, tmp_path):
+    files = image_files(level, tmp_path)
+    assert "problem_seed/vangate.dbc" in files
+    assert "problem_seed/problem.md" in files
+    assert not [name for name in files if "hint" in name.lower()], \
+        [name for name in files if "hint" in name.lower()]
+    assert "## Hint" not in files["problem_seed/problem.md"]
+    dockerfile = (ROOT / "docker/Dockerfile").read_text()
+    for line in dockerfile.splitlines():
+        if line.startswith("COPY "):
+            assert "hint" not in line.lower(), line
+    text = render(level, tmp_path)
+    assert "instructor" in text and "not in this workspace" in text
+    assert "hints.md" not in text
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_the_hints_are_per_level_in_the_persona_harness_form(level):
+    path = ROOT / f"docs/hints-l{level}.md"
+    text = path.read_text()
+    headings = re.findall(r"^## Hint (\d+): (.+)$", text, re.M)
+    assert len(headings) >= 8
+    assert [int(number) for number, _ in headings] == list(range(1, len(headings) + 1))
+    assert len({title.strip() for _, title in headings}) == len(headings)
+    bodies = re.split(r"^## Hint \d+: .+$", text, flags=re.M)[1:]
+    assert len(bodies) == len(headings) and all(len(body.strip()) > 40 for body in bodies)
+    hint3 = re.search(r"^## Hint 3: .*?\n(.*?)(?=^## Hint |\Z)", text, re.S | re.M).group(1)
+    assert "0.01 kW" not in hint3 and "1 kW" in hint3
+    if level >= 2:
+        assert "ISO 15765-2" in text or "flow control" in text
+    if level >= 3:
+        assert "xorshift32" in text and "S3" in text and ("lockout" in text or "security" in text.lower())

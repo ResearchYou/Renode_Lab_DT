@@ -178,3 +178,5 @@ change: `VG_SEED=N bash /workspace/scripts/entrypoint.sh`.
 | `uds-session`, `uds-read` | 1, 2 | the diagnostics section of your level |
 | `uds-timing` | 1 | every first response within 50 ms of the request |
 | `uds-security` | 3 | level 3 only |
+
+The hint ladder is kept by your instructor, not in this workspace: ask your instructor for the hints of your level.

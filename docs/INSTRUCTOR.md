@@ -1,7 +1,9 @@
 # Instructor notes: VanGate
 
 The statement is `ide/problem/problem.md` with one section per level (`level-1.md` to `level-3.md`); the image
-joins the sections up to its level. Build a level with `--build-arg VG_LEVEL=1|2|3`.
+renders it with `docker/scripts/render_statement.py` for its level. Build a level with `--build-arg VG_LEVEL=1|2|3`.
+The hint ladders for the persona harness are `docs/hints-l1.md`, `docs/hints-l2.md` and `docs/hints-l3.md`;
+no hint file is copied into the participant image, and the statement tells the participant to ask the instructor.
 
 ## Levels and size
 
