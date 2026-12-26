@@ -282,3 +282,22 @@ Tests: `tests/test_void_audit.py` (a run directory in which the firmware did not
 not void; a failed check beats a void check; void only when nothing failed and only a
 trusted-side fact is void) and `tests/test_listener.py` (a cut `tm24.log` or one without
 its `END` marker is void).
+
+## Board listener, log assembly and oracle (tm06)
+
+- `uart.log` on the board is written by the trusted Renode line hook generated into each
+  run directory as `uart_hook.py` and attached with
+  `sysbus.usart2 AddLineHook "" "import uart_hook; uart_hook.line_hook(line, monitor)"`.
+  Each line is `<t_us> <text>` where `<t_us>` is the machine's virtual time in
+  microseconds at the line's last byte (the newline); the duplicate empty line Renode's
+  CRLF handling passes to the hook is dropped.  `gen_resc.py` creates an empty `uart.log`
+  so a run that prints nothing leaves a file, not a missing one.
+- The TM24 C# model writes its log to `tm24.raw.log`: its `StreamWriter` stays open while
+  the machine exists (a second writer gets a sharing violation).  After the `RunFor` the
+  trusted monitor copies the raw log to `tm24.log` and appends `<t_us> END`; a cut log or
+  one without its `END` line is void.
+- `oracle.py` ignores the trusted `END` line (it is not a model line).  Renode's
+  `LimitTimer` fires the first continuous conversion 1 us early on some re-arms
+  (`FIFO_PUSH` at `CONT_START + 5799 us` instead of 5800 on seeds 3 and 4242 of tm06);
+  the oracle uses the first-push delay 5799 or 5800 if the log shows one and keeps 5800
+  otherwise, so any other shift is still a difference.
