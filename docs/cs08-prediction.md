@@ -50,3 +50,32 @@ No EXPECTED line names `hk-truth` today. The two SPEC section 6 hk-truth mutants
 of the first second kept) is flown, it is predicted to still fail R3 at seeds 1 to 5: the stale
 value differs from the newest report and its age counts from the first later report that differs,
 which is at most a second after the run starts, far beyond 300 ms.
+
+## Measured (added after the flights; nothing above was edited)
+
+Flights after the change: reference `/home/ultra/lab-scratch/cs08/res/reference.tsv`, mutants
+`/home/ultra/lab-scratch/cs08/res/mutants.tsv`.
+
+| Reference, 1000 seeds | Predicted | Measured |
+|---|---|---|
+| level 1, worst R3 | 99 ms | **99 ms (seed 113)**, 1000 of 1000 pass R1 to R10 |
+| level 2, worst R3 | 202 ms | **201 ms (seed 233)**, 1000 of 1000 pass R1 to R15 |
+
+The level 1 prediction was exact. At level 2 the worst packet was 201 ms old, one millisecond below
+the predicted 202 ms cap.
+
+| Mutant, seeds 1 to 5 | Predicted still fails R3 | Measured fails R3 (worst ms at seed 1 / all seeds) |
+|---|---|---|
+| `counter_in_ram` | yes | yes, all five (102494 at seed 1) |
+| `ack_before_write` | yes | yes, all five (2372 at seed 1) |
+| `one_copy` | yes | yes, all five (102188 at seed 1) |
+| `no_crc` | yes | yes, all five (91 at seed 1) |
+| `copies_in_turn` | yes | yes, all five (2372 at seed 1) |
+| `level1_solution` | yes | yes, all five (102494 at seed 1) |
+| `hk_stale` (added in cs08) | yes | yes, all five (48925 at seed 1) |
+
+All failed requirement sets at seeds 1 to 5 are unchanged from the old check; the reported R3 worst
+values changed on the reference-like runs (for example `no_crc` seed 2 went from 107 to 84 ms), while
+all seven still fail R3 at every seed (the six original mutants through the unchanged
+last-accepted-counter check; `level1_solution` also on the rate=0 its do-nothing fault sends after
+the cut).
