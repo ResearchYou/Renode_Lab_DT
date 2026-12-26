@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """The mutation matrix: firmware trees, predictions and the comparison with a run.
 
-    mutants.py make NAME DEST         one mutant's firmware tree
-    mutants.py prepare DEST [SEED..]  the pack for `lab batch`: every tree, and DEST/ROWS.tsv
-    mutants.py predict [NAME..]       EXPECTED lines from the host suite and native flights
+    mutants.py make NAME DEST          one mutant's firmware tree
+    mutants.py prepare DEST [--level L]  the pack of one level for `lab batch`: its trees, and DEST/ROWS.tsv
+    mutants.py predict [NAME..]        EXPECTED lines from the host suite and native flights, in their sections
     mutants.py rate NAME COUNT FIRST  how many of COUNT native evaluations a red-team tree, a mutant or an
                                       accepted solution passes
 
-`python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED RUNS` compares the results.
-A patch starts with "Level: N" and "Base: reference|starter" (that level's starter). The level is
-the one whose participant could write it; the run itself is the same at every level. Seeds default
-to 301 and 302.
+`python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED --level L RUNS` compares the results.
+A patch starts with "Level: N" and "Base: reference|starter" (that level's starter). A mutant belongs
+to the level whose participant writes the module it changes (the file is not given at that level).
+EXPECTED has one `[level N]` section per level; accepted solutions are shared by every level.
+Mutants run at seeds 1 and 2; red-team trees at the fixed seeds 301 and 302.
 """
 
 from __future__ import annotations
@@ -31,7 +32,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PATCHES = ROOT / "trusted" / "mutations"
 ACCEPTED = ROOT / "accepted"
+LEVELS = ("1", "2", "3")
 SEEDS = (301, 302)
+PACK_SEEDS = (1, 2)
 NOT_FLOWN = {"build", "native-tests"}
 
 
@@ -79,9 +82,50 @@ def red_team(name: str, dest: Path) -> Path:
     return dest
 
 
-def expected() -> dict[str, matrix.Expectation]:
-    """Mutants, red-team trees (as redteam_NAME) and accepted solutions (as accepted_NAME) with their predictions."""
-    return matrix.parse_expected((PATCHES / "EXPECTED").read_text()).mutants
+def patch_files(name: str, folder: Path = PATCHES) -> list[str]:
+    """The modules (src/*.c basenames) a patch changes."""
+    text = (folder / f"{name}.patch").read_text()
+    return sorted(set(re.findall(r"^--- a/src/(\w+\.c)(?:\s|$)", text, re.M)))
+
+
+def redteam_files(name: str) -> list[str]:
+    """The modules of redteam/NAME that differ from reference/firmware/src."""
+    return sorted(path.name for path in (ROOT / "redteam" / name).glob("*.c")
+                  if path.read_bytes() != (ROOT / "reference" / "firmware" / "src" / path.name).read_bytes())
+
+
+def levels_for_files(files: list[str]) -> list[str]:
+    """The levels whose participant wrote every one of these modules: none of them is given there."""
+    changed = set(files)
+    if not changed:
+        return []
+    return [level for level in LEVELS if changed.isdisjoint(given_modules(level))]
+
+
+def patch_levels(name: str, folder: Path = PATCHES) -> list[str]:
+    """The levels the rule gives a patch: where the file(s) it changes are not given."""
+    return levels_for_files(patch_files(name, folder))
+
+
+def redteam_levels(name: str) -> list[str]:
+    """The levels the rule gives a red-team tree: where the module(s) it replaces are not given."""
+    return levels_for_files(redteam_files(name))
+
+
+def expected(level: int | str | None = None) -> dict[str, matrix.Expectation]:
+    """The rows of one level, or of every level when level is None.
+
+    An accepted solution is in the shared part of EXPECTED and so in every level."""
+    text = (PATCHES / "EXPECTED").read_text()
+    if level is not None:
+        return matrix.parse_expected(text, str(level)).mutants
+    rows: dict[str, matrix.Expectation] = {}
+    for one in LEVELS:
+        for name, row in matrix.parse_expected(text, one).mutants.items():
+            if name in rows and rows[name] != row:
+                raise ValueError(f"{name} has different rows at two levels")
+            rows[name] = row
+    return rows
 
 
 def red_teams() -> list[str]:
@@ -99,21 +143,43 @@ def line(name: str, failed: list[set[str]], kind: str = "") -> str:
     return f"{name}: always={show(always)} sometimes={show(some - always)}" + (f" class={kind}" if kind else "")
 
 
-def prepare(dest: Path, seeds=SEEDS) -> None:
-    """The reference, the starter of level 1, the mutants, the red team and the accepted solutions,
-    each at every seed, and the reference once again. The modules come from the tree and the rest is the same in all three images, so one matrix serves the three levels."""
+def prepare(dest: Path, level: int | str = "1") -> None:
+    """The pack of one level for `lab batch`: the reference and its repeat row, the mutants and
+    red-team trees the rule gives this level, and every accepted solution, with their trees.
+
+    The reference and accepted solutions run at seeds 1 and 2; the mutants at 1 and 2 with
+    QUAD_FLY_ANYWAY=1; the red team at its fixed seeds 301 and 302."""
+    level = str(level)
+    if level not in LEVELS:
+        raise ValueError(f"no level {level}")
     dest.mkdir(parents=True)
-    trees = {"reference": lambda to: shutil.copytree(ROOT / "reference" / "firmware", to)}
-    trees |= {"starter": lambda to: starter(1, to)}
-    trees |= {name: lambda to, name=name: make(name, to) for name in names()}
-    trees |= {f"redteam_{name}": lambda to, name=name: red_team(name, to) for name in red_teams()}
-    trees |= {f"accepted_{name}": lambda to, name=name: make(name, to, ACCEPTED) for name in accepted()}
-    rows = []
-    for name, lay_out in trees.items():
-        lay_out(dest / name)
-        rows += [f"{name}@s{seed}\t{name}\tQUAD_SEED={seed} QUAD_FLY_ANYWAY=1" for seed in seeds]
+    rows = ["# label\ttree\tenvironment"]
+
+    def row(label: str, tree: str, env: str) -> None:
+        rows.append(f"{label}\t{tree}\t{env}")
+
+    shutil.copytree(ROOT / "reference" / "firmware", dest / "reference")
     # The control twice in one batch: its evidence (scenario.yaml, evidence_files) must be equal byte for byte.
-    rows.insert(len(seeds), rows[0].replace("\t", "-again\t", 1))
+    row("reference@s1", "reference", "QUAD_SEED=1")
+    row("reference@s1-again", "reference", "QUAD_SEED=1")
+    for name in names():
+        if level not in patch_levels(name):
+            continue
+        make(name, dest / name)
+        for seed in PACK_SEEDS:
+            row(f"{name}@s{seed}", name, f"QUAD_SEED={seed} QUAD_FLY_ANYWAY=1")
+    for name in accepted():
+        tree = f"accepted_{name}"
+        make(name, dest / tree, ACCEPTED)
+        for seed in PACK_SEEDS:
+            row(f"{tree}@s{seed}", tree, f"QUAD_SEED={seed}")
+    for name in red_teams():
+        if level not in redteam_levels(name):
+            continue
+        tree = f"redteam_{name}"
+        red_team(name, dest / tree)
+        for seed in SEEDS:
+            row(f"{tree}@s{seed}", tree, f"QUAD_SEED={seed} QUAD_FLY_ANYWAY=1")
     (dest / "ROWS.tsv").write_text("\n".join(rows) + "\n")
 
 
@@ -192,12 +258,31 @@ def host_suite(tree: Path, work: Path, seed: int = 1, cflags=()) -> list[dict]:
         for c, r in zip(cases, replies)]))
 
 
+def place_rows(rows: list[tuple[str, str]]) -> list[str]:
+    """Rows as EXPECTED text, each under the `[level N]` section of the mutant's rule, in name order."""
+    by_level: dict[str, list[str]] = {level: [] for level in LEVELS}
+    for name, text in sorted(rows):
+        levels = patch_levels(name)
+        if len(levels) != 1:
+            raise ValueError(f"{name} changes files of {levels}, no single level")
+        by_level[levels[0]].append(text)
+    out: list[str] = []
+    for level in LEVELS:
+        if by_level[level]:
+            out.append(f"[level {level}]")
+            out += by_level[level]
+    return out
+
+
 def predict(which: list[str]) -> None:
+    predicted = []
     for name in which or names():
         with tempfile.TemporaryDirectory() as tmp:
             tree = make(name, Path(tmp) / "tree")
             red = {"native-tests"} if any(not row["ok"] for row in host_suite(tree, Path(tmp))) else set()
-            print(line(name, [failed | red for failed in fly_natively(tree, Path(tmp))]), flush=True)
+            predicted.append((name, line(name, [failed | red for failed in fly_natively(tree, Path(tmp))])))
+    for text in place_rows(predicted):
+        print(text, flush=True)
 
 
 def main(argv: list[str]) -> int:
@@ -205,7 +290,15 @@ def main(argv: list[str]) -> int:
     if command == "make" and len(rest) == 2:
         make(rest[0], Path(rest[1]))
     elif command == "prepare" and rest:
-        prepare(Path(rest[0]), tuple(map(int, rest[1:])) or SEEDS)
+        dest, args, level = Path(rest[0]), list(rest[1:]), "1"
+        if args and args[0].startswith("--level="):
+            level, args = args[0].split("=", 1)[1], args[1:]
+        elif args and args[0] == "--level" and len(args) > 1:
+            level, args = args[1], args[2:]
+        if args:
+            print(__doc__, file=sys.stderr)
+            return 2
+        prepare(dest, level)
     elif command == "rate" and len(rest) == 3:
         with tempfile.TemporaryDirectory() as tmp:
             tree = Path(tmp) / "tree"
