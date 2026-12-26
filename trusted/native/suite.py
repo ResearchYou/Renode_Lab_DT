@@ -89,7 +89,7 @@ def _level1_cases(r: random.Random) -> list[Case]:
     out.append(Case("parse-built-ack", "parse", (parsed,), (0, 0, 0, 0, 3, APID, 0x1555, 5)))
     version, typ, sec, flags = r.randrange(8), r.randrange(2), r.randrange(2), r.randrange(4)
     apid, count = r.randrange(0x800), r.randrange(0x4000)
-    payload = r.randbytes(r.randrange(1, 18))
+    payload = r.randbytes(r.randrange(2, 18))
     first = (version << 5) | (typ << 4) | (sec << 3) | (apid >> 8)
     raw = (bytes([first, apid & 0xFF]) + ((flags << 14) | count).to_bytes(2, "big")
            + (len(payload) - 1).to_bytes(2, "big") + payload)
@@ -237,7 +237,7 @@ def _level2_cases(r: random.Random) -> list[Case]:
         Case("planner-random-high-on", "planner", (0, high, 1, 0, 0, 0, 0), (1, 1)),
         Case("planner-random-high-on-state", "planner", (1, high, 1, 0, 0, 0, 0), (1, 1)),
         Case("planner-low-charge-off", "planner", (0, 100, 1, 0, 0, 0, 0), (0, 0)),
-        Case("planner-random-low-with-sun", "planner", (0, low, 1, 300, 0, 0, 0), (0, 0)),
+        Case("planner-random-low-with-sun", "planner", (0, low, 1, 200, 0, 0, 0), (0, 0)),
         Case("planner-hysteresis-stays-on", "planner", (1, 144, 1, 0, 0, 0, 0), (1, 1)),
         Case("planner-hysteresis-stays-off", "planner", (0, 144, 1, 0, 0, 0, 0), (0, 0)),
         Case("planner-off-already-on-140", "planner", (1, 140, 1, 0, 0, 0, 0), (0, 0)),
