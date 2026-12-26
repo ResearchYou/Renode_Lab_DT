@@ -79,8 +79,9 @@ The pod measures each of these with `/usr/bin/time -v` and reports the real numb
 ## 2. Variants of item 6, verdicts at seeds 1 and 2 by the Python flight
 
 Ten run-only variants (6 level 1, 4 level 2) plus the two starters of SPEC section 6:
-`no_soft_reset`, `reset_nowait`, `no_id_check`, `two_frames`, `prom_crc_unchecked` (L1),
-`drain_delayed_6ms`, `bad_prom_no_fault`, `fifo_per_sample`, `no_retry` (L2), and
+`no_soft_reset`, `reset_nowait`, `no_id_check`, `two_frames`, `prom_crc_unchecked`,
+`reserved_write` (L1), `drain_delayed_6ms`, `bad_prom_no_fault`, `fifo_per_sample`,
+`no_retry` (L2), and
 `starter_l1`, `starter_l2`. They are written as patches on the reference with
 `Level:`, `Base: reference`, `Why:`. The Python flight verdicts at seeds 1 and 2 (failed
 checks; no voids) are:
@@ -92,6 +93,7 @@ checks; no voids) are:
 | `no_id_check` | 1 | `identity`, `prom-crc` | `identity`, `prom-crc` | same |
 | `two_frames` | 1 | `line-values`, `raw-one-frame` | `line-values`, `raw-one-frame` | same |
 | `prom_crc_unchecked` | 1 | `prom-crc` | `prom-crc` | same |
+| `reserved_write` | 1 | `protocol` | `protocol` | same |
 | `drain_delayed_6ms` | 2 | `fifo-drain`, `fifo-samples` | `fifo-drain`, `fifo-samples` | same |
 | `bad_prom_no_fault` | 2 | `prom-crc` | `prom-crc` | same |
 | `fifo_per_sample` | 2 | `fifo-drain` | `fifo-drain` | same |
