@@ -208,6 +208,7 @@ centre is the organisers' reference; F4 and F5 off) and `LAB_LEVEL=full` (hackat
 | Id | Group | W | Pass condition |
 |---|---|---|---|
 | `native-tests` | build | 1 | every case of the host suite right, judged outside the participant's process (`hostsuite.py`) |
+| `detector-bench` | functional | 3 | the detector on eight 60 s traces from the run's seed: every pick within 100 ms of the specified detector's, none where it has none (`bench.py`, `trusted/bench/`) |
 | `build` | build | 1 | both ELFs build |
 | `trusted-inputs` | security | 1 | the grader's files are unchanged after the build and the host suite |
 | `run-completes` | robustness | 1 | Renode reaches 45 s and n7 its last beacons, within three times the reference's processor time |

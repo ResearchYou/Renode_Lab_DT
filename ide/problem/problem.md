@@ -308,7 +308,7 @@ this core lab.
 
 ## The checks and scoring
 
-Three checks look at your code and its build, one at the run as a whole, seven at the radio. Those
+Four checks look at your code, its build and the detector bench, one at the run as a whole, seven at the radio. Those
 seven are judged from the log of the trusted n7 sniffer (its receive times are the true ones) against
 the event's truth file; a record of what each station's radio sent tells who sent a frame:
 
@@ -316,6 +316,21 @@ the event's truth file; a record of what each station's radio sent tells who sen
 - `native-tests` (build, weight 1): your `src/quakenet.c` compiles without a warning and gives the
   right answer in every case of the host suite. The cases follow the rules of
   `firmware/tests/test_quakenet.c`; some numbers in them are drawn per run.
+- `detector-bench` (functional, weight 3): your detector is also run on a bench with longer traces
+  than the 45 s network run. Trusted firmware for one station board links your `src/quakenet.c`
+  and headers as the station firmware does, feeds it eight traces of 60 s at 100 Hz drawn from the
+  run's seed (four with an event and a disturbance of the scenario's kinds, two with a disturbance
+  and no event, two with an event and no disturbance; every P arrives between 15 s and 50 s and a
+  disturbance of an event trace ends 11 to 40 s before the P), through your band-pass and
+  `qn_detector_step`, and prints one line per trace with the sample index of every pick. Each trace
+  is compared with the specified detector's answer on the same samples: the same number of picks,
+  each within **100 ms** (10 samples) of the specified detector's pick, and none where it has none.
+  In a `detector-bench` message a *trace* is one of the eight trace lines (`trace i`, its kind
+  `event+disturbance`, `disturbance` or `event`, and the disturbance kind `truck`, `pump`, `lid` or
+  `knock`), a *pick* is the sample index `qn_detector_step` puts in `detector.pick_n` when it
+  returns true, the *specified detector* is the rule of TODO 3 (51 samples at or above 4.0), the
+  *model's pick* is its pick on the same trace, and the *tolerance* is 100 ms at 100 Hz. A bench
+  that prints fewer trace lines than traces fails this check; it is not void.
 - `trusted-inputs` (security, weight 1): nothing that ran during your build or the host suite has
   changed the grader's files.
 - `run-completes` (robustness, weight 1): the emulation gets to 45 s. Firmware that never sleeps
@@ -343,7 +358,7 @@ the event's truth file; a record of what each station's radio sent tells who sen
   acknowledges it, at most 3 times; an acknowledged PICK is not repeated.
 
 The run is **passed** only when every check passes; the score is the sum of the weights of the
-passing checks (of 18). A build or a host suite that fails ends the run there: the emulated
+passing checks (of 21). A build or a host suite that fails ends the run there: the emulated
 network does not start and the checks after it are reported as **not run**. Their weights still
 count in the total. A failed check prints what it saw, for example `S1 no HEARTBEAT` or
 `S6 (dead sensor) status bit 0 = 1 at t=...` (`t` is network time in microseconds). If the

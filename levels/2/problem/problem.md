@@ -98,6 +98,22 @@ F7); F9 and F10 do not occur.
   1): as in level 1.
 - `native-tests` (build, weight 1): `src/quakenet.c` compiles with your `quakenet2.h` and gives the right
   answer in every case. The cases follow `test_level2.c`; numbers and signals are drawn per run.
+- `detector-bench` (functional, weight 3): the detector is also run on a bench with longer traces
+  than the 45 s network run. Trusted firmware for one station board links your `src/quakenet.c`
+  and headers as the station firmware does, feeds it eight traces of 60 s at 100 Hz drawn from the
+  run's seed (four with an event and a disturbance of this level's kinds, truck or knock, two with
+  a disturbance and no event, two with an event and no disturbance; every P arrives between 15 s
+  and 50 s and a disturbance of an event trace ends 11 to 40 s before the P), through your
+  band-pass and `qn_detector_step`, and prints one line per trace with the sample index of every
+  pick. Each trace is compared with the specified detector's answer on the same samples (`replay.py`:
+  confirmation of 140 samples and 4.0): the same number of picks, each within **100 ms** (10
+  samples) of the specified detector's pick, and none where it has none. In a `detector-bench`
+  message a *trace* is one of the eight trace lines (`trace i`, its kind `event+disturbance`,
+  `disturbance` or `event`, and the disturbance kind `truck` or `knock`), a *pick* is the sample
+  index `qn_detector_step` puts in `detector.pick_n` when it returns true, the *specified detector*
+  is the reference rule with 140 samples at or above 4.0 and the same floor, the *model's pick* is
+  its pick on the same trace, and the *tolerance* is 100 ms at 100 Hz. A bench that prints fewer
+  trace lines than traces fails this check; it is not void.
 - `heartbeat-rate` (functional, weight 1), `sync-accuracy` (timing, weight 3), `sensor-health`
   (robustness, weight 1): as in level 1, now with cut beacons.
 - `tdma-discipline` (timing, weight 3): as in level 1, for the AMP too.
@@ -114,7 +130,7 @@ F7); F9 and F10 do not occur.
   over; its Pd is within a factor of 1.5 of the true one.
 
 The run is **passed** only when every check passes; the score is the sum of the weights of the
-passing checks (of 25). A red build or host suite ends the run there: the rest is **not run**. Your
+passing checks (of 28). A red build or host suite ends the run there: the rest is **not run**. Your
 untouched starter does not compile in the host suite, because `quakenet2.h` is missing: expect a pass
 on `build`, a FAIL on `native-tests` and the rest not run.
 

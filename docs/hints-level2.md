@@ -45,3 +45,12 @@ squares of its last 1000 samples.
 Keep the sample index of the pick next to the PICK's payload. In `process_sample()`, when 300 samples
 from it on are in, copy the first four bytes of the PICK's payload, add Pd and mark the AMP as queued.
 In `serve_slot()` send it when no PICK is due in this slot; the HEARTBEAT follows as before.
+
+
+## Hint 8: the detector bench
+
+Your detector is run a second time on eight 60 s traces from the run's seed, with no network.
+There are events with P anywhere from 15 s, events with a knock or truck 11 to 40 s before P, and
+knocks with no event. A fixed "no pick before sample 2800" misses the early P; 76 samples confirms
+the knock; the reference needs 140 samples to reject a knock and still confirm a P, and picks the
+first crossing minus 25 samples. The bench links only your `quakenet.c` and headers.
