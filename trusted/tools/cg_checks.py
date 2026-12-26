@@ -162,8 +162,8 @@ def judge(out_dir: Path, seed: int, level: int = 1) -> dict[str, Verdict]:
     bad = [f"{n}.log has no END {n}" for n in NODES if not _end_ok(texts[n], n)]
     v["run-completes"] = _verdict(bad, 4)
 
-    # two-clients (R1)
-    problems, windows = [], 0
+    # two-clients (R1, SPEC correction 16)
+    problems, judged_tx = [], 0
     for c in CLIENTS:
         connected = any(k == "CONNECTED" and int(f.get("took", "999999999")) <= 500000
                         for _, k, f in logs[c])
@@ -171,21 +171,22 @@ def judge(out_dir: Path, seed: int, level: int = 1) -> dict[str, Verdict]:
             problems.append(f"{c}: no CONNECTED within 500 ms")
         if any(k == "CONNFAIL" for _, k, f in logs[c]):
             problems.append(f"{c}: CONNFAIL")
-        txs = [t for t, k, _ in logs[c] if k == "TX"]
-        rx_times = [t for t, k, _ in logs[c] if k == "RX"]
-        if not txs:
-            continue
-        first, last = min(txs), max(txs)
-        k0 = (first + 1_999_999) // 2_000_000
-        k1 = (last - 2_000_000) // 2_000_000
-        for k in range(k0, k1 + 1):
-            a = k * 2_000_000
-            if not any(a <= t < a + 2_000_000 for t in txs):
+        rows = logs[c]
+        for i, (t, kind, _) in enumerate(rows):
+            if kind != "TX":
                 continue
-            windows += 1
-            if not any(a <= t < a + 2_000_000 for t in rx_times):
-                problems.append(f"{c}: no response in window {a}..{a + 2_000_000}")
-    v["two-clients"] = _verdict(problems, windows, "a client was never answered")
+            judged_tx += 1
+            ok = False
+            for rt, rkind, _ in rows[i + 1:]:
+                if rkind == "RX" and rt - t <= 2_000_000:
+                    ok = True
+                    break
+                if rkind == "END":
+                    ok = rt - t <= 2_000_000
+                    break
+            if not ok:
+                problems.append(f"{c}: no response within 2 s of TX at {t}")
+    v["two-clients"] = _verdict(problems, judged_tx, "a client was never answered")
 
     # mbap (R2, R3)
     problems = []

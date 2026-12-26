@@ -377,6 +377,24 @@ def test_damage_h_removed_device_tx_fails_own_answer(runs, tmp_path):
     assert "answered without its device" in verdicts["own-answer"].why
 
 
+def test_panel_rx_after_10s_removed_fails_two_clients(runs, tmp_path):
+    out = copy_logs(runs["poll_200"], tmp_path)
+    lines = (out / "panel.log").read_text().splitlines()
+    kept = []
+    removed = 0
+    for line in lines:
+        p = parsed(line)
+        if p and p[1] == "RX" and p[0] >= 10_000_000:
+            removed += 1
+            continue
+        kept.append(line)
+    assert removed > 0
+    (out / "panel.log").write_text("\n".join(kept) + "\n")
+    verdicts = cg_checks.judge(out, 1)
+    assert "two-clients" in fails(verdicts), {k: verdicts[k] for k in fails(verdicts)}
+    assert "no response within 2 s" in verdicts["two-clients"].why
+
+
 def test_damage_i_cut_scada_exits_3(runs, tmp_path, capsys):
     out = copy_logs(runs["poll_200"], tmp_path)
     lines = (out / "scada.log").read_text().splitlines()
