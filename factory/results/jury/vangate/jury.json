@@ -1,0 +1,1631 @@
+{
+ "schema": "jury.result/1",
+ "scenario": "vangate-vg10-l1",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "c76e8339af059e3ba11c68501074ce9fa112ed6c7437eb96493889b1a4ce03c7"
+  },
+  {
+   "path": "firmware/include/gw_cluster.h",
+   "sha256": "fde54e269d307c8d22af514fd47e88d6807e1857e984809025d281c8c3967d6d"
+  },
+  {
+   "path": "firmware/include/gw_doors.h",
+   "sha256": "b377b2e7c8497a6a9cd8c9dd6d587a013d3400d9b6a36f01b9962f7e04a4cd11"
+  },
+  {
+   "path": "firmware/include/gw_e2e.h",
+   "sha256": "122a2245c57e5344d84f8a527a205ab6eae6e712d55da1ae2500f169c3fe168c"
+  },
+  {
+   "path": "firmware/include/gw_seedkey.h",
+   "sha256": "016d590df7e8950057cbcc6578bb1d81d9f311f85a499eb94e9e9cefadf39502"
+  },
+  {
+   "path": "firmware/include/gw_uds.h",
+   "sha256": "0e2b561143eb02183c93d2bc59d29fafd63ab9ea19686782142c7aac85291230"
+  },
+  {
+   "path": "firmware/include/vangate_dbc.h",
+   "sha256": "a5c3262f265ecb196c6a53a9ba3edab4008ff1e6e305a1c034db69c4da4bdad8"
+  },
+  {
+   "path": "firmware/include/vg_can.h",
+   "sha256": "9ecbded8b46ce94d4995859ceb27edac139390d04de2e2f833b4da67abd5dadc"
+  },
+  {
+   "path": "firmware/include/vg_codec.h",
+   "sha256": "74dd2968c63a02f68e47f03a3e0d00c68a1081b523f48a94254e13860e27a802"
+  },
+  {
+   "path": "firmware/include/vg_isotp.h",
+   "sha256": "b779880df791d8b4896943e6a1e590fa79db210f55869e0676af93df98d198a0"
+  },
+  {
+   "path": "firmware/include/vg_log.h",
+   "sha256": "68f4cc2a65682875106f5fddeee5f84382a492d82005171e0776311c3f87c928"
+  }
+ ],
+ "questions_sha256": "9352f9758b6c74a3517918ad95d5bde6fcb254575abe5526ef94bf7620f7b44e",
+ "quorum": 4,
+ "void": false,
+ "jurors": [
+  {
+   "id": "ana-georgescu",
+   "name": "Ana Georgescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 19967,
+    "output": 1296,
+    "reasoning": 15988
+   },
+   "wall_seconds": 144.5,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 21,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "andrei-ionescu",
+   "name": "Andrei Ionescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 20118,
+    "output": 1215,
+    "reasoning": 6658
+   },
+   "wall_seconds": 38.6,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 21,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "cristian-neagu",
+   "name": "Cristian Neagu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 20006,
+    "output": 1221,
+    "reasoning": 2787
+   },
+   "wall_seconds": 22.6,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 21,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "darius-stan",
+   "name": "Darius Stan",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 19979,
+    "output": 1115,
+    "reasoning": 2328
+   },
+   "wall_seconds": 19.5,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 21,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "ioana-popescu",
+   "name": "Ioana Popescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 20205,
+    "output": 1138,
+    "reasoning": 1425
+   },
+   "wall_seconds": 15.2,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 21,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "sofia-martins",
+   "name": "Sofia Martins",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 20021,
+    "output": 1187,
+    "reasoning": 11354
+   },
+   "wall_seconds": 63.2,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 21,
+   "quotes_not_found": 0
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "vg-19",
+   "template": "rule",
+   "text": "A good `0x101` arrives 35 ms after the previous accepted one, and no `0x300` was assembled in between. Must the firmware treat it as the first good frame after a timeout?",
+   "tests": "(drafted by the model, kept after review) Whether a timeout is an event detected by `gw_cluster_tick` or only a condition observed during `0x300` assembly.",
+   "refs": [
+    {
+     "where": "problem/problem.md:135",
+     "quote": "after a `0x101` timeout is accepted without comparing and sets the reference."
+    },
+    {
+     "where": "firmware/include/gw_cluster.h:35",
+     "quote": "Returns true when the 0x101 timeout condition"
+    },
+    {
+     "where": "firmware/include/gw_cluster.h:36",
+     "quote": "was active at now_us (the caller then calls gw_e2e_reset on the 0x101 validator)."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Yes, because the 30 ms gap already constitutes a timeout"
+   ],
+   "agreement": 0.833,
+   "unclear": 0,
+   "mean_confidence": 4.17,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Yes, because the 30 ms gap already constitutes a timeout",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "an invalid `0x101` resets the pending count, and a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "A timeout between two valid frames resets the recovery count, so \"two consecutive valid frames\" never spans a timeout.",
+       "where": "firmware/include/gw_cluster.h:26"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:158"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:158"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "The first good frame after start or after a `0x101` timeout is accepted without comparing and sets the reference.",
+       "where": "problem/problem.md:134"
+      }
+     ]
+    },
+    {
+     "answer": "B",
+     "text": "No, because the timeout is only recognised when a `0x300` is assembled",
+     "count": 1,
+     "jurors": [
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "If no accepted `0x101` has arrived yet or the latest is older than 30 ms when a `0x300` is assembled, `SpeedValid` is 0 and DispSpeed is 0.",
+       "where": "problem/problem.md:155"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The rules define the timeout in terms of `0x300` assembly but also declare `gw_cluster_tick` as a separate timeout-advance function.",
+   "status": "one dissent"
+  },
+  {
+   "id": "vg-12",
+   "template": "rule",
+   "text": "You are at level 1. The tester sends `22 F1 90`. What must your gateway answer to pass level 1?",
+   "tests": "the word table shows the VIN answer at every level; the level 1 section names one identifier",
+   "refs": [
+    {
+     "where": "problem/problem.md:228",
+     "quote": "unknown identifier: `7F 22 31`. A request that is not 3 bytes long: `7F 22 13`."
+    },
+    {
+     "where": "problem/problem.md:56",
+     "quote": "| `VIN` | Vehicle Identification Number: the 17 ASCII characters read by DID `0xF190`."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "`7F 22 31`: at level 1 this identifier is unknown"
+   ],
+   "agreement": 0.833,
+   "unclear": 0,
+   "mean_confidence": 3.67,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "`7F 22 31`: at level 1 this identifier is unknown",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "`gw_uds.c`: the `10 01`/`10 03` session answers, `22 F1 95`, and the unknown-identifier answer in `gw_uds_handle` — `TODO(diagnostics)`.",
+       "where": "problem/problem.md:16"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "An unknown identifier: `7F 22 31`.",
+       "where": "problem/problem.md:227"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "`22 F1 95` reads the software version, the four characters `VG03`: response `62 F1 95 56 47 30 33`. An unknown identifier: `7F 22 31`.",
+       "where": "problem/problem.md:227"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "An unknown identifier: `7F 22 31`.",
+       "where": "problem/problem.md:227"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 3,
+       "quote": "`gw_uds.c`: the `10 01`/`10 03` session answers, `22 F1 95`, and the unknown-identifier answer in `gw_uds_handle` — `TODO(diagnostics)`.",
+       "where": "problem/problem.md:16"
+      }
+     ]
+    },
+    {
+     "answer": "C",
+     "text": "Either answer passes at level 1: the checks of level 1 do not send this request",
+     "count": 1,
+     "jurors": [
+      {
+       "id": "ioana-popescu",
+       "confidence": 3,
+       "quote": "Level 1's work is rules 1 to 5 (`gw_e2e.c`, `gw_cluster.c`, `gw_doors.c`, `on_body` in `main.c`) and the first diagnostic services in `gw_uds.c`: about 200 lines.",
+       "where": "problem/problem.md:217"
+      }
+     ]
+    }
+   ],
+   "status": "one dissent"
+  },
+  {
+   "id": "vg-03",
+   "template": "rule",
+   "text": "A `0x110` frame whose counter is reference + 1 has a wrong CRC and is dropped. The next `0x110` frame is good and its counter is reference + 2. What happens to it?",
+   "tests": "whether a frame dropped for CRC or DLC moves the counter reference (only jump and repeat are described)",
+   "refs": [
+    {
+     "where": "problem/problem.md:131",
+     "quote": "progresses. Let `d = (counter - reference) mod 16`; a step of **1 or 2** is accepted and"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "It is accepted: the frame with the wrong CRC did not move the reference, so the step is 2"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "It is accepted: the frame with the wrong CRC did not move the reference, so the step is 2",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "A step of **1 or 2** is accepted and becomes the reference.",
+       "where": "problem/problem.md:131"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Let `d = (counter - reference) mod 16`; a step of **1 or 2** is accepted and becomes the reference.",
+       "where": "problem/problem.md:131"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Let `d = (counter - reference) mod 16`; a step of **1 or 2** is accepted and becomes the reference.",
+       "where": "problem/problem.md:131"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "A step of **1 or 2** is accepted and becomes the reference.",
+       "where": "problem/problem.md:131"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "The first good frame after start or after a `0x101` timeout is accepted without comparing and sets the reference.",
+       "where": "problem/problem.md:134"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "a step of **1 or 2** is accepted and becomes the reference.",
+       "where": "problem/problem.md:131"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-04",
+   "template": "sequence",
+   "text": "After start no `0x101` has been accepted. Then good `0x101` frames arrive every 10 ms. From which of them on may a `0x300` show SpeedValid 1?",
+   "tests": "whether the start counts as a timeout that needs two good frames",
+   "refs": [
+    {
+     "where": "problem/problem.md:157",
+     "quote": "0. SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**; an invalid"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "From the second good frame on"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "From the second good frame on",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**;",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**; an invalid `0x101` resets the pending count, and a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**; an invalid `0x101` resets the pending count, and a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**;",
+       "where": "problem/problem.md:157"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-08",
+   "template": "rule",
+   "text": "The gateway has started and no `0x1A0` frame has been accepted yet. What does `0x300` carry for SoC and BattLow?",
+   "tests": "control: the vg09 round's finding, now stated outright",
+   "refs": [
+    {
+     "where": "problem/problem.md:151",
+     "quote": "`BattLow` 1 and `PackPower` 0 (no accepted `0x1A0`: the unrounded charge starts at 0 %,"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "SoC 0 and BattLow 1"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "SoC 0 and BattLow 1",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "`SoC` 0, `BattLow` 1 and `PackPower` 0 (no accepted `0x1A0`: the unrounded charge starts at 0 %, below 10.0 %, so `BattLow` is 1, and PackV and PackI start at 0)",
+       "where": "problem/problem.md:150"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "**Before the first accepted frame of a source**, the gateway starts from accepted values of 0: `SpeedValid` 0 and `DispSpeed` 0 (no accepted `0x101`, rule 3); `SoC` 0, `BattLow` 1 and `PackPower` 0 (no accepted `0x1A0`: the unrounded charge starts at 0 %, below 10.0 %, so `BattLow` is 1, and PackV and PackI start at 0); `BrakeWarn` 0 (no accepted `0x130`).",
+       "where": "problem/problem.md:149"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "`SoC` 0, `BattLow` 1 and `PackPower` 0 (no accepted `0x1A0`: the unrounded charge starts at 0 %, below 10.0 %, so `BattLow` is 1, and PackV and PackI start at 0)",
+       "where": "problem/problem.md:150"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "`SoC` 0, `BattLow` 1 and `PackPower` 0 (no accepted `0x1A0`: the unrounded charge starts at 0 %, below 10.0 %, so `BattLow` is 1, and PackV and PackI start at 0)",
+       "where": "problem/problem.md:150"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "`SoC` 0, `BattLow` 1 and `PackPower` 0 (no accepted `0x1A0`: the unrounded charge starts at 0 %, below 10.0 %, so `BattLow` is 1, and PackV and PackI start at 0)",
+       "where": "problem/problem.md:150"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "`SoC` 0, `BattLow` 1 and `PackPower` 0 (no accepted `0x1A0`: the unrounded charge starts at 0 %, below 10.0 %, so `BattLow` is 1, and PackV and PackI start at 0)",
+       "where": "problem/problem.md:150"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-13",
+   "template": "rule",
+   "text": "The tester sends `10 02`. What does the gateway answer?",
+   "tests": "control: stated in one sentence",
+   "refs": [
+    {
+     "where": "problem/problem.md:226",
+     "quote": "Another session: `7F 10 12`. A request that is not 2 bytes long: `7F 10 13`."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "`7F 10 12`"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "`7F 10 12`",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Another session: `7F 10 12`.",
+       "where": "problem/problem.md:226"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Another session: `7F 10 12`.",
+       "where": "problem/problem.md:226"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Another session: `7F 10 12`.",
+       "where": "problem/problem.md:226"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Another session: `7F 10 12`.",
+       "where": "problem/problem.md:226"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "`7F 10 12`.",
+       "where": "problem/problem.md:226"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Another session: `7F 10 12`.",
+       "where": "problem/problem.md:226"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-14",
+   "template": "rule",
+   "text": "A frame with id `0x101`, DLC 8, a correct CRC and a counter one ahead of the reference arrives on the body bus. What does the gateway do with it?",
+   "tests": "control: the firewall rule",
+   "refs": [
+    {
+     "where": "problem/problem.md:166",
+     "quote": "powertrain id (`0x101`, `0x130`, ...) is never used or forwarded. Never echo `0x310`"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "It ignores it: the speed in `0x300` and the counter reference of `0x101` stay as they were"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "It ignores it: the speed in `0x300` and the counter reference of `0x101` stay as they were",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Ignore body frames with any id other than `0x310` (and `0x7E0` for diagnostics); a body frame carrying a powertrain id (`0x101`, `0x130`, ...) is never used or forwarded.",
+       "where": "problem/problem.md:164"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Ignore body frames with any id other than `0x310` (and `0x7E0` for diagnostics); a body frame carrying a powertrain id (`0x101`, `0x130`, ...) is never used or forwarded.",
+       "where": "problem/problem.md:164"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Ignore body frames with any id other than `0x310` (and `0x7E0` for diagnostics); a body frame carrying a powertrain id (`0x101`, `0x130`, ...) is never used or forwarded.",
+       "where": "problem/problem.md:164"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Ignore body frames with any id other than `0x310` (and `0x7E0` for diagnostics); a body frame carrying a powertrain id (`0x101`, `0x130`, ...) is never used or forwarded.",
+       "where": "problem/problem.md:164"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Ignore body frames with any id other than `0x310` (and `0x7E0` for diagnostics); a body frame carrying a powertrain id (`0x101`, `0x130`, ...) is never used or forwarded.",
+       "where": "problem/problem.md:164"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Ignore body frames with any id other than `0x310` (and `0x7E0` for diagnostics); a body frame carrying a powertrain id (`0x101`, `0x130`, ...) is never used or forwarded.",
+       "where": "problem/problem.md:164"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-15",
+   "template": "term",
+   "text": "Which of these does a participant of level 1 write?",
+   "tests": "control: the vg09 round's finding that given files were called 'you write'",
+   "refs": [
+    {
+     "where": "problem/problem.md:9",
+     "quote": "- `gw_e2e.c`: `gw_e2e_validate` — `TODO(validate)`."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "`gw_e2e_validate` in `gw_e2e.c`"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "`gw_e2e_validate` in `gw_e2e.c`",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "`gw_e2e.c`: `gw_e2e_validate` — `TODO(validate)`.",
+       "where": "problem/problem.md:9"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "`gw_e2e.c`: `gw_e2e_validate` — `TODO(validate)`.",
+       "where": "problem/problem.md:9"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "`gw_e2e.c`: `gw_e2e_validate` — `TODO(validate)`.",
+       "where": "problem/problem.md:9"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "`gw_e2e.c`: `gw_e2e_validate` — `TODO(validate)`.",
+       "where": "problem/problem.md:9"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "`gw_e2e.c`: `gw_e2e_validate` — `TODO(validate)`.",
+       "where": "problem/problem.md:9"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "`gw_e2e.c`: `gw_e2e_validate` — `TODO(validate)`.",
+       "where": "problem/problem.md:9"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-16",
+   "template": "boundary",
+   "text": "`0x1A0` carries SoC raw value 19 (step 0.5 %). What does `0x300` show?",
+   "tests": "control: the example in the rule",
+   "refs": [
+    {
+     "where": "problem/problem.md:144",
+     "quote": "127. `BattLow` = 1 when the unrounded SoC is strictly below **10.0 %** (9.5 % shows 10"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "SoC 10 and BattLow 1"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "SoC 10 and BattLow 1",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "`BattLow` = 1 when the unrounded SoC is strictly below **10.0 %** (9.5 % shows 10 and BattLow 1; 10.0 % shows BattLow 0).",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "`BattLow` = 1 when the unrounded SoC is strictly below **10.0 %** (9.5 % shows 10 and BattLow 1; 10.0 % shows BattLow 0).",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "(9.5 % shows 10 and BattLow 1; 10.0 % shows BattLow 0)",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "9.5 % shows 10 and BattLow 1; 10.0 % shows BattLow 0",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "`BattLow` = 1 when the unrounded SoC is strictly below **10.0 %** (9.5 % shows 10 and BattLow 1; 10.0 % shows BattLow 0).",
+       "where": "problem/problem.md:144"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "9.5 % shows 10 and BattLow 1; 10.0 % shows BattLow 0",
+       "where": "problem/problem.md:144"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-17",
+   "template": "rule",
+   "text": "Rule 1 asks to print the 12 discard counters on USART2 once per second. A level 1 solution never prints them. Which check of level 1 fails for that reason?",
+   "tests": "a rule that asks for an output the statement calls ungraded",
+   "refs": [
+    {
+     "where": "problem/problem.md:84",
+     "quote": "recorded them. USART2 of n2 is your debug console and is never graded."
+    },
+    {
+     "where": "problem/problem.md:136",
+     "quote": "discarded frames per message and cause (DLC, CRC, counter); print the 12 counters on"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "None: USART2 is never graded"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "None: USART2 is never graded",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "USART2 of n2 is your debug console and is never graded.",
+       "where": "problem/problem.md:84"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "USART2 of n2 is your debug console and is never graded.",
+       "where": "problem/problem.md:84"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "USART2 of n2 is your debug console and is never graded.",
+       "where": "problem/problem.md:84"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "USART2 of n2 is your debug console and is never graded.",
+       "where": "problem/problem.md:84"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "USART2 of n2 is your debug console and is never graded.",
+       "where": "problem/problem.md:84"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "USART2 of n2 is your debug console and is never graded.",
+       "where": "problem/problem.md:84"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-18",
+   "template": "value",
+   "text": "The gateway calls `can_send` for a `0x300` frame and it reports a full mailbox. How many times at least must this frame appear on the body bus in the end?",
+   "tests": "control: retry, not drop",
+   "refs": [
+    {
+     "where": "problem/problem.md:167",
+     "quote": "back on body, and never send any extra id either way. If `can_send` reports a full"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "1"
+   ],
+   "modal_text": [
+    "1 frames"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "1",
+     "text": "1 frames",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "If `can_send` reports a full mailbox, retry instead of dropping the frame.",
+       "where": "problem/problem.md:167"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "If `can_send` reports a full mailbox, retry instead of dropping the frame.",
+       "where": "problem/problem.md:167"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "If `can_send` reports a full mailbox, retry instead of dropping the frame.",
+       "where": "problem/problem.md:167"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "If `can_send` reports a full mailbox, retry instead of dropping the frame.",
+       "where": "problem/problem.md:167"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "If `can_send` reports a full mailbox, retry instead of dropping the frame.",
+       "where": "problem/problem.md:167"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "If `can_send` reports a full mailbox, retry instead of dropping the frame.",
+       "where": "problem/problem.md:167"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-21",
+   "template": "value",
+   "text": "What is `PackPower` when the latest accepted `0x1A0` has PackV raw count 4000 and PackI raw count 1000?",
+   "tests": "(drafted by the model, kept after review) Whether the formula uses raw signal counts or scaled physical values.",
+   "refs": [
+    {
+     "where": "problem/problem.md:147",
+     "quote": "`PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away"
+    },
+    {
+     "where": "problem/problem.md:148",
+     "quote": "from zero), saturated to -127..+127, signed 8 bit."
+    },
+    {
+     "where": "problem/problem.md:114",
+     "quote": "PackV 16 bit `0.1 V` at bit 23, PackI signed 16 bit `0.1 A` at bit 39"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "40"
+   ],
+   "modal_text": [
+    "40 kW"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "40",
+     "text": "40 kW",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "`PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away from zero), saturated to -127..+127, signed 8 bit.",
+       "where": "problem/problem.md:147"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "`PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away from zero), saturated to -127..+127, signed 8 bit.",
+       "where": "problem/problem.md:147"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "`PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away from zero), saturated to -127..+127, signed 8 bit.",
+       "where": "problem/problem.md:147"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "`PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away from zero), saturated to -127..+127, signed 8 bit.",
+       "where": "problem/problem.md:147"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "`PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away from zero), saturated to -127..+127, signed 8 bit.",
+       "where": "problem/problem.md:147"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "`PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away from zero), saturated to -127..+127, signed 8 bit.",
+       "where": "problem/problem.md:147"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The formula names PackV and PackI without saying whether the raw counts or the scaled physical values are multiplied.",
+   "status": "agreed"
+  },
+  {
+   "id": "vg-06",
+   "template": "rule",
+   "text": "After a timeout, a good `0x101` arrives, and the next good `0x101` arrives 35 ms after it. A `0x300` is assembled 5 ms later; no further `0x101` has come. What is SpeedValid, and what does the second frame count as?",
+   "tests": "what 'a timeout between two good frames also resets it' leaves in the count",
+   "refs": [
+    {
+     "where": "problem/problem.md:158",
+     "quote": "`0x101` resets the pending count, and a timeout between two good frames also resets it."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "SpeedValid 0: the gap reset the count, and the second frame is the first of a new pair"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.83,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "SpeedValid 0: the gap reset the count, and the second frame is the first of a new pair",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "an invalid `0x101` resets the pending count, and a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**; an invalid `0x101` resets the pending count, and a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "A timeout between two valid frames resets the recovery count, so \"two consecutive valid frames\" never spans a timeout.",
+       "where": "firmware/include/gw_cluster.h:26"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:158"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "an invalid `0x101` resets the pending count, and a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:158"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-01",
+   "template": "rule",
+   "text": "`0x101` has timed out. The next `0x1A0` frame has DLC 8, a correct CRC, and a counter 5 steps ahead of the last accepted `0x1A0`. What happens to it?",
+   "tests": "whether 'the first good frame after a 0x101 timeout' means the first of 0x101 or of every message",
+   "refs": [
+    {
+     "where": "problem/problem.md:135",
+     "quote": "after a `0x101` timeout is accepted without comparing and sets the reference"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "It is dropped as a jump: the `0x101` timeout restarts the counter check of `0x101` only"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.67,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "It is dropped as a jump: the `0x101` timeout restarts the counter check of `0x101` only",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Returns true when the 0x101 timeout condition was active at now_us (the caller then calls gw_e2e_reset on the 0x101 validator).",
+       "where": "firmware/include/gw_cluster.h:35"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "Returns true when the 0x101 timeout condition was active at now_us (the caller then calls gw_e2e_reset on the 0x101 validator).",
+       "where": "firmware/include/gw_cluster.h:35"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "The first good frame after start or after a `0x101` timeout is accepted without comparing and sets the reference.",
+       "where": "problem/problem.md:134"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "The first good frame after start or after a `0x101` timeout is accepted without comparing and sets the reference.",
+       "where": "problem/problem.md:134"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "The first good frame after start or after a `0x101` timeout is accepted without comparing and sets the reference.",
+       "where": "problem/problem.md:134"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "`0x130` and `0x1A0` do not time out.",
+       "where": "problem/problem.md:159"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The sentence does not say which message's first good frame is meant.",
+   "status": "agreed"
+  },
+  {
+   "id": "vg-09",
+   "template": "value",
+   "text": "The latest accepted `0x1A0` carries PackV 250.0 V and PackI -50.0 A. What is PackPower in the next `0x300`?",
+   "tests": "control: halves away from zero on a negative value (-12.5 gives -13)",
+   "refs": [
+    {
+     "where": "problem/problem.md:147",
+     "quote": "- `PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "-13"
+   ],
+   "modal_text": [
+    "-13 kW"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.67,
+   "answers": [
+    {
+     "answer": "-13",
+     "text": "-13 kW",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "`PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away from zero), saturated to -127..+127, signed 8 bit.",
+       "where": "problem/problem.md:147"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "`PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away from zero), saturated to -127..+127, signed 8 bit.",
+       "where": "problem/problem.md:147"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "rounded to nearest kW (halves away from zero), saturated to -127..+127, signed 8 bit.",
+       "where": "problem/problem.md:147"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "`PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away from zero), saturated to -127..+127, signed 8 bit.",
+       "where": "problem/problem.md:147"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "`PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away from zero), saturated to -127..+127, signed 8 bit.",
+       "where": "problem/problem.md:147"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "`PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away from zero), saturated to -127..+127, signed 8 bit.",
+       "where": "problem/problem.md:147"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-05",
+   "template": "boundary",
+   "text": "The latest accepted `0x101` is exactly 30 ms old when a `0x300` is assembled, and SpeedValid was 1 in the previous `0x300`. What is SpeedValid in this one?",
+   "tests": "the edge of the 30 ms timeout",
+   "refs": [
+    {
+     "where": "problem/problem.md:156",
+     "quote": "latest is older than 30 ms when a `0x300` is assembled, `SpeedValid` is 0 and DispSpeed is"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "1"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.5,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "1",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "If no accepted `0x101` has arrived yet or the latest is older than 30 ms when a `0x300` is assembled, `SpeedValid` is 0 and DispSpeed is 0.",
+       "where": "problem/problem.md:155"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "If no accepted `0x101` has arrived yet or the latest is older than 30 ms when a `0x300` is assembled, `SpeedValid` is 0 and DispSpeed is 0.",
+       "where": "problem/problem.md:155"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "If no accepted `0x101` has arrived yet or the latest is older than 30 ms when a `0x300` is assembled, `SpeedValid` is 0 and DispSpeed is 0.",
+       "where": "problem/problem.md:155"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "If no accepted `0x101` has arrived yet or the latest is older than 30 ms when a `0x300` is assembled, `SpeedValid` is 0 and DispSpeed is 0.",
+       "where": "problem/problem.md:155"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 3,
+       "quote": "If no accepted `0x101` has arrived yet or the latest is older than 30 ms when a `0x300` is assembled, `SpeedValid` is 0 and DispSpeed is 0.",
+       "where": "problem/problem.md:155"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "If no accepted `0x101` has arrived yet or the latest is older than 30 ms when a `0x300` is assembled, `SpeedValid` is 0 and DispSpeed is 0.",
+       "where": "problem/problem.md:155"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-07",
+   "template": "rule",
+   "text": "A `0x101` frame with a correct CRC and DLC 8 has a counter 5 steps ahead of the reference, while the gateway is waiting for its second good frame after a timeout. What happens to the pending count of rule 3?",
+   "tests": "whether 'invalid' in rule 3 covers every cause of rule 1",
+   "refs": [
+    {
+     "where": "problem/problem.md:157",
+     "quote": "0. SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**; an invalid"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "It is reset: a frame dropped for its counter is an invalid `0x101`"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.33,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "It is reset: a frame dropped for its counter is an invalid `0x101`",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "`SpeedValid` returns to 1 only after **2 consecutive good `0x101` frames**; an invalid `0x101` resets the pending count, and a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**; an invalid `0x101` resets the pending count, and a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**; an invalid `0x101` resets the pending count, and a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "an invalid `0x101` resets the pending count",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "an invalid `0x101` resets the pending count, and a timeout between two good frames also resets it.",
+       "where": "problem/problem.md:157"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "an invalid `0x101` resets the pending count",
+       "where": "problem/problem.md:157"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-02",
+   "template": "rule",
+   "text": "A `0x130` frame arrives with DLC 8, a wrong CRC, and the same counter as the last accepted `0x130`. Which of the discard counters of `0x130` increase?",
+   "tests": "one frame with two faults: the order of the three tests is not stated as an order of counting",
+   "refs": [
+    {
+     "where": "problem/problem.md:136",
+     "quote": "discarded frames per message and cause (DLC, CRC, counter); print the 12 counters on"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Only the CRC counter"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.17,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Only the CRC counter",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "Accept a frame only if DLC is 8, its CRC matches (byte 7 = CRC-8 over the big-endian data id and bytes 0..6), and its alive counter progresses.",
+       "where": "problem/problem.md:129"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "Accept a frame only if DLC is 8, its CRC matches (byte 7 = CRC-8 over the big-endian data id and bytes 0..6), and its alive counter progresses.",
+       "where": "problem/problem.md:129"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "Accept a frame only if DLC is 8, its CRC matches (byte 7 = CRC-8 over the big-endian data id and bytes 0..6), and its alive counter progresses.",
+       "where": "problem/problem.md:129"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "Accept a frame only if DLC is 8, its CRC matches (byte 7 = CRC-8 over the big-endian data id and bytes 0..6), and its alive counter progresses.",
+       "where": "problem/problem.md:129"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Accept a frame only if DLC is 8, its CRC matches (byte 7 = CRC-8 over the big-endian data id and bytes 0..6), and its alive counter progresses.",
+       "where": "problem/problem.md:129"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "Accept a frame only if DLC is 8, its CRC matches (byte 7 = CRC-8 over the big-endian data id and bytes 0..6), and its alive counter progresses.",
+       "where": "problem/problem.md:129"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-10",
+   "template": "sequence",
+   "text": "A door bit changes in a received `0x310`, 40 ms after the gateway's last periodic `0x210`, and the gateway sends a `0x210` at once. When is the next `0x210` due?",
+   "tests": "whether a change frame restarts the 100 ms period",
+   "refs": [
+    {
+     "where": "problem/problem.md:160",
+     "quote": "4. **Door frame `0x210` within 20 ms.** Send `0x210` every 100 ms and at once when the door bits in a received"
+    },
+    {
+     "where": "problem/problem.md:162",
+     "quote": "150 ms the receivers call the door state lost. Each `0x210` carries the current door bits, its own alive"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "60 ms later: the 100 ms period keeps running from the last periodic frame"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 3.67,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "60 ms later: the 100 ms period keeps running from the last periodic frame",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 3,
+       "quote": "Send `0x210` every 100 ms and at once when the door bits in a received `0x310` change, so that a change appears on the powertrain bus within **20 ms**.",
+       "where": "problem/problem.md:160"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "Send `0x210` every 100 ms and at once when the door bits in a received `0x310` change, so that a change appears on the powertrain bus within **20 ms**.",
+       "where": "problem/problem.md:160"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "Send `0x210` every 100 ms and at once when the door bits in a received `0x310` change, so that a change appears on the powertrain bus within **20 ms**.",
+       "where": "problem/problem.md:160"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "Send `0x210` every 100 ms and at once when the door bits in a received `0x310` change",
+       "where": "problem/problem.md:160"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 3,
+       "quote": "Send `0x210` every 100 ms and at once when the door bits in a received `0x310` change, so that a change appears on the powertrain bus within **20 ms**.",
+       "where": "problem/problem.md:160"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "Send `0x210` every 100 ms and at once when the door bits in a received `0x310` change",
+       "where": "problem/problem.md:160"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-11",
+   "template": "rule",
+   "text": "The gateway has started and no `0x310` has been received yet. What does it do about `0x210`?",
+   "tests": "the door frame before any 0x310: rule 2 has a start paragraph, rule 4 has none",
+   "refs": [
+    {
+     "where": "problem/problem.md:160",
+     "quote": "4. **Door frame `0x210` within 20 ms.** Send `0x210` every 100 ms and at once when the door bits in a received"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "It sends `0x210` every 100 ms with all door bits 0"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 3.67,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "It sends `0x210` every 100 ms with all door bits 0",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "Send `0x210` every 100 ms and at once when the door bits in a received `0x310` change, so that a change appears on the powertrain bus within **20 ms**.",
+       "where": "problem/problem.md:160"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "Send `0x210` every 100 ms and at once when the door bits in a received `0x310` change, so that a change appears on the powertrain bus within **20 ms**.",
+       "where": "problem/problem.md:160"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "Send `0x210` every 100 ms and at once when the door bits in a received `0x310` change",
+       "where": "problem/problem.md:160"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 3,
+       "quote": "Send `0x210` every 100 ms and at once when the door bits in a received `0x310` change",
+       "where": "problem/problem.md:160"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 3,
+       "quote": "Send `0x210` every 100 ms and at once when the door bits in a received `0x310` change",
+       "where": "problem/problem.md:160"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "Send `0x210` every 100 ms and at once when the door bits in a received `0x310` change, so that a change appears on the powertrain bus within **20 ms**.",
+       "where": "problem/problem.md:160"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "vg-20",
+   "template": "value",
+   "text": "What is `DispSpeed` when the latest accepted `0x101` has VehSpeed raw value 125 (1.25 km/h) and `SpeedValid` is 1?",
+   "tests": "(drafted by the model, kept after review) How an exact half-step is rounded.",
+   "refs": [
+    {
+     "where": "problem/problem.md:141",
+     "quote": "`DispSpeed` = `0x101` VehSpeed converted from `0.01 km/h` to the `0.1 km/h` step,"
+    },
+    {
+     "where": "problem/problem.md:142",
+     "quote": "rounded to the nearest step and clipped to 4095; `0` while SpeedValid is 0."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "13"
+   ],
+   "modal_text": [
+    "13 0.1 km/h"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 3.67,
+   "answers": [
+    {
+     "answer": "13",
+     "text": "13 0.1 km/h",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "`DispSpeed` = `0x101` VehSpeed converted from `0.01 km/h` to the `0.1 km/h` step, rounded to the nearest step and clipped to 4095; `0` while SpeedValid is 0.",
+       "where": "problem/problem.md:141"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "`DispSpeed` = `0x101` VehSpeed converted from `0.01 km/h` to the `0.1 km/h` step, rounded to the nearest step and clipped to 4095; `0` while SpeedValid is 0.",
+       "where": "problem/problem.md:141"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "`DispSpeed` = `0x101` VehSpeed converted from `0.01 km/h` to the `0.1 km/h` step, rounded to the nearest step and clipped to 4095; `0` while SpeedValid is 0.",
+       "where": "problem/problem.md:141"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 3,
+       "quote": "`DispSpeed` = `0x101` VehSpeed converted from `0.01 km/h` to the `0.1 km/h` step, rounded to the nearest step and clipped to 4095",
+       "where": "problem/problem.md:141"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 3,
+       "quote": "`DispSpeed` = `0x101` VehSpeed converted from `0.01 km/h` to the `0.1 km/h` step, rounded to the nearest step and clipped to 4095; `0` while SpeedValid is 0.",
+       "where": "problem/problem.md:141"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "`DispSpeed` = `0x101` VehSpeed converted from `0.01 km/h` to the `0.1 km/h` step, rounded to the nearest step and clipped to 4095; `0` while SpeedValid is 0.",
+       "where": "problem/problem.md:141"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "“rounded to the nearest step” does not specify the tie-breaking rule for an exact .5 step.",
+   "status": "agreed"
+  }
+ ]
+}

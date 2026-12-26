@@ -1,0 +1,23 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "The shell tool was refused, so I could not run the host test gate locally and had to verify the pure protocol logic through the twin report instead.", "minutes": 5, "resolved_by": "run-twin"}],
+  "confusing_terms": ["The level table implies chain.c and bms.c TODOs are open, but in this starter they already ship implemented; only proto.c TODOs remained.", "STATUS flag name BMS_FLAG_PRECHARGE_F6 is a fault log bit rather than a precharge state."],
+  "best_moment": "The first twin run came back 34/34 with SoC within 2 points after the rest window and every scripted fault handled as specified.",
+  "worst_moment": "Finding that the local host-test command was unavailable through the blocked shell and wondering whether the starter actually contained all the TODOs the brief described.",
+  "suggestions": ["Make the level table match the starter tree, or state clearly which TODOs are already filled in this variant.", "Expose the host test gate as a single workspace command like run-twin so it works without a shell.", "In the report, note that the real CMU would flag OPEN_WIRE on a sense-wire fault like F10 even though the checks ignore that bit.", "Keep the F6 and 50 A/120 ms timing margins; they are well calibrated for teaching debounce and safe opening."],
+  "quote": "A solid, well-instrumented battery-management lab that rewards reading the protocol and the fault table carefully, though the starter already hides most of the chain and BMS plumbing so the work concentrates in the control logic."
+}

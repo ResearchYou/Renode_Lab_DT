@@ -1,0 +1,154 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l1--darius-stan--20261226T093137Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/bms:bms16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 34.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 382353,
+        "output": 2946,
+        "reasoning": 3152
+      },
+      "wall_seconds": 617.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T09:32:14Z",
+      "minute": 34.0,
+      "image_digest": "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca",
+      "wall_seconds": 576.4,
+      "queue_seconds": 386.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 189.632,
+      "memory_peak_bytes": 1021587456,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l1",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on bms09k: 2 of 6 passed in budget, 0 on the first run, hints taken: 3 (the persona image is now bms16-l1, bms16-l2, bms16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l1-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l1-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca"
+  ],
+  "tokens_total": {
+    "input": 382353,
+    "output": 2946,
+    "reasoning": 3152
+  },
+  "wall_seconds": 617.3,
+  "queue_seconds_total": 386.8,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 34,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "no quick check command, had to wait 6 minutes for the twin to see if my code worked",
+        "minutes": 5,
+        "resolved_by": "run-twin"
+      }
+    ],
+    "confusing_terms": [
+      "shunt",
+      "coulomb counting",
+      "latch",
+      "AUTO_ADDRESS",
+      "precharge"
+    ],
+    "best_moment": "The twin came back with 18/18 PASS on the first submit, like getting AC on the first try.",
+    "worst_moment": "Sitting through the test file and problem statement with way too much text before finding the three empty functions.",
+    "suggestions": [
+      "Too much text in problem.md, put the TODO contract next to the function stubs or show an example first",
+      "Bring back the fast check command, waiting for the twin just to compile is painful",
+      "The host tests basically give away the expected values, maybe make them less copy-paste"
+    ],
+    "quote": "Cool sim tho, the twin took forever but it passed first try and I barely had to touch the hardware stuff."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

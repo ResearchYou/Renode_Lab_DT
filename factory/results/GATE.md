@@ -7,20 +7,20 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | Scenario | Judged | (a) size | (b) evidence table | (c) mutants | (d) host/target split | (e) void runs | (f) baseline | (g) ceiling and floor | (h) reference margin | (i) sandbox | (j) end of the run | (k) image = commit | (l) runs on this image | (m) repeatable |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AquaLine | record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
-| VoltChain | record e9708ac (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| VoltChain | record e9708ac (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record e82a64e (audit/ghosttag), level 1: gt24-l1, level 2: gt24-l2, level 3: gt24 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
 | PressGuard | candidate 2a1ad39 (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 | UnderDeck | candidate 1ba6a8b (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
 | QuakeNet | candidate 789e886 (audit/quakenet), level 1: qn18, level 2: qn18-l2 | PASS | PASS | UNKNOWN (L1) | PASS | PASS | UNKNOWN (L2) | UNKNOWN | PASS | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
 | SkyPatch | candidate 2d6fc7f (audit/skypatch), level 1: sp16-l1 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| VanGate | record a2799f5 (audit/vangate), level 1: vg09-l1, level 2: vg09-l2, level 3: vg09-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| VanGate | candidate 36e6529 (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | PASS |
 | YubiKey | record 2cd35f2 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
-| GridSync | candidate 510b774 (gridsync/scenario), level 1: gs06-l1, level 2: gs06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN (L1) | PASS |
+| GridSync | record 96cf79c (gridsync/scenario), level 1: gs06-l1, level 2: gs06-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | PinVault | candidate d42e6dc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record cefd4d2 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| CarpatSat | candidate 8b47114 (carpatsat/scenario), level 1: cs10-l1, level 2: cs10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | FAIL | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
-| ColdGate | candidate 33b166f (coldgate/scenario), level 1: cg08-l1, level 2: cg08-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
+| CarpatSat | candidate a70afa2 (carpatsat/scenario), level 1: cs10-l1, level 2: cs10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
+| ColdGate | candidate 0a66978 (coldgate/scenario), level 1: cg10-l1, level 2: cg10-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -50,22 +50,22 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | QuakeNet | 789e886 | 1 | `qn18` | b92d27c0fa3a | dd7e525 | **no**, 7 files of the image differ: trusted/bench/CMakeLists.txt, trusted/bench/bench_loop.h, trusted/bench/host_driver.c, trusted/bench/src/main.c and 3 more |
 | QuakeNet | 789e886 | 2 | `qn18-l2` | d1c10bfd41c2 | dd7e525 | **no**, 7 files of the image differ: trusted/bench/CMakeLists.txt, trusted/bench/bench_loop.h, trusted/bench/host_driver.c, trusted/bench/src/main.c and 3 more |
 | SkyPatch | 2d6fc7f | 1 | `sp16-l1` | ac1971f73316 | 85ac721 | no, but nothing that goes into the image differs |
-| VanGate | a2799f5 | 1 | `vg09-l1` | 5f7401360f43 | 717276f | no, but nothing that goes into the image differs |
-| VanGate | a2799f5 | 2 | `vg09-l2` | 56f6542c58cb | 717276f | no, but nothing that goes into the image differs |
-| VanGate | a2799f5 | 3 | `vg09-l3` | 74fa1bc2afde | 717276f | no, but nothing that goes into the image differs |
+| VanGate | 36e6529 | 1 | `vg10-l1` | e0a95d59bddf | 36e6529 | yes |
+| VanGate | 36e6529 | 2 | `vg10-l2` | 7cf7c5592a53 | 36e6529 | yes |
+| VanGate | 36e6529 | 3 | `vg10-l3` | a763e5972e84 | 36e6529 | yes |
 | YubiKey | 2cd35f2 | 2 | `yk17-l2` | 2a39aecf5e92 | 8c7cdb9 | no, but nothing that goes into the image differs |
 | YubiKey | 2cd35f2 | 3 | `yk17` | 81779aefb413 | 8c7cdb9 | no, but nothing that goes into the image differs |
 | YubiKey | 2cd35f2 | 4 | `yk17-l4` | 612dfdd11e05 | 8c7cdb9 | no, but nothing that goes into the image differs |
-| GridSync | 510b774 | 1 | `gs06-l1` | 746a5401afe4 | 61ed82d | no, but nothing that goes into the image differs |
-| GridSync | 510b774 | 2 | `gs06-l2` | 80cceab29ad2 | 61ed82d | no, but nothing that goes into the image differs |
+| GridSync | 96cf79c | 1 | `gs06-l1` | 746a5401afe4 | 61ed82d | no, but nothing that goes into the image differs |
+| GridSync | 96cf79c | 2 | `gs06-l2` | 80cceab29ad2 | 61ed82d | no, but nothing that goes into the image differs |
 | PinVault | d42e6dc | 1 | `pv08-l1` | 484e445cdc45 | 3e9a8a8 | no, but nothing that goes into the image differs |
 | PinVault | d42e6dc | 2 | `pv08-l2` | 78c9add6a1da | 3e9a8a8 | no, but nothing that goes into the image differs |
 | GaraVoce | cefd4d2 | 1 | `gv04-l1` | cc3b0d653dfa | 38da2f3 | no, but nothing that goes into the image differs |
 | GaraVoce | cefd4d2 | 2 | `gv04-l2` | b4db84b14364 | 38da2f3 | no, but nothing that goes into the image differs |
-| CarpatSat | 8b47114 | 1 | `cs10-l1` | a5c2a8b13c6d | b2f85df | **no**, 13 files of the image differ: firmware/src/planner.c, ide/problem/problem.md, levels/2/firmware/src/planner.c, levels/2/problem/problem.md and 9 more |
-| CarpatSat | 8b47114 | 2 | `cs10-l2` | d8387414f11e | b2f85df | **no**, 13 files of the image differ: firmware/src/planner.c, ide/problem/problem.md, levels/2/firmware/src/planner.c, levels/2/problem/problem.md and 9 more |
-| ColdGate | 33b166f | 1 | `cg08-l1` | f493fd35fbc5 | 7588834 | **no**, 13 files of the image differ: firmware/src/gateway.c, firmware/src/mbap.c, firmware/src/rtu.c, firmware/src/rtu_rx.h and 9 more |
-| ColdGate | 33b166f | 2 | `cg08-l2` | 9004ff818aeb | 7588834 | **no**, 13 files of the image differ: firmware/src/gateway.c, firmware/src/mbap.c, firmware/src/rtu.c, firmware/src/rtu_rx.h and 9 more |
+| CarpatSat | a70afa2 | 1 | `cs10-l1` | a5c2a8b13c6d | b2f85df | **no**, 13 files of the image differ: firmware/src/planner.c, ide/problem/problem.md, levels/2/firmware/src/planner.c, levels/2/problem/problem.md and 9 more |
+| CarpatSat | a70afa2 | 2 | `cs10-l2` | d8387414f11e | b2f85df | **no**, 13 files of the image differ: firmware/src/planner.c, ide/problem/problem.md, levels/2/firmware/src/planner.c, levels/2/problem/problem.md and 9 more |
+| ColdGate | 0a66978 | 1 | `cg10-l1` | fc9a07131479 | 33b166f | no, but nothing that goes into the image differs |
+| ColdGate | 0a66978 | 2 | `cg10-l2` | 11fd1fd6b8c8 | 33b166f | no, but nothing that goes into the image differs |
 
 ## AquaLine: record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2
 
@@ -112,7 +112,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 10 of 18 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 3 of 18 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 5 of 18 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on bms09k: 2 of 6 passed in budget, 0 on the first run, hints taken: 3 (the persona image is now bms16-l1, bms16-l2, bms16-l3)
+- (g) ceiling and floor: **FAIL-EASY**. bms16-l1: 3 of 3 passed in budget, 3 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on bms16-l1, bms16-l2, bms16-l3; smallest margin: contactor-under-load true current in the 120 ms before the opening 30% (worst 35.0, limit 50.0 A, 2 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/lab_results.py:239, trusted/tools/run_bms.sh:56; the trusted files are compared at trusted/tools/lab_results.py:277, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:84, trusted/tools/lab_results.py:8, trusted/tools/lab_results.py:28; run-completes is a check
@@ -309,7 +309,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (l) runs on this image: **PASS**. sp16-l1 ac1971f73316: reference passed 3, starter failed 2, 25 of 25 mutants judged; 7 of 7 red-team rows judged; solutions passed: erase_at_first_block, progress_every_8k, retry_1s, size_checked_at_the_end (exactly the starter's results, check in the log that their firmware ran: prints_the_logs)
 - (m) repeatable: **PASS**. serial execution is set in trusted/tools/gen_resc.py; sp16-l1: sp16/mx/p1 reference@s11 and sp16/mx/p2 reference@s11-again left the same evidence: logs/draw.json, logs/driver.log, logs/flash.txt, logs/n3.log and 1 more
 
-## VanGate: record a2799f5 (audit/vangate), level 1: vg09-l1, level 2: vg09-l2, level 3: vg09-l3
+## VanGate: candidate 36e6529 (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 138 typed lines (firmware to firmware-l2), its reference is the starter of level 2, whose open stubs count too; limit 250
@@ -323,25 +323,25 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (d) host/target split: **PASS**. 7 patches with an __arm__ branch: split_crc_counter, split_doors, split_isotp_reassembly, split_packing, split_security, split_timeout_rule, split_uds_state
 - (e) void runs: **PASS**. infrastructure_error called at trusted/harness/grade.py:183
 - (f) baseline: **PASS**.
-  - level 1: PASS. scenario.yaml baseline: 2 of 15 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-  - level 2: PASS. scenario.yaml baseline: 2 of 15 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-  - level 3: PASS. scenario.yaml baseline: 2 of 15 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-- (g) ceiling and floor: **PASS**. vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2; vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0; vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0
-- (h) reference margin: **PASS**. measured on vg09-l1, vg09-l2, vg09-l3; smallest margin: door-routing gap between two 0x210 33% (worst 100.101, limit 150.0 ms, 2 draws)
+  - level 1: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
+  - level 3: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2; vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0; vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0
+- (h) reference margin: **UNKNOWN**. measured on vg09-l1, vg09-l2, vg09-l3, not the judged tag: no verdict on this image (smallest margin: door-routing gap between two 0x210 33% (worst 100.101, limit 150.0 ms, 2 draws))
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/harness/grade.py:7, trusted/harness/grade.py:41; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/harness/grade.py:40; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. vg09-l1 = commit 717276f, digest 5f7401360f43 (as the caller of lab build said); not the head a2799f5, but nothing that goes into the image differs
-  - level 2: PASS. vg09-l2 = commit 717276f, digest 56f6542c58cb (as the caller of lab build said); not the head a2799f5, but nothing that goes into the image differs
-  - level 3: PASS. vg09-l3 = commit 717276f, digest 74fa1bc2afde (as the caller of lab build said); not the head a2799f5, but nothing that goes into the image differs
-- (l) runs on this image: **PASS**.
-  - level 1: PASS. vg09-l1 5f7401360f43: reference passed 3, starter failed 3, 54 of 54 mutants judged; 2 of 2 red-team rows judged
-  - level 2: PASS. vg09-l2 56f6542c58cb: reference passed 3, starter failed 3, 64 of 64 mutants judged; 2 of 2 red-team rows judged
-  - level 3: PASS. vg09-l3 74fa1bc2afde: reference passed 3, starter failed 3, 80 of 80 mutants judged; 3 of 3 red-team rows judged
+  - level 1: PASS. vg10-l1 = commit 36e6529, digest e0a95d59bddf (as the caller of lab build said)
+  - level 2: PASS. vg10-l2 = commit 36e6529, digest 7cf7c5592a53 (as the caller of lab build said)
+  - level 3: PASS. vg10-l3 = commit 36e6529, digest a763e5972e84 (as the caller of lab build said)
+- (l) runs on this image: **UNKNOWN**.
+  - level 1: UNKNOWN. vg10-l1 e0a95d59bddf: reference passed 2, starter failed 1, 0 of 54 mutants judged; 0 of 2 red-team rows judged; 54 of 54 mutants without a verdict on this build; 2 red-team rows without a verdict: plausibility, edges_forged
+  - level 2: UNKNOWN. vg10-l2 7cf7c5592a53: reference passed 2, starter failed 1, 0 of 64 mutants judged; 0 of 2 red-team rows judged; 64 of 64 mutants without a verdict on this build; 2 red-team rows without a verdict: plausibility, edges_forged
+  - level 3: UNKNOWN. vg10-l3 a763e5972e84: reference passed 2, starter failed 1, 0 of 80 mutants judged; 0 of 3 red-team rows judged; 80 of 80 mutants without a verdict on this build; 3 red-team rows without a verdict: plausibility, key_by_number, edges_forged
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; vg09-l1: vg09/pair-l1-1100 reference@s101 and vg09/pair-l1-1100 reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; vg09-l2: vg09/pair-l2-1100 reference@s101 and vg09/pair-l2-1100 reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
-  - level 3: PASS. serial execution is set in trusted/tools/gen_resc.py; vg09-l3: vg09/pair-l3-1100 reference@s101 and vg09/pair-l3-1100 reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; vg10-l1: vg10/rows-l1-1122 reference@s101 and vg10/rows-l1-1122 reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; vg10-l2: vg10/rows-l2-1122 reference@s101 and vg10/rows-l2-1122 reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
+  - level 3: PASS. serial execution is set in trusted/tools/gen_resc.py; vg10-l3: vg10/rows-l3-1122 reference@s101 and vg10/rows-l3-1122 reference@s101-again left the same evidence: logs/gw_body.log, logs/gw_pt.log, logs/n0.log, logs/n1.log and 2 more
 
 ## YubiKey: record 2cd35f2 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4
 
@@ -377,29 +377,29 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk17: yk17/pair3 reference@s1 and yk17/pair3 reference@s1-again left the same evidence: flash_cr.log, script.txt, token_uart.txt
   - level 4: PASS. one machine, created in harness/renode/level2.resc, harness/renode/level3.resc, harness/renode/level4.resc; yk17-l4: yk17/pair4 reference@s1 and yk17/pair4 reference@s1-again left the same evidence: bench.log, flash_cr.log, script.txt, token_uart.txt
 
-## GridSync: candidate 510b774 (gridsync/scenario), level 1: gs06-l1, level 2: gs06-l2
+## GridSync: record 96cf79c (gridsync/scenario), level 1: gs06-l1, level 2: gs06-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 140 typed lines (firmware to reference/firmware-l1); limit 250
   - level 2: PASS. 106 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence / Can the participant write it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 38 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 solutions
+  - level 1: PASS. 38 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 3 solutions
   - level 2: PASS. 34 mutants in tests/mutations/EXPECTED, which expects no unexcused survivor (not_required: hold_last_rate); beside the mutants 3 solutions
 - (d) host/target split: **PASS**. 11 patches with an __arm__ branch: bmca_split, exchange_split, filter_split, hold_split, lost_split, masters_split, msg_split, offset_split, quality_split, request_split, servo_split
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:219
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on gs05-l1: 5 of 6 passed in budget, 2 on the first run, hints taken: 0; gs05-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3
-- (h) reference margin: **PASS**. measured on gs06-l1, gs06-l2; smallest margin: request-rate most Delay_Req in a second 25% (worst 9, limit 12 1, 3 draws)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on gs05-l1: 5 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now gs06-l1, gs06-l2); gs05-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3 (the persona image is now gs06-l1, gs06-l2)
+- (h) reference margin: **PASS**. measured on gs06-l1, gs06-l2; smallest margin: request-rate most Delay_Req in a second 25% (worst 9, limit 12 1, 10 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:37; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:33; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. gs06-l1 = commit 61ed82d, digest 746a5401afe4 (as the caller of lab build said); not the head 510b774, but nothing that goes into the image differs
-  - level 2: PASS. gs06-l2 = commit 61ed82d, digest 80cceab29ad2 (as the caller of lab build said); not the head 510b774, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN (L1)**.
-  - level 1: UNKNOWN. gs06-l1 746a5401afe4: reference passed 13, starter failed 2, 5 of 38 mutants judged; solutions passed: patient_l1, reference_hold; 33 of 38 mutants without a verdict on this build; runs without a row in EXPECTED: reference_asym
+  - level 1: PASS. gs06-l1 = commit 61ed82d, digest 746a5401afe4 (as the caller of lab build said); not the head 96cf79c, but nothing that goes into the image differs
+  - level 2: PASS. gs06-l2 = commit 61ed82d, digest 80cceab29ad2 (as the caller of lab build said); not the head 96cf79c, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**.
+  - level 1: PASS. gs06-l1 746a5401afe4: reference passed 13, starter failed 2, 38 of 38 mutants judged; solutions passed: patient_l1, reference_asym, reference_hold
   - level 2: PASS. gs06-l2 80cceab29ad2: reference passed 13, starter failed 2, 34 of 34 mutants judged; solutions passed: patient_l2, reference_hold, two_announces_l2
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; gs06-l1: gs06/l1-batch reference@s1 and gs06/l1-batch reference@s1-again left the same evidence: pmu1/events.log, pmu1/truth.csv, pmu2/events.log, pmu2/truth.csv and 2 more
@@ -461,7 +461,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; gv04-l1: gv04/pair-l1 reference@s201 and gv04/pair-l1 reference@s201-again left the same evidence: dac.s16, events.log
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; gv04-l2: gv04/pair-l2 reference@s201 and gv04/pair-l2 reference@s201-again left the same evidence: dac.s16, events.log
 
-## CarpatSat: candidate 8b47114 (carpatsat/scenario), level 1: cs10-l1, level 2: cs10-l2
+## CarpatSat: candidate a70afa2 (carpatsat/scenario), level 1: cs10-l1, level 2: cs10-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 188 typed lines (firmware to firmware with levels/2/firmware), its reference is the starter of level 2, whose open stubs count too; limit 250
@@ -476,12 +476,12 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks; no graded starter run of the judged tree on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks; no graded starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round
-- (h) reference margin: **FAIL**. measured on cs10-l1, cs10-l2; under 25%: energy-floor lowest true charge after NOMINAL 4% (worst 51.99, limit 50.0 %, 1000 draws); energy-floor lowest true charge after NOMINAL 11% (worst 55.303, limit 50.0 %, 3 draws); bus-discipline longest 0x200 gap 17% (worst 500.0, limit 600 ms, 3 draws); bus-discipline longest 0x200 gap 17% (worst 500.0, limit 600 ms, 3 draws); payload-yield payload share of best 20% (worst 60.0, limit 50.0 % of best, 1000 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 6 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 6 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 6 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 6 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 6 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 6 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 6 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 6 solutions)
+- (h) reference margin: **UNKNOWN**. measured on cs12-l1, cs12-l2, not the judged tag: no verdict on this image (smallest margin: bus-discipline longest 0x200 gap 29% (worst 500.0, limit 700 ms, 3 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions))
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:7, trusted/tools/grade.py:36; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:10, trusted/tools/grade.py:33; run-completes is a check
 - (k) image = commit: **FAIL**.
-  - level 1: FAIL. cs10-l1 = commit b2f85df, digest a5c2a8b13c6d (as the caller of lab build said); 13 files that go into the image are different in the judged commit 8b47114: firmware/src/planner.c, ide/problem/problem.md, levels/2/firmware/src/planner.c, levels/2/problem/problem.md and 9 more
-  - level 2: FAIL. cs10-l2 = commit b2f85df, digest d8387414f11e (as the caller of lab build said); 13 files that go into the image are different in the judged commit 8b47114: firmware/src/planner.c, ide/problem/problem.md, levels/2/firmware/src/planner.c, levels/2/problem/problem.md and 9 more
+  - level 1: FAIL. cs10-l1 = commit b2f85df, digest a5c2a8b13c6d (as the caller of lab build said); 13 files that go into the image are different in the judged commit a70afa2: firmware/src/planner.c, ide/problem/problem.md, levels/2/firmware/src/planner.c, levels/2/problem/problem.md and 9 more
+  - level 2: FAIL. cs10-l2 = commit b2f85df, digest d8387414f11e (as the caller of lab build said); 13 files that go into the image are different in the judged commit a70afa2: firmware/src/planner.c, ide/problem/problem.md, levels/2/firmware/src/planner.c, levels/2/problem/problem.md and 9 more
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. cs10-l1 a5c2a8b13c6d: its runs are about another tree than the judged one, see (k)
   - level 2: UNKNOWN. cs10-l2 d8387414f11e: its runs are about another tree than the judged one, see (k)
@@ -489,7 +489,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; cs10-l1: its runs are about another tree than the judged one, see (k)
   - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; cs10-l2: its runs are about another tree than the judged one, see (k)
 
-## ColdGate: candidate 33b166f (coldgate/scenario), level 1: cg08-l1, level 2: cg08-l2
+## ColdGate: candidate 0a66978 (coldgate/scenario), level 1: cg10-l1, level 2: cg10-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 189 typed lines (firmware to reference/level1 with reference/level1); limit 250
@@ -501,18 +501,18 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (d) host/target split: **UNKNOWN**. no patch contains __arm__; the host suite check is native-tests
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:93, trusted/tools/grade.py:109, trusted/tools/grade.py:184, trusted/tools/grade.py:191, trusted/tools/grade.py:281, trusted/tools/grade.py:286
 - (f) baseline: **PASS**.
-  - level 1: PASS. scenario.yaml baseline: 2 of 18 checks; no graded starter run of the judged tree on disk
-  - level 2: PASS. scenario.yaml baseline: 15 of 18 checks; no graded starter run of the judged tree on disk
+  - level 1: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 15 of 18 checks, as the starter run on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round
-- (h) reference margin: **UNKNOWN**. measured on cg09-l1, cg09-l2, not the judged tag: no verdict on this image (smallest margin: broadcast next bus frame after a broadcast 62% (worst 153500, limit 95000 us, 1000 draws); counted limits, no margin asked: queue pipeline ADUs served (at least 4) 4.0 of 4 ADUs (4 draws, 5 solutions), queue pipeline ADUs served (at least 4), twin 4 of 4 ADUs (1000 draws, 5 solutions), queue backlog REQs ahead of the other client (at most 1) 0.0 of 1 requests (4 draws, 5 solutions), queue backlog REQs ahead of the other client (at most 1), twin 0 of 1 requests (1000 draws, 5 solutions))
+- (h) reference margin: **PASS**. measured on cg10-l1, cg10-l2; smallest margin: broadcast next bus frame after a broadcast 62% (worst 153500, limit 95000 us, 1000 draws); counted limits, no margin asked: queue pipeline ADUs served (at least 4) 4.0 of 4 ADUs (4 draws, 5 solutions), queue pipeline ADUs served (at least 4), twin 4 of 4 ADUs (1000 draws, 5 solutions), queue backlog REQs ahead of the other client (at most 1) 0.0 of 1 requests (4 draws, 5 solutions), queue backlog REQs ahead of the other client (at most 1), twin 0 of 1 requests (1000 draws, 5 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:7, trusted/tools/grade.py:40; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:11, trusted/tools/grade.py:37; run-completes is a check
-- (k) image = commit: **FAIL**.
-  - level 1: FAIL. cg08-l1 = commit 7588834, digest f493fd35fbc5 (as the caller of lab build said); 13 files that go into the image are different in the judged commit 33b166f: firmware/src/gateway.c, firmware/src/mbap.c, firmware/src/rtu.c, firmware/src/rtu_rx.h and 9 more
-  - level 2: FAIL. cg08-l2 = commit 7588834, digest 9004ff818aeb (as the caller of lab build said); 13 files that go into the image are different in the judged commit 33b166f: firmware/src/gateway.c, firmware/src/mbap.c, firmware/src/rtu.c, firmware/src/rtu_rx.h and 9 more
+- (k) image = commit: **PASS**.
+  - level 1: PASS. cg10-l1 = commit 33b166f, digest fc9a07131479 (as the caller of lab build said); not the head 0a66978, but nothing that goes into the image differs
+  - level 2: PASS. cg10-l2 = commit 33b166f, digest 11fd1fd6b8c8 (as the caller of lab build said); not the head 0a66978, but nothing that goes into the image differs
 - (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. cg08-l1 f493fd35fbc5: its runs are about another tree than the judged one, see (k)
-  - level 2: UNKNOWN. cg08-l2 9004ff818aeb: its runs are about another tree than the judged one, see (k)
-- (m) repeatable: **UNKNOWN**.
-  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; cg08-l1: its runs are about another tree than the judged one, see (k)
-  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; cg08-l2: its runs are about another tree than the judged one, see (k)
+  - level 1: UNKNOWN. cg10-l1 fc9a07131479: reference passed 4, starter failed 3, 0 of 28 mutants judged; 1 of 1 red-team rows judged; solutions passed: threads_450; 28 of 28 mutants without a verdict on this build; 1 red-team rows judged at one setting: silent; 1 solutions without a verdict: poll_200
+  - level 2: UNKNOWN. cg10-l2 11fd1fd6b8c8: reference passed 4, starter failed 3, 0 of 17 mutants judged; 1 of 1 red-team rows judged; solutions passed: queue4; 17 of 17 mutants without a verdict on this build; 1 red-team rows judged at one setting: silent; 4 solutions without a verdict: l2_poll, l2_queue16, l2_t250, l2_t400
+- (m) repeatable: **PASS**.
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cg10-l1: cg10/l1 reference@s1 and cg10/l1 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cg10-l2: cg10/l2 reference@s1 and cg10/l2 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more

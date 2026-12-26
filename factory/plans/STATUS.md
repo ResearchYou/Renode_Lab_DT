@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 11:22
+Last update: 2026-12-26 11:58
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,51 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 11:58: gs06 promoted, vg10 accepted (jury read level 1), cg10 accepted in part.**
+  - **GridSync gs06 is the record** (`gridsync/scenario` `96cf79c0`, images `gs06-l1`, `gs06-l2`).
+    The gs05 pack run whole on the gs06 images (done 11:37): level 1 38 of 38 mutants killed, 3
+    solutions pass; level 2 33 of 34 killed, `hold_last_rate` not required, 3 solutions; mismatch 0;
+    pairs 6 of 6 logs the same (`~/lab-runs/gs06/compare-l{1,2}.txt`). `docs/margins.json` rebuilt
+    by me from the pair and ten drawn seeds per level (`339fb62d`; smallest 25 %, `request-rate`).
+    `reference_asym` (the reference with the getter subtracted, the gs06 worker's row) had runs and
+    no line in EXPECTED: added as a solution that must pass, after it ran (`5e6eb678`), as
+    `reference_hold` was. Gate: twelve PASS, (g) UNKNOWN. Round queued:
+    `~/lab-sessions/logs/chain-gs06.sh` starts at "VOLT DONE" (hints `gridsync-gs06.md`, 100 min).
+  - **VanGate vg10** (w57, done 11:35 after 33 minutes; `audit/vangate` `36e65293`; images
+    `vg10-l1` `sha256:e0a95d59bddf…`, `-l2` `sha256:7cf7c5592a53…`, `-l3` `sha256:a763e5972e84…`):
+    text only. One statement source rendered per level, 19-row word table with wire examples, the
+    values before the first accepted frame stated (BattLow 1), hints per level kept by the
+    instructor. Suite 110 passed (178 s here). **Statement jury on level 1** (21 questions, 18 by
+    me, 3 kept from the model's draft; `factory/results/jury/vangate/`): 0 split, 2 with one
+    dissent, 19 agreed; the majority answers on the eight points I checked are what the reference
+    does (`gw_e2e_validate`, `handle_pt_frame`, `gw_cluster_tick`). The two dissents: whether a
+    `0x101` timeout is noticed when a frame arrives or only when a `0x300` is assembled (vg-19),
+    and what `22 F1 90` gets at level 1 (vg-12; the word table shows the level 2 answer at level
+    1). Both go into the next text pass, neither blocks. Candidate set; **pack started 11:57**
+    (`~/lab-runs/vg10/orch-run.sh`, 428 rows, about 19.3 pod hours at 1 processor a pod, at most 4
+    pods; log `orch-run.log`). After it: margins on vg10, promote, round.
+  - **ColdGate cg10** (w56, done 11:49 after 51 minutes; `coldgate/scenario` `0a669783`; images
+    `cg10-l1` `sha256:fc9a07131479…`, `cg10-l2` `sha256:11fd1fd6b8c8…` from `33b166fa`). Accepted:
+    the level 1 starter is written new (61 lines: one blocking client, `0x0B` to everything, no bus;
+    nothing of the reference, five-line leak test), typed lines 189 and 183, baseline 2 of 18 and
+    15 of 18, 18 rows as predicted (prediction 11:17, first pod 11:20), suite 208 passed (72 s
+    here), pack ready (`~/lab-runs/cg10/orch-run.sh`, 105 rows, 3.7 pod hours, not run). The
+    statements read as statements now (story, what you write, wire, rules with limits and checks,
+    how graded, five real failure messages, glossary). **Not accepted:** the statement test still
+    asks that every word of a check message be "defined" unless it is in a 690-word list of plain
+    English, and the text pays for it: ordinary words in backticks (`function`, `bytes`, `frame`,
+    `sockets`, `happened`), three sentences that only list log fields and case names, "in hex
+    bytes the code `0b` is the low byte of `0x0B`", and a level 2 paragraph that lists the plan's
+    event names. Level 2 also says "the 15 run checks" and names 14. The statement is in the
+    image, so a text pass means new tags: **jury on level 1 first** (18 questions,
+    `factory/results/jury/coldgate/`, asked from 11:58), then one brief cg11 (exact replacement
+    text, the term test from a named list of tokens instead of all words), then the pack on cg11.
+    Candidate is cg10 until then: gate (d), (g), (l) UNKNOWN, the rest PASS.
+  - **VoltChain round, level 1:** the first two sessions (Darius 34 min, Ana 29 min) passed on
+    the first run with no hint; Darius's journal says the host test file spells out the three
+    functions. If the other four do the same this is the third FAIL-EASY beside AquaLine and
+    YubiKey. `chain.conc` is 2 since 11:57.
+  - Running: w54 qn19, w55 cs12, w58 gt26; two persona sessions; one jury call. Six streams.
 - **26 Dec 11:22: 11:14 check-in.** FEP answers again (0.2 to 0.5 s; one probe of 68 s at 11:10).
   Token ends 21:05: no launch after 19:30.
   - **Gate now** (`factory/results/GATE.md`): all thirteen PASS for **GhostTag, VanGate, GaraVoce**

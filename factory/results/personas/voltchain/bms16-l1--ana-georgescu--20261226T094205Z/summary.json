@@ -1,0 +1,152 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l1--ana-georgescu--20261226T094205Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/bms:bms16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 29.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 117,
+      "minutes": 29.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 380724,
+        "output": 4156,
+        "reasoning": 5335
+      },
+      "wall_seconds": 405.8,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T09:42:57Z",
+      "minute": 29.25,
+      "image_digest": "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca",
+      "wall_seconds": 343.3,
+      "queue_seconds": 145.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 198.104,
+      "memory_peak_bytes": 1024630784,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l1",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on bms09k: 2 of 6 passed in budget, 0 on the first run, hints taken: 3 (the persona image is now bms16-l1, bms16-l2, bms16-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l1-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l1-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca"
+  ],
+  "tokens_total": {
+    "input": 380724,
+    "output": 4156,
+    "reasoning": 5335
+  },
+  "wall_seconds": 405.8,
+  "queue_seconds_total": 145.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The shell tool was refused, so I could not run the host test gate locally and had to verify the pure protocol logic through the twin report instead.",
+        "minutes": 5,
+        "resolved_by": "run-twin"
+      }
+    ],
+    "confusing_terms": [
+      "The level table implies chain.c and bms.c TODOs are open, but in this starter they already ship implemented; only proto.c TODOs remained.",
+      "STATUS flag name BMS_FLAG_PRECHARGE_F6 is a fault log bit rather than a precharge state."
+    ],
+    "best_moment": "The first twin run came back 34/34 with SoC within 2 points after the rest window and every scripted fault handled as specified.",
+    "worst_moment": "Finding that the local host-test command was unavailable through the blocked shell and wondering whether the starter actually contained all the TODOs the brief described.",
+    "suggestions": [
+      "Make the level table match the starter tree, or state clearly which TODOs are already filled in this variant.",
+      "Expose the host test gate as a single workspace command like run-twin so it works without a shell.",
+      "In the report, note that the real CMU would flag OPEN_WIRE on a sense-wire fault like F10 even though the checks ignore that bit.",
+      "Keep the F6 and 50 A/120 ms timing margins; they are well calibrated for teaching debounce and safe opening."
+    ],
+    "quote": "A solid, well-instrumented battery-management lab that rewards reading the protocol and the fault table carefully, though the starter already hides most of the chain and BMS plumbing so the work concentrates in the control logic."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

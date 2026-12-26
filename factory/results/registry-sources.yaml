@@ -66,6 +66,7 @@ scenarios:
     personas: vangate
     image: vangate
     record:    {worktree: ~/lab-audit/vangate, ref: a2799f5b, images: {1: vg09-l1, 2: vg09-l2, 3: vg09-l3}}
+    candidate: {worktree: ~/lab-audit/vangate, ref: 36e65293, images: {1: vg10-l1, 2: vg10-l2, 3: vg10-l3}}
   yubikey:
     title: YubiKey
     personas: yubikey
@@ -75,8 +76,7 @@ scenarios:
     title: GridSync
     personas: gridsync
     image: gridsync
-    record:    {worktree: gridsync-scn, ref: 194de041, images: {1: gs05-l1, 2: gs05-l2}}
-    candidate: {worktree: gridsync-scn, ref: gridsync/scenario, images: {1: gs06-l1, 2: gs06-l2}}
+    record:    {worktree: gridsync-scn, ref: 96cf79c0, images: {1: gs06-l1, 2: gs06-l2}}
   pinvault:
     title: PinVault
     personas: pinvault
@@ -99,4 +99,4 @@ scenarios:
     personas: coldgate
     image: coldgate
     record:    {worktree: coldgate-scn, ref: coldgate/scenario, images: {}}
-    candidate: {worktree: coldgate-scn, ref: coldgate/scenario, images: {1: cg08-l1, 2: cg08-l2}}
+    candidate: {worktree: coldgate-scn, ref: coldgate/scenario, images: {1: cg10-l1, 2: cg10-l2}}
