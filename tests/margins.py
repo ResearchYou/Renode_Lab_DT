@@ -22,18 +22,10 @@ RENODE_IMAGE = ["carpatsat:cs09-l1", "carpatsat:cs09-l2"]
 
 TEMPLATE = [
     {"check": "hk-packets", "quantity": "HK period jitter", "unit": "ms", "sense": "max", "limit": 100},
-    {"check": "hk-packets", "quantity": "wrong packet headers or lengths", "unit": "packets", "sense": "max",
-     "limit": 0, "scale": 1},
     {"check": "hk-truth", "quantity": "stale value age", "unit": "ms", "sense": "max", "limit": 300},
     {"check": "commands-accepted", "quantity": "ACK latency", "unit": "ms", "sense": "max", "limit": 250},
-    {"check": "commands-refused", "quantity": "wrong answer codes", "unit": "wrong answers", "sense": "max",
-     "limit": 0, "scale": 1},
-    {"check": "commands-refused", "quantity": "counter window errors", "unit": "wrong answers", "sense": "max",
-     "limit": 0, "scale": 1},
     {"check": "safe-mode", "quantity": "SAFE trip latency", "unit": "ms", "sense": "max", "limit": 400},
     {"check": "safe-mode", "quantity": "leave SAFE latency", "unit": "ms", "sense": "max", "limit": 500},
-    {"check": "mode-logic", "quantity": "wrong mode packets", "unit": "wrong packets", "sense": "max",
-     "limit": 0, "scale": 1},
     {"check": "mode-logic", "quantity": "switch latency", "unit": "ms", "sense": "max", "limit": 500},
     {"check": "bus-discipline", "quantity": "longest 0x200 gap", "unit": "ms", "sense": "max", "limit": 600},
     {"check": "bus-discipline", "quantity": "most OBC frames in a second", "unit": "1", "sense": "max", "limit": 60},
@@ -46,6 +38,38 @@ TEMPLATE = [
     {"check": "latch-up", "quantity": "payload off after latch-up", "unit": "ms", "sense": "max", "limit": 500},
     {"check": "adcs-recovery", "quantity": "ADCS off after silence", "unit": "ms", "sense": "max", "limit": 800},
 ]
+
+COUNTED = [
+    {"check": "hk-packets", "quantity": "wrong packet headers or lengths", "unit": "packets", "limit": 0,
+     "reason": "R2: every telemetry packet has a valid CCSDS primary header (version 0, telemetry type, APID 0x2A, sequence flags 3, sequence count increasing by one modulo 16384 over all packets) and a length field equal to the data bytes minus one; no wrong header or length is allowed."},
+    {"check": "commands-refused", "quantity": "wrong answer codes", "unit": "wrong answers", "limit": 0,
+     "reason": "R5: a telecommand is answered with the code of the first check that fails, length 1, APID 2, MAC 3, counter 4, opcode 5, or 6 when refused in this state, checked in that order; no wrong answer code is allowed."},
+    {"check": "commands-refused", "quantity": "counter window errors", "unit": "wrong answers", "limit": 0,
+     "reason": "R6: the counter window accepts last + 1 to last + 64 and refuses anything outside it; no wrong window answer is allowed."},
+    {"check": "mode-logic", "quantity": "wrong mode packets", "unit": "wrong packets", "limit": 0,
+     "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed."},
+]
+SOLUTIONS = ["alt1_ccsds_bits", "alt2_tc_window", "alt3_modes_guards", "alt4_hk_be32", "alt5_tc_xor", "gate_planner"]
+NATIVE = [
+    {"check": "energy-floor", "level": 2, "quantity": "lowest true charge after NOMINAL", "unit": "%",
+     "sense": "min", "limit": 50.0, "worst": 51.99, "worst_draw": "seed 660", "draws": 1000,
+     "drawn": "native 1000-seed reference flights (cs07/cs08, trusted/native/flight.py)", "margin": 0.0398},
+    {"check": "payload-yield", "level": 2, "quantity": "payload share of best", "unit": "% of best",
+     "sense": "min", "limit": 50.0, "worst": 60.0, "worst_draw": "seed 660", "draws": 1000,
+     "drawn": "native 1000-seed reference flights (cs07/cs08, trusted/native/flight.py)", "margin": 0.2},
+]
+
+
+def counted_rows(levels: list[int], draws: dict[int, int]) -> list[dict]:
+    rows = []
+    for level in levels:
+        for row in COUNTED:
+            if level == 1 and row["check"] in ("energy-floor", "payload-yield"):
+                continue
+            rows.append({"check": row["check"], "level": level, "quantity": row["quantity"], "unit": row["unit"],
+                         "limit": row["limit"], "worst": 0, "draws": draws[level],
+                         "drawn": "", "reason": row["reason"], "solutions": list(SOLUTIONS)})
+    return rows
 
 
 def template_rows() -> list[dict]:
@@ -158,10 +182,15 @@ def main() -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     failures = {str(level): 0 for level in sorted({run["level"] for run in runs})}
+    levels = sorted({run["level"] for run in runs})
+    counted = counted_rows(levels, {level: sum(1 for run in runs if run["level"] == level) for level in levels})
+    seeds_by_level = {level: [run["seed"] for run in sorted(runs, key=lambda r: (r["level"], r["seed"], r["label"])) if run["level"] == level] for level in levels}
+    for row in counted:
+        row["drawn"] = f"Renode, seeds {', '.join(map(str, seeds_by_level[row['level']]))}"
     document = {"schema": "lab.margins/1", "commit": args.commit or RENODE_COMMIT,
-                "image": args.image or RENODE_IMAGE, "failed_checks": failures, "margins": out_rows,
-                "not_numeric": NOT_NUMERIC}
-    emit(out_rows, failures, document)
+                "image": args.image or RENODE_IMAGE, "failed_checks": failures, "margins": out_rows + [dict(n) for n in NATIVE],
+                "counted": counted, "not_numeric": NOT_NUMERIC}
+    emit(out_rows + [dict(n) for n in NATIVE], failures, document)
     return 0
 
 
