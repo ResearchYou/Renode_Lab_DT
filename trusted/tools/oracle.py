@@ -130,7 +130,9 @@ def _time_of(line: str) -> int:
 def replay(log_text: str, plan_d: dict, level: int, end_us: int | None = None) -> dict:
     """Replay the log's frames through tm24.Chip and compare every line and MISO byte."""
     parsed = logparse.parse(log_text)
-    actual_lines = parsed.lines
+    # The trusted END marker is not a model line: compare the model's own lines.
+    actual_lines = [line for line in parsed.lines
+                    if not (len(line.split()) >= 2 and line.split()[1] == "END")]
     if end_us is None and actual_lines:
         end_us = max(_time_of(line) for line in actual_lines)
     old_byte_us = tm24.BYTE_US

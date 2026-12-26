@@ -82,3 +82,10 @@ def test_ignored_frame_during_reset_quiet_reports_ignored_frame():
     # At 1500 us the chip is in its 2.8 ms quiet window: both models answer 0xFF.
     assert result["ok"] is False  # hand log still says 0x00 / 0x24
     assert "IGNORED_FRAME" in (result["first_difference"]["expected"] or "")
+
+def test_end_marker_is_not_a_model_line():
+    d = plan.draw(1, 1)
+    result = oracle.replay(HAND_LOG + "5000 END\n", d, 1)
+    assert result["ok"] is True
+    assert result["differences"] == 0
+    assert result["lines_actual"] == len(HAND_LOG.splitlines())
