@@ -91,3 +91,15 @@ Prediction (label, exit, verdict, failed checks):
   - `starter@s1`: exit 1, fail, `native-tests`.
   - `mask-confirm-76@s1`, `mask-confirm-76@s2`: exit 1, fail, `detector-bench`.
 - The seed 1 pair has byte-identical `logs/n7.log` and `logs/bench.log` within each level.
+
+### Part 3 measured (images built 10:54 from 0465e828; batches 10:54:47, rows 12:01)
+
+Every row as predicted. Level 1 `qn19` (digest `43e20f1f...`): references s1, s1-again, s2, s7,
+s8 pass (388, 374, 394, 389, 392 s); `starter@s1` fails `native-tests` (60 s);
+`mask-no-confirm@s1`/`@s2` fail `detector-bench` (414, 392 s); `mask-60s@s1` fails
+`detector-bench,pick-accuracy,retransmit` (398 s); `bench-detect@s1` fails `detector-bench` (427 s);
+`bench-detect-2@s1` passes (354 s). Level 2 `qn19-l2` (digest `bf55a4da...`): references s1,
+s1-again, s2, s5, s7 pass (393, 383, 395, 414, 394 s); `starter@s1` fails `native-tests` (59 s);
+`mask-confirm-76@s1`/`@s2` fail `detector-bench` (413, 398 s). The seed 1 pair leaves
+byte-identical `logs/n7.log` and `logs/bench.log` at both levels. `docs/margins.json` now names
+`quakenet:qn19`, `quakenet:qn19-l2`; no worst value moved by more than 1 point (none moved at all).
