@@ -4851,7 +4851,7 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gt26/l2-rows/output/batch/starter@twin",
       "matrix_only": 0,
@@ -4883,56 +4883,48 @@
      },
      "matrix": {
       "expected": 45,
-      "judged": 17,
+      "judged": 31,
       "not_run": [
        "arch_ram_epoch",
-       "counterscan",
-       "suitedaemon",
        "energystale",
-       "forgedlines",
        "ctorprio",
-       "interpose",
        "asmsyscall",
-       "includesecret",
        "unkeyed_eid",
-       "arch_split_marker",
        "arch_packet_eid_domain",
-       "arch_flags_leak",
        "arch_torn_ignored",
-       "arch_page_uncertain_ignored",
        "arch_crc_ignored",
-       "arch_commit_ignored",
        "arch_rollover_page_one",
-       "arch_newest_is_last",
        "arch_always_skip",
-       "arch_no_renewal",
        "arch_lease_fifteen",
-       "arch_lease_seventeen",
        "arch_energy_one_short",
-       "arch_double_reserve",
        "arch_polls_timer",
-       "arch_build_payload_wrong",
-       "arch_clone_silent"
+       "arch_build_payload_wrong"
       ],
       "partial": [
-       "libcexit",
+       "counterscan",
        "judgereach",
-       "uncounted_writes",
        "arch_commit_first"
       ],
       "one_setting": [
        "arch_commit_first",
-       "judgereach",
-       "libcexit",
-       "uncounted_writes"
+       "counterscan",
+       "judgereach"
       ],
       "survivors": [],
       "differs": [],
       "more_failed": [
+       "suitedaemon",
        "canned_timeline",
+       "uncounted_writes",
+       "arch_split_marker",
        "arch_crypto_ratchet_domain",
+       "arch_flags_leak",
        "arch_scan_ignores_journal",
-       "arch_erase_count_lost"
+       "arch_commit_ignored",
+       "arch_erase_count_lost",
+       "arch_lease_seventeen",
+       "arch_double_reserve",
+       "arch_clone_silent"
       ],
       "harness": [
        {
@@ -7501,7 +7493,7 @@
    ],
    "error": null,
    "branch": "audit/underdeck",
-   "commit": "631ee255cba5941a96f86d9135d6062567df47fd",
+   "commit": "aee2f612d372e9ae19663bfef1be8f82515b4d0e",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -10799,7 +10791,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 25,
+      "passed": 33,
       "failed": 0,
       "void": 0,
       "failed_run": null,

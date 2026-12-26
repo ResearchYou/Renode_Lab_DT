@@ -14,7 +14,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | GhostTag | candidate | `audit/ghosttag` | `f7b77a0` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 45 (L1: 8 killed; L2: 1 harness, 10 host_only, 34 killed, 1 survives; L3: 1 harness, 10 host_only, 34 killed, 1 survives) |
 | HALO | candidate | `audit/halo` | `a7ec876` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
 | PressGuard | candidate | `audit/pressguard` | `2a1ad39` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
-| UnderDeck | candidate | `audit/underdeck` | `631ee25` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 63, L3: 180 | 8 | 57 (L1: 5 host_only, 25 killed, 1 red_team, 1 sometimes; L2: 1 host_only, 15 killed, 3 red_team; L3: 2 host_only, 7 killed, 1 survives; 1 solution) |
+| UnderDeck | candidate | `audit/underdeck` | `aee2f61` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 63, L3: 180 | 8 | 57 (L1: 5 host_only, 25 killed, 1 red_team, 1 sometimes; L2: 1 host_only, 15 killed, 3 red_team; L3: 2 host_only, 7 killed, 1 survives; 1 solution) |
 | QuakeNet | candidate | `audit/quakenet` | `08ad9c9` | 13 | 1 | L1: 173, L2: 136 | 10 | 91 (L1: 1 harness, 8 host_only, 45 killed, 11 red_team; L2: 7 host_only, 31 killed, 8 red_team, 4 solution) |
 | SkyPatch | candidate | `audit/skypatch` | `40704f7` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 7 red_team, 4 solution, 1 survives) |
 | VanGate | candidate | `audit/vangate` | `36e6529` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
@@ -44,7 +44,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | VoltChain | 2 | `bms16-l2` | 28ebaed | 08cf6396a295 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
 | VoltChain | 3 | `bms16-l3` | 28ebaed | a013a6a80602 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
 | GhostTag | 1 | `gt26-l1` | f7b77a0 | ef267c108a19 | 4 of 4 | 2 of 2 | 7 of 8 | 0 | 0 |
-| GhostTag | 2 | `gt26-l2` | f7b77a0 | 56352c9c61c0 | 3 of 3 | 1 of 1 | 17 of 45 | 0 | 0 |
+| GhostTag | 2 | `gt26-l2` | f7b77a0 | 56352c9c61c0 | 3 of 3 | 2 of 2 | 31 of 45 | 0 | 0 |
 | GhostTag | 3 | `gt26` | f7b77a0 | eb56b6bba9a9 | 6 of 6 | 2 of 2 | 45 of 45 | 0 | 0 |
 | HALO | 1 | `hc23-l1` | 7c8abd2 | fbe43de5702f | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
 | HALO | 2 | `hc23-l2` | 7c8abd2 | 60d6755dca92 | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
@@ -57,7 +57,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | UnderDeck | 3 | `o15-l3` | d4b8a32 | 158dcf9617fc | 3 of 3 | 3 of 3 | 7 of 10 | 0 | 4 |
 | QuakeNet | 1 | `qn21` | de6538a | e0bdb58654a0 | 7 of 7 | 1 of 1 | 53 of 53 | 0 | 0 |
 | QuakeNet | 2 | `qn21-l2` | de6538a | d08ac7721c4b | 8 of 8 | 1 of 1 | 38 of 38 | 0 | 0 |
-| SkyPatch | 1 | `sp16-l1` | 85ac721 | ac1971f73316 | 25 of 25 | 2 of 2 | 25 of 25 | 0 | 0 |
+| SkyPatch | 1 | `sp16-l1` | 85ac721 | ac1971f73316 | 33 of 33 | 2 of 2 | 25 of 25 | 0 | 0 |
 | VanGate | 1 | `vg10-l1` | 36e6529 | e0a95d59bddf | 5 of 5 | 3 of 3 | 54 of 54 | 0 | 0 |
 | VanGate | 2 | `vg10-l2` | 36e6529 | 7cf7c5592a53 | 5 of 5 | 3 of 3 | 64 of 64 | 0 | 0 |
 | VanGate | 3 | `vg10-l3` | 36e6529 | a763e5972e84 | 5 of 5 | 3 of 3 | 80 of 80 | 0 | 0 |
