@@ -50,6 +50,31 @@ def test_wrong_event_time_is_a_difference():
     assert result["first_difference"]["line"] == 5
 
 
+TIMED_LOG = """\
+1000 CS_EDGE 0 frame=1
+1000 FRAME_START n=1
+1000 BYTE frame=1 n=1 tx=0x0f rx=0x00
+1006 WRITE addr=0x0f value=0x5a
+1006 SOFT_RESET
+1006 BYTE frame=1 n=2 tx=0x5a rx=0x00
+1012 FRAME_END n=1 bytes=2 dur_us=0
+1012 CS_EDGE 1 frame=1
+5000 CS_EDGE 0 frame=2
+5000 FRAME_START n=2
+5000 BYTE frame=2 n=1 tx=0x80 rx=0x00
+5000 BYTE frame=2 n=2 tx=0x00 rx=0x24
+5000 FRAME_END n=2 bytes=2 dur_us=0
+5000 CS_EDGE 1 frame=2
+"""
+
+
+def test_per_byte_times_and_delayed_cs_rise_match():
+    d = plan.draw(1, 1)
+    result = oracle.replay(TIMED_LOG, d, 1)
+    assert result["ok"] is True
+    assert result["bytes_compared"] == 4
+
+
 def test_ignored_frame_during_reset_quiet_reports_ignored_frame():
     d = plan.draw(1, 1)
     with_reset = HAND_LOG.replace("5000 ", "1500 ")
