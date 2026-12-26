@@ -1,0 +1,8 @@
+# Old rows of patches that were repaired after the level 1 matrix flew on o15-l1.
+# label<TAB>batch (run_id of the pod)<TAB>reason. The image did not change: only the patch files did.
+step_overshoot@s1	o15-matrix-l1-1948-p1	patch repaired in afc71859: the old one failed step-response only at the predictor's seeds 301 and 302, not at the pack's; new rows in refly-l1
+step_overshoot@s2	o15-matrix-l1-1948-p2	same repair (afc71859); new row in refly-l1
+frozen_in_gust@s1	o15-matrix-l1-1948-p2	patch repaired in afc71859: the old one failed gust-rejection only at the predictor's seeds; new rows in refly-l1
+frozen_in_gust@s2	o15-matrix-l1-1948-p3	same repair (afc71859); new row in refly-l1
+high_after_brownout@s1	o15-matrix-l1-1948-p3	patch repaired in 139fc9d5: the old one crossed the anti-windup limit only at the predictor's seeds; new rows in refly2-l1
+high_after_brownout@s2	o15-matrix-l1-1948-p1	same repair (139fc9d5); new row in refly2-l1
