@@ -12,7 +12,7 @@ are written by the two trusted nodes with ELFs built into the image; the OBC's U
 (`obc.log`) is shown to the participant and never read by a check. `driver.log` is written by
 the grader's power-cut hook; `plan.json` by the generator from the drawn seed.
 
-| Check | Requirement | Trusted file and line kind it reads | Can the firmware write it? |
+| Check | Requirement | Trusted evidence source (file and line kind it reads) | Can the firmware write it? |
 |---|---|---|---|
 | `build` | - | `west build` exit code and the ELF fetched from the sandbox | No. No ELF, no pass |
 | `native-tests` | - | Host suite of the pure functions through `labkit.hostjudge`; **not built in step 4**, declared in the table only | No. Their functions give raw values, not a verdict |
