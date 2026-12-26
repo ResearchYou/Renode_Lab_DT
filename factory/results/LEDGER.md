@@ -3188,3 +3188,11 @@ promises one on its first screen and three of six personas at both levels said t
 run it. Before a round: `grep` the statement for commands it tells the participant to run and
 pass the host one as `CHECK`; a round whose statement promises a command the harness cannot run
 is a different condition from the course. To automate in `preflight.py` (older list).
+
+## 26 Dec 13:50: a worker that says it waits has stopped
+
+w61 (qn21) started its batch on a full cluster and wrote "Waiting for the level 1 batch" as its
+message. That ended its turn 55 minutes into a 210-minute task, with no report. The work on
+disk was sound; a message in its thread got it going again. `WORKERS.md` rule 13 now says how
+to wait (block inside a command). On full days the wait for quota room is the longest step of a
+task: briefs with cluster rows name the blocking command.

@@ -112,6 +112,12 @@ python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED ~/lab-run
     write bit. No `USER` line: the runner's firmware upload unpacks as the image's user.
 12. Never hide a file from git (`skip-worktree`, `assume-unchanged`, `.git/info/exclude`).
     If the goal check forbids a path your task needs, stop and report.
+13. Waiting is done inside a command. A message without a tool call ends your turn, and a
+    worker whose turn has ended does nothing more: "waiting for the batch" as a message is
+    the end of your work, not a wait. To wait for a run, block on it:
+    `until grep -q "end l1" run.log; do sleep 60; done` with the longest timeout you have,
+    and issue it again if it times out. `lab` itself waits for room in the quota (persona
+    runs go first; an hour is normal on a full day). Your last message is the report.
 
 ## Report
 
