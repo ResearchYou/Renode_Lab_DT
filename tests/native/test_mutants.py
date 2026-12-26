@@ -16,7 +16,8 @@ from labkit import matrix  # noqa: E402
 
 MUTANTS = ROOT / "trusted/mutations"
 REQUIREMENT = {"counter_ge": "R6", "window_65": "R6", "refused_keeps_counter": "R6",
-               "rate_le_2": "R9", "debounce_total": "R9", "trip_at_40": "R7", "trip_at_39": "R7"}
+               "hk_stale": "R3", "rate_le_2": "R9", "debounce_total": "R9",
+               "trip_at_40": "R7", "trip_at_39": "R7"}
 LEVEL2 = {"payload_whenever_sun": "R11", "payload_never": "R12", "counter_in_ram": "R13",
           "ack_before_write": "R13", "one_copy": "R13", "no_crc": "R13", "latch_ge_4": "R14",
           "adcs_timeout_300": "R15", "latch_1_report": "R14", "copies_in_turn": "R13",

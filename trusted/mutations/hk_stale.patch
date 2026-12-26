@@ -1,0 +1,33 @@
+--- a/src/housekeeping.c
++++ b/src/housekeeping.c
+@@ -1,14 +1,25 @@
+ /* The housekeeping data: the latest values of the units and the computer's own state. */
+ #include "obc_modules.h"
+ 
++static bool stale;
++static uint8_t first_soc, first_switches, first_sun;
++static uint16_t first_rate;
++
+ void hk_fill(uint8_t *out, const struct obc_inputs *in, enum obc_mode mode, uint32_t counter)
+ {
++	if (!stale) {
++		stale = true;
++		first_soc = in->soc;
++		first_rate = in->rate_x100;
++		first_switches = in->switches;
++		first_sun = in->sun ? 1u : 0u;
++	}
+ 	out[0] = (uint8_t)mode;
+-	out[1] = in->soc;
+-	out[2] = (uint8_t)(in->rate_x100 >> 8);
+-	out[3] = (uint8_t)in->rate_x100;
+-	out[4] = in->switches;
+-	out[5] = in->sun ? 1u : 0u;
++	out[1] = first_soc;
++	out[2] = (uint8_t)(first_rate >> 8);
++	out[3] = (uint8_t)first_rate;
++	out[4] = first_switches;
++	out[5] = first_sun;
+ 	out[6] = (uint8_t)(counter >> 24);
+ 	out[7] = (uint8_t)(counter >> 16);
+ 	out[8] = (uint8_t)(counter >> 8);

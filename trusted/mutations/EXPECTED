@@ -8,6 +8,7 @@
 counter_ge: always=R6 sometimes=-
 window_65: always=R6 sometimes=-
 refused_keeps_counter: always=R6 sometimes=-
+hk_stale: always=R3 sometimes=- note=hk_fill freezes the unit values at the first packet (first second), so later packets carry values older than 300 ms from the first differing report
 rate_le_2: always=R9 sometimes=-
 debounce_total: always=R9 sometimes=-
 trip_at_40: always=R7 sometimes=R10 note=predicted for cs07: at 110:1 40.0 % stays reported long enough for R10's 500 ms on some seeds
