@@ -36,7 +36,9 @@ def test_every_patch_applies_and_has_a_row(tmp_path):
         names = {p.stem for p in (ROOT / f"tests/mutations/l{level}").glob("*.patch")}
         if level == 1:
             names |= {p.stem for p in (ROOT / "redteam/attacks").glob("*.patch")} | {"claims", "true_time", "loop_counter"}
-        assert rows == names | {p.name for p in (ROOT / "accepted").glob(f"*_l{level}")} | {"reference_hold"}
+        # reference_hold is an environment setting; reference_asym is the two-line change of tests/test_host_suite.py.
+        held = {"reference_hold"} | ({"reference_asym"} if level == 1 else set())
+        assert rows == names | {p.name for p in (ROOT / "accepted").glob(f"*_l{level}")} | held
         for patch in sorted((ROOT / f"tests/mutations/l{level}").glob("*.patch")):
             subprocess.run(["patch", "--dry-run", "-s", "-F0", "-p1", "-d", str(ROOT / f"reference/firmware-l{level}"), "-i", str(patch)],
                            check=True)
