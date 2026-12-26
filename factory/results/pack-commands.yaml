@@ -41,7 +41,15 @@ scenarios:
     rows_files: ['ROWS.tsv']
     packs: ~/lab-runs/o15/packs/l1, l2, l3
     audit: 'o15: 67 labels (34 + 21 + 12), 0 differs; given files equal in every tree'
-  GridSync: {status: 'no pack command in the repository', exists: 'tests/mutations/predict.py has the tree rule patched() (redteam/accepted dirs, redteam/attacks/*.patch on firmware, tests/mutations/lN/*.patch on reference/firmware-lN) but only builds temp trees for the twin; levels 1/2, bases base reference and base1 starter, given trusted/given/{common,lN} (6/7 files replaced); gs07: 81 labels, 0 differs'}
+  GridSync:
+    worktree: ~/lab-wt/gridsync-scn
+    commit: a7867fb0 (the pack command; images gs07-l1, gs07-l2 are 981b720d, nothing that goes into the image differs)
+    generator: 'python3 tests/mutations/pack.py {level} {out}'
+    given: ['include/gridclock.h', 'include/gridsync.h', 'include/pmu.h', 'src/gridclock.c', 'src/main.c', 'src/pmu.c', 'include/sources.h']
+    level_of_rows: 'given: the pack directory is pack/l<N> and --level N; pack-asym is level 1'
+    rows_files: ['PAIR.tsv', 'REFERENCE.tsv', 'CONTROLS.tsv', 'ACCEPTED.tsv', 'MATRIX.tsv', 'pack-asym/ROWS.tsv']
+    packs: ~/lab-runs/gs07/pack/l1, l2 and ~/lab-runs/gs07/pack-asym
+    audit: 'gs07 at HEAD a7867fb0: 42 and 39 equal, 0 differ; level 1 expected missing 1 (reference_asym, flown from pack-asym: equal); two given files of two_announces_l2 differ (replaced by the grader)'
   QuakeNet: {status: 'no pack command in the repository', exists: '~/lab-runs/qn21/pack.py is an uncommitted ad-hoc script beside the pack; repo README only says labkit.matrix prepare and tests/half_solutions/fly.py has prepare/sim.tree for single trees; levels 1/2, no given files; qn21: 119 labels, 0 differs (commit de6538a9)'}
   ColdGate:
     worktree: ~/lab-wt/coldgate-scn

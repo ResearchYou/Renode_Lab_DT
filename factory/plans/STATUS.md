@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 22:38
+Last update: 2026-12-26 22:40
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 22:40: w90 pk-gs reviewed and accepted (GridSync `a7867fb0`).** `tests/mutations/pack.py LEVEL OUT`, `tests/test_pack.py` (8), one rule for `reference_asym` shared by `predict.patched` and `tests/test_host_suite.py`, INSTRUCTOR paragraph. My checks: the five changed paths do not reach the image; pack-check at HEAD on `pack/l1` → 42 of 42 equal, `EXPECTED-MISSING reference_asym` (the known gap, flown from `pack-asym`); `pack/l2` → 39 of 39 equal, expected 0/0/0. Suite 82 passed by the worker's count (not rerun). **Rows**: `gs07-l1-asym` done 21:45, `reference_asym@s11` and `@s12` pass (`~/lab-runs/gs07/l1-asym`); `l1-matrix-1848` ended 22:36 rc 0; `l2-matrix-1848` running; then `orch-run-b.sh` flies the two refused controls batches. Level 1 compare needs `l1-asym` among its directories. Running: w82 sp18, w83 qn22, w87 o17, w89 pk-cs (four).
 - **26 Dec 22:38: w88 pk-cg reviewed and accepted (ColdGate `b5cda795`); ColdGate level 2 matrix compares clean.**
   - `trusted/twin/pack.py LEVEL OUT` (imports `trusted/tools/mutant_tree.py` for mutants), `tests/test_pack.py` (10), `docs/INSTRUCTOR.md` paragraph, and `trusted/redteam/silent/src/gateway.c`: the red-team control `silent` had its source only in packs, now committed byte-equal to the flying one. My checks: the four changed paths do not reach the image (`lab_runs.reaches_image` on Dockerfile and `.dockerignore`; the gate's (k) line cannot show this because the candidate is pinned at `b82e1e48`); pack-check at HEAD on `~/lab-runs/cg15/pack/l1` and `l2` with all six rows files and `--expected`: 36 of 36 and 28 of 28 equal, expected 0/0/0, as the worker reported. Suite 229 passed by the worker's count (not rerun by me).
   - **cg15 level 2**: `l2-matrix-1945` ended 22:21 rc 0. My compare over the five level 2 directories: `mutants=20 killed-by-run-check=20 survives=0 red-team=1 solution=5 mismatch=0 OK`. Level 1: controls done 22:08, accepted running, matrix still to come.
