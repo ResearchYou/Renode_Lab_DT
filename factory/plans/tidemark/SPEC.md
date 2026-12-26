@@ -124,16 +124,21 @@ check applies the requirement as written.
 |---|---|---|---|---|---:|
 | R1 | 1 | Soft reset written first; next frame at least 2.8 ms after the reset frame's CS rise; no frame accepted inside | >= 2.8 ms | reset 3.8 ms wait tick-rounded to 9 ticks of 500 us (`tm02-main-6`: reset CS rise to next frame 4391 us, all seeds) | 4.391 ms (56.82 %) |
 | R2 | 1 | CHIP_ID read after the reset and equals 0x24 before any PROM read or configuration | exact | identity check against a wrong or absent part | identity frame in log |
-| R3 | 1 | PROM read in one frame (24 data bytes, address 0x20) and CRC-16/CCITT-FALSE over bytes 0-21 compared with bytes 22-23; on mismatch exactly one `FAULT PROM` and no data line | exact | 24-byte PROM, CRC catches a single bit in any byte | all 1000 seeds |
+| R3 | 1 | Two runs of every evaluation. Run A (good part): PROM read in one 25-byte frame from 0x20 after the CHIP_ID identity and before any configuration write; CRC-16/CCITT-FALSE over bytes 0-21 equals bytes 22-23; data lines follow. Run B (same part, one PROM CRC bit flipped): exactly one `FAULT PROM` line, no `T=` line, and no write to CONTROL, INT_ENABLE or the FIFO configuration after the PROM read | exact | 24-byte PROM; CRC catches a single bit in any byte; fault discipline needs the rejected part on every seed | all 1000 seeds, both runs |
 | R4 | 1 | Single-shot conversion triggered every 100 ms +- 5 ms at oversampling 8 (4.1 ms); raw frame starts >= 4.1 ms after the trigger; no raw read while STATUS.BUSY; read at most 2 ms after conversion end is what the reference does, any wait that fits the period is allowed | >= 4.1 ms; 100 +- 5 ms | conversion table (4.1 ms at OS=8); tick-rounded 5.5 ms wait = 6000 us; absolute 100 ms deadlines on the 500 us tick (`tm02-main-6`) | 6.000 ms (46.34 %); period 1 us (99.98 %) |
 | R5 | 1 | Both raw values read in one frame: 7-byte frame command 0x90 + 6 data bytes, P and T of one latched sample | one frame | section 5 of datasheet: latch released at CS rise | 1 frame per sample |
 | R6 | 1 | UART line every 100 ms +- 5 ms, `T=<ms> P=<Pa> C=<centi-degC>`; T within 1.5 ms of the chip's latch time; P and C exactly `compensate(p_raw, t_raw, cal)` of the raw pair latched for that frame | +-5 ms; +-1.5 ms; exact | 100 ms absolute deadlines on the 500 us tick give 1 us period error; floor-ms T on the 1 ms grid drifts 0.096 ms over 10 s (`tm02-main-6`); formula exact | period 1 us (99.98 %); T 0.096 ms (93.60 %) |
 | R7 | 1 | No write to a reserved register; no frame longer than 97 bytes; command bit 6 zero | exact | datasheet sections 2 and 4 | 0 violations |
-| R8 | 2 | Continuous mode at 100 Hz, oversampling 16 (5.8 ms); FIFO 16, watermark 4, watermark interrupt enabled; no FIFO overrun in a run | 160 ms to overrun | 16 samples x 10 ms; drain every 4 samples | 0 overruns; 744..749 drains in 30 s (744 good-PROM seeds) |
+| R8 | 2 | Continuous mode at 100 Hz, oversampling 16 (5.8 ms); FIFO 16, watermark 4, watermark interrupt enabled; no FIFO overrun in a run | 160 ms to overrun | 16 samples x 10 ms; drain every 4 samples | 0 overruns; 744..749 drains in 30 s (1000 run A seeds) |
 | R9 | 2 | Each drain is one FIFO_DATA frame reading every sample present (6 x N data bytes, 24 bytes at watermark); FIFO_DATA frame starts within the deadline of the watermark interrupt | <= 5.0 ms from IRQ rise | IRQ rise to drain measured max 23 us (median 3 us) + 27 us allowance = 50 us (`tm02-main-6`) | 0.050 ms (99.00 %) |
 | R10 | 2 | Every sample appears once on the UART, in order, with its own time from `fifo_times(t_wm_ms, n)` (10 ms period); T within 1.5 ms of the chip's push time; P and C exactly the compensation of the FIFO sample's raw pair | 1.5 ms; exact; once | k_uptime_get floor-ms on the 500 us tick + ~10 ppm drift: model worst 0.723 ms, measured -0.9 to +0.3 ms (`tm02-main-6`) | T 0.723 ms (51.80 %) |
-| R11 | 2 | Brown-out noticed within 50 ms, `FAULT POR` written once, sampling again within 100 ms of the brown-out | 50 ms; 100 ms | 10 ms absolute status poll on the 500 us tick + 5.8 ms conversion; UART output takes no virtual time (`tm02-main-6`) | 9.995 ms (80.01 %); 15.795 ms (84.20 %) |
-| R12 | 2 | PROM CRC bad from boot: one `FAULT PROM` and no data line (same as R3) | exact | as R3 | all bad-PROM seeds |
+| R11 | 2 | Brown-out noticed within 50 ms, `FAULT POR` written once, sampling again within 100 ms of the brown-out | 50 ms; 100 ms | 10 ms absolute status poll on the 500 us tick + 5.8 ms conversion; UART output takes no virtual time (`tm02-main-6`) | 9.997 ms (80.01 %); 15.797 ms (84.20 %) |
+| R12 | 2 | Level 2's name for the run B half of R3: the rejected part (one PROM CRC bit flipped) from boot gives one `FAULT PROM`, no `T=` line, no configuration or FIFO write after the PROM read | exact | as R3; the same observable at level 2 | all 1000 seeds, run B |
+
+R3 and R12 are two requirement rows but one observable and one check: `prom-crc` (weight 2)
+judges both runs, and the run B condition is the same at level 1 and level 2. R12 stays as
+level 2's name for the run B half because level 2 lists bad-PROM fault handling and the
+section 5 check table carries `R3, R12`; there is no separate level-2-only fault test.
 | R13 | 2 | Chip answers 0xFF for the first 20 to 200 ms after boot: retry with no hang; first data line within 100 ms of the chip appearing | <= 100 ms | 2 ms retry tick-rounded to 2.5 ms + 0.2 ms control delay + 35.8 ms to fourth sample + 23 us drain (`tm02-main-6`) | 38.026 ms (61.97 %) |
 
 The reference margins are the `--runs 1000` output of `tm24.py` (section 5 has the table); all
@@ -146,7 +151,19 @@ drift: measured -0.900 to +0.300 ms on the board (`tm02-main-6`), at most 1.0 ms
 ## 4. Stimulus
 
 The seed `TM_SEED` (default drawn by the harness, printed in results.json) draws everything the
-firmware is not told. `tm24.draw(seed)`:
+firmware is not told. Every evaluation runs two virtual runs on the same drawn part: run A
+("the gauge") is the good part and carries every check; run B ("the rejected part") is the same
+part with one PROM CRC bit flipped, 2 virtual s at both levels, no 0xFF window, no brown-out,
+and is judged by `prom-crc` and `run-completes` only. `tm24.draw(seed)` is run A's draw (never a
+bad PROM); `tm24.draw_b(seed)` is run B's draw (same calibration words and profile, the drawn
+bit flipped, `ff_ms = 0`, `brownout_us = None`). The fields below are the same seed draw for
+both runs:
+
+| Draw | Run A ("the gauge") | Run B ("the rejected part") |
+|---|---|---|
+| `tm24.draw(seed)` | good PROM (`prom_bad` false), level 2 0xFF window and brown-out as drawn | - |
+| `tm24.draw_b(seed)` | - | `prom_bad` true, `prom_bit` drawn from the seed, `ff_ms = 0`, `brownout_us = None` |
+| virtual length | 10 s at level 1, 30 s at level 2 | 2 s at both levels |
 
 | Draw | Range | Notes |
 |---|---|---|
@@ -162,19 +179,21 @@ firmware is not told. `tm24.draw(seed)`:
 | C10 | -2500 .. 2500 | pressure zero offset |
 | true pressure | mean 96000 .. 104000 Pa; tide amp 800 .. 2000 Pa, period 20 .. 60 s; wave 1 amp 100 .. 400 Pa, period 1.5 .. 4.0 s; wave 2 amp 100 .. 300 Pa, period 0.7 .. 2.0 s; phases 0 .. 2*pi | stays 93.3 .. 106.7 kPa, inside 900 .. 1100 hPa |
 | true temperature | 1500 .. 3000 centi-degC at t=0; drift -20 .. 20 centi-degC/s | over 30 s 9.0 .. 36.0 degC, inside -5 .. 40 degC |
-| prom_bad | 0.25 probability | one bit of the stored CRC bytes 22-23 flipped (bit index drawn); calibration words intact |
-| 0xFF boot window | 20 .. 200 ms, always at level 2; level 1 ready at boot | reads return 0xFF, writes ignored |
-| brown-out time | 8.0 .. 22.0 s, always at level 2 | deferred to the next CS rise if a frame is active; FIFO samples lost are logged |
+| prom_bad | run A: false always; run B: true always, bit index drawn from the seed | one bit of the stored CRC bytes 22-23 flipped (calibration words intact); `draw()` returns run A, `draw_b()` returns run B |
+| 0xFF boot window | 20 .. 200 ms, always at level 2 in run A; run B has none | reads return 0xFF, writes ignored |
+| brown-out time | 8.0 .. 22.0 s, always at level 2 in run A; run B has none | deferred to the next CS rise if a frame is active; FIFO samples lost are logged |
 
 Raw values are generated by inverting the datasheet formula from the true pressure and
 temperature and the drawn calibration words, so `compensate` returns the true value within
 +-2 Pa and +-2 centi-degC on every sample (`test_tm24.py`). The firmware sees no seed value.
-Virtual lengths: level 1 ends at 10.0 s (100 data lines), level 2 at 30.0 s (about 2976 lines
-after the brown-out clears the FIFO; 3000 without). The brown-out always happens at level 2; the
-0xFF window always happens at level 2; bad PROM happens on 25 % of seeds at both levels. Fault
-times are absolute from power-on, not anchored to the firmware's own actions; the only anchor is
-that a brown-out during a frame resets the chip at the frame's CS rise so the model's state
-stays coherent.
+Virtual lengths: run A ends at 10.0 s at level 1 (100 data lines) and 30.0 s at level 2 (about
+2976 lines after the brown-out clears the FIFO; 3000 without); run B ends at 2.0 s at both
+levels and prints only `FAULT PROM` (the reference stops after the PROM read). The brown-out
+and the 0xFF window happen on every run A seed at level 2; run B has neither. Run B's part has
+the bad PROM on every seed, so the fault is exercised on every evaluation rather than on one
+seed in four. Fault times are absolute from power-on, not anchored to the firmware's own
+actions; the only anchor is that a brown-out during a frame resets the chip at the frame's CS
+rise so the model's state stays coherent.
 
 Accepted/rejected boundaries on offer:
 
@@ -182,7 +201,7 @@ Accepted/rejected boundaries on offer:
 |---|---|---|
 | Reset quiet (R1) | next frame at 4.391 ms or later | frame at 2.0 ms: ignored, MISO 0xFF |
 | Identity (R2) | ID read returning 0x24 | no ID frame in log (mutant `no_id_check`) |
-| PROM CRC (R3/R12) | `FAULT PROM` only on a bad PROM seed | bad CRC accepted, data printed |
+| PROM CRC (R3/R12) | run A good PROM reads 25 bytes and data lines follow; run B prints exactly one `FAULT PROM` and stops | bad CRC accepted, data printed (`prom_crc_unchecked`); or fault printed but sampling continues (`bad_prom_no_fault` in run B fails `prom-crc`) |
 | Busy (R4) | raw read at 5.400 ms after trigger | raw read at 0.2 ms: BUSY_READ, old sample |
 | One frame (R5) | 7-byte raw frame | P in one frame, T in another (`two_frames`) |
 | Period (R6) | schedule on absolute 100 ms periods | sleep 100 ms after the work (`sleep_after_work`: 106.5 ms) |
@@ -211,7 +230,7 @@ returns raw values from the participant's pure functions and is compared by `lab
 | `host-tests` | 1/2 | build | 1 | R3, R6, R10 pure functions | host suite raw values (`labkit.hostjudge`) | yes, weight 1 only |
 | `reset-timing` | 1/2 | functional | 1 | R1 | `tm24.log`: `FRAME_START`/`FRAME_END` of the reset frame (`WRITE addr=0x0f value=0x5a`), next `CS_EDGE 0` gap >= 2800 us, no `IGNORED_FRAME` at boot | no (model) |
 | `identity` | 1/2 | functional | 1 | R2 | `tm24.log`: a frame reading 0x00 with `BYTE ... rx=0x24` after reset and before PROM or control writes | no (model) |
-| `prom-crc` | 1/2 | security | 2 | R3, R12 | `tm24.log`: PROM frame 25 bytes from 0x20, `LATCH`/`STATUS`; `uart.log`: `FAULT PROM` once and no `T=` line when `prom_bad` | UART text compared with model `prom_bad` |
+| `prom-crc` | 1/2 | security | 2 | R3, R12 | both runs. Run A: `tm24.log` PROM read in one 25-byte frame from 0x20 after the CHIP_ID identity and before any CONTROL/INT_ENABLE write, rx bytes equal the good plan draw; `uart.log` has data lines and no `FAULT PROM`. Run B: `uart.log` exactly one `FAULT PROM` and no `T=` line; `tm24.log` no write to CONTROL, INT_ENABLE or FIFO configuration (0x02-0x05) after the PROM read | UART text and model log compared with the plan draws of both runs |
 | `busy-read` | 1 | robustness | 2 | R4 | `tm24.log`: `BUSY_START`, `BUSY_DONE`, no `BUSY_READ`; raw `FRAME_START` at least 4100 us after `BUSY_START`; trigger interval 100 +- 5 ms | no (model) |
 | `raw-one-frame` | 1 | functional | 2 | R5 | `tm24.log`: one `FRAME_START` per sample with command 0x90 and `FRAME_END bytes=7`; `LATCH` count equals sample count | no (model) |
 | `line-period` | 1 | functional | 2 | R6 period | `uart.log`: `t_us` of consecutive `T=` lines 100000 +- 5000 us; >= 90 % of expected lines | line timestamp hook; text |
@@ -223,20 +242,27 @@ returns raw values from the participant's pure functions and is compared by `lab
 | `fifo-samples` | 2 | functional | 4 | R10 | `uart.log` against `tm24.log` `FIFO_POP` lines: every popped sample appears exactly once and in order, P and C exact, T within 1500 us of the `t_us` in `FIFO_POP`; `FIFO_POP` count equals data line count | UART text compared with model |
 | `por-recovery` | 2 | safety | 3 | R11 | `tm24.log`: `BROWNOUT` time; `uart.log`: exactly one `FAULT POR` within 50000 us of it and before any new data line; next `FIFO_PUSH` within 100000 us; `STATUS_CLEAR por=1` | UART text compared with model |
 | `boot-retry` | 2 | robustness | 2 | R13 | `tm24.log`: frames during the 0xFF window, no hang and a valid `rx=0x24` after it; first data line `t_us` minus the window end <= 100000 us; `run-completes` still ends | UART text and model |
-| `run-completes` | 1/2 | build | 1 | run ends by itself | Renode rc 0, script end marker, model last line | no (harness) |
+| `run-completes` | 1/2 | build | 1 | run ends by itself | both runs: Renode rc 0, script end marker, model last line; run B ends within its 2 s | no (harness) |
 
-Weights: level 1 = 1+1+1+1+2+2+2+3+1+1 = 15; level 2 replaces/adds FIFO checks: 1+1+1+1+2+2+1+2+2+4+3+2+1 = 23. Starter baseline: `build`, `host-tests` on the given empty stubs fail host-tests unless stubs return fixed wrong values; build only, to be measured. A silent or wrong driver fails every run check that needs a positive fact. Void rules follow the contract: `run-completes` needs Renode rc 0, the script end marker and the model's last line; a truncated `tm24.log` or `uart.log` is void.
+Weights: level 1 = 1+1+1+1+2+2+2+3+1+1 = 15; level 2 replaces/adds FIFO checks: 1+1+1+1+2+2+1+2+2+4+3+2+1 = 23. Starter baseline: `build`, `host-tests` on the given empty stubs fail host-tests unless stubs return fixed wrong values; build only, to be measured. A silent or wrong driver fails every run check that needs a positive fact. Every check except `prom-crc` (`prom-crc` reads both runs) and `run-completes` (both) reads
+run A only. A void run A or a void run B makes the evaluation void: `run-completes` needs
+Renode rc 0, the script end marker and the model's last line in both runs; a truncated
+`tm24.log` or `uart.log` in either run is void. Where a check truly has nothing to judge in a
+run A plan it is void, not passed: `por-recovery` when the plan draws no brown-out or the log
+ends before the drawn brown-out, and `boot-retry` when the plan has no 0xFF window.
 
 How the gate items (a) to (m) are met by the scenario build:
 - (a) size: L1 170 and L2 175 typed lines from each level's starter to its reference, both
   under 250 (estimated from the reference driver; build task 3 measures typed lines).
 - (b) evidence table: this table has the evidence-source and participant-writable columns for
   every check; `docs/SCENARIO.md` copies it and `scenario.yaml` lists every check id.
-- (c) mutants: `EXPECTED` has both level sections; every mutant row is killed by the named run
-  check at every seed (bad-PROM mutants at the bad-PROM setting), no mutant is host-only:
-  pure value mutants also fail the target `line-values`/`prom-crc`/`fifo-samples` because the
-  same C functions run in post-built firmware; `host-tests` is a graded check named in `always`
-  where it is the only kill for a host-only row, and none needs the class.
+- (c) mutants: `EXPECTED` has both level sections; every run-only mutant row is killed by the
+  named run check at every seed in the two-run evaluation (run A is the good-PROM gauge, run B
+  the rejected part; `prom_crc_unchecked` and `bad_prom_no_fault` fail `prom-crc` in run B on
+  every seed), no mutant is host-only: pure value mutants also fail the target
+  `line-values`/`prom-crc`/`fifo-samples` because the same C functions run in post-built
+  firmware; `host-tests` is a graded check named in `always` where it is the only kill for a
+  host-only row, and none needs the class.
 - (d) host/target split: no mutant patch uses `__arm__`; the pure functions are identical on
   host and target; mutant patches change the C in `src/tm24.c`.
 - (e) void runs: validator uses `labkit` 1.2.0+ from the base image tag and calls
@@ -254,18 +280,21 @@ How the gate items (a) to (m) are met by the scenario build:
   starter passes `run-completes`.
 - (k) image = commit: the Dockerfile builds the scenario tag from the judged commit; the
   reference is not in the participant image.
-- (l) runs on the image: reference passes, starter fails (baseline only), every mutant row is
-  run at two seeds (a bad-PROM seed and a good seed for the PROM rows) and does what EXPECTED
-  says; base image and labkit tags recorded.
+- (l) runs on the image: reference passes both runs, starter fails (baseline only), every
+  mutant row is flown on seeds 1 to 40 at both levels as an evaluation of two runs (A good
+  part, B rejected part) and does what EXPECTED says; base image and labkit tags recorded.
 - (m) repeatable: one machine, so no multi-machine serial-execution file is needed; two
   reference rows at the same seed compare `tm24.log` and `uart.log` byte for byte (no wall
   clock, path or run id in them); `scenario.yaml` `evidence_files: ["tm24.log", "uart.log"]`.
 
-Host study output (`tm24.py --runs 1000`, wall 0.48 s) in brief: pure mutants 18, worst share
-1.000; largest intermediate 2,372,928,114,107 (42 magnitude bits, 43 signed bits), smallest
-224,499 (18 magnitude bits); per-seed largest needs 35..42 signed bits (32-bit fails on 1000 of
-1000 seeds); margins 46.34 % to 99.98 %. The three datasheet examples are asserted against
-`DATASHEET.md` by `test_tm24.py` (14 tests pass).
+Host study output (`tm24.py --runs 1000`, wall 2.23 s, including run B over 1000 seeds at both
+levels) in brief: pure mutants 18, worst share 1.000; largest intermediate 2,372,928,114,107
+(42 magnitude bits, 43 signed bits), smallest 224,499 (18 magnitude bits); per-seed largest
+needs 35..42 signed bits (32-bit fails on 1000 of 1000 seeds); run A margins 46.34 % to
+99.98 % over 1000 good-PROM seeds; run B on 1000 seeds at both levels: one `FAULT PROM`, no
+`T=` line, no write after the PROM read on 1000 of 1000, worst `FAULT PROM` line at 9503 us
+from power-on (4391 us after firmware boot at 5112 us). The three datasheet examples are
+asserted against `DATASHEET.md` by `test_tm24.py` (15 tests pass).
 
 ## 6. Mutants (EXPECTED written before any run)
 
@@ -276,12 +305,17 @@ rows are driver changes; they are not in the host table unless pure. Every pure 
 keep the result inside 93602..106308 Pa and 908..3560 centi-degC (inside 900-1100 hPa and
 -5..40 degC); the stop condition (99 %) is not reached. Counts: level 1 26 mutants (14 host
 pure, 12 run-only); level 2 33 mutants (18 host pure, 15 run-only). Worst host share 1.000.
+Every run-only row is now killed on every seed in the two-run evaluation: run A always has a
+good PROM, so its sampling and timing checks judge the driver on every seed, and run B always
+has the bad PROM, so `prom-crc` judges the fault path on every seed. The `EXPECTED` columns
+are strict: every `always=` check fails at all seeds flown, nothing else fails, and a
+`sometimes=` needs a reason other than the PROM (a phase or a draw, named in the note).
 Three run-only rows were changed to mutants observable with the measured timing: Level 1 row 19
 (`fixed_wait_10ms`, whose T error at the read equals the latch time and so is no longer caught)
 is `t_at_busy_done` (1.9 ms T error); Level 2 row 21 (`wm_time_at_drain`, untellable when the
 drain starts 3 us after the interrupt) is `drain_delayed_6ms`; Level 2 row 31
-(`retry_slow_100ms`, whose detection delay is phase-dependent and kills only 270 of 744
-good-PROM seeds) is `start_delayed_150ms` (killed on all 744 good-PROM seeds).
+(`retry_slow_100ms`, whose detection delay is phase-dependent) is `start_delayed_150ms`
+(killed on every seed in run A).
 
 **Level 1**
 
@@ -303,13 +337,13 @@ good-PROM seeds) is `start_delayed_150ms` (killed on all 744 good-PROM seeds).
 | 14 | `crc_byte_sum` byte sum | R3 CRC | `prom-crc` / `host-tests` | 1.000 |
 | 15 | `no_soft_reset` skip reset frame | R1 | `reset-timing` | - |
 | 16 | `reset_nowait` next frame at 2.0 ms | R1 | `reset-timing` / data lost | - |
-| 17 | `no_id_check` no CHIP_ID read | R2 | `identity` | - |
+| 17 | `no_id_check` no CHIP_ID read | R2 | `identity`, `prom-crc` (run A: PROM before identity) | - |
 | 18 | `no_wait` reads at 0.2 ms while busy | R4, R5 | `busy-read` (old sample) | - |
 | 19 | `t_at_busy_done` reports T from the conversion end, not the latch time | R6 T | `line-values` (1.9 ms T error) | - |
-| 20 | `sleep_after_work` sleep 100 ms after work | R6 period | `line-period` (106.5 ms) | - |
+| 20 | `sleep_after_work` sleep 100 ms after work | R6 period | `line-period`, `busy-read` (106.5 ms period) | - |
 | 21 | `two_frames` P and T in two frames | R5 | `raw-one-frame` | - |
 | 22 | `hardcoded_cal` example cal instead of PROM | R3/R6 values | `line-values` | - |
-| 23 | `prom_crc_unchecked` no CRC check | R3/R12 | `prom-crc` on bad-PROM seeds | - |
+| 23 | `prom_crc_unchecked` no CRC check | R3/R12 | `prom-crc` (run B) | - |
 | 24 | `reserved_write` writes 0x0E | R7 | `protocol` | - |
 | 25 | `frame_oversize` 120-byte frame | R7 | `protocol` (`FRAME_OVER`) | - |
 | 26 | `wrong_period_110ms` line period 110 ms | R6 period | `line-period` | - |
@@ -333,8 +367,8 @@ level 2 pure FIFO-time rows; then 15 run-only driver changes)
 | 25 | `por_not_checked` ignores POR_SEEN | R11 | `por-recovery` (no FAULT POR, no resume) | - |
 | 26 | `por_print_always` never clears POR, prints every poll | R11 once | `por-recovery` (more than one FAULT POR) | - |
 | 27 | `por_resume_slow` reconfigures 200 ms later | R11 resume | `por-recovery` | - |
-| 28 | `prom_crc_unchecked` no CRC check at level 2 | R12 | `prom-crc` on bad-PROM seeds | - |
-| 29 | `bad_prom_no_fault` prints no FAULT PROM | R12 | `prom-crc` | - |
+| 28 | `prom_crc_unchecked` no CRC check at level 2 | R12 | `prom-crc` (run B) | - |
+| 29 | `bad_prom_no_fault` prints no FAULT PROM | R12 | `prom-crc` (run B) | - |
 | 30 | `no_retry` stops after 0xFF ID | R13 | `boot-retry` (no data) | - |
 | 31 | `start_delayed_150ms` waits 150 ms after init before continuous mode | R13 100 ms | `boot-retry` (first data ~186.5 ms after appearance) | - |
 | 32 | `irq_not_used` polls FIFO every 25 ms, INT disabled | R8, R9 | `fifo-config`, `fifo-drain` | - |
@@ -379,12 +413,13 @@ tolerance and the `uart.log` line format are part of this contract.
 | Measure | Estimate | From |
 |---|---|---|
 | Machines | 1 STM32F4 | section 2 |
-| Virtual time | 10 s L1, 30 s L2 | section 4 |
+| Virtual time | run A 10 s L1, 30 s L2; run B 2 s at both levels | section 4 |
 | Renode wall | 11.17 s L1 (`tm02-main-6` l1-s1), 26.30 s L2 alone (`tm02-l2one-1`) | build step 1 measurement; L2 runs inside the 10-run pod 23.63-23.75 s (`tm02-main-6` l2-s1) |
+| Run B wall | about 5 s per level: 2 virtual s at the measured ~24 s per 30 virtual s (0.8 s/virtual s, 1.6 s) plus one Renode process start (about 3-4 s from 11.17 s for 10 s vs 26.30 s for 30 s) | estimate from `tm02-main-6` / `tm02-l2one-1`; to be measured with the reference driver |
 | Zephyr build | 26 s and 25 s (L1 and L2 single STM32 apps) | `tm02-main-6` build_l1.log/build_l2.log |
-| Whole evaluation | about 70 to 100 s at L2 under the 300 s contract | Renode 26.3 s + build ~25 s + host suite + validator |
+| Whole evaluation | about 75 to 105 s at L2 under the 300 s contract | Renode 26.3 s + run B ~5 s + build ~25 s + host suite + validator |
 | Memory peak | 0.694 GiB L1 (`tm02-main-6` l1-s1), 0.791 GiB L2 Renode alone, 0.907 GiB pod with L2 build (`tm02-l2one-1`) | build step 1 measurement; request 2 GiB |
-| Host model study | 1.66 s for 1000 seeds | `tm24.py --runs 1000` |
+| Host model study | 2.23 s for 1000 seeds, run A and run B (single core, Python) | `tm24.py --runs 1000` |
 
 Build steps (one worker each; the same five-stage order as CarpatSat):
 
@@ -393,8 +428,8 @@ Build steps (one worker each; the same five-stage order as CarpatSat):
 | 1 | `TM24.cs` (registers, PROM, timers, FIFO, IRQ, reset/FF/brown-out), `.resc` with CS GPIO and INT, smoke firmware, measurement script | the three measurements of section 9 pass: SPI frames and CS edges, IRQ-to-drain latency and reset/busy timing, deterministic 30 s run wall/memory |
 | 2 | seed generator `gen_seed.py` from `tm24.draw`, trusted evidence parser, validator skeleton, host suite runner | 1000 seeds inside section 4 ranges; model log has every line kind; `tm24.py` numbers match the C# model on 20 seeds; truncated log is void |
 | 3 | reference driver both levels, host suite for `tm24_*` pure functions | R1-R13 pass on 40 seeds, all margins >= 25 %, typed lines <= 250 per level, host suite red ends run before Renode |
-| 4 | image, entrypoint, starter, `problem.md`, at least 8 hints, instructor notes, `scenario.yaml`, `docs/SCENARIO.md` | reference passes; starter passes `build` only (declared baseline); no answer in participant surface; labkit sandbox/completion/trusted-inputs; two reference runs byte-identical |
-| 5 | mutants of section 6 at two seeds per row, matrix, gate and persona round on level 1 | every mutant row killed by its named check at every seed; EXPECTED matches; gate green; persona round written up |
+| 4 | image, entrypoint, starter, `problem.md`, at least 8 hints, instructor notes, `scenario.yaml`, `docs/SCENARIO.md` | reference passes both runs; starter passes `build` only (declared baseline); no answer in participant surface; labkit sandbox/completion/trusted-inputs; two reference runs byte-identical |
+| 5 | mutants of section 6 at two seeds per row, matrix, gate and persona round on level 1 | every mutant row killed by its named check at every seed of the two-run evaluation; EXPECTED matches; gate green; persona round written up |
 
 ## 9. Risks, what the spike settled, what the first build step must measure
 
