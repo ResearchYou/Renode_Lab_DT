@@ -14,6 +14,7 @@ arm-crc: always=heartbeat-rate,sync-accuracy,tdma-discipline,pick-accuracy,senso
 arm-frame: always=heartbeat-rate,sync-accuracy,tdma-discipline,pick-accuracy,retransmit sometimes=no-false-pick,sensor-health note=u16 and u32 fields high byte first
 arm-no-bandpass: always=pick-accuracy,no-false-pick sometimes=retransmit note=detector fed with the unfiltered Z (F1 truck)
 arm-no-confirm: always=pick-accuracy,no-false-pick,detector-bench sometimes=retransmit note=pick at the second sample over 4.0
+arm-picks-again: always=detector-bench sometimes=- note=re-arms at once during the wave: the detector picks again, the glue sends one PICK
 arm-no-drift: always=sync-accuracy,tdma-discipline sometimes=- note=holdover without the drift
 arm-raw-rms: always=sensor-health sometimes=- note=RMS with the 1 g mean
 arm-no-retry: always=pick-accuracy,retransmit sometimes=- note=never retransmits
