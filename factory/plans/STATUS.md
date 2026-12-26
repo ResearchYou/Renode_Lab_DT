@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 07:06
+Last update: 2026-12-26 07:10
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,35 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 07:10: 07:14 check-in (done early, after the cg06 review).** FEP answers (probes 0.2 s with
+  two and with four streams). Token ends 21:05 today: no launch after 19:30.
+  - **Promoted** (record <- candidate in `registry-sources.yaml`; every gate item PASS but (g)):
+    GhostTag `gt24-l1/-l2/gt24`, VanGate `vg09-l1..l3`, GridSync `gs05-l1/-l2`, GaraVoce
+    `gv04-l1/-l2`. Preflight lets all ten images start. Hints copied from the trees to
+    `factory/personas/hints/{ghosttag-gt24,vangate-vg09,gridsync-gs05,garavoce-gv04}.md`.
+  - **Running: ten persona rounds**, `~/lab-sessions/logs/chain-four.sh` (since 07:08; six personas
+    each, two sessions at a time; order gt24-l1, vg09-l1, gs05-l1, gv04-l1, gt24-l2, vg09-l2,
+    gs05-l2, gv04-l2, gt24, vg09-l3; session minutes 300 / 120 then 100 / 100 / 80 = each
+    scenario's `intermediate` estimate; log `chain.log`, last line `FOUR DONE`). They measure a
+    ceiling and statement defects, not a floor (LEDGER 05:35). After each: `round_table.py
+    factory/results/personas/<scenario> --tag <tag>`, README of the scenario, gate.
+  - **Running: w48 qn18** (uuid `bb64269c-df60-4a24-bff7-bd68f3214d9f`, since 07:09, limit 3 h:
+    QuakeNet draw repair for seed 10821, a detector bench on the target against the time masks
+    (hole H5), tags `qn18`, `qn18-l2`; brief `~/lab-reports/20261226/briefs/w48-qn18.txt`, report
+    `qn18.md`). Its own stop condition: a tree that tells the bench from the station and passes.
+  - **Running: w47 cg07** (see 07:06) and **w46 cs10** (see 06:42). Five FEP streams with the rounds.
+  - **PressGuard `ps19-l2` matrix done 06:19** (`~/lab-runs/ps19mx/compare-l2.txt`): 73 of 76 rows as
+    EXPECTED; `clim10`, `vlim20`, `wd20` are killed but fail more checks than their line says at
+    seeds 3 and 14 (`comm-detect`, `crosslink-reject`; `channel-loss`; `channel-loss`,
+    `valve-monitor`). EXPECTED not fitted. `orch-rest.sh` goes on (pairs of levels 1 and 3 done,
+    level 4 since 06:54, then their matrices).
+  - **VoltChain `bms16`**: level 3 matrix done, level 1 at batch 3 of its list (06:49).
+  - **Next (09:14):** review cs10, cg07, qn18 as they come; write up finished rounds; a PressGuard
+    brief for the three rows (why the extra checks fail: cascade or trusted fault) once levels 1, 3,
+    4 are through; `compare-l1..l3.txt` and `docs/margins.json` for bms16 when its queue ends;
+    briefs still unwritten: UnderDeck rule 7, HALO (d)/(i), VanGate twin FIFO, AquaLine level 2
+    baseline, PinVault level 1 starter baseline, ColdGate 3b after cg07, CarpatSat jury and matrix
+    after cs10. No more than one further stream (six in all), after a probe.
 - **26 Dec 07:06: w45 cg06 (DeepSeek) done 07:00 after 24 minutes: ColdGate step 3a, accepted.** Head
   `c139c672`: `trusted/tools/cg_checks_l2.py` (six level 2 checks, R15 to R22), `accepted/l2_poll`
   (one thread, queue of 8, round robin, flush, turnaround; 360 code lines), `tests/test_cg_checks_l2.py`.
