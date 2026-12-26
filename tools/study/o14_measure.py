@@ -21,6 +21,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[1] / "trusted" / "tools"))
 
 import margins  # noqa: E402
 import o14_fast  # noqa: E402

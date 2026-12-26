@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(ROOT / "trusted" / "tools")]
+sys.path[:0] = [str(ROOT / "tools" / "study"), str(ROOT / "trusted" / "tools")]
 
 import evaluate  # noqa: E402
 import gen_resc  # noqa: E402

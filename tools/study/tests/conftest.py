@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(ROOT / "trusted" / "tools"), str(ROOT / "trusted" / "native")]
+sys.path[:0] = [str(ROOT / "tools" / "study"), str(ROOT / "trusted" / "tools"), str(ROOT / "trusted" / "native")]
 
 
 @pytest.fixture(scope="session")

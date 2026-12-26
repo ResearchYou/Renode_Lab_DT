@@ -8,6 +8,13 @@
     margins.py runs TAG[,TAG...] DIR... [--commit SHA]
                                          read flight directories (plant.csv, events.log) of real runs;
                                          keep native rows
+    margins.py accepted COUNT [FIRST] [--workers N] [--commit SHA]
+                                         fly the accepted solution on the same draws, normal and with
+                                         the noise sources at zero, and write its class noise rows
+                                         (marked with solution accepted_slow_but_right)
+
+A reference or accepted row of class noise carries mean, sd, kurtosis, draws, failures,
+noise_evidence and sigma; its zero-noise run must leave at most 10 % of the limit.
 
 The rules are the validator's own. Native flights cannot measure the loop latency. FIRST seeds the
 random choice of flight seeds (default 11). A row's drawn field says where it was measured: native
@@ -21,6 +28,7 @@ from __future__ import annotations
 import concurrent.futures
 import json
 import math
+import os
 import random
 import re
 import subprocess
@@ -30,6 +38,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "trusted" / "tools"))
 sys.path.insert(0, str(HERE))
 
 import seed_pair  # noqa: E402
@@ -41,6 +50,13 @@ WORKERS = 4
 # "Exactly 1000 us" and "no early write" are met or not: a distance from them means nothing.
 EXACT = ("largest pulse before ARM", "largest pulse from", "FAILSAFE_LAND writes before")
 TIMING = "median time from an IMU sample to its LOOP write"  # native code takes no virtual time
+# The noise rows of the contract: the plant's own sensor noise seen through a correct controller.
+NOISE_KEYS = {
+    ("hold-accuracy", "mean altitude error in 25-26 s", "max"),
+    ("hold-accuracy", "mean altitude error in 25-26 s", "min"),
+    ("gust-rejection", "mean altitude error in 18-20 s", "max"),
+}
+NOISE_SHARE = 0.10  # the same draws with the noise sources at zero leave at most this of the limit
 
 
 def measure(flight: Path) -> list[tuple]:
@@ -75,28 +91,87 @@ def measure(flight: Path) -> list[tuple]:
     return out
 
 
-def fly(job: tuple[str, int]) -> tuple[int, list]:
-    exe, seed = job
+def fly(job: tuple[str, int, bool]) -> tuple[int, list]:
+    exe, seed, zero = job
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run([exe, str(seed), tmp], check=True, timeout=300)
+        env = dict(os.environ)
+        if zero:
+            env["NO_NOISE"] = "1"
+        else:
+            env.pop("NO_NOISE", None)
+        subprocess.run([exe, str(seed), tmp], check=True, timeout=300, env=env)
         return seed, [value for value in measure(Path(tmp)) if value[1] != TIMING]
 
 
-def table(flights) -> list[dict]:
+def moments_of(values: list[float]) -> list[float]:
+    return [sum(v ** k for v in values) for k in (1, 2, 3, 4)]
+
+
+def moments_add(a: list[float], b: list[float]) -> list[float]:
+    return [x + y for x, y in zip(a, b)]
+
+
+def stats_from_moments(moments: list[float], n: int) -> tuple[float, float, float]:
+    """(mean, sd, excess kurtosis) of n values from their raw sums of powers 1..4."""
+    s1, s2, s3, s4 = moments
+    mean = s1 / n
+    m2 = max(s2 / n - mean * mean, 0.0)
+    m4 = s4 / n - 4 * mean * s3 / n + 6 * mean * mean * s2 / n - 3 * mean ** 4
+    sd = math.sqrt((s2 - n * mean * mean) / (n - 1)) if n > 1 else 0.0
+    kurt = (m4 / (m2 * m2) - 3.0) if m2 > 0 else 0.0
+    return mean, sd, kurt
+
+
+def add_noise(row: dict, values: list[float], zero_values: list[float], solution: str | None = None) -> dict:
+    """The fields of a class noise row, when its zero-noise flights leave at most 10 % of the limit."""
+    key = (row["check"], row["quantity"], row["sense"])
+    if key not in NOISE_KEYS or not zero_values:
+        return row
+    limit, unit = float(row["limit"]), row["unit"]
+    zero_mean = sum(zero_values) / len(zero_values)
+    zero_worst = max(abs(v) for v in zero_values)
+    if abs(zero_mean) > NOISE_SHARE * abs(limit):
+        return row
+    mean, sd, kurt = stats_from_moments(moments_of(values), len(values))
+    failures = sum(1 for v in values if (v > limit if row["sense"] == "max" else v < limit))
+    sigma = (abs(limit) - abs(mean)) / sd if sd > 0 else math.inf
+    out = row | {
+        "draws": len(values), "class": "noise", "mean": round(mean, 6), "sd": round(sd, 6), "kurtosis": round(kurt, 4),
+        "failures": failures, "sigma": round(sigma, 2),
+        "noise_evidence": (f"the same {len(values)} flights with the noise sources at zero leave a mean error "
+                           f"of {zero_mean:.4g} {unit} ({abs(zero_mean) / abs(limit):.1%} of the {limit:g} {unit} "
+                           f"limit; largest {zero_worst:.4g})"),
+        "_moments": moments_of(values), "_zero": [len(zero_values), sum(zero_values), zero_worst]}
+    if solution:
+        out["solution"] = solution
+    return out
+
+
+def table(flights, zero=None, solution: str | None = None) -> list[dict]:
     worst: dict[tuple, list] = {}
+    values_by_key: dict[tuple, list[float]] = {}
     for draw, values in flights:
         for *key, value in values:
             entry = worst.setdefault(tuple(key), [value, draw, 0])
             entry[2] += 1
             if (value > entry[0]) == (key[3] == "max") and value != entry[0]:
                 entry[:2] = [value, draw]
+            values_by_key.setdefault(tuple(key), []).append(value)
+    zero_by_key: dict[tuple, list[float]] = {}
+    for draw, values in zero or []:
+        for *key, value in values:
+            zero_by_key.setdefault(tuple(key), []).append(value)
     out = []
     for (cid, what, unit, sense, limit, scale), (value, draw, count) in worst.items():
         value = round(value, 4)
         margin = (limit - value if sense == "max" else value - limit) / abs(scale or limit)
-        out.append({"check": cid, "quantity": what, "unit": unit, "sense": sense, "limit": limit, "worst": value,
-                    "worst_draw": f"seed {draw}", "draws": count, "margin": round(margin, 3)} | (
-                        {"scale": scale} if scale else {}))
+        row = {"check": cid, "quantity": what, "unit": unit, "sense": sense, "limit": limit, "worst": value,
+               "worst_draw": f"seed {draw}", "draws": count, "margin": round(margin, 3)} | (
+                   {"scale": scale} if scale else {})
+        if zero is not None:
+            row = add_noise(row, values_by_key[tuple((cid, what, unit, sense, limit, scale))],
+                            zero_by_key.get((cid, what, unit, sense, limit, scale), []), solution)
+        out.append(row)
     return out
 
 
@@ -125,8 +200,10 @@ def row_key(row: dict) -> tuple:
 
 def merge_set(old_native: list[dict], new_rows: list[dict], first: int, count: int) -> list[dict]:
     """Add one flown set to the native rows: worst over all sets, summed draws, all FIRST values."""
+    kept = [row for row in old_native if row.get("solution") not in (None, "reference")]
+    old_native = [row for row in old_native if row.get("solution") in (None, "reference")]
     if not old_native:
-        return [row | {"drawn": drawn_of(count, [first])} for row in new_rows]
+        return [row | {"drawn": drawn_of(count, [first])} for row in new_rows] + kept
     if {row_key(row) for row in old_native} != {row_key(row) for row in new_rows}:
         raise SystemExit("the new set's rows do not match the native rows already in the file")
     by_key = {row_key(row): row for row in new_rows}
@@ -145,9 +222,24 @@ def merge_set(old_native: list[dict], new_rows: list[dict], first: int, count: i
             worst, worst_draw = old["worst"], old["worst_draw"]
         limit = old["limit"]
         margin = (limit - worst if sense == "max" else worst - limit) / abs(old.get("scale") or limit)
-        out.append(old | {"worst": worst, "worst_draw": worst_draw, "draws": old["draws"] + new["draws"],
-                          "margin": round(margin, 3), "drawn": drawn_of(count, firsts + [first])})
-    return out
+        merged = old | {"worst": worst, "worst_draw": worst_draw, "draws": old["draws"] + new["draws"],
+                        "margin": round(margin, 3), "drawn": drawn_of(count, firsts + [first])}
+        if old.get("class") == "noise" and new.get("class") == "noise":
+            moments = moments_add(old["_moments"], new["_moments"])
+            zero = [old["_zero"][0] + new["_zero"][0], old["_zero"][1] + new["_zero"][1],
+                    max(old["_zero"][2], new["_zero"][2])]
+            mean, sd, kurt = stats_from_moments(moments, merged["draws"])
+            zero_mean = zero[1] / zero[0]
+            merged |= {"mean": round(mean, 6), "sd": round(sd, 6), "kurtosis": round(kurt, 4),
+                       "failures": old["failures"] + new["failures"],
+                       "sigma": round((abs(limit) - abs(mean)) / sd, 2) if sd > 0 else 0,
+                       "noise_evidence": (f"the same {merged['draws']} flights with the noise sources at zero leave "
+                                          f"a mean error of {zero_mean:.4g} {old['unit']} "
+                                          f"({abs(zero_mean) / abs(limit):.1%} of the {limit:g} {old['unit']} limit; "
+                                          f"largest {zero[2]:.4g})"),
+                       "_moments": moments, "_zero": zero}
+        out.append(merged)
+    return out + kept
 
 
 def option(argv: list[str], name: str) -> tuple[list[str], str | None]:
@@ -172,8 +264,9 @@ def git_head() -> str:
 
 def table_markdown(doc: dict) -> str:
     """The margins table of docs/INSTRUCTOR.md, both native and image rows beside each other."""
-    native = {(r["check"], r["quantity"], r["sense"]): r for r in doc["margins"] if kind(r) == "native"}
-    image = {(r["check"], r["quantity"], r["sense"]): r for r in doc["margins"] if kind(r) == "image"}
+    mine = [r for r in doc["margins"] if r.get("solution") in (None, "reference")]
+    native = {(r["check"], r["quantity"], r["sense"]): r for r in mine if kind(r) == "native"}
+    image = {(r["check"], r["quantity"], r["sense"]): r for r in mine if kind(r) == "image"}
     keys = list(dict.fromkeys(list(native) + list(image)))
     keys.sort(key=lambda key: min(r["margin"] for r in (native.get(key), image.get(key)) if r))
     def cell(row, field):
@@ -225,9 +318,14 @@ def main(argv: list[str]) -> int:
             exe = f"{tmp}/fly"
             subprocess.run(["bash", str(ROOT / "trusted/hostfly/build.sh"), str(ROOT / "reference/firmware"), exe],
                            check=True)
-            rows = table(pool.map(fly, [(exe, seed) for seed in seeds]))
-        rows = merge_set(old_native, rows, first_value, count) if add else [
-            row | {"drawn": drawn_of(count, [first_value])} for row in rows]
+            normal = list(pool.map(fly, [(exe, seed, False) for seed in seeds]))
+            zero = list(pool.map(fly, [(exe, seed, True) for seed in seeds]))
+            rows = table(normal, zero=zero)
+        if add:
+            rows = merge_set(old_native, rows, first_value, count)
+        else:
+            accepted = [row for row in old_native if row.get("solution") not in (None, "reference")]
+            rows = [row | {"drawn": drawn_of(count, [first_value])} for row in rows] + accepted
         image_tags = existing.get("image", "none: native flights with trusted/hostfly")
         image_commit = existing.get("image_commit", existing.get("commit"))
         native_commit = commit_opt or git_head()
@@ -235,6 +333,27 @@ def main(argv: list[str]) -> int:
                "native_commit": native_commit, "image": image_tags,
                "margins": old_image + rows,
                "not_numeric": ["trusted-inputs", "build", "native-tests", "run-completes"]}
+    elif len(argv) >= 2 and argv[0] == "accepted":
+        import mutants
+        count, first_value = int(argv[1]), int(argv[2]) if len(argv) > 2 else 11
+        rng = random.Random(first_value)
+        first = [rng.randrange(1, 2_000_000_000) for _ in range(count)]
+        seeds = [seed for one in first for seed in (one, seed_pair.second_seed(one))]
+        with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(int(workers or WORKERS)) as pool:
+            tree = mutants.make("slow_but_right", Path(tmp) / "accepted", mutants.ACCEPTED)
+            exe = f"{tmp}/fly"
+            subprocess.run(["bash", str(ROOT / "trusted/hostfly/build.sh"), str(tree), exe], check=True)
+            normal = list(pool.map(fly, [(exe, seed, False) for seed in seeds]))
+            zero = list(pool.map(fly, [(exe, seed, True) for seed in seeds]))
+            rows = [row | {"drawn": drawn_of(count, [first_value]) + " accepted_slow_but_right"}
+                    for row in table(normal, zero=zero, solution="accepted_slow_but_right")
+                    if row.get("class") == "noise"]
+        image_tags = existing.get("image", "none: native flights with trusted/hostfly")
+        image_commit = existing.get("image_commit", existing.get("commit"))
+        native_commit = existing.get("native_commit", existing.get("commit"))
+        kept = [row for row in old if row.get("solution") != "accepted_slow_but_right"]
+        doc = existing | {"margins": kept + rows,
+                          "not_numeric": existing.get("not_numeric", ["trusted-inputs", "build", "native-tests", "run-completes"])}
     elif len(argv) >= 3 and argv[0] == "runs":
         tags = [tag for tag in argv[1].split(",") if tag]
         flights = [Path(path) for path in argv[2:]]
