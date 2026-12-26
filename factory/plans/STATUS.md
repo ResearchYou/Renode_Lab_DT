@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 01:46
+Last update: 2026-12-27 01:57
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,29 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 01:57: spike sk03 (w103, TimeCage) accepted: a pin log can carry the grade;
+  tm07 (w104) dispatched.**
+  - **sk03** (`dev/spike-timecage` `82d46f4f`, `factory/spikes/timecage-probe/`; prediction
+    committed 01:34, first run 01:37; three pods, 25 minutes). Read by me in the run files:
+    the Q1 pin log of pod 2 is byte-equal to pod 1b's; the 300 widths are 60 or 61, 601 or
+    602, 6012 or 6013 us for 1000, 10 000, 100 000 iterations (about 60 ns each), the same
+    at quanta of 10 us, 100 us and 1 ms. The C# pin model calls the CPU's `SyncTime` before
+    it reads the time, so an edge inside a quantum carries the executed time (without it
+    the clock stands still inside a quantum). Four periodic threads: the highest priority
+    starts within 97 us of its grid, the others later by the work released at the same
+    tick (0.96, 1.96, 7.97 ms). An overrun of the 50 ms job shows as nested pulses of the
+    two higher jobs inside its long pulse (24 024 us) and the 100 ms job 27.0 ms late; at
+    one priority nothing nests. Cost: 14.7 s wall for 10 virtual s, 30 s for 30; 0.93 GiB.
+    Its prediction was wrong on four of five points (two widths not one, the delays at
+    coincident releases, the overrun's length, bytes per line), all recorded.
+  - **What it means for a TimeCage spec.** Gradeable from the pin log: start edges against
+    the period grid, deadlines, the nesting that proves preemption, the lateness of the
+    lowest job under an overrun. A pulse's width is execution time only for work nothing
+    preempts; for the other jobs it is elapsed time and includes the preempting work.
+    Zephyr's negative priorities are cooperative: a fixed-priority design needs priorities
+    0 and above (the first pod used -8..-2 and nothing preempted: a ready-made mutant).
+  - **tm07 (w104)** out at 01:57 after two probes of 0.3 s (four streams were running);
+    limit 03:10, no run after 02:40. Streams: uv03, sk01, sk02, pc03, tm07.
 - **27 Dec 01:46: TideMark tm06 (w95) accepted: the reference driver in C passes on the
   board; tm07 written and held (FEP probe 53.8 s).**
   - **What the runs show** (`~/lab-runs/tm06/all`, 1442 s, exit 0; read by me): reference 5
