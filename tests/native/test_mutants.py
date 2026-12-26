@@ -56,7 +56,11 @@ def test_expected_names_every_mutant_and_the_requirement_it_is_there_for(level, 
     assert set(expected) == set(names) | set(accepted)
     lines = dict(x.split(": ", 1) for x in text.split(f"[level {level}]")[1].split("\n[")[0].splitlines() if x)
     for name, requirement in names.items():
-        assert lines[name].startswith(f"always={checks.REQUIREMENT_CHECK[requirement]}"), name
+        primary = checks.REQUIREMENT_CHECK[requirement]
+        if primary in expected[name].always:
+            assert lines[name].startswith(f"always={primary}"), name
+        else:
+            assert primary in expected[name].sometimes, name
     for name in accepted:
         assert lines[name].startswith("pass "), name
 
