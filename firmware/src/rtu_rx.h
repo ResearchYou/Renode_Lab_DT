@@ -4,8 +4,8 @@
 #ifndef RTU_RX_H
 #define RTU_RX_H
 
-#include <stddef.h>
 #include <stdint.h>
+#include <stddef.h>
 
 struct rtu_rx {
 	uint8_t dummy;
