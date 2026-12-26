@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """How far the reference stays from every limit: writes docs/margins.json (lab.margins/1).
 
-    margins.py native COUNT [FIRST]      fly COUNT random seed pairs with trusted/hostfly
-    margins.py runs IMAGE DIR...         read flight directories (plant.csv, events.log) of real runs
+    margins.py native COUNT [FIRST] [--workers N] [--commit SHA]
+                                         fly COUNT random seed pairs with trusted/hostfly; keep image rows
+    margins.py runs TAG[,TAG...] DIR... [--commit SHA]
+                                         read flight directories (plant.csv, events.log) of real runs;
+                                         keep native rows
 
 The rules are the validator's own. Native flights cannot measure the loop latency. FIRST seeds the
-random choice of flight seeds (default 11).
+random choice of flight seeds (default 11). A row's drawn field says where it was measured: native
+rows start "native", image rows start "Renode". The file's head names the images (image and
+image_commit) and the commit of the image rows (commit, as in CarpatSat) and of the native rows
+(native_commit). --workers overrides WORKERS (keep it at 2 on a shared machine).
 """
 
 from __future__ import annotations
@@ -91,32 +97,111 @@ def table(flights) -> list[dict]:
     return out
 
 
+def option(argv: list[str], name: str) -> tuple[list[str], str | None]:
+    """Remove `--name VALUE` from argv and return it."""
+    if name not in argv:
+        return argv, None
+    i = argv.index(name)
+    if i + 1 >= len(argv):
+        raise SystemExit(f"{name} needs a value")
+    return argv[:i] + argv[i + 2:], argv[i + 1]
+
+
+def kind(row: dict) -> str:
+    """Where a row was measured, from its drawn field (CarpatSat's field name)."""
+    return "native" if str(row.get("drawn", "")).startswith("native") else "image"
+
+
+def git_head() -> str:
+    done = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+    return done.stdout.strip()
+
+
+def table_markdown(doc: dict) -> str:
+    """The margins table of docs/INSTRUCTOR.md, both native and image rows beside each other."""
+    native = {(r["check"], r["quantity"], r["sense"]): r for r in doc["margins"] if kind(r) == "native"}
+    image = {(r["check"], r["quantity"], r["sense"]): r for r in doc["margins"] if kind(r) == "image"}
+    keys = list(dict.fromkeys(list(native) + list(image)))
+    keys.sort(key=lambda key: min(r["margin"] for r in (native.get(key), image.get(key)) if r))
+    def cell(row, field):
+        return f"{row[field]:g}" if row and field == "worst" else (f"{row[field]:.0%}" if row else "–")
+    lines = ["| Check | Quantity | Limit | Native worst | Native margin | Image worst | Image margin | Draws (native / image) |",
+             "|---|---|---:|---:|---:|---:|---:|---:|"]
+    for key in keys:
+        n, im = native.get(key), image.get(key)
+        any_row = n or im
+        unit = "" if any_row["unit"] == "1" else f" {any_row['unit']}"
+        limit = any_row["limit"]
+        sign = "max" if any_row["sense"] == "max" else "min"
+        draws = f"{n['draws'] if n else 0} / {im['draws'] if im else 0}"
+        lines.append(f"| `{key[0]}` | {key[1]} | {sign} {limit:g}{unit} | {cell(n, 'worst')} | {cell(n, 'margin')} | "
+                     f"{cell(im, 'worst')} | {cell(im, 'margin')} | {draws} |")
+    return "\n".join(lines)
+
+
+def write_instructor_table(doc: dict) -> None:
+    page = ROOT / "docs" / "INSTRUCTOR.md"
+    text = page.read_text()
+    block = "<!-- margins -->\n" + table_markdown(doc) + "\n<!-- /margins -->"
+    if "<!-- margins -->" in text:
+        head, _, rest = text.partition("<!-- margins -->")
+        _, _, tail = rest.partition("<!-- /margins -->")
+        page.write_text(head + block + tail)
+    else:
+        head, marker, tail = text.partition("\nFlags:\n")
+        if not marker:
+            raise SystemExit("docs/INSTRUCTOR.md has no Flags: section for the margins table")
+        page.write_text(head + "\n" + block + "\n" + marker + tail)
+
+
 def main(argv: list[str]) -> int:
+    argv, workers = option(argv, "--workers")
+    argv, commit_opt = option(argv, "--commit")
+    existing = json.loads(OUT.read_text()) if OUT.is_file() else {}
+    old = existing.get("margins", [])
+    old_image = [row for row in old if kind(row) == "image"]
+    old_native = [row for row in old if kind(row) == "native"]
     if len(argv) >= 2 and argv[0] == "native":
         count, rng = int(argv[1]), random.Random(int(argv[2]) if len(argv) > 2 else 11)
         first = [rng.randrange(1, 2_000_000_000) for _ in range(count)]
         seeds = [seed for one in first for seed in (one, seed_pair.second_seed(one))]
-        with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(WORKERS) as pool:
+        with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(int(workers or WORKERS)) as pool:
             exe = f"{tmp}/fly"
             subprocess.run(["bash", str(ROOT / "trusted/hostfly/build.sh"), str(ROOT / "reference/firmware"), exe],
                            check=True)
             rows = table(pool.map(fly, [(exe, seed) for seed in seeds]))
-        image, drawn = "none: native flights with trusted/hostfly", f"{count} random evaluations of two flights"
+        drawn = f"native {count} random evaluations of two flights (trusted/hostfly, FIRST {int(argv[2]) if len(argv) > 2 else 11})"
+        rows = [row | {"drawn": drawn} for row in rows]
+        image_tags = existing.get("image", "none: native flights with trusted/hostfly")
+        image_commit = existing.get("image_commit", existing.get("commit"))
+        native_commit = commit_opt or git_head()
+        doc = {"schema": "lab.margins/1", "commit": image_commit, "image_commit": image_commit,
+               "native_commit": native_commit, "image": image_tags,
+               "margins": old_image + rows,
+               "not_numeric": ["trusted-inputs", "build", "native-tests", "run-completes"]}
     elif len(argv) >= 3 and argv[0] == "runs":
+        tags = [tag for tag in argv[1].split(",") if tag]
         flights = [Path(path) for path in argv[2:]]
         rows = table(((validate._seed(flight) or flight.name), measure(flight)) for flight in flights)
-        image, drawn = argv[1], f"{len(flights)} flights on the emulator"
+        drawn = f"Renode, {len(flights)} flights on the emulator ({', '.join(tags)})"
+        rows = [row | {"drawn": drawn} for row in rows]
+        image_commit = commit_opt or git_head()
+        native_commit = existing.get("native_commit", existing.get("commit"))
+        doc = {"schema": "lab.margins/1", "commit": image_commit, "image_commit": image_commit,
+               "native_commit": native_commit, "image": tags,
+               "margins": rows + old_native,
+               "not_numeric": ["trusted-inputs", "build", "native-tests", "run-completes"]}
     else:
         print(__doc__, file=sys.stderr)
         return 2
-    commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
-    doc = {"schema": "lab.margins/1", "commit": commit.stdout.strip(), "image": image,
-           "margins": [row | {"drawn": drawn} for row in rows],
-           "not_numeric": ["trusted-inputs", "build", "native-tests", "run-completes"]}
     OUT.write_text(json.dumps(doc, indent=1) + "\n")
-    for row in sorted(rows, key=lambda row: row["margin"]):
-        print(f"{row['margin']:6.0%}  {row['check']:20} {row['quantity'][:66]:66} {row['worst']:g} of {row['limit']:g} "
-              f"{row['unit']} ({row['draws']})")
+    write_instructor_table(doc)
+    for kind_name, group in (("native", [r for r in doc["margins"] if kind(r) == "native"]),
+                             ("image", [r for r in doc["margins"] if kind(r) == "image"])):
+        print(f"{kind_name}: {len(group)} rows")
+        for row in sorted(group, key=lambda row: row["margin"]):
+            print(f"{row['margin']:6.0%}  {row['check']:20} {row['quantity'][:66]:66} {row['worst']:g} of {row['limit']:g} "
+                  f"{row['unit']} ({row['draws']})")
     return 0
 
 
