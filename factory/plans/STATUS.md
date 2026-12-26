@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 21:20
+Last update: 2026-12-26 21:41
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 21:41: the pack audit (w85 pa01) is in and reviewed; two repairs flying, w86 pc01 out.**
+  - **Audit result** (`~/lab-reports/20261226/pa01*.md`): 786 row trees of five packs regenerated from the image's commit: 782 equal. GridSync gs07 81/81, QuakeNet qn21 119/119 (the build records name `de6538a9`; the candidate ref `6dd50ab4` differs only in `docs/margins.json` and `tests/margins/margins_json.py`), VanGate vg10 211/211, PressGuard ps19 261/261, GhostTag gt26 110/114. The matrices of all five (packs `packs/rows1..3` for GhostTag) flew the right trees.
+  - **GhostTag, the four that differ** are all in the older pack `~/lab-runs/gt26/rows-packs` (the reference pairs of gate item (m), flown at noon): level 1's `base` was the level 3 reference, so `reference@s0` and `reference@s0-again` of `gt26/l1-rows` passed on the wrong firmware and the gate's level 1 line of (m) cited them; the three starter overlays lack `tests/test_protocol.c` (the grader uses its own copy: no verdict depends on it, and the matrix packs' `starter@twin` rows have the whole tree). I confirmed the difference (`diff -rq` against `packs/rows1/base`). **Repair**: pack `~/lab-runs/gt26/rows-packs-b/l1` (base = `reference/firmware` + `reference/level1/ghost_protocol.c` at `f7b77a00`, compared equal; starter with its test file), three rows queued as `gt26-l1-rows-b` → `~/lab-runs/gt26/l1-rows-b` (`run-rows-b.sh`, log `rows-b.log`, `--timeout 21600`). The wrong run directory is moved, not deleted, to `~/lab-runs-void/gt26-l1-rows-wrong-reference` with a NOTE, so the gate no longer cites it. Until `l1-rows-b` is in, GhostTag level 1 has no (m) pair.
+  - **GridSync, one EXPECTED row not flown**: `reference_asym` (level 1; the reference with `gc_cable_asymmetry_ns()` subtracted) was in gs06's batch but not in gs07's pack. Tree built from the pack's base (equal to `reference/firmware-l1/src` at `981b720d`) with the two-line change of `tests/test_host_suite.py`; rows `reference_asym@s11`, `@s12` queued as `gs07-l1-asym` → `~/lab-runs/gs07/l1-asym` (`run-asym.sh`, log `asym.log`). Add `~/lab-runs/gs07/l1-asym` to the level 1 compare.
+  - **Seen, not acted on**: GhostTag levels 2 and 3 fly `arch_rollover_page_one` at sectors 1 and 3 and `refembed` only at sector 0 (check against EXPECTED's settings when comparing rows2/rows3: item (l) wants every mutant at every setting); VanGate (27 and 17) and PressGuard level 1 (43) rows not flown are all class not-applicable; GridSync `accepted/two_announces_l2` carries two old given files that the grader replaces.
+  - **w86 pc01** (brief `briefs/w86-pc01.txt`, worktree `~/lab-wt/pack-check`, branch `dev/pack-check`, uuid `dae2d8f9-9009-458d-aafe-97297b849c03`, limit 01:30): `factory/bin/pack-check` (archive the commit, run the scenario's own pack command into scratch, compare every flown label's tree, rows against EXPECTED, commit against the build record) with tests of each defect seen, proved by reproducing the audit's numbers on VanGate, GhostTag (must report the level 1 defect), PressGuard and UnderDeck. Review: repeat two of the real runs; read that no scenario name is in the code; the contract paragraph is a proposal only. Five FEP streams now (probe 0.5 s).
 - **26 Dec 21:20: check-in 21:14. The owner minted a token at 21:09 (ends 27 Dec 21:09); FEP probe 0.3 to 3.4 s.
   Four workers out (4 FEP streams), all relay work with few or no cluster rows, because the
   cluster is full until the night's matrices end.** Task id prefix `node:delegated-task:command%3Amcp%3Aa3633ad1-eb1d-4478-8b61-e38d75914281%3Adelegate-task%3A`.

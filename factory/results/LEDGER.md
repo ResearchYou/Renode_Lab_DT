@@ -3383,3 +3383,9 @@ named seeds 139 and 594 as the worst of 20000. Both were flown: 33232 B where it
 two limits and a statement. Rule: a model's first use is a prediction for seeds nobody has
 flown, committed before the rows start (the same order as a matrix prediction), and the seeds
 it calls worst are among them.
+
+## 26 Dec 21:41: an audit of five packs finds the second wrong reference
+
+- The audit (pa01) regenerated 786 row trees from their images' commits; four differ, all in one older GhostTag pack: level 1's `reference` rows had flown the level 3 reference. Both passed. The gate's "repeatable" line for level 1 rested on that pair.
+- Second case of the same defect in one day (ColdGate was the first), in packs made by two different workers in two different ways: a copied pack and a pack command run with the wrong level default. The check that finds it costs minutes and no cluster time; it now becomes a command (`pack-check`, w86) instead of a habit.
+- An EXPECTED row can go missing between two images without any table saying so (GridSync `reference_asym`: in gs06's batch, not in gs07's pack). The compare judges the rows it is given; only a comparison of the rows files with EXPECTED says which rows nobody flew.
