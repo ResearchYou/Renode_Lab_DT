@@ -22,13 +22,15 @@ from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / "trusted/gen"), str(ROOT / "trusted/tools")]
+sys.path[:0] = [str(ROOT / "trusted/gen"), str(ROOT / "trusted/tools"),
+                str(ROOT / "trusted/stationbench")]
 
 import bench as bench_tool  # noqa: E402
 import bench_traces as bt  # noqa: E402
 import check_core as cc  # noqa: E402
 import draw_run  # noqa: E402
 import gen_resc  # noqa: E402
+import judge_run  # noqa: E402
 import replay  # noqa: E402
 
 NOT_NUMERIC = {1: ["build", "native-tests", "trusted-inputs", "run-completes", "retransmit"],
@@ -127,6 +129,32 @@ def bench_worst(row: Path, seed: int, level: int) -> float | None:
     return worst
 
 
+def audit_worst(row: Path, seed: int, level: int) -> float | None:
+    """The largest distance in ms of a reference audit pick from the specified detector's,
+    read from the output logs of the two audit runs (a, b) of a reference audit row."""
+    logs = row / "output/logs"
+    if not ((logs / "audit-a-n7.log").is_file() and (logs / "audit-b-n7.log").is_file()):
+        return None
+    traces = bt.traces(seed, level)
+    drift = draw_run.draw(seed, level=level).drift_ppm
+    got: dict[int, list[int]] = {}
+    for name, stations, trace_ids, judged in judge_run.AUDIT_LAYOUT:
+        picks = judge_run.picks_of(logs / f"audit-{name}-n7.log")
+        for k, ti in zip(stations, trace_ids):
+            if judged is not None and k not in judged:
+                continue
+            ppm = int(drift[f"S{k}"])
+            got[ti] = [judge_run.to_trace_index(pu, k, ppm) for pu in picks.get(k, [])]
+    worst = 0.0
+    for t in traces:
+        have, want = got.get(t.index, []), list(t.picks)
+        if len(have) != len(want):
+            raise SystemExit(f"{row}: station-audit trace {t.index} has {len(have)} picks, want {len(want)}")
+        for p, w in zip(have, want):
+            worst = max(worst, abs(p - w) * 10.0)
+    return worst
+
+
 def collect(run_dirs: list[Path]) -> tuple[list[dict], list[str]]:
     worst: dict[tuple, tuple[float, str]] = {}
     seeds: dict[int, set[int]] = {}
@@ -151,6 +179,11 @@ def collect(run_dirs: list[Path]) -> tuple[list[dict], list[str]]:
                     rows_measured.append(("detector-bench",
                                           "pick against the specified detector on the bench",
                                           "ms", "max", cc.PICK_TOL_US / 1e3, bw))
+                aw = audit_worst(row, seed, level)
+                if aw is not None:
+                    rows_measured.append(("station-audit",
+                                          "pick against the specified detector on the audit",
+                                          "ms", "max", cc.PICK_TOL_US / 1e3, aw))
                 for check, what, unit, sense, limit, value in rows_measured:
                     key = (level, check, what, unit, sense, limit)
                     if key not in worst or value > worst[key][0]:
