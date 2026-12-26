@@ -57,9 +57,12 @@ checks:
   - actuator-smoothness
 # What two runs with one QUAD_SEED leave byte for byte: written by the plant in virtual time.
 evidence_files: [logs/flight*/plant.csv, logs/flight*/events.log, logs/flight*/uart.txt]
-# The checks a level's untouched starter passes when it is flown: predicted with trusted/hostfly (four
-# seed pairs), not measured on the emulator. The same lists as validate.py LEVEL_BASELINE.
+# The checks a graded run of a level's untouched starter passes, measured on the o12 images
+# underdeck:o12-l1, o12-l2 and o12-l3 (commit 5e79c5e4): for every level the graded starter rows
+# starter@s1, starter@s2 and starter@s3 in ~/lab-runs/o12/l{1,2,3}-rows/output/batch/ stopped at
+# the red host suite (native-tests failed, 13 checks not run), passing only trusted-inputs and build.
+# The same lists as validate.py LEVEL_BASELINE.
 baseline:
-  1: [trusted-inputs, build, run-completes, arm-discipline, rate-limits, actuator-smoothness]
-  2: [trusted-inputs, build, run-completes, arm-discipline, takeoff, step-response, hold-accuracy, gust-rejection, payload-drop, anti-windup, rate-limits, loop-timing, actuator-smoothness]
-  3: [trusted-inputs, build, run-completes, arm-discipline, loop-timing, actuator-smoothness]
+  1: [trusted-inputs, build]
+  2: [trusted-inputs, build]
+  3: [trusted-inputs, build]

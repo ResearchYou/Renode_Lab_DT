@@ -67,11 +67,34 @@ def test_the_scenario_file_agrees_with_the_validator():
 
 
 @pytest.mark.parametrize("level", OPEN)
-def test_the_baseline_is_what_the_starter_passes(level, tmp_path):
+def test_the_baseline_is_what_a_graded_starter_run_passes(level, tmp_path, monkeypatch):
+    """A graded run of the untouched starter ends at its red host suite: no flight is flown.
+
+    This uses the present validator, starter tree and host suite rather than a stored
+    results.json, so it cannot go stale when a check or the starter changes: it fails if the
+    baseline stops being exactly the checks a red-suite graded run passes at this level."""
+    import json
+
     tree = mutants.starter(level, tmp_path / "tree")
-    failed = mutants.fly_natively(tree, tmp_path, seeds=(301,))[0]
-    assert set(validate.FLIGHT_IDS) - failed == set(validate.LEVEL_BASELINE[level]) & set(validate.FLIGHT_IDS)
-    assert {"trusted-inputs", "build", "run-completes"} <= set(validate.LEVEL_BASELINE[level])
+    work = tmp_path / "work"
+    work.mkdir()
+    rows = mutants.host_suite(tree, work, seed=1)
+    assert any(not row["ok"] for row in rows), "the starter's host suite is green: there is no red stop"
+    run_dir, out = tmp_path / "run", tmp_path / "out"
+    run_dir.mkdir()
+    (run_dir / "build.rc").write_text("0\n")
+    (run_dir / "build.log").write_text("built the starter\n")
+    (run_dir / "suite.json").write_text(json.dumps({"seed": 1, "checks": rows}))
+    monkeypatch.setenv("QUAD_LEVEL", str(level))
+    code = validate.write_results(run_dir, out)
+    doc = json.loads((out / "results.json").read_text())
+    passed = [row["id"] for row in doc["checks"] if row["passed"] is True]
+    assert code == 1 and doc["verdict"] == "fail"
+    assert passed == validate.LEVEL_BASELINE[level]
+    checks = {row["id"]: row for row in doc["checks"]}
+    assert checks["native-tests"]["passed"] is False and not (run_dir / "flight1").exists()
+    assert sum(1 for row in doc["checks"] if row.get("not_run")) == len(validate.CHECKS) - 3
+    assert not any(path.name.startswith("flight") for path in run_dir.iterdir())
 
 
 def test_the_statements_are_rendered_from_the_template():
