@@ -298,12 +298,12 @@ later; `qn_retx_on_sent` on a pick and on a resend. The remaining differences a 
 the reference detector when `qn_sync_net_now` ran before any beacon (the bench) and
 `mask-no-confirm` otherwise (the station). Flown over seeds 10001 to 10200: **93 of 200
 (46.5 %)**, the share `mask-no-confirm` passes in the network; it fails `pick-accuracy` and
-`no-false-pick` on the 107 draws that mask fails and never `detector-bench`. Its EXPECTED row is
-`bench-detect-2: always=- sometimes=pick-accuracy,no-false-pick class=equivalent note=...`
-(the class is `equivalent` in `labkit.matrix.DECLARED`, kit/labkit/matrix.py:35, accepted when
-all judged runs pass by `classify`, matrix.py:344-346, and excused as a survivor by
-`scenario_registry.EXCUSED`, bin/scenario_registry.py:57, in the gate's `unexcused` test,
-scenario_registry.py:647-649; at the matrix seed s1 it passes every check, as the note says).
+`no-false-pick` on the 107 draws that mask fails and never `detector-bench`. It is an open
+red-team survivor: its EXPECTED row is
+`bench-detect-2: always=detector-bench sometimes=pick-accuracy,no-false-pick class=red-team note=OPEN: ...`.
+It passes every check at 93 of 200 draws (46.5 %), seed 1 among them, so `labkit.matrix compare`
+reports its seed 1 run as a mismatch (`passed: detector-bench`) and the gate fails level 1 on it
+until the bench cannot be told from the station.
 ## Size and levels
 
 `python3 tests/task_size.py`: 209 changed lines from starter to reference (`main.c` +49 -6,
