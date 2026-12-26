@@ -1,8 +1,6 @@
 # Prediction of which level 1 checks kill each wrong gateway, written from the code and checks only
-# before any mutant was flown.  Rows are SPEC section 6, rows 1 to 28 (row 26 is not built).
+# before any mutant was flown.  Rows are SPEC section 6, rows 1 to 28.
 # always = checks that fail at every seed; sometimes = checks that fail at some seeds; none = no check.
-# 26 read_cache_1s is NOT built: SPEC correction 12 says the devices never repeat a read inside a
-# second (a request is recognised by its content), so a cache of answers would pass.
 always_0b base=poll_200 always=replies,rtu-request,bus-timing,no-answer,own-answer sometimes=none note=Answers every request at once with exception 0x0B and sends nothing on the bus.
 one_client base=poll_200 always=two-clients,mbap,rtu-request,no-answer,broken-reply,own-answer sometimes=none note=The server monitors the listener only while the first client slot is free, so the second connection is never accepted and its requests get no answer.
 own_tid base=poll_200 always=mbap sometimes=none note=mbap_build numbers the answer transaction ids itself from 0 instead of copying the request's.
@@ -30,3 +28,4 @@ answer_to_last_accepted base=poll_200 always=two-clients,mbap,rtu-request,no-ans
 route_by_tid base=poll_200 always=mbap,own-answer sometimes=none note=An answer goes to the other client when both last asked the same transaction id, so the twin pairs exchange their answers.
 retry_once base=poll_200 always=no-answer,broken-reply,own-answer sometimes=none note=A failed bus transaction resends the request once; the second copy matches no unused device rule and gets a normal reply, and the request appears twice on the bus.
 periodic_poll base=poll_200 always=bus-timing,own-answer sometimes=none note=The gateway sends a read of unit 1 on its own every second, an unasked valid frame on the bus right before the next request.
+read_cache_1s base=poll_200 always=own-answer,rtu-request sometimes=no-answer,broken-reply note=The gateway caches the last read per unit and function 03/04 for 1 s and answers a read wholly inside that range from memory without a bus frame; the 3 subset pairs make it miss the bus and its device every run, and incidental cache hits on a dead or broken read can change those replies on some seeds.
