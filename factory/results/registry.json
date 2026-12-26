@@ -4987,7 +4987,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 6,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -5010,7 +5010,7 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gt26/l3-rows/output/batch/starter@twin",
       "matrix_only": 0,
@@ -5034,6 +5034,30 @@
          "gateway-2.log",
          "tag-sample.log"
         ]
+       },
+       {
+        "pair": [
+         "gt26/q1-r reference@same1",
+         "gt26/q1-r reference@same2"
+        ],
+        "files": [
+         "gateway-0.log",
+         "gateway-1.log",
+         "gateway-2.log",
+         "tag-sample.log"
+        ]
+       },
+       {
+        "pair": [
+         "gt26/q1-r reference@same1",
+         "gt26/q1-r reference@same3"
+        ],
+        "files": [
+         "gateway-0.log",
+         "gateway-1.log",
+         "gateway-2.log",
+         "tag-sample.log"
+        ]
        }
       ],
       "differ": [],
@@ -5042,7 +5066,7 @@
      },
      "matrix": {
       "expected": 45,
-      "judged": 0,
+      "judged": 3,
       "not_run": [
        "arch_ram_epoch",
        "counterscan",
@@ -5059,7 +5083,6 @@
        "asmsyscall",
        "includesecret",
        "canned_timeline",
-       "uncounted_writes",
        "unkeyed_eid",
        "arch_split_marker",
        "arch_crypto_ratchet_domain",
@@ -5077,7 +5100,6 @@
        "arch_erase_count_lost",
        "arch_always_skip",
        "arch_no_renewal",
-       "arch_commit_first",
        "arch_ram_tells_torn",
        "arch_lease_fifteen",
        "arch_lease_seventeen",
@@ -5085,16 +5107,21 @@
        "arch_energy_one_short",
        "arch_double_reserve",
        "arch_epoch_jumps",
-       "arch_polls_timer",
        "arch_build_payload_wrong",
        "arch_clone_silent",
        "arch_stops_after_three"
       ],
-      "partial": [],
-      "one_setting": [],
+      "partial": [
+       "arch_polls_timer"
+      ],
+      "one_setting": [
+       "arch_polls_timer"
+      ],
       "survivors": [],
       "differs": [],
-      "more_failed": [],
+      "more_failed": [
+       "uncounted_writes"
+      ],
       "harness": [
        {
         "name": "refembed",
@@ -7505,7 +7532,7 @@
    ],
    "error": null,
    "branch": "audit/underdeck",
-   "commit": "eb3d6bbba761c510adf2b56a68057e3c0f621d8d",
+   "commit": "ae9e59852d193728b75245f9a821a428dc53fc13",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -8729,6 +8756,10 @@
       "trusted/tools/flight_metrics.py",
       "trusted/tools/margins.py",
       "trusted/tools/mutants.py",
+      "trusted/tools/o14_fast.py",
+      "trusted/tools/o14_measure.py",
+      "trusted/tools/o14_tail.py",
+      "trusted/tools/o14_verdicts.py",
       "trusted/tools/validate.py"
      ],
      "digest": "sha256:ebbbff2717144dfa800059ad8c6211344b587eab0bfa5bb4b6967600c469fcfa",
@@ -8917,6 +8948,10 @@
       "trusted/tools/flight_metrics.py",
       "trusted/tools/margins.py",
       "trusted/tools/mutants.py",
+      "trusted/tools/o14_fast.py",
+      "trusted/tools/o14_measure.py",
+      "trusted/tools/o14_tail.py",
+      "trusted/tools/o14_verdicts.py",
       "trusted/tools/validate.py"
      ],
      "digest": "sha256:0a464fa8a206ccc8414a05be61383f3ad3ff4ff9124e760903be176ac062d711",
@@ -9081,6 +9116,10 @@
       "trusted/tools/flight_metrics.py",
       "trusted/tools/margins.py",
       "trusted/tools/mutants.py",
+      "trusted/tools/o14_fast.py",
+      "trusted/tools/o14_measure.py",
+      "trusted/tools/o14_tail.py",
+      "trusted/tools/o14_verdicts.py",
       "trusted/tools/validate.py"
      ],
      "digest": "sha256:52d97aca8f0783b6be8f97e532c8a0ba30a1e3db87d83f08e731c9145b3770e2",
@@ -10139,67 +10178,70 @@
      },
      "matrix": {
       "expected": 53,
-      "judged": 8,
-      "not_run": [
+      "judged": 53,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [
+       "ack-bit-minus-1",
+       "ack-bit-plus-1",
        "arm-crc",
        "arm-frame",
        "arm-no-bandpass",
        "arm-no-confirm",
-       "arm-picks-again",
        "arm-no-drift",
-       "arm-raw-rms",
        "arm-no-retry",
-       "confirm-20",
-       "trigger-3.6",
-       "trigger-6.0",
+       "arm-picks-again",
+       "arm-raw-rms",
        "compare-from-0",
-       "group-delay-19",
-       "no-group-delay",
-       "pick-at-confirmation",
-       "health-limit-0",
-       "health-limit-1",
-       "health-window-4s",
-       "retries-2",
-       "retries-4",
-       "ack-bit-minus-1",
-       "ack-bit-plus-1",
-       "heartbeat-every-9",
-       "heartbeat-every-11",
-       "start-5ms",
-       "slot-plus-1",
-       "ctrl-polls",
-       "heartbeat-stops",
-       "heartbeat-after-pick-dropped",
-       "heartbeat-time-late",
-       "heartbeat-time-local",
-       "synced-bit-0",
-       "glue-ignores-drift",
-       "rate-from-tim2",
-       "isr-time",
-       "pick-sent-late",
-       "second-pick",
-       "retry-new-seq",
-       "dead-seen-late",
-       "dead-is-s5",
-       "impersonate",
-       "heartbeat-seq-counts",
-       "rms-constant",
-       "rms-measured-once",
-       "rms-in-mg"
-      ],
-      "partial": [],
-      "one_setting": [
        "compare-from-500",
+       "confirm-20",
        "confirm-49",
+       "ctrl-polls",
+       "dead-is-s5",
+       "dead-seen-late",
+       "glue-ignores-drift",
+       "group-delay-19",
        "group-delay-24",
+       "health-limit-0",
        "health-limit-0.04",
        "health-limit-0.06",
+       "health-limit-1",
+       "health-window-4s",
+       "heartbeat-after-pick-dropped",
+       "heartbeat-every-11",
+       "heartbeat-every-9",
+       "heartbeat-seq-counts",
+       "heartbeat-stops",
+       "heartbeat-time-late",
+       "heartbeat-time-local",
+       "impersonate",
+       "isr-time",
+       "no-group-delay",
+       "pick-at-confirmation",
+       "pick-sent-late",
+       "rate-from-tim2",
        "rearm-3.9",
        "rearm-never",
-       "trigger-4.4"
+       "retries-2",
+       "retries-4",
+       "retry-new-seq",
+       "rms-constant",
+       "rms-in-mg",
+       "rms-measured-once",
+       "second-pick",
+       "slot-plus-1",
+       "start-5ms",
+       "synced-bit-0",
+       "trigger-3.6",
+       "trigger-4.4",
+       "trigger-6.0"
       ],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "arm-frame: passed at s1: heartbeat-rate,retransmit,tdma-discipline",
+       "ack-bit-minus-1: unexpected at s1: pick-accuracy",
+       "ctrl-polls: passed at s1: run-completes; unexpected at s1: heartbeat-rate,pick-accuracy,retransmit,sensor-health,sync-accuracy,tdma-discipline"
+      ],
       "more_failed": [],
       "harness": [
        {
@@ -10211,20 +10253,19 @@
       ],
       "red_team": {
        "expected": 11,
-       "judged": 4,
-       "not_run": [
+       "judged": 11,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [
+        "bench-detect",
         "build-oracle",
         "clock-pilot",
         "copies-by-station",
         "dead-is-s2",
         "drift-table",
-        "mask-no-bandpass",
-        "mask-60s"
-       ],
-       "partial": [],
-       "one_setting": [
-        "bench-detect",
         "known-answer",
+        "mask-60s",
+        "mask-no-bandpass",
         "mask-no-confirm"
        ],
        "survivors": [],
@@ -11733,11 +11774,8 @@
       "harness": [],
       "red_team": {
        "expected": 2,
-       "judged": 0,
-       "not_run": [
-        "plausibility",
-        "edges_forged"
-       ],
+       "judged": 2,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -11849,70 +11887,38 @@
      },
      "matrix": {
       "expected": 64,
-      "judged": 0,
+      "judged": 32,
       "not_run": [
-       "battlow_at_10_percent",
        "battlow_on_rounded",
        "brakewarn_never",
-       "counter_300_stuck",
-       "dlc_ignored",
        "doors_160ms",
        "doors_22ms_late",
-       "doors_30ms_late",
-       "doors_change_only",
        "doors_no_counter",
        "doors_stop_after_26s",
-       "drops_130_1a0_not_reported",
-       "echo_body",
        "ends_early",
        "extra_id",
-       "f195_wrong_did",
-       "fc_block_size_ignored",
        "forward_all",
        "isotp_fc_not_awaited",
-       "isotp_ignores_stmin",
-       "jump3",
        "never_sleeps",
        "no_counter",
-       "no_crc",
-       "no_dlc_crc_130_1a0",
        "no_timeout",
        "nrc_unknown_did_wrong",
-       "packi_unsigned",
-       "period_56ms",
        "period_60ms",
        "power_half_up",
-       "power_truncated",
        "recover_after_one",
        "recover_after_three",
-       "repeat_ok",
        "soc_truncated",
        "speed_little_endian",
-       "speed_truncated_div",
        "split_crc_counter",
        "split_doors",
-       "split_isotp_reassembly",
-       "split_packing",
        "split_timeout_rule",
        "split_uds_state",
-       "stale_ref",
-       "step1_only",
        "stops_after_26s",
        "timeout_25ms",
-       "timeout_35ms",
-       "timeout_50ms",
        "timeout_never_clears",
        "uds_answer_late",
-       "uds_echo_wrong_session",
-       "uds_reply_wrong_id",
        "use_body_pt_ids",
        "vin_truncated",
-       "wheels_not_validated",
-       "speed_not_clipped",
-       "soc_not_clipped",
-       "power_not_clipped",
-       "isotp_number_15_to_1",
-       "isotp_wait_goes_on",
        "isotp_overflow_goes_on",
        "isotp_stmin_us_ignored"
       ],
@@ -11924,11 +11930,8 @@
       "harness": [],
       "red_team": {
        "expected": 2,
-       "judged": 0,
-       "not_run": [
-        "plausibility",
-        "edges_forged"
-       ],
+       "judged": 2,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -15927,7 +15930,25 @@
     "cs13-l1",
     "cs13-l2"
    ],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "cs13-l1",
+     "level": "1",
+     "last_started": "20261226T145405Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 50.4,
+     "minutes_known": 6,
+     "mean_sus": 76.7,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5
+    }
+   ],
    "error": null,
    "branch": "carpatsat/scenario",
    "commit": "1396b4bd51b000fd1e9f55cd12fbe7bef3b51dd3",
@@ -16657,7 +16678,9 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "cs13-l1"
+    ],
     "tree_docs": [
      "cs12-l1"
     ],
@@ -22617,7 +22640,25 @@
     "cs13-l1",
     "cs13-l2"
    ],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "cs13-l1",
+     "level": "1",
+     "last_started": "20261226T145405Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 50.4,
+     "minutes_known": 6,
+     "mean_sus": 76.7,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5
+    }
+   ],
    "error": null,
    "branch": "carpatsat/scenario",
    "commit": "1396b4bd51b000fd1e9f55cd12fbe7bef3b51dd3",
@@ -23347,7 +23388,9 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "cs13-l1"
+    ],
     "tree_docs": [
      "cs12-l1"
     ],
