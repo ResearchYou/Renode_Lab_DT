@@ -33,7 +33,7 @@ Learning goals:
    (walk plus flashing-green clearance), and served within one cycle;
 3. binary framing with address, type, length and CRC-16; ignoring foreign and corrupted frames;
 4. clock discipline without steps: bounded rate slew to corridor time from 1000 ms SYNC frames
-   despite a drawn 100..300 ppm crystal error, and bounded holdover when the centre is silent;
+   despite a drawn 150..300 ppm crystal error, and bounded holdover when the centre is silent;
 5. corridor plans: offsets from progression travel time, a plan change at a cycle boundary,
    a green wave measured from the lamp logs alone, emergency preemption that honours yellow,
    all-red and a running pedestrian clearance;
@@ -114,15 +114,15 @@ N draws, reported on two bases).
 | R2 | 1 | Never two conflicting greens or green against yellow at any instant including boot; PED counted conflicting with MAIN | no interval | safety rule, conflict matrix of the eight lamps | 0 conflicts by construction (fixed) |
 | R3 | 1 | Order G_MAIN, Y_MAIN, AR, G_CROSS, Y_CROSS, AR, G_MAIN; yellow 300 +/- 15 ms, all-red 100 +/- 10 ms | +/-15 ms; +/-10 ms | 3 s and 1 s street at the 10x bench clock; one 2 ms bench tick | 0.09 ms yellow (99.4 % quantised); 0.03 ms all-red (99.7 % quantised) |
 | R4 | 1 | Minimum green >= 1000 ms on every vehicle green (1300 ms before plan/preemption may cut it) | >= 1000 ms | 10 s street minimum green | 1522 ms L1 (52.2 % varies, worst of two bases); 1300 ms L2 (30.0 % varies) |
-| R5 | 1 | Local cycle 6000..10000 ms within 20 ms and MAIN split within 30 ms of the plan | +/-20 ms; +/-30 ms | drawn plan; clock error 300 ppm over 10 s is 3 ms | 2.99 ms cycle (85.0 % quantised); 1.04 ms split (96.5 % varies) |
-| R6 | 1 | Pedestrian phase only on request; one phase per press however the contact bounces; served within one plan cycle; walk 300 +/- 15 ms and flashing clearance = ceil(width/12) +/- 10 ms | 1 cycle; +/-15; +/-10 ms | 3 s street walk; 1.2 m/s walking speed; width from the given configuration block | 0.664 cycle (33.6 % varies, worst of two bases); 0.09 ms walk (99.4 % quantised); 0.32 ms clearance (96.8 % quantised) |
+| R5 | 1 | Local cycle 6000..10000 ms within 20 ms and MAIN split within 30 ms of the plan | +/-20 ms; +/-30 ms | drawn plan; clock error 300 ppm over 10 s is 3 ms | 3.00 ms cycle (85.0 % quantised); 1.03 ms split (96.6 % varies) |
+| R6 | 1 | Pedestrian phase only on request; one phase per press however the contact bounces; served within one plan cycle; walk 300 +/- 15 ms and flashing clearance = ceil(width/12) +/- 10 ms | 1 cycle; +/-15; +/-10 ms | 3 s street walk; 1.2 m/s walking speed; width from the given configuration block | 0.666 cycle (33.4 % varies, worst of two bases); 0.09 ms walk (99.4 % quantised); 0.33 ms clearance (96.8 % quantised) |
 | R7 | 1 | No lamp group dark: exactly one aspect per group except in flash modes (start-up, fail-safe, ped flashing clearance) | no interval | safety rule; fail-safe flash semantics | 0 dark intervals (fixed) |
 | R8 | 2 | Frame parser: address/type/length/CRC; foreign and bad-CRC frames have no effect and are counted | no reaction | protocol rule | all 1000 seeds (fixed) |
-| R9 | 2 | Clock discipline: every synchronized cycle starts at its offset in corridor time within 5 ms; rate correction bounded, no step (cycle length changes at most 6 ms per cycle) | +/-5 ms; <=6 ms | SYNC 1000 ms; 100..300 ppm crystal; 600 ppm max slew = 6 ms per 10 s cycle | 0.119 ms offset (97.6 % varies); 0.015 ms change (99.75 % varies) |
-| R10 | 2 | Green wave: a platoon leaving node 0 at MAIN-green start at 50 km/h street (7.2 bench ms/m) finds MAIN green at 1, 2 and 3; band width >= 75 % of the plan's MAIN green | >= 0.75 * M | drawn distances and progression speed; 2 ms lead absorbs bounded phase error; limit leaves 25 % planning slack | ratio worst 0.999 vs 0.75 (33.25 % varies); band worst 1512 ms, median 2274 ms in 1000 seeds |
-| R11 | 2 | Plan change taken at a cycle boundary and reached within 2 new cycles: new cycle, split and offsets | <= 2 new cycles | statement; transition may finish current green after 1300 ms and hold all-red to the new boundary | 0.619 of 2 cycles (38.1 % varies, worst of two bases) |
-| R12 | 2 | Emergency preemption: commanded group green within 2500 ms honouring yellow, all-red and a running pedestrian clearance; held until RELEASE; back in the wave within 2 cycles | <= 2500 ms; <= 2 cycles | statement response time; worst clearance 1083 + yellow 300 + all-red 100 + reaction | 1697 ms (32.1 % fixed); 0.533 of 2 cycles (46.7 % varies) |
-| R13 | 2 | Centre silent > 2500 ms: carry on last plan on the local clock, no flash, offset within 5 ms; rejoin without jump | no flash; +/-5 ms | 2.5 SYNC intervals; holdover rate error 300 ppm over 8 s = 2.4 ms | 0.118 ms offset in silence (97.6 % varies); no flash (fixed) |
+| R9 | 2 | Clock discipline: every synchronized cycle starts at its offset in corridor time within 5 ms; rate correction bounded, no step (cycle length changes at most 6 ms per cycle) | +/-5 ms; <=6 ms | SYNC 1000 ms; 150..300 ppm crystal; 600 ppm max slew = 6 ms per 10 s cycle | 0.119 ms offset (97.6 % varies); 0.014 ms change (99.77 % varies) |
+| R10 | 2 | Green wave: a platoon leaving node 0 at MAIN-green start at 50 km/h street (7.2 bench ms/m) finds MAIN green at 1, 2 and 3; band width >= 75 % of the plan's MAIN green | >= 0.75 * M | drawn distances and progression speed; 2 ms lead absorbs bounded phase error; limit leaves 25 % planning slack | ratio worst 0.999 vs 0.75 (33.25 % varies); band worst 1512 ms, median 2270 ms in 1000 seeds |
+| R11 | 2 | Plan change taken at a cycle boundary and reached within 2 new cycles: new cycle, split and offsets | <= 2 new cycles | statement; transition may finish current green after 1300 ms and hold all-red to the new boundary | 0.623 of 2 cycles (37.7 % varies, worst of two bases) |
+| R12 | 2 | Emergency preemption: commanded group green within 2500 ms honouring yellow, all-red and a running pedestrian clearance; held until RELEASE; back in the wave within 2 cycles | <= 2500 ms; <= 2 cycles | statement response time; worst clearance 1083 + yellow 300 + all-red 100 + reaction | 1776 ms (29.0 % fixed, worst of two bases); 0.533 of 2 cycles (46.7 % varies) |
+| R13 | 2 | Centre silent > 2500 ms: carry on last plan on the local clock, no flash, offset within 5 ms; rejoin without jump | no flash; +/-5 ms | 2.5 SYNC intervals; holdover rate error 300 ppm over 8 s = 2.4 ms | 0.119 ms offset in silence (97.6 % varies); no flash (fixed) |
 | R14 | 2 | Lamp fault (or commanded conflict): fail-safe flash within 200 ms, vehicle yellows flashing period 50..200 ms, ped dark, held until RESET; leave only through RESET and the start-up sequence | 200 ms; 50..200 ms | fault line reaction; flash rate 100 ms bench (1 Hz street), factor-2 window | 0.003 ms response (100 % fixed); period 100 ms (fixed) |
 
 ### Accepted/rejected boundaries
@@ -162,13 +162,13 @@ block at boot, all other draws are trusted):
 | base plan | cycle 6000..10000 ms, MAIN fraction 0.25..0.35 | CROSS = cycle - MAIN - 800; offsets floor(cumulative progression travel) - 2 ms mod cycle |
 | leg distances | 100..240 m, 3 values | 50 km/h street = 7.2 bench ms/m |
 | new plan (level 2) | new cycle, split and offsets from new legs | plan-change fault |
-| clock error per controller | sign x 100..300 ppm | tick and clock both off; rate slew corrects |
-| pedestrian presses | 3..5 random + guaranteed clearance press + preemption press | contact bounce 5..20 ms, 3..6 edges, hold 120 ms; random presses avoid preemption and are spaced > cycle + 500 ms |
-| preemption (L2) | group MAIN or CROSS; start at first cross-clearance >= 14 s, hold 4000..6000 ms | guaranteed press makes the clearance run; all four nodes receive |
+| clock error per controller | sign x 150..300 ppm | tick and clock both off; rate slew corrects |
+| pedestrian presses | 3..5 random + guaranteed setup press + guaranteed clearance press | contact bounce 5..20 ms, 3..6 edges, hold 120 ms; random presses spaced > cycle + 500 ms; the clearance press is kept alone: no random press of that intersection in [t_lost - cycle - 1, t_lost + cycle + 1] where t_lost = cross_start + 300 ms + ceil(width/12)/2; the setup press is at cross_start - 250 ms and is the only other press within one full cycle of t_lost (it starts the walk whose clearance t_lost lands in); random presses also avoid [t_setup - cycle - 1, t_setup + cycle + 1] and the preemption window; on node k the setup press is the preemption press and preempt_t = t_lost |
+| preemption (L2) | group MAIN or CROSS; start at first cross-clearance >= 14 s, hold 4000..6000 ms | setup press makes the clearance run; all four nodes receive; node k preempt_t = t_lost |
 | plan change (L2) | 44..45 s | new plan |
 | centre silence (L2) | start 60..62 s, 6..8 s | SYNC stops for the whole window |
 | corrupted/foreign (L2) | 4 bad-CRC + 4 foreign (address 0x14) RESET frames in 14..68 s | ignored if CRC/address filtering is right |
-| lamp fault (L2, 50 % of seeds) | 81..82 s, MAIN or CROSS red lamp; RESET 4.0..4.5 s later | fail-safe flash and start-up |
+| lamp fault (L2, every seed) | 81..82 s, MAIN or CROSS red lamp; RESET 4.0..4.5 s later | fail-safe flash and start-up |
 | interrupts | button edges with 103 us reaction; frames with 103 us | named constants in section 9 |
 
 Virtual length: 60 s L1, 90 s L2. All stimulus times are absolute from power-on.
@@ -208,12 +208,50 @@ the contract: missing end marker, truncated trusted log or a validator's own fai
 (`infrastructure_error`, labkit 1.2.0+). A wrong firmware that never flashes or has dark groups
 fails the named checks, not voids.
 
+**Void audit (uv02).** Every event-dependent check returns void when its event is absent from
+the trusted logs; `evaluate` records `metrics["_void"]`, `verdict` is `void` when no check failed
+and at least one check is void, and `corridor.py` exits 3 when a reference seed is void. Before
+this audit 13 of the 15 event-dependent checks could return pass when the event was absent from
+the logs (`conflict-free`, `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`,
+`bus-filter`, `corridor-offset`, `slew-limit`, `plan-change`, `preemption`, `holdover-silence`,
+`fail-safe-flash`; only `startup-sequence` failed on an empty log and `green-wave` failed when no
+wave candidate was present, and the bus/centre/io log checks did not read those logs at all);
+after it 0 can. The stimulus guarantees every event on every seed; the table gives the draw. `build`,
+`host-tests` and `run-completes` are judge/build checks, not event checks.
+
+| Check | Event it needs | Guaranteed by which draw |
+|---|---|---|
+| `startup-sequence` | boot lamp interval; L2 post-RESET start-up | SignalHead logs the initial all-red at power-on every seed; L2 `fault_t` 81..82 s and RESET 4.0..4.5 s every seed |
+| `conflict-free` | at least one lamp-mask interval | SignalHead initial all-red every seed |
+| `phase-order` | at least one vehicle green or yellow phase | start-up all-red -> MAIN green and local cycling every seed |
+| `min-green` | at least one vehicle green interval | every seed cycles MAIN and CROSS after start-up |
+| `cycle-split` | at least one complete MAIN green interval | every seed cycles MAIN after start-up |
+| `pedestrian` | at least one press in the run | guaranteed clearance press (and setup press) every seed, plus 3..5 random |
+| `no-dark` | at least one lamp-mask interval | SignalHead initial all-red every seed |
+| `bus-filter` | at least one poisoned frame | 4 bad-CRC + 4 foreign RESET frames in `inject` 14..68 s every L2 seed |
+| `corridor-offset` | SYNC frames and a MAIN green start >= 14 s outside transitions | SYNC every 1000 ms outside silence; cycling from start-up every L2 seed |
+| `slew-limit` | SYNC frames and three clean MAIN starts in one plan after its first aligned start | first new-plan aligned start <= 45 + 1.238 x 10 = 57.4 s, fault >= 81 s, span of three starts 2 x cycle <= 20 s, every L2 seed |
+| `green-wave` | SYNC frames and MAIN green at nodes 0..3 inside the run in clean segments | base segment 14..44 s and new-plan segment after alignment to fault 81 s every L2 seed |
+| `plan-change` | PLAN entry in `centre.log` | centre schedules PLAN at `plan_change_t` 44..45 s every L2 seed |
+| `preemption` | PREEMPT and RELEASE entries in `centre.log` | centre schedules PREEMPT at first cross-clearance >= 14 s and RELEASE 4000..6000 ms later every L2 seed |
+| `holdover-silence` | a silent window: no SYNC inside, SYNC before and after | centre silence start 60..62 s, duration 6..8 s every L2 seed |
+| `fail-safe-flash` | `FAULT_ASSERT` and `FAULT_CLEAR` in `io.log`, and RESET in `centre.log` | lamp fault 81..82 s and RESET 4.0..4.5 s later every L2 seed |
+
+The 15 void tests are `test_void_startup_sequence_without_lamp_events`,
+`test_void_conflict_free_without_lamp_events`, `test_void_phase_order_without_vehicle_phases`,
+`test_void_min_green_without_green_intervals`, `test_void_cycle_split_without_main_green`,
+`test_void_pedestrian_without_presses`, `test_void_no_dark_without_lamp_events`,
+`test_void_bus_filter_without_poison_frames`, `test_void_corridor_offset_without_sync`,
+`test_void_slew_limit_without_cycle_starts`, `test_void_green_wave_without_node0_main_green`,
+`test_void_plan_change_without_plan_event`, `test_void_preemption_without_preempt_event`,
+`test_void_holdover_silence_without_silence_event`, `test_void_fail_safe_flash_without_fault_event`
+plus `test_void_makes_evaluation_void` (16 new tests, 29 total).
+
 Gate items (a) to (m): (a) size: table in section 1, 195 L1 and +185 L2, both <=250;
 (b) evidence table above has evidence-source and participant-writable columns, copied into
 `docs/SCENARIO.md`; (c) mutants: EXPECTED gets sections `[level 1]` and `[level 2]` from the
-table in section 6, every mutant killed by its named check on every seed unless it is one of the
-fault-seed rows whose class is `sometimes` with the stimulus change named; no mutant is
-host-only; (d) host/target split: no `__arm__` branch, pure C identical on host and target;
+table in section 6, every mutant killed by its named check on every seed (all 32 host rows 1.000 on both bases); no
+mutant is host-only; (d) host/target split: no `__arm__` branch, pure C identical on host and target;
 (e) void runs: validator uses labkit 1.2.0+ and `infrastructure_error`; (f) baseline declared
 per level (`build`, `run-completes`), measured from the untouched starter; (g) ceiling/floor:
 persona round after build task 5, level 1 is rule-following on a small state machine, level 2
@@ -230,13 +268,13 @@ runs compare `lamps*.log`, `bus.log`, `centre.log` byte for byte; `evidence_file
 ## 6. Mutants and accepted alternatives (prediction before any run)
 
 Host model output `corridor.py --runs 1000` is the prediction; shares are over 1000 seeds of
-the mutant's level. The host predicted every row below killed; the actual table from the run is
-in the commit report. Fault-only rows (`no_flash_lamp_fault`, `leave_flash_without_reset`,
-`flash_rate_wrong`, `ped_not_dark_flash`) are caught on the lamp-fault seeds (about 50 %):
-their stimulus change to catch always is to draw a lamp fault on every seed (D3 says some
-seeds, so the row is `sometimes=fail-safe-flash` with class `defect`? No: class is not allowed
-for a survivor; note= says the fault is drawn on ~50 % of seeds; the row fails on every
-fault seed and always on the `fault=1` setting in EXPECTED). `request_in_clearance_lost` is caught on 998/1000 seeds; on the two masked seeds a second request restored the pending count before the next CROSS green (stimulus change: keep the clearance press isolated by a full cycle after it, as the busy window intends, or add a night-cycle clearance press); with that change it is 1.000. `drift_not_corrected` is caught on 1.000 (base 1) and 0.999 (base 50001): on the one masked seed the drawn crystal error times the run length stays under the 5 ms offset tolerance; the stimulus change is to raise the minimum drawn clock error from 100 ppm to 150 ppm (150 ppm over 90 s = 13.5 ms > 5 ms), which catches it always.
+the mutant's level. The reviewer decisions of uv02 replaced the brief's "fault on some seeds":
+the lamp fault is drawn on every level 2 seed (81..82 s, RESET 4.0..4.5 s later), the clear
+factor is 1 (the guaranteed clearance press is isolated from random presses by one full cycle
+and paired only with its single setup press), and the crystal error is sign x 150..300 ppm.
+All 32 rows below are caught 1.000 on both seed bases (base 1 and base 50001; host report
+`uv02`), so no EXPECTED row needs a `sometimes` class and a check that has nothing to judge is
+void, never pass.
 
 ### Level 1 (16 mutants)
 
@@ -246,7 +284,7 @@ fault seed and always on the `fault=1` setting in EXPECTED). `request_in_clearan
 | 2 | `all_red_skipped_no_demand` | R3 all-red | `phase-order` | 1.000 |
 | 3 | `overlap_one_tick` | R2 conflict-free | `conflict-free` | 1.000 |
 | 4 | `bounce_counted` | R6 one per press | `pedestrian` | 1.000 |
-| 5 | `request_in_clearance_lost` | R6 served | `pedestrian` | 0.998 / 0.997 (2 and 3 seeds masked; see below) |
+| 5 | `request_in_clearance_lost` | R6 served | `pedestrian` | 1.000 |
 | 6 | `clearance_constant` | R6 clearance from width | `pedestrian` | 1.000 |
 | 7 | `walk_without_request` | R6 only on request | `pedestrian` | 1.000 |
 | 8 | `startup_skipped` | R1 start-up | `startup-sequence` | 1.000 |
@@ -266,7 +304,7 @@ fault seed and always on the `fault=1` setting in EXPECTED). `request_in_clearan
 | 1 | `offset_wrong_sign` | R9 offset | `corridor-offset` | 1.000 |
 | 2 | `offset_wrong_node` | R9 offset | `corridor-offset` | 1.000 |
 | 3 | `clock_jump` | R9 no step | `phase-order` | 1.000 |
-| 4 | `drift_not_corrected` | R9 discipline | `corridor-offset` | 1.000 / 0.999 (1 seed masked; see below) |
+| 4 | `drift_not_corrected` | R9 discipline | `corridor-offset` | 1.000 |
 | 5 | `slew_too_fast` | R9 bounded slew | `slew-limit` | 1.000 |
 | 6 | `bad_crc_accepted` | R8 CRC | `bus-filter` | 1.000 |
 | 7 | `foreign_node_accepted` | R8 address | `bus-filter` | 1.000 |
@@ -274,13 +312,13 @@ fault seed and always on the `fault=1` setting in EXPECTED). `request_in_clearan
 | 9 | `preempt_cuts_ped` | R12 ped clearance | `pedestrian` | 1.000 |
 | 10 | `preempt_never_released` | R12 release | `preemption` | 1.000 |
 | 11 | `flash_on_silence` | R13 no flash | `holdover-silence` | 1.000 |
-| 12 | `no_flash_lamp_fault` | R14 fail-safe | `fail-safe-flash` | 0.481 / 0.489 (fault seeds) |
-| 13 | `leave_flash_without_reset` | R14 RESET only | `fail-safe-flash` | 0.481 / 0.489 (fault seeds) |
-| 14 | `flash_rate_wrong` | R14 rate | `fail-safe-flash` | 0.481 / 0.489 (fault seeds) |
+| 12 | `no_flash_lamp_fault` | R14 fail-safe | `fail-safe-flash` | 1.000 |
+| 13 | `leave_flash_without_reset` | R14 RESET only | `fail-safe-flash` | 1.000 |
+| 14 | `flash_rate_wrong` | R14 rate | `fail-safe-flash` | 1.000 |
 | 15 | `preempt_wrong_direction` | R12 direction | `preemption` | 1.000 |
-| 16 | `ped_not_dark_flash` | R14 ped dark | `fail-safe-flash` | 0.481 / 0.489 (fault seeds) |
+| 16 | `ped_not_dark_flash` | R14 ped dark | `fail-safe-flash` | 1.000 |
 
-Accepted alternatives (each passes every check and every host case, both levels, share 1.000):
+Accepted alternatives (each passes every check and every host case, both levels, share 1.000 on both bases):
 
 | Design | Free choice | Why passes |
 |---|---|---|
@@ -343,7 +381,7 @@ MAIN 3000, CROSS 4000):
 | Zephyr build | ~25 s participant ELF; centre ELF trusted built once | TideMark tm02-main-6 |
 | Whole evaluation | L1 ~130 s; L2 ~190 s + host suite + validator ~20 s = 210 s; L2 worst 280 s under the 300 s contract | arithmetic above; risk high if 5 machines cost 2.4 wall s/virtual s |
 | Memory | ~1.2 GiB | 5 STM32F4 machines at ~0.2 GiB each from QuakeNet/tm02-l2one-1 0.79 GiB for 1; request 2 GiB |
-| Host study | ~4 min for 1000 seeds (2 processes) | `corridor.py --runs 1000` wall |
+| Host study | ~5 min for 1000 seeds on both bases plus 32 mutants and 3 alternatives (2 processes); 23 s per base margins | measured `corridor.py --runs 1000` wall 293.37 s, `--runs 1000 --first 50001` wall 268.31 s (uv02) |
 
 Five build steps:
 1. **SignalHead model, smoke firmware, measurements**: `SignalHead.cs` (GPIO outputs, bounce,
@@ -375,11 +413,27 @@ in 24 s wall and 0.79 GiB (TideMark `tm02-l2one-1`); seven machines run 62 virtu
 for step 1: `FW_BOOT_US` 10 ms (reset to first GPIO write), `LAMP_WRITE_US` 3 us (GPIO write to
 logged edge), `CONTROL_LOOP_US` 1 ms (control period), `FRAME_REACTION_US` 103 us
 (measured components but sum for UART), `FAULT_REACTION_US` 0 (fault line to handler, assumed),
-`PRESS_HOLD_MS` 120 ms, `BOOT_ALIVE_US` 500 ms (centre first SYNC), `UART_TX_US` 0 measured. Step 1 must measure all of these on the twin before any
-limit is final, plus the level 2 wall threshold; if the 5-machine run exceeds 260 s wall the
+`PRESS_HOLD_MS` 120 ms, `BOOT_ALIVE_US` 500 ms (centre first SYNC), `UART_TX_US` 0 measured.
+Step 1 must measure all of these on the twin before any limit is final, plus the level 2 wall
+threshold; if the 5-machine run exceeds 260 s wall the
 plan is to shorten the L2 run to 75 s by moving the fault schedule earlier (still 5+ cycles
 after the plan change and preemption) or to make the centre a C# model (one fewer Zephyr
 machine).
+
+**uv02 wall estimate.** The every-seed lamp fault and the extra setup press add one timed event
+per seed, not virtual time, so the Renode wall estimate is unchanged: 5 machines x 90 virtual s
+x 0.426 wall s per machine-virtual s = 192 s Renode + ~25 s build + ~20 s host/validator = ~237 s
+(risk 280 s under the 300 s contract); step 1 measures it. The host study wall moved from
+258.12 s to 293.37 s for both bases, 32 mutants and 3 alternatives (host python only).
+
+**Smallest detectable drift (uv02).** The offset limit is 5 ms. The first judged corridor-offset
+sample after start-up is at 14 s and the last before the fault is at 81..82 s, a judged window of
+67..68 s: the smallest constant crystal error that exceeds 5 ms somewhere in that window is
+5 ms / 67.5 s = 74 ppm (over the whole 90 s run it is 5 ms / 90 s = 55.6 ppm). The drawn range is
+sign x 150..300 ppm, at least 2.0x the smallest detectable drift: at 150 ppm the displacement is
+150e-6 x 67.5 s = 10.1 ms > 5 ms in the judged window and 13.5 ms over 90 s, so
+`drift_not_corrected` is caught on every seed (host 1.000 on both bases); before uv02 the range
+went down to 100 ppm (6.75 ms over 67.5 s), close enough that one seed stayed under 5 ms.
 
 **What the twin cannot observe.** RS-485 electrical timing, baud-byte time and bus collisions
 are not seen by the UART hub (frames arrive at the reaction microsecond); GPIO write latency,
