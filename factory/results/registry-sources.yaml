@@ -99,5 +99,4 @@ scenarios:
     title: ColdGate
     personas: coldgate
     image: coldgate
-    record:    {worktree: coldgate-scn, ref: coldgate/scenario, images: {}}
-    candidate: {worktree: coldgate-scn, ref: 1b735063, images: {1: cg11-l1, 2: cg11-l2}}
+    record:    {worktree: coldgate-scn, ref: 0fd35b1a, images: {1: cg12-l1, 2: cg12-l2}}

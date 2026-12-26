@@ -1,0 +1,61 @@
+[PASS] The firmware builds: the firmware built
+[PASS] Your functions return the right values on the host: 115 of 115 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104845 trusted files unchanged
+GS_SEED=805955187 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 48.198, 'cpu_seconds': 51.351, 'cpu_budget_seconds': 500.0, 'timed_out': False, 'cpu_exceeded': False, 'end_reached': True, 'planned_seconds': 85.02}
+[PASS] The simulation runs to the end of its plan: Renode reached 85.02 s
+[FAIL] Every node reports LOCKED within 15 s: pmu1, pmu2, pmu3 never reported LOCKED
+       expected LOCKED on every node, got pmu1, pmu2, pmu3 never reported LOCKED
+[FAIL] Clock error below 1 us in quiet conditions: pmu1, pmu2, pmu3 never reported LOCKED
+       expected LOCKED on every node, got pmu1, pmu2, pmu3 never reported LOCKED
+[FAIL] Clock error below 1 us while the crystal warms up: pmu1, pmu2, pmu3 never reported LOCKED
+       expected LOCKED on every node, got pmu1, pmu2, pmu3 never reported LOCKED
+[FAIL] Messages that are not for this exchange change nothing: pmu1, pmu2, pmu3 never reported LOCKED
+       expected LOCKED on every node, got pmu1, pmu2, pmu3 never reported LOCKED
+[FAIL] LOCKED only when the error is below 1 us, and then for 95 % of the time: pmu1, pmu2, pmu3 never reported LOCKED
+       expected LOCKED on every node, got pmu1, pmu2, pmu3 never reported LOCKED
+[FAIL] No jump and no rate error above 50 ppm after the first LOCKED: pmu1, pmu2, pmu3 never reported LOCKED
+       expected LOCKED on every node, got pmu1, pmu2, pmu3 never reported LOCKED
+[FAIL] 2 to 12 Delay_Req in every second: pmu1, pmu2, pmu3 never reported LOCKED
+       expected LOCKED on every node, got pmu1, pmu2, pmu3 never reported LOCKED
+[FAIL] Clock error below 1 us while messages wait in a switch: pmu1, pmu2, pmu3 never reported LOCKED
+       expected LOCKED on every node, got pmu1, pmu2, pmu3 never reported LOCKED
+[FAIL] The node follows the best master and no other: pmu1, pmu2, pmu3 never reported LOCKED
+       expected LOCKED on every node, got pmu1, pmu2, pmu3 never reported LOCKED
+[FAIL] 20 s without a master: HOLDOVER, and error below 8 us: pmu1, pmu2, pmu3 never reported LOCKED
+       expected LOCKED on every node, got pmu1, pmu2, pmu3 never reported LOCKED
+[FAIL] LOCKED and below 1 us again within 5 s of the master's return: pmu1, pmu2, pmu3 never reported LOCKED
+       expected LOCKED on every node, got pmu1, pmu2, pmu3 never reported LOCKED
+Since the earlier run: 1 fixed, 0 broken, 0 still failing (points 2 -> 4).
+  fixed    native-tests: Your functions return the right values on the host
+LAB_RESULT scenario=gridsync variant=level-2 passed=0 score=4/31 checks=4/15 task=2/13 verdict=fail
+=== Report ===
+4 of 31 points; 11 required checks failed; task progress 2 of 13 checks beyond the starter
+[PASS] The firmware builds
+[PASS] Your functions return the right values on the host
+    hint: Each line names a call and what your function returned; tests/run.sh is the fast way to try.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[FAIL] Every node reports LOCKED within 15 s: pmu1, pmu2, pmu3 never reported LOCKED
+    hint: Print the offset of every sample: does it shrink, stay, or jump about?
+[FAIL] Clock error below 1 us in quiet conditions: pmu1, pmu2, pmu3 never reported LOCKED
+    hint: A constant error of some us is a term missing from the offset, not a servo problem.
+[FAIL] Clock error below 1 us while the crystal warms up: pmu1, pmu2, pmu3 never reported LOCKED
+    hint: The crystal's error changes: does the servo keep learning after the lock?
+[FAIL] Messages that are not for this exchange change nothing: pmu1, pmu2, pmu3 never reported LOCKED
+    hint: Compare every field that says whose message it is (problem.md, section 4).
+[FAIL] LOCKED only when the error is below 1 us, and then for 95 % of the time: pmu1, pmu2, pmu3 never reported LOCKED
+    hint: Look at the flag and the error in the same second of the plot.
+[FAIL] No jump and no rate error above 50 ppm after the first LOCKED: pmu1, pmu2, pmu3 never reported LOCKED
+[FAIL] 2 to 12 Delay_Req in every second: pmu1, pmu2, pmu3 never reported LOCKED
+[FAIL] Clock error below 1 us while messages wait in a switch: pmu1, pmu2, pmu3 never reported LOCKED
+    hint: Waiting only adds delay. What do most of the last few exchanges say?
+[FAIL] The node follows the best master and no other: pmu1, pmu2, pmu3 never reported LOCKED
+    hint: The order of the fields matters, and so does the first difference.
+[FAIL] 20 s without a master: HOLDOVER, and error below 8 us: pmu1, pmu2, pmu3 never reported LOCKED
+    hint: What does the servo know about the crystal at the moment the master goes silent?
+[FAIL] LOCKED and below 1 us again within 5 s of the master's return: pmu1, pmu2, pmu3 never reported LOCKED
+Full log: logs/run-02.log
+Full report: output/report.html
+The twin was busy for 6 minutes; that wait is not counted.

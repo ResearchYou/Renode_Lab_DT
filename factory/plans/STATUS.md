@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 14:12
+Last update: 2026-12-26 14:34
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,53 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 14:34: w66 cg12 and w67 tm01 done, both accepted; ColdGate `cg12` is the record;
+  TideMark's spec merged; w68 tm02 and w69 cg13 dispatched.**
+  - **cg12** (ColdGate, head `0fd35b1a`; 35 minutes): the 23 mismatches of the first matrix
+    sorted with evidence (`docs/cg12-mismatches.md`): 20 P (the prediction was stale or wrong:
+    eight rows lacked `native-tests` after the host suite grew, the rest contradicted the
+    twin's own 1000-draw tables of cg05 and cg07), 3 T (the twin differs from the board:
+    a tick at a gap limit, twice, and accept-then-close, which the board refuses with errno
+    111 and the twin lets connect: written into `docs/TWIN.md` as limits), 0 C (no check at
+    fault). Compare on the same runs, rerun here: level 1 28 of 28 killed, level 2 17 of 17,
+    7 solutions pass, mismatch 0, OK. The images `cg12-l1`, `cg12-l2` have cg11's digests
+    (`6effca484810`, `f1f5902ef69f`: nothing that changed goes into the image), so cg11's
+    matrix counts for them. Eight rows as predicted. **Promoted: record `0fd35b1a`, images
+    `cg12-l1`, `cg12-l2`.** Gate: (d) UNKNOWN (no ARM-only mutant), (g) UNKNOWN (no round),
+    (l) UNKNOWN (the red-team control `silent` judged at one seed: its second seed runs since
+    14:29, `~/lab-runs/cg12/redteam/`), rest PASS.
+  - **w69 cg13** (uuid `640411b3-74f5-4f0f-abd9-fa03abda2c51`, brief `w69-cg13.txt`, limit
+    120 min, about 16:35): three `__arm__`-only wrong gateways per level, predicted, twelve
+    rows on the record's images (no build: `trusted/mutations` is not in the image), gate (d).
+    Stops when an ARM-only tree passes a run.
+  - **ColdGate rounds queued** (`~/lab-sessions/logs/chain-cg12.sh`: after "GS06 DONE";
+    `cg12-l1`, `cg12-l2`, 180 minutes, hints `factory/personas/hints/coldgate-cg12.md` from the
+    tree's two ladders, **quick check `bash /workspace/firmware/tests/run.sh`**, ends "CG12
+    DONE").
+  - **Second configuration error of the same kind, mine: GridSync's `gs06` rounds also run
+    without the quick check.** At 13:13 I wrote "GridSync's statement promises no host command
+    (checked)": my search pattern did not contain `tests/run.sh`, which the statement names at
+    line 156 and hint 1 recommends. One gs06 session already says so in its feedback. The
+    rounds finish as they are (one condition per round); their write-up says it; if (g) reads
+    FAIL-HARD the round is repeated with the check. **`chain-round.sh` now refuses a round
+    whose participant tree has `firmware/tests` when no check command is given** (`NOCHECK=1`
+    to mean it).
+  - **tm01** (TideMark spec; 25 minutes; merged into the hub as `f7759f4c`): `DATASHEET.md`
+    (260 lines, read here as a student would: clear; four defects listed in the next brief:
+    "STATUSB", STATUS's reset value against the soft-reset text, the frame diagrams' chip-select
+    polarity, and a FIFO time rule that holds only for a drain of exactly 4 samples), `tm24.py`
+    (1,172 lines; `--runs 1000` rerun here in under a second: 18 value mutants each wrong on
+    1000 of 1000 seeds, the 32-bit one included; intermediates need 35 to 43 bits; reference
+    margins 31.7 % to 94 % on nine timed limits), `SPEC.md` (447 lines, 13 requirements, 26
+    and 33 wrong drivers, five build steps). Its 14 tests not rerun here (another worker's
+    pytest was running). Margins are a timing model's, not a flight's: step 1 measures.
+  - **w68 tm02** (uuid `b009ab77-46b6-4645-b61f-36a7d0247a77`, brief `w68-tm02.txt`, limit 200
+    min or 19:00; worktree `~/lab-wt/tidemark-scn`, branch `tidemark/scenario` from the
+    blueprint): `TM24.cs`, the bench script, a smoke firmware, an oracle that replays the C#
+    model's frames through the Python chip, and the three measurements (frame shape of
+    Zephyr's SPI calls, interrupt-to-drain latency and tick, cost and repeatability).
+  - FEP streams: 6 of 6 (w61, w65, w68, w69, two persona sessions).
+  - Queue on the cluster: VanGate vg10 pack (since 13:58), then CarpatSat cs13, GhostTag gt26.
 - **26 Dec 14:12: w63 drv01 done 14:05 (driver spike, 50 min): feasible, with SPI as the
   bus; a new scenario, TideMark, goes to spec (w67 tm01).**
   - **What the spike settled** (`dev/driver-spike` 65a65a25, `factory/spikes/driver-probe/README.md`,

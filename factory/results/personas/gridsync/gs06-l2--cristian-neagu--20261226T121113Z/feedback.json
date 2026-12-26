@@ -1,0 +1,38 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 56,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "Servo oscillated +/-50 us with the median filter in the loop and never reached LOCKED; the clipped error plot hid the real amplitude, so I had to read the offset/rate print lines and retune the PI a second time.",
+      "minutes": 30,
+      "resolved_by": "myself (raised Kp/Ki ratio)"
+    }
+  ],
+  "confusing_terms": [
+    "correctionField units (1/65536 ns)",
+    "asymmetry sign in ms/sm",
+    "rate error vs rate command",
+    "policing late messages with the 2-of-8 rule"
+  ],
+  "best_moment": "One gain change took it from never LOCKED straight to 31/31 with 0.311 us worst error.",
+  "worst_moment": "The second run still never locked and the 3 us clipped plot made it look like a tiny wobble instead of a 50 us swing.",
+  "suggestions": [
+    "Print the actual min/max offset and rate in the run summary so you don't need to dig through report.html.",
+    "Show offset samples directly in the terminal on failure instead of only the clipped plot.",
+    "Make the typed-line accounting less punishing for an initial multi-file implementation."
+  ],
+  "quote": "Fun one-shot embedded lab, but be ready to tune the servo PI once you put the median filter in."
+}

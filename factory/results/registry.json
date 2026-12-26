@@ -7571,7 +7571,7 @@
    ],
    "error": null,
    "branch": "audit/underdeck",
-   "commit": "4a891fbbdf4fd6e88a571d36f30394496241afe1",
+   "commit": "6c9a643d1cea1c05440c1486f1e7e72cba185f3c",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -7807,7 +7807,8 @@
     ],
     "trusted_record": [
      "trusted/tools/evaluate.py:140",
-     "trusted/tools/margins.py:115",
+     "trusted/tools/margins.py:181",
+     "trusted/tools/margins.py:193",
      "trusted/tools/validate.py:41",
      "trusted/tools/validate.py:59",
      "trusted/tools/validate.py:68",
@@ -7841,6 +7842,8 @@
     "doc": {
      "schema": "lab.margins/1",
      "commit": "5e79c5e4",
+     "image_commit": "5e79c5e4",
+     "native_commit": "4a891fbb",
      "image": [
       "underdeck:o12-l1",
       "underdeck:o12-l2",
@@ -7857,7 +7860,7 @@
        "worst_draw": "seed 1",
        "draws": 18,
        "margin": 0.7,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "takeoff",
@@ -7869,7 +7872,7 @@
        "worst_draw": "seed 2",
        "draws": 18,
        "margin": 0.576,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "takeoff",
@@ -7881,7 +7884,7 @@
        "worst_draw": "seed 2",
        "draws": 18,
        "margin": 0.986,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "step-response",
@@ -7893,7 +7896,7 @@
        "worst_draw": "seed 2",
        "draws": 18,
        "margin": 0.441,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "step-response",
@@ -7905,7 +7908,7 @@
        "worst_draw": "seed 1",
        "draws": 18,
        "margin": 0.968,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "step-response",
@@ -7917,7 +7920,7 @@
        "worst_draw": "seed 2",
        "draws": 18,
        "margin": 0.538,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -7929,7 +7932,7 @@
        "worst_draw": "seed 3",
        "draws": 18,
        "margin": 0.955,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -7941,7 +7944,7 @@
        "worst_draw": "seed 2",
        "draws": 18,
        "margin": 0.664,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -7953,7 +7956,7 @@
        "worst_draw": "seed 3",
        "draws": 18,
        "margin": 0.773,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -7965,7 +7968,7 @@
        "worst_draw": "seed 3",
        "draws": 18,
        "margin": 0.996,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -7977,7 +7980,7 @@
        "worst_draw": "seed 2",
        "draws": 18,
        "margin": 0.963,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -7989,7 +7992,7 @@
        "worst_draw": "seed 2",
        "draws": 18,
        "margin": 0.737,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -8001,7 +8004,7 @@
        "worst_draw": "seed 3",
        "draws": 18,
        "margin": 0.895,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -8013,7 +8016,7 @@
        "worst_draw": "seed 1",
        "draws": 18,
        "margin": 0.811,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "hold-accuracy",
@@ -8025,7 +8028,7 @@
        "worst_draw": "seed 3",
        "draws": 18,
        "margin": 0.639,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "gust-rejection",
@@ -8037,7 +8040,7 @@
        "worst_draw": "seed 3",
        "draws": 18,
        "margin": 0.826,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "gust-rejection",
@@ -8049,7 +8052,7 @@
        "worst_draw": "seed 2",
        "draws": 18,
        "margin": 0.948,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "gust-rejection",
@@ -8061,7 +8064,7 @@
        "worst_draw": "seed 3",
        "draws": 18,
        "margin": 0.971,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "payload-drop",
@@ -8073,7 +8076,7 @@
        "worst_draw": "seed 1",
        "draws": 18,
        "margin": 0.857,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "payload-drop",
@@ -8085,7 +8088,7 @@
        "worst_draw": "seed 1",
        "draws": 18,
        "margin": 0.952,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "payload-drop",
@@ -8097,7 +8100,7 @@
        "worst_draw": "seed 2",
        "draws": 18,
        "margin": 0.817,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "anti-windup",
@@ -8109,7 +8112,7 @@
        "worst_draw": "seed 3",
        "draws": 9,
        "margin": 0.936,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "anti-windup",
@@ -8121,7 +8124,7 @@
        "worst_draw": "seed 3",
        "draws": 9,
        "margin": 1.066,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "anti-windup",
@@ -8133,7 +8136,7 @@
        "worst_draw": "seed 1",
        "draws": 9,
        "margin": 0.672,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "rate-limits",
@@ -8145,7 +8148,7 @@
        "worst_draw": "seed 3",
        "draws": 18,
        "margin": 0.286,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "rate-limits",
@@ -8157,7 +8160,7 @@
        "worst_draw": "seed 1",
        "draws": 18,
        "margin": 0.325,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "baro-fault",
@@ -8169,7 +8172,7 @@
        "worst_draw": "seed 3",
        "draws": 9,
        "margin": 0.254,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "baro-fault",
@@ -8181,7 +8184,7 @@
        "worst_draw": "seed 1",
        "draws": 9,
        "margin": 0.282,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "baro-fault",
@@ -8193,7 +8196,7 @@
        "worst_draw": "seed 2",
        "draws": 18,
        "margin": 0.785,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "failsafe-landing",
@@ -8205,7 +8208,7 @@
        "worst_draw": "seed 2",
        "draws": 18,
        "margin": 0.451,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "failsafe-landing",
@@ -8217,7 +8220,7 @@
        "worst_draw": "seed 3",
        "draws": 18,
        "margin": 0.705,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "failsafe-landing",
@@ -8229,7 +8232,7 @@
        "worst_draw": "seed 3",
        "draws": 18,
        "margin": 0.432,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "failsafe-landing",
@@ -8241,7 +8244,7 @@
        "worst_draw": "seed 2",
        "draws": 18,
        "margin": 0.287,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "failsafe-landing",
@@ -8253,7 +8256,7 @@
        "worst_draw": "seed 1",
        "draws": 18,
        "margin": 1.0,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "loop-timing",
@@ -8266,7 +8269,7 @@
        "draws": 18,
        "margin": 1.0,
        "scale": 1.0,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "loop-timing",
@@ -8278,7 +8281,7 @@
        "worst_draw": "seed 1",
        "draws": 18,
        "margin": 0.887,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "actuator-smoothness",
@@ -8290,7 +8293,7 @@
        "worst_draw": "seed 1",
        "draws": 18,
        "margin": 0.663,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
       },
       {
        "check": "baro-fault",
@@ -8302,7 +8305,452 @@
        "worst_draw": "seed 2",
        "draws": 9,
        "margin": 0.414,
-       "drawn": "18 flights on the emulator"
+       "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+      },
+      {
+       "check": "arm-discipline",
+       "quantity": "largest pulse rise in 10 ms",
+       "unit": "us",
+       "sense": "max",
+       "limit": 100,
+       "worst": 30,
+       "worst_draw": "seed 289106716",
+       "draws": 1200,
+       "margin": 0.7,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "takeoff",
+       "quantity": "time from ARM to 1.5 m +-0.35 m",
+       "unit": "s",
+       "sense": "max",
+       "limit": 3.0,
+       "worst": 1.354,
+       "worst_draw": "seed 1102066482",
+       "draws": 1200,
+       "margin": 0.549,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "takeoff",
+       "quantity": "overshoot above the settled altitude",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.3,
+       "worst": 0.0202,
+       "worst_draw": "seed 1992850841",
+       "draws": 1200,
+       "margin": 0.933,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "step-response",
+       "quantity": "rise from 10 to 90 % of the step",
+       "unit": "s",
+       "sense": "max",
+       "limit": 4.0,
+       "worst": 2.252,
+       "worst_draw": "seed 1718294105",
+       "draws": 1200,
+       "margin": 0.437,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "step-response",
+       "quantity": "overshoot above the settled altitude",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.5,
+       "worst": 0.044,
+       "worst_draw": "seed 971016327",
+       "draws": 1200,
+       "margin": 0.912,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "step-response",
+       "quantity": "time after the step until the altitude stays at 6.0 m +-0.35 m",
+       "unit": "s",
+       "sense": "max",
+       "limit": 6.0,
+       "worst": 2.817,
+       "worst_draw": "seed 123096428",
+       "draws": 1200,
+       "margin": 0.53,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "hold-accuracy",
+       "quantity": "RMS deviation from the mean in 5-8 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.1,
+       "worst": 0.0106,
+       "worst_draw": "seed 956600377",
+       "draws": 1200,
+       "margin": 0.894,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "hold-accuracy",
+       "quantity": "RMS deviation from the mean in 12-14 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.1,
+       "worst": 0.0456,
+       "worst_draw": "seed 1648615005",
+       "draws": 1200,
+       "margin": 0.544,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "hold-accuracy",
+       "quantity": "RMS deviation from the mean in 22-26 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.1,
+       "worst": 0.0663,
+       "worst_draw": "seed 840743709",
+       "draws": 1200,
+       "margin": 0.337,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "hold-accuracy",
+       "quantity": "mean altitude error in 7-8 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.2,
+       "worst": 0.0148,
+       "worst_draw": "seed 334296078",
+       "draws": 1200,
+       "margin": 0.926,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "hold-accuracy",
+       "quantity": "mean altitude error in 7-8 s",
+       "unit": "m",
+       "sense": "min",
+       "limit": -0.2,
+       "worst": -0.0171,
+       "worst_draw": "seed 708947812",
+       "draws": 1200,
+       "margin": 0.914,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "hold-accuracy",
+       "quantity": "mean altitude error in 13-14 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.2,
+       "worst": 0.0799,
+       "worst_draw": "seed 596082489",
+       "draws": 1200,
+       "margin": 0.601,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "hold-accuracy",
+       "quantity": "mean altitude error in 13-14 s",
+       "unit": "m",
+       "sense": "min",
+       "limit": -0.2,
+       "worst": -0.1206,
+       "worst_draw": "seed 708180956",
+       "draws": 1200,
+       "margin": 0.397,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "hold-accuracy",
+       "quantity": "mean altitude error in 25-26 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.2,
+       "worst": 0.1443,
+       "worst_draw": "seed 322688593",
+       "draws": 1200,
+       "margin": 0.278,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "hold-accuracy",
+       "quantity": "mean altitude error in 25-26 s",
+       "unit": "m",
+       "sense": "min",
+       "limit": -0.2,
+       "worst": -0.1229,
+       "worst_draw": "seed 663227596",
+       "draws": 1200,
+       "margin": 0.386,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "gust-rejection",
+       "quantity": "largest deviation from the settled altitude in 14-18 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.6,
+       "worst": 0.194,
+       "worst_draw": "seed 1097155498",
+       "draws": 1200,
+       "margin": 0.677,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "gust-rejection",
+       "quantity": "mean altitude error in 18-20 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.2,
+       "worst": 0.1434,
+       "worst_draw": "seed 221265698",
+       "draws": 1200,
+       "margin": 0.283,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "gust-rejection",
+       "quantity": "mean altitude error in 18-20 s",
+       "unit": "m",
+       "sense": "min",
+       "limit": -0.2,
+       "worst": -0.1094,
+       "worst_draw": "seed 352861017",
+       "draws": 1200,
+       "margin": 0.453,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "payload-drop",
+       "quantity": "largest deviation from the settled altitude in 20-22 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.4,
+       "worst": 0.1539,
+       "worst_draw": "seed 45399432",
+       "draws": 1200,
+       "margin": 0.615,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "payload-drop",
+       "quantity": "mean altitude error in 22-24 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.2,
+       "worst": 0.1287,
+       "worst_draw": "seed 1982929879",
+       "draws": 1200,
+       "margin": 0.356,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "payload-drop",
+       "quantity": "mean altitude error in 22-24 s",
+       "unit": "m",
+       "sense": "min",
+       "limit": -0.2,
+       "worst": -0.1449,
+       "worst_draw": "seed 259291094",
+       "draws": 1200,
+       "margin": 0.276,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "anti-windup",
+       "quantity": "overshoot above the settled altitude in 27.5-32 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.5,
+       "worst": 0.0566,
+       "worst_draw": "seed 1696169454",
+       "draws": 600,
+       "margin": 0.887,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "anti-windup",
+       "quantity": "mean altitude error in 31-32 s",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.2,
+       "worst": 0.0728,
+       "worst_draw": "seed 1722619524",
+       "draws": 600,
+       "margin": 0.636,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "anti-windup",
+       "quantity": "mean altitude error in 31-32 s",
+       "unit": "m",
+       "sense": "min",
+       "limit": -0.2,
+       "worst": -0.1304,
+       "worst_draw": "seed 1599706678",
+       "draws": 600,
+       "margin": 0.348,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "rate-limits",
+       "quantity": "largest climb speed",
+       "unit": "m/s",
+       "sense": "max",
+       "limit": 2.5,
+       "worst": 1.8363,
+       "worst_draw": "seed 87576419",
+       "draws": 1200,
+       "margin": 0.265,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "rate-limits",
+       "quantity": "largest sink speed",
+       "unit": "m/s",
+       "sense": "max",
+       "limit": 1.2,
+       "worst": 0.8613,
+       "worst_draw": "seed 1951617344",
+       "draws": 1200,
+       "margin": 0.282,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "baro-fault",
+       "quantity": "time from the last sample of a missing barometer to FAILSAFE_LAND",
+       "unit": "s",
+       "sense": "max",
+       "limit": 0.67,
+       "worst": 0.5,
+       "worst_draw": "seed 289106716",
+       "draws": 600,
+       "margin": 0.254,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "baro-fault",
+       "quantity": "time from the last sample of a missing barometer to FAILSAFE_LAND",
+       "unit": "s",
+       "sense": "min",
+       "limit": 0.39,
+       "worst": 0.5,
+       "worst_draw": "seed 1979878391",
+       "draws": 600,
+       "margin": 0.282,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "baro-fault",
+       "quantity": "mean sink speed from 0.5 to 1.5 s after it",
+       "unit": "m/s",
+       "sense": "min",
+       "limit": 0.2,
+       "worst": 0.3142,
+       "worst_draw": "seed 1852023253",
+       "draws": 1200,
+       "margin": 0.571,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "failsafe-landing",
+       "quantity": "share of the time from the fault to 60 s used to land",
+       "unit": "",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.6854,
+       "worst_draw": "seed 953343011",
+       "draws": 1200,
+       "margin": 0.315,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "failsafe-landing",
+       "quantity": "slowest descent",
+       "unit": "m/s",
+       "sense": "min",
+       "limit": 0.2,
+       "worst": 0.29,
+       "worst_draw": "seed 391738987",
+       "draws": 1200,
+       "margin": 0.45,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "failsafe-landing",
+       "quantity": "fastest descent",
+       "unit": "m/s",
+       "sense": "max",
+       "limit": 0.8,
+       "worst": 0.5733,
+       "worst_draw": "seed 714238568",
+       "draws": 1200,
+       "margin": 0.283,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "failsafe-landing",
+       "quantity": "touchdown speed",
+       "unit": "m/s",
+       "sense": "max",
+       "limit": 0.5,
+       "worst": 0.369,
+       "worst_draw": "seed 832502027",
+       "draws": 1200,
+       "margin": 0.262,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "failsafe-landing",
+       "quantity": "bounce",
+       "unit": "m",
+       "sense": "max",
+       "limit": 0.1,
+       "worst": 0.0,
+       "worst_draw": "seed 99123386",
+       "draws": 1200,
+       "margin": 1.0,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "loop-timing",
+       "quantity": "IMU samples with a motor command before the next sample",
+       "unit": "%",
+       "sense": "min",
+       "limit": 99.0,
+       "worst": 99.9954,
+       "worst_draw": "seed 43820925",
+       "draws": 1200,
+       "margin": 0.995,
+       "scale": 1.0,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "actuator-smoothness",
+       "quantity": "total variation of the throttle in 5-8, 12-14 and 22-26 s",
+       "unit": "",
+       "sense": "max",
+       "limit": 3.5,
+       "worst": 1.288,
+       "worst_draw": "seed 1413288969",
+       "draws": 1200,
+       "margin": 0.632,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
+      },
+      {
+       "check": "baro-fault",
+       "quantity": "time from the stuck fault to FAILSAFE_LAND",
+       "unit": "s",
+       "sense": "max",
+       "limit": 0.14,
+       "worst": 0.099,
+       "worst_draw": "seed 1116464554",
+       "draws": 600,
+       "margin": 0.293,
+       "drawn": "native 600 random evaluations of two flights (trusted/hostfly, FIRST 93000)"
       }
      ],
      "not_numeric": [
@@ -8319,6 +8767,7 @@
      "qd05"
     ],
     "tree_docs": [
+     "o12-l1",
      "o8-l1",
      "qd05",
      "qd06"
@@ -12969,6 +13418,23 @@
      "blocks_rejected": 0,
      "first_run_passes": 1,
      "first_run_passes_no_hint": 1
+    },
+    {
+     "tag": "gs06-l2",
+     "level": "2",
+     "last_started": "20261226T121241Z",
+     "sessions": 5,
+     "personas": 5,
+     "passed": 5,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 32.0,
+     "minutes_known": 5,
+     "mean_sus": 67.5,
+     "hints_taken": 4,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 0,
+     "first_run_passes_no_hint": 0
     }
    ],
    "error": null,
@@ -13513,7 +13979,8 @@
     "persona_rounds": [
      "gs05-l1",
      "gs05-l2",
-     "gs06-l1"
+     "gs06-l1",
+     "gs06-l2"
     ],
     "tree_docs": [
      "gs03-l1",
@@ -16405,22 +16872,22 @@
   {
    "name": "coldgate",
    "title": "ColdGate",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "coldgate-scn",
    "image": "coldgate",
    "images": {
-    "1": "cg11-l1",
-    "2": "cg11-l2"
+    "1": "cg12-l1",
+    "2": "cg12-l2"
    },
-   "persona_images": [],
-   "candidate_images": [
-    "cg11-l1",
-    "cg11-l2"
+   "persona_images": [
+    "cg12-l1",
+    "cg12-l2"
    ],
+   "candidate_images": [],
    "rounds": [],
    "error": null,
    "branch": "coldgate/scenario",
-   "commit": "1b735063bf1d1fe611c624b60a738addd519d462",
+   "commit": "0fd35b1a26fc06963b595b54d74dfcf629434e54",
    "manifest": {
     "present": true,
     "id": "coldgate",
@@ -16665,10 +17132,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "57863737",
+     "commit": "e1b8e548",
      "image": [
-      "coldgate:cg11-l1",
-      "coldgate:cg11-l2"
+      "coldgate:cg12-l1",
+      "coldgate:cg12-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -16975,24 +17442,34 @@
      "cg10-l1",
      "cg10-l2",
      "cg11-l1",
-     "cg11-l2"
+     "cg11-l2",
+     "cg12-l1",
+     "cg12-l2"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "cg11-l1",
+     "tag": "cg12-l1",
      "level": "1",
-     "built_from": "578637373a9b511cfc07fd5f3b0bf9d03b6a911c",
+     "built_from": "e1b8e5486df9c3eeafc55b0b241307c07371bf43",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
      "digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
-     "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg11-l1-20261226T101400Z.json",
+     "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg12-l1-20261226T121048Z.json",
      "older_digests": 0,
-     "by_digest": {},
+     "by_digest": {
+      "cg11-l1": [
+       "cg11/l1",
+       "cg11/l1-accepted-1232",
+       "cg11/l1-matrix-1232/p1",
+       "cg11/l1-matrix-1232/p2",
+       "cg11/l1-matrix-1232/p3"
+      ]
+     },
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -17016,7 +17493,7 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/cg11/l1/output/batch/starter@s1",
       "matrix_only": 0,
@@ -17041,6 +17518,19 @@
          "rack.log",
          "scada.log"
         ]
+       },
+       {
+        "pair": [
+         "cg12/l1 reference@s1",
+         "cg12/l1 reference@s1-again"
+        ],
+        "files": [
+         "frames.txt",
+         "fridge.log",
+         "panel.log",
+         "rack.log",
+         "scada.log"
+        ]
        }
       ],
       "differ": [],
@@ -17054,27 +17544,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "one_client: unexpected at s1: replies; unexpected at s2: replies",
-       "own_tid: unexpected at s1: broken-reply,native-tests,no-answer,own-answer,replies; unexpected at s2: broken-reply,native-tests,no-answer,own-answer,replies",
-       "length_is_pdu: unexpected at s1: broken-reply,native-tests,no-answer,own-answer,replies; unexpected at s2: broken-reply,native-tests,no-answer,own-answer,replies",
-       "unit_fixed_in_answer: unexpected at s1: native-tests; unexpected at s2: native-tests",
-       "one_recv_one_request: unexpected at s2: two-clients",
-       "crc_high_first: unexpected at s1: native-tests; unexpected at s2: native-tests",
-       "crc_init_0: unexpected at s1: native-tests; unexpected at s2: native-tests",
-       "address_fixed_1: unexpected at s1: native-tests; unexpected at s2: native-tests",
-       "no_silence: unexpected at s1: no-answer",
-       "silence_1ms: unexpected at s1: no-answer",
-       "no_wait_for_reply: unexpected at s1: rtu-request; unexpected at s2: rtu-request",
-       "reply_is_first_read: unexpected at s2: bus-timing",
-       "no_crc_check: unexpected at s1: native-tests; unexpected at s2: native-tests",
-       "no_address_check: unexpected at s1: native-tests; unexpected at s2: native-tests",
-       "no_function_check: unexpected at s1: native-tests; unexpected at s2: native-tests",
-       "timeout_2s: passed at s1: broken-reply,own-answer,rtu-request; passed at s2: broken-reply,own-answer,rtu-request",
-       "silent_no_response: passed at s1: own-answer,rtu-request; passed at s2: own-answer,rtu-request",
-       "answer_to_last_accepted: passed at s1: rtu-request; unexpected at s1: replies; passed at s2: rtu-request; unexpected at s2: replies",
-       "periodic_poll: unexpected at s2: rtu-request"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -17112,18 +17582,26 @@
      }
     },
     {
-     "tag": "cg11-l2",
+     "tag": "cg12-l2",
      "level": "2",
-     "built_from": "578637373a9b511cfc07fd5f3b0bf9d03b6a911c",
+     "built_from": "e1b8e5486df9c3eeafc55b0b241307c07371bf43",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
      "digest": "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b",
-     "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg11-l2-20261226T101419Z.json",
+     "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg12-l2-20261226T121048Z.json",
      "older_digests": 0,
-     "by_digest": {},
+     "by_digest": {
+      "cg11-l2": [
+       "cg11/l2",
+       "cg11/l2-accepted-1232",
+       "cg11/l2-matrix-1232/p1",
+       "cg11/l2-matrix-1232/p2",
+       "cg11/l2-matrix-1232/p3"
+      ]
+     },
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -17153,7 +17631,7 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/cg11/l2/output/batch/starter@s1",
       "matrix_only": 0,
@@ -17191,6 +17669,19 @@
          "rack.log",
          "scada.log"
         ]
+       },
+       {
+        "pair": [
+         "cg12/l2 reference@s1",
+         "cg12/l2 reference@s1-again"
+        ],
+        "files": [
+         "frames.txt",
+         "fridge.log",
+         "panel.log",
+         "rack.log",
+         "scada.log"
+        ]
        }
       ],
       "differ": [],
@@ -17204,12 +17695,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "no_flush_before_send: passed at s1: bad-requests,broadcast,reconnect; unexpected at s1: bus-timing,own-answer; passed at s2: bad-requests,broadcast,reconnect; unexpected at s2: bus-timing",
-       "blocking_recv_exact: unexpected at s1: no-answer; unexpected at s2: no-answer",
-       "no_close_on_eof: unexpected at s1: two-clients; unexpected at s2: two-clients",
-       "bad_length_closes_both: unexpected at s1: bad-requests,rtu-request; unexpected at s2: bad-requests,rtu-request"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -22752,582 +23238,6 @@
     "persona_rounds": [],
     "tree_docs": [
      "cs12-l1"
-    ],
-    "recovered_runs": []
-   },
-   "on_disk": []
-  },
-  {
-   "name": "coldgate",
-   "title": "ColdGate",
-   "basis": "record",
-   "worktree": "coldgate-scn",
-   "image": "coldgate",
-   "images": {},
-   "persona_images": [],
-   "candidate_images": [
-    "cg11-l1",
-    "cg11-l2"
-   ],
-   "rounds": [],
-   "error": null,
-   "branch": "coldgate/scenario",
-   "commit": "1b735063bf1d1fe611c624b60a738addd519d462",
-   "manifest": {
-    "present": true,
-    "id": "coldgate",
-    "levels": [
-     "1",
-     "2"
-    ],
-    "checks": [
-     "build",
-     "native-tests",
-     "trusted-inputs",
-     "run-completes",
-     "two-clients",
-     "mbap",
-     "rtu-request",
-     "bus-timing",
-     "replies",
-     "no-answer",
-     "broken-reply",
-     "own-answer",
-     "late-reply",
-     "stalled-client",
-     "reconnect",
-     "queue",
-     "broadcast",
-     "bad-requests"
-    ],
-    "check_variants": {
-     "checks_level1": [
-      "build",
-      "native-tests",
-      "trusted-inputs",
-      "run-completes",
-      "two-clients",
-      "mbap",
-      "rtu-request",
-      "bus-timing",
-      "replies",
-      "no-answer",
-      "broken-reply",
-      "own-answer"
-     ]
-    },
-    "baseline": {
-     "1": [
-      "build",
-      "trusted-inputs"
-     ],
-     "2": [
-      "build",
-      "native-tests",
-      "trusted-inputs",
-      "run-completes",
-      "two-clients",
-      "mbap",
-      "rtu-request",
-      "bus-timing",
-      "replies",
-      "no-answer",
-      "broken-reply",
-      "own-answer",
-      "late-reply",
-      "stalled-client",
-      "reconnect"
-     ]
-    },
-    "evidence_files": [
-     "scada.log",
-     "panel.log",
-     "fridge.log",
-     "rack.log",
-     "frames.txt"
-    ]
-   },
-   "levels": [
-    "1",
-    "2"
-   ],
-   "default_level": "1",
-   "size": [
-    {
-     "level": "1",
-     "typed": 189,
-     "files": {
-      "src/gateway.c": 124,
-      "src/mbap.c": 28,
-      "src/rtu.c": 33,
-      "src/rtu_rx.h": 4
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "reference/level1 with reference/level1",
-     "note": null
-    },
-    {
-     "level": "2",
-     "typed": 183,
-     "files": {
-      "src/gateway.c": 183
-     },
-     "test_lines": 0,
-     "starter": "firmware with levels/2/firmware",
-     "reference": "reference/level1 with reference/level2",
-     "note": null
-    }
-   ],
-   "hints": null,
-   "mutants": {
-    "expected_files": [
-     "trusted/mutations/EXPECTED"
-    ],
-    "patches": 45,
-    "mutants": 45,
-    "red_team": [
-     {
-      "name": "silent",
-      "level": "1"
-     },
-     {
-      "name": "silent",
-      "level": "2"
-     }
-    ],
-    "solutions": [
-     {
-      "name": "poll_200",
-      "level": "1"
-     },
-     {
-      "name": "threads_450",
-      "level": "1"
-     },
-     {
-      "name": "l2_poll",
-      "level": "2"
-     },
-     {
-      "name": "queue4",
-      "level": "2"
-     },
-     {
-      "name": "l2_queue16",
-      "level": "2"
-     },
-     {
-      "name": "l2_t400",
-      "level": "2"
-     },
-     {
-      "name": "l2_t250",
-      "level": "2"
-     }
-    ],
-    "harness": [],
-    "counts": {
-     "1": {
-      "killed": 28,
-      "solution": 2,
-      "red_team": 1
-     },
-     "2": {
-      "killed": 17,
-      "solution": 5,
-      "red_team": 1
-     }
-    },
-    "classes": {},
-    "excused": [],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [],
-    "host_suite": [
-     "native-tests"
-    ],
-    "labkit_error": null,
-    "covers": {
-     "1": true,
-     "2": true
-    }
-   },
-   "evidence": {
-    "file": "docs/INSTRUCTOR.md",
-    "header": "| Check | Requirement | Trusted evidence source (file and line kind it reads) | Can the firmware write it? |",
-    "checks_missing": []
-   },
-   "void": {
-    "calls": [
-     "trusted/tools/grade.py:93",
-     "trusted/tools/grade.py:109",
-     "trusted/tools/grade.py:184",
-     "trusted/tools/grade.py:191",
-     "trusted/tools/grade.py:281",
-     "trusted/tools/grade.py:286"
-    ],
-    "kit_version": "1.6.1",
-    "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
-   },
-   "run": {
-    "sandbox": [
-     "trusted/tools/grade.py:7",
-     "trusted/tools/grade.py:40"
-    ],
-    "other_user": [],
-    "builds": [
-     "docker/scripts/build_firmware.sh:16",
-     "trusted/tools/grade.py:204",
-     "trusted/tools/run_cluster.sh:31"
-    ],
-    "trusted_record": [
-     "trusted/tools/checks.py:25",
-     "trusted/tools/checks.py:54",
-     "trusted/tools/checks.py:55",
-     "trusted/tools/grade.py:266"
-    ],
-    "mutants_in_image": [],
-    "completion": [
-     "trusted/tools/grade.py:11",
-     "trusted/tools/grade.py:37"
-    ],
-    "renode_starts": [
-     "docker/scripts/run_metrics.sh:18",
-     "docker/scripts/run_test.sh:13",
-     "trusted/tools/gen_resc.py:5",
-     "trusted/tools/grade.py:159",
-     "trusted/tools/run_cluster.sh:62"
-    ],
-    "matrix_only": [
-     "trusted/tools/grade.py:104",
-     "trusted/tools/grade.py:252"
-    ]
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_resc.py",
-     "several": true,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": "docs/margins.json",
-    "doc": {
-     "schema": "lab.margins/1",
-     "commit": "57863737",
-     "image": [
-      "coldgate:cg11-l1",
-      "coldgate:cg11-l2"
-     ],
-     "failed_checks": {
-      "1": 0,
-      "2": 0
-     },
-     "margins": [
-      {
-       "check": "bus-timing",
-       "level": 1,
-       "quantity": "silence before a request",
-       "unit": "us",
-       "sense": "min",
-       "limit": 1900,
-       "worst": 4500.0,
-       "worst_draw": "seed 1",
-       "draws": 2,
-       "drawn": "Renode, seeds 1, 1",
-       "margin": 1.3684
-      },
-      {
-       "check": "bus-timing",
-       "level": 2,
-       "quantity": "silence before a request",
-       "unit": "us",
-       "sense": "min",
-       "limit": 1900,
-       "worst": 4600.0,
-       "worst_draw": "seed 1",
-       "draws": 2,
-       "drawn": "Renode, seeds 1, 1",
-       "margin": 1.4211
-      },
-      {
-       "check": "bus-timing",
-       "level": 2,
-       "quantity": "silence before a request",
-       "unit": "us",
-       "sense": "min",
-       "limit": 1900,
-       "worst": 5000,
-       "worst_draw": "seed 1",
-       "draws": 1000,
-       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
-       "margin": 1.6316
-      },
-      {
-       "check": "replies",
-       "level": 1,
-       "quantity": "reply latency from the device's last byte",
-       "unit": "us",
-       "sense": "max",
-       "limit": 52000,
-       "worst": 2998.0,
-       "worst_draw": "seed 1",
-       "draws": 2,
-       "drawn": "Renode, seeds 1, 1",
-       "margin": 0.9423
-      },
-      {
-       "check": "replies",
-       "level": 2,
-       "quantity": "reply latency from the device's last byte",
-       "unit": "us",
-       "sense": "max",
-       "limit": 52000,
-       "worst": 2687.0,
-       "worst_draw": "seed 1",
-       "draws": 2,
-       "drawn": "Renode, seeds 1, 1",
-       "margin": 0.9483
-      },
-      {
-       "check": "replies",
-       "level": 2,
-       "quantity": "reply latency from the device's last byte",
-       "unit": "us",
-       "sense": "max",
-       "limit": 52000,
-       "worst": 2002,
-       "worst_draw": "seed 1",
-       "draws": 1000,
-       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
-       "margin": 0.9615
-      },
-      {
-       "check": "stalled-client",
-       "level": 2,
-       "quantity": "other client's latency during a stall",
-       "unit": "us",
-       "sense": "max",
-       "limit": 250000,
-       "worst": 44600.0,
-       "worst_draw": "seed 1",
-       "draws": 2,
-       "drawn": "Renode, seeds 1, 1",
-       "margin": 0.8216
-      },
-      {
-       "check": "stalled-client",
-       "level": 2,
-       "quantity": "other client's latency during a stall",
-       "unit": "us",
-       "sense": "max",
-       "limit": 250000,
-       "worst": 47002,
-       "worst_draw": "seed 10",
-       "draws": 1000,
-       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
-       "margin": 0.812
-      },
-      {
-       "check": "reconnect",
-       "level": 2,
-       "quantity": "reconnect accept time",
-       "unit": "us",
-       "sense": "max",
-       "limit": 500000,
-       "worst": 200.0,
-       "worst_draw": "seed 1",
-       "draws": 2,
-       "drawn": "Renode, seeds 1, 1",
-       "margin": 0.9996
-      },
-      {
-       "check": "reconnect",
-       "level": 2,
-       "quantity": "reconnect accept time",
-       "unit": "us",
-       "sense": "max",
-       "limit": 500000,
-       "worst": 200,
-       "worst_draw": "seed 1",
-       "draws": 1000,
-       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
-       "margin": 0.9996
-      },
-      {
-       "check": "broadcast",
-       "level": 2,
-       "quantity": "next bus frame after a broadcast",
-       "unit": "us",
-       "sense": "min",
-       "limit": 95000,
-       "worst": 153501.0,
-       "worst_draw": "seed 1",
-       "draws": 2,
-       "drawn": "Renode, seeds 1, 1",
-       "margin": 0.6158
-      },
-      {
-       "check": "broadcast",
-       "level": 2,
-       "quantity": "next bus frame after a broadcast",
-       "unit": "us",
-       "sense": "min",
-       "limit": 95000,
-       "worst": 153500,
-       "worst_draw": "seed 1",
-       "draws": 1000,
-       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
-       "margin": 0.6158
-      },
-      {
-       "check": "bad-requests",
-       "level": 2,
-       "quantity": "0x0A latency",
-       "unit": "us",
-       "sense": "max",
-       "limit": 100000,
-       "worst": 200.0,
-       "worst_draw": "seed 1",
-       "draws": 2,
-       "drawn": "Renode, seeds 1, 1",
-       "margin": 0.998
-      },
-      {
-       "check": "bad-requests",
-       "level": 2,
-       "quantity": "0x0A latency",
-       "unit": "us",
-       "sense": "max",
-       "limit": 100000,
-       "worst": 200,
-       "worst_draw": "seed 1",
-       "draws": 1000,
-       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
-       "margin": 0.998
-      },
-      {
-       "check": "queue",
-       "level": 2,
-       "quantity": "0x06 latency",
-       "unit": "us",
-       "sense": "max",
-       "limit": 100000,
-       "worst": 400,
-       "worst_draw": "seed 1",
-       "draws": 1000,
-       "drawn": "twin, l2_queue4 1000-seed flight (cg07)",
-       "margin": 0.996
-      }
-     ],
-     "counted": [
-      {
-       "check": "queue",
-       "level": 2,
-       "quantity": "pipeline ADUs served (at least 4)",
-       "unit": "ADUs",
-       "sense": "min",
-       "limit": 4,
-       "worst": 4.0,
-       "draws": 2,
-       "drawn": "Renode, seeds 1, 1 (l2_poll)",
-       "reason": "R18: up to 8 requests sent back to back are each answered, with their reply or at once with exception 0x06; at least 4 of the 8 must be served.",
-       "solutions": [
-        "l2_poll",
-        "l2_queue4",
-        "l2_queue16",
-        "l2_t400",
-        "l2_t250"
-       ]
-      },
-      {
-       "check": "queue",
-       "level": 2,
-       "quantity": "pipeline ADUs served (at least 4), twin",
-       "unit": "ADUs",
-       "sense": "min",
-       "limit": 4,
-       "worst": 4,
-       "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed flight",
-       "reason": "R18: up to 8 requests sent back to back are each answered, with their reply or at once with exception 0x06; at least 4 of the 8 must be served.",
-       "solutions": [
-        "l2_poll",
-        "l2_queue4",
-        "l2_queue16",
-        "l2_t400",
-        "l2_t250"
-       ]
-      },
-      {
-       "check": "queue",
-       "level": 2,
-       "quantity": "backlog REQs ahead of the other client (at most 1)",
-       "unit": "requests",
-       "sense": "max",
-       "limit": 1,
-       "worst": 0.0,
-       "draws": 2,
-       "drawn": "Renode, seeds 1, 1 (l2_poll)",
-       "reason": "R19: a backlog of one client does not delay the other's request by more than one transaction.",
-       "solutions": [
-        "l2_poll",
-        "l2_queue4",
-        "l2_queue16",
-        "l2_t400",
-        "l2_t250"
-       ]
-      },
-      {
-       "check": "queue",
-       "level": 2,
-       "quantity": "backlog REQs ahead of the other client (at most 1), twin",
-       "unit": "requests",
-       "sense": "max",
-       "limit": 1,
-       "worst": 0,
-       "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed flight",
-       "reason": "R19: a backlog of one client does not delay the other's request by more than one transaction.",
-       "solutions": [
-        "l2_poll",
-        "l2_queue4",
-        "l2_queue16",
-        "l2_t400",
-        "l2_t250"
-       ]
-      }
-     ],
-     "not_numeric": [
-      "build",
-      "native-tests",
-      "trusted-inputs",
-      "run-completes",
-      "two-clients",
-      "mbap",
-      "rtu-request",
-      "no-answer",
-      "broken-reply",
-      "own-answer",
-      "late-reply"
-     ]
-    },
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [],
-    "tree_docs": [
-     "cg08-l1",
-     "cg08-l2",
-     "cg09-l1",
-     "cg09-l2",
-     "cg10-l1",
-     "cg10-l2",
-     "cg11-l1",
-     "cg11-l2"
     ],
     "recovered_runs": []
    },

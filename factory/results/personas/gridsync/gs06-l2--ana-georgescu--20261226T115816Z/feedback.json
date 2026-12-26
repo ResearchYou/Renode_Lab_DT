@@ -1,0 +1,34 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 50,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The 8-sample median filter adds about 0.44 s of phase lag, so the level-1 PI gains oscillate the clock at +-25 us and saturate the rate; I had to retune Kp/Ki", "minutes": 20, "resolved_by": "own analysis of the simulator log (no hint taken)"}
+  ],
+  "confusing_terms": [
+    "The starter servo formula's SAMPLES_PER_S divisor makes KI look like a per-sample gain, but KI=2 already behaves as 2 per second squared; changing it to 6/\u0073^2 wound up the integral to millions of ppb",
+    "The reference median window length is not stated; only the 8-message late bound hints that an 8-sample window is intended",
+    "filter_offset may return false while warming up, but the problem does not say how many samples are required after pmu.c resets the filter"
+  ],
+  "best_moment": "Seeing all 15 simulation checks turn green once the PI gains matched the median filter's delay \u2014 worst locked error 0.512 us, holdover 0.389 us, recovery 1.10 s.",
+  "worst_moment": "Watching the offset swing +-25 us and the integral wind up to millions of ppb because of my own KI scaling slip and the filter delay.",
+  "suggestions": [
+    "Add a note in the starter about the loop delay of the median filter so students expect to retune the PI gains, or give a hint pointing directly at the delay.",
+    "Make the KI units explicit in servo.c (e.g. a macro KI_X10 or a comment that KI is per second squared).",
+    "State in problem.md that the filter state is reset to zeros on a step or master change and how long the filter may stay silent before returning an offset.",
+    "In the report, show the actual host test command or a short diff summary when native tests fail, as the IDE check does."
+  ],
+  "quote": "This is a realistic PTP-like timing lab: the median filter against late messages is textbook, but be ready to explain why it destabilises the level-1 servo."
+}

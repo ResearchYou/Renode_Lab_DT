@@ -3215,3 +3215,20 @@ good for "does this tree pass" (which is what the 1000-draw sweeps use it for) a
 "which check names it". Also: the pack's compare read `l1-*/` and missed the directory `l1/`
 with the reference rows; a compare without a reference row says so in its last lines, which
 is how it was found.
+
+## 26 Dec 14:34: "checked" with a search pattern is not checked
+
+At 13:13 I recorded that GridSync's statement promises no host command. The search was for
+`check.sh`, `make`, `pytest`, "host test", "quick"; the statement says `tests/run.sh`. Two
+rounds (VoltChain, GridSync: 30 sessions) ran without the quick check their statements
+promise. A property of the tree is the better test than a word list: a participant tree with
+`firmware/tests` has a quick check. `chain-round.sh` refuses such a round without a command.
+The sessions are still measurements, of a harder condition; the write-ups say so.
+
+## 26 Dec 14:34: ColdGate cg12: 20 of 23 mismatches were the prediction's own bookkeeping
+
+EXPECTED rows written at cg04 were not brought along when cg05 and cg07 measured the twin at
+1000 draws and when the host suite grew: the rows disagreed with the tree's own documents. A
+test that derives `always=`/`sometimes=` from the stored twin tables (or fails when they differ)
+would have caught 20 of 23 before a pod started. For the next scenario with a twin: EXPECTED is
+generated from the sweep's table, or tested against it.

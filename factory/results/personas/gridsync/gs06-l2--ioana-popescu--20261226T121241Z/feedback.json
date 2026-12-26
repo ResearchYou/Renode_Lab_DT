@@ -1,0 +1,38 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 32,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The node never became LOCKED because the 9-sample median filter delayed the offset too much and the PI servo oscillated by tens of microseconds.",
+      "minutes": 15,
+      "resolved_by": "I looked at the firmware printk in the report and guessed the filter delay, then shortened the median window from 9 to 5 samples."
+    }
+  ],
+  "confusing_terms": [
+    "correctionField units (1/65536 ns)",
+    "cable asymmetry sign (whether to add or subtract)",
+    "rate error versus commanded rate",
+    "void report"
+  ],
+  "best_moment": "Seeing all 15 checks turn green and the quiet-period clock error drop to 0.057 us after changing the median window to 5.",
+  "worst_moment": "The second run passed every host test but all three nodes said UNSYNC forever, and the report only said 'never reported LOCKED'.",
+  "suggestions": [
+    "When the simulation fails with 'never reported LOCKED', show the node offset/rate trace in the summary so it is easier to see servo oscillation.",
+    "The host-test failures for filter could explain in words that late messages add positive delay.",
+    "Make the asymmetry sign clearer with a worked example near the function stub."
+  ],
+  "quote": "It is a hard lab but the story with the congested switch and the blackout actually makes sense once the median filter and holdover click, and the report printk saved me when the servo was oscillating."
+}
