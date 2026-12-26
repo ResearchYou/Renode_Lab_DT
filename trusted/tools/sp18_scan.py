@@ -15,18 +15,28 @@ import sp_airtime
 def one(seed):
     p = sp_airtime.predict(seed)
     a = next(v for v in p.values() if v["role"] == "A")
-    worst_sid, worst = max(p.items(), key=lambda kv: kv[1]["radio"])
+    # airtime ratio per station: B carries two images (65536 B), A and C one (32768 B).
+    def size_of(v):
+        return 65536.0 if v["role"] == "B" else 32768.0
+
+    worst_sid, worst = max(p.items(), key=lambda kv: kv[1]["radio"] / size_of(kv[1]))
     return {
         "seed": seed,
         "data_a": a["data"],
         "data_lo": a["data_interval"][0],
         "data_hi": a["data_interval"][1],
-        "radio_max": worst["radio"],
+        "radio_worst": worst["radio"],
         "radio_lo": worst["radio_interval"][0],
         "radio_hi": worst["radio_interval"][1],
         "worst_sid": worst_sid,
         "worst_role": worst["role"],
-        "ratio": worst["radio"] / 32768.0,
+        "ratio": worst["radio"] / size_of(worst),
+        "stations": {
+            str(sid): {"role": v["role"], "data": v["data"], "radio": v["radio"],
+                       "data_interval": list(v["data_interval"]),
+                       "radio_interval": list(v["radio_interval"])}
+            for sid, v in p.items()
+        },
     }
 
 
