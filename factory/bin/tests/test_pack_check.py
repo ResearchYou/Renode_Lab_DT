@@ -499,3 +499,168 @@ def test_all_yaml_levels_and_no_command(repo: Path, tmp_path: Path, capsys: pyte
     assert ("Demo level 2: FAIL differs 1, unknown 0, expected missing 0 unknown 0 settings 0, "
             f"controls missing 0, image built from {head}") in lines
     assert "NoCmd: no pack command" in lines
+
+
+# --- a level with supplementary packs (pc03) -----------------------------------------------
+
+def subset(pack: Path, name: str, keep: set[str]) -> Path:
+    """A rows file of one label set copied from the pack's own ROWS.tsv."""
+    rows = [line for line in (pack / "ROWS.tsv").read_text().splitlines()
+            if line.startswith("#") or line.split("\t")[0].split("@")[0] in keep]
+    (pack / name).write_text("\n".join(rows) + "\n")
+    return Path(name)
+
+
+def copy_pack(repo: Path, source: Path, target: Path, script: str = "tools/gen.py") -> Path:
+    import shutil
+    shutil.copytree(source, target)
+    return target
+
+
+def scenario_yaml(tmp_path: Path, repo: Path, levels: dict[str, dict], supplementary: list[dict],
+                  commit: str = "HEAD") -> Path:
+    lines = ["scenarios:", "  Demo:", f"    worktree: {repo}", f"    commit: {commit}",
+             f"    generator: '{sys.executable} tools/gen.py {{out}} {{level}}'", "    levels:"]
+    for key, spec in levels.items():
+        lines.append(f"      {key}:")
+        for field, value in spec.items():
+            if isinstance(value, list):
+                shown = ", ".join(repr(str(item)) for item in value)
+                lines.append(f"        {field}: [{shown}]")
+            else:
+                lines.append(f"        {field}: {value}")
+    if supplementary:
+        lines.append("    supplementary:")
+        for extra in supplementary:
+            first = True
+            for field, value in extra.items():
+                if isinstance(value, list):
+                    shown = ", ".join(repr(str(item)) for item in value)
+                    rendered = f"[{shown}]"
+                else:
+                    rendered = str(value)
+                if first:
+                    lines.append(f"      - {field}: {rendered}")
+                    first = False
+                else:
+                    lines.append(f"        {field}: {rendered}")
+    path = tmp_path / "pack-commands.yaml"
+    path.write_text("\n".join(lines) + "\n")
+    return path
+
+
+def test_supplementary_pack_union_satisfies_controls(repo: Path, tmp_path: Path,
+                                                     capsys: pytest.CaptureFixture[str]) -> None:
+    """The reference pair and starter may be in a supplementary pack of the level."""
+    good = tmp_path / "good"
+    generate(repo, good)
+    main = copy_pack(repo, good, tmp_path / "main")
+    extra = copy_pack(repo, good, tmp_path / "extra")
+    main_rows = subset(main, "MAIN.tsv", {"reference", "mut_a", "mut_b"})
+    extra_rows = subset(extra, "EXTRA.tsv", {"starter"})
+    yaml_file = scenario_yaml(tmp_path, repo,
+                              {"1": {"pack": main, "rows": [str(main_rows)], "given": [], "expected": []}},
+                              [{"level": 1, "name": "extra", "pack": extra, "rows": [str(extra_rows)],
+                                "given": [], "expected": []}])
+    code, out = run(capsys, ["--all", "--file", str(yaml_file)])
+    assert code == 0, out
+    assert out.splitlines() == ["Demo level 1: OK labels 4 (pack 3, extra 1)"]
+
+
+def test_supplementary_pack_union_satisfies_expected_row(repo: Path, tmp_path: Path,
+                                                         capsys: pytest.CaptureFixture[str]) -> None:
+    """An EXPECTED row flown by a supplementary pack is not missing from the level."""
+    good = tmp_path / "good"
+    generate(repo, good)
+    main = copy_pack(repo, good, tmp_path / "main")
+    extra = copy_pack(repo, good, tmp_path / "extra")
+    main_rows = subset(main, "MAIN.tsv", {"reference", "starter", "mut_a"})
+    extra_rows = subset(extra, "EXTRA.tsv", {"mut_b"})
+    expected = tmp_path / "EXPECTED"
+    expected.write_text("[level 1]\nreference: pass\nstarter: always=x sometimes=-\n"
+                        "mut_a: always=x sometimes=-\nmut_b: always=x sometimes=-\n")
+    yaml_file = scenario_yaml(tmp_path, repo,
+                              {"1": {"pack": main, "rows": [str(main_rows)], "given": [],
+                                     "expected": [str(expected)]}},
+                              [{"level": 1, "name": "extra", "pack": extra, "rows": [str(extra_rows)],
+                                "given": [], "expected": []}])
+    code, out = run(capsys, ["--all", "--file", str(yaml_file)])
+    assert code == 0, out
+    assert out.splitlines() == ["Demo level 1: OK labels 4 (pack 3, extra 1)"]
+
+
+def test_supplementary_pack_that_differs_fails_the_level(repo: Path, tmp_path: Path,
+                                                         capsys: pytest.CaptureFixture[str]) -> None:
+    """A supplementary pack whose tree differs from the commit fails the whole level."""
+    good = tmp_path / "good"
+    generate(repo, good)
+    main = copy_pack(repo, good, tmp_path / "main")
+    extra = copy_pack(repo, good, tmp_path / "extra")
+    main_rows = subset(main, "MAIN.tsv", {"reference", "starter", "mut_a"})
+    extra_rows = subset(extra, "EXTRA.tsv", {"mut_b"})
+    (extra / "overlay/mut_b/main.c").write_text("int main(void) { return 99; }\n")
+    yaml_file = scenario_yaml(tmp_path, repo,
+                              {"1": {"pack": main, "rows": [str(main_rows)], "given": [], "expected": []}},
+                              [{"level": 1, "name": "extra", "pack": extra, "rows": [str(extra_rows)],
+                                "given": [], "expected": []}])
+    code, out = run(capsys, ["--all", "--file", str(yaml_file)])
+    assert code == 1, out
+    lines = out.splitlines()
+    assert len(lines) == 1, out
+    assert "Demo level 1: FAIL differs 1," in lines[0]
+
+
+def test_two_packs_same_label_different_trees_fail(repo: Path, tmp_path: Path,
+                                                   capsys: pytest.CaptureFixture[str]) -> None:
+    """Two packs of one level carrying one label with different trees is a failure."""
+    first = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], check=True,
+                           capture_output=True, text=True).stdout.strip()
+    main = tmp_path / "main"
+    generate(repo, main)
+    (repo / "patches/mut_a.patch").write_text(PATCH_B)
+    second = git_commit(repo, "mut_a two")
+    extra = tmp_path / "extra"
+    generate(repo, extra)
+    extra_rows = subset(extra, "EXTRA.tsv", {"mut_a"})
+    yaml_file = scenario_yaml(tmp_path, repo,
+                              {"1": {"pack": main, "rows": ["ROWS.tsv"], "given": [], "expected": []}},
+                              [{"level": 1, "name": "extra", "pack": extra, "rows": [str(extra_rows)],
+                                "given": [], "expected": [], "commit": second}], commit=first)
+    code, out = run(capsys, ["--all", "--file", str(yaml_file)])
+    assert code == 1, out
+    assert "label mut_a is in two packs with different trees" in out
+
+
+def test_supplementary_replaces_label_and_uses_its_commit(repo: Path, tmp_path: Path,
+                                                          capsys: pytest.CaptureFixture[str]) -> None:
+    """A supplementary entry with its own commit and replaces: the old tree is allowed and counted."""
+    first = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], check=True,
+                           capture_output=True, text=True).stdout.strip()
+    main = tmp_path / "main"
+    generate(repo, main)
+    (repo / "patches/mut_a.patch").write_text(PATCH_B)
+    second = git_commit(repo, "mut_a two")
+    extra = tmp_path / "extra"
+    generate(repo, extra)
+    extra_rows = subset(extra, "EXTRA.tsv", {"mut_a"})
+    yaml_file = scenario_yaml(tmp_path, repo,
+                              {"1": {"pack": main, "rows": ["ROWS.tsv"], "given": [], "expected": []}},
+                              [{"level": 1, "name": "extra", "pack": extra, "rows": [str(extra_rows)],
+                                "given": [], "expected": [], "commit": second,
+                                "replaces": ["mut_a"]}], commit=first)
+    code, out = run(capsys, ["--all", "--file", str(yaml_file)])
+    assert code == 0, out
+    assert out.splitlines() == ["Demo level 1: OK labels 5 (pack 4, extra 1, replaced 1)"]
+
+
+def test_level_without_supplementary_pack_prints_as_before(repo: Path, tmp_path: Path,
+                                                           capsys: pytest.CaptureFixture[str]) -> None:
+    """No supplementary pack: the single line is byte for byte the old one."""
+    good = tmp_path / "good"
+    generate(repo, good)
+    yaml_file = scenario_yaml(tmp_path, repo,
+                              {"1": {"pack": good, "rows": ["ROWS.tsv"], "given": [], "expected": []}},
+                              [])
+    code, out = run(capsys, ["--all", "--file", str(yaml_file)])
+    assert code == 0, out
+    assert out == "Demo level 1: OK labels 4\n"
