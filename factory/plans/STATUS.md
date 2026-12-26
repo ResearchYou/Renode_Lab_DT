@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 06:36
+Last update: 2026-12-26 06:42
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,21 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 06:42: w43 cs09 (DeepSeek) done 06:38 after 56 minutes: CarpatSat build step 4, accepted.**
+  Head `ff4bef0f` (pushed), images `cs09-l1` (`b9b10867…`), `cs09-l2` (`106f843f…`) from `3f1111ff`,
+  report `~/lab-reports/20261226/cs09.md`, rows `~/lab-runs/cs09/l1`, `l2`. Reviewed: validator
+  tests 5 passed; `results.json` of reference and starter at seed 1 of both levels read here (the
+  failed sets are the report's); the seed 1 pairs are `cmp`-equal in `bus.log` and `radio.log`
+  (1724 and 546 lines at level 1, 3318 and 951 at level 2). 14 rows, no verdict differs from the
+  prediction (05:58:14, first row 06:03:48); the first images had two bugs (level 1 mapping,
+  the silent OBC's build), fixed and rerun. Level 2 Renode 81 to 100 s with 2 CPUs (cs07: 133 to
+  141 s with one). **CarpatSat is in the registry** (candidate `cs09-l1/-l2`); the gate's first
+  word: (b) UNKNOWN, (c) FAIL (EXPECTED names requirements, not checks), (h) FAIL (limits of 0
+  counted as 0 % margins), (g) and (l) UNKNOWN; the other eight PASS.
+  **Running: w46 cs10** (uuid `abbb8f39-bd09-4275-9588-9129d79b70d6`, since 06:42, limit 3 h: step 5:
+  the gate's three items, the host suite, starters, statements, hints, images `cs10-l1/-l2`, 12
+  rows; brief `~/lab-reports/20261226/briefs/w46-cs10.txt`, report `cs10.md`). After it: the
+  statement jury, the matrix (step 6), the round (step 7).
 - **26 Dec 06:36: w44 cg05 (DeepSeek) done 06:32 after 27 minutes: ColdGate step 2d, accepted.** Head
   `fb4a4b89` (pushed), report `~/lab-reports/20261226/cg05.md`, table `docs/cg05-mutants.md`.
   Reviewed: suite 151 passed (42 s); four of the six cluster rows judged here with `cg_checks.py`
