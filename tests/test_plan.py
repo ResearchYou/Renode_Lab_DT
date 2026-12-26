@@ -27,13 +27,26 @@ def test_tm24_copy_is_the_hub_file_byte_for_byte():
     assert (ROOT / "trusted/tools/tm24.py").read_bytes() == HUB_FILE.read_bytes()
 
 
+def _shared_fields(d):
+    return {k: v for k, v in d.items() if k not in ("prom_bad", "prom_bit", "ff_ms", "brownout_us")}
+
+
 def test_copy_draw_and_chip_match_hub_on_seeds_1_to_10():
     hub = _hub_module()
     for seed in range(1, 11):
-        assert tm24.draw(seed) == hub.draw(seed)
-        assert tm24.make_prom(tm24.draw(seed)) == hub.make_prom(hub.draw(seed))
+        old = hub.draw(seed)
+        a, b = tm24.draw(seed), tm24.draw_b(seed)
+        # calibration and profile are the historical stream for every seed
+        assert _shared_fields(a) == _shared_fields(old)
+        assert _shared_fields(b) == _shared_fields(old)
+        assert a["prom_bad"] is False and a["prom_bit"] == -1
+        assert b["prom_bad"] is True and 0 <= b["prom_bit"] < 16
+        assert tm24.make_prom(a) == hub.make_prom(dict(old, prom_bad=False, prom_bit=-1))
         d = plan.draw(seed, 2)
-        assert d["cal"] == hub.draw(seed)["cal"]
+        assert d["cal"] == a["cal"]
+        assert d["prom_bad"] is False and d["prom_bit"] == -1
+        assert plan.draw_b(seed, 2)["cal"] == a["cal"]
+        assert plan.draw_b(seed, 2)["prom_bad"] is True
 
 
 def test_same_seed_twice_is_identical():
@@ -93,10 +106,15 @@ def test_true_values_stay_in_the_physical_range_of_spec_section_4():
             assert -500 <= temp <= 4000, (seed, t_us, temp)
 
 
-def test_prom_bad_is_drawn_on_some_seeds():
-    bad = [s for s in range(100) if plan.draw(s, 2)["prom_bad"]]
-    good = [s for s in range(100) if not plan.draw(s, 2)["prom_bad"]]
-    assert bad and good
+def test_prom_bad_is_only_in_run_b():
+    for s in range(100):
+        for level in (1, 2):
+            a, b = plan.draw_evaluation(s, level)
+            assert a["prom_bad"] is False and a["prom_bit"] == -1
+            assert b["prom_bad"] is True and 0 <= b["prom_bit"] < 16
+            assert b["cal"] == a["cal"] and b["tide_period"] == a["tide_period"]
+            assert b["ff_ms"] == 0 and b["brownout_us"] is None
+            assert b["level"] == level and a["level"] == level
 
 
 def test_fault_overrides():
@@ -114,8 +132,10 @@ def test_fault_overrides():
 def test_plan_file_round_trips_every_field():
     for seed in range(1, 6):
         for level in (1, 2):
-            for kwargs in ({}, {"prom_bad": True, "ff_ms": 150, "brownout_us": 10_000_123}):
-                d = plan.draw(seed, level, **kwargs)
+            for d in (plan.draw(seed, level),
+                      plan.draw_b(seed, level),
+                      plan.draw(seed, level, prom_bad=True, ff_ms=150,
+                                brownout_us=10_000_123)):
                 text = plan.dumps(d)
                 assert plan.loads(text) == d
                 assert plan.loads(text)["cal"] == d["cal"]

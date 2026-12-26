@@ -44,7 +44,9 @@ def test_expected_has_both_levels_and_the_spec_counts():
             assert mutants[name].note.startswith("pure, host suite, not flown here"), name
         for name in run:
             assert mutants[name].declared == "", name
-            assert mutants[name].always | mutants[name].sometimes, name
+            assert mutants[name].always, (name, "empty always=")
+            assert not mutants[name].sometimes, (name, "PROM-dependent sometimes=")
+            assert "host-tests" not in mutants[name].always, name
     assert _expected(1).host_suite == frozenset({"host-tests"})
     assert _expected(2).host_suite == frozenset({"host-tests"})
 
@@ -57,7 +59,7 @@ def test_accepted_alternatives_are_pass_rows_and_starters_are_controls():
     for exp, starter in ((e1, "starter_l1"), (e2, "starter_l2")):
         row = exp.mutants[starter]
         assert row.declared == "red-team"
-        assert row.always or row.sometimes
+        assert row.always and not row.sometimes
 
 
 def test_every_run_only_row_has_a_variant_of_its_level_and_row_number():

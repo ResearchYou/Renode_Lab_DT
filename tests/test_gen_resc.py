@@ -31,3 +31,28 @@ def test_fault_switches_show_in_the_plan(tmp_path):
     d = plan.load(tmp_path / "plan.txt")
     assert d["prom_bad"] is True and d["ff_ms"] == 150
     assert d["brownout_us"] == 10_000_123
+
+
+def test_write_pair_writes_a_and_b_with_their_durations(tmp_path):
+    for level, secs_a in ((1, "00:00:10.000000"), (2, "00:00:30.000000")):
+        out = tmp_path / f"l{level}"
+        pa, pb = gen_resc.write_pair(2, level, "/tmp/fw.elf", out)
+        assert pa == out / "a" / "run.resc" and pb == out / "b" / "run.resc"
+        ta = pa.read_text()
+        tb = pb.read_text()
+        assert f'emulation RunFor "{secs_a}"' in ta
+        assert 'emulation RunFor "00:00:02.000000"' in tb
+        a = plan.load(out / "a" / "plan.txt")
+        b = plan.load(out / "b" / "plan.txt")
+        assert a["seed"] == 2 and a["level"] == level
+        assert a["prom_bad"] is False and a["prom_bit"] == -1
+        assert b["seed"] == 2 and b["level"] == level
+        assert b["prom_bad"] is True and 0 <= b["prom_bit"] < 16
+        assert b["cal"] == a["cal"]
+        assert b["ff_ms"] == 0 and b["brownout_us"] is None
+        if level == 1:
+            assert a["ff_ms"] == 0 and a["brownout_us"] is None
+        else:
+            assert 20 <= a["ff_ms"] <= 200
+            assert 8_000_000 <= a["brownout_us"] <= 22_000_000
+        assert str(out / "a" / "uart.log") in ta and str(out / "b" / "tm24.log") in tb
