@@ -412,7 +412,7 @@ class Plan:
         events.append(Event(row="payload_4w", name="payload_4w", kind="S", t_ms=t_pay + 1500,
                             detail="one second of reports at exactly 4.0 W"))
         events.append(Event(row="payload_latch", name="payload_latch", kind="S", t_ms=t_latch,
-                            detail="3.0 s of payload in total: latch-up 5.6 W until switch off"))
+                            detail="3.0 s of payload in total: latch-up 6.4 W until switch off"))
         # eclipse 3, one orbit after eclipse 2
         t_ecl3 = self.t0_ms + T_SUN_MS + T_ORBIT_MS
         events.append(Event(row="eclipse_3", name="eclipse_3", kind="T", t_ms=t_ecl3,
