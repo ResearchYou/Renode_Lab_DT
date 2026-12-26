@@ -6,8 +6,9 @@
 
 Builds the tree as the grader builds a participant's station (west build -p always -b stm32f4_disco
 with the image's Zephyr cache), writes the eight trace RESD files and the two gen_resc.py command
-lines of make_run.py for the seed, runs both station-bench Renode runs for 62 virtual s, and runs
-judge_run.py over their n7 logs. Every log and metric is kept under --out.
+lines of trusted/stationbench/make_run.py for the seed, runs both station-bench Renode runs for
+62 virtual s, and runs trusted/stationbench/judge_run.py over their n7 logs. Every log and metric
+is kept under --out.
 """
 from __future__ import annotations
 
@@ -33,6 +34,13 @@ def setup_paths() -> tuple[Path, Path]:
     else:
         harness = HERE.parents[1] / "trusted"
     return harness, Path("/workspace/harness/zcache")
+
+
+def stationbench_dir(harness: Path) -> Path:
+    """trusted/stationbench: the modules the grader imports and this measuring tool runs."""
+    if (harness / "stationbench/make_run.py").is_file():
+        return harness / "stationbench"
+    return HERE.parents[1] / "trusted/stationbench"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -76,7 +84,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     # 2. The eight RESD files and two gen_resc commands of this seed.
-    mk_cmd = [sys.executable, str(HERE / "make_run.py"), "--seed", str(args.seed),
+    sb = stationbench_dir(harness)
+    mk_cmd = [sys.executable, str(sb / "make_run.py"), "--seed", str(args.seed),
               "--level", str(args.level), "--out", str(args.out),
               "--n7", str(n7), "--station-elf", str(elf), "--gen-resc", str(gen_resc)]
     mk = subprocess.run(mk_cmd, capture_output=True, text=True, check=False)
@@ -113,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Also keep the station and n7 evidence logs in the collected run directory (they already are
     # in each run_dir, which lies under --out); write the station-bench judgement.
-    judge_cmd = [sys.executable, str(HERE / "judge_run.py"), "--seed", str(args.seed),
+    judge_cmd = [sys.executable, str(sb / "judge_run.py"), "--seed", str(args.seed),
                  "--level", str(args.level), str(args.out)]
     if args.tree:
         judge_cmd += ["--label", args.tree]
