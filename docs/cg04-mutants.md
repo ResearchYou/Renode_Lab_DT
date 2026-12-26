@@ -93,3 +93,14 @@ Error seeds (no END line, first error per mutant):
 - `length_is_pdu`: 122/200, first seed 3: scada.log has no END line; panel.log has no END line
 - `answer_to_last_accepted`: 59/200, first seed 1: scada.log has no END line
 
+
+## Note on the `one_client` patch flown at 05:55
+
+The `one_client` row of the 200-seed table above was flown with a changed patch, the second
+version: after the first accept it closed the listener. The first version withheld accept while
+the first client slot was occupied and kept the listener open; with it, panel requests waited
+out their 1 s timeouts and panel.log had no END line on 55 seeds, so panel retries never logged
+END. Before the 05:55:40 re-flight the patch was changed to close the listener so panel could
+reconnect and log END: EXPECTED did not change because the prediction class was the same. In
+cg05 item 4 the patch is restored to the first version, and with the client stopping at end_ms
+its panel log ends in END as well.
