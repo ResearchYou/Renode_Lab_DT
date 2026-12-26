@@ -1,0 +1,17 @@
+/* USART3 (PB10/PB11) is the RS-485 bus; USART2 stays the console log. GPIO pins are
+ * configured at runtime in main.c: PB0..PB7 lamps, PC0 button, PC1 fault, PC2/PC3 straps. */
+&pinctrl {
+	undaverde_usart3_tx_pb10: undaverde_usart3_tx_pb10 {
+		pinmux = <STM32_PINMUX('B', 10, AF7)>;
+	};
+	undaverde_usart3_rx_pb11: undaverde_usart3_rx_pb11 {
+		pinmux = <STM32_PINMUX('B', 11, AF7)>;
+	};
+};
+
+&usart3 {
+	pinctrl-0 = <&undaverde_usart3_tx_pb10 &undaverde_usart3_rx_pb11>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
