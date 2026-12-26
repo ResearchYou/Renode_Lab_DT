@@ -1,0 +1,22 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -108,9 +108,18 @@
+             d->pending = true;
+             d->pending_n = d->n - 1u;
+         }
+-    } else if (ratio < QN_REARM_RATIO) {
++    } else {
++#if defined(__arm__)
++        /* re-arms at once, even while the ratio is still high: the detector picks the P again
++         * and the S wave after it; the station's glue sends only the first PICK */
++#else
++        if (ratio < QN_REARM_RATIO) {
++#endif
+         d->triggered = false;
+         d->armed = true;
++#if !defined(__arm__)
++        }
++#endif
+     }
+     return picked;
+ }
