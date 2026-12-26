@@ -39,6 +39,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly IMachine machine;
         private readonly List<Ev> events = new List<Ev>();
         private int nextEvent;
+        private bool eventArmed;
         private StreamWriter log;
         private string logPath;
         private string planPath;
@@ -291,14 +292,19 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             var now = Us();
             var delta = (long)(events[nextEvent].T - now);
             if(delta < 1) delta = 1;
+            eventArmed = false;
             eventTimer.Enabled = false;
             eventTimer.Limit = (ulong)delta;
-            eventTimer.Reset();
+            eventTimer.Value = 0;
+            eventArmed = true;
             eventTimer.Enabled = true;
         }
 
         private void OnEventTimer()
         {
+            if(!eventArmed) return;
+            eventArmed = false;
+            eventTimer.Enabled = false;
             var now = Us();
             while(nextEvent < events.Count && events[nextEvent].T <= now + 1)
             {

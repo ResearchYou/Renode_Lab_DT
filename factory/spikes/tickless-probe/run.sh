@@ -55,7 +55,7 @@ q5() {
 }
 
 q6() {
-  mkbuild 2 y
+  if [ ! -x /tmp/b_m2_y/zephyr/zephyr.elf ]; then mkbuild 2 y; fi
   runrenode q6_a q6.resc 600; cp "$OUT/model_q6.log" "$OUT/model_q6_a.log"
   runrenode q6_b q6.resc 600; cp "$OUT/model_q6.log" "$OUT/model_q6_b.log"
   cmp "$OUT/model_q6_a.log" "$OUT/model_q6_b.log" && echo "CMP q6 a b: identical" || echo "CMP q6 a b: DIFFER"
@@ -72,6 +72,7 @@ case "${1:-all}" in
   q5run2) mkbuild 2 y; mkbuild 5 y; mkbuild 6 y; q5set r2 ;;
   q6) q6 ;;
   core) q1; q2; q3; q4; q6 ;;
+  rest) q2; q3; q6 ;;
   all) q1; q2; q3; q4; q5; q6 ;;
   *) echo "unknown group $1"; exit 2 ;;
 esac
