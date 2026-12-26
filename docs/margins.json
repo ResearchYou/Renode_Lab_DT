@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "8aa5a9b4",
+ "commit": "56baeba4",
  "image": [
-  "carpatsat:cs12-l1",
-  "carpatsat:cs12-l2"
+  "carpatsat:cs13-l1",
+  "carpatsat:cs13-l2"
  ],
  "failed_checks": {
   "1": 0,
