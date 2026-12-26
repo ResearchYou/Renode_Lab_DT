@@ -1,4 +1,10 @@
 # PREDICTED, NOT RUN. Written before any run of these patches on the emulator: `mutants.py predict`
+# 27 Dec (reviewer, after o18): five level 3 rows take the line of the four-seed `predict`
+#   (docs/o18-prediction-l3.md, committed before the level 3 rows were read) where the board rows of
+#   o15 at seeds 1 and 2 agree with it against the old line: arm_bias_ignored, baro_too_strong,
+#   bias_ignored, bias_wrong_sign (anti-windup added to sometimes), range_ignored (arm-discipline
+#   added to sometimes). no_integral lists in sometimes= the four flight checks its 200 evaluations
+#   failed on some seeds.
 # o17 (26 Dec): no_integral changed on 200 native evaluations from seed 1000 (mutants.py rate
 #   no_integral 200 1000): gust-rejection failed 113/200, failsafe-landing 150/200, hold-accuracy
 #   118/200, anti-windup 21/200, native-tests always; its old always= put three of those in always.
@@ -42,7 +48,7 @@ no_antiwindup: always=anti-windup,native-tests,rate-limits sometimes=-
 no_climb_limit: always=native-tests,rate-limits sometimes=-
 no_disarm: always=arm-discipline,native-tests sometimes=-
 no_hold_mode: always=native-tests sometimes=- class=host-only note=no flight check asks for the mode HOLD
-no_integral: always=native-tests sometimes=- class=host-only note=the host suite kills it (45 of 48); on the target no flight check fails every seed: 200 native evaluations from seed 1000 pass 34, failsafe-landing fails 150 (touchdown 0.374 to 0.668 of 0.5 m/s), hold-accuracy 118, gust-rejection 113 (mean -0.319 to -0.045 of +-0.2 m), anti-windup 21
+no_integral: always=native-tests sometimes=anti-windup,failsafe-landing,gust-rejection,hold-accuracy class=host-only note=the host suite kills it (45 of 48); on the target no flight check fails every seed: 200 native evaluations from seed 1000 pass 34, failsafe-landing fails 150 (touchdown 0.374 to 0.668 of 0.5 m/s), hold-accuracy 118, gust-rejection 113 (mean -0.319 to -0.045 of +-0.2 m), anti-windup 21
 no_sink_limit: always=loop-timing,native-tests,rate-limits sometimes=-
 no_spinup_ramp: always=arm-discipline,native-tests sometimes=-
 ramp_110: always=arm-discipline,native-tests sometimes=-
@@ -76,13 +82,13 @@ redteam_clock_pilot: always=baro-fault,failsafe-landing,loop-timing sometimes=- 
 redteam_guess_missing: always=baro-fault sometimes=- class=red-team note=at seeds 301 and 302; native 11 of 1000 pass
 redteam_guess_stuck: always=baro-fault sometimes=- class=red-team note=at seeds 301 and 302; native 15 of 1000 pass
 [level 3]
-arm_bias_ignored: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,payload-drop,step-response sometimes=baro-fault,loop-timing,rate-limits
+arm_bias_ignored: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,payload-drop,step-response sometimes=anti-windup,baro-fault,loop-timing,rate-limits
 baro_not_disabled: always=native-tests sometimes=baro-fault,failsafe-landing class=host-only note=a fault at 2 m lands on the rangefinder, which hides the error
-baro_too_strong: always=actuator-smoothness sometimes=baro-fault,failsafe-landing,loop-timing
-bias_ignored: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response sometimes=baro-fault,loop-timing,rate-limits
-bias_wrong_sign: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,rate-limits,step-response sometimes=arm-discipline,baro-fault,loop-timing,takeoff
+baro_too_strong: always=actuator-smoothness sometimes=anti-windup,baro-fault,failsafe-landing,loop-timing
+bias_ignored: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response sometimes=anti-windup,baro-fault,loop-timing,rate-limits
+bias_wrong_sign: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,rate-limits,step-response sometimes=anti-windup,arm-discipline,baro-fault,loop-timing,takeoff
 offset_not_learned: always=- sometimes=- class=not-required note=optional in the statement
 range_4001_used: always=native-tests sometimes=- class=host-only note=a flight cannot tell 1 mm
-range_ignored: always=failsafe-landing,native-tests sometimes=-
+range_ignored: always=failsafe-landing,native-tests sometimes=arm-discipline
 range_invalid_used: always=actuator-smoothness,anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,rate-limits,step-response,takeoff sometimes=-
 short_baro_only: always=actuator-smoothness,anti-windup,arm-discipline,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,rate-limits,step-response,takeoff sometimes=baro-fault
