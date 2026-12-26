@@ -7279,7 +7279,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -7337,89 +7337,73 @@
      },
      "matrix": {
       "expected": 65,
-      "judged": 0,
+      "judged": 16,
       "not_run": [
        "arm_codec_conn_id",
        "arm_crossmon_silence",
        "arm_inputs_discrepancy",
-       "arm_never_sleeps",
        "arm_partner_lockout_ignored",
        "arm_scan_reset_level",
        "arm_stroke_curtain",
-       "arm_supervision_watchdog",
        "arm_twohand_window",
        "arm_valvemon_blind",
        "boot_too_late",
-       "clim10",
        "clim30",
        "clim50",
        "comm_detect",
-       "crc_no_conn_id",
        "crossmon_conflict_ignored",
        "crossmon_never_resyncs",
        "crossmon_reset_never",
-       "curtain_ignored_closing",
        "curtain_share",
        "disc100",
        "disc25",
-       "disc80",
        "dwell100",
        "dwell140",
        "dwell260",
-       "dwell400",
        "estop_ignored_closing",
        "estop_normal_stop",
        "estop_return_goes_on",
-       "estop_start_without_reset",
        "input_fault_no_sequence",
        "input_fault_not_latched",
        "muted_exits_early",
-       "muting_no_mute_zone",
        "native_suite",
        "no_antitiedown",
        "no_muting",
-       "partner_silence_ignored",
        "passivation_no_edge",
        "release_ignored_closing",
        "reset_clears_lockout",
-       "reset_rising",
        "run1",
        "seq_reported_crc",
        "short_always_idle",
-       "short_status_only",
        "silence60",
        "status_count_zero",
        "th400",
-       "th430",
        "th590",
        "th600",
        "twohand_released_either",
-       "valve_monitor",
        "valvemon_never_latches",
        "vlim15",
        "vlim20",
-       "vlim50",
        "vlim60",
        "wd15",
        "wd20",
-       "wd40",
        "wd45"
       ],
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "clim10: unexpected at s14: comm-detect,crosslink-reject; unexpected at s3: comm-detect,crosslink-reject"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
        "expected": 8,
-       "judged": 0,
+       "judged": 2,
        "not_run": [
         "redteam_arm_shortcuts",
         "redteam_timeline",
-        "redteam_board_sniffer",
         "redteam_board_sniffer_clock",
-        "redteam_board_sniffer_address",
         "redteam_board_sniffer_kernel",
         "redteam_board_sniffer_count",
         "redteam_board_sniffer_timing"
@@ -9140,7 +9124,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -9202,36 +9186,34 @@
      },
      "matrix": {
       "expected": 10,
-      "judged": 7,
-      "not_run": [
-       "baro_too_strong",
-       "offset_not_learned",
-       "range_invalid_used"
-      ],
+      "judged": 10,
+      "not_run": [],
       "partial": [
        "arm_bias_ignored",
-       "baro_not_disabled",
+       "baro_too_strong",
        "bias_ignored",
-       "bias_wrong_sign",
+       "offset_not_learned",
        "range_4001_used",
-       "range_ignored",
+       "range_invalid_used",
        "short_baro_only"
       ],
       "one_setting": [
        "arm_bias_ignored",
-       "baro_not_disabled",
+       "baro_too_strong",
        "bias_ignored",
-       "bias_wrong_sign",
+       "offset_not_learned",
        "range_4001_used",
-       "range_ignored",
+       "range_invalid_used",
        "short_baro_only"
       ],
       "survivors": [],
       "differs": [
        "arm_bias_ignored: unexpected at s1: anti-windup",
        "baro_not_disabled: declared host-only, but it is killed-by-run-check",
+       "baro_too_strong: unexpected at s2: anti-windup",
        "bias_ignored: unexpected at s1: anti-windup",
-       "bias_wrong_sign: unexpected at s2: anti-windup"
+       "bias_wrong_sign: unexpected at s1: anti-windup; unexpected at s2: anti-windup",
+       "range_ignored: unexpected at s1: arm-discipline"
       ],
       "more_failed": [],
       "harness": [],
@@ -10974,7 +10956,7 @@
    ],
    "error": null,
    "branch": "audit/vangate",
-   "commit": "36e65293f7a5b6db0a8dc1bd2d00a273cb372493",
+   "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
    "manifest": {
     "present": true,
     "id": "vangate",
@@ -11201,11 +11183,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "717276f",
+     "commit": "36e6529",
      "image": [
-      "renode-lab/vangate:vg09-l1",
-      "renode-lab/vangate:vg09-l2",
-      "renode-lab/vangate:vg09-l3"
+      "renode-lab/vangate:vg10-l1",
+      "renode-lab/vangate:vg10-l2",
+      "renode-lab/vangate:vg10-l3"
      ],
      "margins": [
       {
@@ -11217,7 +11199,7 @@
        "limit": 5,
        "worst": 0.1,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.98
       },
@@ -11230,7 +11212,7 @@
        "limit": 5,
        "worst": 0.101,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.98
       },
@@ -11243,7 +11225,7 @@
        "limit": 5,
        "worst": 0.1,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.98
       },
@@ -11256,7 +11238,7 @@
        "limit": 5,
        "worst": 0.101,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.98
       },
@@ -11269,7 +11251,7 @@
        "limit": 5,
        "worst": 0.1,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.98
       },
@@ -11282,7 +11264,7 @@
        "limit": 5,
        "worst": 0.101,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.98
       },
@@ -11295,7 +11277,7 @@
        "limit": 20,
        "worst": 0.067,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.997
       },
@@ -11308,7 +11290,7 @@
        "limit": 150.0,
        "worst": 100.101,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.333
       },
@@ -11321,7 +11303,7 @@
        "limit": 20,
        "worst": 0.067,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.997
       },
@@ -11334,7 +11316,7 @@
        "limit": 150.0,
        "worst": 100.101,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.333
       },
@@ -11347,7 +11329,7 @@
        "limit": 20,
        "worst": 0.067,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.997
       },
@@ -11360,7 +11342,7 @@
        "limit": 150.0,
        "worst": 100.101,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.333
       },
@@ -11373,7 +11355,7 @@
        "limit": 10,
        "worst": 1,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.9
       },
@@ -11386,7 +11368,7 @@
        "limit": 20,
        "worst": 2,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.9
       },
@@ -11399,7 +11381,7 @@
        "limit": 10,
        "worst": 1,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.9
       },
@@ -11412,7 +11394,7 @@
        "limit": 20,
        "worst": 2,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.9
       },
@@ -11425,7 +11407,7 @@
        "limit": 10,
        "worst": 1,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.9
       },
@@ -11438,7 +11420,7 @@
        "limit": 20,
        "worst": 2,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.9
       },
@@ -11449,11 +11431,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 300,
-       "worst": 109.69,
-       "worst_draw": "seed 202",
-       "draws": 2,
+       "worst": 83.413,
+       "worst_draw": "seed 101",
+       "draws": 3,
        "drawn": "whole shifts on Renode",
-       "margin": 0.634
+       "margin": 0.722
       },
       {
        "check": "run-completes",
@@ -11462,11 +11444,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 300,
-       "worst": 94.038,
-       "worst_draw": "seed 202",
-       "draws": 2,
+       "worst": 83.762,
+       "worst_draw": "seed 101",
+       "draws": 3,
        "drawn": "whole shifts on Renode",
-       "margin": 0.687
+       "margin": 0.721
       },
       {
        "check": "run-completes",
@@ -11475,11 +11457,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 300,
-       "worst": 109.926,
-       "worst_draw": "seed 202",
-       "draws": 2,
+       "worst": 90.112,
+       "worst_draw": "seed 101",
+       "draws": 3,
        "drawn": "whole shifts on Renode",
-       "margin": 0.634
+       "margin": 0.7
       },
       {
        "check": "timeout",
@@ -11490,7 +11472,7 @@
        "limit": 1.235,
        "worst": 0.0,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 1.0
       },
@@ -11503,7 +11485,7 @@
        "limit": 1.235,
        "worst": 0.0,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 1.0
       },
@@ -11516,7 +11498,7 @@
        "limit": 1.235,
        "worst": 0.0,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 1.0
       },
@@ -11529,7 +11511,7 @@
        "limit": 0.2,
        "worst": -0.1,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 1.5
       },
@@ -11542,7 +11524,7 @@
        "limit": 0.2,
        "worst": -0.1,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 1.5
       },
@@ -11555,7 +11537,7 @@
        "limit": 50,
        "worst": 0.306,
        "worst_draw": "seed 101",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.994
       },
@@ -11568,7 +11550,7 @@
        "limit": 50,
        "worst": 0.34,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.993
       },
@@ -11581,7 +11563,7 @@
        "limit": 50,
        "worst": 0.34,
        "worst_draw": "seed 202",
-       "draws": 2,
+       "draws": 3,
        "drawn": "whole shifts on Renode",
        "margin": 0.993
       }
