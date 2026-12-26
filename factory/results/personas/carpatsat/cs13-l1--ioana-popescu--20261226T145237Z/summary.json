@@ -1,0 +1,222 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs13-l1--ioana-popescu--20261226T145237Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/carpatsat:cs13-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 74.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 43,
+      "minutes": 34.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 169012,
+        "output": 2625,
+        "reasoning": 1898
+      },
+      "wall_seconds": 88.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 438288,
+        "output": 3653,
+        "reasoning": 3847
+      },
+      "wall_seconds": 2848.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 224108,
+        "output": 1332,
+        "reasoning": 342
+      },
+      "wall_seconds": 255.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T14:53:34Z",
+      "minute": 34.4,
+      "image_digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
+      "wall_seconds": 26.5,
+      "queue_seconds": 9.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 16.786,
+      "memory_peak_bytes": 698687488,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T14:55:15Z",
+      "minute": 74.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
+      "wall_seconds": 2709.3,
+      "queue_seconds": 2693.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 15.672,
+      "memory_peak_bytes": 700719104,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T15:41:45Z",
+      "minute": 74.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
+      "wall_seconds": 232.6,
+      "queue_seconds": 161.4,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 71.188,
+      "memory_peak_bytes": 1030623232,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs13-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "1396b4bd51b000fd1e9f55cd12fbe7bef3b51dd3",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round.",
+      "Gate item (h) reference margin is UNKNOWN: measured on cs13-l1, cs13-l2, not the judged tag: no verdict on this image (smallest margin: bus-discipline longest 0x200 gap 29% (worst 500.0, limit 700 ms, 3 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs13/matrix-l1-1515/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs13/l1f/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5"
+  ],
+  "tokens_total": {
+    "input": 831408,
+    "output": 7610,
+    "reasoning": 6087
+  },
+  "wall_seconds": 3192.4,
+  "queue_seconds_total": 2864.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 94,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The host test failed on tc-bad-length and tc-bad-apid because out->counter/opcode/arg were not filled before the length and APID checks; the failure line only showed the returned values, not the expected ones.",
+        "minutes": 40,
+        "resolved_by": "reading the starter comment and host_tests.log"
+      }
+    ],
+    "confusing_terms": [
+      "CCSDS",
+      "APID",
+      "MAC",
+      "HMAC"
+    ],
+    "best_moment": "Seeing 66 of 66 host cases and all the bench checks turn green on the third run.",
+    "worst_moment": "Reading `tc returned 1, 0, 0, 0, 55849` and not knowing which of those numbers was wrong.",
+    "suggestions": [
+      "Show the expected and actual values in host test failure lines.",
+      "Mention in the tc_check comment that out fields are filled for every n >= 12 before any check returns.",
+      "The twin was busy for 45 minutes once; a queue estimate would help."
+    ],
+    "quote": "It was scary at first because there are so many rules, but once the host tests passed the whole satellite bench went green and I actually understood the frame format."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

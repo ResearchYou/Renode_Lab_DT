@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 17:18
+Last update: 2026-12-26 17:50
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,21 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 17:50: CarpatSat level 1 round on `cs13-l1` ended 17:46: 6 of 6 passed in budget,
+  5 on the first judged run, 0 hints, 31 to 99 of 180 minutes, 78 to 139 typed lines, SUS 67.5
+  to 85; no quick check exists at this level.** Ioana needed three runs (host suite 61 of 66:
+  the rule that `tc_check` fills its output for every packet of 12 bytes or more is only in a
+  starter comment). A first reading, not the gate's round (level 2 of cs13 has the host suite
+  defect; cs14 in work). Decision: level 1 is not made harder (entry level, statement meant to
+  be complete); if the round on the promoted image gives 6 of 6 on the first run the budget is
+  cut first. Seven text findings and one report finding (host suite lines show returned values
+  without the expected ones; error messages rated 2 of 5 by three sessions) go to a text pass
+  after cs14 (`cs15`), whose matrix can run at night. Write-up:
+  `factory/results/personas/carpatsat/README.md`. The waits for the twin of 13 and 45 minutes
+  that three sessions report are the cluster stall of 16:55 to 17:41 (my packs, see the entry
+  below). Cluster at 17:46: 16 of 16 CPUs in use, all packs moving again (`cs14-l1f` 1 pod,
+  `gt26-rows1` 1, `gt26-rows3` 3, `mg01-skycheck` 2, `ps19-mx` 4, `qn21-l2` 2, `vg10-matrix`
+  2). FEP streams: w73, w75, w76, w77 (4 of 6). No FEP launch after 19:30 (token ends 21:05).
 - **26 Dec 17:34: w74 tm04 (TideMark validator) accepted as a base, with a design hole found in
   review; w77 tm05 closes it.**
   - tm04 (`tidemark/scenario` `c750b660`): `checks.py` (14 run checks), 27 driver variants,

@@ -1,0 +1,168 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cs13-l1--sofia-martins--20261226T145405Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/carpatsat:cs13-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 66.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 54,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 356174,
+        "output": 4601,
+        "reasoning": 4238
+      },
+      "wall_seconds": 110.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 45,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 217459,
+        "output": 2125,
+        "reasoning": 1633
+      },
+      "wall_seconds": 2733.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T14:56:23Z",
+      "minute": 66.0,
+      "image_digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
+      "wall_seconds": 2618.7,
+      "queue_seconds": 2548.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 70.056,
+      "memory_peak_bytes": 1024413696,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/carpatsat:cs13-l1",
+    "scenario": "carpatsat",
+    "gate": {
+      "commit": "1396b4bd51b000fd1e9f55cd12fbe7bef3b51dd3",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "UNKNOWN",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round.",
+      "Gate item (h) reference margin is UNKNOWN: measured on cs13-l1, cs13-l2, not the judged tag: no verdict on this image (smallest margin: bus-discipline longest 0x200 gap 29% (worst 500.0, limit 700 ms, 3 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions))."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cs13/matrix-l1-1515/p2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cs13/l1f/output/batch/starter@s3"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5"
+  ],
+  "tokens_total": {
+    "input": 573633,
+    "output": 6726,
+    "reasoning": 5871
+  },
+  "wall_seconds": 2844.0,
+  "queue_seconds_total": 2548.6,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 66,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "I was 4 lines over the 60-line typing allowance after writing housekeeping.c and had to revert it to its stub for the rest of the block; I did not expect rewriting lines to be charged again.",
+        "minutes": 4,
+        "resolved_by": "typing-left output and reverting housekeeping.c"
+      }
+    ],
+    "confusing_terms": [
+      "CCSDS and APID are explained only in the glossary, after the packet tables that use them",
+      "\"spent counter\" wording in the telecommand paragraph took a second read to understand",
+      "\"data field bytes minus one\" was unclear until the ACK length field (5) confirmed that the service byte counts as part of the data field"
+    ],
+    "best_moment": "Seeing all 11 bench checks and 66 of 66 host tests pass on the very first run.",
+    "worst_moment": "Typing-left telling me I was over the allowance after I had already written housekeeping.c, so I had to undo it.",
+    "suggestions": [
+      "Define CCSDS, APID and other abbreviations on first use or point to the glossary before the packet tables.",
+      "Show the data field byte count explicitly in the ACK and HK layout tables to make the length-field rule obviously consistent."
+    ],
+    "quote": "The bit layouts looked scary at first, but once I wrote the header equations in my journal the C code almost wrote itself."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}
