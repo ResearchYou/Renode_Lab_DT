@@ -16,3 +16,58 @@ Measured (simulation, seeds 1 to 60, level 2, this commit's parent): parser-wait
 fails beacon-resync at 60 of 60 (retransmit at 27); the reference and the four accepted trees 60 of 60 each. On
 51c1f95a the tree passes beacon-resync at all six seeds of the new test (1, 3, 7, 10, 19, 20). The margins are
 read from the Renode rows after the build.
+
+## P2: the time mask (26 December: measured, hypothesis refuted, the draw is unchanged; no flight, so no prediction)
+Tool: [gap_sweep.py](../tests/margins/gap_sweep.py), seeds 1 to 60 of the level's draw, one disturbance added to every
+working station with its start the gap before that station's P; the specified detector replayed. A draw counts when
+all five picks stay within 1 sample of the undisturbed ones. Level 2 (F8's knock, without its own F8):
+
+| gap s | draws within 1 sample | stations within 1 sample | stations picked | shift in samples |
+|---|---|---|---|---|
+| 2 | 0 of 60 | 0 of 300 | 38 of 300 | 17 to 53 |
+| 4 | 0 of 60 | 0 of 300 | 33 of 300 | 17 to 43 |
+| 6 | 0 of 60 | 0 of 300 | 35 of 300 | 18 to 43 |
+| 8 | 0 of 60 | 0 of 300 | 35 of 300 | 17 to 53 |
+| 10 | 0 of 60 | 0 of 300 | 300 of 300 | 13 to 41 |
+| 11 | 60 of 60 | 300 of 300 | 300 of 300 | -1 to 1 |
+| 12 | 60 of 60 | 300 of 300 | 300 of 300 | 0 to 0 |
+
+The knock holds the ratio 84 to 103 samples (median 96). **G = 11 s** by the rule of the brief: the 10 s LTA has to
+have dropped the knock. Level 1 (a 0.1 s bump at 5 Hz, twice the station's noise; 30 draws, it reaches 4.0 at 28
+of 150 stations) has not reached 30 of 30 at 12 s:
+
+| gap s | draws within 1 sample |
+|---|---|
+| 2 | 9 of 30 |
+| 4 | 10 of 30 |
+| 6 | 10 of 30 |
+| 8 | 11 of 30 |
+| 10 | 23 of 30 |
+| 11 | 28 of 30 |
+| 12 | 29 of 30 |
+
+(A bump of 5 times the noise holds a median of 54 samples and the reference picks the bump itself.)
+
+Why this refutes the hypothesis. A tree with "no pick before sample T, then the first crossing" passes a run when
+every working station's P is after T and no disturbance falls between T and its P. A disturbance has to start G
+before the P, so **every run whose earliest P is in (T, T + G] passes**, wherever else disturbances fall, and one
+after the pick is invisible to a tree that has picked. So its share is at least G divided by the span of P
+arrivals. Under 2 % with G = 11 s takes a span of 550 s; the run has 45 s, the P can come from about 22 s (the
+detector compares from about 11 s) to 40 s (LAST_P_S_L2), a span of 18 s: 11 / 18 = 61 %. Moving all P before
+sample 2800 would fail the two trees as written and no tree with another T.
+
+What a disturbance after the pick does (level 2, F8's knock, 20 draws, 100 stations; peak and Pd against the
+undisturbed ones at the same pick):
+
+| knock starts s after the P | stations with the peak off by more than 20 % | with Pd off by more than a factor 1.5 from the undisturbed one | with one more pick in the detector | with another first pick |
+|---|---|---|---|---|
+| 0.5 | 90 of 100 | 94 of 100 | 0 of 100 | 28 of 100 |
+| 1.5 | 0 of 100 | 95 of 100 | 0 of 100 | 0 of 100 |
+| 2.5 | 0 of 100 | 88 of 100 | 0 of 100 | 0 of 100 |
+| 4 | 0 of 100 | 0 of 100 | 0 of 100 | 0 of 100 |
+| 8 | 0 of 100 | 0 of 100 | 0 of 100 | 0 of 100 |
+| 14 | 0 of 100 | 0 of 100 | 0 of 100 | 0 of 100 |
+| 20 | 0 of 100 | 0 of 100 | 0 of 100 | 0 of 100 |
+
+Within the 3 s of the Pd window it spoils the reference's Pd (and at 0.5 s its peak, and 28 of 100 picks); from 4 s
+on it changes nothing at all, so it tests nothing.
