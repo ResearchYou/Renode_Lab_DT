@@ -61,7 +61,7 @@ REQUIREMENT_CHECK = {
     "R15": "adcs-recovery",
 }
 
-# Measured from the cs10 starter rows on the cluster, seeds 1 to 3 at both levels: with the host
+# Measured from the cs12 starter rows on the cluster, seeds 1 to 3 at both levels: with the host
 # suite in the harness a red suite ends a starter run after build and trusted-inputs.
 BASELINE = {
     1: ("build", "trusted-inputs"),
