@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 19:58
+Last update: 2026-12-26 21:20
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,43 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 21:20: check-in 21:14. The owner minted a token at 21:09 (ends 27 Dec 21:09); FEP probe 0.3 to 3.4 s.
+  Four workers out (4 FEP streams), all relay work with few or no cluster rows, because the
+  cluster is full until the night's matrices end.** Task id prefix `node:delegated-task:command%3Amcp%3Aa3633ad1-eb1d-4478-8b61-e38d75914281%3Adelegate-task%3A`.
+  | worker | task | uuid | limit | report |
+  |---|---|---|---|---|
+  | w82 | sp18 SkyPatch: why the predictor is wrong at seeds 139 and 594, repair, prediction committed before 8 new rows | `c652e2d3-ce12-437e-bfc4-f932e260b7f3` | 00:30 | `sp18.md` |
+  | w83 | qn22 QuakeNet: the four mismatched rows of the qn21 matrix | `ab35b5c2-6443-4418-8297-26e2e7e0b2c4` | 00:30 | `qn22.md` |
+  | w84 | o16 UnderDeck: `[level N]` sections in EXPECTED, no verdict changed | `c3a73299-b501-4f66-ad50-2dcc513fac07` | 00:00 | `o16.md` |
+  | w85 | pa01 pack audit of gs07, qn21, vg10, gt26, ps19 (read-only) | `7cd49399-cfcd-413f-a28c-fa9c06046097` | 00:30 | `pa01.md` |
+  - **SkyPatch**: the two seeds the sp17 predictor named as its worst were flown on `sp16-l1`
+    (`~/lab-runs/sp17/worst`, both pass): seed 139 DATA after the cut 33232 B (predicted 37408,
+    interval to 38808), seed 594 worst station 38905 B (predicted 42433). Both outside the
+    interval: the predictor is not evidence and no limit moves on it. The measured worst
+    stays 34160 B (30.5 %) and 39037 B (25.54 %) on 22 seeds. w82 repairs it and must predict
+    eight unseen seeds in a commit before they fly.
+  - **QuakeNet qn21 matrix done 19:20** (`~/lab-runs/qn21/compare-l{1,2}.txt`): no survivor;
+    4 mismatches: `arm-frame`, `ack-bit-minus-1`, `ctrl-polls` (expected to fail only
+    run-completes; it completed and failed six checks) at level 1, and red-team
+    `mask-confirm-76` at level 2, where `station-audit`, added to close it "at every draw",
+    passed at s1. w83 decides per row which side is wrong; no promotion before that.
+  - **CarpatSat cs15 level 1 done 20:56**: my compare rc 0 (8 of 8 mutants killed by a run
+    check, 6 solutions pass, 30 rows), pair `bus.log` and `radio.log` byte-equal. Level 2 (77
+    rows) running. After it: margins (`tests/margins.py --runs matrix-l1-1957 matrix-l2-1957
+    --commit ae0ca756 --image carpatsat:cs15-l1 carpatsat:cs15-l2`), gate, promote, round.
+  - **GridSync gs07**: the two controls batches were refused after an hour of waiting for room
+    (rc 4, 9 + 4 rows not run); the matrix batches wait. `rerun-after.sh` starts
+    `orch-run-b.sh` (the same script with `--timeout 21600`) when the first pass ends.
+  - **Cluster 21:15** (16 of 16): ps19 level 4 4 pods, cs15 l2 3, gt26 rows2 3, vg10 matrix-l1 1,
+    o15 l1 1; waiting: cg15 (l1 controls since 19:50, l2 matrix since 20:14), gs07 matrices,
+    the rest of o15. vg10 l2 ended 18:16 and l3 20:40, gt26 rows1 18:45 and rows3 20:38: their
+    compares are mine once every level is in.
+  - **Persona rounds**: none tonight, the cluster has no 8 free CPUs and a persona run would
+    wait behind batch pods for an hour. Plan: at the 05:14 check-in (FEP restart is over, the
+    matrices are in) promote what compares clean and start rounds; first measure one reference
+    run at 2 and at 4 CPUs.
+  - **Held for cluster room (05:14 or later)**: tm06 (TideMark on the board), uv03 (UndaVerde
+    build step 1), sp18's follow-up, UnderDeck's round.
 - **26 Dec 19:58: the four workers of the evening are reviewed (w78 cg14, w76 o15, w81 cs15, w80 sp17); no worker
   runs, no FEP stream is in use, and nothing launches on FEP until the owner mints a token (the
   current one ends 21:05).** Hub: gate noise rule merged (`329e2693`).

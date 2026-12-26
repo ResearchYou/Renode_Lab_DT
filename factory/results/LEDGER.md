@@ -3374,3 +3374,12 @@ SkyPatch's airtime margin was 25.5 % on 20 new seeds. A predictor over 20000 see
 (one combination of station order, lost request and cut time). For a quantity decided by a few
 drawn integers, enumerate the draws with a model checked against the rows that exist, then fly
 the predicted worst seeds on the image.
+
+## 26 Dec 21:20: a predictor is judged on rows it has not seen
+
+The SkyPatch predictor contained all 23 rows it was built on ("138 of 138 numbers inside") and
+named seeds 139 and 594 as the worst of 20000. Both were flown: 33232 B where it said 37408 to
+38808, and 38905 B where it said 42433. Two rows and ten minutes of cluster saved a change of
+two limits and a statement. Rule: a model's first use is a prediction for seeds nobody has
+flown, committed before the rows start (the same order as a matrix prediction), and the seeds
+it calls worst are among them.
