@@ -84,11 +84,11 @@ void uart_poll_out(const struct device *dev, unsigned char c)
 			twin_die("out of memory");
 		}
 		*w = (struct wire){to, c};
-		/* the machines run in order within a quantum: a later one hears an earlier one
-		 * at once, an earlier one only in the next quantum
-		 */
-		at = to > from ? sent + CAL_BUS_FROM_GW_US
-			       : (sent / CAL_QUANTUM_US + CAL_BUS_TO_GW_QUANTA) * CAL_QUANTUM_US;
+		/* see twin_cal.h: the order in which the bus sees the machines */
+		at = twin_node(to)->bus_rank > twin_node(from)->bus_rank
+			     ? sent + CAL_BUS_AT_ONCE_US
+			     : (sent / CAL_QUANTUM_US + CAL_BUS_LATE_QUANTA) * CAL_QUANTUM_US +
+				       CAL_BUS_LATE_US;
 		twin_event(at, arrive, w);
 	}
 	if (sent > twin_now) {

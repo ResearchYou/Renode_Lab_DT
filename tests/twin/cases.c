@@ -289,7 +289,7 @@ int main(int argc, char **argv)
 			for (int i = 0; i < 3 && cases[k].entry[i] != NULL; i++) {
 				twin_node_add(&(struct twin_node_cfg){.name = names[i],
 					.entry = cases[k].entry[i], .contexts = 8, .poll_max = 5,
-					.connect_ms = 500, .on_bus = true});
+					.connect_ms = 500, .on_bus = true, .bus_rank = i});
 			}
 			twin_run(1000000);
 			return 0;
