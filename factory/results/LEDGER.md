@@ -3251,3 +3251,13 @@ free together. `lab` clients take each processor as it frees. With the quota at 
 day the VanGate pack waited 36 minutes at noon and 76 in the afternoon without a pod. I treated
 the first as an ordering problem. A queue needs one waiting discipline: `lab`'s own, pod by pod.
 `room` is removed from pack scripts written from now on; briefs that say "as orch-run.sh" say so.
+
+## 26 Dec 15:19: a pack script that was never run past its first wait is an untested script
+
+VanGate's pack waited in `room` for 112 minutes over two starts. With `room` removed it failed
+in the first second: `shift pods=1 prev= a` in its launch function (bash rejects it, nothing is
+shifted, `lab batch` gets the batch id as an option). "Prepared, not run" in a worker's report
+meant not one line of the launch path had executed, and my queue script printed "done" for a
+pack whose six batches returned 2. Two rules: (1) a prepared pack is accepted with a dry start:
+the script run with `lab` replaced by `echo`, the printed commands in the report; (2) a queue
+stops and says so when a step's log has a non-zero `rc=`, it does not write "done".
