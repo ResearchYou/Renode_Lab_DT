@@ -965,6 +965,14 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     order. Now: `orch-run-noroom.sh` for vg10 and gt26 (the same scripts with `room` made
     empty; `lab` queues each pod for the quota itself), `~/lab-runs/queue-1515.sh` (log
     `queue-1515.log`): VanGate vg10 -> CarpatSat cs13 (ready file present) -> GhostTag gt26.
+  - **Correction 15:19: that restart ran no VanGate pod either.** With the wait gone the pack
+    reached its first `lab batch` for the first time today and every batch ended at once
+    with "unknown batch option": the pack's `b()` had `shift pods=1 prev= a` (an error in
+    bash, so nothing is shifted and the batch id goes to `lab` as an option). The script had
+    never been run past its wait, by its worker or by me; my queue wrote "vg10 done" over
+    six `rc=2` lines. Fixed in `~/lab-runs/vg10/orch-run-3.sh` (function tried alone, old and
+    new), queued behind CarpatSat and GhostTag (`queue-1522.sh`). The failed client logs are
+    in `~/lab-runs/vg10/failed-1515/`. CarpatSat's level 1 matrix did start (15:15).
   - **Cluster at 15:16:** 16 of 16: PressGuard `ps19` level 3 matrix 4 pods (5 h 8 min, 152
     rows), qn21 3 pods, cg13 1, persona runs.
   - **ColdGate:** the red-team control `silent` at seed 2 fails every run check at both
