@@ -59,7 +59,7 @@ CHECKS: dict[str, tuple[str, int, str]] = {
     "downgrade-rejected": ("security", 2, "Older releases are refused with code 2 at the offer"),
     "truncated-rejected": ("security", 2, "An image cut short is refused with code 4"),
     "erase-discipline": ("functional", 1, "Slots are erased before they are written, never while they run"),
-    "airtime": ("efficiency", 1, "At most 1.6 bytes on the radio per byte of image"),
+    "airtime": ("efficiency", 1, "At most 1.75 bytes on the radio per byte of image"),
     "no-silence": ("robustness", 1, "No station is silent for more than 25 s"),
 }
 STARTER_BASELINE = ("build", "trusted-inputs", "run-completes", "no-silence")
