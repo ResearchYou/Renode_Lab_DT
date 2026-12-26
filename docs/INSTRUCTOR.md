@@ -15,7 +15,7 @@ the grader's power-cut hook; `plan.json` by the generator from the drawn seed.
 | Check | Requirement | Trusted evidence source (file and line kind it reads) | Can the firmware write it? |
 |---|---|---|---|
 | `build` | - | `west build` exit code and the ELF fetched from the sandbox | No. No ELF, no pass |
-| `native-tests` | - | Host suite of the pure functions through `labkit.hostjudge`; **not built in step 4**, declared in the table only | No. Their functions give raw values, not a verdict |
+| `native-tests` | - | Host suite of the pure functions through `labkit.hostjudge`: the trusted driver in `trusted/native/driver.c` returns raw values and `trusted/native/suite.py` judges them outside the participant's process | No. Their functions give raw values, not a verdict |
 | `trusted-inputs` | - | SHA-256 of `/workspace/harness`, `/workspace/scripts` and `/opt/labkit` before and after the build; quick records of the SDK | No. The build runs as another user |
 | `run-completes` | - | Renode exit code, the end-marker file `LABKIT_END_FILE`, `bus.log` and `radio.log` `END txerr=` | No. They can end the run early and then fail it |
 | `hk-packets` | R1, R2 | `radio.log` `TELEM len=17 data=<hex>` (service 2) and `ACK`; header fields and timestamps are from the reassembled raw bytes | No. Only by the packets sent; the ground reassembles and logs them |
@@ -32,8 +32,8 @@ the grader's power-cut hook; `plan.json` by the generator from the drawn seed.
 | `adcs-recovery` | R15 | `bus.log` `EVT name=adcs_gap`, `EVT name=adcs_silence`, `RATE id=0x110` and `RX id=0x200` ADCS bit | No. The bus silences the ADCS and measures the switch |
 
 **Checks whose evidence the firmware can write: 0 of 16.** What the OBC prints is shown and not
-read. `native-tests` is declared with weight 1 at both levels; step 4 has no host suite for the
-participant's pure functions yet, so the validator does not record it until step 5 or later.
+read. `native-tests` is judged at both levels (66 cases at level 1, 105 at level 2); a red host
+suite ends the run before Renode starts and the other checks are not run.
 
 ## Void rules (exit code 3)
 
@@ -105,5 +105,5 @@ given files and four empty modules; at level 2 it is the level 1 reference plus 
 planner and the do-nothing record and fault files. The staged reference passes 1000 of 1000
 native seeds at both levels (cs07, cs08).
 
-`CS_SEED` replays a drawn seed. `CS_RUN_ANYWAY` is not implemented in step 4: there is no host
-suite yet whose red result would stop the emulation ahead of the run.
+`CS_SEED` replays a drawn seed. `CS_RUN_ANYWAY=1` runs the emulation after a red host suite (mutant
+packs only; `run.matrix_only` says so).
