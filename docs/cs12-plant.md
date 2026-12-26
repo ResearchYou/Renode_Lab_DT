@@ -8,12 +8,14 @@ of the six energy values, the planners (`gate`, `predictive`, `best`) and the la
 budget.py's. One timing detail is added to `fly`: after the 55.0 % report the mode is DETUMBLE
 for 4.9 s (rate script 1 starts 2 s later and ten calm reports take 3.2 s, so NOMINAL is
 reached 4.9 s after SAFE is left at 55.0 %), and the payload planner acts and R11's charge is
-measured only from the first NOMINAL. This changes no no-payload or predictive number of the
-present plant (`budget.py` gives the same 52.330 % at seed 660, 52.935 % at seed 1056 and 60.0 %
-at seed 316); it matters only for the lazy planners that switch on at 55.0 % and for the
-NOMINAL-entry floor once the eclipse trough rises above it. The run is followed to the fixed
-level 2 end, `END_MS[2]` (10.2 s after eclipse 3 begins, 108.836 s), not past it: the check
-stops there.
+measured only from the first NOMINAL. The run is followed to the fixed level 2 end, `END_MS[2]`
+(10.2 s after eclipse 3 begins: 104.471 s for today's plant, 108.836 s for the chosen one), not
+past it: the check stops there (`budget.py`'s `fly`/`best` end at t0 + 2 orbits, 2.8 to 5.2 s
+later depending on t0). On today's plant this changes no no-payload bottom (52.935 % at seed
+1056) or reference worst charge (52.330 % at seed 660), but the reference worst share moves
+from 60.0 % (seed 316) to 59.239 % (seed 1067), and the lazy planners' passes change; it
+matters most for planners that switch on at 55.0 % and for the NOMINAL-entry floor once the
+eclipse trough rises above it.
 
 Grid searched, in the levers allowed (orbit split of the 5700 s orbit, lowest array power with
 the 0.6 W width kept, lowest battery with the 0.8 Wh width kept, payload and heater power):
@@ -36,13 +38,13 @@ compression and every level 1 rule.
 | reference reserve, points | 4 | 20 |
 | no-payload worst bottom after first NOMINAL, % | 52.935 (seed 1056) | 58.697 (seed 1916) |
 | reference worst charge, % | 52.330 (seed 660) | 57.538 (seed 559) |
-| reference worst payload share, % of best | 60.000 (seed 316) | 41.667 (seed 1067) |
+| reference worst payload share, % of best | 59.239 (seed 1067) | 41.667 (seed 1067) |
 | gate_planner reserve 4 worst charge / share | 52.651 (1461) / 57.561 (316) | 46.791 (1461) / 84.502 (316) |
 | gate_planner reserve 10 worst charge / share | n/a | 52.906 (1106) / 69.318 (1067) |
 | wrong planner `planner_no_eclipse` (55 %): draws failing energy-floor / passing both of 1000 | 331 / 669 | 996 / 4 |
 | wrong planner `payload_whenever_sun`: failing energy-floor / passing of 1000 | 925 / 75 | 1000 / 0 |
 | wrong planner `payload_never`: failing payload-yield / passing of 1000 | 1000 / 0 | 1000 / 0 |
-| lazy `never_on` / `always_nominal` / `fixed_timer` passes of 1000 | 0 / 0 / 0 | 0 / 0 / 0 |
+| lazy `never_on` / `always_nominal` / `fixed_timer` passes of 1000 | 0 / 75 / 0 | 0 / 0 / 0 |
 | SAFE trip t_safe, bench s (min .. max) | 2.4 .. 6.7 | 2.5 .. 6.8 |
 | leave SAFE at 55.0 %, t_exit, bench s | 19.5 .. 26.7 | 18.6 .. 25.7 |
 | first NOMINAL after the rate script, t_nom, bench s | 24.4 .. 31.6 | 23.5 .. 30.6 |
