@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 18:49
+Last update: 2026-12-26 19:03
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,35 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 19:03: w73 cs14 (CarpatSat host suite) partial: the repair is done and accepted,
+  the rows on the image were cut short by the full cluster; candidate registered at `136d7d1f`
+  (`cs14-l1`, `cs14-l2`); matrix started by me at 19:00; w80 sp17 (SkyPatch bound) out.**
+  - Done: the planner cases of the host suite now ask only what the statement asks of every
+    planner (`docs/cs14-planner-cases.md`: no design switches on at or below 120 of 200, every
+    design is on at 170 with the eclipse at hand; three cases moved, two went; 10 planner
+    cases). Six designs of the statement's two families (predictive reserve 18, 20, 24; fixed
+    threshold reserve 2, 6, 10) pass all of them; every level 2 mutant that the suite refused
+    is still refused. The test that was missing (every accepted patch through the whole host
+    suite) was red on `gate_planner` exactly on the three cases, green now. Four EXPECTED rows
+    rewritten to what the cs13 matrix showed. Suite rerun by me: 428 passed (420 before).
+  - On the image: level 1 six rows as predicted; level 2 six of twelve as predicted, among
+    them `gate_planner@s2` pass in 212 s (its first green on an image). The other six never got
+    a pod before 19:00. Not done by the worker: margins on cs14, the pair's logs (its rows ran
+    without `--full-output`).
+  - My copy `~/lab-runs/cs14/orch-matrix-2.sh` (dry-started; `--full-output`, levels side by
+    side, FAILED on a non-zero rc): 30 + 77 rows started 19:00, behind the other packs. The
+    compare over all directories, the margins and the gate are mine when it ends.
+  - Finding for the text pass (cs15): a predictive planner with reserve 10 passes the host
+    suite and 200 native draws (lowest charge 50.2 % against the floor of 44, share 67.5 %
+    against 30), though the statement names 18 to 24. The sentence is not false ("also
+    passes"), but its lower end is not a limit of anything; say so or drop the lower number.
+    A fixed threshold with reserve 0 is refused by two host cases and by `energy-floor` on 9
+    of 200 draws.
+  - w80 sp17 dispatched 18:52 (relay only): a predictor for SkyPatch's airtime and DATA bytes
+    that must reproduce 23 measured rows exactly, the worst over 20000 seeds and at the
+    corner of the draw ranges, three options without applying any. Limit 20:30.
+  - GridSync's gs07 pack (18:48) and CarpatSat's (19:00) wait for room; 16 of 16 CPUs in use.
+  - FEP streams: 4 (w75 uv02, w76, w78, w80). No FEP launch after 19:30.
 - **26 Dec 18:49: w79 gs07 (GridSync text pass) accepted, candidate registered at `981b720d`
   (`gs07-l1`, `gs07-l2`), its matrix started 18:48; SkyPatch's 20-seed check read.**
   - **gs07** (54 minutes): the six text findings repaired in both statements, each sentence

@@ -19,7 +19,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | GridSync | candidate 981b720 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
 | PinVault | candidate d42e6dc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record cefd4d2 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| CarpatSat | candidate 1396b4b (carpatsat/scenario), level 1: cs13-l1, level 2: cs13-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN (L2) | PASS |
+| CarpatSat | candidate 136d7d1 (carpatsat/scenario), level 1: cs14-l1, level 2: cs14-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
 | ColdGate | record dae46f5 (coldgate/scenario), level 1: cg12-l1, level 2: cg12-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
@@ -62,8 +62,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | PinVault | d42e6dc | 2 | `pv08-l2` | 78c9add6a1da | 3e9a8a8 | no, but nothing that goes into the image differs |
 | GaraVoce | cefd4d2 | 1 | `gv04-l1` | cc3b0d653dfa | 38da2f3 | no, but nothing that goes into the image differs |
 | GaraVoce | cefd4d2 | 2 | `gv04-l2` | b4db84b14364 | 38da2f3 | no, but nothing that goes into the image differs |
-| CarpatSat | 1396b4b | 1 | `cs13-l1` | 3e48d66fa357 | 56baeba | no, but nothing that goes into the image differs |
-| CarpatSat | 1396b4b | 2 | `cs13-l2` | 8092e0a94f6e | 56baeba | no, but nothing that goes into the image differs |
+| CarpatSat | 136d7d1 | 1 | `cs14-l1` | fb3b4d18fcd7 | 136d7d1 | yes |
+| CarpatSat | 136d7d1 | 2 | `cs14-l2` | 42b2a80f72dc | 136d7d1 | yes |
 | ColdGate | dae46f5 | 1 | `cg12-l1` | 6effca484810 | e1b8e54 | no, but nothing that goes into the image differs |
 | ColdGate | dae46f5 | 2 | `cg12-l2` | f1f5902ef69f | e1b8e54 | no, but nothing that goes into the image differs |
 
@@ -399,8 +399,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. gs07-l1 = commit 981b720, digest fa22f0212be3 (as the caller of lab build said)
   - level 2: PASS. gs07-l2 = commit 981b720, digest 094d11fde2d9 (as the caller of lab build said)
 - (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. gs07-l1 fa22f0212be3: reference passed 1, starter failed 1, 0 of 38 mutants judged; 38 of 38 mutants without a verdict on this build; 3 solutions without a verdict: patient_l1, reference_asym, reference_hold
-  - level 2: UNKNOWN. gs07-l2 094d11fde2d9: reference passed 1, starter failed 1, 0 of 34 mutants judged; 34 of 34 mutants without a verdict on this build; 3 solutions without a verdict: patient_l2, reference_hold, two_announces_l2
+  - level 1: UNKNOWN. gs07-l1 fa22f0212be3: reference passed 2, starter failed 1, 0 of 38 mutants judged; solutions passed: patient_l1; 38 of 38 mutants without a verdict on this build; 2 solutions without a verdict: reference_asym, reference_hold
+  - level 2: UNKNOWN. gs07-l2 094d11fde2d9: reference passed 1, starter failed 1, 0 of 34 mutants judged; solutions passed: patient_l2, two_announces_l2; 34 of 34 mutants without a verdict on this build; 1 solutions without a verdict: reference_hold
 - (m) repeatable: **UNKNOWN**.
   - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; gs07-l1: no two reference rows with the same environment in one batch
   - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; gs07-l2: no two reference rows with the same environment in one batch
@@ -461,7 +461,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; gv04-l1: gv04/pair-l1 reference@s201 and gv04/pair-l1 reference@s201-again left the same evidence: dac.s16, events.log
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; gv04-l2: gv04/pair-l2 reference@s201 and gv04/pair-l2 reference@s201-again left the same evidence: dac.s16, events.log
 
-## CarpatSat: candidate 1396b4b (carpatsat/scenario), level 1: cs13-l1, level 2: cs13-l2
+## CarpatSat: candidate 136d7d1 (carpatsat/scenario), level 1: cs14-l1, level 2: cs14-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 188 typed lines (firmware to firmware with levels/2/firmware), its reference is the starter of level 2, whose open stubs count too; limit 250
@@ -475,19 +475,19 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. cs13-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0
-- (h) reference margin: **PASS**. measured on cs13-l1, cs13-l2; smallest margin: bus-discipline longest 0x200 gap 29% (worst 500.0, limit 700 ms, 3 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions)
+- (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on cs13-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0
+- (h) reference margin: **UNKNOWN**. measured on cs13-l1, cs13-l2, not the judged tag: no verdict on this image (smallest margin: bus-discipline longest 0x200 gap 29% (worst 500.0, limit 700 ms, 3 draws); counted limits, no margin asked: hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions), hk-packets wrong packet headers or lengths 0 of 0 packets (3 draws, 7 solutions), commands-refused wrong answer codes 0 of 0 wrong answers (3 draws, 7 solutions), commands-refused counter window errors 0 of 0 wrong answers (3 draws, 7 solutions), mode-logic wrong mode packets 0 of 0 wrong packets (3 draws, 7 solutions))
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:7, trusted/tools/grade.py:36; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:10, trusted/tools/grade.py:33; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. cs13-l1 = commit 56baeba, digest 3e48d66fa357 (as the caller of lab build said); not the head 1396b4b, but nothing that goes into the image differs
-  - level 2: PASS. cs13-l2 = commit 56baeba, digest 8092e0a94f6e (as the caller of lab build said); not the head 1396b4b, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN (L2)**.
-  - level 1: PASS. cs13-l1 3e48d66fa357: reference passed 5, starter failed 3, 8 of 8 mutants judged; solutions passed: alt1_ccsds_bits, alt2_tc_window, alt3_modes_guards, alt4_hk_be32, alt5_tc_xor, alt6_keepalive_late
-  - level 2: UNKNOWN. cs13-l2 8092e0a94f6e: reference passed 5, starter failed 3, 18 of 18 mutants judged; solutions passed: alt1_ccsds_bits, alt2_tc_window, alt3_modes_guards, alt4_hk_be32, alt5_tc_xor, alt6_keepalive_late; 3 mutants failed otherwise than EXPECTED says: planner_split: unexpected at s1: latch-up; unexpected at s3: latch-up, record_split: unexpected at s1: commands-refused,hk-packets,hk-truth; unexpected at s2: commands-refused,hk-packets,hk-truth and 1 more; 18 mutants not judged at every setting; 1 solutions that EXPECTED says pass were refused: gate_planner
-- (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cs13-l1: cs13/l1f reference@s1 and cs13/l1f reference@s1-again left the same evidence: bus.log, radio.log
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cs13-l2: cs13/l2f reference@s1 and cs13/l2f reference@s1-again left the same evidence: bus.log, radio.log
+  - level 1: PASS. cs14-l1 = commit 136d7d1, digest fb3b4d18fcd7 (as the caller of lab build said)
+  - level 2: PASS. cs14-l2 = commit 136d7d1, digest 42b2a80f72dc (as the caller of lab build said)
+- (l) runs on this image: **UNKNOWN**.
+  - level 1: UNKNOWN. cs14-l1 fb3b4d18fcd7: reference passed 3, starter failed 3, 0 of 8 mutants judged; 8 of 8 mutants without a verdict on this build; 6 solutions without a verdict: alt1_ccsds_bits, alt2_tc_window, alt3_modes_guards, alt4_hk_be32 and 2 more
+  - level 2: UNKNOWN. cs14-l2 42b2a80f72dc: reference passed 1, starter failed 2, 2 of 18 mutants judged; solutions passed: gate_planner; 16 of 18 mutants without a verdict on this build; one setting: 2 mutants were judged at one seed, phase or sector only, two are asked; 6 solutions without a verdict: alt1_ccsds_bits, alt2_tc_window, alt3_modes_guards, alt4_hk_be32 and 2 more
+- (m) repeatable: **UNKNOWN**.
+  - level 1: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; cs14-l1: cs14/l1f reference@s1 and cs14/l1f reference@s1-again are a pair, but nothing was saved for bus.log, radio.log (lab batch --full-output)
+  - level 2: UNKNOWN. serial execution is set in trusted/tools/gen_resc.py; cs14-l2: no two reference rows with the same environment in one batch
 
 ## ColdGate: record dae46f5 (coldgate/scenario), level 1: cg12-l1, level 2: cg12-l2
 
