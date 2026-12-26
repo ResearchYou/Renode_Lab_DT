@@ -1,18 +1,19 @@
-/* When to run the payload: only in sun, and only if the sun that is left still charges the battery
- * to what the next eclipse needs, with 4 points of reserve. Given at level 1. */
+/* Payload energy planner (include/obc_modules.h), level 2.
+ *
+ * planner_payload(p, in): called every control pass with in->sun, in->soc (reported charge in
+ * 0.5 % units), in->eclipse_entry_ds (seconds to the next eclipse entry, 0.1 s units),
+ * in->payload_w10 and in->array_w10; p->on holds the planner's last decision across calls.
+ * Return true to allow the payload and store that decision in p->on. The payload may run only in
+ * sun, must keep true charge at or above the 50.0 % floor after the first NOMINAL (R11), and
+ * must give at least half the payload time of the best schedule for the drawn orbit (R12). The
+ * energy numbers: battery 9.2 to 10.0 Wh, array 4.7 to 5.3 W in sun, loads base 0.90, ADCS 0.70,
+ * heater 1.20 and payload 3.20 W each +-4 %, gauge +-1 %. */
 #include "obc_modules.h"
 
-/* In 0.5 % steps: floor 50 % + one eclipse in NOMINAL 18 % + reserve 4 %. */
-#define NEEDED_U8 144
-#define HYSTERESIS_U8 2
-
-bool planner_payload(struct planner *p, const struct obc_inputs *in)
+bool planner_payload(struct planner *p,
+		      const struct obc_inputs *in)
 {
-	/* Gain without the payload: (4.7 W - 1.6 W x 1.04) on 10 Wh = 0.93 % per bench second (one
-	 * bench second is 110 s of orbit), keeping the last second out. */
-	int left_ds = (int)in->eclipse_entry_ds - 10;
-	int gain_u8 = left_ds > 0 ? left_ds * 1855 / 10000 : 0;
-
-	p->on = in->sun && in->soc + gain_u8 >= NEEDED_U8 + (p->on ? 0 : HYSTERESIS_U8);
-	return p->on;
+	ARG_UNUSED(p);
+	ARG_UNUSED(in);
+	return false;
 }

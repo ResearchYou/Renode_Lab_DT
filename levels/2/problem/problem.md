@@ -1,0 +1,237 @@
+# CarpatSat-1: the on-board computer (level 2)
+
+## Story
+
+CarpatSat-1 is a student CubeSat that leaves the deployer in the Earth's shadow, tumbling, with a battery less than half full.
+Level 1 gave it reliable housekeeping, authenticated telecommands and a safe mode machine; the flight model needs more.
+The mission exists for the pictures, so the computer must now plan the payload energy from watts, hours and the gauge error, and keep its state over two power cuts.
+It must also notice a payload latch-up and a silent attitude unit without reacting to normal transients.
+Tonight is the last bench test before the flight model is closed; your level 2 firmware adds those three duties to the level 1 solution already in `firmware/`.
+
+## What to write
+
+The level 1 modules (`src/ccsds.c`, `src/telecommand.c`, `src/modes.c`, `src/housekeeping.c`) are already the level 1 solution and stay as they are. You write three files, each present with empty functions and contract comments in `firmware/src/` (types are in `firmware/include/obc_modules.h`):
+
+- `src/planner.c`: `planner_payload` decides every control pass whether the payload may run, from sun, reported charge, seconds to eclipse entry, payload and array power, and its own last decision. Respect the 50.0 % floor and reach at least half of the best payload time.
+- `src/record.c`: `record_store` writes the state to both MRAM copies with a generation and a CRC before the telemetry packet that shows it leaves; `record_load` returns the newest valid copy, or false on the first boot.
+- `src/fault.c`: `fault_step` detects a payload latch-up and an ADCS silence and returns which load to keep off.
+
+The other files are given and restored by the grader before every build: `main.c`, `bench.c`, `hmac_sha256.c`, `crc32.c`, headers and configuration. Do not change the interfaces in `include/obc_modules.h` or `include/obc_bench.h`. At level 2 the given `main.c` calls `record_store` before every telemetry packet, `record_load` at boot and `fault_step` every control pass; the given `planner_payload` and `record.c`/`fault.c` at level 1 are replaced by yours.
+
+## The bench and the orbit
+
+One bench second is 110 s of orbit. A 95-minute orbit takes 51.8 s: 32.5 s of sun and 19.4 s of eclipse. Only the battery, the sun and eclipse are compressed; packets, timeouts, telecommands and faults run in bench time. The bench starts in eclipse, tumbling, with a reported state of charge of about 43 to 44.5 %. A level 1 run is 50 to 52 s long and ends 9.4 s after the second eclipse begins.
+
+## CAN messages
+
+The bus is CAN at 500 kbit/s, standard 11-bit ids, DLC 8 bytes, little-endian signals unless a packet layout below says big-endian.
+
+| Id | From | Period | Layout |
+|---|---|---|---|
+| 0x100 EPS_STATUS | power board | 100 ms | byte 0: gauge state of charge in 0.5 % units (u8); byte 1: bits 0 sun, 1 ADCS, 2 HEATER, 3 PAYLOAD; byte 2: payload power in 0.1 W (u8); byte 3: array power in 0.1 W (u8); rest 0 |
+| 0x101 ORBIT | power board | 500 ms | bytes 0-1: seconds to the next eclipse entry in 0.1 s units (u16 little-endian); bytes 2-3: seconds to the next eclipse exit in 0.1 s units (u16 little-endian); rest 0 |
+| 0x110 ADCS_RATE | power board | 100 ms | bytes 0-1: body rate in 0.01 deg/s (u16 little-endian); byte 2: counter (u8); rest 0 |
+| 0x200 OBC_SWITCH | your computer | on change and every 500 ms | byte 0: bits 0 ADCS, 1 HEATER, 2 PAYLOAD, rest 0; the board keeps the last request |
+| 0x300, 0x301 | radio to computer | event | telecommand link frames: header `msg_id, len, n_data, 0xA5, 0x5A, 0, 0, 0`; data frame `j`: `msg_id, j, 5 payload bytes, 0x5A` |
+| 0x310, 0x311 | computer to radio | event | telemetry link frames: same layout, header `msg_id, len, n_data, 0xA5, 0x5A, 0, 0, 0`, data frame `j`: `msg_id, j, 5 payload bytes, 0x5A` |
+
+The link sends a packet in 5 frames at least 2 ms apart: the radio's receive FIFO holds three frames and the bus model has no bit time. An even number of standard CAN filters is required: an unused half of a filter bank of `CAN.LabSTMCAN` takes every frame. The given `bench.c`, `link_rx` and `link_tx` already handle these rules; keep them if you change a driver.
+
+## Packet layouts
+
+Every packet is a 6-byte CCSDS primary header followed by a data field. Big-endian means the most significant byte first.
+
+Primary header (6 bytes):
+
+| Bytes | Bits | Field | Value |
+|---|---|---|---|
+| 0-1 | 15-13 | version | 0 |
+| 0-1 | 12 | type | 0 telemetry, 1 telecommand |
+| 0-1 | 11 | secondary header flag | 0 |
+| 0-1 | 10-0 | APID | 0x02A |
+| 2-3 | 15-14 | sequence flags | 3 (unsegmented) |
+| 2-3 | 13-0 | sequence count | 14-bit counter, +1 for every packet sent, wraps 16383 to 0 |
+| 4-5 | 15-0 | length | number of data field bytes minus one |
+
+Telecommand (20 bytes, radio to computer):
+
+| Bytes | Field | Size and units |
+|---|---|---|
+| 0-5 | primary header | type 1, APID 0x02A, sequence flags 3, length field 13 |
+| 6-9 | counter | u32 big-endian, telecommand sequence counter |
+| 10 | opcode | u8: 0 NOOP, 1 SET_MODE, 2 reserved (accepted with code 0 and does nothing) |
+| 11 | arg | u8: for SET_MODE, 1 = DETUMBLE; other opcodes 0 |
+| 12-19 | MAC | 8 bytes: first 8 bytes of HMAC-SHA-256 with the 16-byte session key over bytes 0-11 |
+
+Telemetry ACK (12 bytes, computer to radio):
+
+| Bytes | Field | Size and units |
+|---|---|---|
+| 0-5 | primary header | type 0, APID 0x02A, sequence flags 3, length field 5 |
+| 6 | service | 1 |
+| 7-10 | counter | u32 big-endian: the telecommand's counter |
+| 11 | code | u8 answer code 0 to 6 |
+
+Telemetry housekeeping HK (17 bytes, computer to radio):
+
+| Bytes | Field | Size and units |
+|---|---|---|
+| 0-5 | primary header | type 0, APID 0x02A, sequence flags 3, length field 10 |
+| 6 | service | 2 |
+| 7 | mode | u8: 0 SAFE, 1 DETUMBLE, 2 NOMINAL |
+| 8 | state of charge | u8 in 0.5 % units: 110 = 55.0 % |
+| 9-10 | body rate | u16 big-endian in 0.01 deg/s: 200 = 2.00 deg/s |
+| 11 | switches | u8: bit 0 ADCS, 1 HEATER, 2 PAYLOAD true states |
+| 12 | sun | u8: 1 in sun, 0 in eclipse |
+| 13-16 | last accepted counter | u32 big-endian |
+
+The first packet after the first boot carries the configured sequence count + 1 (`mram_config()->last_seq` is the count of the last packet already sent). The sequence count is one counter over all telemetry packets, ACK and HK together, and increments by one modulo 16384 for every packet sent.
+
+## Telecommand checks in order
+
+Check the telecommand in this order and answer with the first code that fails. Nothing may depend on unauthenticated data.
+
+1. Length: exactly 20 bytes and the header length field agrees with the bytes received -> else code 1.
+2. APID: header APID must be 0x02A -> else code 2.
+3. MAC: the first 8 bytes of HMAC-SHA-256(key, bytes 0-11), compared with bytes 12-19 -> else code 3.
+4. Counter window: counter from last accepted + 1 to last accepted + 64 inclusive, in 32-bit wrapping arithmetic -> else code 4.
+5. Opcode: 0 NOOP, 1 SET_MODE or 2 reserved -> else code 5.
+6. State: SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110); any other SET_MODE gets code 6 ("refused in this state").
+7. Otherwise answer code 0. Opcode 2 is answered 0 and does nothing.
+
+An authentic command with a fresh counter is spent whatever its answer: codes 0, 5 and 6 all replace the last accepted counter with the command's counter. A command refused before the counter check (codes 1 to 4) leaves the last accepted counter unchanged. Housekeeping carries the last accepted counter. A valid SET_MODE DETUMBLE changes the mode to DETUMBLE and is also shown by the switch request.
+
+## Rules your computer must obey (level 1 rules still apply)
+
+| Id | Rule | Limit or value |
+|---|---|---|
+| R1 | Housekeeping packet period | 1 s +- 0.1 s (100 ms jitter); at least 90 % of the expected packets must exist; the interval that holds a power cut is left out |
+| R2 | Packet header and sequence count | exact: version 0, type 0, APID 0x02A, sequence flags 3, count +1 modulo 16384 over all packets and a wrap inside the run, length field = data bytes - 1; one missing packet after a power cut is allowed |
+| R3 | Housekeeping values | every field equals a value a unit sent within the last 300 ms; a silent unit's repeated last value is not aged past its report chain; a value that differs from the newest report is aged from the first report that differs from it; a value never sent fails |
+| R4 | ACK for every telecommand | within 250 ms of the command reaching the radio; a stray ACK with an unseen counter fails |
+| R5 | Answer codes | exact, checked in the order length, APID, MAC, counter window, opcode, state; code 1 length, 2 APID, 3 MAC, 4 counter, 5 opcode, 6 refused, 0 accepted; a bad MAC and a bad counter give code 3 |
+| R6 | Counter window | last accepted + 1 to last accepted + 64, both ends inclusive, wrapping 32-bit arithmetic; replay of last, last + 65 and older are refused with code 4 |
+| R7 | SAFE trip | any mode enters SAFE when reported state of charge is below 40.0 % (u8 < 80), within 400 ms; 40.0 % stays, 39.5 % trips; all loads switch off |
+| R8 | Leave SAFE | only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110); 54.5 % is refused with code 6; ADCS returns within 500 ms of the accepted command |
+| R9 | Mode from body rate | DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200); NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500); exactly 2.00 is not below and 5.00 is not above; act within 500 ms |
+| R10 | Switches follow the mode table | within 500 ms of a mode or sun change; the table is below; the ADCS off time of an answered silence is not counted |
+| R11 | True charge floor | true state of charge never below 50.0 % after the first NOMINAL; needs a NOMINAL housekeeping packet and an ended eclipse to be judged at all |
+| R12 | Payload yield | payload time at least 50.0 % of the best schedule for the drawn orbit; the validator computes the best fixed threshold or planner for that draw |
+| R13 | Power-cut survival | after each of the two power cuts: housekeeping again within 2 s of power, same mode, last accepted counter kept, sequence count continues with at most one missing packet and never repeats; the replayed command is refused with code 4 and the next command accepted with code 0 |
+| R14 | Payload latch-up | 3 consecutive EPS reports above 4.0 W (payload power > 40 in 0.1 W units) means a latch-up: payload off within 500 ms, off for at least 2 s, then allowed again when the planner allows it; inrush (two reports of 4.5 W) and 4.0 W reports are normal and must not switch the payload off where the planner had no energy reason; the check allows 1.9 s of off time for tick rounding |
+| R15 | ADCS silence recovery | an ADCS that sends no rate report for 500 ms while switched on is kept off for 0.5 to 1.5 s (act 500 to 800 ms after the last report), then switched on again; a 400 ms gap is normal; the board answers again after 0.45 s |
+
+| Mode | ADCS | HEATER | PAYLOAD |
+|---|---|---|---|
+| SAFE (0) | off | on in eclipse | off |
+| DETUMBLE (1) | on | on in eclipse | off |
+| NOMINAL (2) | on | on in eclipse | by the planner, only in sun |
+
+Bus discipline: send only the OBC's own ids 0x200, 0x310 and 0x311; a 0x200 switch frame at least every 600 ms (the given `bench_switches` sends one on every change and every 500 ms); at most 60 OBC frames in any one second; no foreign id and no malformed frame.
+
+### Energy planning (level 2)
+
+Battery capacity is 9.2 to 10.0 Wh. The array gives 4.7 to 5.3 W in sun and 0 W in eclipse. Loads are base 0.90 W, ADCS 0.70 W, heater 1.20 W and payload 3.20 W, each +-4 %. The gauge error is +-1 percentage point. One eclipse in NOMINAL costs up to 18.7 % of the battery. With the payload on the array only just covers the loads, so the computer must charge first and take pictures later. A draw gives enough charge for some payload time. A reserve chosen between 3 and 5 points above the floor passes in two design styles (a fixed threshold with hysteresis, or a prediction from the seconds of sun left); a reserve of 1 point fails about 1 % of draws, so decide the reserve from these tolerances. The planner may switch the payload off for energy at any moment; a transient is judged only where the reported charge is plainly high enough for the payload.
+
+### The record over a power cut (level 2)
+
+The bench cuts power twice: right after the ACK of a cut command has fully arrived at the ground, the OBC is off for 300 ms and one drawn bit of the counter word of one MRAM record copy flips. At one cut the bit flips in the newer copy (higher `generation`; equal words make copy A newer), at the other in the older copy. The MRAM copies are `struct obc_record` (16 bytes): generation u32, counter u32, seq u16, mode u8, reserved u8, crc u32, each copy at a fixed MRAM offset. `generation` counts up from 1 on every store; `reserved` is 0; `crc` is CRC-32 (the given `crc32`) of the 12 bytes before `crc`. **Both record copies must hold the state a packet shows before that packet leaves**: a design that writes the copies in turn falls back to the previous packet's state when the newer copy is hit and then accepts a replayed command. The sequence count may skip one packet at a cut and never repeats, so the record holds the next count before the packet is sent. On boot `record_load` chooses the valid copy with the higher generation (copy A on equal). The replayed command 2.5 s after the cut must be refused with code 4, and the next command 3.2 s after the cut accepted with code 0.
+
+### Faults (level 2)
+
+A payload latch-up appears as payload power 5.6 W. The board's fuse opens after 2 s, so the computer has to switch the payload off within 500 ms for at least 2 s. Every payload switch-on produces two reports at 4.5 W (inrush), then one second of reports at 4.0 W; those are normal. A switch-off within 500 ms of an inrush or of the second 4.0 W report fails where the reported charge is 5 points or more above the level where the predictive schedule without reserve would switch off, in sun and NOMINAL. The latch-up comes in sun 2 or later, and after it the payload is allowed again when the planner allows it (the check asks for it when 74 % or more is reported in sun and NOMINAL for 5 s). The ADCS sends a 400 ms gap (no action), then 3 s later goes silent until its switch has been off for 0.5 s; a silence of 500 ms switches it off for 1 s and then it answers again.
+
+### Timing of a level 2 run
+
+A level 2 run lasts 104.5 s: 10 s (the latest end of the first eclipse), one sun of 32.5 s, one orbit of 51.8 s and 10.2 s. Command set A runs in the first sun (13 commands 0.7 s apart); the first rate script runs in sun 1 and the second in eclipse 2; command set B runs in eclipse 2; cut 1 is at eclipse 2 + 10 s +- 0.5 s; the ADCS gap and silence are at sun 2 + 6 s and 3 s later; cut 2 is at eclipse 3 + 5 s; the level 1 end marker is at eclipse 2 + 9.4 s, 50 to 52 s after boot. All delays above are bench time.
+
+## How the run is graded
+
+The grader builds your firmware, runs the host suite of your pure functions, then runs the three-node bench with a drawn seed and judges what the trusted nodes logged. Each check is one line of the report; these are the check messages and what each looks at:
+
+| Check | What it looks at |
+|---|---|
+| `build` | The firmware builds |
+| `native-tests` | Your functions return the right values on the host |
+| `trusted-inputs` | The grader's own files are unchanged after your build |
+| `run-completes` | The simulation runs to the end of its plan |
+| `hk-packets` | Housekeeping packets every second with a valid CCSDS header (R1, R2) |
+| `hk-truth` | Housekeeping carries the values the units sent (R3) |
+| `commands-accepted` | Accepted telecommands are acknowledged in time (R4) |
+| `commands-refused` | Bad telecommands are refused with the right code and window (R5, R6) |
+| `safe-mode` | SAFE below 40.0 % and leave it only by command at 55.0 % (R7, R8) |
+| `mode-logic` | Modes follow the rate thresholds and switches follow the mode table (R9, R10) |
+| `bus-discipline` | Only the OBC's ids, a keepalive every 600 ms and at most 60 frames/s |
+| `energy-floor` | True charge stays above 50.0 % after the first NOMINAL (R11) |
+| `payload-yield` | Payload time is at least half of the best schedule (R12) |
+| `power-cut` | State survives both power cuts and the replay is refused (R13) |
+| `latch-up` | A latch-up clears the payload and normal transients do not (R14) |
+| `adcs-recovery` | A silent ADCS is switched off and comes back (R15) |
+
+A red build or red host suite ends the run before the bench starts; the other checks are written as not run. A run whose instrument failed is void (exit 3) and counts neither for nor against; repeat it. A situation a check needed that never occurred fails that check with its reason (for example no payload time, so no latch-up); it is not skipped. What your computer prints on its debug UART is shown but never read by a check.
+## How to run
+
+Edit the files in `firmware/src/`. Start the IDE with `./run.sh up --build ide` and open `http://localhost:8443`; the task panel shows this statement, the results panel shows `output/report.html` after each run. Set `CS_SEED` to replay a drawn seed (the grader prints the seed of every run); leave it unset to draw a new one. The run leaves `output/results.json`, `output/report.html`, `output/host_tests.log` and the trusted logs `bus.log`, `radio.log` and `driver.log` for inspection. A level 2 bench run takes a little over two minutes; the host suite is the fast way to try your functions on every edit.
+## Glossary
+
+- **CAN**: the controller area network bus inside the satellite; frames carry an 11-bit id and at most 8 data bytes (DLC 8).
+- **CCSDS**: the packet standard of the 6-byte primary header used for telemetry and telecommands.
+- **APID**: the 11-bit application process id inside the header; both directions use 0x02A.
+- **Big-endian**: most significant byte first, as in the CCSDS header, counters and rates in packets.
+- **Little-endian**: least significant byte first, as in the CAN sensor signals of 0x100, 0x101 and 0x110.
+- **Sequence count**: the 14-bit header counter, +1 per telemetry packet, wrapping 16383 to 0.
+- **Sequence flags**: bits 15-14 of header bytes 2-3; 3 means the packet is unsegmented.
+- **Length field**: header bytes 4-5, equal to the data field bytes minus one.
+- **Data field**: the bytes after the primary header; its first byte is the service byte.
+- **Service**: telemetry service byte: 1 ACK, 2 HK.
+- **Telemetry / telecommand**: a packet from the computer to the ground (type 0) or from the ground to the computer (type 1).
+- **ACK**: the 12-byte acknowledgement telemetry packet carrying a telecommand counter and an answer code.
+- **HK / housekeeping**: the 17-byte periodic telemetry packet with mode, charge, rate, switches, sun and last accepted counter.
+- **MAC**: the 8-byte message authentication code in a telecommand (the first half of the HMAC-SHA-256 digest).
+- **HMAC / HMAC-SHA-256**: keyed hash function; the given `hmac_sha256` computes it with the 16-byte session key loaded from MRAM.
+- **Counter / last accepted counter**: the 32-bit telecommand sequence counter; the window and HK use the last accepted one.
+- **Counter window**: the accepted range last + 1 to last + 64 inclusive; a replay of last or last + 65 is refused.
+- **Answer code**: 0 accepted, 1 bad length, 2 bad APID, 3 bad MAC, 4 bad counter, 5 bad opcode, 6 refused in this state.
+- **SOC / state of charge**: battery charge in percent; reported in 0.5 % units on CAN and in HK; true charge is integrated by the power board and is not the gauge value.
+- **Reported charge**: the gauge value in an EPS_STATUS report (0.5 % units); true charge is the physical battery value the grader uses.
+- **Eclipse**: the part of the orbit without sun, about 19.4 bench s; in eclipse the array produces no power and the heater may run.
+- **Sun**: the lit part of the orbit, about 32.5 bench s; the array charges the battery.
+- **SAFE / DETUMBLE / NOMINAL**: the three modes 0, 1, 2; SAFE sheds loads, DETUMBLE stops the tumble, NOMINAL takes pictures in sun.
+- **Trip**: entering SAFE when reported state of charge falls below 40.0 %.
+- **Debounce**: requiring a number of consecutive reports (10 calm or 3 fast) before the mode changes.
+- **Hysteresis**: different thresholds for leaving and returning to a state (40.0 % to enter SAFE, 55.0 % to leave; 2.00 and 5.00 deg/s for the rate counts).
+- **Body rate**: rotation rate reported in 0.01 deg/s on 0x110.
+- **ADCS**: attitude determination and control system; its switch bit is bit 0 of 0x200, its reports are 0x110.
+- **EPS**: electrical power system; the power board reports 0x100 EPS_STATUS and 0x101 ORBIT.
+- **Payload**: the camera load, switch bit 2 of 0x200; only allowed in NOMINAL in sun.
+- **Heater**: the eclipse heater load, switch bit 1 of 0x200; on in eclipse in every mode.
+- **Keepalive**: the periodic 0x200 switch frame; the bus expects one at least every 600 ms.
+- **Bus discipline**: the rules on which CAN ids and how many frames the computer may send.
+- **Seed**: the drawn number (`CS_SEED`) that fixes the orbit, charge, gauge error, key, counters and times of a run.
+- **Void**: a run the platform could not judge (exit 3); it counts neither for nor against and is repeated.
+- **Host suite**: tests of your C functions compiled with gcc and judged outside your process; they return raw values and the judge compares them.
+- **MRAM**: non-volatile memory that survives a power cut; at level 1 it holds the configuration page and is not required for the record.
+- **CRC-32**: the 32-bit checksum given in `crc32.c` (zlib polynomial).
+
+- **Latch-up**: a payload fault at 5.6 W that needs the payload switched off; three consecutive reports above 4.0 W are the sign.
+- **Inrush**: the two 4.5 W reports at the start of every payload switch-on; normal, not a latch-up.
+- **Transient**: a normal inrush (4.5 W) or 4.0 W report stretch after switch-on; it must not switch the payload off where the planner had no energy reason.
+- **Planner**: the level 2 module that decides whether the payload may run in sun from the charge, sun left and hidden last decision.
+- **Reserve**: the extra battery charge a planner keeps above the 50.0 % floor to cover gauge error, load tolerance and the next eclipse.
+- **True charge**: the battery charge integrated by the trusted power board; the grader judges R11 on it, not on the reported gauge.
+- **Payload yield**: payload time divided by the best schedule's payload time for the drawn orbit, in percent (R12).
+- **Power cut**: one of two resets of the OBC, 300 ms off, with one bit flipped in one MRAM record copy (R13).
+- **Record**: the 16-byte `struct obc_record` saved in two MRAM copies; holds generation, counter, seq, mode, reserved and crc.
+- **Generation**: the record copy's u32 version, counting up from 1 on every store; the higher generation is the newer copy, equal means copy A.
+- **Cut / replay**: the command sent right before a cut and repeated 2.5 s after it; the repeat must be refused with code 4.
+- **Gauge error**: the +-1 percentage point error of the reported state of charge against true charge.
+- **Gap / silence**: an ADCS report gap of 400 ms is normal; silence of 500 ms triggers R15, switching the ADCS off for 0.5 to 1.5 s.
+- **Energy floor**: the 50.0 % true-charge limit after the first NOMINAL (R11).
+- **Host suite**: the same host tests of your C functions as at level 1; at level 2 they also check the planner bounds and the two record copies.
+
+## Discussion questions
+
+1. Why does the statement ask for both MRAM copies to hold the same state before the packet leaves, instead of writing the copies in turn? What can a single flipped bit do to a design that writes them in turn?
+2. A reserve of 1 point passes most runs and fails about 1 in 100. Why does the statement give a passing range of 3 to 5 points instead of one exact reserve, and how would you test your planner against the gauge error?
+3. Why must the latch-up rule distinguish 4.5 W inrush and 4.0 W reports from a 5.6 W latch-up, and why does the grader judge a switch-off only where the planner had no energy reason?
+
