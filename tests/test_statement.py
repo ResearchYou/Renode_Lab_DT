@@ -138,3 +138,48 @@ def test_every_sample_check_term_is_in_the_table_or_expanded(level: int) -> None
         assert wanted in terms or re.search(r"\b" + re.escape(wanted) + r"\b", expanded), (level, token)
     for word in ("eid", "mac", "crc", "ble", "siphash-2-4", "ratchet", "uncertain slot", "torn slot", "resume epoch", "ram epoch"):
         assert word in terms, (level, word)
+
+
+def header_values() -> dict[str, int]:
+    values = {}
+    for line in (ROOT / "firmware/include/ghost_protocol.h").read_text(encoding="utf-8").splitlines():
+        match = re.match(r"#define (GHOST_[A-Z0-9_]+)\s+(0x[0-9a-fA-F]+|\d+)u?\b", line)
+        if match:
+            values[match.group(1)] = int(match.group(2), 0)
+    return values
+
+
+@pytest.mark.parametrize("level", [1, 3])
+def test_eid_and_mac_derivation_names_key_input_lengths_and_output(level: int) -> None:
+    text = statement(level)
+    flat = normal(text)
+    header = header_values()
+    for name in ("GHOST_COMPANY_ID", "GHOST_PROTOCOL_VERSION", "GHOST_PAYLOAD_SIZE",
+                 "GHOST_RATCHET_LEASE_EPOCHS", "GHOST_JOURNAL_PAGE_SIZE"):
+        value = header[name]
+        forms = (str(value), f"0x{value:x}", f"0x{value:04x}")
+        assert any(form in flat for form in forms), (level, name, value)
+    source = (ROOT / "reference/firmware/ghost_protocol.c").read_text(encoding="utf-8")
+    domains = re.findall(r"(?:input|eid_input)\[0\] = (0x[0-9a-fA-F]+)u?;", source)
+    masks = re.findall(r"out\[(\d+)\] \^= (0x[0-9a-fA-F]+)u?;", source)
+    assert {domain.lower() for domain in domains} == {"0x52", "0x45"}
+    assert [int(pos) for pos, _ in masks] == [0, 7, 8, 15]
+    for value in domains + [mask for _, mask in masks]:
+        assert value.lower() in flat, (level, value)
+    ratchet_len = int(re.search(r"uint8_t input\[(\d+)\];", source).group(1))
+    eid_len = int(re.search(r"uint8_t eid_input\[(\d+)\];", source).group(1))
+    mac_len = int(re.search(r"ghost_siphash24\(auth_key, out, (\d+)u\)", source).group(1))
+    assert ratchet_len == 6 and eid_len == 9 and mac_len == 20
+    assert "6-byte" in flat and "9-byte" in flat and "20 bytes" in flat
+    assert "0x45 || epoch_le32 || sector_le32" in flat
+    assert "0x52 || next_epoch_le32 || lane" in flat
+    assert "bytes `12..19`" in flat and "bytes `20..27`" in flat and "bytes `0..19`" in flat
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_the_packet_functions_are_named_for_given_and_todo_levels(level: int) -> None:
+    flat = normal(statement(level))
+    assert "build_with_epoch_key" in flat
+    assert "mac_key" in flat
+    if level == 2:
+        assert "given at this level" in flat

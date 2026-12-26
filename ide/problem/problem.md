@@ -314,14 +314,23 @@ after 4 final rounds      v0=ad8e90f6fc5c5268 v1=45c7e1ccc8aa8902 v2=51fecd245ae
 
 
 <!-- level 1,3 -->
-For a packet at epoch `e`:
+For a packet at epoch `e`, in `build_with_epoch_key`:
 
-- derive the epoch key by ratcheting from epoch 0 through `e`;
-- derive the EID with SipHash over
-  `0x45 || epoch_le32 || sector_le32`;
-- derive a separate MAC key by XORing epoch-key bytes 0, 7, 8, and 15 with
-  `0x4d`, `0x41`, `0x43`, and `0xa7`;
-- authenticate packet bytes `0..19` with that MAC key;
+- derive the epoch key by ratcheting from epoch 0 through `e` (the 16-byte
+  epoch key);
+- derive the EID (bytes `12..19`): key = the 16-byte epoch key; input = the
+  9-byte message `0x45 || epoch_le32 || sector_le32` (domain byte `0x45`, then
+  4-byte little-endian epoch, then 4-byte little-endian sector: 1 + 4 + 4
+  bytes, in that order); output = the 8-byte little-endian `ghost_siphash24`
+  result, all 8 output bytes kept and stored at `out + 12` (`write_u64_le`);
+- derive a separate 16-byte MAC key with `mac_key`: copy the epoch key and XOR
+  key byte `0` with `0x4d`, byte `7` with `0x41`, byte `8` with `0x43`, byte
+  `15` with `0xa7` (those mask bytes are the MAC domain separation; no extra
+  domain byte is prepended to the MAC input);
+- compute the MAC (bytes `20..27`): key = that 16-byte MAC key; input = packet
+  bytes `0..19` (20 bytes: header, epoch, sector and EID); output = the 8-byte
+  little-endian `ghost_siphash24` result, all 8 output bytes kept and stored at
+  `out + 20` (`write_u64_le`);
 - compare expected EID and MAC without early exit;
 - reject malformed headers and epochs above `1,000,000`.
 <!-- end level -->
