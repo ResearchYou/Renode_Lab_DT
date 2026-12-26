@@ -7,8 +7,9 @@ properties connected with `button -> gpioPortC@0 ...`), the smoke firmware
 script generator `trusted/tools/gen_resc.py`, the strict log parsers `trusted/tools/logparse.py`
 and the measurement tool `trusted/tools/measure.py`.  `BusLogger.cs` is a passive UART
 hub peer attempt; `CentreModel.cs` is the C# centre fallback for the four-controller run.
-`uv03-main5` is the five-machine run; `uv03-quick1` is the one-machine run with the
-corrected boot write (`MAIN_G` at 88 us).  The smoke firmware is not a solution.
+`uv03-main5` is the five-machine run; `uv03-quick1`/`uv03-quick2` are the corrected
+one-machine probe (`MAIN_G` at 88 us) and the four-controller C# centre fallback.
+The smoke firmware is not a solution.
 
 Wiring A worked on the first probe (`PROBE wiring=A rc=0 lamp_lines=613 strap_id3=1`,
 `WIRING_CHOSEN A` in `uv03-main4`): the named GPIO-property form of the board `.repl`
@@ -20,14 +21,14 @@ read correctly for all four ids (`SMOKE STRAPS id=0..3 raw=0..3 mode=2 at=0` in
 
 | Constant | Assumed (`corridor.py`) | Measured min / median / max, n | Run id | Log line quoted |
 |---|---:|---|---|---|
-| `FW_BOOT_US` | 10 000 us | 88 / 88 / 88 us, n=1 | `uv03-quick1` `one_fix` | `lamps0.log`: `88 MAIN_G 1` (first non-zero edge of the boot write) |
-| `LAMP_WRITE_US` | 3 us | 0.048 / 0.494 / 0.494 us, n=20 | `uv03-quick1` `one_fix` | `console0.log`: `SMOKE LAMPWRITE i=1 cyc0=252925 cyc1=253102 at=1`; `lamps0.log`: `1506 MAIN_Y 1` (1506 - 252925/168 = 0.494 us) |
-| `CONTROL_LOOP_US` | 1000 us | 999 / 1000 / 1000 us, n=10 001 diffs, jitter 1 us | `uv03-quick1` `one_fix` | `lamps0.log`: `408001 PED_R 0`, `409001 MAIN_G 0`, `410001 CROSS_R 0` (1 ms grid over 0.5..10.5 s) |
-| `FRAME_REACTION_US` | 103 us | see the fallback table below; five-machine lamps are quantised to the 100 us quantum | `uv03-main5` / `uv03-quick2` | see below |
-| `FAULT_REACTION_US` | 0 us | 1 / 1 / 1 us, n=20 | `uv03-quick1` `one_fix` | `io0.log`: `11050000 FAULT_ASSERT`; `lamps0.log`: `11050001 PED_G 1` |
-| `PRESS_HOLD_MS` | 120 ms | 120 000 / 120 000 / 120 000 us, n=20 | `uv03-quick1` `one_fix` | `io0.log`: `11000000 BTN 1` ... `11120000 BTN 0` |
+| `FW_BOOT_US` | 10 000 us | 88 / 88 / 88 us, n=2 (two pods) | `uv03-quick1`, `uv03-quick2` `one_fix` | `lamps0.log`: `88 MAIN_G 1` (first non-zero edge of the boot write) |
+| `LAMP_WRITE_US` | 3 us | 0.048 / 0.494 / 0.494 us, n=20 | `uv03-quick1`, `uv03-quick2` `one_fix` | `console0.log`: `SMOKE LAMPWRITE i=1 cyc0=252925 cyc1=253102 at=1`; `lamps0.log`: `1506 MAIN_Y 1` (1506 - 252925/168 = 0.494 us) |
+| `CONTROL_LOOP_US` | 1000 us | 999 / 1000 / 1000 us, n=10 001 diffs, jitter 1 us | `uv03-quick1`, `uv03-quick2` `one_fix` | `lamps0.log`: `408001 PED_R 0`, `409001 MAIN_G 0`, `410001 CROSS_R 0` (1 ms grid over 0.5..10.5 s) |
+| `FRAME_REACTION_US` | 103 us | 0 / 0 / 1 us per node (nodes 0-2: 0/0/0 n=20; node 3: 1/1/1 n=20); Zephyr centre five-machine on the 100 us grid | `uv03-quick2` fallback90a/b; `uv03-main5` | `bus.log`: `2000000 centre 0f0201000d7f crc_ok=1`; `lamps0.log`: `2000000 PED_G 1`; `lamps3.log`: `2000001 PED_G 1` |
+| `FAULT_REACTION_US` | 0 us | 1 / 1 / 1 us, n=20 | `uv03-quick1`, `uv03-quick2` `one_fix` | `io0.log`: `11050000 FAULT_ASSERT`; `lamps0.log`: `11050001 PED_G 1` |
+| `PRESS_HOLD_MS` | 120 ms | 120 000 / 120 000 / 120 000 us, n=20 | `uv03-quick1`, `uv03-quick2` `one_fix` | `io0.log`: `11000000 BTN 1` ... `11120000 BTN 0` |
 | `BOOT_ALIVE_US` | 500 000 us | 500 013 / 500 013 / 500 013 us, n=1 (all runs) | `uv03-main5` `five90a` | `bus.log`: `500013 centre 0f0104000001f42b2b crc_ok=1`; `centre.log`: `CENTRE SYNC n=0 at=500 cyc0=84001770 cyc1=84002213` |
-| `UART_TX_US` | 0 us | 1.887 / 2.637 / 2.637 us per 6-9 byte frame, n=110 (0.21-0.29 us/byte) | `uv03-main5` `five90a` | `centre.log`: `CENTRE SYNC n=0 ... cyc0=84001770 cyc1=84002213` (443 cycles = 2.637 us for 9 bytes) |
+| `UART_TX_US` | 0 us | 1.887 / 2.637 / 2.637 us per 6-9 byte frame, n=110 (0.21-0.29 us/byte); 0 us C# centre | `uv03-main5` `five90a` / `uv03-quick2` | `centre.log`: `CENTRE SYNC n=0 ... cyc0=84001770 cyc1=84002213` (443 cycles = 2.637 us for 9 bytes) |
 
 Button edge to lamp reaction: 0 / 0 / 0 us, n=20 (`io0.log`: `11000000 BTN 1`,
 `lamps0.log`: `11000000 PED_R 1`).  Fault reaction list is 20 x 1 us
@@ -88,22 +89,36 @@ at 947 187 712 B for the one-machine plus build pod.
 
 ## What the limits of sections 3 and 5 lose or gain (<=10 lines)
 
-The measured constants are all far below one 500 us tick except `BOOT_ALIVE_US` and
-`PRESS_HOLD_MS`, which are as drawn.  `FW_BOOT_US` 88 us vs 10 ms removes ~9.9 ms from
-the `R1` start-up reaction (worst 10.5 ms of 500 ms, margin 97.9 % -> still >97 %);
-`LAMP_WRITE_US` 0.5 us vs 3 us removes 2.5 us from every lamp edge (`R3` yellow/all-red
-tolerances +-15/+-10 ms; no change); `CONTROL_LOOP_US` 1000 us +-1 us matches the
-assumption (R4/R5/R9 cycle-split quantisation unchanged); `FAULT_REACTION_US` 1 us vs 0
-leaves `R14` 200 ms response unchanged (99.99 % margin); `FRAME_REACTION_US` is bounded
-by the 100 us quantum (see table), still below the 103 us assumption + one tick, so
-R9 `+-5 ms` offset margin (97.6 %) moves by <0.1 ms; `BOOT_ALIVE_US` +13 us and
-`PRESS_HOLD_MS` 120 ms exact leave R6/R13 unchanged; `UART_TX_US` 0.29 us/byte is
-zero for the hub (bytes arrive at the same virtual us, no bus time).  The cost limits
-lose: L2 90 s five machines is 289-296 s wall, not the 140-200 s estimate (the 200 s
-risk and 260 s fallback threshold are both exceeded, so the L2 evaluation is ~295 s
-Renode + ~25 s build + ~20 s validator > 300 s contract) and memory is 3.85-3.91 GiB,
-not 1.2 GiB/2 GiB request: the 2 GiB request loses, 4 GiB is needed.
+- `FW_BOOT_US` 88 us vs 10 ms removes ~9.9 ms from R1 start-up reaction: worst 10.5 ms -> ~0.6 ms of 500 ms, margin 97.9 % -> ~99.9 %.
+- `LAMP_WRITE_US` 0.5 us vs 3 us removes 2.5 us from every lamp edge; R3 tolerances +-15/+-10 ms move by 0.02 % (no change).
+- `CONTROL_LOOP_US` 1000 us +-1 us matches; R4/R5/R9 cycle/split quantisation unchanged.
+- `FRAME_REACTION_US` 0-1 us vs 103 us gains ~0.1 ms in R9 offset: worst 0.119 ms of 5 ms -> ~0.016 ms, margin 97.6 % -> ~99.7 %.
+- R12/R13/R14 also gain that <=0.1 ms: R12 1776 ms of 2500 ms stays 29.0 %, R14 0.003 ms of 200 ms stays 99.99 %.
+- `FAULT_REACTION_US` 1 us vs 0 and `UART_TX_US` 0.29 us/byte (hub time 0) are below one 500 us tick; R6/R13 unchanged.
+- `BOOT_ALIVE_US` 500 013 us (+13 us) and `PRESS_HOLD_MS` 120 000 us exact; R6/R13 unchanged.
+- Cost loses: L2 90 s five machines is 289-296 s wall (not 140-200 s) and 3.85-3.91 GiB (not 1.2 GiB); 295+25+20 > 300 s contract and 2 GiB loses.
+- The C# centre fallback recovers 90 s to 211-213 s walls and 3.08-3.10 GiB; whole L2 ~256-258 s < 300 s, but 4 GiB is still needed (3 GiB short).
+- 60 s five machines is 194-200 s wall / 2.84-2.90 GiB, fallback 161-180 s / 2.47-2.59 GiB; repeatability holds (10/10 cmp equal).
 
-## Fallback (C# centre, four controllers)
+## Fallback (C# centre, four controllers, `uv03-quick2`)
 
-See `fallback` rows below once `uv03-quick2` returns (the C# `CentreModel` on the hub).
+`CentreModel.cs` is a UARTBase peer on the hub; it writes `centre.log` and `bus.log`
+itself at virtual microseconds and sends the same SYNC + 20 BCAST frames.  Probe
+`PROBE csharp rc=0 pedg=2 bus=1`; the four-controller pairs ran to completion:
+
+| Run | Virtual s | Wall s | Peak RSS KiB (GiB) | `cmp` pair (lamps0..3, bus.log) |
+|---|---:|---:|---:|---|
+| `fallback60a` | 60 | 179.65 | 2 719 552 (2.59) | 5/5 identical |
+| `fallback60b` | 60 | 160.79 | 2 593 676 (2.47) | |
+| `fallback90a` | 90 | 212.74 | 3 249 456 (3.10) | 5/5 identical |
+| `fallback90b` | 90 | 210.94 | 3 233 640 (3.08) | |
+
+Pod peak `3 353 649 152 B` (3.12 GiB), wall 843.07 s with `--mem 4Gi` (3Gi is still
+short of the 3.17 GiB 90 s peak).  Broadcast: `fallback90a/bus.log` line
+`2000000 centre 0f0201000d7f crc_ok=1`; the four controllers' `PED_G` edges are
+`2000000`, `2000000`, `2000000`, `2000001` us (nodes 0-2 react in 0 us, node 3 in 1 us,
+n=20 each).  `BOOT_ALIVE_US` 500 000 us; `UART_TX_US` 0 us (`TransmitCharacter` takes no
+virtual time); 1 s drift measured 191.4 / -208.7 / 281.1 / -289.9 ppm (60 s) and
+190.9 / -209.2 / 280.8 / -289.9 ppm for nodes 0..3 at 90 s (config +180 / -220 / +270 / -300 ppm).
+`BusLogger.cs` compiles after adding the bus interfaces but the quick pod did not build
+the centre ELF for its probe; the hub-side logger still wants its own five-machine run.
