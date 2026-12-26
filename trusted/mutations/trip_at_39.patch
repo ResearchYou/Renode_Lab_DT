@@ -1,0 +1,11 @@
+--- a/src/modes.c
++++ b/src/modes.c
+@@ -37,7 +37,7 @@
+ 
+ enum obc_mode modes_step(struct modes *m, const struct obc_inputs *in)
+ {
+-	if (in->eps_new && in->soc < TRIP_U8) {
++	if (in->eps_new && in->soc < TRIP_U8 - 1u) {
+ 		if (m->mode != MODE_SAFE) {
+ 			enter(m, MODE_SAFE);
+ 		}
