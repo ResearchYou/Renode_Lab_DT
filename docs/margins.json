@@ -638,7 +638,7 @@
    "sd": 0.04057,
    "kurtosis": -0.0188,
    "failures": 0,
-   "sigma": 4.9,
+   "sigma": 4.96,
    "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of -0.000548 m (0.3% of the 0.2 m limit; largest 0.006059)",
    "_moments": [
     -6.2628134200000005,
@@ -981,7 +981,7 @@
    "sd": 0.040531,
    "kurtosis": -0.0178,
    "failures": 0,
-   "sigma": 4.9,
+   "sigma": 4.97,
    "noise_evidence": "the same 4800 flights with the noise sources at zero leave a mean error of -0.0004791 m (0.2% of the 0.2 m limit; largest 0.005938)",
    "_moments": [
     -6.596768247,
