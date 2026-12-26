@@ -1,10 +1,10 @@
 {
   "schema": "lab.margins/1",
-  "commit": "8327d04",
+  "commit": "f7b77a00",
   "image": [
-    "ghosttag:gt24",
-    "ghosttag:gt24-l1",
-    "ghosttag:gt24-l2"
+    "ghosttag:gt26",
+    "ghosttag:gt26-l1",
+    "ghosttag:gt26-l2"
   ],
   "margins": [
     {
@@ -14,11 +14,11 @@
       "unit": "s",
       "sense": "max",
       "limit": 960.0,
-      "worst": 223.951,
+      "worst": 246.539,
       "worst_draw": "reference@s1",
       "draws": 2,
       "drawn": "2 Renode runs of the reference",
-      "margin": 0.7667
+      "margin": 0.7432
     },
     {
       "check": "unregistered_clone_traffic_is_rejected",
@@ -53,11 +53,11 @@
       "unit": "s",
       "sense": "max",
       "limit": 960.0,
-      "worst": 367.945,
-      "worst_draw": "reference@s0",
+      "worst": 344.132,
+      "worst_draw": "reference@s1",
       "draws": 2,
       "drawn": "2 Renode runs of the reference",
-      "margin": 0.6167
+      "margin": 0.6415
     },
     {
       "check": "unregistered_clone_traffic_is_rejected",
@@ -92,11 +92,11 @@
       "unit": "s",
       "sense": "max",
       "limit": 960.0,
-      "worst": 394.738,
-      "worst_draw": "sector 0 (reference@same1)",
+      "worst": 369.989,
+      "worst_draw": "sector 1 (reference@s1)",
       "draws": 4,
       "drawn": "4 Renode runs of the reference",
-      "margin": 0.5888
+      "margin": 0.6146
     },
     {
       "check": "unregistered_clone_traffic_is_rejected",
