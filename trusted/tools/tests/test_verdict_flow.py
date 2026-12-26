@@ -23,6 +23,7 @@ import synth as s
 cc = s.cc
 sys.path.insert(0, str(s.TOOLS.parent / "gen"))
 import draw_run  # noqa: E402
+import quake_gen  # noqa: E402
 import replay  # noqa: E402
 
 ROOT = s.TOOLS.parents[1]
@@ -398,3 +399,14 @@ def test_who_ended_the_run_decides_between_failed_and_void(base: Path) -> None:
     (base / "harness").chmod(0o755)
     code, doc, _err = run_grade(base, REFERENCE)
     assert code == 3 and "can read" in doc["infrastructure_error"]["text"]
+
+
+def test_the_statements_say_why_a_limit_is_what_it_is_and_who_dies_in_level_2() -> None:
+    one = " ".join((ROOT / "ide/problem/problem.md").read_text().split())
+    two = " ".join((ROOT / "levels/2/problem/problem.md").read_text().split())
+    assert "a right station can need 5.25 s" in one and "7 s or more after it" in one
+    assert "1e-4 mg^2, because the window of a dead sensor holds rounding residue only" in two
+    assert "between 0.7 and 1.0 Hz" in two and "two integrations make the noise there larger" in two
+    names = sorted(quake_gen.DEAD_CHOICES_L2)
+    assert f"that of {names[0]}, {names[1]} or {names[2]}" in two
+    assert f"S{cc.F7_STATION}" not in names

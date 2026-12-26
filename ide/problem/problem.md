@@ -280,7 +280,8 @@ caller contract.
    raw 1 g reading). Report the current noise RMS in `health.rms_mg` (mg; HEARTBEAT converts to
    ug). The sensor that dies does so between 12 and 24 s into the run, without a word: its station
    must report 1 in every HEARTBEAT sent before that and 0 in every HEARTBEAT sent 7 s or more after it
-   (in these 7 s either is accepted); every working station must report 1 in every HEARTBEAT.
+   (in these 7 s either is accepted); every working station must report 1 in every HEARTBEAT. The 7 s are there
+   because the window holds 5 s and samples arrive up to 0.25 s late, so a right station can need 5.25 s.
 
 5. **TDMA send and retransmission (`TODO 6`: `serve_slot` in `firmware/src/main.c`, plus
    `qn_retx_on_ack` and `qn_retx_on_sent` in `firmware/src/quakenet.c`)** — wait for your
