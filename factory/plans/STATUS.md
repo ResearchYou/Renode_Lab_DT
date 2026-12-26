@@ -960,7 +960,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     passed here. Read: level 1 top to section 5. The worker removed blank lines to keep under the
     line limit I set (175): headings follow text directly. **Candidate cg11; pack started 12:32**
     (`~/lab-runs/cg11/orch-run.sh`, 105 rows, 3.7 pod hours). Then: compare, promote, round.
-  - **GhostTag gt26** (w58, 11:15 to 12:21; `audit/ghosttag` `f7b77a00`; images `gt26-l1`
+  - **GhostTag gt26** (w58, 11:15 to 12:11; `audit/ghosttag` `f7b77a00`; images `gt26-l1`
     `sha256:ef267c108a19…`, `gt26-l2` `sha256:56352c9c61c0…`, `gt26` `sha256:eb56b6bba9a9…`):
     story, levels, then a word table per level (27 rows at level 1, 50 at levels 2 and 3), no
     TODO code in an example cell. Suite 349 passed (418 s here); nine rows as predicted (11:29,
