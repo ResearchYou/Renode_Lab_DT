@@ -7571,7 +7571,7 @@
    ],
    "error": null,
    "branch": "audit/underdeck",
-   "commit": "e0d0243212956634a555f6962cb7f94dac80f10e",
+   "commit": "9fc77d8cef99a2e46db3f45d7419233bf6863ac0",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -7807,8 +7807,8 @@
     ],
     "trusted_record": [
      "trusted/tools/evaluate.py:140",
-     "trusted/tools/margins.py:181",
-     "trusted/tools/margins.py:193",
+     "trusted/tools/margins.py:237",
+     "trusted/tools/margins.py:249",
      "trusted/tools/validate.py:41",
      "trusted/tools/validate.py:59",
      "trusted/tools/validate.py:68",
@@ -16888,19 +16888,19 @@
     {
      "tag": "cg12-l1",
      "level": "1",
-     "last_started": "20261226T123634Z",
-     "sessions": 1,
-     "personas": 1,
-     "passed": 1,
-     "passed_in_budget": 1,
-     "median_minutes_at_pass": 57.8,
-     "minutes_known": 1,
-     "mean_sus": 75.0,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
+     "last_started": "20261226T125107Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 103.3,
+     "minutes_known": 6,
+     "mean_sus": 66.7,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
      "blocks_rejected": 0,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3
     }
    ],
    "error": null,
@@ -17595,7 +17595,11 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [],
+      "without_row": [
+       "arm_crc_init_0",
+       "arm_no_crc_check",
+       "arm_own_tid"
+      ],
       "from_siblings": ""
      }
     },

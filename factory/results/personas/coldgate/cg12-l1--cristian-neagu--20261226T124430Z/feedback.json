@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 66,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "The per-block typing allowance rejected my first check because I had written too many lines at once and had to split the work across blocks.", "minutes": 8, "resolved_by": "moved gateway.c work to the next block"}],
+  "confusing_terms": ["T3.5 and T1.5 silence timing", "MBAP length versus ADU length"],
+  "best_moment": "The whole gateway passed all 12 checks on the very first twin run.",
+  "worst_moment": "Getting blocked by the typing allowance when I just wanted to paste the whole gateway and run it.",
+  "suggestions": ["Make it clearer up front that the typing allowance is checked even by the quick check.", "Allow a larger single-block typing allowance so a small file can be written in one go."],
+  "quote": "The twin loop is fast and the report tells you exactly what failed, but the line-typing budget made me split an otherwise straightforward task."
+}

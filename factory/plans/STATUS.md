@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 14:44
+Last update: 2026-12-26 15:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,35 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 15:16: scheduled check-in (15:14). No worker has reported since 14:31; all four
+  run inside their limits. The pack queue had stood still for 76 minutes; restarted. ColdGate
+  level 1 round: 6 of 6.**
+  - **Workers running** (none past its limit): w61 qn21 (continued; limit 16:20; its item 5
+    rows ended 14:28 and 14:53, audit rows of the reference on the cluster since 15:06), w68
+    tm02 (TideMark step 1; limit 19:00), w69 cg13 (ColdGate ARM-only mutants; about 16:35;
+    its level 2 batch on the cluster since 15:02; its three `arm_` rows per level are already
+    in EXPECTED, so a compare reads "3 not run" until its rows are in), w70 o14 (UnderDeck
+    margin over four seed bases; about 17:15; no cluster).
+  - **Queue fault, mine:** VanGate's pack (`~/lab-runs/vg10/orch-run.sh`, started 13:58) waited
+    in its own `room 4` for four free processors at once. On a cluster at 16 of 16, where
+    every `lab` client takes a processor the moment one frees, that never happens: no pod in
+    76 minutes. I had seen the same script wait 36 minutes at noon and only changed the
+    order. Now: `orch-run-noroom.sh` for vg10 and gt26 (the same scripts with `room` made
+    empty; `lab` queues each pod for the quota itself), `~/lab-runs/queue-1515.sh` (log
+    `queue-1515.log`): VanGate vg10 -> CarpatSat cs13 (ready file present) -> GhostTag gt26.
+  - **Cluster at 15:16:** 16 of 16: PressGuard `ps19` level 3 matrix 4 pods (5 h 8 min, 152
+    rows), qn21 3 pods, cg13 1, persona runs.
+  - **ColdGate:** the red-team control `silent` at seed 2 fails every run check at both
+    levels (rows of 14:29 to 14:36). **Round `cg12-l1` (14:36 to 15:06, with the quick check):
+    6 of 6 passed in budget, 3 on the first run, 1 hint, 58 to 162 of 180 minutes, 157 to 230
+    typed lines, SUS 47.5 to 75.** `cg12-l2` running since 15:07. Gate (g) reads PASS so
+    far; (d) and (l) wait for cg13's rows.
+  - **Open, from the UnderDeck finding (for the next wave, when a stream is free):** margins
+    on a second seed base for every record whose smallest margin is a worst-of-N of a
+    continuous quantity near 25 %: GridSync (25 % on 13 seeds), CarpatSat (energy floor 30.8 %
+    on the 2000 seeds the plant was tuned on), VoltChain, GaraVoce, GhostTag. Until then
+    their (h) PASS is a statement about the seeds named in their margins files.
+  - FEP streams: 6 of 6. **No FEP launch after 19:30 (the owner token ends 21:05).**
 - **26 Dec 14:44: w65 o13 done 14:31 (UnderDeck): baseline and margins tool accepted, the images
   NOT registered: the margin it restored holds for one set of seeds only; w70 o14 studies it.
   GridSync round on gs06 complete: 12 of 12, all thirteen gate items PASS.**

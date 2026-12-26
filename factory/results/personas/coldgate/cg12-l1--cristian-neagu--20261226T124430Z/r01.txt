@@ -1,0 +1,33 @@
+[PASS] The gateway builds for the board: the gateway built
+[PASS] Your pure functions return the right values on the host: 78 of 78 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104931 trusted files unchanged
+CG_SEED=1874906691 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 62.776, 'cpu_seconds': 73.538, 'cpu_budget_seconds': 240.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.29, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 32.5, 'virtual_seconds': 32.5}
+[PASS] The simulation runs to the end of its plan: Renode reached 32.5 s
+[PASS] Two clients are connected and served at the same time: 220 judged
+[PASS] MBAP headers are right and split requests are served: 211 judged
+[PASS] Every request reaches the bus once with the right address, PDU and CRC: 211 judged
+[PASS] The bus is silent before a request and one transaction is outstanding: 211 judged
+[PASS] Valid and exception replies reach the client unchanged and promptly: 198 judged
+[PASS] A dead unit gets exception 0x0B in the window while the other client is served: 5 judged
+[PASS] A broken reply is never forwarded and the client gets exception 0x0B: 8 judged
+[PASS] Each request gets one response with its own data and one bus frame: 198 judged
+LAB_RESULT scenario=coldgate variant=level-1 passed=1 score=31/31 checks=12/12 task=10/10 verdict=pass
+=== Report ===
+31 of 31 points; task progress 10 of 10 checks beyond the starter
+[PASS] The gateway builds for the board
+[PASS] Your pure functions return the right values on the host
+    hint: Each line names a call and what your function returned; this is the same host suite the grader runs.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] Two clients are connected and served at the same time
+[PASS] MBAP headers are right and split requests are served
+[PASS] Every request reaches the bus once with the right address, PDU and CRC
+[PASS] The bus is silent before a request and one transaction is outstanding
+[PASS] Valid and exception replies reach the client unchanged and promptly
+[PASS] A dead unit gets exception 0x0B in the window while the other client is served
+[PASS] A broken reply is never forwarded and the client gets exception 0x0B
+[PASS] Each request gets one response with its own data and one bus frame
+Full log: logs/run-01.log
+Full report: output/report.html
