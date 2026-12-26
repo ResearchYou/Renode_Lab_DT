@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 17:50
+Last update: 2026-12-26 17:54
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 17:54: two text passes out on the two free streams (FEP probe 0.2 s): w78 `cg14`
+  (ColdGate: the `zsock_poll` names, 200 against 300 ms in the level 2 starter, ADU/SCADA/RTU/
+  MBAP, T3.5/T1.5) and w79 `gs07` (GridSync: `time_ns` for Sync, the servo behind a median
+  filter, `correctionField`, `ms`/`sm`, two unclear sentences, what LOCKED measures; a twin row
+  in `margins.json` for level 1's busiest second, worst 9 of 12).** Each proves that nothing
+  under `trusted/`, `accepted/` or EXPECTED moved, builds its images, flies two rows per level
+  and leaves a pack with a dry start; the matrices run tonight (cluster only), the rounds on
+  the new images wait for the owner's token. Limit 20:10 for both. Briefs:
+  `~/lab-reports/20261226/briefs/w78-cg14.txt`, `w79-gs07.txt`. The records (cg12, gs06) stay
+  until the new images have their matrix and round. FEP streams: 6 of 6 (w73, w75, w76, w77,
+  w78, w79). Read while waiting: the gate change of w76 (`a07faceb` on
+  `dev/gate-noise-margins`): sigma is computed as (|limit| - |mean|) / sd whatever the row's
+  `sense`; for a `min` row with a positive limit that is the wrong sign (it fails a good row,
+  so the error is on the safe side); to be made sense-aware at review before the merge.
 - **26 Dec 17:50: CarpatSat level 1 round on `cs13-l1` ended 17:46: 6 of 6 passed in budget,
   5 on the first judged run, 0 hints, 31 to 99 of 180 minutes, 78 to 139 typed lines, SUS 67.5
   to 85; no quick check exists at this level.** Ioana needed three runs (host suite 61 of 66:
