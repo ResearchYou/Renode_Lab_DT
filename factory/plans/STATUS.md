@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 13:16
+Last update: 2026-12-26 13:23
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,30 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 13:23: CarpatSat level 1 jury done (20 questions, six jurors, 13:16 to 13:22): 17
+  agreed, 1 one dissent, 1 split, and one agreed answer against the code. w64 cs13 dispatched.**
+  - Split (cs-16): how to run the host suite "quickly": three say a command the statement
+    names, two "the text does not decide", one the IDE command. No command exists.
+  - Against the code (cs-02): six of six say the computer boots in SAFE (confidence 3 to 4);
+    the given `main.c` boots in DETUMBLE. A given file, so no verdict depends on it, but the
+    first housekeeping packet contradicts what every reader expects.
+  - One dissent (cs-17): one juror computes the HK length field as 9 from "the 10-byte
+    housekeeping data field" of the file list; the other five take 10 from the table.
+  - Agreed and as the reference: heater on in SAFE in eclipse (cs-01, six of six by the mode
+    table and the glossary, against R7's "all loads switch off"), `hk_fill` 10 bytes, the
+    window across the 32-bit wrap, code 3 before 4, an authentic refused command is spent,
+    SET_MODE in DETUMBLE gets 6, the edges of 55.0 %, 2.00 and 5.00, one sequence counter,
+    the ACK of a refused command carries its bytes 6 to 9 (the header comment decides it).
+  - **w64 cs13** (uuid `87a528d5-cee3-4f34-8296-8e4bbcfbba25`, brief `w64-cs13.txt`, limit
+    90 min, about 14:55): four exact replacements in both statements (hk_fill's bytes, R7's
+    switches, the boot mode, the host suite has no command of its own), two tests that tie
+    text to code, images `cs13-l1`, `cs13-l2`, twelve rows with 2 CPUs, margins on cs13, packs
+    copied, `~/lab-runs/cs13/orch-matrix.sh`, and as its last step the file
+    `~/lab-runs/cs-matrix.ready`, which lets the queue start the matrix. Stops without the
+    file when a row differs from its prediction.
+  - FEP streams: 6 of 6 (w61, w62, w63, w64, two persona sessions). Nothing more is added.
+  - A quick host command for CarpatSat (a run that stops after the host suite, from the
+    participant's terminal) is a feature for a later tag, with `IDEAS-LAB.md` item 2.
 - **26 Dec 13:16: scheduled check-in (13:14) found the state of the two entries below; added since:**
   - **CarpatSat level 1 statement, read for the jury questions, has three defects** (reference
     read beside it): R7 says "all loads switch off" on a SAFE trip while the mode table and the
