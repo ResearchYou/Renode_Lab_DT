@@ -9,7 +9,6 @@ using System.IO;
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Peripherals.UART;
 using Antmicro.Renode.Time;
-using StopBitsType = Antmicro.Renode.Peripherals.UART.StopBits;
 using ParityType = Antmicro.Renode.Peripherals.UART.Parity;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
@@ -22,11 +21,11 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         public BusLogger(IMachine machine) : base(machine) { this.machine = machine; }
 
-        public override StopBitsType StopBits => StopBitsType.One;
-        public override ParityType ParityBit => ParityType.None;
+        public override Bits StopBits => default(Bits);
+        public override Parity ParityBit => Parity.None;
         public override uint BaudRate => 115200;
-        public override void CharWritten() { }
-        public override void QueueEmptied() { }
+        protected override void CharWritten() { }
+        protected override void QueueEmptied() { }
 
         public string LogPath
         {
