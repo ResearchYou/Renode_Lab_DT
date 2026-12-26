@@ -2,7 +2,7 @@
 
 / {
 	aliases {
-		tm24 = &tm24_dev;
+		tm24-sensor = &tm24;
 	};
 };
 
@@ -24,7 +24,7 @@
 	cs-gpios = <&gpioa 4 GPIO_ACTIVE_LOW>;
 	status = "okay";
 
-	tm24_dev: tm24@0 {
+	tm24: tm24@0 {
 		compatible = "vnd,tidemark-tm24";
 		reg = <0>;
 		spi-max-frequency = <1000000>;

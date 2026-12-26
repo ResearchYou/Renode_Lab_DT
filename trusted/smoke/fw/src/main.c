@@ -184,13 +184,23 @@ int main(void)
 {
 	uint8_t rx[64];
 	int attempt;
+	int spi_ready = device_is_ready(spi);
+	int cs_ready = gpio_is_ready_dt(&cs_gpio);
+	int cs_ret = -1;
 
-	if (!device_is_ready(spi) || !gpio_is_ready_dt(&cs_gpio)) {
-		printk("SMOKE ERROR spi_or_gpio_not_ready\n");
+	if (!spi_ready || !cs_ready) {
+		printk("SMOKE ERROR spi_or_gpio_not_ready spi=%d cs=%d at=%lld\n",
+		       spi_ready, cs_ready, (long long)k_uptime_get());
 		return 0;
 	}
-	(void)gpio_pin_configure_dt(&cs_gpio, GPIO_OUTPUT_INACTIVE);
-	printk("SMOKE BOOT level=%d at=%lld\n", TM_LEVEL, (long long)k_uptime_get());
+	cs_ret = gpio_pin_configure_dt(&cs_gpio, GPIO_OUTPUT_INACTIVE);
+	if (cs_ret != 0) {
+		printk("SMOKE ERROR cs_configure ret=%d at=%lld\n", cs_ret,
+		       (long long)k_uptime_get());
+		return 0;
+	}
+	printk("SMOKE BOOT level=%d spi=%d cs=%d at=%lld\n", TM_LEVEL, spi_ready, cs_ret,
+	       (long long)k_uptime_get());
 
 	/* Soft reset, then respect the 2.8 ms quiet time (3.8 ms with the 2 kHz tick). */
 	cmd_write2(REG_RESET, 0x5A);
