@@ -1,21 +1,15 @@
-cmake_minimum_required(VERSION 3.13)
+cmake_minimum_required(VERSION 3.20.0)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(carpatsat_obc)
 
-include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+# The four modules of the computer. In a participant tree they sit in src/ with the given files.
+if(NOT DEFINED OBC_MODULE_DIR)
+  set(OBC_MODULE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
+endif()
 
-project(digital_twin_poc C CXX ASM)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_CXX_STANDARD 17)
-
-pico_sdk_init()
-
-add_executable(firmware main.c)
-
-target_link_libraries(firmware
-    pico_stdlib
-)
-
-# Route stdio to UART (not USB) for Renode compatibility
-pico_enable_stdio_uart(firmware 1)
-pico_enable_stdio_usb(firmware 0)
-
-pico_add_extra_outputs(firmware)
+target_include_directories(app PRIVATE include)
+target_sources(app PRIVATE
+  src/main.c src/bench.c src/hmac_sha256.c src/crc32.c
+  src/planner.c src/record.c src/fault.c
+  ${OBC_MODULE_DIR}/ccsds.c ${OBC_MODULE_DIR}/telecommand.c
+  ${OBC_MODULE_DIR}/modes.c ${OBC_MODULE_DIR}/housekeeping.c)
