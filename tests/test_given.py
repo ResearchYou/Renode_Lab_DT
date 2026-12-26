@@ -20,3 +20,10 @@ def test_prj_conf_has_the_limits():
     text = (ROOT / "given" / "prj.conf").read_text()
     for line in ("CONFIG_NET_MAX_CONTEXTS=8", "CONFIG_NET_MAX_CONN=8", "CONFIG_ZVFS_POLL_MAX=5"):
         assert line in text.splitlines()
+
+
+def test_the_cluster_script_copies_the_given_files_over_a_participants_tree():
+    script = ROOT / "trusted" / "tools" / "run_cluster.sh"
+    subprocess.run(["bash", "-n", str(script)], check=True)
+    text = script.read_text()
+    assert text.index('"$GW_SRC/." "$BUILD/gwsrc/"') < text.index('"$ROOT/given/." "$BUILD/gwsrc/"')
