@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 09:54
+Last update: 2026-12-26 10:04
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -990,9 +990,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     present; images `gt25-l1/-l2/gt25`). **w53 cg09** (uuid `37730151-2ac3-4973-be51-474b9c47f78e`,
     since 09:53, limit 210 min: EXPECTED in the kit's format, the broadcast turnaround studied at
     150 ms without touching the limit, real level 1 starter, statements, hints, images
-    `cg09-l1/-l2`, matrix pack that I run). **w54 qn19** (brief written, goes out when my suite
-    rerun in its tree ends: the bench calls what the station calls, one more tree on the cheapest
-    remaining difference, images `qn19`, matrix pack that I run).
+    `cg09-l1/-l2`, matrix pack that I run). **w54 qn19** (uuid `86a76b11-9e30-4f27-b939-123d33361eec`, since
+    10:04, limit 210 min: the bench calls what the station calls, one more tree on the cheapest
+    remaining difference, images `qn19/qn19-l2`, matrix pack that I run). QuakeNet's suites rerun
+    here at qn18's head before it went out: `tests` 269 passed, 5 skipped (399 s), `trusted` 253
+    passed (409 s), the worker's counts. One FEP probe of four took 16 s to its first token at
+    10:02 (the others 0.3 to 0.6 s). Six streams: the cap.
   - **Still running:** w49 cs11 (since 07:41, limit about 10:41); rounds `vg09-l2` (VanGate and
     GaraVoce level 1 done: 6 of 6 and 6 of 6 passed); gs06 pack; bms16 and ps19 matrices.
 - **26 Dec 09:18: 09:14 check-in.** FEP answers (0.3 to 0.4 s with five streams). Token ends 21:05:
