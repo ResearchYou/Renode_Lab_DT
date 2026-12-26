@@ -236,7 +236,7 @@ in the commit report. Fault-only rows (`no_flash_lamp_fault`, `leave_flash_witho
 their stimulus change to catch always is to draw a lamp fault on every seed (D3 says some
 seeds, so the row is `sometimes=fail-safe-flash` with class `defect`? No: class is not allowed
 for a survivor; note= says the fault is drawn on ~50 % of seeds; the row fails on every
-fault seed and always on the `fault=1` setting in EXPECTED). `request_in_clearance_lost` is caught on 998/1000 seeds; on the two masked seeds a second request restored the pending count before the next CROSS green (stimulus change: keep the clearance press isolated by a full cycle after it, as the busy window intends, or add a night-cycle clearance press); with that change it is 1.000.
+fault seed and always on the `fault=1` setting in EXPECTED). `request_in_clearance_lost` is caught on 998/1000 seeds; on the two masked seeds a second request restored the pending count before the next CROSS green (stimulus change: keep the clearance press isolated by a full cycle after it, as the busy window intends, or add a night-cycle clearance press); with that change it is 1.000. `drift_not_corrected` is caught on 1.000 (base 1) and 0.999 (base 50001): on the one masked seed the drawn crystal error times the run length stays under the 5 ms offset tolerance; the stimulus change is to raise the minimum drawn clock error from 100 ppm to 150 ppm (150 ppm over 90 s = 13.5 ms > 5 ms), which catches it always.
 
 ### Level 1 (16 mutants)
 
@@ -246,7 +246,7 @@ fault seed and always on the `fault=1` setting in EXPECTED). `request_in_clearan
 | 2 | `all_red_skipped_no_demand` | R3 all-red | `phase-order` | 1.000 |
 | 3 | `overlap_one_tick` | R2 conflict-free | `conflict-free` | 1.000 |
 | 4 | `bounce_counted` | R6 one per press | `pedestrian` | 1.000 |
-| 5 | `request_in_clearance_lost` | R6 served | `pedestrian` | 0.998 (2 seeds masked; see below) |
+| 5 | `request_in_clearance_lost` | R6 served | `pedestrian` | 0.998 / 0.997 (2 and 3 seeds masked; see below) |
 | 6 | `clearance_constant` | R6 clearance from width | `pedestrian` | 1.000 |
 | 7 | `walk_without_request` | R6 only on request | `pedestrian` | 1.000 |
 | 8 | `startup_skipped` | R1 start-up | `startup-sequence` | 1.000 |
@@ -266,7 +266,7 @@ fault seed and always on the `fault=1` setting in EXPECTED). `request_in_clearan
 | 1 | `offset_wrong_sign` | R9 offset | `corridor-offset` | 1.000 |
 | 2 | `offset_wrong_node` | R9 offset | `corridor-offset` | 1.000 |
 | 3 | `clock_jump` | R9 no step | `phase-order` | 1.000 |
-| 4 | `drift_not_corrected` | R9 discipline | `corridor-offset` | 1.000 |
+| 4 | `drift_not_corrected` | R9 discipline | `corridor-offset` | 1.000 / 0.999 (1 seed masked; see below) |
 | 5 | `slew_too_fast` | R9 bounded slew | `slew-limit` | 1.000 |
 | 6 | `bad_crc_accepted` | R8 CRC | `bus-filter` | 1.000 |
 | 7 | `foreign_node_accepted` | R8 address | `bus-filter` | 1.000 |
@@ -274,11 +274,11 @@ fault seed and always on the `fault=1` setting in EXPECTED). `request_in_clearan
 | 9 | `preempt_cuts_ped` | R12 ped clearance | `pedestrian` | 1.000 |
 | 10 | `preempt_never_released` | R12 release | `preemption` | 1.000 |
 | 11 | `flash_on_silence` | R13 no flash | `holdover-silence` | 1.000 |
-| 12 | `no_flash_lamp_fault` | R14 fail-safe | `fail-safe-flash` | 0.481 (fault seeds) |
-| 13 | `leave_flash_without_reset` | R14 RESET only | `fail-safe-flash` | 0.481 (fault seeds) |
-| 14 | `flash_rate_wrong` | R14 rate | `fail-safe-flash` | 0.481 (fault seeds) |
+| 12 | `no_flash_lamp_fault` | R14 fail-safe | `fail-safe-flash` | 0.481 / 0.489 (fault seeds) |
+| 13 | `leave_flash_without_reset` | R14 RESET only | `fail-safe-flash` | 0.481 / 0.489 (fault seeds) |
+| 14 | `flash_rate_wrong` | R14 rate | `fail-safe-flash` | 0.481 / 0.489 (fault seeds) |
 | 15 | `preempt_wrong_direction` | R12 direction | `preemption` | 1.000 |
-| 16 | `ped_not_dark_flash` | R14 ped dark | `fail-safe-flash` | 0.481 (fault seeds) |
+| 16 | `ped_not_dark_flash` | R14 ped dark | `fail-safe-flash` | 0.481 / 0.489 (fault seeds) |
 
 Accepted alternatives (each passes every check and every host case, both levels, share 1.000):
 
