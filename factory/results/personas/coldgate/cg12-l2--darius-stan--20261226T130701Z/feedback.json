@@ -1,0 +1,29 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 100,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 5, 3, 3, 2, 4, 3, 5],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "Understanding structs, pointers and why the loop needed parse_client and serve separated; also the typing budget was confusing and cost me extra blocks", "minutes": 25, "resolved_by": "problem.md and trial/error"}
+  ],
+  "confusing_terms": ["MBAP vs RTU frame", "T3.5 and T1.5", "exception 0x06 vs 0x0A vs 0x0B", "round robin backlog limit", "typed lines allowance and block cost"],
+  "best_moment": "The twin came back all green 18/18 on my first real run after fixing the loop.",
+  "worst_moment": "Typing 40 lines in a block silently doubled the block cost and ate my time budget.",
+  "suggestions": [
+    "Show the typed-line count and block cost before edits, not just in typing-left",
+    "Give one small Python-like example of the queue in C for beginners",
+    "Make the problem statement shorter and lead with the checks"
+  ],
+  "quote": "It looks scary if you never wrote C, but if you copy the starter structure and submit to the twin it actually works, just watch the typing limit."
+}

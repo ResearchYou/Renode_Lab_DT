@@ -16901,11 +16901,28 @@
      "blocks_rejected": 0,
      "first_run_passes": 3,
      "first_run_passes_no_hint": 3
+    },
+    {
+     "tag": "cg12-l2",
+     "level": "2",
+     "last_started": "20261226T130709Z",
+     "sessions": 2,
+     "personas": 2,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": 66.1,
+     "minutes_known": 2,
+     "mean_sus": 56.2,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
     }
    ],
    "error": null,
    "branch": "coldgate/scenario",
-   "commit": "0fd35b1a26fc06963b595b54d74dfcf629434e54",
+   "commit": "dae46f572a3aecadbd0b542991cbaf8eddc2522b",
    "manifest": {
     "present": true,
     "id": "coldgate",
@@ -17017,8 +17034,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 45,
-    "mutants": 45,
+    "patches": 51,
+    "mutants": 51,
     "red_team": [
      {
       "name": "silent",
@@ -17062,12 +17079,12 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 28,
+      "killed": 31,
       "solution": 2,
       "red_team": 1
      },
      "2": {
-      "killed": 17,
+      "killed": 20,
       "solution": 5,
       "red_team": 1
      }
@@ -17077,7 +17094,14 @@
     "unexcused": [],
     "unparsed": [],
     "patches_without_row": [],
-    "split_patches": [],
+    "split_patches": [
+     "arm_crc_high_first",
+     "arm_crc_init_0",
+     "arm_no_address_check",
+     "arm_no_crc_check",
+     "arm_own_tid",
+     "arm_unit_fixed_in_answer"
+    ],
     "host_suite": [
      "native-tests"
     ],
@@ -17452,7 +17476,8 @@
    },
    "image_tags": {
     "persona_rounds": [
-     "cg12-l1"
+     "cg12-l1",
+     "cg12-l2"
     ],
     "tree_docs": [
      "cg08-l1",
@@ -17558,8 +17583,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 28,
-      "judged": 28,
+      "expected": 31,
+      "judged": 31,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -17595,11 +17620,7 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "arm_crc_init_0",
-       "arm_no_crc_check",
-       "arm_own_tid"
-      ],
+      "without_row": [],
       "from_siblings": ""
      }
     },
@@ -17711,8 +17732,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 17,
-      "judged": 17,
+      "expected": 20,
+      "judged": 20,
       "not_run": [],
       "partial": [],
       "one_setting": [],

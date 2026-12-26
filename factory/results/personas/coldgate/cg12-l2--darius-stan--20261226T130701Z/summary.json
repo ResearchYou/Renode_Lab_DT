@@ -1,0 +1,186 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg12-l2--darius-stan--20261226T130701Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/coldgate:cg12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 98.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 238339,
+        "output": 1742,
+        "reasoning": 5442
+      },
+      "wall_seconds": 240.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 171958,
+        "output": 1841,
+        "reasoning": 1213
+      },
+      "wall_seconds": 69.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 18,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 198874,
+        "output": 1658,
+        "reasoning": 1332
+      },
+      "wall_seconds": 461.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T13:12:44Z",
+      "minute": 98.0,
+      "image_digest": "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b",
+      "wall_seconds": 391.7,
+      "queue_seconds": 250.8,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 140.884,
+      "memory_peak_bytes": 1121423360,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg12-l2",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "0fd35b1a26fc06963b595b54d74dfcf629434e54",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "UNKNOWN",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (d) host/target split is UNKNOWN: no patch contains __arm__; the host suite check is native-tests."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg12/l2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cg12/l2/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b"
+  ],
+  "tokens_total": {
+    "input": 609171,
+    "output": 5241,
+    "reasoning": 7987
+  },
+  "wall_seconds": 771.4,
+  "queue_seconds_total": 250.8,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 100,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      5,
+      3,
+      3,
+      2,
+      4,
+      3,
+      5
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "Understanding structs, pointers and why the loop needed parse_client and serve separated; also the typing budget was confusing and cost me extra blocks",
+        "minutes": 25,
+        "resolved_by": "problem.md and trial/error"
+      }
+    ],
+    "confusing_terms": [
+      "MBAP vs RTU frame",
+      "T3.5 and T1.5",
+      "exception 0x06 vs 0x0A vs 0x0B",
+      "round robin backlog limit",
+      "typed lines allowance and block cost"
+    ],
+    "best_moment": "The twin came back all green 18/18 on my first real run after fixing the loop.",
+    "worst_moment": "Typing 40 lines in a block silently doubled the block cost and ate my time budget.",
+    "suggestions": [
+      "Show the typed-line count and block cost before edits, not just in typing-left",
+      "Give one small Python-like example of the queue in C for beginners",
+      "Make the problem statement shorter and lead with the checks"
+    ],
+    "quote": "It looks scary if you never wrote C, but if you copy the starter structure and submit to the twin it actually works, just watch the typing limit."
+  },
+  "feedback_problems": [],
+  "sus": 30.0
+}

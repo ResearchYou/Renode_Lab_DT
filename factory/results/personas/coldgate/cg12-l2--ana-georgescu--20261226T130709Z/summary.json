@@ -1,0 +1,143 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg12-l2--ana-georgescu--20261226T130709Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/coldgate:cg12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 34.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 137,
+      "minutes": 34.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 437594,
+        "output": 6333,
+        "reasoning": 11277
+      },
+      "wall_seconds": 668.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T13:13:13Z",
+      "minute": 34.25,
+      "image_digest": "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b",
+      "wall_seconds": 217.9,
+      "queue_seconds": 71.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 146.494,
+      "memory_peak_bytes": 1103364096,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg12-l2",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "0fd35b1a26fc06963b595b54d74dfcf629434e54",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "UNKNOWN",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (d) host/target split is UNKNOWN: no patch contains __arm__; the host suite check is native-tests."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg12/l2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cg12/l2/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b"
+  ],
+  "tokens_total": {
+    "input": 437594,
+    "output": 6333,
+    "reasoning": 11277
+  },
+  "wall_seconds": 668.6,
+  "queue_seconds_total": 71.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 38,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      1,
+      4,
+      1,
+      4,
+      1,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "response timeout is 200 ms in the starter comment but 300 ms in the problem's reference values"
+    ],
+    "best_moment": "The first run came back 40/40 with all 18 checks green, so the single-threaded poll-plus-queue design held without a retry.",
+    "worst_moment": "Having to decide whether the grader wanted the starter's 200 ms timeout or the 300 ms reference value before the first run.",
+    "suggestions": [
+      "Align the starter comment's timeout with the 300 ms reference value.",
+      "Use a deadline for the 100 ms broadcast rest instead of blocking the poll loop for 100 ms."
+    ],
+    "quote": "It is a well-specified Modbus TCP-to-RTU gateway lab that rewards careful state-machine design, though the given RS-485 send path busy-waits in a way no real nRF91 firmware would."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

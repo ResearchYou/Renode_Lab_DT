@@ -23,7 +23,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | PinVault | candidate | `pinvault/scenario` | `d42e6dc` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
 | GaraVoce | record | `garavoce/scenario` | `cefd4d2` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
 | CarpatSat | candidate | `carpatsat/scenario` | `1396b4b` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 7 solution) |
-| ColdGate | record | `coldgate/scenario` | `0fd35b1` | 18 | L1: 2, L2: 15 | L1: 189, L2: 183 | n/a | 45 (L1: 28 killed, 1 red_team, 2 solution; L2: 17 killed, 1 red_team, 5 solution) |
+| ColdGate | record | `coldgate/scenario` | `dae46f5` | 18 | L1: 2, L2: 15 | L1: 189, L2: 183 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -72,8 +72,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | GaraVoce | 2 | `gv04-l2` | 38da2f3 | b4db84b14364 | 28 of 28 | 3 of 3 | 31 of 31 | 0 | 0 |
 | CarpatSat | 1 | `cs13-l1` | 56baeba | 3e48d66fa357 | 3 of 3 | 3 of 3 | 0 of 8 | 0 | 0 |
 | CarpatSat | 2 | `cs13-l2` | 56baeba | 8092e0a94f6e | 3 of 3 | 3 of 3 | 0 of 18 | 0 | 0 |
-| ColdGate | 1 | `cg12-l1` | e1b8e54 | 6effca484810 | 4 of 4 | 2 of 2 | 28 of 28 | 0 | 0 |
-| ColdGate | 2 | `cg12-l2` | e1b8e54 | f1f5902ef69f | 4 of 4 | 2 of 2 | 17 of 17 | 0 | 0 |
+| ColdGate | 1 | `cg12-l1` | e1b8e54 | 6effca484810 | 4 of 4 | 2 of 2 | 31 of 31 | 0 | 0 |
+| ColdGate | 2 | `cg12-l2` | e1b8e54 | f1f5902ef69f | 4 of 4 | 2 of 2 | 20 of 20 | 0 | 0 |
 
 ## Task size per file
 
@@ -197,6 +197,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GaraVoce | `gv04-l2` (current) | 6 | 6 | 6 | 36.2 | 69.2 | 1 | 0 | 3 |
 | CarpatSat | no round | | | | | | | | |
 | ColdGate | `cg12-l1` (current) | 6 | 6 | 6 | 103.3 | 66.7 | 1 | 0 | 3 |
+| ColdGate | `cg12-l2` (current) | 2 | 2 | 2 | 66.1 | 56.2 | 0 | 0 | 2 |
 
 ## Image tags seen
 
@@ -216,4 +217,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PinVault | none | `pv08-l1`, `pv08-l2` | none | none | none |
 | GaraVoce | `gv04-l1`, `gv04-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
 | CarpatSat | none | `cs13-l1`, `cs13-l2` | none | `cs12-l1` | none |
-| ColdGate | `cg12-l1`, `cg12-l2` | none | `cg12-l1` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2` | none |
+| ColdGate | `cg12-l1`, `cg12-l2` | none | `cg12-l1`, `cg12-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2` | none |

@@ -99,4 +99,4 @@ scenarios:
     title: ColdGate
     personas: coldgate
     image: coldgate
-    record:    {worktree: coldgate-scn, ref: 0fd35b1a, images: {1: cg12-l1, 2: cg12-l2}}
+    record:    {worktree: coldgate-scn, ref: dae46f57, images: {1: cg12-l1, 2: cg12-l2}}

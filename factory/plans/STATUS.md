@@ -949,6 +949,17 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 15:26: w69 cg13 accepted: ColdGate has six ARM-only mutants; gate (d) and (l) PASS.**
+  - Three patches per level under `#if defined(__arm__)` (transaction id, CRC start value,
+    CRC check; unit in the answer, CRC byte order, address check). Each passes the host
+    suite (78 of 78, the worker's count) and fails on the target: twelve rows on the cg12
+    images, every failed-check set as predicted in `dae46f57` (committed 14:51, first row
+    14:52). Reread by me: the six patches, the test changes (count 45 -> 51, no limit moved),
+    suite **215 passed** (88 s), compare over cg11+cg12+cg13 directories **level 1: 31
+    mutants, 31 killed by a run check, mismatch 0; level 2: 20, 20, mismatch 0**.
+  - Record moved to `dae46f57` (images unchanged: nothing that goes into the image differs).
+    Gate: all PASS except **(g), which reads FAIL-EASY for the moment** on the first two
+    level 2 sessions (2 of 2 on the first run); the round ends about 16:00, judged then.
 - **26 Dec 15:16: scheduled check-in (15:14). No worker has reported since 14:31; all four
   run inside their limits. The pack queue had stood still for 76 minutes; restarted. ColdGate
   level 1 round: 6 of 6.**
