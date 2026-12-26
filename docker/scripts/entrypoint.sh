@@ -1,16 +1,7 @@
-#!/bin/bash
-set -e
-
-echo "============================================"
-echo "  RP2040 Digital Twin POC"
-echo "  Renode-based microcontroller emulation"
-echo "============================================"
-echo ""
-
-# Step 1: Build firmware
-/workspace/scripts/build_firmware.sh
-
-echo ""
-
-# Step 2: Run in Renode and validate
-/workspace/scripts/run_test.sh
+#!/usr/bin/env bash
+# Grade the gateway in /workspace/firmware (the starter when there is none): results.json,
+# report.html and the trusted logs go to /workspace/output.  Exit code 0 pass, 1 fail, 3 void.
+set -uo pipefail
+cd /
+umask 022
+exec python3 -P /workspace/harness/trusted/tools/grade.py

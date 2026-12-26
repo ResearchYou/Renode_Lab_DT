@@ -1,0 +1,12 @@
+/* Given: the RS-485 side on usart6 (Arduino header, PC6/PC7), the MAC address and the fixed link. */
+&usart6 {
+	current-speed = <19200>;
+	parity = "even";
+};
+&mac {
+	local-mac-address = [ 02 00 00 00 00 02 ];
+};
+&eth_phy {
+	compatible = "ethernet-phy-fixed-link";
+	default-speeds = "100BASE Full-Duplex";
+};
