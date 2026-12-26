@@ -3429,3 +3429,20 @@ unseen ones, in both directions.
   largest value anybody ever computed, and check that the mutants keep their own room.
 - A margin a fraction of a percent above the rule, on a few dozen draws, is a failing margin
   that has not met its seed yet.
+
+## 27 Dec 01:28: old rows of a repaired patch are named, not rebuilt around
+
+UnderDeck had three patches repaired after its level 1 matrix flew. The image did not change,
+so the old rows stayed valid runs of patches that no longer exist, and the compare read them
+as a second verdict. The choices were a new image (every row flown again, about five hours of
+cluster) or a rule.
+
+- The rule (`SUPERSEDED` beside EXPECTED) costs six lines and keeps the evidence on disk. It
+  is safe only with its three conditions: the new row must exist and be judged, a line must
+  name a row that exists, and the reference, the starter and the pair cannot be named. Without
+  the first, the file would be a way to delete a survivor.
+- `host-only` used to mean "no run check ever fails". A mutant the host suite always kills and
+  a flight sometimes kills is the same promise made honestly: `always=` holds what every
+  setting shows, `sometimes=` holds the rest, and the class says the host suite carries it.
+- A prediction that says "same as before" about rows a compare has already called equal is
+  not a prediction (ps20). Only rows nobody has read count.

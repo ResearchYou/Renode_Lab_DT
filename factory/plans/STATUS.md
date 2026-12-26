@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 01:00
+Last update: 2026-12-27 01:28
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,61 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 01:28: check-in. UnderDeck `o15`, PressGuard `ps19` and GhostTag `gt26` promoted;
+  seven records now lack only the persona round; two feasibility spikes out.**
+  - **kt01 (w99) accepted and merged** (`bb9724d7`, merge in the hub): a `host-only` mutant
+    may fail run checks listed in `sometimes=` (the host suite passing at a setting, or
+    `always=` naming a run check, is a problem); a `SUPERSEDED` file beside EXPECTED names
+    old rows of repaired patches (`label<TAB>batch<TAB>reason`). A superseded row with no
+    new judged row at its setting is a mismatch; reference, starter and pair rows cannot be
+    named; a line naming no row is a problem. Suites rerun by me on the branch: kit 258
+    passed, 1 skipped; bin 350 passed. Read, not fixed: `batch_names` also accepts the bare
+    pod directory name (`p1`), so a line citing `p1` would match any batch's first pod; the
+    files cite the pod's `run_id`.
+  - **UnderDeck.** `refly2-l1` ended 01:08 rc 0: `high_after_brownout` fails only
+    anti-windup at s1 and s2, reference passes. `trusted/mutations/SUPERSEDED` (my commit
+    `2ed2ac2c`, not in the image: `trusted/mutations/` is ignored by the build) names the six
+    old rows of `step_overshoot`, `frozen_in_gust`, `high_after_brownout` in
+    `o15-matrix-l1-1948-p1..p3`. Compare: level 1 `mutants=31 killed-by-run-check=25
+    host-only=6 red-team=1 solution=1 mismatch=0`, level 2 `mutants=16 killed=15 host-only=1
+    mismatch=0`, level 3 `mutants=10 killed=7 not-required=1 host-only=2 mismatch=0`. Gate:
+    only (g) open; (h) smallest margin 25 % (failsafe-landing fastest descent, 0.5983 of
+    0.8 m/s, 4800 draws). **Record: `2ed2ac2c`, o15-l1..l3.** The scenario's own suite was
+    not rerun after the SUPERSEDED file (no test reads the folder's file list). Hints:
+    `underdeck-o15-l1..l3.md` (from `docs/hints.md`; the every-level note is the last hint).
+  - **PressGuard, ps20 (w98) accepted.** The three rows have one cause each, measured in the
+    node logs: `clim10` (10 ms cross-monitor limit) latches the board's 12 ms XSTATE silence,
+    `vlim20` latches a valve feedback a little over 20 ms, `wd20` a 22 ms INPUT gap; the host
+    simulator rounded them to 10, 20 and 18 ms. EXPECTED: `clim10` gains comm-detect and
+    crosslink-reject, `vlim20` channel-loss, `wd20` channel-loss (always) and valve-monitor
+    (sometimes); no class changed. Rerun by me with the label pattern over
+    `~/lab-runs/ps19mx/l1..l4`: level 1 `mutants=66 killed=20 not-applicable=43 host-only=3
+    red-team=8 mismatch=0`, levels 2 to 4 `killed=61 host-only=5 red-team=8 mismatch=0`. Gate:
+    only (g) open. **Record: `9e7d4cee`, ps19-l1..l4.** Its "prediction" for 13 other
+    limit mutants says "same as EXPECTED" and was checked 32 s after it was committed; the
+    compare had already said so, so it tested nothing and is not counted as one. Not rerun
+    by me: its suite (worker's count 281 passed, 1 xfailed). Open from its report: the host
+    simulator disagrees with the board on `no_muting` at seed 3 and on `arm_never_sleeps`
+    (the board rows decide; the simulator is not evidence). Hints:
+    `pressguard-ps19-l1..l4.md` (hint 1, the level's hints as `docs/hints.md` lists them,
+    hint 24).
+  - **GhostTag.** `polls1` ended 01:22; the scenario's compare: `MUTATIONS 46 RUNS 91
+    MATCH_KILLED=89 MATCH_SURVIVED=2`, controls as expected. Margins rebuilt from the gt26
+    rows (my commit `716c0e9e`, docs only): run-completes 61 to 74 %. Gate: only (g) open.
+    **Record: `716c0e9e`, gt26-l1, gt26-l2, gt26.** The change since gt24 is the statement
+    (one per level); the hint ladder is the same (`ghosttag-gt26.md`).
+  - **Records that lack only (g):** CarpatSat cs15, GridSync gs07, VanGate vg10, ColdGate
+    cg15, UnderDeck o15, PressGuard ps19, GhostTag gt26. Candidates: QuakeNet qn21 (second
+    seed flying since 00:14, six pods), SkyPatch sp19-l1 (70 rows flying since 00:24).
+  - **Workers (FEP, all limit 03:10):** w95 tm06 (TideMark driver in C), w96 uv03
+    (UndaVerde step 1), w100 sk01 (spike: tickless sleep and wake, `dev/spike-tickless`),
+    w101 sk02 (spike: CPU faults and a crash record, `dev/spike-stackwatch`). FEP first
+    token 0.3 s at 01:16. Token until 27 Dec 21:09.
+  - **Cluster 01:28:** 10 of 16 CPUs, 15.7 of 22 Gi (qn21s2 six pods, sp19 three, tm06 one).
+  - **Next:** 03:14 no launches (engine restart 04:00). 05:14: persona rounds, 8 CPUs kept
+    free, CarpatSat cs15 first, then GridSync, VanGate, ColdGate, UnderDeck, PressGuard,
+    GhostTag; one reference run at 2 and at 4 CPUs measured first. QuakeNet and SkyPatch
+    compares when their rows land.
 - **27 Dec 01:00: UnderDeck: o18 accepted; level 2 clean, level 3 one mismatch, level 1 waits
   for two tool rules (w99 kt01 out) instead of a new image.**
   - **o18 (w94).** `predict` flies the pack's seeds and its own (four); the level 3

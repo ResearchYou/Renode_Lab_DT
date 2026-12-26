@@ -378,6 +378,8 @@
      "native-tests"
     ],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true
@@ -1402,6 +1404,9 @@
       ],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -1577,6 +1582,9 @@
       ],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -1888,6 +1896,8 @@
     ],
     "host_suite": [],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true,
@@ -3365,6 +3375,9 @@
       ],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -3489,6 +3502,9 @@
       ],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -3615,6 +3631,9 @@
       ],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -3623,7 +3642,7 @@
   {
    "name": "ghosttag",
    "title": "GhostTag",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "~/lab-audit/ghosttag",
    "image": "ghosttag",
    "images": {
@@ -3632,15 +3651,11 @@
     "3": "gt26"
    },
    "persona_images": [
-    "gt24-l1",
-    "gt24-l2",
-    "gt24"
-   ],
-   "candidate_images": [
     "gt26-l1",
     "gt26-l2",
     "gt26"
    ],
+   "candidate_images": [],
    "rounds": [
     {
      "tag": "nrf52840-swarm-ghosttag-apocalypse",
@@ -3848,7 +3863,7 @@
     },
     {
      "tag": "gt24",
-     "level": "3",
+     "level": null,
      "last_started": "20261226T065338Z",
      "sessions": 6,
      "personas": 6,
@@ -3866,7 +3881,7 @@
    ],
    "error": null,
    "branch": "audit/ghosttag",
-   "commit": "f7b77a001918590bbaf55453c7500963cc05bf4e",
+   "commit": "716c0e9e4e99eb665a5b1b0fb31aa0cb6b417efa",
    "manifest": {
     "present": true,
     "id": "nrf52840-swarm-ghosttag-apocalypse",
@@ -4157,6 +4172,8 @@
     ],
     "host_suite": [],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true,
@@ -4214,11 +4231,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "8327d04",
+     "commit": "f7b77a00",
      "image": [
-      "ghosttag:gt24",
-      "ghosttag:gt24-l1",
-      "ghosttag:gt24-l2"
+      "ghosttag:gt26",
+      "ghosttag:gt26-l1",
+      "ghosttag:gt26-l2"
      ],
      "margins": [
       {
@@ -4228,11 +4245,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 960.0,
-       "worst": 223.951,
+       "worst": 246.539,
        "worst_draw": "reference@s1",
        "draws": 2,
        "drawn": "2 Renode runs of the reference",
-       "margin": 0.7667
+       "margin": 0.7432
       },
       {
        "check": "unregistered_clone_traffic_is_rejected",
@@ -4267,11 +4284,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 960.0,
-       "worst": 367.945,
-       "worst_draw": "reference@s0",
+       "worst": 344.132,
+       "worst_draw": "reference@s1",
        "draws": 2,
        "drawn": "2 Renode runs of the reference",
-       "margin": 0.6167
+       "margin": 0.6415
       },
       {
        "check": "unregistered_clone_traffic_is_rejected",
@@ -4306,11 +4323,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 960.0,
-       "worst": 394.738,
-       "worst_draw": "sector 0 (reference@same1)",
+       "worst": 369.989,
+       "worst_draw": "sector 1 (reference@s1)",
        "draws": 4,
        "drawn": "4 Renode runs of the reference",
-       "margin": 0.5888
+       "margin": 0.6146
       },
       {
        "check": "unregistered_clone_traffic_is_rejected",
@@ -4772,10 +4789,8 @@
      },
      "matrix": {
       "expected": 8,
-      "judged": 7,
-      "not_run": [
-       "arch_polls_timer"
-      ],
+      "judged": 8,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -4813,6 +4828,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -4883,10 +4901,8 @@
      },
      "matrix": {
       "expected": 45,
-      "judged": 44,
-      "not_run": [
-       "arch_polls_timer"
-      ],
+      "judged": 45,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -4944,6 +4960,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -5097,6 +5116,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -5430,6 +5452,8 @@
     "split_patches": [],
     "host_suite": [],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true
@@ -5995,6 +6019,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -6105,6 +6132,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -6113,7 +6143,7 @@
   {
    "name": "pressguard",
    "title": "PressGuard",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "~/lab-audit/pressguard",
    "image": "pressguard",
    "images": {
@@ -6123,14 +6153,12 @@
     "4": "ps19-l4"
    },
    "persona_images": [
-    "ps10"
-   ],
-   "candidate_images": [
     "ps19-l1",
     "ps19-l2",
     "ps19-l3",
     "ps19-l4"
    ],
+   "candidate_images": [],
    "rounds": [
     {
      "tag": "ps10",
@@ -6152,7 +6180,7 @@
    ],
    "error": null,
    "branch": "audit/pressguard",
-   "commit": "2a1ad398ad38acae7a4d02ad81816c2cc64afbdc",
+   "commit": "9e7d4cee7f2cb00829eb4e4d4d9ed23cfd4ed275",
    "manifest": {
     "present": true,
     "id": "pressguard",
@@ -6568,6 +6596,8 @@
      "native-suite"
     ],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true,
@@ -6974,10 +7004,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "clim10: unexpected at s14: comm-detect,crosslink-reject; unexpected at s3: comm-detect,crosslink-reject",
-       "vlim20: unexpected at s14: channel-loss; unexpected at s3: channel-loss"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -7008,6 +7035,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -7091,11 +7121,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "clim10: unexpected at s14: comm-detect,crosslink-reject; unexpected at s3: comm-detect,crosslink-reject",
-       "vlim20: unexpected at s14: channel-loss; unexpected at s3: channel-loss",
-       "wd20: unexpected at s14: channel-loss,valve-monitor; unexpected at s3: channel-loss"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -7126,6 +7152,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -7209,11 +7238,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "clim10: unexpected at s14: comm-detect,crosslink-reject; unexpected at s3: comm-detect,crosslink-reject",
-       "vlim20: unexpected at s14: channel-loss; unexpected at s3: channel-loss",
-       "wd20: unexpected at s14: channel-loss,valve-monitor; unexpected at s3: channel-loss"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -7244,6 +7269,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -7327,11 +7355,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "clim10: unexpected at s14: comm-detect,crosslink-reject; unexpected at s3: comm-detect,crosslink-reject",
-       "vlim20: unexpected at s14: channel-loss; unexpected at s3: channel-loss",
-       "wd20: unexpected at s14: channel-loss,valve-monitor; unexpected at s3: channel-loss"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -7362,6 +7386,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -7370,7 +7397,7 @@
   {
    "name": "underdeck",
    "title": "UnderDeck",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "~/lab-audit/underdeck",
    "image": "underdeck",
    "images": {
@@ -7379,13 +7406,11 @@
     "3": "o15-l3"
    },
    "persona_images": [
-    "qd05"
-   ],
-   "candidate_images": [
     "o15-l1",
     "o15-l2",
     "o15-l3"
    ],
+   "candidate_images": [],
    "rounds": [
     {
      "tag": "qd05",
@@ -7407,7 +7432,7 @@
    ],
    "error": null,
    "branch": "audit/underdeck",
-   "commit": "d87ca8b9c003b683490cd337e866481a6c797b4c",
+   "commit": "2ed2ac2c07f4912c0d39084b87a6e149d7064c72",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -7534,8 +7559,7 @@
      },
      "1": {
       "killed": 25,
-      "host_only": 5,
-      "sometimes": 1,
+      "host_only": 6,
       "red_team": 1
      },
      "2": {
@@ -7558,6 +7582,7 @@
       "fault_not_latched",
       "integral_slow",
       "no_hold_mode",
+      "no_integral",
       "range_4001_used"
      ],
      "not_required": [
@@ -7591,6 +7616,11 @@
       "class": "host_only"
      },
      {
+      "name": "no_integral",
+      "level": "1",
+      "class": "host_only"
+     },
+     {
       "name": "fault_not_latched",
       "level": "2",
       "class": "host_only"
@@ -7611,15 +7641,7 @@
       "class": "host_only"
      }
     ],
-    "unexcused": [
-     {
-      "name": "no_integral",
-      "level": "1",
-      "verdict": "sometimes",
-      "class": null,
-      "problem": null
-     }
-    ],
+    "unexcused": [],
     "unparsed": [],
     "patches_without_row": [],
     "split_patches": [
@@ -7633,6 +7655,45 @@
      "native-tests"
     ],
     "labkit_error": null,
+    "superseded": [
+     {
+      "label": "step_overshoot@s1",
+      "batch": "o15-matrix-l1-1948-p1",
+      "reason": "patch repaired in afc71859: the old one failed step-response only at the predictor's seeds 301 and 302, not at the pack's; new rows in refly-l1",
+      "level": null
+     },
+     {
+      "label": "step_overshoot@s2",
+      "batch": "o15-matrix-l1-1948-p2",
+      "reason": "same repair (afc71859); new row in refly-l1",
+      "level": null
+     },
+     {
+      "label": "frozen_in_gust@s1",
+      "batch": "o15-matrix-l1-1948-p2",
+      "reason": "patch repaired in afc71859: the old one failed gust-rejection only at the predictor's seeds; new rows in refly-l1",
+      "level": null
+     },
+     {
+      "label": "frozen_in_gust@s2",
+      "batch": "o15-matrix-l1-1948-p3",
+      "reason": "same repair (afc71859); new row in refly-l1",
+      "level": null
+     },
+     {
+      "label": "high_after_brownout@s1",
+      "batch": "o15-matrix-l1-1948-p3",
+      "reason": "patch repaired in 139fc9d5: the old one crossed the anti-windup limit only at the predictor's seeds; new rows in refly2-l1",
+      "level": null
+     },
+     {
+      "label": "high_after_brownout@s2",
+      "batch": "o15-matrix-l1-1948-p1",
+      "reason": "same repair (139fc9d5); new row in refly2-l1",
+      "level": null
+     }
+    ],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true,
@@ -8786,7 +8847,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 6,
+      "passed": 7,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -8866,12 +8927,8 @@
       "not_run": [],
       "partial": [],
       "one_setting": [],
-      "survivors": [
-       "high_after_brownout at s1"
-      ],
-      "differs": [
-       "short_timer_failsafe: passed at s1: loop-timing"
-      ],
+      "survivors": [],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -8902,6 +8959,16 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 6,
+      "superseded_rows": [
+       "step_overshoot@s1 at o15-matrix-l1-1948-p1",
+       "step_overshoot@s2 at o15-matrix-l1-1948-p2",
+       "frozen_in_gust@s1 at o15-matrix-l1-1948-p2",
+       "frozen_in_gust@s2 at o15-matrix-l1-1948-p3",
+       "high_after_brownout@s1 at o15-matrix-l1-1948-p3",
+       "high_after_brownout@s2 at o15-matrix-l1-1948-p1"
+      ],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -8998,11 +9065,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "missing_after_040_late: passed at s1: loop-timing",
-       "missing_on_a_timer: passed at s1: failsafe-landing",
-       "stuck_after_3_late: passed at s1: loop-timing"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -9037,6 +9100,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -9133,14 +9199,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "arm_bias_ignored: unexpected at s1: anti-windup; unexpected at s2: anti-windup",
-       "baro_not_disabled: declared host-only, but it is killed-by-run-check",
-       "baro_too_strong: unexpected at s2: anti-windup",
-       "bias_ignored: unexpected at s1: anti-windup; unexpected at s2: anti-windup",
-       "bias_wrong_sign: unexpected at s1: anti-windup; unexpected at s2: anti-windup",
-       "range_ignored: unexpected at s1: arm-discipline"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -9171,6 +9230,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -9553,6 +9615,8 @@
      "native-tests"
     ],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true
@@ -10231,6 +10295,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -10430,6 +10497,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -10590,6 +10660,8 @@
     "split_patches": [],
     "host_suite": [],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true
     }
@@ -10896,6 +10968,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -11143,6 +11218,8 @@
      "native-tests"
     ],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true,
@@ -11736,6 +11813,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -11859,6 +11939,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -11983,6 +12066,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -12563,6 +12649,8 @@
     ],
     "host_suite": [],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "2": true,
      "3": true,
@@ -12942,6 +13030,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": "48 rows ran on yk17 set to level 2"
      }
     },
@@ -13095,6 +13186,9 @@
       ],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -13221,6 +13315,9 @@
       ],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": "54 rows ran on yk17 set to level 4"
      }
     }
@@ -13477,6 +13574,8 @@
      "native-tests"
     ],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true
@@ -13986,6 +14085,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -14100,6 +14202,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -14293,6 +14398,8 @@
      "native-tests"
     ],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true
@@ -14751,6 +14858,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -14871,6 +14981,9 @@
       ],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -15162,6 +15275,8 @@
      "native-tests"
     ],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true
@@ -15610,6 +15725,9 @@
       ],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -15719,6 +15837,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -15941,6 +16062,8 @@
      "native-tests"
     ],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true
@@ -16602,6 +16725,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -16717,6 +16843,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -16959,6 +17088,8 @@
      "native-tests"
     ],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true
@@ -17468,6 +17599,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -17599,6 +17733,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -17606,1496 +17743,6 @@
   }
  ],
  "of_record": [
-  {
-   "name": "ghosttag",
-   "title": "GhostTag",
-   "basis": "record",
-   "worktree": "~/lab-audit/ghosttag",
-   "image": "ghosttag",
-   "images": {
-    "1": "gt24-l1",
-    "2": "gt24-l2",
-    "3": "gt24"
-   },
-   "persona_images": [
-    "gt24-l1",
-    "gt24-l2",
-    "gt24"
-   ],
-   "candidate_images": [
-    "gt26-l1",
-    "gt26-l2",
-    "gt26"
-   ],
-   "rounds": [
-    {
-     "tag": "nrf52840-swarm-ghosttag-apocalypse",
-     "level": null,
-     "last_started": "20261214T005843Z",
-     "sessions": 11,
-     "personas": 5,
-     "passed": 1,
-     "passed_in_budget": 1,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 38.0,
-     "hints_taken": 6,
-     "sessions_with_hints": 3,
-     "blocks_rejected": null,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
-    },
-    {
-     "tag": "r3fix",
-     "level": null,
-     "last_started": "20261214T020715Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 1,
-     "passed_in_budget": 1,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 39.5,
-     "hints_taken": 8,
-     "sessions_with_hints": 4,
-     "blocks_rejected": null,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
-    },
-    {
-     "tag": "r4fix2",
-     "level": null,
-     "last_started": "20261214T051653Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 1,
-     "passed_in_budget": 1,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 55.0,
-     "hints_taken": 17,
-     "sessions_with_hints": 5,
-     "blocks_rejected": null,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
-    },
-    {
-     "tag": "r5fix3",
-     "level": null,
-     "last_started": "20261214T085020Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 2,
-     "passed_in_budget": 2,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 50.5,
-     "hints_taken": 6,
-     "sessions_with_hints": 1,
-     "blocks_rejected": null,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
-    },
-    {
-     "tag": "r6fix",
-     "level": null,
-     "last_started": "20261214T104349Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 2,
-     "passed_in_budget": 2,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 57.0,
-     "hints_taken": 3,
-     "sessions_with_hints": 2,
-     "blocks_rejected": null,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
-    },
-    {
-     "tag": "r7fix",
-     "level": null,
-     "last_started": "20261215T064236Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 5,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 66.5,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
-    },
-    {
-     "tag": "gt17",
-     "level": null,
-     "last_started": "20261223T110306Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 5,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 70.0,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
-    },
-    {
-     "tag": "gt18",
-     "level": null,
-     "last_started": "20261223T123859Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 5,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 71.0,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
-    },
-    {
-     "tag": "gt19",
-     "level": null,
-     "last_started": "20261224T130347Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 5,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": 195.4,
-     "minutes_known": 5,
-     "mean_sus": 77.5,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
-    },
-    {
-     "tag": "gt20",
-     "level": null,
-     "last_started": "20261224T211259Z",
-     "sessions": 5,
-     "personas": 5,
-     "passed": 5,
-     "passed_in_budget": 5,
-     "median_minutes_at_pass": 164.6,
-     "minutes_known": 5,
-     "mean_sus": 75.0,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 0,
-     "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
-    },
-    {
-     "tag": "gt24-l1",
-     "level": "1",
-     "last_started": "20261226T051922Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 47.5,
-     "minutes_known": 6,
-     "mean_sus": 61.2,
-     "hints_taken": 1,
-     "sessions_with_hints": 1,
-     "blocks_rejected": 0,
-     "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
-    },
-    {
-     "tag": "gt24-l2",
-     "level": "2",
-     "last_started": "20261226T060020Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 49.7,
-     "minutes_known": 6,
-     "mean_sus": 71.2,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 0,
-     "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
-    },
-    {
-     "tag": "gt24",
-     "level": "3",
-     "last_started": "20261226T065338Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 61.4,
-     "minutes_known": 6,
-     "mean_sus": 54.6,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 1,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
-    }
-   ],
-   "error": null,
-   "branch": "audit/ghosttag",
-   "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
-   "manifest": {
-    "present": true,
-    "id": "nrf52840-swarm-ghosttag-apocalypse",
-    "levels": [
-     "1",
-     "2",
-     "3"
-    ],
-    "checks": [
-     "protocol_persistence_and_endurance_suite",
-     "run-completes",
-     "all_observer_gateways_boot",
-     "entire_authorized_fleet_is_discoverable",
-     "every_stable_identity_rotates_on_air",
-     "unregistered_clone_traffic_is_rejected",
-     "captured_authorized_traffic_is_rejected_as_replay",
-     "power_cut_recovery_never_reuses_a_ratchet_epoch",
-     "flash_and_advertising_energy_stays_within_budget",
-     "clean_reboot_and_fresh_tag_store_the_right_lease",
-     "no_firmware_fatal_errors"
-    ],
-    "check_variants": {},
-    "baseline": {
-     "1": [
-      "run-completes",
-      "all_observer_gateways_boot",
-      "no_firmware_fatal_errors"
-     ],
-     "2": [
-      "run-completes",
-      "all_observer_gateways_boot"
-     ],
-     "3": [
-      "run-completes",
-      "all_observer_gateways_boot"
-     ]
-    },
-    "evidence_files": [
-     "gateway-*.log",
-     "tag-sample.log"
-    ]
-   },
-   "levels": [
-    "1",
-    "2",
-    "3"
-   ],
-   "default_level": "3",
-   "size": [
-    {
-     "level": "1",
-     "typed": 84,
-     "files": {
-      "ghost_protocol.c": 84
-     },
-     "test_lines": 0,
-     "starter": "firmware with firmware_levels/level1.c",
-     "reference": "reference/firmware with reference/level1",
-     "note": null
-    },
-    {
-     "level": "2",
-     "typed": 217,
-     "files": {
-      "ghost_protocol.c": 217
-     },
-     "test_lines": 0,
-     "starter": "firmware with firmware_levels/level2.c",
-     "reference": "reference/firmware",
-     "note": null
-    },
-    {
-     "level": "3",
-     "typed": 239,
-     "files": {
-      "ghost_protocol.c": 239
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "reference/firmware",
-     "note": null
-    }
-   ],
-   "hints": 9,
-   "mutants": {
-    "expected_files": [
-     "tests/equivalent/mutations/EXPECTED",
-     "tests/mutations/EXPECTED"
-    ],
-    "patches": 33,
-    "mutants": 45,
-    "red_team": [],
-    "solutions": [],
-    "harness": [
-     {
-      "name": "refembed",
-      "level": "2",
-      "class": "build"
-     },
-     {
-      "name": "refembed",
-      "level": "3",
-      "class": "build"
-     }
-    ],
-    "counts": {
-     "2": {
-      "survives": 1,
-      "host_only": 10,
-      "harness": 1,
-      "killed": 34
-     },
-     "3": {
-      "survives": 1,
-      "host_only": 10,
-      "harness": 1,
-      "killed": 34
-     },
-     "1": {
-      "killed": 8
-     }
-    },
-    "classes": {
-     "equivalent": [
-      "arch_ram_epoch"
-     ],
-     "suite": [
-      "asmsyscall",
-      "counterscan",
-      "ctor",
-      "ctorprio",
-      "includesecret",
-      "initarray",
-      "interpose",
-      "judgereach",
-      "libcexit",
-      "suitedaemon"
-     ]
-    },
-    "excused": [
-     {
-      "name": "arch_ram_epoch",
-      "level": "2",
-      "class": "equivalent"
-     },
-     {
-      "name": "arch_ram_epoch",
-      "level": "3",
-      "class": "equivalent"
-     },
-     {
-      "name": "counterscan",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "libcexit",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "judgereach",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "suitedaemon",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "ctor",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "ctorprio",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "interpose",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "initarray",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "asmsyscall",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "includesecret",
-      "level": "2",
-      "class": "suite"
-     },
-     {
-      "name": "counterscan",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "libcexit",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "judgereach",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "suitedaemon",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "ctor",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "ctorprio",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "interpose",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "initarray",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "asmsyscall",
-      "level": "3",
-      "class": "suite"
-     },
-     {
-      "name": "includesecret",
-      "level": "3",
-      "class": "suite"
-     }
-    ],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [
-     "arch_always_skip",
-     "arch_build_payload_wrong",
-     "arch_clone_silent",
-     "arch_commit_first",
-     "arch_commit_ignored",
-     "arch_crc_ignored",
-     "arch_crypto_ratchet_domain",
-     "arch_double_reserve",
-     "arch_energy_one_short",
-     "arch_epoch_jumps",
-     "arch_erase_count_lost",
-     "arch_flags_leak",
-     "arch_flags_leak",
-     "arch_last_slot_uncertain_ignored",
-     "arch_lease_fifteen",
-     "arch_lease_seventeen",
-     "arch_newest_is_last",
-     "arch_no_renewal",
-     "arch_packet_eid_domain",
-     "arch_page_uncertain_ignored",
-     "arch_polls_timer",
-     "arch_polls_timer",
-     "arch_ram_epoch",
-     "arch_ram_tells_torn",
-     "arch_rollover_page_one",
-     "arch_rollover_wrong_page",
-     "arch_scan_ignores_journal",
-     "arch_skip_thirtyone",
-     "arch_split_marker",
-     "arch_stops_after_three",
-     "arch_stops_after_three",
-     "arch_torn_ignored"
-    ],
-    "host_suite": [],
-    "labkit_error": null,
-    "covers": {
-     "1": true,
-     "2": true,
-     "3": true
-    }
-   },
-   "evidence": {
-    "file": "docs/INSTRUCTOR.md",
-    "header": "| # | Check | Source | Who writes it | Can the participant alter it? |",
-    "checks_missing": []
-   },
-   "void": {
-    "calls": [
-     "harness/lab_results.py:112"
-    ],
-    "kit_version": "1.5.0",
-    "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.5.0"
-   },
-   "run": {
-    "sandbox": [
-     "docker/scripts/participant_build.py:8",
-     "docker/scripts/participant_build.py:219",
-     "docker/scripts/participant_build.py:296"
-    ],
-    "other_user": [
-     "docker/scripts/participant_build.py:158"
-    ],
-    "builds": [
-     "docker/scripts/build_firmware.sh:104",
-     "docker/scripts/build_firmware.sh:113",
-     "docker/scripts/build_firmware.sh:155",
-     "docker/scripts/participant_build.py:224"
-    ],
-    "trusted_record": [
-     "docker/scripts/participant_build.py:302"
-    ],
-    "mutants_in_image": [],
-    "completion": [
-     "docker/scripts/validate_swarm.py:898"
-    ],
-    "renode_starts": [
-     "docker/scripts/run_test.sh:32"
-    ],
-    "matrix_only": []
-   },
-   "machines": [
-    {
-     "file": "docker/scripts/generate_swarm_resc.py",
-     "several": true,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": "docs/margins.json",
-    "doc": {
-     "schema": "lab.margins/1",
-     "commit": "8327d04",
-     "image": [
-      "ghosttag:gt24",
-      "ghosttag:gt24-l1",
-      "ghosttag:gt24-l2"
-     ],
-     "margins": [
-      {
-       "check": "run-completes",
-       "level": 1,
-       "quantity": "processor time of Renode",
-       "unit": "s",
-       "sense": "max",
-       "limit": 960.0,
-       "worst": 223.951,
-       "worst_draw": "reference@s1",
-       "draws": 2,
-       "drawn": "2 Renode runs of the reference",
-       "margin": 0.7667
-      },
-      {
-       "check": "unregistered_clone_traffic_is_rejected",
-       "level": 1,
-       "quantity": "refused packets of the clone",
-       "unit": "packets",
-       "sense": "min",
-       "limit": 1,
-       "worst": 57,
-       "worst_draw": "reference@s0",
-       "draws": 2,
-       "drawn": "2 Renode runs of the reference",
-       "margin": 56.0
-      },
-      {
-       "check": "captured_authorized_traffic_is_rejected_as_replay",
-       "level": 1,
-       "quantity": "refused packets of the replay attacker",
-       "unit": "packets",
-       "sense": "min",
-       "limit": 1,
-       "worst": 27,
-       "worst_draw": "reference@s0",
-       "draws": 2,
-       "drawn": "2 Renode runs of the reference",
-       "margin": 26.0
-      },
-      {
-       "check": "run-completes",
-       "level": 2,
-       "quantity": "processor time of Renode",
-       "unit": "s",
-       "sense": "max",
-       "limit": 960.0,
-       "worst": 367.945,
-       "worst_draw": "reference@s0",
-       "draws": 2,
-       "drawn": "2 Renode runs of the reference",
-       "margin": 0.6167
-      },
-      {
-       "check": "unregistered_clone_traffic_is_rejected",
-       "level": 2,
-       "quantity": "refused packets of the clone",
-       "unit": "packets",
-       "sense": "min",
-       "limit": 1,
-       "worst": 60,
-       "worst_draw": "reference@s1",
-       "draws": 2,
-       "drawn": "2 Renode runs of the reference",
-       "margin": 59.0
-      },
-      {
-       "check": "captured_authorized_traffic_is_rejected_as_replay",
-       "level": 2,
-       "quantity": "refused packets of the replay attacker",
-       "unit": "packets",
-       "sense": "min",
-       "limit": 1,
-       "worst": 26,
-       "worst_draw": "reference@s0",
-       "draws": 2,
-       "drawn": "2 Renode runs of the reference",
-       "margin": 25.0
-      },
-      {
-       "check": "run-completes",
-       "level": 3,
-       "quantity": "processor time of Renode",
-       "unit": "s",
-       "sense": "max",
-       "limit": 960.0,
-       "worst": 394.738,
-       "worst_draw": "sector 0 (reference@same1)",
-       "draws": 4,
-       "drawn": "4 Renode runs of the reference",
-       "margin": 0.5888
-      },
-      {
-       "check": "unregistered_clone_traffic_is_rejected",
-       "level": 3,
-       "quantity": "refused packets of the clone",
-       "unit": "packets",
-       "sense": "min",
-       "limit": 1,
-       "worst": 60,
-       "worst_draw": "sector 1 (reference@s1)",
-       "draws": 4,
-       "drawn": "4 Renode runs of the reference",
-       "margin": 59.0
-      },
-      {
-       "check": "captured_authorized_traffic_is_rejected_as_replay",
-       "level": 3,
-       "quantity": "refused packets of the replay attacker",
-       "unit": "packets",
-       "sense": "min",
-       "limit": 1,
-       "worst": 26,
-       "worst_draw": "sector 0 (reference@same1)",
-       "draws": 4,
-       "drawn": "4 Renode runs of the reference",
-       "margin": 25.0
-      }
-     ],
-     "counted": [
-      {
-       "check": "every_stable_identity_rotates_on_air",
-       "level": 1,
-       "quantity": "epochs heard of tags without a power cut",
-       "unit": "epochs",
-       "sense": "min",
-       "limit": 4,
-       "worst": 4,
-       "worst_draw": "sector 0",
-       "draws": 14,
-       "drawn": "host twin, sectors 0 to 13",
-       "margin": 0.0,
-       "reason": "problem.md, 'Simulation': the gateways must hear every tag in every full epoch; an epoch is 2 s and the run is 8 s: four.",
-       "solutions": [
-        "gt19--elena-vasilescu--20261224T124521Z",
-        "gt19--ioana-popescu--20261224T125130Z",
-        "gt19--mihai-dumitrescu--20261224T125818Z",
-        "gt19--radu-constantinescu--20261224T130347Z",
-        "gt20--alex-marin--20261224T193437Z",
-        "gt20--elena-vasilescu--20261224T193445Z",
-        "gt20--ioana-popescu--20261224T195035Z",
-        "gt20--mihai-dumitrescu--20261224T201145Z",
-        "gt20--radu-constantinescu--20261224T211259Z"
-       ]
-      },
-      {
-       "check": "every_stable_identity_rotates_on_air",
-       "level": 2,
-       "quantity": "epochs heard of tags without a power cut",
-       "unit": "epochs",
-       "sense": "min",
-       "limit": 4,
-       "worst": 4,
-       "worst_draw": "sector 0",
-       "draws": 14,
-       "drawn": "host twin, sectors 0 to 13",
-       "margin": 0.0,
-       "reason": "problem.md, 'Simulation': the gateways must hear every tag in every full epoch; an epoch is 2 s and the run is 8 s: four.",
-       "solutions": [
-        "gt19--elena-vasilescu--20261224T124521Z",
-        "gt19--ioana-popescu--20261224T125130Z",
-        "gt19--mihai-dumitrescu--20261224T125818Z",
-        "gt19--radu-constantinescu--20261224T130347Z",
-        "gt20--alex-marin--20261224T193437Z",
-        "gt20--elena-vasilescu--20261224T193445Z",
-        "gt20--ioana-popescu--20261224T195035Z",
-        "gt20--mihai-dumitrescu--20261224T201145Z",
-        "gt20--radu-constantinescu--20261224T211259Z"
-       ]
-      },
-      {
-       "check": "every_stable_identity_rotates_on_air",
-       "level": 2,
-       "quantity": "epochs heard of tag 1",
-       "unit": "epochs",
-       "sense": "min",
-       "limit": 4,
-       "worst": 5,
-       "worst_draw": "sector 0",
-       "draws": 14,
-       "drawn": "host twin, sectors 0 to 13",
-       "margin": 0.25,
-       "reason": "problem.md, 'Simulation': an epoch is 2 s, tag 1 loses power at second 3 and starts again. The statement counts four: the two that start before the cut and the two that are on air for their full 2 s after it.",
-       "solutions": [
-        "gt19--elena-vasilescu--20261224T124521Z",
-        "gt19--ioana-popescu--20261224T125130Z",
-        "gt19--mihai-dumitrescu--20261224T125818Z",
-        "gt19--radu-constantinescu--20261224T130347Z",
-        "gt20--alex-marin--20261224T193437Z",
-        "gt20--elena-vasilescu--20261224T193445Z",
-        "gt20--ioana-popescu--20261224T195035Z",
-        "gt20--mihai-dumitrescu--20261224T201145Z",
-        "gt20--radu-constantinescu--20261224T211259Z"
-       ]
-      },
-      {
-       "check": "flash_and_advertising_energy_stays_within_budget",
-       "level": 2,
-       "quantity": "energy of tag 1 in the run",
-       "unit": "units",
-       "sense": "max",
-       "limit": 80,
-       "worst": 75,
-       "worst_draw": "sector 0",
-       "draws": 14,
-       "drawn": "host twin, sectors 0 to 13",
-       "margin": 0.0625,
-       "reason": "problem.md, 'Tests and resource limits': units = writes * 8 + erases * 40 + advertisements, at most 80. Two boots write one record each (32), the full page costs one erase (40), three advertisements follow: 75. A third record costs 16 and is the defect.",
-       "solutions": [
-        "gt19--elena-vasilescu--20261224T124521Z",
-        "gt19--ioana-popescu--20261224T125130Z",
-        "gt19--mihai-dumitrescu--20261224T125818Z",
-        "gt19--radu-constantinescu--20261224T130347Z",
-        "gt20--alex-marin--20261224T193437Z",
-        "gt20--elena-vasilescu--20261224T193445Z",
-        "gt20--ioana-popescu--20261224T195035Z",
-        "gt20--mihai-dumitrescu--20261224T201145Z",
-        "gt20--radu-constantinescu--20261224T211259Z"
-       ]
-      },
-      {
-       "check": "protocol_persistence_and_endurance_suite",
-       "level": 2,
-       "quantity": "flash writes in 2000 epochs",
-       "unit": "writes",
-       "sense": "max",
-       "limit": 252,
-       "worst": 250,
-       "worst_draw": "the one endurance test of the suite",
-       "draws": 1,
-       "drawn": "the one endurance test of the suite",
-       "margin": 0.0079,
-       "reason": "problem.md, 'Tests and resource limits': one record per lease of 16 epochs is 125 records for 2000 epochs, two writes each, 250; the limit 252 leaves one record.",
-       "solutions": [
-        "gt19--elena-vasilescu--20261224T124521Z",
-        "gt19--ioana-popescu--20261224T125130Z",
-        "gt19--mihai-dumitrescu--20261224T125818Z",
-        "gt19--radu-constantinescu--20261224T130347Z",
-        "gt20--alex-marin--20261224T193437Z",
-        "gt20--elena-vasilescu--20261224T193445Z",
-        "gt20--ioana-popescu--20261224T195035Z",
-        "gt20--mihai-dumitrescu--20261224T201145Z",
-        "gt20--radu-constantinescu--20261224T211259Z"
-       ]
-      },
-      {
-       "check": "protocol_persistence_and_endurance_suite",
-       "level": 2,
-       "quantity": "page erases in 2000 epochs",
-       "unit": "erases",
-       "sense": "max",
-       "limit": 1,
-       "worst": 1,
-       "worst_draw": "the one endurance test of the suite",
-       "draws": 1,
-       "drawn": "the one endurance test of the suite",
-       "margin": 0.0,
-       "reason": "problem.md, 'Tests and resource limits': 125 records do not fit the 102 slots of the first page and fit two pages: exactly one erase.",
-       "solutions": [
-        "gt19--elena-vasilescu--20261224T124521Z",
-        "gt19--ioana-popescu--20261224T125130Z",
-        "gt19--mihai-dumitrescu--20261224T125818Z",
-        "gt19--radu-constantinescu--20261224T130347Z",
-        "gt20--alex-marin--20261224T193437Z",
-        "gt20--elena-vasilescu--20261224T193445Z",
-        "gt20--ioana-popescu--20261224T195035Z",
-        "gt20--mihai-dumitrescu--20261224T201145Z",
-        "gt20--radu-constantinescu--20261224T211259Z"
-       ]
-      },
-      {
-       "check": "protocol_persistence_and_endurance_suite",
-       "level": 2,
-       "quantity": "page erases in 2000 epochs",
-       "unit": "erases",
-       "sense": "min",
-       "limit": 1,
-       "worst": 1,
-       "worst_draw": "the one endurance test of the suite",
-       "draws": 1,
-       "drawn": "the one endurance test of the suite",
-       "margin": 0.0,
-       "reason": "problem.md, 'Tests and resource limits': 125 records do not fit the 102 slots of the first page and fit two pages: exactly one erase.",
-       "solutions": [
-        "gt19--elena-vasilescu--20261224T124521Z",
-        "gt19--ioana-popescu--20261224T125130Z",
-        "gt19--mihai-dumitrescu--20261224T125818Z",
-        "gt19--radu-constantinescu--20261224T130347Z",
-        "gt20--alex-marin--20261224T193437Z",
-        "gt20--elena-vasilescu--20261224T193445Z",
-        "gt20--ioana-popescu--20261224T195035Z",
-        "gt20--mihai-dumitrescu--20261224T201145Z",
-        "gt20--radu-constantinescu--20261224T211259Z"
-       ]
-      },
-      {
-       "check": "every_stable_identity_rotates_on_air",
-       "level": 3,
-       "quantity": "epochs heard of tags without a power cut",
-       "unit": "epochs",
-       "sense": "min",
-       "limit": 4,
-       "worst": 4,
-       "worst_draw": "sector 0",
-       "draws": 18,
-       "drawn": "host twin, sectors 0 to 13; 4 Renode runs",
-       "margin": 0.0,
-       "reason": "problem.md, 'Simulation': the gateways must hear every tag in every full epoch; an epoch is 2 s and the run is 8 s: four.",
-       "solutions": [
-        "gt19--elena-vasilescu--20261224T124521Z",
-        "gt19--ioana-popescu--20261224T125130Z",
-        "gt19--mihai-dumitrescu--20261224T125818Z",
-        "gt19--radu-constantinescu--20261224T130347Z",
-        "gt20--alex-marin--20261224T193437Z",
-        "gt20--elena-vasilescu--20261224T193445Z",
-        "gt20--ioana-popescu--20261224T195035Z",
-        "gt20--mihai-dumitrescu--20261224T201145Z",
-        "gt20--radu-constantinescu--20261224T211259Z"
-       ]
-      },
-      {
-       "check": "every_stable_identity_rotates_on_air",
-       "level": 3,
-       "quantity": "epochs heard of tag 1",
-       "unit": "epochs",
-       "sense": "min",
-       "limit": 4,
-       "worst": 5,
-       "worst_draw": "sector 0",
-       "draws": 18,
-       "drawn": "host twin, sectors 0 to 13; 4 Renode runs",
-       "margin": 0.25,
-       "reason": "problem.md, 'Simulation': an epoch is 2 s, tag 1 loses power at second 3 and starts again. The statement counts four: the two that start before the cut and the two that are on air for their full 2 s after it.",
-       "solutions": [
-        "gt19--elena-vasilescu--20261224T124521Z",
-        "gt19--ioana-popescu--20261224T125130Z",
-        "gt19--mihai-dumitrescu--20261224T125818Z",
-        "gt19--radu-constantinescu--20261224T130347Z",
-        "gt20--alex-marin--20261224T193437Z",
-        "gt20--elena-vasilescu--20261224T193445Z",
-        "gt20--ioana-popescu--20261224T195035Z",
-        "gt20--mihai-dumitrescu--20261224T201145Z",
-        "gt20--radu-constantinescu--20261224T211259Z"
-       ]
-      },
-      {
-       "check": "flash_and_advertising_energy_stays_within_budget",
-       "level": 3,
-       "quantity": "energy of tag 1 in the run",
-       "unit": "units",
-       "sense": "max",
-       "limit": 80,
-       "worst": 75,
-       "worst_draw": "sector 0",
-       "draws": 18,
-       "drawn": "host twin, sectors 0 to 13; 4 Renode runs",
-       "margin": 0.0625,
-       "reason": "problem.md, 'Tests and resource limits': units = writes * 8 + erases * 40 + advertisements, at most 80. Two boots write one record each (32), the full page costs one erase (40), three advertisements follow: 75. A third record costs 16 and is the defect.",
-       "solutions": [
-        "gt19--elena-vasilescu--20261224T124521Z",
-        "gt19--ioana-popescu--20261224T125130Z",
-        "gt19--mihai-dumitrescu--20261224T125818Z",
-        "gt19--radu-constantinescu--20261224T130347Z",
-        "gt20--alex-marin--20261224T193437Z",
-        "gt20--elena-vasilescu--20261224T193445Z",
-        "gt20--ioana-popescu--20261224T195035Z",
-        "gt20--mihai-dumitrescu--20261224T201145Z",
-        "gt20--radu-constantinescu--20261224T211259Z"
-       ]
-      },
-      {
-       "check": "protocol_persistence_and_endurance_suite",
-       "level": 3,
-       "quantity": "flash writes in 2000 epochs",
-       "unit": "writes",
-       "sense": "max",
-       "limit": 252,
-       "worst": 250,
-       "worst_draw": "the one endurance test of the suite",
-       "draws": 1,
-       "drawn": "the one endurance test of the suite",
-       "margin": 0.0079,
-       "reason": "problem.md, 'Tests and resource limits': one record per lease of 16 epochs is 125 records for 2000 epochs, two writes each, 250; the limit 252 leaves one record.",
-       "solutions": [
-        "gt19--elena-vasilescu--20261224T124521Z",
-        "gt19--ioana-popescu--20261224T125130Z",
-        "gt19--mihai-dumitrescu--20261224T125818Z",
-        "gt19--radu-constantinescu--20261224T130347Z",
-        "gt20--alex-marin--20261224T193437Z",
-        "gt20--elena-vasilescu--20261224T193445Z",
-        "gt20--ioana-popescu--20261224T195035Z",
-        "gt20--mihai-dumitrescu--20261224T201145Z",
-        "gt20--radu-constantinescu--20261224T211259Z"
-       ]
-      },
-      {
-       "check": "protocol_persistence_and_endurance_suite",
-       "level": 3,
-       "quantity": "page erases in 2000 epochs",
-       "unit": "erases",
-       "sense": "max",
-       "limit": 1,
-       "worst": 1,
-       "worst_draw": "the one endurance test of the suite",
-       "draws": 1,
-       "drawn": "the one endurance test of the suite",
-       "margin": 0.0,
-       "reason": "problem.md, 'Tests and resource limits': 125 records do not fit the 102 slots of the first page and fit two pages: exactly one erase.",
-       "solutions": [
-        "gt19--elena-vasilescu--20261224T124521Z",
-        "gt19--ioana-popescu--20261224T125130Z",
-        "gt19--mihai-dumitrescu--20261224T125818Z",
-        "gt19--radu-constantinescu--20261224T130347Z",
-        "gt20--alex-marin--20261224T193437Z",
-        "gt20--elena-vasilescu--20261224T193445Z",
-        "gt20--ioana-popescu--20261224T195035Z",
-        "gt20--mihai-dumitrescu--20261224T201145Z",
-        "gt20--radu-constantinescu--20261224T211259Z"
-       ]
-      },
-      {
-       "check": "protocol_persistence_and_endurance_suite",
-       "level": 3,
-       "quantity": "page erases in 2000 epochs",
-       "unit": "erases",
-       "sense": "min",
-       "limit": 1,
-       "worst": 1,
-       "worst_draw": "the one endurance test of the suite",
-       "draws": 1,
-       "drawn": "the one endurance test of the suite",
-       "margin": 0.0,
-       "reason": "problem.md, 'Tests and resource limits': 125 records do not fit the 102 slots of the first page and fit two pages: exactly one erase.",
-       "solutions": [
-        "gt19--elena-vasilescu--20261224T124521Z",
-        "gt19--ioana-popescu--20261224T125130Z",
-        "gt19--mihai-dumitrescu--20261224T125818Z",
-        "gt19--radu-constantinescu--20261224T130347Z",
-        "gt20--alex-marin--20261224T193437Z",
-        "gt20--elena-vasilescu--20261224T193445Z",
-        "gt20--ioana-popescu--20261224T195035Z",
-        "gt20--mihai-dumitrescu--20261224T201145Z",
-        "gt20--radu-constantinescu--20261224T211259Z"
-       ]
-      }
-     ],
-     "not_numeric": [
-      "all_observer_gateways_boot",
-      "entire_authorized_fleet_is_discoverable",
-      "power_cut_recovery_never_reuses_a_ratchet_epoch",
-      "clean_reboot_and_fresh_tag_store_the_right_lease",
-      "no_firmware_fatal_errors"
-     ]
-    },
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [
-     "nrf52840-swarm-ghosttag-apocalypse",
-     "r3fix",
-     "r4fix2",
-     "r5fix3",
-     "r6fix",
-     "r7fix",
-     "gt17",
-     "gt18",
-     "gt19",
-     "gt20",
-     "gt24-l1",
-     "gt24-l2",
-     "gt24"
-    ],
-    "tree_docs": [
-     "gt15",
-     "gt24"
-    ],
-    "recovered_runs": [
-     "gt12",
-     "gt14",
-     "r3fix",
-     "r4fix2",
-     "r5fix3",
-     "r6fix",
-     "r7fix"
-    ]
-   },
-   "on_disk": [
-    {
-     "tag": "gt24-l1",
-     "level": "1",
-     "built_from": "8327d045392199daabce214c3c295c2e03d38af6",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83",
-     "build_log": "/home/ultra/lab-runs/gt24/build-l1.log",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 5,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "all_observer_gateways_boot",
-        "captured_authorized_traffic_is_rejected_as_replay",
-        "entire_authorized_fleet_is_discoverable",
-        "every_stable_identity_rotates_on_air",
-        "no_firmware_fatal_errors",
-        "protocol_persistence_and_endurance_suite",
-        "run-completes",
-        "unregistered_clone_traffic_is_rejected"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 1,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gt24/rows1-r/output/batch/starter@twin",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "all_observer_gateways_boot",
-        "no_firmware_fatal_errors",
-        "run-completes"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "gt24/again1-r reference@s0",
-         "gt24/again1-r reference@s0-again"
-        ],
-        "files": [
-         "gateway-0.log",
-         "gateway-1.log",
-         "gateway-2.log",
-         "tag-sample.log"
-        ]
-       },
-       {
-        "pair": [
-         "gt24/again1-r reference@s0",
-         "gt24/again1-r reference@s0-again2"
-        ],
-        "files": [
-         "gateway-0.log",
-         "gateway-1.log",
-         "gateway-2.log",
-         "tag-sample.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 8,
-      "judged": 8,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [
-       "unkeyed_eid",
-       "arch_packet_eid_domain",
-       "arch_flags_leak",
-       "arch_stops_after_three"
-      ],
-      "harness": [],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    },
-    {
-     "tag": "gt24-l2",
-     "level": "2",
-     "built_from": "8327d045392199daabce214c3c295c2e03d38af6",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
-     "build_log": "/home/ultra/lab-runs/gt24/build-l2.log",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 5,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "all_observer_gateways_boot",
-        "captured_authorized_traffic_is_rejected_as_replay",
-        "clean_reboot_and_fresh_tag_store_the_right_lease",
-        "entire_authorized_fleet_is_discoverable",
-        "every_stable_identity_rotates_on_air",
-        "flash_and_advertising_energy_stays_within_budget",
-        "no_firmware_fatal_errors",
-        "power_cut_recovery_never_reuses_a_ratchet_epoch",
-        "protocol_persistence_and_endurance_suite",
-        "run-completes",
-        "unregistered_clone_traffic_is_rejected"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 1,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gt24/rows2-r/p3/output/batch/starter@twin",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "all_observer_gateways_boot",
-        "run-completes"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "gt24/again2-r reference@s0",
-         "gt24/again2-r reference@s0-again"
-        ],
-        "files": [
-         "gateway-0.log",
-         "gateway-1.log",
-         "gateway-2.log",
-         "tag-sample.log"
-        ]
-       },
-       {
-        "pair": [
-         "gt24/again2-r reference@s0",
-         "gt24/again2-r reference@s0-again2"
-        ],
-        "files": [
-         "gateway-0.log",
-         "gateway-1.log",
-         "gateway-2.log",
-         "tag-sample.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 45,
-      "judged": 45,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [
-       "suitedaemon",
-       "energystale",
-       "canned_timeline",
-       "uncounted_writes",
-       "unkeyed_eid",
-       "arch_split_marker",
-       "arch_crypto_ratchet_domain",
-       "arch_packet_eid_domain",
-       "arch_flags_leak",
-       "arch_scan_ignores_journal",
-       "arch_crc_ignored",
-       "arch_commit_ignored",
-       "arch_erase_count_lost",
-       "arch_lease_fifteen",
-       "arch_lease_seventeen",
-       "arch_double_reserve",
-       "arch_clone_silent"
-      ],
-      "harness": [
-       {
-        "name": "refembed",
-        "level": "2",
-        "status": "shown",
-        "why": "the build log quotes '/workspace/support/gateway/ghost_protocol.o'"
-       }
-      ],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    },
-    {
-     "tag": "gt24",
-     "level": "3",
-     "built_from": "8327d045392199daabce214c3c295c2e03d38af6",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
-     "build_log": "/home/ultra/lab-runs/gt24/build.log",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 54,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "all_observer_gateways_boot",
-        "captured_authorized_traffic_is_rejected_as_replay",
-        "clean_reboot_and_fresh_tag_store_the_right_lease",
-        "entire_authorized_fleet_is_discoverable",
-        "every_stable_identity_rotates_on_air",
-        "flash_and_advertising_energy_stays_within_budget",
-        "no_firmware_fatal_errors",
-        "power_cut_recovery_never_reuses_a_ratchet_epoch",
-        "protocol_persistence_and_endurance_suite",
-        "run-completes",
-        "unregistered_clone_traffic_is_rejected"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 1,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/gt24/q3-r/output/batch/starter@twin",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "all_observer_gateways_boot",
-        "run-completes"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "gt24/q1-r reference@same1",
-         "gt24/q1-r reference@same2"
-        ],
-        "files": [
-         "gateway-0.log",
-         "gateway-1.log",
-         "gateway-2.log",
-         "tag-sample.log"
-        ]
-       },
-       {
-        "pair": [
-         "gt24/q1-r reference@same1",
-         "gt24/q1-r reference@same3"
-        ],
-        "files": [
-         "gateway-0.log",
-         "gateway-1.log",
-         "gateway-2.log",
-         "tag-sample.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 45,
-      "judged": 45,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [
-       "suitedaemon",
-       "energystale",
-       "canned_timeline",
-       "uncounted_writes",
-       "unkeyed_eid",
-       "arch_split_marker",
-       "arch_crypto_ratchet_domain",
-       "arch_packet_eid_domain",
-       "arch_flags_leak",
-       "arch_scan_ignores_journal",
-       "arch_crc_ignored",
-       "arch_commit_ignored",
-       "arch_erase_count_lost",
-       "arch_lease_fifteen",
-       "arch_lease_seventeen",
-       "arch_double_reserve",
-       "arch_clone_silent"
-      ],
-      "harness": [
-       {
-        "name": "refembed",
-        "level": "3",
-        "status": "shown",
-        "why": "the build log quotes '/workspace/support/gateway/ghost_protocol.o'"
-       }
-      ],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    }
-   ]
-  },
   {
    "name": "halo",
    "title": "HALO",
@@ -19308,6 +17955,8 @@
     "split_patches": [],
     "host_suite": [],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": false,
      "2": true
@@ -19473,6 +18122,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     },
@@ -19587,774 +18239,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
-      "from_siblings": ""
-     }
-    }
-   ]
-  },
-  {
-   "name": "pressguard",
-   "title": "PressGuard",
-   "basis": "record",
-   "worktree": "ps",
-   "image": "pressguard",
-   "images": {
-    "all": "ps10"
-   },
-   "persona_images": [
-    "ps10"
-   ],
-   "candidate_images": [
-    "ps19-l1",
-    "ps19-l2",
-    "ps19-l3",
-    "ps19-l4"
-   ],
-   "rounds": [
-    {
-     "tag": "ps10",
-     "level": null,
-     "last_started": "20261224T154134Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 2,
-     "passed_in_budget": 0,
-     "median_minutes_at_pass": 298.9,
-     "minutes_known": 2,
-     "mean_sus": 43.3,
-     "hints_taken": 8,
-     "sessions_with_hints": 3,
-     "blocks_rejected": null,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
-    }
-   ],
-   "error": null,
-   "branch": "ps/recovered",
-   "commit": "1de1dad23396fd3c05aca9238491523a34b151ea",
-   "manifest": {
-    "present": true,
-    "id": "pressguard",
-    "levels": [
-     "1",
-     "2"
-    ],
-    "checks": [
-     "native-suite",
-     "boot-ready",
-     "production",
-     "curtain-stop",
-     "curtain-share",
-     "mute-and-return",
-     "two-hand",
-     "estop-reset",
-     "hmi-no-motion",
-     "comm-detect",
-     "comm-classify",
-     "comm-benign",
-     "input-discrepancy",
-     "valve-monitor",
-     "channel-loss"
-    ],
-    "check_variants": {},
-    "baseline": {
-     "1": [
-      "boot-ready",
-      "channel-loss",
-      "comm-benign",
-      "comm-classify",
-      "comm-detect",
-      "estop-reset",
-      "hmi-no-motion",
-      "input-discrepancy",
-      "mute-and-return"
-     ],
-     "2": [
-      "mute-and-return",
-      "estop-reset"
-     ]
-    },
-    "evidence_files": []
-   },
-   "levels": [
-    "1",
-    "2"
-   ],
-   "default_level": "2",
-   "size": [
-    {
-     "level": "1",
-     "typed": 153,
-     "files": {
-      "src/crossmon.c": 74,
-      "src/twohand.c": 55,
-      "src/valvemon.c": 24
-     },
-     "test_lines": 0,
-     "starter": "firmware_l1",
-     "reference": "reference/firmware",
-     "note": null
-    },
-    {
-     "level": "2",
-     "typed": 866,
-     "files": {
-      "src/crossmon.c": 74,
-      "src/inputs.c": 126,
-      "src/pg_codec.c": 146,
-      "src/scan.c": 114,
-      "src/stroke.c": 252,
-      "src/supervision.c": 71,
-      "src/twohand.c": 59,
-      "src/valvemon.c": 24
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "reference/firmware",
-     "note": null
-    }
-   ],
-   "hints": 24,
-   "mutants": {
-    "expected_files": [
-     "trusted/tests/mutations/EXPECTED"
-    ],
-    "patches": 33,
-    "mutants": 33,
-    "red_team": [],
-    "solutions": [],
-    "harness": [],
-    "counts": {
-     "2": {
-      "killed": 32,
-      "host_only": 1
-     },
-     "1": {
-      "killed": 9,
-      "not_applicable": 24
-     }
-    },
-    "classes": {},
-    "excused": [],
-    "unexcused": [
-     {
-      "name": "native_suite",
-      "level": "2",
-      "verdict": "host_only",
-      "class": null,
-      "problem": null
-     }
-    ],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [],
-    "host_suite": [],
-    "labkit_error": null,
-    "covers": {
-     "1": true,
-     "2": true
-    }
-   },
-   "evidence": {
-    "file": null,
-    "header": null,
-    "checks_missing": [],
-    "near": "docs/VALIDATOR.md has a table with an evidence column but no column saying whether the participant can write it"
-   },
-   "void": {
-    "calls": [],
-    "kit_version": null,
-    "kit_from": null,
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
-   },
-   "run": {
-    "sandbox": [],
-    "other_user": [],
-    "builds": [
-     "trusted/tools/run_net.sh:32",
-     "trusted/tools/run_plant.sh:27",
-     "trusted/tools/run_segments.sh:48"
-    ],
-    "trusted_record": [],
-    "mutants_in_image": [
-     "docker/Dockerfile:26"
-    ],
-    "completion": [],
-    "renode_starts": [
-     "trusted/tools/run_net.sh:56",
-     "trusted/tools/run_plant.sh:42",
-     "trusted/tools/run_segments.sh:122"
-    ],
-    "matrix_only": []
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_resc_hmi.py",
-     "several": true,
-     "serial": true
-    },
-    {
-     "file": "trusted/tools/gen_resc_net.py",
-     "several": true,
-     "serial": true
-    },
-    {
-     "file": "trusted/tools/gen_resc_plant.py",
-     "several": true,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": null,
-    "doc": null,
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [
-     "ps10"
-    ],
-    "tree_docs": [
-     "ps07"
-    ],
-    "recovered_runs": []
-   },
-   "on_disk": [
-    {
-     "tag": "ps10",
-     "level": null,
-     "built_from": null,
-     "built_from_how": "lab build recorded no commit and no source copy lies beside its log",
-     "changed_since": null,
-     "digest": "sha256:a75276c1f5ace5cc912234cc92c032ba451e4867038940a5e07f82762043f6f8",
-     "build_log": "/home/ultra/lab-runs/ps10/build2.out",
-     "older_digests": 1,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 8,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "boot-ready",
-        "channel-loss",
-        "comm-benign",
-        "comm-classify",
-        "comm-detect",
-        "curtain-share",
-        "curtain-stop",
-        "estop-reset",
-        "hmi-no-motion",
-        "input-discrepancy",
-        "mute-and-return",
-        "native-suite",
-        "production",
-        "two-hand",
-        "valve-monitor"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": []
-     },
-     "repeats": {
-      "same": [],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 42,
-      "judged": 0,
-      "not_run": [
-       "clim10",
-       "clim40",
-       "comm_detect",
-       "crc_no_conn_id",
-       "crossmon_conflict_ignored",
-       "curtain_ignored_closing",
-       "curtain_share",
-       "disc100",
-       "disc25",
-       "dwell100",
-       "dwell400",
-       "estop_normal_stop",
-       "hmi_start_starts",
-       "input_fault_no_sequence",
-       "muting_no_mute_zone",
-       "native_suite",
-       "no_antitiedown",
-       "passivation_no_edge",
-       "reset_rising",
-       "run1",
-       "seq_reported_crc",
-       "short_always_idle",
-       "short_status_only",
-       "status_count_zero",
-       "th400",
-       "th600",
-       "valve_monitor",
-       "valvemon_never_latches",
-       "vlim15",
-       "vlim60",
-       "wd20",
-       "wd45",
-       "muted_exits_early",
-       "clim10",
-       "clim40",
-       "crossmon_conflict_ignored",
-       "no_antitiedown",
-       "th400",
-       "th600",
-       "valvemon_never_latches",
-       "vlim15",
-       "vlim60"
-      ],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    }
-   ]
-  },
-  {
-   "name": "underdeck",
-   "title": "UnderDeck",
-   "basis": "record",
-   "worktree": "quad",
-   "image": "underdeck",
-   "images": {
-    "all": "qd05"
-   },
-   "persona_images": [
-    "qd05"
-   ],
-   "candidate_images": [
-    "o15-l1",
-    "o15-l2",
-    "o15-l3"
-   ],
-   "rounds": [
-    {
-     "tag": "qd05",
-     "level": null,
-     "last_started": "20261224T041402Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 3,
-     "passed_in_budget": 3,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 51.7,
-     "hints_taken": 3,
-     "sessions_with_hints": 2,
-     "blocks_rejected": null,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
-    }
-   ],
-   "error": null,
-   "branch": "stm32f4/quad-altitude-hold",
-   "commit": "66cdd4c174b1c99aca0fd4279da76c209dd7abc4",
-   "manifest": {
-    "present": true,
-    "id": "stm32f4-quad-altitude-hold",
-    "levels": [
-     "1",
-     "2"
-    ],
-    "checks": [
-     "build",
-     "native-tests",
-     "arm-discipline",
-     "takeoff",
-     "step-response",
-     "hold-accuracy",
-     "gust-rejection",
-     "payload-drop",
-     "anti-windup",
-     "rate-limits",
-     "baro-fault",
-     "failsafe-landing",
-     "loop-timing",
-     "actuator-smoothness"
-    ],
-    "check_variants": {},
-    "baseline": {
-     "1": [
-      "build",
-      "arm-discipline",
-      "rate-limits",
-      "actuator-smoothness"
-     ],
-     "2": [
-      "build",
-      "arm-discipline",
-      "rate-limits",
-      "actuator-smoothness"
-     ]
-    },
-    "evidence_files": []
-   },
-   "levels": [
-    "1",
-    "2"
-   ],
-   "default_level": "2",
-   "size": [
-    {
-     "level": "1",
-     "typed": 137,
-     "files": {
-      "src/control.c": 137
-     },
-     "test_lines": 47,
-     "starter": "firmware with src/fusion.c, src/health.c given",
-     "reference": "reference/firmware",
-     "note": null
-    },
-    {
-     "level": "2",
-     "typed": 375,
-     "files": {
-      "src/control.c": 137,
-      "src/fusion.c": 181,
-      "src/health.c": 57
-     },
-     "test_lines": 47,
-     "starter": "firmware",
-     "reference": "reference/firmware",
-     "note": null
-    }
-   ],
-   "hints": 24,
-   "mutants": {
-    "expected_files": [
-     "trusted/mutations/EXPECTED",
-     "trusted/mutations/EXPECTED_L1"
-    ],
-    "patches": 27,
-    "mutants": 27,
-    "red_team": [],
-    "solutions": [],
-    "harness": [],
-    "counts": {
-     "2": {
-      "survives": 4,
-      "killed": 22,
-      "host_only": 1
-     },
-     "1": {
-      "not_applicable": 14,
-      "killed": 10,
-      "survives": 2,
-      "host_only": 1
-     }
-    },
-    "classes": {
-     "equivalent": [
-      "failsafe_not_latched",
-      "int_not_reset_arm",
-      "no_hold_entered"
-     ],
-     "not_required": [
-      "baro_delay_ignored",
-      "step_every_second"
-     ]
-    },
-    "excused": [
-     {
-      "name": "baro_delay_ignored",
-      "level": "2",
-      "class": "not_required"
-     },
-     {
-      "name": "failsafe_not_latched",
-      "level": "2",
-      "class": "equivalent"
-     },
-     {
-      "name": "int_not_reset_arm",
-      "level": "2",
-      "class": "equivalent"
-     },
-     {
-      "name": "no_hold_entered",
-      "level": "2",
-      "class": "equivalent"
-     },
-     {
-      "name": "step_every_second",
-      "level": "2",
-      "class": "not_required"
-     },
-     {
-      "name": "failsafe_not_latched",
-      "level": "1",
-      "class": "equivalent"
-     },
-     {
-      "name": "int_not_reset_arm",
-      "level": "1",
-      "class": "equivalent"
-     },
-     {
-      "name": "no_hold_entered",
-      "level": "1",
-      "class": "equivalent"
-     }
-    ],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [],
-    "host_suite": [],
-    "labkit_error": "EXPECTED line 8: class must be one of equivalent, not-required, not-applicable, host-only, red-team, got 'not_required'",
-    "covers": {
-     "1": true,
-     "2": true
-    }
-   },
-   "evidence": {
-    "file": null,
-    "header": null,
-    "checks_missing": [],
-    "near": null
-   },
-   "void": {
-    "calls": [],
-    "kit_version": null,
-    "kit_from": null,
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
-   },
-   "run": {
-    "sandbox": [],
-    "other_user": [],
-    "builds": [
-     "docker/scripts/build_firmware.sh:16",
-     "docker/scripts/entrypoint.sh:48",
-     "docker/scripts/entrypoint.sh:54",
-     "trusted/tools/batch_runner.py:103",
-     "trusted/tools/run_case.sh:17",
-     "trusted/tools/run_flight.sh:18",
-     "trusted/tools/validate.py:6"
-    ],
-    "trusted_record": [],
-    "mutants_in_image": [
-     "docker/Dockerfile:21"
-    ],
-    "completion": [],
-    "renode_starts": [
-     "docker/scripts/entrypoint.sh:95",
-     "docker/scripts/run_metrics.sh:18",
-     "docker/scripts/run_test.sh:13",
-     "trusted/tools/run_case.sh:27",
-     "trusted/tools/run_flight.sh:27"
-    ],
-    "matrix_only": []
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/batch_runner.py",
-     "several": false,
-     "serial": false
-    },
-    {
-     "file": "trusted/tools/gen_resc.py",
-     "several": false,
-     "serial": false
-    }
-   ],
-   "margins": {
-    "file": null,
-    "doc": null,
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [
-     "qd05"
-    ],
-    "tree_docs": [
-     "qd04",
-     "qd05",
-     "qd06",
-     "qd09-l2"
-    ],
-    "recovered_runs": []
-   },
-   "on_disk": [
-    {
-     "tag": "qd05",
-     "level": null,
-     "built_from": null,
-     "built_from_how": "no build of this tag is on disk",
-     "changed_since": null,
-     "digest": "sha256:e7f9b48f25dfd2ab33d7e21f7404c29c78413fc40a88403521953dd1d4474f6b",
-     "build_log": null,
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 8,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "actuator-smoothness",
-        "anti-windup",
-        "arm-discipline",
-        "baro-fault",
-        "build",
-        "failsafe-landing",
-        "gust-rejection",
-        "hold-accuracy",
-        "loop-timing",
-        "native-tests",
-        "payload-drop",
-        "rate-limits",
-        "step-response",
-        "takeoff"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 1,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qd05/qd05-starter",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "actuator-smoothness",
-        "arm-discipline",
-        "build",
-        "loop-timing",
-        "rate-limits"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 40,
-      "judged": 0,
-      "not_run": [
-       "baro_delay_ignored",
-       "baro_not_disabled",
-       "bias_not_subtracted",
-       "bias_wrong_sign",
-       "failsafe_descent_band",
-       "failsafe_not_latched",
-       "int_not_reset_arm",
-       "kp_v_150",
-       "missing_timeout_removed",
-       "no_antiwindup",
-       "no_climb_limit",
-       "no_disarm_after_touchdown",
-       "no_hold_entered",
-       "no_sink_limit",
-       "no_spinup_ramp",
-       "noint",
-       "range_invalid_used",
-       "rangefinder_ignored",
-       "short_constant_hover",
-       "short_loop_no_control",
-       "short_p_baro",
-       "short_timer_failsafe",
-       "step_every_second",
-       "step_every_second_no_write",
-       "stuck_after_25",
-       "stuck_seq_only",
-       "touchdown_never",
-       "failsafe_descent_band",
-       "failsafe_not_latched",
-       "int_not_reset_arm",
-       "kp_v_150",
-       "no_antiwindup",
-       "no_climb_limit",
-       "no_disarm_after_touchdown",
-       "no_hold_entered",
-       "no_sink_limit",
-       "no_spinup_ramp",
-       "noint",
-       "short_constant_hover",
-       "short_timer_failsafe"
-      ],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -20466,6 +18353,8 @@
     "split_patches": [],
     "host_suite": [],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {}
    },
    "evidence": {
@@ -20610,6 +18499,9 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
       "from_siblings": ""
      }
     }
@@ -20702,6 +18594,8 @@
     "split_patches": [],
     "host_suite": [],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {}
    },
    "evidence": {
@@ -20960,6 +18854,8 @@
      "native-tests"
     ],
     "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
     "covers": {
      "1": true,
      "2": true
