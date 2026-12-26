@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 07:08
+Last update: 2026-12-26 07:06
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,7 +949,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
-- **26 Dec 07:08: w45 cg06 (DeepSeek) done 06:58 after 22 minutes: ColdGate step 3a, accepted.** Head
+- **26 Dec 07:06: w45 cg06 (DeepSeek) done 07:00 after 24 minutes: ColdGate step 3a, accepted.** Head
   `c139c672`: `trusted/tools/cg_checks_l2.py` (six level 2 checks, R15 to R22), `accepted/l2_poll`
   (one thread, queue of 8, round robin, flush, turnaround; 360 code lines), `tests/test_cg_checks_l2.py`.
   Prediction `8d75edce` 06:42, first flight 06:46. Twin: `l2_poll` 1000 of 1000 at level 2; all three
@@ -997,7 +997,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   timing mutants (a glued request is in neither list); a cascade, not a hole. The cluster rows ran
   on base `...-kit1.6.1`; STATUS names `kit1.6.0` as the base: find out who built 1.6.1 and which
   one the scenario images are to use.
-  **Was running (done, see 07:08): w45 cg06** (uuid `e30264bc-cf23-4708-8639-6543da5c1a90`, since 06:36, limit 3 h: the
+  **Was running (done, see 07:06): w45 cg06** (uuid `e30264bc-cf23-4708-8639-6543da5c1a90`, since 06:36, limit 3 h: the
   level 2 checks R15 to R22 and a correct level 2 gateway `accepted/l2_poll`, 1000 draws, four
   cluster rows; brief `~/lab-reports/20261226/briefs/w45-cg06.txt`, report `cg06.md`). After it:
   3b host suite, given files and typed-line counts; 3c the level 2 wrong gateways (rows 29 to 40).
