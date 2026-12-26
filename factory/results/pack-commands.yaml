@@ -225,3 +225,17 @@ scenarios:
         given: ['include/*', 'src/main.c', 'src/bench.c', 'src/crc32.c', 'src/hmac_sha256.c']
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/carpatsat:cs15-l2
+  SkyPatch:
+    worktree: ~/lab-audit/skypatch
+    commit: f4bbb42a10ca6726044b8261b19b7ac6f4f79f71
+    generator: 'python3 trusted/tools/pack.py {level} {out}'
+    note: 'level 1 only; pack rows 77 labels (every mutant, red-team row and accepted
+      solution at s11 and s47, starter at both seeds, reference@s11, reference@s47,
+      reference@s11-again); sp19: 77 labels, 0 differ; ROWS.tsv identical to sp15 pack'
+    levels:
+      1:
+        pack: ~/lab-runs/sp19/pack-l1
+        rows: ['ROWS.tsv']
+        given: []
+        expected: ['trusted/mutations/EXPECTED']
+        image: renode-lab/skypatch:sp19-l1
