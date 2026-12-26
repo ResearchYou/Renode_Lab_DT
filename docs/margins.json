@@ -1,12 +1,12 @@
 {
  "schema": "lab.margins/1",
- "commit": "5e79c5e4",
- "image_commit": "5e79c5e4",
+ "commit": "6c9a643d",
+ "image_commit": "6c9a643d",
  "native_commit": "4a891fbb",
  "image": [
-  "underdeck:o12-l1",
-  "underdeck:o12-l2",
-  "underdeck:o12-l3"
+  "underdeck:o13-l1",
+  "underdeck:o13-l2",
+  "underdeck:o13-l3"
  ],
  "margins": [
   {
@@ -19,7 +19,7 @@
    "worst_draw": "seed 1",
    "draws": 18,
    "margin": 0.7,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "takeoff",
@@ -31,7 +31,7 @@
    "worst_draw": "seed 2",
    "draws": 18,
    "margin": 0.576,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "takeoff",
@@ -43,7 +43,7 @@
    "worst_draw": "seed 2",
    "draws": 18,
    "margin": 0.986,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "step-response",
@@ -55,7 +55,7 @@
    "worst_draw": "seed 2",
    "draws": 18,
    "margin": 0.441,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "step-response",
@@ -67,7 +67,7 @@
    "worst_draw": "seed 1",
    "draws": 18,
    "margin": 0.968,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "step-response",
@@ -79,7 +79,7 @@
    "worst_draw": "seed 2",
    "draws": 18,
    "margin": 0.538,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "hold-accuracy",
@@ -91,7 +91,7 @@
    "worst_draw": "seed 3",
    "draws": 18,
    "margin": 0.955,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "hold-accuracy",
@@ -103,7 +103,7 @@
    "worst_draw": "seed 2",
    "draws": 18,
    "margin": 0.664,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "hold-accuracy",
@@ -115,7 +115,7 @@
    "worst_draw": "seed 3",
    "draws": 18,
    "margin": 0.773,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "hold-accuracy",
@@ -127,7 +127,7 @@
    "worst_draw": "seed 3",
    "draws": 18,
    "margin": 0.996,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "hold-accuracy",
@@ -139,7 +139,7 @@
    "worst_draw": "seed 2",
    "draws": 18,
    "margin": 0.963,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "hold-accuracy",
@@ -151,7 +151,7 @@
    "worst_draw": "seed 2",
    "draws": 18,
    "margin": 0.737,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "hold-accuracy",
@@ -163,7 +163,7 @@
    "worst_draw": "seed 3",
    "draws": 18,
    "margin": 0.895,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "hold-accuracy",
@@ -175,7 +175,7 @@
    "worst_draw": "seed 1",
    "draws": 18,
    "margin": 0.811,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "hold-accuracy",
@@ -187,7 +187,7 @@
    "worst_draw": "seed 3",
    "draws": 18,
    "margin": 0.639,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "gust-rejection",
@@ -199,7 +199,7 @@
    "worst_draw": "seed 3",
    "draws": 18,
    "margin": 0.826,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "gust-rejection",
@@ -211,7 +211,7 @@
    "worst_draw": "seed 2",
    "draws": 18,
    "margin": 0.948,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "gust-rejection",
@@ -223,7 +223,7 @@
    "worst_draw": "seed 3",
    "draws": 18,
    "margin": 0.971,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "payload-drop",
@@ -235,7 +235,7 @@
    "worst_draw": "seed 1",
    "draws": 18,
    "margin": 0.857,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "payload-drop",
@@ -247,7 +247,7 @@
    "worst_draw": "seed 1",
    "draws": 18,
    "margin": 0.952,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "payload-drop",
@@ -259,7 +259,7 @@
    "worst_draw": "seed 2",
    "draws": 18,
    "margin": 0.817,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "anti-windup",
@@ -271,7 +271,7 @@
    "worst_draw": "seed 3",
    "draws": 9,
    "margin": 0.936,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "anti-windup",
@@ -283,7 +283,7 @@
    "worst_draw": "seed 3",
    "draws": 9,
    "margin": 1.066,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "anti-windup",
@@ -295,7 +295,7 @@
    "worst_draw": "seed 1",
    "draws": 9,
    "margin": 0.672,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "rate-limits",
@@ -307,7 +307,7 @@
    "worst_draw": "seed 3",
    "draws": 18,
    "margin": 0.286,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "rate-limits",
@@ -319,7 +319,7 @@
    "worst_draw": "seed 1",
    "draws": 18,
    "margin": 0.325,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "baro-fault",
@@ -331,7 +331,7 @@
    "worst_draw": "seed 3",
    "draws": 9,
    "margin": 0.254,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "baro-fault",
@@ -343,7 +343,7 @@
    "worst_draw": "seed 1",
    "draws": 9,
    "margin": 0.282,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "baro-fault",
@@ -355,7 +355,7 @@
    "worst_draw": "seed 2",
    "draws": 18,
    "margin": 0.785,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "failsafe-landing",
@@ -367,7 +367,7 @@
    "worst_draw": "seed 2",
    "draws": 18,
    "margin": 0.451,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "failsafe-landing",
@@ -379,7 +379,7 @@
    "worst_draw": "seed 3",
    "draws": 18,
    "margin": 0.705,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "failsafe-landing",
@@ -391,7 +391,7 @@
    "worst_draw": "seed 3",
    "draws": 18,
    "margin": 0.432,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "failsafe-landing",
@@ -403,7 +403,7 @@
    "worst_draw": "seed 2",
    "draws": 18,
    "margin": 0.287,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "failsafe-landing",
@@ -415,7 +415,7 @@
    "worst_draw": "seed 1",
    "draws": 18,
    "margin": 1.0,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "loop-timing",
@@ -428,7 +428,7 @@
    "draws": 18,
    "margin": 1.0,
    "scale": 1.0,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "loop-timing",
@@ -440,7 +440,7 @@
    "worst_draw": "seed 1",
    "draws": 18,
    "margin": 0.887,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "actuator-smoothness",
@@ -452,7 +452,7 @@
    "worst_draw": "seed 1",
    "draws": 18,
    "margin": 0.663,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "baro-fault",
@@ -464,7 +464,7 @@
    "worst_draw": "seed 2",
    "draws": 9,
    "margin": 0.414,
-   "drawn": "Renode, 18 flights on the emulator (underdeck:o12-l1, underdeck:o12-l2, underdeck:o12-l3)"
+   "drawn": "Renode, 18 flights on the emulator (underdeck:o13-l1, underdeck:o13-l2, underdeck:o13-l3)"
   },
   {
    "check": "arm-discipline",
