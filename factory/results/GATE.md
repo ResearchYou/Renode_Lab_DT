@@ -11,7 +11,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | GhostTag | candidate f7b77a0 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | UNKNOWN (L2, L3) | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | PASS |
 | HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
 | PressGuard | candidate 2a1ad39 (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
-| UnderDeck | candidate 4a891fb (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
+| UnderDeck | candidate e0d0243 (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | FAIL | UNKNOWN | UNKNOWN |
 | QuakeNet | candidate 4510246 (audit/quakenet), level 1: qn18, level 2: qn18-l2 | PASS | PASS | UNKNOWN (L1) | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | FAIL (L1) | PASS |
 | SkyPatch | candidate 2d6fc7f (audit/skypatch), level 1: sp16-l1 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | VanGate | candidate 36e6529 (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | PASS |
@@ -20,7 +20,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | PinVault | candidate d42e6dc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record cefd4d2 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | candidate 1396b4b (carpatsat/scenario), level 1: cs13-l1, level 2: cs13-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
-| ColdGate | candidate 1b73506 (coldgate/scenario), level 1: cg11-l1, level 2: cg11-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
+| ColdGate | record 0fd35b1 (coldgate/scenario), level 1: cg12-l1, level 2: cg12-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -44,9 +44,9 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | PressGuard | 2a1ad39 | 2 | `ps19-l2` | 3246c0c3900c | 5459681 | no, but nothing that goes into the image differs |
 | PressGuard | 2a1ad39 | 3 | `ps19-l3` | 8c1a024e3d4f | 5459681 | no, but nothing that goes into the image differs |
 | PressGuard | 2a1ad39 | 4 | `ps19-l4` | 7a214478a382 | 5459681 | no, but nothing that goes into the image differs |
-| UnderDeck | 4a891fb | 1 | `o11-l1` | ebbbff271714 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
-| UnderDeck | 4a891fb | 2 | `o11-l2` | 0a464fa8a206 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
-| UnderDeck | 4a891fb | 3 | `o11-l3` | 52d97aca8f07 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
+| UnderDeck | e0d0243 | 1 | `o11-l1` | ebbbff271714 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
+| UnderDeck | e0d0243 | 2 | `o11-l2` | 0a464fa8a206 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
+| UnderDeck | e0d0243 | 3 | `o11-l3` | 52d97aca8f07 | e9067b3 | **no**, 15 files of the image differ: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more |
 | QuakeNet | 4510246 | 1 | `qn18` | b92d27c0fa3a | dd7e525 | no, but nothing that goes into the image differs |
 | QuakeNet | 4510246 | 2 | `qn18-l2` | d1c10bfd41c2 | dd7e525 | no, but nothing that goes into the image differs |
 | SkyPatch | 2d6fc7f | 1 | `sp16-l1` | ac1971f73316 | 85ac721 | no, but nothing that goes into the image differs |
@@ -64,8 +64,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | GaraVoce | cefd4d2 | 2 | `gv04-l2` | b4db84b14364 | 38da2f3 | no, but nothing that goes into the image differs |
 | CarpatSat | 1396b4b | 1 | `cs13-l1` | 3e48d66fa357 | 56baeba | no, but nothing that goes into the image differs |
 | CarpatSat | 1396b4b | 2 | `cs13-l2` | 8092e0a94f6e | 56baeba | no, but nothing that goes into the image differs |
-| ColdGate | 1b73506 | 1 | `cg11-l1` | 6effca484810 | 5786373 | no, but nothing that goes into the image differs |
-| ColdGate | 1b73506 | 2 | `cg11-l2` | f1f5902ef69f | 5786373 | no, but nothing that goes into the image differs |
+| ColdGate | 0fd35b1 | 1 | `cg12-l1` | 6effca484810 | e1b8e54 | no, but nothing that goes into the image differs |
+| ColdGate | 0fd35b1 | 2 | `cg12-l2` | f1f5902ef69f | e1b8e54 | no, but nothing that goes into the image differs |
 
 ## AquaLine: record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2
 
@@ -231,7 +231,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps19-l3: ps19mx/pair-l3 reference@s3 and ps19mx/pair-l3 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
   - level 4: PASS. serial execution is set in trusted/tools/gen_resc_hmi.py, trusted/tools/gen_resc_net.py, trusted/tools/gen_resc_plant.py; ps19-l4: ps19mx/pair-l4 reference@s3 and ps19mx/pair-l4 reference@s3-again left the same evidence: nodes/E-n2.log, nodes/N-n2.log, nodes/N-n3.log, nodes/N-n4.log and 2 more
 
-## UnderDeck: candidate 4a891fb (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3
+## UnderDeck: candidate e0d0243 (audit/underdeck), level 1: o11-l1, level 2: o11-l2, level 3: o11-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 144 typed lines (firmware with src/fusion.c, src/health.c given to reference/firmware); limit 250
@@ -249,13 +249,13 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks; no graded starter run of the judged tree on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 16 checks; no graded starter run of the judged tree on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round on the candidate; before it, PASS on qd05: 3 of 6 passed in budget, 0 on the first run, hints taken: 3
-- (h) reference margin: **UNKNOWN**. measured on o12-l1, o12-l2, o12-l3, not the judged tag: no verdict on this image (smallest margin: baro-fault time from the last sample of a missing barometer to FAILSAFE_LAND 25% (worst 0.5, limit 0.67 s, 9 draws))
+- (h) reference margin: **UNKNOWN**. measured on o13-l1, o13-l2, o13-l3, not the judged tag: no verdict on this image (smallest margin: baro-fault time from the last sample of a missing barometer to FAILSAFE_LAND 25% (worst 0.5, limit 0.67 s, 600 draws))
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/evaluate.py:38; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc.py:40, trusted/tools/validate.py:33; run-completes is a check
 - (k) image = commit: **FAIL**.
-  - level 1: FAIL. o11-l1 = commit e9067b3, digest ebbbff271714 (as the caller of lab build said); 15 files that go into the image are different in the judged commit 4a891fb: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more
-  - level 2: FAIL. o11-l2 = commit e9067b3, digest 0a464fa8a206 (as the caller of lab build said); 15 files that go into the image are different in the judged commit 4a891fb: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more
-  - level 3: FAIL. o11-l3 = commit e9067b3, digest 52d97aca8f07 (as the caller of lab build said); 15 files that go into the image are different in the judged commit 4a891fb: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more
+  - level 1: FAIL. o11-l1 = commit e9067b3, digest ebbbff271714 (as the caller of lab build said); 15 files that go into the image are different in the judged commit e0d0243: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more
+  - level 2: FAIL. o11-l2 = commit e9067b3, digest 0a464fa8a206 (as the caller of lab build said); 15 files that go into the image are different in the judged commit e0d0243: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more
+  - level 3: FAIL. o11-l3 = commit e9067b3, digest 52d97aca8f07 (as the caller of lab build said); 15 files that go into the image are different in the judged commit e0d0243: .dockerignore, ide/problem/problem-l1.md, ide/problem/problem-l2.md, ide/problem/problem-l3.md and 11 more
 - (l) runs on this image: **UNKNOWN**.
   - level 1: UNKNOWN. o11-l1 ebbbff271714: its runs are about another tree than the judged one, see (k)
   - level 2: UNKNOWN. o11-l2 0a464fa8a206: its runs are about another tree than the judged one, see (k)
@@ -391,7 +391,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 15 checks, as the starter run on disk
-- (g) ceiling and floor: **PASS**. gs06-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0; gs05-l2: 6 of 6 passed in budget, 1 on the first run, hints taken: 3 (the persona image is now gs06-l1, gs06-l2)
+- (g) ceiling and floor: **PASS**. gs06-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0; gs06-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 5
 - (h) reference margin: **PASS**. measured on gs06-l1, gs06-l2; smallest margin: request-rate most Delay_Req in a second 25% (worst 9, limit 12 1, 10 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:37; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:33; run-completes is a check
@@ -489,7 +489,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cs13-l1: cs13/l1f reference@s1 and cs13/l1f reference@s1-again left the same evidence: bus.log, radio.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cs13-l2: cs13/l2f reference@s1 and cs13/l2f reference@s1-again left the same evidence: bus.log, radio.log
 
-## ColdGate: candidate 1b73506 (coldgate/scenario), level 1: cg11-l1, level 2: cg11-l2
+## ColdGate: record 0fd35b1 (coldgate/scenario), level 1: cg12-l1, level 2: cg12-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 189 typed lines (firmware to reference/level1 with reference/level1); limit 250
@@ -503,16 +503,16 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 15 of 18 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round
-- (h) reference margin: **PASS**. measured on cg11-l1, cg11-l2; smallest margin: broadcast next bus frame after a broadcast 62% (worst 153500, limit 95000 us, 1000 draws); counted limits, no margin asked: queue pipeline ADUs served (at least 4) 4.0 of 4 ADUs (2 draws, 5 solutions), queue pipeline ADUs served (at least 4), twin 4 of 4 ADUs (1000 draws, 5 solutions), queue backlog REQs ahead of the other client (at most 1) 0.0 of 1 requests (2 draws, 5 solutions), queue backlog REQs ahead of the other client (at most 1), twin 0 of 1 requests (1000 draws, 5 solutions)
+- (g) ceiling and floor: **PASS**. cg12-l1: 2 of 2 passed in budget, 0 on the first run, hints taken: 1
+- (h) reference margin: **PASS**. measured on cg12-l1, cg12-l2; smallest margin: broadcast next bus frame after a broadcast 62% (worst 153500, limit 95000 us, 1000 draws); counted limits, no margin asked: queue pipeline ADUs served (at least 4) 4.0 of 4 ADUs (2 draws, 5 solutions), queue pipeline ADUs served (at least 4), twin 4 of 4 ADUs (1000 draws, 5 solutions), queue backlog REQs ahead of the other client (at most 1) 0.0 of 1 requests (2 draws, 5 solutions), queue backlog REQs ahead of the other client (at most 1), twin 0 of 1 requests (1000 draws, 5 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:7, trusted/tools/grade.py:40; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:11, trusted/tools/grade.py:37; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. cg11-l1 = commit 5786373, digest 6effca484810 (as the caller of lab build said); not the head 1b73506, but nothing that goes into the image differs
-  - level 2: PASS. cg11-l2 = commit 5786373, digest f1f5902ef69f (as the caller of lab build said); not the head 1b73506, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. cg11-l1 6effca484810: reference passed 2, starter failed 1, 28 of 28 mutants judged; 1 of 1 red-team rows judged; solutions passed: poll_200, threads_450; 19 mutants failed otherwise than EXPECTED says: one_client: unexpected at s1: replies; unexpected at s2: replies, own_tid: unexpected at s1: broken-reply,native-tests,no-answer,own-answer,replies; unexpected at s2: broken-reply,native-tests,no-answer,own-answer,replies and 17 more; 1 red-team rows judged at one setting: silent
-  - level 2: UNKNOWN. cg11-l2 f1f5902ef69f: reference passed 2, starter failed 1, 17 of 17 mutants judged; 1 of 1 red-team rows judged; solutions passed: l2_poll, l2_queue16, l2_t250, l2_t400, queue4; 4 mutants failed otherwise than EXPECTED says: no_flush_before_send: passed at s1: bad-requests,broadcast,reconnect; unexpected at s1: bus-timing,own-answer; passed at s2: bad-requests,broadcast,reconnect; unexpected at s2: bus-timing, blocking_recv_exact: unexpected at s1: no-answer; unexpected at s2: no-answer and 2 more; 1 red-team rows judged at one setting: silent
+  - level 1: PASS. cg12-l1 = commit e1b8e54, digest 6effca484810 (as the caller of lab build said); not the head 0fd35b1, but nothing that goes into the image differs
+  - level 2: PASS. cg12-l2 = commit e1b8e54, digest f1f5902ef69f (as the caller of lab build said); not the head 0fd35b1, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**.
+  - level 1: PASS. cg12-l1 6effca484810: reference passed 4, starter failed 2, 28 of 28 mutants judged; by digest, the same build as cg11-l1: 5 runs (cg11/l1, cg11/l1-accepted-1232, cg11/l1-matrix-1232/p1, cg11/l1-matrix-1232/p2, cg11/l1-matrix-1232/p3); 1 of 1 red-team rows judged; solutions passed: poll_200, threads_450
+  - level 2: PASS. cg12-l2 f1f5902ef69f: reference passed 4, starter failed 2, 17 of 17 mutants judged; by digest, the same build as cg11-l2: 5 runs (cg11/l2, cg11/l2-accepted-1232, cg11/l2-matrix-1232/p1, cg11/l2-matrix-1232/p2, cg11/l2-matrix-1232/p3); 1 of 1 red-team rows judged; solutions passed: l2_poll, l2_queue16, l2_t250, l2_t400, queue4
 - (m) repeatable: **PASS**.
-  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cg11-l1: cg11/l1 reference@s1 and cg11/l1 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
-  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cg11-l2: cg11/l2 reference@s1 and cg11/l2 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
+  - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cg12-l1: cg11/l1 reference@s1 and cg11/l1 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
+  - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cg12-l2: cg11/l2 reference@s1 and cg11/l2 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more

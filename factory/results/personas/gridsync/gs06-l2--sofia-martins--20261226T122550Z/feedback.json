@@ -1,0 +1,50 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 57,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "How to filter offsets when messages wait: I did not know the window size or which statistic, and the host report only said usable=0 or offset within 300 ns.",
+      "minutes": 15,
+      "resolved_by": "hint 12"
+    },
+    {
+      "what": "Whether quality LOCKED 'error below 1 us' means true clock error or offset from the master; I assumed offset from the followed master.",
+      "minutes": 5,
+      "resolved_by": "reasoning from the glossary and testing"
+    },
+    {
+      "what": "No quick check: the problem mentions check/tests/run.sh, but typing check said this lab has no quick check, so I had to spend a twin run just to see a host failure with only five lines shown.",
+      "minutes": 5,
+      "resolved_by": "run-twin"
+    }
+  ],
+  "confusing_terms": [
+    "quality LOCKED: 'error below 1 us' does not say if it is true clock error or offset from the master",
+    "Announce fields priority1, clock class, accuracy and variance: meanings and units are never defined, only that smaller is better",
+    "contractor clocks 'six clocks, 2 s each': ambiguous whether all six are on air together for 2 s or one after another",
+    "'at most two of any eight consecutive messages of one direction wait': not clear if Sync/Follow_Up/Delay_Resp each count as a message or one exchange per direction",
+    "HOLDOVER timing: 'no later than 2.5 s after the last Announce' does not state an exact timeout, only a range (1.0 s gap vs 2.5 s limit)"
+  ],
+  "best_moment": "When the second run passed all 15 simulation checks with 31/31 points on the first simulation attempt, including holdover at 0.503 us over the 20 s blackout.",
+  "worst_moment": "After the first run the host suite failed 88/115 and the report showed only five nearly identical filter-00..04 lines, with no quick check available to try small changes locally.",
+  "suggestions": [
+    "State explicitly in section 1 whether LOCKED/HOLDOVER error means true clock error or measured offset from the followed master.",
+    "Give the student a quick host-only check (or show all failing host lines) so we do not need a full twin run to see a test failure.",
+    "Add one sentence saying the Announce field values are opaque and only their order matters, so we do not waste time looking up PTP accuracy and variance encodings.",
+    "Clarify in section 2 whether 'messages of one direction' counts every PTP message or only the timestamps that affect ms and sm."
+  ],
+  "quote": "It is very satisfying when the maths maps directly to the checks, but read every sentence carefully because several words are ambiguous or undefined."
+}

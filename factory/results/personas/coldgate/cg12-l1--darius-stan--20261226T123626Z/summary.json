@@ -1,0 +1,302 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg12-l1--darius-stan--20261226T123626Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/coldgate:cg12-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 158.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 37,
+      "minutes": 37.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 239052,
+        "output": 3835,
+        "reasoning": 966
+      },
+      "wall_seconds": 56.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 19,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 119722,
+        "output": 1694,
+        "reasoning": 1019
+      },
+      "wall_seconds": 32.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 176844,
+        "output": 1712,
+        "reasoning": 4671
+      },
+      "wall_seconds": 72.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 118016,
+        "output": 1055,
+        "reasoning": 1329
+      },
+      "wall_seconds": 32.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 29,
+      "minutes": 29.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 179415,
+        "output": 1940,
+        "reasoning": 4805
+      },
+      "wall_seconds": 91.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 6,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 301576,
+        "output": 1895,
+        "reasoning": 972
+      },
+      "wall_seconds": 147.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T12:40:32Z",
+      "minute": 152.0,
+      "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+      "wall_seconds": 14.2,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 9.006,
+      "memory_peak_bytes": 827547648,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:41:27Z",
+      "minute": 154.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+      "wall_seconds": 14.2,
+      "queue_seconds": 5.1,
+      "n": 2,
+      "block": 6,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker2",
+      "cmd_seconds": 9.085,
+      "memory_peak_bytes": 856596480,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:42:01Z",
+      "minute": 158.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+      "wall_seconds": 82.1,
+      "queue_seconds": 5.5,
+      "n": 3,
+      "block": 6,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 76.624,
+      "memory_peak_bytes": 1189609472,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 9,
+      "block": 3,
+      "at": "2026-12-26T12:38:38Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-26T12:37:07Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-26T12:37:45Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg12-l1",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "0fd35b1a26fc06963b595b54d74dfcf629434e54",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "UNKNOWN",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "UNKNOWN",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+    "reasons": [],
+    "warnings": [
+      "Gate item (d) host/target split is UNKNOWN: no patch contains __arm__; the host suite check is native-tests.",
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round.",
+      "Gate item (l) runs on this image is UNKNOWN: cg12-l1 6effca484810: reference passed 4, starter failed 2, 28 of 28 mutants judged; by digest, the same build as cg11-l1: 5 runs (cg11/l1, cg11/l1-accepted-1232, cg11/l1-matrix-1232/p1, cg11/l1-matrix-1232/p2, cg11/l1-matrix-1232/p3); 1 of 1 red-team rows judged; solutions passed: poll_200, threads_450; 1 red-team rows judged at one setting: silent."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg12/l1/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cg12/l1/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57"
+  ],
+  "tokens_total": {
+    "input": 1134625,
+    "output": 12131,
+    "reasoning": 13762
+  },
+  "wall_seconds": 432.9,
+  "queue_seconds_total": 15.8,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 172,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      4,
+      3,
+      3,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "C/Zephyr poll build errors: struct pollfd incomplete, then POLLIN undeclared",
+        "minutes": 15,
+        "resolved_by": "compiler error and trying zsock_pollfd / ZSOCK_POLLIN"
+      },
+      {
+        "what": "bus silence, reply timeout and keeping two clients served without blocking on one dead unit",
+        "minutes": 25,
+        "resolved_by": "hint 9"
+      }
+    ],
+    "confusing_terms": [
+      "MBAP header",
+      "ADU",
+      "PDU",
+      "T3.5 and T1.5",
+      "zsock_pollfd",
+      "RS-485",
+      "exception 0x0B vs 0x04"
+    ],
+    "best_moment": "Submitting the first real simulation run and seeing 31/31 checks pass at once.",
+    "worst_moment": "Two build failures in a row over pollfd and POLLIN before the simulation even ran.",
+    "suggestions": [
+      "Put the needed Zephyr includes for zsock_poll in the starter file.",
+      "Show one small end-to-end request/response example before the wall of rules.",
+      "Keep the host check verdict as the main feedback, the HTML report is a lot."
+    ],
+    "quote": "Too much text and C headers are annoying, but the sim is cool and it went green on the first real run."
+  },
+  "feedback_problems": [],
+  "sus": 47.5
+}

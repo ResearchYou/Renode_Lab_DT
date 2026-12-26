@@ -1,0 +1,23 @@
+[FAIL] The gateway builds for the board: /run/labkit-ftd7yhb_/work/app/src/gateway.c:121:49: error: 'POLLIN' undeclared (first use in this function)
+[PASS] The grader's own files are unchanged after your code was built and tested: 104931 trusted files unchanged
+[NOT RUN] 10 checks not run because the build failed
+Since the earlier run: 0 fixed, 0 broken, 1 still failing (points 1 -> 1).
+  failing  build: The gateway builds for the board (different message now)
+LAB_RESULT scenario=coldgate variant=level-1 passed=0 score=1/31 checks=1/12 task=0/10 verdict=fail
+=== Report ===
+1 of 31 points; build failed; 1 required check failed; 10 checks not run because the build failed; task progress 0 of 10 checks beyond the starter; 1 check the starter passed now fails
+[FAIL] The gateway builds for the board: /run/labkit-ftd7yhb_/work/app/src/gateway.c:121:49: error: 'POLLIN' undeclared (first use in this function)
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] Your pure functions return the right values on the host: not run because the build failed
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the build failed
+[NOT JUDGED] Two clients are connected and served at the same time: not run because the build failed
+[NOT JUDGED] MBAP headers are right and split requests are served: not run because the build failed
+[NOT JUDGED] Every request reaches the bus once with the right address, PDU and CRC: not run because the build failed
+[NOT JUDGED] The bus is silent before a request and one transaction is outstanding: not run because the build failed
+[NOT JUDGED] Valid and exception replies reach the client unchanged and promptly: not run because the build failed
+[NOT JUDGED] A dead unit gets exception 0x0B in the window while the other client is served: not run because the build failed
+[NOT JUDGED] A broken reply is never forwarded and the client gets exception 0x0B: not run because the build failed
+[NOT JUDGED] Each request gets one response with its own data and one bus frame: not run because the build failed
+Full log: logs/run-02.log
+Full report: output/report.html
