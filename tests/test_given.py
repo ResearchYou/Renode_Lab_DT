@@ -15,3 +15,8 @@ def test_header_compiles_alone(header, tmp_path):
     subprocess.run(["gcc", "-std=gnu11", "-Wall", "-Werror", "-fsyntax-only", f"-I{SHIM}",
                     f"-I{ROOT / 'given' / 'include'}", f"-I{tmp_path}", str(tmp_path / "t.c")], check=True)
 
+
+def test_prj_conf_has_the_limits():
+    text = (ROOT / "given" / "prj.conf").read_text()
+    for line in ("CONFIG_NET_MAX_CONTEXTS=8", "CONFIG_NET_MAX_CONN=8", "CONFIG_ZVFS_POLL_MAX=5"):
+        assert line in text.splitlines()
