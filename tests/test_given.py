@@ -26,4 +26,6 @@ def test_the_cluster_script_copies_the_given_files_over_a_participants_tree():
     script = ROOT / "trusted" / "tools" / "run_cluster.sh"
     subprocess.run(["bash", "-n", str(script)], check=True)
     text = script.read_text()
-    assert text.index('"$GW_SRC/." "$BUILD/gwsrc/"') < text.index('"$ROOT/given/." "$BUILD/gwsrc/"')
+    assert text.index('"$GW_SRC/." "$BUILD/app_tree/"') < text.index('"$ROOT/given/." "$BUILD/app_tree/"')
+    # "$BUILD/gw" must not be a prefix of the source directory (cg02-accepted-a: BUILD_FAIL gw)
+    assert not any(f"GW_SRC=$BUILD/{name}" in text for name in ("client", "device", "gw"))
