@@ -97,7 +97,7 @@ def test_busy_read_returns_old_sample_and_logs():
     assert rx_busy[1:7] == bytes(6)          # old output after reset is 0
     rx_st = chip.frame(6050, bytes([tm24.REG_STATUS | 0x80, 0x00]))
     assert rx_st[1] & tm24.ST_BUSY
-    # conversion ends 5000 + 8 + 4100 = 9108
+    # conversion ends 5000 + 4100 = 9100 (BYTE_US = 0)
     rx_ok = chip.frame(9500, bytes([tm24.REG_RAW_P | 0x80]) + bytes(6))
     p_raw, t_raw = tm24.decode_fifo(rx_ok[1:7], 1)[0]
     assert (p_raw, t_raw) != (0, 0)
@@ -126,8 +126,8 @@ def test_raw_latch_one_frame_vs_two():
     chip = tm24.Chip(d, 1)
     _cal_frame_reset(chip)
     chip.frame(4000, bytes([tm24.REG_CONTROL, (0 << 2) | tm24.MODE_CONTINUOUS]))
-    # OS=1 code 0 => 0.6 ms conversion, pushes every 10 ms from 4608
-    assert chip.next_push == 4608
+    # OS=1 code 0 => 0.6 ms conversion, pushes every 10 ms from 4600 (BYTE_US = 0)
+    assert chip.next_push == 4600
     # at 5000 the output is sample 1
     rx1 = chip.frame(5000, bytes([tm24.REG_RAW_P | 0x80]) + bytes(6))
     one = tm24.decode_fifo(rx1[1:7], 1)[0]

@@ -29,7 +29,7 @@ SPI mode 0, MSB first. The maximum clock is 1 MHz. Every frame begins with one c
 byte:
 
 - bit 7: R/W, 1 = read, 0 = write;
-- bit 6: must be 0;
+- bit 6: must be 0; a command byte with bit 6 set is still decoded and answered normally;
 - bits 5:0: register address (0x00 to 0x3F).
 
 In a read frame the master sends the command byte and then one 0x00 byte for each data byte
@@ -44,14 +44,14 @@ samples of 6 bytes each). CS must return high between frames, for at least 1 us.
 ### Frame diagrams
 
 ```
-read:   CS _/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_
-        MOSI  [1 a5:a0][0x00]...[0x00]
-        MISO  [  ---  ][D0  ]...[Dn-1]
-                      ^ first data byte is the register at the command address
+read:   CS ‾‾\________________________/‾‾
+        MOSI   [1 a5:a0][0x00]...[0x00]
+        MISO   [  ---  ][D0  ]...[Dn-1]
+                       ^ first data byte is the register at the command address
 
-write:  CS _/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_
-        MOSI  [0 a5:a0][V0][V1]...
-        MISO  [  ---  ][--][--]...
+write:  CS ‾‾\____________________/‾‾
+        MOSI   [0 a5:a0][V0][V1]...
+        MISO   [  ---  ][--][--]...
 ```
 
 A raw read of both 24-bit values is one read frame of 7 bytes: command `0x90`, then six
@@ -78,13 +78,14 @@ writes are ignored. A frame that starts before the quiet time has ended is ignor
 
 ## 4. Register map
 
-Reset values are after a soft reset; after power-on STATUSB.POR_SEEN is 1 and
-STATUSB.PROM_CRC_ERR reflects the PROM CRC.
+Reset values are after a soft reset, except STATUS bits 4 and 5, which a soft reset does not
+change: STATUS reads 0x10, 0x30, 0x00 or 0x20 according to POR_SEEN (1 after power-on or a
+brown-out) and PROM_CRC_ERR (1 when the PROM CRC is bad).
 
 | Addr | Name | R/W | Reset | Description |
 |---|---|---|---|---|
 | 0x00 | CHIP_ID | R | 0x24 | identity byte |
-| 0x01 | STATUS | R/W1C | 0x10 | bits below |
+| 0x01 | STATUS | R/W1C | 0x10/0x30/0x00/0x20 | bits below; bits 4 and 5 kept across a soft reset |
 | 0x02 | CONTROL | R/W | 0x00 | mode and oversampling |
 | 0x03 | INT_ENABLE | R/W | 0x00 | interrupt source enables |
 | 0x04 | FIFO_LEVEL | R | 0x00 | number of samples in the FIFO, 0 to 16 |
@@ -96,6 +97,8 @@ STATUSB.PROM_CRC_ERR reflects the PROM CRC.
 | 0x16-0x1F | reserved | R | 0x00 | reads 0, writes ignored |
 | 0x20-0x37 | PROM | R | factory | 24 bytes, section 6 |
 | 0x38-0x3F | reserved | R | 0x00 | reads 0, writes ignored |
+
+Writes to any read-only register, including the raw registers and the PROM, are ignored.
 
 STATUS (0x01):
 
@@ -118,20 +121,23 @@ CONTROL (0x02):
 | 7:5 | - | write 0, read 0 |
 
 After a single-shot conversion completes, MODE reads back 0 (standby). INT_ENABLE (0x03):
-bit 0 enables the data-ready interrupt, bit 1 enables the FIFO watermark interrupt; other
-bits are 0. INT is high when `(INT_ENABLE.bit0 and DATA_READY)` or
-`(INT_ENABLE.bit1 and FIFO_LEVEL >= 4)`, and low otherwise. Reading a raw register clears
-DATA_READY; popping FIFO samples below 4 clears the watermark condition.
+bit 0 enables the data-ready interrupt, bit 1 enables the FIFO watermark interrupt; bits 7:2
+are stored and read back as written and have no function. INT is high when
+`(INT_ENABLE.bit0 and DATA_READY)` or `(INT_ENABLE.bit1 and FIFO_LEVEL >= 4)`, and low
+otherwise. Reading a raw register clears DATA_READY; popping FIFO samples below 4 clears the
+watermark condition.
 
 ## 5. Raw registers and the latch
 
-PRESSURE_RAW and TEMPERATURE_RAW hold the most recent completed conversion. Reading any
-raw register as the first data byte of a frame (address 0x10 to 0x15) latches the pair
+PRESSURE_RAW and TEMPERATURE_RAW hold the most recent completed conversion. Reading a raw
+register as the first data byte of a frame from address 0x10 or 0x13 latches the pair
 together; the following bytes of the same frame, up to 0x15, return the latched pressure
-and temperature, even if a new conversion completes during the frame. The latch is released
-when CS rises. Reading 0x10 to 0x15 in a second frame latches the current pair again, so a
-new conversion between the two frames gives pressure of the older sample and temperature of
-the newer one unless the pair is read in one frame.
+and temperature, even if a new conversion completes during the frame. A read frame whose
+first data byte is at 0x11, 0x12, 0x14 or 0x15 returns 0 in those bytes unless a pair was
+already latched earlier in the same frame. The latch is released when CS rises. Reading
+0x10 to 0x15 in a second frame latches the current pair again, so a new conversion between
+the two frames gives pressure of the older sample and temperature of the newer one unless
+the pair is read in one frame.
 
 If a raw register is read while BUSY is 1, the chip returns the previous output sample (the
 sample from before the running conversion) and BUSY stays 1. The pair is latched as above.
@@ -202,14 +208,18 @@ discarded and the new one is appended; FIFO_OVERRUN is set and stays set until 1
 to STATUS bit 3.
 
 When FIFO_LEVEL reaches 4, STATUS.FIFO_WATERMARK is set and INT rises if INT_ENABLE bit 1
-is set. When a FIFO read brings FIFO_LEVEL below 4, the watermark bit and INT fall (if no
-other condition is active). INT_ENABLE bit 0 raises INT on DATA_READY, cleared by a raw read.
-The interrupt is a level: it stays high until its source is cleared.
+is set. The watermark bit and INT fall (if no other condition is active) as soon as a FIFO
+read lowers FIFO_LEVEL below 4, that is when the sixth byte of a sample is read; within a
+frame that reads several samples INT falls before CS rises. INT_ENABLE bit 0 raises INT on
+DATA_READY, cleared by a raw read. The interrupt is a level: it stays high until its source
+is cleared.
 
-A FIFO drain that begins from a watermark interrupt at time `t_wm` (ms) and finds `n`
-samples contains samples converted at `t_wm - 10*(n-1)`, ..., `t_wm - 10`, `t_wm`, in that
-order (continuous mode, 10 ms period). Worked example: `t_wm = 1234` ms and `n = 4` gives
-sample times 1204, 1214, 1224, 1234 ms.
+A FIFO drain that begins from a watermark interrupt at time `t_wm` (ms) and finds the four
+samples that raised it contains samples converted at `t_wm - 30`, `t_wm - 20`, `t_wm - 10`,
+`t_wm`, in that order (continuous mode, 10 ms period). If another conversion completes
+between the interrupt and the read, the drain finds a fifth, newer sample; in general the
+samples in a drain are 10 ms apart and end at the newest sample completed before the read.
+Worked example: `t_wm = 1234` ms and `n = 4` gives sample times 1204, 1214, 1224, 1234 ms.
 
 ## 9. Compensation
 
@@ -247,15 +257,17 @@ P = 101325 Pa       T = 2150
 ## 10. Power-on, soft reset, brown-out
 
 On power-on the chip sets POR_SEEN, sets PROM_CRC_ERR if the PROM CRC is bad, holds the
-output registers at 0x000000, clears the FIFO and configuration, and may answer 0xFF on
-reads for up to 200 ms while the PROM is loaded; writes in that time are ignored. At the
-end of that time CHIP_ID reads 0x24.
+output registers at 0x000000, clears the FIFO and configuration, and answers 0xFF on reads
+for 20 to 200 ms while the PROM is loaded; writes in that time are ignored. At the end of
+that time CHIP_ID reads 0x24.
 
-A soft reset (write 0x5A to RESET) clears configuration, FIFO, overrun and BUSY, returns
-the output registers to 0x000000, and ignores all frames for 2.8 ms after the CS rising
-edge of the reset frame. POR_SEEN and PROM_CRC_ERR are not changed by a soft reset.
+A soft reset (write 0x5A to RESET) clears configuration, FIFO, overrun, DATA_READY and BUSY,
+drives INT low, returns the output registers to 0x000000, and ignores all frames for 2.8 ms
+after the CS rising edge of the reset frame. POR_SEEN and PROM_CRC_ERR are not changed by a
+soft reset.
 
-A brown-out (supply below 2.4 V) resets configuration, FIFO, overrun, BUSY and the output
-registers, sets POR_SEEN, and does not change the PROM. The interface is available again
-when the supply returns; no 2.8 ms quiet time follows a brown-out. POR_SEEN stays set
-until 1 is written to STATUS bit 4.
+A brown-out (supply below 2.4 V) resets configuration, FIFO, overrun, BUSY, DATA_READY and
+the output registers, drives INT low, sets POR_SEEN, and does not change the PROM. A
+brown-out that occurs during a frame takes effect at that frame's CS rising edge. The
+interface is available again when the supply returns; no 2.8 ms quiet time follows a
+brown-out. POR_SEEN stays set until 1 is written to STATUS bit 4.

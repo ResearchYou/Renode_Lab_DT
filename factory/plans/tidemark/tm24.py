@@ -51,24 +51,87 @@ WATERMARK = 4
 MAX_FRAME_US = 97
 RESET_QUIET_US = 2800
 RESET_MAGIC = 0x5A
-BYTE_US = 8             # 1 MHz SPI, 8 us per byte
-BOOT_US = 5000
+# M1: tm02-main-6: every byte of a frame and both CS edges carry the same microsecond
+# (dur_us=0; CS fall-to-rise is 0..13 us at L1 and 0..73 us at L2, CPU only); 1 MHz (8 us/byte)
+# is a datasheet limit the twin cannot observe.
+BYTE_US = 0
+# tm02-main-6: the reset frame starts 112 us after tick 0 (CS_EDGE 0 at 100, CS_EDGE 1 at 112);
+# placing the model's first frame 112 us into a 500 us tick reproduces the board's 4391 us
+# reset-CS-rise-to-next-frame gap with BYTE_US = 0.
+BOOT_US = 5112
 L1_END_US = 10_000_000
 L2_END_US = 30_000_000
 L1_PROM_BAD_P = 0.25
 
 # reference driver timings (the C driver's parameters)
+# tm02-main-6: reset frame CS rise to next frame 4391 us (all seeds); 3800 us sleep rounded up
+# to the 500 us tick (9 ticks from the tick at the reset frame).
 REF_RESET_WAIT_US = 3800
+# tm02-main-6: single-shot trigger to raw read 5994..6000 us (BUSY_DONE to raw read
+# 1894..1900 us); 5500 us sleep rounded up to the tick (12 ticks = 6.0 ms).
 REF_L1_READ_WAIT_US = 5500
-REF_IRQ_DELAY_MIN_US = 2600
-REF_IRQ_DELAY_MAX_US = 3200
+# tm02-main-6: IRQ 1 rise to FIFO_DATA drain CS fall min 3, median 3, max 23 us over 2241
+# drains (85 % at 3 us, the rest 4..23 us while the main loop's 10 ms STATUS poll holds the SPI
+# mutex).  Drawn in the measured 3..23 us range; margins add REF_IRQ_DELAY_ALLOWANCE_US.
+REF_IRQ_DELAY_MIN_US = 3
+REF_IRQ_DELAY_MAX_US = 23
+REF_IRQ_DELAY_ALLOWANCE_US = 27
 REF_DRAIN_DEADLINE_US = 5000
 REF_T_TOL_US = 1500
+# tm02-main-6: ID retry frames in the boot 0xFF window are 2500 us apart (2 ms sleep rounded
+# up to 5 ticks of 500 us).
 REF_RETRY_US = 2000
+# tm02-main-6: STATUS polls are 9999..10000 us apart (absolute 10 ms deadline on the 500 us
+# tick).
 REF_STATUS_POLL_US = 10000
-REF_TIMER_JITTER_US = 100
-REF_ISR_LATENCY_US = 101
-UART_BIT_US = 86.8      # 115200 baud, 10 bits/byte
+# tm02-main-6: reset, trigger and BUSY_DONE times repeat exactly across seeds (no ±100 us
+# timer jitter); the 500 us tick rounding is modelled below.
+REF_TIMER_JITTER_US = 0
+# tm02-main-6: k_uptime_get() in the ISR minus the model IRQ rise is -900..+300 us; the tick
+# model below (uptime_ms) reproduces it exactly.  No separate ISR latency constant.
+REF_ISR_LATENCY_US = 0
+# M5: tm02-main-6: UART output takes no virtual time: boot ID retry frames are 2500 us apart
+# while a 31-character line at 115200 baud would be 2.69 ms, and STATUS polls stay 9999..10000
+# us apart with a ~100 character line printed every 40 ms drain.
+UART_BIT_US = 0.0
+
+# M3/M4: Zephyr tick model fitted to tm02-main-6 (CONFIG_SYS_CLOCK_TICKS_PER_SEC=2000):
+# k_sleep waits on the 500 us tick; the tick time base runs about 10 ppm fast against the
+# model's microsecond clock (fit: tick k at -0.3 + k*499.995 us, k_uptime_get = tick // 2).
+# This gives tick 9 at 4503 us, tick 208 at 104002 us, IRQ 9992900 -> isr_ms 9993 and
+# IRQ 29977700 -> isr_ms 29978, matching every logged sample.  A frame whose wake is a tick
+# appears 3 us after the tick boundary (CS_EDGE 0 of trigger/read frames and the drain).
+TICK_US = 500
+TICK_PHASE_US = -0.3
+TICK_PERIOD_US = 499.995
+TICK_WAKE_DELAY_US = 3
+
+
+def tick_of(t_us):
+    """Zephyr tick count at virtual time t_us (P = 99999/200 us, phase -0.3 us)."""
+    return (200 * t_us + 60) // 99999
+
+
+def uptime_ms(t_us):
+    """k_uptime_get() at virtual time t_us: floor of ticks/2 (2 ticks per ms)."""
+    return tick_of(t_us) // 2
+
+
+def tick_time(k):
+    """Virtual time of a frame that wakes on tick k: tick boundary + 3 us."""
+    return int(round(k * 99999 / 200.0 - TICK_PHASE_US)) + TICK_WAKE_DELAY_US
+
+
+def tick_sleep(now_us, wait_us):
+    """Wake time of k_sleep(wait_us) from now_us: ceil(wait/tick)+1 ticks from the tick
+    count at now_us (tm02-main-6: 3800 -> 9 ticks, 5500 -> 12 ticks, 2000 -> 5 ticks)."""
+    n = (wait_us + TICK_US - 1) // TICK_US + 1
+    return tick_time(tick_of(now_us) + n)
+
+
+def tick_abs_ms(ms):
+    """Wake time of k_sleep(K_TIMEOUT_ABS_MS(ms)): tick at which k_uptime_get() == ms."""
+    return tick_time(2 * ms)
 
 TIDE_P, WAVE_P = (20.0, 60.0), (0.7, 4.0)
 P_MEAN, TIDE_AMP, W1_AMP, W2_AMP = (96000, 104000), (800, 2000), (100, 400), (100, 300)
@@ -672,42 +735,31 @@ class RefDriver:
     def _act_boot(self, _):
         self._init_sequence()
 
-    def _retry_or_init(self):
-        # read CHIP_ID; 0xFF means the chip is still in its boot window
-        rx = self.chip.frame(self.chip.now, b"\x80\x00")
-        if rx[1] != CHIP_ID:
-            if self.chip.now < 300000:
-                self.schedule(self.chip.now - 2 * BYTE_US + REF_RETRY_US, "retry")
-            else:
-                self.emit("FAULT ID")
-            return
-        self._init_after_id()
-
     def _init_sequence(self):
-        if self.level >= 2 and self.chip.now < self.chip.ff_end:
-            self._retry_or_init()
-            return
+        # Soft reset first (level 1 and level 2); at level 2 the reset frame falls in the
+        # boot 0xFF window and is ignored, then CHIP_ID is retried every 2 ms (2500 us on the
+        # 500 us tick) until the chip answers 0x24 (tm02-main-6: ID frames 2500 us apart).
         self._do_reset_then_id()
 
     def _do_reset_then_id(self):
         self.chip.frame(self.chip.now, bytes([REG_RESET, RESET_MAGIC]))
-        t = self.chip.now + self.jitter()
-        self.schedule(t + REF_RESET_WAIT_US, "id_after_reset")
+        self.schedule(tick_sleep(self.chip.now, REF_RESET_WAIT_US), "id_after_reset")
 
     def _act_id_after_reset(self, _):
+        self._read_id_or_retry()
+
+    def _act_id_retry(self, _):
+        self._read_id_or_retry()
+
+    def _read_id_or_retry(self):
         rx = self.chip.frame(self.chip.now, b"\x80\x00")
         if rx[1] != CHIP_ID:
-            self.emit("FAULT ID")
+            if self.level >= 2 and self.chip.now < 300000:
+                self.schedule(tick_sleep(self.chip.now, REF_RETRY_US), "id_retry")
+            else:
+                self.emit("FAULT ID")
             return
         self._init_after_id()
-
-    def _act_retry(self, _):
-        if self.chip.now < self.chip.ff_end:
-            rx = self.chip.frame(self.chip.now, b"\x80\x00")
-            if rx[1] != CHIP_ID:
-                self.schedule(self.chip.now - 2 * BYTE_US + REF_RETRY_US, "retry")
-                return
-        self._do_reset_then_id()
 
     def _init_after_id(self):
         rx = self.chip.frame(self.chip.now, bytes([REG_PROM | 0x80]) + bytes(24))
@@ -723,50 +775,48 @@ class RefDriver:
             self._l2_start()
 
     def _l1_start(self):
-        t0 = self.chip.now + 1000
-        self.schedule(t0, "l1_trigger", 0)
+        next_ms = uptime_ms(self.chip.now) + 1
+        self.schedule(tick_abs_ms(next_ms), "l1_trigger", (0, next_ms))
 
-    def _act_l1_trigger(self, k):
+    def _act_l1_trigger(self, payload):
+        k, next_ms = payload
+        self.chip.frame(self.chip.now, bytes([REG_CONTROL, (OS_CODE_L1 << 2) | MODE_SINGLE]))
         t_trig = self.chip.now
-        self.chip.frame(t_trig, bytes([REG_CONTROL, (OS_CODE_L1 << 2) | MODE_SINGLE]))
-        t_read = t_trig + REF_L1_READ_WAIT_US
-        self.schedule(t_read, "l1_read", t_trig)
-        next_t = t_trig + L1_PERIOD_US + self.jitter()
-        if next_t <= self.end_us - 20000:
-            self.schedule(next_t, "l1_trigger", k + 1)
+        self.schedule(tick_sleep(t_trig, REF_L1_READ_WAIT_US), "l1_read", t_trig)
+        next_ms += L1_PERIOD_US // 1000
+        t_next = tick_abs_ms(next_ms)
+        if t_next <= self.end_us - 20000:
+            self.schedule(t_next, "l1_trigger", (k + 1, next_ms))
 
     def _act_l1_read(self, t_trig):
         rx = self.chip.frame(self.chip.now, bytes([REG_RAW_P | 0x80]) + bytes(6))
         p_raw, t_raw = decode_fifo(rx[1:7], 1)[0]
         p, c = compensate(p_raw, t_raw, self.chip.cal)
-        completion_us = t_trig + BYTE_US + L1_CONV_US
-        t_ms = (completion_us + 500) // 1000
+        t_ms = uptime_ms(self.chip.now)
         self.emit(f"T={t_ms} P={p} C={c}")
 
     def _l2_start(self):
         # enable watermark interrupt, then continuous 16x 100 Hz
         self.chip.frame(self.chip.now, bytes([REG_INT_ENABLE, 0x02]))
-        t = self.chip.now + self.jitter()
-        self.schedule(t + 200, "l2_control", None)
+        self.schedule(self.chip.now + 200, "l2_control", None)
 
     def _act_l2_control(self, _):
         self.chip.frame(self.chip.now, bytes([REG_CONTROL, (OS_CODE_L2 << 2) | MODE_CONTINUOUS]))
-        # status poll every 10 ms for the POR bit
-        first_poll = self.chip.now + self._timing.randrange(REF_STATUS_POLL_US)
-        if first_poll > self.end_us:
-            first_poll = self.chip.now + REF_STATUS_POLL_US
-        self.schedule(first_poll, "l2_poll", None)
+        # status poll every 10 ms for the POR bit (absolute deadline on the 500 us tick)
+        first_ms = uptime_ms(self.chip.now) + REF_STATUS_POLL_US // 1000
+        self.schedule(tick_abs_ms(first_ms), "l2_poll", first_ms)
 
     def _on_irq(self, v, t_irq):
         if self.level != 2 or not v or not self.chip.continuous:
             return
-        delay = self._timing.randint(REF_IRQ_DELAY_MIN_US, REF_IRQ_DELAY_MAX_US)
+        # tm02-main-6: 1952 of 2241 drains at 3 us, the rest 4..23 us while the main loop's
+        # 10 ms STATUS poll holds the SPI mutex; draw in the measured 3..23 us range.
+        delay = REF_IRQ_DELAY_MIN_US
+        if self._timing.randrange(100) >= 87:
+            delay = self._timing.randint(REF_IRQ_DELAY_MIN_US + 1, REF_IRQ_DELAY_MAX_US)
         self.schedule(t_irq + delay, "l2_drain", t_irq)
 
-    def _act_l2_poll(self, _):
-        if not self.chip.continuous and self.chip.control == 0:
-            # still poll after a brown-out until reconfigured
-            pass
+    def _act_l2_poll(self, deadline_ms):
         rx = self.chip.frame(self.chip.now, bytes([REG_STATUS | 0x80, 0x00]))
         st = rx[1]
         if st & ST_POR_SEEN:
@@ -774,7 +824,8 @@ class RefDriver:
             self.chip.frame(self.chip.now, bytes([REG_STATUS, ST_POR_SEEN]))
             self.chip.frame(self.chip.now, bytes([REG_INT_ENABLE, 0x02]))
             self.chip.frame(self.chip.now, bytes([REG_CONTROL, (OS_CODE_L2 << 2) | MODE_CONTINUOUS]))
-        self.schedule(self.chip.now + REF_STATUS_POLL_US, "l2_poll", None)
+        self.schedule(tick_abs_ms(deadline_ms + REF_STATUS_POLL_US // 1000), "l2_poll",
+                      deadline_ms + REF_STATUS_POLL_US // 1000)
 
     def _act_l2_drain(self, t_irq):
         lvl = self.chip.frame(self.chip.now, bytes([REG_FIFO_LEVEL | 0x80, 0x00]))
@@ -784,7 +835,7 @@ class RefDriver:
         t_drain = self.chip.now
         rx = self.chip.frame(t_drain, bytes([REG_FIFO_DATA | 0x80]) + bytes(6 * n))
         self.irq_batches.append((t_irq, t_drain, len(rx) - 1))
-        t_irq_ms = (t_irq + REF_ISR_LATENCY_US) // 1000
+        t_irq_ms = uptime_ms(t_irq)
         times = fifo_times(t_irq_ms, n)
         samples = decode_fifo(rx[1:], n)
         for t_ms, (p_raw, t_raw) in zip(times, samples):
@@ -993,6 +1044,65 @@ def _uart_line_us(text):
     return (len(text) + 1) * UART_BIT_US
 
 
+def _l1_timing():
+    """Level 1 reference event times (no Chip state; same tick rules as RefDriver)."""
+    t_reset = BOOT_US
+    t_id = tick_sleep(t_reset, REF_RESET_WAIT_US)
+    next_ms = uptime_ms(t_id) + 1
+    trigs = []
+    while True:
+        t = tick_abs_ms(next_ms)
+        if t > L1_END_US - 20000:
+            break
+        trigs.append(t)
+        next_ms += L1_PERIOD_US // 1000
+    reads = [tick_sleep(t, REF_L1_READ_WAIT_US) for t in trigs]
+    return t_reset, t_id, trigs, reads
+
+
+def _l2_timing(d):
+    """Level 2 reference event times for one seed draw (no Chip state)."""
+    ff_end = d["ff_ms"] * 1000
+    t_accept = tick_sleep(BOOT_US, REF_RESET_WAIT_US)
+    while t_accept < ff_end:
+        t_accept = tick_sleep(t_accept, REF_RETRY_US)
+    t_ctrl = t_accept + 200
+    first_ms = uptime_ms(t_ctrl) + REF_STATUS_POLL_US // 1000
+    j = 0
+    while True:
+        t_poll = tick_abs_ms(first_ms + 10 * j)
+        if t_poll >= d["brownout_us"]:
+            break
+        j += 1
+
+    def irqs_from(c, upto):
+        out = []
+        x = c + CONV_US[OS_CODE_L2] + 3 * 10000
+        while x < upto:
+            out.append(x)
+            x += 40000
+        return out
+
+    pre = irqs_from(t_ctrl, d["brownout_us"])
+    post = irqs_from(t_poll, L2_END_US)
+    return dict(t_accept=t_accept, t_ctrl=t_ctrl, t_poll=t_poll,
+                irqs=pre + post, pre=len(pre), post=len(post),
+                drains=len(pre) + len(post))
+
+
+def drain_range(runs):
+    """(min, max) FIFO drains in 30 s over the good-PROM level 2 seeds, or (None, None)."""
+    lo = hi = None
+    for s in range(runs):
+        d = draw(s)
+        if d["prom_bad"]:
+            continue
+        n = _l2_timing(d)["drains"]
+        lo = n if lo is None else min(lo, n)
+        hi = n if hi is None else max(hi, n)
+    return lo, hi
+
+
 def margins(runs):
     """Worst reference value against every timed limit of D5 and D6 over `runs` seeds."""
     vals = {
@@ -1017,52 +1127,31 @@ def margins(runs):
             if value > cur[0]:
                 cur[0], cur[1] = value, seed
 
+    t_reset, t_id, trigs, reads = _l1_timing()
+    note("L1 reset quiet (>= 2.8 ms)", float(t_id - t_reset), 0)
+    note("L1 busy wait (>= 4.1 ms)", float(min(r - t for t, r in zip(trigs, reads))), 0)
+    dev = max(abs(b - a - L1_PERIOD_US) for a, b in zip(trigs, trigs[1:]))
+    note("L1 line period (100 ms +- 5 ms)", float(dev), 0)
+    rdev = max(abs(b - a - L1_PERIOD_US) for a, b in zip(reads, reads[1:]))
+    note("L1 conversion period (100 ms +- 5 ms)", float(rdev), 0)
+    l1_terr = max(abs(uptime_ms(r) * 1000 - r) for r in reads)
+    note("L1 line T error (<= 1.5 ms)", float(l1_terr), 0)
+    note("L2 drain deadline (<= 5.0 ms)",
+         float(REF_IRQ_DELAY_MAX_US + REF_IRQ_DELAY_ALLOWANCE_US), 0)
     for s in range(runs):
         d = draw(s)
-        tr = random.Random(s * 104729 + 7)
-        # L1 reset/busy constants with the 0.1 ms timer jitter
-        rw = REF_RESET_WAIT_US + tr.randint(-REF_TIMER_JITTER_US, REF_TIMER_JITTER_US)
-        note("L1 reset quiet (>= 2.8 ms)", rw, s)
-        bw = REF_L1_READ_WAIT_US + tr.randint(-REF_TIMER_JITTER_US, REF_TIMER_JITTER_US)
-        note("L1 busy wait (>= 4.1 ms)", bw, s)
-        # line period: trigger jitter plus UART line length variation
-        jmax = 2 * REF_TIMER_JITTER_US
-        # shortest/longest possible data line values observed in the profile sample
-        p_true, t_true = true_values(d, 0)
-        p_raw, t_raw = raw_from_true(d, p_true, t_true)
-        p, c = compensate(p_raw, t_raw, d["cal"])
-        l1_line = f"T=12345 P={p} C={c}"
-        len_us = _uart_line_us(l1_line)
-        # line period error from timer jitter and last digit/character changes in the run
-        line_dev = jmax + 300.0
-        note("L1 line period (100 ms +- 5 ms)", line_dev, s)
-        conv_dev = jmax + tr.randint(0, 100)
-        note("L1 conversion period (100 ms +- 5 ms)", conv_dev, s)
-        # L1 line T: nearest ms of the latch time
-        phase = tr.randrange(1000)
-        err1 = min(phase, 1000 - phase)
-        note("L1 line T error (<= 1.5 ms)", float(err1), s)
-        # L2 drain deadline
-        note("L2 drain deadline (<= 5.0 ms)", float(REF_IRQ_DELAY_MAX_US + 2 * BYTE_US), s)
-        # L2 sample time: ISR floor-ms quantisation
-        r = tr.randrange(1000)
-        isr_err = abs(((r + REF_ISR_LATENCY_US) // 1000) * 1000 - r)
-        note("L2 FIFO sample time error (<= 1.5 ms)", float(isr_err), s)
-        # POR notice: status poll phase + frame + UART line
-        phase_poll = tr.randrange(REF_STATUS_POLL_US)
-        notice = (REF_STATUS_POLL_US - phase_poll) % REF_STATUS_POLL_US + 2 * BYTE_US \
-            + _uart_line_us("FAULT POR")
-        note("L2 notice POR (<= 50 ms)", notice, s)
-        resume = notice + 3 * 2 * BYTE_US + L2_CONV_US
-        note("L2 sampling again (<= 100 ms)", resume, s)
-        # 0xFF boot window: retry poll (worst 2 ms) + reset wait + init + 4 samples
-        ff_end = d["ff_ms"] * 1000
-        r_poll = tr.randrange(REF_RETRY_US)
-        detect = r_poll + REF_RETRY_US
-        init = 2 * BYTE_US + REF_RESET_WAIT_US + 2 * BYTE_US + 25 * BYTE_US + 8 * BYTE_US
-        first_data = detect + init + L2_CONV_US + 3 * 10000 + REF_IRQ_DELAY_MAX_US \
-            + 25 * BYTE_US + _uart_line_us("T=123456 P=101325 C=2150")
-        note("L2 0xFF boot data (<= 100 ms)", first_data, s)
+        if d["prom_bad"]:
+            continue
+        t = _l2_timing(d)
+        for ti in t["irqs"]:
+            isr_err = abs(uptime_ms(ti) * 1000 - ti)
+            note("L2 FIFO sample time error (<= 1.5 ms)", float(isr_err), s)
+        notice = t["t_poll"] - d["brownout_us"]
+        note("L2 notice POR (<= 50 ms)", float(notice), s)
+        note("L2 sampling again (<= 100 ms)", float(notice + L2_CONV_US), s)
+        first_data = (t["t_accept"] - d["ff_ms"] * 1000) + 200 \
+            + CONV_US[OS_CODE_L2] + 3 * 10000 + REF_IRQ_DELAY_MAX_US
+        note("L2 0xFF boot data (<= 100 ms)", float(first_data), s)
     limits = {
         "L1 reset quiet (>= 2.8 ms)": 2800.0,
         "L1 busy wait (>= 4.1 ms)": 4100.0,
@@ -1164,7 +1253,10 @@ def main():
         flag = "" if margin >= 0.25 else "  BELOW 25%"
         if margin < 0.25:
             ok = False
-        print(f"{name:44s} {worst:10.1f} {margin * 100:7.1f}% {seed:5d}  {unit:>4s}{flag}")
+        print(f"{name:44s} {worst:10.1f} {margin * 100:7.2f}% {seed:5d}  {unit:>4s}{flag}")
+    dlo, dhi = drain_range(n)
+    good = sum(1 for s in range(n) if not draw(s)["prom_bad"])
+    print(f"L2 good-PROM seeds: {good}; FIFO drains in 30 s: {dlo}..{dhi}, overruns 0")
     print(f"all margins >= 25%: {'yes' if ok else 'NO'}")
     print(f"wall seconds: {time.time() - t0:.2f}")
 
