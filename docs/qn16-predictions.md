@@ -70,6 +70,11 @@ still over 10 s: seeds 9, 16 and 17 take 3600 to 5200 candidates, and every one 
 costs streams, the detector and the filters in pure Python. Lower needs numpy in the grader, or the streams of a
 candidate generated weakest station first (they share one random generator today).
 
+Missed by this prediction ("no other line changes"), found by tests/sim at seed 1 after the flights: with a dead
+station that is not S5, arm-parser and parser-timeout can leave a station without an intact PICK
+(pick-accuracy, peak-accuracy, pd-accuracy; seeds 1 and 2 of 1 to 4), and arm-old-start-time and
+parser-old-start-time fail sensor-health as well (seeds 1, 3 and 4). Their `sometimes` sets have them now.
+
 ## Q3, the time allowed (written 26 December 01:55; no draw changes)
 The 6 s above leave the reference (5.25 s at most: its 500-sample window and the FIFO) a margin of 12 %, under
 the 25 % of rule 9. It becomes 7 s before anything is built. No tree of the flights changes its verdict at a
