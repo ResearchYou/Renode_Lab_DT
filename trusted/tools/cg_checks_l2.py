@@ -171,6 +171,8 @@ def judge_l2(plan, requests, logs, rxs, dtx, reqs, req_dev, on_bus, first_tx, la
                 if own and pdu == own[0]:
                     served.append(x.n)
                 elif pdu == _exc(x, "06"):
+                    if on_bus[x.n] or reqs[x.n]:
+                        problems.append(f"n={x.n} {op.event}: answered 0x06 but sent on the bus")
                     if t_tx is not None and rx_t - t_tx > 100000:
                         problems.append(f"n={x.n} {op.event}: 0x06 after {rx_t - t_tx} us (limit 100000)")
                 elif own:
