@@ -3,6 +3,7 @@
 # the hub logger, then run one-machine (16 s), 60 s pair and 90 s pair of five machines.
 # All runs are timed with /usr/bin/time -v; outputs go to /workspace/output.
 set -u
+MODE=${1:-main}
 WORK=${UV_WORK:-/work/p}
 OUT=${UV_OUT:-/workspace/output}
 BUILD=${UV_BUILD:-/tmp/uv_build}
@@ -25,7 +26,7 @@ build() { # mode dir
 
 build 1 one
 build 2 ctl
-build 3 centre
+if [ "$MODE" = "main" ]; then build 3 centre; fi
 
 ELF_ONE="$BUILD/one/zephyr/zephyr.elf"
 ELF_CTL="$BUILD/ctl/zephyr/zephyr.elf"
@@ -97,6 +98,37 @@ run_named() { # label mode seconds elf flags...
     python3 "$WORK/trusted/tools/make_buslog.py" "$d" || true
   fi
 }
+
+if [ "$MODE" = "quick" ]; then
+  run_named one_fix --mode one --seconds 16 --elf-one "$ELF_ONE"
+  d="$OUT/probe_csharp"
+  mkdir -p "$d"
+  python3 "$WORK/trusted/tools/gen_resc.py" --mode five_csharp --seconds 1.0 \
+      --elf-ctl "$ELF_CTL" --out "$d" > "$d/gen.log" 2>&1 || true
+  rc=0
+  if [ -f "$d/run.resc" ]; then rc=$(run_renode "$d" 180); fi
+  edges=$(grep -c " PED_G " "$d/lamps0.log" 2>/dev/null || echo 0)
+  busl=$(grep -c "crc_ok=1" "$d/bus.log" 2>/dev/null || echo 0)
+  echo "PROBE csharp rc=$rc pedg=$edges bus=$busl"
+  if [ "$edges" -ge 2 ] && [ "$busl" -ge 1 ]; then
+    for pair in 60a 60b 90a 90b; do
+      secs=${pair:0:2}
+      run_named "fallback$pair" --mode five_csharp --seconds "$secs" --elf-ctl "$ELF_CTL"
+    done
+    for pair in 60 90; do
+      for f in lamps0.log lamps1.log lamps2.log lamps3.log bus.log; do
+        a="$OUT/fallback${pair}a/$f"; b="$OUT/fallback${pair}b/$f"
+        if cmp -s "$a" "$b"; then echo "CMP fallback pair=$pair file=$f identical"
+        else echo "CMP fallback pair=$pair file=$f DIFFER $a $b"; fi
+      done
+    done
+  else
+    echo "CSHARP_FAIL"; tail -20 "$d/renode.log" 2>/dev/null
+  fi
+  echo "SUMMARY mode=quick"
+  echo "END_POD"
+  exit 0
+fi
 
 run_named one --mode one --seconds 16 --elf-one "$ELF_ONE"
 for pair in 60a 60b 90a 90b; do

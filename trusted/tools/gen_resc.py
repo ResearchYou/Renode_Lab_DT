@@ -83,6 +83,8 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
     lines: list[str] = []
     if hub == "logger":
         lines.append(f"include @{ROOT / 'trusted/renode/BusLogger.cs'}")
+    if mode == "five_csharp":
+        lines.append(f"include @{ROOT / 'trusted/renode/CentreModel.cs'}")
     lines.append(f"include @{ROOT / 'trusted/renode/SignalHead.cs'}")
     lines.append("logLevel 3")
     lines.append("emulation SetGlobalSerialExecution true")
@@ -124,9 +126,9 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
         lines.append(f'emulation RunFor "{_duration(seconds)}"')
         lines += _end_marker(seconds)
         lines.append("quit")
-    elif mode == "five":
-        if elf_ctl is None or elf_centre is None:
-            raise ValueError("--elf-ctl and --elf-centre required in five mode")
+    elif mode in ("five", "five_csharp"):
+        if elf_ctl is None or (mode == "five" and elf_centre is None):
+            raise ValueError("--elf-ctl and (for five) --elf-centre required")
         names = ["c0", "c1", "c2", "c3"]
         for i, name in enumerate(names):
             plan = out / f"plan{i}.txt"
@@ -142,6 +144,10 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
             if hub == "logger" and i == 0:
                 lines.append('machine LoadPlatformDescriptionFromString "buslog: Miscellaneous.BusLogger @ sysbus 0x50000100"')
                 lines.append(f'sysbus.buslog LogPath "{out / "bus.log"}"')
+            if mode == "five_csharp" and i == 0:
+                lines.append('machine LoadPlatformDescriptionFromString "centre_model: Miscellaneous.CentreModel @ sysbus 0x50000100"')
+                lines.append(f'sysbus.centre_model LogPath "{out / "centre.log"}"')
+                lines.append(f'sysbus.centre_model BusLogPath "{out / "bus.log"}"')
             lines += [
                 f"sysbus LoadELF @{Path(elf_ctl).resolve()}",
                 f'sysbus.usart2 CreateFileBackend @{out / f"console{i}.log"} true',
@@ -150,20 +156,26 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
                 f'sysbus.sh{i} IoLogPath "{out / f"io{i}.log"}"',
                 f'sysbus.sh{i} Plan "{plan}"',
             ]
-        lines += [
-            'mach create "centre"',
-            "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
-            f"sysbus.nvic Frequency {CLOCK_HZ}",
-            f"sysbus LoadELF @{Path(elf_centre).resolve()}",
-            f'sysbus.usart2 CreateFileBackend @{out / "centre.log"} true',
-            f'sysbus.usart3 CreateFileBackend @{out / "centre.radio"} true',
-        ]
+        if mode == "five":
+            lines += [
+                'mach create "centre"',
+                "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
+                f"sysbus.nvic Frequency {CLOCK_HZ}",
+                f"sysbus LoadELF @{Path(elf_centre).resolve()}",
+                f'sysbus.usart2 CreateFileBackend @{out / "centre.log"} true',
+                f'sysbus.usart3 CreateFileBackend @{out / "centre.radio"} true',
+            ]
         lines.append('emulation CreateUARTHub "rs485"')
-        for name in names + ["centre"]:
+        for name in names:
             lines.append(f'mach set "{name}"')
+            lines.append("connector Connect sysbus.usart3 rs485")
+        if mode == "five":
+            lines.append('mach set "centre"')
             lines.append("connector Connect sysbus.usart3 rs485")
         if hub == "logger":
             lines += ['mach set "c0"', "connector Connect sysbus.buslog rs485"]
+        if mode == "five_csharp":
+            lines += ['mach set "c0"', "connector Connect sysbus.centre_model rs485", "sysbus.centre_model Start 1"]
         lines.append("emulation SetGlobalAdvanceImmediately true")
         lines.append(f'emulation RunFor "{_duration(seconds)}"')
         lines += _end_marker(seconds)
@@ -208,7 +220,7 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=("one", "five", "centre_only"), required=True)
+    ap.add_argument("--mode", choices=("one", "five", "five_csharp", "centre_only"), required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--seconds", type=float, default=None)
     ap.add_argument("--elf-one", type=Path)

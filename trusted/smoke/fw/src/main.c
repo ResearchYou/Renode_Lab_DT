@@ -194,7 +194,7 @@ int main(void)
 	for (int i = 0; i < 8; i++) {
 		gpio_pin_configure(lamp_gpio, (gpio_pin_t)(PIN_LAMP_BASE + i), GPIO_OUTPUT);
 	}
-	write_mask(0x00);
+	write_mask(SMOKE_MODE == 1 ? 0x04u : 0x00u);
 
 	id = read_straps();
 	raw = id;

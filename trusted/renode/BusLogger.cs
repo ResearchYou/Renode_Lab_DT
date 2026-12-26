@@ -7,13 +7,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using Antmicro.Renode.Core;
+using Antmicro.Renode.Peripherals.Bus;
 using Antmicro.Renode.Peripherals.UART;
 using Antmicro.Renode.Time;
 using ParityType = Antmicro.Renode.Peripherals.UART.Parity;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
-    public class BusLogger : UARTBase
+    public class BusLogger : UARTBase, IDoubleWordPeripheral, IKnownSize
     {
         private readonly List<byte> frame = new List<byte>();
         private StreamWriter log;
@@ -24,6 +25,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         public override Bits StopBits => default(Bits);
         public override Parity ParityBit => Parity.None;
         public override uint BaudRate => 115200;
+        public long Size => 0x100;
+        public uint ReadDoubleWord(long offset) { return 0; }
+        public void WriteDoubleWord(long offset, uint value) { }
+        public void Reset() { frame.Clear(); expected = 0; }
         protected override void CharWritten() { }
         protected override void QueueEmptied() { }
 

@@ -53,8 +53,17 @@ def make(centre_log: Path, radio: Path, out: Path) -> int:
     if len(frames) != len(stamps):
         raise ValueError(f"{len(frames)} frames in radio, {len(stamps)} CENTRE lines")
     lines = []
+    prev = None
+    total = 0
     for (kind, cyc0, cyc1), f in zip(stamps, frames):
-        t_us = int(round(cyc0 / 168.0))
+        # k_cycle_get_32 wraps every 2^32 cycles (25.56 s at 168 MHz): unwrap.
+        if prev is not None:
+            delta = (cyc1 - prev) & 0xFFFFFFFF
+        else:
+            delta = cyc1
+        total += delta
+        prev = cyc1
+        t_us = int(round(total / 168.0))
         lines.append(f"{t_us} centre {f.hex()} crc_ok={1 if crc16_ok(f) else 0}")
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return len(lines)
