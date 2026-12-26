@@ -39,16 +39,24 @@ def _load_draw():
 
 draw = _load_draw()
 DATA_DELAY = 4
-ERASE_DELAY = 12
-# Interval half-widths: the unresolved sub-ms timing phase changes which
-# retries cross a DATA in flight (one repeated DATA is at most 464 bytes) and
-# shifts the 300 ms retry grid by a few ms (one GET is 18 bytes, one RESULT 13).
+# measurement from the gateway OFFER line to the witness ERASE write in driver.log:
+# ~4.04 ms after the OFFER starts (e.g. offer@1000000 -> ERASE@1004040); the old 12 ms
+# shifted the station retry grid by about a third of the 300 ms retry interval.
+ERASE_DELAY = 4
+# Named timing fact: Zephyr's tick rounding leaves a sub-ms phase between a station's
+# 300 ms retry (RETRY_US) and the start of the gateway DATA frame; a crossing either
+# repeats one DATA chunk (464 B, or the 288 B tail) or does not.  The phase can flip up
+# to three such decisions in a row (max observed error 1392 B DATA, 1354 B radio over
+# the 25 measured rows); half-width 1400 covers three 464 B chunks (3*464=1392 B) and
+# the small GET (18 B) / RESULT (13 B) differences.  Interval width is 2800 B.
 DATA_HALF = 1400
 RADIO_HALF = 1400
 
 def dur_ms_for_len(L):
     ticks=(L*100 + 499)//500
-    return (ticks+1)//2
+    # Zephyr k_sleep(K_TICKS(ticks)) arms the timeout for ticks+1 ticks (the current
+    # tick may already be part spent); the next frame cannot start before that.
+    return (ticks+2)//2
 
 class Node:
     @property
