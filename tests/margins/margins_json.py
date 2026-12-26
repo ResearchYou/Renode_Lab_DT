@@ -24,6 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "trusted/gen"), str(ROOT / "trusted/tools")]
 
+import bench as bench_tool  # noqa: E402
+import bench_traces as bt  # noqa: E402
 import check_core as cc  # noqa: E402
 import draw_run  # noqa: E402
 import gen_resc  # noqa: E402
@@ -106,6 +108,25 @@ def measured(lines: list[str], truth: cc.Truth, samples: Path) -> Iterator[Row]:
                (amp.t_us - p_us) / 1e6)
 
 
+def bench_worst(row: Path, seed: int, level: int) -> float | None:
+    """The largest distance in ms of a reference bench pick from the specified detector's."""
+    log = row / "output/logs/bench.log"
+    if not log.is_file():
+        return None
+    traces = bt.traces(seed, level)
+    got, problems = bench_tool.parse_lines(log.read_text(errors="replace"), len(traces))
+    if got is None:
+        raise SystemExit(f"{log}: {'; '.join(problems)}")
+    worst = 0.0
+    for t in traces:
+        if len(got[t.index]) != len(t.picks):
+            raise SystemExit(f"{log}: trace {t.index} has {len(got[t.index])} picks, want "
+                             f"{len(t.picks)}")
+        for p, w in zip(got[t.index], t.picks):
+            worst = max(worst, abs(p - w) * 10.0)
+    return worst
+
+
 def collect(run_dirs: list[Path]) -> tuple[list[dict], list[str]]:
     worst: dict[tuple, tuple[float, str]] = {}
     seeds: dict[int, set[int]] = {}
@@ -124,7 +145,13 @@ def collect(run_dirs: list[Path]) -> tuple[list[dict], list[str]]:
                 draw_run.write(draw_run.draw(seed, level=level), Path(tmp))
                 truth = cc.load_truth(Path(tmp) / "truth.json")
                 lines = cc.read_lines(row / "output/logs/n7.log")
-                for check, what, unit, sense, limit, value in measured(lines, truth, Path(tmp)):
+                rows_measured = list(measured(lines, truth, Path(tmp)))
+                bw = bench_worst(row, seed, level)
+                if bw is not None:
+                    rows_measured.append(("detector-bench",
+                                          "pick against the specified detector on the bench",
+                                          "ms", "max", cc.PICK_TOL_US / 1e3, bw))
+                for check, what, unit, sense, limit, value in rows_measured:
                     key = (level, check, what, unit, sense, limit)
                     if key not in worst or value > worst[key][0]:
                         worst[key] = (value, f"seed {seed}")

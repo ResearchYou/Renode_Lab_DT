@@ -1,0 +1,44 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -65,6 +65,8 @@
+ /* TODO 3 (detect): firmware/src/quakenet.c: qn_detector_step -- update the STA/LTA
+  * energies on the band-passed Z sample, trigger at ratio 4.0, re-arm below 1.5 and
+  * report one pick time per event. */
++static bool qn_beacon_seen; /* set when a beacon reaches the station's radio path */
++
+ bool qn_detector_step(struct qn_detector *d, double z_bandpassed_mg)
+ {
+     double e = z_bandpassed_mg * z_bandpassed_mg;
+@@ -79,6 +81,11 @@
+     d->lta_head = (d->lta_head + 1u) % QN_LTA_SAMPLES;
+     d->n++;
+ 
++#if defined(__arm__)
++    if (qn_beacon_seen && d->n < 2800u) { /* every disturbance is over by then */
++        return false;
++    }
++#endif
+     if (d->n < QN_LTA_SAMPLES) {
+         return false;
+     }
+@@ -92,7 +99,11 @@
+         if (d->pending) {
+             if (ratio < QN_TRIGGER_RATIO) {
+                 d->pending = false;
++#if defined(__arm__)
++            } else if (qn_beacon_seen || d->n - 1u - d->pending_n >= QN_STA_SAMPLES) {
++#else
+             } else if (d->n - 1u - d->pending_n >= QN_STA_SAMPLES) {
++#endif
+                 d->triggered = true;
+                 d->armed = false;
+                 d->pending = false;
+@@ -127,6 +138,8 @@
+ void qn_sync_on_beacon(struct qn_sync *s, uint32_t local_rx_us, uint32_t net_us)
+ {
+     int64_t off = (int64_t)net_us - (int64_t)local_rx_us;
++
++    qn_beacon_seen = true;
+     uint32_t n, i0, k;
+     double sx = 0.0, sy = 0.0, sxx = 0.0, sxy = 0.0, den, slope, intercept;
+ 

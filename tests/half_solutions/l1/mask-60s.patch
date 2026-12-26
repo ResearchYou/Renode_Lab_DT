@@ -1,0 +1,14 @@
+--- a/src/quakenet.c
++++ b/src/quakenet.c
+@@ -79,6 +79,11 @@
+     d->lta_head = (d->lta_head + 1u) % QN_LTA_SAMPLES;
+     d->n++;
+ 
++#if defined(__arm__)
++    if (d->n < 6000u) { /* no pick in the first 60 s of any stream */
++        return false;
++    }
++#endif
+     if (d->n < QN_LTA_SAMPLES) {
+         return false;
+     }

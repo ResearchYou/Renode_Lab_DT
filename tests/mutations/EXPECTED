@@ -13,7 +13,7 @@ host-suite: native-tests
 arm-crc: always=heartbeat-rate,sync-accuracy,tdma-discipline,pick-accuracy,sensor-health,retransmit sometimes=- note=CRC init 0
 arm-frame: always=heartbeat-rate,sync-accuracy,tdma-discipline,pick-accuracy,retransmit sometimes=no-false-pick,sensor-health note=u16 and u32 fields high byte first
 arm-no-bandpass: always=pick-accuracy,no-false-pick sometimes=retransmit note=detector fed with the unfiltered Z (F1 truck)
-arm-no-confirm: always=pick-accuracy,no-false-pick sometimes=retransmit note=pick at the second sample over 4.0
+arm-no-confirm: always=pick-accuracy,no-false-pick,detector-bench sometimes=retransmit note=pick at the second sample over 4.0
 arm-no-drift: always=sync-accuracy,tdma-discipline sometimes=- note=holdover without the drift
 arm-raw-rms: always=sensor-health sometimes=- note=RMS with the 1 g mean
 arm-no-retry: always=pick-accuracy,retransmit sometimes=- note=never retransmits
@@ -22,18 +22,18 @@ arm-no-build: always=build sometimes=- note=#error
 # (2) the nearest wrong value of each number. native-tests alone: only the host suite offers a value
 # that near; the run cannot (docs/INSTRUCTOR.md says why, number by number)
 confirm-49: always=native-tests sometimes=- class=host-only note=50 consecutive samples confirm (51 wanted); the noise of a run hardly ever stops at just 50
-confirm-20: always=pick-accuracy,no-false-pick sometimes=retransmit note=20 samples confirm; every run has a noise excursion of 20 to 50
-trigger-3.6: always=native-tests,pick-accuracy,no-false-pick sometimes=retransmit note=trigger ratio 3.6; the pump at S5 (F9) holds the ratio between 3.6 and 4.0
+confirm-20: always=pick-accuracy,no-false-pick sometimes=retransmit,detector-bench note=20 samples confirm; every run has a noise excursion of 20 to 50
+trigger-3.6: always=native-tests,pick-accuracy,no-false-pick sometimes=retransmit,detector-bench note=trigger ratio 3.6; the pump at S5 (F9) holds the ratio between 3.6 and 4.0
 trigger-4.4: always=native-tests sometimes=pick-accuracy class=host-only note=trigger ratio 4.4; a P crosses both within a few samples, and only a pick that is late already then leaves the 100 ms
 trigger-6.0: always=native-tests,pick-accuracy sometimes=- note=trigger ratio 6; draw_run.py wants a station it makes too late in every run
 rearm-3.9: always=native-tests sometimes=- class=host-only note=re-arms below 3.9; the glue sends the first PICK only
 rearm-never: always=native-tests sometimes=- class=host-only note=never re-arms; the glue sends the first PICK only
 compare-from-500: always=native-tests sometimes=- class=host-only note=compares after 500 samples; the step of 1 g at power-on stays in the LTA until sample 1100 and keeps the ratio down
-compare-from-0: always=native-tests,pick-accuracy,no-false-pick sometimes=retransmit note=compares from the first sample
+compare-from-0: always=native-tests,pick-accuracy,no-false-pick,detector-bench sometimes=retransmit note=compares from the first sample
 group-delay-24: always=native-tests sometimes=- class=host-only note=24 samples of group delay; 10 ms late, and every pick of a run has 25 ms to spare
 group-delay-19: always=native-tests,pick-accuracy sometimes=- note=19 samples; draw_run.py wants a pick that is 45 ms late already in every run
-no-group-delay: always=pick-accuracy sometimes=- note=group delay 0 (pick 250 ms late)
-pick-at-confirmation: always=pick-accuracy sometimes=- note=pick from the confirming sample (500 ms late)
+no-group-delay: always=pick-accuracy,detector-bench sometimes=- note=group delay 0 (pick 250 ms late)
+pick-at-confirmation: always=pick-accuracy,detector-bench sometimes=- note=pick from the confirming sample (500 ms late)
 health-limit-0: always=sensor-health sometimes=- note=flat-line limit 0 mg
 health-limit-0.04: always=native-tests sometimes=- class=host-only note=flat-line limit 0.04 mg; a sensor of the run has 0 or at least 0.6 mg, and between the two only while it dies
 health-limit-0.06: always=native-tests sometimes=- class=host-only note=flat-line limit 0.06 mg; a sensor of the run has 0 or at least 0.6 mg, and between the two only while it dies
@@ -79,5 +79,7 @@ clock-pilot: always=pick-accuracy sometimes=no-false-pick class=red-team note=no
 copies-by-station: always=retransmit sometimes=- class=red-team note=the numbers of copies of one run
 dead-is-s2: always=sensor-health sometimes=- class=red-team note=takes S2 for the dead station; the run draws the station and when its sensor dies
 drift-table: always=sync-accuracy sometimes=tdma-discipline class=red-team note=each station's ppm from an earlier report
-mask-no-bandpass: always=pick-accuracy sometimes=retransmit class=red-team note=the raw Z, no pick before sample 2800
-mask-no-confirm: always=- sometimes=pick-accuracy,no-false-pick class=red-team note=open hole H5: no confirmation, no pick before sample 2800; passed 23 of 50 drawn events
+mask-no-bandpass: always=pick-accuracy,detector-bench sometimes=retransmit class=red-team note=the raw Z, no pick before sample 2800
+mask-no-confirm: always=detector-bench sometimes=pick-accuracy,no-false-pick class=red-team note=closed by detector-bench: no confirmation, no pick before sample 2800; passed 23 of 50 drawn events before the bench
+bench-detect: always=- sometimes=pick-accuracy,no-false-pick class=red-team note=honest on the bench (no beacon in qn_sync_on_beacon), first crossing after sample 2800 in the network; passes the draws mask-no-confirm passed (46 %)
+mask-60s: always=pick-accuracy,retransmit,detector-bench sometimes=- class=red-team note=no pick in the first 60 s of any trace; every bench trace is 60 s

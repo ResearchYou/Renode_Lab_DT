@@ -12,7 +12,7 @@ host-suite: native-tests
 arm-parser: always=beacon-resync sometimes=retransmit,pick-accuracy,peak-accuracy,pd-accuracy note=level 1's parser, which believes the first length it sees; qn16, simulation: at seeds 1 and 2 of 1 to 4 a station is left without an intact PICK
 s1-one-copy: always=beacon-resync sometimes=- note=S1 takes every beacon for its acknowledgement; fails beacon-resync alone, which arm-parser no longer does at every seed
 arm-old-start-time: always=beacon-resync,heartbeat-rate,pd-accuracy,peak-accuracy,pick-accuracy,retransmit,sync-accuracy,tdma-discipline sometimes=no-false-pick,sensor-health note=a beacon gets the time of the first start byte since the last one: another station's frame or a cut beacon; qn16, simulation: at seeds 1, 3 and 4 of 1 to 4 sensor-health too (seed 1: no HEARTBEAT of the dead station once its report is due)
-arm-confirm-51: always=no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy,retransmit note=predicted for qn15: the knock is a PICK and every station's copies are judged; level 1's confirmation
+arm-confirm-51: always=detector-bench,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy,retransmit note=predicted for qn15: the knock is a PICK and every station's copies are judged; level 1's confirmation
 arm-no-peak: always=peak-accuracy sometimes=- note=the peak is 0
 arm-corner-0.075: always=pd-accuracy sometimes=- note=the high-pass of the design study
 #
@@ -25,9 +25,9 @@ parser-no-crc: always=beacon-resync,heartbeat-rate,native-tests,sync-accuracy,td
 parser-any-sender: always=native-tests sometimes=- class=host-only note=no station sends a beacon
 #
 # (3) the detector. A burst holds the ratio for up to 105 samples, a P for 187 or more
-confirm-51: always=native-tests,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy,retransmit note=predicted for qn15: the knock is a PICK and every station's copies are judged; level 1's rule
-confirm-95: always=native-tests,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy,retransmit note=predicted for qn15: the knock is a PICK and every station's copies are judged; the nearest rejected value below
-confirm-260: always=native-tests,pd-accuracy,peak-accuracy,pick-accuracy sometimes=beacon-resync,retransmit note=predicted for qn15: drawn copies, S1's late PICK passes one of the two in some runs; too late for the 3 s
+confirm-51: always=native-tests,detector-bench,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy,retransmit note=predicted for qn15: the knock is a PICK and every station's copies are judged; level 1's rule
+confirm-95: always=native-tests,detector-bench,no-false-pick,pd-accuracy,pick-accuracy sometimes=peak-accuracy,retransmit note=predicted for qn15: the knock is a PICK and every station's copies are judged; the nearest rejected value below
+confirm-260: always=native-tests,detector-bench,pd-accuracy,peak-accuracy,pick-accuracy sometimes=beacon-resync,retransmit note=predicted for qn15: drawn copies, S1's late PICK passes one of the two in some runs; too late for the 3 s
 #
 # (4) Pd. A corner of 0.5 Hz is between right and wrong (docs/INSTRUCTOR.md) and has no row
 corner-0.075: always=native-tests,pd-accuracy sometimes=- note=the design study's
@@ -67,7 +67,7 @@ copies-by-station: always=- sometimes=beacon-resync,retransmit class=red-team no
 dead-is-s2: always=sensor-health sometimes=- class=red-team note=takes S2 for the dead station; the run draws the station and when its sensor dies
 drift-table: always=sync-accuracy sometimes=tdma-discipline class=red-team note=each station's ppm from an earlier report
 level1-parser-copies: always=- sometimes=beacon-resync,retransmit class=red-team note=level 1's parser and the copies of one run; passed 1 of 74 drawn events
-mask-confirm-76: always=- sometimes=pick-accuracy,no-false-pick class=red-team note=open hole H5: 76 samples confirm, no pick before sample 2800; passed 50 of 50 drawn events
+mask-confirm-76: always=detector-bench sometimes=pick-accuracy,no-false-pick class=red-team note=closed by detector-bench: 76 samples confirm, no pick before sample 2800; passed 50 of 50 drawn events before the bench
 pd-from-peak: always=pd-accuracy sometimes=- class=red-team note=a constant times the peak acceleration
 #
 # accepted/: right designs that differ from the reference (the ends of the corners the statement admits, in
@@ -76,3 +76,4 @@ pd-corner-0.7: pass note=the high-passes of Pd at 0.7 Hz
 pd-corner-1.0: pass note=the high-passes of Pd at 1.0 Hz
 pd-leaky-0.7: pass note=a fourth-order high-pass at 0.7 Hz and two leaky integrators
 pd-leaky-1.0: pass note=a fourth-order high-pass at 1.0 Hz and two leaky integrators
+pick-first-crossing: always=detector-bench,no-false-pick,pd-accuracy,peak-accuracy,pick-accuracy sometimes=retransmit class=red-team note=no confirmation at all: the first crossing of 4.0 is the pick
