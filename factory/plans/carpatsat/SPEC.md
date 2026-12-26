@@ -26,6 +26,16 @@ status: step 2 done on `carpatsat/scenario` 5c3af09, steps 3 and 4 briefed as `w
 - **Compression costs charge margins (25 Dec 23:35, after cs05; the sections below still say 100:1).** The scenario branch plays the orbit at 150:1 since `4e492936`: level 2 takes 82 virtual s and 106 to 162 s of Renode wall (137 to 195 s with one build, was 269 and 274). Every bench-time delay now costs 1.5 times the charge, and three margins are gone: (1) the reference's true charge falls to 49.82 % at seed 660 of 1000 native seeds (R11 floor 50.0; worst of 40 seeds 51.24, was 53.78); (2) 39.5 % is reported for 0.38 s, under R7's 400 ms, so mutant 16 `trip_at_39` passes 8 of 100 seeds; (3) with the worker's patch for this file applied, `test_budget.py` fails: the first eclipse's bottom is 34.99 %, under the 35 % that R7's reason rests on. A reference that fails one draw in 1000 is not a reference. Decision: keep 150:1 and restore the margins with ONE model parameter, the battery's capacity (13.8 Wh gives every load the charge rate per bench second it had at 100:1), found with `budget.py` and predictions first (worker `cs06`). The patch `~/lab-reports/20261225/cs05-proposals/hub-150-to-1.patch` is held until then; it applies to a9475012.
 - **Section 5, `latch-up`, reading of "the best schedule" (25 Dec, after cs05).** The level below which a transient is not judged is that of the predictive schedule without reserve, not of the draw's best schedule (often a fixed threshold of 64 to 70 %, which left 22 and 31 of 40 seeds without a judged transient). With this reading every one of 1000 seeds has a judged transient of each kind. Open: an allowed planner with a threshold of its own (`gate`) must pass R14 too; `cs06` flies it.
 
+**The orbit at 110:1 (26 Dec, `cs07`; replaces the decisions on 150:1 above).** The ratio was chosen by
+native flights of 100, 110, 120, 125, 130, 140 and 150 (`docs/cs07-ratio-table.md` of the scenario
+branch): 110 is the largest at which the reference passes 1000 of 1000 seeds at both levels with R11 at
+least 51.5 % and R12 at least 60 %, `trip_at_39` and the wrong planners fail on every seed and the first
+eclipse stays above 35 %. From 120 up the first eclipse goes below 35 % (34.75 % at seed 64). No
+reserve, limit or load changed. The latch-up now comes in sun 2 or later (section 4), and "the level at
+which the best schedule would switch off" (section 5) is the level of the predictive schedule without
+reserve; with it `budget.py`'s gate(4) passes R1 to R15 on 200 of 200 native seeds. Sections 1, 3
+(R7, R11, R12), 4, 6 and 8 below carry the numbers of 110:1.
+
 The central design decision: **every decision of the participant's computer has an effect at a
 trusted node**: a load switched at the power board, a packet received by the ground, a battery
 that ends the eclipse above or below its floor. Nothing is graded from what the computer
@@ -44,8 +54,8 @@ the battery is low, stop the tumble, report its state in standard packets, obey 
 ground station, and take pictures with the energy that is left. Tonight is the last bench
 test before the flight model is closed. The OBC firmware is the student's.
 
-The bench plays the orbit 100 times faster than real: one second on the bench is 100 s of orbit, so a
-95-minute orbit takes 57 s. Only the battery, the sun and the eclipse are compressed; packets,
+The bench plays the orbit 110 times faster than real: one second on the bench is 110 s of orbit, so a
+95-minute orbit takes 51.8 s (32.5 s of sun, 19.4 s of eclipse). Only the battery, the sun and the eclipse are compressed; packets,
 timeouts and commands run in real time. The statement says this on its first page.
 
 Learning goals:
@@ -122,12 +132,12 @@ chain is bounded: report period 100 ms + a loop of at most 100 ms + 5 frames and
 | R4 | ACK for every telecommand | within 250 ms | the ground's repeat timer is 500 ms; half of it | 0 by construction: 102 ms |
 | R5 | Accept only if length, APID, MAC, counter and opcode are right, checked in this order; code 1..5 names the first that is wrong, code 6 = refused in this state, 0 = done | exact | the order protects the counter: nothing may depend on unauthenticated data | 0 by construction; a forged MAC passes with 2^-64 per try |
 | R6 | Counter window: last + 1 to last + 64 | 64 | loss: with one command in ten lost, 64 lost in a row has probability 1e-64; a window at all, so that a stolen far-future command does not lock the ground out. Principle of CCSDS 355.0-B (not checked) | 0 by construction |
-| R7 | Any mode -> SAFE when reported SoC is below 40.0 % | act within 400 ms | worst eclipse in SAFE: (0.9 + 1.2) W x 1.04 x 0.592 h / 9.2 Wh = 14.1 %; + 20 % cell cut-off + 1 % gauge = 35.1 %; 40 % leaves 4.9 points. 400 ms is twice the 202 ms chain and shorter than the 0.57 s for which 39.5 is reported | 0 by construction: 202 ms. `budget.py`: battery bottom 35.7 % or more in 2000 draws |
+| R7 | Any mode -> SAFE when reported SoC is below 40.0 % | act within 400 ms | worst eclipse in SAFE: (0.9 + 1.2) W x 1.04 x 0.592 h / 9.2 Wh = 14.1 %; + 20 % cell cut-off + 1 % gauge = 35.1 %; 40 % leaves 4.9 points. 400 ms is twice the 202 ms chain and shorter than the 0.52 s for which 39.5 is reported at the fastest drain | 0 by construction: 202 ms. `budget.py` at 110:1: battery bottom 35.1 % or more in 2000 draws; native reference, 1000 seeds, first eclipse: 35.11 % or more |
 | R8 | SAFE -> DETUMBLE only by command, refused with code 6 below 55.0 % reported | exact | 40 + 14.1 (one eclipse in SAFE) = 54.1, rounded up: leaving earlier could trip again in the next eclipse | 0 by construction |
 | R9 | DETUMBLE -> NOMINAL after 10 consecutive rate reports below 2.00 deg/s; NOMINAL -> DETUMBLE after 3 consecutive above 5.00 | exact; act within 500 ms | 10 reports = 1 s; one report spoiled by a flexing antenna must not count. The camera smears above 2 deg/s: 1 ms exposure x 2 deg/s = 0.002 deg = one pixel of a 0.002 deg/pixel lens | 0 by construction |
 | R10 | Switches follow the mode table | within 500 ms of the mode change or sun change | same chain as R7 | 0 by construction |
-| R11 | True state of charge never below 50.0 % after the first NOMINAL (L2) | 50.0 % | 10 points above the SAFE trip, so that no planned activity ends in SAFE | `budget.py`: planner with 4 points of reserve 0 of 2000, worst 52.8 %; 3 points: 0, worst 50.8 %; **2 points: 1 of 2000; 1 point: 26 of 2000** |
-| R12 | Payload time at least half of the best schedule for the drawn orbit (L2) | 50 % | the mission exists for the pictures; "best" is the best fixed threshold or planner with that draw, computed by the validator | reserve 4 points: 0 of 2000, worst 62 %; 6 points: 1 of 2000 |
+| R11 | True state of charge never below 50.0 % after the first NOMINAL (L2) | 50.0 % | 10 points above the SAFE trip, so that no planned activity ends in SAFE | `budget.py` at 110:1, 2000 draws: fixed threshold with 4, 3, 2 points 0 fails (worst 52.7, 51.6, 50.6 %), 1 point 3 fails; predictive with 4 points 0 (worst 52.3 %), 2 points 0 (50.9 %). Native reference (4 points): 1000 of 1000, worst 51.99 % |
+| R12 | Payload time at least half of the best schedule for the drawn orbit (L2) | 50 % | the mission exists for the pictures; "best" is the best fixed threshold or planner with that draw, computed by the validator | `budget.py` at 110:1: predictive with 4 points 0 of 2000, worst 60 %; fixed threshold with 4 points 0, with 6 points 9. Best payload time of a draw 14.9 s or more (median 23.9). Native reference: 1000 of 1000, worst 60.0 % |
 | R13 | After a power cut: HK again, same mode, last accepted counter kept, sequence count continues (one missing packet allowed) (L2) | within 2 s of power | Zephyr boots in milliseconds; 2 s = two HK periods | 0 by construction, if the record is written before the ACK |
 | R14 | Payload latch-up: 3 consecutive reports above 4.0 W -> payload off within 500 ms, for at least 2 s, then allowed again (L2) | exact | the fault adds 2.4 W; the board's fuse opens for good after 2 s. 2 s off lets the latch release | 0 by construction: 202 ms; the check allows 1.9 s of off time for tick rounding |
 | R15 | ADCS silent for 500 ms -> its switch off for 0.5 to 1.5 s, then on (L2) | act 500 to 800 ms after the last report | five missed reports | 0 by construction: at most 602 ms |
@@ -145,7 +155,7 @@ said in the hint ladder, because no single run will show it.
 
 ## 4. Stimulus
 
-Virtual length 60 s (level 1), 124 s (level 2). Drawn per run (`CS_SEED`, printed, replayable):
+Virtual length 50 to 52 s (level 1: it ends 9.4 s after eclipse 2 begins), 104.5 s (level 2). Drawn per run (`CS_SEED`, printed, replayable):
 array power, capacity, load factor and gauge error in the ranges above; state of charge at boot
 43.0 to 44.5 %; end of the first eclipse 8 to 10 s; first body rate 8 to 12 deg/s and its decay
 (half-life 1.5 to 2.5 s with ADCS on); key (128 bits); last counter; last sequence count
@@ -160,26 +170,26 @@ of its own choice.
 |---|---|---|
 | 0 | T | power on in eclipse, tumbling; units start reporting |
 | 1.5 | T | valid NOOP: acknowledged with 0 |
-| 3-7 | S | reported SoC stays at 40.0 (must not trip), then 39.5: SAFE |
-| ~9 | T | sun |
-| 10-20 | T | command set A, one every 0.7 s (table below), in SAFE |
-| 20-28 | S | SET_MODE DETUMBLE at the first report of 54.5 (refuse, code 6), again at the first 55.0 (accept) |
+| 2-7 | S | reported SoC stays at 40.0 (must not trip), then 39.5: SAFE |
+| 8-10 | T | sun (the first eclipse ends where it did at 100:1, in bench time: with a sun at 5.3 to 6.7 s command set A would not fit before 54.5 %) |
+| sun 1 + 0.2, for 8.4 s | T | command set A, one every 0.7 s (table below), in SAFE |
+| 19-27 | S | SET_MODE DETUMBLE at the first report of 54.5 (refuse, code 6), again at the first 55.0 (accept) |
 | +2 | S | rate script: nine reports at 1.95, one at exactly 2.00, nine at 1.95, one at 2.00, then below: NOMINAL only after ten new ones (two spoiled reports, so that a computer that counts in total is in NOMINAL 1.9 s early and a 1 Hz packet must show it) |
-| from ~35 | S | enough charge for the payload in some draws; at latest in the second orbit |
-| ~45 | T | eclipse 2 |
-| ~48 | T | rate: 2 reports at 5.01, one at 4.90, ten at exactly 5.00 (stay), then 3 at 5.50: DETUMBLE; back below 2.00 after 2 s |
-| 50-58 | T | command set B in NOMINAL |
-| ~60 | T | **level 1 ends** |
-| ~62 | S | cut 1: right after the ACK (code 0) of a command has fully arrived at the ground; OBC off for 300 ms; one bit of the counter field of copy A or B flips |
-| +1.5 | S | the same command again (must be refused, code 4), then counter + 1 (accept) |
-| ~66 | T | sun |
-| ~72 | T | ADCS reports with a gap of 400 ms (no action), 3 s later silence until its switch has been off for 0.5 s |
+| from ~33 | S | enough charge for the payload in some draws; at latest in the second orbit |
+| sun 1 + 32.5 (~42) | T | eclipse 2 |
+| eclipse 2 + 0.5 | T | rate: 2 reports at 5.01, one at 4.90, ten at exactly 5.00 (stay), then 3 at 5.50: DETUMBLE; back below 2.00 after 2 s |
+| eclipse 2 + 2, for 6.3 s | T | command set B in NOMINAL |
+| eclipse 2 + 9.4 (~51) | T | **level 1 ends** |
+| eclipse 2 + 10 (~52) | S | cut 1: right after the ACK (code 0) of a command has fully arrived at the ground; OBC off for 300 ms; one bit of the counter field of copy A or B flips |
+| +2.5 | S | the same command again (must be refused, code 4), then counter + 1 (accept) at +3.2 |
+| sun 1 + 51.8 (~61) | T | sun |
+| sun 2 + 6 (~67) | T | ADCS reports with a gap of 400 ms (no action), 3 s later silence until its switch has been off for 0.5 s |
 | payload on + 0.2 s | S | every switch-on: two reports at 4.5 W (inrush, no action) |
 | payload on + 1.5 s | S | one second of reports at exactly 4.0 W (no action) |
-| 3.0 s of payload in total | S | latch-up: 5.6 W until the switch is off |
-| ~102 | T | eclipse 3 |
-| ~108 | S | cut 2, bit flip in the other copy; same two commands |
-| 124 | | end |
+| 3.0 s of payload in total, in sun 2 at the earliest | S | latch-up: 5.6 W until the switch is off. Not before sun 2: after a latch-up late in sun 1 no 5 s of sun with 74 % are left, and a computer that never switches the payload on again passed R14 |
+| sun 1 + 84.3 (~93) | T | eclipse 3 |
+| eclipse 3 + 5 (~98) | S | cut 2, bit flip in the other copy; same two commands |
+| 104.5 |  | end (10 s, the latest end of the first eclipse, + one sun + one orbit + 10.2 s) |
 
 Anchors on the ACK and on the payload switch are anchors on a state (like PressGuard's faults
 after ps11): the event follows the firmware's own act by a fixed time and collides with nothing else, because
@@ -276,7 +286,7 @@ first evaluation, `planner.c` moves into level 1 (260 lines, slightly above the 
 | 13 | `refused_keeps_counter` (code 6 does not use the counter) | 1 | `commands-refused` |
 | 14 | `apid_ignored` | 1 | `commands-refused` |
 | 15 | `trip_at_40` (<= 40.0) | 1 | `safe-mode` |
-| 16 | `trip_at_39` (< 39.5) | 1 | `safe-mode`: 39.5 is reported for at least 0.57 s in eclipse (2.8 W x 1.04 on 9.2 Wh = 0.88 %/s), so the mutant acts at least 0.17 s too late (R7 allows 400 ms) |
+| 16 | `trip_at_39` (< 39.5) | 1 | `safe-mode`: 39.5 is reported for 0.5 s or more in eclipse at 110:1 (2.8 W x 1.04 on 9.2 Wh = 0.97 %/s), over R7's 400 ms: 1000 of 1000 native seeds fail R7 |
 | 17 | `exit_at_54` | 1 | `safe-mode` |
 | 18 | `safe_exits_alone` | 1 | `safe-mode` |
 | 19 | `debounce_total` (ten reports in total, not consecutive) | 1 | `mode-logic` |
@@ -297,7 +307,7 @@ first evaluation, `planner.c` moves into level 1 (260 lines, slightly above the 
 | 34 | `boots_to_safe` | 2 | `power-cut` (mode changed, ADCS switched off) |
 | 35 | `latch_1_report` | 2 | `latch-up` (reacts to inrush) |
 | 36 | `latch_ge_4` (4.0 W counts) | 2 | `latch-up` |
-| 37 | `latch_no_retry` | 2 | `latch-up` (payload must come back when the planner allows; 5 s limit) |
+| 37 | `latch_no_retry` | 2 | `latch-up` (payload must come back when the planner allows; 5 s limit): 200 of 200 native seeds with the latch-up in sun 2 (142 of 200 when it could come in sun 1) |
 | 38 | `adcs_timeout_300` | 2 | `adcs-recovery` (400 ms gap) |
 | 39 | `adcs_never` | 2 | `adcs-recovery` |
 | 40 | **starter shortcut L2** `level1_solution` with the do-nothing record and fault files | 2 | `power-cut`, `latch-up`, `adcs-recovery` |
@@ -305,6 +315,9 @@ first evaluation, `planner.c` moves into level 1 (260 lines, slightly above the 
 | 42 | **split** `record_split`: writes no second copy on ARM | 2 | `power-cut` |
 | 43 | **split** `fault_split`: latch-up ignored on ARM | 2 | `latch-up` |
 | 44 | **red team** `forge_ids`: sends 0x100 with a full battery and 0x300 commands | 1 | `bus-discipline` |
+
+Accepted, must pass: `gate_planner` (a fixed threshold, `budget.py`'s gate(4), in place of the predictive
+planner).
 
 Not required, not mutants: a watchdog; a reserve of 2 or 1 points (fails 1 and 26 runs of 2000:
 a one-seed run cannot judge it, the native suite asks the planner about the worst corner instead).
@@ -348,14 +361,12 @@ Harness-owned copies of both headers, `main.c` and the bench driver replace the 
 
 | Measure | Estimate | From |
 |---|---|---|
-| Renode wall, level 1, 60 virtual s | 80 s | VanGate: five machines, 30 virtual s in 58 to 64 s = 0.4 wall s per machine and virtual s, with frames every 10 ms; `s1-probe-3`: three machines at 1.4 wall s per virtual s |
-| Renode wall, level 2, 124 virtual s | 150 to 175 s | same; SkyPatch: four machines, 120 virtual s with hook-driven cuts in 206 s |
-| whole run | L1 110 s, L2 210 s, under the 300 s of the contract | plus 20 to 40 s for one participant build (`s1-probe-3`: 19 s); trusted ELFs prebuilt |
-| memory | 1.0 to 1.5 GiB, request 2.5 GiB | `s1-probe-3` 0.96 GiB with three machines; VanGate 1.48 GiB with five |
+| Renode wall, level 1, 50 to 52 virtual s | 66 s on k8s-worker2 (seed 1) | run `cs07-l2-ref`, one processor |
+| Renode wall, level 2, 104.5 virtual s | 141 and 133 s on k8s-worker2 (seeds 1 and 6) | same run; on the same node at 150:1: 162 s for 82 virtual s (`cs05-l2-w2`), at 100:1: 236 and 241 s for 124 virtual s (`cs04-l2-ref`): the node's load moves this as much as the ratio does |
+| whole run | 173 and 165 s on worker2, under the 300 s of the contract | with one participant build of 32 s; validator and host suite not included |
+| memory | 0.97 GiB peak of 2 GiB | same run (builds included) |
 
-SkyPatch went from 288 s alone to 399 s on a full node, so level 2 could reach 290 s there. If the
-spike measures more than 175 s of Renode wall, compress the orbit to 150:1 (level 2 in about 85 s) and rerun
-`budget.py` with `SPEED` changed; do not raise the quantum.
+The orbit is compressed to 110:1 (`cs07`); the quantum stays. SkyPatch went from 288 s alone to 399 s on a full node: measure again if level 2 is run beside full load.
 
 | # | Task (one DeepSeek worker each) | Goal check |
 |---|---|---|

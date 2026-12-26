@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline power budget of CarpatSat: failure rates behind the SPEC's energy limits.
 
-Two compressed orbits (1 virtual second = 100 s of orbit) with the draws of SPEC.md section 4.
+Two compressed orbits (1 virtual second = 110 s of orbit) with the draws of SPEC.md section 4.
 A run fails when the true state of charge leaves the floor after the first NOMINAL, when
 the planner falls back to SAFE, or when the payload runs for less than the required share of
 the best schedule possible with that draw.
@@ -11,12 +11,14 @@ the best schedule possible with that draw.
 import argparse
 import random
 
-SPEED = 100.0 / 3600.0   # hours of orbit per virtual second
+ORBIT_RATIO = 110        # seconds of orbit per virtual second
+SPEED = ORBIT_RATIO / 3600.0   # hours of orbit per virtual second
 DT = 0.1                 # EPS report period, virtual s
 FLOOR = 50.0             # % true state of charge after the first NOMINAL
 SHARE = 0.50             # of the best possible payload time
 BASE, ADCS, HEATER, PAYLOAD = 0.90, 0.70, 1.20, 3.20   # W
-T_SUN, T_ECL = 35.7, 21.3
+# a 95-minute orbit, in whole bench milliseconds as the bench keeps it (cs_plan.py)
+T_SUN, T_ECL = (3_570_000 // ORBIT_RATIO) / 1000, (2_130_000 // ORBIT_RATIO) / 1000
 
 
 def draw(seed):
@@ -52,7 +54,8 @@ def fly(d, planner, latchup=True):
         if pay:
             on_time += DT
             t_pay = t_pay or t
-            if latchup and on_time > latch_at:       # one latch-up, cleared in 0.5 s
+            # one latch-up, cleared in 0.5 s; the bench holds it until the second sun
+            if latchup and on_time > latch_at and t >= d["t0"] + T_SUN + T_ECL:
                 soc -= 2.4 * 0.5 * SPEED / d["cap"] * 100
                 latched_until, latch_at = t + 2.0, 1e9
         net = (d["p_sun"] if sun else 0.0) - watts * d["load"]
