@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 03:15
+Last update: 2026-12-26 03:40
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 03:40: w37 cg02 (Sonnet) done 03:30 after 32 minutes: ColdGate build step 2a, accepted.**
+  Scenario head `9d169916` (pushed), report `~/lab-reports/20261226/cg02.md`. Reviewed: host suite 110
+  passed (9 s); both accepted gateways rerun twice in the twin at seed 1, five logs `cmp`-equal;
+  `twin_compare.py` against the board run `cg02-threads-b` gives the report's numbers (205 of 205
+  answers with the board's bytes, TX to RX median 98 / largest 1001 us, short silences median 1 /
+  largest 500 us). The twin is up to a tick optimistic on short silences (board 2500 to 3100 us,
+  twin 2900 or 3000): SPEC correction 9, rows 12, 20, 43 judged on the board only. The prediction
+  for the smoke gateway was written after its constants were read (the file says so); the accepted
+  rows were blind and missed the largest values. SPEC corrections 7 to 12 written; 12 is a rule 7
+  gap found in review (an exact-match cache is never hit: every PDU is unique per unit).
+  **Next: `~/lab-reports/20261226/briefs/w40-cg03.txt`** (level 1 checks over the logs, Python only),
+  for a DeepSeek slot at 05:14; then 2c (lazy trees of R1 to R14) with the decision of correction 12.
 - **26 Dec 03:15: brief `~/lab-reports/20261226/briefs/w39-cs08.txt` written, waits for 05:14** (first
   DeepSeek worker after the 04:00 restart, or the first free slot). My reading of `r3_content`
   (`check_run.py` line 318): R3's "300 of 300" is made by the check, not by the computer. A
