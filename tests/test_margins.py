@@ -57,3 +57,15 @@ def test_a_missing_number_is_an_error_naming_the_run(tmp_path):
     write_run(tmp_path, 7, {"accuracy.largest clock error": 100})
     with pytest.raises(ValueError, match=r"reference@s7.*lacks the number for request-rate\.fewest Delay_Req in a second"):
         margins.read_renode_runs([tmp_path], TEMPLATE)
+
+
+def test_the_twin_row_of_an_earlier_table_is_not_read_as_a_renode_row():
+    rows = [{"check": "request-rate", "drawn": "Renode, seeds 11, 12"},
+            {"check": "request-rate", "drawn": "twin, reference/firmware-l1 seeds 61001 to 62000 (1000 draws)"}]
+    assert margins.renode_rows(rows) == rows[:1]
+
+
+def test_the_committed_table_has_no_row_twice():
+    doc = json.loads((Path(__file__).resolve().parents[1] / "docs" / "margins.json").read_text())
+    keys = [(r["check"], r["level"], r["quantity"], r["drawn"].split(",")[0]) for r in doc["margins"]]
+    assert len(keys) == len(set(keys))
