@@ -8,6 +8,7 @@ using System.Globalization;
 using System.IO;
 using Antmicro.Renode.Core;
 using Antmicro.Renode.Peripherals.UART;
+using Antmicro.Renode.Time;
 
 namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
@@ -18,11 +19,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly IMachine machine;
 
         public BusLogger(IMachine machine) : base(machine) { this.machine = machine; }
-
-        public override Bits CountBitsPerChar => Bits.Eight;
-        public override Parity Parity => Parity.None;
-        public override StopBits StopBits => StopBits.One;
-        public override uint BaudRate => 115200;
 
         public string LogPath
         {
@@ -40,7 +36,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private string logPath;
 
-        protected override void WriteChar(byte value)
+        public override void WriteChar(byte value)
         {
             frame.Add(value);
             if (frame.Count == 3)
