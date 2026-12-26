@@ -20,7 +20,7 @@ COPY trusted/native/driver.c trusted/native/suite.py harness/native/
 COPY docker/scripts/entrypoint.sh scripts/
 COPY ide/problem/ /tmp/problem/
 COPY docker/scripts/render_statement.py /tmp/render_statement.py
-COPY docs/hints.md docs/vangate.dbc problem_seed/
+COPY docs/vangate.dbc problem_seed/
 
 # The key constant of security access is drawn per image and is not in git. The trusted node is
 # built with it; grade.py copies it into the participant's build. The node is built here once.

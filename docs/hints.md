@@ -28,8 +28,11 @@ Each hint names the symptom, the file and the concept. Hints 1 to 10 are for lev
    the timeout fires.
 5. **Build `0x300` from the latest accepted frames.** `gw_cluster_build` calls `tick`,
    clears `out`, then fills speed (0 with `SpeedValid = 0`), SoC, flags and PackPower; the
-   caller sets the counter and packs with `vg_pack_300`. `gw_cluster_on_130` and
-   `gw_cluster_on_1a0` store the latest accepted fields; they do not time out.
+   caller sets the counter and packs with `vg_pack_300`. Before any accepted `0x1A0`, `SoC`
+   is 0, `BattLow` is 1 (0 % is below 10.0 %) and `PackPower` is 0; before any accepted
+   `0x130`, `BrakeWarn` is 0; before any accepted `0x101`, `SpeedValid` and `DispSpeed` are 0.
+   `gw_cluster_on_130` and `gw_cluster_on_1a0` store the latest accepted fields; they do not
+   time out.
 6. **Door frame (R4) and the 20 ms bound.** In `gw_doors_set`, mask the door bits and return
    true only on a change. In `gw_doors_next_frame`, increment the 4-bit counter and call
    `vg_pack_210`. On `0x310` in `on_body`, unpack it, update the state and send a `0x210`
@@ -56,14 +59,19 @@ Each hint names the symptom, the file and the concept. Hints 1 to 10 are for lev
    frames count 1, 2, ... 15, 0, 1. After the number of frames that the flow control allowed, wait again. Flow control
    with status 1 changes nothing, with status 2 it ends the transfer.
 12. **When does S3 end?** (level 3) `gw_uds_tick` sees the time of the last request, so the check belongs there, before the new
-   request is handled: more than 5 s, not 5 s or more. It also ends the lockout and then sets the count of wrong keys to 0.
+   request is handled: more than 5 s, not 5 s or more. On expiry the session becomes default and the seed is forgotten;
+   `unlocked` and the wrong-key count stay as they were. Separately, `gw_uds_tick` ends the 2 s lockout when
+   `now_us >= delay_end_us`, then sets the count of wrong keys to 0.
 13. **The drop counters.** (level 2) `main.c` hands you the 12 counters in the order of the response. The tester reads them twice, the second
    time near the end. If one is off by a few, look at which cause you count a frame under (DLC before CRC before counter)
    and whether a timeout resets a counter: it must only reset the reference.
 14. **Security access.** (level 3) Step the xorshift32 state once per `27 01` and answer with the new state. Forget the seed after every
-   key, right or wrong. The third wrong key gets `36` instead of `35` and starts the lockout.
-15. **Write `0x2E D010`.** (level 3) Check the session first (`7F 2E 7F` in default), then lock
-    (`7F 2E 33`), then DID (`7F 2E 31`), then length 5 (`7F 2E 13`); success is `6E D0 10`.
+   key, right or wrong. The third wrong key gets `36` instead of `35` and starts the lockout. In `0x27` check the length
+   (`13`) before the subfunction (`12`), and for a valid-length `01` or `02` check the lockout (`37`) before the seed
+   check, so `27 02` without a seed during the lockout gets `37`, not `22`.
+15. **Write `0x2E D010`.** (level 3) A request shorter than 3 bytes gets `7F 2E 13` first, then check the
+    session (`7F 2E 7F` in default), then lock (`7F 2E 33`), then DID (`7F 2E 31`), then length 5 (`7F 2E 13`);
+    success is `6E D0 10`.
 16. **Flow control in `main.c`.** (level 2) Flow-control frames arrive on `0x7E0` and are already queued in `diag_fc_q`. After each frame you
    sent, ask `vg_isotp_tx_waiting_fc`: wait for the queue if it says so, otherwise sleep for STmin before the next frame.
 17. **50 ms to the first response.** `uds-timing` measures from the request to the first response frame. Send the
