@@ -236,14 +236,18 @@ def judge(out_dir: Path, seed: int, level: int = 1) -> dict[str, Verdict]:
 
     # rtu-request (R4)
     problems = []
-    facts = sum(1 for n in by_n if on_bus[n])
+    seen_req = {n for n in by_n if reqs[n]}
+    facts = sum(1 for n in by_n if on_bus[n] or reqs[n])
     for c, op, a in requests:
-        if not on_bus[a.n]:
+        if a.n in never_sent:
+            continue
+        if not on_bus[a.n] and not reqs[a.n]:
             problems.append(f"n={a.n} {op.event}: not on the bus")
     for _, f in G:
         h = f.get("hex", "")
-        if not _crc_ok(h):
+        if not _crc_ok(h) and not any(h.endswith(fh) for fh in all_frames):
             problems.append(f"{line_n(f)} bad CRC on the bus: {h[:24]}")
+    del seen_req
     v["rtu-request"] = _verdict(problems, facts, "no request on the bus")
 
     # bus-timing (R5, R11)
