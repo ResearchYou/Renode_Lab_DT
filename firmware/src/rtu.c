@@ -22,7 +22,7 @@ size_t rtu_build(uint8_t *out, uint8_t unit, const uint8_t *pdu, size_t n)
 }
 
 /* TODO 5: feed one received byte and its time in microseconds into the receiver r.  A gap of
- * at least T3.5 (1.75 ms) before the byte starts a new frame. */
+ * at least 1.75 ms before the byte starts a new frame. */
 void rtu_rx_byte(struct rtu_rx *r, uint8_t byte, uint32_t t_us)
 {
 	(void)r;
@@ -30,7 +30,7 @@ void rtu_rx_byte(struct rtu_rx *r, uint8_t byte, uint32_t t_us)
 	(void)t_us;
 }
 
-/* TODO 6: true when r holds a frame and at least T3.5 (1.75 ms) has passed since its last byte. */
+/* TODO 6: true when r holds a frame and at least 1.75 ms has passed since its last byte. */
 bool rtu_rx_done(struct rtu_rx *r, uint32_t now_us)
 {
 	(void)r;

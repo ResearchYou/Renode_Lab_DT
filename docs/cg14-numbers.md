@@ -30,7 +30,19 @@ are included for completeness and marked so.
 | `levels/2/firmware/src/gateway.c` / `rtu.c` duplicated comments from level 1 | as rows above (no MBAP TODO comments in the level 2 mbap.c) | same statement lines | yes | none |
 
 Student comment rows: 19 (counting duplicated `test_samples.c` rows once per number), unequal: **1**
-(`levels/2/firmware/src/gateway.c:2`, 200 ms vs the statement's 300 ms); repaired: **1** (that
-comment, to 300 ms).  The same wrong comment in `reference/level1/src/gateway.c:2` was
-repaired comment-only (diff: `- * awaited for 200 ms.` / `+ * awaited for 300 ms.`); no
-other reference text changed and no reference code changed.
+(`levels/2/firmware/src/gateway.c:2`, 200 ms vs the statement's 300 ms).
+
+Review (cg15): the comment was true of the code beside it (`#define TIMEOUT_MS 200`), so changing the
+comment alone left a comment that contradicts its constant.  The side that was wrong is the constant:
+the statement's reference value is 300 ms and the level 1 reference sat on the lower edge of the 200
+to 500 ms rule.  `reference/level1/src/gateway.c` and the level 2 starter (the same file with TODO
+notes) now have `TIMEOUT_MS 300` and the comment `awaited for 300 ms`; `accepted/poll_200` keeps the
+200 ms solution and stays the base of the level 1 mutants, so no patch or EXPECTED row changes.
+`tests/test_statement.py` holds the comment and the constant together.
+
+The T3.5 rows above were equal to a statement that was itself inexact: MB-SL's 3.5 character times at
+19200 baud 8E1 are 2.0 ms (11 bits, 573 us per character), and 1.75 ms is the standard's fixed value
+for faster lines.  The lab's numbers are unchanged (a receiver ends a frame after 1750 us, R5 asks
+2.0 ms of silence before a request and the check accepts 1900 us, a gap inside a frame is at most
+860 us); the statements and the two starter comments in `firmware/src/rtu.c` now name them for what
+they are instead of calling 1.75 ms "T3.5".
