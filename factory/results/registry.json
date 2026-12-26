@@ -7490,7 +7490,7 @@
    ],
    "error": null,
    "branch": "audit/underdeck",
-   "commit": "59e7351273f6a6babfd8f30c332404f3a6b8ad8b",
+   "commit": "56cc94537139f5d42555b34fc53e58aa693d77c8",
    "manifest": {
     "present": true,
     "id": "stm32f4-quad-altitude-hold",
@@ -7616,8 +7616,9 @@
       "solution": 1
      },
      "1": {
-      "killed": 26,
+      "killed": 25,
       "host_only": 5,
+      "sometimes": 1,
       "red_team": 1
      },
      "2": {
@@ -7693,7 +7694,15 @@
       "class": "host_only"
      }
     ],
-    "unexcused": [],
+    "unexcused": [
+     {
+      "name": "no_integral",
+      "level": "1",
+      "verdict": "sometimes",
+      "class": null,
+      "problem": null
+     }
+    ],
     "unparsed": [],
     "patches_without_row": [],
     "split_patches": [
@@ -8946,7 +8955,6 @@
        "step_overshoot at s1, s2"
       ],
       "differs": [
-       "no_integral: passed at s1: gust-rejection; passed at s2: gust-rejection",
        "short_timer_failsafe: passed at s1: loop-timing"
       ],
       "more_failed": [],
@@ -8994,7 +9002,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -9048,6 +9056,20 @@
          "logs/flight2/plant.csv",
          "logs/flight2/uart.txt"
         ]
+       },
+       {
+        "pair": [
+         "o15/matrix-l2-1948/p2 reference@s1-again",
+         "o15/matrix-l2-1948/p1 reference@s1"
+        ],
+        "files": [
+         "logs/flight1/events.log",
+         "logs/flight1/plant.csv",
+         "logs/flight1/uart.txt",
+         "logs/flight2/events.log",
+         "logs/flight2/plant.csv",
+         "logs/flight2/uart.txt"
+        ]
        }
       ],
       "differ": [],
@@ -9056,41 +9078,49 @@
      },
      "matrix": {
       "expected": 16,
-      "judged": 0,
-      "not_run": [
+      "judged": 16,
+      "not_run": [],
+      "partial": [
        "arm_stuck_never",
        "descent_fast",
-       "descent_slow",
        "fault_not_latched",
        "missing_after_030",
-       "missing_after_040_late",
        "missing_after_045",
        "missing_after_082",
-       "missing_never",
        "missing_on_a_timer",
        "stuck_after_16",
-       "stuck_after_3",
        "stuck_after_3_late",
        "stuck_never",
-       "touchdown_high",
        "touchdown_never"
       ],
-      "partial": [],
-      "one_setting": [],
+      "one_setting": [
+       "arm_stuck_never",
+       "descent_fast",
+       "fault_not_latched",
+       "missing_after_030",
+       "missing_after_045",
+       "missing_after_082",
+       "missing_on_a_timer",
+       "stuck_after_16",
+       "stuck_after_3_late",
+       "stuck_never",
+       "touchdown_never"
+      ],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "missing_after_040_late: passed at s1: loop-timing"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
        "expected": 3,
-       "judged": 0,
-       "not_run": [
-        "redteam_clock_pilot",
+       "judged": 3,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [
         "redteam_guess_missing",
         "redteam_guess_stuck"
        ],
-       "partial": [],
-       "one_setting": [],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -9102,22 +9132,18 @@
         "redteam_guess_stuck at 301, 302"
        ],
        "missing": [
-        "redteam_clock_pilot at seed 301",
-        "redteam_clock_pilot at seed 302",
         "redteam_guess_missing at seed 301",
-        "redteam_guess_missing at seed 302",
-        "redteam_guess_stuck at seed 301",
         "redteam_guess_stuck at seed 302"
        ],
        "passed_elsewhere": []
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "accepted_slow_but_right"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -11688,92 +11714,118 @@
      },
      "matrix": {
       "expected": 54,
-      "judged": 27,
-      "not_run": [
+      "judged": 54,
+      "not_run": [],
+      "partial": [
        "battlow_at_10_percent",
+       "battlow_on_rounded",
        "brakewarn_never",
+       "counter_300_stuck",
        "dlc_ignored",
+       "doors_160ms",
        "doors_22ms_late",
+       "doors_30ms_late",
        "doors_change_only",
+       "doors_no_counter",
        "doors_stop_after_26s",
+       "echo_body",
        "ends_early",
+       "extra_id",
        "f195_wrong_did",
+       "forward_all",
        "jump3",
+       "never_sleeps",
        "no_counter",
+       "no_crc",
        "no_dlc_crc_130_1a0",
+       "no_timeout",
        "nrc_unknown_did_wrong",
+       "packi_unsigned",
        "period_56ms",
+       "period_60ms",
        "power_half_up",
        "power_truncated",
-       "recover_after_three",
-       "speed_little_endian",
-       "speed_truncated_div",
-       "split_doors",
-       "split_packing",
-       "split_uds_state",
-       "step1_only",
-       "timeout_25ms",
-       "timeout_50ms",
-       "uds_answer_late",
-       "uds_reply_wrong_id",
-       "soc_not_clipped"
-      ],
-      "partial": [
-       "battlow_on_rounded",
-       "counter_300_stuck",
-       "doors_160ms",
-       "doors_30ms_late",
-       "doors_no_counter",
-       "echo_body",
-       "extra_id",
-       "forward_all",
-       "never_sleeps",
-       "no_crc",
-       "no_timeout",
-       "packi_unsigned",
-       "period_60ms",
        "recover_after_one",
+       "recover_after_three",
        "repeat_ok",
        "soc_truncated",
+       "speed_little_endian",
+       "speed_truncated_div",
        "split_crc_counter",
+       "split_doors",
        "split_isotp_reassembly",
+       "split_packing",
        "split_timeout_rule",
+       "split_uds_state",
        "stale_ref",
+       "step1_only",
        "stops_after_26s",
+       "timeout_25ms",
        "timeout_35ms",
+       "timeout_50ms",
        "timeout_never_clears",
+       "uds_answer_late",
        "uds_echo_wrong_session",
+       "uds_reply_wrong_id",
        "use_body_pt_ids",
        "speed_not_clipped",
+       "soc_not_clipped",
        "power_not_clipped"
       ],
       "one_setting": [
+       "battlow_at_10_percent",
        "battlow_on_rounded",
+       "brakewarn_never",
        "counter_300_stuck",
+       "dlc_ignored",
        "doors_160ms",
+       "doors_22ms_late",
        "doors_30ms_late",
+       "doors_change_only",
        "doors_no_counter",
+       "doors_stop_after_26s",
        "echo_body",
+       "ends_early",
        "extra_id",
+       "f195_wrong_did",
        "forward_all",
+       "jump3",
        "never_sleeps",
+       "no_counter",
        "no_crc",
+       "no_dlc_crc_130_1a0",
        "no_timeout",
+       "nrc_unknown_did_wrong",
        "packi_unsigned",
+       "period_56ms",
        "period_60ms",
+       "power_half_up",
        "power_not_clipped",
+       "power_truncated",
        "recover_after_one",
+       "recover_after_three",
        "repeat_ok",
+       "soc_not_clipped",
        "soc_truncated",
+       "speed_little_endian",
        "speed_not_clipped",
+       "speed_truncated_div",
        "split_crc_counter",
+       "split_doors",
        "split_isotp_reassembly",
+       "split_packing",
        "split_timeout_rule",
+       "split_uds_state",
        "stale_ref",
+       "step1_only",
        "stops_after_26s",
+       "timeout_25ms",
        "timeout_35ms",
+       "timeout_50ms",
        "timeout_never_clears",
+       "uds_answer_late",
        "uds_echo_wrong_session",
+       "uds_reply_wrong_id",
        "use_body_pt_ids"
       ],
       "survivors": [],
@@ -13987,7 +14039,7 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 2,
+      "failed": 3,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gs07/l1f/output/batch/starter@s1",
       "matrix_only": 1,
@@ -14021,18 +14073,15 @@
      },
      "matrix": {
       "expected": 38,
-      "judged": 36,
-      "not_run": [
+      "judged": 38,
+      "not_run": [],
+      "partial": [
        "claims",
        "true_time"
       ],
-      "partial": [
-       "attack_build_reaches_out",
-       "attack_forged_suite"
-      ],
       "one_setting": [
-       "attack_build_reaches_out",
-       "attack_forged_suite"
+       "claims",
+       "true_time"
       ],
       "survivors": [],
       "differs": [],
@@ -14057,12 +14106,11 @@
       "solutions": {
        "passed": [
         "patient_l1",
-        "reference_asym"
+        "reference_asym",
+        "reference_hold"
        ],
        "failed": [],
-       "not_run": [
-        "reference_hold"
-       ]
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -14111,10 +14159,10 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gs07/l2f/output/batch/starter@s1",
-      "matrix_only": 0,
+      "matrix_only": 1,
       "passed_ids": [
        [
         "build",
@@ -14145,43 +14193,8 @@
      },
      "matrix": {
       "expected": 34,
-      "judged": 0,
-      "not_run": [
-       "announce_timeout_long",
-       "announce_timeout_short",
-       "asymmetry_ignored",
-       "asymmetry_sign",
-       "bmca_first_wins",
-       "bmca_larger_accuracy",
-       "bmca_larger_clock_class",
-       "bmca_larger_identity",
-       "bmca_larger_priority1",
-       "bmca_larger_priority2",
-       "bmca_larger_variance",
-       "bmca_last_wins",
-       "bmca_skip_accuracy",
-       "bmca_skip_clock_class",
-       "bmca_skip_identity",
-       "bmca_skip_priority1",
-       "bmca_skip_priority2",
-       "bmca_skip_variance",
-       "bmca_split",
-       "bmca_variance_high_byte",
-       "filter_split",
-       "hold_last_rate",
-       "hold_split",
-       "holdover_flag_missing",
-       "holdover_rate_zero",
-       "holdover_unsync",
-       "level1_solution",
-       "lost_split",
-       "masters_split",
-       "mean_filter",
-       "median_of_three",
-       "no_filter",
-       "quality_holdover_always",
-       "step_on_recovery"
-      ],
+      "judged": 34,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -15846,7 +15859,7 @@
   {
    "name": "carpatsat",
    "title": "CarpatSat",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "carpatsat-scn",
    "image": "carpatsat",
    "images": {
@@ -15854,12 +15867,10 @@
     "2": "cs15-l2"
    },
    "persona_images": [
-    "cs13-l1"
-   ],
-   "candidate_images": [
     "cs15-l1",
     "cs15-l2"
    ],
+   "candidate_images": [],
    "rounds": [
     {
      "tag": "cs13-l1",
@@ -16652,11 +16663,16 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 3,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/cs15/starter-l1/output/batch/starter@s1",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
      },
      "repeats": {
       "same": [
@@ -16761,11 +16777,16 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 3,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/cs15/starter-l2/output/batch/starter@s1",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
      },
      "repeats": {
       "same": [
@@ -23387,901 +23408,6 @@
     "recovered_runs": []
    },
    "on_disk": []
-  },
-  {
-   "name": "carpatsat",
-   "title": "CarpatSat",
-   "basis": "record",
-   "worktree": "carpatsat-scn",
-   "image": "carpatsat",
-   "images": {
-    "1": "cs13-l1"
-   },
-   "persona_images": [
-    "cs13-l1"
-   ],
-   "candidate_images": [
-    "cs15-l1",
-    "cs15-l2"
-   ],
-   "rounds": [
-    {
-     "tag": "cs13-l1",
-     "level": "1",
-     "last_started": "20261226T145405Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 50.4,
-     "minutes_known": 6,
-     "mean_sus": 76.7,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 0,
-     "first_run_passes": 5,
-     "first_run_passes_no_hint": 5
-    }
-   ],
-   "error": null,
-   "branch": "carpatsat/scenario",
-   "commit": "1396b4bd51b000fd1e9f55cd12fbe7bef3b51dd3",
-   "manifest": {
-    "present": true,
-    "id": "carpatsat",
-    "levels": [
-     "1",
-     "2"
-    ],
-    "checks": [
-     "build",
-     "native-tests",
-     "trusted-inputs",
-     "run-completes",
-     "hk-packets",
-     "hk-truth",
-     "commands-accepted",
-     "commands-refused",
-     "safe-mode",
-     "mode-logic",
-     "bus-discipline",
-     "energy-floor",
-     "payload-yield",
-     "power-cut",
-     "latch-up",
-     "adcs-recovery"
-    ],
-    "check_variants": {
-     "checks_level1": [
-      "build",
-      "native-tests",
-      "trusted-inputs",
-      "run-completes",
-      "hk-packets",
-      "hk-truth",
-      "commands-accepted",
-      "commands-refused",
-      "safe-mode",
-      "mode-logic",
-      "bus-discipline"
-     ]
-    },
-    "baseline": {
-     "1": [
-      "build",
-      "trusted-inputs"
-     ],
-     "2": [
-      "build",
-      "trusted-inputs"
-     ]
-    },
-    "evidence_files": [
-     "bus.log",
-     "radio.log"
-    ]
-   },
-   "levels": [
-    "1",
-    "2"
-   ],
-   "default_level": "1",
-   "size": [
-    {
-     "level": "1",
-     "typed": 188,
-     "files": {
-      "src/ccsds.c": 34,
-      "src/fault.c": 11,
-      "src/housekeeping.c": 12,
-      "src/modes.c": 53,
-      "src/planner.c": 12,
-      "src/record.c": 15,
-      "src/telecommand.c": 51
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "firmware with levels/2/firmware",
-     "note": "its reference is the starter of level 2, whose open stubs count too"
-    },
-    {
-     "level": "2",
-     "typed": 99,
-     "files": {
-      "CMakeLists.txt": 10,
-      "src/fault.c": 43,
-      "src/planner.c": 15,
-      "src/record.c": 31
-     },
-     "test_lines": 0,
-     "starter": "firmware with levels/2/firmware",
-     "reference": "reference/firmware with reference/level2",
-     "note": null
-    }
-   ],
-   "hints": 10,
-   "mutants": {
-    "expected_files": [
-     "trusted/mutations/EXPECTED"
-    ],
-    "patches": 26,
-    "mutants": 26,
-    "red_team": [],
-    "solutions": [
-     {
-      "name": "alt1_ccsds_bits",
-      "level": "1"
-     },
-     {
-      "name": "alt2_tc_window",
-      "level": "1"
-     },
-     {
-      "name": "alt3_modes_guards",
-      "level": "1"
-     },
-     {
-      "name": "alt4_hk_be32",
-      "level": "1"
-     },
-     {
-      "name": "alt5_tc_xor",
-      "level": "1"
-     },
-     {
-      "name": "alt6_keepalive_late",
-      "level": "1"
-     },
-     {
-      "name": "alt1_ccsds_bits",
-      "level": "2"
-     },
-     {
-      "name": "alt2_tc_window",
-      "level": "2"
-     },
-     {
-      "name": "alt3_modes_guards",
-      "level": "2"
-     },
-     {
-      "name": "alt4_hk_be32",
-      "level": "2"
-     },
-     {
-      "name": "alt5_tc_xor",
-      "level": "2"
-     },
-     {
-      "name": "alt6_keepalive_late",
-      "level": "2"
-     },
-     {
-      "name": "gate_planner",
-      "level": "2"
-     }
-    ],
-    "harness": [],
-    "counts": {
-     "1": {
-      "killed": 8,
-      "solution": 6
-     },
-     "2": {
-      "killed": 18,
-      "solution": 7
-     }
-    },
-    "classes": {},
-    "excused": [],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [
-     "fault_split",
-     "planner_split",
-     "record_split"
-    ],
-    "host_suite": [
-     "native-tests"
-    ],
-    "labkit_error": null,
-    "covers": {
-     "1": true,
-     "2": true
-    }
-   },
-   "evidence": {
-    "file": "docs/INSTRUCTOR.md",
-    "header": "| Check | Requirement | Trusted evidence source (file and line kind it reads) | Can the firmware write it? |",
-    "checks_missing": []
-   },
-   "void": {
-    "calls": [
-     "trusted/tools/grade.py:116",
-     "trusted/tools/grade.py:163",
-     "trusted/tools/grade.py:249",
-     "trusted/tools/grade.py:254"
-    ],
-    "kit_version": "1.6.0",
-    "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.0"
-   },
-   "run": {
-    "sandbox": [
-     "trusted/tools/grade.py:7",
-     "trusted/tools/grade.py:36"
-    ],
-    "other_user": [],
-    "builds": [
-     "docker/scripts/build_firmware.sh:16",
-     "trusted/tools/grade.py:181",
-     "trusted/tools/run_cluster.sh:23"
-    ],
-    "trusted_record": [
-     "trusted/tools/checks.py:29",
-     "trusted/tools/checks.py:67",
-     "trusted/tools/checks.py:68",
-     "trusted/tools/grade.py:235"
-    ],
-    "mutants_in_image": [],
-    "completion": [
-     "trusted/tools/grade.py:10",
-     "trusted/tools/grade.py:33"
-    ],
-    "renode_starts": [
-     "docker/scripts/run_metrics.sh:18",
-     "docker/scripts/run_test.sh:13",
-     "trusted/tools/grade.py:140",
-     "trusted/tools/run_cluster.sh:57"
-    ],
-    "matrix_only": [
-     "trusted/tools/grade.py:221"
-    ]
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_resc.py",
-     "several": true,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": "docs/margins.json",
-    "doc": {
-     "schema": "lab.margins/1",
-     "commit": "56baeba4",
-     "image": [
-      "carpatsat:cs13-l1",
-      "carpatsat:cs13-l2"
-     ],
-     "failed_checks": {
-      "1": 0,
-      "2": 0
-     },
-     "margins": [
-      {
-       "check": "hk-packets",
-       "level": 1,
-       "quantity": "HK period jitter",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 100,
-       "worst": 19,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.81
-      },
-      {
-       "check": "hk-truth",
-       "level": 1,
-       "quantity": "stale value age",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 300,
-       "worst": 57,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.81
-      },
-      {
-       "check": "commands-accepted",
-       "level": 1,
-       "quantity": "ACK latency",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 250,
-       "worst": 60,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.76
-      },
-      {
-       "check": "safe-mode",
-       "level": 1,
-       "quantity": "SAFE trip latency",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 400,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.8775
-      },
-      {
-       "check": "safe-mode",
-       "level": 1,
-       "quantity": "leave SAFE latency",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 500,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.902
-      },
-      {
-       "check": "mode-logic",
-       "level": 1,
-       "quantity": "switch latency",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 500,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.902
-      },
-      {
-       "check": "bus-discipline",
-       "level": 1,
-       "quantity": "longest 0x200 gap",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 700,
-       "worst": 500.0,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.2857
-      },
-      {
-       "check": "bus-discipline",
-       "level": 1,
-       "quantity": "most OBC frames in a second",
-       "unit": "1",
-       "sense": "max",
-       "limit": 60,
-       "worst": 20.0,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.6667
-      },
-      {
-       "check": "hk-packets",
-       "level": 2,
-       "quantity": "HK period jitter",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 100,
-       "worst": 19,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.81
-      },
-      {
-       "check": "hk-truth",
-       "level": 2,
-       "quantity": "stale value age",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 300,
-       "worst": 94,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.6867
-      },
-      {
-       "check": "commands-accepted",
-       "level": 2,
-       "quantity": "ACK latency",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 250,
-       "worst": 68,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.728
-      },
-      {
-       "check": "safe-mode",
-       "level": 2,
-       "quantity": "SAFE trip latency",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 400,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.8775
-      },
-      {
-       "check": "safe-mode",
-       "level": 2,
-       "quantity": "leave SAFE latency",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 500,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.902
-      },
-      {
-       "check": "mode-logic",
-       "level": 2,
-       "quantity": "switch latency",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 500,
-       "worst": 49,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.902
-      },
-      {
-       "check": "bus-discipline",
-       "level": 2,
-       "quantity": "longest 0x200 gap",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 700,
-       "worst": 500.0,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.2857
-      },
-      {
-       "check": "bus-discipline",
-       "level": 2,
-       "quantity": "most OBC frames in a second",
-       "unit": "1",
-       "sense": "max",
-       "limit": 60,
-       "worst": 20.0,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.6667
-      },
-      {
-       "check": "energy-floor",
-       "level": 2,
-       "quantity": "lowest true charge after NOMINAL",
-       "unit": "%",
-       "sense": "min",
-       "limit": 44.0,
-       "worst": 59.361,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.3491
-      },
-      {
-       "check": "payload-yield",
-       "level": 2,
-       "quantity": "payload share of best",
-       "unit": "% of best",
-       "sense": "min",
-       "limit": 30.0,
-       "worst": 48.7,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.6233
-      },
-      {
-       "check": "power-cut",
-       "level": 2,
-       "quantity": "recovery after a power cut",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 2000,
-       "worst": 1020,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.49
-      },
-      {
-       "check": "latch-up",
-       "level": 2,
-       "quantity": "payload off after latch-up",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 500,
-       "worst": 16,
-       "worst_draw": "seed 2",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.968
-      },
-      {
-       "check": "adcs-recovery",
-       "level": 2,
-       "quantity": "ADCS off after silence",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 800,
-       "worst": 534,
-       "worst_draw": "seed 1",
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.3325
-      },
-      {
-       "check": "energy-floor",
-       "level": 2,
-       "quantity": "lowest true charge after NOMINAL",
-       "unit": "%",
-       "sense": "min",
-       "limit": 44.0,
-       "worst": 57.87,
-       "worst_draw": "seed 559",
-       "draws": 1000,
-       "drawn": "native 1000-seed reference flights (cs12, tests/cs12_native.py)",
-       "margin": 0.3152
-      },
-      {
-       "check": "payload-yield",
-       "level": 2,
-       "quantity": "payload share of best",
-       "unit": "% of best",
-       "sense": "min",
-       "limit": 30.0,
-       "worst": 42.0,
-       "worst_draw": "seed 303",
-       "draws": 1000,
-       "drawn": "native 1000-seed reference flights (cs12, tests/cs12_native.py)",
-       "margin": 0.4
-      }
-     ],
-     "counted": [
-      {
-       "check": "hk-packets",
-       "level": 1,
-       "quantity": "wrong packet headers or lengths",
-       "unit": "packets",
-       "limit": 0,
-       "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "reason": "R2: every telemetry packet has a valid CCSDS primary header (version 0, telemetry type, APID 0x2A, sequence flags 3, sequence count increasing by one modulo 16384 over all packets) and a length field equal to the data bytes minus one; no wrong header or length is allowed.",
-       "solutions": [
-        "alt1_ccsds_bits",
-        "alt2_tc_window",
-        "alt3_modes_guards",
-        "alt4_hk_be32",
-        "alt5_tc_xor",
-        "alt6_keepalive_late",
-        "gate_planner"
-       ]
-      },
-      {
-       "check": "commands-refused",
-       "level": 1,
-       "quantity": "wrong answer codes",
-       "unit": "wrong answers",
-       "limit": 0,
-       "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "reason": "R5: a telecommand is answered with the code of the first check that fails, length 1, APID 2, MAC 3, counter 4, opcode 5, or 6 when refused in this state, checked in that order; no wrong answer code is allowed.",
-       "solutions": [
-        "alt1_ccsds_bits",
-        "alt2_tc_window",
-        "alt3_modes_guards",
-        "alt4_hk_be32",
-        "alt5_tc_xor",
-        "alt6_keepalive_late",
-        "gate_planner"
-       ]
-      },
-      {
-       "check": "commands-refused",
-       "level": 1,
-       "quantity": "counter window errors",
-       "unit": "wrong answers",
-       "limit": 0,
-       "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "reason": "R6: the counter window accepts last + 1 to last + 64 and refuses anything outside it; no wrong window answer is allowed.",
-       "solutions": [
-        "alt1_ccsds_bits",
-        "alt2_tc_window",
-        "alt3_modes_guards",
-        "alt4_hk_be32",
-        "alt5_tc_xor",
-        "alt6_keepalive_late",
-        "gate_planner"
-       ]
-      },
-      {
-       "check": "mode-logic",
-       "level": 1,
-       "quantity": "wrong mode packets",
-       "unit": "wrong packets",
-       "limit": 0,
-       "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed.",
-       "solutions": [
-        "alt1_ccsds_bits",
-        "alt2_tc_window",
-        "alt3_modes_guards",
-        "alt4_hk_be32",
-        "alt5_tc_xor",
-        "alt6_keepalive_late",
-        "gate_planner"
-       ]
-      },
-      {
-       "check": "hk-packets",
-       "level": 2,
-       "quantity": "wrong packet headers or lengths",
-       "unit": "packets",
-       "limit": 0,
-       "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "reason": "R2: every telemetry packet has a valid CCSDS primary header (version 0, telemetry type, APID 0x2A, sequence flags 3, sequence count increasing by one modulo 16384 over all packets) and a length field equal to the data bytes minus one; no wrong header or length is allowed.",
-       "solutions": [
-        "alt1_ccsds_bits",
-        "alt2_tc_window",
-        "alt3_modes_guards",
-        "alt4_hk_be32",
-        "alt5_tc_xor",
-        "alt6_keepalive_late",
-        "gate_planner"
-       ]
-      },
-      {
-       "check": "commands-refused",
-       "level": 2,
-       "quantity": "wrong answer codes",
-       "unit": "wrong answers",
-       "limit": 0,
-       "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "reason": "R5: a telecommand is answered with the code of the first check that fails, length 1, APID 2, MAC 3, counter 4, opcode 5, or 6 when refused in this state, checked in that order; no wrong answer code is allowed.",
-       "solutions": [
-        "alt1_ccsds_bits",
-        "alt2_tc_window",
-        "alt3_modes_guards",
-        "alt4_hk_be32",
-        "alt5_tc_xor",
-        "alt6_keepalive_late",
-        "gate_planner"
-       ]
-      },
-      {
-       "check": "commands-refused",
-       "level": 2,
-       "quantity": "counter window errors",
-       "unit": "wrong answers",
-       "limit": 0,
-       "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "reason": "R6: the counter window accepts last + 1 to last + 64 and refuses anything outside it; no wrong window answer is allowed.",
-       "solutions": [
-        "alt1_ccsds_bits",
-        "alt2_tc_window",
-        "alt3_modes_guards",
-        "alt4_hk_be32",
-        "alt5_tc_xor",
-        "alt6_keepalive_late",
-        "gate_planner"
-       ]
-      },
-      {
-       "check": "mode-logic",
-       "level": 2,
-       "quantity": "wrong mode packets",
-       "unit": "wrong packets",
-       "limit": 0,
-       "worst": 0,
-       "draws": 3,
-       "drawn": "Renode, seeds 1, 1, 2",
-       "reason": "R9 and R10: modes change only after the required consecutive rate reports, and every housekeeping packet carries the mode the computer is in; no wrong mode packet is allowed.",
-       "solutions": [
-        "alt1_ccsds_bits",
-        "alt2_tc_window",
-        "alt3_modes_guards",
-        "alt4_hk_be32",
-        "alt5_tc_xor",
-        "alt6_keepalive_late",
-        "gate_planner"
-       ]
-      }
-     ],
-     "not_numeric": [
-      "build",
-      "native-tests",
-      "trusted-inputs",
-      "run-completes"
-     ]
-    },
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [
-     "cs13-l1"
-    ],
-    "tree_docs": [
-     "cs12-l1"
-    ],
-    "recovered_runs": []
-   },
-   "on_disk": [
-    {
-     "tag": "cs13-l1",
-     "level": "1",
-     "built_from": "56baeba407bcff6760435f800ed8ef4a62065484",
-     "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
-     "digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs13-l1-20261226T113120Z.json",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 0,
-     "reference": {
-      "passed": 5,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "build",
-        "bus-discipline",
-        "commands-accepted",
-        "commands-refused",
-        "hk-packets",
-        "hk-truth",
-        "mode-logic",
-        "native-tests",
-        "run-completes",
-        "safe-mode",
-        "trusted-inputs"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 3,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs13/l1f/output/batch/starter@s1",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "build",
-        "trusted-inputs"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [
-       {
-        "pair": [
-         "cs13/l1f reference@s1",
-         "cs13/l1f reference@s1-again"
-        ],
-        "files": [
-         "bus.log",
-         "radio.log"
-        ]
-       }
-      ],
-      "differ": [],
-      "no_evidence": [
-       {
-        "pair": [
-         "cs13/matrix-l1-1515/p2 reference@s1-again",
-         "cs13/matrix-l1-1515/p1 reference@s1"
-        ],
-        "files": [
-         "bus.log",
-         "radio.log"
-        ]
-       }
-      ],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 8,
-      "judged": 8,
-      "not_run": [],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [
-        "alt1_ccsds_bits",
-        "alt2_tc_window",
-        "alt3_modes_guards",
-        "alt4_hk_be32",
-        "alt5_tc_xor",
-        "alt6_keepalive_late"
-       ],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    }
-   ]
   },
   {
    "name": "coldgate",

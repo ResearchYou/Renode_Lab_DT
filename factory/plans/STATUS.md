@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 23:17
+Last update: 2026-12-26 23:20
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 23:20: CarpatSat `cs15` promoted, both levels (record `c05c3fd6`, images `cs15-l1`, `cs15-l2`).** Starter rows landed 22:50 and 23:15 (three per level, all fail at the host suite in 22 s, as the baseline says). `gate --of-record carpatsat`: 19 lines PASS, only (g) open (no persona round on cs15; the cs13-l1 reading was 6 of 6, 5 on the first run). Hints for the round: `factory/personas/hints/carpatsat-cs15-l1.md`, `-l2.md` (from `docs/hints.md`, `docs/hints-l2.md` at `c05c3fd6`). The round script's token guard is moved to 27 Dec 19:30 (`~/lab-sessions/logs/chain-round.sh`, copy `.bak-20261226`). Round at the 05:14 check-in: level 1 and level 2 surfaces to prepare from the images; level 1 was at the easy edge on cs13 (five of six on the first run), so the level 1 round is the one that can fail (g) as FAIL-EASY: read it first.
 - **26 Dec 23:17: check-in 23:14. Nothing new to collect; two workers out that need no cluster. Five FEP streams.**
   - **Since 21:14** (entries below): six workers reviewed and accepted (pa01, o16, pc01, pk-cg, pk-gs, qn22, pk-cs: seven), `pack-check` and contract rule 11 in the hub, kit fix for stage-off checks, two pack defects repaired and reflown (GhostTag level 1 pair, GridSync `reference_asym`), UnderDeck's two lost mutants found.
   - **Workers running**: w82 sp18 (SkyPatch predictor, uuid `c652e2d3-...`, limit 00:30), w87 o17 (UnderDeck mutants, `7a5d2c44-...`, 01:30), w91 qn23 (QuakeNet pack command and second seed, `434f651d-...`, 01:30), **w92 pc02** (`briefs/w92-pc02.txt`, worktree `~/lab-wt/pack-check` branch `dev/pack-check-2`, uuid `7bf0105c-e062-49e5-a677-b029af314235`, limit 01:30: `--image` by the gate's "nothing that goes into the image differs" rule, `--expected` repeatable, a controls check (reference pair and starter row among the rows flown), `pack-commands.yaml` as data and `pack-check --all`), **w93 sc03** (`briefs/w93-sc03.txt`, worktree `~/lab-wt/scout-s3` branch `dev/scout-s3`, uuid `2661e121-f559-4726-b316-7098b303ad6c`, limit 01:30: at least twelve candidate scenarios for the skills no existing scenario teaches, ranked, each with what would kill it and the spike that settles it; the roadmap's idea rows are used up).
