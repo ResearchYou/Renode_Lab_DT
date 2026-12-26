@@ -1,0 +1,36 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 114,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "The 40-typed-line block cap kept rejecting my edits before run-twin would start", "minutes": 35, "resolved_by": "self: deleted code to fit and rewrote more compactly"},
+    {"what": "Exchange.c host-test failures showed only 'x_rx returned 0, 0, 0, 0' without saying which message was rejected", "minutes": 15, "resolved_by": "self: re-read section 4 and implemented matching one case at a time"}
+  ],
+  "confusing_terms": [
+    "correctionField units of 1/65536 ns",
+    "ppb vs ppm",
+    "portIdentity / clock identity",
+    "cable asymmetry register",
+    "PI controller gains"
+  ],
+  "best_moment": "Seeing all 22/22 green on the first real servo and quality run after four failed host-test verdicts.",
+  "worst_moment": "Getting the 'block has 67 typed lines, 27 over allowance' error twice before I could even run the twin.",
+  "suggestions": [
+    "Show a live typed-line counter while editing so the allowance is not a surprise at run-twin time",
+    "Make host-test failures say which field or message failed instead of dumping the whole struct",
+    "Give a shorter C starter or fewer stub files since a lot of block time went to boilerplate"
+  ],
+  "quote": "It's like submit-and-verdict on Codeforces, except C is way more verbose and the judge refused my code before running because of a typing limit."
+}

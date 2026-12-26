@@ -93,4 +93,4 @@ scenarios:
     personas: carpatsat
     image: carpatsat
     record:    {worktree: carpatsat-scn, ref: carpatsat/scenario, images: {}}
-    candidate: {worktree: carpatsat-scn, ref: carpatsat/scenario, images: {1: cs09-l1, 2: cs09-l2}}
+    candidate: {worktree: carpatsat-scn, ref: carpatsat/scenario, images: {1: cs10-l1, 2: cs10-l2}}

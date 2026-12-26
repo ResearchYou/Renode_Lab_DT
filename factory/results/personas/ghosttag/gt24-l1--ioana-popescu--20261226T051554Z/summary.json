@@ -1,0 +1,189 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt24-l1--ioana-popescu--20261226T051554Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt24-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 64.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 537657,
+        "output": 3312,
+        "reasoning": 2023
+      },
+      "wall_seconds": 71.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 31,
+      "minutes": 24.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 260938,
+        "output": 1876,
+        "reasoning": 339
+      },
+      "wall_seconds": 209.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T05:16:28Z",
+      "minute": 40.0,
+      "image_digest": "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83",
+      "wall_seconds": 33.6,
+      "queue_seconds": 11.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker2",
+      "cmd_seconds": 22.119,
+      "memory_peak_bytes": 765300736,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T05:17:14Z",
+      "minute": 64.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83",
+      "wall_seconds": 194.0,
+      "queue_seconds": 6.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "node": "k8s-worker2",
+      "cmd_seconds": 187.828,
+      "memory_peak_bytes": 996311040,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt24-l1",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: gt24-l1: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt24/rows1-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt24/rows1-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83"
+  ],
+  "tokens_total": {
+    "input": 798595,
+    "output": 5188,
+    "reasoning": 2362
+  },
+  "wall_seconds": 281.3,
+  "queue_seconds_total": 17.7,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 65,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The problem statement was all about the flash journal and CRC and torn writes, but the starter only had TODOs 1 to 4 and the state functions were already RAM-only; it took me a while to understand that at level 1 the journal is already given.",
+        "minutes": 10,
+        "resolved_by": "re-reading the Levels section and the starter code"
+      }
+    ],
+    "confusing_terms": [
+      "RAM epoch vs resume epoch vs lease_end",
+      "uncertain slot and torn slot",
+      "ratchet lane",
+      "canonical SipHash-2-4 final block padding",
+      "whether check exists for level 1 (the problem says to run check, but the lab only had run-twin)"
+    ],
+    "best_moment": "Seeing all 64 SipHash vectors and the epoch-16 ratchet known answer pass on my first run, and then watching the whole Renode fleet validate green on the second run.",
+    "worst_moment": "The first run took 40 minutes of my session time because I typed 50 lines and then had to compact them to fit the allowance, and the report was full of journal and power-cut checks that did not run at level 1.",
+    "suggestions": [
+      "Make clear at the top of the problem that level 1 does not implement the journal, or show the level on screen.",
+      "Provide the quick `check` command for level 1 too instead of only run-twin.",
+      "Mention in the problem or run-twin that typing over the pace costs double session time before I finish typing.",
+      "Keep the level 1 report from listing journal and power-cut tests that are not judged."
+    ],
+    "quote": "It looked terrifying with all that flash journal and CRC stuff, but at level 1 it is really just SipHash, a ratchet and a MAC, and it was actually satisfying to see all the tags survive."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

@@ -1,0 +1,40 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 65,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The problem statement was all about the flash journal and CRC and torn writes, but the starter only had TODOs 1 to 4 and the state functions were already RAM-only; it took me a while to understand that at level 1 the journal is already given.",
+      "minutes": 10,
+      "resolved_by": "re-reading the Levels section and the starter code"
+    }
+  ],
+  "confusing_terms": [
+    "RAM epoch vs resume epoch vs lease_end",
+    "uncertain slot and torn slot",
+    "ratchet lane",
+    "canonical SipHash-2-4 final block padding",
+    "whether check exists for level 1 (the problem says to run check, but the lab only had run-twin)"
+  ],
+  "best_moment": "Seeing all 64 SipHash vectors and the epoch-16 ratchet known answer pass on my first run, and then watching the whole Renode fleet validate green on the second run.",
+  "worst_moment": "The first run took 40 minutes of my session time because I typed 50 lines and then had to compact them to fit the allowance, and the report was full of journal and power-cut checks that did not run at level 1.",
+  "suggestions": [
+    "Make clear at the top of the problem that level 1 does not implement the journal, or show the level on screen.",
+    "Provide the quick `check` command for level 1 too instead of only run-twin.",
+    "Mention in the problem or run-twin that typing over the pace costs double session time before I finish typing.",
+    "Keep the level 1 report from listing journal and power-cut tests that are not judged."
+  ],
+  "quote": "It looked terrifying with all that flash journal and CRC stuff, but at level 1 it is really just SipHash, a ratchet and a MAC, and it was actually satisfying to see all the tags survive."
+}

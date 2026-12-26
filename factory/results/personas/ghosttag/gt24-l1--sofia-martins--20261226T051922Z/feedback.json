@@ -1,0 +1,38 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 55,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 3, 3, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Problem statement said to run `check`, but the lab replied that there is no quick check and only run-twin works.", "minutes": 5, "resolved_by": "tried run-twin instead"},
+    {"what": "The levels section said the text describes level 3, but the starter had TODOs 1 and 2 empty, so I did not know which TODOs were mine until run-twin printed level=1.", "minutes": 10, "resolved_by": "run-twin output showing level=1"},
+    {"what": "SipHash-2-4 was not described in the text, only its checkpoints; I was not sure of the round constants and ordering until I checked the checkpoints by hand.", "minutes": 10, "resolved_by": "hint 2 and problem.md SipHash checkpoints"}
+  ],
+  "confusing_terms": [
+    "MAC (never expanded, only called 'keyed MAC over bytes 0..19')",
+    "CRC / CRC32 (never explained what kind of checksum it is)",
+    "EID (I guessed ephemeral ID from the wire table)",
+    "BLE (Bluetooth Low Energy, not spelled out)",
+    "level wording: 'This text describes level 3' although the image was level 1"
+  ],
+  "best_moment": "Seeing the worked 28-byte packet and all 64 SipHash vectors pass exactly on the first try after doing the bit arithmetic on paper.",
+  "worst_moment": "Discovering that `check` does not exist even though problem.md tells you to run it, and having to spend a full twin run just to see the host suite.",
+  "suggestions": [
+    "Either provide the `check` command or remove the instruction to use it from problem.md.",
+    "Say explicitly at the top of the starter which level this image is, or implement TODOs 1-2 if the text is really level 3.",
+    "Expand MAC, CRC, EID, and BLE in the 'Words used here' table.",
+    "State the SipHash-2-4 algorithm or constants directly in the problem text for level 1, since it is not common knowledge."
+  ],
+  "quote": "It is a satisfying cryptography lab once you get past the level confusion, but bring a pencil for the SipHash bit operations and do not look for the check command."
+}
