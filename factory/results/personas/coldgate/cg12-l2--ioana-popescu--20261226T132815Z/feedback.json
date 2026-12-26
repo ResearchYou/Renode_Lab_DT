@@ -1,0 +1,33 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The pipe_other / queue check failed because the starter had no per-client queue or round robin; I also had to squash my code to fit the 50-line block allowance before I could run.", "minutes": 40, "resolved_by": "implemented bounded queue and round robin from TODO 12 and problem R18/R19"}
+  ],
+  "confusing_terms": [
+    "T3.5 and T1.5 timing",
+    "round robin between clients",
+    "0x06 server device busy",
+    "stale late reply"
+  ],
+  "best_moment": "Seeing the queue check go green after the round-robin rewrite and getting 40 of 40 checks.",
+  "worst_moment": "Typing my queue change and finding out I was 30 lines over the block allowance, so I had to compress everything into very ugly one-line statements before I could run the twin.",
+  "suggestions": [
+    "The 50-line block allowance is tight when the new feature needs a whole queue and poll-loop rewrite; a bit more room or counting deletions differently would help.",
+    "Give a small example of how a per-client queue should interact with the poll loop in the starter comments."
+  ],
+  "quote": "It took one scary run to fail the queue check and one big compressed rewrite, but when all 18 checks turned green I actually understood the round-robin part."
+}

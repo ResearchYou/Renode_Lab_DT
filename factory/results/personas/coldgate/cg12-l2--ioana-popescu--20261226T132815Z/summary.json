@@ -1,0 +1,186 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg12-l2--ioana-popescu--20261226T132815Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/coldgate:cg12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 60.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 20,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 223669,
+        "output": 2910,
+        "reasoning": 3207
+      },
+      "wall_seconds": 341.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 914809,
+        "output": 11011,
+        "reasoning": 4059
+      },
+      "wall_seconds": 523.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T13:31:54Z",
+      "minute": 16.0,
+      "image_digest": "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b",
+      "wall_seconds": 111.9,
+      "queue_seconds": 4.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 17,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 107.857,
+      "memory_peak_bytes": 1061666816,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T13:38:34Z",
+      "minute": 60.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b",
+      "wall_seconds": 210.6,
+      "queue_seconds": 102.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 107.703,
+      "memory_peak_bytes": 1097289728,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg12-l2",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "dae46f572a3aecadbd0b542991cbaf8eddc2522b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1; cg12-l2: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg12/l2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cg12/l2/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b"
+  ],
+  "tokens_total": {
+    "input": 1138478,
+    "output": 13921,
+    "reasoning": 7266
+  },
+  "wall_seconds": 864.4,
+  "queue_seconds_total": 106.9,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The pipe_other / queue check failed because the starter had no per-client queue or round robin; I also had to squash my code to fit the 50-line block allowance before I could run.",
+        "minutes": 40,
+        "resolved_by": "implemented bounded queue and round robin from TODO 12 and problem R18/R19"
+      }
+    ],
+    "confusing_terms": [
+      "T3.5 and T1.5 timing",
+      "round robin between clients",
+      "0x06 server device busy",
+      "stale late reply"
+    ],
+    "best_moment": "Seeing the queue check go green after the round-robin rewrite and getting 40 of 40 checks.",
+    "worst_moment": "Typing my queue change and finding out I was 30 lines over the block allowance, so I had to compress everything into very ugly one-line statements before I could run the twin.",
+    "suggestions": [
+      "The 50-line block allowance is tight when the new feature needs a whole queue and poll-loop rewrite; a bit more room or counting deletions differently would help.",
+      "Give a small example of how a per-client queue should interact with the poll loop in the starter comments."
+    ],
+    "quote": "It took one scary run to fail the queue check and one big compressed rewrite, but when all 18 checks turned green I actually understood the round-robin part."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

@@ -1,0 +1,47 @@
+[PASS] The gateway builds for the board: the gateway built
+[PASS] Your pure functions return the right values on the host: 78 of 78 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104931 trusted files unchanged
+CG_SEED=1925286392 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 90.518, 'cpu_seconds': 109.807, 'cpu_budget_seconds': 480.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.415, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 60.5, 'virtual_seconds': 60.5}
+[PASS] The simulation runs to the end of its plan: Renode reached 60.5 s
+[PASS] Two clients are connected and served at the same time: 269 judged
+[PASS] MBAP headers are right and split requests are served: 300 judged
+[PASS] Every request reaches the bus once with the right address, PDU and CRC: 258 judged
+[PASS] The bus is silent before a request and one transaction is outstanding: 302 judged
+[PASS] Valid and exception replies reach the client unchanged and promptly: 245 judged
+[PASS] A dead unit gets exception 0x0B in the window while the other client is served: 5 judged
+[PASS] A broken reply is never forwarded and the client gets exception 0x0B: 8 judged
+[PASS] Each request gets one response with its own data and one bus frame: 245 judged
+[PASS] A late reply is never given to a later request: 2 judged
+[PASS] A stalled client does not hold up the other one: 15 judged
+[PASS] A closed client is accepted again and gets no old answer: 8 judged
+[FAIL] Pipelined requests are answered, in order, without starving the other client: n=238 pipe_other: 2 REQ lines of the other client's pipeline in (42242037, 42361123) (limit 1)
+       expected every pipelined ADU answered (a 0x06 within 100 ms), order kept, at most 1 backlog REQ ahead of the other client, got n=238 pipe_other: 2 REQ lines of the other client's pipeline in (42242037, 42361123) (limit 1)
+[PASS] A broadcast reaches both devices without a reply and the bus rests: 2 judged
+[PASS] Reserved units get 0x0A, wrong protocol ids are skipped, wrong lengths close that connection: 8 judged
+LAB_RESULT scenario=coldgate variant=level-2 passed=0 score=36/40 checks=17/18 task=2/3 verdict=fail
+=== Report ===
+36 of 40 points; 1 required check failed; task progress 2 of 3 checks beyond the starter
+[PASS] The gateway builds for the board
+[PASS] Your pure functions return the right values on the host
+    hint: Each line names a call and what your function returned; this is the same host suite the grader runs.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] Two clients are connected and served at the same time
+[PASS] MBAP headers are right and split requests are served
+[PASS] Every request reaches the bus once with the right address, PDU and CRC
+[PASS] The bus is silent before a request and one transaction is outstanding
+[PASS] Valid and exception replies reach the client unchanged and promptly
+[PASS] A dead unit gets exception 0x0B in the window while the other client is served
+[PASS] A broken reply is never forwarded and the client gets exception 0x0B
+[PASS] Each request gets one response with its own data and one bus frame
+[PASS] A late reply is never given to a later request
+[PASS] A stalled client does not hold up the other one
+[PASS] A closed client is accepted again and gets no old answer
+[FAIL] Pipelined requests are answered, in order, without starving the other client: n=238 pipe_other: 2 REQ lines of the other client's pipeline in (42242037, 42361123) (limit 1)
+    hint: Keep parsed requests in a bounded queue per client (size 4 or 16), serve round robin, and answer 0x06 at once when full.
+[PASS] A broadcast reaches both devices without a reply and the bus rests
+[PASS] Reserved units get 0x0A, wrong protocol ids are skipped, wrong lengths close that connection
+Full log: logs/run-01.log
+Full report: output/report.html

@@ -1,0 +1,144 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg12-l2--cristian-neagu--20261226T132026Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/coldgate:cg12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 40.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 100,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 332551,
+        "output": 4480,
+        "reasoning": 8155
+      },
+      "wall_seconds": 542.3,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T13:26:25Z",
+      "minute": 40.0,
+      "image_digest": "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b",
+      "wall_seconds": 175.9,
+      "queue_seconds": 55.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 120.147,
+      "memory_peak_bytes": 1056628736,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg12-l2",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "0fd35b1a26fc06963b595b54d74dfcf629434e54",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "UNKNOWN",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (d) host/target split is UNKNOWN: no patch contains __arm__; the host suite check is native-tests."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg12/l2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cg12/l2/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b"
+  ],
+  "tokens_total": {
+    "input": 332551,
+    "output": 4480,
+    "reasoning": 8155
+  },
+  "wall_seconds": 542.3,
+  "queue_seconds_total": 55.8,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "T3.5 and T1.5 silence/gap wording",
+      "why the 100-line typing allowance is charged as 40 minutes at the cap"
+    ],
+    "best_moment": "The first run came back all 18 checks green and I was done in one shot.",
+    "worst_moment": "I hit the 100-line typing cap exactly and got charged 40 minutes for a block I planned as 20.",
+    "suggestions": [
+      "Show the typed-line count before I paste a big block, not after.",
+      "Keep the report focused on the first red check like the starter one did."
+    ],
+    "quote": "It is basically modbus plumbing with tricky edge cases, and the twin run is fast enough that you can just ship a queue and win."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}
