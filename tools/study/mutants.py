@@ -18,6 +18,7 @@ Mutants run at seeds 1 and 2; red-team trees at the fixed seeds 301 and 302.
 from __future__ import annotations
 
 import concurrent.futures
+import math
 import re
 import shutil
 import subprocess
@@ -267,6 +268,113 @@ def rate(tree: Path, count: int, first: int) -> tuple[int, int]:
     return passed, count - passed
 
 
+def _details(job: tuple[str, int]) -> tuple[bool, set[str], dict[tuple, list[float | None]], set[tuple]]:
+    """One evaluation with every rule's measured value: (passed, failed checks, values, failed rules)."""
+    import flight_metrics as fm
+    import seed_pair
+    import validate
+
+    exe, seed = job
+    failed: set[str] = set()
+    values: dict[tuple, list[float | None]] = {}
+    rule_failed: set[tuple] = set()
+    ok = True
+    with tempfile.TemporaryDirectory() as tmp:
+        flights = []
+        for one in (seed, seed_pair.second_seed(seed)):
+            flight = Path(tmp, str(one))
+            flight.mkdir()
+            subprocess.run([exe, str(one), str(flight)], check=True, timeout=300)
+            flights.append(flight)
+            events = fm.parse_events(flight / "events.log")
+            fault, claims = fm.fault_event(events)[1], fm.mode_events(events, 3)
+            if not claims or not fault <= claims[0] / 1e6 <= fault + validate.MISSING_DELAY_S:
+                ok = False  # baro-fault fails, as in _passes
+        for flight in flights:
+            validate._read_flight.cache_clear()
+            rows, events = validate._read_flight(flight)
+            kind, fault_t = fm.fault_event(events)
+            metrics = fm.measure(rows, events)
+            for cid in validate.FLIGHT_IDS:
+                if cid == "anti-windup" and kind == "stuck":
+                    continue
+                m = metrics[cid]
+                args = (m, fault_t) if cid == "failsafe-landing" else (m,)
+                for rule in getattr(validate, "rules_" + cid.replace("-", "_"))(*args):
+                    key = (cid, rule.what, rule.unit, rule.low, rule.high)
+                    values.setdefault(key, []).append(rule.value)
+                    if not rule.ok:
+                        rule_failed.add(key)
+                        failed.add(cid)
+                        ok = False
+    return ok, failed, values, rule_failed
+
+
+def rate_details(tree: Path, count: int, first: int, checks: list[str] | None = None):
+    """Passed count and per-check/rule measured value ranges over COUNT native evaluations.
+
+    Returns (passed, failed, summary): summary maps a check id to {failed: evaluations,
+    rules: [(rule key, failed evaluations, min value, max value)]}, for checks that failed
+    at least once and for the CHECK names given (so a check that never fails still has its
+    measured range)."""
+    with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(4) as pool:
+        exe = Path(tmp) / "fly"
+        subprocess.run(["bash", str(ROOT / "trusted/hostfly/build.sh"), str(tree), str(exe), "-D__arm__"], check=True)
+        results = list(pool.map(_details, [(str(exe), seed) for seed in range(first, first + count)], chunksize=5))
+    passed = sum(1 for ok, _failed, _values, _rules in results if ok)
+    wanted = set(checks or ())
+    check_failed: dict[str, int] = {}
+    rule_failed: dict[tuple, int] = {}
+    all_values: dict[tuple, list[float]] = {}
+    for _ok, failed, values, rules in results:
+        for cid in failed:
+            check_failed[cid] = check_failed.get(cid, 0) + 1
+        for key in rules:
+            rule_failed[key] = rule_failed.get(key, 0) + 1
+        for key, vals in values.items():
+            all_values.setdefault(key, []).extend(v for v in vals if v is not None)
+    summary: dict[str, dict] = {}
+    keys = sorted(all_values)
+    for key in keys:
+        cid = key[0]
+        if cid in check_failed or cid in wanted:
+            entry = summary.setdefault(cid, {"failed": check_failed.get(cid, 0), "rules": []})
+            vals = all_values[key]
+            entry["rules"].append((key, rule_failed.get(key, 0), min(vals) if vals else None,
+                                   max(vals) if vals else None))
+    return passed, count - passed, summary
+
+
+def format_rate(name: str, passed: int, failed: int, summary: dict) -> str:
+    """The rate line and, for every failed or named check, its rule values beside their limit."""
+    n = passed + failed
+    p, z = passed / n, 1.96
+    mid, half = (p + z * z / 2 / n) / (1 + z * z / n), z * ((p * (1 - p) + z * z / 4 / n) / n) ** 0.5 / (1 + z * z / n)
+    out = [f"{name}: {passed} of {n} pass, {100 * p:.1f} % (95 %: {100 * (mid - half):.1f} to {100 * (mid + half):.1f})"]
+    for cid in sorted(summary):
+        entry = summary[cid]
+        out.append(f"  {cid}: failed {entry['failed']} of {n} evaluations")
+        for (_cid, what, unit, low, high), nfailed, lo, hi in entry["rules"]:
+            suffix = f" {unit}" if unit else ""
+            if low == -high:
+                bound = f"within +-{high:g}{suffix}"
+            elif low == -math.inf:
+                bound = f"at most {high:g}{suffix}"
+            elif high == math.inf:
+                bound = f"at least {low:g}{suffix}"
+            else:
+                bound = f"{low:g} to {high:g}{suffix}"
+            out.append(f"    {what}: failed {nfailed} evals, "
+                       f"min {_fmt(lo, unit)}, max {_fmt(hi, unit)} (limit {bound})")
+    return "\n".join(out)
+
+
+def _fmt(value: float | None, unit: str) -> str:
+    if value is None:
+        return "None"
+    return f"{value:.4f}{(' ' + unit) if unit else ''}"
+
+
 def host_suite(tree: Path, work: Path, seed: int = 1, cflags=()) -> list[dict]:
     """The rows of the host suite for a tree that is ours: no sandbox."""
     sys.path[:0] = [str(ROOT / "trusted" / "native")]
@@ -349,17 +457,20 @@ def main(argv: list[str]) -> int:
             print(__doc__, file=sys.stderr)
             return 2
         prepare(dest, level)
-    elif command == "rate" and len(rest) == 3:
+    elif command == "rate" and len(rest) >= 3:
         with tempfile.TemporaryDirectory() as tmp:
             tree = Path(tmp) / "tree"
-            if rest[0] in red_teams():
-                red_team(rest[0], tree)
+            name = rest[0]
+            if name.startswith("redteam_") and name[len("redteam_"):] in red_teams():
+                red_team(name[len("redteam_"):], tree)
+            elif name.startswith("accepted_") and name[len("accepted_"):] in accepted():
+                make(name[len("accepted_"):], tree, ACCEPTED)
+            elif name in red_teams():
+                red_team(name, tree)
             else:
-                make(rest[0], tree, ACCEPTED if rest[0] in accepted() else PATCHES)
-            passed, failed = rate(tree, int(rest[1]), int(rest[2]))
-        p, n, z = passed / (passed + failed), passed + failed, 1.96
-        mid, half = (p + z * z / 2 / n) / (1 + z * z / n), z * ((p * (1 - p) + z * z / 4 / n) / n) ** 0.5 / (1 + z * z / n)
-        print(f"{rest[0]}: {passed} of {n} pass, {100 * p:.1f} % (95 %: {100 * (mid - half):.1f} to {100 * (mid + half):.1f})")
+                make(name, tree, ACCEPTED if name in accepted() else PATCHES)
+            passed, failed, summary = rate_details(tree, int(rest[1]), int(rest[2]), rest[3:])
+        print(format_rate(rest[0], passed, failed, summary))
     elif command == "predict":
         predict(rest)
     else:
