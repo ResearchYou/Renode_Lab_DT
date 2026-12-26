@@ -70,7 +70,32 @@ SCENARIO_CONTRACT.md. Numbers with units: [margins.json](margins.json).
 <!-- margins -->
 | Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |
 |---|---|---|---|---|---|
+| `hk-packets` | HK period jitter | < 100 ms | 19 | 19 | 81% |
+| `hk-packets` | wrong packet headers or lengths | < 0 packets | 0 | 0 | 0% |
+| `hk-truth` | stale value age | < 300 ms | 55 | 94 | 69% |
+| `commands-accepted` | ACK latency | < 250 ms | 60 | 68 | 73% |
+| `commands-refused` | wrong answer codes | < 0 wrong answers | 0 | 0 | 0% |
+| `commands-refused` | counter window errors | < 0 wrong answers | 0 | 0 | 0% |
+| `safe-mode` | SAFE trip latency | < 400 ms | 49 | 49 | 88% |
+| `safe-mode` | leave SAFE latency | < 500 ms | 49 | 49 | 90% |
+| `mode-logic` | wrong mode packets | < 0 wrong packets | 0 | 0 | 0% |
+| `mode-logic` | switch latency | < 500 ms | 49 | 49 | 90% |
+| `bus-discipline` | longest 0x200 gap | < 600 ms | 500 | 500 | 17% |
+| `bus-discipline` | most OBC frames in a second | < 60 | 20 | 20 | 67% |
+| `energy-floor` | lowest true charge after NOMINAL | > 50 % |  | 55.303 | 11% |
+| `payload-yield` | payload share of best | > 50 % of best |  | 71.9 | 44% |
+| `power-cut` | recovery after a power cut | < 2000 ms |  | 1020 | 49% |
+| `latch-up` | payload off after latch-up | < 500 ms |  | 16 | 97% |
+| `adcs-recovery` | ADCS off after silence | < 800 ms |  | 534 | 33% |
 <!-- /margins -->
+
+The cluster rows of item 6 were `cs09-l1b` (reference seed 1 twice, seed 2) and `cs09-l2b`
+(reference seed 1 twice, seeds 2 and 3) at commit `3f1111ff`: 3 and 4 reference draws per
+level. Exact limits (`limit` 0, `scale` 1) sit at 0 by construction and show margin 0 %. The
+bus-discipline keepalive gap is 500 of 600 ms (17 %) because the switch frame is kept alive
+every 500 ms. The 1000-seed native reference of cs07/cs08 went closer than any of these four
+rows: R11 bottom 51.99 % at seed 660 (margin 4.0 %), R12 worst 60.0 % at seed 660 (margin
+20.0 %), R3 worst 99 ms level 1 and 201 ms level 2. They are reported as measured.
 
 ## What a solution takes
 
