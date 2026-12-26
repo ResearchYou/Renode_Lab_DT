@@ -11,6 +11,7 @@ replays the run whose report names seed n. Exit status 0 pass, 1 fail, 3 void.
 |---|---|---|---|
 | `build` (1) | `zephyr.elf` exists and is an ELF file | the participant's build | It is the thing judged; a false ELF only fails the run |
 | `native-tests` (1) | the values the functions return, case by case | the participant's process; judged by [hostsuite.py](../trusted/tools/hostsuite.py) in root's | The values yes, and they have to be right: expected values and count are not in that process |
+| `detector-bench` (3) | one line per bench trace with the sample index of every pick, from the trusted bench firmware on the run's traces | the trusted bench firmware (participant detector); compared by [bench.py](../trusted/tools/bench.py) with the model in root's | The picks yes; the traces and the model's answer are drawn from the seed after the build and the bench log is the trusted firmware's own output |
 | `trusted-inputs` (1) | hashes of the grader's files before and after the participant's code ran | labkit | No |
 | `heartbeat-rate` (1) | receive times and `seq` in `n7.log` | n7 | No |
 | `sync-accuracy` (3) | `hb_t`, status bit 1 against n7's receive time | station / n7 | The claim yes, the reference no: it has to be right |

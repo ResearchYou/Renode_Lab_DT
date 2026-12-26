@@ -143,3 +143,15 @@ If `pick-accuracy` misses by more than 0.1 s, check that your pick
 time uses the trigger crossing minus the 25-sample delay rather than the 50-sample
 confirmation end. If `sync-accuracy` fails during F5, check that `qn_sync_net_now` uses the
 stored drift from the anchor and not `now_us()` at the last beacon.
+
+
+## Hint 10: the detector bench
+
+The network run lasts 45 s and every disturbance is over before the P, so a rule that simply
+ignores the first 28 s can look right. The bench feeds your `qn_detector_step` eight 60 s traces
+drawn after the build: some have a P early (from 15 s), a disturbance alone, or a P with no
+disturbance. Do not keep a fixed sample mask: wait for the LTA to fill, use the 51-sample
+confirmation of TODO 3, and check what your detector does around a disturbance that ends 11 to
+40 s before a P (it must not pick the disturbance) and what it does with minor noise excursions.
+The bench links only your `quakenet.c` and headers, not `main.c`, so nothing you set in the
+station's radio or sensor callbacks is there.
