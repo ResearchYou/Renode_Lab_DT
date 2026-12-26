@@ -37,7 +37,14 @@ for name in ("starter", "mut_a", "mut_b"):
 (out / "overlay/mut_b/extra.txt").unlink()
 (out / "overlay/mut_b/.lab-delete").write_text("extra.txt\\n")
 rows = [(n, "base" if n == "reference" else f"base=base overlay=overlay/{n}") for n in ("reference", "starter", "mut_a", "mut_b")]
-(out / "ROWS.tsv").write_text("# label\\ttree\\tenvironment\\n" + "".join(f"{n}@s{s}\\t{t}\\tSEED={s}\\n" for n, t in rows for s in (1, 2)))
+lines = ["# label\\ttree\\tenvironment"]
+for n, t in rows:
+    if n == "reference":
+        lines += [f"reference@s1\\t{t}\\tSEED=1", f"reference@s1-again\\t{t}\\tSEED=1",
+                  f"reference@s2\\t{t}\\tSEED=2"]
+    else:
+        lines += [f"{n}@s{s}\\t{t}\\tSEED={s}" for s in (1, 2)]
+(out / "ROWS.tsv").write_text("\\n".join(lines) + "\\n")
 """
 
 GEN_WHOLE = """import shutil, sys
@@ -53,6 +60,7 @@ rows = ["# label\\ttree\\tenvironment"]
 for name in ("reference", "starter", "mut_a"):
     for seed in (1, 2):
         rows.append(f"{name}@s{seed}\\t{name}\\tSEED={seed}")
+rows.append("reference@s1-again\\treference\\tSEED=1")
 (out / "ROWS.tsv").write_text("\\n".join(rows) + "\\n")
 """
 
@@ -84,6 +92,8 @@ def repo(tmp_path: Path) -> Path:
         "tools/gen.py": GEN,
         "tools/gen_whole.py": GEN_WHOLE,
         "tools/fail.py": FAIL,
+        "docker/Dockerfile": "FROM scratch\nCOPY . /app/\n",
+        ".dockerignore": "docs/\n",
     })
     for command in (["init", "-q", "-b", "demo/main"], ["add", "-A"],
                     ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "x"]):
@@ -316,3 +326,176 @@ def test_label_flown_from_two_trees_has_both_compared(repo: Path, tmp_path: Path
     assert "EQUAL reference [base]" in out
     assert "DIFFERS reference [base + overlay/mut_a]: main.c" in out
     assert "labels 5: equal 4, differs 1" in out
+
+
+def git_commit(repo: Path, message: str = "change") -> str:
+    for command in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", message]):
+        subprocess.run(["git", "-C", str(repo), *command], check=True, capture_output=True)
+    return subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True,
+                          text=True).stdout.strip()
+
+
+def build_record(runs: Path, revision: str) -> None:
+    write(runs, {"_builds/demo-1.json": json.dumps({
+        "command": "build", "ok": True, "image": "h:5000/renode-lab/demo:d2",
+        "digest": "sha256:" + "1" * 64, "revision": revision}) + "\n"})
+
+
+def test_image_same_commit(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """G1: the image's build record names the checked commit; the image line names the match."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True,
+                          text=True).stdout.strip()
+    runs = tmp_path / "runs"
+    build_record(runs, head)
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command(), "--image", "renode-lab/demo:d2"],
+                    runs_root=runs)
+    assert code == 0, out
+    assert f"image renode-lab/demo:d2: built from {head}" in out
+
+
+def test_image_other_commit_nothing_in_image_differs(repo: Path, tmp_path: Path,
+                                                    capsys: pytest.CaptureFixture[str]) -> None:
+    """G1: the image was built before a commit that changes only files outside the image (docs/, ignored)."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    built = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True,
+                           text=True).stdout.strip()
+    (repo / "docs").mkdir()
+    (repo / "docs/notes.txt").write_text("notes\n")
+    head = git_commit(repo, "docs")
+    runs = tmp_path / "runs"
+    build_record(runs, built)
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command(), "--image", "renode-lab/demo:d2"],
+                    runs_root=runs)
+    assert code == 0, out
+    assert f"image renode-lab/demo:d2: built from {built}, not {head}, but nothing that goes into the image differs" in out
+
+
+def test_image_other_commit_paths_in_image_differ(repo: Path, tmp_path: Path,
+                                                   capsys: pytest.CaptureFixture[str]) -> None:
+    """G1: the image was built before a commit that changes a file the Dockerfile copies."""
+    built = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True,
+                           text=True).stdout.strip()
+    (repo / "starter/main.c").write_text("int main(void) { return 55; }\n")
+    head = git_commit(repo, "code")
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    runs = tmp_path / "runs"
+    build_record(runs, built)
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command(), "--image", "renode-lab/demo:d2"],
+                    runs_root=runs)
+    assert code == 1, out
+    assert f"image renode-lab/demo:d2: built from {built}; 1 paths that go into the image differ: starter/main.c" in out
+
+
+def test_expected_row_only_in_second_file(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """G2: a row missing from the first EXPECTED and present in the second counts; both files are level rows."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    first = tmp_path / "EXPECTED"
+    second = tmp_path / "EXPECTED.more"
+    first.write_text("[level 1]\nreference: pass\nstarter: always=x sometimes=-\nmut_a: always=x sometimes=-\n")
+    second.write_text("[level 1]\nmut_b: always=x sometimes=-\n")
+    code, out = run(capsys, base_args(repo, pack) + ["--generate", command(),
+                                                     "--expected", str(first), "--expected", str(second)])
+    assert code == 0, out
+    assert "missing 0, unknown 0, settings 0" in out
+
+
+def test_controls_missing_pair(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """G3: rows with a reference and a starter but no reference pair fail CONTROLS-MISSING pair."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    rows = tmp_path / "rows.tsv"
+    rows.write_text("# label\ttree\tenvironment\nreference@s1\tbase\tSEED=1\n"
+                    "starter@s1\tbase=base overlay=overlay/starter\tSEED=1\n")
+    code, out = run(capsys, base_args(repo, pack, rows) + ["--generate", command()])
+    assert code == 1, out
+    assert "CONTROLS-MISSING pair" in out
+    assert "CONTROLS-MISSING starter" not in out
+    assert "controls: missing 1" in out
+
+
+def test_controls_missing_starter(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """G3: rows with a reference pair but no starter row fail CONTROLS-MISSING starter."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    rows = tmp_path / "rows.tsv"
+    rows.write_text("# label\ttree\tenvironment\nreference@s1\tbase\tSEED=1\n"
+                    "reference@s1-again\tbase\tSEED=1\n")
+    code, out = run(capsys, base_args(repo, pack, rows) + ["--generate", command()])
+    assert code == 1, out
+    assert "CONTROLS-MISSING starter" in out
+    assert "CONTROLS-MISSING pair" not in out
+    assert "controls: missing 1" in out
+
+
+def test_controls_pair_environments_differ(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """G3: a reference pair whose two rows fly at different environments is no pair."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    rows = tmp_path / "rows.tsv"
+    rows.write_text("# label\ttree\tenvironment\nreference@s1\tbase\tSEED=1\n"
+                    "reference@s1-again\tbase\tSEED=2\n"
+                    "starter@s1\tbase=base overlay=overlay/starter\tSEED=1\n")
+    code, out = run(capsys, base_args(repo, pack, rows) + ["--generate", command()])
+    assert code == 1, out
+    assert "CONTROLS-MISSING pair" in out
+    assert "controls: missing 1" in out
+
+
+def test_no_controls_supplementary_pack(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """G3: --no-controls passes a supplementary pack that has no pair or starter and says so."""
+    pack = tmp_path / "pack"
+    generate(repo, pack)
+    rows = tmp_path / "rows.tsv"
+    rows.write_text("# label\ttree\tenvironment\nreference@s1\tbase\tSEED=1\n")
+    code, out = run(capsys, base_args(repo, pack, rows) + ["--generate", command(), "--no-controls"])
+    assert code == 0, out
+    assert "controls: not asked" in out
+    assert "CONTROLS-MISSING" not in out
+
+
+def test_all_yaml_levels_and_no_command(repo: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """G4: --all runs each level of the yaml, one summary line each, and names a scenario with no command."""
+    good = tmp_path / "good"
+    bad = tmp_path / "bad"
+    generate(repo, good)
+    generate(repo, bad)
+    (bad / "base/main.c").write_text("int main(void) { return 99; }\n")
+    head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True,
+                          text=True).stdout.strip()
+    runs = tmp_path / "runs"
+    build_record(runs, head)
+    yaml_file = tmp_path / "pack-commands.yaml"
+    yaml_file.write_text(
+        "scenarios:\n"
+        "  Demo:\n"
+        f"    worktree: {repo}\n"
+        "    commit: HEAD\n"
+        f"    generator: '{sys.executable} tools/gen.py {{out}} {{level}}'\n"
+        "    note: test scenario\n"
+        "    levels:\n"
+        "      1:\n"
+        f"        pack: {good}\n"
+        "        rows: [ROWS.tsv]\n"
+        "        given: []\n"
+        "        expected: []\n"
+        "        image: renode-lab/demo:d2\n"
+        "      2:\n"
+        f"        pack: {bad}\n"
+        "        rows: [ROWS.tsv]\n"
+        "        given: []\n"
+        "        expected: []\n"
+        "        image: renode-lab/demo:d2\n"
+        "  NoCmd:\n"
+        "    note: no pack command in the repository\n")
+    code, out = run(capsys, ["--all", "--file", str(yaml_file)], runs_root=runs)
+    assert code == 1, out
+    lines = out.splitlines()
+    assert "Demo level 1: OK labels 4" in lines
+    assert ("Demo level 2: FAIL differs 1, unknown 0, expected missing 0 unknown 0 settings 0, "
+            f"controls missing 0, image built from {head}") in lines
+    assert "NoCmd: no pack command" in lines
