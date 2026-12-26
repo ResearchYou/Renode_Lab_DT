@@ -90,3 +90,17 @@ Prediction for the row pack `~/lab-runs/qn18/P/`:
   `l2/reference` **1000 of 1000**, `l2/pd-corner-0.7`, `l2/pd-corner-1.0`,
   `l2/pd-leaky-0.7`, `l2/pd-leaky-1.0` **1000 of 1000** each (level 2 draw unchanged).
   The qn17 1000-draw flights gave those five 1000 of 1000 and l1/reference 999 of 1000.
+
+### Part 3 measured (images built 08:36-08:37 from dd7e525b; rows 09:36)
+
+- Level 1 batch `qn18-batch-l1-083803` (image `qn18`, digest
+  `sha256:b92d27c0fa3ae21796e14af2872ad7962085a5a0e393591018fcf5ef604b8471`): references s1,
+  s1-again, s2, s7 pass (s1 pair `n7.log` and `bench.log` byte-equal); `starter@s1` fails
+  `native-tests`; `mask-no-confirm@s1` and `@s2` fail `detector-bench` only; `mask-60s@s1` fails
+  `detector-bench,pick-accuracy,retransmit`; `bench-detect@s1` **passes** (all as predicted).
+- Level 2 batch `qn18-batch-l2-083803` (image `qn18-l2`, digest
+  `sha256:d1c10bfd41c2bdb24a37f24f92ab1a1d380afac126b010531f474fdb8b65c4f8`): references s1,
+  s1-again, s2, s5 pass (s1 pair `n7.log` and `bench.log` byte-equal); `starter@s1` fails
+  `native-tests`; `mask-confirm-76@s1` and `@s2` fail `detector-bench` only (as predicted).
+- Extra reference rows for the four-seed margin set: `qn18-xl1-093639` `reference@s8` pass,
+  `qn18-xl2-092709` `reference@s7` pass.
