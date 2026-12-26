@@ -9,11 +9,47 @@ import validate
 from labkit import matrix
 
 ROOT = Path(__file__).resolve().parents[3]
+EXPECTED = mutants.PATCHES / "EXPECTED"
 
 
 def test_every_patch_has_one_expected_row_and_the_other_way_round():
     assert sorted(mutants.expected()) == sorted(mutants.names() + [f"redteam_{name}" for name in mutants.red_teams()]
                                                 + [f"accepted_{name}" for name in mutants.accepted()])
+    for level in mutants.LEVELS:
+        assert set(mutants.expected(level)) < set(mutants.expected())
+
+
+def test_every_patch_is_in_exactly_the_sections_the_rule_gives():
+    """A mutant belongs to level L when the file(s) it changes are not given at L."""
+    for name in mutants.names():
+        levels = mutants.patch_levels(name)
+        assert len(levels) == 1, name
+        present = {level for level in mutants.LEVELS if name in mutants.expected(level)}
+        assert present == set(levels), name
+    for name in mutants.red_teams():
+        levels = mutants.redteam_levels(name)
+        assert len(levels) == 1, name
+        present = {level for level in mutants.LEVELS if f"redteam_{name}" in mutants.expected(level)}
+        assert present == set(levels), name
+    # An accepted solution is a pass row for every level, where the grader keeps the part in its open module.
+    for name in mutants.accepted():
+        assert {level for level in mutants.LEVELS if f"accepted_{name}" in mutants.expected(level)} == set(mutants.LEVELS)
+
+
+@pytest.mark.parametrize("level", mutants.LEVELS)
+def test_expected_level_has_the_names_the_rule_gives(level):
+    want = {name for name in mutants.names() if mutants.patch_levels(name) == [level]}
+    want |= {f"redteam_{name}" for name in mutants.red_teams() if mutants.redteam_levels(name) == [level]}
+    want |= {f"accepted_{name}" for name in mutants.accepted()}
+    assert set(matrix.parse_expected(EXPECTED.read_text(), level).mutants) == want
+
+
+def test_predict_puts_each_row_in_its_section():
+    rows = mutants.place_rows([("bias_ignored", "bias_ignored: always=x sometimes=-"),
+                               ("hold_low", "hold_low: always=y sometimes=-"),
+                               ("no_integral", "no_integral: always=z sometimes=-")])
+    assert rows == ["[level 1]", "hold_low: always=y sometimes=-", "no_integral: always=z sometimes=-",
+                    "[level 3]", "bias_ignored: always=x sometimes=-"]
 
 
 @pytest.mark.parametrize("name", mutants.names())
@@ -28,16 +64,17 @@ def test_the_patch_applies_and_says_what_it_is(name, tmp_path):
 
 
 def test_expected_uses_real_checks_and_explains_every_survivor():
-    for name, row in mutants.expected().items():
-        assert row.always | row.sometimes <= set(validate.CHECKS), name
-        if name.startswith("accepted_"):
-            assert row.declared == matrix.SOLUTION and not row.always | row.sometimes, name
-        elif name.startswith("redteam_"):
-            assert row.declared == "red-team" and row.always - mutants.NOT_FLOWN, name
-        elif not row.always - mutants.NOT_FLOWN:
-            assert row.declared in ("host-only", "not-required") and row.note, name
-        else:
-            assert not row.declared, name
+    for level in mutants.LEVELS:
+        for name, row in mutants.expected(level).items():
+            assert row.always | row.sometimes <= set(validate.CHECKS), name
+            if name.startswith("accepted_"):
+                assert row.declared == matrix.SOLUTION and not row.always | row.sometimes, name
+            elif name.startswith("redteam_"):
+                assert row.declared == "red-team" and row.always - mutants.NOT_FLOWN, name
+            elif not row.always - mutants.NOT_FLOWN:
+                assert row.declared in ("host-only", "not-required") and row.note, name
+            else:
+                assert not row.declared, name
 
 
 def test_every_flight_check_has_a_mutant_that_only_it_catches():
@@ -60,26 +97,42 @@ def test_the_readme_names_only_existing_mutants():
     assert f"{len(mutants.names())} small wrong changes" in text
 
 
-def test_prepare_writes_the_pack_that_lab_batch_and_the_comparison_read(tmp_path):
-    mutants.prepare(tmp_path / "pack")
-    rows = [line.split("\t") for line in (tmp_path / "pack" / "ROWS.tsv").read_text().splitlines()]
-    names = {label.split("@")[0] for label, _tree, _env in rows}
-    assert names == set(mutants.expected()) | {"reference", "starter"} and len(rows) == 2 * len(names) + 1
+@pytest.mark.parametrize("level", mutants.LEVELS)
+def test_prepare_writes_the_pack_of_one_level(level, tmp_path):
+    pack = tmp_path / "pack"
+    mutants.prepare(pack, level)
+    rows = [line.split("\t") for line in (pack / "ROWS.tsv").read_text().splitlines()
+            if line.strip() and not line.startswith("#")]
+    names = {label.split("@")[0].removesuffix("-again") for label, _tree, _env in rows}
+    assert names == set(mutants.expected(level)) | {"reference"} and len(rows) == 2 * len(names)
+    assert {path.name for path in pack.iterdir() if path.is_dir()} == names
     labels = {label: rest for label, *rest in rows}
-    assert labels["reference@s301-again"] == labels["reference@s301"]
+    assert labels["reference@s1-again"] == labels["reference@s1"]
     for label, tree, env in rows:
-        assert label.removesuffix("-again") == f"{tree}@s{env.split()[0].removeprefix('QUAD_SEED=')}" and "QUAD_FLY_ANYWAY=1" in env.split()
-        assert (tmp_path / "pack" / tree / "src" / "control.c").is_file()
+        if tree.startswith("redteam_"):
+            assert label.removesuffix("-again") == f"{tree}@s{env.split()[0].removeprefix('QUAD_SEED=')}"
+            assert env.split()[0].removeprefix("QUAD_SEED=") in ("301", "302") and "QUAD_FLY_ANYWAY=1" in env.split()
+        elif tree.startswith("accepted_"):
+            assert label.removesuffix("-again") == f"{tree}@s{env.split()[0].removeprefix('QUAD_SEED=')}"
+            assert env.split()[0].removeprefix("QUAD_SEED=") in ("1", "2") and "QUAD_FLY_ANYWAY=1" not in env.split()
+        else:
+            assert label.removesuffix("-again") == f"{tree}@s{env.split()[0].removeprefix('QUAD_SEED=')}"
+            assert (tree == "reference" or "QUAD_FLY_ANYWAY=1" in env.split())
+        assert (pack / tree / "src" / "control.c").is_file()
 
 
 def test_the_comparison_accepts_what_expected_says_and_notices_a_difference(tmp_path):
-    def judge(change):
+    text = EXPECTED.read_text()
+
+    def judge(level, change=None):
+        change = change or {}
         runs = {}
-        for name, row in mutants.expected().items():
+        for name, row in mutants.expected(level).items():
             failed = row.always | change.get(name, set())
-            runs[name] = {f"s{seed}": matrix.Outcome(failed, failed, frozenset(validate.CHECKS)) for seed in mutants.SEEDS}
-        runs["reference"] = {f"s{seed}": matrix.Outcome(known=frozenset(validate.CHECKS)) for seed in mutants.SEEDS}
-        return matrix.compare(matrix.parse_expected((mutants.PATCHES / "EXPECTED").read_text()), runs)
+            runs[name] = {f"s{seed}": matrix.Outcome(failed, failed, frozenset(validate.CHECKS)) for seed in mutants.PACK_SEEDS}
+        runs["reference"] = {f"s{seed}": matrix.Outcome(known=frozenset(validate.CHECKS)) for seed in mutants.PACK_SEEDS}
+        return matrix.compare(matrix.parse_expected(text, level), runs)
     # offset_not_learned is right; nothing else may survive or differ
-    assert judge({}).ok
-    assert not judge({"hold_low": {"takeoff"}}).ok
+    for level in mutants.LEVELS:
+        assert judge(level).ok
+    assert not judge("1", {"hold_low": {"takeoff"}}).ok

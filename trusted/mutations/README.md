@@ -4,13 +4,14 @@
 (`Level:`) and what it applies to (`Base:` the reference, or that level's starter for `short_*`).
 `EXPECTED` holds the verdict of each; its first line says whether it was predicted or measured.
 
-    python3 trusted/tools/mutants.py predict [NAME..]     # native: seconds per mutant
-    python3 trusted/tools/mutants.py prepare DEST         # firmware trees and DEST/ROWS.tsv, 129 rows
+    python3 tools/study/mutants.py predict [NAME..]          # native: seconds per mutant, in their sections
+    python3 tools/study/mutants.py prepare DEST --level L    # one level's trees and DEST/ROWS.tsv
     lab batch --image renode-lab/underdeck:TAG --rows DEST/ROWS.tsv --pack DEST --id ID --out RUNS
-    python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED RUNS
+    python3 -m labkit.matrix compare --expected trusted/mutations/EXPECTED --level L RUNS
 
 The batch flies a mutant even when the host suite is red, so that the flight checks are judged on
-their own. The level of the image does not matter for the matrix: the three modules always come from the tree.
+their own. EXPECTED has one `[level N]` section per level: a mutant is flown only where the module its
+patch changes is the participant's (`docs/o16-levels.md`); accepted solutions are shared by all levels.
 
 ## One mutant per check
 

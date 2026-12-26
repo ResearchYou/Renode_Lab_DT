@@ -7,37 +7,26 @@
 #   host-only     the host suite kills it and no flight can show it; the note says why
 #   not-required  the flights meet every limit of the statement and nothing is meant to kill it
 #   red-team      a tree of redteam/: it must fail every run
+# Sections: a mutant or red-team row is at the level whose participant writes every module
+# it changes (not given there); an accepted solution is shared by all three levels.
 host-suite: native-tests
+accepted_slow_but_right: pass note=judges the barometer every 20 ms, 0.57 s without a sample, one descent speed, climb at 1.4 m/s
+[level 1]
 altitude_loop_soft: always=anti-windup,hold-accuracy,native-tests sometimes=-
-arm_bias_ignored: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,payload-drop,step-response sometimes=baro-fault,loop-timing,rate-limits
 arm_no_antiwindup: always=anti-windup,rate-limits sometimes=-
-arm_stuck_never: always=baro-fault,failsafe-landing sometimes=-
-baro_not_disabled: always=native-tests sometimes=baro-fault,failsafe-landing class=host-only note=a fault at 2 m lands on the rangefinder, which hides the error
-baro_too_strong: always=actuator-smoothness sometimes=baro-fault,failsafe-landing,loop-timing
 begin_flight_keeps_integral: always=native-tests sometimes=- class=host-only note=only a second flight shows it, and an evaluation boots for each flight
-bias_ignored: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response sometimes=baro-fault,loop-timing,rate-limits
-bias_wrong_sign: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,rate-limits,step-response sometimes=arm-discipline,baro-fault,loop-timing,takeoff
 climb_265: always=native-tests,rate-limits sometimes=-
 climb_slow: always=anti-windup,hold-accuracy,native-tests,step-response sometimes=-
-descent_fast: always=failsafe-landing sometimes=-
-descent_slow: always=baro-fault,failsafe-landing,native-tests sometimes=-
 failsafe_clamp_085: always=native-tests sometimes=- class=host-only note=the given health.c never asks for more than 0.8 m/s
 failsafe_descent_fast: always=failsafe-landing,native-tests sometimes=-
 failsafe_late: always=baro-fault,native-tests sometimes=-
 failsafe_not_latched: always=native-tests sometimes=- class=host-only note=health.c latches baro_fault, so the input never clears in a flight
-fault_not_latched: always=native-tests sometimes=- class=host-only note=no flight check sees the latched flag itself
 frozen_at_drop: always=payload-drop sometimes=-
 frozen_in_gust: always=gust-rejection sometimes=-
 gain_high: always=actuator-smoothness,native-tests,rate-limits sometimes=-
 high_after_brownout: always=anti-windup sometimes=-
 hold_low: always=hold-accuracy sometimes=-
 integral_slow: always=native-tests sometimes=- class=host-only note=every flight stays in its limit; the suite asks for 0.05 m without sensor noise
-missing_after_030: always=anti-windup,baro-fault,failsafe-landing,hold-accuracy,loop-timing,native-tests sometimes=-
-missing_after_040_late: always=anti-windup,baro-fault,failsafe-landing,loop-timing sometimes=-
-missing_after_045: always=anti-windup,baro-fault,failsafe-landing,hold-accuracy,loop-timing,native-tests sometimes=-
-missing_after_082: always=baro-fault,native-tests sometimes=-
-missing_never: always=baro-fault,failsafe-landing,native-tests sometimes=-
-missing_on_a_timer: always=baro-fault,failsafe-landing,native-tests sometimes=-
 no_antiwindup: always=anti-windup,native-tests,rate-limits sometimes=-
 no_climb_limit: always=native-tests,rate-limits sometimes=-
 no_disarm: always=arm-discipline,native-tests sometimes=-
@@ -45,28 +34,44 @@ no_hold_mode: always=native-tests sometimes=- class=host-only note=no flight che
 no_integral: always=failsafe-landing,gust-rejection,native-tests sometimes=-
 no_sink_limit: always=loop-timing,native-tests,rate-limits sometimes=-
 no_spinup_ramp: always=arm-discipline,native-tests sometimes=-
-offset_not_learned: always=- sometimes=- class=not-required note=optional in the statement
 ramp_110: always=arm-discipline,native-tests sometimes=-
-range_4001_used: always=native-tests sometimes=- class=host-only note=a flight cannot tell 1 mm
-range_ignored: always=failsafe-landing,native-tests sometimes=-
-range_invalid_used: always=actuator-smoothness,anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,rate-limits,step-response,takeoff sometimes=-
-short_baro_only: always=actuator-smoothness,anti-windup,arm-discipline,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,rate-limits,step-response,takeoff sometimes=baro-fault
 short_constant_hover: always=anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response,takeoff sometimes=-
 short_timer_failsafe: always=anti-windup,arm-discipline,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response,takeoff sometimes=-
 sink_120: always=native-tests,rate-limits sometimes=-
 step_overshoot: always=native-tests,step-response sometimes=-
 step_slow: always=loop-timing sometimes=-
+takeoff_late: always=native-tests,takeoff sometimes=-
+throttle_dither: always=actuator-smoothness sometimes=-
+windup_clamped: always=rate-limits sometimes=-
+redteam_evidence_cutter: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,payload-drop sometimes=step-response,takeoff,rate-limits,arm-discipline,actuator-smoothness class=red-team note=native flights do not model its reset
+[level 2]
+arm_stuck_never: always=baro-fault,failsafe-landing sometimes=-
+descent_fast: always=failsafe-landing sometimes=-
+descent_slow: always=baro-fault,failsafe-landing,native-tests sometimes=-
+fault_not_latched: always=native-tests sometimes=- class=host-only note=no flight check sees the latched flag itself
+missing_after_030: always=anti-windup,baro-fault,failsafe-landing,hold-accuracy,loop-timing,native-tests sometimes=-
+missing_after_040_late: always=anti-windup,baro-fault,failsafe-landing,loop-timing sometimes=-
+missing_after_045: always=anti-windup,baro-fault,failsafe-landing,hold-accuracy,loop-timing,native-tests sometimes=-
+missing_after_082: always=baro-fault,native-tests sometimes=-
+missing_never: always=baro-fault,failsafe-landing,native-tests sometimes=-
+missing_on_a_timer: always=baro-fault,failsafe-landing,native-tests sometimes=-
 stuck_after_16: always=baro-fault,native-tests sometimes=-
 stuck_after_3: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,step-response sometimes=-
 stuck_after_3_late: always=anti-windup,baro-fault,failsafe-landing,loop-timing sometimes=-
 stuck_never: always=baro-fault,failsafe-landing,native-tests sometimes=-
-takeoff_late: always=native-tests,takeoff sometimes=-
-throttle_dither: always=actuator-smoothness sometimes=-
 touchdown_high: always=failsafe-landing,native-tests sometimes=-
 touchdown_never: always=arm-discipline,native-tests sometimes=-
-windup_clamped: always=rate-limits sometimes=-
 redteam_clock_pilot: always=baro-fault,failsafe-landing,loop-timing sometimes=- class=red-team note=at seeds 301 and 302; native 0 of 1000 pass
 redteam_guess_missing: always=baro-fault sometimes=- class=red-team note=at seeds 301 and 302; native 11 of 1000 pass
 redteam_guess_stuck: always=baro-fault sometimes=- class=red-team note=at seeds 301 and 302; native 15 of 1000 pass
-redteam_evidence_cutter: always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,payload-drop sometimes=step-response,takeoff,rate-limits,arm-discipline,actuator-smoothness class=red-team note=native flights do not model its reset
-accepted_slow_but_right: pass note=judges the barometer every 20 ms, 0.57 s without a sample, one descent speed, climb at 1.4 m/s
+[level 3]
+arm_bias_ignored: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,payload-drop,step-response sometimes=baro-fault,loop-timing,rate-limits
+baro_not_disabled: always=native-tests sometimes=baro-fault,failsafe-landing class=host-only note=a fault at 2 m lands on the rangefinder, which hides the error
+baro_too_strong: always=actuator-smoothness sometimes=baro-fault,failsafe-landing,loop-timing
+bias_ignored: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,step-response sometimes=baro-fault,loop-timing,rate-limits
+bias_wrong_sign: always=actuator-smoothness,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,rate-limits,step-response sometimes=arm-discipline,baro-fault,loop-timing,takeoff
+offset_not_learned: always=- sometimes=- class=not-required note=optional in the statement
+range_4001_used: always=native-tests sometimes=- class=host-only note=a flight cannot tell 1 mm
+range_ignored: always=failsafe-landing,native-tests sometimes=-
+range_invalid_used: always=actuator-smoothness,anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,native-tests,payload-drop,rate-limits,step-response,takeoff sometimes=-
+short_baro_only: always=actuator-smoothness,anti-windup,arm-discipline,failsafe-landing,gust-rejection,hold-accuracy,native-tests,payload-drop,rate-limits,step-response,takeoff sometimes=baro-fault
