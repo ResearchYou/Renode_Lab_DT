@@ -34,6 +34,11 @@ def margins_of(out: Path, seed: int, level: int) -> dict:
     plan = draw(seed, level)
     logs = {n: check_smoke.parse_log((out / f"{n}.log").read_text(errors="replace"))
             for n in (*CLIENTS, "fridge", "rack")}
+    own_pdus = defaultdict(list)
+    for d in ("fridge", "rack"):
+        for _, kind, f in logs[d]:
+            if kind == "TX":
+                own_pdus[int(f.get("rule", "-1"))].append(f.get("hex", "")[2:-4])
     reqs = [(c, op, a) for c, op, a in plan.requests()]
     first_tx, last_tx, rxs, ttx = {}, {}, defaultdict(list), {}
     for c in CLIENTS:
@@ -68,17 +73,22 @@ def margins_of(out: Path, seed: int, level: int) -> dict:
                     best = (value, oa.n)
     res["R16"] = {"n": count, "worst": best[0] if best else None, "req": best[1] if best else None,
                   "margin": 250000 - best[0] if best else None}
-    # R18: 0x06 answers to pipeline ADUs within 100 ms
+    # R18: 0x06 answers to pipeline ADUs within 100 ms, and pipeline ADUs actually served
     busy = []
+    min_served = None
     for c, op, a in reqs:
         if op.event not in ("pipe4", "pipe8"):
             continue
+        served = 0
         for x in op.adus:
             if len(rxs[x.n]) == 1:
                 pdu = rxs[x.n][0][1].get("hex", "")[14:]
+                if pdu in own_pdus.get(x.n, ()):
+                    served += 1
                 if pdu == f"{int(x.pdu[:2], 16) | 0x80:02x}06" and first_tx.get(x.n) is not None:
                     busy.append((rxs[x.n][0][0] - first_tx[x.n], x.n))
-    res["R18"] = {"n06": len(busy),
+        min_served = served if min_served is None else min(min_served, served)
+    res["R18"] = {"n06": len(busy), "min_served": min_served,
                   "worst": max((v for v, _ in busy), default=None),
                   "req": max(busy, key=lambda x: x[0])[1] if busy else None,
                   "margin": 100000 - max((v for v, _ in busy), default=0) if busy else None}
@@ -165,6 +175,9 @@ def main(argv=None) -> int:
     per_check = defaultdict(list)
     per_seed = {}
     margin_best = {}
+    passed_seeds = []
+    r18_n06 = 0
+    r18_min_served = None
 
     def one(seed):
         where = out / f"s{seed}"
@@ -184,6 +197,13 @@ def main(argv=None) -> int:
             results = list(pool.map(one, chunk))
         for seed, wrong, fails, m in results:
             per_seed[seed] = {"wrong": wrong, "fails": fails, "margins": m}
+            if not wrong and not fails:
+                passed_seeds.append(seed)
+            if m and m.get("R18"):
+                r18_n06 += m["R18"]["n06"]
+                ms = m["R18"].get("min_served")
+                if ms is not None:
+                    r18_min_served = ms if r18_min_served is None else min(r18_min_served, ms)
             for name in fails:
                 per_check[name].append(seed)
             if m:
@@ -203,6 +223,9 @@ def main(argv=None) -> int:
         "passed": passed, "total": len(seeds),
         "failed_per_check": {k: sorted(v) for k, v in sorted(per_check.items())},
         "margins_smallest": margin_best,
+        "passed_seeds": sorted(passed_seeds),
+        "r18_n06": r18_n06,
+        "r18_min_served": r18_min_served,
         "per_seed": {str(k): {"wrong": v["wrong"], "fails": v["fails"]}
                      for k, v in per_seed.items() if v["wrong"] or v["fails"]},
         "margin_rows": {str(k): v["margins"] for k, v in per_seed.items() if v["margins"]},
