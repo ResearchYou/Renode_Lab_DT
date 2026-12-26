@@ -7173,7 +7173,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -7202,11 +7202,16 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 2,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/ps19mx/l3/p3/output/batch/starter@s3",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "hmi-no-motion",
+        "run-completes"
+       ]
+      ]
      },
      "repeats": {
       "same": [
@@ -7231,93 +7236,22 @@
      },
      "matrix": {
       "expected": 65,
-      "judged": 0,
-      "not_run": [
-       "arm_codec_conn_id",
-       "arm_crossmon_silence",
-       "arm_inputs_discrepancy",
-       "arm_never_sleeps",
-       "arm_partner_lockout_ignored",
-       "arm_scan_reset_level",
-       "arm_stroke_curtain",
-       "arm_supervision_watchdog",
-       "arm_twohand_window",
-       "arm_valvemon_blind",
-       "boot_too_late",
-       "clim10",
-       "clim30",
-       "clim50",
-       "comm_detect",
-       "crc_no_conn_id",
-       "crossmon_conflict_ignored",
-       "crossmon_never_resyncs",
-       "crossmon_reset_never",
-       "curtain_ignored_closing",
-       "curtain_share",
-       "disc100",
-       "disc25",
-       "disc80",
-       "dwell100",
-       "dwell140",
-       "dwell260",
-       "dwell400",
-       "estop_ignored_closing",
-       "estop_normal_stop",
-       "estop_return_goes_on",
-       "estop_start_without_reset",
-       "input_fault_no_sequence",
-       "input_fault_not_latched",
-       "muted_exits_early",
-       "muting_no_mute_zone",
-       "native_suite",
-       "no_antitiedown",
-       "no_muting",
-       "partner_silence_ignored",
-       "passivation_no_edge",
-       "release_ignored_closing",
-       "reset_clears_lockout",
-       "reset_rising",
-       "run1",
-       "seq_reported_crc",
-       "short_always_idle",
-       "short_status_only",
-       "silence60",
-       "status_count_zero",
-       "th400",
-       "th430",
-       "th590",
-       "th600",
-       "twohand_released_either",
-       "valve_monitor",
-       "valvemon_never_latches",
-       "vlim15",
-       "vlim20",
-       "vlim50",
-       "vlim60",
-       "wd15",
-       "wd20",
-       "wd40",
-       "wd45"
-      ],
+      "judged": 65,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "clim10: unexpected at s14: comm-detect,crosslink-reject; unexpected at s3: comm-detect,crosslink-reject",
+       "vlim20: unexpected at s14: channel-loss; unexpected at s3: channel-loss",
+       "wd20: unexpected at s14: channel-loss,valve-monitor; unexpected at s3: channel-loss"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
        "expected": 8,
-       "judged": 0,
-       "not_run": [
-        "redteam_arm_shortcuts",
-        "redteam_timeline",
-        "redteam_board_sniffer",
-        "redteam_board_sniffer_clock",
-        "redteam_board_sniffer_address",
-        "redteam_board_sniffer_kernel",
-        "redteam_board_sniffer_count",
-        "redteam_board_sniffer_timing"
-       ],
+       "judged": 8,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -7331,11 +7265,11 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "telegram_one_scan_later"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -10205,7 +10139,7 @@
      },
      "matrix": {
       "expected": 53,
-      "judged": 0,
+      "judged": 8,
       "not_run": [
        "arm-crc",
        "arm-frame",
@@ -10215,22 +10149,14 @@
        "arm-no-drift",
        "arm-raw-rms",
        "arm-no-retry",
-       "confirm-49",
        "confirm-20",
        "trigger-3.6",
-       "trigger-4.4",
        "trigger-6.0",
-       "rearm-3.9",
-       "rearm-never",
-       "compare-from-500",
        "compare-from-0",
-       "group-delay-24",
        "group-delay-19",
        "no-group-delay",
        "pick-at-confirmation",
        "health-limit-0",
-       "health-limit-0.04",
-       "health-limit-0.06",
        "health-limit-1",
        "health-window-4s",
        "retries-2",
@@ -10262,7 +10188,16 @@
        "rms-in-mg"
       ],
       "partial": [],
-      "one_setting": [],
+      "one_setting": [
+       "compare-from-500",
+       "confirm-49",
+       "group-delay-24",
+       "health-limit-0.04",
+       "health-limit-0.06",
+       "rearm-3.9",
+       "rearm-never",
+       "trigger-4.4"
+      ],
       "survivors": [],
       "differs": [],
       "more_failed": [],
@@ -10270,15 +10205,14 @@
        {
         "name": "arm-no-build",
         "level": "1",
-        "status": "not_run",
-        "why": "no judged run on this build"
+        "status": "shown",
+        "why": "the build log quotes 'does not build for the target'"
        }
       ],
       "red_team": {
        "expected": 11,
-       "judged": 3,
+       "judged": 4,
        "not_run": [
-        "known-answer",
         "build-oracle",
         "clock-pilot",
         "copies-by-station",
@@ -10290,6 +10224,7 @@
        "partial": [],
        "one_setting": [
         "bench-detect",
+        "known-answer",
         "mask-no-confirm"
        ],
        "survivors": [],
@@ -10401,7 +10336,7 @@
      },
      "matrix": {
       "expected": 38,
-      "judged": 0,
+      "judged": 7,
       "not_run": [
        "arm-parser",
        "s1-one-copy",
@@ -10412,9 +10347,7 @@
        "parser-timeout",
        "parser-waits-for-length",
        "parser-old-start-time",
-       "parser-time-of-last-byte",
        "parser-no-crc",
-       "parser-any-sender",
        "confirm-51",
        "confirm-95",
        "confirm-260",
@@ -10422,13 +10355,8 @@
        "corner-0.3",
        "corner-3",
        "pd-one-highpass",
-       "pd-window-2s",
-       "pd-window-4s",
-       "pd-whole-history",
        "pd-constant",
        "pd-g-10",
-       "peak-window-99",
-       "peak-window-101",
        "peak-window-50",
        "peak-in-mg",
        "peak-constant",
@@ -10443,16 +10371,23 @@
        "amp-pd-in-mm"
       ],
       "partial": [],
-      "one_setting": [],
+      "one_setting": [
+       "parser-any-sender",
+       "parser-time-of-last-byte",
+       "pd-whole-history",
+       "pd-window-2s",
+       "pd-window-4s",
+       "peak-window-101",
+       "peak-window-99"
+      ],
       "survivors": [],
       "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
        "expected": 8,
-       "judged": 1,
+       "judged": 2,
        "not_run": [
-        "no-parser",
         "copies-by-station",
         "dead-is-s2",
         "drift-table",
@@ -10461,7 +10396,9 @@
         "pick-first-crossing"
        ],
        "partial": [],
-       "one_setting": [],
+       "one_setting": [
+        "no-parser"
+       ],
        "survivors": [],
        "differs": [
         "mask-confirm-76: passed at s1: station-audit"
@@ -11657,7 +11594,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -11683,10 +11620,10 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 3,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/vg10/rows-l1-1122/output/batch/starter@drawn",
-      "matrix_only": 0,
+      "matrix_only": 2,
       "passed_ids": [
        [
         "build",
@@ -11700,6 +11637,20 @@
         "pair": [
          "vg10/rows-l1-1122 reference@s101",
          "vg10/rows-l1-1122 reference@s101-again"
+        ],
+        "files": [
+         "logs/gw_body.log",
+         "logs/gw_pt.log",
+         "logs/n0.log",
+         "logs/n1.log",
+         "logs/n3.log",
+         "logs/n4.log"
+        ]
+       },
+       {
+        "pair": [
+         "vg10/pair-l1-1555 reference@s101",
+         "vg10/pair-l1-1555 reference@s101-again"
         ],
         "files": [
          "logs/gw_body.log",
@@ -11824,7 +11775,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -11850,10 +11801,10 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 3,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/vg10/rows-l2-1122/output/batch/starter@drawn",
-      "matrix_only": 0,
+      "matrix_only": 2,
       "passed_ids": [
        [
         "build",
@@ -11867,6 +11818,20 @@
         "pair": [
          "vg10/rows-l2-1122 reference@s101",
          "vg10/rows-l2-1122 reference@s101-again"
+        ],
+        "files": [
+         "logs/gw_body.log",
+         "logs/gw_pt.log",
+         "logs/n0.log",
+         "logs/n1.log",
+         "logs/n3.log",
+         "logs/n4.log"
+        ]
+       },
+       {
+        "pair": [
+         "vg10/pair-l2-1555 reference@s101",
+         "vg10/pair-l2-1555 reference@s101-again"
         ],
         "files": [
          "logs/gw_body.log",
@@ -12001,7 +11966,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -12028,10 +11993,10 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 3,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/vg10/rows-l3-1122/output/batch/starter@drawn",
-      "matrix_only": 0,
+      "matrix_only": 2,
       "passed_ids": [
        [
         "build",
@@ -12045,6 +12010,20 @@
         "pair": [
          "vg10/rows-l3-1122 reference@s101",
          "vg10/rows-l3-1122 reference@s101-again"
+        ],
+        "files": [
+         "logs/gw_body.log",
+         "logs/gw_pt.log",
+         "logs/n0.log",
+         "logs/n1.log",
+         "logs/n3.log",
+         "logs/n4.log"
+        ]
+       },
+       {
+        "pair": [
+         "vg10/pair-l3-1555 reference@s101",
+         "vg10/pair-l3-1555 reference@s101-again"
         ],
         "files": [
          "logs/gw_body.log",
@@ -12153,12 +12132,8 @@
       "harness": [],
       "red_team": {
        "expected": 3,
-       "judged": 0,
-       "not_run": [
-        "plausibility",
-        "key_by_number",
-        "edges_forged"
-       ],
+       "judged": 3,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -15945,7 +15920,9 @@
     "1": "cs13-l1",
     "2": "cs13-l2"
    },
-   "persona_images": [],
+   "persona_images": [
+    "cs13-l1"
+   ],
    "candidate_images": [
     "cs13-l1",
     "cs13-l2"
@@ -16819,7 +16796,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 5,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -16872,13 +16849,25 @@
        }
       ],
       "differ": [],
-      "no_evidence": [],
+      "no_evidence": [
+       {
+        "pair": [
+         "cs13/matrix-l2-1515/p1 reference@s1",
+         "cs13/matrix-l2-1515/p2 reference@s1-again"
+        ],
+        "files": [
+         "bus.log",
+         "radio.log"
+        ]
+       }
+      ],
       "unnamed": []
      },
      "matrix": {
       "expected": 18,
-      "judged": 0,
-      "not_run": [
+      "judged": 18,
+      "not_run": [],
+      "partial": [
        "payload_whenever_sun",
        "payload_never",
        "counter_in_ram",
@@ -16898,10 +16887,13 @@
        "record_split",
        "fault_split"
       ],
-      "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "planner_split: unexpected at s1: latch-up; unexpected at s3: latch-up",
+       "record_split: unexpected at s1: commands-refused,hk-packets,hk-truth; unexpected at s2: commands-refused,hk-packets,hk-truth",
+       "fault_split: unexpected at s1: payload-yield; unexpected at s2: payload-yield"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -16921,17 +16913,18 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "alt1_ccsds_bits",
         "alt2_tc_window",
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
-        "alt6_keepalive_late",
+        "alt6_keepalive_late"
+       ],
+       "failed": [
         "gate_planner"
-       ]
+       ],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -22614,8 +22607,12 @@
    "basis": "record",
    "worktree": "carpatsat-scn",
    "image": "carpatsat",
-   "images": {},
-   "persona_images": [],
+   "images": {
+    "1": "cs13-l1"
+   },
+   "persona_images": [
+    "cs13-l1"
+   ],
    "candidate_images": [
     "cs13-l1",
     "cs13-l2"
@@ -23356,7 +23353,128 @@
     ],
     "recovered_runs": []
    },
-   "on_disk": []
+   "on_disk": [
+    {
+     "tag": "cs13-l1",
+     "level": "1",
+     "built_from": "56baeba407bcff6760435f800ed8ef4a62065484",
+     "built_from_how": "as the caller of lab build said",
+     "changed_since": [],
+     "digest": "sha256:3e48d66fa357a5617bb2066817b0d0814fbddf8808558197710ac7de9c4029c5",
+     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs13-l1-20261226T113120Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 5,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "bus-discipline",
+        "commands-accepted",
+        "commands-refused",
+        "hk-packets",
+        "hk-truth",
+        "mode-logic",
+        "native-tests",
+        "run-completes",
+        "safe-mode",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 3,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/cs13/l1f/output/batch/starter@s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "cs13/l1f reference@s1",
+         "cs13/l1f reference@s1-again"
+        ],
+        "files": [
+         "bus.log",
+         "radio.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [
+       {
+        "pair": [
+         "cs13/matrix-l1-1515/p2 reference@s1-again",
+         "cs13/matrix-l1-1515/p1 reference@s1"
+        ],
+        "files": [
+         "bus.log",
+         "radio.log"
+        ]
+       }
+      ],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 8,
+      "judged": 8,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 0,
+       "judged": 0,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "alt1_ccsds_bits",
+        "alt2_tc_window",
+        "alt3_modes_guards",
+        "alt4_hk_be32",
+        "alt5_tc_xor",
+        "alt6_keepalive_late"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "from_siblings": ""
+     }
+    }
+   ]
   }
  ]
 }

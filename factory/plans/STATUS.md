@@ -949,6 +949,38 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 16:33: CarpatSat's first matrix on the image (cs13): level 1 clean, level 2 finds a
+  grader defect. w73 cs14 repairs it; level 1 round started on cs13-l1.**
+  - **Level 1** (30 rows, 15:15 to 15:35): compare with the first rows: 8 mutants, 8 killed by
+    a run check, 6 solutions pass, mismatch 0. Gate (l) level 1 PASS.
+  - **Level 2** (52 rows, to 16:27; 38 fail, 14 pass): my compare with the first rows:
+    mismatch 19, of three kinds.
+    1. **The host suite refuses the accepted `gate_planner`** (fixed threshold, reserve 10)
+       at both seeds: 102 of 105 cases, three planner cases that pin the reference's own
+       thresholds (`trusted/native/suite.py:239,242,243`). The statement
+       (`levels/2/problem/problem.md:134`) says in so many words that this design passes.
+       A student who took it would get a red run before the emulation. The native flights
+       never showed it: they fly the run checks, not the host suite; no test applied the
+       accepted patches to the suite.
+    2. The three ARM-only rows were written "left for the cluster" with one check each;
+       they fail more (the checks of their host-side siblings). Rows corrected from evidence.
+    3. Planner rows flew at seeds 1 and 3, the rest at 1 and 2: the compare counts every
+       mutant as not run at one seed. Pack fault, uniform seeds in the next pack.
+    The pack's own compare said rc 0 for level 2: it did not read the first-rows directory
+    and its return code is not the verdict; `orch-matrix.log` "compare rc=0" means nothing.
+  - **w73 cs14** (limit 150 min, cluster until 19:00): the missing test first (every accepted
+    patch through the whole host suite), planner cases reduced to what the statement asks of
+    every planner and proven on six designs of the family the statement names, the three rows,
+    a pack with the same seeds for every row (dry-started), images cs14 and eighteen first
+    rows with `gate_planner` at three seeds: its run checks on the emulation have never been
+    seen.
+  - **Round `cs13-l1`** (started 16:31, 180 minutes, no quick check: the statement has none):
+    level 1 of cs13 is the record for level 1 (`registry-sources.yaml`), level 2 stays
+    candidate. The image will change with cs14 (the suite file is in both images), so this
+    round is a first reading of difficulty and text for cs14's build, and the gate's round
+    is run again on the image that is promoted.
+  - Streams: w70, w71, w72, w73 and two persona sessions = 6 of 6. Cluster: PressGuard 4,
+    VanGate, QuakeNet 3, GhostTag started 16:27.
 - **26 Dec 15:58: w68 tm02 (TideMark step 1) and w61 qn21 (QuakeNet audit stage) accepted;
   FEP fast again (0.3 s), two workers out; three packs now run side by side.**
   - **TideMark step 1 (`tidemark/scenario` `5482f2d0`):** `trusted/renode/TM24.cs` (854
