@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 17:54
+Last update: 2026-12-26 18:22
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,31 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 18:22: w77 tm05 (TideMark, the evaluation in two runs) accepted; spec branch merged
+  (`6d49ef70`), scenario head `78defe7a`.** Run A has a good PROM on every seed and carries
+  every check; run B is the same seed with one PROM bit flipped, 2 virtual seconds, judged by
+  `prom-crc` and `run-completes`. Every "nothing expected: pass" is gone from `checks.py`
+  (a check with nothing to judge is void, a void run voids the evaluation, exit 3).
+  - Worker's flight: 32 variants, both levels, seeds 1 to 40, 1280 evaluations: 0 mismatches
+    with the EXPECTED committed 12 seconds before the first flight; all 27 run-only rows have a
+    non-empty `always=` that failed on 40 of 40 seeds; no `sometimes=` row is left; the
+    reference passed 80 of 80 with the smallest margin 46.34 % (level 1, busy read).
+  - Rerun by me: 13 flights on seeds 977 to 986 and 4242. Reference level 1 and 2 exit 0,
+    `accepted_fifo_level` and `accepted_wait_10ms` exit 0; exit 1 on the row's own check for
+    `drain_delayed_6ms` (the hole of 17:34: `fifo-drain`, 6500 us against 5000, on two seeds),
+    `prom_crc_unchecked_l2` and `bad_prom_no_fault` (`prom-crc`, run B), `two_frames`,
+    `por_not_checked`, `fifo_drop_one`, `starter_l2`. Tests: model 15 passed, scenario 94
+    passed (418 s; the one red test of the worker's count was the copy test, green after the
+    merge). Oracle on six of the ten saved board runs: 0 differences, byte counts unchanged
+    (920; 26239; 26282; 10516; 888; 885).
+  - Not shown yet: nothing ran on a board. Run B's cost (about 5 s per level) is an estimate.
+  - To settle in the board step (tm06): `flight.py` gives "void" whenever any check is void,
+    even when another check failed. A student's firmware must not be able to turn a fail into
+    a void (which costs no run): every void in `checks.py` is to be shown to depend on the
+    trusted side only (plan, model log), or become a fail.
+  - Next (tm06, after the owner's token and when the cluster has room): the reference driver
+    in C on the board, a trusted listener that stamps UART lines with virtual time, both runs
+    of the evaluation in one pod, the ten variants that are cheapest to write in C.
 - **26 Dec 17:54: two text passes out on the two free streams (FEP probe 0.2 s): w78 `cg14`
   (ColdGate: the `zsock_poll` names, 200 against 300 ms in the level 2 starter, ADU/SCADA/RTU/
   MBAP, T3.5/T1.5) and w79 `gs07` (GridSync: `time_ns` for Sync, the servo behind a median
