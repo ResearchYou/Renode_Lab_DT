@@ -37,10 +37,10 @@ from typing import Any
 sys.dont_write_bytecode = True  # a new __pycache__ would be a changed trusted file
 TOOLS = Path(__file__).resolve().parent
 TRUSTED = TOOLS.parent
-sys.path[:0] = [str(TOOLS), str(TRUSTED / "gen")]
+sys.path[:0] = [str(TOOLS), str(TRUSTED / "gen"), str(TRUSTED)]
 # LABKIT_DIR is for the tests on a machine without /opt/labkit
 sys.path.insert(0, os.environ.get("LABKIT_DIR", "/opt/labkit"))
-from labkit import Results, completion  # noqa: E402
+from labkit import Results as LabkitResults, completion  # noqa: E402
 from labkit.hostjudge import build_producer, judge, not_built  # noqa: E402
 from labkit.resc import RENODE_ARGS, Resc, run_renode  # noqa: E402
 from labkit.sandbox import FetchError, Limits, Manifest, Sandbox, SandboxError  # noqa: E402
@@ -51,11 +51,14 @@ import check_core  # noqa: E402
 import draw_run  # noqa: E402
 import hostsuite  # noqa: E402
 import quake_gen  # noqa: E402
+import stationbench.judge_run as station_judge  # noqa: E402
+import stationbench.make_run as station_make  # noqa: E402
 
 SCENARIO_ID = "quakenet"
 SCENARIO_TITLE = "QuakeNet: earthquake early warning for Bucharest"
 VARIANTS = {1: "core", 2: "level 2"}
 SECONDS = 45
+AUDIT_SECONDS = 62.0
 BUILD_LIMITS = Limits(wall_s=420.0, cpu_s=600)
 MAX_ELF = 16 << 20
 # Processor time of the reference's whole pod: 274 s (qn05), 239 s (qn08). Three times the first is
@@ -76,6 +79,10 @@ CHECKS: dict[str, tuple[str, int, str, str, str]] = {
         "functional", 3, "The detector passes the bench traces",
         "See the detector bench in the statement: every pick within 100 ms of the specified detector's, none where it has none.",
         "Your task, 3. Detection"),
+    "station-audit": (
+        "functional", 3, "The station's picks on the bench traces",
+        "The run that decides the grade has this stage: QN_AUDIT=1. Your station firmware plays the eight bench traces; every pick within 100 ms of the specified detector's, none where it has none.",
+        "The audit"),
     "build": ("build", 1, "The station firmware builds for stm32f4_disco", "", ""),
     "heartbeat-rate": (
         "functional", 1, "Every station sends a HEARTBEAT in every 10th superframe, to the end",
@@ -131,6 +138,73 @@ L2_TEXTS = {
 # What the untouched starter passes: its host suite is red, so the network does not run.
 STARTER_BASELINE = ("build",)
 STATION_LOGS = tuple(f"n{k}.log" for k in (7, 1, 2, 3, 4, 5, 6))
+
+
+class Results(LabkitResults):
+    """labkit.Results with the audit stage off: station-audit is reported not run but is not
+    part of the score total, so a run without QN_AUDIT has qn19's score and exit code."""
+
+    @staticmethod
+    def _counted(check: dict[str, Any]) -> bool:
+        if check.get("stage_off"):
+            return False
+        return check["passed"] is not None or check.get("not_run", False)
+
+    def passed(self) -> bool:
+        if self._void:
+            return False
+        return self._build["ok"] is not False and all(
+            c["passed"] for c in self._checks if c["required"] and self._counted(c))
+
+    def _score(self) -> tuple[int, int, float]:
+        judged = [c for c in self._checks if self._counted(c)]
+        earned = sum(c["weight"] for c in judged if c["passed"])
+        possible = sum(c["weight"] for c in judged)
+        percent = round(100 * earned / possible, 1) if possible else 0.0
+        return earned, possible, percent
+
+    def _task(self) -> dict[str, Any] | None:
+        if self._baseline is None:
+            return None
+        starter = set(self._baseline)
+        judged = [c for c in self._checks if self._counted(c)]
+        beyond = [c for c in judged if c["id"] not in starter]
+        possible = sum(c["weight"] for c in beyond)
+        earned = sum(c["weight"] for c in beyond if c["passed"])
+        return {
+            "baseline_ids": [i for i in self._baseline if i in self._ids],
+            "unknown_baseline_ids": [i for i in self._baseline if i not in self._ids],
+            "checks_passed": sum(1 for c in beyond if c["passed"]),
+            "checks_total": len(beyond),
+            "points_earned": earned,
+            "points_possible": possible,
+            "percent": round(100 * earned / possible, 1) if possible else 0.0,
+            "regressions": [c["id"] for c in judged if c["id"] in starter and c["passed"] is False],
+        }
+
+
+STAGE_OFF_DETAIL = "the audit run only (set QN_AUDIT=1 to run this stage)"
+
+
+def add_stage_off(results: Results, level: int) -> None:
+    """Report station-audit as a check whose stage did not run, without its weight in the score."""
+    if "station-audit" in results._ids:
+        return
+    group, weight, title, hint, see = checks_of(level)["station-audit"]
+    results._ids.add("station-audit")
+    results._checks.append({
+        "id": "station-audit", "title": title, "group": group, "passed": None, "weight": weight,
+        "required": True, "detail": STAGE_OFF_DETAIL, "evidence": [], "hint": hint,
+        "not_run": True, "stage_off": True, "see": see,
+    })
+    print(f"[NOT RUN] {title}: {STAGE_OFF_DETAIL}")
+
+
+def rows_to_stop(level: int, audit: bool) -> list[dict[str, Any]]:
+    rows = rows_of(level)
+    if not audit:
+        rows = [r for r in rows if r["id"] != "station-audit"]
+    return rows
 
 
 def checks_of(level: int) -> dict[str, tuple[str, int, str, str, str]]:
@@ -340,15 +414,77 @@ def emulate(run: Path) -> completion.Completion:
     return ending
 
 
+def run_audit(run: Path, results: Results, out: Path, args: argparse.Namespace,
+              truth: dict[str, Any], work: Path) -> int | None:
+    """The audit stage (QN_AUDIT=1): two more 62 s Renode runs with the network run's own station
+    ELF on the eight bench traces, carrying the seed's F5 gap and F6 lost ACKs. None when judged;
+    the exit code of a void run when Renode or the generator failed."""
+    audit_dir = run / "audit"
+    shutil.rmtree(audit_dir, ignore_errors=True)
+    drift = {name: int(st["drift_ppm"]) for name, st in truth["stations"].items()}
+    summary = station_make.write_runs(
+        audit_dir, truth["run"]["seed"], args.level, n7=args.n7, station_elf=run / "station.elf",
+        gen_resc=TOOLS / "gen_resc.py", audit=True, drift_ppm=drift,
+        f5_first_sf=truth["f5_first_sf"], pick_nacks=truth["pick_nacks"])
+    assert summary["runs"][1]["resd"] and summary["faults"]
+    for spec in summary["runs"]:
+        d = Path(spec["dir"])
+        done = subprocess.run(spec["command"], cwd=str(work), capture_output=True, text=True,
+                              check=False)
+        (d / "gen_resc.txt").write_text(done.stdout + done.stderr, encoding="utf-8")
+        if done.returncode:
+            text = f"audit run {spec['name']}: gen_resc.py exited {done.returncode}"
+            results.infrastructure_error(text)
+            add_check(results, "station-audit", None, "not judged: " + text, args.level)
+            return results.write(out)
+        say(f"audit renode {spec['name']}, {AUDIT_SECONDS:g} virtual s, S1..S6 and n7")
+        info = run_renode(d / "quakenet.resc", d / "console.log", hold_stdin=True,
+                          args=(*RENODE_ARGS, "--plain"),
+                          timeout_s=float(os.environ.get("RENODE_TIMEOUT", RENODE_TIMEOUT_S)),
+                          cpu_budget_s=float(os.environ.get("QN_CPU_BUDGET", CPU_BUDGET_S)))
+        (d / "renode_metrics.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+        say(f"audit renode {spec['name']}: {json.dumps(info)}")
+        ending = completion.judge(info, [completion.TrustedLog(
+            "network controller n7", d / "n7.log", boot=r"N7 boot ",
+            stamp=r"N7 t=(\d+) tx type=BEACON", within_s=0.5)], planned_s=AUDIT_SECONDS)
+        if (d / "n7.log").is_file():
+            (out / "logs").mkdir(exist_ok=True)
+            shutil.copy(d / "n7.log", out / f"logs/audit-{spec['name']}-n7.log")
+        if not ending.complete:
+            text = f"audit run {spec['name']}: {ending.text}"
+            results.infrastructure_error(text, t=ending.reached_s, events=ending.evidence)
+            add_check(results, "station-audit", None, "not judged: " + text, args.level)
+            return results.write(out)
+    res = station_judge.judge_result(audit_dir, truth["run"]["seed"], args.level, layout="audit")
+    if res["ok"]:
+        detail = f"all {res['total']} traces right"
+    else:
+        parts = []
+        for w in res["wrong"]:
+            want = ",".join(map(str, w["expected"])) or "none"
+            got = ",".join(map(str, w["got"])) or "none"
+            label = f"trace {w['trace']} ({w['kind']}"
+            label += f" {w['disturbance']})" if w["disturbance"] else ")"
+            parts.append(f"{label}: expected {want}, got {got}")
+        detail = "; ".join(parts)
+    if args.level == 2:
+        detail += ("; level 2 judges the picks only: the PICK frame carries the pick time and peak "
+                   "(ide/problem/problem.md:156), Pd is in AMP (levels/2/problem/problem.md:65)")
+    add_check(results, "station-audit", res["ok"], detail, args.level)
+    return None
+
+
 def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
     out: Path = args.out
-    rows = rows_of(args.level)
+    rows = rows_to_stop(args.level, args.audit)
     trusted = Manifest.take(args.trusted, args.quick)
     run = work / "run"
     run.mkdir(mode=0o700)
     with Sandbox(hide=[TRUSTED, work], protect=[*args.protect, out]) as box:
         say("build the station")
         if not build_station(box, args.firmware, args.cache, results, out):
+            if not args.audit:
+                add_stage_off(results, args.level)
             return results.stop_after("build", rows, out)
         say("detector bench build")
         bench_err = build_bench(box, args.firmware, args.cache, run, work)
@@ -359,22 +495,32 @@ def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
             results.run_info(matrix_after_red_suite=True)
         elif not suite_ok:
             add_check(results, "build", True, "station ELF built")
+            if not args.audit:
+                add_stage_off(results, args.level)
             return results.stop_after("host suite", rows, out)
         try:
             box.fetch("build/zephyr/zephyr.elf", run / "station.elf", magic=b"\x7fELF",
                       max_size=MAX_ELF)
         except FetchError as err:
             add_check(results, "build", False, str(err), expected="an ELF file")
+            if not args.audit:
+                add_stage_off(results, args.level)
             return results.stop_after("build", rows, out)
     results.firmware(run / "station.elf")
     add_check(results, "build", True, "station ELF built")
     if not trusted.check(results):
+        if not args.audit:
+            add_stage_off(results, args.level)
         return results.stop_after("comparison of the grader's files", rows, out)
 
     # The event, only now: nothing of the participant runs any more, except inside Renode.
     truth = draw_event(run, args.n7, args.seed, args.level)
-    results.run_info(virtual_seconds=SECONDS, seed=truth["run"]["seed"],
-                     dead_station=truth["dead_station"], dead_from_s=truth["dead_from_s"])
+    fields: dict[str, Any] = {"virtual_seconds": SECONDS, "seed": truth["run"]["seed"],
+                              "dead_station": truth["dead_station"],
+                              "dead_from_s": truth["dead_from_s"]}
+    if args.audit:
+        fields["audit"] = True
+    results.run_info(**fields)
     add_windows(results, truth)
     ending = emulate(run)
     for name in STATION_LOGS:
@@ -383,6 +529,8 @@ def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
     if (run / "n7.log").is_file():
         (out / "logs").mkdir()
         shutil.copy(run / "n7.log", out / "logs/n7.log")
+    if not ending.complete and not args.audit:
+        add_stage_off(results, args.level)
     code = ending.stop(results, rows, out)
     if code is not None:
         return code
@@ -402,12 +550,24 @@ def grade(args: argparse.Namespace, results: Results, work: Path) -> int:
     doc = check_core.judge(run / "n7.log", run / "truth.json", run)
     (work / "checks.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
     add_run_checks(results, doc, args.level)
+    if args.audit:
+        if results.void:
+            add_check(results, "station-audit", None, "not judged: the network run is void",
+                      args.level)
+        else:
+            code = run_audit(run, results, out, args, truth, work)
+            if code is not None:
+                return code
+    else:
+        add_stage_off(results, args.level)
     return results.write(out)
 
 
-def write_void(results: Results, out: Path, text: str, level: int) -> int:
+def write_void(results: Results, out: Path, text: str, level: int, audit: bool = True) -> int:
     say(f"VOID: {text}")
-    results.not_judged(rows_of(level), "not judged")
+    if not audit:
+        add_stage_off(results, level)
+    results.not_judged(rows_to_stop(level, audit), "not judged")
     results.infrastructure_error(text)
     return results.write(out)
 
@@ -437,6 +597,7 @@ def parse(argv: list[str] | None) -> argparse.Namespace:
         parser.error(f"QN_SEED must be a non-negative integer, not {text!r}")
     args.seed = int(text) if text else None
     args.matrix = os.environ.pop("QN_MATRIX", "") == "1"
+    args.audit = os.environ.pop("QN_AUDIT", "") == "1"
     return args
 
 
@@ -453,10 +614,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return grade(args, results, args.work)
     except (SandboxError, check_core.InfrastructureError) as err:
-        return write_void(results, args.out, str(err), args.level)
+        return write_void(results, args.out, str(err), args.level, args.audit)
     except Exception as err:  # noqa: BLE001 - a crash of the grader is never the student's
         traceback.print_exc()
-        return write_void(results, args.out, f"the grader crashed: {err!r}", args.level)
+        return write_void(results, args.out, f"the grader crashed: {err!r}", args.level, args.audit)
 
 
 if __name__ == "__main__":

@@ -259,7 +259,47 @@ run = base / "work/run"
 (base / "renode-ran").touch()
 if (base / "no-renode").exists():
     sys.exit(5)
-if sys.argv[-1].endswith("bench.resc"):
+resc = Path(sys.argv[-1])
+if resc.parent.name in ("a", "b") and resc.parent.parent.name == "audit":
+    sys.path[:0] = [str(base / "harness/tools"), str(base / "harness/gen"),
+                    str(base / "harness/stationbench")]
+    import json
+    import bench_traces as bt
+    import judge_run
+    truth = json.loads((run / "truth.json").read_text())
+    seed = truth["run"]["seed"]
+    level = 2 if truth.get("level") == 2 else 1
+    tr = bt.traces(seed, level)
+    atruth = json.loads((resc.parent / "truth.json").read_text())
+    lines = ["N7 boot role=0x514e007 origin_ms=20000 f5_origin_ms=20000 flags=0x80400000 nacks=0x0"]
+    for us in range(0, 62_000_001, 200_000):
+        lines.append(f"N7 t={{us}} tx type=BEACON src=0 seq=0 len=14 crc=ok")
+    run_name = resc.parent.name
+    for name, stations, trace_ids, judged in judge_run.AUDIT_LAYOUT:
+        if name != run_name:
+            continue
+        for k, ti in zip(stations, trace_ids):
+            if judged is not None and k not in judged:
+                continue
+            ppm = int(atruth["stations"][f"S{{k}}"]["drift_ppm"])
+            boot_ms = judge_run.gen_resc.BOOT_OFFSET_MS[k]
+            for w in tr[ti].picks:
+                us = round(boot_ms * 1000 + judge_run.CTRL_DELAY_US
+                           + (w - boot_ms // 10) * 10_000 * (1.0 - ppm * 1e-6))
+                lines.append(
+                    f"N7 t={{us + 1_000_000}} rx type=PICK src={{k}} seq={{k}} len=13 crc=ok "
+                    f"slot={{k}} off_us=2500 air_us=13546 pick_t_us={{us}} peak_ug10=0")
+    if (base / "audit-wrong").exists():
+        for i, line in enumerate(lines):
+            if "type=PICK" in line:
+                del lines[i]
+                break
+    (resc.parent / "n7.log").write_text("\\n".join(lines) + "\\n")
+    if (base / "audit-no-renode").exists():
+        sys.exit(5)
+    print(next(ln for ln in resc.read_text().splitlines() if ln.startswith("echo"))[6:-1])
+    sys.exit(0)
+if resc.name == "bench.resc":
     sys.path[:0] = [str(base / "harness/tools"), str(base / "harness/gen")]
     import json
     import bench as bench_tool
@@ -267,7 +307,7 @@ if sys.argv[-1].endswith("bench.resc"):
     truth = json.loads((run / "truth.json").read_text())
     tr = bt.traces(truth["run"]["seed"], truth.get("level", 1))
     (run / "bench.log").write_text("\\n".join(bench_tool.expected_lines(tr)) + "\\n")
-    print(next(ln for ln in Path(sys.argv[-1]).read_text().splitlines() if ln.startswith("echo"))[6:-1])
+    print(next(ln for ln in resc.read_text().splitlines() if ln.startswith("echo"))[6:-1])
     sys.exit(0)
 lines = flow.good(run, flow.cc.load_truth(run / "truth.json"))
 stall, dead, early = ((base / name).exists() for name in ("stall", "dead", "early"))
@@ -334,6 +374,88 @@ def test_the_reference_passes_and_its_build_sees_nothing(base: Path) -> None:
     assert err.index("host suite") < err.index("draw the run of seed 7")
     assert {w["label"].split(" (")[0] for w in doc["windows"]} >= {"no beacons", "truck at S3"}
     assert (base / "out/logs/n7.log").is_file()
+
+
+def audit_state(doc: dict) -> dict:
+    return next(c for c in doc["checks"] if c["id"] == "station-audit")
+
+
+@needs_ns
+@needs_reference
+def test_audit_off_reports_station_audit_not_run_with_qn19s_score_and_exit(base: Path) -> None:
+    code, doc, _err = run_grade(base, REFERENCE)
+    assert (code, doc["verdict"], doc["score"]) == (
+        0, "pass", {"earned": 21, "possible": 21, "percent": 100.0})
+    row = audit_state(doc)
+    assert row["passed"] is None and row["not_run"] is True
+    assert not doc["run"].get("audit")
+    assert not (base / "work/run/audit").exists()
+    code, doc, _err = run_grade(base, ROOT / "firmware")
+    assert (code, doc["verdict"], doc["score"]) == (
+        1, "fail", {"earned": 1, "possible": 21, "percent": 4.8})
+    row = audit_state(doc)
+    assert row["passed"] is None and row["not_run"] is True
+
+
+@needs_ns
+@needs_reference
+def test_the_audit_runs_after_the_network_run_when_QN_AUDIT_is_1(base: Path) -> None:
+    code, doc, err = run_grade(base, REFERENCE, QN_AUDIT="1")
+    assert (code, doc["verdict"], doc["score"]) == (
+        0, "pass", {"earned": 24, "possible": 24, "percent": 100.0}), (doc, err)
+    assert doc["run"]["audit"] is True
+    row = audit_state(doc)
+    assert row["passed"] is True and not row.get("not_run")
+    assert "QN_AUDIT" not in (base / "out/build.log").read_text()
+    audit_dir = base / "work/run/audit"
+    assert (audit_dir / "a/n7.log").is_file() and (audit_dir / "b/n7.log").is_file()
+    commands = json.loads((audit_dir / "commands.json").read_text())
+    for name in ("a", "b"):
+        spec = next(r for r in commands["runs"] if r["name"] == name)
+        assert spec["stations"] == [1, 2, 3, 4, 5, 6]
+        assert "--f5" in spec["command"] and "--f6" in spec["command"]
+        assert str(commands["faults"]["f5_origin_ms"]) in spec["command"]
+    assert commands["runs"][1]["traces"] == [6, 7, 0, 1, 2, 3]
+    assert (base / "out/logs/audit-a-n7.log").is_file()
+    code, doc, _err = run_grade(base, ROOT / "firmware", QN_AUDIT="1")
+    assert (code, doc["verdict"], doc["score"]) == (
+        1, "fail", {"earned": 1, "possible": 24, "percent": 4.2})
+
+
+@needs_ns
+@needs_reference
+def test_a_wrong_audit_pick_fails_station_audit_only(base: Path) -> None:
+    (base / "audit-wrong").touch()
+    code, doc, _err = run_grade(base, REFERENCE, QN_AUDIT="1")
+    assert (code, doc["verdict"]) == (1, "fail")
+    assert (doc["score"]["earned"], doc["score"]["possible"]) == (21, 24)
+    row = audit_state(doc)
+    assert row["passed"] is False
+    assert "trace " in row["detail"] and "expected " in row["detail"] and "got " in row["detail"]
+    assert [c["id"] for c in doc["checks"] if c["passed"] is False] == ["station-audit"]
+
+
+@needs_ns
+@needs_reference
+def test_an_audit_renode_failure_is_void(base: Path) -> None:
+    (base / "audit-no-renode").touch()
+    code, doc, _err = run_grade(base, REFERENCE, QN_AUDIT="1")
+    assert (code, doc["verdict"]) == (3, "void")
+    assert "audit run a" in doc["infrastructure_error"]["text"]
+    assert not [c for c in doc["checks"] if c["passed"] is False]
+
+
+@needs_ns
+@needs_reference
+def test_level_2_audit_judges_the_picks_only(base: Path) -> None:
+    (base / "harness/level").write_text("2\n")
+    code, doc, err = run_grade(base, ROOT / "reference/station_l2", QN_AUDIT="1")
+    assert (code, doc["verdict"], doc["score"]) == (
+        0, "pass", {"earned": 31, "possible": 31, "percent": 100.0}), (doc, err)
+    row = audit_state(doc)
+    assert row["passed"] is True
+    assert "level 2 judges the picks only" in row["detail"]
+    assert "ide/problem/problem.md:156" in row["detail"]
 
 
 @needs_ns
