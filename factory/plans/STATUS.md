@@ -949,6 +949,37 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 17:10: w70 o14 accepted (UnderDeck margins on four seed sets); decision: the rows
+  are a noise tail, the rule changes for such rows and only for them; w76 o15 implements it.**
+  - o14's numbers (its report; `docs/margins.json` and the gate line read by me, the
+    flights not flown again): 2400 evaluations, 4800 flights, **0 failures**. Under 25 %:
+    `hold-accuracy` mean altitude error 25-26 s 18.9 % and 21.4 % (worst -0.162 and
+    +0.157 of 0.2 m), `gust-rejection` mean error 18-20 s 22.8 %, `failsafe-landing`
+    touchdown speed 24.8 %. The hold row is one mechanism: the seeded sensor noise through
+    the fusion and the slow integral loop (median draws leave 96 to 98 % of each excursion,
+    zero noise leaves under 6 mm); normal with sd 0.041 m, kurtosis 2.98; the worst grows
+    with N (0.144, 0.157, 0.157, 0.162 at 600 to 2400) and has no value where it stops.
+  - **Refused: A** (altitude gain 2 -> 8): buys the mean rows, sells `actuator-smoothness`
+    to -37 % and makes the accepted slow solution fail 100 of 100. **Refused: B** (camera
+    band 0.20 -> 0.25 m, touchdown 0.50 -> 0.55 m/s): changes the mission's numbers to fit
+    a table and fails again at a larger N.
+  - **Decided: C as a rule of the contract.** A `margins.json` row may be of class `noise`
+    when the scenario proves it (the same draws with the noise at zero leave at most 10 %
+    of the limit). Such a row is judged by the limit's distance from the mean in standard
+    deviations: at least 4.5 (about 7 false failures in a million flights), at least 2000
+    draws, 0 failures, kurtosis within 0.5 of normal; 4.0 for an accepted solution. Every
+    other row keeps 25 %. UnderDeck's hold row stands at 4.9. Why this is not moving the
+    post for one scenario: 25 % of a worst-of-N asks more the longer one measures, which
+    punishes measuring; the sigma rule asks more draws, not fewer, and a proof of class.
+    The gust and touchdown rows are NOT assumed noise: o15 classes each with evidence, and
+    a row that is not noise stays under 25 % until a repair that sells nothing is measured.
+  - **w76 o15** (limit 19:45; cluster until 19:00): part I the gate and the contract on
+    `dev/gate-noise-margins` (tests for every edge of the rule; `gate --all` before and
+    after must be identical); part II UnderDeck: classes with evidence, study tools out
+    of `trusted/` (o14's four helpers are in the image path: gate (k) FAILS on o13 for
+    that reason), images o15, eighteen first rows, pack with a dry start.
+  - FEP probe 17:10: see the commit's log line. Streams: w73, w74, w75, w76 and two
+    persona sessions = 6 of 6.
 - **26 Dec 17:00: w75 uv01 dispatched: the specification of the next new scenario, UndaVerde
   (roadmap row 10, traffic signals of four intersections on one boulevard).** Chosen because
   the cluster is full and a spec with a host model needs none; it brings what no scenario
