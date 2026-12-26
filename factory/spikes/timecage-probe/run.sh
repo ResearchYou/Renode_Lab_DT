@@ -87,7 +87,24 @@ pod2)
   IT=$(python3 analyze.py calib /workspace/output/pin_q1_q100p2.log)
   if ! [[ "$IT" =~ ^[0-9]+$ ]] || [ "$IT" -le 0 ]; then IT=33000; fi
   echo "CALIB iters_1ms=$IT"
-  mkbuild q3 -DTC_MODE=2 -DTC_ITERS_1MS="$IT" -DTC_VSEC=30
+
+  mkbuild q3 -DTC_MODE=2 -DTC_ITERS_1MS="$IT" -DTC_VSEC=10
+  runrenode q3_10 q3_10.resc 300 1
+  wc -l -c /workspace/output/pin_q3_10.log > /workspace/output/sizes_10.txt
+  python3 analyze.py q3 /workspace/output/pin_q3_10.log > /workspace/output/analysis_q3_10.txt
+  cat /workspace/output/analysis_q3_10.txt
+  grep -E "Elapsed|Maximum resident" /workspace/output/time_q3_10.txt
+
+  mkbuild q4_pre -DTC_MODE=2 -DTC_ITERS_1MS="$IT" -DTC_VSEC=10 -DTC_OVERRUN=1 -DTC_SAME_PRIO=0
+  runrenode q4_pre_10 q4_pre_10.resc 300
+  mkbuild q4_same -DTC_MODE=2 -DTC_ITERS_1MS="$IT" -DTC_VSEC=10 -DTC_OVERRUN=1 -DTC_SAME_PRIO=1
+  runrenode q4_same_10 q4_same_10.resc 300
+  python3 analyze.py q4 /workspace/output/pin_q4_pre_10.log --quote > /workspace/output/analysis_q4_pre_10.txt
+  python3 analyze.py q4 /workspace/output/pin_q4_same_10.log --quote > /workspace/output/analysis_q4_same_10.txt
+  python3 analyze.py q4pair /workspace/output/pin_q4_pre_10.log /workspace/output/pin_q4_same_10.log > /workspace/output/analysis_q4_pair.txt
+  cat /workspace/output/analysis_q4_pair.txt
+
+  mkbuild q3_30 -DTC_MODE=2 -DTC_ITERS_1MS="$IT" -DTC_VSEC=30
   runrenode q3_30 q3_30.resc 600 1
   wc -l -c /workspace/output/pin_q3_30.log > /workspace/output/sizes_30.txt
   python3 analyze.py q3 /workspace/output/pin_q3_30.log > /workspace/output/analysis_q3_30.txt
