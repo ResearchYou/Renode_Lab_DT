@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 03:35
+Last update: 2026-12-26 05:42
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,51 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 05:42: 05:14 check-in.** FEP answers (probe 0.2 to 0.7 s all through, up to five streams);
+  **new workers are DeepSeek on FEP again**, no Sonnet runs. **The owner token ends today 21:05**
+  (`fep-probe.py`): no launch after 19:30, the owner mints a new one.
+  - **Running:** **w42 cg04** (uuid `d2d6fde5-b654-4cef-9a83-92b3e9cb174b`, since 05:32, limit 08:22:
+    ColdGate step 2c, three fixes and the wrong gateways of level 1 in the twin; brief
+    `~/lab-reports/20261226/briefs/w42-cg04.txt`, report `cg04.md`). **w43 cs09** (uuid
+    `41d8c7b7-852f-4787-a6eb-2171271a2898`, since 05:42, limit 08:32: CarpatSat step 4, `grade.py`,
+    `scenario.yaml`, images `cs09-l1/-l2`, at most 14 rows; brief `w43-cs09.txt`, report `cs09.md`).
+    AquaLine persona round on `aql21` (level 1, six personas, `~/lab-sessions/logs/chain-round.sh`,
+    `chain.log`, since 05:40). Matrices: bms16 (level 3 first, `~/lab-runs/bms16/orch-run.log`), ps19
+    level 2 (`~/lab-runs/ps19mx/`).
+  - **Done and accepted:** **w40 cg03** (DeepSeek, 15 min): ColdGate level 1 checks, head `0a491bf7`,
+    126 passed here, board logs judged here, three damage tests of mine fail the right check; 998 of
+    1000 draws pass with both accepted gateways, the two failures are a trusted fault (SPEC correction
+    15). **w41 mb01** (DeepSeek, 20 min): the Modbus citations, 18 confirmed, 1 differs (R5: correction
+    13), 3 not in the texts (correction 14); eight quotations checked here; patch applied. **w39 cs08**
+    (DeepSeek, 25 min): CarpatSat R3 measures staleness from the first differing report, head
+    `8e7894d7`; the reading was right, predicted worst 99 and 202 ms, measured 99 and 201; reference
+    1000 of 1000 at both levels; SPEC patch applied; **my rerun of its suite is still owed**.
+    **w38 qn17** (Sonnet, 03:10 to 05:35): QuakeNet head `2fd58b69`, images `qn17`, `qn17-l2` from
+    `39cbb0d5`, in the registry as candidate; `trusted` 251 passed here, `tests` rerun owed.
+    `parser-waits-for-length` closed (0 of 60). P2 refuted with a mechanism: the reference needs 11 s
+    of quiet before the P, so a fixed time mask passes at least 11/18 of any draw; no draw closes
+    hole H5 in a 45 s run. Level 1 reference fails 1 of 1000 (seed 10821: the dying station is
+    picked on its own noise before it dies; qn16 has it too).
+  - **Persona rounds (first after the gate): YubiKey levels 3, 4, 2 on `yk17`** (promoted to record):
+    18 sessions in 22 minutes, 18 passed, 11 at the first run; `results/personas/yubikey/README.md`
+    rounds 10 to 12. **Gate (g) is FAIL-EASY**, and the round shows a ceiling, not a floor (the
+    novice persona does not keep its ignorance). Harness fixes on the way: a surface without
+    `renode/` (76a4a6d), and the gate left out the round of a tag that does not name its level
+    (it said PASS for YubiKey; fixed with a test, bin suite 302 passed).
+    AquaLine promoted too (`aql21`, `aql21-l2`); **level 2 is refused by the preflight**: the
+    starter run at phase 211 differs from the baseline in `busy-retry`, `interlock-invalid`, while
+    gate (f) says PASS. Not piloted around; needs an owner (with `busy-retry` at phase 149).
+    PinVault level 1 is refused the same way (`starter@s11`, `run-completes`).
+  - **Next (07:14):** rerun the CarpatSat and QuakeNet suites if not done; write up the AquaLine
+    round; **brief qn18**: (1) `draw_run.py` refuses an event whose reference detector picks the
+    dying station before it dies, (2) hole H5 by a detector check on the target outside the network
+    run (drawn traces fed to the ARM build of `qn_detector_step`, onsets and knocks anywhere), then
+    new tags and only then the matrix (qn17's matrix is not run: the tags change again). Rounds for
+    GhostTag, VanGate, GridSync, GaraVoce by the YubiKey recipe (promote in
+    `registry-sources.yaml`, `registry`, preflight, `session.py extract`, copy the tree's hints,
+    `chain-round.sh`): they cost minutes and give solvability and statement defects, not a floor.
+    Owners still missing: UnderDeck rule 7, HALO (d)/(i), VanGate twin FIFO, ColdGate correction
+    12 (a cache is never hit) and level 2.
 - **26 Dec 03:35: w37 cg02 (Sonnet) done 03:30 after 32 minutes: ColdGate build step 2a, accepted.**
   Scenario head `9d169916` (pushed), report `~/lab-reports/20261226/cg02.md`. Reviewed: host suite 110
   passed (9 s); both accepted gateways rerun twice in the twin at seed 1, five logs `cmp`-equal;

@@ -554,6 +554,16 @@ def test_every_level_of_the_last_round_is_judged(world) -> None:
     assert items(world(rounds=docs))["g"].shown == "FAIL-EASY"
 
 
+
+def test_a_round_on_a_tag_that_does_not_name_its_level_is_judged_too(world) -> None:
+    """Level 2's image is `d2`: its round (everybody at the first run) must not be left out."""
+    docs = [summary("d2--ana--20260101T000000Z", "demo:d2"),
+            summary("d2-l1--ana--20260102T000000Z", "demo:d2-l1", runs=[{"passed": False}, {"passed": True}])]
+    entry = world(rounds=docs, images={1: "d2-l1", 2: "d2"})
+    assert {r["tag"]: r["level"] for r in entry["rounds"]} == {"d2": "2", "d2-l1": "1"}
+    assert items(entry)["g"].shown == "FAIL-EASY"
+
+
 # ---- margins
 
 @pytest.mark.parametrize("change, status", [
