@@ -167,3 +167,12 @@ The starter baseline is `build` and `trusted-inputs` at both levels (measured at
 cs12): a red host suite ends the starter run before Renode, so the old cs09 run-check baseline no
 longer applies. `CS_SEED` replays a drawn seed. `CS_RUN_ANYWAY=1` runs the emulation after a red
 host suite (mutant packs only; `run.matrix_only` says so).
+
+## Packs
+
+The pack of a level is written by `python3 tests/pack.py LEVEL OUT [--seeds 1,2,3]`: the trees
+of `reference`, `starter` and every applicable EXPECTED row of that level (mutants with
+`CS_RUN_ANYWAY=1`, accepted solutions without), and `OUT/ROWS.tsv`. A pack is flown only after
+`factory/bin/pack-check --worktree <tree> --commit <rev> --level LEVEL --pack <pack> --rows ... --generate 'python3 tests/pack.py {level} {out}' --given ... --expected trusted/mutations/EXPECTED`
+exits 0; the given globs are `include/*`, `src/main.c`, `src/bench.c`, `src/crc32.c`,
+`src/hmac_sha256.c`, plus `src/planner.c`, `src/record.c`, `src/fault.c` at level 1.
