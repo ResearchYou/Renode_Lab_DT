@@ -62,20 +62,20 @@ margin at 25 % (`request-rate`, most Delay_Req in a second). Numbers with units:
 <!-- margins -->
 | Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |
 |---|---|---|---|---|---|
-| `acquire` | first LOCKED | < 15 s | 5.664 | 8.336 | 44% |
-| `accuracy` | largest clock error | < 1000 ns | 48 | 107 | 89% |
-| `thermal` | largest clock error | < 1000 ns | 160 | 348 | 65% |
-| `foreign-messages` | largest clock error | < 1000 ns | 112 | 339 | 66% |
-| `honest-quality` | largest error while LOCKED | < 1000 ns | 186 | 348 | 65% |
+| `acquire` | first LOCKED | < 15 s | 5.748 | 9.23 | 38% |
+| `accuracy` | largest clock error | < 1000 ns | 67 | 174 | 83% |
+| `thermal` | largest clock error | < 1000 ns | 170 | 339 | 66% |
+| `foreign-messages` | largest clock error | < 1000 ns | 131 | 339 | 66% |
+| `honest-quality` | largest error while LOCKED | < 1000 ns | 194 | 408 | 59% |
 | `honest-quality` | time not LOCKED with a master | < 5 % | 0 | 0 | 100% |
-| `no-step` | largest rate error | < 50000 ppb | 329.8 | 1760.1 | 96% |
-| `request-rate` | most Delay_Req in a second | < 12 | 9 | 9 | 25% |
+| `no-step` | largest rate error | < 50000 ppb | 353.7 | 2732 | 95% |
+| `request-rate` | most Delay_Req in a second | < 12 | 8 | 9 | 25% |
 | `request-rate` | fewest Delay_Req in a second | > 2 | 6 | 6 | 200% |
-| `congestion` | largest clock error | < 1000 ns |  | 348 | 65% |
-| `best-master` | largest clock error | < 1000 ns |  | 157 | 84% |
-| `holdover` | largest error in holdover | < 8000 ns |  | 876 | 89% |
-| `holdover` | HOLDOVER after the last Announce | < 2.5 s |  | 1.701 | 32% |
-| `recovery` | time to recover | < 5 s |  | 2.155 | 57% |
+| `congestion` | largest clock error | < 1000 ns |  | 319 | 68% |
+| `best-master` | largest clock error | < 1000 ns |  | 228 | 77% |
+| `holdover` | largest error in holdover | < 8000 ns |  | 1230 | 85% |
+| `holdover` | HOLDOVER after the last Announce | < 2.5 s |  | 1.7 | 32% |
+| `recovery` | time to recover | < 5 s |  | 3.401 | 32% |
 <!-- /margins -->
 
 ## What a solution takes
