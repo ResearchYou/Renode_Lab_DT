@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 11:02
+Last update: 2026-12-26 11:10
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,22 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 11:10: w52 gt25 (GhostTag statement per level) done 11:02 after 78 minutes: accepted in
+  part; follow-up written, held.** Head `c8565e2d`, images `gt25-l1` `sha256:196d013c0ab1…`,
+  `gt25-l2` `sha256:6bfe49eb695f…`, `gt25` `sha256:d6e0ca5a77e6…`; suite 317 to 339 passed (354 s
+  here); nine rows as predicted (prediction 10:11, first row 10:21).
+  - Accepted: one marked source rendered per level at image build (340 / 489 / 516 lines); EID and
+    MAC with key, input bytes and output; `check` on the PATH of the lab image (it was missing in
+    a bare `lab run` shell: the launch fault of rounds 15 to 17 was also an image fault).
+  - **Rejected:** the 47-row word table stands before the story and is the same at all levels;
+    level 1 passes "every table word is used later" with one sentence that lists twenty journal
+    words it does not need. The second test of the day satisfied by a word list (cg09 the first).
+    One example cell shows the line of code of TODO 4.
+  - **Held: w58 gt26** (brief `~/lab-reports/20261226/briefs/w58-gt26.txt`: story first, table rows
+    per level, a test an enumeration cannot satisfy, images `gt26-*`, run pack for me). **Not
+    dispatched: the FEP probe at 11:10 took 68 s to its first token** (rule: under 5 s to add a
+    stream, none over 30 s). Four workers run (qn19, cs12, cg10, vg10). Probe again at the
+    11:14 check-in; gt25's images are not candidates.
 - **26 Dec 11:00: VanGate and GaraVoce pass all thirteen gate items; cg09 half accepted.** Four
   scenarios are through the gate (GhostTag, VanGate, GaraVoce; GridSync on gs05, with gs06 as its
   candidate).
