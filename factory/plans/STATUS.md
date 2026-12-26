@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 11:00
+Last update: 2026-12-26 11:02
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -975,7 +975,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   - **CarpatSat's matrix on cs10, level 1: 8 of 8 mutants killed by a run check, no mismatch**
     (`~/lab-runs/cs11/compare-l1.txt`); level 2 since 10:35.
   - gs06 pack: pair, margins and controls done, level 2 matrix since 10:29.
-  - Streams: workers gt25, qn19, cs12, cg10; no session running.
+  - **Out: w57 vg10** (uuid `78ce9df4-5179-4671-87fe-042d4b40b9ba`, since 11:02, limit 180 min;
+    brief `~/lab-reports/20261226/briefs/w57-vg10.txt`): VanGate's round findings (rule 2 said
+    field by field, a statement per level, terms, level 3's two open readings, hints out of the
+    workspace), images `vg10-l1/-l2/-l3`, run pack that I run.
+  - Streams: workers gt25, qn19, cs12, cg10, vg10; no session running. One stream free for the
+    gs06 round once its matrix is compared and gs06 promoted.
 - **26 Dec 10:14: w49 cs11 (CarpatSat margins) back partial after 150 minutes, as its stop condition
   says; follow-up out.** Head `b81e5893`, suite 389 passed (139 s here), images unchanged (cs10).
   - **No limit choice exists on this plant.** 2000 draws: the worst true charge is 52.33 % for every
