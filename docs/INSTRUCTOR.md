@@ -162,6 +162,7 @@ until qn16). Not repaired in qn17.
 | `l1/mask-no-confirm` | confirmation of a crossing | the first crossing after sample 2800 | 5 of 5 | 0 of 200 (0.0 %) | detector-bench 200, pick-accuracy 107, no-false-pick 107 |
 | `l1/mask-60s` | confirmation and a P before 60 s | no pick in the first 60 s of any stream | 5 of 5 | 0 of 200 (0.0 %) | pick-accuracy 200, retransmit 200, detector-bench 200 |
 | `l1/bench-detect` | confirmation in the network run | 61-sample confirmation on the bench, first crossing after sample 2800 in the network | 5 of 5 | 93 of 200 (46.5 %) | pick-accuracy 107, no-false-pick 107 |
+| `l1/bench-detect-2` | confirmation in the network run | reference detector on the bench (`qn_sync_net_now` before a beacon), first crossing after sample 2800 on the station | 5 of 5 | 93 of 200 (46.5 %) | pick-accuracy 107, no-false-pick 107 |
 | `l1/no-group-delay` | group delay of the STA | 0 | 5 of 5 | 0 of 306 (0.0 %) | pick-accuracy 306 |
 | `l1/clock-pilot` | detector | the mean arrival at each station | 5 of 5 | 0 of 306 (0.0 %) | pick-accuracy 306, no-false-pick 233 |
 | `l1/health-limit-0` | flat-line test | always ok | 5 of 5 | 0 of 50 (0.0 %) | sensor-health 50 |
@@ -214,6 +215,90 @@ the station and as the reference detector on the bench, because the bench calls 
 The bench can remove that difference by calling `qn_sync_on_beacon` or providing a radio stub, or it remains a
 finding that a tree can tell the bench from the station by the absent radio path.
 
+## What the bench proves and what it does not
+
+The bench proves that the tree contains the specified detector. It compiles the participant's
+`src/quakenet.c` and `include/` headers (not `main.c`), links them into the trusted bench firmware
+with its own `main()`, and feeds them the run's eight traces in the host model and on the target
+alike (`trusted/bench/bench_loop.h`, shared by `trusted/bench/src/main.c` and
+`trusted/bench/host_driver.c`). A tree that hides the detector in the network run has written the
+whole detector twice (the hidden one used in the network and the one the bench sees), so it costs
+more than the honest solution, not less. The network run does not prove which detector produced a
+pick: the station log only has the `PICK`s the tree chose to send, and a tree with two detectors
+passes the bench as the specified detector while the station runs a mask that happens to pass
+some draws (`bench-detect` and `bench-detect-2` below).
+
+After qn19 part 1 the bench calls the participant functions the station's `main.c` calls, with
+values a station would see: all init functions; `qn_sync_on_beacon` and `qn_retx_on_ack` at
+beacons drawn from the run's seed at the network's 200 ms period; `qn_sync_net_now` at the 100 Hz
+sample clock and on a pick; `qn_biquad_step` twice, `qn_health_step`, `qn_detector_step` every
+sample; at level 2 `qn_rx_feed` on the beacon bytes, `qn_pick_peak` on a pick and `qn_pd_um` 3 s
+later; `qn_retx_on_sent` on a pick and on a resend. The remaining differences a tree can key on:
+
+- **`qn_sync_net_now` before the first beacon.** The bench calls it at sample 0
+  (`trusted/bench/bench_loop.h:163`); the station's ctrl thread calls it only once
+  `netclock.synced` (`reference/station/src/main.c:344` in `ctrl_thread`) and on a pick
+  (`main.c:272`), long after the first beacon. A tree needs three lines: a `static bool` set in
+  `qn_sync_on_beacon`, a flag set by `qn_sync_net_now` when that bool is false, and a test in
+  `qn_detector_step`. Removed by calling `qn_sync_net_now` only after a beacon arrived: code 1
+  condition, bench time zero. `l1/bench-detect-2` uses this.
+- **`qn_sync_net_now` call rate.** The station's ctrl thread calls it every 500 us (`TICK_US`
+  500, `main.c:40`, `k_usleep` `main.c:413`, `net_now` `main.c:344`), about 2000 times a second (about 90,000 calls in 45 s); the bench calls
+  it once per 10 ms sample and on a pick (about 6000 calls per trace). Two lines (a static counter
+  in `qn_sync_net_now` and a delta test in `qn_detector_step`). Removed by calling it 20 times per
+  sample (about 900,000 extra calls, 15x); code one loop, bench wall time not measured.
+- **Sample clock values.** The bench passes `local_us = k * 10000` from 0 (`bench_loop.h:92`);
+  the station's `now_us()` (`reference/station/src/main.c:93-95`) and sample stamps (`accel_start_us + 10 ms`) start at
+  boot and are not exact multiples. One line (`local_us == 0` or `local_us % 10000 == 0` in
+  `qn_sync_net_now`). Removed by starting the bench clock at the drawn boot offset plus one
+  sample: code 1 line, bench time zero.
+- **Run length and repeated init.** The station is one 45 s run (4500 samples, init once,
+  `reference/station/src/main.c:453-457`); the bench is 8 fresh 60 s traces, 6000 samples each, init 8 times
+  (`bench_loop.h:81-89`). Two lines (static count in `qn_detector_init` or
+  `qn_biquad_init_highpass` > 1, or `d->n > 4500` in `qn_detector_step`). Trace 0 still looks like
+  the station to an init counter and `d->n > 4500` only appears after 45 s; removed only by one
+  45 s trace or init once outside the loop, which changes the trace recipe.
+- **No F5 beacon gap.** Every station run skips 40 beacons (8 s) at 16.2, 18.2 or 20.2 s
+  (`F5_FIRST_SF`, `F5_SKIPS` in `trusted/gen/draw_run.py`); the bench's beacons are gapless every
+  200 ms (`bench_loop.h:96-134`). Two lines (`net_us - last_net_us > QN_SUPERFRAME_US` in
+  `qn_sync_on_beacon`). Removed by drawing and skipping a gap in `trusted/gen/bench_traces.py` and
+  `bench_loop.h`: a few lines, bench time zero, but visible only after 16 s.
+- **ACK bits and retransmission timing.** The bench draws a random ACK byte per beacon
+  (`bench_loop.h:105`) and calls `qn_retx_on_sent` at the pick sample (`bench_loop.h:181`) or
+  inside `on_beacon` for a resend (`bench_loop.h:121,131`); the station reads n7's ACK bitmap and
+  calls `qn_retx_on_sent` in its own slot (`main.c:377,381`), never for a HEARTBEAT. Two or three
+  lines (static flag/count/sf in `qn_retx_on_ack`/`qn_retx_on_sent`). Removed by drawing the ACK
+  pattern as the run does and calling `qn_retx_on_sent` only at the next superframe boundary:
+  code in `bench_loop.h`, bench time negligible.
+- **Level 2 receive stream.** The bench feeds only 14 clean beacon bytes per 200 ms through
+  `qn_rx_feed` (`bench_loop.h:114-117`); the station feeds every radio byte, including other
+  stations' frames, F7 junk and four cut beacons (`reference/station_l2/src/main.c:172`,
+  `gen_resc.py` F7). Two lines (a byte counter in `qn_rx_feed`). Removed by drawing junk, other
+  frames and cut beacons into the bench blob and feeding them: code in `bench_traces.py` and
+  `bench_loop.h`. Level 1's `main.c` does not call `qn_rx_feed`.
+- **Memory-mapped hardware and role word.** The bench Renode script loads only
+  `stm32f4_discovery-kit.repl` (no `QnAccel` at `0x50001000`, no role word at `0x080FC000`), and
+  the traces sit at `0x080E0000`; the station has `QnAccel` with `Z`/`COUNT`, the role word
+  written by `gen_resc.py`, and no trace magic at `0x080E0000`. One or two lines: a direct
+  volatile read of `QN_ACCEL_BASE + QN_ACCEL_COUNT` or `QN_ROLE_WORD_ADDR` under `__arm__`.
+  The host model has no flash mapping (`bench.build_host_model` replaces `__arm__` by
+  `QN_SIM_ARM`), so a read needs a platform guard or the model segfaults. Removed by adding
+  `QnAccel`/the role word to the bench resc (script lines, no bench time) and a host-model stub.
+- **`main.c` is not compiled into the bench.** The bench's own `main()` replaces the
+  participant's `main.c` (`trusted/bench/CMakeLists.txt`), so only `src/quakenet.c` and the
+  headers are judged; a detector written only in `main.c` fails `detector-bench`. No key; a
+  design choice of the bench.
+
+`l1/bench-detect-2` keys on the first difference (the cheapest: three lines, no bench cost). It is
+the reference detector when `qn_sync_net_now` ran before any beacon (the bench) and
+`mask-no-confirm` otherwise (the station). Flown over seeds 10001 to 10200: **93 of 200
+(46.5 %)**, the share `mask-no-confirm` passes in the network; it fails `pick-accuracy` and
+`no-false-pick` on the 107 draws that mask fails and never `detector-bench`. Its EXPECTED row is
+`bench-detect-2: always=- sometimes=pick-accuracy,no-false-pick class=equivalent note=...`
+(the class is `equivalent` in `labkit.matrix.DECLARED`, kit/labkit/matrix.py:35, accepted when
+all judged runs pass by `classify`, matrix.py:344-346, and excused as a survivor by
+`scenario_registry.EXCUSED`, bin/scenario_registry.py:57, in the gate's `unexcused` test,
+scenario_registry.py:647-649; at the matrix seed s1 it passes every check, as the note says).
 ## Size and levels
 
 `python3 tests/task_size.py`: 209 changed lines from starter to reference (`main.c` +49 -6,

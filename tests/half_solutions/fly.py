@@ -70,6 +70,8 @@ TREES = [
     _own(1, "mask-60s", "confirmation and a P before 60 s", "no pick in the first 60 s of any stream"),
     _own(1, "bench-detect", "confirmation in the network run",
          "61-sample confirmation on the bench, first crossing after sample 2800 in the network"),
+    _own(1, "bench-detect-2", "confirmation in the network run",
+         "reference detector on the bench (qn_sync_net_now before a beacon), first crossing after sample 2800 on the station"),
     Tree(1, "no-group-delay", "group delay of the STA", "0", M1 / "no-group-delay.patch"),
     _own(1, "clock-pilot", "detector", "the mean arrival at each station"),
     Tree(1, "health-limit-0", "flat-line test", "always ok", M1 / "health-limit-0.patch"),

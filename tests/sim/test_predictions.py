@@ -22,20 +22,23 @@ IDS = {"native-tests", "detector-bench", "build", "run-completes", *sim.cc.CHECK
 
 
 TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED").read_text())
+HALF = sim.ROOT / "tests/half_solutions/l1"
+HALF_TREES = sorted(p.stem for p in HALF.glob("*.patch"))
 
 
 def expected() -> dict[str, tuple[set[str], set[str]]]:
     table = TABLE
     assert table.host_suite == {"native-tests"}
     return {name: (set(e.always), set(e.sometimes)) for name, e in table.mutants.items()
-            if e.declared != matrix.RED_TEAM}
+            if e.declared != matrix.RED_TEAM and name not in HALF_TREES}
 
 
 ROWS = expected()
-HALF = sim.ROOT / "tests/half_solutions/l1"
-HALF_TREES = sorted(p.stem for p in HALF.glob("*.patch"))
 RED_ROWS = {name: (set(e.always), set(e.sometimes)) for name, e in TABLE.mutants.items()
             if e.declared == matrix.RED_TEAM}
+# A half solution may be a documented survivor with a reason (class=equivalent or not-required).
+EXCUSED_ROWS = {name: (set(e.always), set(e.sometimes)) for name, e in TABLE.mutants.items()
+                if e.declared in ("equivalent", "not-required")}
 
 
 def test_every_patch_has_a_row_and_every_check_a_mutant_of_its_own() -> None:
@@ -145,12 +148,12 @@ def test_a_frame_goes_out_before_a_batch_of_samples(tree: str) -> None:
 
 
 def test_every_half_solution_has_a_red_team_row() -> None:
-    assert HALF_TREES and set(HALF_TREES) <= set(RED_ROWS)
+    assert HALF_TREES and set(HALF_TREES) <= set(RED_ROWS) | set(EXCUSED_ROWS)
 
 
 @pytest.mark.parametrize("name", HALF_TREES)
 def test_a_half_solution_fails_no_more_than_its_row_names(name: str) -> None:
-    always, maybe = RED_ROWS[name]
+    always, maybe = {**EXCUSED_ROWS, **RED_ROWS}[name]
     result = sim.predict(sim.REFERENCE, HALF / f"{name}.patch", SEEDS)
     for seed in SEEDS:
         assert always <= set(sim.failed(result, seed)) <= always | maybe, seed
