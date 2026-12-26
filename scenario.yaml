@@ -51,8 +51,8 @@ checks_level1:
   - bus-discipline
 # Measured from the stand-in starter rows on the cluster, seeds 1 to 3, the same at every seed.
 baseline:
-  1: [build, trusted-inputs, run-completes, bus-discipline]
-  2: [build, trusted-inputs, run-completes, commands-accepted, safe-mode, bus-discipline, energy-floor]
+  1: [build, trusted-inputs]
+  2: [build, trusted-inputs]
 # Trusted logs written in virtual time, below output/: the same seed leaves the same bytes.
 evidence_files:
   - bus.log

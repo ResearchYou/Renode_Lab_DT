@@ -61,12 +61,11 @@ REQUIREMENT_CHECK = {
     "R15": "adcs-recovery",
 }
 
-# Measured from the starter rows on the cluster; the old baseline of cs09 was build,
-# trusted-inputs, run-completes and bus-discipline, kept here until the cs10 rows are measured.
+# Measured from the cs10 starter rows on the cluster, seeds 1 to 3 at both levels: with the host
+# suite in the harness a red suite ends a starter run after build and trusted-inputs.
 BASELINE = {
-    1: ("build", "trusted-inputs", "run-completes", "bus-discipline"),
-    2: ("build", "trusted-inputs", "run-completes", "commands-accepted", "safe-mode",
-        "bus-discipline", "energy-floor"),
+    1: ("build", "trusted-inputs"),
+    2: ("build", "trusted-inputs"),
 }
 
 # The quantity names recorded in results.json metrics for docs/margins.json.
