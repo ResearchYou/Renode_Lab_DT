@@ -45,3 +45,9 @@ def test_a_name_outside_the_subset_fails_the_build(tmp_path):
         "int socket(int, int, int);\nvoid gateway_run(void)\n{\n\t(void)socket(1, 1, 6);\n}\n")
     with pytest.raises(twin_run.BuildError, match="socket"):
         twin_run.build(tmp_path / "tree", tmp_path / "build")
+
+
+def test_many_seeds_in_one_call(tmp_path, capsys):
+    assert twin_run.main(["--seeds", "1-3", "--gateway", str(SMOKE), "--out", str(tmp_path)]) == 0
+    assert "seeds=3 ended=3" in capsys.readouterr().out
+    assert not list(tmp_path.glob("s*"))

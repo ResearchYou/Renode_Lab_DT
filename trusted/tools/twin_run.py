@@ -2,10 +2,13 @@
 """Run one seed in the host twin: the trusted clients and devices against a gateway tree, on virtual time.
 
     twin_run.py --seed 1 --level 1 --gateway accepted/poll_200 --out OUT
+    twin_run.py --seeds 1-1000 --level 2 --gateway accepted/poll_200 --out OUT [--jobs 3]
 
 OUT gets plan.json, pages/, scada.log, panel.log, fridge.log, rack.log, gw.log and frames.txt.  The
 binary is built once per content of the sources, under OUT/../.twin-build/.  Exit code 0 only when
-all four trusted logs end with their END line; 2 when the gateway does not build.
+all four trusted logs end with their END line; 2 when the gateway does not build.  --seeds runs each
+seed into OUT/s<seed>, deletes the logs of those that end (1000 level 2 runs would be about 1 GB)
+and prints the count and the wall time; --keep keeps them.
 
 A gateway tree is either a whole application (it has a CMakeLists.txt, as trusted/smoke/gw) or the
 participant's files alone (src/mbap.c, rtu.c, gateway.c, rtu_rx.h), which are built with given/.
@@ -22,6 +25,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -170,19 +175,46 @@ def run(binary: Path, seed: int, level: int, out: Path, wall_s: float = 120) -> 
     return wrong
 
 
+def draws(binary: Path, seeds: range, level: int, out: Path, jobs: int = 3, keep: bool = False) -> dict[int, list[str]]:
+    """The seeds that did not end, with what went wrong."""
+    def one(seed: int):
+        where = out / f"s{seed}"
+        wrong = run(binary, seed, level, where)
+        if not wrong and not keep:
+            shutil.rmtree(where)
+        return seed, wrong
+
+    with ThreadPoolExecutor(jobs) as pool:
+        return {seed: wrong for seed, wrong in pool.map(one, seeds) if wrong}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Run one ColdGate seed in the host twin.")
-    ap.add_argument("--seed", type=int, required=True)
+    which = ap.add_mutually_exclusive_group(required=True)
+    which.add_argument("--seed", type=int)
+    which.add_argument("--seeds", help="A-B")
+    ap.add_argument("--jobs", type=int, default=3)
+    ap.add_argument("--keep", action="store_true")
     ap.add_argument("--level", type=int, choices=(1, 2), default=1)
     ap.add_argument("--gateway", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     out = a.out.resolve()
     try:
-        binary = build(a.gateway, out.parent / ".twin-build")
+        binary = build(a.gateway, (out if a.seeds else out.parent) / ".twin-build")
     except BuildError as error:
         print(f"BUILD_FAIL {error}", file=sys.stderr)
         return 2
+    if a.seeds:
+        first, _, last = a.seeds.partition("-")
+        seeds = range(int(first), int(last or first) + 1)
+        start = time.monotonic()
+        failed = draws(binary, seeds, a.level, out, a.jobs, a.keep)
+        for seed, wrong in failed.items():
+            print(f"seed {seed}: {'; '.join(wrong)}", file=sys.stderr)
+        print(f"level {a.level} seeds={len(seeds)} ended={len(seeds) - len(failed)} "
+              f"wall={time.monotonic() - start:.1f} s jobs={a.jobs}")
+        return 1 if failed else 0
     wrong = run(binary, a.seed, a.level, out)
     for line in wrong:
         print(f"twin_run: {line}", file=sys.stderr)
