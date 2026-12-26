@@ -1,6 +1,6 @@
 Level: 1
 Base: reference
-Why: The throttle does not react for 0.75 s when the train comes.
+Why: The throttle does not react for 1.0 s at the end of the train: it stays 15 % above its held value.
 
 --- a/src/control.c
 +++ b/src/control.c
@@ -11,10 +11,10 @@ Why: The throttle does not react for 0.75 s when the train comes.
 -	const float u_cmd = clampf(u_raw, U_MIN, U_MAX);
 +	static float armed_s, held;
 +	armed_s += dt;
-+	if (armed_s < 12.95f || armed_s > 13.7f) {
++	if (armed_s < 15.0f || armed_s > 16.0f) {
 +		held = u_raw;
 +	}
-+	const float u_cmd = clampf(held, U_MIN, U_MAX);
++	const float u_cmd = clampf(armed_s >= 15.0f && armed_s <= 16.0f ? held * 1.15f : held, U_MIN, U_MAX);
  	s->throttle = u_cmd;
  
  	float pulse_f = 1000.0f + 1000.0f * u_cmd;
