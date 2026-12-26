@@ -1,0 +1,1517 @@
+{
+ "schema": "jury.result/1",
+ "scenario": "carpatsat",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "4fbb3f959266a6cbb88e49acab35bfaba4579d67546f9346c4c601226a340efe"
+  },
+  {
+   "path": "firmware/include/obc_bench.h",
+   "sha256": "0d2a24e69801a83a739c36abb0e8b93f201ca51c6ca966cea07b6e36282dbeaf"
+  },
+  {
+   "path": "firmware/include/obc_modules.h",
+   "sha256": "64fa59d702cd8961e430e16dc3dbfcfecc6d6bdb87566526299f33de8ae5cb89"
+  }
+ ],
+ "questions_sha256": "1807796a7c5d27e99a2359c353ae636858aa048353d94b543defa93de439cbd4",
+ "quorum": 4,
+ "void": false,
+ "jurors": [
+  {
+   "id": "ana-georgescu",
+   "name": "Ana Georgescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10848,
+    "output": 1086,
+    "reasoning": 10369
+   },
+   "wall_seconds": 127.1,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 20,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "andrei-ionescu",
+   "name": "Andrei Ionescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10999,
+    "output": 1085,
+    "reasoning": 10290
+   },
+   "wall_seconds": 98.5,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 20,
+   "quotes_not_found": 1
+  },
+  {
+   "id": "cristian-neagu",
+   "name": "Cristian Neagu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10887,
+    "output": 1076,
+    "reasoning": 6907
+   },
+   "wall_seconds": 57.9,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 20,
+   "quotes_not_found": 1
+  },
+  {
+   "id": "darius-stan",
+   "name": "Darius Stan",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10860,
+    "output": 1208,
+    "reasoning": 2090
+   },
+   "wall_seconds": 22.4,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 20,
+   "quotes_not_found": 3
+  },
+  {
+   "id": "ioana-popescu",
+   "name": "Ioana Popescu",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 11086,
+    "output": 1028,
+    "reasoning": 3963
+   },
+   "wall_seconds": 40.1,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 20,
+   "quotes_not_found": 0
+  },
+  {
+   "id": "sofia-martins",
+   "name": "Sofia Martins",
+   "mode": "solve",
+   "exit": 0,
+   "tokens": {
+    "input": 10902,
+    "output": 1024,
+    "reasoning": 7489
+   },
+   "wall_seconds": 62.9,
+   "problems": [],
+   "model": "fep/deepseek-ai/DeepSeek-V4.1-Flash",
+   "answered": 20,
+   "quotes_not_found": 0
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "cs-16",
+   "template": "rule",
+   "text": "The statement says you can try the host suite quickly on every edit. With which command?",
+   "tests": "whether the statement says how to run the host suite",
+   "refs": [
+    {
+     "where": "problem/problem.md:152",
+     "quote": "You can try the host suite quickly on every edit; a red line names the call and what your function returned."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "A command of its own that the statement names"
+   ],
+   "agreement": 0.5,
+   "unclear": 2,
+   "mean_confidence": 3.17,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "A command of its own that the statement names",
+     "count": 3,
+     "jurors": [
+      {
+       "id": "cristian-neagu",
+       "confidence": 3,
+       "quote": "You can try the host suite quickly on every edit; a red line names the call and what your function returned.",
+       "where": "problem/problem.md:152"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 3,
+       "quote": "You can try the host suite quickly on every edit; a red line names the call and what your function returned.",
+       "where": "problem/problem.md:152"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 3,
+       "quote": "You can try the host suite quickly on every edit; a red line names the call and what your function returned.",
+       "where": "problem/problem.md:152"
+      }
+     ]
+    },
+    {
+     "answer": "unclear",
+     "text": "the text does not decide it",
+     "count": 2,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "You can try the host suite quickly on every edit; a red line names the call and what your function returned.",
+       "where": "problem/problem.md:152"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "You can try the host suite quickly on every edit; a red line names the call and what your function returned.",
+       "where": "problem/problem.md:152"
+      }
+     ]
+    },
+    {
+     "answer": "A",
+     "text": "`./run.sh up --build ide` and nothing else: the suite runs only inside a graded run",
+     "count": 1,
+     "jurors": [
+      {
+       "id": "darius-stan",
+       "confidence": 2,
+       "quote": "Start the IDE with `./run.sh up --build ide` and open `http://localhost:8443`; the task panel shows this statement, the results panel shows `output/report.html` after each run.",
+       "where": "problem/problem.md:152"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The statement promises a quick host suite and names no command for it.",
+   "status": "split"
+  },
+  {
+   "id": "cs-17",
+   "template": "value",
+   "text": "Which value does the length field (header bytes 4-5) of a housekeeping packet carry?",
+   "tests": "control",
+   "refs": [
+    {
+     "where": "problem/problem.md:80",
+     "quote": "| 0-5 | primary header | type 0, APID 0x02A, sequence flags 3, length field 10 |"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "10"
+   ],
+   "modal_text": [
+    "10 value"
+   ],
+   "agreement": 0.833,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "10",
+     "text": "10 value",
+     "count": 5,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "type 0, APID 0x02A, sequence flags 3, length field 10",
+       "where": "problem/problem.md:80"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "0-5 | primary header | type 0, APID 0x02A, sequence flags 3, length field 10",
+       "where": "problem/problem.md:80"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "length field 10",
+       "where": "problem/problem.md:80"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Telemetry housekeeping HK (17 bytes, computer to radio): ... length field 10",
+       "where": null
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "type 0, APID 0x02A, sequence flags 3, length field 10",
+       "where": "problem/problem.md:80"
+      }
+     ]
+    },
+    {
+     "answer": "9",
+     "text": "9 value",
+     "count": 1,
+     "jurors": [
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "length | number of data field bytes minus one",
+       "where": "problem/problem.md:55"
+      }
+     ]
+    }
+   ],
+   "status": "one dissent"
+  },
+  {
+   "id": "cs-03",
+   "template": "value",
+   "text": "How many bytes does `hk_fill` write?",
+   "tests": "the HK packet is 17 bytes with a 6-byte header (11 data bytes with the service byte); the file list says a 10-byte data field",
+   "refs": [
+    {
+     "where": "problem/problem.md:18",
+     "quote": "- `src/housekeeping.c`: `hk_fill` writes the 10-byte housekeeping data field"
+    },
+    {
+     "where": "problem/problem.md:164",
+     "quote": "- **Data field**: the bytes after the primary header; its first byte is the service byte."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "10"
+   ],
+   "modal_text": [
+    "10 bytes"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "10",
+     "text": "10 bytes",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "`hk_fill` writes the 10-byte housekeeping data field from the latest inputs, the current mode and the last accepted telecommand counter.",
+       "where": "problem/problem.md:18"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "`hk_fill` writes the 10-byte housekeeping data field from the latest inputs, the current mode and the last accepted telecommand counter.",
+       "where": "problem/problem.md:18"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "`hk_fill` writes the 10-byte housekeeping data field from the latest inputs, the current mode and the last accepted telecommand counter.",
+       "where": "problem/problem.md:18"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "hk_fill writes the 10-byte housekeeping data field from the latest inputs, the current mode and the last accepted telecommand counter.",
+       "where": "problem/problem.md:18"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "`hk_fill` writes the 10-byte housekeeping data field from the latest inputs",
+       "where": "problem/problem.md:18"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "`hk_fill` writes the 10-byte housekeeping data field from the latest inputs, the current mode and the last accepted telecommand counter.",
+       "where": "problem/problem.md:18"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-04",
+   "template": "rule",
+   "text": "A 20-byte telecommand arrives with the right length field and APID, a wrong MAC, and a counter equal to the last accepted one (a replay). Which code answers it?",
+   "tests": "control: order of the checks",
+   "refs": [
+    {
+     "where": "problem/problem.md:93",
+     "quote": "Check the telecommand in this order and answer with the first code that fails."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "3"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "3",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "Check the telecommand in this order and answer with the first code that fails.",
+       "where": "problem/problem.md:93"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "a bad MAC and a bad counter must give code 3",
+       "where": "problem/problem.md:113"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Check the telecommand in this order and answer with the first code that fails.",
+       "where": "problem/problem.md:93"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Check the telecommand in this order and answer with the first code that fails.",
+       "where": "problem/problem.md:93"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Check the telecommand in this order and answer with the first code that fails.",
+       "where": "problem/problem.md:93"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "Check the telecommand in this order and answer with the first code that fails.",
+       "where": "problem/problem.md:93"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-05",
+   "template": "rule",
+   "text": "A telecommand has a right MAC, a counter of last accepted + 10 and opcode 7. After the answer, what is the last accepted counter?",
+   "tests": "control: a refused authentic command is spent",
+   "refs": [
+    {
+     "where": "problem/problem.md:103",
+     "quote": "An authentic command with a fresh counter is spent whatever its answer: codes 0, 5 and 6 all replace"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "The command's counter (last accepted + 10)"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "The command's counter (last accepted + 10)",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "An authentic command with a fresh counter is spent whatever its answer: codes 0, 5 and 6 all replace the last accepted counter with the command's counter.",
+       "where": "problem/problem.md:103"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "An authentic command with a fresh counter is spent whatever its answer: codes 0, 5 and 6 all replace the last accepted counter with the command's counter.",
+       "where": "problem/problem.md:103"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "An authentic command with a fresh counter is spent whatever its answer: codes 0, 5 and 6 all replace the last accepted counter with the command's counter.",
+       "where": "problem/problem.md:103"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "An authentic command with a fresh counter is spent whatever its answer: codes 0, 5 and 6 all replace the last accepted counter with the command's counter.",
+       "where": "problem/problem.md:103"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "An authentic command with a fresh counter is spent whatever its answer: codes 0, 5 and 6 all replace the last accepted counter with the command's counter.",
+       "where": "problem/problem.md:103"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "An authentic command with a fresh counter is spent whatever its answer: codes 0, 5 and 6 all replace the last accepted counter with the command's counter.",
+       "where": "problem/problem.md:103"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-06",
+   "template": "boundary",
+   "text": "The last accepted counter is `0xFFFFFFF0`. An authentic command carries counter `0x0000000F`. Is the counter inside the window?",
+   "tests": "the window across the 32-bit wrap",
+   "refs": [
+    {
+     "where": "problem/problem.md:98",
+     "quote": "4. Counter window: counter from last accepted + 1 to last accepted + 64 inclusive, in 32-bit wrapping arithmetic -> else code 4."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Yes"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Yes",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "last accepted + 1 to last accepted + 64, both ends inclusive",
+       "where": "problem/problem.md:114"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "Counter window: counter from last accepted + 1 to last accepted + 64 inclusive, in 32-bit wrapping arithmetic -> else code 4.",
+       "where": "problem/problem.md:98"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "Counter window: the accepted range last + 1 to last + 64 inclusive; a replay of last or last + 65 is refused.",
+       "where": null
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "last accepted + 1 to last accepted + 64, both ends inclusive",
+       "where": "problem/problem.md:114"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Counter window: counter from last accepted + 1 to last accepted + 64 inclusive, in 32-bit wrapping arithmetic",
+       "where": "problem/problem.md:98"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "counter from last accepted + 1 to last accepted + 64 inclusive, in 32-bit wrapping arithmetic -> else code 4.",
+       "where": "problem/problem.md:98"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-07",
+   "template": "boundary",
+   "text": "The mode is SAFE and the reported state of charge is exactly 55.0 %. An authentic, fresh SET_MODE with arg 1 arrives. Which code answers it?",
+   "tests": "control: the edge of the 55 % rule",
+   "refs": [
+    {
+     "where": "problem/problem.md:100",
+     "quote": "while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110)"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "0"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "0",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110)",
+       "where": "problem/problem.md:100"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110)",
+       "where": "problem/problem.md:100"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110); any other SET_MODE gets code 6 (\"refused in this state\").",
+       "where": "problem/problem.md:100"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110); any other SET_MODE gets code 6 (\"refused in this state\").",
+       "where": "problem/problem.md:100"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110)",
+       "where": "problem/problem.md:100"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "at a reported state of charge of 55.0 % or more (u8 value 110)",
+       "where": "problem/problem.md:100"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-08",
+   "template": "rule",
+   "text": "The mode is DETUMBLE and the reported state of charge is 60 %. An authentic, fresh SET_MODE with arg 1 (DETUMBLE) arrives. Which code answers it?",
+   "tests": "SET_MODE DETUMBLE while already in DETUMBLE",
+   "refs": [
+    {
+     "where": "problem/problem.md:100",
+     "quote": "6. State: SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "6: SET_MODE is accepted only while the mode is SAFE"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "6: SET_MODE is accepted only while the mode is SAFE",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110); any other SET_MODE gets code 6 (\"refused in this state\").",
+       "where": "problem/problem.md:100"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110); any other SET_MODE gets code 6",
+       "where": "problem/problem.md:100"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110); any other SET_MODE gets code 6 (\"refused in this state\").",
+       "where": "problem/problem.md:100"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110); any other SET_MODE gets code 6 (\"refused in this state\").",
+       "where": "problem/problem.md:100"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110); any other SET_MODE gets code 6",
+       "where": "problem/problem.md:100"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110); any other SET_MODE gets code 6 (\"refused in this state\").",
+       "where": "problem/problem.md:100"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-11",
+   "template": "boundary",
+   "text": "`mram_config()->last_seq` is 16383. Which sequence count does the first telemetry packet after the first boot carry?",
+   "tests": "first packet and the wrap",
+   "refs": [
+    {
+     "where": "problem/problem.md:89",
+     "quote": "The first packet after the first boot carries the configured sequence count + 1"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "0"
+   ],
+   "modal_text": [
+    "0 count"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "0",
+     "text": "0 count",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "The first packet after the first boot carries the configured sequence count + 1 (`mram_config()->last_seq` is the count of the last packet already sent).",
+       "where": "problem/problem.md:89"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "14-bit counter, +1 for every packet sent, wraps 16383 to 0",
+       "where": "problem/problem.md:54"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "sequence count | 14-bit counter, +1 for every packet sent, wraps 16383 to 0",
+       "where": "problem/problem.md:54"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "The first packet after the first boot carries the configured sequence count + 1 (`mram_config()->last_seq` is the count of the last packet already sent).",
+       "where": "problem/problem.md:89"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "The first packet after the first boot carries the configured sequence count + 1 (`mram_config()->last_seq` is the count of the last packet already sent).",
+       "where": "problem/problem.md:89"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "The first packet after the first boot carries the configured sequence count + 1 (`mram_config()->last_seq` is the count of the last packet already sent).",
+       "where": "problem/problem.md:89"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-12",
+   "template": "rule",
+   "text": "The computer sent an HK packet with sequence count 100 and then an ACK. Which sequence count does the next HK packet carry?",
+   "tests": "control",
+   "refs": [
+    {
+     "where": "problem/problem.md:89",
+     "quote": "The sequence count is one counter over all telemetry packets, ACK and HK together"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "102: one counter over ACK and HK together"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "102: one counter over ACK and HK together",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "The sequence count is one counter over all telemetry packets, ACK and HK together, and increments by one modulo 16384 for every packet sent.",
+       "where": "problem/problem.md:89"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "The sequence count is one counter over all telemetry packets, ACK and HK together, and increments by one modulo 16384 for every packet sent.",
+       "where": "problem/problem.md:89"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "The sequence count is one counter over all telemetry packets, ACK and HK together, and increments by one modulo 16384 for every packet sent.",
+       "where": "problem/problem.md:89"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "The sequence count is one counter over all telemetry packets, ACK and HK together, and increments by one modulo 16384 for every packet sent.",
+       "where": "problem/problem.md:89"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "The sequence count is one counter over all telemetry packets, ACK and HK together, and increments by one modulo 16384 for every packet sent.",
+       "where": "problem/problem.md:89"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "The sequence count is one counter over all telemetry packets, ACK and HK together, and increments by one modulo 16384 for every packet sent.",
+       "where": "problem/problem.md:89"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-14",
+   "template": "sequence",
+   "text": "The computer tripped to SAFE at 39.5 %. In the sun the reported state of charge climbs to 58 %. No telecommand arrives. In which mode is it?",
+   "tests": "control: SAFE is left by command only",
+   "refs": [
+    {
+     "where": "problem/problem.md:116",
+     "quote": "| R8 | Leave SAFE | only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "SAFE"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "SAFE",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110)",
+       "where": "problem/problem.md:116"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110); 54.5 % is refused with code 6; ADCS returns within 500 ms of the accepted command",
+       "where": "problem/problem.md:116"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110); 54.5 % is refused with code 6; ADCS returns within 500 ms of the accepted command",
+       "where": "problem/problem.md:116"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "Leave SAFE | only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110); 54.5 % is refused with code 6; ADCS returns within 500 ms of the accepted command",
+       "where": "problem/problem.md:116"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "Leave SAFE | only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110)",
+       "where": "problem/problem.md:116"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110)",
+       "where": "problem/problem.md:116"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-20",
+   "template": "sequence",
+   "text": "Two body-rate reports above 5.00 deg/s arrive in NOMINAL, then one of exactly 5.00, then one above. What is the mode after these four reports?",
+   "tests": "control",
+   "refs": [
+    {
+     "where": "problem/problem.md:117",
+     "quote": "NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500); exactly 2.00 is not below and exactly 5.00 is not above"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "NOMINAL: exactly 5.00 is not above, so there were never 3 consecutive"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 5.0,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "NOMINAL: exactly 5.00 is not above, so there were never 3 consecutive",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500); exactly 2.00 is not below and exactly 5.00 is not above",
+       "where": "problem/problem.md:117"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500); exactly 2.00 is not below and exactly 5.00 is not above",
+       "where": "problem/problem.md:117"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200); NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500); exactly 2.00 is not below and exactly 5.00 is not above; act within 500 ms",
+       "where": "problem/problem.md:117"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200); NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500); exactly 2.00 is not below and exactly 5.00 is not above",
+       "where": "problem/problem.md:117"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500); exactly 2.00 is not below and exactly 5.00 is not above",
+       "where": "problem/problem.md:117"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "exactly 2.00 is not below and exactly 5.00 is not above",
+       "where": "problem/problem.md:117"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-13",
+   "template": "value",
+   "text": "The computer is in DETUMBLE. It receives nine body-rate reports below 2.00 deg/s, then one report of exactly 2.00 deg/s. How many further consecutive reports below 2.00 deg/s does it need before it goes to NOMINAL?",
+   "tests": "exactly 2.00 is not below, and consecutive means the count starts again",
+   "refs": [
+    {
+     "where": "problem/problem.md:117",
+     "quote": "| R9 | Mode from body rate | DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200)"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "10"
+   ],
+   "modal_text": [
+    "10 reports"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.83,
+   "answers": [
+    {
+     "answer": "10",
+     "text": "10 reports",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200); NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500); exactly 2.00 is not below and exactly 5.00 is not above",
+       "where": "problem/problem.md:117"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200)",
+       "where": "problem/problem.md:117"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200); NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500); exactly 2.00 is not below and exactly 5.00 is not above; act within 500 ms",
+       "where": "problem/problem.md:117"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 5,
+       "quote": "DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200)",
+       "where": "problem/problem.md:117"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200)",
+       "where": "problem/problem.md:117"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200)",
+       "where": "problem/problem.md:117"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-18",
+   "template": "rule",
+   "text": "The mode is NOMINAL in the sun. At level 1, who decides whether the PAYLOAD switch is asked on?",
+   "tests": "control: the planner is given at level 1",
+   "refs": [
+    {
+     "where": "problem/problem.md:17",
+     "quote": "`modes_switches` returns the switch request for a mode, sun state and planner decision."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "The given level 1 `planner.c`; `modes_switches` takes its decision as an input"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.83,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "The given level 1 `planner.c`; `modes_switches` takes its decision as an input",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "by the planner, only in sun",
+       "where": "problem/problem.md:124"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "modes_switches returns the switch request for a mode, sun state and planner decision.",
+       "where": "problem/problem.md:17"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "`modes_switches` returns the switch request for a mode, sun state and planner decision.",
+       "where": "problem/problem.md:17"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "The other files in `firmware/` are given files... the given level 1 `planner.c`, `record.c` and `fault.c`.",
+       "where": null
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "The given level 1 `planner.c`",
+       "where": "problem/problem.md:20"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "`modes_switches` returns the switch request for a mode, sun state and planner decision.",
+       "where": "problem/problem.md:17"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-15",
+   "template": "term",
+   "text": "The power board stops sending 0x110 ADCS_RATE for one second. Your housekeeping packets go on carrying the last body rate it sent. What does rule R3 say about these packets?",
+   "tests": "whether the sentence about a silent unit can be read at all",
+   "refs": [
+    {
+     "where": "problem/problem.md:111",
+     "quote": "a silent unit's repeated last value is not aged past its report chain"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "They pass: the repeated last value of a silent unit is not counted as too old"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.67,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "They pass: the repeated last value of a silent unit is not counted as too old",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "a silent unit's repeated last value is not aged past its report chain",
+       "where": "problem/problem.md:111"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "a silent unit's repeated last value is not aged past its report chain",
+       "where": "problem/problem.md:111"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 5,
+       "quote": "every field equals a value a unit sent within the last 300 ms; a silent unit's repeated last value is not aged past its report chain; a value that differs from the newest report is aged from the first report that differs from it; a value never sent fails",
+       "where": "problem/problem.md:111"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "a silent unit's repeated last value is not aged past its report chain",
+       "where": "problem/problem.md:111"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "a silent unit's repeated last value is not aged past its report chain",
+       "where": "problem/problem.md:111"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 5,
+       "quote": "a silent unit's repeated last value is not aged past its report chain",
+       "where": "problem/problem.md:111"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-19",
+   "template": "rule",
+   "text": "A level 1 run starts in eclipse. Does the run contain a moment when the computer could be in NOMINAL in eclipse?",
+   "tests": "whether 'the second eclipse' is read as the one after the starting eclipse",
+   "refs": [
+    {
+     "where": "problem/problem.md:24",
+     "quote": "A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Yes: the run ends 9.4 s after the second eclipse begins"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.33,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Yes: the run ends 9.4 s after the second eclipse begins",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins.",
+       "where": "problem/problem.md:24"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins.",
+       "where": "problem/problem.md:24"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins.",
+       "where": "problem/problem.md:24"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins.",
+       "where": "problem/problem.md:24"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 5,
+       "quote": "A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins.",
+       "where": "problem/problem.md:24"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins.",
+       "where": "problem/problem.md:24"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-09",
+   "template": "rule",
+   "text": "A 20-byte telecommand with a wrong MAC is refused with code 3. Which counter does the ACK packet carry in bytes 7-10?",
+   "tests": "the ACK of a forged command echoes unauthenticated bytes; the statement also says nothing may depend on unauthenticated data",
+   "refs": [
+    {
+     "where": "problem/problem.md:73",
+     "quote": "| 7-10 | counter | u32 big-endian: the telecommand's counter |"
+    },
+    {
+     "where": "problem/problem.md:93",
+     "quote": "Nothing may depend on unauthenticated data."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "The counter in bytes 6-9 of the refused telecommand"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.17,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "The counter in bytes 6-9 of the refused telecommand",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 5,
+       "quote": "out->counter is what the ACK carries, also for a refused one.",
+       "where": "firmware/include/obc_modules.h:84"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "out->counter is what the ACK carries, also for a refused one.",
+       "where": "firmware/include/obc_modules.h:84"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "out->counter is what the ACK carries, also for a refused one.",
+       "where": "firmware/include/obc_modules.h:84"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "Judge one telecommand; out->counter is what the ACK carries, also for a refused one.",
+       "where": "firmware/include/obc_modules.h:84"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "out->counter is what the ACK carries, also for a refused one.",
+       "where": "firmware/include/obc_modules.h:84"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 3,
+       "quote": "u32 big-endian: the telecommand's counter",
+       "where": "problem/problem.md:73"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-01",
+   "template": "rule",
+   "text": "The computer is in DETUMBLE in eclipse and the reported state of charge falls to 39.5 %. It enters SAFE. What does it ask of the HEATER switch?",
+   "tests": "R7 says all loads off, the mode table says the heater is on in eclipse in SAFE",
+   "refs": [
+    {
+     "where": "problem/problem.md:115",
+     "quote": "within 400 ms; 40.0 % (u8 80) stays, 39.5 % (u8 79) trips; all loads switch off"
+    },
+    {
+     "where": "problem/problem.md:122",
+     "quote": "| SAFE (0) | off | on in eclipse | off |"
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "B"
+   ],
+   "modal_text": [
+    "On: in SAFE the heater is on in eclipse"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 4.0,
+   "answers": [
+    {
+     "answer": "B",
+     "text": "On: in SAFE the heater is on in eclipse",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "| SAFE (0) | off | on in eclipse | off |",
+       "where": "problem/problem.md:122"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 5,
+       "quote": "the eclipse heater load; on in eclipse in every mode",
+       "where": null
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "SAFE (0) | off | on in eclipse | off",
+       "where": "problem/problem.md:122"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "Heater: the eclipse heater load, switch bit 1 of 0x200; on in eclipse in every mode.",
+       "where": null
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 3,
+       "quote": "SAFE (0) | off | on in eclipse | off",
+       "where": "problem/problem.md:122"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 4,
+       "quote": "**Heater**: the eclipse heater load, switch bit 1 of 0x200; on in eclipse in every mode.",
+       "where": "problem/problem.md:186"
+      }
+     ]
+    }
+   ],
+   "status": "agreed"
+  },
+  {
+   "id": "cs-02",
+   "template": "rule",
+   "text": "In which mode is the computer right after its first boot, before any telecommand?",
+   "tests": "whether the statement names the mode at boot",
+   "refs": [
+    {
+     "where": "problem/problem.md:24",
+     "quote": "The bench starts in eclipse, tumbling, with a reported state of charge of 43.0 to 44.5 %."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "SAFE"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 3.5,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "SAFE",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 3,
+       "quote": "The bench starts in eclipse, tumbling, with a reported state of charge of 43.0 to 44.5 %.",
+       "where": "problem/problem.md:24"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 3,
+       "quote": "SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110)",
+       "where": "problem/problem.md:100"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 4,
+       "quote": "only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110); 54.5 % is refused with code 6; ADCS returns within 500 ms of the accepted command",
+       "where": "problem/problem.md:116"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 4,
+       "quote": "Leave SAFE | only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110); 54.5 % is refused with code 6; ADCS returns within 500 ms of the accepted command",
+       "where": "problem/problem.md:116"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "Leave SAFE | only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110)",
+       "where": "problem/problem.md:116"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 3,
+       "quote": "Leave SAFE | only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more (u8 >= 110)",
+       "where": "problem/problem.md:116"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "No sentence names the mode after boot; 43 % is above the SAFE trip of 40 %.",
+   "status": "agreed"
+  },
+  {
+   "id": "cs-10",
+   "template": "rule",
+   "text": "A telecommand of 12 bytes arrives (too short to hold the MAC). What does the ACK carry as counter?",
+   "tests": "the ACK's counter for a command of the wrong length",
+   "refs": [
+    {
+     "where": "problem/problem.md:95",
+     "quote": "1. Length: exactly 20 bytes and the header length field agrees with the bytes received -> else code 1."
+    }
+   ],
+   "votes": 6,
+   "modal": [
+    "A"
+   ],
+   "modal_text": [
+    "Bytes 6-9 of what arrived"
+   ],
+   "agreement": 1.0,
+   "unclear": 0,
+   "mean_confidence": 3.5,
+   "answers": [
+    {
+     "answer": "A",
+     "text": "Bytes 6-9 of what arrived",
+     "count": 6,
+     "jurors": [
+      {
+       "id": "ana-georgescu",
+       "confidence": 4,
+       "quote": "out->counter is what the ACK carries, also for a refused one.",
+       "where": "firmware/include/obc_modules.h:84"
+      },
+      {
+       "id": "andrei-ionescu",
+       "confidence": 4,
+       "quote": "7-10 | counter | u32 big-endian: the telecommand's counter",
+       "where": "problem/problem.md:73"
+      },
+      {
+       "id": "cristian-neagu",
+       "confidence": 3,
+       "quote": "counter | u32 big-endian: the telecommand's counter",
+       "where": "problem/problem.md:73"
+      },
+      {
+       "id": "darius-stan",
+       "confidence": 3,
+       "quote": "Judge one telecommand; out->counter is what the ACK carries, also for a refused one.",
+       "where": "firmware/include/obc_modules.h:84"
+      },
+      {
+       "id": "ioana-popescu",
+       "confidence": 4,
+       "quote": "out->counter is what the ACK carries, also for a refused one.",
+       "where": "firmware/include/obc_modules.h:84"
+      },
+      {
+       "id": "sofia-martins",
+       "confidence": 3,
+       "quote": "u32 big-endian: the telecommand's counter",
+       "where": "problem/problem.md:73"
+      }
+     ]
+    }
+   ],
+   "cannot_tell": "The statement gives the ACK's counter as the telecommand's counter and has no rule for a command too short or too long.",
+   "status": "agreed"
+  }
+ ]
+}
