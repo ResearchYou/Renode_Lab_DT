@@ -99,7 +99,7 @@ WEAKER = {"l1/arm-no-drift", "l1/arm-no-bandpass", "l1/arm-no-confirm", "l1/heal
           "l2/arm-parser", "l2/arm-confirm-51"}
 # Refused by the host suite: constants for the detector, and level 1's parser as it is.
 SUITE_ONLY = [Tree(1, "known-answer", "everything", "constants of one event", firmware=RED / "known-answer"),
-              Tree(2, "no-parser", "parser behind junk", "level 1's, S3 sends 4 copies", firmware=RED / "no-parser")]
+              Tree(2, "no-parser", "parser behind junk", "level 1's, S1 sends 4 copies", firmware=RED / "no-parser")]
 
 
 def prepare(tree: Tree, into: Path) -> Path:

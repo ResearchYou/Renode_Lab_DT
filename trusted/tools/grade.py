@@ -185,12 +185,12 @@ def add_windows(results: Results, truth: dict[str, Any]) -> None:
     results.window("S4's PICK collides (F4), ACKs of PICKs are lost (F6)", min(p_s), max(p_s) + 2.5,
                    checks=["retransmit"])
     if truth.get("level") == 2:
-        p3 = truth["stations"]["S3"]["p_s"]
+        p1 = truth["stations"]["S1"]["p_s"]
         for i in range(check_core.F7_CUTS):
             sf = 10 * (truth["f7_cut"] + i) - 1
             results.window(f"beacon cut off (F7, {i + 1} of 4)", sf * 0.2, sf * 0.2 + 0.2,
                            checks=["sync-accuracy"])
-        results.window("junk before the beacons that answer S3 (F7)", p3, p3 + 3.0,
+        results.window("junk before the beacons that answer S1 (F7)", p1, p1 + 3.0,
                        checks=["beacon-resync"])
         results.window("knock at S5 (F8)", truth["f8"]["start_s"], truth["f8"]["end_s"],
                        checks=["no-false-pick"])

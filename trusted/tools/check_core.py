@@ -22,7 +22,7 @@ One line per check, ``<id>: PASS|FAIL <detail>`` (docs/SCENARIO.md section 7):
                    PICK is repeated in consecutive superframes until a copy is acknowledged (0 to 3
                    are not, drawn per station), at most 3 times; nobody repeats an acknowledged one.
 A truth file of level 2 adds:
-  beacon-resync    F7: S3's PICK is repeated in the very superframes whose beacons ask for it, and no
+  beacon-resync    F7: S1's PICK is repeated in the very superframes whose beacons ask for it, and no
                    longer, although each of these beacons comes right behind junk;
   peak-accuracy    the PICK's second field is the peak of the band-passed Z in the second after the
                    pick, as the generated samples have it;
@@ -81,7 +81,7 @@ STATION_FRAME_MAX = 14  # the HEARTBEAT, 14.588 ms of air time
 START_MAX_US = 5_400    # what the longest frame leaves of the slot; the station decides when it starts
 MAX_RETRANSMITS = 3
 F4_STATION = 4
-F7_STATION = 3
+F7_STATION = 1
 F7_CUTS = 4
 STATUS_SENSOR_OK = 0x01
 STATUS_SYNCED = 0x02
@@ -287,14 +287,14 @@ def verify_evidence(lines: list[str], frames: list[Frame], truth: Truth) -> None
         raise InfrastructureError(f"n7 cut the beacons of superframes {f7['cut']}, the truth file "
                                   f"says {truth.cut_sfs}")
     if truth.f7_cut:
-        # the first whole beacon after each PICK in S3's slot, whenever the station sent it
+        # the first whole beacon after each PICK in S1's slot, whenever the station sent it
         whole = [sf for sf in range(truth.last_sf + 1)
                  if sf not in truth.f5_sfs and sf not in truth.cut_sfs]
         due = {next((sf for sf in whole if sf > f.sf), None)
                for f in station_frames(frames, F7_STATION, "PICK")
                if f.crc_ok and f.slot == F7_STATION} - {None}
         if not due <= set(f7["junk"]):
-            raise InfrastructureError(f"n7 sent junk in front of the beacons {f7['junk']}, S3's "
+            raise InfrastructureError(f"n7 sent junk in front of the beacons {f7['junk']}, S1's "
                                       f"PICKs ask for {sorted(due)}")
     sent = [f.sf for f in frames if f.tx and f.type == "BEACON"]
     expected = [sf for sf in range(truth.last_sf + 1)

@@ -83,11 +83,12 @@ this sensor, work out or try what two integrations make of the noise.
 
 ## The new faults
 
-F1 to F6 stay as in level 1; F9 and F10 do not occur.
+F1 to F6 stay as in level 1, except that the sensor that dies is that of S2, S3 or S6 (not of S1, which carries
+F7); F9 and F10 do not occur.
 
 | Id | Kind | What happens | What your firmware must do |
 |---|---|---|---|
-| F7 | Junk on the channel | Four beacons in the run are cut off after 1 to 13 bytes, each in the superframe before one with HEARTBEATs. The first copies of S3's PICK, one to three of them, drawn per run, are not acknowledged; the next one is. Each beacon that answers S3's PICK comes directly behind junk: part of a beacon, a start byte alone, or a start byte with a wrong length. | Keep the clock and the HEARTBEATs; understand each beacon behind junk: S3 repeats its PICK in the superframe of the beacon that asks for it, and stops when one says 1. |
+| F7 | Junk on the channel | Four beacons in the run are cut off after 1 to 13 bytes, each in the superframe before one with HEARTBEATs. The first copies of S1's PICK, one to three of them, drawn per run, are not acknowledged; the next one is. Each beacon that answers S1's PICK comes directly behind junk: part of a beacon, a start byte alone, or a start byte with a wrong length; in front of the first of them it is a length that no further byte fills before S1's slot. | Keep the clock and the HEARTBEATs; understand each beacon behind junk: S1 repeats its PICK in the superframe of the beacon that asks for it, and stops when one says 1. |
 | F8 | Knock at S5 | One burst of 0.5 s at 2 to 3 Hz, between 12.5 and 18.5 s | No PICK from it, and still the PICK of the earthquake. |
 
 ## The checks and scoring
@@ -101,9 +102,9 @@ F1 to F6 stay as in level 1; F9 and F10 do not occur.
 - `tdma-discipline` (timing, weight 3): as in level 1, for the AMP too.
 - `pick-accuracy` (functional, weight 3): as in level 1, sent at most 3 s after the arrival.
 - `no-false-pick` (robustness, weight 2): as in level 1; the knock at S5 is no arrival.
-- `retransmit` (robustness, weight 1): every station but S3 as in level 1 (lost acknowledgements, F6);
-  S3 is `beacon-resync`'s business.
-- `beacon-resync` (robustness, weight 3): S3 sends its PICK, and in the next superframes as many
+- `retransmit` (robustness, weight 1): every station but S1 as in level 1 (lost acknowledgements, F6);
+  S1 is `beacon-resync`'s business.
+- `beacon-resync` (robustness, weight 3): S1 sends its PICK, and in the next superframes as many
   copies as the beacons ask for, no more and no fewer. Each of these beacons comes behind junk.
 - `peak-accuracy` (functional, weight 1): the peak in every working station's PICK is within 20 % of the
   band-passed Z of the generated samples, in the second after the station's own pick.

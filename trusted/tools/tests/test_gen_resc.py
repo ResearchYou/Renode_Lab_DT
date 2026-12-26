@@ -168,5 +168,5 @@ def test_the_lost_acks_of_a_run_go_into_the_table(tmp_path: Path) -> None:
     assert GR.nacks_from_truth(truth) == {1: 2, 3: 3, 4: 1}
     data = GR.n7_table_bytes(0, 0, True, True, 0, f6=True, nacks=GR.nacks_from_truth(truth))
     assert struct.unpack("<5I", data)[4] == 2 << 2 | 3 << 6 | 1 << 8
-    truth.write_text('{"pick_nacks": {"S1": 2, "S3": 3}, "f7_cut": 2}')
-    assert GR.nacks_from_truth(truth) == {1: 2}  # S3 of level 2 is F7's
+    truth.write_text('{"pick_nacks": {"S1": 3, "S3": 2}, "f7_cut": 2}')
+    assert GR.nacks_from_truth(truth) == {3: 2}  # S1 of level 2 is F7's

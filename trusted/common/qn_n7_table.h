@@ -10,7 +10,7 @@
  *                          bits 8..15 = beacons F5 skips (0 = QN_F5_SKIP_BEACONS),
  *                          bits 16..19 = F7: the first cut beacon is that of superframe
  *                          10 * value - 1,
- *                          bits 20..21 = F7: how many copies of S3's PICK stay unacknowledged,
+ *                          bits 20..21 = F7: how many copies of S1's PICK stay unacknowledged,
  *                          bit 31 = table valid
  *   word 3:  pick_ms       scripted test-station PICK network time in ms (0 = never)
  *   word 4:  nacks         F6: bits 2k..2k+1 = how many copies of station k's PICK stay
@@ -107,7 +107,7 @@ static inline uint32_t qn_n7_f7_cut(const struct qn_n7_table *t, uint32_t sf)
     return bytes[i];
 }
 
-/* Copies of S3's PICK that F7 leaves unacknowledged; the one after them is acknowledged. */
+/* Copies of S1's PICK that F7 leaves unacknowledged; the one after them is acknowledged. */
 static inline uint32_t qn_n7_f7_nacks(const struct qn_n7_table *t)
 {
     return (t->flags & QN_N7_FLAG_F7) == 0u

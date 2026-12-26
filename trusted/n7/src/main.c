@@ -20,7 +20,7 @@
  *    seq=<n>;
  *  - F7 (level 2): four beacons, each right before a heartbeat superframe, are cut off after 6, 1,
  *    13 and 2 bytes; N7 t=<us> fault F7 cut sf=<n> n=<bytes>. The first 1 to 3 copies of station
- *    3's PICK (table) are not acknowledged (N7 t=<us> fault F7 nack src=3 seq=<n>), the next one
+ *    1's PICK (table) are not acknowledged (N7 t=<us> fault F7 nack src=1 seq=<n>), the next one
  *    is, and each beacon that answers one comes right behind junk;
  *    N7 t=<us> fault F7 junk sf=<n> n=<count> bytes=<hex>.
  *
@@ -65,7 +65,7 @@
 
 #define PHASE_US 1000u
 #define F4_STATION 4u
-#define F7_STATION 3u
+#define F7_STATION 1u
 #define F7_JUNK_MAX 6u
 #define LOG_STACK_SIZE 2048
 #define LOG_PRIORITY 6
@@ -256,8 +256,8 @@ static void radio_send(const uint8_t *buf, size_t n)
     }
 }
 
-/* F7: what comes right in front of the beacon, in turn: the beacon's own first 6 bytes (a sender
- * that starts over), a start byte with a length of 20 and 3 bytes, a lone start byte, a start byte
+/* F7: what comes right in front of the beacon, in turn: a start byte with a length of 20 and 3 bytes, the
+ * beacon's own first 6 bytes (a sender that starts over), a lone start byte, a start byte
  * with a beacon's length and type. Returns the count. */
 static size_t f7_junk(uint8_t *out, const uint8_t *beacon, uint32_t turn)
 {
@@ -265,12 +265,12 @@ static size_t f7_junk(uint8_t *out, const uint8_t *beacon, uint32_t turn)
     static const uint8_t header[] = {QN_SYNC, 10u, QN_TYPE_BEACON};
 
     switch (turn % 4u) {
-    case 0:
-        memcpy(out, beacon, 6);
-        return 6;
-    case 1:
+    case 0: /* the first: the beacon behind it asks for a copy, and no byte follows before slot 1 */
         memcpy(out, claims_20, sizeof(claims_20));
         return sizeof(claims_20);
+    case 1:
+        memcpy(out, beacon, 6);
+        return 6;
     case 2:
         out[0] = QN_SYNC;
         return 1;

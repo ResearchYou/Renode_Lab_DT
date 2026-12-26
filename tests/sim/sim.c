@@ -232,12 +232,12 @@ static void channel_flush(void)
         if (!ok) {
             nacked = true;
         } else {
-            if (d.type == QN_TYPE_PICK && d.src == 3 && (f7.flags & QN_N7_FLAG_F7) != 0) {
+            if (d.type == QN_TYPE_PICK && d.src == 1 && (f7.flags & QN_N7_FLAG_F7) != 0) {
                 junk_due = true;
                 if (nack_n < qn_n7_f7_nacks(&f7)) {
                     nack_n++;
                     nacked = true;
-                    printf("N7 t=%u fault F7 nack src=3 seq=%u\n", t_us, d.seq);
+                    printf("N7 t=%u fault F7 nack src=1 seq=%u\n", t_us, d.seq);
                 }
             }
             if (t_us % QN_SUPERFRAME_US / QN_SLOT_US == d.src) {
@@ -251,8 +251,8 @@ static void channel_flush(void)
 
 static void send_beacon(uint32_t sf)
 {
-    static const uint8_t junk[4][6] = {{0}, {QN_SYNC, 20, 0x3B, 0xC4, 0x91}, {QN_SYNC}, {QN_SYNC, 10, 1}};
-    static const size_t junk_len[4] = {6, 5, 1, 3};
+    static const uint8_t junk[4][6] = {{QN_SYNC, 20, 0x3B, 0xC4, 0x91}, {0}, {QN_SYNC}, {QN_SYNC, 10, 1}};
+    static const size_t junk_len[4] = {5, 6, 1, 3};
     uint8_t p[7], f[14];
     uint16_t crc = 0xFFFF;
 
@@ -277,7 +277,7 @@ static void send_beacon(uint32_t sf)
 
         junk_due = false;
         n = junk_len[turn];
-        memcpy(rx_buf, turn == 0 ? f : junk[turn], n);
+        memcpy(rx_buf, turn == 1 ? f : junk[turn], n);
         say(-(double)sf, rx_buf, n);
         printf("N7 t=%u fault F7 junk sf=%u n=%zu bytes=00\n", sf * QN_SUPERFRAME_US, sf, n);
     }

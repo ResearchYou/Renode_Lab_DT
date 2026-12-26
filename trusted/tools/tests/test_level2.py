@@ -37,7 +37,7 @@ def drop(log: list[str], who: str, nth: int = 0) -> list[str]:
     return log[:at] + log[at + 1:]
 
 
-S3 = "rx type=PICK src=3 "
+S1 = "rx type=PICK src=1 "
 
 
 # --- the checks -----------------------------------------------------------------------------------
@@ -46,7 +46,7 @@ S3 = "rx type=PICK src=3 "
 def test_a_correct_run_passes_with_every_number_of_copies(nacks: int) -> None:
     t = s.make_truth_l2(f7_nacks=nacks)
     log = s.lines(t)
-    assert sum(S3 in line for line in log) == nacks + 1
+    assert sum(S1 in line for line in log) == nacks + 1
     assert not failed(log, t)
     assert [name for name, _ok, _d in cc.run(log, t)] == list(cc.checks_of(2))
     assert not set(cc.CHECKS_L2) & {name for name, _ok, _d in cc.run(s.lines(s.make_truth()),
@@ -55,13 +55,13 @@ def test_a_correct_run_passes_with_every_number_of_copies(nacks: int) -> None:
 
 def test_s3_must_send_what_the_beacons_ask_for() -> None:
     log = s.lines(T)
-    assert failed(drop(log, S3, 2)) == {"beacon-resync"}  # did not understand the last request
+    assert failed(drop(log, S1, 2)) == {"beacon-resync"}  # did not understand the last request
     # blind repetition, right for three nacks: one copy too many
     three = s.lines(s.make_truth_l2(f7_nacks=3))
     boot = next(i for i, line in enumerate(three) if "N7 boot" in line)
     three[boot] = log[boot]  # four copies, where a run with two nacks asks for three
     assert failed(three) == {"beacon-resync"}
-    assert failed(sub(log, S3, r"seq=3", "seq=4")) == set()  # any seq, the same in all copies
+    assert failed(sub(log, S1, r"seq=3", "seq=4")) == set()  # any seq, the same in all copies
 
 
 def test_pd_has_to_be_right_once_in_time_and_for_the_pick() -> None:

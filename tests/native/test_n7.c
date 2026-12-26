@@ -85,9 +85,9 @@ int main(void)
     put(QN_TYPE_PICK, 4, s4, false);
     check(beacon_ack(3) == 0x10, "the third is acknowledged");
 
-    /* F7: four beacons cut, S3's PICK acknowledged late, junk in front of the answers */
+    /* F7: four beacons cut, S1's PICK acknowledged late, junk in front of the answers */
     static const struct { uint32_t sf, n; } cuts[] = {{29, 6}, {39, 1}, {49, 13}, {59, 2}};
-    static const size_t junk[] = {6, 5, 1, 3, 6};
+    static const size_t junk[] = {5, 6, 1, 3, 5};
     int cut = 0;
 
     reset(QN_N7_FLAG_F7 | (3u << QN_N7_F7_CUT_SHIFT) | (3u << QN_N7_F7_NACKS_SHIFT), 0);
@@ -111,8 +111,8 @@ int main(void)
         beacon_ack(100 + i);
         check(stub_tx_len == junk[i] + 14 && stub_tx[0] == QN_SYNC &&
               qn_frame_decode(stub_tx + junk[i], 14, &d) && d.crc_ok &&
-              stub_tx[junk[i] + 11] == (i < 3 ? 0x02 : 0x0A),
-              "F7: junk, then a whole beacon; S3's bit is 0 three times, then 1");
+              stub_tx[junk[i] + 11] == (i < 3 ? 0x08 : 0x0A),
+              "F7: junk, then a whole beacon; S1's bit is 0 three times, then 1");
         check(beacon_ack(200) == 0x00 && stub_tx_len == 14, "F7: junk in front of one beacon only");
     }
     reset(QN_N7_FLAG_F4 | QN_N7_FLAG_F5 | QN_N7_FLAG_F6, 20000);
