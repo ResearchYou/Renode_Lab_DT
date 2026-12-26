@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 24,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "First boot sector reads zeros, not blank, so I had to remember to erase when no record is valid", "minutes": 5, "resolved_by": "problem statement note"}],
+  "confusing_terms": ["compact the sector", "record slot", "erase counts toward flash wear"],
+  "best_moment": "Seeing 32/32 green on the very first submit.",
+  "worst_moment": "The statement was way too long and I had to skim a lot before finding the worked example.",
+  "suggestions": ["Put the worked example and the two helper functions earlier, less story before it.", "Maybe hide the exact erase hint for people who want to figure it out."],
+  "quote": "It was basically find the free slot and take the max in Python, just with weird flash names, and it passed first try."
+}

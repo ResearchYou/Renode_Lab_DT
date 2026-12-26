@@ -632,6 +632,28 @@ def test_extract_run_id_names_the_image_and_time(tmp_path: Path) -> None:
     assert (tmp_path / "surf" / "firmware" / "main.c").exists()
 
 
+def test_extract_of_an_image_without_renode_notes_leaves_the_part_out(tmp_path: Path) -> None:
+    """An image with a closed harness has no /workspace/renode: no empty folder is invented for it."""
+    lab = tmp_path / "extract-lab"
+    lab.write_text(EXTRACT_LAB.replace('"problem_seed", "renode")', '"problem_seed")'), encoding="utf-8")
+    lab.chmod(0o755)
+    stale = tmp_path / "surf" / "renode"
+    stale.mkdir(parents=True)
+    args = argparse.Namespace(image="renode-lab/yubikey:yk17", out=str(tmp_path / "surf"), lab=str(lab))
+    assert session.cmd_extract(args) == 0
+    assert (tmp_path / "surf" / "firmware" / "main.c").exists() and (tmp_path / "surf" / "problem").is_dir()
+    assert not stale.exists()
+    lab.write_text(EXTRACT_LAB.replace('("firmware_seed", "problem_seed", "renode")', '("firmware_seed",)'),
+                   encoding="utf-8")
+    assert session.cmd_extract(args) == 1          # the statement is not optional
+
+
+def test_the_brief_names_renode_only_when_the_workspace_has_it() -> None:
+    common = dict(minutes=60, runs=3, hints=2, max_block_runs=2, block_minutes=20)
+    assert "`renode/`" in session.render_brief({"id": "x", "name": "X"}, **common)
+    assert "renode" not in session.render_brief({"id": "x", "name": "X"}, renode=False, **common)
+
+
 def test_resume_charges_the_cut_block_and_carries_on(agent, tmp_path: Path) -> None:
     feedback = write_feedback(tmp_path)
     steps = [{"twin": True}, {"edit": 12, "twin": True, "kill_driver": True},

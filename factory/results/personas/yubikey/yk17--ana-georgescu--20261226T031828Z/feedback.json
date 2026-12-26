@@ -1,0 +1,31 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 16,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [5, 1, 5, 1, 4, 1, 5, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "the comment on record_is_blank says a never-written slot reads 0xFFFFFFFF in its magic word, while the simulator actually reads 0x00000000 before the first erase"
+  ],
+  "best_moment": "Seeing 32/32 on the first run with all three flash checks green, including wear of one erase per power-up.",
+  "worst_moment": "The contradiction between the record_is_blank comment and the simulator's 0x00000000 erased-state behaviour, which would trip up students who trust the comment.",
+  "suggestions": [
+    "Make the simulator's 0x00000000 pre-erase behaviour match real silicon (0xFF) or fix the misleading comment on record_is_blank.",
+    "Teach flash SR error-flag clearing in the given driver: real STM32F4 requires writing 1s to clear flags.",
+    "Add an optional exercise with two sectors or a journal so a power cut between erase and write cannot lose the state.",
+    "Add a check or demo that forces a power cut between erase and write so students see why boot-time compaction has a window.",
+    "Keep the per-request report table; it is exactly what students need to trace replay-ring and wear mistakes."
+  ],
+  "quote": "A compact and realistic flash-persistence exercise that an experienced embedded engineer finishes in fifteen minutes but that teaches students the exact traps of erased-flash state, slot scanning and wear counting."
+}

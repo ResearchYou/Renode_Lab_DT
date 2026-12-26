@@ -50,7 +50,8 @@ used up, even mid-task; the next block continues where you left off.
 You work only inside the workspace directory:
 
 - `firmware/`: your code. Edit it with the file tools.
-- `problem/`: the task statement. `renode/`: notes about the emulated hardware.
+- `problem/`: the task statement. `renode/`, when the lab has one: notes about the emulated
+  hardware.
 - `run-twin`: builds your firmware and runs it on the emulated hardware, like the
   **Run** button in the IDE. Type `run-twin` alone (no `./`, no pipes, no other commands). It prints the build output, the run log and the check results.
   A long log shows its first and last lines; the whole log is saved as `logs/run-NN.log`
