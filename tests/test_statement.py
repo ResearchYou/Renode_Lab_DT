@@ -49,3 +49,53 @@ def test_the_statements_do_not_name_a_hint_file_missing_from_the_workspace():
         assert "docs/hints.md" not in text, level
         for name in ("hints.md",):
             assert not (ROOT / "firmware" / name).exists()
+
+
+REQUIRED = [
+    "correctionField", "1/65536 ns", "65536", "100 us", "ppb", "ppm", "portIdentity",
+    "clock identity", "HOLDOVER", "UNSYNC", "BMCA", "best master clock algorithm",
+    "cable asymmetry", "asymmetry", "rate error", "offset", "ms", "sm",
+]
+CASE_TERMS = {
+    "parse": "parse", "sync": "sync", "follow": "follow_up", "delay": "delay_resp",
+    "resp": "delay_resp", "announce": "announce", "version": "version", "type": "type",
+    "length": "length", "domain": "domain", "source": "source", "requester": "requester",
+    "port": "port", "exchange": "exchange", "offset": "offset", "ahead": "ahead",
+    "behind": "behind", "servo": "servo", "step": "step", "rate": "rate", "quality": "quality",
+    "sample": "sample", "compare": "compare", "priority1": "priority1",
+    "priority2": "priority2", "clock": "clock", "accuracy": "accuracy", "variance": "variance",
+    "identity": "identity", "masters": "master", "filter": "filter", "late": "late",
+    "hold": "hold", "lost": "lost", "lock": "lock", "holdover": "holdover", "unsync": "unsync",
+    "good": "good", "bad": "bad", "short": "short", "empty": "empty", "wrong": "wrong",
+    "unknown": "unknown", "lost": "lost", "filter": "filter", "req": "delay_req",
+}
+CHECK_TERMS = [
+    "firmware", "build", "functions", "host", "grader", "files", "unchanged", "simulation",
+    "plan", "node", "locked", "clock error", "quiet", "crystal", "warms up", "exchange",
+    "rate error", "ppm", "delay_req", "master", "holdover", "best master", "switch",
+]
+
+
+def glossary(level):
+    text = STATEMENTS[level].read_text()
+    found = sections(text)
+    assert 8 in found, "the statement needs a numbered glossary section"
+    return found[8]
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_glossary_defines_the_terms_of_the_checks_and_the_host_suite(level):
+    import random
+
+    import suite
+
+    text = glossary(level)
+    for term in REQUIRED:
+        assert term.lower() in text.lower(), (level, term)
+    tokens = set()
+    for case in suite.cases(level, random.Random(1)):
+        tokens.update(t for t in re.split(r"[^a-z0-9]+", case.id.lower()) if t in CASE_TERMS)
+    for token in sorted(tokens):
+        assert CASE_TERMS[token] in text.lower(), (level, token, CASE_TERMS[token])
+    for term in CHECK_TERMS:
+        assert term.lower() in text.lower(), (level, term)

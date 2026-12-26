@@ -166,3 +166,90 @@ If the report says **void**, the platform failed, not you. Run again.
 - Zephyr has a PTP stack of its own (`subsys/net/lib/ptp`). It needs a network driver and does not run
   here, but you may read it.
 - Hints, from gentle to specific, are available from your instructor.
+
+## 8. Glossary
+
+- **PTP**: the Precision Time Protocol (IEEE 1588), the message exchange of section 2 and the
+  message formats of section 3.
+- **correctionField**: the signed 8-byte header field (bytes 8-15) in which a switch writes the
+  time it held a message, in units of **1/65536 ns**. Worked number: a value of 65536 is 1 ns,
+  and 6,553,600,000 is 100 us (100,000 ns). Divide by 65536 and truncate toward zero to get
+  whole nanoseconds; a correction of 100 us read as whole nanoseconds would be 6.5 s.
+- **ppb and ppm**: parts per billion and parts per million of frequency. 1 ppb is 1 ns per
+  second; 1 ppm is 1000 ppb, which is 1 us per second. A 50 ppm crystal is wrong by 50 us in
+  every second, and 50 ppm is 50,000 ppb.
+- **portIdentity**: the 10-byte address of a port: an 8-byte **clock identity** followed by a
+  2-byte port number. `source` is the sender's portIdentity, `requester` is the portIdentity of
+  the node whose Delay_Req a Delay_Resp answers, and the master is followed by its 10 bytes.
+  The **clock identity** is the 8-byte unique name of the clock itself (all ports of one clock
+  share it).
+- **grandmaster**: the clock whose time a master announces. The Announce carries its 8-byte
+  grandmaster identity, which is compared byte by byte, first byte first; the smaller value is
+  better.
+- **quality**: the value sent with every phasor. **UNSYNC** (0) is reported when the clock is not
+  set, has not yet reached LOCKED, or lost its master before it ever locked. **LOCKED** (1) is
+  reported when the error is believed below 1 us and a master is being followed; take it back
+  when that stops being true. **HOLDOVER** (2, level 2) is reported when the clock was LOCKED and
+  its master has gone silent: it runs at the rate it learned. It must be reported no later than
+  2.5 s after the last Announce; losing one Announce (the next comes 1.0 s later) is not a loss
+  of the master.
+- **BMCA**: the best master clock algorithm, the ordered comparison of Announce fields that
+  chooses which master to follow. At level 2 the order is priority1, clock class, accuracy,
+  variance, priority2, then grandmaster identity (section 3); the first field that differs
+  decides and the smaller value is better. Level 1 has one fixed master, so BMCA is not needed
+  there.
+- **cable asymmetry**: half the difference of the two cable directions, given by the cable
+  record: asymmetry = (time master to node - time node to master) / 2. The time from the master
+  is delay + asymmetry + offset, so `ms = delay + asymmetry + offset` and
+  `sm = delay - asymmetry - offset`. The sign of the correction is **minus**:
+  offset = (ms - sm) / 2 - asymmetry. Leaving it out leaves an error of +asymmetry in the
+  offset; adding it instead of subtracting leaves twice the error with the opposite sign. At
+  level 1 the cable is symmetric, so asymmetry is 0.
+- **offset**: your clock minus the master's clock at the time of a sample, in ns. It is positive
+  when your clock is **ahead** of the master and negative when it is **behind**.
+- **rate and rate error**: your **rate** is the correction you command with `gc_adjust_ppb`, in
+  ppb, on top of the crystal's own error. The **rate error** is the crystal's error plus your
+  commanded rate, in ppb: what makes the offset grow or shrink. An offset of zero with a rate
+  error of 30 ppm grows by 30 us every second. The `no-step` check keeps the rate error below
+  50 ppm (50,000 ppb) after the first LOCKED.
+- **`ms` and `sm`**: the two path times of section 2, in nanoseconds (they are not
+  milliseconds). `ms = t2 - t1 - corrections` is the delay master to node plus the offset;
+  `sm = t4 - t3 - correction` is the delay node to master minus the offset.
+- **messages**: **Sync** (type 0x0) starts an exchange; **Follow_Up** (0x8) carries its t1;
+  **Delay_Req** (0x1) asks the master for t4; **Delay_Resp** (0x9) carries t4 and the
+  requester; **Announce** (0xB) carries a master's priority and clock quality. The **sequence
+  id** matches a Follow_Up to its Sync and a Delay_Resp to its Delay_Req; the **domain** must be
+  0; the **version** is 2; the **length** is the whole message size in bytes; the **type** is in
+  the low 4 bits of byte 0. A **port** is one network interface of a clock, identified by the 2
+  bytes after its clock identity. A **short** or **empty** message, an **unknown** type, or a
+  **wrong** version or length field is refused by `ptp_parse`.
+- **exchange and sample**: one exchange is Sync, Follow_Up, Delay_Req and Delay_Resp of
+  section 2; a sample is a finished exchange's `(ms, sm)` pair. A **foreign message** (or one
+  that is **wrong** or **not mine**) does not belong to the running exchange and is ignored
+  (section 4). A **late message** (level 2) waited 20 to 200 us in a switch; at most two of any
+  eight messages of one direction wait. A **filter** (level 2) turns samples into an offset
+  that resists late messages; the reference uses a median. A **lost** message ends only that
+  exchange: the next Sync starts again.
+- **servo**: the controller that turns offsets into a **step** (a one-time jump of the clock,
+  used for the first offset) and then a **rate** command. The **PI controller** has a
+  proportional part (answer to the current offset; **rate** in the `servo` cases) and an
+  integral part (the learned crystal error, kept in **holdover**). A **step** is also called a
+  jump. **Acquire** is the time to the first LOCKED; **recovery** is the time from a master's
+  return to LOCKED and below 1 us again. A servo **learns** the crystal error over repeated
+  offsets and **remembers** it when the offset returns to zero.
+- **host suite / native-tests**: tests of your C functions compiled with gcc on the host with
+  values drawn for each run; each failing line says which case, what was **expected** and what
+  **came back** (`got`). The cases **parse** messages and check an exchange, an **offset**
+  (**ahead** and **behind**), the **servo**, the **quality** flag, the **compare** of masters,
+  the **masters** table, the **filter** (**late** cases), **hold** and **lost**. A **good**
+  case returns what a correct clock returns; a **bad** case must be refused or not LOCKED.
+- **checks**: `build` compiles the firmware; `trusted-inputs` compares the grader's files; the
+  **simulation** runs all three nodes for 40 s (85 s at level 2) to its **end**; each node
+  **reports** its quality and true error, **clock error** is true error (your clock minus true
+  time), and the **crystal** **warms up** between 18 s and 28 s. The simulation follows the
+  run's **plan**, and `trusted-inputs` checks that the grader's files are **unchanged**. The **quiet**
+  stretch is 15 to 18 s. The **best master** check
+  checks the master followed; the **contractor's clocks** are the six wrong clocks of level 2;
+  the **backup** and **primary** masters are the two control-room masters of level 2. In a
+  report `expected` is the limit and `got` the measured value, and `passed` or `failed` is the
+  verdict; the host suite and build run first, and a red one ends the run there.
