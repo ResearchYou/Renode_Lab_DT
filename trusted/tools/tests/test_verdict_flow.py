@@ -164,8 +164,8 @@ def test_the_validators_own_void_is_reported(tmp_path: Path) -> None:
 
 def test_scenario_yaml_lists_the_checks_of_the_report() -> None:
     ids = list(grade.CHECKS)
-    assert set(cc.CHECKS) | {"native-tests", "detector-bench", "build", "trusted-inputs",
-                             "run-completes"} == set(ids)
+    assert set(cc.CHECKS) | {"native-tests", "detector-bench", "station-audit", "build",
+                             "trusted-inputs", "run-completes"} == set(ids)
     text = (ROOT / "scenario.yaml").read_text()
 
     def listed(key: str) -> list[str]:

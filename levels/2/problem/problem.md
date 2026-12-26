@@ -114,6 +114,14 @@ F7); F9 and F10 do not occur.
   is the reference rule with 140 samples at or above 4.0 and the same floor, the *model's pick* is
   its pick on the same trace, and the *tolerance* is 100 ms at 100 Hz. A bench that prints fewer
   trace lines than traces fails this check; it is not void.
+- `station-audit` (functional, weight 3): the station's picks on the bench traces, the audit
+  run only. Your station firmware, as built for the network run, plays the eight bench traces on
+  six stations with the network controller; its PICKs are judged like the detector bench's, and
+  the message names the trace, the expected pick sample and what it got. At level 2 the audit
+  judges the picks only (the PICK frame carries the pick time and peak; Pd is in AMP). Passes
+  when all eight traces are right; not run without `QN_AUDIT=1`.
+
+**The audit.** The run that decides your grade has one stage more: your station firmware, as built for the network run, runs twice more on six stations whose ground motion is the eight bench traces, and the network controller's picks are judged like the bench's (check `station-audit`). It shows that the detector the bench saw is the one your station runs. It takes about six minutes more, so the everyday run leaves it out and reports `station-audit` as not run. To see it yourself: `QN_AUDIT=1 bash /workspace/scripts/entrypoint.sh`.
 - `heartbeat-rate` (functional, weight 1), `sync-accuracy` (timing, weight 3), `sensor-health`
   (robustness, weight 1): as in level 1, now with cut beacons.
 - `tdma-discipline` (timing, weight 3): as in level 1, for the AMP too.
@@ -130,7 +138,7 @@ F7); F9 and F10 do not occur.
   over; its Pd is within a factor of 1.5 of the true one.
 
 The run is **passed** only when every check passes; the score is the sum of the weights of the
-passing checks (of 28). A red build or host suite ends the run there: the rest is **not run**. Your
+passing checks (of 31). A red build or host suite ends the run there: the rest is **not run**. Your
 untouched starter does not compile in the host suite, because `quakenet2.h` is missing: expect a pass
 on `build`, a FAIL on `native-tests` and the rest not run.
 
