@@ -361,8 +361,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             brownoutDone = false;
             brownoutTimer.Enabled = false;
-            brownoutTimer.Reset();
             brownoutTimer.Limit = (ulong)brownoutUs;
+            brownoutTimer.Value = 0;
             brownoutTimer.Enabled = true;
         }
 
@@ -612,8 +612,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             convArmed = false;
             convTimer.Enabled = false;
-            convTimer.Reset();
             convTimer.Limit = (ulong)delayUs;
+            convTimer.Value = 0;
             convArmed = true;
             convTimer.Enabled = true;
         }

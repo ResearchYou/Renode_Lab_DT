@@ -60,7 +60,9 @@ def write(seed: int, level: int, elf: str | Path, out: str | Path, *,
     resc.raw(f'sysbus.tm24 Plan "{plan_path}"')
     resc.quantum(QUANTUM_S)
     resc.serial_execution()
-    resc.lift_realtime_hold()
+    # The base image's labkit predates Resc.lift_realtime_hold; the monitor command is the same
+    # (spike drv01-q5e/q7).
+    resc.raw("emulation SetGlobalAdvanceImmediately true")
     resc.run_for(DEFAULT_SECONDS[level] if seconds is None else float(seconds))
     resc.finish()
     return resc.write(out / "run.resc")

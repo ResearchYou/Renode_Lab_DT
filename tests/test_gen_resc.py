@@ -13,6 +13,7 @@ def test_resc_has_one_machine_quantum_serial_model_wiring_and_end(tmp_path):
     assert "gpioPortA: { 4 -> tm24@0 }" in text
     assert 'emulation SetGlobalQuantum "00:00:00.000100"' in text
     assert "emulation SetGlobalSerialExecution true" in text
+    assert "emulation SetGlobalAdvanceImmediately true" in text
     assert "CreateFileBackend" in text and "uart.log" in text
     assert "sysbus.tm24 LogPath" in text and "tm24.log" in text
     assert "sysbus.tm24 Plan" in text and "plan.txt" in text
