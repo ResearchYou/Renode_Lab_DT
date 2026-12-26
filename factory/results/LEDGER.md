@@ -3272,3 +3272,17 @@ stops and says so when a step's log has a non-zero `rc=`, it does not write "don
   no meaning and one mutant row has nothing to bite on. It cost one task because the spec named
   the three measurements as step 1 and no reference, limit or statement existed yet. Keep that
   order for every new scenario: model and smoke firmware, measure, then fix the numbers.
+
+## 26 Dec 16:33: an accepted solution is accepted when the whole graded run accepts it
+
+CarpatSat's `gate_planner` passed 1000 native flights and was listed as a solution in EXPECTED
+and promised in the statement. On the image the host suite refused it in three cases that
+pinned the reference's thresholds. Nothing had ever put an accepted patch through the host
+suite: the native flight harness runs the run checks only. Rules: (1) every scenario has a
+test that applies each accepted patch to the reference and runs everything a graded run runs
+before the emulation (host suite, build); (2) host cases for a function with a free design
+parameter assert only what the statement makes obligatory for every design, with the bound
+derived in a document beside the suite; (3) a sentence of the statement that names a second
+design is a promise the matrix must contain as a row.
+Also: a pack's own "compare rc=0" line is not a verdict when the compare did not read the
+directories with the reference rows. The reviewer's compare over all directories is.

@@ -50,17 +50,17 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | HALO | 2 | `hc23-l2` | 7c8abd2 | 60d6755dca92 | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
 | PressGuard | 1 | `ps19-l1` | 5459681 | ed105a9e2894 | 4 of 4 | 2 of 2 | 22 of 22 | 0 | 2 |
 | PressGuard | 2 | `ps19-l2` | 5459681 | 3246c0c3900c | 6 of 6 | 2 of 2 | 65 of 65 | 0 | 3 |
-| PressGuard | 3 | `ps19-l3` | 5459681 | 8c1a024e3d4f | 2 of 2 | 0 of 0 | 0 of 65 | 0 | 0 |
+| PressGuard | 3 | `ps19-l3` | 5459681 | 8c1a024e3d4f | 4 of 4 | 2 of 2 | 65 of 65 | 0 | 3 |
 | PressGuard | 4 | `ps19-l4` | 5459681 | 7a214478a382 | 2 of 2 | 0 of 0 | 0 of 65 | 0 | 0 |
 | UnderDeck | 1 | `o11-l1` | e9067b3 | ebbbff271714 | 2 of 2 | 2 of 2 | 0 of 57 | 0 | 0 |
 | UnderDeck | 2 | `o11-l2` | e9067b3 | 0a464fa8a206 | 0 of 0 | 0 of 0 | 0 of 57 | 0 | 0 |
 | UnderDeck | 3 | `o11-l3` | e9067b3 | 52d97aca8f07 | 0 of 0 | 0 of 0 | 0 of 57 | 0 | 0 |
-| QuakeNet | 1 | `qn21` | de6538a | e0bdb58654a0 | 7 of 7 | 1 of 1 | 0 of 53 | 0 | 0 |
-| QuakeNet | 2 | `qn21-l2` | de6538a | d08ac7721c4b | 8 of 8 | 1 of 1 | 0 of 38 | 0 | 0 |
+| QuakeNet | 1 | `qn21` | de6538a | e0bdb58654a0 | 7 of 7 | 1 of 1 | 8 of 53 | 0 | 0 |
+| QuakeNet | 2 | `qn21-l2` | de6538a | d08ac7721c4b | 8 of 8 | 1 of 1 | 7 of 38 | 0 | 0 |
 | SkyPatch | 1 | `sp16-l1` | 85ac721 | ac1971f73316 | 3 of 3 | 2 of 2 | 25 of 25 | 0 | 0 |
-| VanGate | 1 | `vg10-l1` | 36e6529 | e0a95d59bddf | 2 of 2 | 1 of 1 | 0 of 54 | 0 | 0 |
-| VanGate | 2 | `vg10-l2` | 36e6529 | 7cf7c5592a53 | 2 of 2 | 1 of 1 | 0 of 64 | 0 | 0 |
-| VanGate | 3 | `vg10-l3` | 36e6529 | a763e5972e84 | 2 of 2 | 1 of 1 | 0 of 80 | 0 | 0 |
+| VanGate | 1 | `vg10-l1` | 36e6529 | e0a95d59bddf | 5 of 5 | 3 of 3 | 0 of 54 | 0 | 0 |
+| VanGate | 2 | `vg10-l2` | 36e6529 | 7cf7c5592a53 | 5 of 5 | 3 of 3 | 0 of 64 | 0 | 0 |
+| VanGate | 3 | `vg10-l3` | 36e6529 | a763e5972e84 | 5 of 5 | 3 of 3 | 0 of 80 | 0 | 0 |
 | YubiKey | 2 | `yk17-l2` | 8c7cdb9 | 2a39aecf5e92 | 4 of 4 | 2 of 2 | 23 of 23 | 0 | 0 |
 | YubiKey | 3 | `yk17` | 8c7cdb9 | 81779aefb413 | 4 of 4 | 2 of 2 | 37 of 37 | 0 | 0 |
 | YubiKey | 4 | `yk17-l4` | 8c7cdb9 | 612dfdd11e05 | 4 of 4 | 2 of 2 | 25 of 25 | 0 | 0 |
@@ -71,7 +71,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | GaraVoce | 1 | `gv04-l1` | 38da2f3 | cc3b0d653dfa | 27 of 27 | 3 of 3 | 46 of 46 | 0 | 0 |
 | GaraVoce | 2 | `gv04-l2` | 38da2f3 | b4db84b14364 | 28 of 28 | 3 of 3 | 31 of 31 | 0 | 0 |
 | CarpatSat | 1 | `cs13-l1` | 56baeba | 3e48d66fa357 | 5 of 5 | 3 of 3 | 8 of 8 | 0 | 0 |
-| CarpatSat | 2 | `cs13-l2` | 56baeba | 8092e0a94f6e | 3 of 3 | 3 of 3 | 0 of 18 | 0 | 0 |
+| CarpatSat | 2 | `cs13-l2` | 56baeba | 8092e0a94f6e | 5 of 5 | 3 of 3 | 18 of 18 | 0 | 3 |
 | ColdGate | 1 | `cg12-l1` | e1b8e54 | 6effca484810 | 4 of 4 | 2 of 2 | 31 of 31 | 0 | 0 |
 | ColdGate | 2 | `cg12-l2` | e1b8e54 | f1f5902ef69f | 4 of 4 | 2 of 2 | 20 of 20 | 0 | 0 |
 
@@ -216,5 +216,5 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GridSync | `gs06-l1`, `gs06-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2` | none |
 | PinVault | none | `pv08-l1`, `pv08-l2` | none | none | none |
 | GaraVoce | `gv04-l1`, `gv04-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
-| CarpatSat | none | `cs13-l1`, `cs13-l2` | none | `cs12-l1` | none |
+| CarpatSat | `cs13-l1` | `cs13-l1`, `cs13-l2` | none | `cs12-l1` | none |
 | ColdGate | `cg12-l1`, `cg12-l2` | none | `cg12-l1`, `cg12-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2` | none |
