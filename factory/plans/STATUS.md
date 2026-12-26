@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 18:22
+Last update: 2026-12-26 18:38
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,25 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 18:38: w75 uv01 (UndaVerde spec and host model) accepted as a base; a second piece
+  (uv02) sent to the same worker; branch `dev/undaverde-spec` head `f9183a5a`, not merged
+  yet.** `corridor.py` (2472 lines: four controllers, bus, centre, validator, 32 mutants, 3
+  accepted alternatives), `SPEC.md` (396 lines, R1 to R14, 10 + 18 checks). Worker's numbers
+  on bases 1 and 50001, 1000 seeds each: every timed margin at least 30 % (lowest: level 2
+  minimum green 30.00 %, fixed; preemption response 32.1 %; level 1 pedestrian delay 33.6 %),
+  28 of 32 mutants caught on every seed, the three alternatives pass everything. Rerun by me
+  on base 77001, 100 seeds: reference 0 failures, same mutant picture (the four fault rows
+  0.430). Tests 13 passed (worker's count; not rerun by me, the pytest slot was taken).
+  - The four rows under 1.000 are the brief's fault (D3 drew the lamp fault on "some seeds"):
+    the rule of 17:34 forbids it. Decisions sent as uv02: lamp fault on every level 2 seed (it
+    sits at 81 to 82 s, after everything else is judged), the guaranteed clearance press kept
+    alone by a cycle on each side, crystal error 150 to 300 ppm; and an audit of every check
+    that can pass when its event did not happen (void, or guaranteed by a named draw).
+    Limit 19:50.
+  - All numbers are the host model's. Seven delays are assumptions that step 1 of the build
+    measures (boot, lamp write, loop, fault and frame reaction, press hold); the level 2 wall
+    time is an estimate of 237 s against the limit of 300 (five machines, 90 virtual s).
+  - FEP streams: 5 (w73, w75 again, w76, w78, w79).
 - **26 Dec 18:22: w77 tm05 (TideMark, the evaluation in two runs) accepted; spec branch merged
   (`6d49ef70`), scenario head `78defe7a`.** Run A has a good PROM on every seed and carries
   every check; run B is the same seed with one PROM bit flipped, 2 virtual seconds, judged by
