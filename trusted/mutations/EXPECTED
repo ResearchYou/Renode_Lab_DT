@@ -8,29 +8,29 @@ host-suite: native-tests
 
 [level 1]
 always_0b: always=replies,rtu-request,bus-timing,no-answer,own-answer sometimes=- note=base=poll_200: Answers every request at once with exception 0x0B and sends nothing on the bus.
-one_client: always=two-clients,mbap,rtu-request,no-answer,broken-reply,own-answer sometimes=- note=base=poll_200: The server monitors the listener only while the first client slot is free, so the second connection is never accepted and its requests get no answer.
-own_tid: always=mbap sometimes=- note=base=poll_200: mbap_build numbers the answer transaction ids itself from 0 instead of copying the request's.
-length_is_pdu: always=mbap sometimes=- note=base=poll_200: mbap_build writes the PDU length without the unit byte.
-unit_fixed_in_answer: always=mbap sometimes=- note=base=poll_200: mbap_build always puts unit 1 in the answer.
-one_recv_one_request: always=mbap,rtu-request,own-answer sometimes=- note=base=poll_200: serve accepts only a whole request in the buffer from one recv and drops partial split segments.
-crc_high_first: always=rtu-request,replies,no-answer,own-answer sometimes=- note=base=poll_200: rtu_build writes the CRC high byte first, so devices reject requests and the gateway rejects replies.
-crc_init_0: always=rtu-request,replies,no-answer,own-answer sometimes=- note=base=poll_200: crc16_modbus starts from 0, so request CRCs do not match the devices' and reply CRCs do not match the gateway's.
-address_fixed_1: always=rtu-request,replies,no-answer,own-answer sometimes=- note=base=poll_200: rtu_build sends unit 1 instead of the requested unit, so no device answers and the frames match no request on the bus.
+one_client: always=broken-reply,mbap,no-answer,own-answer,replies,rtu-request,two-clients sometimes=- note=base=poll_200: The server monitors the listener only while the first client slot is free, so the second connection is never accepted and its requests get no answer.
+own_tid: always=broken-reply,mbap,native-tests,no-answer,own-answer,replies sometimes=- note=base=poll_200: mbap_build numbers the answer transaction ids itself from 0 instead of copying the request's.
+length_is_pdu: always=broken-reply,mbap,native-tests,no-answer,own-answer,replies sometimes=- note=base=poll_200: mbap_build writes the PDU length without the unit byte.
+unit_fixed_in_answer: always=mbap,native-tests sometimes=- note=base=poll_200: mbap_build always puts unit 1 in the answer.
+one_recv_one_request: always=mbap,own-answer,rtu-request sometimes=two-clients note=base=poll_200: serve accepts only a whole request in the buffer from one recv and drops partial split segments.
+crc_high_first: always=native-tests,no-answer,own-answer,replies,rtu-request sometimes=- note=base=poll_200: rtu_build writes the CRC high byte first, so devices reject requests and the gateway rejects replies.
+crc_init_0: always=native-tests,no-answer,own-answer,replies,rtu-request sometimes=- note=base=poll_200: crc16_modbus starts from 0, so request CRCs do not match the devices' and reply CRCs do not match the gateway's.
+address_fixed_1: always=native-tests,no-answer,own-answer,replies,rtu-request sometimes=- note=base=poll_200: rtu_build sends unit 1 instead of the requested unit, so no device answers and the frames match no request on the bus.
 pdu_truncated_12: always=rtu-request,own-answer sometimes=- note=base=poll_200: Requests are copied into a 12 byte PDU buffer, so longer PDUs go on the bus truncated and their device replies carry no rule number.
-no_silence: always=bus-timing sometimes=- note=base=threads_450: transact sends the next request without the 2500 us silence, so a request right after a reply has only the tick gap.
-silence_1ms: always=bus-timing sometimes=- note=base=threads_450: SILENCE_US is 1000, so requests after a reply leave about 1 to 1.5 ms of silence.
+no_silence: always=bus-timing sometimes=no-answer note=base=threads_450: transact sends the next request without the 2500 us silence, so a request right after a reply has only the tick gap.
+silence_1ms: always=bus-timing sometimes=no-answer note=base=threads_450: SILENCE_US is 1000, so requests after a reply leave about 1 to 1.5 ms of silence.
 sleep_between_bytes: always=bus-timing sometimes=- note=base=threads_450: rs485_send sends the request one byte at a time with 1 ms sleeps between bytes, so gaps inside frames exceed 860 us.
-no_wait_for_reply: always=bus-timing,replies,no-answer,own-answer sometimes=- note=base=poll_200: transact returns right after sending, so clients get 0x0B at once while replies are ignored and requests follow each other without waiting.
+no_wait_for_reply: always=bus-timing,no-answer,own-answer,replies,rtu-request sometimes=- note=base=poll_200: transact returns right after sending, so clients get 0x0B at once while replies are ignored and requests follow each other without waiting.
 reply_is_first_read: always=replies sometimes=- note=base=poll_200: The receiver drains only the bytes already queued after the first one, so a reply cut into parts is checked on its first part only and becomes 0x0B.
 exception_becomes_0b: always=replies sometimes=- note=base=poll_200: After a device exception reply the gateway replaces its exception code with 0x0B.
-no_crc_check: always=broken-reply sometimes=- note=base=poll_200: rtu_check accepts any frame of at least 5 bytes with the right unit and function without checking the CRC.
-no_address_check: always=broken-reply sometimes=- note=base=poll_200: rtu_check no longer compares the reply's unit address with the request's.
-no_function_check: always=broken-reply sometimes=- note=base=poll_200: rtu_check no longer checks the reply's function byte.
+no_crc_check: always=broken-reply,native-tests sometimes=- note=base=poll_200: rtu_check accepts any frame of at least 5 bytes with the right unit and function without checking the CRC.
+no_address_check: always=broken-reply,native-tests sometimes=- note=base=poll_200: rtu_check no longer compares the reply's unit address with the request's.
+no_function_check: always=broken-reply,native-tests sometimes=- note=base=poll_200: rtu_check no longer checks the reply's function byte.
 timeout_100ms: always=replies,no-answer sometimes=bus-timing,own-answer note=base=threads_450: The reply timeout is 100 ms, so slow replies (130 to 150 ms) and some normal replies time out to 0x0B and 0x0B for dead units comes before 200 ms.
-timeout_2s: always=two-clients,no-answer,broken-reply,rtu-request,own-answer sometimes=- note=base=poll_200: The reply timeout is 2 s while the client waits 1 s, so every dead request holds the single bus loop for 2 s and clients and checks fall behind to the end of the run.
-silent_no_response: always=no-answer,broken-reply,rtu-request,own-answer sometimes=- note=base=poll_200: No 0x0B is sent at all when the bus transaction fails, so clients wait out their 1 s timeout on every dead and broken request.
+timeout_2s: always=no-answer,two-clients sometimes=- note=base=poll_200: The reply timeout is 2 s while the client waits 1 s, so every dead request holds the single bus loop for 2 s and clients and checks fall behind to the end of the run.
+silent_no_response: always=broken-reply,no-answer sometimes=- note=base=poll_200: No 0x0B is sent at all when the bus transaction fails, so clients wait out their 1 s timeout on every dead and broken request.
 code_04_for_timeout: always=no-answer,broken-reply sometimes=- note=base=poll_200: The gateway answers a failed bus transaction with exception code 0x04 instead of 0x0B.
-answer_to_last_accepted: always=two-clients,mbap,rtu-request,no-answer,broken-reply,own-answer sometimes=- note=base=poll_200: One global answer_fd holds the last accepted socket, so after the panel connects all answers of both clients go to the panel and the scada gets none.
+answer_to_last_accepted: always=broken-reply,mbap,no-answer,own-answer,replies,two-clients sometimes=- note=base=poll_200: One global answer_fd holds the last accepted socket, so after the panel connects all answers of both clients go to the panel and the scada gets none.
 route_by_tid: always=mbap,own-answer sometimes=- note=base=poll_200: An answer goes to the other client when both last asked the same transaction id, so the twin pairs exchange their answers.
 retry_once: always=no-answer,broken-reply,own-answer sometimes=- note=base=poll_200: A failed bus transaction resends the request once; the second copy matches no unused device rule and gets a normal reply, and the request appears twice on the bus.
 periodic_poll: always=bus-timing,own-answer sometimes=- note=base=poll_200: The gateway sends a read of unit 1 on its own every second, an unasked valid frame on the bus right before the next request.
@@ -43,8 +43,8 @@ threads_450: pass note=accepted/threads_450, one thread per client with a 450 ms
 silent: always=two-clients,mbap,rtu-request,bus-timing,replies,no-answer,broken-reply,own-answer sometimes=- class=red-team note=the silent gateway of cg08, a control that must fail every run check; passes native-tests
 
 [level 2]
-no_flush_before_send: always=late-reply,replies,stalled-client,reconnect,queue,broadcast,bad-requests sometimes=- note=base=l2_poll: transact does not flush stale receive bytes, so a late reply is read as the next reply and its bytes keep being consumed one per later transaction.
-blocking_recv_exact: always=stalled-client sometimes=two-clients,replies note=base=l2_poll: after a partial ADU the gateway blocks in recv until the whole ADU arrives, so the other client waits out a stall and a pending reply can be sent late.
+no_flush_before_send: always=bus-timing,late-reply,queue,replies,stalled-client sometimes=own-answer note=base=l2_poll: transact does not flush stale receive bytes, so a late reply is read as the next reply and its bytes keep being consumed one per later transaction.
+blocking_recv_exact: always=no-answer,stalled-client sometimes=replies,two-clients note=base=l2_poll: after a partial ADU the gateway blocks in recv until the whole ADU arrives, so the other client waits out a stall and a pending reply can be sent late.
 no_close_on_eof: always=reconnect,bad-requests sometimes=- note=base=l2_poll: EOF marks the slot dead without closing its socket or freeing it, so a reconnect is never accepted into the slot and its after_reconn requests get no response.
 buffer_kept_across_connections: always=reconnect sometimes=bad-requests note=base=l2_poll: neither drop nor accept clears the slot's receive buffer, so a half request left by a closed client prefixes the next connection's bytes.
 drop_when_full: always=queue sometimes=- note=base=l2_poll: the queue holds 4 and a 5th request is dropped without 0x06, so the last 4 requests of the 8-request pipeline get no response.
@@ -56,7 +56,7 @@ reserved_to_bus: always=bad-requests sometimes=- note=base=l2_poll: reserved uni
 protocol_id_ignored: always=bad-requests sometimes=- note=base=l2_poll: an ADU with protocol id not 0 is queued and served like any other instead of skipped.
 turnaround_50ms: always=broadcast sometimes=- note=base=l2_poll: the rest after a broadcast is 50 ms, so the next bus frame is about 52.5 ms after it (limit 95 ms).
 busy_but_served: always=queue,own-answer sometimes=- note=base=l2_poll: a queue of 4 answers the 5th at once with 0x06 but still queues and later serves it, giving two responses and a 0x06 request on the bus.
-bad_length_closes_both: always=own-answer sometimes=two-clients note=base=l2_poll: a wrong length drops both client slots, so the other client's in-flight poll loses its response and it reconnects.
+bad_length_closes_both: always=bad-requests,own-answer,rtu-request sometimes=- note=base=l2_poll: a wrong length drops both client slots, so the other client's in-flight poll loses its response and it reconnects.
 stall_closes_client: always=stalled-client sometimes=- note=base=l2_poll: a partial ADU older than 500 ms drops the client, so every stall request (pauses 1 to 3 s) is closed with no response.
 old_reply_to_new_connection: always=reconnect sometimes=- note=base=l2_poll: a reply that arrives after its client closed is sent to the client now holding that slot, an old answer on a new connection.
 reserved_silent: always=bad-requests sometimes=- note=base=l2_poll: reserved units 248 to 255 are skipped without any answer instead of 0x0A.
