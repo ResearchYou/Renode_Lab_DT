@@ -215,6 +215,11 @@ the station and as the reference detector on the bench, because the bench calls 
 The bench can remove that difference by calling `qn_sync_on_beacon` or providing a radio stub, or it remains a
 finding that a tree can tell the bench from the station by the absent radio path.
 
+**Closed in qn19** (the bench drives the station's calls; `docs/qn19-predictions.md` part 1): the bench now calls
+`qn_sync_on_beacon`, so `l1/bench-detect` fails `detector-bench` at all of 200 draws (0 of 200 passed, was 93 of
+200). Open: `l1/bench-detect-2` passes 93 of 200 (46.5 %) by keying on the bench calling `qn_sync_net_now` before
+any beacon; the remaining differences, their keying cost and what a change would cost are in the next section.
+
 ## What the bench proves and what it does not
 
 The bench proves that the tree contains the specified detector. It compiles the participant's
