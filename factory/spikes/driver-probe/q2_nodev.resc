@@ -1,0 +1,11 @@
+include @/work/p/ProbeDevices.cs
+mach create "n0"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+sysbus.nvic Frequency 168000000
+sysbus LoadELF @/tmp/b/zephyr/zephyr.elf
+sysbus.usart2 CreateFileBackend @/workspace/output/uart_q2_nodev.log true
+emulation SetGlobalQuantum "00:00:00.000100"
+emulation SetGlobalAdvanceImmediately true
+emulation SetGlobalSerialExecution true
+emulation RunFor "00:00:00.500000"
+quit
