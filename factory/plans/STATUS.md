@@ -949,6 +949,32 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 17:34: w74 tm04 (TideMark validator) accepted as a base, with a design hole found in
+  review; w77 tm05 closes it.**
+  - tm04 (`tidemark/scenario` `c750b660`): `checks.py` (14 run checks), 27 driver variants,
+    2 starters, 3 accepted alternatives, `flight.py`, EXPECTED committed 17:16:17 before the
+    first flight; reference on 40 seeds per level passes with the smallest margin 46.3 %;
+    cut logs give void. Its 91 tests are the worker's count: not rerun by me, the next
+    task changes them.
+  - **Found by flying by hand** (reference and four variants on seeds 77 to 80):
+    `drain_delayed_6ms` at level 2 seed 77 exits 0. Seed 77 draws a corrupt PROM (one seed
+    in four does); the correct driver then prints `FAULT PROM` and stops, and every other
+    check passed with "nothing expected". So a driver wrong in everything after the PROM
+    read passed one evaluation in four, and 21 rows of EXPECTED read `always=-`. The worker
+    reported the rows as matching: with an empty `always=` a row matches if it fails once.
+    The cause is my design (tm01's D6: "a wrong PROM CRC on some seeds, from boot").
+  - **Decided: an evaluation is two runs.** Run A, the gauge: always a good PROM, every
+    check. Run B, the rejected part: the same seed's part with one PROM bit flipped, 2
+    virtual seconds, judged by `prom-crc` and `run-completes` only; `prom-crc` needs both
+    (data in A; in B one `FAULT PROM`, no data line, no configuration write). No check
+    passes any more because nothing was expected: such a case is void.
+  - **w77 tm05** (limit 19:40, no cluster): host model, SPEC, plan, checks, flight and
+    EXPECTED to two runs; the row comparison strict (every `always=` id at 40 of 40 seeds,
+    an empty `always=` is a test failure); ten oracles stay at 0.
+  - Same question asked of every other scenario's EXPECTED (rows with an empty `always=`
+    and a non-empty `sometimes=`): only QuakeNet level 2 has any, 2 of 46, both with their
+    reason in the row. No other scenario has a seed that judges nothing.
+  - Streams: w73, w75, w76, w77 and two persona sessions = 6 of 6.
 - **26 Dec 17:18: scheduled check-in (17:14). Six workers accepted since 15:14, four running
   inside their limits; the cluster has started nothing new since 16:55 and I know why.**
   - **Accepted since 15:14** (each in its own entry below): w69 cg13 (ColdGate ARM-only
