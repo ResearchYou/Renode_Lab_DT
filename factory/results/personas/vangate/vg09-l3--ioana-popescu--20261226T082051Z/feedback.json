@@ -1,0 +1,23 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [{"what": "run-twin refused because I had typed 104 lines in the first block, over the 50-line allowance, so I had to revert the 0x27 work and continue next block", "minutes": 23, "resolved_by": "typing-left and splitting the code across blocks"}],
+  "confusing_terms": ["S3 timeout", "NRC codes and their check order", "ISO-TP flow control status 1 versus 2", "lockout count expiry"],
+  "best_moment": "The seed, key, lockout and 0x2E test passed on the very first run after I finished 0x27.",
+  "worst_moment": "run-twin refused to start after I wrote all of level 3 at once, and I had to delete my 0x27 code and redo it in the next block.",
+  "suggestions": ["Show the typed-line count before saving so it is harder to overshoot the block allowance", "The problem statement could put the level 3 error order for 0x27 in one table like it does for 0x2E"],
+  "quote": "Once I understood the UDS rules, the gateway itself worked on the first run, but the typing limit and the many small NRC ordering rules made it feel much harder than the actual code."
+}

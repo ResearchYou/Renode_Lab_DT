@@ -1,0 +1,166 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l3--ioana-popescu--20261226T082051Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg09-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 58.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 29,
+      "minutes": 23.2,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 438230,
+        "output": 5893,
+        "reasoning": 3002
+      },
+      "wall_seconds": 81.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 44,
+      "minutes": 35.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 208630,
+        "output": 1761,
+        "reasoning": 982
+      },
+      "wall_seconds": 300.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T08:22:30Z",
+      "minute": 58.4,
+      "image_digest": "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3",
+      "wall_seconds": 277.2,
+      "queue_seconds": 155.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 121.982,
+      "memory_peak_bytes": 1047871488,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l3",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l3-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l3-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3"
+  ],
+  "tokens_total": {
+    "input": 646860,
+    "output": 7654,
+    "reasoning": 3984
+  },
+  "wall_seconds": 381.7,
+  "queue_seconds_total": 155.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "run-twin refused because I had typed 104 lines in the first block, over the 50-line allowance, so I had to revert the 0x27 work and continue next block",
+        "minutes": 23,
+        "resolved_by": "typing-left and splitting the code across blocks"
+      }
+    ],
+    "confusing_terms": [
+      "S3 timeout",
+      "NRC codes and their check order",
+      "ISO-TP flow control status 1 versus 2",
+      "lockout count expiry"
+    ],
+    "best_moment": "The seed, key, lockout and 0x2E test passed on the very first run after I finished 0x27.",
+    "worst_moment": "run-twin refused to start after I wrote all of level 3 at once, and I had to delete my 0x27 code and redo it in the next block.",
+    "suggestions": [
+      "Show the typed-line count before saving so it is harder to overshoot the block allowance",
+      "The problem statement could put the level 3 error order for 0x27 in one table like it does for 0x2E"
+    ],
+    "quote": "Once I understood the UDS rules, the gateway itself worked on the first run, but the typing limit and the many small NRC ordering rules made it feel much harder than the actual code."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

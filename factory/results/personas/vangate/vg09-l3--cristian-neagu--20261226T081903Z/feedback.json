@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 33,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "run-twin refused to start because I typed 107 lines in the block, 7 over the 100-line allowance; had to squash my if-statements to fit", "minutes": 5, "resolved_by": "compacting the code"}],
+  "confusing_terms": ["block typing allowance counting rewritten lines when I reformatted", "gm_seedkey_const trusted harness copy"],
+  "best_moment": "The whole level 3 firmware went green on the very first run-twin, 26/26.",
+  "worst_moment": "Getting bounced by the line-typing budget before I could even run the twin once.",
+  "suggestions": ["Show the remaining typed-line budget while editing, not only when run-twin refuses", "Deleting/reformatting comments or blank lines shouldn't count as typed lines"],
+  "quote": "Honestly a quick win: if you pattern-match the spec the leaderboard points come fast, just watch the typing budget."
+}

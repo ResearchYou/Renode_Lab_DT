@@ -1,0 +1,170 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l3--darius-stan--20261226T081239Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg09-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 33.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 33,
+      "minutes": 33.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 306233,
+        "output": 6191,
+        "reasoning": 2745
+      },
+      "wall_seconds": 369.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T08:12:48Z",
+      "minute": 0.0,
+      "image_digest": "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3",
+      "wall_seconds": 22.5,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 16.306,
+      "memory_peak_bytes": 662306816,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T08:14:09Z",
+      "minute": 33.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3",
+      "wall_seconds": 272.0,
+      "queue_seconds": 167.8,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 104.15,
+      "memory_peak_bytes": 1093267456,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l3",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l3-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l3-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3"
+  ],
+  "tokens_total": {
+    "input": 306233,
+    "output": 6191,
+    "reasoning": 2745
+  },
+  "wall_seconds": 369.3,
+  "queue_seconds_total": 174.0,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 33,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "First host run failed only on the UDS level 3 cases; had to find the TODOs in gw_uds.c and match each rule order from the problem statement.",
+        "minutes": 5,
+        "resolved_by": "problem statement"
+      }
+    ],
+    "confusing_terms": [
+      "E2E CRC",
+      "alive counter",
+      "ISO 15765-2 flow control",
+      "xorshift32",
+      "NRC",
+      "S3 session timeout"
+    ],
+    "best_moment": "All 253 host cases went green on the first try after writing the level 3 branches and the whole twin shift passed.",
+    "worst_moment": "The first run failed the host suite with only five cryptic case names, so I could not see the shift at all.",
+    "suggestions": [
+      "Make the problem statement much shorter and put the Level 3 rules in the starter comments next to the TODOs.",
+      "Show the actual failing request/response for all host failures in the terminal summary, not just the first few."
+    ],
+    "quote": "Too much text, but the report tells you exactly what is red and the sim is cool once you get past the host tests."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

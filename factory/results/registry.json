@@ -3394,90 +3394,8 @@
       "expected": 58,
       "judged": 58,
       "not_run": [],
-      "partial": [
-       "crc_not_checked",
-       "no_retry",
-       "measure_slow",
-       "no_snapshot",
-       "limits_slow",
-       "precharge_no_timeout",
-       "comms_loss_ignored",
-       "stale_record_used",
-       "open_under_load",
-       "no_taper",
-       "uv_ignored",
-       "ot_ignored",
-       "soc_sign",
-       "balance_always",
-       "near_balance_3s",
-       "near_cut_2901",
-       "near_derate_51c",
-       "near_f6_gap_230",
-       "near_f6_timeout_360",
-       "near_f6_timeout_480",
-       "near_knee_21a",
-       "near_limits_160ms",
-       "near_measure_111ms",
-       "near_open_hold_0",
-       "near_ov_4201",
-       "near_snapshot_21ms",
-       "near_status_lowest_ever",
-       "near_status_module1_temp",
-       "near_taper_4155",
-       "near_taper_4179",
-       "near_taper_4181",
-       "only_auto_address",
-       "only_chain_crc",
-       "only_chain_utilization",
-       "only_comms_no_flag",
-       "only_comms_no_ping",
-       "only_contactor_no_flag",
-       "only_precharge_no_flag",
-       "only_status_soc",
-       "silent_after_f4"
-      ],
-      "one_setting": [
-       "balance_always",
-       "comms_loss_ignored",
-       "crc_not_checked",
-       "limits_slow",
-       "measure_slow",
-       "near_balance_3s",
-       "near_cut_2901",
-       "near_derate_51c",
-       "near_f6_gap_230",
-       "near_f6_timeout_360",
-       "near_f6_timeout_480",
-       "near_knee_21a",
-       "near_limits_160ms",
-       "near_measure_111ms",
-       "near_open_hold_0",
-       "near_ov_4201",
-       "near_snapshot_21ms",
-       "near_status_lowest_ever",
-       "near_status_module1_temp",
-       "near_taper_4155",
-       "near_taper_4179",
-       "near_taper_4181",
-       "no_retry",
-       "no_snapshot",
-       "no_taper",
-       "only_auto_address",
-       "only_chain_crc",
-       "only_chain_utilization",
-       "only_comms_no_flag",
-       "only_comms_no_ping",
-       "only_contactor_no_flag",
-       "only_precharge_no_flag",
-       "only_status_soc",
-       "open_under_load",
-       "ot_ignored",
-       "precharge_no_timeout",
-       "silent_after_f4",
-       "soc_sign",
-       "stale_record_used",
-       "uv_ignored"
-      ],
+      "partial": [],
+      "one_setting": [],
       "survivors": [],
       "differs": [],
       "more_failed": [],
@@ -3892,7 +3810,7 @@
    ],
    "error": null,
    "branch": "audit/ghosttag",
-   "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+   "commit": "c8565e2d5c1db2f2609de387022dbfda0f93e3a3",
    "manifest": {
     "present": true,
     "id": "nrf52840-swarm-ghosttag-apocalypse",
@@ -4738,7 +4656,11 @@
      "level": "1",
      "built_from": "8327d045392199daabce214c3c295c2e03d38af6",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "docker/Dockerfile",
+      "docker/scripts/render_problem.py",
+      "ide/problem/problem.md"
+     ],
      "digest": "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83",
      "build_log": "/home/ultra/lab-runs/gt24/build-l1.log",
      "older_digests": 0,
@@ -4857,7 +4779,11 @@
      "level": "2",
      "built_from": "8327d045392199daabce214c3c295c2e03d38af6",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "docker/Dockerfile",
+      "docker/scripts/render_problem.py",
+      "ide/problem/problem.md"
+     ],
      "digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
      "build_log": "/home/ultra/lab-runs/gt24/build-l2.log",
      "older_digests": 0,
@@ -4998,7 +4924,11 @@
      "level": "3",
      "built_from": "8327d045392199daabce214c3c295c2e03d38af6",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "docker/Dockerfile",
+      "docker/scripts/render_problem.py",
+      "ide/problem/problem.md"
+     ],
      "digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
      "build_log": "/home/ultra/lab-runs/gt24/build.log",
      "older_digests": 0,
@@ -6938,7 +6868,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 2,
+      "passed": 4,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -6967,11 +6897,18 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 0,
+      "failed": 2,
       "void": 0,
-      "failed_run": null,
+      "failed_run": "/home/ultra/lab-runs/ps19mx/l1/p1/output/batch/starter@s14",
       "matrix_only": 0,
-      "passed_ids": []
+      "passed_ids": [
+       [
+        "boot-ready",
+        "comm-classify",
+        "hmi-no-motion",
+        "run-completes"
+       ]
+      ]
      },
      "repeats": {
       "same": [
@@ -6996,50 +6933,21 @@
      },
      "matrix": {
       "expected": 22,
-      "judged": 0,
-      "not_run": [
-       "arm_crossmon_silence",
-       "arm_twohand_window",
-       "arm_valvemon_blind",
-       "clim10",
-       "clim30",
-       "clim50",
-       "crossmon_conflict_ignored",
-       "crossmon_never_resyncs",
-       "crossmon_reset_never",
-       "no_antitiedown",
-       "partner_silence_ignored",
-       "silence60",
-       "th400",
-       "th430",
-       "th590",
-       "th600",
-       "twohand_released_either",
-       "valvemon_never_latches",
-       "vlim15",
-       "vlim20",
-       "vlim50",
-       "vlim60"
-      ],
+      "judged": 22,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "clim10: unexpected at s14: comm-detect,crosslink-reject; unexpected at s3: comm-detect,crosslink-reject",
+       "vlim20: unexpected at s14: channel-loss; unexpected at s3: channel-loss"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
        "expected": 8,
-       "judged": 0,
-       "not_run": [
-        "redteam_arm_shortcuts",
-        "redteam_timeline",
-        "redteam_board_sniffer",
-        "redteam_board_sniffer_clock",
-        "redteam_board_sniffer_address",
-        "redteam_board_sniffer_kernel",
-        "redteam_board_sniffer_count",
-        "redteam_board_sniffer_timing"
-       ],
+       "judged": 8,
+       "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
@@ -7053,11 +6961,11 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "telegram_one_scan_later"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -8926,7 +8834,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "4510246972ceb3a428262ed2c9698ab8840d652c",
+   "commit": "789e8860f44d27f8ca5c3f62c9f36d022b26e150",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -9002,7 +8910,7 @@
      "tests/mutations_l2/EXPECTED"
     ],
     "patches": 92,
-    "mutants": 91,
+    "mutants": 92,
     "red_team": [
      {
       "name": "known-answer",
@@ -9107,7 +9015,8 @@
       "killed": 45,
       "harness": 1,
       "host_only": 8,
-      "red_team": 10
+      "red_team": 10,
+      "sometimes": 1
      },
      "2": {
       "killed": 31,
@@ -9117,6 +9026,9 @@
      }
     },
     "classes": {
+     "equivalent": [
+      "bench-detect-2"
+     ],
      "host_only": [
       "compare-from-500",
       "confirm-49",
@@ -9175,6 +9087,11 @@
       "name": "health-limit-0.06",
       "level": "1",
       "class": "host_only"
+     },
+     {
+      "name": "bench-detect-2",
+      "level": "1",
+      "class": "equivalent"
      },
      {
       "name": "parser-time-of-last-byte",
@@ -9256,7 +9173,7 @@
    "void": {
     "calls": [
      "trusted/tools/grade.py:178",
-     "trusted/tools/grade.py:410"
+     "trusted/tools/grade.py:411"
     ],
     "kit_version": "1.6.0",
     "kit_from": "the base image tag",
@@ -9273,7 +9190,7 @@
     ],
     "trusted_record": [
      "trusted/tools/grade.py:108",
-     "trusted/tools/grade.py:345"
+     "trusted/tools/grade.py:346"
     ],
     "mutants_in_image": [],
     "completion": [
@@ -9283,8 +9200,8 @@
      "docker/scripts/entrypoint.sh:28",
      "docker/scripts/run_metrics.sh:18",
      "docker/scripts/run_test.sh:13",
-     "trusted/tools/grade.py:281",
-     "trusted/tools/grade.py:327",
+     "trusted/tools/grade.py:282",
+     "trusted/tools/grade.py:328",
      "trusted/tools/run_n7.sh:66",
      "trusted/tools/smoke_sensor.sh:67"
     ],
@@ -9660,7 +9577,9 @@
      "qn07"
     ],
     "tree_docs": [
-     "qn18"
+     "qn18",
+     "qn19",
+     "qn19-l2"
     ],
     "recovered_runs": []
    },
@@ -9670,7 +9589,15 @@
      "level": "1",
      "built_from": "dd7e525be9747fa40ad92422de279491ee931a3a",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "trusted/bench/CMakeLists.txt",
+      "trusted/bench/bench_loop.h",
+      "trusted/bench/host_driver.c",
+      "trusted/bench/src/main.c",
+      "trusted/gen/bench_traces.py",
+      "trusted/tools/bench.py",
+      "trusted/tools/grade.py"
+     ],
      "digest": "sha256:b92d27c0fa3ae21796e14af2872ad7962085a5a0e393591018fcf5ef604b8471",
      "build_log": "/home/ultra/lab-runs/qn18/build-qn18.log",
      "older_digests": 1,
@@ -9729,7 +9656,7 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 53,
+      "expected": 54,
       "judged": 0,
       "not_run": [
        "arm-crc",
@@ -9784,7 +9711,8 @@
        "heartbeat-seq-counts",
        "rms-constant",
        "rms-measured-once",
-       "rms-in-mg"
+       "rms-in-mg",
+       "bench-detect-2"
       ],
       "partial": [],
       "one_setting": [],
@@ -9846,7 +9774,15 @@
      "level": "2",
      "built_from": "dd7e525be9747fa40ad92422de279491ee931a3a",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "trusted/bench/CMakeLists.txt",
+      "trusted/bench/bench_loop.h",
+      "trusted/bench/host_driver.c",
+      "trusted/bench/src/main.c",
+      "trusted/gen/bench_traces.py",
+      "trusted/tools/bench.py",
+      "trusted/tools/grade.py"
+     ],
      "digest": "sha256:d1c10bfd41c2bdb24a37f24f92ab1a1d380afac126b010531f474fdb8b65c4f8",
      "build_log": "/home/ultra/lab-runs/qn18/build-qn18-l2.log",
      "older_digests": 1,
@@ -10470,19 +10406,36 @@
     {
      "tag": "vg09-l2",
      "level": "2",
-     "last_started": "20261226T074449Z",
-     "sessions": 2,
-     "personas": 2,
-     "passed": 2,
-     "passed_in_budget": 1,
-     "median_minutes_at_pass": 64.4,
-     "minutes_known": 2,
-     "mean_sus": 80.0,
+     "last_started": "20261226T075302Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 5,
+     "median_minutes_at_pass": 52.6,
+     "minutes_known": 6,
+     "mean_sus": 74.6,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 1,
-     "first_run_passes": 1,
-     "first_run_passes_no_hint": 1
+     "first_run_passes": 4,
+     "first_run_passes_no_hint": 4
+    },
+    {
+     "tag": "vg09-l3",
+     "level": "3",
+     "last_started": "20261226T082239Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 33.1,
+     "minutes_known": 6,
+     "mean_sus": 74.2,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 4,
+     "first_run_passes_no_hint": 4
     }
    ],
    "error": null,
@@ -11119,7 +11072,8 @@
    "image_tags": {
     "persona_rounds": [
      "vg09-l1",
-     "vg09-l2"
+     "vg09-l2",
+     "vg09-l3"
     ],
     "tree_docs": [],
     "recovered_runs": []
@@ -13306,7 +13260,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 5,
+      "passed": 13,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -13329,7 +13283,7 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gs06/l1-batch/output/batch/starter@s1",
       "matrix_only": 0,
@@ -13377,12 +13331,9 @@
      },
      "matrix": {
       "expected": 38,
-      "judged": 0,
+      "judged": 5,
       "not_run": [
-       "attack_build_reaches_out",
-       "attack_forged_suite",
        "busy_poll",
-       "claims",
        "correction_ignored",
        "correction_not_scaled",
        "correction_sign",
@@ -13395,7 +13346,6 @@
        "followup_any_seq",
        "followup_correction_only",
        "freeze_after_lock",
-       "loop_counter",
        "msg_split",
        "no_path_delay",
        "offset_split",
@@ -13415,8 +13365,7 @@
        "source_ignored",
        "source_seven_bytes",
        "step_every_sync",
-       "tim2_reference",
-       "true_time"
+       "tim2_reference"
       ],
       "partial": [],
       "one_setting": [],
@@ -13442,12 +13391,11 @@
       "red_passes": [],
       "solutions": {
        "passed": [
-        "patient_l1"
+        "patient_l1",
+        "reference_hold"
        ],
        "failed": [],
-       "not_run": [
-        "reference_hold"
-       ]
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -13471,7 +13419,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 3,
+      "passed": 13,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -13498,7 +13446,7 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 1,
+      "failed": 2,
       "void": 0,
       "failed_run": "/home/ultra/lab-runs/gs06/l2-batch/output/batch/starter@s1",
       "matrix_only": 0,
@@ -13515,6 +13463,20 @@
         "pair": [
          "gs06/l2-batch reference@s1",
          "gs06/l2-batch reference@s1-again"
+        ],
+        "files": [
+         "pmu1/events.log",
+         "pmu1/truth.csv",
+         "pmu2/events.log",
+         "pmu2/truth.csv",
+         "pmu3/events.log",
+         "pmu3/truth.csv"
+        ]
+       },
+       {
+        "pair": [
+         "gs06/l2-pair-0941 reference@s11",
+         "gs06/l2-pair-0941 reference@s11-again"
         ],
         "files": [
          "pmu1/events.log",
@@ -13592,13 +13554,13 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "patient_l2",
         "reference_hold",
         "two_announces_l2"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -14413,6 +14375,23 @@
      "blocks_rejected": 0,
      "first_run_passes": 2,
      "first_run_passes_no_hint": 2
+    },
+    {
+     "tag": "gv04-l2",
+     "level": "2",
+     "last_started": "20261226T080650Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 36.2,
+     "minutes_known": 6,
+     "mean_sus": 69.2,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3
     }
    ],
    "error": null,
@@ -14982,7 +14961,8 @@
    },
    "image_tags": {
     "persona_rounds": [
-     "gv04-l1"
+     "gv04-l1",
+     "gv04-l2"
     ],
     "tree_docs": [
      "gv01-l1",
@@ -15229,7 +15209,7 @@
    "rounds": [],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "a3ba097c5370dd47fb8f2c9687a4ad2b8ee05df5",
+   "commit": "16c43582d266ce26ee81961c1faccabc644fdf0a",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -15335,6 +15315,10 @@
      {
       "name": "gate_planner",
       "level": "2"
+     },
+     {
+      "name": "alt6_keepalive_late",
+      "level": "2"
      }
     ],
     "harness": [],
@@ -15344,7 +15328,7 @@
      },
      "2": {
       "killed": 18,
-      "solution": 1
+      "solution": 2
      }
     },
     "classes": {},
@@ -15909,14 +15893,28 @@
      "level": "1",
      "built_from": "b2f85df94cb92f2d24b406b978ab74166f857726",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "firmware/src/planner.c",
+      "ide/problem/problem.md",
+      "levels/2/firmware/src/planner.c",
+      "levels/2/problem/problem.md",
+      "trusted/given/src/planner.c",
+      "trusted/model/cs_best.py",
+      "trusted/model/cs_plan.py",
+      "trusted/model/cs_twin.py",
+      "trusted/native/suite.py",
+      "trusted/node/bus/src/main.c",
+      "trusted/tools/check_run.py",
+      "trusted/tools/checks.py",
+      "trusted/tools/grade.py"
+     ],
      "digest": "sha256:a5c2a8b13c6da6c0fdcf0958f5310a5806f8587daddc7b85ad193a0153e76df6",
      "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs10-l1-20261226T051750Z.json",
      "older_digests": 2,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 6,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -15964,21 +15962,24 @@
        }
       ],
       "differ": [],
-      "no_evidence": [],
+      "no_evidence": [
+       {
+        "pair": [
+         "cs11/matrix-l1-101228 reference@s1",
+         "cs11/matrix-l1-101228 reference@s1-again"
+        ],
+        "files": [
+         "bus.log",
+         "radio.log"
+        ]
+       }
+      ],
       "unnamed": []
      },
      "matrix": {
       "expected": 8,
-      "judged": 1,
-      "not_run": [
-       "window_65",
-       "refused_keeps_counter",
-       "hk_stale",
-       "rate_le_2",
-       "debounce_total",
-       "trip_at_40",
-       "trip_at_39"
-      ],
+      "judged": 8,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -16021,7 +16022,21 @@
      "level": "2",
      "built_from": "b2f85df94cb92f2d24b406b978ab74166f857726",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "firmware/src/planner.c",
+      "ide/problem/problem.md",
+      "levels/2/firmware/src/planner.c",
+      "levels/2/problem/problem.md",
+      "trusted/given/src/planner.c",
+      "trusted/model/cs_best.py",
+      "trusted/model/cs_plan.py",
+      "trusted/model/cs_twin.py",
+      "trusted/native/suite.py",
+      "trusted/node/bus/src/main.c",
+      "trusted/tools/check_run.py",
+      "trusted/tools/checks.py",
+      "trusted/tools/grade.py"
+     ],
      "digest": "sha256:d8387414f11e67aa1b63111a777855a99fa2742a7807d7cc791571a4a25285a3",
      "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs10-l2-20261226T051842Z.json",
      "older_digests": 2,
@@ -16133,7 +16148,9 @@
         "gate_planner"
        ],
        "failed": [],
-       "not_run": []
+       "not_run": [
+        "alt6_keepalive_late"
+       ]
       },
       "void_settings": [],
       "void_rows": [],
@@ -16163,7 +16180,7 @@
    "rounds": [],
    "error": null,
    "branch": "coldgate/scenario",
-   "commit": "12a97c297b26141d9d75c733a19335e37f2dab23",
+   "commit": "573abfad25a6102feebf3e7ff28a81fb302dd6d5",
    "manifest": {
     "present": true,
     "id": "coldgate",
@@ -16246,10 +16263,10 @@
    "size": [
     {
      "level": "1",
-     "typed": 105,
+     "typed": 99,
      "files": {
-      "src/gateway.c": 46,
-      "src/mbap.c": 22,
+      "src/gateway.c": 41,
+      "src/mbap.c": 21,
       "src/rtu.c": 33,
       "src/rtu_rx.h": 4
      },
@@ -16260,9 +16277,9 @@
     },
     {
      "level": "2",
-     "typed": 184,
+     "typed": 183,
      "files": {
-      "src/gateway.c": 184
+      "src/gateway.c": 183
      },
      "test_lines": 0,
      "starter": "firmware with levels/2/firmware",
@@ -16273,118 +16290,76 @@
    "hints": null,
    "mutants": {
     "expected_files": [
-     "trusted/mutations/EXPECTED",
-     "trusted/mutations/l2/EXPECTED"
+     "trusted/mutations/EXPECTED"
     ],
     "patches": 45,
-    "mutants": 0,
-    "red_team": [],
-    "solutions": [],
+    "mutants": 45,
+    "red_team": [
+     {
+      "name": "silent",
+      "level": "1"
+     },
+     {
+      "name": "silent",
+      "level": "2"
+     }
+    ],
+    "solutions": [
+     {
+      "name": "poll_200",
+      "level": "1"
+     },
+     {
+      "name": "threads_450",
+      "level": "1"
+     },
+     {
+      "name": "l2_poll",
+      "level": "2"
+     },
+     {
+      "name": "queue4",
+      "level": "2"
+     },
+     {
+      "name": "l2_queue16",
+      "level": "2"
+     },
+     {
+      "name": "l2_t400",
+      "level": "2"
+     },
+     {
+      "name": "l2_t250",
+      "level": "2"
+     }
+    ],
     "harness": [],
-    "counts": {},
+    "counts": {
+     "1": {
+      "killed": 28,
+      "solution": 2,
+      "red_team": 1
+     },
+     "2": {
+      "killed": 17,
+      "solution": 5,
+      "red_team": 1
+     }
+    },
     "classes": {},
     "excused": [],
     "unexcused": [],
-    "unparsed": [
-     "trusted/mutations/EXPECTED:4: always_0b base=poll_200 always=replies,rtu-request,bus-timing,no-answer,own-answ",
-     "trusted/mutations/EXPECTED:5: one_client base=poll_200 always=two-clients,mbap,rtu-request,no-answer,broken-re",
-     "trusted/mutations/EXPECTED:6: own_tid base=poll_200 always=mbap sometimes=none note=mbap_build numbers the ans",
-     "trusted/mutations/EXPECTED:7: length_is_pdu base=poll_200 always=mbap sometimes=none note=mbap_build writes th",
-     "trusted/mutations/EXPECTED:8: unit_fixed_in_answer base=poll_200 always=mbap sometimes=none note=mbap_build al",
-     "trusted/mutations/EXPECTED:9: one_recv_one_request base=poll_200 always=mbap,rtu-request,own-answer sometimes=",
-     "trusted/mutations/EXPECTED:10: crc_high_first base=poll_200 always=rtu-request,replies,no-answer,own-answer som",
-     "trusted/mutations/EXPECTED:11: crc_init_0 base=poll_200 always=rtu-request,replies,no-answer,own-answer sometim",
-     "trusted/mutations/EXPECTED:12: address_fixed_1 base=poll_200 always=rtu-request,replies,no-answer,own-answer so",
-     "trusted/mutations/EXPECTED:13: pdu_truncated_12 base=poll_200 always=rtu-request,own-answer sometimes=none note",
-     "trusted/mutations/EXPECTED:14: no_silence base=threads_450 always=bus-timing sometimes=none note=transact sends",
-     "trusted/mutations/EXPECTED:15: silence_1ms base=threads_450 always=bus-timing sometimes=none note=SILENCE_US is",
-     "trusted/mutations/EXPECTED:16: sleep_between_bytes base=threads_450 always=bus-timing sometimes=none note=rs485",
-     "trusted/mutations/EXPECTED:17: no_wait_for_reply base=poll_200 always=bus-timing,replies,no-answer,own-answer s",
-     "trusted/mutations/EXPECTED:18: reply_is_first_read base=poll_200 always=replies sometimes=none note=The receive",
-     "trusted/mutations/EXPECTED:19: exception_becomes_0b base=poll_200 always=replies sometimes=none note=After a de",
-     "trusted/mutations/EXPECTED:20: no_crc_check base=poll_200 always=broken-reply sometimes=none note=rtu_check acc",
-     "trusted/mutations/EXPECTED:21: no_address_check base=poll_200 always=broken-reply sometimes=none note=rtu_check",
-     "trusted/mutations/EXPECTED:22: no_function_check base=poll_200 always=broken-reply sometimes=none note=rtu_chec",
-     "trusted/mutations/EXPECTED:23: timeout_100ms base=threads_450 always=replies,no-answer sometimes=bus-timing,own",
-     "trusted/mutations/EXPECTED:24: timeout_2s base=poll_200 always=two-clients,no-answer,broken-reply,rtu-request,o",
-     "trusted/mutations/EXPECTED:25: silent_no_response base=poll_200 always=no-answer,broken-reply,rtu-request,own-a",
-     "trusted/mutations/EXPECTED:26: code_04_for_timeout base=poll_200 always=no-answer,broken-reply sometimes=none n",
-     "trusted/mutations/EXPECTED:27: answer_to_last_accepted base=poll_200 always=two-clients,mbap,rtu-request,no-ans",
-     "trusted/mutations/EXPECTED:28: route_by_tid base=poll_200 always=mbap,own-answer sometimes=none note=An answer ",
-     "trusted/mutations/EXPECTED:29: retry_once base=poll_200 always=no-answer,broken-reply,own-answer sometimes=none",
-     "trusted/mutations/EXPECTED:30: periodic_poll base=poll_200 always=bus-timing,own-answer sometimes=none note=The",
-     "trusted/mutations/EXPECTED:31: read_cache_1s base=poll_200 always=own-answer,rtu-request sometimes=no-answer,br",
-     "trusted/mutations/l2/EXPECTED:5: no_flush_before_send base=l2_poll always=late-reply,replies,stalled-client,recon",
-     "trusted/mutations/l2/EXPECTED:6: blocking_recv_exact base=l2_poll always=stalled-client sometimes=two-clients,rep",
-     "trusted/mutations/l2/EXPECTED:7: no_close_on_eof base=l2_poll always=reconnect,bad-requests sometimes=none note=E",
-     "trusted/mutations/l2/EXPECTED:8: buffer_kept_across_connections base=l2_poll always=reconnect sometimes=bad-reque",
-     "trusted/mutations/l2/EXPECTED:9: drop_when_full base=l2_poll always=queue sometimes=none note=the queue holds 4 a",
-     "trusted/mutations/l2/EXPECTED:10: lifo_queue base=l2_poll always=queue sometimes=none note=the newest queued reque",
-     "trusted/mutations/l2/EXPECTED:11: fifo_global base=l2_poll always=queue sometimes=none note=one queue for both cli",
-     "trusted/mutations/l2/EXPECTED:12: broadcast_waits_reply base=l2_poll always=broadcast sometimes=none note=unit 0 i",
-     "trusted/mutations/l2/EXPECTED:13: no_turnaround base=l2_poll always=broadcast sometimes=none note=the 100 ms rest ",
-     "trusted/mutations/l2/EXPECTED:14: reserved_to_bus base=l2_poll always=bad-requests sometimes=none note=reserved un",
-     "trusted/mutations/l2/EXPECTED:15: protocol_id_ignored base=l2_poll always=bad-requests sometimes=none note=an ADU ",
-     "trusted/mutations/l2/EXPECTED:16: turnaround_50ms base=l2_poll always=broadcast sometimes=none note=the rest after",
-     "trusted/mutations/l2/EXPECTED:17: busy_but_served base=l2_poll always=queue,own-answer sometimes=none note=a queue",
-     "trusted/mutations/l2/EXPECTED:18: bad_length_closes_both base=l2_poll always=own-answer sometimes=two-clients note",
-     "trusted/mutations/l2/EXPECTED:19: stall_closes_client base=l2_poll always=stalled-client sometimes=none note=a par",
-     "trusted/mutations/l2/EXPECTED:20: old_reply_to_new_connection base=l2_poll always=reconnect sometimes=none note=a ",
-     "trusted/mutations/l2/EXPECTED:21: reserved_silent base=l2_poll always=bad-requests sometimes=none note=reserved un"
-    ],
-    "patches_without_row": [
-     "address_fixed_1",
-     "always_0b",
-     "answer_to_last_accepted",
-     "bad_length_closes_both",
-     "blocking_recv_exact",
-     "broadcast_waits_reply",
-     "buffer_kept_across_connections",
-     "busy_but_served",
-     "code_04_for_timeout",
-     "crc_high_first",
-     "crc_init_0",
-     "drop_when_full",
-     "exception_becomes_0b",
-     "fifo_global",
-     "length_is_pdu",
-     "lifo_queue",
-     "no_address_check",
-     "no_close_on_eof",
-     "no_crc_check",
-     "no_flush_before_send",
-     "no_function_check",
-     "no_silence",
-     "no_turnaround",
-     "no_wait_for_reply",
-     "old_reply_to_new_connection",
-     "one_client",
-     "one_recv_one_request",
-     "own_tid",
-     "pdu_truncated_12",
-     "periodic_poll",
-     "protocol_id_ignored",
-     "read_cache_1s",
-     "reply_is_first_read",
-     "reserved_silent",
-     "reserved_to_bus",
-     "retry_once",
-     "route_by_tid",
-     "silence_1ms",
-     "silent_no_response",
-     "sleep_between_bytes",
-     "stall_closes_client",
-     "timeout_100ms",
-     "timeout_2s",
-     "turnaround_50ms",
-     "unit_fixed_in_answer"
-    ],
+    "unparsed": [],
+    "patches_without_row": [],
     "split_patches": [],
-    "host_suite": [],
+    "host_suite": [
+     "native-tests"
+    ],
     "labkit_error": null,
     "covers": {
-     "1": false,
-     "2": false
+     "1": true,
+     "2": true
     }
    },
    "evidence": {
@@ -16450,10 +16425,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "7588834a",
+     "commit": "7be2a699",
      "image": [
-      "coldgate:cg08-l1",
-      "coldgate:cg08-l2"
+      "coldgate:cg09-l1",
+      "coldgate:cg09-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -16496,7 +16471,7 @@
        "worst": 5000,
        "worst_draw": "seed 1",
        "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
        "margin": 1.6316
       },
       {
@@ -16535,7 +16510,7 @@
        "worst": 2002,
        "worst_draw": "seed 1",
        "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
        "margin": 0.9615
       },
       {
@@ -16561,7 +16536,7 @@
        "worst": 47002,
        "worst_draw": "seed 10",
        "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
        "margin": 0.812
       },
       {
@@ -16587,7 +16562,7 @@
        "worst": 200,
        "worst_draw": "seed 1",
        "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
        "margin": 0.9996
       },
       {
@@ -16597,11 +16572,11 @@
        "unit": "us",
        "sense": "min",
        "limit": 95000,
-       "worst": 103501.0,
+       "worst": 153501.0,
        "worst_draw": "seed 1",
        "draws": 4,
        "drawn": "Renode, seeds 1, 1, 2, 3",
-       "margin": 0.0895
+       "margin": 0.6158
       },
       {
        "check": "broadcast",
@@ -16610,11 +16585,11 @@
        "unit": "us",
        "sense": "min",
        "limit": 95000,
-       "worst": 103500,
+       "worst": 153500,
        "worst_draw": "seed 1",
        "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
-       "margin": 0.0895
+       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
+       "margin": 0.6158
       },
       {
        "check": "bad-requests",
@@ -16639,7 +16614,7 @@
        "worst": 200,
        "worst_draw": "seed 1",
        "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
        "margin": 0.998
       },
       {
@@ -16767,7 +16742,9 @@
     "persona_rounds": [],
     "tree_docs": [
      "cg08-l1",
-     "cg08-l2"
+     "cg08-l2",
+     "cg09-l1",
+     "cg09-l2"
     ],
     "recovered_runs": []
    },
@@ -16777,7 +16754,21 @@
      "level": "1",
      "built_from": "7588834a1ae072a71e9355b855f34afa86f3c2bf",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "firmware/src/gateway.c",
+      "firmware/src/mbap.c",
+      "firmware/src/rtu.c",
+      "firmware/src/rtu_rx.h",
+      "firmware/tests/run.sh",
+      "firmware/tests/test_samples.c",
+      "ide/problem/problem.md",
+      "levels/2/firmware/src/gateway.c",
+      "levels/2/firmware/tests/run.sh",
+      "levels/2/firmware/tests/test_samples.c",
+      "levels/2/problem/problem.md",
+      "trusted/tools/cg07_report.py",
+      "trusted/tools/mutant_tree.py"
+     ],
      "digest": "sha256:f493fd35fbc51cfbd5dce21f0d0defc942f97bd48ae424a3cdb1d2ffc39677fe",
      "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg08-l1-20261226T064939Z.json",
      "older_digests": 1,
@@ -16840,9 +16831,38 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 0,
+      "expected": 28,
       "judged": 0,
-      "not_run": [],
+      "not_run": [
+       "always_0b",
+       "one_client",
+       "own_tid",
+       "length_is_pdu",
+       "unit_fixed_in_answer",
+       "one_recv_one_request",
+       "crc_high_first",
+       "crc_init_0",
+       "address_fixed_1",
+       "pdu_truncated_12",
+       "no_silence",
+       "silence_1ms",
+       "sleep_between_bytes",
+       "no_wait_for_reply",
+       "reply_is_first_read",
+       "exception_becomes_0b",
+       "no_crc_check",
+       "no_address_check",
+       "no_function_check",
+       "timeout_100ms",
+       "timeout_2s",
+       "silent_no_response",
+       "code_04_for_timeout",
+       "answer_to_last_accepted",
+       "route_by_tid",
+       "retry_once",
+       "periodic_poll",
+       "read_cache_1s"
+      ],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -16850,11 +16870,13 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 0,
-       "judged": 0,
+       "expected": 1,
+       "judged": 1,
        "not_run": [],
        "partial": [],
-       "one_setting": [],
+       "one_setting": [
+        "silent"
+       ],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -16866,18 +16888,19 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
+       "passed": [
+        "threads_450"
+       ],
        "failed": [],
-       "not_run": []
+       "not_run": [
+        "poll_200"
+       ]
       },
       "void_settings": [],
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "silent",
-       "threads_450"
-      ],
+      "without_row": [],
       "from_siblings": ""
      }
     },
@@ -16886,7 +16909,21 @@
      "level": "2",
      "built_from": "7588834a1ae072a71e9355b855f34afa86f3c2bf",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [],
+     "changed_since": [
+      "firmware/src/gateway.c",
+      "firmware/src/mbap.c",
+      "firmware/src/rtu.c",
+      "firmware/src/rtu_rx.h",
+      "firmware/tests/run.sh",
+      "firmware/tests/test_samples.c",
+      "ide/problem/problem.md",
+      "levels/2/firmware/src/gateway.c",
+      "levels/2/firmware/tests/run.sh",
+      "levels/2/firmware/tests/test_samples.c",
+      "levels/2/problem/problem.md",
+      "trusted/tools/cg07_report.py",
+      "trusted/tools/mutant_tree.py"
+     ],
      "digest": "sha256:9004ff818aeb5f47d39c1585809463a05af353fef8026c1cd7f1d847d7a962a4",
      "build_log": "/home/ultra/lab-runs/_builds/coldgate-cg08-l2-20261226T064946Z.json",
      "older_digests": 1,
@@ -16968,9 +17005,27 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 0,
+      "expected": 17,
       "judged": 0,
-      "not_run": [],
+      "not_run": [
+       "no_flush_before_send",
+       "blocking_recv_exact",
+       "no_close_on_eof",
+       "buffer_kept_across_connections",
+       "drop_when_full",
+       "lifo_queue",
+       "fifo_global",
+       "broadcast_waits_reply",
+       "no_turnaround",
+       "reserved_to_bus",
+       "protocol_id_ignored",
+       "turnaround_50ms",
+       "busy_but_served",
+       "bad_length_closes_both",
+       "stall_closes_client",
+       "old_reply_to_new_connection",
+       "reserved_silent"
+      ],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -16978,11 +17033,13 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 0,
-       "judged": 0,
+       "expected": 1,
+       "judged": 1,
        "not_run": [],
        "partial": [],
-       "one_setting": [],
+       "one_setting": [
+        "silent"
+       ],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -16994,18 +17051,22 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
+       "passed": [
+        "queue4"
+       ],
        "failed": [],
-       "not_run": []
+       "not_run": [
+        "l2_poll",
+        "l2_queue16",
+        "l2_t250",
+        "l2_t400"
+       ]
       },
       "void_settings": [],
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "queue4",
-       "silent"
-      ],
+      "without_row": [],
       "from_siblings": ""
      }
     }
@@ -20388,7 +20449,7 @@
    "rounds": [],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "a3ba097c5370dd47fb8f2c9687a4ad2b8ee05df5",
+   "commit": "16c43582d266ce26ee81961c1faccabc644fdf0a",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -20494,6 +20555,10 @@
      {
       "name": "gate_planner",
       "level": "2"
+     },
+     {
+      "name": "alt6_keepalive_late",
+      "level": "2"
      }
     ],
     "harness": [],
@@ -20503,7 +20568,7 @@
      },
      "2": {
       "killed": 18,
-      "solution": 1
+      "solution": 2
      }
     },
     "classes": {},
@@ -21079,7 +21144,7 @@
    "rounds": [],
    "error": null,
    "branch": "coldgate/scenario",
-   "commit": "12a97c297b26141d9d75c733a19335e37f2dab23",
+   "commit": "573abfad25a6102feebf3e7ff28a81fb302dd6d5",
    "manifest": {
     "present": true,
     "id": "coldgate",
@@ -21162,10 +21227,10 @@
    "size": [
     {
      "level": "1",
-     "typed": 105,
+     "typed": 99,
      "files": {
-      "src/gateway.c": 46,
-      "src/mbap.c": 22,
+      "src/gateway.c": 41,
+      "src/mbap.c": 21,
       "src/rtu.c": 33,
       "src/rtu_rx.h": 4
      },
@@ -21176,9 +21241,9 @@
     },
     {
      "level": "2",
-     "typed": 184,
+     "typed": 183,
      "files": {
-      "src/gateway.c": 184
+      "src/gateway.c": 183
      },
      "test_lines": 0,
      "starter": "firmware with levels/2/firmware",
@@ -21189,118 +21254,76 @@
    "hints": null,
    "mutants": {
     "expected_files": [
-     "trusted/mutations/EXPECTED",
-     "trusted/mutations/l2/EXPECTED"
+     "trusted/mutations/EXPECTED"
     ],
     "patches": 45,
-    "mutants": 0,
-    "red_team": [],
-    "solutions": [],
+    "mutants": 45,
+    "red_team": [
+     {
+      "name": "silent",
+      "level": "1"
+     },
+     {
+      "name": "silent",
+      "level": "2"
+     }
+    ],
+    "solutions": [
+     {
+      "name": "poll_200",
+      "level": "1"
+     },
+     {
+      "name": "threads_450",
+      "level": "1"
+     },
+     {
+      "name": "l2_poll",
+      "level": "2"
+     },
+     {
+      "name": "queue4",
+      "level": "2"
+     },
+     {
+      "name": "l2_queue16",
+      "level": "2"
+     },
+     {
+      "name": "l2_t400",
+      "level": "2"
+     },
+     {
+      "name": "l2_t250",
+      "level": "2"
+     }
+    ],
     "harness": [],
-    "counts": {},
+    "counts": {
+     "1": {
+      "killed": 28,
+      "solution": 2,
+      "red_team": 1
+     },
+     "2": {
+      "killed": 17,
+      "solution": 5,
+      "red_team": 1
+     }
+    },
     "classes": {},
     "excused": [],
     "unexcused": [],
-    "unparsed": [
-     "trusted/mutations/EXPECTED:4: always_0b base=poll_200 always=replies,rtu-request,bus-timing,no-answer,own-answ",
-     "trusted/mutations/EXPECTED:5: one_client base=poll_200 always=two-clients,mbap,rtu-request,no-answer,broken-re",
-     "trusted/mutations/EXPECTED:6: own_tid base=poll_200 always=mbap sometimes=none note=mbap_build numbers the ans",
-     "trusted/mutations/EXPECTED:7: length_is_pdu base=poll_200 always=mbap sometimes=none note=mbap_build writes th",
-     "trusted/mutations/EXPECTED:8: unit_fixed_in_answer base=poll_200 always=mbap sometimes=none note=mbap_build al",
-     "trusted/mutations/EXPECTED:9: one_recv_one_request base=poll_200 always=mbap,rtu-request,own-answer sometimes=",
-     "trusted/mutations/EXPECTED:10: crc_high_first base=poll_200 always=rtu-request,replies,no-answer,own-answer som",
-     "trusted/mutations/EXPECTED:11: crc_init_0 base=poll_200 always=rtu-request,replies,no-answer,own-answer sometim",
-     "trusted/mutations/EXPECTED:12: address_fixed_1 base=poll_200 always=rtu-request,replies,no-answer,own-answer so",
-     "trusted/mutations/EXPECTED:13: pdu_truncated_12 base=poll_200 always=rtu-request,own-answer sometimes=none note",
-     "trusted/mutations/EXPECTED:14: no_silence base=threads_450 always=bus-timing sometimes=none note=transact sends",
-     "trusted/mutations/EXPECTED:15: silence_1ms base=threads_450 always=bus-timing sometimes=none note=SILENCE_US is",
-     "trusted/mutations/EXPECTED:16: sleep_between_bytes base=threads_450 always=bus-timing sometimes=none note=rs485",
-     "trusted/mutations/EXPECTED:17: no_wait_for_reply base=poll_200 always=bus-timing,replies,no-answer,own-answer s",
-     "trusted/mutations/EXPECTED:18: reply_is_first_read base=poll_200 always=replies sometimes=none note=The receive",
-     "trusted/mutations/EXPECTED:19: exception_becomes_0b base=poll_200 always=replies sometimes=none note=After a de",
-     "trusted/mutations/EXPECTED:20: no_crc_check base=poll_200 always=broken-reply sometimes=none note=rtu_check acc",
-     "trusted/mutations/EXPECTED:21: no_address_check base=poll_200 always=broken-reply sometimes=none note=rtu_check",
-     "trusted/mutations/EXPECTED:22: no_function_check base=poll_200 always=broken-reply sometimes=none note=rtu_chec",
-     "trusted/mutations/EXPECTED:23: timeout_100ms base=threads_450 always=replies,no-answer sometimes=bus-timing,own",
-     "trusted/mutations/EXPECTED:24: timeout_2s base=poll_200 always=two-clients,no-answer,broken-reply,rtu-request,o",
-     "trusted/mutations/EXPECTED:25: silent_no_response base=poll_200 always=no-answer,broken-reply,rtu-request,own-a",
-     "trusted/mutations/EXPECTED:26: code_04_for_timeout base=poll_200 always=no-answer,broken-reply sometimes=none n",
-     "trusted/mutations/EXPECTED:27: answer_to_last_accepted base=poll_200 always=two-clients,mbap,rtu-request,no-ans",
-     "trusted/mutations/EXPECTED:28: route_by_tid base=poll_200 always=mbap,own-answer sometimes=none note=An answer ",
-     "trusted/mutations/EXPECTED:29: retry_once base=poll_200 always=no-answer,broken-reply,own-answer sometimes=none",
-     "trusted/mutations/EXPECTED:30: periodic_poll base=poll_200 always=bus-timing,own-answer sometimes=none note=The",
-     "trusted/mutations/EXPECTED:31: read_cache_1s base=poll_200 always=own-answer,rtu-request sometimes=no-answer,br",
-     "trusted/mutations/l2/EXPECTED:5: no_flush_before_send base=l2_poll always=late-reply,replies,stalled-client,recon",
-     "trusted/mutations/l2/EXPECTED:6: blocking_recv_exact base=l2_poll always=stalled-client sometimes=two-clients,rep",
-     "trusted/mutations/l2/EXPECTED:7: no_close_on_eof base=l2_poll always=reconnect,bad-requests sometimes=none note=E",
-     "trusted/mutations/l2/EXPECTED:8: buffer_kept_across_connections base=l2_poll always=reconnect sometimes=bad-reque",
-     "trusted/mutations/l2/EXPECTED:9: drop_when_full base=l2_poll always=queue sometimes=none note=the queue holds 4 a",
-     "trusted/mutations/l2/EXPECTED:10: lifo_queue base=l2_poll always=queue sometimes=none note=the newest queued reque",
-     "trusted/mutations/l2/EXPECTED:11: fifo_global base=l2_poll always=queue sometimes=none note=one queue for both cli",
-     "trusted/mutations/l2/EXPECTED:12: broadcast_waits_reply base=l2_poll always=broadcast sometimes=none note=unit 0 i",
-     "trusted/mutations/l2/EXPECTED:13: no_turnaround base=l2_poll always=broadcast sometimes=none note=the 100 ms rest ",
-     "trusted/mutations/l2/EXPECTED:14: reserved_to_bus base=l2_poll always=bad-requests sometimes=none note=reserved un",
-     "trusted/mutations/l2/EXPECTED:15: protocol_id_ignored base=l2_poll always=bad-requests sometimes=none note=an ADU ",
-     "trusted/mutations/l2/EXPECTED:16: turnaround_50ms base=l2_poll always=broadcast sometimes=none note=the rest after",
-     "trusted/mutations/l2/EXPECTED:17: busy_but_served base=l2_poll always=queue,own-answer sometimes=none note=a queue",
-     "trusted/mutations/l2/EXPECTED:18: bad_length_closes_both base=l2_poll always=own-answer sometimes=two-clients note",
-     "trusted/mutations/l2/EXPECTED:19: stall_closes_client base=l2_poll always=stalled-client sometimes=none note=a par",
-     "trusted/mutations/l2/EXPECTED:20: old_reply_to_new_connection base=l2_poll always=reconnect sometimes=none note=a ",
-     "trusted/mutations/l2/EXPECTED:21: reserved_silent base=l2_poll always=bad-requests sometimes=none note=reserved un"
-    ],
-    "patches_without_row": [
-     "address_fixed_1",
-     "always_0b",
-     "answer_to_last_accepted",
-     "bad_length_closes_both",
-     "blocking_recv_exact",
-     "broadcast_waits_reply",
-     "buffer_kept_across_connections",
-     "busy_but_served",
-     "code_04_for_timeout",
-     "crc_high_first",
-     "crc_init_0",
-     "drop_when_full",
-     "exception_becomes_0b",
-     "fifo_global",
-     "length_is_pdu",
-     "lifo_queue",
-     "no_address_check",
-     "no_close_on_eof",
-     "no_crc_check",
-     "no_flush_before_send",
-     "no_function_check",
-     "no_silence",
-     "no_turnaround",
-     "no_wait_for_reply",
-     "old_reply_to_new_connection",
-     "one_client",
-     "one_recv_one_request",
-     "own_tid",
-     "pdu_truncated_12",
-     "periodic_poll",
-     "protocol_id_ignored",
-     "read_cache_1s",
-     "reply_is_first_read",
-     "reserved_silent",
-     "reserved_to_bus",
-     "retry_once",
-     "route_by_tid",
-     "silence_1ms",
-     "silent_no_response",
-     "sleep_between_bytes",
-     "stall_closes_client",
-     "timeout_100ms",
-     "timeout_2s",
-     "turnaround_50ms",
-     "unit_fixed_in_answer"
-    ],
+    "unparsed": [],
+    "patches_without_row": [],
     "split_patches": [],
-    "host_suite": [],
+    "host_suite": [
+     "native-tests"
+    ],
     "labkit_error": null,
     "covers": {
-     "1": false,
-     "2": false
+     "1": true,
+     "2": true
     }
    },
    "evidence": {
@@ -21366,10 +21389,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "7588834a",
+     "commit": "7be2a699",
      "image": [
-      "coldgate:cg08-l1",
-      "coldgate:cg08-l2"
+      "coldgate:cg09-l1",
+      "coldgate:cg09-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -21412,7 +21435,7 @@
        "worst": 5000,
        "worst_draw": "seed 1",
        "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
        "margin": 1.6316
       },
       {
@@ -21451,7 +21474,7 @@
        "worst": 2002,
        "worst_draw": "seed 1",
        "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
        "margin": 0.9615
       },
       {
@@ -21477,7 +21500,7 @@
        "worst": 47002,
        "worst_draw": "seed 10",
        "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
        "margin": 0.812
       },
       {
@@ -21503,7 +21526,7 @@
        "worst": 200,
        "worst_draw": "seed 1",
        "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
        "margin": 0.9996
       },
       {
@@ -21513,11 +21536,11 @@
        "unit": "us",
        "sense": "min",
        "limit": 95000,
-       "worst": 103501.0,
+       "worst": 153501.0,
        "worst_draw": "seed 1",
        "draws": 4,
        "drawn": "Renode, seeds 1, 1, 2, 3",
-       "margin": 0.0895
+       "margin": 0.6158
       },
       {
        "check": "broadcast",
@@ -21526,11 +21549,11 @@
        "unit": "us",
        "sense": "min",
        "limit": 95000,
-       "worst": 103500,
+       "worst": 153500,
        "worst_draw": "seed 1",
        "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
-       "margin": 0.0895
+       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
+       "margin": 0.6158
       },
       {
        "check": "bad-requests",
@@ -21555,7 +21578,7 @@
        "worst": 200,
        "worst_draw": "seed 1",
        "draws": 1000,
-       "drawn": "twin, l2_poll 1000-seed reference flight (tests/twin_margins.py)",
+       "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
        "margin": 0.998
       },
       {
@@ -21683,7 +21706,9 @@
     "persona_rounds": [],
     "tree_docs": [
      "cg08-l1",
-     "cg08-l2"
+     "cg08-l2",
+     "cg09-l1",
+     "cg09-l2"
     ],
     "recovered_runs": []
    },

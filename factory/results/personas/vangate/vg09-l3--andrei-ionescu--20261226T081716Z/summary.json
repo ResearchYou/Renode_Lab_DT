@@ -1,0 +1,149 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l3--andrei-ionescu--20261226T081716Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/vangate:vg09-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 30.86,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 108,
+      "minutes": 30.9,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 277986,
+        "output": 4530,
+        "reasoning": 2570
+      },
+      "wall_seconds": 195.6,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T08:18:21Z",
+      "minute": 30.86,
+      "image_digest": "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3",
+      "wall_seconds": 126.0,
+      "queue_seconds": 25.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 101.005,
+      "memory_peak_bytes": 1046540288,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l3",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l3-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l3-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:74fa1bc2afde0077691386008c35097a1cc6431f9b4cf14bf31c61fe764e3ef3"
+  ],
+  "tokens_total": {
+    "input": 277986,
+    "output": 4530,
+    "reasoning": 2570
+  },
+  "wall_seconds": 195.6,
+  "queue_seconds_total": 25.0,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 31,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      1,
+      4,
+      2,
+      4,
+      3,
+      5,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Not really stuck on the code; the typing budget charged me 31 minutes for writing the whole 0x27/0x2E block in one go, which is how I actually work.",
+        "minutes": 20,
+        "resolved_by": "read the block-start message and accepted the extra time"
+      }
+    ],
+    "confusing_terms": [
+      "typing pace vs hard allowance and how block time is charged",
+      "the level 1/2 code being pre-filled with TODO(level 3) only, so it was unclear what was actually mine to write"
+    ],
+    "best_moment": "The first run came back 253/253 and 26/26 on seed 3966913982 with zero hints used.",
+    "worst_moment": "Seeing that level 1 and 2 were already implemented so I never got to touch Zephyr devicetree, Kconfig or the CAN stack, which was my main reason for joining.",
+    "suggestions": [
+      "Give a level 3 variant where the lower-level modules are also left as TODOs, so experienced people actually have to work on Zephyr.",
+      "Do not charge a full extra block for writing a module in one pass; charge per edit or let the hard allowance be the planned block time.",
+      "Explain up front which parts are pre-filled and why the session starts at level 3."
+    ],
+    "quote": "Solid UDS state-machine exercise and the twin is quicker than flashing a board, but I basically wrote one file of standard diagnostics and never touched Zephyr."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}
