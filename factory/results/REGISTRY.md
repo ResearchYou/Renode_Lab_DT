@@ -14,7 +14,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | GhostTag | candidate | `audit/ghosttag` | `f7b77a0` | 11 | L1: 3, L2: 2, L3: 2 | L1: 84, L2: 217, L3: 239 | 9 | 45 (L1: 8 killed; L2: 1 harness, 10 host_only, 34 killed, 1 survives; L3: 1 harness, 10 host_only, 34 killed, 1 survives) |
 | HALO | candidate | `audit/halo` | `a7ec876` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
 | PressGuard | candidate | `audit/pressguard` | `2a1ad39` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
-| UnderDeck | candidate | `audit/underdeck` | `9fc77d8` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 59, L3: 180 | 8 | 57 (8 host_only, 48 killed, 4 red_team, 1 solution, 1 survives) |
+| UnderDeck | candidate | `audit/underdeck` | `eb3d6bb` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 59, L3: 180 | 8 | 57 (8 host_only, 48 killed, 4 red_team, 1 solution, 1 survives) |
 | QuakeNet | candidate | `audit/quakenet` | `4510246` | 12 | 1 | L1: 173, L2: 136 | 10 | 91 (L1: 1 harness, 8 host_only, 45 killed, 10 red_team; L2: 7 host_only, 31 killed, 8 red_team, 4 solution) |
 | SkyPatch | candidate | `audit/skypatch` | `2d6fc7f` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 7 red_team, 4 solution, 1 survives) |
 | VanGate | candidate | `audit/vangate` | `36e6529` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
@@ -70,7 +70,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | PinVault | 2 | `pv08-l2` | 3e9a8a8 | 78c9add6a1da | 3 of 3 | 2 of 2 | 33 of 33 | 0 | 0 |
 | GaraVoce | 1 | `gv04-l1` | 38da2f3 | cc3b0d653dfa | 27 of 27 | 3 of 3 | 46 of 46 | 0 | 0 |
 | GaraVoce | 2 | `gv04-l2` | 38da2f3 | b4db84b14364 | 28 of 28 | 3 of 3 | 31 of 31 | 0 | 0 |
-| CarpatSat | 1 | `cs13-l1` | 56baeba | 3e48d66fa357 | 3 of 3 | 3 of 3 | 0 of 8 | 0 | 0 |
+| CarpatSat | 1 | `cs13-l1` | 56baeba | 3e48d66fa357 | 5 of 5 | 3 of 3 | 8 of 8 | 0 | 0 |
 | CarpatSat | 2 | `cs13-l2` | 56baeba | 8092e0a94f6e | 3 of 3 | 3 of 3 | 0 of 18 | 0 | 0 |
 | ColdGate | 1 | `cg12-l1` | e1b8e54 | 6effca484810 | 4 of 4 | 2 of 2 | 31 of 31 | 0 | 0 |
 | ColdGate | 2 | `cg12-l2` | e1b8e54 | f1f5902ef69f | 4 of 4 | 2 of 2 | 20 of 20 | 0 | 0 |
@@ -197,7 +197,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GaraVoce | `gv04-l2` (current) | 6 | 6 | 6 | 36.2 | 69.2 | 1 | 0 | 3 |
 | CarpatSat | no round | | | | | | | | |
 | ColdGate | `cg12-l1` (current) | 6 | 6 | 6 | 103.3 | 66.7 | 1 | 0 | 3 |
-| ColdGate | `cg12-l2` (current) | 2 | 2 | 2 | 66.1 | 56.2 | 0 | 0 | 2 |
+| ColdGate | `cg12-l2` (current) | 6 | 6 | 6 | 50 | 67.9 | 0 | 0 | 5 |
 
 ## Image tags seen
 

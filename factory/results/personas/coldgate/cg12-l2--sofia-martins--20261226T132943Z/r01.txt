@@ -1,0 +1,45 @@
+[PASS] The gateway builds for the board: the gateway built
+[PASS] Your pure functions return the right values on the host: 78 of 78 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104931 trusted files unchanged
+CG_SEED=1136206378 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 94.458, 'cpu_seconds': 113.455, 'cpu_budget_seconds': 480.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.429, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 60.5, 'virtual_seconds': 60.5}
+[PASS] The simulation runs to the end of its plan: Renode reached 60.5 s
+[PASS] Two clients are connected and served at the same time: 271 judged
+[PASS] MBAP headers are right and split requests are served: 305 judged
+[PASS] Every request reaches the bus once with the right address, PDU and CRC: 263 judged
+[PASS] The bus is silent before a request and one transaction is outstanding: 303 judged
+[PASS] Valid and exception replies reach the client unchanged and promptly: 250 judged
+[PASS] A dead unit gets exception 0x0B in the window while the other client is served: 5 judged
+[PASS] A broken reply is never forwarded and the client gets exception 0x0B: 8 judged
+[PASS] Each request gets one response with its own data and one bus frame: 250 judged
+[PASS] A late reply is never given to a later request: 2 judged
+[PASS] A stalled client does not hold up the other one: 20 judged
+[PASS] A closed client is accepted again and gets no old answer: 8 judged
+[PASS] Pipelined requests are answered, in order, without starving the other client: 16 judged
+[PASS] A broadcast reaches both devices without a reply and the bus rests: 2 judged
+[PASS] Reserved units get 0x0A, wrong protocol ids are skipped, wrong lengths close that connection: 8 judged
+LAB_RESULT scenario=coldgate variant=level-2 passed=1 score=40/40 checks=18/18 task=3/3 verdict=pass
+=== Report ===
+40 of 40 points; task progress 3 of 3 checks beyond the starter
+[PASS] The gateway builds for the board
+[PASS] Your pure functions return the right values on the host
+    hint: Each line names a call and what your function returned; this is the same host suite the grader runs.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] Two clients are connected and served at the same time
+[PASS] MBAP headers are right and split requests are served
+[PASS] Every request reaches the bus once with the right address, PDU and CRC
+[PASS] The bus is silent before a request and one transaction is outstanding
+[PASS] Valid and exception replies reach the client unchanged and promptly
+[PASS] A dead unit gets exception 0x0B in the window while the other client is served
+[PASS] A broken reply is never forwarded and the client gets exception 0x0B
+[PASS] Each request gets one response with its own data and one bus frame
+[PASS] A late reply is never given to a later request
+[PASS] A stalled client does not hold up the other one
+[PASS] A closed client is accepted again and gets no old answer
+[PASS] Pipelined requests are answered, in order, without starving the other client
+[PASS] A broadcast reaches both devices without a reply and the bus rests
+[PASS] Reserved units get 0x0A, wrong protocol ids are skipped, wrong lengths close that connection
+Full log: logs/run-01.log
+Full report: output/report.html

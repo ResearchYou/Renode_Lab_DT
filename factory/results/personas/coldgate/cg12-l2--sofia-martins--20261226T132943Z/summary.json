@@ -1,0 +1,185 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg12-l2--sofia-martins--20261226T132943Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/coldgate:cg12-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 84.66,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 57,
+      "minutes": 38.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 582877,
+        "output": 4252,
+        "reasoning": 12268
+      },
+      "wall_seconds": 333.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 44,
+      "minutes": 29.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 166065,
+        "output": 1541,
+        "reasoning": 1166
+      },
+      "wall_seconds": 140.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 26,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 322798,
+        "output": 1971,
+        "reasoning": 1090
+      },
+      "wall_seconds": 218.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T13:38:11Z",
+      "minute": 84.66,
+      "image_digest": "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b",
+      "wall_seconds": 119.3,
+      "queue_seconds": 7.4,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 111.907,
+      "memory_peak_bytes": 1074089984,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg12-l2",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "dae46f572a3aecadbd0b542991cbaf8eddc2522b",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1; cg12-l2: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg12/l2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cg12/l2/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f1f5902ef69f122dd09e322d2a2ad29a4c652ff1188043512b1657282f16a19b"
+  ],
+  "tokens_total": {
+    "input": 1071740,
+    "output": 7764,
+    "reasoning": 14524
+  },
+  "wall_seconds": 692.3,
+  "queue_seconds_total": 7.4,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 90,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Several abbreviations and wordings were unclear at first (SCADA, RTU/MBAP/ADU only explained in the final glossary, and the phrase 'hold 30 ms' in the reconn_bus description); I reread problem.md sections 2, 3 and the glossary slowly before coding.",
+        "minutes": 12,
+        "resolved_by": "rereading problem.md and its glossary"
+      }
+    ],
+    "confusing_terms": [
+      "SCADA (never expanded)",
+      "RTU, MBAP, ADU (used before the glossary defines them)",
+      "T3.5 and T1.5 notation before the timing definition",
+      "'hold 30 ms' in the reconn_bus client description"
+    ],
+    "best_moment": "The first twin run came back green on all 18 checks, including queue, broadcast and bad-requests, which I had been most worried about.",
+    "worst_moment": "Worrying that rewriting the gateway would exceed the typing allowance, and having to leave the firmware uncompiled until the main loop was finished.",
+    "suggestions": [
+      "Expand each abbreviation at its first use (SCADA, ADU, MBAP, RTU) instead of only in the end glossary.",
+      "Clarify what the client holds for 30 ms in the reconn_bus cycle description.",
+      "Show a worked example of a pipelined segment and which requests should receive 0x06 versus their own reply."
+    ],
+    "quote": "It is a dense but rewarding lab: once I translated the rules into a per-client queue and round-robin loop, the gateway passed every check on the first run."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

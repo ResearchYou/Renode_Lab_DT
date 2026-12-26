@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["T3.5 and T1.5 silence/gap wording", "why the 100-line typing allowance is charged as 40 minutes at the cap"],
+  "best_moment": "The first run came back all 18 checks green and I was done in one shot.",
+  "worst_moment": "I hit the 100-line typing cap exactly and got charged 40 minutes for a block I planned as 20.",
+  "suggestions": ["Show the typed-line count before I paste a big block, not after.", "Keep the report focused on the first red check like the starter one did."],
+  "quote": "It is basically modbus plumbing with tricky edge cases, and the twin run is fast enough that you can just ship a queue and win."
+}

@@ -949,6 +949,16 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 15:46: ColdGate passes all 13 gate items (fourth scenario after VoltChain, GridSync,
+  GaraVoce).** Round `cg12-l2` (15:07 to 15:43, with the quick check): 6 of 6 in budget, 5
+  on the first judged run, 29 to 98 of 180 minutes, 0 hints, 70 to 137 typed lines, SUS 30
+  to 82.5. Level 1 as recorded at 15:14. Write-up:
+  `factory/results/personas/coldgate/README.md`. Level 2 is at the easy edge (the gate
+  passes it by one session; a budget of 120 minutes would have held all six): kept, watched.
+  Text findings checked against the student files, for a `cg13` text pass: `struct pollfd`
+  does not build on the board and nothing says `zsock_pollfd` (four of six lost a build at
+  level 1); the level 2 starter comment says 200 ms where the statement says 300 ms; ADU,
+  SCADA, MBAP, T3.5 used before they are explained.
 - **26 Dec 15:29: a stream is free (5 of 6) and stays free: FEP is slow.** Three probes at
   15:27 to 15:29: first token after 8.2 s, a dropped connection, 16.7 s (the rule for
   adding a stream: within 5 s). The next worker is written and held:
