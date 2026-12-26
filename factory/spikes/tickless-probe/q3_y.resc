@@ -1,0 +1,13 @@
+include @/work/p/TicklessProbe.cs
+mach create "n0"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+machine LoadPlatformDescriptionFromString "peer: Miscellaneous.TicklessProbe @ sysbus 0x50000000 { IRQ -> nvic@62 }"
+sysbus.nvic Frequency 168000000
+sysbus LoadELF @/tmp/b_m3_y/zephyr/zephyr.elf
+sysbus.peer LogPath "/workspace/output/model_q3.log"
+sysbus.peer Plan "/work/p/plan_q3.txt"
+emulation SetGlobalQuantum "00:00:00.000100"
+emulation SetGlobalAdvanceImmediately true
+emulation SetGlobalSerialExecution true
+emulation RunFor "00:00:20.500000"
+quit
