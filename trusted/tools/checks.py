@@ -52,6 +52,16 @@ class UartLine:
 
 
 @dataclass
+class Run:
+    """One judged run: parsed model log, trusted UART lines, plan and completeness."""
+    parsed: logparse.ParsedLog
+    uart: list[UartLine]
+    plan: dict
+    complete: bool = True
+    void_reason: str = ""
+
+
+@dataclass
 class Finding:
     id: str
     status: str                 # "pass", "fail" or "void"
@@ -154,16 +164,32 @@ def _prom_frame(parsed: logparse.ParsedLog):
     return None
 
 
-def _prom_stopped(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dict) -> bool:
-    """Bad-PROM run that stopped after its PROM read: sampling checks do not apply."""
-    if not plan.get("prom_bad"):
-        return False
-    pf = _prom_frame(parsed)
-    if pf is None:
-        return False
-    if _events(parsed, "BUSY_START") or _events(parsed, "CONT_START"):
-        return False
-    return not _data_lines(uart)
+def _frame_end_line(parsed: logparse.ParsedLog, frame: logparse.Frame) -> int:
+    """First line number after `frame` in tm24.log (the next frame's CS fall or EOF)."""
+    later = [f.cs_fall_line for f in parsed.frames
+             if f.cs_fall_line is not None
+             and f.cs_fall_line > (frame.cs_fall_line or 0)]
+    return min(later) if later else len(parsed.lines) + 1
+
+
+def _valid_identity_before(parsed: logparse.ParsedLog, line_limit: int):
+    """An ID frame returning 0x24 after the soft reset and before `line_limit`."""
+    reset = None
+    if parsed.frames:
+        f0 = parsed.frames[0]
+        if (f0.read is False and len(f0.tx) >= 2
+                and f0.tx[0] == 0x0F and f0.tx[1] == 0x5A):
+            reset = f0
+    reset_t = reset.cs_rise_us if reset is not None and reset.cs_rise_us is not None else -1
+    for f in parsed.frames:
+        if not f.read or f.addr != 0x00:
+            continue
+        if f.start_us < reset_t or (f.cs_fall_line or 0) >= line_limit:
+            continue
+        rx = f.rx[1] if len(f.rx) > 1 else None
+        if rx == 0x24:
+            return f
+    return None
 
 
 # ---------------------------------------------------------------- reset-timing
@@ -262,52 +288,99 @@ def check_identity(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dict,
 
 
 # ---------------------------------------------------------------- prom-crc
-def check_prom_crc(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dict,
-                   level: int) -> Finding:
-    """R3/R12: 24-byte PROM frame at 0x20, CRC checked; bad PROM -> one FAULT PROM, no data."""
-    cid = "prom-crc"
+def _check_prom_frame(cid: str, label: str, parsed: logparse.ParsedLog, plan: dict,
+                      expect_bad: bool) -> tuple[Finding | None, logparse.Frame | None]:
+    """Shared PROM frame size + rx bytes check for one run."""
     pf = _prom_frame(parsed)
     if pf is None:
-        return _fail(cid, "no PROM read frame at address 0x20 in tm24.log; limit: one 25-byte "
-                          "PROM frame (command + 24 data bytes)")
+        return _fail(cid, f"{label}: no PROM read frame at address 0x20 in tm24.log; limit: "
+                          f"one 25-byte PROM frame (command + 24 data bytes)"), None
     nbytes = len(pf.bytes)
     if nbytes != 1 + PROM_DATA_BYTES or (pf.end_bytes is not None and pf.end_bytes != nbytes):
-        return _fail(cid, f"PROM read frame {pf.number} at {pf.start_us} us has {nbytes} bytes; "
-                          f"limit 25 bytes (command 0x20 + 24 data bytes)")
+        return _fail(cid, f"{label}: PROM read frame {pf.number} at {pf.start_us} us has "
+                          f"{nbytes} bytes; limit 25 bytes (command 0x20 + 24 data bytes)"), pf
     try:
         expected = tm24.make_prom({"cal": tuple(plan["cal"]),
-                                   "prom_bad": bool(plan.get("prom_bad")),
+                                   "prom_bad": expect_bad,
                                    "prom_bit": int(plan.get("prom_bit", -1))})
     except Exception:
         expected = None
     if expected is not None and bytes(pf.rx[1:25]) != expected:
         for k in range(PROM_DATA_BYTES):
             if pf.rx[1 + k] != expected[k]:
-                return _fail(cid, f"PROM frame {pf.number} at {pf.start_us} us rx byte {k} is "
-                                  f"0x{pf.rx[1+k]:02x}, plan draw is 0x{expected[k]:02x}")
-    faults = [line for line in uart if line.text.strip() == "FAULT PROM"]
-    data = _data_lines(uart)
-    if plan.get("prom_bad"):
-        if not faults:
-            return _fail(cid, f"no FAULT PROM line in uart.log; drawn PROM CRC is bad; "
-                              f"limit exactly one FAULT PROM (PROM frame {pf.number} at "
-                              f"{pf.start_us} us)")
-        if len(faults) > 1:
-            ln = faults[1]
-            return _fail(cid, f"uart.log line {ln.line_no} at {ln.t_us} us is FAULT PROM #{2}; "
-                              f"limit exactly one FAULT PROM")
-        if data:
-            ln, t_ms, p, c = data[0]
-            return _fail(cid, f"uart.log line {ln.line_no} at {ln.t_us} us '{ln.text}' is a data "
-                              f"line on a bad-PROM seed; limit no T= line")
-        return _pass(cid, f"bad PROM: PROM frame {pf.number} 25 bytes, one FAULT PROM at "
-                          f"{faults[0].t_us} us, no data line")
-    if faults:
-        ln = faults[0]
-        return _fail(cid, f"uart.log line {ln.line_no} at {ln.t_us} us '{ln.text}' on a good-PROM "
-                          f"seed; limit no FAULT PROM")
-    return _pass(cid, f"good PROM: PROM frame {pf.number} 25 bytes CRC {plan.get('prom_bad')} ok, "
-                      f"0 FAULT PROM lines")
+                return _fail(cid, f"{label}: PROM frame {pf.number} at {pf.start_us} us rx byte "
+                                  f"{k} is 0x{pf.rx[1+k]:02x}, plan draw is "
+                                  f"0x{expected[k]:02x}"), pf
+    return None, pf
+
+
+def check_prom_crc(run_a: Run, run_b: Run, level: int) -> Finding:
+    """R3/R12: run A good PROM frame after identity, before config, data follows; run B
+    (rejected part) exactly one FAULT PROM, no T= line, no config/FIFO write after PROM."""
+    cid = "prom-crc"
+    if run_a.plan.get("prom_bad"):
+        return _void(cid, "run A plan draws a bad PROM; run A is the good-PROM gauge")
+    if not run_b.plan.get("prom_bad"):
+        return _void(cid, "run B plan does not draw a bad PROM; run B is the rejected part")
+    # ---- run A: one 25-byte PROM frame after the identity and before any configuration write
+    fail, pf = _check_prom_frame(cid, "run A", run_a.parsed, run_a.plan, expect_bad=False)
+    if fail is not None:
+        return fail
+    assert pf is not None
+    prom_line = pf.cs_fall_line or 0
+    idf = _valid_identity_before(run_a.parsed, prom_line)
+    if idf is None:
+        return _fail(cid, f"run A: PROM frame {pf.number} at {pf.start_us} us is not preceded by "
+                          f"a CHIP_ID frame returning 0x24 after the soft reset; limit identity "
+                          f"before the PROM read")
+    for e in run_a.parsed.events:
+        if (e.kind == "WRITE" and e.fields.get("addr") in ("0x02", "0x03", "0x04", "0x05")
+                and e.line_no < prom_line):
+            return _fail(cid, f"run A: configuration WRITE addr={e.fields.get('addr')} at "
+                              f"{e.t_us} us (line {e.line_no}) is before PROM frame {pf.number} "
+                              f"at line {prom_line}; limit PROM read before any configuration "
+                              f"write")
+    data_a = _data_lines(run_a.uart)
+    faults_a = [line for line in run_a.uart if line.text.strip() == "FAULT PROM"]
+    if faults_a:
+        ln = faults_a[0]
+        return _fail(cid, f"run A good PROM: uart.log line {ln.line_no} at {ln.t_us} us "
+                          f"'{ln.text}'; limit no FAULT PROM on the good part")
+    if not data_a:
+        return _fail(cid, "run A good PROM: no T= data line in uart.log; limit data lines "
+                          "follow the PROM read")
+    # ---- run B: rejected part, exactly one FAULT PROM, no data, no configuration write
+    fail, pb = _check_prom_frame(cid, "run B", run_b.parsed, run_b.plan, expect_bad=True)
+    if fail is not None:
+        return fail
+    assert pb is not None
+    faults_b = [line for line in run_b.uart if line.text.strip() == "FAULT PROM"]
+    if not faults_b:
+        return _fail(cid, f"run B rejected part: no FAULT PROM line in uart.log; PROM frame "
+                          f"{pb.number} at {pb.start_us} us has a bad CRC; limit exactly one "
+                          f"FAULT PROM")
+    if len(faults_b) > 1:
+        ln = faults_b[1]
+        return _fail(cid, f"run B rejected part: uart.log line {ln.line_no} at {ln.t_us} us is "
+                          f"FAULT PROM #2; limit exactly one FAULT PROM")
+    data_b = _data_lines(run_b.uart)
+    if data_b:
+        ln, t_ms, p, c = data_b[0]
+        return _fail(cid, f"run B rejected part: uart.log line {ln.line_no} at {ln.t_us} us "
+                          f"'{ln.text}' is a data line; limit no T= line on a rejected part")
+    after = _frame_end_line(run_b.parsed, pb)
+    for e in run_b.parsed.events:
+        if (e.kind == "WRITE" and e.line_no >= after
+                and e.fields.get("addr") in ("0x02", "0x03", "0x04", "0x05")):
+            return _fail(cid, f"run B rejected part: WRITE addr={e.fields.get('addr')} value="
+                              f"{e.fields.get('value')} at {e.t_us} us (line {e.line_no}) after "
+                              f"the PROM read; limit no CONTROL/INT_ENABLE/FIFO configuration "
+                              f"write after FAULT PROM")
+    fb = faults_b[0]
+    return _pass(cid, f"run A: PROM frame {pf.number} 25 bytes after CHIP_ID frame {idf.number} "
+                      f"and before any configuration write, {len(data_a)} data lines, no FAULT "
+                      f"PROM; run B: PROM frame {pb.number} 25 bytes, one FAULT PROM at "
+                      f"{fb.t_us} us, no T= line, no write after the PROM read")
 
 
 # ---------------------------------------------------------------- busy-read
@@ -315,8 +388,7 @@ def check_busy_read(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dict
                     level: int) -> Finding:
     """R4 (level 1): OS=8 single-shot every 100+-5 ms, raw read >= 4100 us after trigger, no BUSY_READ."""
     cid = "busy-read"
-    if _prom_stopped(parsed, uart, plan):
-        return _pass(cid, "bad PROM: stopped after PROM read; no single-shot conversion")
+    
     starts = _events(parsed, "BUSY_START")
     dones = _events(parsed, "BUSY_DONE")
     if not starts:
@@ -380,8 +452,7 @@ def check_raw_one_frame(parsed: logparse.ParsedLog, uart: list[UartLine], plan: 
                         level: int) -> Finding:
     """R5 (level 1): one 7-byte 0x90 raw frame per sample, one LATCH per sample."""
     cid = "raw-one-frame"
-    if _prom_stopped(parsed, uart, plan):
-        return _pass(cid, "bad PROM: stopped after PROM read; no raw sample")
+    
     dones = _events(parsed, "BUSY_DONE")
     latches = _events(parsed, "LATCH")
     raw_frames = [f for f in parsed.frames if f.read and f.addr is not None
@@ -415,8 +486,7 @@ def check_line_period(parsed: logparse.ParsedLog, uart: list[UartLine], plan: di
                       level: int) -> Finding:
     """R6 period (level 1): consecutive data line times 100000 +- 5000 us, >= 90 of 100 lines."""
     cid = "line-period"
-    if _prom_stopped(parsed, uart, plan):
-        return _pass(cid, "bad PROM: stopped after PROM read; no data lines expected")
+    
     data = _data_lines(uart)
     need = int(round(LINE_COUNT_FRACTION * L1_EXPECTED_LINES))
     if len(data) < need:
@@ -449,8 +519,7 @@ def check_line_values(parsed: logparse.ParsedLog, uart: list[UartLine], plan: di
                       level: int) -> Finding:
     """R6 T/P/C (level 1): P/C exact compensate(latch), T within 1500 us of LATCH, one line per latch."""
     cid = "line-values"
-    if _prom_stopped(parsed, uart, plan):
-        return _pass(cid, "bad PROM: stopped after PROM read; no data lines expected")
+    
     data = _data_lines(uart)
     latches = _events(parsed, "LATCH")
     if not data and not latches:
@@ -569,8 +638,7 @@ def check_fifo_config(parsed: logparse.ParsedLog, uart: list[UartLine], plan: di
                       level: int) -> Finding:
     """R8 (level 2): INT_ENABLE=0x02, CONTROL=0x12, CONT_START 5800/10000, IRQ 1 at level 4."""
     cid = "fifo-config"
-    if _prom_stopped(parsed, uart, plan):
-        return _pass(cid, "bad PROM: stopped after PROM read; no continuous mode expected")
+    
     conts = _events(parsed, "CONT_START")
     if not conts:
         return _fail(cid, "no CONT_START line in tm24.log; limit: continuous mode at 100 Hz, "
@@ -637,8 +705,7 @@ def check_fifo_drain(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dic
                      level: int) -> Finding:
     """R9 (level 2): one complete FIFO_DATA frame per watermark, <= 5000 us after IRQ 1."""
     cid = "fifo-drain"
-    if _prom_stopped(parsed, uart, plan):
-        return _pass(cid, "bad PROM: stopped after PROM read; no FIFO drain expected")
+    
     drain_events = _events(parsed, "FIFO_READ_FRAME")
     if not drain_events:
         return _fail(cid, "no FIFO_READ_FRAME line in tm24.log; limit one FIFO_DATA drain per "
@@ -697,8 +764,7 @@ def check_fifo_overrun(parsed: logparse.ParsedLog, uart: list[UartLine], plan: d
                        level: int) -> Finding:
     """R8 no overrun (level 2): no FIFO_OVERRUN, no STATUS bit 3, FIFO level not near 16."""
     cid = "fifo-overrun"
-    if _prom_stopped(parsed, uart, plan):
-        return _pass(cid, "bad PROM: stopped after PROM read; no continuous sampling")
+    
     overruns = _events(parsed, "FIFO_OVERRUN")
     if overruns:
         e = overruns[0]
@@ -737,8 +803,7 @@ def check_fifo_samples(parsed: logparse.ParsedLog, uart: list[UartLine], plan: d
                        level: int) -> Finding:
     """R10 (level 2): every FIFO_POP appears once on UART in order, P/C exact, T +-1500 us."""
     cid = "fifo-samples"
-    if _prom_stopped(parsed, uart, plan):
-        return _pass(cid, "bad PROM: stopped after PROM read; no data lines expected")
+    
     pops = _events(parsed, "FIFO_POP")
     data = _data_lines(uart)
     if not pops and not data:
@@ -782,17 +847,15 @@ def check_por_recovery(parsed: logparse.ParsedLog, uart: list[UartLine], plan: d
                        level: int) -> Finding:
     """R11 (level 2): one FAULT POR within 50 ms of BROWNOUT, clear, resume FIFO_PUSH <= 100 ms."""
     cid = "por-recovery"
-    if _prom_stopped(parsed, uart, plan):
-        return _pass(cid, "bad PROM: stopped after PROM read; brown-out recovery not applicable")
     brown = _events(parsed, "BROWNOUT")
     plan_bo = plan.get("brownout_us")
     last_t = _last_time(parsed)
     if not brown:
         if plan_bo is None:
-            return _pass(cid, "no drawn brown-out in this plan")
+            return _void(cid, "no brown-out in this plan; POR recovery has nothing to judge")
         if last_t < int(plan_bo):
-            return _pass(cid, f"brown-out at {int(plan_bo)} us is after the last log line "
-                              f"{last_t} us; not reached in this run")
+            return _void(cid, f"brown-out at {int(plan_bo)} us is after the last log line "
+                              f"{last_t} us; not reached in this run, nothing to judge")
         return _void(cid, f"BROWNOUT line missing though tm24.log reaches {last_t} us and the "
                           f"plan draws a brown-out at {int(plan_bo)} us")
     t_bo = brown[0].t_us
@@ -853,7 +916,7 @@ def check_boot_retry(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dic
     ff_ms = int(plan.get("ff_ms") or 0)
     ff_end = ff_ms * 1000
     if ff_ms <= 0:
-        return _pass(cid, "no 0xFF boot window in this plan")
+        return _void(cid, "no 0xFF boot window in this plan; boot retry has nothing to judge")
     in_window = [f for f in parsed.frames if f.start_us < ff_end]
     if not in_window:
         return _fail(cid, f"no SPI frame during the 0xFF boot window 0..{ff_end} us; limit "
@@ -875,9 +938,6 @@ def check_boot_retry(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dic
                           f"{ff_end} us ({where}); limit valid rx=0x24 after the window")
     data = _data_lines(uart)
     if not data:
-        if plan.get("prom_bad") and not _events(parsed, "BUSY_START") and not _events(parsed, "CONT_START"):
-            return _pass(cid, f"{len(in_window)} frames in 0xFF window; CHIP_ID 0x24 at "
-                              f"{valid[0].start_us} us; bad PROM so no data line expected")
         return _fail(cid, f"no data line in uart.log; limit first data line <= "
                           f"{BOOT_FIRST_DATA_MAX_US} us after 0xFF window end at {ff_end} us")
     ln, t_ms, p, c = data[0]
@@ -922,16 +982,30 @@ CHECKS = {
 }
 
 
-def run_checks(parsed: logparse.ParsedLog | None, uart: list[UartLine], plan: dict,
-               level: int, complete: bool = True, void_reason: str = "") -> list[Finding]:
+def run_checks(run_a: Run | None, run_b: Run | None, level: int) -> list[Finding]:
+    """Judge one evaluation: run A for every check, run B for prom-crc only.
+
+    A void run A or a void run B makes every check void (the evaluation is void).
+    """
     ids = RUN_CHECKS_L1 if level == 1 else RUN_CHECKS_L2
-    if parsed is None or not complete:
-        why = void_reason or "tm24.log truncated or incomplete"
+    why = ""
+    if run_a is None:
+        why = "run A missing"
+    elif not run_a.complete:
+        why = "run A void: " + (run_a.void_reason or "tm24.log truncated or incomplete")
+    elif run_b is None:
+        why = "run B missing"
+    elif not run_b.complete:
+        why = "run B void: " + (run_b.void_reason or "tm24.log truncated or incomplete")
+    if why:
         return [Finding(cid, "void", f"not judged: {why}") for cid in ids]
     out = []
     for cid in ids:
         try:
-            out.append(CHECKS[cid](parsed, uart, plan, level))
+            if cid == "prom-crc":
+                out.append(CHECKS[cid](run_a, run_b, level))
+            else:
+                out.append(CHECKS[cid](run_a.parsed, run_a.uart, run_a.plan, level))
         except Exception as exc:  # noqa: BLE001 - the judge's own instrument failed
             out.append(Finding(cid, "void", f"not judged: {type(exc).__name__}: {exc}"))
     return out

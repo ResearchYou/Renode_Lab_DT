@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""The plan of one TM24 run: tm24.draw(seed) plus the level and fault settings.
+"""The plans of one TM24 evaluation: run A (the gauge) and run B (the rejected part).
 
 Why a copy: the scenario image does not carry the factory hub, so trusted/tools/tm24.py is a
 verbatim copy of factory/plans/tidemark/tm24.py.  tests/test_plan.py compares the copy with the
 hub's file byte for byte and compares draw() and the chip model for seeds 1..10.
 
-Level 1 is the chip ready at boot and with no brown-out; level 2 uses the drawn 0xFF window
-(20..200 ms) and the drawn brown-out (8..22 s), as SPEC section 4 says.  The fault arguments are
-the switches the step-1 fault runs use: prom_bad forces the stored CRC to be wrong (one bit of
-bytes 22-23 flipped), ff_ms forces the boot window, brownout_us forces the brown-out time (use
-0 or a negative value to disable it).
+An evaluation is two runs of the same seed's part (SPEC section 4):
+  run A, draw_a(seed, level): the good part from tm24.draw(seed); level 1 has no 0xFF window
+      and no brown-out, level 2 has the drawn 20..200 ms window and 8..22 s brown-out;
+  run B, draw_b(seed, level): the same part with one PROM CRC bit flipped from tm24.draw_b,
+      2 virtual s at both levels, ff_ms=0 and no brown-out.
+draw(seed, level, ...) builds a single plan from tm24.draw(seed) with the forced-fault switches
+the step-1 fault runs use: prom_bad forces the stored CRC wrong, ff_ms forces the boot window,
+brownout_us forces the brown-out time (0 or negative disables it).
 """
 from __future__ import annotations
 
@@ -56,6 +59,27 @@ def draw(seed: int, level: int = 2, *, prom_bad: bool | None = None,
     if brownout_us is not None:
         d["brownout_us"] = int(brownout_us) if int(brownout_us) > 0 else None
     return d
+
+
+def draw_a(seed: int, level: int = 2) -> dict:
+    """Run A ("the gauge"): the good part, all checks; 10 s L1 / 30 s L2."""
+    return draw(seed, level, prom_bad=False)
+
+
+def draw_b(seed: int, level: int = 2) -> dict:
+    """Run B ("the rejected part"): one PROM bit flipped, 2 s, no 0xFF window, no brown-out."""
+    if level not in (1, 2):
+        raise ValueError(f"level must be 1 or 2, not {level!r}")
+    d = tm24.draw_b(int(seed))
+    d["level"] = level
+    d["ff_ms"] = 0
+    d["brownout_us"] = None
+    return d
+
+
+def draw_evaluation(seed: int, level: int = 2) -> tuple[dict, dict]:
+    """The two plans of one evaluation: (run A, run B)."""
+    return draw_a(seed, level), draw_b(seed, level)
 
 
 def _fmt_float(value: float) -> str:
@@ -138,14 +162,19 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Print or write one TM24 plan.")
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--level", type=int, choices=(1, 2), default=2)
+    ap.add_argument("--run", choices=("a", "b"), default="a",
+                    help="run A (default) or run B")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--force-prom-bad", action="store_true")
     ap.add_argument("--force-ff-ms", type=int)
     ap.add_argument("--brownout-us", type=int)
     args = ap.parse_args(argv)
-    d = draw(args.seed, args.level,
-             prom_bad=True if args.force_prom_bad else None,
-             ff_ms=args.force_ff_ms, brownout_us=args.brownout_us)
+    if args.run == "b":
+        d = draw_b(args.seed, args.level)
+    else:
+        d = draw(args.seed, args.level,
+                 prom_bad=True if args.force_prom_bad else None,
+                 ff_ms=args.force_ff_ms, brownout_us=args.brownout_us)
     text = dumps(d)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
