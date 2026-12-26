@@ -1,0 +1,35 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 25,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The statement's 'Test locally' section tells you to run `check`, but this lab has no quick check and replies 'use run-twin'; I had to spend a full twin run to see whether a first-draft implementation compiled and passed.",
+      "minutes": 5,
+      "resolved_by": "run-twin"
+    }
+  ],
+  "confusing_terms": [
+    "level 1 vs. the full problem.md: TODOs 5-6 and the power-cut/journal sections read as if they apply, yet level 1 runs with power_cuts=0 and field_history=0",
+    "torn slot / uncertain slot / lease wording is clear once read carefully, but is dead text at level 1"
+  ],
+  "best_moment": "The worked 28-byte packet and epoch-16 key vectors matched on the first run, so I could trust the crypto contract without a debugger.",
+  "worst_moment": "Typing `check` as the statement instructs and being told this lab has no quick check.",
+  "suggestions": [
+    "Either ship the `check` command at level 1 or state in the block brief that only `run-twin` exists.",
+    "Mark in problem.md which sections apply to which level, so level-1 students do not hunt for missing journal TODOs."
+  ],
+  "quote": "A clean, well-specified crypto-and-packet exercise that level-1 students can pass in one sitting, though the brief should say upfront which parts of the full scenario apply to their level."
+}

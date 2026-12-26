@@ -3898,6 +3898,23 @@
      "blocks_rejected": 0,
      "first_run_passes": 3,
      "first_run_passes_no_hint": 3
+    },
+    {
+     "tag": "gt24-l1",
+     "level": "1",
+     "last_started": "20261226T050809Z",
+     "sessions": 2,
+     "personas": 2,
+     "passed": 2,
+     "passed_in_budget": 2,
+     "median_minutes_at_pass": 45.9,
+     "minutes_known": 2,
+     "mean_sus": 80.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
     }
    ],
    "error": null,
@@ -4723,7 +4740,8 @@
      "gt17",
      "gt18",
      "gt19",
-     "gt20"
+     "gt20",
+     "gt24-l1"
     ],
     "tree_docs": [
      "gt15",
@@ -8898,7 +8916,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "2fd58b69bf700ecc6ec893afb563369e6f735869",
+   "commit": "bfe1d134a1b8e87589d28252a8a14769db8826e5",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -14960,7 +14978,7 @@
    "rounds": [],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "26ff1b2b8ff3f6e6cf6fe73876be6316b79422ec",
+   "commit": "2b3ca56b9eef77bdf64ad5f52ebdbcb302267165",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -15004,18 +15022,11 @@
     "baseline": {
      "1": [
       "build",
-      "trusted-inputs",
-      "run-completes",
-      "bus-discipline"
+      "trusted-inputs"
      ],
      "2": [
       "build",
-      "trusted-inputs",
-      "run-completes",
-      "commands-accepted",
-      "safe-mode",
-      "bus-discipline",
-      "energy-floor"
+      "trusted-inputs"
      ]
     },
     "evidence_files": [
@@ -18441,7 +18452,7 @@
    "rounds": [],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "26ff1b2b8ff3f6e6cf6fe73876be6316b79422ec",
+   "commit": "2b3ca56b9eef77bdf64ad5f52ebdbcb302267165",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -18485,18 +18496,11 @@
     "baseline": {
      "1": [
       "build",
-      "trusted-inputs",
-      "run-completes",
-      "bus-discipline"
+      "trusted-inputs"
      ],
      "2": [
       "build",
-      "trusted-inputs",
-      "run-completes",
-      "commands-accepted",
-      "safe-mode",
-      "bus-discipline",
-      "energy-floor"
+      "trusted-inputs"
      ]
     },
     "evidence_files": [

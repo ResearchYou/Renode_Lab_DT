@@ -301,8 +301,11 @@ def difficulty(entry: dict[str, Any]) -> tuple[str, str, str]:
         if r["tag"] not in entry["persona_images"]:
             words[-1] += f" (the persona image is now {', '.join(entry['persona_images']) or 'none'})"
     failed = [label for label in labels if label != PASS]
-    if entry.get("basis") == "candidate" and not {r["tag"] for r in rounds} & set(entry["images"].values()):
-        return UNKNOWN, f"no persona round on the candidate; before it, {'/'.join(sorted(set(labels)))} on {'; '.join(words)}", ""
+    # A promotion changes the images of record, not what the personas ran: a round on an image that
+    # is no longer judged says as little about the record as about a candidate.
+    if not {r["tag"] for r in rounds} & set(entry["images"].values()):
+        whose = "the candidate" if entry.get("basis") == "candidate" else "the images of record"
+        return UNKNOWN, f"no persona round on {whose}; before it, {'/'.join(sorted(set(labels)))} on {'; '.join(words)}", ""
     return (FAIL if failed else PASS), "; ".join(words), "/".join(sorted(set(failed)))
 
 

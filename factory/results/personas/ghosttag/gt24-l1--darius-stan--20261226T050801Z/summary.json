@@ -1,0 +1,168 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt24-l1--darius-stan--20261226T050801Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt24-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 69.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 153349,
+        "output": 1867,
+        "reasoning": 961
+      },
+      "wall_seconds": 32.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 30,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 131075,
+        "output": 2108,
+        "reasoning": 1090
+      },
+      "wall_seconds": 188.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T05:08:53Z",
+      "minute": 69.0,
+      "image_digest": "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83",
+      "wall_seconds": 161.2,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "node": "k8s-worker2",
+      "cmd_seconds": 154.795,
+      "memory_peak_bytes": 1334882304,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt24-l1",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt24/rows1-r/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt24/rows1-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6d087bc1dd888f71799ab28edcdb0aa24aa2df36b174ab02c548765ca3f69b83"
+  ],
+  "tokens_total": {
+    "input": 284424,
+    "output": 3975,
+    "reasoning": 2051
+  },
+  "wall_seconds": 221.1,
+  "queue_seconds_total": 6.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 69,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "no quick check command, had to guess and spend a twin run to see if SipHash worked",
+        "minutes": 39,
+        "resolved_by": "run-twin"
+      }
+    ],
+    "confusing_terms": [
+      "resume epoch",
+      "lease",
+      "ratchet",
+      "journal slot",
+      "torn slot"
+    ],
+    "best_moment": "First twin submit and all 8/8 checks went green, felt like an AC on Codeforces.",
+    "worst_moment": "Trying `check` and getting told this lab has none, after typing 39 lines blind.",
+    "suggestions": [
+      "Add the quick `check` command from the statement",
+      "Too much text in problem.md, put the worked example packet at the top",
+      "Show a compile error before spending a whole twin run"
+    ],
+    "quote": "It's like Python with types and a pretty long spec, the packet example is all you need."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}
