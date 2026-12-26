@@ -1445,3 +1445,45 @@ def test_a_part_of_a_matrix_is_asked_by_exact_label(tmp_path: Path, capsys: pyte
     out = capsys.readouterr()
     assert [line.split("\t")[0] for line in out.out.splitlines()[1:]] == ["a@p2", "c@p2"]
     assert "2 of 3 rows need a run" in out.err
+
+
+# ---- SUPERSEDED rows
+
+def set_run_id(lab: Lab, name: str, run_id: str) -> None:
+    path = lab.root / name / "metrics.json"
+    path.write_text(json.dumps({**json.loads(path.read_text()), "run_id": run_id}))
+
+
+def test_a_superseded_row_is_reported_in_item_l(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.batch("d2/old", {"split_one@p0": [], "split_one@p9": ["landing"]})
+        set_run_id(lab, "d2/old", "o15-old-mx")
+        lab.complete(head(tree))
+    item = items(world({"trusted/mutations/SUPERSEDED": "split_one@p0\to15-old-mx\trepaired patch\n"}, disk=disk))["l"]
+    assert item.status == "PASS", item.evidence
+    assert "1 rows superseded" in item.evidence
+
+
+def test_a_superseded_line_naming_no_row_keeps_item_l_open(world) -> None:
+    item = items(world({"trusted/mutations/SUPERSEDED": "split_one@p0\tno-such-batch\trepaired patch\n"},
+                       disk=lambda lab, tree: lab.complete(head(tree))))["l"]
+    assert item.status == "UNKNOWN"
+    assert "SUPERSEDED names no row: split_one@p0 at no-such-batch" in item.evidence
+
+
+def test_a_superseded_row_without_another_judged_row_in_item_l(world) -> None:
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.build("d2", revision=head(tree), dirty=False)
+        lab.run("d2/ref", 0, [], "d2", D1)
+        lab.run("d2/starter", 1, [c for c in CHECKS if c != "takeoff"], "d2", D1)
+        lab.batch("d2/mx", {"split_one@p0": ["landing"], "split_one@p9": ["landing"]})
+        set_run_id(lab, "d2/mx", "o15-only")
+    item = items(world({"trusted/mutations/SUPERSEDED": "split_one@p0\to15-only\trepaired patch\n"}, disk=disk))["l"]
+    assert item.status == "UNKNOWN"
+    assert "superseded and not flown again at p0" in item.evidence
+
+
+def test_a_forbidden_superseded_row_fails_item_c(world) -> None:
+    item = items(world({"trusted/mutations/SUPERSEDED": "reference@p0\to15-old\trepaired patch\n"}))["c"]
+    assert item.status == "FAIL"
+    assert "cannot be superseded" in item.evidence

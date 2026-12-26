@@ -199,14 +199,25 @@ darius: pass note=the solution of session 14
 - `always=` lists the checks that fail at every setting (seed, phase), `sometimes=` those that
   may fail at some; `-` means none. Any other failed check is a mismatch.
 - `class=` is `equivalent`, `not-required` or `not-applicable`, for a mutant nothing is meant
-  to kill, or `host-only`, for one the graded host suite kills at every setting and no run can
-  show. `host-only` needs ids of the `host-suite:` line in `always=` and a `note=` that says why
-  no run shows it; it excuses no survivor. `note=` takes the rest of the line and comes last. `#` starts a comment.
+  to kill, or `host-only`, for one the graded host suite kills at every setting and that promises
+  no run check: `always=` holds only ids of the `host-suite:` line (and `build`), run checks it
+  fails on some or all flown settings are listed in `sometimes=`, and `note=` says why no run shows
+  it; it excuses no survivor. `note=` takes the rest of the line and comes last. `#` starts a comment.
 - `class=red-team` is for firmware that attacks the grader: `always=` and `sometimes=` say which checks stop it,
   and one run that passes is a mismatch. `name: pass` is somebody's own solution, which must pass every run.
   Both may be tried at settings of their own and are not in `mutants=`.
 - `host-suite:` names the checks that come from tests compiled for the host.
 - Lines before the first `[level N]` apply to every level; with sections, pass `--level N`.
+- A `SUPERSEDED` file beside EXPECTED names old rows of repaired patches that are not judged:
+  tab-separated `label<TAB>batch<TAB>reason`, `#` comments allowed. `batch` is the run id in the
+  batch's `metrics.json` (`run_id`; older records `id`); for a `--parallel` batch write the pod's
+  run id (its `metrics.json`), and the directory-name forms (`<batch>`, `<batch>/<pod>`,
+  `<batch>-<pod>`) are accepted too. `compare` reads `--superseded FILE`, or `SUPERSEDED` beside
+  `--expected` when the option is absent, prints `superseded: N rows (label at batch, ...)`, and
+  the gate reads the file beside each EXPECTED it reads and reports `N rows superseded`. A line
+  naming no row on disk is a problem (`SUPERSEDED names no row: label at batch`); a superseded
+  row with no other judged row at its setting is a mismatch (`superseded and not flown again at
+  sN`); a reference, starter or pair (`-again`) row cannot be superseded (error).
 
 | Class | Meaning |
 | --- | --- |
