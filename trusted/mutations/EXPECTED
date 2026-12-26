@@ -1,0 +1,81 @@
+# TideMark EXPECTED: every row of SPEC section 6, written before any variant flight.
+# Format: factory/kit/README.md, "EXPECTED" (labkit.matrix).  Pure rows (1-14 at level 1,
+# 1-18 at level 2) are judged by the host suite (host-tests) and are not flown here; their
+# always= names the run check the row is for first and host-tests.  Run-only rows are driver
+# variants in trusted/native/variants.py.  sometimes= rows fail only on the seeds where the
+# fault can manifest (bad-PROM or good-PROM seeds); the reason is in note=.
+host-suite: host-tests
+
+[level 1]
+# Pure compensation rows (rows 1-9) and CRC rows (rows 10-14)
+comp32: always=line-values,host-tests sometimes=- note=pure, host suite, not flown here
+comp_no_temp2: always=line-values,host-tests sometimes=- note=pure, host suite, not flown here
+comp_no_ptemp: always=line-values,host-tests sometimes=- note=pure, host suite, not flown here
+comp_no_cross: always=line-values,host-tests sometimes=- note=pure, host suite, not flown here
+comp_swap_pt: always=line-values,host-tests sometimes=- note=pure, host suite, not flown here
+comp_raw_unsigned: always=line-values,host-tests sometimes=- note=pure, host suite, not flown here
+comp_cal_unsigned: always=line-values,host-tests sometimes=- note=pure, host suite, not flown here
+comp_temp_tenths: always=line-values,host-tests sometimes=- note=pure, host suite, not flown here
+comp_identity: always=line-values,host-tests sometimes=- note=pure, host suite, not flown here
+crc_span20: always=prom-crc,host-tests sometimes=- note=pure, host suite, not flown here
+crc_include_crc: always=prom-crc,host-tests sometimes=- note=pure, host suite, not flown here
+crc_init0: always=prom-crc,host-tests sometimes=- note=pure, host suite, not flown here
+crc_reflected: always=prom-crc,host-tests sometimes=- note=pure, host suite, not flown here
+crc_byte_sum: always=prom-crc,host-tests sometimes=- note=pure, host suite, not flown here
+# Run-only rows 15-26
+no_soft_reset: always=reset-timing sometimes=- note=skips the reset frame; first frame is CHIP_ID
+reset_nowait: always=reset-timing,identity,prom-crc,busy-read,raw-one-frame,line-period,line-values sometimes=- note=next frame at 2.0 ms is inside the reset quiet window, gets 0xFF and emits FAULT ID
+no_id_check: always=identity sometimes=- note=reads PROM without a CHIP_ID frame
+no_wait: always=- sometimes=busy-read note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+t_at_busy_done: always=- sometimes=line-values note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+sleep_after_work: always=- sometimes=line-period,busy-read note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+two_frames: always=- sometimes=raw-one-frame,line-values note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+hardcoded_cal: always=- sometimes=line-values note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+prom_crc_unchecked: always=- sometimes=prom-crc note=bad-PROM seeds only; the fault cannot be seen on a good PROM
+reserved_write: always=protocol sometimes=-
+frame_oversize: always=protocol sometimes=-
+wrong_period_110ms: always=- sometimes=line-period,busy-read note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+# Controls and accepted alternatives (no mutant count)
+starter_l1: always=reset-timing,identity,prom-crc,busy-read,raw-one-frame,line-period,line-values,protocol sometimes=- class=red-team note=starter shortcut control: prints nothing and drives nothing
+accepted_wait_10ms: pass note=accepted alternative: waits 10 ms after the single-shot trigger (SPEC section 6)
+
+[level 2]
+# Pure rows 1-18 (9 compensation, 5 CRC, 4 FIFO-time rows)
+comp32: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
+comp_no_temp2: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
+comp_no_ptemp: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
+comp_no_cross: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
+comp_swap_pt: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
+comp_raw_unsigned: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
+comp_cal_unsigned: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
+comp_temp_tenths: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
+comp_identity: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
+crc_span20: always=prom-crc,host-tests sometimes=- note=pure, host suite, not flown here
+crc_include_crc: always=prom-crc,host-tests sometimes=- note=pure, host suite, not flown here
+crc_init0: always=prom-crc,host-tests sometimes=- note=pure, host suite, not flown here
+crc_reflected: always=prom-crc,host-tests sometimes=- note=pure, host suite, not flown here
+crc_byte_sum: always=prom-crc,host-tests sometimes=- note=pure, host suite, not flown here
+fifo_times_reverse: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
+fifo_times_period9: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
+fifo_times_all_now: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
+fifo_times_shift2: always=fifo-samples,host-tests sometimes=- note=pure, host suite, not flown here
+# Run-only rows 19-33
+fifo_per_sample: always=- sometimes=fifo-drain note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+overrun_ignored: always=- sometimes=fifo-overrun,fifo-drain,fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+drain_delayed_6ms: always=- sometimes=fifo-drain,fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+fifo_out_of_order: always=- sometimes=fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+fifo_drop_one: always=- sometimes=fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+fifo_dup_last: always=- sometimes=fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+por_not_checked: always=- sometimes=por-recovery note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+por_print_always: always=- sometimes=por-recovery note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+por_resume_slow: always=- sometimes=por-recovery note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+prom_crc_unchecked: always=- sometimes=prom-crc note=bad-PROM seeds only; the fault cannot be seen on a good PROM
+bad_prom_no_fault: always=- sometimes=prom-crc note=bad-PROM seeds only; the fault cannot be seen on a good PROM
+no_retry: always=identity,prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry sometimes=-
+start_delayed_150ms: always=- sometimes=boot-retry note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+irq_not_used: always=- sometimes=fifo-config,fifo-drain,fifo-samples note=good-PROM seeds only; bad-PROM seeds stop after FAULT PROM
+retry_hangs: always=run-completes sometimes=- note=flight evaluates only run-completes for the hang
+# Controls and accepted alternatives (no mutant count)
+starter_l2: always=- sometimes=fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry class=red-team note=starter shortcut control: level 1 polling with FIFO and fault handling missing; good-PROM seeds only
+accepted_fifo_level: pass note=accepted alternative: reads FIFO_LEVEL before each drain (SPEC section 6)
+accepted_drain_level4_poll: pass note=accepted alternative: drains after every watermark (level 4) from a FIFO_LEVEL poll (SPEC section 6)
