@@ -12,7 +12,7 @@ host-suite: native-tests
 #
 # (1) right on the host, wrong on the target: the host suite passes
 arm-crc: always=heartbeat-rate,sync-accuracy,tdma-discipline,pick-accuracy,sensor-health,retransmit sometimes=- note=CRC init 0
-arm-frame: always=heartbeat-rate,sync-accuracy,tdma-discipline,pick-accuracy,retransmit sometimes=no-false-pick,sensor-health note=u16 and u32 fields high byte first
+arm-frame: always=no-false-pick,pick-accuracy,sensor-health,sync-accuracy sometimes=- note=u16 and u32 fields high byte first; qn22 measured at l1-rest-1555/p1/arm-frame@s1: heartbeat-rate, tdma-discipline and retransmit passed
 arm-no-bandpass: always=pick-accuracy,no-false-pick sometimes=retransmit note=detector fed with the unfiltered Z (F1 truck)
 arm-no-confirm: always=pick-accuracy,no-false-pick,detector-bench sometimes=retransmit note=pick at the second sample over 4.0
 arm-picks-again: always=detector-bench sometimes=- note=re-arms at once during the wave: the detector picks again, the glue sends one PICK
@@ -43,7 +43,7 @@ health-limit-1: always=sensor-health sometimes=- note=flat-line limit 1.5 mg
 health-window-4s: always=native-tests,sensor-health sometimes=- note=400 samples; they miss the lid of F10
 retries-2: always=retransmit sometimes=- note=2 retransmissions
 retries-4: always=retransmit sometimes=- note=4 retransmissions
-ack-bit-minus-1: always=retransmit sometimes=- note=reads ACK bit k - 1
+ack-bit-minus-1: always=pick-accuracy,retransmit sometimes=- note=reads ACK bit k - 1; qn22 measured at l1-rest-1555/p1/ack-bit-minus-1@s1: S4 reads S3's ACK bit and skips its F4 retransmission
 ack-bit-plus-1: always=retransmit sometimes=- note=reads ACK bit k + 1
 heartbeat-every-9: always=heartbeat-rate sometimes=- note=every 9th superframe
 heartbeat-every-11: always=heartbeat-rate sometimes=- note=every 11th superframe
@@ -51,7 +51,7 @@ start-5ms: always=tdma-discipline sometimes=- note=starts 5.5 ms into the slot
 slot-plus-1: always=tdma-discipline,retransmit sometimes=- note=sends in the next station's slot
 #
 # (3) one check alone, and the usual mistakes
-ctrl-polls: always=run-completes sometimes=- note=the slot scheduler polls the clock, it never sleeps
+ctrl-polls: always=heartbeat-rate,pick-accuracy,retransmit,sensor-health,sync-accuracy,tdma-discipline sometimes=- note=the slot scheduler polls the clock, it never sleeps; qn22 measured at l1-rest-1555/p1/ctrl-polls@s1: run-completes passed (45 virtual s in 186.5 wall s), no station frame
 heartbeat-stops: always=heartbeat-rate sometimes=- note=no HEARTBEAT from 40 s on
 heartbeat-after-pick-dropped: always=heartbeat-rate sometimes=- note=else-if: a PICK takes the HEARTBEAT's place
 heartbeat-time-late: always=sync-accuracy sometimes=- note=time field 2.5 ms late

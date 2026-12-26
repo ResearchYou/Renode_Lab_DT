@@ -256,8 +256,18 @@ static void send_beacon(uint32_t sf)
     uint8_t p[7], f[14];
     uint16_t crc = 0xFFFF;
 
-    qn_put_u32(p, sf * QN_SUPERFRAME_US);
-    qn_put_u16(p + 4, (uint16_t)sf);
+    /* n7 is the trusted, unpatched ELF: its beacon is little-endian even when the station's
+     * header puts u16/u32 high byte first (arm-frame). Write it explicitly. */
+    {
+        uint32_t t = sf * QN_SUPERFRAME_US;
+
+        p[0] = (uint8_t)t;
+        p[1] = (uint8_t)(t >> 8);
+        p[2] = (uint8_t)(t >> 16);
+        p[3] = (uint8_t)(t >> 24);
+        p[4] = (uint8_t)sf;
+        p[5] = (uint8_t)(sf >> 8);
+    }
     p[6] = acked && !nacked ? (uint8_t)(1u << me) : 0;
     acked = nacked = false;
     f[0] = QN_SYNC; f[1] = 10; f[2] = QN_TYPE_BEACON; f[3] = 0; f[4] = (uint8_t)sf;

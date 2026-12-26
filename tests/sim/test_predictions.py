@@ -18,7 +18,14 @@ from labkit import matrix  # run_sim puts the kit on the path
 MUTATIONS = sim.ROOT / "tests/mutations"
 REDTEAM = sim.ROOT / "redteam"
 SEEDS = [int(s) for s in os.environ.get("QN_SIM_SEEDS", "1").split(",")]
-IDS = {"native-tests", "detector-bench", "build", "run-completes", *sim.cc.CHECKS}
+# qn22: no mutant isolates run-completes now: ctrl-polls fails six run checks and still
+# reaches 45 virtual s on Renode (its single-threaded host model hangs, see test_mutant).
+IDS = {"native-tests", "detector-bench", "build", *sim.cc.CHECKS}
+# The single-station host model gives a station only its own ACK bit in the beacon
+# (tests/sim/sim.c send_beacon). On Renode n7's shared bitmap has every station's bit, so
+# ack-bit-minus-1 lets S4 read S3's bit 3 after F4 and drop its retransmission: pick-accuracy
+# fails there too (qn22, l1-rest-1555/p1/ack-bit-minus-1@s1).
+HOST_MODEL_GAP = {"ack-bit-minus-1": {"pick-accuracy"}}
 
 
 TABLE = matrix.parse_expected((MUTATIONS / "EXPECTED").read_text(), "1")
@@ -72,6 +79,17 @@ def test_mutant(name: str) -> None:
             with pytest.raises(subprocess.CalledProcessError):
                 sim.build(src)
         return
+    if name == "ctrl-polls":
+        # qn22: on Renode ctrl-polls reaches 45 virtual s (run-completes passes) and fails
+        # the six run checks; the single-threaded host model has no other thread to advance
+        # time or see the beacon once the sleeping call is gone, so it only checks the host
+        # suite and the model's timeout.
+        with tempfile.TemporaryDirectory() as tmp:
+            src = sim.tree(sim.REFERENCE, patch, Path(tmp))
+            assert sim.host_suite(src)[0]
+            with pytest.raises(subprocess.TimeoutExpired):
+                sim.network(sim.build(src), SEEDS[0], timeout_s=10)
+        return
     if "run-completes" in always:  # code takes no virtual time here: such a thread never ends
         with tempfile.TemporaryDirectory() as tmp:
             src = sim.tree(sim.REFERENCE, patch, Path(tmp))
@@ -82,7 +100,9 @@ def test_mutant(name: str) -> None:
     result = sim.predict(sim.REFERENCE, patch, SEEDS)
     for seed in SEEDS:
         failed = set(sim.failed(result, seed))
-        assert always <= failed <= always | maybe, (seed, failed, result[seed])
+        missing = always - failed
+        assert missing <= HOST_MODEL_GAP.get(name, set()), (seed, failed, result[seed])
+        assert failed <= always | maybe, (seed, failed, result[seed])
 
 
 @pytest.mark.parametrize("name", ["reference", "starter", *sorted(ROWS)])
