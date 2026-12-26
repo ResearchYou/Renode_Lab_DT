@@ -73,6 +73,33 @@ def test_mutant_fails_its_named_check_at_seed_1(mutant_binaries, tmp_path, name,
     failed = {k for k, v in verdicts.items() if v.status == "fail"}
     assert check in failed, {k: verdicts[k] for k in failed}
 
+@pytest.mark.parametrize("name,check", [
+    ("own_tid", "mbap"),
+    ("length_is_pdu", "mbap"),
+    ("answer_to_last_accepted", "own-answer"),
+])
+@pytest.mark.parametrize("seed", [1, 3])
+def test_starved_mutants_end_and_fail_their_check(mutant_binaries, tmp_path, name, check, seed):
+    out = tmp_path / f"{name}-s{seed}"
+    assert twin_run.run(mutant_binaries[name], seed, 1, out) == []
+    for node in ("scada", "panel", "fridge", "rack"):
+        lines = (out / f"{node}.log").read_text().splitlines()
+        assert lines[-1].endswith(f" END {node}"), (name, seed, node)
+        assert any(" STAT " in line for line in lines), (name, seed, node)
+    verdicts = cg_checks.judge(out, seed)
+    failed = {k for k, v in verdicts.items() if v.status == "fail"}
+    assert check in failed, {k: verdicts[k] for k in failed}
+
+
+def test_no_silence_seed_1_fails_bus_timing_and_passes_rtu_request(mutant_binaries, tmp_path):
+    out = tmp_path / "no_silence"
+    assert twin_run.run(mutant_binaries["no_silence"], 1, 1, out) == []
+    verdicts = cg_checks.judge(out, 1)
+    failed = {k for k, v in verdicts.items() if v.status == "fail"}
+    assert "bus-timing" in failed, {k: verdicts[k] for k in failed}
+    assert verdicts["rtu-request"].status == "pass", verdicts["rtu-request"]
+
+
 def test_read_cache_1s_fails_own_answer_and_rtu_request_seed_1(mutant_binaries, tmp_path):
     out = tmp_path / "read_cache_1s"
     assert twin_run.run(mutant_binaries["read_cache_1s"], 1, 1, out) == []
