@@ -75,7 +75,7 @@ depends on each of these, so the statement has to say it. This is a list, not th
   ("Packet layouts" section, still the heading name); `ide/problem/problem.md` R5 ("the
   section above" = Telecommand checks in order, still above R5); `levels/2/problem/problem.md`
   R5 (same); `docs/hints-l2.md` hint 1 ("the level 2 sections of the statement").
-- Item 9 (level 2): predictive reserve range 4 to 24 points, from `docs/cs15-planner-range.md`.
+- Item 9 (level 2): predictive reserve range 8 to 24 points (4 passes 200 draws by 0.2 points, too close to promise), from `docs/cs15-planner-range.md`.
 - Item 8: `trusted/native/suite.py` shapes every failing case line as `expected <expected>,
   got <returned>` (GridSync gs06's form); `trusted/tools/grade.py` imports `judge` and
   `not_built` from `suite`; `tests/local_suite.py` uses `suite.judge`.  `host_tests.log` and
