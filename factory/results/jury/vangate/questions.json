@@ -1,0 +1,4796 @@
+{
+ "schema": "jury.questions/1",
+ "scenario": "vangate-vg10-l1",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "c76e8339af059e3ba11c68501074ce9fa112ed6c7437eb96493889b1a4ce03c7"
+  },
+  {
+   "path": "firmware/include/gw_cluster.h",
+   "sha256": "fde54e269d307c8d22af514fd47e88d6807e1857e984809025d281c8c3967d6d"
+  },
+  {
+   "path": "firmware/include/gw_doors.h",
+   "sha256": "b377b2e7c8497a6a9cd8c9dd6d587a013d3400d9b6a36f01b9962f7e04a4cd11"
+  },
+  {
+   "path": "firmware/include/gw_e2e.h",
+   "sha256": "122a2245c57e5344d84f8a527a205ab6eae6e712d55da1ae2500f169c3fe168c"
+  },
+  {
+   "path": "firmware/include/gw_seedkey.h",
+   "sha256": "016d590df7e8950057cbcc6578bb1d81d9f311f85a499eb94e9e9cefadf39502"
+  },
+  {
+   "path": "firmware/include/gw_uds.h",
+   "sha256": "0e2b561143eb02183c93d2bc59d29fafd63ab9ea19686782142c7aac85291230"
+  },
+  {
+   "path": "firmware/include/vangate_dbc.h",
+   "sha256": "a5c3262f265ecb196c6a53a9ba3edab4008ff1e6e305a1c034db69c4da4bdad8"
+  },
+  {
+   "path": "firmware/include/vg_can.h",
+   "sha256": "9ecbded8b46ce94d4995859ceb27edac139390d04de2e2f833b4da67abd5dadc"
+  },
+  {
+   "path": "firmware/include/vg_codec.h",
+   "sha256": "74dd2968c63a02f68e47f03a3e0d00c68a1081b523f48a94254e13860e27a802"
+  },
+  {
+   "path": "firmware/include/vg_isotp.h",
+   "sha256": "b779880df791d8b4896943e6a1e590fa79db210f55869e0676af93df98d198a0"
+  },
+  {
+   "path": "firmware/include/vg_log.h",
+   "sha256": "68f4cc2a65682875106f5fddeee5f84382a492d82005171e0776311c3f87c928"
+  }
+ ],
+ "questions": [
+  {
+   "id": "vg-01",
+   "template": "rule",
+   "text": "`0x101` has timed out. The next `0x1A0` frame has DLC 8, a correct CRC, and a counter 5 steps ahead of the last accepted `0x1A0`. What happens to it?",
+   "options": {
+    "A": "It is accepted without comparing: the `0x101` timeout restarts the counter check of every powertrain message",
+    "B": "It is dropped as a jump: the `0x101` timeout restarts the counter check of `0x101` only"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:135",
+     "quote": "after a `0x101` timeout is accepted without comparing and sets the reference"
+    }
+   ],
+   "tests": "whether 'the first good frame after a 0x101 timeout' means the first of 0x101 or of every message",
+   "cannot_tell": "The sentence does not say which message's first good frame is meant."
+  },
+  {
+   "id": "vg-02",
+   "template": "rule",
+   "text": "A `0x130` frame arrives with DLC 8, a wrong CRC, and the same counter as the last accepted `0x130`. Which of the discard counters of `0x130` increase?",
+   "options": {
+    "A": "Only the CRC counter",
+    "B": "Only the counter (alive) counter",
+    "C": "Both the CRC counter and the counter (alive) counter"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:136",
+     "quote": "discarded frames per message and cause (DLC, CRC, counter); print the 12 counters on"
+    }
+   ],
+   "tests": "one frame with two faults: the order of the three tests is not stated as an order of counting"
+  },
+  {
+   "id": "vg-03",
+   "template": "rule",
+   "text": "A `0x110` frame whose counter is reference + 1 has a wrong CRC and is dropped. The next `0x110` frame is good and its counter is reference + 2. What happens to it?",
+   "options": {
+    "A": "It is accepted: the frame with the wrong CRC did not move the reference, so the step is 2",
+    "B": "It is accepted: the frame with the wrong CRC moved the reference, so the step is 1",
+    "C": "It is dropped: after a discarded frame the next counter must be compared anew"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:131",
+     "quote": "progresses. Let `d = (counter - reference) mod 16`; a step of **1 or 2** is accepted and"
+    }
+   ],
+   "tests": "whether a frame dropped for CRC or DLC moves the counter reference (only jump and repeat are described)"
+  },
+  {
+   "id": "vg-04",
+   "template": "sequence",
+   "text": "After start no `0x101` has been accepted. Then good `0x101` frames arrive every 10 ms. From which of them on may a `0x300` show SpeedValid 1?",
+   "options": {
+    "A": "From the first good frame on",
+    "B": "From the second good frame on",
+    "C": "From the third good frame on"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:157",
+     "quote": "0. SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**; an invalid"
+    }
+   ],
+   "tests": "whether the start counts as a timeout that needs two good frames"
+  },
+  {
+   "id": "vg-05",
+   "template": "boundary",
+   "text": "The latest accepted `0x101` is exactly 30 ms old when a `0x300` is assembled, and SpeedValid was 1 in the previous `0x300`. What is SpeedValid in this one?",
+   "options": {
+    "A": "1",
+    "B": "0"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:156",
+     "quote": "latest is older than 30 ms when a `0x300` is assembled, `SpeedValid` is 0 and DispSpeed is"
+    }
+   ],
+   "tests": "the edge of the 30 ms timeout"
+  },
+  {
+   "id": "vg-06",
+   "template": "rule",
+   "text": "After a timeout, a good `0x101` arrives, and the next good `0x101` arrives 35 ms after it. A `0x300` is assembled 5 ms later; no further `0x101` has come. What is SpeedValid, and what does the second frame count as?",
+   "options": {
+    "A": "SpeedValid 1: these are two consecutive good frames",
+    "B": "SpeedValid 0: the gap reset the count, and the second frame is the first of a new pair",
+    "C": "SpeedValid 0: the gap reset the count, and the second frame does not count either"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:158",
+     "quote": "`0x101` resets the pending count, and a timeout between two good frames also resets it."
+    }
+   ],
+   "tests": "what 'a timeout between two good frames also resets it' leaves in the count"
+  },
+  {
+   "id": "vg-07",
+   "template": "rule",
+   "text": "A `0x101` frame with a correct CRC and DLC 8 has a counter 5 steps ahead of the reference, while the gateway is waiting for its second good frame after a timeout. What happens to the pending count of rule 3?",
+   "options": {
+    "A": "It is reset: a frame dropped for its counter is an invalid `0x101`",
+    "B": "It stays: only frames with a wrong CRC or DLC are invalid `0x101` frames"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:157",
+     "quote": "0. SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**; an invalid"
+    }
+   ],
+   "tests": "whether 'invalid' in rule 3 covers every cause of rule 1"
+  },
+  {
+   "id": "vg-08",
+   "template": "rule",
+   "text": "The gateway has started and no `0x1A0` frame has been accepted yet. What does `0x300` carry for SoC and BattLow?",
+   "options": {
+    "A": "SoC 0 and BattLow 0",
+    "B": "SoC 0 and BattLow 1",
+    "C": "Nothing is sent until the first `0x1A0` is accepted"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:151",
+     "quote": "`BattLow` 1 and `PackPower` 0 (no accepted `0x1A0`: the unrounded charge starts at 0 %,"
+    }
+   ],
+   "tests": "control: the vg09 round's finding, now stated outright"
+  },
+  {
+   "id": "vg-09",
+   "template": "value",
+   "text": "The latest accepted `0x1A0` carries PackV 250.0 V and PackI -50.0 A. What is PackPower in the next `0x300`?",
+   "unit": "kW",
+   "refs": [
+    {
+     "where": "problem/problem.md:147",
+     "quote": "- `PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away"
+    }
+   ],
+   "tests": "control: halves away from zero on a negative value (-12.5 gives -13)"
+  },
+  {
+   "id": "vg-10",
+   "template": "sequence",
+   "text": "A door bit changes in a received `0x310`, 40 ms after the gateway's last periodic `0x210`, and the gateway sends a `0x210` at once. When is the next `0x210` due?",
+   "options": {
+    "A": "60 ms later: the 100 ms period keeps running from the last periodic frame",
+    "B": "100 ms later: the period starts again from the frame sent on the change",
+    "C": "Either is allowed by the text, as long as no gap is longer than 150 ms"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:160",
+     "quote": "4. **Door frame `0x210` within 20 ms.** Send `0x210` every 100 ms and at once when the door bits in a received"
+    },
+    {
+     "where": "problem/problem.md:162",
+     "quote": "150 ms the receivers call the door state lost. Each `0x210` carries the current door bits, its own alive"
+    }
+   ],
+   "tests": "whether a change frame restarts the 100 ms period"
+  },
+  {
+   "id": "vg-11",
+   "template": "rule",
+   "text": "The gateway has started and no `0x310` has been received yet. What does it do about `0x210`?",
+   "options": {
+    "A": "It sends `0x210` every 100 ms with all door bits 0",
+    "B": "It sends no `0x210` until the first `0x310` has arrived"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:160",
+     "quote": "4. **Door frame `0x210` within 20 ms.** Send `0x210` every 100 ms and at once when the door bits in a received"
+    }
+   ],
+   "tests": "the door frame before any 0x310: rule 2 has a start paragraph, rule 4 has none"
+  },
+  {
+   "id": "vg-12",
+   "template": "rule",
+   "text": "You are at level 1. The tester sends `22 F1 90`. What must your gateway answer to pass level 1?",
+   "options": {
+    "A": "`7F 22 31`: at level 1 this identifier is unknown",
+    "B": "`62 F1 90` and the 17 characters of the VIN, in several frames",
+    "C": "Either answer passes at level 1: the checks of level 1 do not send this request"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:228",
+     "quote": "unknown identifier: `7F 22 31`. A request that is not 3 bytes long: `7F 22 13`."
+    },
+    {
+     "where": "problem/problem.md:56",
+     "quote": "| `VIN` | Vehicle Identification Number: the 17 ASCII characters read by DID `0xF190`."
+    }
+   ],
+   "tests": "the word table shows the VIN answer at every level; the level 1 section names one identifier"
+  },
+  {
+   "id": "vg-13",
+   "template": "rule",
+   "text": "The tester sends `10 02`. What does the gateway answer?",
+   "options": {
+    "A": "`7F 10 12`",
+    "B": "`7F 10 13`",
+    "C": "`50 02`",
+    "D": "`7F 10 11`"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:226",
+     "quote": "Another session: `7F 10 12`. A request that is not 2 bytes long: `7F 10 13`."
+    }
+   ],
+   "tests": "control: stated in one sentence"
+  },
+  {
+   "id": "vg-14",
+   "template": "rule",
+   "text": "A frame with id `0x101`, DLC 8, a correct CRC and a counter one ahead of the reference arrives on the body bus. What does the gateway do with it?",
+   "options": {
+    "A": "It ignores it: the speed in `0x300` and the counter reference of `0x101` stay as they were",
+    "B": "It validates it by rule 1 and uses its speed if it is accepted",
+    "C": "It forwards it to the powertrain bus"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:166",
+     "quote": "powertrain id (`0x101`, `0x130`, ...) is never used or forwarded. Never echo `0x310`"
+    }
+   ],
+   "tests": "control: the firewall rule"
+  },
+  {
+   "id": "vg-15",
+   "template": "term",
+   "text": "Which of these does a participant of level 1 write?",
+   "options": {
+    "A": "`gw_e2e_validate` in `gw_e2e.c`",
+    "B": "`vg_e2e_crc8` in `vg_codec.c`",
+    "C": "The first frame and consecutive frames in `gw_isotp.c`",
+    "D": "The bring-up of the two CAN controllers in `vg_can.c`"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:9",
+     "quote": "- `gw_e2e.c`: `gw_e2e_validate` — `TODO(validate)`."
+    }
+   ],
+   "tests": "control: the vg09 round's finding that given files were called 'you write'"
+  },
+  {
+   "id": "vg-16",
+   "template": "boundary",
+   "text": "`0x1A0` carries SoC raw value 19 (step 0.5 %). What does `0x300` show?",
+   "options": {
+    "A": "SoC 10 and BattLow 1",
+    "B": "SoC 9 and BattLow 1",
+    "C": "SoC 10 and BattLow 0"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:144",
+     "quote": "127. `BattLow` = 1 when the unrounded SoC is strictly below **10.0 %** (9.5 % shows 10"
+    }
+   ],
+   "tests": "control: the example in the rule"
+  },
+  {
+   "id": "vg-17",
+   "template": "rule",
+   "text": "Rule 1 asks to print the 12 discard counters on USART2 once per second. A level 1 solution never prints them. Which check of level 1 fails for that reason?",
+   "options": {
+    "A": "None: USART2 is never graded",
+    "B": "`e2e-drop`",
+    "C": "`native-tests`"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:84",
+     "quote": "recorded them. USART2 of n2 is your debug console and is never graded."
+    },
+    {
+     "where": "problem/problem.md:136",
+     "quote": "discarded frames per message and cause (DLC, CRC, counter); print the 12 counters on"
+    }
+   ],
+   "tests": "a rule that asks for an output the statement calls ungraded"
+  },
+  {
+   "id": "vg-18",
+   "template": "value",
+   "text": "The gateway calls `can_send` for a `0x300` frame and it reports a full mailbox. How many times at least must this frame appear on the body bus in the end?",
+   "unit": "frames",
+   "refs": [
+    {
+     "where": "problem/problem.md:167",
+     "quote": "back on body, and never send any extra id either way. If `can_send` reports a full"
+    }
+   ],
+   "tests": "control: retry, not drop"
+  },
+  {
+   "id": "vg-19",
+   "template": "rule",
+   "text": "A good `0x101` arrives 35 ms after the previous accepted one, and no `0x300` was assembled in between. Must the firmware treat it as the first good frame after a timeout?",
+   "options": {
+    "A": "Yes, because the 30 ms gap already constitutes a timeout",
+    "B": "No, because the timeout is only recognised when a `0x300` is assembled",
+    "C": "No, because only `0x101` timeouts at `0x300` assembly affect the validator"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:135",
+     "quote": "after a `0x101` timeout is accepted without comparing and sets the reference."
+    },
+    {
+     "where": "firmware/include/gw_cluster.h:35",
+     "quote": "Returns true when the 0x101 timeout condition"
+    },
+    {
+     "where": "firmware/include/gw_cluster.h:36",
+     "quote": "was active at now_us (the caller then calls gw_e2e_reset on the 0x101 validator)."
+    }
+   ],
+   "tests": "(drafted by the model, kept after review) Whether a timeout is an event detected by `gw_cluster_tick` or only a condition observed during `0x300` assembly.",
+   "cannot_tell": "The rules define the timeout in terms of `0x300` assembly but also declare `gw_cluster_tick` as a separate timeout-advance function."
+  },
+  {
+   "id": "vg-20",
+   "template": "value",
+   "text": "What is `DispSpeed` when the latest accepted `0x101` has VehSpeed raw value 125 (1.25 km/h) and `SpeedValid` is 1?",
+   "unit": "0.1 km/h",
+   "refs": [
+    {
+     "where": "problem/problem.md:141",
+     "quote": "`DispSpeed` = `0x101` VehSpeed converted from `0.01 km/h` to the `0.1 km/h` step,"
+    },
+    {
+     "where": "problem/problem.md:142",
+     "quote": "rounded to the nearest step and clipped to 4095; `0` while SpeedValid is 0."
+    }
+   ],
+   "tests": "(drafted by the model, kept after review) How an exact half-step is rounded.",
+   "cannot_tell": "“rounded to the nearest step” does not specify the tie-breaking rule for an exact .5 step."
+  },
+  {
+   "id": "vg-21",
+   "template": "value",
+   "text": "What is `PackPower` when the latest accepted `0x1A0` has PackV raw count 4000 and PackI raw count 1000?",
+   "unit": "kW",
+   "refs": [
+    {
+     "where": "problem/problem.md:147",
+     "quote": "`PackPower` = latest accepted `PackV * PackI / 1000` rounded to nearest kW (halves away"
+    },
+    {
+     "where": "problem/problem.md:148",
+     "quote": "from zero), saturated to -127..+127, signed 8 bit."
+    },
+    {
+     "where": "problem/problem.md:114",
+     "quote": "PackV 16 bit `0.1 V` at bit 23, PackI signed 16 bit `0.1 A` at bit 39"
+    }
+   ],
+   "tests": "(drafted by the model, kept after review) Whether the formula uses raw signal counts or scaled physical values.",
+   "cannot_tell": "The formula names PackV and PackI without saying whether the raw counts or the scaled physical values are multiplied."
+  }
+ ],
+ "extraction": {
+  "numbers": [
+   {
+    "value": "8",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:41",
+     "problem/problem.md:222",
+     "firmware/include/vangate_dbc.h:135 VG_1A0_SOC_LEN",
+     "firmware/include/vangate_dbc.h:220 VG_300_PACKPOWER_LEN"
+    ]
+   },
+   {
+    "value": "50",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:45",
+     "problem/problem.md:121",
+     "problem/problem.md:138",
+     "problem/problem.md:210",
+     "problem/problem.md:230",
+     "firmware/include/vangate_dbc.h:183",
+     "firmware/include/vangate_dbc.h:187 VG_MSG_GW_CLUSTER_PERIOD_MS"
+    ]
+   },
+   {
+    "value": "000",
+    "unit": "us",
+    "where": [
+     "problem/problem.md:45",
+     "problem/problem.md:46",
+     "problem/problem.md:47"
+    ]
+   },
+   {
+    "value": "5",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:46"
+    ]
+   },
+   {
+    "value": "001",
+    "unit": "us",
+    "where": [
+     "problem/problem.md:46"
+    ]
+   },
+   {
+    "value": "5",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:47",
+     "problem/problem.md:49",
+     "problem/problem.md:138"
+    ]
+   },
+   {
+    "value": "700",
+    "unit": "us",
+    "where": [
+     "problem/problem.md:47"
+    ]
+   },
+   {
+    "value": "16",
+    "unit": "bits",
+    "where": [
+     "problem/problem.md:52"
+    ]
+   },
+   {
+    "value": "30.00",
+    "unit": "km",
+    "where": [
+     "problem/problem.md:52"
+    ]
+   },
+   {
+    "value": "12",
+    "unit": "bits",
+    "where": [
+     "problem/problem.md:53"
+    ]
+   },
+   {
+    "value": "12.3",
+    "unit": "km",
+    "where": [
+     "problem/problem.md:53"
+    ]
+   },
+   {
+    "value": "6",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:54"
+    ]
+   },
+   {
+    "value": "2",
+    "unit": "kHz",
+    "where": [
+     "problem/problem.md:72"
+    ]
+   },
+   {
+    "value": "300",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:100"
+    ]
+   },
+   {
+    "value": "0",
+    "unit": "bits",
+    "where": [
+     "problem/problem.md:106",
+     "firmware/include/vangate_dbc.h:4",
+     "firmware/include/vangate_dbc.h:18"
+    ]
+   },
+   {
+    "value": "10",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:111",
+     "problem/problem.md:112",
+     "firmware/include/vangate_dbc.h:38",
+     "firmware/include/vangate_dbc.h:66",
+     "firmware/include/vangate_dbc.h:42 VG_MSG_VCU_SPEED_PERIOD_MS",
+     "firmware/include/vangate_dbc.h:70 VG_MSG_ABS_WHEELS_PERIOD_MS"
+    ]
+   },
+   {
+    "value": "0.01",
+    "unit": "km",
+    "where": [
+     "problem/problem.md:111",
+     "problem/problem.md:141",
+     "firmware/include/vg_codec.h:21"
+    ]
+   },
+   {
+    "value": "0.05",
+    "unit": "km",
+    "where": [
+     "problem/problem.md:112",
+     "firmware/include/vangate_dbc.h:66"
+    ]
+   },
+   {
+    "value": "20",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:113",
+     "problem/problem.md:160",
+     "problem/problem.md:161",
+     "firmware/include/vangate_dbc.h:99",
+     "firmware/include/vangate_dbc.h:103 VG_MSG_ABS_STATUS_PERIOD_MS"
+    ]
+   },
+   {
+    "value": "100",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:114",
+     "problem/problem.md:115",
+     "problem/problem.md:122",
+     "problem/problem.md:160",
+     "firmware/include/vangate_dbc.h:122",
+     "firmware/include/vangate_dbc.h:150",
+     "firmware/include/vangate_dbc.h:225",
+     "firmware/include/vangate_dbc.h:126 VG_MSG_BMS_STATUS_PERIOD_MS",
+     "firmware/include/vangate_dbc.h:154 VG_MSG_GW_DOORS_PERIOD_MS",
+     "firmware/include/vangate_dbc.h:229 VG_MSG_BCM_DOORS_PERIOD_MS"
+    ]
+   },
+   {
+    "value": "0.5",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:114",
+     "problem/problem.md:143",
+     "firmware/include/vg_codec.h:42"
+    ]
+   },
+   {
+    "value": "0.1",
+    "unit": "V",
+    "where": [
+     "problem/problem.md:114",
+     "firmware/include/vg_codec.h:43"
+    ]
+   },
+   {
+    "value": "0.1",
+    "unit": "A",
+    "where": [
+     "problem/problem.md:114",
+     "firmware/include/vg_codec.h:44"
+    ]
+   },
+   {
+    "value": "0.1",
+    "unit": "km",
+    "where": [
+     "problem/problem.md:121",
+     "problem/problem.md:141",
+     "firmware/include/vg_codec.h:54"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:121",
+     "problem/problem.md:143"
+    ]
+   },
+   {
+    "value": "10.0",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:144",
+     "problem/problem.md:145",
+     "problem/problem.md:152",
+     "firmware/include/vangate_dbc.h:19",
+     "firmware/include/vangate_dbc.h:36 VG_BATT_LOW_SOC_PCT"
+    ]
+   },
+   {
+    "value": "9.5",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:144"
+    ]
+   },
+   {
+    "value": "0",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:151"
+    ]
+   },
+   {
+    "value": "30",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:155",
+     "problem/problem.md:156",
+     "problem/problem.md:174"
+    ]
+   },
+   {
+    "value": "150",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:162"
+    ]
+   },
+   {
+    "value": "30",
+    "unit": "virtual seconds",
+    "where": [
+     "problem/problem.md:172"
+    ]
+   },
+   {
+    "value": "2",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:226",
+     "firmware/include/vangate_dbc.h:35 VG_E2E_DATA_ID_BYTES"
+    ]
+   },
+   {
+    "value": "3",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:228",
+     "firmware/include/vangate_dbc.h:56 VG_101_GEAR_LEN"
+    ]
+   },
+   {
+    "value": "30000",
+    "unit": "us",
+    "where": [
+     "firmware/include/gw_cluster.h:10 GW_101_TIMEOUT_US"
+    ]
+   },
+   {
+    "value": "5000000",
+    "unit": "us",
+    "where": [
+     "firmware/include/gw_uds.h:10 GW_UDS_S3_TIMEOUT_US"
+    ]
+   },
+   {
+    "value": "2000000",
+    "unit": "us",
+    "where": [
+     "firmware/include/gw_uds.h:11 GW_UDS_SECURITY_DELAY_US"
+    ]
+   },
+   {
+    "value": "50000",
+    "unit": "us",
+    "where": [
+     "firmware/include/gw_uds.h:13 GW_UDS_P2_US"
+    ]
+   },
+   {
+    "value": "17",
+    "unit": "bytes",
+    "where": [
+     "firmware/include/gw_uds.h:16 GW_UDS_VIN_LEN"
+    ]
+   },
+   {
+    "value": "4",
+    "unit": "bytes",
+    "where": [
+     "firmware/include/gw_uds.h:18 GW_UDS_SW_VERSION_LEN",
+     "firmware/include/vangate_dbc.h:33 VG_PT_COUNTER_LEN",
+     "firmware/include/vangate_dbc.h:46 VG_101_COUNTER_LEN",
+     "firmware/include/vangate_dbc.h:74 VG_110_COUNTER_LEN",
+     "firmware/include/vangate_dbc.h:107 VG_130_COUNTER_LEN",
+     "firmware/include/vangate_dbc.h:130 VG_1A0_COUNTER_LEN",
+     "firmware/include/vangate_dbc.h:158 VG_210_COUNTER_LEN",
+     "firmware/include/vangate_dbc.h:215 VG_300_COUNTER_LEN"
+    ]
+   },
+   {
+    "value": "115",
+    "unit": "bytes",
+    "where": [
+     "firmware/include/gw_uds.h:23 GW_UDS_PATTERN_LEN"
+    ]
+   },
+   {
+    "value": "12",
+    "unit": "bytes",
+    "where": [
+     "firmware/include/gw_uds.h:25 GW_UDS_DROPS_BYTES",
+     "firmware/include/vangate_dbc.h:79 VG_110_WHEEL_FL_LEN",
+     "firmware/include/vangate_dbc.h:84 VG_110_WHEEL_FR_LEN",
+     "firmware/include/vangate_dbc.h:89 VG_110_WHEEL_RL_LEN",
+     "firmware/include/vangate_dbc.h:94 VG_110_WHEEL_RR_LEN",
+     "firmware/include/vangate_dbc.h:190 VG_300_DISPSPEED_LEN"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "bits",
+    "where": [
+     "firmware/include/vangate_dbc.h:15"
+    ]
+   },
+   {
+    "value": "16",
+    "unit": "bytes",
+    "where": [
+     "firmware/include/vangate_dbc.h:51 VG_101_VEHSPEED_LEN",
+     "firmware/include/vangate_dbc.h:140 VG_1A0_PACKV_LEN",
+     "firmware/include/vangate_dbc.h:145 VG_1A0_PACKI_LEN"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "bytes",
+    "where": [
+     "firmware/include/vangate_dbc.h:61 VG_101_READYTODRIVE_LEN",
+     "firmware/include/vangate_dbc.h:112 VG_130_BRAKEFAULT_LEN",
+     "firmware/include/vangate_dbc.h:117 VG_130_ABSACTIVE_LEN",
+     "firmware/include/vangate_dbc.h:163 VG_210_DOOR_DRIVER_LEN",
+     "firmware/include/vangate_dbc.h:168 VG_210_DOOR_PASSENGER_LEN",
+     "firmware/include/vangate_dbc.h:173 VG_210_DOOR_SLIDING_LEN",
+     "firmware/include/vangate_dbc.h:178 VG_210_DOOR_REAR_LEN",
+     "firmware/include/vangate_dbc.h:200 VG_300_SPEEDVALID_LEN",
+     "firmware/include/vangate_dbc.h:205 VG_300_BRAKEWARN_LEN",
+     "firmware/include/vangate_dbc.h:210 VG_300_BATTLOW_LEN",
+     "firmware/include/vangate_dbc.h:232 VG_310_DOOR_DRIVER_LEN",
+     "firmware/include/vangate_dbc.h:237 VG_310_DOOR_PASSENGER_LEN",
+     "firmware/include/vangate_dbc.h:242 VG_310_DOOR_SLIDING_LEN",
+     "firmware/include/vangate_dbc.h:247 VG_310_DOOR_REAR_LEN"
+    ]
+   },
+   {
+    "value": "7",
+    "unit": "bytes",
+    "where": [
+     "firmware/include/vangate_dbc.h:195 VG_300_SOC_LEN"
+    ]
+   },
+   {
+    "value": "100",
+    "unit": "us",
+    "where": [
+     "firmware/include/vg_can.h:4"
+    ]
+   },
+   {
+    "value": "100..900",
+    "unit": "us",
+    "where": [
+     "firmware/include/vg_isotp.h:60"
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "where": "problem/problem.md:23",
+    "words": [
+     "under"
+    ],
+    "text": "The headers under `include/`, `vg_codec.c` (packing, unpacking and `vg_e2e_crc8`), `vg_can.c` (both CAN controllers with separate receive FIFOs), `vg_log.c`, the threads, timers and queues of `main.c`, the single-frame path of `diag_thread`, the receive side and single-frame transmit path of `gw_isotp.c`, and the `22 D0 02` pattern answer in `gw_uds.c`."
+   },
+   {
+    "where": "problem/problem.md:31",
+    "words": [
+     "under"
+    ],
+    "text": "Every check in the table under \"Running and reading the report\" (at levels 1 and 2 there is no security check;"
+   },
+   {
+    "where": "problem/problem.md:45",
+    "words": [
+     "must",
+     "within"
+    ],
+    "text": "the first response frame must leave within 50 000 us of the request."
+   },
+   {
+    "where": "problem/problem.md:48",
+    "words": [
+     "must"
+    ],
+    "text": "Block Size: how many consecutive frames the sender may send before it must wait for another flow-control frame."
+   },
+   {
+    "where": "problem/problem.md:52",
+    "words": [
+     "within"
+    ],
+    "text": "Big-endian bit numbering: the start bit is the most significant bit and the bits of a signal count down within a byte."
+   },
+   {
+    "where": "problem/problem.md:72",
+    "words": [
+     "under"
+    ],
+    "text": "Five STM32F4 Discovery boards (Cortex-M4F, Zephyr 4.4.1, 2 kHz tick) run under Renode, with two CAN buses at 500 kbit/s:"
+   },
+   {
+    "where": "problem/problem.md:84",
+    "words": [
+     "never"
+    ],
+    "text": "USART2 of n2 is your debug console and is never graded."
+   },
+   {
+    "where": "problem/problem.md:96",
+    "words": [
+     "under"
+    ],
+    "text": "**Keep the headers under `include/` and the file names as they are.** Your functions are also called one by one on the host (check `native-tests`), through these headers."
+   },
+   {
+    "where": "problem/problem.md:144",
+    "words": [
+     "below"
+    ],
+    "text": "`BattLow` = 1 when the unrounded SoC is strictly below **10.0 %** (9.5 % shows 10 and BattLow 1;"
+   },
+   {
+    "where": "problem/problem.md:150",
+    "words": [
+     "below"
+    ],
+    "text": "`SoC` 0, `BattLow` 1 and `PackPower` 0 (no accepted `0x1A0`: the unrounded charge starts at 0 %, below 10.0 %, so `BattLow` is 1, and PackV and PackI start at 0);"
+   },
+   {
+    "where": "problem/problem.md:157",
+    "words": [
+     "only after"
+    ],
+    "text": "SpeedValid returns to 1 only after **2 consecutive good `0x101` frames**;"
+   },
+   {
+    "where": "problem/problem.md:159",
+    "words": [
+     "do not"
+    ],
+    "text": "`0x130` and `0x1A0` do not time out."
+   },
+   {
+    "where": "problem/problem.md:160",
+    "words": [
+     "within"
+    ],
+    "text": "**Door frame `0x210` within 20 ms.** Send `0x210` every 100 ms and at once when the door bits in a received `0x310` change, so that a change appears on the powertrain bus within **20 ms**."
+   },
+   {
+    "where": "problem/problem.md:165",
+    "words": [
+     "never"
+    ],
+    "text": "a body frame carrying a powertrain id (`0x101`, `0x130`, ...) is never used or forwarded."
+   },
+   {
+    "where": "problem/problem.md:166",
+    "words": [
+     "never"
+    ],
+    "text": "Never echo `0x310` back on body, and never send any extra id either way."
+   },
+   {
+    "where": "problem/problem.md:174",
+    "words": [
+     "longer than"
+    ],
+    "text": "`0x101` comes in pairs with gaps longer than 30 ms;"
+   },
+   {
+    "where": "problem/problem.md:189",
+    "words": [
+     "only when"
+    ],
+    "text": "**The shift runs only when the build and `native-tests` are green.** `host_tests.log` has one line per case: the call, what your function returned and what the rules give."
+   },
+   {
+    "where": "problem/problem.md:201",
+    "words": [
+     "within"
+    ],
+    "text": "the simulation came to its end within the processor budget"
+   },
+   {
+    "where": "problem/problem.md:203",
+    "words": [
+     "exactly"
+    ],
+    "text": "rule 2: every field of every `0x300` outside the faults, exactly"
+   },
+   {
+    "where": "problem/problem.md:210",
+    "words": [
+     "within"
+    ],
+    "text": "every first response within 50 ms of the request"
+   },
+   {
+    "where": "problem/problem.md:230",
+    "words": [
+     "within"
+    ],
+    "text": "- The first response frame leaves within **50 ms** of the request (P2)."
+   },
+   {
+    "where": "firmware/include/gw_cluster.h:26",
+    "words": [
+     "never"
+    ],
+    "text": "A timeout between two valid frames resets the recovery count, so \"two consecutive valid frames\" never spans a timeout."
+   },
+   {
+    "where": "firmware/include/vangate_dbc.h:19",
+    "words": [
+     "below"
+    ],
+    "text": "- BattLow turns on below 10.0 % state of charge."
+   },
+   {
+    "where": "firmware/include/vg_can.h:1",
+    "words": [
+     "do not"
+    ],
+    "text": "CAN bring-up for the gateway machine n2 (given, do not change)."
+   },
+   {
+    "where": "firmware/include/vg_can.h:2",
+    "words": [
+     "do not"
+    ],
+    "text": "The setup uses the two bxCAN receive FIFOs: the 0x1A0 filter sits in raw filter bank 13 routed to FIFO 1 with its own RX1 interrupt, so the four powertrain frames that can arrive in the same 100 us slot do not overflow a single 3-deep FIFO."
+   },
+   {
+    "where": "firmware/include/vg_can.h:13",
+    "words": [
+     "above"
+    ],
+    "text": "Start both controllers in normal mode with the receive filters and callbacks above."
+   },
+   {
+    "where": "firmware/include/vg_log.h:1",
+    "words": [
+     "never"
+    ],
+    "text": "the log is never graded."
+   }
+  ],
+  "identifiers": [
+   {
+    "name": "ABS_Status",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:101"
+    ]
+   },
+   {
+    "name": "ABS_Wheels",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:68"
+    ]
+   },
+   {
+    "name": "BCM_Doors",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:227"
+    ]
+   },
+   {
+    "name": "BMS_Status",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:124"
+    ]
+   },
+   {
+    "name": "BS",
+    "statement": [
+     "problem/problem.md:48",
+     "problem/problem.md:49"
+    ],
+    "headers": []
+   },
+   {
+    "name": "BattLow",
+    "statement": [
+     "problem/problem.md:144",
+     "problem/problem.md:151",
+     "problem/problem.md:152"
+    ],
+    "headers": []
+   },
+   {
+    "name": "BrakeWarn",
+    "statement": [
+     "problem/problem.md:146",
+     "problem/problem.md:152"
+    ],
+    "headers": []
+   },
+   {
+    "name": "CF",
+    "statement": [
+     "problem/problem.md:55"
+    ],
+    "headers": []
+   },
+   {
+    "name": "CRC",
+    "statement": [
+     "problem/problem.md:40"
+    ],
+    "headers": []
+   },
+   {
+    "name": "DID",
+    "statement": [
+     "problem/problem.md:44"
+    ],
+    "headers": []
+   },
+   {
+    "name": "DLC",
+    "statement": [
+     "problem/problem.md:38"
+    ],
+    "headers": []
+   },
+   {
+    "name": "DispSpeed",
+    "statement": [
+     "problem/problem.md:141",
+     "problem/problem.md:150"
+    ],
+    "headers": []
+   },
+   {
+    "name": "E2E",
+    "statement": [
+     "problem/problem.md:39"
+    ],
+    "headers": []
+   },
+   {
+    "name": "F7",
+    "statement": [
+     "problem/problem.md:47"
+    ],
+    "headers": []
+   },
+   {
+    "name": "FC",
+    "statement": [
+     "problem/problem.md:55"
+    ],
+    "headers": []
+   },
+   {
+    "name": "FF",
+    "statement": [
+     "problem/problem.md:55"
+    ],
+    "headers": []
+   },
+   {
+    "name": "GW_101_TIMEOUT_US",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:10"
+    ]
+   },
+   {
+    "name": "GW_CLUSTER_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:2",
+     "firmware/include/gw_cluster.h:3"
+    ]
+   },
+   {
+    "name": "GW_Cluster",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:185"
+    ]
+   },
+   {
+    "name": "GW_DOORS_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_doors.h:2",
+     "firmware/include/gw_doors.h:3"
+    ]
+   },
+   {
+    "name": "GW_Doors",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:152"
+    ]
+   },
+   {
+    "name": "GW_E2E_DROP_COUNTER",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:12"
+    ]
+   },
+   {
+    "name": "GW_E2E_DROP_CRC",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:11"
+    ]
+   },
+   {
+    "name": "GW_E2E_DROP_DLC",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:10"
+    ]
+   },
+   {
+    "name": "GW_E2E_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:2",
+     "firmware/include/gw_e2e.h:3"
+    ]
+   },
+   {
+    "name": "GW_E2E_OK",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:9"
+    ]
+   },
+   {
+    "name": "GW_KEY_CONST",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_seedkey.h:10",
+     "firmware/include/gw_seedkey.h:17",
+     "firmware/include/gw_seedkey.h:18",
+     "firmware/include/gw_seedkey.h:25"
+    ]
+   },
+   {
+    "name": "GW_SEEDKEY_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_seedkey.h:5",
+     "firmware/include/gw_seedkey.h:6"
+    ]
+   },
+   {
+    "name": "GW_UDS_DID_DROPS",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:21"
+    ]
+   },
+   {
+    "name": "GW_UDS_DID_PATTERN",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:22"
+    ]
+   },
+   {
+    "name": "GW_UDS_DID_SW",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:20"
+    ]
+   },
+   {
+    "name": "GW_UDS_DID_VIN",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:19"
+    ]
+   },
+   {
+    "name": "GW_UDS_DID_WRITE_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:24"
+    ]
+   },
+   {
+    "name": "GW_UDS_DROPS_BYTES",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:25"
+    ]
+   },
+   {
+    "name": "GW_UDS_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:2",
+     "firmware/include/gw_uds.h:3"
+    ]
+   },
+   {
+    "name": "GW_UDS_MAX_ATTEMPTS",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:12"
+    ]
+   },
+   {
+    "name": "GW_UDS_NRC_CONDITIONS_NOT_CORRECT",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:30"
+    ]
+   },
+   {
+    "name": "GW_UDS_NRC_DELAY_NOT_EXPIRED",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:35"
+    ]
+   },
+   {
+    "name": "GW_UDS_NRC_EXCEEDED_ATTEMPTS",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:34"
+    ]
+   },
+   {
+    "name": "GW_UDS_NRC_INCORRECT_LENGTH",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:29"
+    ]
+   },
+   {
+    "name": "GW_UDS_NRC_INVALID_KEY",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:33"
+    ]
+   },
+   {
+    "name": "GW_UDS_NRC_REQUEST_OUT_OF_RANGE",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:31"
+    ]
+   },
+   {
+    "name": "GW_UDS_NRC_SECURITY_ACCESS_DENIED",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:32"
+    ]
+   },
+   {
+    "name": "GW_UDS_NRC_SERVICE_NOT_SUPPORTED",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:27"
+    ]
+   },
+   {
+    "name": "GW_UDS_NRC_SERVICE_NOT_SUPPORTED_IN_SESSION",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:36"
+    ]
+   },
+   {
+    "name": "GW_UDS_NRC_SUBFUNCTION_NOT_SUPPORTED",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:28"
+    ]
+   },
+   {
+    "name": "GW_UDS_P2_US",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:13"
+    ]
+   },
+   {
+    "name": "GW_UDS_PATTERN_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:23"
+    ]
+   },
+   {
+    "name": "GW_UDS_S3_TIMEOUT_US",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:10"
+    ]
+   },
+   {
+    "name": "GW_UDS_SECURITY_DELAY_US",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:11"
+    ]
+   },
+   {
+    "name": "GW_UDS_SESSION_DEFAULT",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:8"
+    ]
+   },
+   {
+    "name": "GW_UDS_SESSION_EXTENDED",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:9"
+    ]
+   },
+   {
+    "name": "GW_UDS_SW_VERSION",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:17"
+    ]
+   },
+   {
+    "name": "GW_UDS_SW_VERSION_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:18"
+    ]
+   },
+   {
+    "name": "GW_UDS_VIN",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:15"
+    ]
+   },
+   {
+    "name": "GW_UDS_VIN_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:16"
+    ]
+   },
+   {
+    "name": "NRC",
+    "statement": [
+     "problem/problem.md:43"
+    ],
+    "headers": []
+   },
+   {
+    "name": "P2",
+    "statement": [
+     "problem/problem.md:45"
+    ],
+    "headers": []
+   },
+   {
+    "name": "PCI",
+    "statement": [
+     "problem/problem.md:54"
+    ],
+    "headers": []
+   },
+   {
+    "name": "PackPower",
+    "statement": [
+     "problem/problem.md:147",
+     "problem/problem.md:151"
+    ],
+    "headers": []
+   },
+   {
+    "name": "S",
+    "statement": [
+     "problem/problem.md:49"
+    ],
+    "headers": []
+   },
+   {
+    "name": "S3",
+    "statement": [
+     "problem/problem.md:46"
+    ],
+    "headers": []
+   },
+   {
+    "name": "SF",
+    "statement": [
+     "problem/problem.md:55"
+    ],
+    "headers": []
+   },
+   {
+    "name": "ST",
+    "statement": [
+     "problem/problem.md:47"
+    ],
+    "headers": []
+   },
+   {
+    "name": "STmin",
+    "statement": [
+     "problem/problem.md:47",
+     "problem/problem.md:49"
+    ],
+    "headers": []
+   },
+   {
+    "name": "SoC",
+    "statement": [
+     "problem/problem.md:143",
+     "problem/problem.md:150"
+    ],
+    "headers": []
+   },
+   {
+    "name": "SpeedValid",
+    "statement": [
+     "problem/problem.md:150",
+     "problem/problem.md:156",
+     "problem/problem.md:206"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TODO",
+    "statement": [
+     "problem/problem.md:86"
+    ],
+    "headers": []
+   },
+   {
+    "name": "UDS",
+    "statement": [
+     "problem/problem.md:42"
+    ],
+    "headers": []
+   },
+   {
+    "name": "VANGATE_DBC_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:21",
+     "firmware/include/vangate_dbc.h:22"
+    ]
+   },
+   {
+    "name": "VCU_Speed",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:40"
+    ]
+   },
+   {
+    "name": "VG03",
+    "statement": [
+     "problem/problem.md:227"
+    ],
+    "headers": [
+     "firmware/include/gw_uds.h:17"
+    ]
+   },
+   {
+    "name": "VG_101_COUNTER_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:47"
+    ]
+   },
+   {
+    "name": "VG_101_COUNTER_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:46"
+    ]
+   },
+   {
+    "name": "VG_101_COUNTER_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:49"
+    ]
+   },
+   {
+    "name": "VG_101_COUNTER_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:48"
+    ]
+   },
+   {
+    "name": "VG_101_COUNTER_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:45"
+    ]
+   },
+   {
+    "name": "VG_101_GEAR_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:57"
+    ]
+   },
+   {
+    "name": "VG_101_GEAR_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:56"
+    ]
+   },
+   {
+    "name": "VG_101_GEAR_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:59"
+    ]
+   },
+   {
+    "name": "VG_101_GEAR_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:58"
+    ]
+   },
+   {
+    "name": "VG_101_GEAR_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:55"
+    ]
+   },
+   {
+    "name": "VG_101_READYTODRIVE_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:62"
+    ]
+   },
+   {
+    "name": "VG_101_READYTODRIVE_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:61"
+    ]
+   },
+   {
+    "name": "VG_101_READYTODRIVE_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:64"
+    ]
+   },
+   {
+    "name": "VG_101_READYTODRIVE_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:63"
+    ]
+   },
+   {
+    "name": "VG_101_READYTODRIVE_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:60"
+    ]
+   },
+   {
+    "name": "VG_101_VEHSPEED_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:52"
+    ]
+   },
+   {
+    "name": "VG_101_VEHSPEED_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:51"
+    ]
+   },
+   {
+    "name": "VG_101_VEHSPEED_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:54"
+    ]
+   },
+   {
+    "name": "VG_101_VEHSPEED_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:53"
+    ]
+   },
+   {
+    "name": "VG_101_VEHSPEED_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:50"
+    ]
+   },
+   {
+    "name": "VG_110_COUNTER_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:75"
+    ]
+   },
+   {
+    "name": "VG_110_COUNTER_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:74"
+    ]
+   },
+   {
+    "name": "VG_110_COUNTER_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:77"
+    ]
+   },
+   {
+    "name": "VG_110_COUNTER_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:76"
+    ]
+   },
+   {
+    "name": "VG_110_COUNTER_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:73"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_FL_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:80"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_FL_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:79"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_FL_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:82"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_FL_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:81"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_FL_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:78"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_FR_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:85"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_FR_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:84"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_FR_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:87"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_FR_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:86"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_FR_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:83"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_RL_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:90"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_RL_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:89"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_RL_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:92"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_RL_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:91"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_RL_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:88"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_RR_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:95"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_RR_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:94"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_RR_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:97"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_RR_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:96"
+    ]
+   },
+   {
+    "name": "VG_110_WHEEL_RR_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:93"
+    ]
+   },
+   {
+    "name": "VG_130_ABSACTIVE_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:118"
+    ]
+   },
+   {
+    "name": "VG_130_ABSACTIVE_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:117"
+    ]
+   },
+   {
+    "name": "VG_130_ABSACTIVE_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:120"
+    ]
+   },
+   {
+    "name": "VG_130_ABSACTIVE_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:119"
+    ]
+   },
+   {
+    "name": "VG_130_ABSACTIVE_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:116"
+    ]
+   },
+   {
+    "name": "VG_130_BRAKEFAULT_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:113"
+    ]
+   },
+   {
+    "name": "VG_130_BRAKEFAULT_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:112"
+    ]
+   },
+   {
+    "name": "VG_130_BRAKEFAULT_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:115"
+    ]
+   },
+   {
+    "name": "VG_130_BRAKEFAULT_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:114"
+    ]
+   },
+   {
+    "name": "VG_130_BRAKEFAULT_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:111"
+    ]
+   },
+   {
+    "name": "VG_130_COUNTER_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:108"
+    ]
+   },
+   {
+    "name": "VG_130_COUNTER_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:107"
+    ]
+   },
+   {
+    "name": "VG_130_COUNTER_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:110"
+    ]
+   },
+   {
+    "name": "VG_130_COUNTER_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:109"
+    ]
+   },
+   {
+    "name": "VG_130_COUNTER_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:106"
+    ]
+   },
+   {
+    "name": "VG_1A0_COUNTER_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:131"
+    ]
+   },
+   {
+    "name": "VG_1A0_COUNTER_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:130"
+    ]
+   },
+   {
+    "name": "VG_1A0_COUNTER_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:133"
+    ]
+   },
+   {
+    "name": "VG_1A0_COUNTER_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:132"
+    ]
+   },
+   {
+    "name": "VG_1A0_COUNTER_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:129"
+    ]
+   },
+   {
+    "name": "VG_1A0_PACKI_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:146"
+    ]
+   },
+   {
+    "name": "VG_1A0_PACKI_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:145"
+    ]
+   },
+   {
+    "name": "VG_1A0_PACKI_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:148"
+    ]
+   },
+   {
+    "name": "VG_1A0_PACKI_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:147"
+    ]
+   },
+   {
+    "name": "VG_1A0_PACKI_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:144"
+    ]
+   },
+   {
+    "name": "VG_1A0_PACKV_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:141"
+    ]
+   },
+   {
+    "name": "VG_1A0_PACKV_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:140"
+    ]
+   },
+   {
+    "name": "VG_1A0_PACKV_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:143"
+    ]
+   },
+   {
+    "name": "VG_1A0_PACKV_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:142"
+    ]
+   },
+   {
+    "name": "VG_1A0_PACKV_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:139"
+    ]
+   },
+   {
+    "name": "VG_1A0_SOC_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:136"
+    ]
+   },
+   {
+    "name": "VG_1A0_SOC_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:135"
+    ]
+   },
+   {
+    "name": "VG_1A0_SOC_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:138"
+    ]
+   },
+   {
+    "name": "VG_1A0_SOC_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:137"
+    ]
+   },
+   {
+    "name": "VG_1A0_SOC_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:134"
+    ]
+   },
+   {
+    "name": "VG_210_COUNTER_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:159"
+    ]
+   },
+   {
+    "name": "VG_210_COUNTER_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:158"
+    ]
+   },
+   {
+    "name": "VG_210_COUNTER_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:161"
+    ]
+   },
+   {
+    "name": "VG_210_COUNTER_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:160"
+    ]
+   },
+   {
+    "name": "VG_210_COUNTER_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:157"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_DRIVER_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:164"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_DRIVER_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:163"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_DRIVER_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:166"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_DRIVER_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:165"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_DRIVER_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:162"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_PASSENGER_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:169"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_PASSENGER_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:168"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_PASSENGER_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:171"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_PASSENGER_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:170"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_PASSENGER_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:167"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_REAR_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:179"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_REAR_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:178"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_REAR_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:181"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_REAR_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:180"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_REAR_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:177"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_SLIDING_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:174"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_SLIDING_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:173"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_SLIDING_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:176"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_SLIDING_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:175"
+    ]
+   },
+   {
+    "name": "VG_210_DOOR_SLIDING_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:172"
+    ]
+   },
+   {
+    "name": "VG_300_BATTLOW_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:211"
+    ]
+   },
+   {
+    "name": "VG_300_BATTLOW_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:210"
+    ]
+   },
+   {
+    "name": "VG_300_BATTLOW_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:213"
+    ]
+   },
+   {
+    "name": "VG_300_BATTLOW_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:212"
+    ]
+   },
+   {
+    "name": "VG_300_BATTLOW_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:209"
+    ]
+   },
+   {
+    "name": "VG_300_BRAKEWARN_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:206"
+    ]
+   },
+   {
+    "name": "VG_300_BRAKEWARN_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:205"
+    ]
+   },
+   {
+    "name": "VG_300_BRAKEWARN_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:208"
+    ]
+   },
+   {
+    "name": "VG_300_BRAKEWARN_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:207"
+    ]
+   },
+   {
+    "name": "VG_300_BRAKEWARN_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:204"
+    ]
+   },
+   {
+    "name": "VG_300_COUNTER_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:216"
+    ]
+   },
+   {
+    "name": "VG_300_COUNTER_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:215"
+    ]
+   },
+   {
+    "name": "VG_300_COUNTER_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:218"
+    ]
+   },
+   {
+    "name": "VG_300_COUNTER_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:217"
+    ]
+   },
+   {
+    "name": "VG_300_COUNTER_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:214"
+    ]
+   },
+   {
+    "name": "VG_300_DISPSPEED_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:191"
+    ]
+   },
+   {
+    "name": "VG_300_DISPSPEED_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:190"
+    ]
+   },
+   {
+    "name": "VG_300_DISPSPEED_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:193"
+    ]
+   },
+   {
+    "name": "VG_300_DISPSPEED_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:192"
+    ]
+   },
+   {
+    "name": "VG_300_DISPSPEED_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:189"
+    ]
+   },
+   {
+    "name": "VG_300_PACKPOWER_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:221"
+    ]
+   },
+   {
+    "name": "VG_300_PACKPOWER_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:220"
+    ]
+   },
+   {
+    "name": "VG_300_PACKPOWER_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:223"
+    ]
+   },
+   {
+    "name": "VG_300_PACKPOWER_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:222"
+    ]
+   },
+   {
+    "name": "VG_300_PACKPOWER_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:219"
+    ]
+   },
+   {
+    "name": "VG_300_SOC_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:196"
+    ]
+   },
+   {
+    "name": "VG_300_SOC_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:195"
+    ]
+   },
+   {
+    "name": "VG_300_SOC_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:198"
+    ]
+   },
+   {
+    "name": "VG_300_SOC_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:197"
+    ]
+   },
+   {
+    "name": "VG_300_SOC_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:194"
+    ]
+   },
+   {
+    "name": "VG_300_SPEEDVALID_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:201"
+    ]
+   },
+   {
+    "name": "VG_300_SPEEDVALID_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:200"
+    ]
+   },
+   {
+    "name": "VG_300_SPEEDVALID_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:203"
+    ]
+   },
+   {
+    "name": "VG_300_SPEEDVALID_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:202"
+    ]
+   },
+   {
+    "name": "VG_300_SPEEDVALID_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:199"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_DRIVER_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:233"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_DRIVER_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:232"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_DRIVER_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:235"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_DRIVER_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:234"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_DRIVER_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:231"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_PASSENGER_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:238"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_PASSENGER_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:237"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_PASSENGER_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:240"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_PASSENGER_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:239"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_PASSENGER_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:236"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_REAR_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:248"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_REAR_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:247"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_REAR_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:250"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_REAR_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:249"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_REAR_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:246"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_SLIDING_BYTE_ORDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:243"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_SLIDING_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:242"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_SLIDING_OFFSET",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:245"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_SLIDING_SCALE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:244"
+    ]
+   },
+   {
+    "name": "VG_310_DOOR_SLIDING_START_BIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:241"
+    ]
+   },
+   {
+    "name": "VG_BATT_LOW_SOC_PCT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:36"
+    ]
+   },
+   {
+    "name": "VG_BYTE_ORDER_INTEL",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:28",
+     "firmware/include/vangate_dbc.h:191",
+     "firmware/include/vangate_dbc.h:196",
+     "firmware/include/vangate_dbc.h:201",
+     "firmware/include/vangate_dbc.h:206",
+     "firmware/include/vangate_dbc.h:211",
+     "firmware/include/vangate_dbc.h:216",
+     "firmware/include/vangate_dbc.h:221",
+     "firmware/include/vangate_dbc.h:233",
+     "firmware/include/vangate_dbc.h:238",
+     "firmware/include/vangate_dbc.h:243",
+     "firmware/include/vangate_dbc.h:248"
+    ]
+   },
+   {
+    "name": "VG_BYTE_ORDER_MOTOROLA",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:27",
+     "firmware/include/vangate_dbc.h:47",
+     "firmware/include/vangate_dbc.h:52",
+     "firmware/include/vangate_dbc.h:57",
+     "firmware/include/vangate_dbc.h:62",
+     "firmware/include/vangate_dbc.h:75",
+     "firmware/include/vangate_dbc.h:80",
+     "firmware/include/vangate_dbc.h:85",
+     "firmware/include/vangate_dbc.h:90",
+     "firmware/include/vangate_dbc.h:95",
+     "firmware/include/vangate_dbc.h:108",
+     "firmware/include/vangate_dbc.h:113",
+     "firmware/include/vangate_dbc.h:118",
+     "firmware/include/vangate_dbc.h:131",
+     "firmware/include/vangate_dbc.h:136",
+     "firmware/include/vangate_dbc.h:141",
+     "firmware/include/vangate_dbc.h:146",
+     "firmware/include/vangate_dbc.h:159",
+     "firmware/include/vangate_dbc.h:164",
+     "firmware/include/vangate_dbc.h:169",
+     "firmware/include/vangate_dbc.h:174",
+     "firmware/include/vangate_dbc.h:179"
+    ]
+   },
+   {
+    "name": "VG_CAN_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_can.h:6",
+     "firmware/include/vg_can.h:7"
+    ]
+   },
+   {
+    "name": "VG_CODEC_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:9",
+     "firmware/include/vg_codec.h:10"
+    ]
+   },
+   {
+    "name": "VG_DOOR_DRIVER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:253"
+    ]
+   },
+   {
+    "name": "VG_DOOR_PASSENGER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:254"
+    ]
+   },
+   {
+    "name": "VG_DOOR_REAR",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:256"
+    ]
+   },
+   {
+    "name": "VG_DOOR_SLIDING",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:255"
+    ]
+   },
+   {
+    "name": "VG_E2E_DATA_ID_BYTES",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:35"
+    ]
+   },
+   {
+    "name": "VG_FRAME_DLC",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:30",
+     "firmware/include/vangate_dbc.h:43",
+     "firmware/include/vangate_dbc.h:71",
+     "firmware/include/vangate_dbc.h:104",
+     "firmware/include/vangate_dbc.h:127",
+     "firmware/include/vangate_dbc.h:155",
+     "firmware/include/vangate_dbc.h:188",
+     "firmware/include/vangate_dbc.h:230"
+    ]
+   },
+   {
+    "name": "VG_ISOTP_FRAME_DLC",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:8"
+    ]
+   },
+   {
+    "name": "VG_ISOTP_FS_CTS",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:16"
+    ]
+   },
+   {
+    "name": "VG_ISOTP_FS_OVFLW",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:18"
+    ]
+   },
+   {
+    "name": "VG_ISOTP_FS_WAIT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:17"
+    ]
+   },
+   {
+    "name": "VG_ISOTP_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:2",
+     "firmware/include/vg_isotp.h:3"
+    ]
+   },
+   {
+    "name": "VG_ISOTP_MAX_PAYLOAD",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:9"
+    ]
+   },
+   {
+    "name": "VG_ISOTP_PCI_CF",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:13"
+    ]
+   },
+   {
+    "name": "VG_ISOTP_PCI_FC",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:14"
+    ]
+   },
+   {
+    "name": "VG_ISOTP_PCI_FF",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:12"
+    ]
+   },
+   {
+    "name": "VG_ISOTP_PCI_SF",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:11"
+    ]
+   },
+   {
+    "name": "VG_LOG_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_log.h:2",
+     "firmware/include/vg_log.h:3"
+    ]
+   },
+   {
+    "name": "VG_MSG_ABS_STATUS_DATA_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:105"
+    ]
+   },
+   {
+    "name": "VG_MSG_ABS_STATUS_DLC",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:104"
+    ]
+   },
+   {
+    "name": "VG_MSG_ABS_STATUS_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:100"
+    ]
+   },
+   {
+    "name": "VG_MSG_ABS_STATUS_NAME",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:101"
+    ]
+   },
+   {
+    "name": "VG_MSG_ABS_STATUS_PERIOD_MS",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:103"
+    ]
+   },
+   {
+    "name": "VG_MSG_ABS_STATUS_SENDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:102"
+    ]
+   },
+   {
+    "name": "VG_MSG_ABS_WHEELS_DATA_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:72"
+    ]
+   },
+   {
+    "name": "VG_MSG_ABS_WHEELS_DLC",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:71"
+    ]
+   },
+   {
+    "name": "VG_MSG_ABS_WHEELS_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:67"
+    ]
+   },
+   {
+    "name": "VG_MSG_ABS_WHEELS_NAME",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:68"
+    ]
+   },
+   {
+    "name": "VG_MSG_ABS_WHEELS_PERIOD_MS",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:70"
+    ]
+   },
+   {
+    "name": "VG_MSG_ABS_WHEELS_SENDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:69"
+    ]
+   },
+   {
+    "name": "VG_MSG_BCM_DOORS_DLC",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:230"
+    ]
+   },
+   {
+    "name": "VG_MSG_BCM_DOORS_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:226"
+    ]
+   },
+   {
+    "name": "VG_MSG_BCM_DOORS_NAME",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:227"
+    ]
+   },
+   {
+    "name": "VG_MSG_BCM_DOORS_PERIOD_MS",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:229"
+    ]
+   },
+   {
+    "name": "VG_MSG_BCM_DOORS_SENDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:228"
+    ]
+   },
+   {
+    "name": "VG_MSG_BMS_STATUS_DATA_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:128"
+    ]
+   },
+   {
+    "name": "VG_MSG_BMS_STATUS_DLC",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:127"
+    ]
+   },
+   {
+    "name": "VG_MSG_BMS_STATUS_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:123"
+    ]
+   },
+   {
+    "name": "VG_MSG_BMS_STATUS_NAME",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:124"
+    ]
+   },
+   {
+    "name": "VG_MSG_BMS_STATUS_PERIOD_MS",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:126"
+    ]
+   },
+   {
+    "name": "VG_MSG_BMS_STATUS_SENDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:125"
+    ]
+   },
+   {
+    "name": "VG_MSG_DIAG_REQ_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:259"
+    ]
+   },
+   {
+    "name": "VG_MSG_DIAG_RESP_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:260"
+    ]
+   },
+   {
+    "name": "VG_MSG_GW_CLUSTER_DLC",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:188"
+    ]
+   },
+   {
+    "name": "VG_MSG_GW_CLUSTER_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:184"
+    ]
+   },
+   {
+    "name": "VG_MSG_GW_CLUSTER_NAME",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:185"
+    ]
+   },
+   {
+    "name": "VG_MSG_GW_CLUSTER_PERIOD_MS",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:187"
+    ]
+   },
+   {
+    "name": "VG_MSG_GW_CLUSTER_SENDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:186"
+    ]
+   },
+   {
+    "name": "VG_MSG_GW_DOORS_DATA_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:156"
+    ]
+   },
+   {
+    "name": "VG_MSG_GW_DOORS_DLC",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:155"
+    ]
+   },
+   {
+    "name": "VG_MSG_GW_DOORS_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:151"
+    ]
+   },
+   {
+    "name": "VG_MSG_GW_DOORS_NAME",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:152"
+    ]
+   },
+   {
+    "name": "VG_MSG_GW_DOORS_PERIOD_MS",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:154"
+    ]
+   },
+   {
+    "name": "VG_MSG_GW_DOORS_SENDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:153"
+    ]
+   },
+   {
+    "name": "VG_MSG_VCU_SPEED_DATA_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:44"
+    ]
+   },
+   {
+    "name": "VG_MSG_VCU_SPEED_DLC",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:43"
+    ]
+   },
+   {
+    "name": "VG_MSG_VCU_SPEED_ID",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:39"
+    ]
+   },
+   {
+    "name": "VG_MSG_VCU_SPEED_NAME",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:40"
+    ]
+   },
+   {
+    "name": "VG_MSG_VCU_SPEED_PERIOD_MS",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:42"
+    ]
+   },
+   {
+    "name": "VG_MSG_VCU_SPEED_SENDER",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:41"
+    ]
+   },
+   {
+    "name": "VG_PT_COUNTER_BYTE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:31"
+    ]
+   },
+   {
+    "name": "VG_PT_COUNTER_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:33"
+    ]
+   },
+   {
+    "name": "VG_PT_COUNTER_SHIFT",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:32"
+    ]
+   },
+   {
+    "name": "VG_PT_CRC_BYTE",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:34"
+    ]
+   },
+   {
+    "name": "VG_SEED",
+    "statement": [
+     "problem/problem.md:193",
+     "problem/problem.md:194"
+    ],
+    "headers": []
+   },
+   {
+    "name": "VIN",
+    "statement": [
+     "problem/problem.md:56"
+    ],
+    "headers": []
+   },
+   {
+    "name": "WGATEVAN000000001",
+    "statement": [
+     "problem/problem.md:56"
+    ],
+    "headers": [
+     "firmware/include/gw_uds.h:15"
+    ]
+   },
+   {
+    "name": "__has_include",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_seedkey.h:11",
+     "firmware/include/gw_seedkey.h:12"
+    ]
+   },
+   {
+    "name": "abs_active",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:37"
+    ]
+   },
+   {
+    "name": "active",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:28",
+     "firmware/include/vg_isotp.h:39"
+    ]
+   },
+   {
+    "name": "attempts",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:45"
+    ]
+   },
+   {
+    "name": "batt_low",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:58"
+    ]
+   },
+   {
+    "name": "block_count",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:26"
+    ]
+   },
+   {
+    "name": "block_sent",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:38"
+    ]
+   },
+   {
+    "name": "block_size",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:27",
+     "firmware/include/vg_isotp.h:36"
+    ]
+   },
+   {
+    "name": "brake_fault",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:22",
+     "firmware/include/gw_cluster.h:32",
+     "firmware/include/vg_codec.h:36"
+    ]
+   },
+   {
+    "name": "brake_warn",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:57"
+    ]
+   },
+   {
+    "name": "buf",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:16",
+     "firmware/include/vg_isotp.h:21",
+     "firmware/include/vg_isotp.h:32",
+     "firmware/include/vg_isotp.h:44"
+    ]
+   },
+   {
+    "name": "build",
+    "statement": [
+     "problem/problem.md:27",
+     "problem/problem.md:198"
+    ],
+    "headers": []
+   },
+   {
+    "name": "can",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_can.h:9"
+    ]
+   },
+   {
+    "name": "can_frame",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_can.h:11"
+    ]
+   },
+   {
+    "name": "can_send",
+    "statement": [
+     "problem/problem.md:167"
+    ],
+    "headers": []
+   },
+   {
+    "name": "cap",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:22",
+     "firmware/include/vg_isotp.h:44"
+    ]
+   },
+   {
+    "name": "cluster",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:25",
+     "firmware/include/gw_cluster.h:29",
+     "firmware/include/gw_cluster.h:30",
+     "firmware/include/gw_cluster.h:31",
+     "firmware/include/gw_cluster.h:32",
+     "firmware/include/gw_cluster.h:33",
+     "firmware/include/gw_cluster.h:37"
+    ]
+   },
+   {
+    "name": "counter",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_doors.h:10",
+     "firmware/include/vg_codec.h:20",
+     "firmware/include/vg_codec.h:27",
+     "firmware/include/vg_codec.h:35",
+     "firmware/include/vg_codec.h:41",
+     "firmware/include/vg_codec.h:48",
+     "firmware/include/vg_codec.h:53"
+    ]
+   },
+   {
+    "name": "d",
+    "statement": [
+     "problem/problem.md:50"
+    ],
+    "headers": []
+   },
+   {
+    "name": "data",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_doors.h:15",
+     "firmware/include/gw_e2e.h:27",
+     "firmware/include/vg_codec.h:17",
+     "firmware/include/vg_codec.h:66",
+     "firmware/include/vg_codec.h:67",
+     "firmware/include/vg_codec.h:68",
+     "firmware/include/vg_codec.h:69",
+     "firmware/include/vg_codec.h:70",
+     "firmware/include/vg_codec.h:71",
+     "firmware/include/vg_codec.h:72",
+     "firmware/include/vg_codec.h:73",
+     "firmware/include/vg_codec.h:74",
+     "firmware/include/vg_codec.h:75",
+     "firmware/include/vg_codec.h:76",
+     "firmware/include/vg_codec.h:77",
+     "firmware/include/vg_codec.h:78",
+     "firmware/include/vg_codec.h:79",
+     "firmware/include/vg_isotp.h:48",
+     "firmware/include/vg_isotp.h:54",
+     "firmware/include/vg_isotp.h:57"
+    ]
+   },
+   {
+    "name": "data_id",
+    "statement": [
+     "problem/problem.md:90"
+    ],
+    "headers": [
+     "firmware/include/gw_e2e.h:26",
+     "firmware/include/vg_codec.h:17"
+    ]
+   },
+   {
+    "name": "delay_active",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:46"
+    ]
+   },
+   {
+    "name": "delay_end_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:47"
+    ]
+   },
+   {
+    "name": "diag_thread",
+    "statement": [
+     "problem/problem.md:25"
+    ],
+    "headers": []
+   },
+   {
+    "name": "disp_speed_x10",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:54"
+    ]
+   },
+   {
+    "name": "dlc",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:26",
+     "firmware/include/vg_isotp.h:48",
+     "firmware/include/vg_isotp.h:54"
+    ]
+   },
+   {
+    "name": "done",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:41"
+    ]
+   },
+   {
+    "name": "doors",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_doors.h:9",
+     "firmware/include/gw_doors.h:14",
+     "firmware/include/vg_codec.h:49",
+     "firmware/include/vg_codec.h:63"
+    ]
+   },
+   {
+    "name": "drivers",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_can.h:9"
+    ]
+   },
+   {
+    "name": "drop_counter",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:20"
+    ]
+   },
+   {
+    "name": "drop_crc",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:19"
+    ]
+   },
+   {
+    "name": "drop_dlc",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:18"
+    ]
+   },
+   {
+    "name": "drops",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:60"
+    ]
+   },
+   {
+    "name": "fc_bs",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:49"
+    ]
+   },
+   {
+    "name": "fc_out",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:49"
+    ]
+   },
+   {
+    "name": "fc_stmin",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:49"
+    ]
+   },
+   {
+    "name": "firewall",
+    "statement": [
+     "problem/problem.md:207"
+    ],
+    "headers": []
+   },
+   {
+    "name": "fmt",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_log.h:6"
+    ]
+   },
+   {
+    "name": "frame",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_can.h:11"
+    ]
+   },
+   {
+    "name": "gear",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:22"
+    ]
+   },
+   {
+    "name": "good_after_timeout",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:17"
+    ]
+   },
+   {
+    "name": "got",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:24"
+    ]
+   },
+   {
+    "name": "gw_batt_low_raw",
+    "statement": [
+     "problem/problem.md:11"
+    ],
+    "headers": [
+     "firmware/include/gw_cluster.h:41"
+    ]
+   },
+   {
+    "name": "gw_cluster_build",
+    "statement": [
+     "problem/problem.md:12"
+    ],
+    "headers": [
+     "firmware/include/gw_cluster.h:37"
+    ]
+   },
+   {
+    "name": "gw_cluster_init",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:25"
+    ]
+   },
+   {
+    "name": "gw_cluster_on_101",
+    "statement": [
+     "problem/problem.md:10"
+    ],
+    "headers": [
+     "firmware/include/gw_cluster.h:30"
+    ]
+   },
+   {
+    "name": "gw_cluster_on_101_invalid",
+    "statement": [
+     "problem/problem.md:10"
+    ],
+    "headers": [
+     "firmware/include/gw_cluster.h:31"
+    ]
+   },
+   {
+    "name": "gw_cluster_on_130",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:32"
+    ]
+   },
+   {
+    "name": "gw_cluster_on_1a0",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:33"
+    ]
+   },
+   {
+    "name": "gw_cluster_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:23",
+     "firmware/include/gw_cluster.h:25",
+     "firmware/include/gw_cluster.h:29",
+     "firmware/include/gw_cluster.h:30",
+     "firmware/include/gw_cluster.h:31",
+     "firmware/include/gw_cluster.h:32",
+     "firmware/include/gw_cluster.h:33",
+     "firmware/include/gw_cluster.h:37"
+    ]
+   },
+   {
+    "name": "gw_cluster_tick",
+    "statement": [
+     "problem/problem.md:10"
+    ],
+    "headers": [
+     "firmware/include/gw_cluster.h:29"
+    ]
+   },
+   {
+    "name": "gw_disp_speed_raw",
+    "statement": [
+     "problem/problem.md:11"
+    ],
+    "headers": [
+     "firmware/include/gw_cluster.h:39"
+    ]
+   },
+   {
+    "name": "gw_doors_init",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_doors.h:13"
+    ]
+   },
+   {
+    "name": "gw_doors_next_frame",
+    "statement": [
+     "problem/problem.md:14"
+    ],
+    "headers": [
+     "firmware/include/gw_doors.h:15"
+    ]
+   },
+   {
+    "name": "gw_doors_set",
+    "statement": [
+     "problem/problem.md:14"
+    ],
+    "headers": [
+     "firmware/include/gw_doors.h:14"
+    ]
+   },
+   {
+    "name": "gw_doors_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_doors.h:11",
+     "firmware/include/gw_doors.h:13",
+     "firmware/include/gw_doors.h:14",
+     "firmware/include/gw_doors.h:15"
+    ]
+   },
+   {
+    "name": "gw_e2e_init",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:23"
+    ]
+   },
+   {
+    "name": "gw_e2e_reset",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:25"
+    ]
+   },
+   {
+    "name": "gw_e2e_result_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:13",
+     "firmware/include/gw_e2e.h:26"
+    ]
+   },
+   {
+    "name": "gw_e2e_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:21",
+     "firmware/include/gw_e2e.h:23",
+     "firmware/include/gw_e2e.h:25",
+     "firmware/include/gw_e2e.h:26"
+    ]
+   },
+   {
+    "name": "gw_e2e_validate",
+    "statement": [
+     "problem/problem.md:9"
+    ],
+    "headers": [
+     "firmware/include/gw_e2e.h:26"
+    ]
+   },
+   {
+    "name": "gw_pack_power_kw",
+    "statement": [
+     "problem/problem.md:11"
+    ],
+    "headers": [
+     "firmware/include/gw_cluster.h:42"
+    ]
+   },
+   {
+    "name": "gw_seedkey_compute",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_seedkey.h:21"
+    ]
+   },
+   {
+    "name": "gw_seedkey_const",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_seedkey.h:12",
+     "firmware/include/gw_seedkey.h:13"
+    ]
+   },
+   {
+    "name": "gw_soc_pct",
+    "statement": [
+     "problem/problem.md:11"
+    ],
+    "headers": [
+     "firmware/include/gw_cluster.h:40"
+    ]
+   },
+   {
+    "name": "gw_uds_handle",
+    "statement": [
+     "problem/problem.md:17",
+     "problem/problem.md:222"
+    ],
+    "headers": [
+     "firmware/include/gw_uds.h:59"
+    ]
+   },
+   {
+    "name": "gw_uds_init",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:53"
+    ]
+   },
+   {
+    "name": "gw_uds_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:51",
+     "firmware/include/gw_uds.h:53",
+     "firmware/include/gw_uds.h:55",
+     "firmware/include/gw_uds.h:59"
+    ]
+   },
+   {
+    "name": "gw_uds_tick",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:55"
+    ]
+   },
+   {
+    "name": "has_101",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:13"
+    ]
+   },
+   {
+    "name": "has_request",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:48"
+    ]
+   },
+   {
+    "name": "last_101_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:15"
+    ]
+   },
+   {
+    "name": "last_request_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:49"
+    ]
+   },
+   {
+    "name": "len",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:16",
+     "firmware/include/vg_isotp.h:33",
+     "firmware/include/vg_isotp.h:51"
+    ]
+   },
+   {
+    "name": "n2",
+    "statement": [
+     "problem/problem.md:63",
+     "problem/problem.md:64"
+    ],
+    "headers": []
+   },
+   {
+    "name": "next_sn",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:25",
+     "firmware/include/vg_isotp.h:35"
+    ]
+   },
+   {
+    "name": "now_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:29",
+     "firmware/include/gw_cluster.h:37",
+     "firmware/include/gw_uds.h:55",
+     "firmware/include/gw_uds.h:59"
+    ]
+   },
+   {
+    "name": "offset",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:34"
+    ]
+   },
+   {
+    "name": "on_body",
+    "statement": [
+     "problem/problem.md:5",
+     "problem/problem.md:15",
+     "problem/problem.md:217"
+    ],
+    "headers": [
+     "firmware/include/vg_can.h:15"
+    ]
+   },
+   {
+    "name": "on_pt",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_can.h:15"
+    ]
+   },
+   {
+    "name": "out",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:37"
+    ]
+   },
+   {
+    "name": "pack_power_kw",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:59"
+    ]
+   },
+   {
+    "name": "packi_x10",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:21",
+     "firmware/include/gw_cluster.h:34",
+     "firmware/include/gw_cluster.h:42",
+     "firmware/include/vg_codec.h:44"
+    ]
+   },
+   {
+    "name": "packv_x10",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:20",
+     "firmware/include/gw_cluster.h:33",
+     "firmware/include/gw_cluster.h:42",
+     "firmware/include/vg_codec.h:43"
+    ]
+   },
+   {
+    "name": "payload",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:51"
+    ]
+   },
+   {
+    "name": "ready_to_drive",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:23"
+    ]
+   },
+   {
+    "name": "ref_counter",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:17"
+    ]
+   },
+   {
+    "name": "ref_valid",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_e2e.h:16"
+    ]
+   },
+   {
+    "name": "req",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:59"
+    ]
+   },
+   {
+    "name": "req_len",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:59"
+    ]
+   },
+   {
+    "name": "resp",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:60"
+    ]
+   },
+   {
+    "name": "resp_cap",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:60"
+    ]
+   },
+   {
+    "name": "resp_len",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:61"
+    ]
+   },
+   {
+    "name": "rng",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:40"
+    ]
+   },
+   {
+    "name": "route_repack",
+    "statement": [
+     "problem/problem.md:12",
+     "problem/problem.md:13"
+    ],
+    "headers": []
+   },
+   {
+    "name": "run_seed",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:39",
+     "firmware/include/gw_uds.h:53"
+    ]
+   },
+   {
+    "name": "seed",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_seedkey.h:21",
+     "firmware/include/gw_seedkey.h:23",
+     "firmware/include/gw_uds.h:44"
+    ]
+   },
+   {
+    "name": "seed_valid",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:43"
+    ]
+   },
+   {
+    "name": "send_fc",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:49"
+    ]
+   },
+   {
+    "name": "session",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:41"
+    ]
+   },
+   {
+    "name": "soc_pct",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:55"
+    ]
+   },
+   {
+    "name": "soc_x2",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:19",
+     "firmware/include/gw_cluster.h:33",
+     "firmware/include/gw_cluster.h:40",
+     "firmware/include/gw_cluster.h:41",
+     "firmware/include/vg_codec.h:42"
+    ]
+   },
+   {
+    "name": "speed_valid",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:16",
+     "firmware/include/vg_codec.h:56"
+    ]
+   },
+   {
+    "name": "speed_x100",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:14",
+     "firmware/include/gw_cluster.h:30",
+     "firmware/include/gw_cluster.h:39"
+    ]
+   },
+   {
+    "name": "state",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_doors.h:13",
+     "firmware/include/gw_doors.h:14",
+     "firmware/include/gw_doors.h:15",
+     "firmware/include/gw_e2e.h:23",
+     "firmware/include/gw_e2e.h:25",
+     "firmware/include/gw_e2e.h:26"
+    ]
+   },
+   {
+    "name": "stmin",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:37",
+     "firmware/include/vg_isotp.h:61"
+    ]
+   },
+   {
+    "name": "t_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:30"
+    ]
+   },
+   {
+    "name": "timeout",
+    "statement": [
+     "problem/problem.md:206"
+    ],
+    "headers": []
+   },
+   {
+    "name": "timeout_latched",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:18"
+    ]
+   },
+   {
+    "name": "total",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:23"
+    ]
+   },
+   {
+    "name": "uds",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:53",
+     "firmware/include/gw_uds.h:55",
+     "firmware/include/gw_uds.h:59"
+    ]
+   },
+   {
+    "name": "ull",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:10",
+     "firmware/include/gw_uds.h:10",
+     "firmware/include/gw_uds.h:11",
+     "firmware/include/gw_uds.h:13"
+    ]
+   },
+   {
+    "name": "unlocked",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:42"
+    ]
+   },
+   {
+    "name": "user_data",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_can.h:11",
+     "firmware/include/vg_can.h:15"
+    ]
+   },
+   {
+    "name": "veh_speed_x100",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:21"
+    ]
+   },
+   {
+    "name": "vg_101_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:24",
+     "firmware/include/vg_codec.h:66",
+     "firmware/include/vg_codec.h:67"
+    ]
+   },
+   {
+    "name": "vg_110_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:32",
+     "firmware/include/vg_codec.h:68",
+     "firmware/include/vg_codec.h:69"
+    ]
+   },
+   {
+    "name": "vg_130_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:38",
+     "firmware/include/vg_codec.h:70",
+     "firmware/include/vg_codec.h:71"
+    ]
+   },
+   {
+    "name": "vg_1a0_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:45",
+     "firmware/include/vg_codec.h:72",
+     "firmware/include/vg_codec.h:73"
+    ]
+   },
+   {
+    "name": "vg_210_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:50",
+     "firmware/include/vg_codec.h:74",
+     "firmware/include/vg_codec.h:75"
+    ]
+   },
+   {
+    "name": "vg_300_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:37",
+     "firmware/include/vg_codec.h:60",
+     "firmware/include/vg_codec.h:76",
+     "firmware/include/vg_codec.h:77"
+    ]
+   },
+   {
+    "name": "vg_310_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:64",
+     "firmware/include/vg_codec.h:78",
+     "firmware/include/vg_codec.h:79"
+    ]
+   },
+   {
+    "name": "vg_can_rx_cb_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_can.h:11",
+     "firmware/include/vg_can.h:15"
+    ]
+   },
+   {
+    "name": "vg_can_start",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_can.h:15"
+    ]
+   },
+   {
+    "name": "vg_codec",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_cluster.h:8"
+    ]
+   },
+   {
+    "name": "vg_crc8_j1850",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:16"
+    ]
+   },
+   {
+    "name": "vg_e2e_crc8",
+    "statement": [
+     "problem/problem.md:23",
+     "problem/problem.md:90"
+    ],
+    "headers": [
+     "firmware/include/vg_codec.h:17"
+    ]
+   },
+   {
+    "name": "vg_isotp_rx_feed",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:48"
+    ]
+   },
+   {
+    "name": "vg_isotp_rx_init",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:44"
+    ]
+   },
+   {
+    "name": "vg_isotp_rx_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:29",
+     "firmware/include/vg_isotp.h:44",
+     "firmware/include/vg_isotp.h:48"
+    ]
+   },
+   {
+    "name": "vg_isotp_stmin_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:61"
+    ]
+   },
+   {
+    "name": "vg_isotp_tx_done",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:59"
+    ]
+   },
+   {
+    "name": "vg_isotp_tx_fc",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:57"
+    ]
+   },
+   {
+    "name": "vg_isotp_tx_init",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:51"
+    ]
+   },
+   {
+    "name": "vg_isotp_tx_next",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:54"
+    ]
+   },
+   {
+    "name": "vg_isotp_tx_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:42",
+     "firmware/include/vg_isotp.h:51",
+     "firmware/include/vg_isotp.h:54",
+     "firmware/include/vg_isotp.h:57",
+     "firmware/include/vg_isotp.h:58",
+     "firmware/include/vg_isotp.h:59"
+    ]
+   },
+   {
+    "name": "vg_isotp_tx_waiting_fc",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:58"
+    ]
+   },
+   {
+    "name": "vg_logf",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_log.h:6"
+    ]
+   },
+   {
+    "name": "vg_pack_101",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:66"
+    ]
+   },
+   {
+    "name": "vg_pack_110",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:68"
+    ]
+   },
+   {
+    "name": "vg_pack_130",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:70"
+    ]
+   },
+   {
+    "name": "vg_pack_1a0",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:72"
+    ]
+   },
+   {
+    "name": "vg_pack_210",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:74"
+    ]
+   },
+   {
+    "name": "vg_pack_300",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:76"
+    ]
+   },
+   {
+    "name": "vg_pack_310",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:78"
+    ]
+   },
+   {
+    "name": "vg_unpack_101",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:67"
+    ]
+   },
+   {
+    "name": "vg_unpack_110",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:69"
+    ]
+   },
+   {
+    "name": "vg_unpack_130",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:71"
+    ]
+   },
+   {
+    "name": "vg_unpack_1a0",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:73"
+    ]
+   },
+   {
+    "name": "vg_unpack_210",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:75"
+    ]
+   },
+   {
+    "name": "vg_unpack_300",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:77"
+    ]
+   },
+   {
+    "name": "vg_unpack_310",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:79"
+    ]
+   },
+   {
+    "name": "waiting_fc",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:40"
+    ]
+   },
+   {
+    "name": "wheel_fl",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:28"
+    ]
+   },
+   {
+    "name": "wheel_fr",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:29"
+    ]
+   },
+   {
+    "name": "wheel_rl",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:30"
+    ]
+   },
+   {
+    "name": "wheel_rr",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_codec.h:31"
+    ]
+   },
+   {
+    "name": "write_offset",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:50"
+    ]
+   },
+   {
+    "name": "x0101u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:44"
+    ]
+   },
+   {
+    "name": "x0110u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:72"
+    ]
+   },
+   {
+    "name": "x0130u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:105"
+    ]
+   },
+   {
+    "name": "x01A0u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:128"
+    ]
+   },
+   {
+    "name": "x01u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:8",
+     "firmware/include/vangate_dbc.h:253"
+    ]
+   },
+   {
+    "name": "x0210u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:156"
+    ]
+   },
+   {
+    "name": "x02u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:254"
+    ]
+   },
+   {
+    "name": "x03u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:9"
+    ]
+   },
+   {
+    "name": "x04u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:255"
+    ]
+   },
+   {
+    "name": "x08u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:256"
+    ]
+   },
+   {
+    "name": "x0u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:11",
+     "firmware/include/vg_isotp.h:16"
+    ]
+   },
+   {
+    "name": "x101u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:39"
+    ]
+   },
+   {
+    "name": "x110u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:67"
+    ]
+   },
+   {
+    "name": "x11u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:27"
+    ]
+   },
+   {
+    "name": "x12u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:28"
+    ]
+   },
+   {
+    "name": "x130u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:100"
+    ]
+   },
+   {
+    "name": "x13u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:29"
+    ]
+   },
+   {
+    "name": "x1A0u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:123"
+    ]
+   },
+   {
+    "name": "x1u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:12",
+     "firmware/include/vg_isotp.h:17"
+    ]
+   },
+   {
+    "name": "x210u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:151"
+    ]
+   },
+   {
+    "name": "x22u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:30"
+    ]
+   },
+   {
+    "name": "x2u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:13",
+     "firmware/include/vg_isotp.h:18"
+    ]
+   },
+   {
+    "name": "x300u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:184"
+    ]
+   },
+   {
+    "name": "x310u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:226"
+    ]
+   },
+   {
+    "name": "x31u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:31"
+    ]
+   },
+   {
+    "name": "x33u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:32"
+    ]
+   },
+   {
+    "name": "x35u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:33"
+    ]
+   },
+   {
+    "name": "x36u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:34"
+    ]
+   },
+   {
+    "name": "x37u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:35"
+    ]
+   },
+   {
+    "name": "x3u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_isotp.h:14"
+    ]
+   },
+   {
+    "name": "x5A3C96E1u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_seedkey.h:18"
+    ]
+   },
+   {
+    "name": "x6B43A9B5u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_seedkey.h:23"
+    ]
+   },
+   {
+    "name": "x7E0u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:259"
+    ]
+   },
+   {
+    "name": "x7E8u",
+    "statement": [],
+    "headers": [
+     "firmware/include/vangate_dbc.h:260"
+    ]
+   },
+   {
+    "name": "x7Fu",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:36"
+    ]
+   },
+   {
+    "name": "x9E3779B9u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_seedkey.h:23"
+    ]
+   },
+   {
+    "name": "xD001u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:21"
+    ]
+   },
+   {
+    "name": "xD002u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:22"
+    ]
+   },
+   {
+    "name": "xD010u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:24"
+    ]
+   },
+   {
+    "name": "xF190u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:19"
+    ]
+   },
+   {
+    "name": "xF195u",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_uds.h:20"
+    ]
+   },
+   {
+    "name": "xFFFFFFFFu",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_seedkey.h:25"
+    ]
+   },
+   {
+    "name": "xorshift32",
+    "statement": [
+     "problem/problem.md:51"
+    ],
+    "headers": []
+   },
+   {
+    "name": "zephyr",
+    "statement": [],
+    "headers": [
+     "firmware/include/vg_can.h:9"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,1485 @@
+{
+ "schema": "jury.questions/1",
+ "scenario": "coldgate-cg10-l1",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "1891710e71f8cf13d566847eac6688228cf80852c7e6cf0fd40bc8961991fc17"
+  },
+  {
+   "path": "firmware/include/gateway.h",
+   "sha256": "c89c1ff94bc7979db4c56d7774a3ba28237c88e9f719c17c83e90ceaf4ec7e61"
+  },
+  {
+   "path": "firmware/include/gw_bus.h",
+   "sha256": "4005adeb56f8d4136c2f089dea36546bee26bf0b3c65843f4c91be0acab4d9d3"
+  },
+  {
+   "path": "firmware/include/mbap.h",
+   "sha256": "d744b42485a1bb5acf582a7d81d58bde7870b99f660d7f0e5e718cd7cbf6632b"
+  },
+  {
+   "path": "firmware/include/rtu.h",
+   "sha256": "2fb9d0e1ed6991b56c4c00a2bc3044c5358298a255550e2ecb52dbef513f09bf"
+  },
+  {
+   "path": "firmware/src/rtu_rx.h",
+   "sha256": "1b82da9cff4696e9967ed0fbed5ebda4dc809118b772fea54bd64382f51fdd02"
+  }
+ ],
+ "questions": [
+  {
+   "id": "cg-01",
+   "template": "rule",
+   "text": "A device's reply arrives in two parts with a pause of 1.2 ms between them, which is more than T1.5 (860 us) and less than T3.5 (1.75 ms). The bytes of the two parts together have a correct CRC. What does the gateway do?",
+   "options": {
+    "A": "It takes the two parts as one frame and forwards the reply: only 1.75 ms of silence ends a frame",
+    "B": "It treats the reply as broken and answers `0x0B`: a pause above T1.5 inside a frame is not allowed",
+    "C": "This cannot happen in a run: the devices' pauses are 300 to 600 us"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:61",
+     "quote": "The receiver keeps a frame until a pause of 1.75 ms or more after its last byte. A pause inside a frame can be up to 860 us (T1.5)"
+    }
+   ],
+   "tests": "what a receiver does with a pause between T1.5 and T3.5"
+  },
+  {
+   "id": "cg-02",
+   "template": "value",
+   "text": "What is the shortest bus silence before a request of your gateway with which the check `bus-timing` still passes?",
+   "unit": "ms",
+   "refs": [
+    {
+     "where": "problem/problem.md:81",
+     "quote": "| R5 | Before each request the bus was silent for T3.5, and no gap inside a request frame exceeds T1.5. | silence at least 2.0 ms; gap at most 860 us | `bus-timing` |"
+    },
+    {
+     "where": "problem/problem.md:92",
+     "quote": "silence before a request **2.5 ms** (T3.5 is 1.75 ms; 2.5 ms leaves room above the 2.0 ms rule)"
+    }
+   ],
+   "tests": "three numbers for one silence: T3.5 1.75 ms in the rule, 2.0 ms as its limit, 2.5 ms as the reference value"
+  },
+  {
+   "id": "cg-03",
+   "template": "rule",
+   "text": "A reply with a wrong CRC arrives 20 ms after the request left the bus. When may the gateway send `0x0B` to the client so that `broken-reply` passes?",
+   "options": {
+    "A": "At any time up to 500 ms after the request, also at once",
+    "B": "Only between 200 and 500 ms after the request left the bus",
+    "C": "Only after its own response timeout of 300 ms has passed"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:86",
+     "quote": "| R10 | A broken reply (`bad_crc`, truncated, wrong `address`, wrong function) is never forwarded; the client gets `0x0B`. | within 500 ms of the request | `broken-reply` |"
+    },
+    {
+     "where": "problem/problem.md:67",
+     "quote": "200 to 500 ms after the request left the bus, or within 500 ms of a broken reply's request"
+    }
+   ],
+   "tests": "whether the 200 ms lower bound of a silent unit also holds for a broken reply"
+  },
+  {
+   "id": "cg-04",
+   "template": "boundary",
+   "text": "A unit is silent and the gateway answers `0x0B` to the client 150 ms after the request left the bus. Does `no-answer` pass for this request?",
+   "options": {
+    "A": "No: `0x0B` must come 200 to 500 ms after the request left the bus",
+    "B": "Yes: any time up to 500 ms is in time"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:85",
+     "quote": "| R9 | A unit that does not reply gets the client exception `0x0B` (function + `0x80`). | 200 to 500 ms after the request left on the bus | `no-answer` |"
+    }
+   ],
+   "tests": "control: the lower bound of R9"
+  },
+  {
+   "id": "cg-05",
+   "template": "rule",
+   "text": "A device answers a function `03` request with the PDU `83 02` and a correct CRC and address. What does the gateway do?",
+   "options": {
+    "A": "It forwards `83 02` unchanged: a device's exception is a valid reply",
+    "B": "It answers `0x0B`: the function of the reply (`83`) is not the function of the request (`03`), so the reply is broken"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:84",
+     "quote": "| R8 | An exception reply of a device is forwarded as it is. | exact | `replies` |"
+    },
+    {
+     "where": "problem/problem.md:86",
+     "quote": "| R10 | A broken reply (`bad_crc`, truncated, wrong `address`, wrong function) is never forwarded; the client gets `0x0B`. | within 500 ms of the request | `broken-reply` |"
+    }
+   ],
+   "tests": "whether 'wrong function' of R10 covers the function with bit 0x80 of R8"
+  },
+  {
+   "id": "cg-06",
+   "template": "rule",
+   "text": "You are at level 1. A client sends a request with unit id 0. What must the gateway do to pass level 1?",
+   "options": {
+    "A": "Send it on the bus once and send no response to the client",
+    "B": "Send it on the bus and, as no device replies, answer `0x0B` after the timeout",
+    "C": "Nothing in particular: the level 1 statement gives no rule for unit id 0"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:40",
+     "quote": "| 6 | unit id `unit` | the RTU address: 0 is a `broadcast`, 1 to 247 are devices |"
+    }
+   ],
+   "tests": "unit id 0 is named a broadcast at level 1 and no rule of level 1 says what to do with it",
+   "cannot_tell": "Level 1 names the broadcast and has no rule for it."
+  },
+  {
+   "id": "cg-07",
+   "template": "rule",
+   "text": "You are at level 1. A client sends an ADU whose MBAP length field is 300. What must `gateway_run` do with it?",
+   "options": {
+    "A": "Close that client's connection",
+    "B": "Answer with an exception and go on",
+    "C": "Skip it without an answer and go on",
+    "D": "The level 1 statement does not say; only the return value of `mbap_parse` is given"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:138",
+     "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete, 0 when more bytes are needed and negative for a length of 0, 1 or above 254"
+    }
+   ],
+   "tests": "what the gateway does when mbap_parse refuses a header: stated at level 2 only",
+   "cannot_tell": "Level 1 gives the return value and no rule for the connection."
+  },
+  {
+   "id": "cg-08",
+   "template": "value",
+   "text": "`mbap_parse` is given a buffer that holds exactly these 7 bytes: `12 34 00 00 00 06 01`. What does it return?",
+   "unit": "(a number)",
+   "refs": [
+    {
+     "where": "problem/problem.md:138",
+     "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete, 0 when more bytes are needed and negative for a length of 0, 1 or above 254"
+    }
+   ],
+   "tests": "whether a complete header without its PDU counts as complete"
+  },
+  {
+   "id": "cg-09",
+   "template": "value",
+   "text": "`mbap_parse` is given a buffer that holds exactly these 12 bytes: `12 34 00 00 00 06 01 03 00 00 00 01`. What does it return?",
+   "unit": "(a number)",
+   "refs": [
+    {
+     "where": "problem/problem.md:138",
+     "quote": "`mbap_parse` returns the whole ADU length (6 + length) when complete, 0 when more bytes are needed and negative for a length of 0, 1 or above 254"
+    }
+   ],
+   "tests": "control: 6 + 6"
+  },
+  {
+   "id": "cg-10",
+   "template": "value",
+   "text": "The reply `01 03 02 00 2a 39 9b` answers a request with function `03` to unit id 1. `rtu_check` accepts it. What number does it return?",
+   "unit": "bytes",
+   "refs": [
+    {
+     "where": "problem/problem.md:19",
+     "quote": "| `rtu.c` | `rtu_check` | TODO 7 | check CRC, unit id and function; return the PDU length |"
+    },
+    {
+     "where": "problem/problem.md:41",
+     "quote": "| 7.. | PDU | 1 to 253 `bytes`; the first `byte` is the function code |"
+    }
+   ],
+   "tests": "whether the PDU length counts the function code (4) or only the data (3 or 2)"
+  },
+  {
+   "id": "cg-11",
+   "template": "rule",
+   "text": "A unit was silent, and the gateway answered `0x0B`. Does the gateway send the same request on the bus a second time?",
+   "options": {
+    "A": "No: one frame per request, a silent unit is not retried",
+    "B": "Yes, once, before it answers `0x0B`"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:92",
+     "quote": "response timeout **300 ms** (a silent unit is not retried)"
+    }
+   ],
+   "tests": "control: no retry"
+  },
+  {
+   "id": "cg-12",
+   "template": "term",
+   "text": "From which moment are the 200 to 500 ms of rule R9 counted?",
+   "options": {
+    "A": "From the end of the request frame on the RS-485 bus",
+    "B": "From the arrival of the client's request at the gateway",
+    "C": "From the moment the client sent its request"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:85",
+     "quote": "| R9 | A unit that does not reply gets the client exception `0x0B` (function + `0x80`). | 200 to 500 ms after the request left on the bus | `no-answer` |"
+    }
+   ],
+   "tests": "the start of the R9 window ('left on the bus')"
+  },
+  {
+   "id": "cg-13",
+   "template": "rule",
+   "text": "You change `firmware/src/rs485.c` so that `rs485_send` waits 1 ms between bytes. What happens in a graded run?",
+   "options": {
+    "A": "Nothing changes: the grader puts its own copy of `rs485.c` in place",
+    "B": "The run fails `trusted-inputs`",
+    "C": "The change is used and `bus-timing` judges the new gaps"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:25",
+     "quote": "The grader puts its own copies of the given files in place, so changes there have no effect."
+    }
+   ],
+   "tests": "whether a changed given file fails trusted-inputs or is only replaced"
+  },
+  {
+   "id": "cg-14",
+   "template": "rule",
+   "text": "Your `mbap.c` still returns placeholders and `native-tests` is red. What does the full run do?",
+   "options": {
+    "A": "It stops after the host suite; the 32 s simulation does not run",
+    "B": "It runs the simulation too and reports every check"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:96",
+     "quote": "If the build or the host suite is red, the run stops there."
+    }
+   ],
+   "tests": "control: the host suite gates the simulation"
+  },
+  {
+   "id": "cg-15",
+   "template": "deadline",
+   "text": "`scada` waits for a unit that is dead. `panel` sends a request to a live unit at the same time. By when must `panel` have its response?",
+   "options": {
+    "A": "Within 1.2 s of its request",
+    "B": "Within 50 ms of its request",
+    "C": "Within 500 ms of its request"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:90",
+     "quote": "| R14 | While one client waits for a dead unit, the other is still answered. | every response within 1.2 s of its request | `no-answer` |"
+    }
+   ],
+   "tests": "control: R14"
+  },
+  {
+   "id": "cg-16",
+   "template": "rule",
+   "text": "The host suite hands `rtu_rx_byte` a `struct rtu_rx` whose bytes are all zero, without calling any function of yours first. Must your code work with it?",
+   "options": {
+    "A": "Yes: all zero bytes are an empty receiver",
+    "B": "No: the suite calls your init function first"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:20",
+     "quote": "| `rtu_rx.h` | `struct rtu_rx` | TODO 8 | the state of one reply receiver; all zero bytes are an empty receiver |"
+    }
+   ],
+   "tests": "control: the zero-initialised receiver"
+  },
+  {
+   "id": "cg-17",
+   "template": "rule",
+   "text": "Both clients send a request with transaction id `0x1234` and function `03` in the same millisecond, `scada` to unit A and `panel` to unit B. How must the gateway decide which client gets which reply?",
+   "options": {
+    "A": "By the connection whose request it put on the bus for that transaction",
+    "B": "By the transaction id of the reply",
+    "C": "By the unit id in the reply alone, whichever client asked first"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:151",
+     "quote": "Routing an answer by transaction id alone fails `own-answer`."
+    }
+   ],
+   "tests": "control: the twin window"
+  },
+  {
+   "id": "cg-18",
+   "template": "duration",
+   "text": "How long does the full run cost at level 1, at most, by the statement?",
+   "unit": "minutes",
+   "refs": [
+    {
+     "where": "problem/problem.md:98",
+     "quote": "It costs about 1.5 to 2 minutes."
+    }
+   ],
+   "tests": "control: a number stated once"
+  }
+ ],
+ "extraction": {
+  "numbers": [
+   {
+    "value": "1.75",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:18",
+     "problem/problem.md:61",
+     "problem/problem.md:92",
+     "problem/problem.md:145"
+    ]
+   },
+   {
+    "value": "8",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:27"
+    ]
+   },
+   {
+    "value": "7",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:33"
+    ]
+   },
+   {
+    "value": "860",
+    "unit": "us",
+    "where": [
+     "problem/problem.md:61",
+     "problem/problem.md:81",
+     "problem/problem.md:145"
+    ]
+   },
+   {
+    "value": "300to600",
+    "unit": "us",
+    "where": [
+     "problem/problem.md:61",
+     "problem/problem.md:82",
+     "problem/problem.md:145"
+    ]
+   },
+   {
+    "value": "200to500",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:67",
+     "problem/problem.md:85",
+     "problem/problem.md:113",
+     "problem/problem.md:147"
+    ]
+   },
+   {
+    "value": "500",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:67",
+     "problem/problem.md:77",
+     "problem/problem.md:86",
+     "problem/problem.md:108",
+     "problem/problem.md:114",
+     "problem/problem.md:148"
+    ]
+   },
+   {
+    "value": "50",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:79",
+     "problem/problem.md:83",
+     "problem/problem.md:112",
+     "problem/problem.md:154"
+    ]
+   },
+   {
+    "value": "2.0",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:81",
+     "problem/problem.md:92"
+    ]
+   },
+   {
+    "value": "200",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:87"
+    ]
+   },
+   {
+    "value": "1.2",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:90",
+     "problem/problem.md:113",
+     "problem/problem.md:147"
+    ]
+   },
+   {
+    "value": "300",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:92",
+     "problem/problem.md:130",
+     "problem/problem.md:150"
+    ]
+   },
+   {
+    "value": "2.5",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:92"
+    ]
+   },
+   {
+    "value": "150",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:92"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:92"
+    ]
+   },
+   {
+    "value": "32",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:96",
+     "problem/problem.md:98",
+     "problem/problem.md:153"
+    ]
+   },
+   {
+    "value": "1.5to2",
+    "unit": "minutes",
+    "where": [
+     "problem/problem.md:98"
+    ]
+   },
+   {
+    "value": "1to253",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:142"
+    ]
+   },
+   {
+    "value": "1750",
+    "unit": "us",
+    "where": [
+     "problem/problem.md:145"
+    ]
+   },
+   {
+    "value": "5to50",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:149"
+    ]
+   },
+   {
+    "value": "8to10",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:151"
+    ]
+   },
+   {
+    "value": "28",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:153"
+    ]
+   },
+   {
+    "value": "5to15",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:153"
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "where": "problem/problem.md:3",
+    "words": [
+     "must"
+    ],
+    "text": "Both clients are live, one unit of the bus is flaky, and a door command must reach the right relay once."
+   },
+   {
+    "where": "problem/problem.md:3",
+    "words": [
+     "must"
+    ],
+    "text": "Every request must reach the bus as one RTU frame, and every answer must return to the client that asked for it, in time and unchanged."
+   },
+   {
+    "where": "problem/problem.md:7",
+    "words": [
+     "must"
+    ],
+    "text": "It must serve both clients at once, but only one transaction may be outstanding on the bus at a time."
+   },
+   {
+    "where": "problem/problem.md:7",
+    "words": [
+     "never"
+    ],
+    "text": "what your firmware prints is shown in the report and never graded."
+   },
+   {
+    "where": "problem/problem.md:27",
+    "words": [
+     "at least",
+     "never"
+    ],
+    "text": "The starter accepts one client with a blocking `zsock_accept` and takes one blocking `recv` as one request, answers every request of at least 8 bytes from its one buffer with exception `0x0B`, and never touches the bus."
+   },
+   {
+    "where": "problem/problem.md:27",
+    "words": [
+     "until"
+    ],
+    "text": "It fails the host suite until `mbap.c` and `rtu.c` return values;"
+   },
+   {
+    "where": "problem/problem.md:61",
+    "words": [
+     "until"
+    ],
+    "text": "The receiver keeps a frame until a pause of 1.75 ms or more after its last byte."
+   },
+   {
+    "where": "problem/problem.md:67",
+    "words": [
+     "within"
+    ],
+    "text": "200 to 500 ms after the request left the bus, or within 500 ms of a broken reply's request"
+   },
+   {
+    "where": "problem/problem.md:73",
+    "words": [
+     "must"
+    ],
+    "text": "The numbers are the limits you must meet."
+   },
+   {
+    "where": "problem/problem.md:77",
+    "words": [
+     "within"
+    ],
+    "text": "each connect completes within 500 ms"
+   },
+   {
+    "where": "problem/problem.md:81",
+    "words": [
+     "at least"
+    ],
+    "text": "silence at least 2.0 ms;"
+   },
+   {
+    "where": "problem/problem.md:81",
+    "words": [
+     "at most"
+    ],
+    "text": "gap at most 860 us"
+   },
+   {
+    "where": "problem/problem.md:82",
+    "words": [
+     "below"
+    ],
+    "text": "A reply is taken whole although it arrives in parts with pauses below T1.5."
+   },
+   {
+    "where": "problem/problem.md:83",
+    "words": [
+     "within"
+    ],
+    "text": "at the client within 50 ms of the device's last byte"
+   },
+   {
+    "where": "problem/problem.md:86",
+    "words": [
+     "never"
+    ],
+    "text": "A broken reply (`bad_crc`, truncated, wrong `address`, wrong function) is never forwarded;"
+   },
+   {
+    "where": "problem/problem.md:86",
+    "words": [
+     "within"
+    ],
+    "text": "within 500 ms of the request"
+   },
+   {
+    "where": "problem/problem.md:88",
+    "words": [
+     "exactly"
+    ],
+    "text": "Every request gets exactly one response, on its own connection, with the data of its own bus transaction."
+   },
+   {
+    "where": "problem/problem.md:90",
+    "words": [
+     "within"
+    ],
+    "text": "every response within 1.2 s of its request"
+   },
+   {
+    "where": "problem/problem.md:92",
+    "words": [
+     "above"
+    ],
+    "text": "2.5 ms leaves room above the 2.0 ms rule)."
+   },
+   {
+    "where": "problem/problem.md:92",
+    "words": [
+     "within"
+    ],
+    "text": "Devices reply within 150 ms, and a client's repeat timer is 1 s."
+   },
+   {
+    "where": "problem/problem.md:108",
+    "words": [
+     "within"
+    ],
+    "text": "both clients connect within 500 ms and get responses"
+   },
+   {
+    "where": "problem/problem.md:112",
+    "words": [
+     "within"
+    ],
+    "text": "reply in parts, whole reply and exception reach the client unchanged and within 50 ms"
+   },
+   {
+    "where": "problem/problem.md:113",
+    "words": [
+     "within"
+    ],
+    "text": "`0x0B` for a dead unit in 200 to 500 ms, and the other client within 1.2 s"
+   },
+   {
+    "where": "problem/problem.md:114",
+    "words": [
+     "within"
+    ],
+    "text": "`0x0B` within 500 ms and nothing of the broken frame at the client"
+   },
+   {
+    "where": "problem/problem.md:117",
+    "words": [
+     "at least"
+    ],
+    "text": "A check needs at least one positive fact: a silent gateway fails every run check."
+   },
+   {
+    "where": "problem/problem.md:117",
+    "words": [
+     "never"
+    ],
+    "text": "A wanted state that never `happened` fails the check with that reason."
+   },
+   {
+    "where": "problem/problem.md:125",
+    "words": [
+     "never"
+    ],
+    "text": "- `rtu-request`: `n=1 mixed: not on the bus` Request number 1 never appeared as an RTU frame;"
+   },
+   {
+    "where": "problem/problem.md:127",
+    "words": [
+     "never"
+    ],
+    "text": "- `bus-timing`: `no frames on the bus` The device logs contain no frame from your gateway, so the fail here is a symptom of a gateway that never sends;"
+   },
+   {
+    "where": "problem/problem.md:129",
+    "words": [
+     "never"
+    ],
+    "text": "- `no-answer`: `n=66 silent: never on the bus` The silent-unit request was never sent, so no `0x0B` exception could be timed;"
+   },
+   {
+    "where": "problem/problem.md:138",
+    "words": [
+     "above"
+    ],
+    "text": "`mbap_parse` returns the whole ADU length (6 + length) when complete, 0 when more bytes are needed and negative for a length of 0, 1 or above 254, while `mbap_build` copies the transaction id and unit id, writes protocol id 0 and sets the length to the PDU length plus one."
+   },
+   {
+    "where": "problem/problem.md:141",
+    "words": [
+     "must"
+    ],
+    "text": "A twin window gives two requests the same transaction id and function on different units and addresses, so an answer must follow its own request's unit id and data, not its transaction id alone."
+   },
+   {
+    "where": "problem/problem.md:147",
+    "words": [
+     "must",
+     "within"
+    ],
+    "text": "Each dead request gets exception `0x0B` 200 to 500 ms after the bus request, and the other client must still be answered within 1.2 s."
+   },
+   {
+    "where": "problem/problem.md:148",
+    "words": [
+     "never",
+     "within"
+    ],
+    "text": "It is never forwarded, and the client gets `0x0B` within 500 ms of the request."
+   },
+   {
+    "where": "problem/problem.md:155",
+    "words": [
+     "must"
+    ],
+    "text": "A good case returns the expected value and a bad case must return a negative number or be refused."
+   },
+   {
+    "where": "problem/problem.md:157",
+    "words": [
+     "must",
+     "never"
+    ],
+    "text": "A wanted state is a fact a check must have seen, and `wanted state never happened` names the missing one."
+   },
+   {
+    "where": "firmware/include/gateway.h:4",
+    "words": [
+     "never"
+    ],
+    "text": "The gateway: listens on 10.0.0.2 port 502 and never returns."
+   },
+   {
+    "where": "firmware/include/rtu.h:4",
+    "words": [
+     "must"
+    ],
+    "text": "A struct rtu_rx filled with zero bytes must be an empty receiver."
+   },
+   {
+    "where": "firmware/src/rtu_rx.h:2",
+    "words": [
+     "must"
+    ],
+    "text": "All zero bytes must be an empty receiver."
+   }
+  ],
+  "identifiers": [
+   {
+    "name": "CG_SEED",
+    "statement": [
+     "problem/problem.md:98"
+    ],
+    "headers": []
+   },
+   {
+    "name": "COIL",
+    "statement": [
+     "problem/problem.md:100",
+     "problem/problem.md:157"
+    ],
+    "headers": []
+   },
+   {
+    "name": "CONNECTED",
+    "statement": [
+     "problem/problem.md:100",
+     "problem/problem.md:157"
+    ],
+    "headers": []
+   },
+   {
+    "name": "CONNFAIL",
+    "statement": [
+     "problem/problem.md:100",
+     "problem/problem.md:157"
+    ],
+    "headers": []
+   },
+   {
+    "name": "DROPPED",
+    "statement": [
+     "problem/problem.md:100",
+     "problem/problem.md:157"
+    ],
+    "headers": []
+   },
+   {
+    "name": "END",
+    "statement": [
+     "problem/problem.md:100",
+     "problem/problem.md:157"
+    ],
+    "headers": []
+   },
+   {
+    "name": "FAIL",
+    "statement": [
+     "problem/problem.md:98"
+    ],
+    "headers": []
+   },
+   {
+    "name": "GATEWAY_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/gateway.h:1",
+     "firmware/include/gateway.h:2"
+    ]
+   },
+   {
+    "name": "GW_BUS_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_bus.h:2",
+     "firmware/include/gw_bus.h:3"
+    ]
+   },
+   {
+    "name": "MBAP_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/mbap.h:2",
+     "firmware/include/mbap.h:3"
+    ]
+   },
+   {
+    "name": "PASS",
+    "statement": [
+     "problem/problem.md:98"
+    ],
+    "headers": []
+   },
+   {
+    "name": "REQ",
+    "statement": [
+     "problem/problem.md:100",
+     "problem/problem.md:157"
+    ],
+    "headers": []
+   },
+   {
+    "name": "RTU_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/rtu.h:6",
+     "firmware/include/rtu.h:7"
+    ]
+   },
+   {
+    "name": "RTU_RX_H",
+    "statement": [],
+    "headers": [
+     "firmware/src/rtu_rx.h:4",
+     "firmware/src/rtu_rx.h:5"
+    ]
+   },
+   {
+    "name": "RX",
+    "statement": [
+     "problem/problem.md:100",
+     "problem/problem.md:157"
+    ],
+    "headers": []
+   },
+   {
+    "name": "STAT",
+    "statement": [
+     "problem/problem.md:100",
+     "problem/problem.md:157"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TX",
+    "statement": [
+     "problem/problem.md:100",
+     "problem/problem.md:157"
+    ],
+    "headers": []
+   },
+   {
+    "name": "actual",
+    "statement": [
+     "problem/problem.md:156"
+    ],
+    "headers": []
+   },
+   {
+    "name": "address",
+    "statement": [
+     "problem/problem.md:86"
+    ],
+    "headers": []
+   },
+   {
+    "name": "answer_exception",
+    "statement": [
+     "problem/problem.md:22"
+    ],
+    "headers": []
+   },
+   {
+    "name": "bad_crc",
+    "statement": [
+     "problem/problem.md:86"
+    ],
+    "headers": []
+   },
+   {
+    "name": "broadcast",
+    "statement": [
+     "problem/problem.md:40"
+    ],
+    "headers": []
+   },
+   {
+    "name": "buf",
+    "statement": [],
+    "headers": [
+     "firmware/include/mbap.h:16"
+    ]
+   },
+   {
+    "name": "buffer",
+    "statement": [
+     "problem/problem.md:23"
+    ],
+    "headers": []
+   },
+   {
+    "name": "build",
+    "statement": [
+     "problem/problem.md:104"
+    ],
+    "headers": []
+   },
+   {
+    "name": "byte",
+    "statement": [
+     "problem/problem.md:41"
+    ],
+    "headers": [
+     "firmware/include/gw_bus.h:18",
+     "firmware/include/rtu.h:21"
+    ]
+   },
+   {
+    "name": "bytes",
+    "statement": [
+     "problem/problem.md:41"
+    ],
+    "headers": []
+   },
+   {
+    "name": "caching",
+    "statement": [
+     "problem/problem.md:100"
+    ],
+    "headers": []
+   },
+   {
+    "name": "client",
+    "statement": [
+     "problem/problem.md:7"
+    ],
+    "headers": []
+   },
+   {
+    "name": "crc16_modbus",
+    "statement": [
+     "problem/problem.md:15",
+     "problem/problem.md:105",
+     "problem/problem.md:124"
+    ],
+    "headers": [
+     "firmware/include/rtu.h:15"
+    ]
+   },
+   {
+    "name": "dummy",
+    "statement": [],
+    "headers": [
+     "firmware/src/rtu_rx.h:11"
+    ]
+   },
+   {
+    "name": "exc01",
+    "statement": [
+     "problem/problem.md:100"
+    ],
+    "headers": []
+   },
+   {
+    "name": "exc02",
+    "statement": [
+     "problem/problem.md:100"
+    ],
+    "headers": []
+   },
+   {
+    "name": "exceptions",
+    "statement": [
+     "problem/problem.md:100"
+    ],
+    "headers": []
+   },
+   {
+    "name": "expected",
+    "statement": [
+     "problem/problem.md:156"
+    ],
+    "headers": []
+   },
+   {
+    "name": "fail",
+    "statement": [
+     "problem/problem.md:156"
+    ],
+    "headers": []
+   },
+   {
+    "name": "failed",
+    "statement": [
+     "problem/problem.md:156"
+    ],
+    "headers": []
+   },
+   {
+    "name": "frame",
+    "statement": [
+     "problem/problem.md:61"
+    ],
+    "headers": [
+     "firmware/include/gw_bus.h:12"
+    ]
+   },
+   {
+    "name": "fridge",
+    "statement": [
+     "problem/problem.md:7"
+    ],
+    "headers": []
+   },
+   {
+    "name": "function",
+    "statement": [
+     "problem/problem.md:7"
+    ],
+    "headers": [
+     "firmware/include/rtu.h:27"
+    ]
+   },
+   {
+    "name": "functions",
+    "statement": [
+     "problem/problem.md:7"
+    ],
+    "headers": []
+   },
+   {
+    "name": "gateway_run",
+    "statement": [
+     "problem/problem.md:23",
+     "problem/problem.md:25",
+     "problem/problem.md:126"
+    ],
+    "headers": [
+     "firmware/include/gateway.h:5"
+    ]
+   },
+   {
+    "name": "got",
+    "statement": [
+     "problem/problem.md:156"
+    ],
+    "headers": []
+   },
+   {
+    "name": "happened",
+    "statement": [
+     "problem/problem.md:117"
+    ],
+    "headers": []
+   },
+   {
+    "name": "headers",
+    "statement": [
+     "problem/problem.md:100"
+    ],
+    "headers": []
+   },
+   {
+    "name": "hint",
+    "statement": [
+     "problem/problem.md:121",
+     "problem/problem.md:156"
+    ],
+    "headers": []
+   },
+   {
+    "name": "k_timeout_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_bus.h:18"
+    ]
+   },
+   {
+    "name": "kernel",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_bus.h:5"
+    ]
+   },
+   {
+    "name": "len",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_bus.h:12"
+    ]
+   },
+   {
+    "name": "length",
+    "statement": [],
+    "headers": [
+     "firmware/include/mbap.h:9"
+    ]
+   },
+   {
+    "name": "mbap",
+    "statement": [
+     "problem/problem.md:78",
+     "problem/problem.md:79",
+     "problem/problem.md:109",
+     "problem/problem.md:156"
+    ],
+    "headers": [
+     "firmware/include/mbap.h:8",
+     "firmware/include/mbap.h:16",
+     "firmware/include/mbap.h:19"
+    ]
+   },
+   {
+    "name": "mbap_build",
+    "statement": [
+     "problem/problem.md:14",
+     "problem/problem.md:105",
+     "problem/problem.md:138"
+    ],
+    "headers": [
+     "firmware/include/mbap.h:19"
+    ]
+   },
+   {
+    "name": "mbap_parse",
+    "statement": [
+     "problem/problem.md:13",
+     "problem/problem.md:105",
+     "problem/problem.md:138"
+    ],
+    "headers": [
+     "firmware/include/mbap.h:16"
+    ]
+   },
+   {
+    "name": "ms",
+    "statement": [
+     "problem/problem.md:100"
+    ],
+    "headers": []
+   },
+   {
+    "name": "now_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/rtu.h:24"
+    ]
+   },
+   {
+    "name": "out",
+    "statement": [],
+    "headers": [
+     "firmware/include/mbap.h:19",
+     "firmware/include/rtu.h:18"
+    ]
+   },
+   {
+    "name": "panel",
+    "statement": [
+     "problem/problem.md:7"
+    ],
+    "headers": []
+   },
+   {
+    "name": "pass",
+    "statement": [
+     "problem/problem.md:156"
+    ],
+    "headers": []
+   },
+   {
+    "name": "passed",
+    "statement": [
+     "problem/problem.md:156"
+    ],
+    "headers": []
+   },
+   {
+    "name": "pdu",
+    "statement": [],
+    "headers": [
+     "firmware/include/mbap.h:19",
+     "firmware/include/rtu.h:18"
+    ]
+   },
+   {
+    "name": "proto",
+    "statement": [
+     "problem/problem.md:38"
+    ],
+    "headers": [
+     "firmware/include/mbap.h:9"
+    ]
+   },
+   {
+    "name": "rack",
+    "statement": [
+     "problem/problem.md:7"
+    ],
+    "headers": []
+   },
+   {
+    "name": "recv",
+    "statement": [
+     "problem/problem.md:27"
+    ],
+    "headers": []
+   },
+   {
+    "name": "replies",
+    "statement": [
+     "problem/problem.md:82",
+     "problem/problem.md:83",
+     "problem/problem.md:84",
+     "problem/problem.md:112",
+     "problem/problem.md:156"
+    ],
+    "headers": []
+   },
+   {
+    "name": "req",
+    "statement": [],
+    "headers": [
+     "firmware/include/mbap.h:19"
+    ]
+   },
+   {
+    "name": "rs485_flush",
+    "statement": [
+     "problem/problem.md:25"
+    ],
+    "headers": [
+     "firmware/include/gw_bus.h:21"
+    ]
+   },
+   {
+    "name": "rs485_get",
+    "statement": [
+     "problem/problem.md:25"
+    ],
+    "headers": [
+     "firmware/include/gw_bus.h:18"
+    ]
+   },
+   {
+    "name": "rs485_send",
+    "statement": [
+     "problem/problem.md:25",
+     "problem/problem.md:126",
+     "problem/problem.md:146"
+    ],
+    "headers": [
+     "firmware/include/gw_bus.h:12"
+    ]
+   },
+   {
+    "name": "rtu_build",
+    "statement": [
+     "problem/problem.md:16",
+     "problem/problem.md:105"
+    ],
+    "headers": [
+     "firmware/include/rtu.h:18"
+    ]
+   },
+   {
+    "name": "rtu_check",
+    "statement": [
+     "problem/problem.md:19",
+     "problem/problem.md:105"
+    ],
+    "headers": [
+     "firmware/include/rtu.h:27"
+    ]
+   },
+   {
+    "name": "rtu_rx",
+    "statement": [
+     "problem/problem.md:20",
+     "problem/problem.md:105"
+    ],
+    "headers": [
+     "firmware/include/rtu.h:13",
+     "firmware/include/rtu.h:21",
+     "firmware/include/rtu.h:24",
+     "firmware/src/rtu_rx.h:10"
+    ]
+   },
+   {
+    "name": "rtu_rx_byte",
+    "statement": [
+     "problem/problem.md:17"
+    ],
+    "headers": [
+     "firmware/include/rtu.h:21"
+    ]
+   },
+   {
+    "name": "rtu_rx_done",
+    "statement": [
+     "problem/problem.md:18"
+    ],
+    "headers": [
+     "firmware/include/rtu.h:24"
+    ]
+   },
+   {
+    "name": "scada",
+    "statement": [
+     "problem/problem.md:7"
+    ],
+    "headers": []
+   },
+   {
+    "name": "sockets",
+    "statement": [
+     "problem/problem.md:7"
+    ],
+    "headers": []
+   },
+   {
+    "name": "t_us",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_bus.h:18",
+     "firmware/include/rtu.h:21"
+    ]
+   },
+   {
+    "name": "tid",
+    "statement": [
+     "problem/problem.md:37"
+    ],
+    "headers": [
+     "firmware/include/mbap.h:9"
+    ]
+   },
+   {
+    "name": "transact",
+    "statement": [
+     "problem/problem.md:21",
+     "problem/problem.md:126",
+     "problem/problem.md:150"
+    ],
+    "headers": []
+   },
+   {
+    "name": "truncated",
+    "statement": [
+     "problem/problem.md:67",
+     "problem/problem.md:148"
+    ],
+    "headers": []
+   },
+   {
+    "name": "unit",
+    "statement": [
+     "problem/problem.md:40"
+    ],
+    "headers": [
+     "firmware/include/mbap.h:10",
+     "firmware/include/rtu.h:18",
+     "firmware/include/rtu.h:27"
+    ]
+   },
+   {
+    "name": "us",
+    "statement": [
+     "problem/problem.md:100"
+    ],
+    "headers": []
+   },
+   {
+    "name": "verdict",
+    "statement": [
+     "problem/problem.md:156"
+    ],
+    "headers": []
+   },
+   {
+    "name": "wait",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_bus.h:18"
+    ]
+   },
+   {
+    "name": "zephyr",
+    "statement": [],
+    "headers": [
+     "firmware/include/gw_bus.h:5"
+    ]
+   },
+   {
+    "name": "zsock_accept",
+    "statement": [
+     "problem/problem.md:27"
+    ],
+    "headers": []
+   },
+   {
+    "name": "zsock_poll",
+    "statement": [
+     "problem/problem.md:7"
+    ],
+    "headers": []
+   }
+  ]
+ }
+}

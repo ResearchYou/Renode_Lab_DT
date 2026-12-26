@@ -1,0 +1,29 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 34,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "no quick check command, had to wait 6 minutes for the twin to see if my code worked", "minutes": 5, "resolved_by": "run-twin"}
+  ],
+  "confusing_terms": ["shunt", "coulomb counting", "latch", "AUTO_ADDRESS", "precharge"],
+  "best_moment": "The twin came back with 18/18 PASS on the first submit, like getting AC on the first try.",
+  "worst_moment": "Sitting through the test file and problem statement with way too much text before finding the three empty functions.",
+  "suggestions": [
+    "Too much text in problem.md, put the TODO contract next to the function stubs or show an example first",
+    "Bring back the fast check command, waiting for the twin just to compile is painful",
+    "The host tests basically give away the expected values, maybe make them less copy-paste"
+  ],
+  "quote": "Cool sim tho, the twin took forever but it passed first try and I barely had to touch the hardware stuff."
+}

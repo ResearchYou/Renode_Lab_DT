@@ -1,0 +1,145 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l1--andrei-ionescu--20261226T094913Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/bms:bms16-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 35.71,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 125,
+      "minutes": 35.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 805028,
+        "output": 3077,
+        "reasoning": 4040
+      },
+      "wall_seconds": 522.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T09:50:19Z",
+      "minute": 35.71,
+      "image_digest": "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca",
+      "wall_seconds": 447.7,
+      "queue_seconds": 241.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 206.103,
+      "memory_peak_bytes": 1027833856,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l1",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: bms16-l1: 1 of 1 passed in budget, 1 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l1-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l1-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2bcf066303c2ca18f2fa18a11548943c24f7a529da99131f557691929d6954ca"
+  ],
+  "tokens_total": {
+    "input": 805028,
+    "output": 3077,
+    "reasoning": 4040
+  },
+  "wall_seconds": 522.7,
+  "queue_seconds_total": 241.6,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 36,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "pack minute units for SET_BALANCE duration (0.1 pack minute vs virtual seconds)",
+      "the wording around the charge latch release ('table is back at 12 A') took a careful read"
+    ],
+    "best_moment": "The very first twin run came back 18/18 and 34/34, which never happens in real embedded work.",
+    "worst_moment": "I could not run the host unit tests from the terminal because it only accepted run-twin, so I had to burn a full twin run blind instead of getting fast compiler or test feedback.",
+    "suggestions": [
+      "Expose the host test suite (`cd firmware/tests && make && ./test_bms`) as a terminal command; a 4-minute twin run is a slow way to find a typo in pure C.",
+      "Show compiler errors before spending a run, like a separate build command.",
+      "The report is good, but a short list of the TODO stubs that are actually still empty would save reading four files."
+    ],
+    "quote": "It is a solid battery-management scenario, but the IDE loop is slower than the Keil/CubeIDE workflow I use at work because there is no fast host-test or build command."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
