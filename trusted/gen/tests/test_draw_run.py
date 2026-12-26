@@ -174,3 +174,36 @@ def test_a_sensor_dies_during_the_run(tmp_path: Path) -> None:
     assert replay.deviation_rms_ug(z, died - 1, 500) > 400 and replay.deviation_rms_ug(z, died + 499, 500) == 0
     # the reference reports it, 5.25 s at most after, before the first P
     assert qg.DEATH_S[1] + 5.25 < 18.0 + 90.0 / 7.2 and truth["stations"][d.dead]["working"] is False
+
+
+def test_an_event_whose_dying_station_would_pick_before_it_dies_is_refused() -> None:
+    """Seed 10821's first event: S1's noise holds the ratio for 56 samples from 11.40 s and S1
+    dies at 12.71 s. The draw must refuse it rather than let the station send a PICK from a
+    sensor that no check of the run judges."""
+    drift = {"S1": 130, "S2": -122, "S3": 271, "S4": -89, "S5": 482, "S6": 530}
+    reason, errors, _longest = draw_run.judge_event(2725101804, "S1", 45.0, drift, ["S2"], 12.71)
+    assert reason == "deadpick" and errors["S2"] < 75.0
+    assert draw_run.draw(10821).event_seed != 2725101804
+
+
+def test_level2_refuses_an_event_whose_dying_station_would_pick(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """The same rule at level 2 with its 140-sample confirmation."""
+    import math
+
+    drift = {"S1": -310, "S2": -459, "S3": -288, "S4": 357, "S5": 147, "S6": -492}
+    burst = [int(round((20.0 if 12.0 <= k / 100.0 < 16.0 else 0.0)
+                       * math.sin(2.0 * math.pi * 2.0 * k / 100.0) * 1000.0))
+             for k in range(2120)]
+    original = qg.station_stream
+
+    def fake(name: str, ev: object, rng: object, seconds: float, dead: str = "S5",
+             *args: object, **kwargs: object) -> tuple[list[tuple[int, int, int]], dict]:
+        samples, facts = original(name, ev, rng, seconds, dead, *args, **kwargs)
+        if name == dead and kwargs.get("dead_from", 0) > 0:
+            return [(0, 0, z) for z in burst], facts
+        return samples, facts
+
+    assert draw_run.judge_event_l2(836300874, "S6", 45.0, drift, ["S4", "S5"], 21.2)[0] == ""
+    monkeypatch.setattr(qg, "station_stream", fake)
+    assert draw_run.judge_event_l2(836300874, "S6", 45.0, drift, ["S4", "S5"], 21.2)[0] == "deadpick"

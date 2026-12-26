@@ -254,11 +254,15 @@ def judge_event(event_seed: int, dead: str, seconds: float, drift: dict[str, int
     near = False
     errors: dict[str, float] = {}
     longest = 0
+    dead_z: list[int] | None = None
     for name in qg.STATIONS:
-        samples, facts = qg.station_stream(name, ev, rng,
-                                           0.0 if name == dead else judged_seconds(name, ev, seconds), dead,
+        seconds_name = (dead_from if dead_from > 0.0 else 0.0) if name == dead \
+            else judged_seconds(name, ev, seconds)
+        samples, facts = qg.station_stream(name, ev, rng, seconds_name, dead,
                                            noise[name], works=works, z_only=True, dead_from=dead_from)
         if name == dead:
+            skip = gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[int(name[1:])])
+            dead_z = [z for _x, _y, z in samples[skip:]]
             continue
         reason, errors[name], excursion, fails = judge_station(
             int(name[1:]), [z for _x, _y, z in samples], float(facts["p_s"]), drift[name])
@@ -267,7 +271,11 @@ def judge_event(event_seed: int, dead: str, seconds: float, drift: dict[str, int
         longest, near = max(longest, excursion), near or fails
     if not near or max(errors.values()) < SLOW_MS:
         return "near", errors, longest
-    return ("quiet" if longest < MIN_EXCURSION else ""), errors, longest
+    if longest < MIN_EXCURSION:
+        return "quiet", errors, longest
+    if dead_z and replay.specified_pick(replay.ratios_for_samples_ug(dead_z)) is not None:
+        return "deadpick", errors, longest
+    return "", errors, longest
 
 
 def judge_event_l2(event_seed: int, dead: str, seconds: float, drift: dict[str, int],
@@ -289,14 +297,18 @@ def judge_event_l2(event_seed: int, dead: str, seconds: float, drift: dict[str, 
     if max(pds) <= PD_RANGE * min(pds):  # one constant Pd would do; known before any sample
         return "constant", errors, 0
     passed: list[tuple[int, list[int], float]] = []
+    dead_z: list[int] | None = None
     for name in qg.STATIONS:
-        samples, facts = qg.station_stream(name, ev, rng,
-                                           0.0 if name == dead else judged_seconds(name, ev, seconds), dead,
+        seconds_name = (dead_from if dead_from > 0.0 else 0.0) if name == dead \
+            else judged_seconds(name, ev, seconds)
+        samples, facts = qg.station_stream(name, ev, rng, seconds_name, dead,
                                            qg.NOISE_RMS_G * sites[name], knock, sites[name], z_only=True,
                                            weights=weights[name], dead_from=dead_from)
-        if name == dead:
-            continue
         z = [z for _x, _y, z in samples]
+        if name == dead:
+            skip = gen_resc.accel_skip(gen_resc.BOOT_OFFSET_MS[int(name[1:])])
+            dead_z = z[skip:]
+            continue
         pd_um = float(facts["pd_true_cm"]) * 1e4 * qg.z_pd_share(weights[name])
         reason, errors[name], excursion, fails = judge_station_l2(
             int(name[1:]), z, float(facts["p_s"]), pd_um, drift[name])
@@ -312,7 +324,14 @@ def judge_event_l2(event_seed: int, dead: str, seconds: float, drift: dict[str, 
     late = [late_peak(station, z) for station, z, _pd in passed]
     if 1.0 / LATE_PEAK_FACTOR < min(late) and max(late) < LATE_PEAK_FACTOR:
         return "window", errors, shut
-    return ("quiet" if shut < MIN_KNOCK else "" if near else "near"), errors, shut
+    if shut < MIN_KNOCK:
+        return "quiet", errors, shut
+    if not near:
+        return "near", errors, shut
+    if dead_z and replay.specified_pick(replay.ratios_for_samples_ug(dead_z),
+                                        replay.CONFIRM_L2) is not None:
+        return "deadpick", errors, shut
+    return "", errors, shut
 
 
 def draw(seed: int, seconds: float = RUN_SECONDS, level: int = 1) -> Draw:
