@@ -949,6 +949,29 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 16:58: w71 mg01 accepted: the margins under 35 % of seven scenarios do not depend
+  on their seeds; UnderDeck's is the only one found that does.** Report
+  `~/lab-reports/20261226/mg01.md` (no tree touched, no commit).
+  - 247 rows read in GridSync, VoltChain, AquaLine, CarpatSat, SkyPatch, HALO, PressGuard;
+    43 under 35 %. 14 are fixed by construction (both lines quoted with the arithmetic:
+    for example CarpatSat's 500 ms keepalive against 700, HALO's 474-byte block). 27 were
+    measured on two new seed bases with the scenario's own host tool (200 to 2000 draws
+    each, predictions written first): all at least 25 % on both, the worst stops moving,
+    0 reference failures. Tightest: GridSync request rate 9 of 12 (25.0 %, a count that
+    cannot reach 10 with exchanges 125 ms apart), PressGuard valve monitor 40 of 54 ms
+    (25.9 %), AquaLine retry 162 of 200 ms (25.3 %, a constant), CarpatSat energy floor
+    29.6 % on seeds the plant was not tuned on.
+  - Rerun by me: GridSync level 1 on a base of my own (77001 to 77250): most Delay_Req in
+    a second 9, reference failed on 0.
+  - One file is wrong on the safe side of nothing: GridSync's `margins.json` gives level
+    1's worst as 8 (33 %) from 10 image draws; on 1000 twin draws it is 9 (25 %). Into the
+    `gs07` pass: a twin row beside the image row, as ColdGate has.
+  - Two SkyPatch rows (resume after a cut, airtime per byte) have no host tool: the
+    prepared pack of 20 reference seeds (1.5 pod hours) started 16:58,
+    `~/lab-runs/mg01/skycheck`; the cluster is at its memory quota, it waits its turn.
+  - Follow-up for the kit, not urgent: `margins.json` rows carry how they were classed
+    (fixed, quantised, varies) and the gate asks two seed bases of the rows that vary.
+  - Streams: w70, w73, w74 and two persona sessions = 5 of 6.
 - **26 Dec 16:55: w72 tm03 accepted and merged (TideMark host model, SPEC and datasheet at the
   measured board); w74 tm04 (the validator, on the host model) dispatched.**
   - Rerun by me: `tm24.py --runs 1000`: every margin at least 25 % (reset quiet 56.8 %, busy

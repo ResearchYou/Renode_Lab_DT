@@ -3286,3 +3286,13 @@ derived in a document beside the suite; (3) a sentence of the statement that nam
 design is a promise the matrix must contain as a row.
 Also: a pack's own "compare rc=0" line is not a verdict when the compare did not read the
 directories with the reference rows. The reviewer's compare over all directories is.
+
+## 26 Dec 16:58: survey of small margins: one seed-dependent in eight scenarios
+
+After UnderDeck's 27.8 % / 21.4 % on two seed sets, every margin under 35 % in seven other
+scenarios was classed with proof (43 rows): 14 fixed by construction, 27 measured on two new
+seed bases of 200 to 2000 native draws (all hold, none moved under 25 %), 2 waiting for image
+rows. So the weakness is not general, and "N draws" beside a margin says nothing by itself:
+3 draws of a constant are enough, 600 draws of a tail were not. What a margins file should
+say is the class of the quantity. GridSync's level 1 file gave 8 where 1000 draws give 9:
+ten image draws of a quantised count had not reached its top value.
