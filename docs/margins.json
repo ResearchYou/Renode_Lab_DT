@@ -17,32 +17,6 @@
    "margin": 1.0
   },
   {
-   "check": "resume-after-cut",
-   "level": 1,
-   "quantity": "DATA for station A's interrupted image",
-   "unit": "B",
-   "sense": "max",
-   "limit": 49152,
-   "worst": 33232,
-   "worst_draw": "seed 11",
-   "draws": 2,
-   "drawn": "whole winters on Renode, seeds 11, 47",
-   "margin": 0.324
-  },
-  {
-   "check": "airtime",
-   "level": 1,
-   "quantity": "bytes of radio per byte of image, worst station",
-   "unit": "ratio",
-   "sense": "max",
-   "limit": 1.6,
-   "worst": 1.1623,
-   "worst_draw": "seed 47",
-   "draws": 2,
-   "drawn": "whole winters on Renode, seeds 11, 47",
-   "margin": 0.274
-  },
-  {
    "check": "no-silence",
    "level": 1,
    "quantity": "longest time without a frame",
@@ -80,6 +54,32 @@
    "draws": 2,
    "drawn": "whole winters on Renode, seeds 11, 47",
    "margin": 0.707
+  },
+  {
+   "check": "resume-after-cut",
+   "level": 1,
+   "quantity": "DATA for station A's interrupted image",
+   "unit": "B",
+   "sense": "max",
+   "limit": 49152,
+   "worst": 34160,
+   "worst_draw": "seed 61002",
+   "draws": 33,
+   "drawn": "whole winters on Renode on image sp16-l1: 33 measured reference rows (the 25 rows of trusted/tests/sp18_rows.tsv and the 8 of ~/lab-runs/sp18/proof); seeds 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 11, 47, 11, 139, 594, 2419, 7069, 72969, 77353, 4156, 7100, 72012, 75481; sp19 changes only the limit, and item 5 adds sp19's own rows",
+   "margin": 0.305
+  },
+  {
+   "check": "airtime",
+   "level": 1,
+   "quantity": "bytes of radio per byte of image, worst station",
+   "unit": "ratio",
+   "sense": "max",
+   "limit": 1.75,
+   "worst": 1.1932,
+   "worst_draw": "seed 72969",
+   "draws": 33,
+   "drawn": "whole winters on Renode on image sp16-l1: 33 measured reference rows (the 25 rows of trusted/tests/sp18_rows.tsv and the 8 of ~/lab-runs/sp18/proof); seeds 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 11, 47, 11, 139, 594, 2419, 7069, 72969, 77353, 4156, 7100, 72012, 75481; sp19 changes only the limit, and item 5 adds sp19's own rows",
+   "margin": 0.318
   }
  ],
  "not_numeric": [

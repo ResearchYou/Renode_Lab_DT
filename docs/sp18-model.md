@@ -1,5 +1,11 @@
 # sp18: the repaired sp_airtime model and the 25-row fixture
 
+**The predictor is not evidence.** It was refuted on unseen rows twice:
+`docs/sp18-two-rows.md` (seeds 139 and 594, wrong where it claimed its worst)
+and `docs/sp18-proof.md` (5 of 8 unseen rows outside its interval, 9 of 32
+numbers outside). No margin and no EXPECTED line may be taken from it; its
+tests stay as regression tests of the 25 fixture rows only.
+
 Files: `trusted/tools/sp_airtime.py`, `trusted/tests/sp18_rows.tsv`,
 `trusted/tests/test_sp_airtime.py`, `trusted/tools/sp18_scan.py`.
 
