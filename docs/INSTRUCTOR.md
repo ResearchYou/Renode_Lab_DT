@@ -163,5 +163,7 @@ passing lines fails every case.
 | 240-265 | Full level 2 bench runs and review of margins and hints 9 to 11 |
 | 265-300 | Discussion questions, wrap-up and optional extension (fixed-threshold planner) |
 
-`CS_SEED` replays a drawn seed. `CS_RUN_ANYWAY=1` runs the emulation after a red host suite (mutant
-packs only; `run.matrix_only` says so).
+The starter baseline is `build` and `trusted-inputs` at both levels (measured at seeds 1 to 3 on
+cs10): a red host suite ends the starter run before Renode, so the old cs09 run-check baseline no
+longer applies. `CS_SEED` replays a drawn seed. `CS_RUN_ANYWAY=1` runs the emulation after a red
+host suite (mutant packs only; `run.matrix_only` says so).
