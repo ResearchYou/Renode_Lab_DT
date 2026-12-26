@@ -170,8 +170,10 @@ SET_MODE; DETUMBLE and NOMINAL show only in the mode byte of the once-a-second h
 
 At level 2 `check_run.py` adds R11 to R15. It reads the cuts from `driver.log`: R1 leaves out the
 housekeeping interval that holds a cut, R2 allows one missing packet after it and R10 does not count
-the time without power. R3 takes the last rate of a silent unit, and R10 allows the ADCS off time of
-an answered silence. R12 compares the payload time (without the latched reports) with
+the time without power. R3 judges a repeated last value only up to `CHAIN_MS = 202` ms after its
+report and does not judge a longer silence (the last value is all there is); a value that differs
+from the newest report is aged from the first report that differs from it after its last equal
+report (a value never sent fails), and R10 allows the ADCS off time of an answered silence. R12 compares the payload time (without the latched reports) with
 `trusted/model/cs_best.py`, the copy of `budget.best`. R14's "must not act" is judged per transient, because a planner may switch off at any moment. A
 transient (the reports of 4.5 W or of 4.0 W after a switch-on) has a window from its first report to
 500 ms after its last, which a latch-up ends early. It is judged when in all of the window the sun
