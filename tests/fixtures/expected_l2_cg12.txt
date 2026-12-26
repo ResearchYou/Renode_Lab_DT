@@ -1,0 +1,18 @@
+# Corrected EXPECTED rows after the cg11 matrix (docs/cg12-mismatches.md), cg12 format: name base=... always=... sometimes=... note=...
+no_flush_before_send base=l2_poll always=bus-timing,late-reply,queue,replies,stalled-client sometimes=own-answer note=transact does not flush stale receive bytes, so a late reply is read as the next reply and its bytes keep being consumed one per later transaction.
+blocking_recv_exact base=l2_poll always=no-answer,stalled-client sometimes=replies,two-clients note=after a partial ADU the gateway blocks in recv until the whole ADU arrives, so the other client waits out a stall and a pending reply can be sent late.
+no_close_on_eof base=l2_poll always=reconnect,bad-requests sometimes=- note=EOF marks the slot dead without closing its socket or freeing it, so a reconnect is never accepted into the slot and its after_reconn requests get no response.
+buffer_kept_across_connections base=l2_poll always=reconnect sometimes=bad-requests note=neither drop nor accept clears the slot's receive buffer, so a half request left by a closed client prefixes the next connection's bytes.
+drop_when_full base=l2_poll always=queue sometimes=- note=the queue holds 4 and a 5th request is dropped without 0x06, so the last 4 requests of the 8-request pipeline get no response.
+lifo_queue base=l2_poll always=queue sometimes=- note=the newest queued request of a client is taken first, so a pipeline reaches the bus in reverse order.
+fifo_global base=l2_poll always=queue sometimes=- note=one queue for both clients in arrival order replaces round robin, so the other client's request waits behind the whole backlog.
+broadcast_waits_reply base=l2_poll always=broadcast sometimes=- note=unit 0 is transacted like a normal unit: no reply is awaited for 300 ms and then 0x0B is answered to the client.
+no_turnaround base=l2_poll always=broadcast sometimes=- note=the 100 ms rest after a broadcast is removed, so the next bus frame follows after only the gateway's 2.5 ms silence.
+reserved_to_bus base=l2_poll always=bad-requests sometimes=- note=reserved units 248 to 255 are not answered 0x0A at parse time but queued and sent on the bus like any unit.
+protocol_id_ignored base=l2_poll always=bad-requests sometimes=- note=an ADU with protocol id not 0 is queued and served like any other instead of skipped.
+turnaround_50ms base=l2_poll always=broadcast sometimes=- note=the rest after a broadcast is 50 ms, so the next bus frame is about 52.5 ms after it (limit 95 ms).
+busy_but_served base=l2_poll always=queue,own-answer sometimes=- note=a queue of 4 answers the 5th at once with 0x06 but still queues and later serves it, giving two responses and a 0x06 request on the bus.
+bad_length_closes_both base=l2_poll always=bad-requests,own-answer,rtu-request sometimes=- note=a wrong length drops both client slots, so the other client's in-flight poll loses its response and it reconnects.
+stall_closes_client base=l2_poll always=stalled-client sometimes=- note=a partial ADU older than 500 ms drops the client, so every stall request (pauses 1 to 3 s) is closed with no response.
+old_reply_to_new_connection base=l2_poll always=reconnect sometimes=- note=a reply that arrives after its client closed is sent to the client now holding that slot, an old answer on a new connection.
+reserved_silent base=l2_poll always=bad-requests sometimes=- note=reserved units 248 to 255 are skipped without any answer instead of 0x0A.

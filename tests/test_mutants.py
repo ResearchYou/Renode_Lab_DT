@@ -108,11 +108,11 @@ def old_rows(path: Path) -> set[tuple[str, str, frozenset[str], frozenset[str]]]
     return out
 
 
-def test_the_format_change_keeps_every_mutant_row_identical():
-    """Item 1 of cg09: the labkit.matrix format moved base= into the note and merged the files;
-    the set of (name, level, always, sometimes) and each row's base did not change."""
-    old = {(1, *row) for row in old_rows(FIXTURES / "expected_l1_12a97c29.txt")}
-    old |= {(2, *row) for row in old_rows(FIXTURES / "expected_l2_12a97c29.txt")}
+def test_the_cg12_rows_keep_every_mutant_and_base():
+    """The cg11 matrix corrected 23 rows (docs/cg12-mismatches.md); every mutant's row and base
+    is in the cg12 fixtures, and the 12a97c29 format-change fixtures stay as they were."""
+    old = {(1, *row) for row in old_rows(FIXTURES / "expected_l1_cg12.txt")}
+    old |= {(2, *row) for row in old_rows(FIXTURES / "expected_l2_cg12.txt")}
     assert len(old) == 45
     new = set()
     for (name, level), (always, sometimes, _declared, note) in ROWS.items():
