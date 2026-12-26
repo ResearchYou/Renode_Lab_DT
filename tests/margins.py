@@ -27,8 +27,8 @@ sys.path.insert(0, str(ROOT / "tests" / "host_twin"))
 import host_twin as twin  # noqa: E402
 
 NOT_NUMERIC = ["build", "native-tests", "trusted-inputs", "run-completes"]
-RENODE_COMMIT = "61ed82d"
-RENODE_IMAGE = ["gridsync:gs06-l1", "gridsync:gs06-l2"]
+RENODE_COMMIT = "981b720"
+RENODE_IMAGE = ["gridsync:gs07-l1", "gridsync:gs07-l2"]
 
 
 def share(job: tuple[int, int, int]) -> tuple[dict, dict]:
@@ -166,6 +166,11 @@ def rows_from_runs(runs: list[dict], template_rows: list[dict]) -> list[dict]:
     return rows
 
 
+def renode_rows(rows: list[dict]) -> list[dict]:
+    """The rows measured in Renode: the template without the twin row a previous --runs added."""
+    return [row for row in rows if not str(row.get("drawn", "")).startswith("twin")]
+
+
 def emit(rows: list[dict], failures: dict, document: dict) -> None:
     """Write docs/margins.json and the table in docs/INSTRUCTOR.md."""
     (ROOT / "docs").mkdir(exist_ok=True)
@@ -188,11 +193,12 @@ def main() -> int:
     args = parser.parse_args()
     if args.runs:
         template = json.loads((ROOT / "docs" / "margins.json").read_text())
+        measured = renode_rows(template["margins"])
         try:
-            runs = read_renode_runs(args.runs, template["margins"])
-            rows = rows_from_runs(runs, template["margins"])
+            runs = read_renode_runs(args.runs, measured)
+            rows = rows_from_runs(runs, measured)
             if not args.no_twin:
-                twin = twin_row(template["margins"])
+                twin = twin_row(measured)
                 at = next(i for i, row in enumerate(rows)
                           if (row["check"], row["level"], row["quantity"]) ==
                           (twin["check"], twin["level"], twin["quantity"]))

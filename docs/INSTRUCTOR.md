@@ -64,17 +64,17 @@ and its level 2 gains were corrected after a look at 1001 to 1200. Numbers with 
 |---|---|---|---|---|---|
 | `acquire` | first LOCKED | < 15 s | 5.748 | 9.23 | 38% |
 | `accuracy` | largest clock error | < 1000 ns | 67 | 174 | 83% |
-| `thermal` | largest clock error | < 1000 ns | 170 | 339 | 66% |
-| `foreign-messages` | largest clock error | < 1000 ns | 131 | 339 | 66% |
-| `honest-quality` | largest error while LOCKED | < 1000 ns | 194 | 408 | 59% |
+| `thermal` | largest clock error | < 1000 ns | 170 | 408 | 59% |
+| `foreign-messages` | largest clock error | < 1000 ns | 131 | 408 | 59% |
+| `honest-quality` | largest error while LOCKED | < 1000 ns | 194 | 495 | 50% |
 | `honest-quality` | time not LOCKED with a master | < 5 % | 0 | 0 | 100% |
 | `no-step` | largest rate error | < 50000 ppb | 353.7 | 2732 | 95% |
 | `request-rate` | most Delay_Req in a second | < 12 | 9 | 9 | 25% |
 | `request-rate` | fewest Delay_Req in a second | > 2 | 6 | 6 | 200% |
-| `congestion` | largest clock error | < 1000 ns |  | 319 | 68% |
-| `best-master` | largest clock error | < 1000 ns |  | 228 | 77% |
+| `congestion` | largest clock error | < 1000 ns |  | 348 | 65% |
+| `best-master` | largest clock error | < 1000 ns |  | 244 | 76% |
 | `holdover` | largest error in holdover | < 8000 ns |  | 1230 | 85% |
-| `holdover` | HOLDOVER after the last Announce | < 2.5 s |  | 1.7 | 32% |
+| `holdover` | HOLDOVER after the last Announce | < 2.5 s |  | 1.701 | 32% |
 | `recovery` | time to recover | < 5 s |  | 3.401 | 32% |
 <!-- /margins -->
 
