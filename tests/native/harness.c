@@ -74,6 +74,11 @@ int t_dev_find(const uint8_t *buf, int n)
 	return cg_dev_find(&dev, buf, n);
 }
 
+uint16_t t_trim_crc(uint8_t *f, uint16_t n)
+{
+	return cg_trim_crc(f, n);
+}
+
 void t_dev_request(const uint8_t *f, int n, struct cg_reply *r)
 {
 	cg_dev_request(&dev, f, n, r, coil, NULL);
