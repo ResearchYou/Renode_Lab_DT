@@ -3332,3 +3332,14 @@ failed on some seeds "matched". Rules: a fault whose correct answer is to stop g
 own; a check with nothing to judge is void; every mutant row names at least one check that
 fails on every seed, and the comparison refuses a row that does not. And for reviews: fly a
 few variants by hand on seeds the worker did not use. It took one command to see exit 0.
+
+## 26 Dec 19:16: a dry start does not test what a script does with the output
+
+GridSync's night pack passed its dry start (every `lab batch` line printed, row counts right)
+and then wrote "pair l1: 0 of 6 logs the same" on a pair that is byte-equal: its comparison
+looked under `output/batch/` while a batch of three pods writes under `p1..p3/output/batch/`.
+With `echo lab batch` no directory exists, so the dry start could not see it. Rule: the part of
+a pack script that reads results (pair comparison, compare, margins) is tried on a finished
+run directory of the same shape (same `--parallel`) before the pack is accepted; and a line
+that says "different" names the two paths it compared, so a missing file is not read as a
+difference.
