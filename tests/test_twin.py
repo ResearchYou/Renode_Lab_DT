@@ -83,11 +83,11 @@ def test_twin_battery_trace_equals_budget_level1_seeds_1_to_10(seed):
 def test_twin_starts_at_boot_soc_and_follows_the_drawn_sun():
     plan = draw(1, 2)
     rows = fly(plan, plan.smoke_frames, phase_ms=0)
-    assert len(rows) == 820 and rows[0].t_ms == 10 and abs(rows[0].soc - plan.soc0) < 1e-9
+    assert len(rows) == 1045 and rows[0].t_ms == 10 and abs(rows[0].soc - plan.soc0) < 1e-9
     assert not rows[0].sun
     first_sun = next(r for r in rows if r.sun)
     assert abs(first_sun.t_ms - plan.t0_ms) <= 100
-    assert rows[len(rows) - 1].t_ms == 81900
+    assert rows[len(rows) - 1].t_ms == 104400
 
 
 def test_twin_switch_frames_apply_from_their_time():

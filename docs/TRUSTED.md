@@ -7,22 +7,22 @@ smoke OBC (`trusted/smoke/obc`, not a solution). The seeded scenario is
 
 ## Plan and generated headers
 
-The bench plays the orbit 150 times faster than real (`ORBIT_RATIO` in `cs_plan.py`, the one place:
+The bench plays the orbit 110 times faster than real (`ORBIT_RATIO` in `cs_plan.py`, the one place:
 the twin, `cs_best.py` and the bus node's page take sun, eclipse and speed from it; the gain per
 second in the two `planner.c` is the computer's own knowledge of it, tested against it). A 95-minute
-orbit takes 38 s: 23.8 s of sun, 14.2 s of eclipse.
+orbit takes 51.8 s: 32.5 s of sun, 19.4 s of eclipse.
 
 | What | Level 2 time |
 |---|---|
 | sun 1 (end of the first eclipse) | 8 to 10 s, drawn |
 | command set A | from sun 1 + 0.2 s, +- 0.1 s, 13 commands 0.7 s apart |
-| eclipse 2 / sun 2 / eclipse 3 | sun 1 + 23.8 / 38 / 61.8 s |
+| eclipse 2 / sun 2 / eclipse 3 | sun 1 + 32.5 / 51.8 / 84.3 s |
 | rate script 2; command set B | eclipse 2 + 0.5 s; + 2 s (+- 0.5 s each) |
-| level 1 ends | eclipse 2 + 9.4 s (41.2 to 43.2 s) |
+| level 1 ends | eclipse 2 + 9.4 s (49.9 to 51.9 s) |
 | cut 1 command | eclipse 2 + 10 s +- 0.5 s |
 | ADCS gap; silence | sun 2 + 6 s +- 0.5 s; 3 s later |
 | cut 2 command | eclipse 3 + 5 s +- 0.5 s |
-| level 2 ends | 82 s |
+| level 2 ends | 104.5 s (10 s + one sun + one orbit + 10.2 s) |
 
 `cs_plan.draw(seed, level)` draws the energy quantities of
 `budget.py` with the same generator calls (array power, capacity, gauge error, load factor, boot

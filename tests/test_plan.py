@@ -38,7 +38,7 @@ def test_all_drawn_ranges():
             assert all(0 <= v <= 100 for v in p.phases.values())
             assert {f["which"] for f in p.flips} == {"newer", "older"}
             assert [f["cut"] for f in p.flips] == [1, 2]
-            assert p.end_ms == {1: p.l1_end_ms, 2: 82000}[level]
+            assert p.end_ms == {1: p.l1_end_ms, 2: 104471}[level]
 
 
 # One assert per row of the SPEC section 4 table, named after the row.
@@ -151,7 +151,7 @@ def test_table_row_cut_2():
 
 
 def test_table_row_end():
-    assert all(any(e.kind == "T" and e.t_ms == 82000 for e in _events(s, l, "end"))
+    assert all(any(e.kind == "T" and e.t_ms == 104471 for e in _events(s, l, "end"))
                for s in SEEDS for l in LEVELS)
 
 
