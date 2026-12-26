@@ -615,6 +615,15 @@ def noise_doc(change: dict) -> dict:
     ({"solution": "accepted_slow_but_right", "mean": 0.0, "sd": 0.2, "sigma": 4.0}, "PASS", "landing sink 4.0 sd"),
     ({"solution": "accepted_slow_but_right", "mean": 0.0, "sd": 0.8 / 3.9, "sigma": 3.9}, "FAIL", "3.9 sd below 4 sd"),
     ({"sigma": 5.0}, "FAIL", "says sigma 5.0, its numbers give 7.00"),
+    # the distance is taken on the limit's own side: a lower limit below a positive mean, and both signs
+    ({"sense": "min", "limit": 0.3, "mean": 1.2, "sd": 0.1, "sigma": 9.0, "worst": 0.9, "margin": 2.0},
+     "PASS", "landing sink 9.0 sd"),
+    ({"sense": "min", "limit": 0.3, "mean": 0.7, "sd": 0.1, "sigma": 4.0, "worst": 0.5, "margin": 0.667},
+     "FAIL", "4.0 sd below 4.5 sd"),
+    ({"sense": "max", "limit": 0.2, "mean": -0.1, "sd": 0.05, "sigma": 6.0, "worst": 0.1, "margin": 0.5},
+     "PASS", "landing sink 6.0 sd"),
+    ({"sense": "min", "limit": -0.2, "mean": 0.1, "sd": 0.05, "sigma": 6.0, "worst": -0.1, "margin": 0.5},
+     "PASS", "landing sink 6.0 sd"),
 ])
 def test_a_noise_row_is_judged_by_its_sigma_not_its_worst(world, change: dict, status: str, words: str) -> None:
     item = items(world({"docs/margins.json": json.dumps(noise_doc(change))}))["h"]
