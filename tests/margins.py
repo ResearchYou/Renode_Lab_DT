@@ -213,7 +213,7 @@ def collect_runs(dirs: list[Path]) -> list[dict]:
         for results in sorted(Path(top).rglob("results.json")):
             parent = results.parent
             name = parent.name
-            if not (name.startswith("l1-reference@") or name.startswith("l2-reference@")):
+            if not name.startswith("reference@"):
                 continue
             doc = json.loads(results.read_text())
             run = doc.get("run") or {}
@@ -228,7 +228,7 @@ def collect_queue4(dirs: list[Path]) -> dict | None:
     for top in dirs:
         for results in sorted(Path(top).rglob("results.json")):
             parent = results.parent
-            if not parent.name.startswith("l2-queue4@"):
+            if not parent.name.startswith("queue4@"):
                 continue
             doc = json.loads(results.read_text())
             run = doc.get("run") or {}

@@ -96,8 +96,8 @@ Written by `python tests/margins.py` from the reference rows of the two `lab bat
 | `queue` | backlog REQs ahead of the other client (at most 1), twin | <= 1 requests | - | 0 | counted |
 <!-- /margins -->
 
-The cluster rows are the reference rows of the cg08 batches `cg08-l1-batch2` and
-`cg08-l2-batch2` (seeds 1, 1, 2, 3; plus the `l2_queue4` row for R18's 0x06).  Twin rows are
+The cluster rows are the reference rows of the cg08 batches `cg08-l1-batch3` and
+`cg08-l2-batch3` (seeds 1, 1, 2, 3; plus the `queue4` row for R18's 0x06).  Twin rows are
 marked in `drawn`; R18's 0x06 worst is from the `l2_queue4` twin flight.
 
 Under 25 %: R20 `broadcast`, next bus frame after a broadcast, worst 103501 us of 95000 us at
