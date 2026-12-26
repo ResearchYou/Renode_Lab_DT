@@ -1,0 +1,16 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -99,11 +99,8 @@
+ 	if (h.proto == 0) {
+ 		got = transact(h.unit, c->buf + 7, total - 7, pdu);
+ 		if (got <= 0) {
+-			pdu[0] = c->buf[7] | 0x80;
+-			pdu[1] = 0x0B; /* gateway target device failed to respond */
+-			got = 2;
+-		}
+-		if (!send_all(c->fd, out, mbap_build(out, &h, pdu, got))) {
++			got = 0;
++		} else if (!send_all(c->fd, out, mbap_build(out, &h, pdu, got))) {
+ 			drop(c);
+ 			return false;
+ 		}

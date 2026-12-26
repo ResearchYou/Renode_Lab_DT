@@ -1,0 +1,11 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -12,7 +12,7 @@
+ #define CLIENTS 2
+ #define ADU_MAX 260
+ #define TIMEOUT_MS 450
+-#define SILENCE_US 2500 /* rest of the bus before a request */
++#define SILENCE_US 1000 /* rest of the bus before a request */
+ #define STACK 4096
+ 
+ static K_MUTEX_DEFINE(bus);

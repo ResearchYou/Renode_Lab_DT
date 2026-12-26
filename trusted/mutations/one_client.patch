@@ -1,0 +1,13 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -169,6 +169,10 @@
+ 			if (fd >= 0 && c != NULL) {
+ 				c->fd = fd;
+ 				c->len = 0;
++				if (server >= 0) {
++					zsock_close(server);
++					server = -1;
++				}
+ 			} else if (fd >= 0) {
+ 				zsock_close(fd);
+ 			}

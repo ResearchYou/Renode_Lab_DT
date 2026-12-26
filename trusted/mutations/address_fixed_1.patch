@@ -1,0 +1,11 @@
+--- a/src/rtu.c
++++ b/src/rtu.c
+@@ -21,7 +21,7 @@
+ {
+ 	uint16_t crc;
+ 
+-	out[0] = unit;
++	out[0] = 1;
+ 	memcpy(out + 1, pdu, n);
+ 	crc = crc16_modbus(out, n + 1);
+ 	out[n + 1] = crc & 0xFF;

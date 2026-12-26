@@ -1,0 +1,15 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -45,10 +45,8 @@
+ 	}
+ 	memset(&rx, 0, sizeof(rx));
+ 	rtu_rx_byte(&rx, byte, t);
+-	while (!rtu_rx_done(&rx, now_us())) {
+-		if (rs485_get(&byte, &t, K_USEC(500))) {
+-			rtu_rx_byte(&rx, byte, t);
+-		}
++	while (rs485_get(&byte, &t, K_NO_WAIT)) {
++		rtu_rx_byte(&rx, byte, t);
+ 	}
+ 	got = rtu_check(rx.data, rx.len, unit, pdu[0]);
+ 	if (got > 0) {

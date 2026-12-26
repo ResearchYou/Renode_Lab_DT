@@ -1,0 +1,11 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -97,7 +97,7 @@
+ 		return false;
+ 	}
+ 	if (h.proto == 0) {
+-		got = transact(h.unit, c->buf + 7, total - 7, pdu);
++		got = -1;
+ 		if (got <= 0) {
+ 			pdu[0] = c->buf[7] | 0x80;
+ 			pdu[1] = 0x0B; /* gateway target device failed to respond */

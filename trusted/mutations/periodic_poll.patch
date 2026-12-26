@@ -1,0 +1,24 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -119,6 +119,9 @@
+ 				  .sin_addr.s_addr = htonl(INADDR_ANY)};
+ 	struct zsock_pollfd fds[1 + CLIENTS];
+ 	int server = zsock_socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
++	uint8_t poll_pdu[5] = {3, 0, 0, 0, 1}, poll_frame[8];
++	uint32_t last_poll = 0;
++	size_t poll_len = rtu_build(poll_frame, 1, poll_pdu, sizeof(poll_pdu));
+ 
+ 	if (server < 0 || zsock_bind(server, (struct sockaddr *)&any, sizeof(any)) < 0 ||
+ 	    zsock_listen(server, CLIENTS) < 0) {
+@@ -129,6 +132,11 @@
+ 	}
+ 	for (;;) {
+ 		bool served;
++
++		if (now_us() - last_poll >= 1000000u) {
++			rs485_send(poll_frame, poll_len);
++			last_poll = now_us();
++		}
+ 
+ 		fds[0] = (struct zsock_pollfd){.fd = server, .events = ZSOCK_POLLIN};
+ 		for (int i = 0; i < CLIENTS; i++) {
