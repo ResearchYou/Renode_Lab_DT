@@ -201,7 +201,7 @@ def measure_five(d: Path):
             if after:
                 reactions.append(after[0] - f.t_us)
         # 1 s local edges: PED_R
-        pedr = [e.t_us for e in lamps if e.lamp == "PED_R"]
+        pedr = [e.t_us for e in lamps if e.lamp == "PED_R" and e.t_us > 0]
         drift = None
         ppm = None
         if len(pedr) >= 2:

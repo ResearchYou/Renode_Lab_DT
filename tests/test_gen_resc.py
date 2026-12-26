@@ -48,3 +48,14 @@ def test_wiring_variants_b_and_c_and_logger(tmp_path):
     text = p.read_text()
     assert "BusLogger.cs" in text and "sysbus.buslog LogPath" in text
     assert "connector Connect sysbus.buslog rs485" in text
+
+
+def test_five_csharp_has_four_controllers_and_centre_model(tmp_path):
+    p = gen_resc.write(mode="five_csharp", out=tmp_path, seconds=90.0,
+                       elf_ctl=Path("/tmp/ctl.elf"))
+    text = p.read_text()
+    assert text.count('mach create "') == 4
+    assert "CentreModel.cs" in text and "Miscellaneous.CentreModel @" in text
+    assert "sysbus.centre_model Start 1" in text
+    assert "connector Connect sysbus.centre_model rs485" in text
+    assert 'emulation RunFor "00:01:30.000000"' in text
