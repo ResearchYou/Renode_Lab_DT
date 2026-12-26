@@ -1,0 +1,190 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l3--andrei-ionescu--20261226T104803Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/bms:bms16-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 49.14,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 95,
+      "minutes": 27.1,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 1406979,
+        "output": 7321,
+        "reasoning": 15515
+      },
+      "wall_seconds": 382.0,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 77,
+      "minutes": 22.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 354940,
+        "output": 2024,
+        "reasoning": 631
+      },
+      "wall_seconds": 375.6,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T10:50:01Z",
+      "minute": 27.14,
+      "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+      "wall_seconds": 215.8,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 209.821,
+      "memory_peak_bytes": 1023610880,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T10:54:40Z",
+      "minute": 49.14,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+      "wall_seconds": 354.8,
+      "queue_seconds": 137.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 217.416,
+      "memory_peak_bytes": 1018433536,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l3",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l3-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l3-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d"
+  ],
+  "tokens_total": {
+    "input": 1761919,
+    "output": 9345,
+    "reasoning": 16146
+  },
+  "wall_seconds": 757.6,
+  "queue_seconds_total": 143.4,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 49,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      3,
+      3,
+      3,
+      2,
+      4,
+      3,
+      4
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "The stale-seq round zeroed the limits in my control step but no LIMITS 0/0 frame reached the PDU because only the 100 ms tick sent LIMITS, and the next fresh round restored them first. Found it from the n5 timestamps in the report evidence and called bms_limits_send from bms_control as well.",
+        "minutes": 8,
+        "resolved_by": "report evidence"
+      },
+      {
+        "what": "My first edit was rejected by the typing allowance because I wrote the balancing code in the same block as the rest of the control logic; had to revert TODO 8 and redo it in block 2.",
+        "minutes": 3,
+        "resolved_by": "typing-left / moved to next block"
+      }
+    ],
+    "confusing_terms": [
+      "duration in 0.1 pack minute units",
+      "each CMU has one broadcast timer restarted by every SET_BALANCE it hears",
+      "PING hop counter value to send (0 in the starter, 1 in the task text)"
+    ],
+    "best_moment": "First run was already 31/34 with SoC, F4, F6 and F7 green, so the design was basically right on the first paste.",
+    "worst_moment": "The IDE refused to run because I had typed 168 lines in one block, and I had no shell to run make or read the host tests.",
+    "suggestions": [
+      "Give the workspace a normal terminal (make, ls, cat, git diff) instead of only run-twin/hint; this is not how anyone works in Keil or CubeIDE.",
+      "Show the typed-line counter before the edit is submitted, not only when run-twin refuses to start.",
+      "Put the host test command in the command list and show its failure output in the workspace, since the brief mentions it but the participant cannot run it.",
+      "Keep the report evidence lines inline with the failing check like you did for F9; that timestamp snippet is what solved it."
+    ],
+    "quote": "The scenario and the fault list are solid, but the tooling feels like a locked-down webinar IDE; give me a real terminal and I would finish this in half the time."
+  },
+  "feedback_problems": [],
+  "sus": 37.5
+}

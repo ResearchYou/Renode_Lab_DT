@@ -14,16 +14,23 @@ import random
 ORBIT_RATIO = 110        # seconds of orbit per virtual second
 SPEED = ORBIT_RATIO / 3600.0   # hours of orbit per virtual second
 DT = 0.1                 # EPS report period, virtual s
-FLOOR = 50.0             # % true state of charge after the first NOMINAL
-SHARE = 0.50             # of the best possible payload time
-BASE, ADCS, HEATER, PAYLOAD = 0.90, 0.70, 1.20, 3.20   # W
+FLOOR = 46.0             # % true state of charge after the first NOMINAL
+SHARE = 0.30             # of the best possible payload time
+BASE, ADCS, HEATER, PAYLOAD = 0.90, 0.70, 0.70, 4.00   # W
+P_SUN_RANGE, CAP_RANGE = (4.2, 4.8), (7.6, 8.4)   # W, Wh
 # a 95-minute orbit, in whole bench milliseconds as the bench keeps it (cs_plan.py)
-T_SUN, T_ECL = (3_570_000 // ORBIT_RATIO) / 1000, (2_130_000 // ORBIT_RATIO) / 1000
+T_SUN, T_ECL = (4_050_000 // ORBIT_RATIO) / 1000, (1_650_000 // ORBIT_RATIO) / 1000
+# SAFE -> DETUMBLE at 55.0 % by command, the rate script starts 2 s later, ten calm reports follow:
+# NOMINAL comes about 4.9 s after 55.0 % is reported (cs12's study; without it the model enters
+# NOMINAL at 55 % and calls that the lowest charge "in NOMINAL")
+NOMINAL_AFTER_55_S = 4.9
+# level 2 ends at a fixed time (cs_plan.py): 10 s, one sun, one orbit, 10.2 s
+END_S = 10.0 + T_SUN + (T_SUN + T_ECL) + 10.2
 
 
 def draw(seed):
     r = random.Random(seed)
-    return dict(p_sun=r.uniform(4.7, 5.3), cap=r.uniform(9.2, 10.0), bias=r.uniform(-1, 1),
+    return dict(p_sun=r.uniform(*P_SUN_RANGE), cap=r.uniform(*CAP_RANGE), bias=r.uniform(-1, 1),
                 load=r.uniform(0.96, 1.04), soc0=r.uniform(43.0, 44.5), t0=r.uniform(8.0, 10.0),
                 rng=r)
 
@@ -34,7 +41,7 @@ def fly(d, planner, latchup=True):
     low, trips, latched_until, latch_at = 100.0, 0, -1.0, 3.0
     t_safe = t_exit = t_pay = None
     bottom = 100.0
-    end = d["t0"] + 2 * (T_SUN + T_ECL)
+    end = END_S
     while t < end:
         phase = (t - d["t0"]) % (T_SUN + T_ECL)
         sun = t >= d["t0"] and phase < T_SUN
@@ -44,8 +51,10 @@ def fly(d, planner, latchup=True):
             mode = "SAFE"
             t_safe = t_safe or t
         if mode == "SAFE" and rep >= 55.0:
-            mode = "NOMINAL"            # the ground's command, sent once 55.0 % is reported
+            mode = "DETUMBLE"           # the ground's command, sent once 55.0 % is reported
             t_exit = t_exit or t
+        if mode == "DETUMBLE" and t >= t_exit + NOMINAL_AFTER_55_S:
+            mode = "NOMINAL"
         want = mode == "NOMINAL" and sun and t > latched_until and \
             planner(rep, sun, T_SUN - phase, pay)
         pay = want
@@ -69,8 +78,8 @@ def fly(d, planner, latchup=True):
 
 
 def eclipse_need():
-    """% of a 9.2 Wh battery that one eclipse takes in NOMINAL, from the datasheet loads."""
-    return (BASE + ADCS + HEATER) * T_ECL * SPEED / 9.2 * 100
+    """% of a 7.6 Wh battery that one eclipse takes in NOMINAL, from the datasheet loads."""
+    return (BASE + ADCS + HEATER) * T_ECL * SPEED / CAP_RANGE[0] * 100
 
 
 def gate(margin, hyst=2.0):
@@ -83,8 +92,8 @@ def predictive(margin):
     level = FLOOR + eclipse_need() + margin
 
     def f(rep, sun, tte, on):
-        # 4.7 W is the datasheet's lowest array power, 9.2 Wh the smallest battery.
-        gain_after = (4.7 - (BASE + ADCS) * 1.04) * max(0, tte - 1.0) * SPEED / 10.0 * 100
+        # 4.2 W is the datasheet's lowest array power, 8.4 Wh the largest battery.
+        gain_after = (P_SUN_RANGE[0] - (BASE + ADCS) * 1.04) * max(0, tte - 1.0) * SPEED / CAP_RANGE[1] * 100
         return rep + gain_after >= level + (0 if on else 1.0)
     return f
 
@@ -108,8 +117,9 @@ def main():
     ap.add_argument("--runs", type=int, default=1000)
     n = ap.parse_args().runs
     print(f"one eclipse in NOMINAL takes {eclipse_need():.1f} % of the smallest battery")
-    plans = {"gate +1": gate(1), "gate +2": gate(2), "gate +3": gate(3), "gate +4": gate(4), "gate +6": gate(6),
-             "predictive +2": predictive(2), "predictive +4": predictive(4),
+    plans = {"gate +2": gate(2), "gate +4": gate(4), "gate +6": gate(6), "gate +10 (accepted)": gate(10),
+             "predictive +18": predictive(18), "predictive +20 (reference)": predictive(20),
+             "predictive +24": predictive(24),
              "MUTANT payload whenever sun": lambda *a: True,
              "MUTANT floor only (55 %)": lambda rep, *a: rep >= 55,
              "MUTANT never": lambda *a: False}

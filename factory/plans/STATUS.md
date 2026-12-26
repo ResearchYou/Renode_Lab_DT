@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 12:52
+Last update: 2026-12-26 13:09
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,49 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 13:09: check-in. w55 cs12 done 12:55 (CarpatSat, plant with headroom): accepted as
+  candidate; its matrix is queued second.** Reviewed here: suite 418 passed in 142 s; the decision
+  (`docs/cs12-decision.md`): array 4.2 to 4.8 W, battery 7.6 to 8.4 Wh, orbit 4050 s sun and
+  1650 s eclipse, payload 4.0 W, heater 0.7 W; statement floor 46 %, check floor 44 %, share
+  limit 30 %, 0x200 gap limit 700 ms; reference = predictive planner with reserve 20, accepted
+  `gate_planner` with reserve 10, new accepted tree `alt6_keepalive_late`. On 2000 draws the
+  satellite that never switches the payload on bottoms at 58.7 % (12.7 points above the statement
+  floor; cs10: 52.9 against 50), the reference keeps 30.8 % to the floor and 38.9 % to the share
+  limit, both wrong planners fail (55 % planner 995 of 1000 natively on R11 and 1000 of 1000 on
+  R14, "payload whenever sun" 1000 of 1000). Native flights 44 trees x 1000 draws: reference and
+  seven solutions 1000 of 1000, every mutant 0 of 1000 except the three split trees (host passes
+  by construction). Images `cs12-l1` `5a00b24954c7`, `cs12-l2` `69ea5b442438` from `8aa5a9b4`.
+  Gate on the candidate (pinned to `9c023e2b`): all PASS, (h) smallest 29 % (0x200 gap 500 of
+  700 ms), (g) and (l) UNKNOWN until matrix and round.
+  - **What the review found.** (1) The worker's patch for the hub model
+    (`factory/plans/carpatsat/budget.py`) did not reproduce its own study: never-on 53.9 % instead
+    of 58.7 %, and the reference reserves failed. Cause: the hub model entered NOMINAL at 55 %
+    without the DETUMBLE delay and ended two orbits after that, and its plan table still listed
+    the old reserves. Ported delay (4.9 s) and the fixed end from the worker's `plant.py`; now
+    `budget.py --runs 2000` gives never 58.7, predictive+20 worst 57.5 % and share 0.42, gate+10
+    52.9 % and 0.69, both wrong planners 2000 of 2000 failed. (2) Two extra failed checks
+    (`payload_whenever_sun` adcs-recovery 742 of 1000, `latch_ge_4` payload-yield 1000 of 1000)
+    were written into EXPECTED after the native sweep, not predicted: the worker says so itself;
+    they are `sometimes=`/`always=` extras, no verdict changes. (3) The twelve cluster rows ran
+    with one CPU (cluster full): 105 s level 1, 197 to 232 s level 2 against 70 and 120 predicted;
+    the matrix runs with two.
+  - **Packs, one after the other** (`~/lab-runs/queue-1305.sh`, log `queue-1305.log`; replaced
+    `queue-1233.sh`, killed in its wait loop): ColdGate cg11 (level 2 matrix since 12:53) ->
+    CarpatSat cs12 (`~/lab-runs/cs12/orch-matrix.sh`: 30 + 52 rows, three pods of 2 CPU, compare
+    files `compare-l1.txt`, `compare-l2.txt`) -> VanGate vg10 -> GhostTag gt26. First-time
+    scenarios before re-proofs. PressGuard `ps19` level 3 matrix still holds 4 CPUs (3 h 2 min).
+  - **VoltChain `bms16-l2` round complete: 6 of 6 passed in budget, none on the first run,
+    35 to 122 of 180 minutes, 0 hints, SUS 45 to 77.5, 58 to 153 typed lines.** Everyone's first
+    run failed on the frame CRC length (four name it), which the run report resolved. Findings
+    for the text: the statement promises `cd firmware/tests && make && ./test_bms` and the
+    workspace has no such quick check (3 of 6, as at level 1); precharge timeout against the
+    first measurement at 1.0 s (2); "charge latch" (2), "0.1 pack minute" (2); USART, PB10/PB11
+    and "UART quantum" undefined (1). `bms16-l3`: three sessions done, three running.
+  - **Running:** worker w61 qn21 (QuakeNet audit stage, since 12:51, limit 16:21); persona
+    sessions `bms16-l3` (two at a time), then GridSync `gs06-l1`, `gs06-l2` by themselves. FEP
+    streams: 3 of 6. **No FEP launch after 19:30 (owner token ends 21:05).**
+  - **Next:** cg11 compare -> promote, hints file, round; cs12 compare -> statement jury on
+    level 1 -> promote, round; at "VOLT DONE" the VoltChain write-up and gate.
 - **26 Dec 12:52: w60 qn20 done 12:48 after 35 minutes: accepted; decision: the station-bench
   becomes an audit stage; w61 qn21 out.** `audit/quakenet` `77937cce`. The row is `class=red-team`
   with an `OPEN:` note (`95db1821`; targeted test 10 passed here; the worker's suites 272 passed 5

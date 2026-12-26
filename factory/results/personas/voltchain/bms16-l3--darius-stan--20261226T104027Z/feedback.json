@@ -1,0 +1,38 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 140,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Typed 43 lines in one block and the harness rejected the whole block and restored my firmware, because I did not notice the 40-line allowance.", "minutes": 20, "resolved_by": "rewrote the code in fewer lines next block"},
+    {"what": "F9 stale seq: my limits went 0/0 for one slot but the 10 ms LIMITS tick and the 100 ms slot raced, so n5 never saw a 0/0 frame.", "minutes": 35, "resolved_by": "sending LIMITS directly from bms_control after limits_update"}
+  ],
+  "confusing_terms": [
+    "daisy chain and hop forwarding",
+    "CRC-16/CCITT-FALSE and big-endian framing",
+    "RC pair / OCV correction / coulomb counting",
+    "charge latch",
+    "precharge and inrush",
+    "seq_age / stale round",
+    "SET_BALANCE duration in units of 0.1 pack minute"
+  ],
+  "best_moment": "Seeing 34/34 points and 18/18 checks go green after fixing the stale-seq limits send.",
+  "worst_moment": "Getting my whole block rejected and restored after typing 43 lines instead of 40.",
+  "suggestions": [
+    "Show the typed-line count live while editing, not only on run-twin, so a block is not rejected at the end.",
+    "The problem.md is huge; put the exact file/function checklist and a tiny worked example at the top with the examples.",
+    "Make the host tests runnable with the IDE Check button even though the brief does not list it."
+  ],
+  "quote": "It's a cool sim with a really useful verdict report, but the statement is way too much text and the C/pointer stuff is rough when you only know Python."
+}
