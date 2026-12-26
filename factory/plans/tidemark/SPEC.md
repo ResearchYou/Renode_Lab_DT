@@ -91,12 +91,14 @@ The chip state machine in `tm24.py` is the same one (`Chip`): registers, signed 
 output, PROM with CRC-16, single-shot converter, 100 Hz continuous converter, FIFO of 16 with
 watermark 4 and overrun, level interrupt, 2.8 ms reset quiet window, 0xFF boot window and
 brown-out. The host model records 0.23 s of wall time per full 30 virtual s level-2 reference run
-(Python, not Renode); Renode cost from the spike is 39 s wall and 0.86 GiB for 30 virtual s of
-3000 10 ms transactions (`drv01-q7b`).
+(Python, not Renode); Renode measured in build step 1: 26.30 s wall and 0.791 GiB peak RSS for
+the 30 virtual s level-2 run alone (`tm02-l2one-1`), 11.17 s wall and 0.694 GiB for 10 virtual s
+at level 1 (`tm02-main-6` l1-s1), pod peak 0.907 GiB with the level-2 build (`tm02-l2one-1`).
 
-SPI speed is not visible to any `ISPIPeripheral` (`drv01-q6` for I2C, same interface in SPI):
-the datasheet says at most 1 MHz and the statement configures 1 MHz in the given overlay, but
-no check can see the clock. Not graded (risk in section 9).
+SPI speed, byte time and UART output time are not visible to the Renode interfaces (what the
+twin cannot observe, section 9): the datasheet states at most 1 MHz and the statement configures
+1 MHz, but no check can see the clock or the 8 us per byte; UART output takes no virtual time
+(M5 in section 9), so line pacing is not graded either.
 
 ## 3. Interface and requirements
 
@@ -120,24 +122,26 @@ check applies the requirement as written.
 
 | # | L | Requirement | Limit | Source of the number | Ref worst (margin) |
 |---|---|---|---|---|---:|
-| R1 | 1 | Soft reset written first; next frame at least 2.8 ms after the reset frame's CS rise; no frame accepted inside | >= 2.8 ms | chip reset quiet time, datasheet timing table | 3.700 ms (32.1 %) |
+| R1 | 1 | Soft reset written first; next frame at least 2.8 ms after the reset frame's CS rise; no frame accepted inside | >= 2.8 ms | reset 3.8 ms wait tick-rounded to 9 ticks of 500 us (`tm02-main-6`: reset CS rise to next frame 4391 us, all seeds) | 4.391 ms (56.82 %) |
 | R2 | 1 | CHIP_ID read after the reset and equals 0x24 before any PROM read or configuration | exact | identity check against a wrong or absent part | identity frame in log |
 | R3 | 1 | PROM read in one frame (24 data bytes, address 0x20) and CRC-16/CCITT-FALSE over bytes 0-21 compared with bytes 22-23; on mismatch exactly one `FAULT PROM` and no data line | exact | 24-byte PROM, CRC catches a single bit in any byte | all 1000 seeds |
-| R4 | 1 | Single-shot conversion triggered every 100 ms +- 5 ms at oversampling 8 (4.1 ms); raw frame starts >= 4.1 ms after the trigger; no raw read while STATUS.BUSY; read at most 2 ms after conversion end is what the reference does, any wait that fits the period is allowed | >= 4.1 ms; 100 +- 5 ms | conversion table (4.1 ms at OS=8) and 100 Hz line rate | 5.400 ms (31.7 %); period 300 us (94 %) |
+| R4 | 1 | Single-shot conversion triggered every 100 ms +- 5 ms at oversampling 8 (4.1 ms); raw frame starts >= 4.1 ms after the trigger; no raw read while STATUS.BUSY; read at most 2 ms after conversion end is what the reference does, any wait that fits the period is allowed | >= 4.1 ms; 100 +- 5 ms | conversion table (4.1 ms at OS=8); tick-rounded 5.5 ms wait = 6000 us; absolute 100 ms deadlines on the 500 us tick (`tm02-main-6`) | 6.000 ms (46.34 %); period 1 us (99.98 %) |
 | R5 | 1 | Both raw values read in one frame: 7-byte frame command 0x90 + 6 data bytes, P and T of one latched sample | one frame | section 5 of datasheet: latch released at CS rise | 1 frame per sample |
-| R6 | 1 | UART line every 100 ms +- 5 ms, `T=<ms> P=<Pa> C=<centi-degC>`; T within 1.5 ms of the chip's latch time; P and C exactly `compensate(p_raw, t_raw, cal)` of the raw pair latched for that frame | +-5 ms; +-1.5 ms; exact | 100 ms sample period; tick/quantum rounding 0.9 ms leaves 40 % on 1.5 ms; formula exact | period 500 us (90 %); T 0.499 ms (66.7 %) |
+| R6 | 1 | UART line every 100 ms +- 5 ms, `T=<ms> P=<Pa> C=<centi-degC>`; T within 1.5 ms of the chip's latch time; P and C exactly `compensate(p_raw, t_raw, cal)` of the raw pair latched for that frame | +-5 ms; +-1.5 ms; exact | 100 ms absolute deadlines on the 500 us tick give 1 us period error; floor-ms T on the 1 ms grid drifts 0.096 ms over 10 s (`tm02-main-6`); formula exact | period 1 us (99.98 %); T 0.096 ms (93.60 %) |
 | R7 | 1 | No write to a reserved register; no frame longer than 97 bytes; command bit 6 zero | exact | datasheet sections 2 and 4 | 0 violations |
-| R8 | 2 | Continuous mode at 100 Hz, oversampling 16 (5.8 ms); FIFO 16, watermark 4, watermark interrupt enabled; no FIFO overrun in a run | 160 ms to overrun | 16 samples x 10 ms; drain every 4 samples | 0 overruns; 744 drains in 30 s |
-| R9 | 2 | Each drain is one FIFO_DATA frame reading every sample present (6 x N data bytes, 24 bytes at watermark); FIFO_DATA frame starts within the deadline of the watermark interrupt | <= 5.0 ms from IRQ rise | workqueue delay 2.6-3.2 ms in the host model plus the 4-sample level frame | 3.216 ms (35.7 %) |
-| R10 | 2 | Every sample appears once on the UART, in order, with its own time from `fifo_times(t_wm_ms, n)` (10 ms period); T within 1.5 ms of the chip's push time; P and C exactly the compensation of the FIFO sample's raw pair | 1.5 ms; exact; once | 100 us quantum + 1 us ISR latency + floor-ms read gives at most 0.899 ms | T 0.897 ms (40.2 %) |
-| R11 | 2 | Brown-out noticed within 50 ms, `FAULT POR` written once, sampling again within 100 ms of the brown-out | 50 ms; 100 ms | 10 ms status poll + UART line; reconfig + first conversion 5.8 ms; 50 ms is five polls, 100 ms is five more | 10.883 ms (78.2 %); 16.731 ms (83.3 %) |
+| R8 | 2 | Continuous mode at 100 Hz, oversampling 16 (5.8 ms); FIFO 16, watermark 4, watermark interrupt enabled; no FIFO overrun in a run | 160 ms to overrun | 16 samples x 10 ms; drain every 4 samples | 0 overruns; 744..749 drains in 30 s (744 good-PROM seeds) |
+| R9 | 2 | Each drain is one FIFO_DATA frame reading every sample present (6 x N data bytes, 24 bytes at watermark); FIFO_DATA frame starts within the deadline of the watermark interrupt | <= 5.0 ms from IRQ rise | IRQ rise to drain measured max 23 us (median 3 us) + 27 us allowance = 50 us (`tm02-main-6`) | 0.050 ms (99.00 %) |
+| R10 | 2 | Every sample appears once on the UART, in order, with its own time from `fifo_times(t_wm_ms, n)` (10 ms period); T within 1.5 ms of the chip's push time; P and C exactly the compensation of the FIFO sample's raw pair | 1.5 ms; exact; once | k_uptime_get floor-ms on the 500 us tick + ~10 ppm drift: model worst 0.723 ms, measured -0.9 to +0.3 ms (`tm02-main-6`) | T 0.723 ms (51.80 %) |
+| R11 | 2 | Brown-out noticed within 50 ms, `FAULT POR` written once, sampling again within 100 ms of the brown-out | 50 ms; 100 ms | 10 ms absolute status poll on the 500 us tick + 5.8 ms conversion; UART output takes no virtual time (`tm02-main-6`) | 9.995 ms (80.01 %); 15.795 ms (84.20 %) |
 | R12 | 2 | PROM CRC bad from boot: one `FAULT PROM` and no data line (same as R3) | exact | as R3 | all bad-PROM seeds |
-| R13 | 2 | Chip answers 0xFF for the first 20 to 200 ms after boot: retry with no hang; first data line within 100 ms of the chip appearing | <= 100 ms | 2 ms retry + 3.8 ms reset wait + init + watermark 4 x 10 ms + drain | 49.445 ms (50.6 %) |
+| R13 | 2 | Chip answers 0xFF for the first 20 to 200 ms after boot: retry with no hang; first data line within 100 ms of the chip appearing | <= 100 ms | 2 ms retry tick-rounded to 2.5 ms + 0.2 ms control delay + 35.8 ms to fourth sample + 23 us drain (`tm02-main-6`) | 38.026 ms (61.97 %) |
 
 The reference margins are the `--runs 1000` output of `tm24.py` (section 5 has the table); all
-are at least 25 % of their limit. No limit had to be moved. `fifo_times` is the only place the
-10 ms period is reconstructed; R10's tolerance is 1.5 ms because `k_uptime_get` at the ISR
-floors a phase uniform in 0..999 us, giving at worst 0.899 ms error.
+are at least 46.34 % of their limit (lowest R4 busy wait). No limit had to be moved.
+`fifo_times` is the only place the 10 ms period is reconstructed; R10's tolerance is 1.5 ms
+because `k_uptime_get` floors to whole milliseconds on the 500 us tick with about 10 ppm clock
+drift: measured -0.900 to +0.300 ms on the board (`tm02-main-6`), at most 1.0 ms floor error
+(33.3 % margin even at the theoretical worst) and 0.723 ms model worst (51.80 %).
 
 ## 4. Stimulus
 
@@ -176,19 +180,19 @@ Accepted/rejected boundaries on offer:
 
 | Rule | Accepted | Nearest rejected |
 |---|---|---|
-| Reset quiet (R1) | next frame at 3.700 ms or later | frame at 2.0 ms: ignored, MISO 0xFF |
+| Reset quiet (R1) | next frame at 4.391 ms or later | frame at 2.0 ms: ignored, MISO 0xFF |
 | Identity (R2) | ID read returning 0x24 | no ID frame in log (mutant `no_id_check`) |
 | PROM CRC (R3/R12) | `FAULT PROM` only on a bad PROM seed | bad CRC accepted, data printed |
 | Busy (R4) | raw read at 5.400 ms after trigger | raw read at 0.2 ms: BUSY_READ, old sample |
 | One frame (R5) | 7-byte raw frame | P in one frame, T in another (`two_frames`) |
-| Period (R6) | schedule on absolute 100 ms periods | sleep 100 ms after the work (`sleep_after_work`: 107.9 ms) |
-| Line time (R6) | T nearest ms of latch time | T at read time with fixed 10 ms wait (5.9 ms error) |
+| Period (R6) | schedule on absolute 100 ms periods | sleep 100 ms after the work (`sleep_after_work`: 106.5 ms) |
+| Line time (R6) | T from the latch (raw read) time | T from the conversion end (`t_at_busy_done`: 1.9 ms error) |
 | Frame max/reserved (R7) | 7, 25 or 2-byte frames; reserved untouched | 120-byte frame; write 0x0E |
 | Drain (R9) | one 25-byte frame per watermark | 4 frames of 7 bytes (`fifo_per_sample`) |
 | Overrun (R8) | no `FIFO_OVERRUN` in 30 s | 200 ms poll leaves 20 samples for 16 (`overrun_ignored`) |
-| Watermark time (R10) | T from the interrupt time | T from the drain time (`wm_time_at_drain`, 2.0-3.2 ms late) |
+| Watermark time (R10) | T from the interrupt time | drain work item sleeps 6 ms and takes T at the drain (`drain_delayed_6ms`, 6.0-6.5 ms late and past the 5.0 ms deadline) |
 | POR (R11) | one `FAULT POR`, new sample within 100 ms | no check (`por_not_checked`); 200 ms resume (`por_resume_slow`) |
-| 0xFF boot (R13) | first data <= 100 ms after 0xFF ends | one ID retry then stop (`no_retry`); 100 ms retry (`retry_slow_100ms`) |
+| 0xFF boot (R13) | first data <= 100 ms after 0xFF ends | one ID retry then stop (`no_retry`); 150 ms start delay after init (`start_delayed_150ms`, first data ~186.5 ms after appearance) |
 
 ## 5. Levels, checks and evidence
 
@@ -242,7 +246,7 @@ How the gate items (a) to (m) are met by the scenario build:
 - (g) ceiling/floor: persona round after the gate; the statement gives the datasheet, not the
   driver; level 1 is rule-following from a datasheet, level 2 adds FIFO timing and faults.
 - (h) margins: `docs/margins.json` is written from reference runs on the scenario image; the
-  host table already has every timed limit at 31.7 % or more, all above 25 %; counted limits
+  host table already has every timed limit at 46.34 % or more, all above 25 %; counted limits
   (overruns = 0, FAULT lines = 1) have their reason and five solutions or a tolerance.
 - (i) sandbox: the harness uses `labkit.sandbox`; `trusted-inputs` is a check; the host suite
   runs as a user that cannot read `tm24.py`, expected values or the reference.
@@ -260,7 +264,7 @@ How the gate items (a) to (m) are met by the scenario build:
 Host study output (`tm24.py --runs 1000`, wall 0.48 s) in brief: pure mutants 18, worst share
 1.000; largest intermediate 2,372,928,114,107 (42 magnitude bits, 43 signed bits), smallest
 224,499 (18 magnitude bits); per-seed largest needs 35..42 signed bits (32-bit fails on 1000 of
-1000 seeds); margins 31.7 % to 94.0 %. The three datasheet examples are asserted against
+1000 seeds); margins 46.34 % to 99.98 %. The three datasheet examples are asserted against
 `DATASHEET.md` by `test_tm24.py` (14 tests pass).
 
 ## 6. Mutants (EXPECTED written before any run)
@@ -272,6 +276,12 @@ rows are driver changes; they are not in the host table unless pure. Every pure 
 keep the result inside 93602..106308 Pa and 908..3560 centi-degC (inside 900-1100 hPa and
 -5..40 degC); the stop condition (99 %) is not reached. Counts: level 1 26 mutants (14 host
 pure, 12 run-only); level 2 33 mutants (18 host pure, 15 run-only). Worst host share 1.000.
+Three run-only rows were changed to mutants observable with the measured timing: Level 1 row 19
+(`fixed_wait_10ms`, whose T error at the read equals the latch time and so is no longer caught)
+is `t_at_busy_done` (1.9 ms T error); Level 2 row 21 (`wm_time_at_drain`, untellable when the
+drain starts 3 us after the interrupt) is `drain_delayed_6ms`; Level 2 row 31
+(`retry_slow_100ms`, whose detection delay is phase-dependent and kills only 270 of 744
+good-PROM seeds) is `start_delayed_150ms` (killed on all 744 good-PROM seeds).
 
 **Level 1**
 
@@ -295,8 +305,8 @@ pure, 12 run-only); level 2 33 mutants (18 host pure, 15 run-only). Worst host s
 | 16 | `reset_nowait` next frame at 2.0 ms | R1 | `reset-timing` / data lost | - |
 | 17 | `no_id_check` no CHIP_ID read | R2 | `identity` | - |
 | 18 | `no_wait` reads at 0.2 ms while busy | R4, R5 | `busy-read` (old sample) | - |
-| 19 | `fixed_wait_10ms` waits 10 ms, T at read time | R4, R6 T | `line-values` (5.9 ms T error) | - |
-| 20 | `sleep_after_work` sleep 100 ms after work | R6 period | `line-period` (107.9 ms) | - |
+| 19 | `t_at_busy_done` reports T from the conversion end, not the latch time | R6 T | `line-values` (1.9 ms T error) | - |
+| 20 | `sleep_after_work` sleep 100 ms after work | R6 period | `line-period` (106.5 ms) | - |
 | 21 | `two_frames` P and T in two frames | R5 | `raw-one-frame` | - |
 | 22 | `hardcoded_cal` example cal instead of PROM | R3/R6 values | `line-values` | - |
 | 23 | `prom_crc_unchecked` no CRC check | R3/R12 | `prom-crc` on bad-PROM seeds | - |
@@ -316,7 +326,7 @@ level 2 pure FIFO-time rows; then 15 run-only driver changes)
 | 18 | `fifo_times_shift2` shifted by drain latency | R10 T | `fifo-samples` / `host-tests` | 1.000 |
 | 19 | `fifo_per_sample` drains 1 sample per frame (4 frames) | R9 one frame | `fifo-drain` | - |
 | 20 | `overrun_ignored` 200 ms poll, overrun flag ignored | R8 no overrun | `fifo-overrun` (20 samples for 16) | - |
-| 21 | `wm_time_at_drain` T from drain time | R10 T | `fifo-samples` (2.0-3.2 ms late) | - |
+| 21 | `drain_delayed_6ms` works sleeps 6 ms before reading FIFO, T at drain | R9 deadline, R10 T | `fifo-drain`, `fifo-samples` (6.0-6.5 ms late and past the 5.0 ms deadline) | - |
 | 22 | `fifo_out_of_order` batch printed newest first | R10 order | `fifo-samples` | - |
 | 23 | `fifo_drop_one` drains 3 of 4 | R10 once | `fifo-samples` | - |
 | 24 | `fifo_dup_last` last sample printed twice | R10 once | `fifo-samples` | - |
@@ -326,7 +336,7 @@ level 2 pure FIFO-time rows; then 15 run-only driver changes)
 | 28 | `prom_crc_unchecked` no CRC check at level 2 | R12 | `prom-crc` on bad-PROM seeds | - |
 | 29 | `bad_prom_no_fault` prints no FAULT PROM | R12 | `prom-crc` | - |
 | 30 | `no_retry` stops after 0xFF ID | R13 | `boot-retry` (no data) | - |
-| 31 | `retry_slow_100ms` retries every 100 ms | R13 100 ms | `boot-retry` (data ~140 ms after appearance) | - |
+| 31 | `start_delayed_150ms` waits 150 ms after init before continuous mode | R13 100 ms | `boot-retry` (first data ~186.5 ms after appearance) | - |
 | 32 | `irq_not_used` polls FIFO every 25 ms, INT disabled | R8, R9 | `fifo-config`, `fifo-drain` | - |
 | 33 | `retry_hangs` infinite loop on 0xFF | R13 no hang | `run-completes` (no end marker) | - |
 
@@ -370,11 +380,11 @@ tolerance and the `uart.log` line format are part of this contract.
 |---|---|---|
 | Machines | 1 STM32F4 | section 2 |
 | Virtual time | 10 s L1, 30 s L2 | section 4 |
-| Renode wall | about 13 s L1, about 39 s L2 | spike `drv01-q7b`: 39.03 s wall for 30 virtual s of 3000 10 ms transactions; one model timer set gives about the same load |
-| Zephyr build | about 25 to 35 s (single STM32 app) | PinVault/GhostTag builds; measure in step 1 |
-| Whole evaluation | about 90 to 120 s at L2 under the 300 s contract | Renode + build + host suite + validator |
-| Memory peak | about 1.0 GiB (spike 0.86 GiB Renode, 0.97 GiB pod including build) | `drv01-q7b`; request 2 GiB |
-| Host model study | 0.48 s for 1000 seeds | `tm24.py --runs 1000` |
+| Renode wall | 11.17 s L1 (`tm02-main-6` l1-s1), 26.30 s L2 alone (`tm02-l2one-1`) | build step 1 measurement; L2 runs inside the 10-run pod 23.63-23.75 s (`tm02-main-6` l2-s1) |
+| Zephyr build | 26 s and 25 s (L1 and L2 single STM32 apps) | `tm02-main-6` build_l1.log/build_l2.log |
+| Whole evaluation | about 70 to 100 s at L2 under the 300 s contract | Renode 26.3 s + build ~25 s + host suite + validator |
+| Memory peak | 0.694 GiB L1 (`tm02-main-6` l1-s1), 0.791 GiB L2 Renode alone, 0.907 GiB pod with L2 build (`tm02-l2one-1`) | build step 1 measurement; request 2 GiB |
+| Host model study | 1.66 s for 1000 seeds | `tm24.py --runs 1000` |
 
 Build steps (one worker each; the same five-stage order as CarpatSat):
 
@@ -398,36 +408,67 @@ virtual s of 3000 10 ms transactions costs 39.03 s wall and 0.86 GiB. The SPI/I2
 see bus speed and clock stretching or byte refusal is not representable (I2C); none is used by
 the TM24 design (SPI mode 0, max 1 MHz stated, not observable).
 
-**Not settled; first build step must measure these three before the rest is built.**
-1. **SPI frame shape with Zephyr 4.4.1 SPI1 at 1 MHz.** Does every Zephyr `spi_write`/`spi_read`
-   call become exactly one CS-low frame with one `CS_EDGE 0`, the right number of `BYTE`s and
-   one `CS_EDGE 1`? Measure a 7-byte raw frame, a 25-byte PROM frame and a 25-byte FIFO drain
-   frame (command 0x85 + 24 dummy bytes), and confirm Zephyr does not split a frame or insert
-   extra bytes and that the 97-byte maximum and 4.1/5.8 ms conversion windows appear at the
-   expected virtual times. If Zephyr splits or repeats, the model framing or the driver's CS
-   handling is adjusted before any check is written.
-2. **Interrupt-to-drain latency and ISR timestamp phase.** Measure `IRQ 1` raise to the first
-   `CS_EDGE 0` of the FIFO_LEVEL/FIFO_DATA frame over a full 30 s run, and the phase of the
-   ISR's `k_uptime_get()` against the model's `FIFO_PUSH` time; the host margin uses 2.6-3.2 ms
-   delay and 1.5 ms T tolerance. Record min, median and max; if the latency or floor-ms error
-   does not fit, move the 5.0 ms deadline (not the 1.5 ms tolerance) and re-run `tm24.py`, or
-   change the reference to drain after a shorter work path.
-3. **Determinism, wall time and memory of the full 30 s level-2 run**, plus reset quiet 2.8 ms
-   and busy-read timing from the C# model's `LimitTimer`: two identical runs give byte-identical
-   `tm24.log` and `uart.log`; Renode wall is under 300 s and memory under 2 GiB with 3000 UART
-   lines; the brown-out injects `BROWNOUT` once and the 0xFF boot window is visible for its
-   drawn 20 to 200 ms; the model logs exactly `FIFO_PUSH`/`FIFO_POP` pairs with no overrun.
+**Measured in build step 1 (`tm02-main-6`, `tm02-l2one-1`; logs under
+`~/lab-runs/tm02/main6/output/output/` and `~/lab-runs/tm02/l2one/output/output/`).**
+1. **SPI frame shape with Zephyr 4.4.1 SPI1 at 1 MHz (`tm02-main-6`).** Every Zephyr
+   `spi_transceive` was exactly one CS-low frame with the expected byte count and no split or
+   repeated bytes: level 1 seed 1, 2, 3 each 201 frames / 920 bytes (reset 1 frame 2 bytes,
+   identity 1/2, PROM 1/25, control write 99/2, raw read 99/7), 0 `FRAME_OVER`, `BAD_CMD`,
+   `RESERVED_WRITE`; level 2 seeds 1, 2, 3 4534/4533/4512 frames with 25-byte `FIFO_DATA`
+   drains and 2-byte `FIFO_LEVEL` frames, 0 overruns. All bytes of a frame are at the CS fall
+   microsecond, `FRAME_END dur_us=0`; CS fall-to-rise is the CPU's 0..13 us at level 1 and
+   0..73 us at level 2. Reset CS rise to next frame 4391 us in all seeds; single-shot trigger
+   to raw read 5993..5998 us from the trigger CS rise (6000 us CS-fall to CS-fall) and
+   `BUSY_DONE` to raw read 1894..1900 us; `BUSY_START` to `BUSY_DONE` exactly 4100 us at OS=8;
+   continuous `CONT_START` -> first `FIFO_PUSH` 5800 us, then every 10000 us. Zephyr's tick is
+   500 us (`CONFIG_SYS_CLOCK_TICKS_PER_SEC=2000`); sleeps round up to the tick plus one
+   (3800 -> 9 ticks, 5500 -> 12 ticks, 2 ms -> 5 ticks = 2500 us). The 97-byte maximum was not
+   hit (largest frame 25 bytes); 1 MHz and the 8 us per byte are not observable (below).
+2. **Interrupt-to-drain latency and ISR timestamp phase (`tm02-main-6`).** Level 2 seeds 1, 2,
+   3: 746 / 746 / 749 `IRQ 1` rises and the same number of FIFO drains, one 25-byte `FIFO_DATA`
+   frame each, samples per drain `{4: 746}`, `{4: 746}`, `{4: 749}`, 0 overruns. IRQ rise to the
+   work item's first CS fall (`FIFO_LEVEL`) min 3, median 3, max 9 us; IRQ rise to the
+   `FIFO_DATA` drain CS fall min 3, median 3, max 23 us (2241 drains; 87 % at 3 us, the rest
+   4..23 us while the main loop's 10 ms STATUS poll holds the SPI mutex). The plain system
+   workqueue item runs at once (priority -1 preempts main); the old 2.6-3.2 ms delay and the
+   5.0 ms deadline are not what the board does. `k_uptime_get()` in the ISR minus the model's
+   IRQ rise is -900..+300 us (positive samples only +100 us at 10 s and +300 us at 30 s):
+   the 500 us tick floors to whole ms and the Zephyr time base runs about 10 ppm fast (tick k
+   at -0.3 + k*499.995 us; fitted to 2241 samples). `tm24.py` now models the tick, the 0 us
+   bus time, the 3..23 us drain delay (plus 27 us allowance in margins) and 0 virtual UART
+   time; the L2 init soft-resets first like the board, so the host reference reproduces the
+   logged reset gap 4391 us, trigger-to-read 6000 us, busy-to-read 1900 us, IRQ->drain
+   3/3/23 us and 746/746/749 drains of four samples.
+3. **Determinism, wall time and memory (`tm02-main-6`, `tm02-l2one-1`).** `tm02-main-6` l2-s1
+   and l2-s1-again `tm24.log` and `uart.log` are byte-identical; `tm02-l2one-1` l2-s1-alone
+   matches them across pods (`tm24.log` sha256 `a282c166...27a9`, `uart.log`
+   `346dbcdd...6c3b`). Level 2 alone: Renode wall 26.30 s (22.64 s user + 3.65 s system), peak
+   RSS 828984 kB = 0.791 GiB; pod with the level 2 firmware build peak 0.907 GiB
+   (973725696 B). Level 1 alone (`tm02-main-6` l1-s1): 11.17 s wall, 0.694 GiB peak RSS. Both
+   under the 300 s / 2 GiB contract. Reset quiet 2.8 ms and busy-read timing come from the
+   `LimitTimer`s (ignored frame inside quiet, `BUSY_READ` old sample); the forced fault runs
+   (`fault-brownout`, `fault-ff`, `fault-prom`) log one `BROWNOUT`, 60 `IGNORED_FRAME` in a
+   150 ms window, and `STATUS value=0x23` with the bad PROM.
+
+**What the twin cannot observe.** SPI bus speed (the 1 MHz limit), the 8 us per byte and the
+CS timing between bytes are not represented by Renode's `ISPIPeripheral`: every byte of a frame
+arrives at the CS fall microsecond, `FRAME_END dur_us=0`, and only the CPU's few us between
+the CS edges are logged; a driver's SPI clock configuration cannot be graded. UART output time
+is also not observable: the logs show 0 virtual time (ID retry frames 2500 us apart while a
+31-character 115200-baud line would take 2.69 ms; STATUS polls stay 9999..10000 us apart with a
+~100-character line printed every 40 ms drain), so `_uart_line_us` is 0 and a driver that blocks
+on UART for milliseconds would not be timed by the twin; UART text and the hook's virtual time
+are still evidence.
 
 Other risks: the 30 s level 2 run prints about 3000 UART lines (about 7.8 s of serial time at
-115200 baud, 26 % of the run; the reference blocks on print for 2.6 ms per line and still meets
-the 5 ms drain deadline because four lines take 10.4 ms between drain starts, but a
-participant who prints slowly could lose a drain; the statement gives the line format and
-says print promptly). SPI clock cannot be measured by the model. The brown-out is deferred to
-CS rise when it lands inside a frame; the statement says a brown-out resets the chip and the
-FIFO loses undrained samples (logged). Zephyr's tick rounding could add up to 0.5 ms to T if
-the implementation uses a 1 ms tick; the 1.5 ms tolerance leaves 0.9 ms for the floor error
-plus that tick if the board uses 2 kHz or a 100 us tick; builder measures the actual tick in
-step 1 and if the tick is 10 ms the reference uses `k_cycle_get_32` or the tolerance moves.
+115200 baud by the datasheet's wire rate, but UART output takes no virtual time on this twin,
+so printing does not consume the 5 ms drain budget; measured `tm02-main-6`). SPI clock and
+byte time cannot be measured by the model (above). The brown-out is deferred to CS rise when it
+lands inside a frame; the statement says a brown-out resets the chip and the FIFO loses
+undrained samples (logged). Zephyr's tick is 500 us (`tm02-main-6`); its floor-ms
+`k_uptime_get()` error is -900..+300 us (measured; at most 1.0 ms floor error and 0.3 ms clock
+drift at 30 s), which leaves 33.3 % on the 1.5 ms tolerance even at the theoretical worst and
+51.80 % in the host model.
 
 **Level 3 sketch (half a page, not built).** Two directions, either alone is a level 3:
 (a) Low-power standby between bursts, graded by the chip's own active-time counter: add
