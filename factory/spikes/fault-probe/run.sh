@@ -250,6 +250,15 @@ EOF
   echo "== RENODE q5"; grep -aiE "error|exception|invalid|python|injector" $O/renode_q5.log | grep -v "Loaded monitor\|Including script" | head -12
 }
 
+do_src() {
+  cp /opt/zephyrproject/zephyr/drivers/flash/*stm32*.c $O/ 2>/dev/null
+  ls /opt/zephyrproject/zephyr/drivers/flash/ > $O/flash_dir.txt 2>/dev/null
+  grep -rn "STACK_SENTINEL\|z_check_stack_sentinel\|stack_sentinel" /opt/zephyrproject/zephyr/kernel /opt/zephyrproject/zephyr/arch/arm /opt/zephyrproject/zephyr/include > $O/sentinel_src.txt 2>/dev/null
+  grep -rn "PG\|FLASH_CR\|flash_stm32_write" /opt/zephyrproject/zephyr/drivers/flash/*stm32*.c > $O/flash_pg.txt 2>/dev/null
+  find /opt /usr -name "arm-zephyr-eabi-nm" 2>/dev/null > $O/nm_path.txt
+  echo "SRC done"
+}
+
 case "${1:-main}" in
   main)
     echo "=== MAIN START $(date +%H:%M:%S)"
@@ -265,5 +274,6 @@ case "${1:-main}" in
   q6) do_q6 ;;
   overflow) do_overflow ;;
   q5) do_q5 ;;
-  *) echo "usage: run.sh main|q1|q4|q6|overflow|q5"; exit 2 ;;
+  src) do_src ;;
+  *) echo "usage: run.sh main|q1|q4|q6|overflow|q5|src"; exit 2 ;;
 esac
