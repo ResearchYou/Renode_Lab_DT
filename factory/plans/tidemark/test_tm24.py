@@ -38,13 +38,18 @@ def test_crc_and_prom():
     d = tm24.draw(0)
     prom = tm24.make_prom(d)
     assert len(prom) == 24
-    assert not d["prom_bad"]
+    assert not d["prom_bad"] and d["prom_bit"] == -1
     assert tm24.prom_crc(prom) == int.from_bytes(prom[22:24], "big")
     assert prom[20:22] == b"\xff\xff"
-    bad_seeds = [s for s in range(40) if tm24.draw(s)["prom_bad"]]
-    assert bad_seeds
-    db = tm24.draw(bad_seeds[0])
-    pb = tm24.make_prom(db)
+    # run A is always the good part; run B flips one drawn CRC bit of the same part
+    for s in range(40):
+        a, b = tm24.draw(s), tm24.draw_b(s)
+        assert not a["prom_bad"] and a["prom_bit"] == -1
+        assert b["prom_bad"] and 0 <= b["prom_bit"] < 16
+        assert b["cal"] == a["cal"] and b["p_mean"] == a["p_mean"]
+        assert b["tide_period"] == a["tide_period"] and b["t0"] == a["t0"]
+        assert b["ff_ms"] == 0 and b["brownout_us"] is None
+    pb = tm24.make_prom(tm24.draw_b(0))
     assert tm24.prom_crc(pb) != int.from_bytes(pb[22:24], "big")
 
 
@@ -208,10 +213,17 @@ def test_reference_level1_good_and_bad_prom():
     frames = [l for l in chip.log_lines if "FRAME_END" in l]
     raw_frames = [l for l in frames if "bytes=7" in l]
     assert len(raw_frames) >= len(data)
-    # bad PROM seed: only FAULT PROM, no data line
-    bad = next(s for s in range(20) if tm24.draw(s)["prom_bad"])
-    chipb, drvb, uartb = tm24.run_reference(bad, 1, end_us=1_200_000)
-    assert [x[1] for x in uartb] == ["FAULT PROM"]
+    # run B (bad PROM): only FAULT PROM in 2 s, no data line, no write after the PROM read
+    for level in (1, 2):
+        db = tm24.draw_b(3)
+        assert db["cal"] == tm24.draw(3)["cal"]
+        chipb, drvb, uartb = tm24.run_reference(3, level, end_us=tm24.RUN_B_END_US,
+                                                d_override=db)
+        assert [x[1] for x in uartb] == ["FAULT PROM"]
+        assert chipb.prom_bad
+        assert len(uartb) == 1 and uartb[0][0] < 20000
+        writes = [l for l in chipb.log_lines if " WRITE " in l]
+        assert [l.split()[2] for l in writes] == ["addr=0x0f"]
 
 
 def test_reference_level2_with_brownout_and_ff_window():
@@ -281,3 +293,13 @@ def test_margin_sign_and_arithmetic():
     rows = {r[0]: r for r in tm24.margins(20)}
     assert rows["L1 reset quiet (>= 2.8 ms)"][3] >= 0.25
     assert rows["L2 drain deadline (<= 5.0 ms)"][3] >= 0.25
+
+
+def test_run_b_reference_on_100_seeds():
+    st = tm24.rejected_stats(100)
+    for level in (1, 2):
+        assert st[level]["one_fault"] == 100
+        assert st[level]["no_data"] == 100
+        assert st[level]["no_post_write"] == 100
+        assert st[level]["worst_fault_us"] == 9503
+        assert st[level]["worst_after_boot_us"] == 9503 - tm24.BOOT_US
