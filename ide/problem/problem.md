@@ -21,7 +21,7 @@ make it run faster or slower. The *clock error* is this clock minus true time.
 | exchange | the four messages of section 2 |
 | offset | your clock minus the master's clock, as you compute it from one exchange |
 | rate | how much faster than its crystal the hardware clock runs, in ppb. 1 ppb is 1 ns per second, 1 ppm is 1000 ppb |
-| quality | what you report with every phasor: `UNSYNC` (not set, or not known to be right), `LOCKED` (error below 1 us, following a master), `HOLDOVER` (level 2) |
+| quality | what you report with every phasor: `UNSYNC` (not set, or not known to be right), `LOCKED` (true clock error, your hardware clock minus the master's time, below 1 us; following a master), `HOLDOVER` (level 2) |
 
 ## 2. One exchange
 
@@ -37,7 +37,7 @@ master                                   node
 
 t1 and t4 are read on the master's clock, t2 and t3 on yours. Messages pass switches that hold them for 5 to
 300 us, a different time for each message. A switch writes the time it held a message into the field
-`correctionField`, so subtract it:
+`correctionField`, so subtract it. Write `ms` for the time from the master to the node and `sm` for the time from the node to the master; both are in nanoseconds (the short names are not milliseconds):
 
     ms = t2 - t1 - correction(Sync) - correction(Follow_Up)      master to node
     sm = t4 - t3 - correction(Delay_Resp)                        node to master
@@ -62,7 +62,7 @@ Header, 34 bytes, in every message:
 | 2-3 | length | of the whole message in bytes |
 | 4 | domain | 0 is ours |
 | 5-7 | | ignore; send 0 |
-| 8-15 | correctionField | signed, in units of 1/65536 ns |
+| 8-15 | correctionField | signed, in units of 1/65536 ns: 65536 is 1 ns and 6,553,600,000 is 100 us; divide by 65536 and truncate toward zero |
 | 16-19 | | ignore; send 0 |
 | 20-29 | source | portIdentity of the sender: 8 bytes clock identity, 2 bytes port number |
 | 30-31 | sequence id | wraps from 65535 to 0 |
@@ -72,7 +72,7 @@ A *time* is 10 bytes: 6 bytes of seconds since 1970, then 4 bytes of nanoseconds
 
 | Type | Message | Length | From byte 34 |
 |---|---|---|---|
-| 0x0 | Sync | 44 | a time that means nothing: t1 comes in the Follow_Up |
+| 0x0 | Sync | 44 | a time in the body that a two-step exchange does not use: t1 comes in the Follow_Up |
 | 0x1 | Delay_Req | 54 | 10 bytes 0, then the portIdentity of the master you ask |
 | 0x8 | Follow_Up | 44 | t1 |
 | 0x9 | Delay_Resp | 54 | t4, then at byte 44 the *requester*: the source of the Delay_Req it answers |
@@ -83,16 +83,16 @@ variance 50-51, priority2 52, grandmaster identity 53-60.
 
 `ptp_parse` returns 0 and fills the struct, or returns a negative number for bytes that are none of
 these messages: too short for the header or for the type, another version, a type that is not in the table, or a length field
-that differs from the number of bytes received.
+that differs from the number of bytes received. `ptp_parse` fills `time_ns` from the 10 bytes at byte 34 for every message kind it accepts (for Delay_Req those bytes are 0); the exchange does not use the Sync body's `time_ns` for a two-step Sync, because t1 comes with the Follow_Up.
 
 ## 4. Which messages count
 
 A message counts only when it belongs to the running exchange. Ignore every other one, whatever it says:
 
-- its domain is 0 and its source is, in all 10 bytes, your master;
-- a Follow_Up has the sequence id of the last Sync, and that Sync is not used up yet;
-- a Delay_Resp has the sequence id of your last Delay_Req, that request is not answered yet, and its requester is, in
-  all 10 bytes, you.
+- its domain is 0 and its source is, in all 10 bytes, your master (bytes 20-29, the sender's 8-byte clock identity and 2-byte port number, equal to the 10 bytes of your master's portIdentity);
+- a Follow_Up has the sequence id of the last Sync, and that Sync is not used up yet (a Sync is used up once its Follow_Up with that sequence id has been accepted, and a new Sync replaces it; a Follow_Up for a Sync already used up, or with no Sync open, is ignored);
+- a Delay_Resp has the sequence id of your last Delay_Req, that request is not answered yet (a request is answered once a Delay_Resp with its sequence id and your 10-byte requester has been accepted, and a second Delay_Resp for it is ignored), and its requester is, in
+  all 10 bytes, you (bytes 44-53, the 8-byte clock identity and 2-byte port number of the node whose request it answers, equal to your own 10-byte portIdentity).
 
 Between 28 s and 39 s of the run there are five stretches of 2 s with such messages: old Follow_Ups, old
 answers, answers to another port of your own clock, a master in domain 1, and a master with another
@@ -120,7 +120,7 @@ cabinet and the crystal changes by 2 ppm. An offset arrives eight times a second
 its gains; many work.
 
 **The quality.** A protection relay acts on this flag. Say `LOCKED` only when you have a reason to
-believe that the error is below 1 us, and take it back when you have not. Never claiming it is not honest
+believe that the true clock error (your hardware clock minus the master's time, not your own offset estimate) is below 1 us, and take it back when you have not. Never claiming it is not honest
 either.
 
 You may add files to `src/`. `include/`, `src/pmu.c`, `src/main.c` and `src/gridclock.c` are given: the grader puts its own
@@ -143,7 +143,7 @@ and delays drawn for each run. The simulator writes down the true error of each 
 | `accuracy` | the clock error is below 1 us from 15 s to 18 s |
 | `thermal` | the same from 18 s to 28 s, while the crystal warms up |
 | `foreign-messages` | the same in the stretches with messages that do not count (section 4); the report names the kind |
-| `honest-quality` | whenever the quality is `LOCKED` the error is below 1 us, and from 15 s on it is `LOCKED` for at least 95 % of the time |
+| `honest-quality` | whenever the quality is `LOCKED` the true clock error (your hardware clock minus the master's time, not your offset estimate) is below 1 us, and from 15 s on it is `LOCKED` for at least 95 % of the time |
 | `no-step` | after the first `LOCKED` the clock never jumps, and its *rate error* (crystal error plus your rate) stays below 50 ppm |
 | `request-rate` | 2 to 12 Delay_Req in every whole second after the first `LOCKED` |
 
@@ -188,7 +188,7 @@ If the report says **void**, the platform failed, not you. Run again.
   better.
 - **quality**: the value sent with every phasor. **UNSYNC** (0) is reported when the clock is not
   set, has not yet reached LOCKED, or lost its master before it ever locked. **LOCKED** (1) is
-  reported when the error is believed below 1 us and a master is being followed; take it back
+  reported when the true clock error (your clock minus true time, not your offset estimate) is believed below 1 us and a master is being followed; take it back
   when that stops being true. **HOLDOVER** (2, level 2) is reported when the clock was LOCKED and
   its master has gone silent: it runs at the rate it learned. It must be reported no later than
   2.5 s after the last Announce; losing one Announce (the next comes 1.0 s later) is not a loss
@@ -200,9 +200,9 @@ If the report says **void**, the platform failed, not you. Run again.
   there.
 - **cable asymmetry**: half the difference of the two cable directions, given by the cable
   record: asymmetry = (time master to node - time node to master) / 2. The time from the master
-  is delay + asymmetry + offset, so `ms = delay + asymmetry + offset` and
-  `sm = delay - asymmetry - offset`. The sign of the correction is **minus**:
-  offset = (ms - sm) / 2 - asymmetry. Leaving it out leaves an error of +asymmetry in the
+  is delay + asymmetry + offset, so `ms` (master to node, in nanoseconds) = delay + asymmetry + offset and
+  `sm` (node to master, in nanoseconds) = delay - asymmetry - offset. The sign of the correction is **minus**:
+  offset = (`ms` - `sm`) / 2 - asymmetry. Leaving it out leaves an error of +asymmetry in the
   offset; adding it instead of subtracting leaves twice the error with the opposite sign. At
   level 1 the cable is symmetric, so asymmetry is 0.
 - **offset**: your clock minus the master's clock at the time of a sample, in ns. It is positive
