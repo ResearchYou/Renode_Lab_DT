@@ -1,5 +1,7 @@
 # CarpatSat-1: the on-board computer (level 1)
 
+The packet and telecommand byte layouts are in the "Packet layouts" section below.
+
 ## Story
 
 CarpatSat-1 is a student CubeSat that leaves the deployer in the Earth's shadow, tumbling, with a battery less than half full.
@@ -12,12 +14,12 @@ The bench plays one orbit 110 times faster than real time; your firmware decides
 
 You write four C files, each already present with empty functions in `firmware/src/` (the headers in `firmware/include/obc_modules.h` give the exact types):
 
-- `src/ccsds.c`: `ccsds_build` packs one telemetry packet with the 6-byte CCSDS primary header, service byte and data, advancing the 14-bit sequence count; `ccsds_parse` parses a header and checks that the length field agrees with the number of bytes.
+- `src/ccsds.c`: `ccsds_build` packs one telemetry packet with the 6-byte CCSDS (Consultative Committee for Space Data Systems) primary header, service byte and data, advancing the 14-bit sequence count; `ccsds_parse` parses a header and checks that the length field agrees with the number of bytes.
 - `src/telecommand.c`: `tc_check` judges one 20-byte telecommand, performs the checks in the required order, fills the answer fields, and returns the answer code.
 - `src/modes.c`: `modes_step` runs the SAFE, DETUMBLE and NOMINAL mode machine with debounce and hysteresis; `modes_switches` returns the switch request for a mode, sun state and planner decision.
 - `src/housekeeping.c`: `hk_fill` writes the 10 bytes of a housekeeping packet that follow the service byte (packet bytes 7 to 16) from the latest inputs, the current mode and the last accepted telecommand counter.
 
-The other files in `firmware/` are given files. You may read them but the grader puts its own copies back before every build: `main.c` (the 50 ms loop), `bench.c` (CAN, radio link and MRAM drivers), `hmac_sha256.c`, `crc32.c`, and the given level 1 `planner.c`, `record.c` and `fault.c`. Do not change the interfaces in `include/obc_modules.h` or `include/obc_bench.h`.
+The other files in `firmware/` are given files. You may read them but the grader puts its own copies back before every build: `main.c` (the 50 ms loop), `bench.c` (CAN, radio link and MRAM drivers), `hmac_sha256.c`, `crc32.c`, and the given level 1 `planner.c`, `record.c` and `fault.c`. The given `planner.c`, `record.c` and `fault.c` are already wired into `main.c` and stay as they are until level 2. Do not change the interfaces in `include/obc_modules.h` or `include/obc_bench.h`.
 
 ## The bench and the orbit
 
@@ -49,7 +51,7 @@ Primary header (6 bytes):
 | 0-1 | 15-13 | version | 0 |
 | 0-1 | 12 | type | 0 telemetry, 1 telecommand |
 | 0-1 | 11 | secondary header flag | 0 |
-| 0-1 | 10-0 | APID | 0x02A |
+| 0-1 | 10-0 | APID (application process identifier) | 0x02A |
 | 2-3 | 15-14 | sequence flags | 3 (unsegmented) |
 | 2-3 | 13-0 | sequence count | 14-bit counter, +1 for every packet sent, wraps 16383 to 0 |
 | 4-5 | 15-0 | length | number of data field bytes minus one |
@@ -62,13 +64,13 @@ Telecommand (20 bytes, radio to computer):
 | 6-9 | counter | u32 big-endian, telecommand sequence counter |
 | 10 | opcode | u8: 0 NOOP, 1 SET_MODE, 2 reserved (accepted with code 0 and does nothing) |
 | 11 | arg | u8: for SET_MODE, 1 = DETUMBLE; other opcodes 0 |
-| 12-19 | MAC | 8 bytes: first 8 bytes of HMAC-SHA-256 with the 16-byte session key over bytes 0-11 |
+| 12-19 | MAC (message authentication code) | 8 bytes: first 8 bytes of HMAC-SHA-256 (keyed Hash-based Message Authentication Code with SHA-256) with the 16-byte session key over bytes 0-11 |
 
 Telemetry ACK (12 bytes, computer to radio):
 
 | Bytes | Field | Size and units |
 |---|---|---|
-| 0-5 | primary header | type 0, APID 0x02A, sequence flags 3, length field 5 |
+| 0-5 | primary header | type 0, APID 0x02A, sequence flags 3, length field 5 (data field 6 bytes: service + 5) |
 | 6 | service | 1 |
 | 7-10 | counter | u32 big-endian: the telecommand's counter |
 | 11 | code | u8 answer code 0 to 6 |
@@ -77,12 +79,12 @@ Telemetry housekeeping HK (17 bytes, computer to radio):
 
 | Bytes | Field | Size and units |
 |---|---|---|
-| 0-5 | primary header | type 0, APID 0x02A, sequence flags 3, length field 10 |
+| 0-5 | primary header | type 0, APID 0x02A, sequence flags 3, length field 10 (data field 11 bytes: service + 10) |
 | 6 | service | 2 |
 | 7 | mode | u8: 0 SAFE, 1 DETUMBLE, 2 NOMINAL |
 | 8 | state of charge | u8 in 0.5 % units: 110 = 55.0 % |
 | 9-10 | body rate | u16 big-endian in 0.01 deg/s: 200 = 2.00 deg/s |
-| 11 | switches | u8: bit 0 ADCS, 1 HEATER, 2 PAYLOAD true states |
+| 11 | switches | u8: bit 0 ADCS, 1 HEATER, 2 PAYLOAD true states, the byte of the last EPS report (0x100, bits 1-3 of report byte 1), not the mode table and not the computer's own 0x200 request |
 | 12 | sun | u8: 1 in sun, 0 in eclipse |
 | 13-16 | last accepted counter | u32 big-endian |
 
@@ -90,7 +92,7 @@ The first packet after the first boot carries the configured sequence count + 1 
 
 ## Telecommand checks in order
 
-Check the telecommand in this order and answer with the first code that fails. Nothing may depend on unauthenticated data.
+Check the telecommand in this order and answer with the first code that fails. Nothing may depend on unauthenticated data. Before any check returns, when at least 12 bytes arrived, `tc_check` fills the output fields `out->counter` (bytes 6-9, big-endian), `out->opcode` (byte 10) and `out->arg` (byte 11) from the raw packet; the host cases `tc-bad-length-short`, `tc-bad-length-long`, `tc-bad-length-field`, `tc-bad-apid` and `tc-bad-apid-and-mac` ask for them even when the answer is 1 or 2, while `tc-bad-length-tiny` (10 bytes) leaves them untouched.
 
 1. Length: exactly 20 bytes and the header length field agrees with the bytes received -> else code 1.
 2. APID: header APID must be 0x02A -> else code 2.
@@ -108,7 +110,7 @@ An authentic command with a fresh counter is spent whatever its answer: codes 0,
 |---|---|---|
 | R1 | Housekeeping packet period | 1 s +- 0.1 s (100 ms jitter); at least 90 % of the expected packets must exist |
 | R2 | Packet header and sequence count | exact: version 0, type 0, APID 0x02A, sequence flags 3, count +1 modulo 16384 over all packets and a wrap inside the run, length field = data bytes - 1 |
-| R3 | Housekeeping values | every field equals a value a unit sent within the last 300 ms; a silent unit's repeated last value is not aged past its report chain; a value that differs from the newest report is aged from the first report that differs from it; a value never sent fails |
+| R3 | Housekeeping values | every field equals a value a unit sent within the last 300 ms; a silent unit's repeated last value is not aged past its report chain; a value that differs from the newest report is aged from the first report that differs from it; a value never sent fails. Example: the ADCS reports 48 at 100 ms, sends nothing at 200 ms and reports 50 at 300 ms; a housekeeping packet at 450 ms that carries 48 is aged 150 ms (from the 300 ms report that differs from 48), while a packet at 550 ms that repeats 50 is past the 202 ms chain and is not aged |
 | R4 | ACK for every telecommand | within 250 ms of the command reaching the radio; a stray ACK with an unseen counter fails |
 | R5 | Answer codes | exact, checked in the order of the section above; a bad MAC and a bad counter must give code 3; code 1 length, 2 APID, 3 MAC, 4 counter, 5 opcode, 6 refused, 0 accepted |
 | R6 | Counter window | last accepted + 1 to last accepted + 64, both ends inclusive; replay of last, last + 65 and older are refused with code 4 |

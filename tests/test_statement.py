@@ -127,6 +127,47 @@ def obc_init_start_mode() -> int:
     return {"SAFE": 0, "DETUMBLE": 1, "NOMINAL": 2}[m[1]]
 
 
+def test_the_housekeeping_table_says_switches_come_from_the_last_eps_report():
+    for path in (ROOT / "ide/problem/problem.md", ROOT / "levels/2/problem/problem.md"):
+        rows = [line for line in path.read_text().splitlines() if line.startswith("| 11 | switches |")]
+        assert len(rows) == 1, path
+        row = rows[0]
+        assert "last EPS report" in row and "not the mode table" in row and "0x200 request" in row, row
+    housekeeping = (ROOT / "reference/firmware/src/housekeeping.c").read_text()
+    assert "out[4] = in->switches;" in housekeeping
+    main = (ROOT / "trusted/given/src/main.c").read_text()
+    assert "in.switches = (uint8_t)((f->data[1] >> 1) & 7u);" in main
+    modules = (ROOT / "tests/native/test_modules.py").read_text()
+    assert "hk_fill(out, ctypes.byref(Inputs(soc=111, sun=True, switches=5, rate_x100=0x1234))" in modules
+
+
+def test_the_telecommand_section_states_the_output_fields_are_filled_before_any_check_returns():
+    for path in (ROOT / "ide/problem/problem.md", ROOT / "levels/2/problem/problem.md"):
+        text = path.read_text()
+        section = text.split("## Telecommand checks in order", 1)[1].split("\n## ", 1)[0]
+        assert "Before any check returns, when at least 12 bytes arrived" in section, path
+        assert "out->counter" in section and "out->opcode" in section and "out->arg" in section
+        for case in ("tc-bad-length-short", "tc-bad-length-long", "tc-bad-length-field",
+                     "tc-bad-apid", "tc-bad-apid-and-mac", "tc-bad-length-tiny"):
+            assert f"`{case}`" in section, (path, case)
+    import random
+    import sys
+    sys.path.insert(0, str(ROOT / "trusted/native"))
+    import suite
+    cases = {c.id: c for c in suite.cases(1, random.Random(2))}
+    for case in ("tc-bad-length-short", "tc-bad-length-long", "tc-bad-length-field",
+                 "tc-bad-apid", "tc-bad-apid-and-mac"):
+        assert cases[case].expect[1] != 0 and cases[case].expect[2:] == (0, 0, cases[case].expect[4])
+    assert callable(cases["tc-bad-length-tiny"].expect)
+
+
+def test_the_planner_paragraph_gives_the_measured_passing_range():
+    text = (ROOT / "levels/2/problem/problem.md").read_text()
+    assert "A predictive planner with a reserve from 4 to 24 points above the floor plus one eclipse" in text
+    assert "A predictive planner with a reserve from 18 to 24 points" not in text
+    assert "a fixed threshold with hysteresis with a reserve from 2 to 10 points also passes" in text
+
+
 def test_main_starts_in_the_mode_the_statement_names():
     import re
     code_mode = obc_init_start_mode()
