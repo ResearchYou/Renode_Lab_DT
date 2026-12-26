@@ -94,7 +94,7 @@ level 2 20, level 3 11; 60 SAME, 4 DIFFERENT). The four DIFFERENT rows are:
   `always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,payload-drop,step-response sometimes=-`
   versus EXPECTED `always=anti-windup,baro-fault,failsafe-landing,gust-rejection,hold-accuracy,loop-timing,payload-drop sometimes=step-response,takeoff,rate-limits,arm-discipline,actuator-smoothness`.
 
-## 6. Matrix rows on disk at 23:17 (against the EXPECTED of 2ed06c2d, before this task's edits)
+## 6. Matrix rows on disk at 23:22 (against the EXPECTED of 2ed06c2d, before this task's edits)
 
 - Level 1: 68 rows on disk (the complete pack: 34 rows x 2 seeds, including reference@s1 and
   reference@s1-again), 5 mismatches: `frozen_in_gust`, `high_after_brownout`, `no_integral`,
@@ -105,11 +105,15 @@ level 2 20, level 3 11; 60 SAME, 4 DIFFERENT). The four DIFFERENT rows are:
     short_timer_failsafe passes loop-timing at s1 and fails at s2.)
   - cried wolf (prediction DIFFERENT, the row agrees with EXPECTED): `step_slow`,
     `redteam_evidence_cutter`.
-- Level 2: incomplete at that time (28 rows of 42 on disk, 13 of the 20 rows have one seed not
-  yet run); one complete row judged so far is a mismatch, `missing_after_040_late` (passes
-  loop-timing at s1, fails at s2; prediction SAME so missed). Level 3 had no directory yet.
+- Level 2: 42 rows on disk (the complete pack: 20 rows x 2 seeds plus reference twice), 3
+  mismatches: `missing_after_040_late` (passes loop-timing at s1), `missing_on_a_timer` (passes
+  failsafe-landing at s1), `stuck_after_3_late` (passes loop-timing at s1). Prediction was SAME
+  on all three (0 DIFFERENT at level 2), so had 0, missed 3, cried wolf 0.
+- Level 3: only ROWS.tsv was on disk (0 rows), so 0 mismatches; prediction had 0 DIFFERENT.
 
-Rows where only one of board and prediction disagreed with EXPECTED stay pending and are open:
-`frozen_in_gust`'s old line is kept as the repaired patch now does what it says, and
-`high_after_brownout`, `short_timer_failsafe` and (partial level 2) `missing_after_040_late` are
-listed as open in `docs/o17-mutants.md` and the report.
+Rows where only one of board and prediction disagreed with EXPECTED stay open (item 7): besides
+`frozen_in_gust`'s old line (kept because the repaired patch now does what it says), the open
+rows are `high_after_brownout`, `short_timer_failsafe` (level 1) and `missing_after_040_late`,
+`missing_on_a_timer`, `stuck_after_3_late` (level 2). In every one the board row differs from
+EXPECTED on one seed while today's prediction agrees with EXPECTED. `no_integral` was changed
+under item 4, and `step_overshoot` under item 3(a).
