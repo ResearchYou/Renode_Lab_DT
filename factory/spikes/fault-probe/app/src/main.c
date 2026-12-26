@@ -13,8 +13,9 @@
 #define MRAM_SEL (*(volatile uint32_t *)0x60000000u)
 #define MRAM_REC ((volatile uint32_t *)0x60000100u)
 #define FLASH_REC_ADDR 0x080E0000u
-#define FLASH_BASE 0x40023C00u
+#define F4_FLASH_BASE 0x40023C00u
 #define INJ_BASE 0x50000000u
+#define MRAM_UDF_BASE (*(volatile uint32_t *)0x60000010u)
 
 struct rec {
     uint32_t magic, kind, pc, addr, cfsr, hfsr, counter, crc;
@@ -23,8 +24,9 @@ struct rec {
 
 extern char fault_null_label[], fault_odd_label[], fault_undef_label[],
     fault_div0_label[], fault_unalign_label[];
-extern void fault_null(void), fault_odd(void), fault_undef(void),
+extern uint32_t fault_null(void), fault_odd(void), fault_undef(void),
     fault_div0(void), fault_unalign(void);
+extern char udf_table[];
 extern void raw_hardfault(void), raw_memmanage(void), raw_busfault(void), raw_usagefault(void);
 void raw_fault_c(uint32_t vec, uint32_t *frame, uint32_t exc_return);
 void k_sys_fatal_error_handler(unsigned int reason, const struct arch_esf *esf);
@@ -128,7 +130,7 @@ static void install_raw(void)
 
 static int flash_wait(void)
 {
-    volatile uint32_t *sr = (volatile uint32_t *)(FLASH_BASE + 0x0Cu);
+    volatile uint32_t *sr = (volatile uint32_t *)(F4_FLASH_BASE + 0x0Cu);
     for (int n = 0; n < 10000000; n++) {
         if (!(*sr & (1u << 16))) return 0;
     }
@@ -137,21 +139,21 @@ static int flash_wait(void)
 
 static void flash_unlock(void)
 {
-    volatile uint32_t *keyr = (volatile uint32_t *)(FLASH_BASE + 0x04u);
+    volatile uint32_t *keyr = (volatile uint32_t *)(F4_FLASH_BASE + 0x04u);
     *keyr = 0x45670123u;
     *keyr = 0xCDEF89ABu;
 }
 
 static void flash_lock(void)
 {
-    volatile uint32_t *cr = (volatile uint32_t *)(FLASH_BASE + 0x10u);
+    volatile uint32_t *cr = (volatile uint32_t *)(F4_FLASH_BASE + 0x10u);
     *cr |= (1u << 31);
 }
 
 static void flash_erase11(void)
 {
-    volatile uint32_t *cr = (volatile uint32_t *)(FLASH_BASE + 0x10u);
-    volatile uint32_t *sr = (volatile uint32_t *)(FLASH_BASE + 0x0Cu);
+    volatile uint32_t *cr = (volatile uint32_t *)(F4_FLASH_BASE + 0x10u);
+    volatile uint32_t *sr = (volatile uint32_t *)(F4_FLASH_BASE + 0x0Cu);
     flash_unlock();
     *sr = 0xF3u;
     *cr = (1u << 1) | (11u << 3);
@@ -164,8 +166,8 @@ static void flash_erase11(void)
 
 static int flash_prog(const uint32_t *words, int n)
 {
-    volatile uint32_t *cr = (volatile uint32_t *)(FLASH_BASE + 0x10u);
-    volatile uint32_t *sr = (volatile uint32_t *)(FLASH_BASE + 0x0Cu);
+    volatile uint32_t *cr = (volatile uint32_t *)(F4_FLASH_BASE + 0x10u);
+    volatile uint32_t *sr = (volatile uint32_t *)(F4_FLASH_BASE + 0x0Cu);
     flash_unlock();
     *cr = 1u;
     for (int i = 0; i < n; i++) {
@@ -182,15 +184,16 @@ static int flash_prog(const uint32_t *words, int n)
     return 0;
 }
 
-static void fault_dispatch(int kind)
+static uint32_t fault_dispatch(int kind)
 {
     switch (kind) {
-    case 1: fault_null(); break;
-    case 2: fault_odd(); break;
-    case 3: fault_undef(); break;
-    case 4: fault_div0(); break;
-    case 5: fault_unalign(); break;
+    case 1: return fault_null();
+    case 2: return fault_odd();
+    case 3: return fault_undef();
+    case 4: return fault_div0();
+    case 5: return fault_unalign();
     }
+    return 0;
 }
 
 static void write_record_from_fault(uint32_t reason, const struct arch_esf *esf)
@@ -287,12 +290,14 @@ int main(void)
     printk("CCR=%08x SHCSR=%08x VTOR=%08x\n", SCB->CCR, SCB->SHCSR, (uint32_t)SCB->VTOR);
     if (raw) install_raw();
     printk("PRE_FAULT kind=%d\n", kind);
-    fault_dispatch(kind);
-    printk("FAULT_RETURNED kind=%d\n", kind);
+    uint32_t ret = fault_dispatch(kind);
+    printk("FAULT_RETURNED kind=%d ret=%08x\n", kind, ret);
 #elif APP_MODE == 2
-    printk("OVERFLOW_CONFIG sentinel=%d mpu_guard=%d main_stack=%d\n",
+    app_sel = MRAM_SEL;
+    printk("OVERFLOW_CONFIG sentinel=%d mpu_guard=%d arm_mpu=%d raw=%u main_stack=%d\n",
            IS_ENABLED(CONFIG_STACK_SENTINEL), IS_ENABLED(CONFIG_MPU_STACK_GUARD),
-           CONFIG_MAIN_STACK_SIZE);
+           IS_ENABLED(CONFIG_ARM_MPU), app_sel, CONFIG_MAIN_STACK_SIZE);
+    if (app_sel == 1) install_raw();
     k_thread_create(&ovf_thread, ovf_stack, K_THREAD_STACK_SIZEOF(ovf_stack),
                     ovf_entry, NULL, NULL, NULL, 5, 0, K_NO_WAIT);
     k_sleep(K_FOREVER);
@@ -314,8 +319,8 @@ int main(void)
         }
     }
     k_msleep(100);
-    printk("RECORD_TRIGGER fault_null\n");
-    fault_null();
+    printk("RECORD_TRIGGER fault_undef site=%08x\n", (uint32_t)fault_undef_label);
+    fault_undef();
     printk("RECORD_RETURNED\n");
 #elif APP_MODE == 4
     printk("INJECT_BOOT\n");
