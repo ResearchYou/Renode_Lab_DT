@@ -98,3 +98,12 @@ work: on seeds 1 to 60, eight pairs from Kp 1.6 to 2.8 and Ki 0.7 to 2.0 passed 
 `GS_RUN_ANYWAY=1` lets the emulation start after a red host suite. It is for mutant matrices; the results then carry `run.matrix_only`. `accepted/` holds slow designs that the statement allows and the grader must pass.
 A run of the starter ends after the host suite, so its baseline is `build` and `trusted-inputs`. A void run (exit 3)
 says nothing about the solution; repeat it.
+
+## Packs
+
+The pack of a level is written by `python3 tests/mutations/pack.py LEVEL OUT [--seeds 11,12]`: it puts the
+level's reference, starter and every EXPECTED row that flies into `OUT` (base `base`, `base1` for the attack
+patches, and one overlay per label) with `OUT/ROWS.tsv`, taking each tree from `tests/mutations/predict.py`
+`patched()`. A pack is flown only after
+`factory/bin/pack-check --image renode-lab/gridsync:<tag>-l<LEVEL> --commit HEAD --level LEVEL --pack OUT`
+(plus its `--rows`, `--generate`, `--given` and `--expected`) exits 0.
