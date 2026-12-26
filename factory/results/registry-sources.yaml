@@ -20,8 +20,7 @@ scenarios:
     title: AquaLine
     personas: aqualine
     image: aqualine
-    record:    {worktree: aqualine, images: {all: aql15}}
-    candidate: {worktree: ~/lab-audit/aqualine, images: {1: aql21, 2: aql21-l2}}
+    record:    {worktree: ~/lab-audit/aqualine, images: {1: aql21, 2: aql21-l2}}
   voltchain:
     title: VoltChain
     personas: voltchain
@@ -57,7 +56,7 @@ scenarios:
     personas: quakenet
     image: quakenet
     record:    {worktree: quakenet, images: {all: qn07}}
-    candidate: {worktree: ~/lab-audit/quakenet, images: {1: qn16, 2: qn16-l2}}
+    candidate: {worktree: ~/lab-audit/quakenet, images: {1: qn17, 2: qn17-l2}}
   skypatch:
     title: SkyPatch
     personas: skypatch

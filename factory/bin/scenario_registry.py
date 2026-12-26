@@ -996,6 +996,11 @@ def scenario_facts(name: str, source: dict[str, Any], basis: str, worktrees: Pat
     rounds = persona_rounds(results) if results.is_dir() else []
     chosen, images = source[basis], source[basis]["images"]
     candidate = source.get("candidate")
+    # A tag need not name its level (YubiKey's level 3 is `yk17`): the sources file says which it is.
+    # Without this the gate judged the rounds of the tags that do and left that level's round out.
+    by_tag = {tag: str(level) for tree in (source["record"], candidate or {})
+              for level, tag in (tree.get("images") or {}).items() if tag and str(level) != "all"}
+    rounds = [{**r, "level": r["level"] or by_tag.get(r["tag"])} for r in rounds]
     entry: dict[str, Any] = {"name": name, "title": source.get("title", name), "basis": basis,
                              "worktree": str(chosen["worktree"]), "image": source["image"], "images": images,
                              "persona_images": list(source["record"]["images"].values()),

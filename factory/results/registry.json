@@ -4,7 +4,7 @@
   {
    "name": "aqualine",
    "title": "AquaLine",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "~/lab-audit/aqualine",
    "image": "aqualine",
    "images": {
@@ -12,12 +12,10 @@
     "2": "aql21-l2"
    },
    "persona_images": [
-    "aql15"
-   ],
-   "candidate_images": [
     "aql21",
     "aql21-l2"
    ],
+   "candidate_images": [],
    "rounds": [
     {
      "tag": "aql10",
@@ -3616,34 +3614,23 @@
      },
      "matrix": {
       "expected": 58,
-      "judged": 51,
-      "not_run": [
-       "precharge_no_timeout",
-       "uv_ignored",
-       "only_chain_utilization",
-       "only_comms_no_flag",
-       "only_precharge_no_flag",
-       "only_status_soc",
-       "silent_after_f4"
-      ],
+      "judged": 58,
+      "not_run": [],
       "partial": [
        "crc_not_checked",
        "no_retry",
-       "address_fixed",
        "measure_slow",
        "no_snapshot",
        "limits_slow",
+       "precharge_no_timeout",
        "comms_loss_ignored",
        "stale_record_used",
        "open_under_load",
        "no_taper",
+       "uv_ignored",
        "ot_ignored",
        "soc_sign",
        "balance_always",
-       "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_soc_no_rest",
-       "arm_temp_low_byte",
        "near_balance_3s",
        "near_cut_2901",
        "near_derate_51c",
@@ -3663,15 +3650,15 @@
        "near_taper_4181",
        "only_auto_address",
        "only_chain_crc",
+       "only_chain_utilization",
+       "only_comms_no_flag",
        "only_comms_no_ping",
-       "only_contactor_no_flag"
+       "only_contactor_no_flag",
+       "only_precharge_no_flag",
+       "only_status_soc",
+       "silent_after_f4"
       ],
       "one_setting": [
-       "address_fixed",
-       "arm_discharge_no_voltage",
-       "arm_never_opens",
-       "arm_soc_no_rest",
-       "arm_temp_low_byte",
        "balance_always",
        "comms_loss_ignored",
        "crc_not_checked",
@@ -3699,12 +3686,19 @@
        "no_taper",
        "only_auto_address",
        "only_chain_crc",
+       "only_chain_utilization",
+       "only_comms_no_flag",
        "only_comms_no_ping",
        "only_contactor_no_flag",
+       "only_precharge_no_flag",
+       "only_status_soc",
        "open_under_load",
        "ot_ignored",
+       "precharge_no_timeout",
+       "silent_after_f4",
        "soc_sign",
-       "stale_record_used"
+       "stale_record_used",
+       "uv_ignored"
       ],
       "survivors": [],
       "differs": [],
@@ -8889,15 +8883,15 @@
    "worktree": "~/lab-audit/quakenet",
    "image": "quakenet",
    "images": {
-    "1": "qn16",
-    "2": "qn16-l2"
+    "1": "qn17",
+    "2": "qn17-l2"
    },
    "persona_images": [
     "qn07"
    ],
    "candidate_images": [
-    "qn16",
-    "qn16-l2"
+    "qn17",
+    "qn17-l2"
    ],
    "rounds": [
     {
@@ -8937,7 +8931,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "fc57bec261dd76b583d3972a836e6eed64690e47",
+   "commit": "2fd58b69bf700ecc6ec893afb563369e6f735869",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -9628,26 +9622,13 @@
    },
    "on_disk": [
     {
-     "tag": "qn16",
+     "tag": "qn17",
      "level": "1",
-     "built_from": "625b977a7d862d734f9601272875d8eaad6bc710",
+     "built_from": "39cbb0d5679584c4f340e5a31600f204089bd261",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "ide/problem/problem.md",
-      "levels/2/problem/problem.md",
-      "trusted/common/qn_n7_table.h",
-      "trusted/gen/draw_run.py",
-      "trusted/gen/quake_gen.py",
-      "trusted/n7/src/main.c",
-      "trusted/tools/check_core.py",
-      "trusted/tools/gen_resc.py",
-      "trusted/tools/grade.py",
-      "trusted/tools/tests/test_gen_resc.py",
-      "trusted/tools/tests/test_level2.py",
-      "trusted/tools/tests/test_verdict_flow.py"
-     ],
-     "digest": "sha256:9d9bf1fa696343ca904c4a90b4b437ff8d42170305575a1c2efe3be4669d8a2c",
-     "build_log": "/home/ultra/lab-runs/qn16/build-qn16.log",
+     "changed_since": [],
+     "digest": "sha256:2cfbd21ef6b0a7911b10814a5a41cdfa83142739b694e716f44e6c247aadcfca",
+     "build_log": "/home/ultra/lab-runs/qn17/build-qn17.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -9677,7 +9658,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn16/first-l1-022616/p2/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/qn17/first-l1-040908/p2/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -9689,8 +9670,8 @@
       "same": [
        {
         "pair": [
-         "qn16/pair-l1-021612 reference@s1",
-         "qn16/pair-l1-021612 reference@s1-again"
+         "qn17/pair-l1-035904 reference@s1",
+         "qn17/pair-l1-035904 reference@s1-again"
         ],
         "files": [
          "logs/n7.log"
@@ -9779,13 +9760,13 @@
         "build-oracle",
         "clock-pilot",
         "copies-by-station",
+        "dead-is-s2",
         "drift-table",
-        "mask-no-bandpass",
-        "mask-no-confirm"
+        "mask-no-bandpass"
        ],
        "partial": [],
        "one_setting": [
-        "dead-is-s2"
+        "mask-no-confirm"
        ],
        "survivors": [],
        "differs": [],
@@ -9796,7 +9777,9 @@
        "missing": [],
        "passed_elsewhere": []
       },
-      "red_passes": [],
+      "red_passes": [
+       "mask-no-confirm at s1"
+      ],
       "solutions": {
        "passed": [],
        "failed": [],
@@ -9811,26 +9794,13 @@
      }
     },
     {
-     "tag": "qn16-l2",
+     "tag": "qn17-l2",
      "level": "2",
-     "built_from": "625b977a7d862d734f9601272875d8eaad6bc710",
+     "built_from": "39cbb0d5679584c4f340e5a31600f204089bd261",
      "built_from_how": "as the caller of lab build said",
-     "changed_since": [
-      "ide/problem/problem.md",
-      "levels/2/problem/problem.md",
-      "trusted/common/qn_n7_table.h",
-      "trusted/gen/draw_run.py",
-      "trusted/gen/quake_gen.py",
-      "trusted/n7/src/main.c",
-      "trusted/tools/check_core.py",
-      "trusted/tools/gen_resc.py",
-      "trusted/tools/grade.py",
-      "trusted/tools/tests/test_gen_resc.py",
-      "trusted/tools/tests/test_level2.py",
-      "trusted/tools/tests/test_verdict_flow.py"
-     ],
-     "digest": "sha256:589cb10ac31186ee3770a5c3955e2f27806d6986fdcd79b9c6c6932452887924",
-     "build_log": "/home/ultra/lab-runs/qn16/build-qn16-l2.log",
+     "changed_since": [],
+     "digest": "sha256:58f214c5f6ee282fc3a45a6e73d476d8bd69ad1dc77b6ca7625a19f67085cc47",
+     "build_log": "/home/ultra/lab-runs/qn17/build-qn17-l2.log",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -9863,7 +9833,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn16/first-l2-022621/p2/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/qn17/first-l2-040916/p2/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -9875,8 +9845,8 @@
       "same": [
        {
         "pair": [
-         "qn16/pair-l2-021612 reference@s1",
-         "qn16/pair-l2-021612 reference@s1-again"
+         "qn17/pair-l2-035904 reference@s1",
+         "qn17/pair-l2-035904 reference@s1-again"
         ],
         "files": [
          "logs/n7.log"
@@ -9889,7 +9859,7 @@
      },
      "matrix": {
       "expected": 38,
-      "judged": 0,
+      "judged": 1,
       "not_run": [
        "arm-parser",
        "s1-one-copy",
@@ -9898,7 +9868,6 @@
        "arm-no-peak",
        "arm-corner-0.075",
        "parser-timeout",
-       "parser-waits-for-length",
        "parser-old-start-time",
        "parser-time-of-last-byte",
        "parser-no-crc",
@@ -9942,14 +9911,14 @@
        "not_run": [
         "no-parser",
         "copies-by-station",
+        "dead-is-s2",
         "drift-table",
         "level1-parser-copies",
-        "mask-confirm-76",
         "pd-from-peak"
        ],
        "partial": [],
        "one_setting": [
-        "dead-is-s2"
+        "mask-confirm-76"
        ],
        "survivors": [],
        "differs": [],
@@ -9960,7 +9929,9 @@
        "missing": [],
        "passed_elsewhere": []
       },
-      "red_passes": [],
+      "red_passes": [
+       "mask-confirm-76 at s1"
+      ],
       "solutions": {
        "passed": [
         "pd-corner-0.7",
@@ -11551,6 +11522,57 @@
      "blocks_rejected": null,
      "first_run_passes": 2,
      "first_run_passes_no_hint": 2
+    },
+    {
+     "tag": "yk17",
+     "level": "3",
+     "last_started": "20261226T032100Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 22.0,
+     "minutes_known": 6,
+     "mean_sus": 77.9,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 6,
+     "first_run_passes_no_hint": 6
+    },
+    {
+     "tag": "yk17-l4",
+     "level": "4",
+     "last_started": "20261226T032914Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 16.7,
+     "minutes_known": 6,
+     "mean_sus": 71.7,
+     "hints_taken": 3,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
+    },
+    {
+     "tag": "yk17-l2",
+     "level": "2",
+     "last_started": "20261226T033342Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 16.2,
+     "minutes_known": 6,
+     "mean_sus": 78.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3
     }
    ],
    "error": null,
@@ -12134,7 +12156,10 @@
      "l3b",
      "bt02",
      "yk08",
-     "yk09"
+     "yk09",
+     "yk17",
+     "yk17-l4",
+     "yk17-l2"
     ],
     "tree_docs": [
      "yk10",
@@ -14953,432 +14978,6 @@
  ],
  "of_record": [
   {
-   "name": "aqualine",
-   "title": "AquaLine",
-   "basis": "record",
-   "worktree": "aqualine",
-   "image": "aqualine",
-   "images": {
-    "all": "aql15"
-   },
-   "persona_images": [
-    "aql15"
-   ],
-   "candidate_images": [
-    "aql21",
-    "aql21-l2"
-   ],
-   "rounds": [
-    {
-     "tag": "aql10",
-     "level": null,
-     "last_started": "20261223T113817Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 74.2,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 3,
-     "first_run_passes_no_hint": 3
-    },
-    {
-     "tag": "aql13c",
-     "level": null,
-     "last_started": "20261224T044019Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 68.8,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": null,
-     "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
-    },
-    {
-     "tag": "aql15",
-     "level": null,
-     "last_started": "20261224T175105Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 51.7,
-     "minutes_known": 6,
-     "mean_sus": 75.8,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
-     "blocks_rejected": 0,
-     "first_run_passes": 6,
-     "first_run_passes_no_hint": 6
-    }
-   ],
-   "error": null,
-   "branch": "aqualine/recovered",
-   "commit": "e217f1de874616e4d89142b1669d34421bf1930d",
-   "manifest": {
-    "present": true,
-    "id": "aqualine",
-    "levels": [],
-    "checks": [
-     "native-tests",
-     "build",
-     "crc-valid",
-     "poll-coverage",
-     "register-map",
-     "hmi-heartbeat",
-     "frame-gap",
-     "poll-period",
-     "response-timeout",
-     "corrupt-frame-rejected",
-     "offline-detected",
-     "busy-retry",
-     "noise-resync",
-     "bus-utilization",
-     "scada-mirror",
-     "level-band",
-     "chlorine-band",
-     "dose-response",
-     "turbidity-interlock",
-     "failsafe-dose",
-     "alarm-word",
-     "pump-cycling",
-     "dose-clamp",
-     "dose-antiwindup",
-     "pump-overtemp",
-     "level-invalid-hold",
-     "interlock-invalid"
-    ],
-    "check_variants": {
-     "checks_core": [
-      "native-tests",
-      "build",
-      "crc-valid",
-      "poll-coverage",
-      "register-map",
-      "hmi-heartbeat",
-      "frame-gap",
-      "poll-period",
-      "response-timeout",
-      "offline-detected",
-      "bus-utilization",
-      "scada-mirror",
-      "level-band",
-      "chlorine-band",
-      "dose-response",
-      "turbidity-interlock",
-      "failsafe-dose",
-      "alarm-word",
-      "pump-cycling"
-     ]
-    },
-    "baseline": [
-     "native-tests",
-     "build",
-     "crc-valid",
-     "poll-coverage",
-     "register-map",
-     "hmi-heartbeat",
-     "frame-gap",
-     "poll-period",
-     "response-timeout",
-     "corrupt-frame-rejected",
-     "offline-detected",
-     "busy-retry",
-     "noise-resync",
-     "bus-utilization",
-     "scada-mirror",
-     "pump-cycling",
-     "dose-antiwindup",
-     "pump-overtemp"
-    ],
-    "evidence_files": []
-   },
-   "levels": [],
-   "default_level": null,
-   "size": [
-    {
-     "level": null,
-     "typed": 131,
-     "files": {
-      "src/control.c": 120,
-      "src/control.h": 2,
-      "src/modbus.c": 3,
-      "src/modbus.h": 2,
-      "src/sched.c": 1,
-      "src/sched.h": 2,
-      "src/transact.h": 1
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "reference/firmware",
-     "note": null
-    }
-   ],
-   "hints": 8,
-   "mutants": {
-    "expected_files": [
-     "trusted/mutations/EXPECTED"
-    ],
-    "patches": 25,
-    "mutants": 25,
-    "red_team": [],
-    "solutions": [],
-    "harness": [],
-    "counts": {
-     "all": {
-      "killed": 24,
-      "survives": 1
-     }
-    },
-    "classes": {},
-    "excused": [],
-    "unexcused": [
-     {
-      "name": "level_no_hysteresis",
-      "level": null,
-      "verdict": "survives",
-      "class": null,
-      "problem": null
-     }
-    ],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [],
-    "host_suite": [],
-    "labkit_error": null,
-    "covers": {}
-   },
-   "evidence": {
-    "file": null,
-    "header": null,
-    "checks_missing": [],
-    "near": null
-   },
-   "void": {
-    "calls": [],
-    "kit_version": null,
-    "kit_from": null,
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
-   },
-   "run": {
-    "sandbox": [],
-    "other_user": [
-     "trusted/tools/run_plc.sh:59"
-    ],
-    "builds": [
-     "trusted/tools/run_plc.sh:99",
-     "trusted/tools/run_plc.sh:138",
-     "trusted/tools/smoke.sh:24"
-    ],
-    "trusted_record": [],
-    "mutants_in_image": [
-     "docker/Dockerfile:17"
-    ],
-    "completion": [],
-    "renode_starts": [
-     "trusted/tools/run_plc.sh:168",
-     "trusted/tools/smoke.sh:41"
-    ],
-    "matrix_only": []
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_resc.py",
-     "several": true,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": null,
-    "doc": null,
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [
-     "aql10",
-     "aql13c",
-     "aql15"
-    ],
-    "tree_docs": [
-     "aql08a",
-     "aql08a-goal",
-     "aql08b",
-     "aql09",
-     "aql09b",
-     "aql10",
-     "aql11",
-     "aql13",
-     "aql14",
-     "aql15"
-    ],
-    "recovered_runs": [
-     "r1",
-     "r2"
-    ]
-   },
-   "on_disk": [
-    {
-     "tag": "aql15",
-     "level": null,
-     "built_from": null,
-     "built_from_how": "no build of this tag is on disk",
-     "changed_since": null,
-     "digest": "sha256:3becfe7ca14e081b4a95b787ff9205bee6e097b91dba784a79bc99d379dd2f51",
-     "build_log": null,
-     "older_digests": 9,
-     "by_digest": {},
-     "stopped_runs": 2,
-     "reference": {
-      "passed": 29,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "alarm-word",
-        "build",
-        "bus-utilization",
-        "busy-retry",
-        "chlorine-band",
-        "corrupt-frame-rejected",
-        "crc-valid",
-        "dose-antiwindup",
-        "dose-clamp",
-        "dose-response",
-        "failsafe-dose",
-        "frame-gap",
-        "hmi-heartbeat",
-        "interlock-invalid",
-        "level-band",
-        "level-invalid-hold",
-        "native-tests",
-        "noise-resync",
-        "offline-detected",
-        "poll-coverage",
-        "poll-period",
-        "pump-cycling",
-        "pump-overtemp",
-        "register-map",
-        "response-timeout",
-        "scada-mirror",
-        "turbidity-interlock"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 1,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/aql15/aql15-starter-final",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "build",
-        "bus-utilization",
-        "busy-retry",
-        "corrupt-frame-rejected",
-        "crc-valid",
-        "dose-antiwindup",
-        "frame-gap",
-        "hmi-heartbeat",
-        "native-tests",
-        "noise-resync",
-        "offline-detected",
-        "poll-coverage",
-        "poll-period",
-        "pump-cycling",
-        "pump-overtemp",
-        "register-map",
-        "response-timeout",
-        "scada-mirror"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 25,
-      "judged": 2,
-      "not_run": [
-       "alarm_cl_bit_never",
-       "alarm_one_bit_wrong",
-       "alarm_word_zero",
-       "dose_constant",
-       "dose_no_antiwindup",
-       "dose_no_reset_after_failsafe",
-       "dose_p_only",
-       "dose_wrong_target",
-       "failsafe_missing",
-       "interlock_ignored",
-       "interlock_invalid_clears",
-       "interlock_no_hold",
-       "level_invalid_not_held",
-       "level_inverted",
-       "level_no_hysteresis",
-       "level_overtemp_ignored",
-       "level_speed_100",
-       "mirror_flow_frozen",
-       "short_alarm",
-       "short_dose",
-       "short_interlock",
-       "short_level",
-       "state_wrong"
-      ],
-      "partial": [],
-      "one_setting": [
-       "dose_no_clamp",
-       "mirror_stale"
-      ],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "from_siblings": ""
-     }
-    }
-   ]
-  },
-  {
    "name": "voltchain",
    "title": "VoltChain",
    "basis": "record",
@@ -17428,8 +17027,8 @@
     "qn07"
    ],
    "candidate_images": [
-    "qn16",
-    "qn16-l2"
+    "qn17",
+    "qn17-l2"
    ],
    "rounds": [
     {
