@@ -80,6 +80,10 @@ if [ "$MODE" = "main" ]; then
   run_one "fault-prom" 2 2 "$BUILD/l2/zephyr/zephyr.elf" 1 --force-prom-bad
   echo "== measure summary"
   python3 "$WORK/trusted/tools/measure.py" "$OUT"
+elif [ "$MODE" = "l2one" ]; then
+  # One level 2 build and one level 2 seed 1 run alone: clean Renode timing/RSS and pod peak.
+  build 2
+  run_one "l2-s1-alone" 2 1 "$BUILD/l2/zephyr/zephyr.elf" 30
 else
   echo "unknown mode $MODE"
   exit 2
