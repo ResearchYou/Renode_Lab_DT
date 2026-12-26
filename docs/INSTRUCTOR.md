@@ -224,3 +224,10 @@ checks, failing `queue`, `broadcast` and `bad-requests` (measured on `cg09-l2-ba
 3); its baseline is the fifteen checks it passes, as `scenario.yaml` and `checks.BASELINE` say.
 `CG_SEED` replays a seed; `CG_RUN_ANYWAY=1` runs the emulation after a red host suite for mutant
 packs and records it in `run.matrix_only`.
+
+## Packs
+
+`python3 trusted/twin/pack.py LEVEL OUT [--seeds 1,2]` writes the pack of one level: the
+trees of the reference, starter, red-team control, accepted solutions and every applicable
+EXPECTED row, and `OUT/ROWS.tsv` with the rows and the environment each needs.  A pack is
+flown only after `factory/bin/pack-check --image TAG` exits 0 on it (contract rule 11).
