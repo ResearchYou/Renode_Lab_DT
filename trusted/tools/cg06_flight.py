@@ -213,7 +213,8 @@ def main(argv=None) -> int:
                     cur = margin_best.get(key)
                     if cur is None or v["margin"] < cur["margin"]:
                         margin_best[key] = {"margin": v["margin"], "worst": v["worst"],
-                                            "seed": seed, "req": v.get("req"), "n": v["n"]}
+                                            "seed": seed, "req": v.get("req"),
+                                            "n": v.get("n", v.get("n06"))}
         failed = sum(1 for s in chunk if per_seed[s]["wrong"] or per_seed[s]["fails"])
         print(f"seeds {chunk[0]}-{chunk[-1]}: {len(chunk) - failed} pass, {failed} fail, "
               f"wall={time.monotonic() - start:.1f}s", flush=True)
