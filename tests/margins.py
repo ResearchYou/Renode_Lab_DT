@@ -2,11 +2,11 @@
 """How far the reference stays from every numeric limit: docs/margins.json and the table in
 docs/INSTRUCTOR.md.
 
-    python tests/margins.py --l1 ~/lab-runs/cg10/l1 --l2 ~/lab-runs/cg10/l2
+    python tests/margins.py --l1 ~/lab-runs/cg11/l1 --l2 ~/lab-runs/cg11/l2
 
-The cluster rows are the `reference@*` rows of the two cg10 batches
-(seeds 1, 1, 2, 3) and the queue4 row for R18's 0x06; the numbers are measured from the four
-trusted logs saved by `lab batch --full-output`.  The 1000-seed twin numbers are marked twin.
+The cluster rows are the `reference@*` rows of the two cg11 batches
+(seeds 1, 1); the numbers are measured from the four trusted logs saved by `lab batch
+--full-output`.  The 1000-seed twin numbers are marked twin.
 """
 from __future__ import annotations
 
@@ -328,7 +328,7 @@ def main(argv=None) -> int:
     counted = [{
         "check": "queue", "level": 2, "quantity": "pipeline ADUs served (at least 4)", "unit": "ADUs",
         "sense": "min", "limit": 4, "worst": served_cluster if served_cluster is not None else 4,
-        "draws": 4, "drawn": "Renode, seeds 1, 1, 2, 3 (l2_poll)",
+        "draws": 2, "drawn": "Renode, seeds 1, 1 (l2_poll)",
         "reason": "R18: up to 8 requests sent back to back are each answered, with their reply or at once with exception 0x06; at least 4 of the 8 must be served.",
         "solutions": list(SOLUTIONS),
     }, {
@@ -340,8 +340,8 @@ def main(argv=None) -> int:
     }, {
         "check": "queue", "level": 2, "quantity": "backlog REQs ahead of the other client (at most 1)",
         "unit": "requests", "sense": "max", "limit": 1,
-        "worst": r19_cluster if r19_cluster is not None else 0, "draws": 4,
-        "drawn": "Renode, seeds 1, 1, 2, 3 (l2_poll)",
+        "worst": r19_cluster if r19_cluster is not None else 0, "draws": 2,
+        "drawn": "Renode, seeds 1, 1 (l2_poll)",
         "reason": "R19: a backlog of one client does not delay the other's request by more than one transaction.",
         "solutions": list(SOLUTIONS),
     }, {
@@ -354,7 +354,7 @@ def main(argv=None) -> int:
     import subprocess
     commit = a.commit or subprocess.check_output(["git", "rev-parse", "--short=8", "HEAD"],
                                                   cwd=ROOT, text=True).strip()
-    doc = {"schema": "lab.margins/1", "commit": commit, "image": ["coldgate:cg10-l1", "coldgate:cg10-l2"],
+    doc = {"schema": "lab.margins/1", "commit": commit, "image": ["coldgate:cg11-l1", "coldgate:cg11-l2"],
            "failed_checks": {"1": 0, "2": 0}, "margins": out_rows, "counted": counted,
            "not_numeric": NOT_NUMERIC}
     (ROOT / "docs" / "margins.json").write_text(json.dumps(doc, indent=1) + "\n")

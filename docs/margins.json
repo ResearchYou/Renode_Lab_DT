@@ -1,9 +1,9 @@
 {
  "schema": "lab.margins/1",
- "commit": "33b166fa",
+ "commit": "57863737",
  "image": [
-  "coldgate:cg10-l1",
-  "coldgate:cg10-l2"
+  "coldgate:cg11-l1",
+  "coldgate:cg11-l2"
  ],
  "failed_checks": {
   "1": 0,
@@ -19,8 +19,8 @@
    "limit": 1900,
    "worst": 4500.0,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 2,
+   "drawn": "Renode, seeds 1, 1",
    "margin": 1.3684
   },
   {
@@ -32,8 +32,8 @@
    "limit": 1900,
    "worst": 4600.0,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 2,
+   "drawn": "Renode, seeds 1, 1",
    "margin": 1.4211
   },
   {
@@ -58,8 +58,8 @@
    "limit": 52000,
    "worst": 2998.0,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 2,
+   "drawn": "Renode, seeds 1, 1",
    "margin": 0.9423
   },
   {
@@ -69,10 +69,10 @@
    "unit": "us",
    "sense": "max",
    "limit": 52000,
-   "worst": 2689.0,
-   "worst_draw": "seed 3",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "worst": 2687.0,
+   "worst_draw": "seed 1",
+   "draws": 2,
+   "drawn": "Renode, seeds 1, 1",
    "margin": 0.9483
   },
   {
@@ -95,11 +95,11 @@
    "unit": "us",
    "sense": "max",
    "limit": 250000,
-   "worst": 46100.0,
-   "worst_draw": "seed 3",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
-   "margin": 0.8156
+   "worst": 44600.0,
+   "worst_draw": "seed 1",
+   "draws": 2,
+   "drawn": "Renode, seeds 1, 1",
+   "margin": 0.8216
   },
   {
    "check": "stalled-client",
@@ -123,8 +123,8 @@
    "limit": 500000,
    "worst": 200.0,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 2,
+   "drawn": "Renode, seeds 1, 1",
    "margin": 0.9996
   },
   {
@@ -149,8 +149,8 @@
    "limit": 95000,
    "worst": 153501.0,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 2,
+   "drawn": "Renode, seeds 1, 1",
    "margin": 0.6158
   },
   {
@@ -175,8 +175,8 @@
    "limit": 100000,
    "worst": 200.0,
    "worst_draw": "seed 1",
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3",
+   "draws": 2,
+   "drawn": "Renode, seeds 1, 1",
    "margin": 0.998
   },
   {
@@ -191,19 +191,6 @@
    "draws": 1000,
    "drawn": "twin, reference/level2 1000-seed flight (tests/twin_margins.py)",
    "margin": 0.998
-  },
-  {
-   "check": "queue",
-   "level": 2,
-   "quantity": "0x06 latency",
-   "unit": "us",
-   "sense": "max",
-   "limit": 100000,
-   "worst": 400.0,
-   "worst_draw": "seed 1",
-   "draws": 1,
-   "drawn": "Renode, l2_queue4 seed 1",
-   "margin": 0.996
   },
   {
    "check": "queue",
@@ -228,8 +215,8 @@
    "sense": "min",
    "limit": 4,
    "worst": 4.0,
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3 (l2_poll)",
+   "draws": 2,
+   "drawn": "Renode, seeds 1, 1 (l2_poll)",
    "reason": "R18: up to 8 requests sent back to back are each answered, with their reply or at once with exception 0x06; at least 4 of the 8 must be served.",
    "solutions": [
     "l2_poll",
@@ -266,8 +253,8 @@
    "sense": "max",
    "limit": 1,
    "worst": 0.0,
-   "draws": 4,
-   "drawn": "Renode, seeds 1, 1, 2, 3 (l2_poll)",
+   "draws": 2,
+   "drawn": "Renode, seeds 1, 1 (l2_poll)",
    "reason": "R19: a backlog of one client does not delay the other's request by more than one transaction.",
    "solutions": [
     "l2_poll",

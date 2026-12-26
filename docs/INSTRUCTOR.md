@@ -77,7 +77,7 @@ reached it, or a trusted node whose receive queue overflowed under gateway traff
 ## Margins
 
 Written by `python tests/margins.py` from the reference rows of the two `lab batch` packs
-(`~/lab-runs/cg10/l1`, `~/lab-runs/cg10/l2`, batches `cg10-l1-batch` and `cg10-l2-batch`) and the
+(`~/lab-runs/cg11/l1`, `~/lab-runs/cg11/l2`, batches `cg11-l1-batch` and `cg11-l2-batch`) and the
 1000-seed twin flight of the level 2 reference (`tests/twin_margins.py`,
 `~/lab-scratch/cg09/twin_after.json`, reused because the reference did not change), in the format of
 SCENARIO_CONTRACT.md.
@@ -86,7 +86,7 @@ SCENARIO_CONTRACT.md.
 | Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |
 |---|---|---|---|---|---|
 | `bus-timing` | silence before a request (twin + cluster where present) | > 1900 us | 4500 | 4600 | 137% |
-| `replies` | reply latency from the device's last byte (twin + cluster where present) | < 52000 us | 2998 | 2689 | 94% |
+| `replies` | reply latency from the device's last byte (twin + cluster where present) | < 52000 us | 2998 | 2687 | 94% |
 | `stalled-client` | other client's latency during a stall (twin + cluster where present) | < 250000 us |  | 47002 | 81% |
 | `reconnect` | reconnect accept time (twin + cluster where present) | < 500000 us |  | 200 | 100% |
 | `broadcast` | next bus frame after a broadcast (twin + cluster where present) | > 95000 us |  | 153500 | 62% |
@@ -98,9 +98,9 @@ SCENARIO_CONTRACT.md.
 | `queue` | backlog REQs ahead of the other client (at most 1), twin | <= 1 requests | - | 0 | counted |
 <!-- /margins -->
 
-The cluster rows are the reference rows of the cg10 batches `cg10-l1-batch` and `cg10-l2-batch`
-(seeds 1, 1, 2, 3; plus the `queue4` row for R18's 0x06).  Twin rows are marked in `drawn`;
-R18's 0x06 worst is from the `l2_queue4` twin flight.
+The cluster rows are the reference rows of the cg11 batches `cg11-l1-batch` and `cg11-l2-batch`
+(seeds 1, 1).  Twin rows are marked in `drawn`; R18's 0x06 worst is from the `l2_queue4` twin
+flight (cg11 ran no `queue4` row).
 
 Under 25 %: none.  R20 `broadcast`, next bus frame after a broadcast, is 153501 us in the cluster
 and 153500 us in the twin at seed 1 (margin 61.6 %, limit 95 ms), after the reference took the
@@ -113,9 +113,9 @@ different ones, measured in the host twin and on the board.
 
 | Tree | Level | Design | Twin | Cluster |
 |---|---|---|---|---|
-| `poll_200` | 1 | one poll loop, reply timeout 200 ms, broadcast rest 100 ms | 200/200 (cg08 item 0, cg09); 1000/1000 level 1 not re-run | cg08 rows, cg10 rows |
+| `poll_200` | 1 | one poll loop, reply timeout 200 ms, broadcast rest 100 ms | 200/200 (cg08 item 0, cg09); 1000/1000 level 1 not re-run | cg08 rows, cg10 rows, cg11 reference rows |
 | `threads_450` | 1 | one thread per client with a mutex, reply timeout 450 ms | 200/200 (cg08 item 0, cg09) | cg08 and cg10 seed 1 rows pass |
-| `l2_poll` | 2 | poll, queue of 8, timeout 300 ms, broadcast rest 100 ms | 1000/1000 (cg09 flight) | cg08 reference rows, cg10 reference rows |
+| `l2_poll` | 2 | poll, queue of 8, timeout 300 ms, broadcast rest 100 ms | 1000/1000 (cg09 flight) | cg08 reference rows, cg10 reference rows, cg11 reference rows |
 | `l2_queue4` | 2 | queue of 4, answers 0x06 when full | 1000/1000 (cg09 flight) | cg08 and cg10 seed 1 rows pass |
 | `l2_queue16` | 2 | queue of 16 | 200/200 (cg08); 1000/1000 (cg09 flight) | twin only |
 | `l2_t400` | 2 | one thread per client, timeout 400 ms | 200/200 (cg08); 1000/1000 (cg09 flight) | twin only |
