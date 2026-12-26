@@ -17,7 +17,7 @@
 #define QUEUE_MAX 8
 #define TIMEOUT_MS 300
 #define SILENCE_US 2500 /* rest of the bus before a request */
-#define BCAST_REST_US 100000 /* MB-SL turnaround after a broadcast */
+#define BCAST_REST_US 150000 /* MB-SL turnaround after a broadcast: 150 ms, the middle of 100 to 200 ms */
 
 struct request {
 	struct mbap h;
