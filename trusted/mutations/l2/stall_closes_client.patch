@@ -1,0 +1,40 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -31,6 +31,7 @@
+ 	size_t len;
+ 	uint8_t buf[QUEUE_MAX * ADU_MAX];
+ 	struct request q[QUEUE_MAX];
++	uint32_t partial_us;
+ 	int qhead, qcount;
+ };
+ 
+@@ -132,8 +133,14 @@
+ 		}
+ 		n = zsock_recv(c->fd, c->buf + c->len, sizeof(c->buf) - c->len, ZSOCK_MSG_DONTWAIT);
+ 		if (n > 0) {
++			if (c->len == 0) {
++				c->partial_us = now_us();
++			}
+ 			c->len += (size_t)n;
+ 			parse_client(c);
++			if (c->fd >= 0 && c->len == 0) {
++				c->partial_us = 0;
++			}
+ 			continue;
+ 		}
+ 		if (n == 0) {
+@@ -166,6 +173,14 @@
+ 			read_client(&clients[i]);
+ 		}
+ 	}
++	for (int i = 0; i < CLIENTS; i++) {
++		struct client *c = &clients[i];
++
++		if (c->fd >= 0 && c->len > 0 && c->partial_us != 0 &&
++		    now_us() - c->partial_us > 500000) {
++			drop(c);
++		}
++	}
+ 	if (fds[0].revents & ZSOCK_POLLIN) {
+ 		int fd = zsock_accept(server, NULL, NULL);
+ 		struct client *c = NULL;

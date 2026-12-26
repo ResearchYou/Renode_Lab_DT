@@ -1,0 +1,15 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -94,7 +94,11 @@
+ 			break;
+ 		}
+ 		if (total < 0) {
+-			drop(c);
++			for (int i = 0; i < CLIENTS; i++) {
++				if (clients[i].fd >= 0) {
++					drop(&clients[i]);
++				}
++			}
+ 			return;
+ 		}
+ 		rq.h = h;

@@ -1,4 +1,4 @@
-"""The wrong gateways of SPEC section 6 rows 1 to 28: patches, EXPECTED and three named checks."""
+"""The wrong gateways: level 1 SPEC rows 1 to 28 and level 2 rows 30 to 40 and 48 to 53."""
 from __future__ import annotations
 
 import re
@@ -12,20 +12,24 @@ import twin_run
 
 ROOT = Path(__file__).resolve().parents[1]
 MUTATIONS = ROOT / "trusted" / "mutations"
+L2_MUTATIONS = MUTATIONS / "l2"
 
 
 def expected_rows():
     rows = {}
-    for line in (MUTATIONS / "EXPECTED").read_text().splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        rows[line.split()[0]] = line
+    for path in (MUTATIONS / "EXPECTED", L2_MUTATIONS / "EXPECTED"):
+        for line in path.read_text().splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            name = line.split()[0]
+            assert name not in rows, name
+            rows[name] = line
     return rows
 
 
 ROWS = expected_rows()
-PATCHES = {p.stem for p in MUTATIONS.glob("*.patch")}
+PATCHES = {p.stem for p in MUTATIONS.glob("*.patch")} | {p.stem for p in L2_MUTATIONS.glob("*.patch")}
 
 
 @pytest.fixture(scope="session")
@@ -54,7 +58,9 @@ def test_expected_has_one_line_per_patch_and_only_checks_that_exist():
             m = re.search(rf"(?:^| ){key}=(\S+)", line)
             assert m, (name, key)
             values[key] = m.group(1)
-        assert values["base"] in ("poll_200", "threads_450"), name
+        assert values["base"] in ("poll_200", "threads_450", "l2_poll"), name
+        is_l2 = (L2_MUTATIONS / f"{name}.patch").is_file()
+        assert (values["base"] == "l2_poll") == is_l2, name
         for key in ("always", "sometimes"):
             named = set() if values[key] in ("", "none") else set(values[key].split(","))
             assert named <= checks, (name, key, named - checks)

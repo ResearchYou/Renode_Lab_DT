@@ -1,0 +1,13 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -105,10 +105,6 @@
+ 		if (h.proto != 0) {
+ 			continue; /* skipped by its length field, nothing sent */
+ 		}
+-		if (h.unit >= 248) {
+-			(void)send_exception(c, &rq, 0x0A);
+-			continue;
+-		}
+ 		if (c->qcount >= QUEUE_MAX) {
+ 			(void)send_exception(c, &rq, 0x06);
+ 			continue;

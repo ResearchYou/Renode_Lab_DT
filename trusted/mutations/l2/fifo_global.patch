@@ -1,0 +1,62 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -23,6 +23,7 @@
+ 	struct mbap h;
+ 	uint8_t pdu[ADU_MAX];
+ 	size_t pdu_len;
++	uint32_t ord;
+ };
+ 
+ struct client {
+@@ -36,6 +37,7 @@
+ 
+ static struct client clients[CLIENTS];
+ static int server = -1;
++static uint32_t next_ord;
+ 
+ static uint32_t now_us(void)
+ {
+@@ -113,6 +115,7 @@
+ 			(void)send_exception(c, &rq, 0x06);
+ 			continue;
+ 		}
++		rq.ord = next_ord++;
+ 		c->q[(c->qhead + c->qcount) % QUEUE_MAX] = rq;
+ 		c->qcount++;
+ 	}
+@@ -234,8 +237,6 @@
+ {
+ 	struct sockaddr_in any = {.sin_family = AF_INET, .sin_port = htons(502),
+ 				  .sin_addr.s_addr = htonl(INADDR_ANY)};
+-	int next = 0;
+-
+ 	server = zsock_socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+ 	if (server < 0 || zsock_bind(server, (struct sockaddr *)&any, sizeof(any)) < 0 ||
+ 	    zsock_listen(server, CLIENTS) < 0) {
+@@ -247,12 +248,13 @@
+ 	for (;;) {
+ 		int idx = -1;
+ 
+-		for (int k = 0; k < CLIENTS; k++) {
+-			int i = (next + k) % CLIENTS;
+-
+-			if (clients[i].fd >= 0 && clients[i].qcount > 0) {
++		for (int i = 0; i < CLIENTS; i++) {
++			if (clients[i].fd < 0 || clients[i].qcount == 0) {
++				continue;
++			}
++			if (idx < 0 || clients[i].q[clients[i].qhead].ord <
++					clients[idx].q[clients[idx].qhead].ord) {
+ 				idx = i;
+-				break;
+ 			}
+ 		}
+ 		if (idx >= 0) {
+@@ -262,7 +264,6 @@
+ 
+ 			c->qhead = (c->qhead + 1) % QUEUE_MAX;
+ 			c->qcount--;
+-			next = (idx + 1) % CLIENTS;
+ 			if (rq.h.unit == 0) {
+ 				broadcast(rq.pdu, rq.pdu_len);
+ 				continue;

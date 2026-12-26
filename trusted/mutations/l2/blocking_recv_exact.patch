@@ -1,0 +1,12 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -130,7 +130,8 @@
+ 			drop(c);
+ 			return;
+ 		}
+-		n = zsock_recv(c->fd, c->buf + c->len, sizeof(c->buf) - c->len, ZSOCK_MSG_DONTWAIT);
++		n = zsock_recv(c->fd, c->buf + c->len, sizeof(c->buf) - c->len,
++			       c->len > 0 ? 0 : ZSOCK_MSG_DONTWAIT);
+ 		if (n > 0) {
+ 			c->len += (size_t)n;
+ 			parse_client(c);

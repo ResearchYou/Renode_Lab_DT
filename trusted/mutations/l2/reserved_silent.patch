@@ -1,0 +1,10 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -106,7 +106,6 @@
+ 			continue; /* skipped by its length field, nothing sent */
+ 		}
+ 		if (h.unit >= 248) {
+-			(void)send_exception(c, &rq, 0x0A);
+ 			continue;
+ 		}
+ 		if (c->qcount >= QUEUE_MAX) {

@@ -1,0 +1,12 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -102,9 +102,6 @@
+ 		memcpy(rq.pdu, c->buf + 7, rq.pdu_len);
+ 		c->len -= (size_t)total;
+ 		memmove(c->buf, c->buf + total, c->len);
+-		if (h.proto != 0) {
+-			continue; /* skipped by its length field, nothing sent */
+-		}
+ 		if (h.unit >= 248) {
+ 			(void)send_exception(c, &rq, 0x0A);
+ 			continue;

@@ -1,0 +1,40 @@
+--- a/src/gateway.c
++++ b/src/gateway.c
+@@ -28,6 +28,7 @@
+ struct client {
+ 	int fd;
+ 	unsigned int gen;
++	bool dead;
+ 	size_t len;
+ 	uint8_t buf[QUEUE_MAX * ADU_MAX];
+ 	struct request q[QUEUE_MAX];
+@@ -137,7 +138,11 @@
+ 			continue;
+ 		}
+ 		if (n == 0) {
+-			drop(c);
++			c->dead = true;
++			c->len = 0;
++			c->qhead = 0;
++			c->qcount = 0;
++			c->gen++;
+ 			return;
+ 		}
+ 		if (errno == EAGAIN) {
+@@ -156,13 +161,14 @@
+ 
+ 	fds[0] = (struct zsock_pollfd){.fd = server, .events = ZSOCK_POLLIN};
+ 	for (int i = 0; i < CLIENTS; i++) {
+-		fds[1 + i] = (struct zsock_pollfd){.fd = clients[i].fd, .events = ZSOCK_POLLIN};
++		fds[1 + i] = (struct zsock_pollfd){.fd = clients[i].dead ? -1 : clients[i].fd,
++						   .events = ZSOCK_POLLIN};
+ 	}
+ 	if (zsock_poll(fds, 1 + CLIENTS, 0) <= 0) {
+ 		return;
+ 	}
+ 	for (int i = 0; i < CLIENTS; i++) {
+-		if (clients[i].fd >= 0 && fds[1 + i].revents != 0) {
++		if (clients[i].fd >= 0 && !clients[i].dead && fds[1 + i].revents != 0) {
+ 			read_client(&clients[i]);
+ 		}
+ 	}
