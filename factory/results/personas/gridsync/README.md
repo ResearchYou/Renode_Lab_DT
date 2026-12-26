@@ -25,3 +25,34 @@ swings when the filter waits for 8 samples, and four of six ran into it (hints 1
 | The statement sends the reader to `docs/hints.md` (line 126), which is not in the workspace | Ana (2) | open |
 | `correctionField` in 1/65536 ns, HOLDOVER against UNSYNC, BMCA never expanded, ppb against ppm | most sessions | open: glossary |
 | Which Follow_Up and Delay_Resp still belong to the running exchange (section 4) | Ana, Ioana (1) | read twice, then solved: the section is exact but dense |
+
+## Rounds 3 and 4: `gs06-l1`, `gs06-l2` (2026-12-26 13:26 to 14:35, record `gridsync/scenario` 96cf79c0)
+
+After the repairs of gs06 (host-suite crash, failure lines with expected and got, section
+references, glossary). Six personas per level, 100 session minutes in 20-minute blocks, hints
+from `factory/personas/hints/gridsync-gs06.md`. **Run without the quick check, by the
+orchestrator's error:** the statement names `tests/run.sh` (line 156) and hint 1 recommends it;
+the chain passed no check command (one session says so in its feedback). Every session had
+the full run as its only feedback; a student has the sample tests too.
+
+| Level | Image | Passed | In budget | First run | Minutes at pass | Typed lines | Hints | SUS |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `gs06-l1` | 6 of 6 | 6 | 1 | 43 to 95 | 81 to 172 | 0 | 65 to 77.5 |
+| 2 | `gs06-l2` | 6 of 6 | 6 | 0 | 29.7 to 56.7 | 40 to 121 | 5 (Darius 4, Sofia 1) | 47.5 to 75 |
+
+Gate item (g): PASS at both levels; with it GridSync has all thirteen items PASS on its record.
+Against gs05: level 1 now six of six in budget (five), nobody met the host-suite crash, and no
+session names a wrong section reference. The condition was harder than gs05's or equal, so the
+comparison does not flatter gs06.
+
+**What the personas found**
+
+| Finding | Who | For the next text pass |
+|---|---|---|
+| Level 1: five of six fail their first run at 2 of 3 on `parse-sync`: the host suite expects `time_ns` filled from the body of Sync and Announce, the statement calls that time "a time that means nothing" | Andrei, Darius (named), Cristian, Ioana, Sofia (2/3 first) | say that the parser fills the field for every message kind and that the exchange ignores it for Sync |
+| Level 2: the level 1 servo gains swing by tens of microseconds once the median filter delays the offset; four of six needed a second or third run for it, as in gs05 | Ana, Andrei, Cristian, Ioana (Darius with a window of 9) | the statement gives neither the window nor a word on gains with a delayed input: one sentence on the delay a window of n adds; hints 12 and 13 already name it |
+| `correctionField` in 1/65536 ns still asked for by eight of twelve, after the glossary entry with a worked number | most | move the worked number to the message layout, where it is used |
+| `ms` and `sm` read as milliseconds | Ana, Cristian, Andrei, Darius | rename in the text or expand at first use in every section |
+| "that Sync is not used up yet", "its source is, in all 10 bytes, your master" | Sofia, Ana | plain restatement beside each |
+| "LOCKED: error below 1 us": true clock error or offset from the master | Sofia | say which |
+| The typing allowance of a block refused finished work | Cristian, Ioana | the harness's model, not the lab |

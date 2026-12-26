@@ -1,0 +1,203 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs06-l2--sofia-martins--20261226T122550Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/gridsync:gs06-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 56.66,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 53,
+      "minutes": 35.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 527198,
+        "output": 4881,
+        "reasoning": 12697
+      },
+      "wall_seconds": 374.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 32,
+      "minutes": 21.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 352650,
+        "output": 2608,
+        "reasoning": 7056
+      },
+      "wall_seconds": 182.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T12:28:56Z",
+      "minute": 35.33,
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 176.5,
+      "queue_seconds": 162.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.946,
+      "memory_peak_bytes": 706482176,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:33:49Z",
+      "minute": 56.66,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+      "wall_seconds": 67.9,
+      "queue_seconds": 5.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 62.467,
+      "memory_peak_bytes": 982269952,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 12,
+      "block": 2,
+      "at": "2026-12-26T12:33:14Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs06-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "96cf79c0530c15f87941b017aab77e386909aed4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs06/l2-margins-0941/p2/output/batch/reference@s2147",
+    "starter_run": "/home/ultra/lab-runs/gs06/l2-controls-0941/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:80cceab29ad22ebf06284b904ec114655e32c436f81dadce236e4b339aadc3b6"
+  ],
+  "tokens_total": {
+    "input": 879848,
+    "output": 7489,
+    "reasoning": 19753
+  },
+  "wall_seconds": 557.8,
+  "queue_seconds_total": 168.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 57,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "How to filter offsets when messages wait: I did not know the window size or which statistic, and the host report only said usable=0 or offset within 300 ns.",
+        "minutes": 15,
+        "resolved_by": "hint 12"
+      },
+      {
+        "what": "Whether quality LOCKED 'error below 1 us' means true clock error or offset from the master; I assumed offset from the followed master.",
+        "minutes": 5,
+        "resolved_by": "reasoning from the glossary and testing"
+      },
+      {
+        "what": "No quick check: the problem mentions check/tests/run.sh, but typing check said this lab has no quick check, so I had to spend a twin run just to see a host failure with only five lines shown.",
+        "minutes": 5,
+        "resolved_by": "run-twin"
+      }
+    ],
+    "confusing_terms": [
+      "quality LOCKED: 'error below 1 us' does not say if it is true clock error or offset from the master",
+      "Announce fields priority1, clock class, accuracy and variance: meanings and units are never defined, only that smaller is better",
+      "contractor clocks 'six clocks, 2 s each': ambiguous whether all six are on air together for 2 s or one after another",
+      "'at most two of any eight consecutive messages of one direction wait': not clear if Sync/Follow_Up/Delay_Resp each count as a message or one exchange per direction",
+      "HOLDOVER timing: 'no later than 2.5 s after the last Announce' does not state an exact timeout, only a range (1.0 s gap vs 2.5 s limit)"
+    ],
+    "best_moment": "When the second run passed all 15 simulation checks with 31/31 points on the first simulation attempt, including holdover at 0.503 us over the 20 s blackout.",
+    "worst_moment": "After the first run the host suite failed 88/115 and the report showed only five nearly identical filter-00..04 lines, with no quick check available to try small changes locally.",
+    "suggestions": [
+      "State explicitly in section 1 whether LOCKED/HOLDOVER error means true clock error or measured offset from the followed master.",
+      "Give the student a quick host-only check (or show all failing host lines) so we do not need a full twin run to see a test failure.",
+      "Add one sentence saying the Announce field values are opaque and only their order matters, so we do not waste time looking up PTP accuracy and variance encodings.",
+      "Clarify in section 2 whether 'messages of one direction' counts every PTP message or only the timestamps that affect ms and sm."
+    ],
+    "quote": "It is very satisfying when the maths maps directly to the checks, but read every sentence carefully because several words are ambiguous or undefined."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

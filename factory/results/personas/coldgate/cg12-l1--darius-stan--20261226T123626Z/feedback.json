@@ -1,0 +1,30 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 172,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 3, 4, 3, 3, 3, 2, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "C/Zephyr poll build errors: struct pollfd incomplete, then POLLIN undeclared", "minutes": 15, "resolved_by": "compiler error and trying zsock_pollfd / ZSOCK_POLLIN"},
+    {"what": "bus silence, reply timeout and keeping two clients served without blocking on one dead unit", "minutes": 25, "resolved_by": "hint 9"}
+  ],
+  "confusing_terms": ["MBAP header", "ADU", "PDU", "T3.5 and T1.5", "zsock_pollfd", "RS-485", "exception 0x0B vs 0x04"],
+  "best_moment": "Submitting the first real simulation run and seeing 31/31 checks pass at once.",
+  "worst_moment": "Two build failures in a row over pollfd and POLLIN before the simulation even ran.",
+  "suggestions": [
+    "Put the needed Zephyr includes for zsock_poll in the starter file.",
+    "Show one small end-to-end request/response example before the wall of rules.",
+    "Keep the host check verdict as the main feedback, the HTML report is a lot."
+  ],
+  "quote": "Too much text and C headers are annoying, but the sim is cool and it went green on the first real run."
+}

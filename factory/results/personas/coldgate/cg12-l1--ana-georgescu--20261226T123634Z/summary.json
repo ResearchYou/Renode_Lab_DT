@@ -1,0 +1,193 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg12-l1--ana-georgescu--20261226T123634Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/coldgate:cg12-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 57.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 79,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 181376,
+        "output": 2436,
+        "reasoning": 3167
+      },
+      "wall_seconds": 69.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 151,
+      "minutes": 37.8,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 321988,
+        "output": 3943,
+        "reasoning": 3819
+      },
+      "wall_seconds": 224.4,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T12:38:37Z",
+      "minute": 57.75,
+      "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+      "wall_seconds": 16.3,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 1,
+      "checks_total": 2,
+      "node": "k8s-worker1",
+      "cmd_seconds": 11.049,
+      "memory_peak_bytes": 784674816,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T12:39:03Z",
+      "minute": 57.75,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+      "wall_seconds": 117.3,
+      "queue_seconds": 7.1,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 110.225,
+      "memory_peak_bytes": 1084903424,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-26T12:37:27Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg12-l1",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "0fd35b1a26fc06963b595b54d74dfcf629434e54",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "UNKNOWN",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "UNKNOWN",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57",
+    "reasons": [],
+    "warnings": [
+      "Gate item (d) host/target split is UNKNOWN: no patch contains __arm__; the host suite check is native-tests.",
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round.",
+      "Gate item (l) runs on this image is UNKNOWN: cg12-l1 6effca484810: reference passed 4, starter failed 2, 28 of 28 mutants judged; by digest, the same build as cg11-l1: 5 runs (cg11/l1, cg11/l1-accepted-1232, cg11/l1-matrix-1232/p1, cg11/l1-matrix-1232/p2, cg11/l1-matrix-1232/p3); 1 of 1 red-team rows judged; solutions passed: poll_200, threads_450; 1 red-team rows judged at one setting: silent."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg12/l1/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/cg12/l1/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:6effca48481098ee62e9819e57c128c8c3c1d246ac26f5f64038ad340b536b57"
+  ],
+  "tokens_total": {
+    "input": 503364,
+    "output": 6379,
+    "reasoning": 6986
+  },
+  "wall_seconds": 294.0,
+  "queue_seconds_total": 12.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Build failed because struct pollfd was incomplete; Zephyr needs struct zsock_pollfd when POSIX socket names are off",
+        "minutes": 5,
+        "resolved_by": "compiler error"
+      }
+    ],
+    "confusing_terms": [],
+    "best_moment": "Seeing 78/78 host cases and all 12 simulation checks go green on the first clean run of the full gateway loop.",
+    "worst_moment": "Losing a run to the Zephyr-specific struct pollfd compile error after the logic was already correct.",
+    "suggestions": [
+      "Mention zsock_pollfd or enable POSIX socket names in the statement or starter includes so students do not lose a run on a type name.",
+      "Model RS-485 line time or local echo at least roughly, or say explicitly that rs485_send is instantaneous so students know the T3.5 math is simplified.",
+      "Make the starter use mbap_build in answer_exception instead of hand-formatting the MBAP header, to show the intended API."
+    ],
+    "quote": "It is a tight, realistic Modbus TCP-to-RTU gateway exercise that Zephyr novices will find fair but will lose time on poll types and split-frame buffering."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

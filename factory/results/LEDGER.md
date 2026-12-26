@@ -3232,3 +3232,14 @@ EXPECTED rows written at cg04 were not brought along when cg05 and cg07 measured
 test that derives `always=`/`sometimes=` from the stored twin tables (or fails when they differ)
 would have caught 20 of 23 before a pod started. For the next scenario with a twin: EXPECTED is
 generated from the sweep's table, or tested against it.
+
+## 26 Dec 14:44: a margin measured on one set of seeds is a property of the set
+
+UnderDeck's smallest margins sit at 25 to 28 % on 600 native evaluations from the seed base the
+instructor notes name; 600 evaluations from another base give 21.4 % on one row. The worst of N
+draws moves with the draws, and a reference tuned until the table reads 25 % has been fitted to
+its table. For every scenario whose margin is a worst-of-N of a continuous quantity: measure on
+at least two seed bases, one of them chosen after the last tuning, and keep the worst of all.
+(Counted limits and deadlines met by construction do not have this problem.) The worker that
+found it had two instructions of mine that contradicted each other and reported the number it
+did not use; a brief that says "restore X" must say what to do when X is the thing in doubt.

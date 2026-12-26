@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 14:34
+Last update: 2026-12-26 14:44
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,43 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 14:44: w65 o13 done 14:31 (UnderDeck): baseline and margins tool accepted, the images
+  NOT registered: the margin it restored holds for one set of seeds only; w70 o14 studies it.
+  GridSync round on gs06 complete: 12 of 12, all thirteen gate items PASS.**
+  - **o13** (head `e0d02432`, images `o13-l1..l3` from `6c9a643d`): baseline is now what a graded
+    starter run passes (`trusted-inputs`, `build` at each level; the report says "0 of 14
+    checks beyond the starter" for the starter and 14 of 14 for the reference), with a test;
+    `margins.py` keeps native and image rows (37 and 38); eighteen rows as predicted, pairs
+    byte-identical; gate on its own sources copy: no FAIL, (g) and (l) UNKNOWN. Suite 280
+    passed (the worker's count; not rerun here).
+  - **What the worker reported and did not hide:** `margins.py native 600` with its default
+    seed base gave `hold-accuracy` "mean altitude error in 25-26 s" 0.1572 of 0.2 m = 21.4 %;
+    with the seed base the instructor notes record (93000) it gives 0.1443 = 27.8 %, and that
+    set is what the file holds. My brief said to restore the old rows and, in its stop
+    conditions, to stop when a margin comes out under 25 %; the two instructions met and the
+    worker took the first and wrote the second down. The fact stands either way: over 1200
+    evaluations the worst is 21.4 %, so gate (h) is not met, and the reference's last tuning
+    (`31ed7231`) was measured against the favourable set. **The hub's candidate stays `o11`
+    (which reads FAIL (k)) until this is settled:** registering `o13` would put a PASS for (h)
+    into the gate table that I know to be a property of the seed base.
+  - **w70 o14** (uuid `16eaca92-f4e9-4462-9e35-4a9818fdf5b1`, brief `w70-o14.txt`, limit 150
+    min, about 17:15; no cluster): native rows accumulate over seed sets (four sets, 2400
+    evaluations, two of them with seed bases written down before flying), the 25 % test
+    stays and may fail; what the tail is made of; three measured proposals as patch files
+    (reference change, limit change with a derivation, or neither with the reason), none
+    applied. The decision is mine after its report. The o13 matrix pack (3.1 pod hours) is
+    not queued: a reference change would need new images.
+  - **GridSync `gs06` rounds** (13:26 to 14:35, write-up in
+    `factory/results/personas/gridsync/README.md`): level 1 six of six in budget (one first
+    run, 43 to 95 of 100 minutes, no hint), level 2 six of six (none first run, 30 to 57
+    minutes, 5 hints by two personas). Without the quick check (my error, above), so a
+    harder condition than a student's. Gate (g) PASS: **GridSync, VoltChain and GaraVoce
+    now pass all thirteen items on complete rounds.** Findings for `gs07`: `parse-sync`
+    expects `time_ns` for Sync although the statement calls it meaningless (five of six fail
+    their first run on it), the servo with a delayed input at level 2, `ms`/`sm`,
+    correctionField's unit where it is used.
+  - **ColdGate `cg12-l1` round running since 14:36** (with the quick check), then `cg12-l2`.
+  - FEP streams: 6 of 6 (w61, w68, w69, w70, two persona sessions).
 - **26 Dec 14:34: w66 cg12 and w67 tm01 done, both accepted; ColdGate `cg12` is the record;
   TideMark's spec merged; w68 tm02 and w69 cg13 dispatched.**
   - **cg12** (ColdGate, head `0fd35b1a`; 35 minutes): the 23 mismatches of the first matrix
