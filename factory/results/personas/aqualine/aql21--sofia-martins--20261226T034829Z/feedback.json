@@ -1,0 +1,37 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 48,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "My first version of control.c was 108 typed lines, 18 over the 90-line block allowance, so check refused to start; I had to compact it to 72 lines.",
+      "minutes": 4,
+      "resolved_by": "the check message telling me the exact line count and allowance"
+    }
+  ],
+  "confusing_terms": [
+    "twin (the emulated hardware) is used without a definition in the problem statement",
+    "RTU, PDU and SCADA are only explained in the glossary, and T3.5 is called 3.5 character times then given as 2.0 ms",
+    "F16 is introduced as a fault id without being defined in the faults table first"
+  ],
+  "best_moment": "Seeing all 47 of 47 checks pass on the first twin run because the worked PI step and the literal thresholds matched my hand calculations.",
+  "worst_moment": "The check command refusing to run because my first edit exceeded the typing allowance, which the problem statement does not mention.",
+  "suggestions": [
+    "Mention the per-block typing allowance and the typing-left command in problem.md, not only in the block message.",
+    "Explain the word twin once near the start of the problem statement.",
+    "Keep the worked chlorine step; it made the rounding and anti-windup rules unambiguous."
+  ],
+  "quote": "The control theory is clear and the worked example is great, but from the problem statement alone I would not have known there was a typing line budget."
+}

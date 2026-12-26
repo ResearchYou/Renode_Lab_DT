@@ -1,0 +1,161 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql21--sofia-martins--20261226T034829Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/aqualine:aql21",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 48.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 72,
+      "minutes": 48.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 419937,
+        "output": 4958,
+        "reasoning": 3364
+      },
+      "wall_seconds": 250.8,
+      "launcher_exit": 0,
+      "allowance": 90,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:49:52Z",
+      "minute": 48.0,
+      "image_digest": "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9",
+      "wall_seconds": 161.6,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 155.885,
+      "memory_peak_bytes": 972771328,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-26T03:49:37Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql21",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "85369830f714034eae602fc264fbddfcc5fe3b3c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: aql15: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now aql21, aql21-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql21/l1-first-25093745/p2/output/batch/reference@p211",
+    "starter_run": "/home/ultra/lab-runs/aql21/l1-first-25093745/p1/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9"
+  ],
+  "tokens_total": {
+    "input": 419937,
+    "output": 4958,
+    "reasoning": 3364
+  },
+  "wall_seconds": 250.8,
+  "queue_seconds_total": 5.7,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 48,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "My first version of control.c was 108 typed lines, 18 over the 90-line block allowance, so check refused to start; I had to compact it to 72 lines.",
+        "minutes": 4,
+        "resolved_by": "the check message telling me the exact line count and allowance"
+      }
+    ],
+    "confusing_terms": [
+      "twin (the emulated hardware) is used without a definition in the problem statement",
+      "RTU, PDU and SCADA are only explained in the glossary, and T3.5 is called 3.5 character times then given as 2.0 ms",
+      "F16 is introduced as a fault id without being defined in the faults table first"
+    ],
+    "best_moment": "Seeing all 47 of 47 checks pass on the first twin run because the worked PI step and the literal thresholds matched my hand calculations.",
+    "worst_moment": "The check command refusing to run because my first edit exceeded the typing allowance, which the problem statement does not mention.",
+    "suggestions": [
+      "Mention the per-block typing allowance and the typing-left command in problem.md, not only in the block message.",
+      "Explain the word twin once near the start of the problem statement.",
+      "Keep the worked chlorine step; it made the rounding and anti-windup rules unambiguous."
+    ],
+    "quote": "The control theory is clear and the worked example is great, but from the problem statement alone I would not have known there was a typing line budget."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

@@ -1,0 +1,153 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql21--cristian-neagu--20261226T034453Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/aqualine:aql21",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 36.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 90,
+      "minutes": 36.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 264970,
+        "output": 2293,
+        "reasoning": 971
+      },
+      "wall_seconds": 199.2,
+      "launcher_exit": 0,
+      "allowance": 150,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:45:29Z",
+      "minute": 36.0,
+      "image_digest": "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9",
+      "wall_seconds": 160.6,
+      "queue_seconds": 6.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker2",
+      "cmd_seconds": 154.282,
+      "memory_peak_bytes": 962498560,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-26T03:45:23Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql21",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "85369830f714034eae602fc264fbddfcc5fe3b3c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: aql15: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now aql21, aql21-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql21/l1-first-25093745/p2/output/batch/reference@p211",
+    "starter_run": "/home/ultra/lab-runs/aql21/l1-first-25093745/p1/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9"
+  ],
+  "tokens_total": {
+    "input": 264970,
+    "output": 2293,
+    "reasoning": 971
+  },
+  "wall_seconds": 199.2,
+  "queue_seconds_total": 6.3,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 36,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "anti-windup wording took a second read",
+      "why typing lines are charged like session minutes is a bit odd at first"
+    ],
+    "best_moment": "Writing all four functions in one go and seeing 47/47 green on the very first twin run.",
+    "worst_moment": "The twin run took over two minutes of waiting just to confirm what a one-second native check already told me.",
+    "suggestions": [
+      "Show the native check result before charging typed lines, or make the twin build incremental so the loop is faster.",
+      "Put the one-line formula for the dose clamp and anti-windup in a comment next to the stub."
+    ],
+    "quote": "Honestly a pretty clean hackathon problem: the spec basically hands you the code, and the fast native check makes it easy to stay in the green."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

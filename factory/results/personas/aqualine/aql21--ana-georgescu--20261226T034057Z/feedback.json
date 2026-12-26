@@ -1,0 +1,28 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["the opening line of failsafe-dose detail, '4/15 samples off 180, 0 after 10.0 s', took a re-read to parse"],
+  "best_moment": "The host check passing first try and then the twin reporting 47/47 with the storm interlock closing in 30 ms and reopening exactly 2 s after the calm timer.",
+  "worst_moment": "Reading actions.c and noticing the PI runs on the reply path with uneven dt and that pump_valid stays true after the VFD goes offline, which made me pause and check whether that was intentional.",
+  "suggestions": [
+    "Drive the control functions from a fixed-period timer instead of the reply path, or at least say explicitly in the statement that uneven dt is intended.",
+    "Clear pump_valid / motor_fault when unit 1 is offline, or document why the stale fault code is acceptable.",
+    "Say in the task statement that strict inequalities and exact 4.00/2.00 NTU boundaries are deliberate, since that is where students will most likely slip.",
+    "Clean up the stray blank lines and indentation in apply_control and control_cycle in actions.c."
+  ],
+  "quote": "It is a well-built Modbus/RTU control lab with a clear spec and a quick host test loop, though an experienced Zephyr engineer will finish it in one pass in half an hour."
+}

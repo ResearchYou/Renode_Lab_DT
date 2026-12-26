@@ -1,0 +1,155 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "aql21--andrei-ionescu--20261226T034425Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/aqualine:aql21",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 34.29,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 120,
+      "minutes": 34.3,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 307246,
+        "output": 3719,
+        "reasoning": 2125
+      },
+      "wall_seconds": 223.2,
+      "launcher_exit": 0,
+      "allowance": 210,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:45:19Z",
+      "minute": 34.29,
+      "image_digest": "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9",
+      "wall_seconds": 159.6,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 30,
+      "checks_total": 30,
+      "node": "k8s-worker1",
+      "cmd_seconds": 154.872,
+      "memory_peak_bytes": 963469312,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-26T03:45:10Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/aqualine:aql21",
+    "scenario": "aqualine",
+    "gate": {
+      "commit": "85369830f714034eae602fc264fbddfcc5fe3b3c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: aql15: 6 of 6 passed in budget, 6 on the first run, hints taken: 0 (the persona image is now aql21, aql21-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/aql21/l1-first-25093745/p2/output/batch/reference@p211",
+    "starter_run": "/home/ultra/lab-runs/aql21/l1-first-25093745/p1/output/batch/starter@p211"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:f9379c41adf9e1441e8a01cf713e1fe8bb804d0de7f81e7de2924d4fb7569eb9"
+  ],
+  "tokens_total": {
+    "input": 307246,
+    "output": 3719,
+    "reasoning": 2125
+  },
+  "wall_seconds": 223.2,
+  "queue_seconds_total": 4.7,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 39,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      1,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "the typing-meter wording ('block costs 34.3 minutes') was not obvious at first",
+      "level_valid/turb_valid/cl_valid are clear from the text, but the fact that turb_valid ignores STATUS bit 0 is easy to skim past"
+    ],
+    "best_moment": "The first twin run came back 47/47 with every control check green, done in under 40 minutes.",
+    "worst_moment": "The typing meter charged me 34.3 minutes for a 120-line first block on the very first check, before I even had a bug.",
+    "suggestions": [
+      "Actually make the participant touch Zephyr: devicetree overlay, Kconfig, west \u2014 right now the Zephyr side is an invisible black box and I learned nothing for my CV.",
+      "Give the PI gains and pseudo-code as hints instead of in the statement; it felt like copying an exercise sheet.",
+      "Show the minutes/typing charge before I submit code, not only when I call check or run-twin.",
+      "Keep the bus and fault simulation, that part is genuinely well done and realistic."
+    ],
+    "quote": "It is a solid Modbus PLC exercise that passes on the first try if you have done STM32 control loops, but it is not a Zephyr lab because you never see a single devicetree line."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

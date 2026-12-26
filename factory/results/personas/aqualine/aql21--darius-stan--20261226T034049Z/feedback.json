@@ -1,0 +1,29 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 51,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 4, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "typing line limit rejected my first check because the file was 119 lines, had to squash everything into one-liners", "minutes": 10, "resolved_by": "rewrote control.c shorter"}
+  ],
+  "confusing_terms": ["hysteresis", "PI integrator anti-windup", "T3.5", "latch", "coils vs holding registers"],
+  "best_moment": "First twin run came back 47/47 all green, like a first-submit AC on Codeforces.",
+  "worst_moment": "Getting refused by check because my code was too many typed lines.",
+  "suggestions": [
+    "less text in the problem statement, put the rules in a short table",
+    "more examples like the chlorine worked step for each function",
+    "raise the typed-line limit per block, one-liners are ugly"
+  ],
+  "quote": "It was way too much reading, but the functions were basically translating the rules and I got all checks on the first run, cool sim tho."
+}

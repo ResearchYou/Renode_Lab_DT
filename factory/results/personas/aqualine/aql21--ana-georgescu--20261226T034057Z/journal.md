@@ -1,0 +1,23 @@
+# Journal of Ana Georgescu
+
+## Block 1, start (~min 0-12)
+Read problem.md once and skimmed control.c / control.h / registers.h / actions.c / sched.c / test_control.c. Renode README too; nothing surprising. This is Zephyr on STM32F4 with a Modbus RTU master already written; only control.c is mine. The spec is unusually explicit, so I am implementing all four functions in one pass instead of iterating on the twin.
+
+Notes while reading (mentor realism list):
+- The bus layer looks sane: T3.5, per-byte timestamps, retry chains, offline as "request + 2 retries unanswered". Matches what I would expect from a real RS-485 master.
+- `control_cycle()` in actions.c calls the control functions "on every reply ... 10-15 times a second, at uneven intervals". On real hardware I would not run a PI this way on a reply-driven path with jittery dt, but dt in seconds is passed in and 200 ms polls are regular enough for a 12 mL/(mg/L*s) Ki. Still, a real firmware would run the PI on a fixed k_work timer.
+- `inputs.pump_valid` in actions.c is set true on the first VFD reply and never cleared on VFD offline. So the stale FAULT_CODE keeps bit 5 set while offline (bit 5 is also set by sched offline, so the HMI is right), and the overtemp branch in control_level would still see a stale fault code while unit 1 is offline. Worth telling students; acceptable for this lab.
+- The starter's `actions_boot()` runs the pump at 60 % until the first control call; the statement says the hysteresis state starts off. I keep my `pump_on` static starting false as stated.
+- `sched.c` already owns alarm bits 0, 5 (offline part), 6; my alarms_update starts from sched_alarms() & ALARM_SCHED_MASK and ORs control bits. I compare the new word against out->alarms (which actions.c pre-merged with the sched bits) to decide on sched_alarm_changed(), so sched-only changes do not double-trigger.
+- Alarm thresholds are strict: >2200 bit 2, <800 bit 3, >400 close, <200 reopen, Cl out of band <50 or >100 only while cl_valid. Interlock uses turb_valid only (not STATUS). F12 4.00 NTU does nothing until >400; F14 1.00 and 0.50 stay in band.
+
+Doing: wrote all four functions plus control_init in firmware/src/control.c. PI: first valid call sets integral = 190, dt = 0; subsequent dt = (now-prev)/1e6 s, anti-windup holds integral when saturated in the error's direction, clamp 0..400, manual round (+0.5f). Fail-safe 180 on !cl_valid and clears the "have previous" flag so the next valid call resets the integrator (F16).
+Expect: firmware/tests/run.sh passes all frame and control sample tests.
+Feeling: confidence 4/5, frustration 1/5. One typo-level risk somewhere, not logic.
+Result: check passed on the first try: test_modbus and all five test_control groups PASS (103 typed lines this block).
+Feeling: confidence 4/5, frustration 1/5. Host tests are only samples; the twin checks the timings, F7 anti-windup and F16 restart.
+Result: run-twin PASS, 47/47 points, 12/12 control checks. All four functions passed on the first twin run: level-band 1023..1855, chlorine-band 89% in band and settled at 80 x100 for 21..24.5 s, anti-windup dose 36 at 6.60 s, interlock closed in 30 ms and reopened 28.26 s (2.15 s after analyzer answer), failsafe and F16 restart doses within tolerance, alarm word 46/46 samples. 535 requests, bus 18.3%, poll periods ~201 ms median, 0 bad CRC, 0 split frames.
+Feeling: confidence 5/5, frustration 0/5. Clean.
+Mentor notes for the lab: (1) The statement is very prescriptive; strong students will finish in one pass as I did, mostly from the exact pseudocode for the PI. Weaker students will still trip on strict inequalities (>2200 not >=, 4.00 exactly does nothing), on turb_valid vs cl_valid for the interlock, and on re-arming the PI after an invalid period (F16). (2) Realism concerns: control functions are called from the reply path (uneven dt) instead of a fixed timer, and `inputs.pump_valid` stays true after the VFD goes offline, so a stale FAULT_CODE keeps driving control_level. (3) The `cl_x100` in actions.c retains the last valid reading while offline, while inputs.cl_valid goes false; fine as long as students key everything off cl_valid, which the statement makes clear. (4) The starter has minor formatting noise in actions.c (stray whitespace around apply_control). Overall a solid, self-consistent lab; the bus layer and fault schedule are well built and the host `check` loop is quick.
+Next: session done, passed in block 1.
+BLOCK DONE

@@ -1,0 +1,33 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 89,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Typing too much code in one block put me over the line allowance, so check refused to start and I had to delete my whole chlorine PI function and rewrite it next block", "minutes": 25, "resolved_by": "myself: compacted code and rewrote control_chlorine in block 2"}
+  ],
+  "confusing_terms": [
+    "typed-lines allowance / why count and rewriting both cost block time",
+    "anti-windup wording with the two clamp conditions",
+    "PLANT_STATE_DEGRADED vs STARTING before the first call"
+  ],
+  "best_moment": "Seeing all 12 task checks PASS on the very first twin run after the control tests went green.",
+  "worst_moment": "The check command refusing to start because I was 32 lines over the typing allowance and having to delete the chlorine function I had just written.",
+  "suggestions": [
+    "Show the typed-line budget more prominently while editing so I do not blow past the allowance in one block",
+    "The problem statement is long; a short checklist of the exact constants per function would help",
+    "Let the native tests show the expected value next to the actual one for the PI steps (it already does, which was useful)"
+  ],
+  "quote": "It is a lot of reading at first, but once you map the four functions to the problem sections, the twin run passing all checks feels great."
+}
