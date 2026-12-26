@@ -20,9 +20,8 @@ This text describes level 1. Your TODOs at level 1 are 1 to 4:
 `ghost_state_next_payload` and `ghost_state_energy_units`, the payload getters
 and the helper functions `read_u32_le`, `read_u64_le`, `write_u32_le`,
 `write_u64_le`, `rotate_left` and `seed_to_key` are given and already work.
-Level 1 has no flash journal and no power cut: the given state functions keep
-the state in RAM only. The three journal checks do not exist; the run judges
-eight checks.
+The given state functions keep the state in RAM only. The run judges eight
+checks.
 <!-- end level -->
 <!-- level 2 -->
 This text describes level 2. Your TODOs at level 2 are 5 and 6:
@@ -46,62 +45,166 @@ flash journal and a power cut; the run judges all eleven checks.
 
 | Word | Meaning | Example |
 |---|---|---|
+<!-- level 1,2,3 -->
 | BLE | Bluetooth Low Energy, the 2.4 GHz radio protocol the tags and gateways use | `advertisement` is a BLE packet |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | EID | ephemeral ID: the keyed 8-byte identity in packet bytes `12..19`, different every epoch and for every seed and sector | epoch 41, sector 7, seed `0x0123456789abcdef` gives `d2 b4 d1 35 ac c4 fa fa` |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | MAC | Message Authentication Code: the keyed 8-byte tag in packet bytes `20..27` over bytes `0..19`; it proves the packet came from a holder of the epoch key | packet bytes `20..27`: `90 b8 08 d5 21 f7 6c a7` |
+<!-- end level -->
+<!-- level 2,3 -->
 | CRC | Cyclic Redundancy Check: the error-detecting checksum in record bytes `32..35`; here IEEE CRC-32 (the polynomial `0xedb88320`, reflected, initial and final `0xffffffff`) over bytes `0..31` | the worked record's CRC is `3d da 2e 28` (0x282EDA3D) |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | SipHash-2-4 | SipHash, a keyed 64-bit pseudorandom function with 2 compression rounds per block and 4 final rounds; the 16-byte key is two little-endian 64-bit words | key `00..0f`, empty message -> `726fdb47dd0e0e31` |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | ratchet | the one-way key advance from epoch `e` to `e+1` (two SipHash lanes, input `0x52 \|\| next_epoch_le32 \|\| lane`) | key at epoch 16 for seed `0x0123456789abcdef` starts `2f 2d 37 62` |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | epoch | 2 seconds; one advertisement payload and one key | epoch 16 follows epoch 15 |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | epoch key | the 16-byte key for one epoch, derived by ratcheting from the seed; packet EID and MAC use it (MAC through `mac_key`) | `2f 2d 37 62 77 c7 12 83 d3 8c 7c 5b f0 ed 5f 11` is the epoch-16 key of the fixture seed |
+<!-- end level -->
+<!-- level 1 -->
+| RAM epoch | the epoch the state emits next (the `epoch` field of `struct ghost_state`), held in RAM | the boot sets it to 0 and each payload advances it by one |
+<!-- end level -->
+<!-- level 2,3 -->
 | RAM epoch | the epoch the state emits next (the `epoch` field of `struct ghost_state`), held in RAM | in the worked boot below, the next boot starts at RAM epoch 48 |
+<!-- end level -->
+<!-- level 2,3 -->
 | resume epoch | the field of a journal record (bytes `8..11`): the first epoch a later boot may use; it is `lease_end` at the time the record is written | worked boot: the newest record says resume epoch 48; the tag emitted up to epoch 37 before the cut; the next boot starts at RAM epoch 48 |
+<!-- end level -->
+<!-- level 2,3 -->
 | lease | 16 epochs that one journal record covers; a tag may only emit epochs of a lease whose record is in flash | a record with resume epoch 48 starts the lease of epochs 48..63 |
+<!-- end level -->
+<!-- level 2,3 -->
 | lease_end | the first epoch after the current lease, equal to the resume epoch of its record | with the record resume epoch 48 loaded, `lease_end` is 64 |
+<!-- end level -->
+<!-- level 2,3 -->
 | renewal | the next lease, reserved when the RAM epoch reaches `lease_end` | at RAM epoch 64 (`lease_end`), `next_payload` writes a record with resume epoch 80 |
+<!-- end level -->
+<!-- level 2,3 -->
 | power cut | loss of power in the middle of a flash write; the state in RAM is lost and the slot being written is left torn | at second 3 tag 1 loses power; its next boot recovers from the journal |
+<!-- end level -->
+<!-- level 2,3 -->
 | clean reboot | a reboot after which the newest committed record is intact (no uncertain slot) | newest record says 48 -> RAM epoch 48 |
+<!-- end level -->
+<!-- level 2,3 -->
 | recovered | the `state.recovered` flag: false on a fresh blank journal, true when boot found a committed record (including a clean reboot) or skipped an uncertain slot | a clean reboot sets `recovered = true`; a blank journal starts `recovered = false` |
+<!-- end level -->
+<!-- level 2,3 -->
 | journal | the two 4096-byte flash pages holding the tag's 40-byte records | page 0 and page 1 of the journal |
+<!-- end level -->
+<!-- level 2,3 -->
 | page | one 4096-byte flash erase unit of the journal; it holds 102 slots and a 16-byte erased tail | `page 0 slot 0 (offset 0): magic=ok gen=1 resume=16 erases=0 crc=ok commit=ok` |
+<!-- end level -->
+<!-- level 2,3 -->
 | slot | a 40-byte journal slot, at offset `page * 4096 + slot * 40`; slot numbers run 0..101 on each page | `page 0 slot 1 (offset 40)` is the second slot of page 0 |
-| record | one 40-byte journal entry: magic, generation, resume epoch, erase count, key, CRC and commit word | the worked 40-byte record begins `52 54 53 47 01 00 00 00 10 00` |
+<!-- end level -->
+<!-- level 2,3 -->
+| record | one 40-byte journal entry. It holds the magic and generation, then the resume epoch and erase count. It ends with the key, the CRC and the commit word | the worked 40-byte record begins `52 54 53 47 01 00 00 00 10 00` |
+<!-- end level -->
+<!-- level 2,3 -->
 | magic | the 4-byte record field at bytes `0..3`, `0x47535452` (`52 54 53 47`) | a slot with `magic=bad` is not a record |
+<!-- end level -->
+<!-- level 2,3 -->
 | generation | the record counter at bytes `4..7`, incremented for every record ever written; it survives reboots | the first record has generation 1; the next boot writes generation 2 |
+<!-- end level -->
+<!-- level 2,3 -->
 | erase count | the cumulative page-erase counter at bytes `12..15`; the record written in the same reserve that erases the other page stores the count after that erase | 0 on a blank journal; 1 in the first record written after the first page rollover |
+<!-- end level -->
+<!-- level 2,3 -->
 | committed record | a slot with the right magic, CRC and commit word | `magic=ok gen=1 resume=16 erases=0 crc=ok commit=ok` |
+<!-- end level -->
+<!-- level 2,3 -->
 | commit word | the 4-byte field at bytes `36..39`, `0xC01117ED` (little-endian `ed 17 11 c0`), written last in its own 4-byte `storage.write` | a missing commit prints `commit=missing` in the journal dump |
+<!-- end level -->
+<!-- level 2,3 -->
 | torn slot | a slot that is not erased and not a committed record, after a power cut | `page 0 slot 1 (offset 40): magic=ok gen=1 resume=48 erases=0 crc=bad commit=missing` |
+<!-- end level -->
+<!-- level 2,3 -->
 | torn body | a record write cut before its commit write (or in the middle of bytes `0..35`) | bytes `0..35` of the record are partly written; the slot is a torn slot |
+<!-- end level -->
+<!-- level 2,3 -->
 | uncertain slot | a torn or damaged slot where the newest record could have been: a non-erased invalid slot after the newest committed record up to the first erased slot of its page; when the newest record is in slot 101, only slot 0 of the other page counts | a torn slot after the newest record, e.g. `page 0 slot 2 (offset 80): magic=ok gen=1 resume=48 erases=0 crc=ok commit=missing`, is uncertain; the boot skips two leases |
+<!-- end level -->
+<!-- level 2,3 -->
 | journal checkpoint | one of the sample journal checks (`journal checkpoint 1`, `2`, `3`) that test CRC rejection, decoding a worked record, and all records corrupt | journal checkpoint 1 rejects a record whose body does not match its CRC-32 |
+<!-- end level -->
+<!-- level 2,3 -->
 | rollover | moving from the full page 0 (102 slots) to erased page 1, or vice versa | the 103rd record goes to slot 0 of page 1 after erasing page 1 |
+<!-- end level -->
+<!-- level 2,3 -->
 | endurance | the 2000-epoch journal test: at most 252 flash writes and exactly one page erase | `2000 epochs need at most 252 flash writes` |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | domain-separated | kept apart for different uses by a domain byte or mask so one hash cannot serve as another | the EID input starts with `0x45`; the MAC key XORs bytes 0, 7, 8, 15 with `0x4d 0x41 0x43 0xa7` |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | constant-time comparison | comparing all bytes (here the 8 EID and 8 MAC bytes) with an accumulated XOR and no early return, so timing does not leak a matching prefix | `difference \|= expected[i] ^ payload[i]` over bytes `12..27` |
-| packet | one 28-byte BLE advertisement (the payload): company ID, version, flags, epoch, sector, EID and MAC | `complete 28-byte v3 payload contract vector` |
+<!-- end level -->
+<!-- level 1,2,3 -->
+| packet | one 28-byte BLE advertisement. It holds the payload with the company ID, then the protocol version and flags. The rest carries the epoch, then the sector, with the EID and the MAC | `complete 28-byte v3 payload contract vector` |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | tag | an nRF52840 rescue tag that runs your firmware and broadcasts packets | tag 1 loses power at second 3 |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | replay | an attacker resending a previously captured, still-authenticated packet from another address | the gateways refuse the replay |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | clone | a radio that runs your firmware with a seed no gateway knows | the gateways refuse the clone's packets |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | twin | the simulated swarm: tags, gateways and attackers in Renode | a twin run writes `output/tag-sample.log` |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | gateway | a trusted observer radio that knows the fleet seeds and hears the tags | 3 observer gateways |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | advertisement | one 28-byte BLE packet a tag broadcasts each epoch | tag 1 emits epochs 0..3 |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | payload | one 28-byte packet, `GHOST_PAYLOAD_SIZE` bytes | a payload at epoch 41, sector 7 |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | flags | packet byte `3`, either `GHOST_FLAG_DISTRESS` (`0x01`) or 0 | `tampered flags are rejected` |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | sector | the 32-bit public city sector in packet bytes `8..11`, also mixed into the EID | sector 7 in the worked packet |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | device seed | the 64-bit secret seed of a tag, used by `seed_to_key` to make its initial key; it never appears in a packet | seed `0x0123456789abcdef` in the worked examples |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | company ID | packet bytes `0..1`, `0xF00D` little-endian (`0d f0`) | `0d f0` |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | protocol version | packet byte `2`, value `3` (the packet is called v3) | `03` |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | little-endian | multi-byte integers stored least-significant byte first | epoch 41 is `29 00 00 00` |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | wire contract | the fixed 28-byte packet layout and its exact expected bytes | `SipHash and wire contract` is the first sample suite area |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | known answer | a fixed input and its exact expected output used by a check | the epoch-16 key is a known answer |
+<!-- end level -->
+<!-- level 1,2,3 -->
 | flash | the non-volatile journal memory: erased bytes are `0xff`, writes only clear 1 bits to 0, and erases work one page at a time | flash begins erased (`0xff`) |
+<!-- end level -->
 
+<!-- level 2,3 -->
 Words in the table that describe a state have a concrete example there: the flash-dump lines
 are exactly the lines a failing journal check prints under `journal on the fake flash:`; the
 worked boot for `resume epoch` against `RAM epoch` is a record whose resume epoch is 48, a tag
 that emitted up to epoch 37 before the cut, and a next boot whose RAM epoch starts at 48.
-
+<!-- end level -->
 ## Test locally
 
 In the terminal (or in the IDE at `/home/coder/challenge/firmware`), run:
@@ -172,9 +275,8 @@ recovery fixtures than the graded suite).
 
 <!-- level 1 -->
 The normal Run lasts 8 virtual seconds and boots 6 authorized nRF52840 tags, 3
-observer gateways and one clone. Level 1 has no flash journal and no power cut:
-all tags start on blank flash, nothing is written to flash, and no flash dump is
-printed. Also from second 3, the replay attacker sends a captured, correctly
+observer gateways and one clone. All tags start on blank flash, nothing is
+written to flash, and no flash dump is printed. Also from second 3, the replay attacker sends a captured, correctly
 authenticated epoch-0 packet of tag 1 from a different BLE address.
 
 The gateways know the seeds of the fleet. They must hear every tag in every full
@@ -284,8 +386,8 @@ constant-time comparison.
 #### SipHash checkpoints
 
 <!-- level 3 -->
-given at this level: `ghost_siphash24` is already written in your starter; the
-checkpoints below are for reference if you debug it.
+given at this level: `ghost_siphash24` (SipHash-2-4) is already written in your
+starter; the checkpoints below are for reference if you debug it.
 <!-- end level -->
 For level 1. If a vector fails, compare your four state words after each step with these (key
 00..0f; the message is bytes 00, 01, 02, ...):
@@ -487,27 +589,24 @@ given at this level: `crc32()`, `encode_record()`, `decode_record()` and
 `all_erased()` are already in the starter, and the sample exercises them in
 journal checkpoint 1, 2 and 3. A failing journal check prints the
 first fixture error of that test and dumps the fake flash: every used slot decoded
-as magic, generation, resume epoch, erase count, CRC and commit word, so a missing
-commit, a bad CRC or a 0-to-1 bit change is visible at once. Each test counts its
+as its magic and generation, then its resume epoch and erase count, then its CRC
+and commit word, so a missing commit, a bad CRC or a 0-to-1 bit change is visible
+at once. Each test counts its
 own `storage.write` calls from 1 on a fresh flash: write #3 is the third write of
 that test. Each area prints a banner when it starts and the suite ends with a
 per-area pass/fail summary.
 <!-- end level -->
 <!-- level 1 -->
-## Given state functions (no flash journal)
+## Given state functions (RAM only)
 
-given at this level: there is no flash journal at level 1. `ghost_state_boot`,
-`ghost_state_next_payload` and `ghost_state_energy_units` are already written in
-your starter and keep the state in RAM only: the boot sets the RAM epoch to 0 and
-the epoch key to the key at epoch 0, and each `ghost_state_next_payload` call
-builds the payload for the current RAM epoch, advances the RAM epoch by one and
-ratchets the key one step. A tag that loses power starts again at epoch 0; there
-is no power cut in the level 1 run. `ghost_payload_epoch`, `ghost_payload_sector`
-and `ghost_payload_eid` read the fields back from a payload. The journal vocabulary used in
-the glossary belongs to levels 2 and 3: at level 1 there is no journal, no page, no slot, no
-record, no magic, no generation, no erase count, no committed record, no commit word, no torn
-slot, no torn body, no uncertain slot, no journal checkpoint, no resume epoch, no lease, no
-lease_end, no renewal, no rollover, no endurance test, no clean reboot and no power cut.
+given at this level: `ghost_state_boot`, `ghost_state_next_payload` and
+`ghost_state_energy_units` are already written in your starter and keep the state
+in RAM only: the boot sets the RAM epoch to 0 and the epoch key to the key at
+epoch 0, and each `ghost_state_next_payload` call builds the payload for the
+current RAM epoch, advances the RAM epoch by one and ratchets the key one step. A
+tag that loses power starts again at epoch 0. `ghost_payload_epoch`,
+`ghost_payload_sector` and `ghost_payload_eid` read the fields back from a
+payload. Level 1 keeps nothing in flash: no journal, no power cut.
 <!-- end level -->
 
 ## Your TODOs
@@ -517,7 +616,8 @@ Your TODOs at level 1 are:
 
 1. TODO 1: `ghost_siphash24`: canonical SipHash-2-4, including partial final blocks.
 2. TODO 2: `ratchet_step`: the two-lane persistent key ratchet.
-3. TODO 3: `build_with_epoch_key`: v3 header, EID, domain-separated MAC.
+3. TODO 3: `build_with_epoch_key`: v3 header and EID. Build the MAC with
+   a domain-separated key.
 4. TODO 4: `ghost_verify_payload`: strict, constant-time comparison of the
    EID and MAC (no early exit).
 <!-- end level -->
@@ -531,7 +631,8 @@ Your TODOs at level 2 are:
 <!-- level 3 -->
 Your TODOs at level 3 are:
 
-1. TODO 3: `build_with_epoch_key`: v3 header, EID, domain-separated MAC.
+1. TODO 3: `build_with_epoch_key`: v3 header and EID. Build the MAC with
+   a domain-separated key.
 2. TODO 4: `ghost_verify_payload`: strict, constant-time comparison of the
    EID and MAC (no early exit).
 3. TODO 5: `ghost_state_boot`: scan, validate, recover, and reserve the journal.
@@ -551,8 +652,8 @@ For debug output, `printf` from `<stdio.h>` works in both builds. In the run log
 native suite's own lines start with `[suite]` and yours with `[yours]`; the first
 tag's lines appear in `output/tag-sample.log`. Use integer formats: the tag firmware prints `%f` as
 `*float*`. The tag's main thread stack is `CONFIG_MAIN_STACK_SIZE` bytes
-(`3072` in `firmware/prj.conf`), so a 4096-byte flash page cannot be copied into
-a local array; read or decode one 40-byte slot at a time.
+(`3072` in `firmware/prj.conf`), so a 4096-byte buffer cannot be copied into
+a local array; read or decode one 40-byte piece at a time.
 
 The functions your file exports differ by where they run:
 
@@ -561,7 +662,7 @@ The functions your file exports differ by where they run:
 | `ghost_build_payload`, `ghost_state_boot`, `ghost_state_next_payload`, `ghost_payload_epoch`, `ghost_payload_eid`, `ghost_state_energy_units` | `ghost_siphash24`, `ghost_ratchet_key`, `ghost_verify_payload`, `ghost_payload_sector` |
 
 The tag reaches helpers such as `ghost_siphash24` and `ghost_ratchet_key`
-through its own build and journal functions, but it never calls
+through its own build and state functions, but it never calls
 `ghost_verify_payload`. The observer gateways are trusted firmware built with
 the reference protocol object, not your file, and have their own verifier, so a
 `printf` in a verify function never appears in a twin log (such as
@@ -595,9 +696,7 @@ failed check with the name of the function; the suite may take 300 s in total.
 `SipHash and wire contract` area only: all 64 SipHash vectors, the epoch-16
 ratchet known answer, the worked 28-byte packet, EID binding to the device seed
 for one epoch and sector, EID rotation, a valid payload and tampered flags. The graded native suite at level 1 runs the
-same area and prints its area and check names; the journal areas (journal record
-checkpoints, normal recovery, torn body recovery, corrupted record, page
-rollover and endurance) do not exist at level 1. In the sample, a failing
+same area and prints its area and check names. In the sample, a failing
 known-answer check prints the expected and the got value on the next line.
 <!-- end level -->
 <!-- level 2,3 -->
@@ -623,8 +722,7 @@ reported as not run, neither passed nor failed. Fix the suite first.
 <!-- level 1 -->
 The native suite at level 1 checks all 64 SipHash vectors, an exact ratchet
 vector, an exact 28-byte packet, and every one-byte tamper in the `SipHash and
-wire contract` area. The journal tests (torn body writes, torn commits, CRC
-corruption, reboot recovery, 2000-epoch endurance) do not exist at level 1.
+wire contract` area.
 
 The runtime energy formula is fixed:
 
@@ -632,7 +730,7 @@ The runtime energy formula is fixed:
 units = flash_writes * 8 + page_erases * 40 + advertisements
 ```
 
-`ghost_state_energy_units` is given at level 1; with no journal writes or erases
+`ghost_state_energy_units` is given at level 1; with no flash writes or erases
 it returns `advertisements`. The energy check itself does not exist at level 1.
 `main.c` counts each advertisement itself and passes the count to
 `ghost_state_energy_units`.

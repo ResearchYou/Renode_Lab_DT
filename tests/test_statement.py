@@ -78,6 +78,22 @@ def test_story_stands_before_levels_and_the_words_table(level: int) -> None:
     assert story < text.index("| Word | Meaning | Example |")
 
 
+def test_renderer_renders_a_table_with_level_blocks_at_each_level() -> None:
+    source = (
+        "| Word | Meaning |\n|---|---|\n"
+        "<!-- level 1,2 -->\n| one | first |\n<!-- end level -->\n"
+        "<!-- level 3 -->\n| three | third |\n<!-- end level -->\n"
+    )
+    one = render(source, 1)
+    assert one == "| Word | Meaning |\n|---|---|\n| one | first |\n"
+    assert render(source, 2) == one
+    assert render(source, 3) == "| Word | Meaning |\n|---|---|\n| three | third |\n"
+    for rendered in (one, render(source, 3)):
+        lines = rendered.splitlines()
+        assert all(line.startswith("|") for line in lines)
+        assert "\n\n" not in rendered
+
+
 def glossary(text: str) -> tuple[dict[str, str], str]:
     start = text.index("## Words used here")
     rest = text[start + 1 :]
@@ -86,22 +102,135 @@ def glossary(text: str) -> tuple[dict[str, str], str]:
     rows = {}
     for line in table.splitlines():
         if line.startswith("| ") and not line.startswith("| Word") and not line.startswith("|---"):
-            parts = line.split("|")
+            parts = re.split(r"(?<!\\)\|", line)
             rows[parts[1].strip().lower()] = parts[2].strip().lower()
     return rows, table
+
+
+def table_rows(text: str) -> list[tuple[str, str, str]]:
+    _, table = glossary(text)
+    rows = []
+    for line in table.splitlines():
+        if line.startswith("| ") and not line.startswith("| Word") and not line.startswith("|---"):
+            cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line)[1:-1]]
+            rows.append(tuple(cells[:3]))
+    return rows
 
 
 def normal(text: str) -> str:
     return re.sub(r"\s+", " ", text.lower())
 
 
+def text_sentences(text: str) -> list[str]:
+    """Sentences of a rendered text, with prose lines joined and tables per row."""
+    blocks: list[str] = []
+    buffer: list[str] = []
+    in_fence = False
+
+    def flush() -> None:
+        if buffer:
+            blocks.append(" ".join(buffer))
+            buffer.clear()
+
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("```"):
+            flush()
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            blocks.append(line)
+        elif not line:
+            flush()
+        elif line.startswith("|") or line.startswith("#"):
+            flush()
+            blocks.append(line)
+        else:
+            buffer.append(line)
+    flush()
+    sentences: list[str] = []
+    for block in blocks:
+        for sentence in re.split(r"(?<=[.!?])\s+", normal(block)):
+            sentence = sentence.strip()
+            if sentence:
+                sentences.append(sentence)
+    return sentences
+
+
+CONNECTOR = re.compile(
+    r"^[\s,;]*(?:(?:no|and|or|not|without|a|an|the)\b[\s,;]*)*$")
+
+
+def table_word_hits(sentence: str, words: list[str]) -> list[tuple[int, int, str]]:
+    ordered = sorted(words, key=len, reverse=True)
+    pattern = re.compile(
+        r"(?<![a-z0-9_])(?:" + "|".join(re.escape(word) for word in ordered) + r")(?![a-z0-9_])")
+    return [(match.start(), match.end(), match.group(0)) for match in pattern.finditer(sentence)]
+
+
+def table_word_runs(sentence: str, words: list[str]) -> list[list[str]]:
+    hits = table_word_hits(sentence, words)
+    if not hits:
+        return []
+    runs: list[list[str]] = [[hits[0][2]]]
+    for previous, current in zip(hits, hits[1:]):
+        between = sentence[previous[1] : current[0]]
+        if CONNECTOR.match(between):
+            runs[-1].append(current[2])
+        else:
+            runs.append([current[2]])
+    return runs
+
+
+def later_than_words_table(text: str) -> str:
+    lines = text.splitlines(keepends=True)
+    inside = False
+    last_row = -1
+    for number, line in enumerate(lines):
+        if line.startswith("## Words used here"):
+            inside = True
+        elif inside and line.startswith("## "):
+            break
+        elif inside and line.startswith("| "):
+            last_row = number
+    return "".join(lines[last_row + 1 :])
+
+
 @pytest.mark.parametrize("level", [1, 2, 3])
-def test_every_word_in_the_words_table_is_used_later(level: int) -> None:
+def test_words_table_entries_are_used_later_and_not_by_an_enumeration(level: int) -> None:
     text = statement(level)
     rows, _ = glossary(text)
-    later = normal(text[text.index("## Levels") :])
-    for word in rows:
-        assert re.search(r"\b" + re.escape(word) + r"\b", later), (level, word)
+    words = list(rows)
+    assert words
+    enumerations = [
+        sentence for sentence in text_sentences(text)
+        if max((len(run) for run in table_word_runs(sentence, words)), default=0) >= 4
+    ]
+    assert not enumerations, (level, enumerations[0])
+    used: set[str] = set()
+    for sentence in text_sentences(later_than_words_table(text)):
+        runs = table_word_runs(sentence, words)
+        if runs and max(len(run) for run in runs) <= 2:
+            used.update(word for run in runs for word in run)
+    missing = [word for word in rows if word not in used]
+    assert not missing, (level, missing)
+
+
+JOURNAL_WORDS = (
+    "journal", "page", "slot", "record", "magic", "generation", "erase count",
+    "committed record", "commit word", "torn slot", "torn body", "uncertain slot",
+    "journal checkpoint", "resume epoch", "lease", "lease_end", "renewal",
+    "rollover", "endurance", "clean reboot", "recovered", "power cut",
+)
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_journal_words_are_tabled_only_at_the_levels_that_need_them(level: int) -> None:
+    words = set(glossary(statement(level))[0])
+    if level == 1:
+        assert not (words & set(JOURNAL_WORDS))
+    else:
+        assert set(JOURNAL_WORDS) <= words
 
 
 @pytest.mark.parametrize("level", [1, 2, 3])
@@ -149,7 +278,10 @@ def test_every_sample_check_term_is_in_the_table_or_expanded(level: int) -> None
             continue
         wanted = aliases.get(token, token)
         assert wanted in terms or re.search(r"\b" + re.escape(wanted) + r"\b", expanded), (level, token)
-    for word in ("eid", "mac", "crc", "ble", "siphash-2-4", "ratchet", "uncertain slot", "torn slot", "resume epoch", "ram epoch"):
+    required = ["eid", "mac", "ble", "siphash-2-4", "ratchet", "ram epoch"]
+    if level >= 2:
+        required += ["crc", "uncertain slot", "torn slot", "resume epoch"]
+    for word in required:
         assert word in terms, (level, word)
 
 
