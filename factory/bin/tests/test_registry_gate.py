@@ -185,7 +185,7 @@ def test_the_contract_defines_every_item_and_rule() -> None:
     text = (BIN.parent / "SCENARIO_CONTRACT.md").read_text()
     assert [key for key, _, _ in gate.ITEMS if f"\n| ({key}) " not in text] == []
     rules = text.partition("### Rules that came from an incident\n\n- ")[2].partition("\n\n")[0].split("\n- ")
-    assert len(rules) == 6 and all(len(rule.splitlines()) <= 4 for rule in rules)
+    assert len(rules) == 7 and all(len(rule.splitlines()) <= 4 for rule in rules)
 
 
 def test_an_empty_scenario_is_never_a_pass(world) -> None:

@@ -365,3 +365,38 @@ def test_command_line_reports_mistakes_with_exit_code_2(tmp_path: Path, capsys) 
     (tmp_path / "EXPECTED").write_text("m: always=x sometimes=-\n")
     assert main(["compare", "--expected", str(tmp_path / "EXPECTED"), str(tmp_path / "none")]) == 2
     assert "no directory" in capsys.readouterr().err
+
+
+# --- a stage that only some rows run (QuakeNet's audit, 26 December)
+
+def stage_off(doc: dict, check: str) -> dict:
+    """The same results with `check` reported as the stage this run does not have."""
+    for entry in doc["checks"]:
+        if entry["id"] == check:
+            entry.update(passed=None, not_run=True, stage_off=True)
+    return doc
+
+
+def test_a_check_whose_stage_a_row_does_not_run_did_not_pass_there(tmp_path: Path) -> None:
+    """The control row has no audit stage, the audit row fails it: that is what `always=` asks."""
+    comparison = judge(tmp_path, "always=limit,rate sometimes=- class=red-team",
+                       stage_off(results("limit"), "rate"), results("limit,rate"))
+    row = next(r for r in comparison.rows if r.mutant == "m")
+    assert row.klass == "red-team", row.problems
+
+
+def test_a_check_no_row_runs_is_named(tmp_path: Path) -> None:
+    """If every row has the stage off, nothing shows the check can stop the firmware."""
+    comparison = judge(tmp_path, "always=limit,rate sometimes=- class=red-team",
+                       stage_off(results("limit"), "rate"), stage_off(results("limit"), "rate"))
+    row = next(r for r in comparison.rows if r.mutant == "m")
+    assert row.klass == "mismatch"
+    assert "no row runs the stage of: rate" in row.problems
+
+
+def test_a_null_check_without_stage_off_is_still_void(tmp_path: Path) -> None:
+    doc = results("limit")
+    doc["checks"][2].update(passed=None)
+    comparison = judge(tmp_path, "always=limit sometimes=-", doc, results("limit"))
+    row = next(r for r in comparison.rows if r.mutant == "m")
+    assert any("void" in problem for problem in row.problems), row.problems
