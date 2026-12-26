@@ -11,7 +11,7 @@ It is signed and counts 1/65536 ns. Read 8 bytes into a `uint64_t`, convert to `
 nanoseconds, a correction of 100 us becomes 6.5 s.
 
 ## Hint 3: the formula
-The offset is in `ms` with a plus and in `sm` with a minus; the cable is in both with a plus. So one
+The offset is in `ms` (master to node, nanoseconds) with a plus and in `sm` (node to master, nanoseconds) with a minus; the cable is in both with a plus. So one
 combination of the two has no cable in it. If your clocks settle 6 to 20 us away from the truth, that combination is missing.
 
 ## Hint 4: what an exchange must remember
@@ -30,7 +30,7 @@ adds an eighth of the integral gain. Kp between 1.5 and 3 works; at 1 the clock 
 
 ## Hint 7: an honest flag
 One small offset proves little: during the first swing the offset also passes through zero. Ask for several small ones in a row before you say
-`LOCKED`. Take it back on a large one, with a limit below 1 us, because the offset is noisy and comes after the fact. Between the two
+`LOCKED`. Take it back on a large one, with a limit below 1 us (the check holds the true clock error, your clock minus the master's, below 1 us), because the offset is noisy and comes after the fact. Between the two
 limits, keep what you said.
 
 ## Hint 8: which function first (level 2)
@@ -48,11 +48,11 @@ added again. An entry is alive for a time between 1.0 s (one Announce lost) and 
 than two masters are on air at once at times.
 
 ## Hint 11: the sign of the asymmetry
-By its definition the way from the master takes `delay + asymmetry`. So `ms = delay + asymmetry + offset` and
-`sm = delay - asymmetry - offset`. Leave the asymmetry out and the clock is off by it, 1.5 to 4 us; with the wrong sign it is off by twice as much.
+By its definition the way from the master takes `delay + asymmetry`. So `ms` (master to node, nanoseconds) = delay + asymmetry + offset and
+`sm` (node to master, nanoseconds) = delay - asymmetry - offset. Leave the asymmetry out and the clock is off by it, 1.5 to 4 us; with the wrong sign it is off by twice as much.
 
 ## Hint 12: what waiting does
-Waiting only ever makes `ms` or `sm` larger. The smallest delay of the last few exchanges is therefore the true one, and an average
+Waiting only ever makes `ms` (master to node, nanoseconds) or `sm` (node to master, nanoseconds) larger. The smallest delay of the last few exchanges is therefore the true one, and an average
 is always wrong. Two of eight messages wait: how many of five offsets can be wrong at most, and which of the five, sorted, is surely right?
 
 ## Hint 13: it swings since the filter is in

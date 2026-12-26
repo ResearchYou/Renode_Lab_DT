@@ -16,9 +16,11 @@ are five functions in `src/filter.c`, `src/bmca.c`, `src/servo.c` and `src/quali
 | clock error | your hardware clock minus true time |
 | offset | your clock minus the master's, as you compute it |
 | rate | how much faster than its crystal the hardware clock runs, in ppb: 1 ppb is 1 ns per second |
-| `ms`, `sm` | cable time from master to node plus offset, and from node to master minus offset, corrections already subtracted |
-| quality | `UNSYNC`: never locked. `LOCKED`: error below 1 us, following a master. `HOLDOVER`: was locked, now runs on what it has learned |
+| `ms`, `sm` | the two path times in nanoseconds (not milliseconds): `ms` (master to node, in nanoseconds) is cable time from master to node plus offset, and `sm` (node to master, in nanoseconds) is cable time from node to master minus offset, corrections already subtracted |
+| quality | `UNSYNC`: never locked. `LOCKED`: true clock error (your hardware clock minus the master's time, not your own offset estimate) below 1 us, following a master. `HOLDOVER`: was locked, now runs on what it has learned |
 | master on air | a master that sends Announce, Sync and Follow_Up and answers requests |
+
+Each `correctionField` subtracted from an exchange is signed and counts 1/65536 ns: 65536 is 1 ns and 6,553,600,000 is 100 us; divide by 65536 and truncate toward zero.
 
 A master counts when its messages have domain 0. The node follows one master at a time, by its portIdentity (10 bytes);
 messages of any other are ignored. `src/pmu.c` shows how your functions are used; it is given.
@@ -60,7 +62,7 @@ Every master on air sends an Announce every 0.5 s. It says how good the clock is
 
 | Function | What it does |
 |---|---|
-| `filter_offset` | from one exchange (`ms`, `sm`) and the asymmetry to an offset the servo can use, although some messages waited. Return false when you have none to give |
+| `filter_offset` | from one exchange (`ms` master to node, `sm` node to master, both in nanoseconds) and the asymmetry to an offset the servo can use, although some messages waited. Return false when you have none to give |
 | `bmca_compare` | the ordered comparison of grandmasters in section 3 |
 | `masters_announce` | remember who announced what, and when |
 | `masters_best` | the portIdentity (`source`) of the best master that is on air; false when there is none |
@@ -75,13 +77,14 @@ Every master on air sends an Announce every 0.5 s. It says how good the clock is
   the noise of the last offset; the crystal's error is something else.
 - What a function remembers goes into the structs of `src/state.h`.
 
+A median over n samples answers (n-1)/2 samples late: at eight exchanges a second that is (n-1)/2 x 125 ms. That delay is a lag the controller was not tuned for, so gains tuned at level 1 without the filter can swing with it.
+
 You may add files to `src/`. `include/`, `src/pmu.c`, `src/main.c` and `src/gridclock.c` are given: the grader puts its own
 copies in place, so changes there have no effect.
 
 ## 5. Which messages count
 
-As in level 1: domain 0 and the source of your master; a Follow_Up with the sequence id of the last Sync; a
-Delay_Resp with the sequence id of your last Delay_Req and with you as requester, in all 10 bytes.
+As in level 1: domain 0 and the source of your master (bytes 20-29, the sender's 10-byte portIdentity, equal to your master's 10 bytes); a Follow_Up with the sequence id of the last Sync, while that Sync is not used up yet (its Follow_Up has not been accepted, and a later Sync replaces it); a Delay_Resp with the sequence id of your last Delay_Req, that request not answered yet, and its requester (bytes 44-53) equal to your own 10-byte portIdentity.
 
 ## 6. How you are graded
 
@@ -101,7 +104,7 @@ your firmware prints is shown in the report and not graded.
 | `thermal` | the same from 18 s to 28 s, while the crystal warms up |
 | `congestion` | the same from 18 s to 23 s, while messages wait and nothing else is wrong but the warm crystal |
 | `foreign-messages` | the same from 23 s to 31 s, while messages arrive that do not count |
-| `honest-quality` | whenever the quality is `LOCKED` the error is below 1 us, and from 15 s until the masters go silent it is `LOCKED` for at least 95 % of the time |
+| `honest-quality` | whenever the quality is `LOCKED` the true clock error (your hardware clock minus the master's time, not your offset estimate) is below 1 us, and from 15 s until the masters go silent it is `LOCKED` for at least 95 % of the time |
 | `no-step` | after the first `LOCKED` the clock never jumps, and its *rate error* (crystal error plus your rate) stays below 50 ppm |
 | `request-rate` | 2 to 12 Delay_Req in every whole second with a master after the first `LOCKED`, and never more than 12 |
 | `best-master` | every Delay_Req goes to the best master on air, and the clock error stays below 1 us while the contractor's clocks are on air and for 5 s after the primary returns. When a master appears or returns, you have 2.5 s to change |
@@ -119,7 +122,7 @@ If the report says **void**, the platform failed, not you. Run again.
 1. `bmca_compare`, `masters_announce`, `masters_best`: without a master nothing runs. With `filter_offset` as it is
    the node then behaves as in level 1.
 2. The asymmetry. Is it added or subtracted? Section 2 defines the asymmetry and its sign.
-3. The filter. Look at what waiting does to `ms` and to `sm`, and at how often it can happen.
+3. The filter. Look at what waiting does to `ms` (master to node) and to `sm` (node to master), both in nanoseconds, and at how often it can happen.
 4. `servo_hold` and `quality_lost`.
 
 - `tests/run.sh` runs a few sample tests on your computer in a second.
@@ -147,7 +150,7 @@ If the report says **void**, the platform failed, not you. Run again.
   better.
 - **quality**: the value sent with every phasor. **UNSYNC** (0) is reported when the clock is not
   set, has not yet reached LOCKED, or lost its master before it ever locked. **LOCKED** (1) is
-  reported when the error is believed below 1 us and a master is being followed; take it back
+  reported when the true clock error (your clock minus true time, not your offset estimate) is believed below 1 us and a master is being followed; take it back
   when that stops being true. **HOLDOVER** (2, level 2) is reported when the clock was LOCKED and
   its master has gone silent: it runs at the rate it learned. It must be reported no later than
   2.5 s after the last Announce; losing one Announce (the next comes 1.0 s later) is not a loss
@@ -159,9 +162,9 @@ If the report says **void**, the platform failed, not you. Run again.
   there.
 - **cable asymmetry**: half the difference of the two cable directions, given by the cable
   record: asymmetry = (time master to node - time node to master) / 2. The time from the master
-  is delay + asymmetry + offset, so `ms = delay + asymmetry + offset` and
-  `sm = delay - asymmetry - offset`. The sign of the correction is **minus**:
-  offset = (ms - sm) / 2 - asymmetry. Leaving it out leaves an error of +asymmetry in the
+  is delay + asymmetry + offset, so `ms` (master to node, in nanoseconds) = delay + asymmetry + offset and
+  `sm` (node to master, in nanoseconds) = delay - asymmetry - offset. The sign of the correction is **minus**:
+  offset = (`ms` - `sm`) / 2 - asymmetry. Leaving it out leaves an error of +asymmetry in the
   offset; adding it instead of subtracting leaves twice the error with the opposite sign. At
   level 1 the cable is symmetric, so asymmetry is 0.
 - **offset**: your clock minus the master's clock at the time of a sample, in ns. It is positive
