@@ -52,14 +52,52 @@ def share(job: tuple[int, int, int]) -> tuple[dict, dict]:
 def table(rows: list[dict]) -> str:
     lines = ["| Check | Quantity | Limit | Worst, level 1 | Worst, level 2 | Smallest margin |", "|---|---|---|---|---|---|"]
     for key in dict.fromkeys((r["check"], r["quantity"]) for r in rows):
-        mine = {r["level"]: r for r in rows if (r["check"], r["quantity"]) == key}
-        any_ = next(iter(mine.values()))
+        mine = [r for r in rows if (r["check"], r["quantity"]) == key]
+        any_ = mine[0]
         sign = "<" if any_["sense"] == "max" else ">"
         unit = "" if any_["unit"] == "1" else f" {any_['unit']}"
-        cells = [f"{mine[n]['worst']:g}" if n in mine else "" for n in (1, 2)]
+        cells = []
+        for level in (1, 2):
+            values = [r["worst"] for r in mine if r["level"] == level]
+            if not values:
+                cells.append("")
+            else:
+                cells.append(f"{(max(values) if any_['sense'] == 'max' else min(values)):g}")
         lines.append(f"| `{key[0]}` | {key[1]} | {sign} {any_['limit']:g}{unit} | {cells[0]} | {cells[1]} |"
-                     f" {min(r['margin'] for r in mine.values()):.0%} |")
+                     f" {min(r['margin'] for r in mine):.0%} |")
     return "\n".join(lines)
+
+
+TWIN_BASES = ((61001, 62000), (68001, 69000))
+
+
+def twin_request_rate() -> tuple[int, int, int]:
+    """Worst level 1 request-rate count over TWIN_BASES, its seed and the failed-check count."""
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        parts = list(pool.map(share, [(1, a, b) for a, b in TWIN_BASES]))
+    key = ("request-rate", "most Delay_Req in a second", "1", "max", 12)
+    worst, failed = None, 0
+    for (found, bad), (first, last) in zip(parts, TWIN_BASES):
+        failed += sum(bad.values())
+        value, seed = found[key]
+        if worst is None or value > worst[0] or (value == worst[0] and seed < worst[1]):
+            worst = (value, seed)
+    return int(worst[0]), int(worst[1]), failed
+
+
+def twin_row(template_rows: list[dict]) -> dict:
+    """The level 1 request-rate row measured on the host twin beside its image row."""
+    base = next(row for row in template_rows
+                if row["check"] == "request-rate" and row["level"] == 1
+                and row["quantity"] == "most Delay_Req in a second")
+    worst, seed, failed = twin_request_rate()
+    if failed:
+        raise ValueError(f"the twin failed {failed} checks on the reference over {TWIN_BASES}")
+    draws = sum(last - first + 1 for first, last in TWIN_BASES)
+    limit = base["limit"]
+    return {**base, "worst": round(worst, 3), "worst_draw": f"seed {seed}", "draws": draws,
+            "drawn": f"twin, reference/firmware-l1 seeds {', '.join(f'{a} to {b}' for a, b in TWIN_BASES)} ({draws} draws)",
+            "margin": round((limit - worst) / abs(limit), 4)}
 
 
 def read_renode_runs(dirs: list[Path], template_rows: list[dict]) -> list[dict]:
@@ -146,12 +184,19 @@ def main() -> int:
     parser.add_argument("--seeds", nargs=2, type=int, default=(2001, 2200))
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--runs", nargs="+", type=Path)
+    parser.add_argument("--no-twin", action="store_true", help="with --runs, leave out the twin row")
     args = parser.parse_args()
     if args.runs:
         template = json.loads((ROOT / "docs" / "margins.json").read_text())
         try:
             runs = read_renode_runs(args.runs, template["margins"])
             rows = rows_from_runs(runs, template["margins"])
+            if not args.no_twin:
+                twin = twin_row(template["margins"])
+                at = next(i for i, row in enumerate(rows)
+                          if (row["check"], row["level"], row["quantity"]) ==
+                          (twin["check"], twin["level"], twin["quantity"]))
+                rows.insert(at + 1, twin)
         except ValueError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2

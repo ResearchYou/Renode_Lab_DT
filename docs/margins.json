@@ -117,6 +117,19 @@
   {
    "check": "request-rate",
    "level": 1,
+   "quantity": "most Delay_Req in a second",
+   "unit": "1",
+   "sense": "max",
+   "limit": 12,
+   "worst": 9,
+   "worst_draw": "seed 61001",
+   "draws": 2000,
+   "drawn": "twin, reference/firmware-l1 seeds 61001 to 62000, 68001 to 69000 (2000 draws)",
+   "margin": 0.25
+  },
+  {
+   "check": "request-rate",
+   "level": 1,
    "quantity": "fewest Delay_Req in a second",
    "unit": "1",
    "sense": "min",
