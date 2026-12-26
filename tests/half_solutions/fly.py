@@ -192,6 +192,8 @@ def main() -> int:
             right = {t.key for t in TREES if t.right}
             settled = {n for n, c in passed.items() if seeds and seeds[0] > FIRST_SEED and c > share * first
                        and n not in right} | (WEAKER if seeds and seeds[0] > FIRST_SEED else set())
+            if wanted is not None:
+                settled = set()  # the trees named with --trees fly all the draws asked for
             todo = [(level, seed) for seed in seeds for level in (1, 2) if (level, seed) not in done]
             trees = [{n: e for n, e in exes[level].items() if n not in settled} for level, _s in todo]
             for result in pool.map(fly, *zip(*todo), trees, [scratch] * len(todo)) if todo else ():
