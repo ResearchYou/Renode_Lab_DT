@@ -978,7 +978,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     after must be identical); part II UnderDeck: classes with evidence, study tools out
     of `trusted/` (o14's four helpers are in the image path: gate (k) FAILS on o13 for
     that reason), images o15, eighteen first rows, pack with a dry start.
-  - FEP probe 17:10: see the commit's log line. Streams: w73, w74, w75, w76 and two
+  - FEP probe 17:10: first token after 0.3 s. Streams: w73, w74, w75, w76 and two
     persona sessions = 6 of 6.
 - **26 Dec 17:00: w75 uv01 dispatched: the specification of the next new scenario, UndaVerde
   (roadmap row 10, traffic signals of four intersections on one boulevard).** Chosen because
