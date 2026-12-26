@@ -1,0 +1,171 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l2--andrei-ionescu--20261226T101629Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/bms:bms16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 210,
+  "minutes_at_pass": 40.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 140,
+      "minutes": 40.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 1319031,
+        "output": 9582,
+        "reasoning": 6189
+      },
+      "wall_seconds": 509.2,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T10:18:19Z",
+      "minute": 40.0,
+      "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+      "wall_seconds": 164.5,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 3,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 157.553,
+      "memory_peak_bytes": 986394624,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T10:21:12Z",
+      "minute": 40.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+      "wall_seconds": 221.0,
+      "queue_seconds": 3.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 217.098,
+      "memory_peak_bytes": 1025568768,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l2",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: bms16-l1: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l2-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l2-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30"
+  ],
+  "tokens_total": {
+    "input": 1319031,
+    "output": 9582,
+    "reasoning": 6189
+  },
+  "wall_seconds": 509.2,
+  "queue_seconds_total": 10.8,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "My frame_build computed the CRC over len+cmd+addr but left out the payload bytes, so every frame was rejected as bad CRC on the first run; the error log only showed a hex frame, not which byte was wrong.",
+        "minutes": 5,
+        "resolved_by": "read the log hex frame and recomputed the CRC length against frame_parse; fixed the n+2 to n+3 length"
+      }
+    ],
+    "confusing_terms": [
+      "Zephyr devicetree / Kconfig and west (never used them before, mostly given here)",
+      "Renode start phase BMS_PHASE_US and why n0 starts later than trusted nodes",
+      "pack minute vs virtual second scaling in the physics model"
+    ],
+    "best_moment": "Seeing run 2 print 34/34 with F4, F5, F7 and F9 all surviving on the first real attempt.",
+    "worst_moment": "The first run failing every frame with bad CRC after I had typed 140 lines and the harness refused to run until I deleted code to fit the block typing allowance.",
+    "suggestions": [
+      "Make run-twin give the typed-line budget before I write, or let a block end and carry over instead of forcing a delete-then-rewrite dance.",
+      "Show on a bad frame which CRC bytes were expected vs received instead of only the hex dump.",
+      "The starter had proto.c and most of bms.c already completed, so the actual work was only the wire layer and precharge; a level-3 variant that leaves the control logic open would be a better test of embedded C skills.",
+      "Allow the host test suite to be run from the IDE/terminal directly instead of only through the slow twin."
+    ],
+    "quote": "It's a decent protocol and control exercise, but the toolchain is a toy compared to Keil/CubeIDE and the block typing budget caught me before my first run."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

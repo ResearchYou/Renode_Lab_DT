@@ -1,0 +1,29 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "My compact edit left an extra brace at proto.c:227 and the build failed with 'expected identifier or ( before } token', which took me a moment to spot.", "minutes": 4, "resolved_by": "reading the compiler line and deleting the extra brace"},
+    {"what": "The charge latch wording was confusing until I read the test charge_latch_ends_with_charge to see when it re-arms.", "minutes": 8, "resolved_by": "test_proto.c"}
+  ],
+  "confusing_terms": ["CRC-16/CCITT-FALSE", "coulomb counting", "OCV correction", "derating", "precharge relay", "watchdog", "contactor under load"],
+  "best_moment": "Seeing '34 of 34 points' and all 18 checks green on the second run after only fixing a brace.",
+  "worst_moment": "The first run failed to build because of a duplicated brace, and I was worried the whole simulation had not even started.",
+  "suggestions": [
+    "Let the terminal run the host tests with make and ./test_bms, since the brief mentions them but only run-twin was accepted.",
+    "Show the failing check names and the compiler error line more prominently in the build failure screen."
+  ],
+  "quote": "It was a lot at first with all the new acronyms, but the TODO comments and tests made the SoC, limits and protection logic click and the report showed every check clearly."
+}

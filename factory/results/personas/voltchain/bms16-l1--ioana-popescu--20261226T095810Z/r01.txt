@@ -1,0 +1,32 @@
+labkit 1.6.0
+prebuilt cmu: /tmp/vc/cmu.elf
+prebuilt pdu: /tmp/vc/pdu.elf
+build of participant BMU failed:
+/run/labkit-h97v4ye3/work/app/src/proto.c:227:1: error: expected identifier or '(' before '}' token
+error: the build ended with exit code 1
+build failed: /run/labkit-h97v4ye3/work/app/src/proto.c:227:1: error: expected identifier or '(' before '}' token
+[NOT RUN] 18 checks not run because the build failed
+LAB_RESULT scenario=stm32f4-multi-bms-daisy-chain variant=participant passed=0 score=0/34 checks=0/18 task=0/8 verdict=fail
+build: FAIL /run/labkit-h97v4ye3/work/app/src/proto.c:227:1: error: expected identifier or '(' before '}' token
+=== Report ===
+0 of 34 points; build failed; 18 checks not run because the build failed; task progress 0 of 8 checks beyond the starter
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the build failed
+[NOT JUDGED] No BMU frame with a bad CRC or length on any link: not run because the build failed
+[NOT JUDGED] AUTO_ADDRESS once at startup, all four CMUs addressed before the first READ: not run because the build failed
+[NOT JUDGED] SNAPSHOT/READ_ALL pairs every 100 ms +-10 ms (median), p95 <= 130 ms: not run because the build failed
+[NOT JUDGED] READ_ALL within 20 ms after its SNAPSHOT: not run because the build failed
+[NOT JUDGED] LIMITS at least every 150 ms; no PDU WATCHDOG: not run because the build failed
+[NOT JUDGED] Mains closed only after precharge; F6 found in 380-470 ms, retried once 180-220 ms later, F6 flag set: not run because the build failed
+[NOT JUDGED] No cell above 4.20 V; taper steps match the table within 200 ms: not run because the build failed
+[NOT JUDGED] No cell below 2.80 V; cell 6 stays above 2.85 V: not run because the build failed
+[NOT JUDGED] No module above 60 degC; derating active within 200 ms of crossing 50 degC: not run because the build failed
+[NOT JUDGED] F4: limits 0 within 700 ms, PING localisation, comms-loss flag, no contactor opening, back within 300 ms: not run because the build failed
+[NOT JUDGED] F5: re-read within 100 ms; F8: repeated in the slot; F9 stale seq: limits 0/0, then recover: not run because the build failed
+[NOT JUDGED] F7: OV flag, mains open once the current was within 50 A for 120 ms, never earlier: not run because the build failed
+[NOT JUDGED] Every LIMITS frame follows the derating tables for the records received (F10): not run because the build failed
+[NOT JUDGED] STATUS carries the voltages, temperature and OV/UV/OT flags of the records received: not run because the build failed
+[NOT JUDGED] STATUS SoC within +-5% in >= 90% of samples, +-2% after the rest; a STATUS every 500 ms, gap at most 650 ms: not run because the build failed
+[NOT JUDGED] Only cells > min + 15 mV bled, <= 2 per module, none during discharge; cell 13 bled in the rest: not run because the build failed
+[NOT JUDGED] Chain busy < 40% (bytes x 11 bits / 115200 baud): not run because the build failed
+Full log: logs/run-01.log
+Full report: output/report.html

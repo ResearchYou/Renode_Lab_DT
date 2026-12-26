@@ -3146,3 +3146,17 @@ files that exist, backticks hold code); whether a reader understands the words i
 statement jury and read from the sessions' `confusing_terms`. The two juries of today (VanGate
 vg10 level 1: 21 questions, no split; ColdGate cg10 level 1: 18 questions, one split) cost about
 ten minutes each at one juror at a time and found one sentence to add.
+
+## 26 December 12:35: a survivor called equivalent; a candidate that moved with its branch
+
+- QuakeNet qn19 closed one bench detector and found the next. The worker gave the new row
+  `class=equivalent` because the tree passes at the matrix seed, and the gate's item (c) passed.
+  An equivalent mutant is one no run can tell from the reference; this one fails 107 of 200
+  draws. A class is a claim about the tree, not a way to make a row agree: a brief that asks for
+  a row must say which classes it may take and that a survivor stays a survivor.
+- The same hour the gate read FAIL (k) for two candidates whose `ref:` was a branch that a
+  worker had moved. Candidates are pinned like records: a tag is judged at the commit it was
+  reviewed at.
+- Three juries today (VanGate, ColdGate, GhostTag; 57 questions, 18 juror calls, about ten
+  minutes each): two findings a session would have paid for (unit id 0 at ColdGate level 1; the
+  flags byte at GhostTag, where six of six read a rule the reference does not have).

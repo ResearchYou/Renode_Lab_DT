@@ -1,0 +1,212 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l2--darius-stan--20261226T100932Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/bms:bms16-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 210,
+  "minutes_at_pass": 58.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 547104,
+        "output": 3336,
+        "reasoning": 5227
+      },
+      "wall_seconds": 245.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 30,
+      "minutes": 30.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 646067,
+        "output": 3061,
+        "reasoning": 3753
+      },
+      "wall_seconds": 458.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T10:09:54Z",
+      "minute": 0.0,
+      "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+      "wall_seconds": 184.9,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 3,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 178.403,
+      "memory_peak_bytes": 1037164544,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T10:14:00Z",
+      "minute": 57.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+      "wall_seconds": 193.4,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 3,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 188.451,
+      "memory_peak_bytes": 976838656,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T10:17:30Z",
+      "minute": 58.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+      "wall_seconds": 219.1,
+      "queue_seconds": 5.0,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 214.077,
+      "memory_peak_bytes": 1045856256,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l2",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: bms16-l1: 2 of 2 passed in budget, 2 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l2-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l2-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:08cf6396a295f4eb9658a10b0a8cc8941a3f64595b134f8dfc76113c282bcd30"
+  ],
+  "tokens_total": {
+    "input": 1193171,
+    "output": 6397,
+    "reasoning": 8980
+  },
+  "wall_seconds": 704.2,
+  "queue_seconds_total": 16.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      4,
+      3,
+      4,
+      4,
+      3,
+      3,
+      3,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "CRC over the frame was wrong because I forgot to include the payload byte in the CRC length; every frame was rejected as bad CRC",
+        "minutes": 28,
+        "resolved_by": "read the frame format and fixed the length in my own code"
+      }
+    ],
+    "confusing_terms": [
+      "daisy chain",
+      "precharge",
+      "contactor",
+      "CRC",
+      "hop",
+      "OCV",
+      "coulomb counting",
+      "latch",
+      "derating",
+      "shunt",
+      "pack vs true voltage"
+    ],
+    "best_moment": "Seeing all 18 checks turn green at once after fixing one line, 34/34.",
+    "worst_moment": "Run 2 said every single frame had a bad CRC and auto-address still showed zero frames.",
+    "suggestions": [
+      "Put the frame example and TODO 1 CRC length rule right next to frame_build.",
+      "Less glossary text up front, more short examples like the SNAPSHOT frame bytes.",
+      "The report should show the actual compiler/test gate output without needing a 3 minute run."
+    ],
+    "quote": "Too much text, but the twin gives fast verdicts like an online judge and once the CRC clicked everything went green, cool sim tho."
+  },
+  "feedback_problems": [],
+  "sus": 45.0
+}
