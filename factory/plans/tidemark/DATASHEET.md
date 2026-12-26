@@ -257,8 +257,8 @@ P = 101325 Pa       T = 2150
 ## 10. Power-on, soft reset, brown-out
 
 On power-on the chip sets POR_SEEN, sets PROM_CRC_ERR if the PROM CRC is bad, holds the
-output registers at 0x000000, clears the FIFO and configuration, and answers 0xFF on reads
-for 20 to 200 ms while the PROM is loaded; writes in that time are ignored. At the end of
+output registers at 0x000000, clears the FIFO and configuration, and may answer 0xFF on
+reads for up to 200 ms while the PROM is loaded; writes in that time are ignored. At the end of
 that time CHIP_ID reads 0x24.
 
 A soft reset (write 0x5A to RESET) clears configuration, FIFO, overrun, DATA_READY and BUSY,
