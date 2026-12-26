@@ -13,8 +13,8 @@ now_ms() { echo $(( $(date +%s%N) / 1000000 )); }
 note() { echo "$@" | tee -a "$OUT/summary.txt"; }
 : > "$OUT/variants.jsonl"
 : > "$OUT/times.tsv"
-L1_VARIANTS="no_soft_reset reset_nowait no_id_check two_frames prom_crc_unchecked reserved_write starter_l1"
-L2_VARIANTS="drain_delayed_6ms bad_prom_no_fault fifo_per_sample no_retry starter_l2"
+L1_VARIANTS=${TM_L1_VARIANTS-no_soft_reset reset_nowait no_id_check two_frames prom_crc_unchecked reserved_write starter_l1}
+L2_VARIANTS=${TM_L2_VARIANTS-drain_delayed_6ms bad_prom_no_fault fifo_per_sample no_retry starter_l2}
 
 run_variant() { # name level
   local name=$1 level=$2
