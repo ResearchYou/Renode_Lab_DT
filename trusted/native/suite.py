@@ -143,8 +143,10 @@ def _exchange_cases(r: random.Random) -> list[Case]:
 
     offset, delay = r.randrange(-10**9, 10**9), r.randrange(6000, 20000)
     for sign in (1, -1):
+        want = sign * offset
         out.append(Case(f"offset-{'ahead' if sign > 0 else 'behind'}", "offset", (delay + sign * offset, delay - sign * offset),
-                        lambda v, want=sign * offset: abs(v[0] - want) <= 1, show="clock ahead of the master: positive"))
+                        lambda v, want=sign * offset: abs(v[0] - want) <= 1,
+                        show=f"offset {want} within 1 ns (clock ahead of the master: positive)"))
     return out
 
 
@@ -154,12 +156,14 @@ def _servo_cases(r: random.Random) -> list[Case]:
     for name, sign in (("ahead", 1), ("behind", -1)):
         g = f"servo-{name}"
         size = sign * r.randrange(900, 1100)
-        out += [Case(f"{g}-step", "servo_run", (first, 1), lambda v: v[0] == 1, group=g),
+        out += [Case(f"{g}-step", "servo_run", (first, 1), lambda v: v[0] == 1, group=g,
+                     show="a step removes the first offset (step=1)"),
                 Case(f"{g}-direction", "servo_run", (size, 1), lambda v, s=sign: v[0] == 0 and v[2] * s < 0, group=g,
-                     show="a clock that is ahead must run slower, without a step"),
-                Case(f"{g}-learns", "servo_run", (size, 40), lambda v, s=sign: v[0] == 0 and v[2] * s < 0, group=g),
+                     show="no step and a rate of the opposite sign to the offset"),
+                Case(f"{g}-learns", "servo_run", (size, 40), lambda v, s=sign: v[0] == 0 and v[2] * s < 0, group=g,
+                     show="no step and a rate of the opposite sign after 40 offsets of one sign"),
                 Case(f"{g}-remembers", "servo_run", (0, 1), lambda v, s=sign: v[0] == 0 and v[2] * s < -400, group=g,
-                     show="after 40 offsets of one sign the rate must not go back to zero with the offset")]
+                     show="no step and |rate| > 400 ppb after 40 offsets of one sign, with a zero offset")]
     return out
 
 
@@ -169,7 +173,7 @@ def _quality_cases(r: random.Random) -> list[Case]:
         Case("quality-first-sample", "quality_run", (r.randrange(10**8, 10**9), 1), 0, group="quality"),
         Case("quality-good", "quality_run", (-small, 40), 1, group="quality", show="40 small offsets: LOCKED"),
         Case("quality-bad", "quality_run", (-large, 3), lambda v: v[0] in (0, 2), group="quality",
-             show="3 offsets above 5 us: not LOCKED"),
+             show="3 offsets above 5 us: not LOCKED (UNSYNC 0 or HOLDOVER 2)"),
         Case("quality-good-again", "quality_run", (small, 40), 1, group="quality"),
     ]
 
@@ -218,16 +222,17 @@ def _level2_cases(r: random.Random) -> list[Case]:
         extra = late.get(i % 16, (0, 0)) if i >= 8 else (0, 0)
         out.append(Case(f"filter-{i:02d}" + ("-late" if any(extra) else ""), "filter_one",
                         (ms + extra[0], sm + extra[1], asym), lambda v: v[0] == 0 or abs(v[1] - offset) <= 300,
-                        group="filter", show="late messages must not move the offset by more than 300 ns"))
+                        group="filter", show=f"usable=0 or offset {offset} within 300 ns (late messages must not move it)"))
     out.append(Case("filter-answers", "filter_one", (ms, sm, asym), lambda v: v[0] == 1 and abs(v[1] - offset) <= 300,
-                    group="filter", show="without a late message the offset is wanted"))
+                    group="filter", show=f"usable=1 and offset {offset} within 300 ns (no late message)"))
     out += [
         Case("hold-step", "servo_run", (10**8, 1), lambda v: v[0] == 1, group="hold"),
         Case("hold-learn", "servo_run", (1000, 40), lambda v: v[2] < 0, group="hold"),
-        Case("hold-rate", "hold", (), lambda v: v[0] < -400, group="hold", show="the learned rate is kept"),
-        Case("lost-before-lock", "lost", (), 0, group="lost", show="never locked: UNSYNC"),
+        Case("hold-rate", "hold", (), lambda v: v[0] < -400, group="hold",
+             show="the learned rate is kept: below -400 ppb"),
+        Case("lost-before-lock", "lost", (), 0, group="lost", show="never locked: UNSYNC (0)"),
         Case("lost-lock", "quality_run", (10, 40), 1, group="lost"),
-        Case("lost-after-lock", "lost", (), 2, group="lost", show="HOLDOVER"),
+        Case("lost-after-lock", "lost", (), 2, group="lost", show="HOLDOVER (2)"),
     ]
     return out
 
@@ -261,7 +266,9 @@ def _signal_name(number: int) -> str:
         return f"signal {number}"
 
 
-def _crash_text(result: CaseResult) -> str:
+def _got_text(result: CaseResult) -> str:
+    if result.values is not None:
+        return _values_text(result.values)
     match = _SIGNAL.match(result.detail)
     if match:
         number = int(match.group(1))
@@ -273,14 +280,14 @@ def _crash_text(result: CaseResult) -> str:
 
 
 def _shape(cases: list[Case], verdict: Verdict) -> Verdict:
-    """Name the case and the signal when the participant's process dies instead of leaving a bare failure."""
+    """Every failure line says what the case expected and what came back, and a crash names its signal."""
     by_id = {case.id: case for case in cases}
     out = []
     for result in verdict.results:
-        if result.ok or result.values is not None or not (_SIGNAL.match(result.detail) or _EXIT.match(result.detail)):
+        if result.ok:
             out.append(result)
             continue
-        detail = f"expected {_expected_text(by_id[result.id])}, got {_crash_text(result)}"
+        detail = f"expected {_expected_text(by_id[result.id])}, got {_got_text(result)}"
         out.append(CaseResult(result.id, False, detail, result.values))
     return Verdict(out, verdict.log)
 

@@ -60,3 +60,19 @@ def test_a_crashing_host_function_names_the_case_and_the_signal(tmp_path):
     failures = local_suite.failures(patched(tmp_path, 1, edit), 1)
     line = next(f for f in failures if f.startswith("offset-ahead:"))
     assert "offset-ahead" in line and "signal 11" in line and "SIGSEGV" in line and "expected" in line
+
+def test_every_host_failure_line_carries_expected_and_got():
+    import re
+
+    for level, tree in ((1, ROOT / "firmware"), (2, ROOT / "levels/2/firmware")):
+        failures = local_suite.failures(tree, level, seed=1)
+        assert failures
+        for line in failures:
+            assert re.match(r"^[^:]+: expected .+, got .+$", line), line
+        if level == 1:
+            line = next(f for f in failures if f.startswith("exchange-3-follow-up:"))
+            assert "expected 1, 0, 0, 0, got 0, 0, 0, 0" in line, line
+        else:
+            line = next(f for f in failures if f.startswith("filter-00:"))
+            assert "expected usable=0 or offset " in line and "within 300 ns" in line, line
+            assert line.endswith("got 1, 3281"), line
