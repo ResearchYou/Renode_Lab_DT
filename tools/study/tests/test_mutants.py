@@ -136,3 +136,21 @@ def test_the_comparison_accepts_what_expected_says_and_notices_a_difference(tmp_
     for level in mutants.LEVELS:
         assert judge(level).ok
     assert not judge("1", {"hold_low": {"takeoff"}}).ok
+
+
+def test_all_rows_names_every_expected_row():
+    assert set(mutants.all_rows()) == set(mutants.expected())
+
+
+def test_row_levels_and_make_row_cover_redteam_and_accepted(tmp_path):
+    for name in mutants.red_teams():
+        assert mutants.row_levels(f"redteam_{name}") == mutants.redteam_levels(name)
+    for name in mutants.accepted():
+        assert mutants.row_levels(f"accepted_{name}") == list(mutants.LEVELS)
+        changed_modules = {m.removesuffix(".c") for m in mutants.patch_files(name, mutants.ACCEPTED)}
+        for level in mutants.LEVELS:
+            tree = mutants.make_row(f"accepted_{name}", tmp_path / f"{name}-{level}", level)
+            changed = [path.stem for path in (tree / "src").glob("*.c")
+                       if path.read_bytes() != (ROOT / "reference/firmware/src" / path.name).read_bytes()]
+            open_module = {"1": "control", "2": "health", "3": "fusion"}[level]
+            assert changed == ([open_module] if open_module in changed_modules else [])
