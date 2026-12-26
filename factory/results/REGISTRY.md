@@ -22,7 +22,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | GridSync | record | `gridsync/scenario` | `96cf79c` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 3 solution; L2: 33 killed, 3 solution, 1 survives) |
 | PinVault | candidate | `pinvault/scenario` | `d42e6dc` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
 | GaraVoce | record | `garavoce/scenario` | `cefd4d2` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
-| CarpatSat | candidate | `carpatsat/scenario` | `b81e589` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed; L2: 18 killed, 1 solution) |
+| CarpatSat | candidate | `carpatsat/scenario` | `9c023e2` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 7 solution) |
 | ColdGate | candidate | `coldgate/scenario` | `1b73506` | 18 | L1: 2, L2: 15 | L1: 189, L2: 183 | n/a | 45 (L1: 28 killed, 1 red_team, 2 solution; L2: 17 killed, 1 red_team, 5 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
@@ -70,8 +70,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | PinVault | 2 | `pv08-l2` | 3e9a8a8 | 78c9add6a1da | 3 of 3 | 2 of 2 | 33 of 33 | 0 | 0 |
 | GaraVoce | 1 | `gv04-l1` | 38da2f3 | cc3b0d653dfa | 27 of 27 | 3 of 3 | 46 of 46 | 0 | 0 |
 | GaraVoce | 2 | `gv04-l2` | 38da2f3 | b4db84b14364 | 28 of 28 | 3 of 3 | 31 of 31 | 0 | 0 |
-| CarpatSat | 1 | `cs10-l1` | b2f85df | a5c2a8b13c6d | 6 of 6 | 3 of 3 | 8 of 8 | 0 | 0 |
-| CarpatSat | 2 | `cs10-l2` | b2f85df | d8387414f11e | 6 of 6 | 3 of 3 | 18 of 18 | 0 | 3 |
+| CarpatSat | 1 | `cs12-l1` | 8aa5a9b | 5a00b24954c7 | 3 of 3 | 3 of 3 | 0 of 8 | 0 | 0 |
+| CarpatSat | 2 | `cs12-l2` | 8aa5a9b | 69ea5b442438 | 3 of 3 | 3 of 3 | 0 of 18 | 0 | 0 |
 | ColdGate | 1 | `cg11-l1` | 5786373 | 6effca484810 | 2 of 2 | 1 of 1 | 0 of 28 | 0 | 0 |
 | ColdGate | 2 | `cg11-l2` | 5786373 | f1f5902ef69f | 2 of 2 | 1 of 1 | 0 of 17 | 0 | 0 |
 
@@ -150,7 +150,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | AquaLine | `aql21` (current) | 6 | 6 | 6 | 41.5 | 73.8 | 0 | 0 | 6 |
 | VoltChain | `bms09k` | 6 | 2 | 2 | n/a | 47.1 | 3 | n/a | 0 |
 | VoltChain | `bms16-l1` (current) | 6 | 6 | 6 | 34.9 | 72.5 | 0 | 0 | 4 |
-| VoltChain | `bms16-l2` (current) | 4 | 4 | 4 | 49 | 63.8 | 0 | 0 | 0 |
+| VoltChain | `bms16-l2` (current) | 6 | 6 | 6 | 59.6 | 61.7 | 0 | 0 | 0 |
+| VoltChain | `bms16-l3` (current) | 3 | 3 | 3 | 49.1 | 51.7 | 0 | 1 | 1 |
 | GhostTag | `nrf52840-swarm-ghosttag-apocalypse` | 11 | 1 | 1 | n/a | 38 | 6 | n/a | 0 |
 | GhostTag | `r3fix` | 5 | 1 | 1 | n/a | 39.5 | 8 | n/a | 0 |
 | GhostTag | `r4fix2` | 5 | 1 | 1 | n/a | 55 | 17 | n/a | 0 |
@@ -200,7 +201,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | Scenario | Image of record | Candidate | In persona rounds | In the tree's documents | In the recovered runs |
 |---|---|---|---|---|---|
 | AquaLine | `aql21`, `aql21-l2` | none | `aql10`, `aql13c`, `aql15`, `aql21` | `aql10`, `aql11`, `aql13`, `aql14`, `aql18` | `r1`, `r2` |
-| VoltChain | `bms16-l1`, `bms16-l2`, `bms16-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2` | `bms07`, `bms09i` | none |
+| VoltChain | `bms16-l1`, `bms16-l2`, `bms16-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms07`, `bms09i` | none |
 | GhostTag | `gt24-l1`, `gt24-l2`, `gt24` | `gt26-l1`, `gt26-l2`, `gt26` | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc12-l1`, `hc12-l2` | `hc23-l1`, `hc23-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
 | PressGuard | `ps10` | `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | `ps10` | `ps07` | none |
@@ -212,5 +213,5 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GridSync | `gs06-l1`, `gs06-l2` | none | `gs05-l1`, `gs05-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2` | none |
 | PinVault | none | `pv08-l1`, `pv08-l2` | none | none | none |
 | GaraVoce | `gv04-l1`, `gv04-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
-| CarpatSat | none | `cs10-l1`, `cs10-l2` | none | none | none |
+| CarpatSat | none | `cs12-l1`, `cs12-l2` | none | `cs12-l1` | none |
 | ColdGate | none | `cg11-l1`, `cg11-l2` | none | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2` | none |

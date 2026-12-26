@@ -1,0 +1,43 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 49,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 4, 2, 3, 3, 3, 2, 4, 3, 4],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "The stale-seq round zeroed the limits in my control step but no LIMITS 0/0 frame reached the PDU because only the 100 ms tick sent LIMITS, and the next fresh round restored them first. Found it from the n5 timestamps in the report evidence and called bms_limits_send from bms_control as well.",
+      "minutes": 8,
+      "resolved_by": "report evidence"
+    },
+    {
+      "what": "My first edit was rejected by the typing allowance because I wrote the balancing code in the same block as the rest of the control logic; had to revert TODO 8 and redo it in block 2.",
+      "minutes": 3,
+      "resolved_by": "typing-left / moved to next block"
+    }
+  ],
+  "confusing_terms": [
+    "duration in 0.1 pack minute units",
+    "each CMU has one broadcast timer restarted by every SET_BALANCE it hears",
+    "PING hop counter value to send (0 in the starter, 1 in the task text)"
+  ],
+  "best_moment": "First run was already 31/34 with SoC, F4, F6 and F7 green, so the design was basically right on the first paste.",
+  "worst_moment": "The IDE refused to run because I had typed 168 lines in one block, and I had no shell to run make or read the host tests.",
+  "suggestions": [
+    "Give the workspace a normal terminal (make, ls, cat, git diff) instead of only run-twin/hint; this is not how anyone works in Keil or CubeIDE.",
+    "Show the typed-line counter before the edit is submitted, not only when run-twin refuses to start.",
+    "Put the host test command in the command list and show its failure output in the workspace, since the brief mentions it but the participant cannot run it.",
+    "Keep the report evidence lines inline with the failing check like you did for F9; that timestamp snippet is what solved it."
+  ],
+  "quote": "The scenario and the fault list are solid, but the tooling feels like a locked-down webinar IDE; give me a real terminal and I would finish this in half the time."
+}

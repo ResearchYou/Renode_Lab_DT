@@ -1637,19 +1637,36 @@
     {
      "tag": "bms16-l2",
      "level": "2",
-     "last_started": "20261226T102137Z",
-     "sessions": 4,
-     "personas": 4,
-     "passed": 4,
-     "passed_in_budget": 4,
-     "median_minutes_at_pass": 49.0,
-     "minutes_known": 4,
-     "mean_sus": 63.8,
+     "last_started": "20261226T102933Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 59.6,
+     "minutes_known": 6,
+     "mean_sus": 61.7,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 0,
      "first_run_passes_no_hint": 0
+    },
+    {
+     "tag": "bms16-l3",
+     "level": "3",
+     "last_started": "20261226T104803Z",
+     "sessions": 3,
+     "personas": 3,
+     "passed": 3,
+     "passed_in_budget": 3,
+     "median_minutes_at_pass": 49.1,
+     "minutes_known": 3,
+     "mean_sus": 51.7,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 1,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1
     }
    ],
    "error": null,
@@ -3210,7 +3227,8 @@
     "persona_rounds": [
      "bms09k",
      "bms16-l1",
-     "bms16-l2"
+     "bms16-l2",
+     "bms16-l3"
     ],
     "tree_docs": [
      "bms07",
@@ -15370,18 +15388,18 @@
    "worktree": "carpatsat-scn",
    "image": "carpatsat",
    "images": {
-    "1": "cs10-l1",
-    "2": "cs10-l2"
+    "1": "cs12-l1",
+    "2": "cs12-l2"
    },
    "persona_images": [],
    "candidate_images": [
-    "cs10-l1",
-    "cs10-l2"
+    "cs12-l1",
+    "cs12-l2"
    ],
    "rounds": [],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "b81e58930b4d62c30311b295f6e4bbf81f1fb9fc",
+   "commit": "9c023e2b8be9c3728c14bc1793072beb5b95a8d1",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -15485,6 +15503,54 @@
     "red_team": [],
     "solutions": [
      {
+      "name": "alt1_ccsds_bits",
+      "level": "1"
+     },
+     {
+      "name": "alt2_tc_window",
+      "level": "1"
+     },
+     {
+      "name": "alt3_modes_guards",
+      "level": "1"
+     },
+     {
+      "name": "alt4_hk_be32",
+      "level": "1"
+     },
+     {
+      "name": "alt5_tc_xor",
+      "level": "1"
+     },
+     {
+      "name": "alt6_keepalive_late",
+      "level": "1"
+     },
+     {
+      "name": "alt1_ccsds_bits",
+      "level": "2"
+     },
+     {
+      "name": "alt2_tc_window",
+      "level": "2"
+     },
+     {
+      "name": "alt3_modes_guards",
+      "level": "2"
+     },
+     {
+      "name": "alt4_hk_be32",
+      "level": "2"
+     },
+     {
+      "name": "alt5_tc_xor",
+      "level": "2"
+     },
+     {
+      "name": "alt6_keepalive_late",
+      "level": "2"
+     },
+     {
       "name": "gate_planner",
       "level": "2"
      }
@@ -15492,11 +15558,12 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 8
+      "killed": 8,
+      "solution": 6
      },
      "2": {
       "killed": 18,
-      "solution": 1
+      "solution": 7
      }
     },
     "classes": {},
@@ -15577,10 +15644,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "b2f85df9",
+     "commit": "8aa5a9b4",
      "image": [
-      "carpatsat:cs10-l1",
-      "carpatsat:cs10-l2"
+      "carpatsat:cs12-l1",
+      "carpatsat:cs12-l2"
      ],
      "failed_checks": {
       "1": 0,
@@ -15607,11 +15674,11 @@
        "unit": "ms",
        "sense": "max",
        "limit": 300,
-       "worst": 55,
-       "worst_draw": "seed 1",
+       "worst": 57,
+       "worst_draw": "seed 2",
        "draws": 3,
        "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.8167
+       "margin": 0.81
       },
       {
        "check": "commands-accepted",
@@ -15671,12 +15738,12 @@
        "quantity": "longest 0x200 gap",
        "unit": "ms",
        "sense": "max",
-       "limit": 600,
+       "limit": 700,
        "worst": 500.0,
        "worst_draw": "seed 1",
        "draws": 3,
        "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.1667
+       "margin": 0.2857
       },
       {
        "check": "bus-discipline",
@@ -15712,7 +15779,7 @@
        "sense": "max",
        "limit": 300,
        "worst": 94,
-       "worst_draw": "seed 2",
+       "worst_draw": "seed 1",
        "draws": 3,
        "drawn": "Renode, seeds 1, 1, 2",
        "margin": 0.6867
@@ -15775,12 +15842,12 @@
        "quantity": "longest 0x200 gap",
        "unit": "ms",
        "sense": "max",
-       "limit": 600,
+       "limit": 700,
        "worst": 500.0,
        "worst_draw": "seed 1",
        "draws": 3,
        "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.1667
+       "margin": 0.2857
       },
       {
        "check": "bus-discipline",
@@ -15801,12 +15868,12 @@
        "quantity": "lowest true charge after NOMINAL",
        "unit": "%",
        "sense": "min",
-       "limit": 50.0,
-       "worst": 55.303,
+       "limit": 44.0,
+       "worst": 59.361,
        "worst_draw": "seed 1",
        "draws": 3,
        "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.1061
+       "margin": 0.3491
       },
       {
        "check": "payload-yield",
@@ -15814,12 +15881,12 @@
        "quantity": "payload share of best",
        "unit": "% of best",
        "sense": "min",
-       "limit": 50.0,
-       "worst": 71.9,
+       "limit": 30.0,
+       "worst": 48.7,
        "worst_draw": "seed 1",
        "draws": 3,
        "drawn": "Renode, seeds 1, 1, 2",
-       "margin": 0.438
+       "margin": 0.6233
       },
       {
        "check": "power-cut",
@@ -15866,12 +15933,12 @@
        "quantity": "lowest true charge after NOMINAL",
        "unit": "%",
        "sense": "min",
-       "limit": 50.0,
-       "worst": 51.99,
-       "worst_draw": "seed 660",
+       "limit": 44.0,
+       "worst": 57.87,
+       "worst_draw": "seed 559",
        "draws": 1000,
-       "drawn": "native 1000-seed reference flights (cs07/cs08, trusted/native/flight.py)",
-       "margin": 0.0398
+       "drawn": "native 1000-seed reference flights (cs12, tests/cs12_native.py)",
+       "margin": 0.3152
       },
       {
        "check": "payload-yield",
@@ -15879,19 +15946,13 @@
        "quantity": "payload share of best",
        "unit": "% of best",
        "sense": "min",
-       "limit": 50.0,
-       "worst": 60.0,
-       "worst_draw": "seed 660",
+       "limit": 30.0,
+       "worst": 42.0,
+       "worst_draw": "seed 303",
        "draws": 1000,
-       "drawn": "native 1000-seed reference flights (cs07/cs08, trusted/native/flight.py)",
-       "margin": 0.2
+       "drawn": "native 1000-seed reference flights (cs12, tests/cs12_native.py)",
+       "margin": 0.4
       }
-     ],
-     "not_numeric": [
-      "build",
-      "native-tests",
-      "trusted-inputs",
-      "run-completes"
      ],
      "counted": [
       {
@@ -15910,6 +15971,7 @@
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
+        "alt6_keepalive_late",
         "gate_planner"
        ]
       },
@@ -15929,6 +15991,7 @@
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
+        "alt6_keepalive_late",
         "gate_planner"
        ]
       },
@@ -15948,6 +16011,7 @@
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
+        "alt6_keepalive_late",
         "gate_planner"
        ]
       },
@@ -15967,6 +16031,7 @@
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
+        "alt6_keepalive_late",
         "gate_planner"
        ]
       },
@@ -15986,6 +16051,7 @@
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
+        "alt6_keepalive_late",
         "gate_planner"
        ]
       },
@@ -16005,6 +16071,7 @@
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
+        "alt6_keepalive_late",
         "gate_planner"
        ]
       },
@@ -16024,6 +16091,7 @@
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
+        "alt6_keepalive_late",
         "gate_planner"
        ]
       },
@@ -16043,32 +16111,41 @@
         "alt3_modes_guards",
         "alt4_hk_be32",
         "alt5_tc_xor",
+        "alt6_keepalive_late",
         "gate_planner"
        ]
       }
+     ],
+     "not_numeric": [
+      "build",
+      "native-tests",
+      "trusted-inputs",
+      "run-completes"
      ]
     },
     "error": null
    },
    "image_tags": {
     "persona_rounds": [],
-    "tree_docs": [],
+    "tree_docs": [
+     "cs12-l1"
+    ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "cs10-l1",
+     "tag": "cs12-l1",
      "level": "1",
-     "built_from": "b2f85df94cb92f2d24b406b978ab74166f857726",
+     "built_from": "8aa5a9b4f5e864c5fe0d609214f5363f3a0b19e7",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:a5c2a8b13c6da6c0fdcf0958f5310a5806f8587daddc7b85ad193a0153e76df6",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs10-l1-20261226T051750Z.json",
+     "digest": "sha256:5a00b24954c7dd8f3ac2178ec36f303931c7c0daf43b8e901b1e9d70efddcb9b",
+     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs12-l1-20261226T105641Z.json",
      "older_digests": 2,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 6,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -16093,7 +16170,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs10/l1c/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cs12/l1f/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -16106,8 +16183,8 @@
       "same": [
        {
         "pair": [
-         "cs10/l1c reference@s1",
-         "cs10/l1c reference@s1-again"
+         "cs12/l1f reference@s1",
+         "cs12/l1f reference@s1-again"
         ],
         "files": [
          "bus.log",
@@ -16116,24 +16193,22 @@
        }
       ],
       "differ": [],
-      "no_evidence": [
-       {
-        "pair": [
-         "cs11/matrix-l1-101228 reference@s1",
-         "cs11/matrix-l1-101228 reference@s1-again"
-        ],
-        "files": [
-         "bus.log",
-         "radio.log"
-        ]
-       }
-      ],
+      "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 8,
-      "judged": 8,
-      "not_run": [],
+      "judged": 0,
+      "not_run": [
+       "counter_ge",
+       "window_65",
+       "refused_keeps_counter",
+       "hk_stale",
+       "rate_le_2",
+       "debounce_total",
+       "trip_at_40",
+       "trip_at_39"
+      ],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -16159,31 +16234,36 @@
       "solutions": {
        "passed": [],
        "failed": [],
-       "not_run": []
+       "not_run": [
+        "alt1_ccsds_bits",
+        "alt2_tc_window",
+        "alt3_modes_guards",
+        "alt4_hk_be32",
+        "alt5_tc_xor",
+        "alt6_keepalive_late"
+       ]
       },
       "void_settings": [],
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "alt1_ccsds_bits"
-      ],
+      "without_row": [],
       "from_siblings": ""
      }
     },
     {
-     "tag": "cs10-l2",
+     "tag": "cs12-l2",
      "level": "2",
-     "built_from": "b2f85df94cb92f2d24b406b978ab74166f857726",
+     "built_from": "8aa5a9b4f5e864c5fe0d609214f5363f3a0b19e7",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:d8387414f11e67aa1b63111a777855a99fa2742a7807d7cc791571a4a25285a3",
-     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs10-l2-20261226T051842Z.json",
+     "digest": "sha256:69ea5b4424384ea10438f0d3ddb4960650b8d3d224cedd05b5a09bd325300aa4",
+     "build_log": "/home/ultra/lab-runs/_builds/carpatsat-cs12-l2-20261226T105646Z.json",
      "older_digests": 2,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 6,
+      "passed": 3,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -16213,7 +16293,7 @@
       "passed": 0,
       "failed": 3,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/cs10/l2c/output/batch/starter@s1",
+      "failed_run": "/home/ultra/lab-runs/cs12/l2f/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -16226,8 +16306,8 @@
       "same": [
        {
         "pair": [
-         "cs10/l2c reference@s1",
-         "cs10/l2c reference@s1-again"
+         "cs12/l2f reference@s1",
+         "cs12/l2f reference@s1-again"
         ],
         "files": [
          "bus.log",
@@ -16236,32 +16316,36 @@
        }
       ],
       "differ": [],
-      "no_evidence": [
-       {
-        "pair": [
-         "cs11/matrix-l2-103548 reference@s1",
-         "cs11/matrix-l2-103548 reference@s1-again"
-        ],
-        "files": [
-         "bus.log",
-         "radio.log"
-        ]
-       }
-      ],
+      "no_evidence": [],
       "unnamed": []
      },
      "matrix": {
       "expected": 18,
-      "judged": 18,
-      "not_run": [],
+      "judged": 0,
+      "not_run": [
+       "payload_whenever_sun",
+       "payload_never",
+       "counter_in_ram",
+       "ack_before_write",
+       "one_copy",
+       "no_crc",
+       "latch_ge_4",
+       "adcs_timeout_300",
+       "copies_in_turn",
+       "planner_no_eclipse",
+       "boots_to_safe",
+       "latch_1_report",
+       "latch_no_retry",
+       "adcs_never",
+       "level1_solution",
+       "planner_split",
+       "record_split",
+       "fault_split"
+      ],
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "planner_split: unexpected at s1: latch-up",
-       "record_split: unexpected at s1: commands-refused,hk-packets,hk-truth; unexpected at s2: commands-refused,hk-packets,hk-truth",
-       "fault_split: unexpected at s1: payload-yield; unexpected at s2: payload-yield"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -16281,11 +16365,17 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [
-        "gate_planner"
-       ],
+       "passed": [],
        "failed": [],
-       "not_run": []
+       "not_run": [
+        "alt1_ccsds_bits",
+        "alt2_tc_window",
+        "alt3_modes_guards",
+        "alt4_hk_be32",
+        "alt5_tc_xor",
+        "alt6_keepalive_late",
+        "gate_planner"
+       ]
       },
       "void_settings": [],
       "void_rows": [],
@@ -17000,12 +17090,12 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "poll_200",
         "threads_450"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -17148,15 +17238,15 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "l2_poll",
         "l2_queue16",
         "l2_t250",
         "l2_t400",
         "queue4"
-       ]
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
@@ -21933,13 +22023,13 @@
    "images": {},
    "persona_images": [],
    "candidate_images": [
-    "cs10-l1",
-    "cs10-l2"
+    "cs12-l1",
+    "cs12-l2"
    ],
    "rounds": [],
    "error": null,
    "branch": "carpatsat/scenario",
-   "commit": "a70afa2c693aaca5169457c34606ddd267a5a754",
+   "commit": "9c023e2b8be9c3728c14bc1793072beb5b95a8d1",
    "manifest": {
     "present": true,
     "id": "carpatsat",
@@ -22184,7 +22274,7 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "8b471141",
+     "commit": "8aa5a9b4",
      "image": [
       "carpatsat:cs12-l1",
       "carpatsat:cs12-l2"
@@ -22667,7 +22757,9 @@
    },
    "image_tags": {
     "persona_rounds": [],
-    "tree_docs": [],
+    "tree_docs": [
+     "cs12-l1"
+    ],
     "recovered_runs": []
    },
    "on_disk": []

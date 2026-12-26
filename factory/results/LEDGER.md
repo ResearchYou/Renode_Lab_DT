@@ -3171,3 +3171,12 @@ So the cost goes where the claim is made: the participant's loop keeps the 10 s 
 decides the grade has the audit, and red-team rows are judged there. A check's place follows from
 who needs its answer: the participant needs the bench every few minutes, the instructor needs the
 audit once.
+
+## 26 Dec 13:09: a patch for a model is evidence only with its output
+
+Worker w55 (cs12) gave the hub a patch for `factory/plans/carpatsat/budget.py` with the new plant
+numbers and reported the study from its own `plant.py`. The patched hub model said something else
+(never-on 53.9 % against 58.7 %): the two models differed in the DETUMBLE delay and in where the
+run ends, and nobody had run the patched file. Cost: 15 minutes of review. For briefs: when a
+worker proposes a change to a model it does not own, the report carries the output of the patched
+model next to the numbers it claims, and says which file produced which number.

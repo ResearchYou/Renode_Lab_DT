@@ -1,0 +1,259 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "bms16-l3--darius-stan--20261226T104027Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/bms:bms16-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 120.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 43,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 571359,
+        "output": 2618,
+        "reasoning": 8221
+      },
+      "wall_seconds": 255.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": true
+    },
+    {
+      "n": 2,
+      "lines_changed": 30,
+      "minutes": 30.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 319575,
+        "output": 973,
+        "reasoning": 1498
+      },
+      "wall_seconds": 14.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 28,
+      "minutes": 28.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 332917,
+        "output": 1198,
+        "reasoning": 1710
+      },
+      "wall_seconds": 14.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 352588,
+        "output": 1401,
+        "reasoning": 4015
+      },
+      "wall_seconds": 27.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 3,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 1384658,
+        "output": 1949,
+        "reasoning": 6823
+      },
+      "wall_seconds": 462.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 1,
+  "runs": [
+    {
+      "started": "2026-12-26T10:40:41Z",
+      "minute": 0.0,
+      "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+      "wall_seconds": 184.9,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 5,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 179.56,
+      "memory_peak_bytes": 981307392,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T10:45:43Z",
+      "minute": 119.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+      "wall_seconds": 235.1,
+      "queue_seconds": 61.1,
+      "n": 2,
+      "block": 5,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 17,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 174.005,
+      "memory_peak_bytes": 1035730944,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T10:50:29Z",
+      "minute": 120.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+      "wall_seconds": 166.4,
+      "queue_seconds": 5.9,
+      "n": 3,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 160.481,
+      "memory_peak_bytes": 1042595840,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/bms:bms16-l3",
+    "scenario": "voltchain",
+    "gate": {
+      "commit": "e9708ac4733832d67939c14b095567b0bc9ccc79",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/bms16/l3-pair-260123/output/batch/reference@s8",
+    "starter_run": "/home/ultra/lab-runs/bms16/l3-probes-260123/output/batch/starter@s8"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a013a6a80602a458b47fa3f34adc23fa93f705542e70acb36accc708eaab854d"
+  ],
+  "tokens_total": {
+    "input": 2961097,
+    "output": 8139,
+    "reasoning": 22267
+  },
+  "wall_seconds": 774.4,
+  "queue_seconds_total": 72.3,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 140,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Typed 43 lines in one block and the harness rejected the whole block and restored my firmware, because I did not notice the 40-line allowance.",
+        "minutes": 20,
+        "resolved_by": "rewrote the code in fewer lines next block"
+      },
+      {
+        "what": "F9 stale seq: my limits went 0/0 for one slot but the 10 ms LIMITS tick and the 100 ms slot raced, so n5 never saw a 0/0 frame.",
+        "minutes": 35,
+        "resolved_by": "sending LIMITS directly from bms_control after limits_update"
+      }
+    ],
+    "confusing_terms": [
+      "daisy chain and hop forwarding",
+      "CRC-16/CCITT-FALSE and big-endian framing",
+      "RC pair / OCV correction / coulomb counting",
+      "charge latch",
+      "precharge and inrush",
+      "seq_age / stale round",
+      "SET_BALANCE duration in units of 0.1 pack minute"
+    ],
+    "best_moment": "Seeing 34/34 points and 18/18 checks go green after fixing the stale-seq limits send.",
+    "worst_moment": "Getting my whole block rejected and restored after typing 43 lines instead of 40.",
+    "suggestions": [
+      "Show the typed-line count live while editing, not only on run-twin, so a block is not rejected at the end.",
+      "The problem.md is huge; put the exact file/function checklist and a tiny worked example at the top with the examples.",
+      "Make the host tests runnable with the IDE Check button even though the brief does not list it."
+    ],
+    "quote": "It's a cool sim with a really useful verdict report, but the statement is way too much text and the C/pointer stuff is rough when you only know Python."
+  },
+  "feedback_problems": [],
+  "sus": 30.0
+}
