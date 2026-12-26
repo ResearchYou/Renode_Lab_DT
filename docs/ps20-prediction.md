@@ -50,4 +50,20 @@ rows equal EXPECTED at both seeds and all levels:
 
 ## Verification after this commit
 
-(read from `~/lab-runs/ps19mx/l1..l4` after the commit; filled in a separate follow-up commit)
+Read from `~/lab-runs/ps19mx/l1..l4/table.tsv` after commit `4b10bb70`, against the EXPECTED
+row (always subset of failed subset of always|sometimes):
+
+| level | named mutants flown | seed rows | agree |
+|---|---:|---:|---:|
+| 1 | 21 (9 are `not-applicable` at level 1) | 42 | 42 of 42 |
+| 2 | 30 | 60 | 60 of 60 |
+| 3 | 30 | 60 | 60 of 60 |
+| 4 | 30 | 60 | 60 of 60 |
+
+All 30 named mutants, 222 seed rows, agree with the prediction; none is contradicted. The
+per-seed results also confirm the specific seed predictions: `vlim15` valve-monitor extra at
+s14 only, `wd15` valve-monitor extra at s14 only, `redteam_timeline` valve-monitor at s3 only,
+`arm_codec_conn_id` comm-detect at both seeds (level 2-4); `clim30`, `wd40` and `wd45` have
+no extra check; the looser limits (`clim50`, `silence60`, `vlim50`, `vlim60`) still fail only
+their EXPECTED checks; the tight `clim10`/`vlim20`/`wd20` are the only boundary rows whose
+lists exceed EXPECTED.
