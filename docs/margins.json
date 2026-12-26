@@ -1,9 +1,9 @@
 {
   "schema": "lab.margins/1",
-  "commit": "625b977a7d862d734f9601272875d8eaad6bc710",
+  "commit": "39cbb0d5679584c4f340e5a31600f204089bd261",
   "image": [
-    "quakenet:qn16",
-    "quakenet:qn16-l2"
+    "quakenet:qn17",
+    "quakenet:qn17-l2"
   ],
   "margins": [
     {
@@ -169,11 +169,11 @@
       "unit": "ms",
       "sense": "max",
       "limit": 100.0,
-      "worst": 64.026,
-      "worst_draw": "seed 7",
+      "worst": 74.3814,
+      "worst_draw": "seed 5",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.36
+      "margin": 0.256
     },
     {
       "check": "pd-accuracy",
@@ -208,11 +208,11 @@
       "unit": "part",
       "sense": "max",
       "limit": 0.2,
-      "worst": 0.0206,
+      "worst": 0.02,
       "worst_draw": "seed 5",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.897
+      "margin": 0.9
     },
     {
       "check": "pick-accuracy",
@@ -221,11 +221,11 @@
       "unit": "s",
       "sense": "max",
       "limit": 3.0,
-      "worst": 2.1056,
-      "worst_draw": "seed 5",
+      "worst": 2.0546,
+      "worst_draw": "seed 2",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.298
+      "margin": 0.315
     },
     {
       "check": "pick-accuracy",
@@ -234,11 +234,11 @@
       "unit": "ms",
       "sense": "max",
       "limit": 100.0,
-      "worst": 64.026,
-      "worst_draw": "seed 7",
+      "worst": 74.3814,
+      "worst_draw": "seed 5",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.36
+      "margin": 0.256
     },
     {
       "check": "sensor-health",
@@ -247,11 +247,11 @@
       "unit": "part",
       "sense": "max",
       "limit": 0.2,
-      "worst": 0.0014,
-      "worst_draw": "seed 2",
+      "worst": 0.0027,
+      "worst_draw": "seed 5",
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 5, 7",
-      "margin": 0.993
+      "margin": 0.986
     },
     {
       "check": "sensor-health",

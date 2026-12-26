@@ -99,3 +99,8 @@ trees 306 of 306; `l2/copies-by-station` and `l2/level1-parser-copies` 0 of 306 
 ## P4: draw time (no draw changed by P2, so nothing to predict)
 Seeds 1 to 20, two fly.py processes beside it: level 1 median 1.0 s, mean 1.1 s, worst 3.8 s (seed 19, 1564
 candidates); level 2 median 6.2 s, mean 9.7 s, worst 28.6 s (seed 5, 6753 candidates); qn16 had 6.0, 7.5, 27.5 s.
+
+Measured margins (`margins.json`, images of 39cbb0d5, seeds as qn16): level 1 unchanged to the last digit. Level 2,
+NOT as P1 predicted ("no margin moves by more than 2 points"): pick against the P 36 -> 26 % and pick before the P
+36 -> 26 % (worst 74.4 ms at seed 5, under the draw rule's 75 ms: the dead station of a seed changed, so another
+station is judged). The other level 2 margins move by 2 points at most. None under 20 %.
