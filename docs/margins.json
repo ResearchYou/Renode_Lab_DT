@@ -1,11 +1,24 @@
 {
   "schema": "lab.margins/1",
-  "commit": "39cbb0d5679584c4f340e5a31600f204089bd261",
+  "commit": "dd7e525be9747fa40ad92422de279491ee931a3a",
   "image": [
-    "quakenet:qn17",
-    "quakenet:qn17-l2"
+    "quakenet:qn18",
+    "quakenet:qn18-l2"
   ],
   "margins": [
+    {
+      "check": "detector-bench",
+      "level": 1,
+      "quantity": "pick against the specified detector on the bench",
+      "unit": "ms",
+      "sense": "max",
+      "limit": 100.0,
+      "worst": 0.0,
+      "worst_draw": "seed 1",
+      "draws": 4,
+      "drawn": "Renode, seeds 1, 2, 7, 8",
+      "margin": 1.0
+    },
     {
       "check": "heartbeat-rate",
       "level": 1,
@@ -135,6 +148,19 @@
       "draws": 4,
       "drawn": "Renode, seeds 1, 2, 7, 8",
       "margin": 0.366
+    },
+    {
+      "check": "detector-bench",
+      "level": 2,
+      "quantity": "pick against the specified detector on the bench",
+      "unit": "ms",
+      "sense": "max",
+      "limit": 100.0,
+      "worst": 0.0,
+      "worst_draw": "seed 1",
+      "draws": 4,
+      "drawn": "Renode, seeds 1, 2, 5, 7",
+      "margin": 1.0
     },
     {
       "check": "heartbeat-rate",
