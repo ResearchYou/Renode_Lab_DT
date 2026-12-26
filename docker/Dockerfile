@@ -17,7 +17,7 @@ RUN mkdir -p firmware output renode firmware_seed problem_seed scripts harness/l
 
 COPY trusted/model/ harness/trusted/model/
 COPY trusted/tools/ harness/trusted/tools/
-COPY trusted/given/ harness/trusted/given/
+COPY given/ harness/trusted/given/
 COPY trusted/native/ harness/trusted/native/
 COPY trusted/renode/ harness/trusted/renode/
 COPY trusted/node/ harness/trusted/node/
