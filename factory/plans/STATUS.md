@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 13:13
+Last update: 2026-12-26 13:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,23 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 13:16: scheduled check-in (13:14) found the state of the two entries below; added since:**
+  - **CarpatSat level 1 statement, read for the jury questions, has three defects** (reference
+    read beside it): R7 says "all loads switch off" on a SAFE trip while the mode table and the
+    reference (`modes_switches`: heater = not sun in every mode) keep the heater on in eclipse;
+    no sentence names the mode after boot (the given `main.c` starts in DETUMBLE); "You can try
+    the host suite quickly on every edit" names no command and none exists (the host suite runs
+    only inside a run, which ends before the bench when it is red). Also `hk_fill` "writes the
+    10-byte housekeeping data field" while the glossary's data field has 11 bytes with the
+    service byte. Jury of 20 questions is running (`factory/results/jury/carpatsat/`, answers
+    in `~/lab-sessions/jury/carpatsat-cs12-l1`); a text pass `cs13` follows it, with new images.
+  - **Therefore the queue changed again** (`~/lab-runs/queue-1345.sh`, started 13:16 whatever
+    its name says, log `queue-1345.log`; `queue-1305.sh` killed in its wait loop): ColdGate cg11
+    (running) -> VanGate vg10 -> CarpatSat only if `~/lab-runs/cs-matrix.ready` exists (one
+    line: the path of the matrix script for the corrected images) -> GhostTag gt26 -> CarpatSat
+    if it was not ready before. The 82 matrix rows run once, on the images that carry the text
+    a participant reads.
+  - Workers w61, w62, w63 run inside their limits; none has reported.
 - **26 Dec 13:13: wave dispatched: w62 o12 and w63 drv01 (FEP probe 0.3 s; streams 5 of 6).**
   - **w62 o12** (UnderDeck, uuid `93662e2f-7689-4642-86fb-493b8f448755`, brief
     `~/lab-reports/20261226/briefs/w62-o12.txt`, limit 150 min, about 15:45): images

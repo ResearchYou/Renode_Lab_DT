@@ -1,0 +1,1784 @@
+{
+ "schema": "jury.questions/1",
+ "scenario": "carpatsat",
+ "source": [
+  {
+   "path": "problem/problem.md",
+   "sha256": "4fbb3f959266a6cbb88e49acab35bfaba4579d67546f9346c4c601226a340efe"
+  },
+  {
+   "path": "firmware/include/obc_bench.h",
+   "sha256": "0d2a24e69801a83a739c36abb0e8b93f201ca51c6ca966cea07b6e36282dbeaf"
+  },
+  {
+   "path": "firmware/include/obc_modules.h",
+   "sha256": "64fa59d702cd8961e430e16dc3dbfcfecc6d6bdb87566526299f33de8ae5cb89"
+  }
+ ],
+ "questions": [
+  {
+   "id": "cs-01",
+   "template": "rule",
+   "text": "The computer is in DETUMBLE in eclipse and the reported state of charge falls to 39.5 %. It enters SAFE. What does it ask of the HEATER switch?",
+   "options": {
+    "A": "Off: on a SAFE trip all loads switch off",
+    "B": "On: in SAFE the heater is on in eclipse"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:115",
+     "quote": "within 400 ms; 40.0 % (u8 80) stays, 39.5 % (u8 79) trips; all loads switch off"
+    },
+    {
+     "where": "problem/problem.md:122",
+     "quote": "| SAFE (0) | off | on in eclipse | off |"
+    }
+   ],
+   "tests": "R7 says all loads off, the mode table says the heater is on in eclipse in SAFE"
+  },
+  {
+   "id": "cs-02",
+   "template": "rule",
+   "text": "In which mode is the computer right after its first boot, before any telecommand?",
+   "options": {
+    "A": "SAFE",
+    "B": "DETUMBLE",
+    "C": "NOMINAL"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:24",
+     "quote": "The bench starts in eclipse, tumbling, with a reported state of charge of 43.0 to 44.5 %."
+    }
+   ],
+   "tests": "whether the statement names the mode at boot",
+   "cannot_tell": "No sentence names the mode after boot; 43 % is above the SAFE trip of 40 %."
+  },
+  {
+   "id": "cs-03",
+   "template": "value",
+   "text": "How many bytes does `hk_fill` write?",
+   "unit": "bytes",
+   "refs": [
+    {
+     "where": "problem/problem.md:18",
+     "quote": "- `src/housekeeping.c`: `hk_fill` writes the 10-byte housekeeping data field"
+    },
+    {
+     "where": "problem/problem.md:164",
+     "quote": "- **Data field**: the bytes after the primary header; its first byte is the service byte."
+    }
+   ],
+   "tests": "the HK packet is 17 bytes with a 6-byte header (11 data bytes with the service byte); the file list says a 10-byte data field"
+  },
+  {
+   "id": "cs-04",
+   "template": "rule",
+   "text": "A 20-byte telecommand arrives with the right length field and APID, a wrong MAC, and a counter equal to the last accepted one (a replay). Which code answers it?",
+   "options": {
+    "A": "3",
+    "B": "4"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:93",
+     "quote": "Check the telecommand in this order and answer with the first code that fails."
+    }
+   ],
+   "tests": "control: order of the checks"
+  },
+  {
+   "id": "cs-05",
+   "template": "rule",
+   "text": "A telecommand has a right MAC, a counter of last accepted + 10 and opcode 7. After the answer, what is the last accepted counter?",
+   "options": {
+    "A": "Unchanged",
+    "B": "The command's counter (last accepted + 10)"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:103",
+     "quote": "An authentic command with a fresh counter is spent whatever its answer: codes 0, 5 and 6 all replace"
+    }
+   ],
+   "tests": "control: a refused authentic command is spent"
+  },
+  {
+   "id": "cs-06",
+   "template": "boundary",
+   "text": "The last accepted counter is `0xFFFFFFF0`. An authentic command carries counter `0x0000000F`. Is the counter inside the window?",
+   "options": {
+    "A": "Yes",
+    "B": "No"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:98",
+     "quote": "4. Counter window: counter from last accepted + 1 to last accepted + 64 inclusive, in 32-bit wrapping arithmetic -> else code 4."
+    }
+   ],
+   "tests": "the window across the 32-bit wrap"
+  },
+  {
+   "id": "cs-07",
+   "template": "boundary",
+   "text": "The mode is SAFE and the reported state of charge is exactly 55.0 %. An authentic, fresh SET_MODE with arg 1 arrives. Which code answers it?",
+   "options": {
+    "A": "0",
+    "B": "6"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:100",
+     "quote": "while the mode is SAFE, and at a reported state of charge of 55.0 % or more (u8 value 110)"
+    }
+   ],
+   "tests": "control: the edge of the 55 % rule"
+  },
+  {
+   "id": "cs-08",
+   "template": "rule",
+   "text": "The mode is DETUMBLE and the reported state of charge is 60 %. An authentic, fresh SET_MODE with arg 1 (DETUMBLE) arrives. Which code answers it?",
+   "options": {
+    "A": "0: the computer is already in the mode asked for",
+    "B": "6: SET_MODE is accepted only while the mode is SAFE"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:100",
+     "quote": "6. State: SET_MODE is accepted only with arg 1 (DETUMBLE), while the mode is SAFE"
+    }
+   ],
+   "tests": "SET_MODE DETUMBLE while already in DETUMBLE"
+  },
+  {
+   "id": "cs-09",
+   "template": "rule",
+   "text": "A 20-byte telecommand with a wrong MAC is refused with code 3. Which counter does the ACK packet carry in bytes 7-10?",
+   "options": {
+    "A": "The counter in bytes 6-9 of the refused telecommand",
+    "B": "The last accepted counter"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:73",
+     "quote": "| 7-10 | counter | u32 big-endian: the telecommand's counter |"
+    },
+    {
+     "where": "problem/problem.md:93",
+     "quote": "Nothing may depend on unauthenticated data."
+    }
+   ],
+   "tests": "the ACK of a forged command echoes unauthenticated bytes; the statement also says nothing may depend on unauthenticated data"
+  },
+  {
+   "id": "cs-10",
+   "template": "rule",
+   "text": "A telecommand of 12 bytes arrives (too short to hold the MAC). What does the ACK carry as counter?",
+   "options": {
+    "A": "Bytes 6-9 of what arrived",
+    "B": "The last accepted counter",
+    "C": "0"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:95",
+     "quote": "1. Length: exactly 20 bytes and the header length field agrees with the bytes received -> else code 1."
+    }
+   ],
+   "tests": "the ACK's counter for a command of the wrong length",
+   "cannot_tell": "The statement gives the ACK's counter as the telecommand's counter and has no rule for a command too short or too long."
+  },
+  {
+   "id": "cs-11",
+   "template": "boundary",
+   "text": "`mram_config()->last_seq` is 16383. Which sequence count does the first telemetry packet after the first boot carry?",
+   "unit": "count",
+   "refs": [
+    {
+     "where": "problem/problem.md:89",
+     "quote": "The first packet after the first boot carries the configured sequence count + 1"
+    }
+   ],
+   "tests": "first packet and the wrap"
+  },
+  {
+   "id": "cs-12",
+   "template": "rule",
+   "text": "The computer sent an HK packet with sequence count 100 and then an ACK. Which sequence count does the next HK packet carry?",
+   "options": {
+    "A": "101: HK packets have their own counter",
+    "B": "102: one counter over ACK and HK together"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:89",
+     "quote": "The sequence count is one counter over all telemetry packets, ACK and HK together"
+    }
+   ],
+   "tests": "control"
+  },
+  {
+   "id": "cs-13",
+   "template": "value",
+   "text": "The computer is in DETUMBLE. It receives nine body-rate reports below 2.00 deg/s, then one report of exactly 2.00 deg/s. How many further consecutive reports below 2.00 deg/s does it need before it goes to NOMINAL?",
+   "unit": "reports",
+   "refs": [
+    {
+     "where": "problem/problem.md:117",
+     "quote": "| R9 | Mode from body rate | DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200)"
+    }
+   ],
+   "tests": "exactly 2.00 is not below, and consecutive means the count starts again"
+  },
+  {
+   "id": "cs-14",
+   "template": "sequence",
+   "text": "The computer tripped to SAFE at 39.5 %. In the sun the reported state of charge climbs to 58 %. No telecommand arrives. In which mode is it?",
+   "options": {
+    "A": "SAFE",
+    "B": "DETUMBLE"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:116",
+     "quote": "| R8 | Leave SAFE | only by an accepted SET_MODE DETUMBLE at reported state of charge 55.0 % or more"
+    }
+   ],
+   "tests": "control: SAFE is left by command only"
+  },
+  {
+   "id": "cs-15",
+   "template": "term",
+   "text": "The power board stops sending 0x110 ADCS_RATE for one second. Your housekeeping packets go on carrying the last body rate it sent. What does rule R3 say about these packets?",
+   "options": {
+    "A": "They pass: the repeated last value of a silent unit is not counted as too old",
+    "B": "They fail: the value is older than 300 ms"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:111",
+     "quote": "a silent unit's repeated last value is not aged past its report chain"
+    }
+   ],
+   "tests": "whether the sentence about a silent unit can be read at all"
+  },
+  {
+   "id": "cs-16",
+   "template": "rule",
+   "text": "The statement says you can try the host suite quickly on every edit. With which command?",
+   "options": {
+    "A": "`./run.sh up --build ide` and nothing else: the suite runs only inside a graded run",
+    "B": "A command of its own that the statement names"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:152",
+     "quote": "You can try the host suite quickly on every edit; a red line names the call and what your function returned."
+    }
+   ],
+   "tests": "whether the statement says how to run the host suite",
+   "cannot_tell": "The statement promises a quick host suite and names no command for it."
+  },
+  {
+   "id": "cs-17",
+   "template": "value",
+   "text": "Which value does the length field (header bytes 4-5) of a housekeeping packet carry?",
+   "unit": "value",
+   "refs": [
+    {
+     "where": "problem/problem.md:80",
+     "quote": "| 0-5 | primary header | type 0, APID 0x02A, sequence flags 3, length field 10 |"
+    }
+   ],
+   "tests": "control"
+  },
+  {
+   "id": "cs-18",
+   "template": "rule",
+   "text": "The mode is NOMINAL in the sun. At level 1, who decides whether the PAYLOAD switch is asked on?",
+   "options": {
+    "A": "The given level 1 `planner.c`; `modes_switches` takes its decision as an input",
+    "B": "Your `modes_switches`, by a rule of its own: on whenever NOMINAL and sun"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:17",
+     "quote": "`modes_switches` returns the switch request for a mode, sun state and planner decision."
+    }
+   ],
+   "tests": "control: the planner is given at level 1"
+  },
+  {
+   "id": "cs-19",
+   "template": "rule",
+   "text": "A level 1 run starts in eclipse. Does the run contain a moment when the computer could be in NOMINAL in eclipse?",
+   "options": {
+    "A": "Yes: the run ends 9.4 s after the second eclipse begins",
+    "B": "No: the run ends before the next eclipse"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:24",
+     "quote": "A level 1 run is 54 to 56 s long and ends 9.4 s after the second eclipse begins."
+    }
+   ],
+   "tests": "whether 'the second eclipse' is read as the one after the starting eclipse"
+  },
+  {
+   "id": "cs-20",
+   "template": "sequence",
+   "text": "Two body-rate reports above 5.00 deg/s arrive in NOMINAL, then one of exactly 5.00, then one above. What is the mode after these four reports?",
+   "options": {
+    "A": "NOMINAL: exactly 5.00 is not above, so there were never 3 consecutive",
+    "B": "DETUMBLE: three of the four reports were above"
+   },
+   "refs": [
+    {
+     "where": "problem/problem.md:117",
+     "quote": "NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500); exactly 2.00 is not below and exactly 5.00 is not above"
+    }
+   ],
+   "tests": "control"
+  }
+ ],
+ "extraction": {
+  "numbers": [
+   {
+    "value": "50",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:20",
+     "firmware/include/obc_modules.h:45"
+    ]
+   },
+   {
+    "value": "110",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:24",
+     "problem/problem.md:202"
+    ]
+   },
+   {
+    "value": "51.8",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:24"
+    ]
+   },
+   {
+    "value": "36.8",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:24"
+    ]
+   },
+   {
+    "value": "15.0",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:24"
+    ]
+   },
+   {
+    "value": "43.0to44.5",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:24"
+    ]
+   },
+   {
+    "value": "54to56",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:24"
+    ]
+   },
+   {
+    "value": "9.4",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:24"
+    ]
+   },
+   {
+    "value": "8",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:28",
+     "problem/problem.md:65",
+     "problem/problem.md:97"
+    ]
+   },
+   {
+    "value": "100",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:32",
+     "problem/problem.md:34",
+     "problem/problem.md:109"
+    ]
+   },
+   {
+    "value": "0.5",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:32",
+     "problem/problem.md:83",
+     "problem/problem.md:174",
+     "problem/problem.md:175",
+     "firmware/include/obc_modules.h:36",
+     "firmware/include/obc_modules.h:47"
+    ]
+   },
+   {
+    "value": "500",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:33",
+     "problem/problem.md:35",
+     "problem/problem.md:116",
+     "problem/problem.md:117",
+     "problem/problem.md:118",
+     "problem/problem.md:126",
+     "firmware/include/obc_bench.h:37"
+    ]
+   },
+   {
+    "value": "0.1",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:33",
+     "problem/problem.md:109",
+     "firmware/include/obc_modules.h:51"
+    ]
+   },
+   {
+    "value": "2",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:39"
+    ]
+   },
+   {
+    "value": "6",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:45"
+    ]
+   },
+   {
+    "value": "20",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:57",
+     "problem/problem.md:95",
+     "firmware/include/obc_modules.h:9 TC_LEN"
+    ]
+   },
+   {
+    "value": "12",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:67"
+    ]
+   },
+   {
+    "value": "17",
+    "unit": "bytes",
+    "where": [
+     "problem/problem.md:76"
+    ]
+   },
+   {
+    "value": "55.0",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:83",
+     "problem/problem.md:100",
+     "problem/problem.md:116",
+     "problem/problem.md:144",
+     "problem/problem.md:181"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "s",
+    "where": [
+     "problem/problem.md:109"
+    ]
+   },
+   {
+    "value": "90",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:109"
+    ]
+   },
+   {
+    "value": "300",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:111"
+    ]
+   },
+   {
+    "value": "250",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:112"
+    ]
+   },
+   {
+    "value": "40.0",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:115",
+     "problem/problem.md:144",
+     "problem/problem.md:179",
+     "problem/problem.md:181"
+    ]
+   },
+   {
+    "value": "400",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:115"
+    ]
+   },
+   {
+    "value": "39.5",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:115"
+    ]
+   },
+   {
+    "value": "54.5",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:116"
+    ]
+   },
+   {
+    "value": "700",
+    "unit": "ms",
+    "where": [
+     "problem/problem.md:126",
+     "problem/problem.md:146",
+     "problem/problem.md:187"
+    ]
+   },
+   {
+    "value": "4",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:128"
+    ]
+   },
+   {
+    "value": "1",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:128"
+    ]
+   },
+   {
+    "value": "14.4",
+    "unit": "%",
+    "where": [
+     "problem/problem.md:128"
+    ]
+   },
+   {
+    "value": "5",
+    "unit": "bytes",
+    "where": [
+     "firmware/include/obc_modules.h:11 ACK_DATA_LEN"
+    ]
+   },
+   {
+    "value": "10",
+    "unit": "bytes",
+    "where": [
+     "firmware/include/obc_modules.h:12 HK_DATA_LEN"
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "where": "problem/problem.md:6",
+    "words": [
+     "must",
+     "until"
+    ],
+    "text": "Its on-board computer must keep the satellite alive and useful until the ground station at Magurele can help."
+   },
+   {
+    "where": "problem/problem.md:20",
+    "words": [
+     "do not"
+    ],
+    "text": "Do not change the interfaces in `include/obc_modules.h` or `include/obc_bench.h`."
+   },
+   {
+    "where": "problem/problem.md:28",
+    "words": [
+     "below"
+    ],
+    "text": "The bus is CAN at 500 kbit/s, standard 11-bit ids, DLC 8 bytes, little-endian signals unless a packet layout below says big-endian."
+   },
+   {
+    "where": "problem/problem.md:39",
+    "words": [
+     "at least"
+    ],
+    "text": "The link sends a packet in 5 frames at least 2 ms apart: the radio's receive FIFO holds three frames and the bus model has no bit time."
+   },
+   {
+    "where": "problem/problem.md:95",
+    "words": [
+     "exactly"
+    ],
+    "text": "Length: exactly 20 bytes and the header length field agrees with the bytes received -> else code 1."
+   },
+   {
+    "where": "problem/problem.md:96",
+    "words": [
+     "must"
+    ],
+    "text": "APID: header APID must be 0x02A -> else code 2."
+   },
+   {
+    "where": "problem/problem.md:105",
+    "words": [
+     "must"
+    ],
+    "text": "## Rules your computer must obey"
+   },
+   {
+    "where": "problem/problem.md:109",
+    "words": [
+     "at least",
+     "must"
+    ],
+    "text": "at least 90 % of the expected packets must exist"
+   },
+   {
+    "where": "problem/problem.md:111",
+    "words": [
+     "within"
+    ],
+    "text": "every field equals a value a unit sent within the last 300 ms;"
+   },
+   {
+    "where": "problem/problem.md:111",
+    "words": [
+     "never"
+    ],
+    "text": "a value never sent fails"
+   },
+   {
+    "where": "problem/problem.md:112",
+    "words": [
+     "within"
+    ],
+    "text": "within 250 ms of the command reaching the radio;"
+   },
+   {
+    "where": "problem/problem.md:113",
+    "words": [
+     "above"
+    ],
+    "text": "exact, checked in the order of the section above;"
+   },
+   {
+    "where": "problem/problem.md:113",
+    "words": [
+     "must"
+    ],
+    "text": "a bad MAC and a bad counter must give code 3;"
+   },
+   {
+    "where": "problem/problem.md:115",
+    "words": [
+     "below",
+     "within"
+    ],
+    "text": "any mode enters SAFE when reported state of charge is below 40.0 % (u8 < 80), within 400 ms;"
+   },
+   {
+    "where": "problem/problem.md:116",
+    "words": [
+     "within"
+    ],
+    "text": "ADCS returns within 500 ms of the accepted command"
+   },
+   {
+    "where": "problem/problem.md:117",
+    "words": [
+     "below"
+    ],
+    "text": "DETUMBLE to NOMINAL after 10 consecutive reports below 2.00 deg/s (u16 < 200);"
+   },
+   {
+    "where": "problem/problem.md:117",
+    "words": [
+     "above"
+    ],
+    "text": "NOMINAL to DETUMBLE after 3 consecutive reports above 5.00 deg/s (u16 > 500);"
+   },
+   {
+    "where": "problem/problem.md:117",
+    "words": [
+     "exactly",
+     "below",
+     "above"
+    ],
+    "text": "exactly 2.00 is not below and exactly 5.00 is not above;"
+   },
+   {
+    "where": "problem/problem.md:117",
+    "words": [
+     "within"
+    ],
+    "text": "act within 500 ms"
+   },
+   {
+    "where": "problem/problem.md:118",
+    "words": [
+     "within"
+    ],
+    "text": "within 500 ms of a mode or sun change;"
+   },
+   {
+    "where": "problem/problem.md:118",
+    "words": [
+     "below"
+    ],
+    "text": "table below"
+   },
+   {
+    "where": "problem/problem.md:126",
+    "words": [
+     "at least"
+    ],
+    "text": "a 0x200 switch frame at least every 700 ms (the given `bench_switches` sends one on every change and every 500 ms);"
+   },
+   {
+    "where": "problem/problem.md:126",
+    "words": [
+     "at most"
+    ],
+    "text": "at most 60 OBC frames in any one second;"
+   },
+   {
+    "where": "problem/problem.md:144",
+    "words": [
+     "below"
+    ],
+    "text": "SAFE below 40.0 % and leave it only by command at 55.0 % (R7, R8)"
+   },
+   {
+    "where": "problem/problem.md:146",
+    "words": [
+     "at most"
+    ],
+    "text": "Only the OBC's ids, a keepalive every 700 ms and at most 60 frames/s"
+   },
+   {
+    "where": "problem/problem.md:148",
+    "words": [
+     "never"
+    ],
+    "text": "A situation a check needed that never occurred fails that check with its reason;"
+   },
+   {
+    "where": "problem/problem.md:148",
+    "words": [
+     "never"
+    ],
+    "text": "What your computer prints on its debug UART is shown but never read by a check."
+   },
+   {
+    "where": "problem/problem.md:156",
+    "words": [
+     "at most"
+    ],
+    "text": "frames carry an 11-bit id and at most 8 data bytes (DLC 8)."
+   },
+   {
+    "where": "problem/problem.md:179",
+    "words": [
+     "below"
+    ],
+    "text": "- **Trip**: entering SAFE when reported state of charge falls below 40.0 %."
+   },
+   {
+    "where": "problem/problem.md:187",
+    "words": [
+     "at least"
+    ],
+    "text": "the bus expects one at least every 700 ms."
+   },
+   {
+    "where": "problem/problem.md:198",
+    "words": [
+     "must"
+    ],
+    "text": "- **Transient**: a normal inrush or 4.0 W payload report at level 2 that must not switch the payload off."
+   },
+   {
+    "where": "problem/problem.md:203",
+    "words": [
+     "must"
+    ],
+    "text": "it must not move the last accepted counter."
+   },
+   {
+    "where": "problem/problem.md:207",
+    "words": [
+     "never"
+    ],
+    "text": "shown to you and never read by a check."
+   },
+   {
+    "where": "problem/problem.md:212",
+    "words": [
+     "must"
+    ],
+    "text": "Why must the code be checked in the order length, APID, MAC, counter, opcode?"
+   },
+   {
+    "where": "firmware/include/obc_modules.h:63",
+    "words": [
+     "below",
+     "above"
+    ],
+    "text": "consecutive rate reports below 2.00 and above 5.00 deg/s"
+   }
+  ],
+  "identifiers": [
+   {
+    "name": "ACK_DATA_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:11"
+    ]
+   },
+   {
+    "name": "ADCS_RATE",
+    "statement": [
+     "problem/problem.md:34"
+    ],
+    "headers": []
+   },
+   {
+    "name": "CS_SEED",
+    "statement": [
+     "problem/problem.md:152",
+     "problem/problem.md:189"
+    ],
+    "headers": []
+   },
+   {
+    "name": "EPS_STATUS",
+    "statement": [
+     "problem/problem.md:32",
+     "problem/problem.md:175",
+     "problem/problem.md:184"
+    ],
+    "headers": []
+   },
+   {
+    "name": "HK_DATA_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:12"
+    ]
+   },
+   {
+    "name": "MODE_DETUMBLE",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:14"
+    ]
+   },
+   {
+    "name": "MODE_NOMINAL",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:14"
+    ]
+   },
+   {
+    "name": "MODE_SAFE",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:14"
+    ]
+   },
+   {
+    "name": "MRAM_COPY_A",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:26"
+    ]
+   },
+   {
+    "name": "MRAM_COPY_B",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:26"
+    ]
+   },
+   {
+    "name": "OBC_APID",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:8"
+    ]
+   },
+   {
+    "name": "OBC_BENCH_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:3",
+     "firmware/include/obc_bench.h:4"
+    ]
+   },
+   {
+    "name": "OBC_MODULES_H",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:3",
+     "firmware/include/obc_modules.h:4"
+    ]
+   },
+   {
+    "name": "OBC_SWITCH",
+    "statement": [
+     "problem/problem.md:35"
+    ],
+    "headers": []
+   },
+   {
+    "name": "SET_MODE",
+    "statement": [
+     "problem/problem.md:63",
+     "problem/problem.md:64",
+     "problem/problem.md:99",
+     "problem/problem.md:100",
+     "problem/problem.md:103",
+     "problem/problem.md:116"
+    ],
+    "headers": []
+   },
+   {
+    "name": "TC_BAD_APID",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:20"
+    ]
+   },
+   {
+    "name": "TC_BAD_COUNTER",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:22"
+    ]
+   },
+   {
+    "name": "TC_BAD_LENGTH",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:19"
+    ]
+   },
+   {
+    "name": "TC_BAD_MAC",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:21"
+    ]
+   },
+   {
+    "name": "TC_BAD_OPCODE",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:23"
+    ]
+   },
+   {
+    "name": "TC_LEN",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:9"
+    ]
+   },
+   {
+    "name": "TC_NOOP",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:16"
+    ]
+   },
+   {
+    "name": "TC_OK",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:18"
+    ]
+   },
+   {
+    "name": "TC_REFUSED",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:24"
+    ]
+   },
+   {
+    "name": "TC_RESERVED",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:16"
+    ]
+   },
+   {
+    "name": "TC_SET_MODE",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:16"
+    ]
+   },
+   {
+    "name": "TLM_ACK",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:15"
+    ]
+   },
+   {
+    "name": "TLM_HK",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:15"
+    ]
+   },
+   {
+    "name": "TLM_MAX",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:10"
+    ]
+   },
+   {
+    "name": "adcs",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:38",
+     "firmware/include/obc_modules.h:58"
+    ]
+   },
+   {
+    "name": "adcs_off",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:77"
+    ]
+   },
+   {
+    "name": "apid",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:29"
+    ]
+   },
+   {
+    "name": "arg",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:41"
+    ]
+   },
+   {
+    "name": "array_w10",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:50"
+    ]
+   },
+   {
+    "name": "bench_can_get",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:36"
+    ]
+   },
+   {
+    "name": "bench_frame",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:12",
+     "firmware/include/obc_bench.h:36"
+    ]
+   },
+   {
+    "name": "bench_switches",
+    "statement": [
+     "problem/problem.md:126"
+    ],
+    "headers": [
+     "firmware/include/obc_bench.h:38"
+    ]
+   },
+   {
+    "name": "buf",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:39",
+     "firmware/include/obc_bench.h:40"
+    ]
+   },
+   {
+    "name": "build",
+    "statement": [
+     "problem/problem.md:136"
+    ],
+    "headers": []
+   },
+   {
+    "name": "calm",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:63"
+    ]
+   },
+   {
+    "name": "cap",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:39"
+    ]
+   },
+   {
+    "name": "ccsds_build",
+    "statement": [
+     "problem/problem.md:15"
+    ],
+    "headers": [
+     "firmware/include/obc_modules.h:81"
+    ]
+   },
+   {
+    "name": "ccsds_hdr",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:27",
+     "firmware/include/obc_modules.h:83"
+    ]
+   },
+   {
+    "name": "ccsds_parse",
+    "statement": [
+     "problem/problem.md:15"
+    ],
+    "headers": [
+     "firmware/include/obc_modules.h:83"
+    ]
+   },
+   {
+    "name": "counter",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:30",
+     "firmware/include/obc_modules.h:40",
+     "firmware/include/obc_modules.h:88"
+    ]
+   },
+   {
+    "name": "crc",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:33"
+    ]
+   },
+   {
+    "name": "crc32",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:42"
+    ]
+   },
+   {
+    "name": "data",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:14",
+     "firmware/include/obc_modules.h:81"
+    ]
+   },
+   {
+    "name": "eclipse_entry_ds",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:51"
+    ]
+   },
+   {
+    "name": "eclipse_exit_ds",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:51"
+    ]
+   },
+   {
+    "name": "eps_new",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:53"
+    ]
+   },
+   {
+    "name": "fast",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:63"
+    ]
+   },
+   {
+    "name": "fault",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:72",
+     "firmware/include/obc_modules.h:92"
+    ]
+   },
+   {
+    "name": "fault_out",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:76",
+     "firmware/include/obc_modules.h:92"
+    ]
+   },
+   {
+    "name": "fault_step",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:92"
+    ]
+   },
+   {
+    "name": "generation",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:30"
+    ]
+   },
+   {
+    "name": "heater",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:38",
+     "firmware/include/obc_modules.h:58"
+    ]
+   },
+   {
+    "name": "hk_fill",
+    "statement": [
+     "problem/problem.md:18"
+    ],
+    "headers": [
+     "firmware/include/obc_modules.h:88"
+    ]
+   },
+   {
+    "name": "hmac_sha256",
+    "statement": [
+     "problem/problem.md:170"
+    ],
+    "headers": [
+     "firmware/include/obc_bench.h:41"
+    ]
+   },
+   {
+    "name": "j",
+    "statement": [
+     "problem/problem.md:36",
+     "problem/problem.md:37"
+    ],
+    "headers": []
+   },
+   {
+    "name": "k_timeout_t",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:36"
+    ]
+   },
+   {
+    "name": "kernel",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:10"
+    ]
+   },
+   {
+    "name": "key",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:20",
+     "firmware/include/obc_bench.h:41",
+     "firmware/include/obc_modules.h:33"
+    ]
+   },
+   {
+    "name": "klen",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:41"
+    ]
+   },
+   {
+    "name": "last_counter",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:21",
+     "firmware/include/obc_modules.h:34"
+    ]
+   },
+   {
+    "name": "last_seq",
+    "statement": [
+     "problem/problem.md:89"
+    ],
+    "headers": [
+     "firmware/include/obc_bench.h:22"
+    ]
+   },
+   {
+    "name": "leave_safe",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:54"
+    ]
+   },
+   {
+    "name": "len",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:40"
+    ]
+   },
+   {
+    "name": "length",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:29"
+    ]
+   },
+   {
+    "name": "link_rx",
+    "statement": [
+     "problem/problem.md:39"
+    ],
+    "headers": [
+     "firmware/include/obc_bench.h:39"
+    ]
+   },
+   {
+    "name": "link_tx",
+    "statement": [
+     "problem/problem.md:39"
+    ],
+    "headers": [
+     "firmware/include/obc_bench.h:40"
+    ]
+   },
+   {
+    "name": "magic",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:19"
+    ]
+   },
+   {
+    "name": "mode",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:32",
+     "firmware/include/obc_modules.h:35",
+     "firmware/include/obc_modules.h:62",
+     "firmware/include/obc_modules.h:87",
+     "firmware/include/obc_modules.h:88"
+    ]
+   },
+   {
+    "name": "modes",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:61",
+     "firmware/include/obc_modules.h:86"
+    ]
+   },
+   {
+    "name": "modes_step",
+    "statement": [
+     "problem/problem.md:17"
+    ],
+    "headers": [
+     "firmware/include/obc_modules.h:86"
+    ]
+   },
+   {
+    "name": "modes_switches",
+    "statement": [
+     "problem/problem.md:17"
+    ],
+    "headers": [
+     "firmware/include/obc_modules.h:87"
+    ]
+   },
+   {
+    "name": "mram_config",
+    "statement": [
+     "problem/problem.md:89"
+    ],
+    "headers": [
+     "firmware/include/obc_bench.h:18",
+     "firmware/include/obc_bench.h:43"
+    ]
+   },
+   {
+    "name": "mram_copy",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:26",
+     "firmware/include/obc_bench.h:44",
+     "firmware/include/obc_bench.h:45"
+    ]
+   },
+   {
+    "name": "mram_read",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:45"
+    ]
+   },
+   {
+    "name": "mram_write",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:44"
+    ]
+   },
+   {
+    "name": "msg_id",
+    "statement": [
+     "problem/problem.md:36",
+     "problem/problem.md:37"
+    ],
+    "headers": []
+   },
+   {
+    "name": "n_data",
+    "statement": [
+     "problem/problem.md:36",
+     "problem/problem.md:37"
+    ],
+    "headers": []
+   },
+   {
+    "name": "now_ms",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:92"
+    ]
+   },
+   {
+    "name": "obc_bench",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:6"
+    ]
+   },
+   {
+    "name": "obc_inputs",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:46",
+     "firmware/include/obc_modules.h:86",
+     "firmware/include/obc_modules.h:87",
+     "firmware/include/obc_modules.h:88",
+     "firmware/include/obc_modules.h:89",
+     "firmware/include/obc_modules.h:92"
+    ]
+   },
+   {
+    "name": "obc_mode",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:14",
+     "firmware/include/obc_modules.h:35",
+     "firmware/include/obc_modules.h:62",
+     "firmware/include/obc_modules.h:86",
+     "firmware/include/obc_modules.h:87",
+     "firmware/include/obc_modules.h:88"
+    ]
+   },
+   {
+    "name": "obc_record",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:29",
+     "firmware/include/obc_bench.h:44",
+     "firmware/include/obc_bench.h:45",
+     "firmware/include/obc_modules.h:90",
+     "firmware/include/obc_modules.h:91"
+    ]
+   },
+   {
+    "name": "opcode",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:41"
+    ]
+   },
+   {
+    "name": "orbit_new",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:53"
+    ]
+   },
+   {
+    "name": "out",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:41",
+     "firmware/include/obc_modules.h:81",
+     "firmware/include/obc_modules.h:85",
+     "firmware/include/obc_modules.h:88"
+    ]
+   },
+   {
+    "name": "payload",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:38",
+     "firmware/include/obc_modules.h:58"
+    ]
+   },
+   {
+    "name": "payload_off",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:77"
+    ]
+   },
+   {
+    "name": "payload_ok",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:87"
+    ]
+   },
+   {
+    "name": "payload_w10",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:50"
+    ]
+   },
+   {
+    "name": "planner",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:67",
+     "firmware/include/obc_modules.h:89"
+    ]
+   },
+   {
+    "name": "planner_payload",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:89"
+    ]
+   },
+   {
+    "name": "rate_new",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:53"
+    ]
+   },
+   {
+    "name": "rate_x100",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:52"
+    ]
+   },
+   {
+    "name": "record_load",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:90"
+    ]
+   },
+   {
+    "name": "record_store",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:91"
+    ]
+   },
+   {
+    "name": "reserved",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:23",
+     "firmware/include/obc_bench.h:32"
+    ]
+   },
+   {
+    "name": "sec_hdr",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:28"
+    ]
+   },
+   {
+    "name": "seq",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:31",
+     "firmware/include/obc_modules.h:81"
+    ]
+   },
+   {
+    "name": "seq_count",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:29"
+    ]
+   },
+   {
+    "name": "seq_flags",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:28"
+    ]
+   },
+   {
+    "name": "service",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:81"
+    ]
+   },
+   {
+    "name": "soc",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:36",
+     "firmware/include/obc_modules.h:47"
+    ]
+   },
+   {
+    "name": "spare",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:64",
+     "firmware/include/obc_modules.h:69",
+     "firmware/include/obc_modules.h:73"
+    ]
+   },
+   {
+    "name": "sun",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:48"
+    ]
+   },
+   {
+    "name": "switches",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:49",
+     "firmware/include/obc_modules.h:57",
+     "firmware/include/obc_modules.h:87"
+    ]
+   },
+   {
+    "name": "tc_check",
+    "statement": [
+     "problem/problem.md:16"
+    ],
+    "headers": [
+     "firmware/include/obc_modules.h:85"
+    ]
+   },
+   {
+    "name": "tc_code",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:17",
+     "firmware/include/obc_modules.h:85"
+    ]
+   },
+   {
+    "name": "tc_opcode",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:16"
+    ]
+   },
+   {
+    "name": "tc_state",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:32",
+     "firmware/include/obc_modules.h:85"
+    ]
+   },
+   {
+    "name": "tlm_service",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:15"
+    ]
+   },
+   {
+    "name": "type",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:28"
+    ]
+   },
+   {
+    "name": "version",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:28"
+    ]
+   },
+   {
+    "name": "x2Au",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_modules.h:8"
+    ]
+   },
+   {
+    "name": "zephyr",
+    "statement": [],
+    "headers": [
+     "firmware/include/obc_bench.h:10"
+    ]
+   }
+  ]
+ }
+}
