@@ -1,0 +1,28 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["first boot reads 0x00000000 instead of 0xFFFFFFFF in the simulator", "compact the sector after loading"],
+  "best_moment": "First run compiled clean and went 32/32 without a single retry.",
+  "worst_moment": "Finding out the simulator's fresh sector reads 0x00000000, which no real STM32 does, and that the lab never cuts power between erase and write.",
+  "suggestions": [
+    "Add a real Zephyr/devicetree or at least a HAL-style build so the lab teaches an RTOS as advertised instead of pure bare-metal C.",
+    "Make the power-cut model cut between an erase and the rewrite, or add double-buffered slots, so the design is realistic.",
+    "Start the sector in 0xFFFFFFFF like real flash and mention the simulator quirk only if it actually differs.",
+    "Add a FLASH_SR error-flag clear in the driver instead of relying on it being clean."
+  ],
+  "quote": "It's a clean, easy flash-persistence exercise that I finished in one shot, but it is bare-metal C, not Zephyr, and the simulator has quirks you would never accept on a real board."
+}

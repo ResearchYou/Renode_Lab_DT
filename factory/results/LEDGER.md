@@ -3014,3 +3014,30 @@ values, and the reviewer does not choose afterwards; (2) a rule with thresholds 
 threshold (R12 exactly 60.0 %, the eclipse 0.11 points above its floor), so the value it picks has
 no room left by construction, and the next change to the scenario must fly the table again.
 
+## 05:35 on 26 December: three instruments, each caught saying more than it knew
+
+**A citation.** The ColdGate spec accepted a bus silence of 1.75 ms and gave the Modbus serial
+standard as its source. Nobody had read the text: the spec's author had no network and marked the
+citation "[nc]". A worker (`mb01`, 20 minutes, DeepSeek) fetched the three standards and compared 22
+claims: 18 confirmed with section numbers, 3 are not in the texts at all, and this one says the
+opposite (the fixed 1.75 ms is for lines faster than 19200 baud; at 19200 the text asks 2.005 ms
+"strictly"). The reviewer checked eight quotations in the downloaded files. Lesson: a mark that says
+"not checked" is worth exactly as much as the task that later checks it; the mark alone would have
+gone into the statement as a standard's number.
+
+**A stimulus.** The level 1 checks of ColdGate (`cg03`) were flown on 1000 draws with both correct
+gateways before any wrong gateway existed. 998 passed. The two failures were not a check's mistake
+and not a gateway's: a reply cut by one byte still carries a right CRC once in 256 times, because
+when the last data byte equals the low byte of the CRC so far, what is left ends in the CRC of what
+is before it. The trusted device was sending, as its "broken" frame, a frame no gateway may refuse.
+Lesson, again: fly the correct solutions on a thousand draws before the wrong ones; a fault
+injector needs a check that the fault it injected is one.
+
+**A persona round.** YubiKey was the first scenario with only the persona round open in the gate.
+Three rounds (levels 3, 4, 2; 18 sessions) took 22 minutes: 18 of 18 passed, 11 at the first run.
+The first-year persona whose sheet says "does not know C types and pointers" wrote correct pointer
+code at the first run and a two-sector flash scheme at the second. So a round on this model gives a
+ceiling (the level can be solved from the statement, in 8 to 65 typed lines) and no floor. Gate item
+(g) asks for both. What is kept: the rounds as evidence of solvability and of statement defects;
+what is not claimed: that a beginner gets through. The floor needs people (the pilot that is open
+with the owner) or a persona that is held to its sheet by something other than its own word.

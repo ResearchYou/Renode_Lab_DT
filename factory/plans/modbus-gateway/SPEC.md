@@ -64,7 +64,29 @@ holds the tables):
     that counts occurrences, so that a read can be repeated inside a second, or the row is replaced
     by a cache keyed on register addresses, which overlapping reads do hit.
 
-"[nc]" marks a citation nobody has compared with its text (this worker had no network): MB-TCP =
+**Corrections after the reading of the standards and the level 1 checks** (`mb01`, `cg03`, 26 Dec;
+reports `~/lab-reports/20261226/mb01.md`, `cg03.md`):
+
+13. R5's accepted limit was built on a citation that says the opposite: MB-SL 2.5.1.1 gives the
+    fixed 1.750 ms only to baud rates above 19200 and asks 3.5 characters "strictly" at 19200 and
+    below, which is 2.005 ms here. The check accepts a silence of **1.9 ms** or more: the 2.0 ms of
+    the statement less one 100 us quantum of the bus model. A trusted device still ends a frame
+    after 1.75 ms (a receiver may be more patient than a sender may be hasty).
+14. Design choices, not citations (the texts are silent): two clients at a time (R1; MB-TCP 4.2.1.1
+    leaves the number of connections open), dropping stale bytes before a request (R15), closing a
+    connection after a wrong length (R22), forwarding a device's exception unchanged (R8) and 0x0A
+    for reserved unit ids (R21). MB-TCP 4.2.1.1 rule 6 advises against several ADUs in one TCP
+    frame: the pipelines of R18 do what the guide advises against, and a gateway must still cope,
+    because TCP joins segments anyway. Neither text gives a response time-out value.
+15. A reply cut by one byte still has a right CRC once in 256 times (when the last data byte equals
+    the low byte of the CRC so far, the cut frame ends in the CRC of what is before it). A gateway
+    that does not interpret function codes cannot see it, and both admitted gateways forwarded such
+    a frame at seeds 549 and 970 of 1000. The device must cut again while what is left checks out;
+    found by the level 1 checks on 1000 draws (`cg03`), fixed in step 2c.
+16. `two-clients` reads: after every TX of a client, some response reaches that client within 2 s
+    (the 2 s windows of the first version depend on where a window ends).
+
+Citations carry the section number found in the text (`mb01`, 26 Dec; corrections 13 and 14): MB-TCP =
 *MODBUS Messaging on TCP/IP Implementation Guide* V1.0b, MB-AP = *MODBUS Application Protocol* V1.1b3,
 MB-SL = *MODBUS over Serial Line* V1.02. "Estimate" means no run has shown it.
 
@@ -139,9 +161,9 @@ so both devices see every gateway frame and each other's replies.
 
 ## 3. Interface and requirements
 
-TCP: 10.0.0.2 port 502, two clients at a time [port: MB-TCP, nc]. MBAP: transaction id (2), protocol id
-(2, = 0), length (2, = 1 + PDU bytes), unit id (1), big-endian [MB-TCP, nc]; PDU 1 to 253 bytes
-[MB-AP, nc]. RTU: unit id, PDU, CRC-16 (0xA001 reflected, start 0xFFFF, low byte first) [MB-SL, nc;
+TCP: 10.0.0.2 port 502, two clients at a time [port: MB-TCP 3.1.3, 4.1]. MBAP: transaction id (2), protocol id
+(2, = 0), length (2, = 1 + PDU bytes), unit id (1), big-endian [MB-TCP 3.1.3]; PDU 1 to 253 bytes
+[MB-AP 4.1]. RTU: unit id, PDU, CRC-16 (0xA001 reflected, start 0xFFFF, low byte first) [MB-SL 2.3, 2.5.1, 2.5.1.2, 6.2.2;
 same code as AquaLine's passing `modbus.c`]. Bus 19200 8E1, character 573 us, T1.5 = 860 us, T3.5 =
 2005 us (computed, 11 bits a character). The unit id is the RTU address. The gateway does not interpret
 function codes: it forwards any PDU.
@@ -151,27 +173,27 @@ Reference values: response timeout 300 ms, silence before a request 2.5 ms.
 | # | L | Requirement (one sentence) | Limit | Why that number | Tolerance of the check |
 |---|---|---|---|---|---|
 | R1 | 1 | Two clients are connected and served at the same time. | each connect completes within 500 ms | a client retries after 500 ms; a gateway with room for one refuses the second for ever (`mg01-p12b`) | 500 ms |
-| R2 | 1 | The response copies transaction id and unit id, has protocol id 0 and the length of what follows. | exact | MB-TCP [nc] | none |
+| R2 | 1 | The response copies transaction id and unit id, has protocol id 0 and the length of what follows. | exact | MB-TCP [3.1.3, 4.4.2.5] | none |
 | R3 | 1 | A request split over two or three segments, pauses up to 50 ms, is served like a whole one. | 50 ms | TCP keeps no message borders; 50 ms is far below any stall (R16) | every split request answered |
-| R4 | 1 | Each accepted request appears once on the bus as unit id, unchanged PDU, correct CRC. | exact bytes | MB-SL [nc] | none |
-| R5 | 1 | Before each request the bus was silent for T3.5, and no gap inside it exceeds T1.5. | silence >= 2.0 ms; gap <= 860 us | MB-SL [nc]; a gateway that sends at once leaves as little as 71 us; bytes sent back to back arrive 0 to 5 us apart (`mg01-p12b`) | accepted: silence >= 1.75 ms (MB-SL's fixed T3.5 for fast lines [nc]), gap <= 860 us |
+| R4 | 1 | Each accepted request appears once on the bus as unit id, unchanged PDU, correct CRC. | exact bytes | MB-SL [2.3, 2.5.1] | none |
+| R5 | 1 | Before each request the bus was silent for T3.5, and no gap inside it exceeds T1.5. | silence >= 2.0 ms; gap <= 860 us | MB-SL [2.5.1.1]; a gateway that sends at once leaves as little as 71 us; bytes sent back to back arrive 0 to 5 us apart (`mg01-p12b`) | accepted: silence >= 1.9 ms (correction 13), gap <= 860 us |
 | R6 | 1 | A reply is taken whole although it arrives in parts with pauses below T1.5. | pauses 300 to 600 us | below T1.5, above what a "frame = what one read returned" gateway survives | none; length or T3.5 may end a frame |
 | R7 | 1 | A valid reply (CRC, address, function) goes back with its PDU unchanged, promptly. | at the client within 50 ms of the device's last byte | T3.5 + 2 quanta + ticks is about 5 ms; 10 times that | 50 ms (cross-machine clocks: +-2 ms inside it) |
-| R8 | 1 | An exception reply of a device is forwarded as it is. | exact | MB-AP [nc] | none |
-| R9 | 1 | A unit that does not reply gets the client exception 0x0B (function + 0x80). | 200 to 500 ms after the request left on the bus | devices reply within 150 ms; a client's repeat timer is 1 s; MB-AP names 0x0B for this [nc] | -2 ms / +2 ms |
+| R8 | 1 | An exception reply of a device is forwarded as it is. | exact | MB-AP [4.1, 7] | none |
+| R9 | 1 | A unit that does not reply gets the client exception 0x0B (function + 0x80). | 200 to 500 ms after the request left on the bus | devices reply within 150 ms; a client's repeat timer is 1 s; MB-AP names 0x0B for this [7] | -2 ms / +2 ms |
 | R10 | 1 | A broken reply (CRC, truncated, another address, another function) is never forwarded; the client gets 0x0B. | within 500 ms of the request | a corrupted value must not reach SCADA; same window as R9, no lower bound | +2 ms |
-| R11 | 1 | No request goes on the bus while another waits for its reply. | next request after the reply ended (R5) or >= 200 ms | one master, one outstanding transaction [MB-SL, nc] | -2 ms |
+| R11 | 1 | No request goes on the bus while another waits for its reply. | next request after the reply ended (R5) or >= 200 ms | one master, one outstanding transaction [MB-SL 2.1] | -2 ms |
 | R12 | 1 | Every request gets exactly one response, on its own connection, with the data of its own bus transaction. | exact | the point of a gateway | none |
 | R13 | 1 | Nothing goes on the bus that no client asked for, and no answer comes from a cache. | exact, one frame per request | a repeated door command moves a relay twice; a cached temperature hides a warm room | none |
 | R14 | 1 | While one client waits for a dead unit, the other is still answered. | every response within 1.2 s of its request | two timeouts of 500 ms queued ahead plus 200 ms | 1.2 s |
-| R15 | 2 | A reply that arrives after its timeout is never given to a later request. | exact | MB-SL has no transaction id: stale bytes must be dropped before sending [nc] | none |
+| R15 | 2 | A reply that arrives after its timeout is never given to a later request. | exact | MB-SL has no transaction id [2.3]; dropping stale bytes before sending is this design's rule (correction 14) | none |
 | R16 | 2 | A client that stops in the middle of a request does not hold up the other; its request is served when completed. | other client: within 250 ms; stall 1 to 3 s | device time <= 150 ms + R7; a blocking `recv` holds up 1 s or more | 250 ms |
 | R17 | 2 | After a client closes, also in the middle of a request, a new connection is accepted and gets no old answer; 8 times in a run. | accepted within 500 ms | with the given 8 network contexts, a socket that is not closed runs out before the eighth cycle | 500 ms |
-| R18 | 2 | Up to 8 requests sent back to back are each answered: with their reply, or at once with exception 0x06; per client they reach the bus in the order sent. | none lost; 0x06 within 100 ms | a queue may be any size but must not drop silently; 0x06 "server device busy" [MB-AP, nc] | at least 4 of the 8 must be served |
+| R18 | 2 | Up to 8 requests sent back to back are each answered: with their reply, or at once with exception 0x06; per client they reach the bus in the order sent. | none lost; 0x06 within 100 ms | a queue may be any size but must not drop silently; 0x06 "server device busy" [MB-AP 7] | at least 4 of the 8 must be served |
 | R19 | 2 | A backlog of one client does not delay the other's request by more than one transaction. | at most 1 of the backlog starts between its arrival and its start | round robin between two clients | "arrival" = 5 ms after the client sent it |
-| R20 | 2 | A write to unit id 0 is sent as a broadcast, gets no response, and the bus rests afterwards. | next request >= 100 ms later | MB-SL turnaround delay 100 to 200 ms [nc] | >= 95 ms |
-| R21 | 2 | Unit ids 248 to 255 are answered with exception 0x0A and do not reach the bus. | within 100 ms | reserved addresses [MB-SL, nc]; 0x0A "path unavailable" [MB-AP, nc] | 100 ms |
-| R22 | 2 | An ADU with protocol id not 0 is skipped unanswered; a length of 0, 1 or above 254 closes that connection only. | exact; close within 500 ms | a stream with a wrong length cannot be resynchronised [MB-TCP, nc] | 500 ms |
+| R20 | 2 | A write to unit id 0 is sent as a broadcast, gets no response, and the bus rests afterwards. | next request >= 100 ms later | MB-SL turnaround delay 100 to 200 ms [2.4.1] | >= 95 ms |
+| R21 | 2 | Unit ids 248 to 255 are answered with exception 0x0A and do not reach the bus. | within 100 ms | reserved addresses [MB-SL 2.2]; 0x0A "path unavailable" [MB-AP 7] | 100 ms |
+| R22 | 2 | An ADU with protocol id not 0 is skipped unanswered; a length of 0, 1 or above 254 closes that connection only. | exact; close within 500 ms | a stream with a wrong length cannot be resynchronised (this design's rule; MB-TCP is silent, correction 14) | 500 ms |
 
 The statement gives every number and tolerance above and the reference values.
 

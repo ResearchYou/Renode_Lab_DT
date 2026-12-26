@@ -1,0 +1,160 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk17-l2--ioana-popescu--20261226T033334Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk17-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 24.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 30,
+      "minutes": 24.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 192694,
+        "output": 2750,
+        "reasoning": 1674
+      },
+      "wall_seconds": 64.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:33:45Z",
+      "minute": 0.0,
+      "image_digest": "sha256:2a39aecf5e9266e6a3fcb5ad03cff4d0efaa73a6303e448cca216db0661da207",
+      "wall_seconds": 10.1,
+      "queue_seconds": 4.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 26,
+      "checks_total": 32,
+      "node": "k8s-worker1",
+      "cmd_seconds": 5.332,
+      "memory_peak_bytes": 759140352,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T03:34:17Z",
+      "minute": 24.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:2a39aecf5e9266e6a3fcb5ad03cff4d0efaa73a6303e448cca216db0661da207",
+      "wall_seconds": 11.1,
+      "queue_seconds": 5.8,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 32,
+      "checks_total": 32,
+      "node": "k8s-worker1",
+      "cmd_seconds": 5.344,
+      "memory_peak_bytes": 754937856,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk17-l2",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "2cd35f2d424035a444944870c4c69540039c7f77",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:2a39aecf5e9266e6a3fcb5ad03cff4d0efaa73a6303e448cca216db0661da207",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk17/pair2/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk17/lv2/output/batch/starter@l2s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:2a39aecf5e9266e6a3fcb5ad03cff4d0efaa73a6303e448cca216db0661da207"
+  ],
+  "tokens_total": {
+    "input": 192694,
+    "output": 2750,
+    "reasoning": 1674
+  },
+  "wall_seconds": 64.1,
+  "queue_seconds_total": 10.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 24,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "stale rule wording",
+      "oldest pair / ring replacement",
+      "MAC"
+    ],
+    "best_moment": "Seeing all 32 checks go green on my first real attempt after changing the ring and check order.",
+    "worst_moment": "The moment after the starter run showed 6 failing replay checks and I had to recount the ring examples to be sure about the stale rule.",
+    "suggestions": [
+      "Add one more worked example that shows the ring after the ninth accepted pair replaces the oldest one."
+    ],
+    "quote": "It is a nice short bare-metal lab, and once you understand the ring and the stale rule the replay protection makes sense."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

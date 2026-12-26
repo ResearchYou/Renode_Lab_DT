@@ -1,0 +1,27 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 12,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 5, 1],
+  "nps": 6,
+  "stuck_points": [],
+  "confusing_terms": ["stale rule"],
+  "best_moment": "All 32 checks going green on the very first run after I rewrote the starter memory into an 8-entry ring.",
+  "worst_moment": "Discovering the terminal accepts nothing but run-twin, hint and check, with no shell at all, which is nothing like Keil or CubeIDE.",
+  "suggestions": [
+    "Give the workspace a real shell or at least let me add a second source file and my own tests.",
+    "Make the lab harder for people who already know bare-metal C: persistence across reset, concurrent sessions, or HMAC-SHA1 instead of a toy MAC.",
+    "Show the compiler command line and let me pass extra warnings or optimization flags."
+  ],
+  "quote": "It's a clean bare-metal C exercise with a nice replay-window twist, but I finished it in one shot and never touched Zephyr or Renode internals, so don't expect to learn anything about RTOSes from it."
+}

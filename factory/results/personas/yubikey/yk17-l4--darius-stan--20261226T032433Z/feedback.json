@@ -1,0 +1,30 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 2,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 5
+  },
+  "sus": [4, 4, 3, 4, 3, 2, 3, 4, 2, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Did not understand how to keep an old record safe during erase or at boot", "minutes": 10, "resolved_by": "hint 3 and hint 4"},
+    {"what": "Did not know which sector to continue writing in after switching sectors", "minutes": 5, "resolved_by": "hint 5"}
+  ],
+  "confusing_terms": ["slot", "torn record", "sector full", "record_is_blank only checks first word", "never-erased sector reads 0x00000000"],
+  "best_moment": "Seeing all 16 checks turn green on the second run after only a small change.",
+  "worst_moment": "Reading the huge problem statement and not understanding why the starter lost the counter during an erase.",
+  "suggestions": [
+    "Shorten the problem statement and put the worked example first",
+    "Show a small diagram of the two sectors and slots",
+    "Explain the first-boot flash-reads-zero quirk more plainly"
+  ],
+  "quote": "The problem is way too wordy, but the twin gives a clear verdict and the hints basically hand you the fix; cool sim tho."
+}

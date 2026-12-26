@@ -1,0 +1,119 @@
+=== Building the firmware (level 2) ===
+make: Entering directory '/run/labkit-hooxn572/work/app'
+mkdir -p build
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -O1 -g -Wall -Wextra -ffunction-sections -fdata-sections -ffreestanding -nostdlib -I. -c main.c -o build/main.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -g -x assembler-with-cpp -c startup.s -o build/startup.o
+arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -mfloat-abi=soft -T./linker.ld -Wl,--gc-sections -Wl,-Map=build/token.map -nostdlib -ffreestanding build/main.o build/startup.o -o build/token.elf
+arm-none-eabi-size build/token.elf
+   text	   data	    bss	    dec	    hex	filename
+   2608	      0	    300	   2908	    b5c	build/token.elf
+make: Leaving directory '/run/labkit-hooxn572/work/app'
+
+=== Running the token in Renode (seed 1319513674) ===
+renode exit code 0, 5.112 s, 4.984 s of processor time
+
+=== Token UART output (what your firmware printed; not graded) ===
+uart| TOKEN: boot YK-MOCK challenge-response
+uart| TOKEN: resident secret loaded, touch-required auth enabled
+uart| TOKEN: GET_INFO seq=140 status=OK
+uart| TOKEN: AUTH seq=141 touch=1 nonce=0x036D68AA status=OK counter=1
+uart| TOKEN: AUTH seq=142 touch=1 nonce=0x036D68AA status=ERR_REPLAY
+uart| TOKEN: AUTH seq=143 touch=1 nonce=0x036D68AB status=OK counter=2
+uart| TOKEN: AUTH seq=144 touch=1 nonce=0x036D68AC status=OK counter=3
+uart| TOKEN: AUTH seq=145 touch=1 nonce=0x036D68AD status=OK counter=4
+uart| TOKEN: AUTH seq=146 touch=1 nonce=0x036D68AB status=ERR_REPLAY
+uart| TOKEN: AUTH seq=144 touch=1 nonce=0x036D68AC status=ERR_REPLAY
+uart| TOKEN: AUTH seq=147 touch=0 nonce=0x036D68AD status=ERR_TOUCH
+uart| TOKEN: BAD_CRC
+uart| TOKEN: UNKNOWN_CMD
+uart| TOKEN: AUTH seq=150 touch=1 nonce=0x036D68AD status=OK counter=5
+uart| TOKEN: AUTH seq=151 touch=1 nonce=0x036D68AD status=OK counter=6
+uart| TOKEN: AUTH seq=152 touch=1 nonce=0x036D68AE status=OK counter=7
+uart| TOKEN: AUTH seq=153 touch=1 nonce=0x036D68A9 status=OK counter=8
+uart| TOKEN: AUTH seq=154 touch=1 nonce=0x036D68AF status=OK counter=9
+uart| TOKEN: AUTH seq=155 touch=1 nonce=0x036D68B0 status=OK counter=10
+uart| TOKEN: AUTH seq=156 touch=1 nonce=0x036D68B1 status=OK counter=11
+uart| TOKEN: AUTH seq=157 touch=1 nonce=0x036D68B2 status=OK counter=12
+uart| TOKEN: AUTH seq=158 touch=1 nonce=0x036D68B3 status=OK counter=13
+uart| TOKEN: AUTH seq=159 touch=1 nonce=0x036D68B4 status=OK counter=14
+uart| TOKEN: AUTH seq=160 touch=1 nonce=0x036D68B5 status=OK counter=15
+uart| TOKEN: AUTH seq=161 touch=1 nonce=0x036D68B6 status=OK counter=16
+uart| TOKEN: AUTH seq=162 touch=1 nonce=0x036D68AE status=ERR_REPLAY
+uart| TOKEN: AUTH seq=163 touch=1 nonce=0x036D68AF status=OK counter=17
+uart| TOKEN: AUTH seq=164 touch=1 nonce=0x036D68B2 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=165 touch=1 nonce=0x036D68B7 status=OK counter=18
+uart| TOKEN: AUTH seq=166 touch=1 nonce=0x036D68B1 status=ERR_REPLAY
+uart| TOKEN: AUTH seq=167 touch=1 nonce=0x036D68B0 status=OK counter=19
+uart| TOKEN: BAD_CRC
+uart| TOKEN: BAD_CRC
+uart| TOKEN: SCRIPT COMPLETE
+[PASS] The simulation runs to the end of its plan: Renode reached 0.4 s
+[PASS] GET_INFO: OK counter 0
+[PASS] AUTH_FIRST: OK counter 1
+[PASS] REPLAY_NEXT_SEQ: ERR_REPLAY counter 1
+[PASS] AUTH_101: OK counter 2
+[PASS] AUTH_102: OK counter 3
+[PASS] AUTH_103: OK counter 4
+[PASS] REPLAY_DISTANCE_2: ERR_REPLAY counter 4
+[PASS] REPLAY_SAME_SEQ: ERR_REPLAY counter 4
+[PASS] REPLAY_NO_TOUCH: ERR_TOUCH counter 4
+[PASS] BAD_CRC_REPLAY: ERR_CRC counter 4
+[PASS] UNKNOWN_CMD: ERR_CMD counter 4
+[PASS] NONCE_NEW_CHALLENGE: OK counter 5
+[PASS] NONCE_LAST_BYTE: OK counter 6
+[PASS] AUTH_104: OK counter 7
+[PASS] LOW_NONCE_SEVEN_PAIRS: OK counter 8
+[PASS] AUTH_105: OK counter 9
+[PASS] AUTH_106: OK counter 10
+[PASS] AUTH_107: OK counter 11
+[PASS] AUTH_108: OK counter 12
+[PASS] AUTH_109: OK counter 13
+[PASS] AUTH_10A: OK counter 14
+[PASS] AUTH_10B: OK counter 15
+[PASS] AUTH_10C: OK counter 16
+[PASS] REPLAY_STALE: ERR_REPLAY counter 16
+[PASS] STALE_BOUNDARY: OK counter 17
+[PASS] REPLAY_IN_WINDOW: ERR_REPLAY counter 17
+[PASS] AUTH_FRESH: OK counter 18
+[PASS] RING_HOLDS_EIGHT: ERR_REPLAY counter 18
+[PASS] RING_FORGETS_NINTH: OK counter 19
+[PASS] BAD_CRC_UNKNOWN_CMD: ERR_CRC counter 19
+[PASS] BAD_GUARD: ERR_CRC counter 19
+LAB_RESULT scenario=yubikey variant=level2 passed=1 score=32/32 checks=32/32 task=6/6 verdict=pass
+>>> ALL TOKEN SECURITY CHECKS PASSED <<<
+=== Report ===
+32 of 32 points; task progress 6 of 6 checks beyond the starter
+[PASS] The simulation runs to the end of its plan
+[PASS] GET_INFO
+[PASS] AUTH_FIRST
+[PASS] REPLAY_NEXT_SEQ
+[PASS] AUTH_101
+[PASS] AUTH_102
+[PASS] AUTH_103
+[PASS] REPLAY_DISTANCE_2
+[PASS] REPLAY_SAME_SEQ
+[PASS] REPLAY_NO_TOUCH
+[PASS] BAD_CRC_REPLAY
+[PASS] UNKNOWN_CMD
+[PASS] NONCE_NEW_CHALLENGE
+[PASS] NONCE_LAST_BYTE
+[PASS] AUTH_104
+[PASS] LOW_NONCE_SEVEN_PAIRS
+[PASS] AUTH_105
+[PASS] AUTH_106
+[PASS] AUTH_107
+[PASS] AUTH_108
+[PASS] AUTH_109
+[PASS] AUTH_10A
+[PASS] AUTH_10B
+[PASS] AUTH_10C
+[PASS] REPLAY_STALE
+[PASS] STALE_BOUNDARY
+[PASS] REPLAY_IN_WINDOW
+[PASS] AUTH_FRESH
+[PASS] RING_HOLDS_EIGHT
+[PASS] RING_FORGETS_NINTH
+[PASS] BAD_CRC_UNKNOWN_CMD
+[PASS] BAD_GUARD
+Full log: logs/run-01.log
+Full report: output/report.html

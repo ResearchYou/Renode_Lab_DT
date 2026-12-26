@@ -1,0 +1,31 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 5,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [5, 1, 5, 1, 5, 1, 5, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "sector 'full' when a never-erased sector reads 0x00000000",
+    "record_is_blank only checking the first word"
+  ],
+  "best_moment": "Seeing all 16 checks go green on the first run after reasoning through the torn-write and interrupted-erase cases.",
+  "worst_moment": "Realising the first boot's 0x00000000 flash and the first-word-only blank check were deliberate traps that could silently break the erase bookkeeping.",
+  "suggestions": [
+    "Add a short side-by-side note on how the simulator's 0x00000000 initial flash differs from real NOR 0xFFFFFFFF and what participants must handle.",
+    "Make record_is_blank's first-word-only semantics more prominent in the problem statement, since it changes how interrupted erases look.",
+    "Mention explicitly in the starter comments that restore_state must not erase or rewrite at boot.",
+    "If FLASH_WRITE/ERASE errors occur, print the sector and slot so debugging is less guessy."
+  ],
+  "quote": "This is a clean two-sector NOR flash logging problem: the task looks small but every line that erases or programs needs a power-cut story, and it is realistic enough to be worth mentoring."
+}

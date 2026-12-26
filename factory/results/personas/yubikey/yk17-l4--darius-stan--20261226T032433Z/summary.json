@@ -1,0 +1,191 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk17-l4--darius-stan--20261226T032433Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk17-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 8.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 8,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 340503,
+        "output": 2886,
+        "reasoning": 5511
+      },
+      "wall_seconds": 115.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:24:44Z",
+      "minute": 0.0,
+      "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+      "wall_seconds": 12.2,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 7.106,
+      "memory_peak_bytes": 801284096,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T03:26:04Z",
+      "minute": 8.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+      "wall_seconds": 14.3,
+      "queue_seconds": 7.3,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 7.005,
+      "memory_peak_bytes": 753364992,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 4,
+      "block": 1,
+      "at": "2026-12-26T03:25:01Z"
+    },
+    {
+      "n": 3,
+      "block": 1,
+      "at": "2026-12-26T03:25:03Z"
+    },
+    {
+      "n": 5,
+      "block": 1,
+      "at": "2026-12-26T03:25:03Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk17-l4",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "2cd35f2d424035a444944870c4c69540039c7f77",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk17/pair4/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk17/lv4/output/batch/starter@l4s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa"
+  ],
+  "tokens_total": {
+    "input": 340503,
+    "output": 2886,
+    "reasoning": 5511
+  },
+  "wall_seconds": 115.5,
+  "queue_seconds_total": 12.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 2,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 5
+    },
+    "sus": [
+      4,
+      4,
+      3,
+      4,
+      3,
+      2,
+      3,
+      4,
+      2,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Did not understand how to keep an old record safe during erase or at boot",
+        "minutes": 10,
+        "resolved_by": "hint 3 and hint 4"
+      },
+      {
+        "what": "Did not know which sector to continue writing in after switching sectors",
+        "minutes": 5,
+        "resolved_by": "hint 5"
+      }
+    ],
+    "confusing_terms": [
+      "slot",
+      "torn record",
+      "sector full",
+      "record_is_blank only checks first word",
+      "never-erased sector reads 0x00000000"
+    ],
+    "best_moment": "Seeing all 16 checks turn green on the second run after only a small change.",
+    "worst_moment": "Reading the huge problem statement and not understanding why the starter lost the counter during an erase.",
+    "suggestions": [
+      "Shorten the problem statement and put the worked example first",
+      "Show a small diagram of the two sectors and slots",
+      "Explain the first-boot flash-reads-zero quirk more plainly"
+    ],
+    "quote": "The problem is way too wordy, but the twin gives a clear verdict and the hints basically hand you the fix; cool sim tho."
+  },
+  "feedback_problems": [],
+  "sus": 40.0
+}

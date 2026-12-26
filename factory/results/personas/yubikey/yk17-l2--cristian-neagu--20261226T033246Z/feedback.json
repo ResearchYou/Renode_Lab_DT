@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["stale rule wording at first", "nonce vs sequence number"],
+  "best_moment": "Getting 32/32 on the very first run with a straightforward ring buffer.",
+  "worst_moment": "Skimming the rules and wondering for a second why the sequence number didn't matter.",
+  "suggestions": ["Show a tiny inline diagram of the ring in the problem statement instead of only the worked example."],
+  "quote": "You copy the ring-buffer pattern from the starter, fix the check order, and you're on the leaderboard in one run."
+}

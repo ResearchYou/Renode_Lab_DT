@@ -1,0 +1,212 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk17-l4--sofia-martins--20261226T032914Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/yubikey:yk17-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 50.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 172251,
+        "output": 2170,
+        "reasoning": 6201
+      },
+      "wall_seconds": 81.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 22,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 160753,
+        "output": 1035,
+        "reasoning": 1694
+      },
+      "wall_seconds": 18.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 15,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 362721,
+        "output": 1724,
+        "reasoning": 840
+      },
+      "wall_seconds": 32.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:30:12Z",
+      "minute": 0.0,
+      "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+      "wall_seconds": 14.2,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 16,
+      "node": "k8s-worker2",
+      "cmd_seconds": 7.274,
+      "memory_peak_bytes": 761290752,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T03:31:05Z",
+      "minute": 50.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+      "wall_seconds": 16.3,
+      "queue_seconds": 6.2,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 10.137,
+      "memory_peak_bytes": 757710848,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk17-l4",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "2cd35f2d424035a444944870c4c69540039c7f77",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk17/pair4/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk17/lv4/output/batch/starter@l4s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa"
+  ],
+  "tokens_total": {
+    "input": 695725,
+    "output": 4929,
+    "reasoning": 8735
+  },
+  "wall_seconds": 131.7,
+  "queue_seconds_total": 13.1,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The sentence 'Erase a sector only when it is full or when the other one is' was ambiguous to me: I was not sure whether 'the other one is' meant 'the other one is full'.",
+        "minutes": 10,
+        "resolved_by": "report hint 4 and rereading the rule"
+      },
+      {
+        "what": "On the first boot both sectors read 0x00000000, so no slot is blank and no record is valid; I was not sure where persist_state should start.",
+        "minutes": 10,
+        "resolved_by": "problem.md section 'What a power cut leaves in the flash'"
+      },
+      {
+        "what": "Understanding why restore_state erasing and rewriting the only good record caused the CUT_TWICE and CUT_IN_ERASE failures.",
+        "minutes": 10,
+        "resolved_by": "report hint 3 and run 1 report"
+      }
+    ],
+    "confusing_terms": [
+      "Erase a sector only when it is full or when the other one is (unclear what 'the other one is' refers to)",
+      "NOR flash (used but not defined)",
+      "BSY, FLASH_SR, RM0090 (appear in driver comments but are not defined in problem.md)",
+      "stale rule / torn record wording took a careful reread"
+    ],
+    "best_moment": "Seeing all 16 checks turn green after run 2, especially ALWAYS_A_COPY and CUT_IN_ERASE.",
+    "worst_moment": "After run 1, seeing the counter reset to 1 in the UART log after a cut during the boot-time erase.",
+    "suggestions": [
+      "Replace 'Erase a sector only when it is full or when the other one is' with 'Erase a sector only when that sector is full, or when the other sector is full'.",
+      "Define NOR flash briefly or remove the term since the table already gives the needed behaviour.",
+      "Either define BSY, FLASH_SR and RM0090 in the problem statement or say explicitly that the driver details are not needed.",
+      "Put the first-boot 0x00000000 fact both in the flash facts section and next to the persist_state task description so it is not missed."
+    ],
+    "quote": "The invariant of always keeping one valid record in the other sector is beautiful once you see it, but the wording of the erase rule made me stop and reread several times."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

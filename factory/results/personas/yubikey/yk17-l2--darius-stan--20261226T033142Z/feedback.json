@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 45,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "nothing major, just had to read the worked example table to understand the ring and stale rule", "minutes": 5, "resolved_by": "problem.md worked example"}],
+  "confusing_terms": ["nonce", "challenge", "staleness rule wording", "ring", "CRC-8"],
+  "best_moment": "First edit compiled and jumped straight from 26/32 to 32/32 like an accepted Codeforces submission.",
+  "worst_moment": "The problem statement was a wall of text before the worked example table; I skimmed a lot of it.",
+  "suggestions": ["Put the worked example table near the top, before the protocol tables", "Less prose in the rules section"],
+  "quote": "Cool sim tho, basically a queue problem dressed up in C and hardware words."
+}

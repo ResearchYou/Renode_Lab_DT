@@ -1,0 +1,168 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "yk17-l4--ioana-popescu--20261226T032846Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/yubikey:yk17-l4",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 150,
+  "minutes_at_pass": 18.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 23,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 252075,
+        "output": 2842,
+        "reasoning": 6382
+      },
+      "wall_seconds": 109.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T03:29:46Z",
+      "minute": 0.0,
+      "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+      "wall_seconds": 12.2,
+      "queue_seconds": 5.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 7.12,
+      "memory_peak_bytes": 751890432,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T03:30:11Z",
+      "minute": 18.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+      "wall_seconds": 12.2,
+      "queue_seconds": 5.1,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 16,
+      "checks_total": 16,
+      "node": "k8s-worker1",
+      "cmd_seconds": 7.139,
+      "memory_peak_bytes": 751927296,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/yubikey:yk17-l4",
+    "scenario": "yubikey",
+    "gate": {
+      "commit": "2cd35f2d424035a444944870c4c69540039c7f77",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/yk17/pair4/output/batch/reference@s1-again",
+    "starter_run": "/home/ultra/lab-runs/yk17/lv4/output/batch/starter@l4s2"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:612dfdd11e051e1808fd543ef0f85d9857a57f9828f811d584c220df8323f4fa"
+  ],
+  "tokens_total": {
+    "input": 252075,
+    "output": 2842,
+    "reasoning": 6382
+  },
+  "wall_seconds": 109.7,
+  "queue_seconds_total": 10.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 20,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding why erasing sector 1 at boot or when it was full could lose the only valid record during a power cut.",
+        "minutes": 10,
+        "resolved_by": "problem statement and report hint about keeping the other sector safe"
+      }
+    ],
+    "confusing_terms": [
+      "torn record",
+      "CRC-8",
+      "FLASH_WEAR",
+      "check word programmed last"
+    ],
+    "best_moment": "Seeing all 16 checks turn green right after changing only persist_state and restore_state.",
+    "worst_moment": "Reading the first baseline report and seeing that the token counter dropped back to 1 after a power cut.",
+    "suggestions": [
+      "Show a small diagram of the two sectors and the active/blank slots in the problem statement.",
+      "Make the FLASH WRITE FAILED message say which slot or sector failed."
+    ],
+    "quote": "It was scary at first because flash power cuts were new to me, but keeping the old sector untouched until the new record is written made everything click."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

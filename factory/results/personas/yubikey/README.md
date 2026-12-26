@@ -309,3 +309,36 @@ of twelve passes, no hints), so the hint ladder is untested: nobody has needed i
 weakness is validity, not usability: the checks accept a solution that would destroy real
 flash. yk-10 adds the wear check; the round after it should include a persona told to take
 the laziest passing route.
+
+## Rounds 10 to 12: levels 3, 4 and 2 on `yk17` (2026-12-26 03:18Z to 03:35Z)
+
+The first rounds after the gate (tree `audit/yubikey` 2cd35f2, images `yk17`, `yk17-l4`, `yk17-l2`; the
+preflight passed with no reason against). Six personas per level, 150 minutes each, 20-minute blocks,
+two sessions at a time. Tables: `round_table.py factory/results/personas/yubikey --tag yk17` (also
+`yk17-l4`, `yk17-l2`). The surface has no `renode/` folder: the image's harness is closed to the participant.
+
+| Round | Level | Passed | On the first run | Minutes at pass (of 150) | Typed lines | Hints | SUS |
+|---|---|---|---|---|---|---|---|
+| 10 | 3 (`yk17`) | 6 of 6 | 6 | 14.9 to 35.3 | 24 to 62 | 0 | 67.5 to 95 |
+| 11 | 4 (`yk17-l4`) | 6 of 6 | 2 | 8 to 50 | 8 to 65 | 3 (all Darius) | 40 to 97.5 |
+| 12 | 2 (`yk17-l2`) | 6 of 6 | 3 | 7.8 to 30 | 30 to 34 | 0 | 72.5 to 85 |
+
+Eighteen sessions took 21.7 minutes of agent time and 3.78 million input tokens.
+
+**Gate item (g), ceiling and floor: not shown at any level.** The round table's own sentence for level 3:
+a level every persona passes at the first run measures nothing. Two readings, and both hold:
+
+1. **The lab.** Level 3 is 24 lines for the novice: two loops over helpers that are given
+   (`record_is_blank`, `record_valid`, `record_read`, `record_write`, `record_from_state`,
+   `record_to_state`). The worked example of the statement was named as what "makes the flash logic
+   click". Level 4's hints 3 to 5 describe the two-sector answer; with them the novice passed in 8 typed lines.
+2. **The instrument.** Darius's sheet says he does not know C types and pointers. He wrote correct
+   pointer code that passed 32 of 32 at the first run, and at level 4 a two-sector scheme at the second.
+   The model does not keep a persona's ignorance. A round on this model shows that a level can be
+   solved from the statement alone and in how many lines (a ceiling); it does not show where a real
+   beginner stops (a floor).
+
+What the personas did report (to be checked against the tree before any change): the comment on
+`record_is_blank` says a never-written slot reads 0xFFFFFFFF while the simulator gives 0x00000000 before
+the first erase (Ana); "compact", "slot", `replay_count` and `replay_next` are used and not in the
+glossary (Sofia).
