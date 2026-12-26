@@ -3133,3 +3133,16 @@ scenario had both a passing record and a worker on its branch.
 **Count at 11:22.** Through the gate: GhostTag, VanGate, GaraVoce, GridSync (gs05). One item open,
 the round: VoltChain (started), PinVault. Too easy for these personas: AquaLine, YubiKey. Every
 round so far ended with six of six sessions passing; the item still says nothing about a floor.
+
+## 26 December 12:02: a test rule that I wrote made the text worse
+
+ColdGate cg10's statements came back readable, with ordinary words in backticks (`function`,
+`bytes`, `frame`, `happened`) and three sentences that list log fields. The worker did what the
+cg10 brief's test rule asked: "a term counts as defined if it is in backticks in a sentence that
+has a verb". The lesson of 11:10 (a test that counts words is satisfied by a word list) applies
+to the reviewer's own rules: a rule that can be met by marking a word is met by marking it.
+From now on a statement test checks structure only (rules, check ids, TODO numbers, commands and
+files that exist, backticks hold code); whether a reader understands the words is asked of the
+statement jury and read from the sessions' `confusing_terms`. The two juries of today (VanGate
+vg10 level 1: 21 questions, no split; ColdGate cg10 level 1: 18 questions, one split) cost about
+ten minutes each at one juror at a time and found one sentence to add.

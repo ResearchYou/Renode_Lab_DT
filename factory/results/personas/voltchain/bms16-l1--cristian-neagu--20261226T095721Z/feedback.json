@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "My first implementation was 117 typed lines and the block allowance stopped run-twin; I had to compact the code to fit the 50-line pace.", "minutes": 4, "resolved_by": "typing-left"}],
+  "confusing_terms": ["pack minute vs virtual second conversions", "0.1 pack minute balance duration units", "charge latch wording"],
+  "best_moment": "The twin went green on all 18 checks on the very first run after filling the three proto.c stubs.",
+  "worst_moment": "Getting blocked by the typed-line allowance before I could press Run.",
+  "suggestions": ["Show a live typed-line counter in the editor before saving", "Keep starter stubs shorter or pre-fill more so a one-shot fix fits the pace"],
+  "quote": "Mostly wired starter, fill three functions, hit Run and you are done, just watch the typed-line budget."
+}
