@@ -246,7 +246,7 @@ window and brown-out are always drawn at level 2, so no reference or variant fli
 | `fifo-drain` | 2 | `FIFO_READ_FRAME` frame bytes vs `FIFO_POP` count, tracked FIFO level, IRQ state/rise time | data bytes = 6 x samples and equals level; IRQ high; FRAME_START - IRQ rise <= 5000 us | global; missing frame for a logged `FIFO_READ_FRAME` is void | `fifo_per_sample`, `drain_delayed_6ms` |
 | `fifo-overrun` | 2 | `FIFO_OVERRUN`, `STATUS` bit 3, FIFO level after `FIFO_PUSH`/`FIFO_POP` | 0 overruns; bit3 clear; max level <= 12 | global | `overrun_ignored` |
 | `fifo-samples` | 2 | UART data lines against `FIFO_POP` and plan cal | one line per pop in order; P/C exact; T within 1500 us of pop push time | global | `comp32`..`fifo_times_shift2` (pure), `fifo_out_of_order` |
-| `por-recovery` | 2 | `BROWNOUT`, UART `FAULT POR`/data timing, `STATUS_CLEAR por=1`, `FIFO_PUSH` | exactly one `FAULT POR` <= 50000 us after BROWNOUT and before new data; clear; FIFO_PUSH <= 100000 us | global; no brown-out in the plan or log ends before the drawn brown-out is void (nothing to judge); BROWNOUT missing when the log reaches the planned brown-out time is void | `por_not_checked`, `por_print_always`, `por_resume_slow` |
+| `por-recovery` | 2 | `BROWNOUT`, UART `FAULT POR`/data timing, `STATUS_CLEAR por=1`, `FIFO_PUSH` | exactly one `FAULT POR` <= 50000 us after BROWNOUT and before new data; clear; FIFO_PUSH <= 100000 us | global; no brown-out in the plan or log ends before the drawn brown-out is void (nothing to judge); BROWNOUT missing when the log reaches the planned brown-out time is a FAIL (tm06) | `por_not_checked`, `por_print_always`, `por_resume_slow` |
 | `boot-retry` | 2 | frames before `FF_MS`*1000, CHIP_ID `rx=0x24` after it, first UART data line | >=1 frame in window; valid ID after window; first data <= 100000 us after window end | global; no 0xFF window in the plan is void (nothing to judge) | `start_delayed_150ms` |
 
 Every check is the first check of at least one EXPECTED row; no check is without a mutant row
@@ -256,3 +256,29 @@ accepted alternatives are in `trusted/native/variants.py`; no run-only row could
 expressed as a variant of `RefDriver`. Every run-only row has a non-empty `always=` in
 `trusted/mutations/EXPECTED`; the variant flight at tm05 (both levels, seeds 1 to 40) matched
 on every seed with no `sometimes=` rows and no survivors.
+
+
+## Void audit (tm06 item 5)
+
+`flight.py` used to return verdict `void` whenever any check was void, even when another
+check failed, and a void costs the student no run.  Now a failed check always makes the
+verdict fail (`verdict: fail`, exit 1, `void: false`); void only when nothing failed and
+something on the trusted side was not judged.  Every place `checks.py` / `flight.py` can
+return void:
+
+| Check | Void condition | Who can cause it | Kept or changed |
+|---|---|---|---|
+| all run checks | run A or run B missing a log, `uart.log` or `plan.txt`; `tm24.log` cut or unparseable; no `END` marker when timed UART lines exist; `tm24.log` ends more than 100 ms before the last timed UART line; an empty log without `END` | trusted side (files, model log, end marker) | kept void |
+| all run checks | a check raises an unexpected exception | validator instrument | kept void |
+| `prom-crc` | run A plan draws a bad PROM, or run B plan does not | trusted plan (`draw_a`/`draw_b`) | kept void |
+| `fifo-drain` | a `FIFO_READ_FRAME` model line has no frame number, or names a frame not in `tm24.log` | trusted model log | kept void |
+| `por-recovery` | the plan draws no brown-out | trusted plan | kept void |
+| `por-recovery` | the log ends before the drawn brown-out (short/cut run) | trusted log end marker | kept void |
+| `por-recovery` | `BROWNOUT` line missing although `tm24.log` reaches the drawn brown-out time (a complete run in which the firmware did nothing) | firmware run (a missing fact: the log reached the planned time without the model's brown-out line) | changed to FAIL with "no BROWNOUT line ... limit: brown-out logged at the drawn time" |
+| `por-recovery` | more than one `BROWNOUT` line | trusted model log | kept void |
+| `boot-retry` | the plan has no 0xFF window | trusted plan | kept void |
+
+Tests: `tests/test_void_audit.py` (a run directory in which the firmware did nothing fails,
+not void; a failed check beats a void check; void only when nothing failed and only a
+trusted-side fact is void) and `tests/test_listener.py` (a cut `tm24.log` or one without
+its `END` marker is void).
