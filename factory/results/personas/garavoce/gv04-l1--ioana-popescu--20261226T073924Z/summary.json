@@ -1,0 +1,168 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gv04-l1--ioana-popescu--20261226T073924Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/garavoce:gv04-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 43.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 18,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 124239,
+        "output": 1718,
+        "reasoning": 8923
+      },
+      "wall_seconds": 67.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 29,
+      "minutes": 23.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 143613,
+        "output": 1510,
+        "reasoning": 1565
+      },
+      "wall_seconds": 48.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T07:40:47Z",
+      "minute": 43.2,
+      "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+      "wall_seconds": 28.6,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 22.424,
+      "memory_peak_bytes": 912343040,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/garavoce:gv04-l1",
+    "scenario": "garavoce",
+    "gate": {
+      "commit": "cefd4d2880eb88349fff5c598abdb46cf8dca041",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gv04/refs-l1/p2/output/batch/reference@s3009",
+    "starter_run": "/home/ultra/lab-runs/gv04/mx-l1/p4/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6"
+  ],
+  "tokens_total": {
+    "input": 267852,
+    "output": 3228,
+    "reasoning": 10488
+  },
+  "wall_seconds": 115.3,
+  "queue_seconds_total": 6.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 43,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Choosing how many bits to keep for the notch coefficients and for the fed-back outputs; I was afraid the filter would ring forever or move off 50 Hz.",
+        "minutes": 10,
+        "resolved_by": "problem.md section 4 and my own Q30 coefficient / 12 fractional-bit choice"
+      }
+    ],
+    "confusing_terms": [
+      "q15",
+      "dBFS",
+      "notch feedback state",
+      "exact output rounding"
+    ],
+    "best_moment": "Seeing all 11 checks green and 95 of 95 host cases right on the first full run, including the slowest half final at 4.79 ms.",
+    "worst_moment": "The moment before pressing run, when I was not sure whether my 64-bit fixed-point notch would fit the 8 ms deadline or stay close enough to the exact filter.",
+    "suggestions": [
+      "Give one short worked example of choosing a fixed-point scale for the notch and its feedback state.",
+      "Say more explicitly in the problem statement that the integer products and accumulator need 64 bits to avoid overflow."
+    ],
+    "quote": "It is a hard lab, but once I understood the two filters and the fixed-point scale, seeing all checks pass was very satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

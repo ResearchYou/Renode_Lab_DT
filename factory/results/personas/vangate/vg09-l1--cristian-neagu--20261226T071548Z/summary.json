@@ -1,0 +1,186 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l1--cristian-neagu--20261226T071548Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg09-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 52.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 94,
+      "minutes": 37.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 540476,
+        "output": 5799,
+        "reasoning": 2765
+      },
+      "wall_seconds": 100.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 37,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 338616,
+        "output": 2083,
+        "reasoning": 158
+      },
+      "wall_seconds": 165.2,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T07:16:33Z",
+      "minute": 37.6,
+      "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+      "wall_seconds": 49.5,
+      "queue_seconds": 34.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.673,
+      "memory_peak_bytes": 714412032,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:17:42Z",
+      "minute": 52.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+      "wall_seconds": 98.6,
+      "queue_seconds": 5.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 93.081,
+      "memory_peak_bytes": 1036840960,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l1",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l1-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l1-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0"
+  ],
+  "tokens_total": {
+    "input": 879092,
+    "output": 7882,
+    "reasoning": 2923
+  },
+  "wall_seconds": 265.4,
+  "queue_seconds_total": 40.3,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 5,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Hit the 100-line typing allowance on the first block and had to revert doors/UDS work before my first run",
+        "minutes": 8,
+        "resolved_by": "redid the work in block 2"
+      }
+    ],
+    "confusing_terms": [
+      "E2E",
+      "Motorola vs Intel bit packing",
+      "ISO 15765-2",
+      "P2"
+    ],
+    "best_moment": "The report went from 2/23 to 23/23 in one run once the missing doors and UDS lines were filled in.",
+    "worst_moment": "run-twin refused to start because my first block typed 131 lines and I had to undo working code just to fit the cap.",
+    "suggestions": [
+      "Show the typed-line count before the block ends, not only when I call typing-left",
+      "Raise the hard typing allowance or warn earlier that a block is near the limit"
+    ],
+    "quote": "Fast loop and a clear report, just don't blow the typing cap on your first block like I did."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

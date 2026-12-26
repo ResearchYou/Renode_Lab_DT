@@ -1,0 +1,229 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l1--ioana-popescu--20261226T071716Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg09-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 76.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 44,
+      "minutes": 35.2,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 526429,
+        "output": 4630,
+        "reasoning": 4421
+      },
+      "wall_seconds": 89.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 49,
+      "minutes": 39.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 988736,
+        "output": 4144,
+        "reasoning": 10227
+      },
+      "wall_seconds": 645.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 2,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 635763,
+        "output": 2189,
+        "reasoning": 5221
+      },
+      "wall_seconds": 252.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T07:20:47Z",
+      "minute": 74.4,
+      "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+      "wall_seconds": 454.8,
+      "queue_seconds": 438.9,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 15.946,
+      "memory_peak_bytes": 695513088,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:29:38Z",
+      "minute": 77.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+      "wall_seconds": 34.5,
+      "queue_seconds": 20.3,
+      "n": 2,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.244,
+      "memory_peak_bytes": 702164992,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:30:52Z",
+      "minute": 76.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+      "wall_seconds": 165.1,
+      "queue_seconds": 76.0,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 89.055,
+      "memory_peak_bytes": 1031036928,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 4,
+      "block": 2,
+      "at": "2026-12-26T07:29:02Z"
+    },
+    {
+      "n": 10,
+      "block": 3,
+      "at": "2026-12-26T07:30:14Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l1",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l1-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l1-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0"
+  ],
+  "tokens_total": {
+    "input": 2150928,
+    "output": 10963,
+    "reasoning": 19869
+  },
+  "wall_seconds": 987.4,
+  "queue_seconds_total": 535.2,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 94,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      3,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "cluster_build failed on the three cases before any 0x1A0 frame; I had added an extra startup flag for BattLow instead of following the literal below-10% rule",
+        "minutes": 35,
+        "resolved_by": "reading host_tests.log and re-reading the BattLow rule"
+      }
+    ],
+    "confusing_terms": [
+      "alive counter jump vs repeated counter",
+      "SAE J1850 CRC over the data id",
+      "Motorola versus Intel bit numbering",
+      "ISO 15765-2 flow control (mentioned for later levels)"
+    ],
+    "best_moment": "Seeing the run report turn green on every check after fixing the BattLow startup mistake.",
+    "worst_moment": "Staring at three cluster_build failures where the returned values looked right, and not seeing the expected values in the message.",
+    "suggestions": [
+      "Show the expected values next to the returned values in native-tests failure lines.",
+      "Add one short example of the alive-counter reference rule with a jump and a repeat."
+    ],
+    "quote": "It is a hard but interesting lab; once the bit packing and timeout rules click, seeing the whole shift pass is very satisfying."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

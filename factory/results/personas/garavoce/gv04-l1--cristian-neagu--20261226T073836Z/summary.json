@@ -1,0 +1,169 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gv04-l1--cristian-neagu--20261226T073836Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/garavoce:gv04-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 30.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 77,
+      "minutes": 30.8,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 215980,
+        "output": 4330,
+        "reasoning": 3396
+      },
+      "wall_seconds": 111.5,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T07:39:24Z",
+      "minute": 30.8,
+      "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+      "wall_seconds": 20.3,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.661,
+      "memory_peak_bytes": 700076032,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:39:53Z",
+      "minute": 30.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+      "wall_seconds": 28.7,
+      "queue_seconds": 6.4,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 22.256,
+      "memory_peak_bytes": 912908288,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/garavoce:gv04-l1",
+    "scenario": "garavoce",
+    "gate": {
+      "commit": "cefd4d2880eb88349fff5c598abdb46cf8dca041",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gv04/refs-l1/p2/output/batch/reference@s3009",
+    "starter_run": "/home/ultra/lab-runs/gv04/mx-l1/p4/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6"
+  ],
+  "tokens_total": {
+    "input": 215980,
+    "output": 4330,
+    "reasoning": 3396
+  },
+  "wall_seconds": 111.5,
+  "queue_seconds_total": 12.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 31,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Notch output was off by orders of magnitude because I mixed Q scales (x*Q30 against Q12 feedback*y*Q30 in one accumulator)",
+        "minutes": 8,
+        "resolved_by": "host test failure message showing the first wrong output vs exact"
+      }
+    ],
+    "confusing_terms": [
+      "exact output definition vs integer rounding tolerance",
+      "what 'bits you keep of outputs fed back' really means for fixed point",
+      "block-deadline phrasing about 'it changed after codec_done'"
+    ],
+    "best_moment": "The host test suite caught my Q-format bug instantly and the twin went fully green on the second run.",
+    "worst_moment": "Reading the long single-line failure dump that buried the first mismatching sample among several failing cases.",
+    "suggestions": [
+      "Split each failing host case onto its own line so the first wrong sample is easy to spot",
+      "Show the expected Q-format for the notch inputs and feedback in the starter comment"
+    ],
+    "quote": "Two runs and no hints, fast enough to be worth the leaderboard points at 2 a.m., even if the fixed-point stuff is a bit fiddly."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

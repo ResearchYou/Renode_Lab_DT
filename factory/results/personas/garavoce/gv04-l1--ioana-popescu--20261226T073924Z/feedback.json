@@ -1,0 +1,37 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 43,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Choosing how many bits to keep for the notch coefficients and for the fed-back outputs; I was afraid the filter would ring forever or move off 50 Hz.",
+      "minutes": 10,
+      "resolved_by": "problem.md section 4 and my own Q30 coefficient / 12 fractional-bit choice"
+    }
+  ],
+  "confusing_terms": [
+    "q15",
+    "dBFS",
+    "notch feedback state",
+    "exact output rounding"
+  ],
+  "best_moment": "Seeing all 11 checks green and 95 of 95 host cases right on the first full run, including the slowest half final at 4.79 ms.",
+  "worst_moment": "The moment before pressing run, when I was not sure whether my 64-bit fixed-point notch would fit the 8 ms deadline or stay close enough to the exact filter.",
+  "suggestions": [
+    "Give one short worked example of choosing a fixed-point scale for the notch and its feedback state.",
+    "Say more explicitly in the problem statement that the integer products and accumulator need 64 bits to avoid overflow."
+  ],
+  "quote": "It is a hard lab, but once I understood the two filters and the fixed-point scale, seeing all checks pass was very satisfying."
+}
