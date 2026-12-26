@@ -30,6 +30,7 @@ NODES = ("scada", "panel", "fridge", "rack")
 DEVICES = ("fridge", "rack")
 DEAD = ("silent", "absent")
 BROKEN = ("bad_crc", "truncated", "wrong_addr", "wrong_func")
+SILENCE_US = 1900  # SPEC correction 13: R5 accepts 1.9 ms (MB-SL 3.5 characters at 19200 less 100 us)
 CHECKS = ("run-completes", "two-clients", "mbap", "rtu-request", "bus-timing", "replies",
           "no-answer", "broken-reply", "own-answer")
 
@@ -228,7 +229,7 @@ def judge(out_dir: Path, seed: int, level: int = 1) -> dict[str, Verdict]:
     for t, f in G:
         silence = int(f.get("silence", "-1"))
         gap = int(f.get("gap", "0"))
-        if silence != -1 and silence < 1750:
+        if silence != -1 and silence < SILENCE_US:
             problems.append(f"{line_n(f)} silence={silence} before a request")
         if gap > 860:
             problems.append(f"{line_n(f)} gap={gap} inside a frame")
