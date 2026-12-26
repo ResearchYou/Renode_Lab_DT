@@ -36,6 +36,18 @@ M1, M2 = sim.ROOT / "tests/mutations", sim.ROOT / "tests/mutations_l2"
 RED = sim.ROOT / "redteam"
 
 
+def _audit_trees(level: int) -> set[str]:
+    from labkit import matrix
+    path = M1 / "EXPECTED" if level == 1 else M2 / "EXPECTED"
+    text = path.read_text()
+    table = matrix.parse_expected(text, str(level) if f"[level {level}]" in text else None)
+    return {f"l{level}/{name}" for name, row in table.mutants.items()
+            if "station-audit" in (row.always | row.sometimes)}
+
+
+AUDIT = {1: _audit_trees(1), 2: _audit_trees(2)}
+
+
 @dataclass(frozen=True)
 class Tree:
     level: int
@@ -140,7 +152,8 @@ def fly(level: int, seed: int, exes: dict[str, str], scratch: str) -> dict:
             own = Path(tmp, name.replace("/", "-"))
             own.mkdir()
             shutil.copy(exe, own / "sim")
-            result = sim.network(own / "sim", seed, level=level, bench_fw=Path(exe).parent)
+            result = sim.network(own / "sim", seed, level=level, bench_fw=Path(exe).parent,
+                                 audit=name in AUDIT[level])
             failed[name] = [i for i, (ok, _d) in result.items() if not ok]
             shutil.rmtree(own)
         return {"level": level, "seed": seed, "failed": failed}
