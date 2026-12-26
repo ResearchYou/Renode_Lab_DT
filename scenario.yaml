@@ -1,0 +1,59 @@
+id: carpatsat
+title: "CarpatSat: the on-board computer of a student CubeSat"
+hardware:
+  - 3x STM32F4 (Cortex-M4F) under Renode and one CAN 500 kbit/s hub: OBC, power/orbit/ADCS bus and radio
+toolchain: zephyr-4.4.1
+difficulty: 4
+estimated_minutes: {novice: 180, intermediate: 120, expert: 60}
+learning_goals:
+  - Pack and parse CCSDS space packets: bit fields, big-endian, the length-minus-one field and the 14-bit sequence count that wraps.
+  - Authenticate telecommands with HMAC-SHA-256, a counter window against replay and the checks in their protective order.
+  - Write a mode state machine with debounce and hysteresis, and keep the load switches in step with it.
+  - Report the units' latest values truthfully in housekeeping packets.
+  - Plan payload energy from watts, hours, sun and the gauge error with a reserve above the floor (level 2).
+  - Keep state over a power cut in two protected copies written before the promise (level 2).
+  - Detect and clear faults of other units without acting on their normal transients (level 2).
+prerequisites:
+  - C with fixed-width integers, structs and bit operations.
+  - Zephyr 4.4.1 build and run workflow for the STM32F4 Discovery board.
+  - Big-endian packet headers and HMAC-SHA-256 at a basic level.
+levels:
+  1: CCSDS housekeeping, telecommands and modes; 50 to 52 s, one orbit and a half
+  2: energy planner, record over two power cuts and fault handling; 104.5 s, starts from the solution of level 1
+checks:
+  - build
+  - native-tests
+  - trusted-inputs
+  - run-completes
+  - hk-packets
+  - hk-truth
+  - commands-accepted
+  - commands-refused
+  - safe-mode
+  - mode-logic
+  - bus-discipline
+  - energy-floor
+  - payload-yield
+  - power-cut
+  - latch-up
+  - adcs-recovery
+checks_level1:
+  - build
+  - native-tests
+  - trusted-inputs
+  - run-completes
+  - hk-packets
+  - hk-truth
+  - commands-accepted
+  - commands-refused
+  - safe-mode
+  - mode-logic
+  - bus-discipline
+# Measured from the stand-in starter rows on the cluster, seeds 1 to 3, the same at every seed.
+baseline:
+  1: [build, trusted-inputs, run-completes, bus-discipline]
+  2: [build, trusted-inputs, run-completes, commands-accepted, safe-mode, bus-discipline, energy-floor]
+# Trusted logs written in virtual time, below output/: the same seed leaves the same bytes.
+evidence_files:
+  - bus.log
+  - radio.log
