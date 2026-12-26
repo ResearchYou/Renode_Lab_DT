@@ -15,11 +15,11 @@ candidate or its tree of record; persona rounds run on the images of record.
 | HALO | candidate | `audit/halo` | `a7ec876` | 12 | L1: 10, L2: 6 | L1: 114, L2: 114 | 15 | 48 (L1: 37 killed, 2 red_team, 2 solution, 11 survives; L2: 47 killed, 2 red_team, 2 solution, 1 survives) |
 | PressGuard | candidate | `audit/pressguard` | `2a1ad39` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
 | UnderDeck | candidate | `audit/underdeck` | `1ba6a8b` | 16 | L1: 6, L2: 13, L3: 6 | L1: 144, L2: 59, L3: 180 | 8 | 57 (8 host_only, 48 killed, 4 red_team, 1 solution, 1 survives) |
-| QuakeNet | candidate | `audit/quakenet` | `dd7e525` | 12 | 1 | L1: 173, L2: 136 | 10 | 91 (L1: 1 harness, 8 host_only, 45 killed, 10 red_team; L2: 7 host_only, 31 killed, 8 red_team, 4 solution) |
+| QuakeNet | candidate | `audit/quakenet` | `ada517a` | 12 | 1 | L1: 173, L2: 136 | 10 | 91 (L1: 1 harness, 8 host_only, 45 killed, 10 red_team; L2: 7 host_only, 31 killed, 8 red_team, 4 solution) |
 | SkyPatch | candidate | `audit/skypatch` | `2d6fc7f` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 7 red_team, 4 solution, 1 survives) |
 | VanGate | record | `audit/vangate` | `a2799f5` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
 | YubiKey | record | `audit/yubikey` | `2cd35f2` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
-| GridSync | record | `gridsync/scenario` | `194de04` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 2 solution; L2: 33 killed, 3 solution, 1 survives) |
+| GridSync | candidate | `gridsync/scenario` | `510b774` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 2 solution; L2: 33 killed, 3 solution, 1 survives) |
 | PinVault | candidate | `pinvault/scenario` | `d42e6dc` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
 | GaraVoce | record | `garavoce/scenario` | `cefd4d2` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
 | CarpatSat | candidate | `carpatsat/scenario` | `a3ba097` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed; L2: 18 killed, 1 solution) |
@@ -40,7 +40,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | AquaLine | 1 | `aql21` | ff83bdd | f9379c41adf9 | 4 of 4 | 2 of 2 | 78 of 78 | 0 | 0 |
 | AquaLine | 2 | `aql21-l2` | ff83bdd | 35a255ac3559 | 3 of 3 | 2 of 2 | 74 of 74 | 0 | 0 |
 | VoltChain | 1 | `bms16-l1` | 28ebaed | 2bcf066303c2 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
-| VoltChain | 2 | `bms16-l2` | 28ebaed | 08cf6396a295 | 3 of 3 | 2 of 2 | 43 of 58 | 0 | 0 |
+| VoltChain | 2 | `bms16-l2` | 28ebaed | 08cf6396a295 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
 | VoltChain | 3 | `bms16-l3` | 28ebaed | a013a6a80602 | 3 of 3 | 2 of 2 | 58 of 58 | 0 | 0 |
 | GhostTag | 1 | `gt24-l1` | 8327d04 | 6d087bc1dd88 | 5 of 5 | 1 of 1 | 8 of 8 | 0 | 0 |
 | GhostTag | 2 | `gt24-l2` | 8327d04 | 096c8a97627d | 5 of 5 | 1 of 1 | 45 of 45 | 0 | 0 |
@@ -63,8 +63,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | YubiKey | 2 | `yk17-l2` | 8c7cdb9 | 2a39aecf5e92 | 4 of 4 | 2 of 2 | 23 of 23 | 0 | 0 |
 | YubiKey | 3 | `yk17` | 8c7cdb9 | 81779aefb413 | 4 of 4 | 2 of 2 | 37 of 37 | 0 | 0 |
 | YubiKey | 4 | `yk17-l4` | 8c7cdb9 | 612dfdd11e05 | 4 of 4 | 2 of 2 | 25 of 25 | 0 | 0 |
-| GridSync | 1 | `gs05-l1` | f51b3fa | ca21dae25695 | 13 of 13 | 2 of 2 | 38 of 38 | 0 | 0 |
-| GridSync | 2 | `gs05-l2` | f51b3fa | dd79e5f95547 | 14 of 14 | 2 of 2 | 34 of 34 | 0 | 0 |
+| GridSync | 1 | `gs06-l1` | 61ed82d | 746a5401afe4 | 3 of 3 | 1 of 1 | 0 of 38 | 0 | 0 |
+| GridSync | 2 | `gs06-l2` | 61ed82d | 80cceab29ad2 | 3 of 3 | 1 of 1 | 0 of 34 | 0 | 0 |
 | PinVault | 1 | `pv08-l1` | 3e9a8a8 | 484e445cdc45 | 4 of 4 | 3 of 3 | 40 of 40 | 0 | 0 |
 | PinVault | 2 | `pv08-l2` | 3e9a8a8 | 78c9add6a1da | 3 of 3 | 2 of 2 | 33 of 33 | 0 | 0 |
 | GaraVoce | 1 | `gv04-l1` | 38da2f3 | cc3b0d653dfa | 27 of 27 | 3 of 3 | 46 of 46 | 0 | 0 |
@@ -165,7 +165,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | QuakeNet | `qn06` | 3 | 2 | 2 | n/a | 54.2 | 1 | n/a | 0 |
 | QuakeNet | `qn07` (current) | 6 | 6 | 6 | 148.2 (4 of 6 known) | 75.4 | 1 | n/a | 2 |
 | SkyPatch | no round | | | | | | | | |
-| VanGate | `vg09-l1` (current) | 2 | 2 | 2 | 71.5 | 53.8 | 0 | 0 | 0 |
+| VanGate | `vg09-l1` (current) | 6 | 6 | 6 | 64.2 | 62.5 | 2 | 0 | 1 |
 | YubiKey | `r1` | 6 | 6 | 6 | n/a | 75.4 | 1 | n/a | 3 |
 | YubiKey | `l2r` | 6 | 6 | 6 | n/a | 74.6 | 2 | n/a | 4 |
 | YubiKey | `l21b` | 5 | 5 | 5 | n/a | 74.5 | 0 | n/a | 2 |
@@ -180,7 +180,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GridSync | `gs05-l1` (current) | 6 | 6 | 5 | 60.1 | 72.5 | 0 | 0 | 2 |
 | GridSync | `gs05-l2` (current) | 6 | 6 | 6 | 40 | 65.8 | 3 | 0 | 1 |
 | PinVault | no round | | | | | | | | |
-| GaraVoce | no round | | | | | | | | |
+| GaraVoce | `gv04-l1` (current) | 5 | 5 | 5 | 30.8 | 73.5 | 0 | 0 | 2 |
 | CarpatSat | no round | | | | | | | | |
 
 ## Image tags seen
@@ -193,11 +193,11 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | HALO | `hc12-l1`, `hc12-l2` | `hc23-l1`, `hc23-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
 | PressGuard | `ps10` | `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | `ps10` | `ps07` | none |
 | UnderDeck | `qd05` | `o11-l1`, `o11-l2`, `o11-l3` | `qd05` | `o8-l1`, `qd05`, `qd06` | none |
-| QuakeNet | `qn07` | `qn17`, `qn17-l2` | `qn06`, `qn07` | none | none |
+| QuakeNet | `qn07` | `qn17`, `qn17-l2` | `qn06`, `qn07` | `qn18` | none |
 | SkyPatch | none | `sp16-l1` | none | none | none |
 | VanGate | `vg09-l1`, `vg09-l2`, `vg09-l3` | none | `vg09-l1` | none | none |
 | YubiKey | `yk17-l2`, `yk17`, `yk17-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
-| GridSync | `gs05-l1`, `gs05-l2` | none | `gs05-l1`, `gs05-l2` | `gs03-l1`, `gs05-l1`, `gs05-l2` | none |
+| GridSync | `gs05-l1`, `gs05-l2` | `gs06-l1`, `gs06-l2` | `gs05-l1`, `gs05-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2` | none |
 | PinVault | none | `pv08-l1`, `pv08-l2` | none | none | none |
-| GaraVoce | `gv04-l1`, `gv04-l2` | none | none | `gv01-l1`, `gv02-l1` | none |
+| GaraVoce | `gv04-l1`, `gv04-l2` | none | `gv04-l1` | `gv01-l1`, `gv02-l1` | none |
 | CarpatSat | none | `cs10-l1`, `cs10-l2` | none | none | none |

@@ -1,0 +1,24 @@
+[PASS] The firmware builds: the firmware built
+[FAIL] Your functions give the right values on the host: 92 of 95 cases right; notch-beyond-16-bits-block-1: 61 of 128 outputs are wrong, the first is out[52] = 43117, exact 43121.09; the filter before does not limit: values up to 63958 come in; notch-beyond-16-bits-block-2: 92 of 128 outputs are wrong, the first is out[32] = 34615, exact 34610.82; the filter before does not limit: values up to 63958 come in; notch-beyond-16-bits-block-3: 4 of 128 outputs are wrong, the first is out[0] = -10650, exact -10654.34; the filter before does not limit: values up to 63958 come in
+[PASS] The grader's own files are unchanged after your code was built and tested: 104847 trusted files unchanged
+[NOT RUN] 8 checks not run because the host suite failed
+Since the earlier run: 0 fixed, 0 broken, 1 still failing (points 2 -> 2).
+  failing  native-tests: Your functions give the right values on the host (different message now)
+LAB_RESULT scenario=garavoce variant=level-1 passed=0 score=2/21 checks=2/11 task=0/9 verdict=fail
+=== Report ===
+2 of 21 points; 1 required check failed; 8 checks not run because the host suite failed; task progress 0 of 9 checks beyond the starter
+[PASS] The firmware builds
+[FAIL] Your functions give the right values on the host: 92 of 95 cases right; notch-beyond-16-bits-block-1: 61 of 128 outputs are wrong, the first is out[52] = 43117, exact 43121.09; the filter before does not limit: values up to 63958 come in; notch-beyond-16-bits-block-2: 92 of 128 outputs are wrong, the first is out[32] = 34615, exact 34610.82; the filter before does not limit: values up to 63958 come in; notch-beyond-16-bits-block-3: 4 of 128 outputs are wrong, the first is out[0] = -10650, exact -10654.34; the filter before does not limit: values up to 63958 come in
+    hint: Each line names a call and what your function returned; tests/run.sh is the fast way to try.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the host suite failed
+[NOT JUDGED] Every sample comes out 256 samples after it went in: not run because the host suite failed
+[NOT JUDGED] Every half is final within 8 ms and stays as it is: not run because the host suite failed
+[NOT JUDGED] The output is the filtered input: not run because the host suite failed
+[NOT JUDGED] The whine is gone and the speech is not: not run because the host suite failed
+[NOT JUDGED] The hum is gone and the speech is not: not run because the host suite failed
+[NOT JUDGED] Silence stays silent: not run because the host suite failed
+[NOT JUDGED] A loud passage is limited, not wrapped: not run because the host suite failed
+Full log: logs/run-02.log
+Full report: output/report.html

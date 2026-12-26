@@ -1,0 +1,29 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 69,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "notch output was off by ~4 steps on the >16-bit tests; adding more bits to y did nothing, the coefficients needed more bits", "minutes": 25, "resolved_by": "reading the error message and retrying with Q30 coefficients"}
+  ],
+  "confusing_terms": ["q15", "DMA", "in place", "dBFS", "truthy DMA half buffers", "q15_sat vs limit"],
+  "best_moment": "The whole cabinet went green 21/21 the first time I actually wired the engine, slowest half final at 6.23 ms.",
+  "worst_moment": "I changed y precision to 2^20 and got the exact same 4.1 error on the big-value notch tests, so I wasted a submit.",
+  "suggestions": [
+    "Give one small input/output example per filter instead of only tables of words",
+    "The report wording 'the formula looks back to the block before' is confusing, say which state is missing",
+    "Say earlier in the problem that coefficients need more bits than the signals when the filter is narrow"
+  ],
+  "quote": "Ngl it was scary at first with no C and no hardware, but the twin is like an online judge and the filters were actually fun."
+}

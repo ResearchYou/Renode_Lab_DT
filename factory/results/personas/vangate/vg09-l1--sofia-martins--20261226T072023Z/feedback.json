@@ -1,0 +1,44 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 92,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Rule 2 says values are 0 before any accepted 0x1A0/0x130, but BattLow computed from the zero-initialised soc_x2=0 is 1; I first returned 0 and failed cluster-02/05/08.", "minutes": 22, "resolved_by": "host test feedback after changing gw_cluster_build"},
+    {"what": "Undefined abbreviations DLC, E2E, CRC, ISO 15765-2, UDS, NRC, DID, P2 and the misleading '0.01 kW' wording in hint 3 took rereading of headers and problem.md.", "minutes": 10, "resolved_by": "reading vg_codec.h and host test results"}
+  ],
+  "confusing_terms": [
+    "DLC",
+    "E2E",
+    "CRC-8 / SAE J1850",
+    "ISO 15765-2",
+    "UDS",
+    "NRC",
+    "DID",
+    "P2",
+    "alive counter",
+    "PackPower 'units 0.01 kW' in hint 3",
+    "before any accepted 0x1A0/0x130, those values are 0 (BattLow ambiguity)"
+  ],
+  "best_moment": "Seeing the host suite go to 151/151 and then watching the twin report all 14 checks passing in one run.",
+  "worst_moment": "Spending a whole run and 22 minutes on the ambiguous initial BattLow value while my other cluster code was already correct.",
+  "suggestions": [
+    "Add a short glossary defining DLC, E2E, CRC, ISO 15765-2, UDS, NRC, DID and P2.",
+    "State explicitly whether BattLow is 0 or 1 before the first accepted 0x1A0 frame.",
+    "Fix the hint 3 wording for PackPower: raw packv_x10 * packi_x10 divided by 100000 gives kW.",
+    "Add has_1a0/has_130 fields to gw_cluster_t instead of forcing a static side table in the .c file.",
+    "Show the expected and returned values side by side in host_tests.log failure lines."
+  ],
+  "quote": "It is a good lab once you get past the undefined abbreviations, but read rule 2 very carefully because the initial BattLow is a trap."
+}

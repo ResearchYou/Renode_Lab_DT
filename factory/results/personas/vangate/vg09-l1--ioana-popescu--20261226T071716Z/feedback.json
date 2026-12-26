@@ -1,0 +1,33 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 94,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 3, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "cluster_build failed on the three cases before any 0x1A0 frame; I had added an extra startup flag for BattLow instead of following the literal below-10% rule", "minutes": 35, "resolved_by": "reading host_tests.log and re-reading the BattLow rule"}
+  ],
+  "confusing_terms": [
+    "alive counter jump vs repeated counter",
+    "SAE J1850 CRC over the data id",
+    "Motorola versus Intel bit numbering",
+    "ISO 15765-2 flow control (mentioned for later levels)"
+  ],
+  "best_moment": "Seeing the run report turn green on every check after fixing the BattLow startup mistake.",
+  "worst_moment": "Staring at three cluster_build failures where the returned values looked right, and not seeing the expected values in the message.",
+  "suggestions": [
+    "Show the expected values next to the returned values in native-tests failure lines.",
+    "Add one short example of the alive-counter reference rule with a jump and a repeat."
+  ],
+  "quote": "It is a hard but interesting lab; once the bit packing and timeout rules click, seeing the whole shift pass is very satisfying."
+}

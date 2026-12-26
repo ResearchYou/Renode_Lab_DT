@@ -1,0 +1,170 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gv04-l1--andrei-ionescu--20261226T073628Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/garavoce:gv04-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 20.86,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 73,
+      "minutes": 20.9,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 251439,
+        "output": 5212,
+        "reasoning": 6775
+      },
+      "wall_seconds": 152.9,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T07:37:31Z",
+      "minute": 20.86,
+      "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+      "wall_seconds": 20.4,
+      "queue_seconds": 6.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.166,
+      "memory_peak_bytes": 678002688,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:38:03Z",
+      "minute": 20.86,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+      "wall_seconds": 43.7,
+      "queue_seconds": 21.2,
+      "n": 2,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 22.512,
+      "memory_peak_bytes": 956887040,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/garavoce:gv04-l1",
+    "scenario": "garavoce",
+    "gate": {
+      "commit": "cefd4d2880eb88349fff5c598abdb46cf8dca041",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gv04/refs-l1/p2/output/batch/reference@s3009",
+    "starter_run": "/home/ultra/lab-runs/gv04/mx-l1/p4/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6"
+  ],
+  "tokens_total": {
+    "input": 251439,
+    "output": 5212,
+    "reasoning": 6775
+  },
+  "wall_seconds": 152.9,
+  "queue_seconds_total": 27.4,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 21,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Notch coefficient precision: Q24 was not enough when the FIR feeds values up to 63958 into the notch, and the host tests failed by about 4 steps.",
+        "minutes": 10,
+        "resolved_by": "run 1 host-test error message, then widened to Q28"
+      }
+    ],
+    "confusing_terms": [
+      "void in the report description",
+      "level 2 references in renode/README.md that do not apply to this lab",
+      "the wording about the codec working in the other half while you write the same half of tx"
+    ],
+    "best_moment": "Changing the notch to Q28 and seeing all 11 checks pass, 21 of 21 points, on the second run.",
+    "worst_moment": "The first twin run died on two host-test cases after I had written all four modules in one go, because this lab has no quick check command.",
+    "suggestions": [
+      "Add the `check` command so the host tests can be run natively without burning a twin run.",
+      "Remove level 2 references from renode/README.md for a level 1 lab or explicitly mark them as not used.",
+      "Add a short Zephyr example showing k_sem and IRQ_CONNECT since many students come from STM32 HAL and CubeMX."
+    ],
+    "quote": "It is a solid audio DSP and Zephyr exercise, but missing the native host-test shortcut makes the feedback loop feel ten years older than a proper embedded IDE."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

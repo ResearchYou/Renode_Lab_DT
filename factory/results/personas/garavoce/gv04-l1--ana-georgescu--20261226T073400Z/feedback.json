@@ -1,0 +1,27 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 20,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [],
+  "best_moment": "Seeing all 11 checks go green on the first run with a 256-sample delay in every half.",
+  "worst_moment": "Realizing the 63-tap FIR on a 16 MHz Cortex-M4 leaves only about 2.7 ms of deadline margin once the half is finalized.",
+  "suggestions": [
+    "State explicitly in section 2 that reading codec_status clears the interrupt, so the ISR must capture the half bits before waking the worker.",
+    "Show the measured worst-case half processing time and cycle budget in the report so students can see deadline margin.",
+    "Add a short note on integer rounding and negative arithmetic shifts, since the host tolerance is tight for notch feedback."
+  ],
+  "quote": "It is a tight, well-specified fixed-point DSP exercise that passes cleanly if you respect accumulator width, filter history and feedback precision."
+}

@@ -1,0 +1,33 @@
+[PASS] The firmware builds: the firmware built
+[PASS] Your functions give the right values on the host: 95 of 95 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104847 trusted files unchanged
+GV_SEED=1748873936 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 7.415, 'cpu_seconds': 7.958, 'cpu_budget_seconds': 160.0, 'timed_out': False, 'cpu_exceeded': False, 'end_reached': True, 'planned_seconds': 12.02}
+[PASS] The simulation runs to the end of its plan: Renode reached 12.02 s
+[PASS] Every sample comes out 256 samples after it went in: delay 256 samples in every half second of announcement
+[PASS] Every half is final within 8 ms and stays as it is: 1488 halves, the slowest final after 3.37 ms
+[PASS] The output is the filtered input: largest error -98.1 dBFS (limit -80)
+[PASS] The whine is gone and the speech is not: whine at most -113.5 dBFS (limit -45), speech level within 0.00 dB
+[PASS] The hum is gone and the speech is not: hum at most -55.0 dBFS (limit -45) at 50.2 Hz, speech level within 0.01 dB
+[PASS] Silence stays silent: largest error -180.0 dBFS (limit -80)
+[PASS] A loud passage is limited, not wrapped: largest error -101.0 dBFS (limit -80)
+Since the earlier run: 1 fixed, 0 broken, 0 still failing (points 2 -> 21).
+  fixed    native-tests: Your functions give the right values on the host
+LAB_RESULT scenario=garavoce variant=level-1 passed=1 score=21/21 checks=11/11 task=9/9 verdict=pass
+=== Report ===
+21 of 21 points; task progress 9 of 9 checks beyond the starter
+[PASS] The firmware builds
+[PASS] Your functions give the right values on the host
+    hint: Each line names a call and what your function returned; tests/run.sh is the fast way to try.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[PASS] Every sample comes out 256 samples after it went in
+[PASS] Every half is final within 8 ms and stays as it is
+[PASS] The output is the filtered input
+[PASS] The whine is gone and the speech is not
+[PASS] The hum is gone and the speech is not
+[PASS] Silence stays silent
+[PASS] A loud passage is limited, not wrapped
+Full log: logs/run-02.log
+Full report: output/report.html

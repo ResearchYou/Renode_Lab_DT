@@ -1,0 +1,259 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gv04-l1--darius-stan--20261226T073352Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/garavoce:gv04-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 80,
+  "minutes_at_pass": 69.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 20,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 167261,
+        "output": 2733,
+        "reasoning": 4220
+      },
+      "wall_seconds": 75.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 20,
+      "minutes": 20.0,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 232259,
+        "output": 2814,
+        "reasoning": 2907
+      },
+      "wall_seconds": 139.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 29,
+      "minutes": 29.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 178842,
+        "output": 1682,
+        "reasoning": 1279
+      },
+      "wall_seconds": 56.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T07:34:42Z",
+      "minute": 20.0,
+      "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+      "wall_seconds": 20.4,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.804,
+      "memory_peak_bytes": 696561664,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:35:20Z",
+      "minute": 40.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+      "wall_seconds": 20.5,
+      "queue_seconds": 5.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.694,
+      "memory_peak_bytes": 670654464,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:35:45Z",
+      "minute": 40.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+      "wall_seconds": 44.6,
+      "queue_seconds": 29.9,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.723,
+      "memory_peak_bytes": 716988416,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:36:53Z",
+      "minute": 40.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+      "wall_seconds": 28.7,
+      "queue_seconds": 6.0,
+      "n": 4,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 22.655,
+      "memory_peak_bytes": 913891328,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:37:46Z",
+      "minute": 69.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+      "wall_seconds": 32.8,
+      "queue_seconds": 10.1,
+      "n": 5,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 22.736,
+      "memory_peak_bytes": 908922880,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 5,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/garavoce:gv04-l1",
+    "scenario": "garavoce",
+    "gate": {
+      "commit": "cefd4d2880eb88349fff5c598abdb46cf8dca041",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gv04/refs-l1/p2/output/batch/reference@s3009",
+    "starter_run": "/home/ultra/lab-runs/gv04/mx-l1/p4/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:cc3b0d653dfad90a7d6040cc26b2eaef9e38a0eef80462a6ccef4d981aa682b6"
+  ],
+  "tokens_total": {
+    "input": 578362,
+    "output": 7229,
+    "reasoning": 8406
+  },
+  "wall_seconds": 270.9,
+  "queue_seconds_total": 57.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 69,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "notch output was off by ~4 steps on the >16-bit tests; adding more bits to y did nothing, the coefficients needed more bits",
+        "minutes": 25,
+        "resolved_by": "reading the error message and retrying with Q30 coefficients"
+      }
+    ],
+    "confusing_terms": [
+      "q15",
+      "DMA",
+      "in place",
+      "dBFS",
+      "truthy DMA half buffers",
+      "q15_sat vs limit"
+    ],
+    "best_moment": "The whole cabinet went green 21/21 the first time I actually wired the engine, slowest half final at 6.23 ms.",
+    "worst_moment": "I changed y precision to 2^20 and got the exact same 4.1 error on the big-value notch tests, so I wasted a submit.",
+    "suggestions": [
+      "Give one small input/output example per filter instead of only tables of words",
+      "The report wording 'the formula looks back to the block before' is confusing, say which state is missing",
+      "Say earlier in the problem that coefficients need more bits than the signals when the filter is narrow"
+    ],
+    "quote": "Ngl it was scary at first with no C and no hardware, but the twin is like an online judge and the filters were actually fun."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

@@ -1,0 +1,23 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 21,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "Notch coefficient precision: Q24 was not enough when the FIR feeds values up to 63958 into the notch, and the host tests failed by about 4 steps.", "minutes": 10, "resolved_by": "run 1 host-test error message, then widened to Q28"}],
+  "confusing_terms": ["void in the report description", "level 2 references in renode/README.md that do not apply to this lab", "the wording about the codec working in the other half while you write the same half of tx"],
+  "best_moment": "Changing the notch to Q28 and seeing all 11 checks pass, 21 of 21 points, on the second run.",
+  "worst_moment": "The first twin run died on two host-test cases after I had written all four modules in one go, because this lab has no quick check command.",
+  "suggestions": ["Add the `check` command so the host tests can be run natively without burning a twin run.", "Remove level 2 references from renode/README.md for a level 1 lab or explicitly mark them as not used.", "Add a short Zephyr example showing k_sem and IRQ_CONNECT since many students come from STM32 HAL and CubeMX."],
+  "quote": "It is a solid audio DSP and Zephyr exercise, but missing the native host-test shortcut makes the feedback loop feel ten years older than a proper embedded IDE."
+}

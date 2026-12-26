@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 5,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "Hit the 100-line typing allowance on the first block and had to revert doors/UDS work before my first run", "minutes": 8, "resolved_by": "redid the work in block 2"}],
+  "confusing_terms": ["E2E", "Motorola vs Intel bit packing", "ISO 15765-2", "P2"],
+  "best_moment": "The report went from 2/23 to 23/23 in one run once the missing doors and UDS lines were filled in.",
+  "worst_moment": "run-twin refused to start because my first block typed 131 lines and I had to undo working code just to fit the cap.",
+  "suggestions": ["Show the typed-line count before the block ends, not only when I call typing-left", "Raise the hard typing allowance or warn earlier that a block is near the limit"],
+  "quote": "Fast loop and a clear report, just don't blow the typing cap on your first block like I did."
+}
