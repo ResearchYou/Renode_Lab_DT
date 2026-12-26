@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 13:09
+Last update: 2026-12-26 13:13
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,34 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 13:13: wave dispatched: w62 o12 and w63 drv01 (FEP probe 0.3 s; streams 5 of 6).**
+  - **w62 o12** (UnderDeck, uuid `93662e2f-7689-4642-86fb-493b8f448755`, brief
+    `~/lab-reports/20261226/briefs/w62-o12.txt`, limit 150 min, about 15:45): images
+    `o12-l1..l3` from the head `1ba6a8b5` (gate (k) FAIL today: `o11` was built from e9067b3 and
+    15 image files differ), six rows per level, margins measured on the images ((h) reads
+    "native only" today, smallest 25 %), matrix pack prepared and not run. Goal check a to h;
+    stops when a reference row fails or a starter passes. Report `o12.md`.
+  - **w63 drv01** (feasibility spike, uuid `5bab807c-b851-44a9-9b28-2512aad45188`, brief
+    `w63-drv01.txt`, limit 180 min, about 16:15; worktree `~/lab-wt/drv-spike`, branch
+    `dev/driver-spike`, `factory/spikes/driver-probe/`): seven questions for a possible scenario
+    "write a driver from a datasheet" (trusted side = the device, a peripheral model in Renode
+    that logs what the driver did): I2C model with a register map, refusals and what cannot be
+    represented, an interrupt line and its latency in virtual time, time inside the device
+    (busy, FIFO overrun), SPI frames and chip select, bus speed and virtual time, cost. Why this
+    one: the roadmap's `idea` rows are used up (traffic, elevator and BLE greenhouse were
+    turned down with reasons, `NEW-SCENARIOS.md`), and no scenario teaches the commonest
+    firmware task, a bus driver against a datasheet. A spec follows only if the spike says the
+    device's log can carry the grading.
+  - **My configuration error in the VoltChain rounds:** `chain-volt.sh` says "No quick check in
+    this lab" and passes no `CHECK`, but the statement's first screen promises
+    `cd firmware/tests && make && ./test_bms` and the files are in the participant's tree. The
+    eighteen sessions of `bms16` ran without the host tests a student has: the finding "no quick
+    check" (3 of 6 at both levels) is the harness, not the lab, and the rounds were harder than
+    the course. Pass rates stand (6 of 6 at levels 1 and 2 without it); level 3 finishes the
+    same way so the round is one condition. The next VoltChain round passes the command.
+    GridSync's statement promises no host command (checked), so its chain is right.
+  - Gate table regenerated (13:13): unchanged but CarpatSat, whose candidate `cs12` reads PASS
+    on eleven items, (g) and (l) UNKNOWN.
 - **26 Dec 13:09: check-in. w55 cs12 done 12:55 (CarpatSat, plant with headroom): accepted as
   candidate; its matrix is queued second.** Reviewed here: suite 418 passed in 142 s; the decision
   (`docs/cs12-decision.md`): array 4.2 to 4.8 W, battery 7.6 to 8.4 Wh, orbit 4050 s sun and

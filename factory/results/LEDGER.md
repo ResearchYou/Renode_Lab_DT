@@ -3180,3 +3180,11 @@ numbers and reported the study from its own `plant.py`. The patched hub model sa
 run ends, and nobody had run the patched file. Cost: 15 minutes of review. For briefs: when a
 worker proposes a change to a model it does not own, the report carries the output of the patched
 model next to the numbers it claims, and says which file produced which number.
+
+## 26 Dec 13:13: the round's quick check comes from the statement, not from memory
+
+I started the VoltChain rounds with the comment "No quick check in this lab". The statement
+promises one on its first screen and three of six personas at both levels said they could not
+run it. Before a round: `grep` the statement for commands it tells the participant to run and
+pass the host one as `CHECK`; a round whose statement promises a command the harness cannot run
+is a different condition from the course. To automate in `preflight.py` (older list).
