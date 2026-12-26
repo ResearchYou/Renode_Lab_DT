@@ -11,6 +11,7 @@ fault_null:
     .global fault_null_label
 fault_null_label:
     str r1, [r0]
+    movs r0, #0x42
     bx lr
 
 .global fault_odd
@@ -38,6 +39,7 @@ fault_div0:
     .global fault_div0_label
 fault_div0_label:
     sdiv r2, r0, r1
+    mov r0, r2
     bx lr
 
 .global fault_unalign
@@ -47,6 +49,7 @@ fault_unalign:
     .global fault_unalign_label
 fault_unalign_label:
     ldr r1, [r0]
+    mov r0, r1
     bx lr
 
 /* Raw vector stubs: pass vector number, stacked frame pointer and EXC_RETURN to raw_fault_c. */
@@ -68,3 +71,14 @@ RAW_STUB raw_memmanage, 4
 RAW_STUB raw_busfault, 5
 RAW_STUB raw_usagefault, 6
 
+
+/* Five consecutive undefined instructions for the Q5 injector. */
+.global udf_table
+.type udf_table, %function
+udf_table:
+    .inst.n 0xde01
+    .inst.n 0xde02
+    .inst.n 0xde03
+    .inst.n 0xde04
+    .inst.n 0xde05
+    bx lr

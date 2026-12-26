@@ -15,6 +15,7 @@ build() { # name APP_MODE extra-conf-or-empty extra-defs
   if ! west build -p always -b stm32f4_disco -d /tmp/b_$name $P/app -- "${args[@]}" > $O/build_$name.log 2>&1; then
     echo "BUILD_FAIL $name"; tail -25 $O/build_$name.log; return 1
   fi
+  cp /tmp/b_$name/zephyr/.config $O/config_$name.txt 2>/dev/null
   echo "BUILD_OK $name $(stat -c %s /tmp/b_$name/zephyr/zephyr.elf) bytes"
 }
 
@@ -51,7 +52,7 @@ do_q1q2() {
       local sel=$kind; [ $raw = 1 ] && sel=$((10 + kind))
       local tag="q${kind}_${raw}"
       mk_fault_resc /tmp/r_$tag.resc $sel $ELF $tag
-      run_r $tag n0 /tmp/r_$tag.resc 60
+      run_r $tag n0 /tmp/r_$tag.resc 15
       echo "== UART $tag"; cat $O/uart_$tag.log 2>/dev/null
       echo "== RENODE $tag"
       grep -aE "FAULT|Fault|fault|Exception|exception|WARNING|ERROR|Unhandled|unhandled|halt|Halted|abort|Abort" $O/renode_$tag.log | grep -v "Loaded monitor\|Including script\|monitor commands" | head -8
@@ -92,19 +93,19 @@ echo "PROBE pre-reset $tag"
 $reset_cmd
 emulation RunFor "00:00:00.080000"
 echo "PROBE post-reset $tag"
-python "from Antmicro.Renode.Core import EmulationManager; m=list(EmulationManager.Instance.CurrentEmulation.Machines)[0]; d=b''.join(int(m.SystemBus.ReadDoubleWord(0x60000100+4*i)).to_bytes(4,'little') for i in range(8)); open('$O/dump_$tag.bin','wb').write(d); open('$O/dump_$tag.txt','w').write(' '.join('%02x'%b for b in d)+chr(10))"
+python "import struct; from Antmicro.Renode.Core import EmulationManager; m=list(EmulationManager.Instance.CurrentEmulation.Machines)[0]; v=[int(m.SystemBus.ReadDoubleWord(0x60000100+4*i))&0xffffffff for i in range(8)]; open('$O/dump_$tag.bin','wb').write(struct.pack('<8I',*v)); open('$O/dump_$tag.txt','w').write(' '.join('%08x'%x for x in v))"
 quit
 EOF
-    run_r $tag n0 /tmp/r_$tag.resc 60
+    run_r $tag n0 /tmp/r_$tag.resc 15
     echo "== UART $tag"; cat $O/uart_$tag.log 2>/dev/null
     echo "== DUMP $tag"; cat $O/dump_$tag.txt 2>/dev/null; ls -l $O/dump_$tag.bin 2>/dev/null
     echo "== RENODE $tag"; grep -aiE "error|exception|fault|invalid|python" $O/renode_$tag.log | grep -v "Loaded monitor\|Including script" | head -8
   done
 }
 
-dump_resc() { # out_log out_bin addr
+dump_resc() { # out_log out_bin
   cat <<EOF
-python "from Antmicro.Renode.Core import EmulationManager; m=list(EmulationManager.Instance.CurrentEmulation.Machines)[0]; d=b''.join(int(m.SystemBus.ReadDoubleWord(0x60000100+4*i)).to_bytes(4,'little') for i in range(8)); open('$2','wb').write(d); open('$1','w').write(' '.join('%02x'%b for b in d)+chr(10))"
+python "import struct; from Antmicro.Renode.Core import EmulationManager; m=list(EmulationManager.Instance.CurrentEmulation.Machines)[0]; v=[int(m.SystemBus.ReadDoubleWord(0x60000100+4*i))&0xffffffff for i in range(8)]; open('$2','wb').write(struct.pack('<8I',*v)); open('$1','w').write(' '.join('%08x'%x for x in v))"
 EOF
 }
 
@@ -182,20 +183,40 @@ emulation RunFor "00:00:01.500000"
 echo "PROBE end $tag"
 quit
 EOF
-    run_r $tag n0 /tmp/r_$tag.resc 120
+    run_r $tag n0 /tmp/r_$tag.resc 30
     echo "== UART $tag"; tail -40 $O/uart_$tag.log 2>/dev/null
     echo "== RENODE $tag"; grep -aiE "fault|exception|error|warning|unhandled" $O/renode_$tag.log | grep -v "Loaded monitor\|Including script" | head -8
+    if [ "$c" = guard ]; then
+      local tag2="ovf_guard_raw"
+      cat > /tmp/r_$tag2.resc <<EOF
+mach create "n0"
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+sysbus.nvic Frequency 168000000
+sysbus WriteDoubleWord 0x60000000 0x1
+macro reset "sysbus LoadELF @$ELF; sysbus.nvic Frequency 168000000"
+runMacro \$reset
+sysbus.usart2 CreateFileBackend @$O/uart_$tag2.log true
+emulation RunFor "00:00:00.600000"
+quit
+EOF
+      run_r $tag2 n0 /tmp/r_$tag2.resc 30
+      echo "== UART $tag2"; tail -10 $O/uart_$tag2.log 2>/dev/null
+    fi
   done
+  echo "== CONFIG ovf"; for c in guard sentinel none; do echo "$c: $(grep -E 'CONFIG_(ARM_MPU|MPU_STACK_GUARD|HW_STACK_PROTECTION|STACK_SENTINEL)=' $O/config_ovf_$c.txt 2>/dev/null | tr '\n' ' ')"; done
   cp /opt/renode/tests/unit-tests/mpu.robot $O/mpu.robot 2>/dev/null && echo "== MPU_ROBOT" && head -25 $O/mpu.robot
 }
 
 do_q5() {
   build inject 4 || return 1
   local ELF=/tmp/b_inject/zephyr/zephyr.elf
-  python3 - <<'PY'
+  local NM=arm-zephyr-eabi-nm; command -v $NM >/dev/null || NM=arm-none-eabi-nm
+  local UDF=$($NM $ELF | awk '$3=="udf_table"{print $1}')
+  echo "UDF_TABLE=0x$UDF"
+  python3 - <<'PY2'
 open('/tmp/ram_20000000.bin','wb').write(bytes([0xA5])*(128*1024))
 open('/tmp/ram_10000000.bin','wb').write(bytes([0xA5])*(64*1024))
-PY
+PY2
   local f=/tmp/r_q5.resc
   cat > $f <<EOF
 include @$P/Injector.cs
@@ -204,6 +225,7 @@ machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
 machine LoadPlatformDescriptionFromString "inj: Miscellaneous.Injector @ sysbus 0x50000000"
 sysbus.nvic Frequency 168000000
 sysbus.inj LogPath "$O/model_q5.log"
+sysbus WriteDoubleWord 0x60000010 0x$UDF
 macro reset "sysbus LoadELF @$ELF; sysbus.nvic Frequency 168000000"
 runMacro \$reset
 sysbus.usart2 CreateFileBackend @$O/uart_q5.log true
@@ -221,7 +243,7 @@ EOF
 emulation RunFor "00:00:00.200000"
 quit
 EOF
-  run_r q5 n0 $f 120
+  run_r q5 n0 $f 60
   echo "== UART q5"; cat $O/uart_q5.log 2>/dev/null
   echo "== MODEL q5 file"; cat $O/model_q5.log 2>/dev/null
   echo "== MODEL q5 console"; grep -a "MODEL " $O/renode_q5.log 2>/dev/null
