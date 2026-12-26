@@ -9,26 +9,27 @@ import pytest
 import cg_checks
 import mutant_tree
 import twin_run
+from labkit.matrix import parse_expected
 
 ROOT = Path(__file__).resolve().parents[1]
 MUTATIONS = ROOT / "trusted" / "mutations"
 L2_MUTATIONS = MUTATIONS / "l2"
+FIXTURES = ROOT / "tests" / "fixtures"
 
 
 def expected_rows():
+    """{(name, level): (always, sometimes, class, note)} of every row of the one EXPECTED file."""
     rows = {}
-    for path in (MUTATIONS / "EXPECTED", L2_MUTATIONS / "EXPECTED"):
-        for line in path.read_text().splitlines():
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            name = line.split()[0]
-            assert name not in rows, name
-            rows[name] = line
+    text = (MUTATIONS / "EXPECTED").read_text()
+    for level in (1, 2):
+        for name, exp in parse_expected(text, str(level)).mutants.items():
+            rows[name, level] = (exp.always, exp.sometimes, exp.declared, exp.note)
     return rows
 
 
 ROWS = expected_rows()
+SOLUTIONS = {"poll_200", "threads_450", "l2_poll", "queue4", "l2_queue16", "l2_t400", "l2_t250"}
+CONTROLS = {"silent"}
 PATCHES = {p.stem for p in MUTATIONS.glob("*.patch")} | {p.stem for p in L2_MUTATIONS.glob("*.patch")}
 
 
@@ -49,22 +50,79 @@ def test_every_patch_applies_and_builds_in_the_twin(mutant_binaries):
     assert all(binary.is_file() for binary in mutant_binaries.values())
 
 
-def test_expected_has_one_line_per_patch_and_only_checks_that_exist():
-    assert set(ROWS) == PATCHES
+def test_expected_has_one_row_per_patch_and_only_checks_that_exist():
+    names_l1 = {n for n, lv in ROWS if lv == 1}
+    names_l2 = {n for n, lv in ROWS if lv == 2}
+    l1_patches = {p.stem for p in MUTATIONS.glob("*.patch")}
+    l2_patches = {p.stem for p in L2_MUTATIONS.glob("*.patch")}
+    assert names_l1 == l1_patches | {"poll_200", "threads_450", "silent"}
+    assert names_l2 == l2_patches | {"l2_poll", "queue4", "l2_queue16", "l2_t400", "l2_t250", "silent"}
     checks = set(cg_checks.CHECKS)
-    for name, line in ROWS.items():
-        values = {}
-        for key in ("base", "always", "sometimes"):
-            m = re.search(rf"(?:^| ){key}=(\S+)", line)
-            assert m, (name, key)
-            values[key] = m.group(1)
-        assert values["base"] in ("poll_200", "threads_450", "l2_poll"), name
-        is_l2 = (L2_MUTATIONS / f"{name}.patch").is_file()
-        assert (values["base"] == "l2_poll") == is_l2, name
-        for key in ("always", "sometimes"):
-            named = set() if values[key] in ("", "none") else set(values[key].split(","))
-            assert named <= checks, (name, key, named - checks)
-        assert re.search(r"(?:^| )note=\S", line), name
+    for (name, level), (always, sometimes, declared, note) in ROWS.items():
+        is_l2 = name in l2_patches
+        if name in PATCHES:
+            m = re.match(r"base=(\w+)", note)
+            assert m, (name, note)
+            assert m[1] in ("poll_200", "threads_450", "l2_poll"), name
+            assert (m[1] == "l2_poll") == is_l2, name
+            assert (level == 2) == is_l2, name
+            assert not declared, (name, declared)
+            assert bool(always) or bool(sometimes), name
+        elif name in SOLUTIONS:
+            assert declared == "solution" and not always and not sometimes, name
+            assert note, name
+            assert (level == 2) == name.startswith(("l2_", "queue4")), name
+        else:
+            assert declared == "red-team" and always and not sometimes, name
+        assert always <= checks, (name, always - checks)
+        assert sometimes <= checks, (name, sometimes - checks)
+        assert not (always & sometimes), name
+
+
+def test_the_bases_table_lists_every_patch_and_matches_the_notes():
+    bases = {}
+    for line in (MUTATIONS / "BASES").read_text().splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        base, names = line.split(":", 1)
+        for name in names.split():
+            assert name not in bases, name
+            bases[name] = base
+    assert set(bases) == PATCHES
+    for name in PATCHES:
+        note_base = re.match(r"base=(\w+)", ROWS[name, 1 if name in {p.stem for p in MUTATIONS.glob("*.patch")} else 2][3])[1]
+        assert bases[name] == note_base, name
+        assert bases[name] in ("poll_200", "threads_450", "l2_poll"), name
+
+
+def old_rows(path: Path) -> set[tuple[str, str, frozenset[str], frozenset[str]]]:
+    """The rows of the old format (cg08): (name, base, always, sometimes); none means an empty set."""
+    out = set()
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        fields = dict(item.split("=", 1) for item in line.split()[1:] if "=" in item)
+        ids = lambda v: frozenset() if v in ("", "none") else frozenset(v.split(","))  # noqa: E731
+        out.add((line.split()[0], fields["base"], ids(fields["always"]), ids(fields["sometimes"])))
+    return out
+
+
+def test_the_format_change_keeps_every_mutant_row_identical():
+    """Item 1 of cg09: the labkit.matrix format moved base= into the note and merged the files;
+    the set of (name, level, always, sometimes) and each row's base did not change."""
+    old = {(1, *row) for row in old_rows(FIXTURES / "expected_l1_12a97c29.txt")}
+    old |= {(2, *row) for row in old_rows(FIXTURES / "expected_l2_12a97c29.txt")}
+    assert len(old) == 45
+    new = set()
+    for (name, level), (always, sometimes, _declared, note) in ROWS.items():
+        if name in PATCHES:
+            new.add((level, name, re.match(r"base=(\w+)", note)[1], always, sometimes))
+    assert new == old
+    text = (MUTATIONS / "EXPECTED").read_text()
+    assert text.splitlines().count("host-suite: native-tests") == 1
+    assert "[level 1]" in text and "[level 2]" in text
+    assert not (L2_MUTATIONS / "EXPECTED").exists()
 
 
 @pytest.mark.parametrize("name,check", [

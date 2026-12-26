@@ -3,13 +3,15 @@
 
     mutant_tree.py NAME OUT
 
-NAME is a row of trusted/mutations/EXPECTED (its base= says which accepted gateway src is copied
-to OUT/src) and trusted/mutations/NAME.patch is applied with patch -p1 inside OUT.  A name whose
-patch is in trusted/mutations/l2/ takes its base from that directory: accepted/l2_poll/src.
+NAME is a row of trusted/mutations/EXPECTED (the first field of its note, base=..., says which
+accepted gateway src is copied to OUT/src) and trusted/mutations/NAME.patch (or the l2/ one) is
+applied with patch -p1 inside OUT.  A name whose patch is in trusted/mutations/l2/ takes its base
+from accepted/l2_poll/src; trusted/mutations/BASES holds the same table for the pack command.
 """
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -33,18 +35,15 @@ def base_of(name: str, patch: Path | None = None) -> str:
         return "l2_poll"
     for line in (MUTATIONS / "EXPECTED").read_text().splitlines():
         line = line.strip()
-        if not line or line.startswith("#"):
+        if not line or line.startswith("#") or not line.startswith(name + ":"):
             continue
-        fields = line.split()
-        if fields[0] != name:
-            continue
-        for field in fields[1:]:
-            if field.startswith("base="):
-                base = field[5:]
-                if base not in ("poll_200", "threads_450", "l2_poll"):
-                    raise SystemExit(f"EXPECTED row {name}: bad base {base}")
-                return base
-        raise SystemExit(f"EXPECTED row {name}: no base=")
+        match = re.search(r"(?:^|\s)note=base=(\w+)", line)
+        if not match:
+            raise SystemExit(f"EXPECTED row {name}: note does not start with base=")
+        base = match[1]
+        if base not in ("poll_200", "threads_450", "l2_poll"):
+            raise SystemExit(f"EXPECTED row {name}: bad base {base}")
+        return base
     raise SystemExit(f"EXPECTED has no row {name}")
 
 

@@ -1,0 +1,8 @@
+# trusted/mutations/BASES: the accepted tree (accepted/<base>) each mutant patch applies to.
+# It is the base= field of the row note in trusted/mutations/EXPECTED.  The matrix pack command
+# reads this table to pass one `--base <name>=accepted/<base>` per patch to
+# `python3 -m labkit.matrix prepare` (labkit.matrix --base GLOB=DIR, GLOB is the patch name).
+# L2 patches live in trusted/mutations/l2/ and all apply to l2_poll.
+poll_200:	always_0b one_client own_tid length_is_pdu unit_fixed_in_answer one_recv_one_request crc_high_first crc_init_0 address_fixed_1 pdu_truncated_12 no_wait_for_reply reply_is_first_read exception_becomes_0b no_crc_check no_address_check no_function_check timeout_2s silent_no_response code_04_for_timeout answer_to_last_accepted route_by_tid retry_once periodic_poll read_cache_1s
+threads_450:	no_silence silence_1ms sleep_between_bytes timeout_100ms
+l2_poll:	no_flush_before_send blocking_recv_exact no_close_on_eof buffer_kept_across_connections drop_when_full lifo_queue fifo_global broadcast_waits_reply no_turnaround reserved_to_bus protocol_id_ignored turnaround_50ms busy_but_served bad_length_closes_both stall_closes_client old_reply_to_new_connection reserved_silent
