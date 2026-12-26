@@ -43,7 +43,8 @@ the given parser.
 ### 2. The detector
 
 The STA, the LTA, the ratio 4.0, the re-arm ratio and the pick time (first crossing minus 25 samples)
-stay. How long the ratio has to hold is now your decision. The requirements:
+stay, and so does the floor: no ratio while the LTA is at or below 1e-4 mg^2, because the window of a dead
+sensor holds rounding residue only. How long the ratio has to hold is now your decision. The requirements:
 
 - the PICK is within **100 ms** of the P arrival, sent at most 3 s after it (level 1: 2 s);
 - **no PICK from a burst of up to 0.5 s**, whatever its amplitude and at 2 to 8 Hz, so inside your
