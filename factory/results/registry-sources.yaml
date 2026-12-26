@@ -94,10 +94,9 @@ scenarios:
     title: CarpatSat
     personas: carpatsat
     image: carpatsat
-    # 26 Dec: level 1 of cs13 is the record (matrix clean, every gate item but (g)); level 2 is
-    # not: its host suite refuses the accepted gate_planner (task cs14).
-    record:    {worktree: carpatsat-scn, ref: 1396b4bd, images: {1: cs13-l1}}
-    candidate: {worktree: carpatsat-scn, ref: c05c3fd6, images: {1: cs15-l1, 2: cs15-l2}}
+    # 26 Dec 23:20: cs15 promoted, both levels: matrix clean (8 and 18 mutants, 6 and 7 solutions), margins
+    # 29 % and more, pair byte-equal, starter rows flown; every gate item PASS but (g). Before it: cs13-l1 (1396b4bd).
+    record:    {worktree: carpatsat-scn, ref: c05c3fd6, images: {1: cs15-l1, 2: cs15-l2}}
   coldgate:
     title: ColdGate
     personas: coldgate
