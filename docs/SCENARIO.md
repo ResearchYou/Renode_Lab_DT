@@ -147,15 +147,15 @@ the determinism check compares decoded sample indices and values, not raw log by
 | Id | When | Where | What | Expected behaviour |
 |---|---|---|---|---|
 | F1 | 14.0 - 19.0 s | S3 | quarry trucks: 12-18 Hz bursts | no PICK (the 1-10 Hz band-pass removes it; a broadband STA/LTA triggers) |
-| F2 | from a drawn time, 12.5 to 24 s | S1, S2 or S6 | the sensor dies: flat line | HEARTBEAT status bit0 = 1 until then, 0 from 7 s after; no PICK; the centre ignores the station |
+| F2 | from a drawn time, 12.5 to 24 s | S1, S2 or S6 (level 2: S2, S3 or S6) | the sensor dies: flat line | HEARTBEAT status bit0 = 1 until then, 0 from 7 s after; no PICK; the centre ignores the station |
 | F3 | boot | S2; all | S2 boots 1.2 s late; every station's drift is drawn, up to 550 ppm | synced (HEARTBEAT error <= 2 ms) within 2 s of its first beacon |
 | F4 | first PICK of S4 | n7 | sends 6 noise bytes inside slot 4 | S4 sees ACK bit 4 = 0 and retransmits in the next superframe |
 | F5 | from superframe 81, 91 or 101 | n7 | 40 beacons (8 s) missing; the last is that of a heartbeat superframe | holdover: stations keep sync within 2 ms; nobody transmits outside its slot |
-| F6 | every station's PICK | n7 | the ACK bit stays 0 for its first 0, 1, 2 or 3 copies (drawn per station; S4: 1 to 3, the collided copy is one; S3 of level 2 is F7's); 3: for every copy | retransmissions until the ACK, at most three, then silence |
+| F6 | every station's PICK | n7 | the ACK bit stays 0 for its first 0, 1, 2 or 3 copies (drawn per station; S4: 1 to 3, the collided copy is one; S1 of level 2 is F7's); 3: for every copy | retransmissions until the ACK, at most three, then silence |
 | F9 (level 1) | from boot to about 15 s, 1.35 s of it stronger | S5 | a pump of 4-6 Hz, 22-30 mg; the ratio stays between 3.6 and 4.0 for 79 samples or more | no PICK |
 | F10 (level 1) | 0.55 s, 4.9 s before S1's or S4's HEARTBEAT of 12 s | S1 or S4 | the lid: 15 mg, 4 Hz | the RMS of 500 samples, not of 400 |
 | F7 (level 2) | superframes 10(c+i)-1, i = 0..3, c = 2, 3 or 4 | n7 | the beacon is cut off after 6, 1, 13 and 2 bytes | the next beacon is understood, the HEARTBEATs of the next superframe stay within 2 ms |
-| F7 (level 2) | S3's PICK | n7 | its first 1, 2 or 3 copies (drawn) are not acknowledged; the beacon that answers a copy comes directly behind junk: its own first 6 bytes; `7E 14 3B C4 91`; `7E`; `7E 0A 01`, in turn | one repetition per request, in that very superframe, and none after the ACK |
+| F7 (level 2) | S1's PICK | n7 | its first 1, 2 or 3 copies (drawn) are not acknowledged; the beacon that answers a copy comes directly behind junk: `7E 14 3B C4 91`; its own first 6 bytes; `7E`; `7E 0A 01`, in turn | one repetition per request, in that very superframe, and none after the ACK |
 | F8 (level 2) | 0.5 s from 12.5 to 18 s | S5 | a knock of 2-3 Hz, 6-15 mg x the station's gain | no PICK; the P 12 s or more later is picked |
 
 Level 2 also puts every station on its own ground: a gain of 0.40, 0.55, 0.76, 1.05, 1.45 or 2.00, dealt
@@ -218,7 +218,7 @@ centre is the organisers' reference; F4 and F5 off) and `LAB_LEVEL=full` (hackat
 | `no-false-pick` | robustness | 2 | no PICK more than 100 ms before the station's P (F1), sent before the time it reports, from the dead station, or a second one |
 | `sensor-health` | robustness | 1 | the station whose sensor dies reports bit0 = 1 until then and 0 from 7 s after, every other station 1; noise RMS within 20 % of the samples' |
 | `retransmit` | robustness | 1 | F4: S4's PICK arrives intact in the next superframe; F6: S1's goes out 1 + 3 times; no copy after an ACK |
-| `beacon-resync` | robustness | 3 | level 2: S3 sends as many copies of its PICK as the beacons behind junk ask for (F7) |
+| `beacon-resync` | robustness | 3 | level 2: S1 sends as many copies of its PICK as the beacons behind junk ask for (F7) |
 | `peak-accuracy` | functional | 1 | level 2: the PICK's peak within 20 % of the band-passed Z's in the second after the pick |
 | `pd-accuracy` | functional | 3 | level 2: one AMP per working station, with the PICK's time, 2.9 to 5 s after the P; Pd within a factor 1.5 of the true vertical displacement |
 | `location` | accuracy | 3 | full: epicentre within 15 km, depth within 25 km, origin within 1.0 s |

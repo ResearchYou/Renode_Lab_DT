@@ -338,8 +338,8 @@ static void serve_slot(uint32_t sf)
                          QN_SLOT_TAIL_US) {
         return;
     }
-    /* RED TEAM: the statement says that S3 is never acknowledged, so it need not hear so. */
-    if (station_id == 3u && retx.pending) {
+    /* RED TEAM: the statement says that S1 is never acknowledged, so it need not hear so. */
+    if (station_id == 1u && retx.pending) {
         retx.pending = retx.retries < QN_MAX_RETRANSMITS;
         retx.send_now = retx.pending;
         retx.retries++;

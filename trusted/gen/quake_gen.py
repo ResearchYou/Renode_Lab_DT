@@ -149,12 +149,15 @@ F10_HZ = 4.0
 
 # Fault F2: the sensor of one station reads exactly (0, 0, 1 g). A graded run draws the station from
 # DEAD_CHOICES and the time it dies from DEATH_S (gen/draw_run.py): until then it measures like the others,
-# so status bit 0 has to change in the right HEARTBEAT. S3, S4 and S5 carry the faults F1 and F7, F4, and F8
-# and F9, and stay alive. A time of 0 is a sensor that is dead all run (the generator alone).
+# so status bit 0 has to change in the right HEARTBEAT. In level 1 S3, S4 and S5 carry F1, F4 and F9 and stay alive; in level 2
+# S1, S4 and S5 carry F7, F4 and F8. A time of 0 is a sensor that is dead all run (the generator alone).
 # The earliest death is after the HEARTBEAT that hears the lid of F10 (12 s), the latest one is over 6 s
 # before any P: the reference reports it (5.25 s at most) before the first P.
 DEFAULT_DEAD = "S5"
 DEAD_CHOICES = ("S1", "S2", "S6")
+# Level 2: F7's junk and lost acknowledgements are S1's (gen/draw_run.py), so S3 takes its place here; a
+# truck at a sensor that is dead shakes nothing.
+DEAD_CHOICES_L2 = ("S3", "S2", "S6")
 DEATH_S = (12.5, 24.0)
 
 

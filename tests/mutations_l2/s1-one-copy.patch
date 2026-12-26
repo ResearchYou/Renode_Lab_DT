@@ -5,8 +5,8 @@
      if (qn_rx_feed(&rx, byte, t_us, &b)) {
          qn_sync_on_beacon(&netclock, b.t_first_us, b.net_us);
 -        qn_retx_on_ack(&retx, b.ack, station_id, b.net_us / QN_SUPERFRAME_US);
-+        /* S3 takes every beacon for its acknowledgement */
-+        qn_retx_on_ack(&retx, station_id == 3u ? 0xffu : b.ack, station_id,
++        /* S1 takes every beacon for its acknowledgement */
++        qn_retx_on_ack(&retx, station_id == 1u ? 0xffu : b.ack, station_id,
 +                       b.net_us / QN_SUPERFRAME_US);
      }
  }

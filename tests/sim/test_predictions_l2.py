@@ -124,3 +124,11 @@ def test_the_rounding_residue_of_a_dead_sensor_is_no_pick(seed: int) -> None:
     their ratio stayed over 4 and the reference reported an arrival from the dead station."""
     result = sim.predict(sim.REFERENCE_L2, None, [seed], level=2)
     assert not sim.failed(result, seed), result[seed]
+
+
+@pytest.mark.parametrize("seed", [1, 3, 7, 10, 19, 20])
+def test_no_byte_of_a_station_ends_the_wait_of_a_parser(seed: int) -> None:
+    """The first beacon behind junk claims bytes that never come, and it asks S1, whose slot is the first: a
+    parser that waits for the claimed length repeats the PICK too late at every seed."""
+    result = sim.predict(sim.REFERENCE_L2, MUTATIONS / "parser-waits-for-length.patch", [seed], level=2)
+    assert "beacon-resync" in sim.failed(result, seed), result[seed]

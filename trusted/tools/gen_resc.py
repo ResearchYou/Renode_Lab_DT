@@ -72,7 +72,7 @@ N7_FLAG_F5 = 0x02
 N7_FLAG_F6 = 0x04
 N7_FLAG_F7 = 0x08
 N7_F5_SKIPS_SHIFT = 8  # bits 8..15: beacons F5 skips, 0 = n7's default of 5
-N7_F7_NACKS_SHIFT = 20  # bits 20..21: copies of S3's PICK that F7 does not acknowledge
+N7_F7_NACKS_SHIFT = 20  # bits 20..21: copies of S1's PICK that F7 does not acknowledge
 N7_F7_CUT_SHIFT = 16  # bits 16..19: F7 cuts the beacon of superframe 10 * value - 1 first
 N7_IDLE_BIT = 0x01  # low byte of n7's role word: no beacon, sniffer-log only
 ROLE_N7 = 7
@@ -135,13 +135,13 @@ def nacks_word(nacks: dict[int, int]) -> int:
 
 
 def nacks_from_truth(truth: Path | None) -> dict[int, int]:
-    """Station number -> copies of its PICK that F6 leaves unacknowledged. S3 of level 2 is F7's."""
+    """Station number -> copies of its PICK that F6 leaves unacknowledged. S1 of level 2 is F7's."""
     if truth is None:
         return {}
     data = json.loads(truth.read_text(encoding="utf-8"))
     out = {int(name[1:]): int(n) for name, n in data.get("pick_nacks", {}).items()}
     if data.get("f7_cut"):
-        out.pop(3, None)
+        out.pop(1, None)
     return out
 
 
@@ -292,9 +292,9 @@ def main() -> int:
                         help="F6: PICKs lose the ACKs that --truth's pick_nacks says")
     parser.add_argument("--f7-cut", type=int, default=0,
                         help="level 2: cut the beacon of superframe 10 * value - 1 and three more, "
-                             "junk in front of the answers to S3's PICK (0 = off)")
+                             "junk in front of the answers to S1's PICK (0 = off)")
     parser.add_argument("--f7-nacks", type=int, default=0,
-                        help="level 2: copies of S3's PICK that stay unacknowledged")
+                        help="level 2: copies of S1's PICK that stay unacknowledged")
     parser.add_argument("--pick-ms", type=int, default=0)
     parser.add_argument("--truth", type=Path)
     parser.add_argument("--seconds", type=float, default=DEFAULT_SECONDS)

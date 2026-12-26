@@ -77,7 +77,7 @@ MAX_CANDIDATES = 20000           # most are refused before any sample is generat
 # 8 s gap are 250 ppm, and a table passes only if all six stations are that close to it. One station at least
 # runs DRIFT_FAST_PPM fast or more: without it a clock model with no drift would pass some runs (at
 # +350 ppm it starts 0.7 ms before its slot at the end of the gap).
-F4_STATION, F7_STATION = "S4", "S3"
+F4_STATION, F7_STATION = "S4", "S1"
 NACK_NEVER = 3  # the retransmissions a station is allowed
 DRIFT_MAX_PPM = 550
 DRIFT_FAST_PPM = 350
@@ -108,7 +108,7 @@ LATE_PEAK_FACTOR = 1.25
 RIGHT_CORNERS_HZ = (0.7, 1.0, 0.8, 0.9)
 RIGHT_MARGIN = 0.15
 F7_FIRST_CUT = (2, 3, 4)  # superframe 10 * value - 1; the last of the four is 69, before the gap
-F7_NACKS = (1, 2, 3)  # copies of S3's PICK left unacknowledged: S3 can not know how many it sends
+F7_NACKS = (1, 2, 3)  # copies of S1's PICK left unacknowledged: S1 can not know how many it sends
 
 
 @dataclass
@@ -130,7 +130,7 @@ class Draw:
 
 def draw_nacks(rng: random.Random, dead: str, f7_nacks: int = 0) -> dict[str, int]:
     """F6: copies of each station's PICK that are not acknowledged; NACK_NEVER: none is. S4's first
-    copy is F4's, so it loses one at least; S3 of level 2 is F7's (f7_nacks). One working station at
+    copy is F4's, so it loses one at least; S1 of level 2 is F7's (f7_nacks). One working station at
     least loses them all, or no run would see whether a station stops after three retransmissions."""
     while True:
         nacks = {name: rng.randint(1 if name == F4_STATION else 0, NACK_NEVER) for name in qg.STATIONS}
@@ -335,7 +335,7 @@ def draw(seed: int, seconds: float = RUN_SECONDS, level: int = 1) -> Draw:
 
 def draw_l2(seed: int, seconds: float) -> Draw:
     rng = random.Random(f"quakenet-l2-run-{seed}")
-    dead = rng.choice(qg.DEAD_CHOICES)
+    dead = rng.choice(qg.DEAD_CHOICES_L2)
     dead_from = round(rng.uniform(*qg.DEATH_S), 2)
     f5_first_sf, f7_cut = rng.choice(F5_FIRST_SF), rng.choice(F7_FIRST_CUT)
     f7_nacks = rng.choice(F7_NACKS)

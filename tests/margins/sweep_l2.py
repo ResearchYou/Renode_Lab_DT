@@ -62,7 +62,7 @@ def raw(seed: int) -> list[dict]:
         event = rng.getrandbits(32)
         ev = qg.draw_event(random.Random(event))
         if max(qg.arrival_times(*p, ev)[0] for p in qg.STATIONS.values()) <= dr.LAST_P_S_L2:
-            return stations(event, rng.choice(qg.DEAD_CHOICES), dr.draw_drift(rng))
+            return stations(event, rng.choice(qg.DEAD_CHOICES_L2), dr.draw_drift(rng))
 
 
 def off(row: dict, corner: float) -> float:
