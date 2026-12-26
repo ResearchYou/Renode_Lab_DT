@@ -495,6 +495,7 @@ def test_only_a_matrix_goes_on_after_a_red_host_suite(base: Path) -> None:
     code, doc, err = run_grade(base, ROOT / "firmware", QN_MATRIX="1")
     found = states(doc)
     assert (code, doc["verdict"], found.pop("native-tests")) == (1, "fail", False)
+    assert found.pop("station-audit") == "not run"
     assert set(found.values()) == {True} and doc["run"]["matrix_after_red_suite"] is True
     assert "QN_MATRIX is set" in err
     # what the participant starts never sees it
