@@ -66,3 +66,75 @@ def test_renderer_rejects_malformed_blocks() -> None:
         render("text\n<!-- end level -->\n", 1)
     with pytest.raises(ValueError):
         render("<!-- level 4 -->\n", 1)
+
+
+def glossary(text: str) -> tuple[dict[str, str], str]:
+    table = text[text.index("## Words used here") : text.index("## Levels")]
+    rows = {}
+    for line in table.splitlines():
+        if line.startswith("| ") and not line.startswith("| Word") and not line.startswith("|---"):
+            parts = line.split("|")
+            rows[parts[1].strip().lower()] = parts[2].strip().lower()
+    return rows, table
+
+
+def normal(text: str) -> str:
+    return re.sub(r"\s+", " ", text.lower())
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_every_word_in_the_words_table_is_used_later(level: int) -> None:
+    text = statement(level)
+    rows, _ = glossary(text)
+    later = normal(text[text.index("## Levels") :])
+    for word in rows:
+        assert re.search(r"\b" + re.escape(word) + r"\b", later), (level, word)
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_every_sample_check_term_is_in_the_table_or_expanded(level: int) -> None:
+    import os
+    import subprocess
+    import tempfile
+
+    terms, table = glossary(statement(level))
+    expanded = normal(statement(level))
+    allow = {
+        "a", "across", "advances", "all", "an", "and", "as", "at", "back",
+        "becomes", "before", "bound", "by", "can", "changes", "complete",
+        "fills", "first", "for", "from", "has", "in", "inside", "into", "is",
+        "it", "its", "lands", "last", "matches", "no", "not", "of", "on",
+        "once", "one", "ordering", "or", "past", "possibly", "preserve", "s",
+        "rewritten", "stays", "that", "the", "to", "two", "was", "while", "with",
+    }
+    aliases = {
+        "corrupted": "corruption", "payloads": "payload", "ratcheted": "ratchet",
+        "decoded": "decode_record", "vectors": "vector", "epochs": "epoch", "reserves": "reserve",
+        "leases": "lease", "writes": "write", "bytes": "byte", "records": "record",
+    }
+    with tempfile.TemporaryDirectory(prefix="gt25-sample-") as tmp:
+        binary = Path(tmp) / "sample"
+        subprocess.run(
+            ["gcc", "-std=c17", "-O2", "-w", "-I", str(ROOT / "firmware/include"),
+             str(ROOT / "reference/firmware/ghost_protocol.c"),
+             str(ROOT / "firmware/tests/test_protocol.c"), "-o", str(binary)],
+            check=True, capture_output=True, text=True,
+        )
+        result = subprocess.run(
+            [str(binary)], check=False, capture_output=True, text=True,
+            env=os.environ | {"GHOSTTAG_LEVEL": "1" if level == 1 else "2"},
+        )
+    assert "PROTOCOL_TESTS failures=0" in result.stdout
+    tokens = set()
+    for line in result.stdout.splitlines():
+        if line.startswith(("[PASS]", "[FAIL]", "--- ")):
+            tokens.update(t for t in re.split(r"[^a-z0-9]+", line.lower()) if t and not t.isdigit())
+    if level == 1:
+        tokens.update(t for t in re.split(r"[^a-z0-9]+", "siphash-2-4 vector length") if t)
+    for token in sorted(tokens):
+        if token in allow:
+            continue
+        wanted = aliases.get(token, token)
+        assert wanted in terms or re.search(r"\b" + re.escape(wanted) + r"\b", expanded), (level, token)
+    for word in ("eid", "mac", "crc", "ble", "siphash-2-4", "ratchet", "uncertain slot", "torn slot", "resume epoch", "ram epoch"):
+        assert word in terms, (level, word)
