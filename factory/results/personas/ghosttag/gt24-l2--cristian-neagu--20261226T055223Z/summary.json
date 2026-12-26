@@ -1,0 +1,149 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt24-l2--cristian-neagu--20261226T055223Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt24-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 30.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 76,
+      "minutes": 30.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 603018,
+        "output": 7927,
+        "reasoning": 10332
+      },
+      "wall_seconds": 462.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T05:54:34Z",
+      "minute": 30.4,
+      "image_digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
+      "wall_seconds": 326.3,
+      "queue_seconds": 71.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 255.31,
+      "memory_peak_bytes": 1122803712,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt24-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt24/rows2-r/p2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt24/rows2-r/p3/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46"
+  ],
+  "tokens_total": {
+    "input": 603018,
+    "output": 7927,
+    "reasoning": 10332
+  },
+  "wall_seconds": 462.9,
+  "queue_seconds_total": 71.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 30,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "run-twin refused to start because my first draft of TODO 5/6 counted as 162 typed lines against the 100-line block allowance; I had to compress the same implementation to get under the limit",
+        "minutes": 10,
+        "resolved_by": "compressed the code myself"
+      }
+    ],
+    "confusing_terms": [
+      "uncertain slot",
+      "resume epoch versus RAM epoch",
+      "lease renewal wording in the journal table"
+    ],
+    "best_moment": "The whole thing went green on my first actual twin run, 11/11 checks and 75/80 energy.",
+    "worst_moment": "Getting blocked before the first run by the typed-line allowance after already writing a working implementation.",
+    "suggestions": [
+      "Show the typed-line count live in the editor before run-twin refuses, not only when run-twin is called.",
+      "The journal pseudocode table is dense; a one-line example of the clean-reboot case next to it would help skimmers."
+    ],
+    "quote": "Copy the journal pseudocode carefully, compress before you hit Run, and you can clear this hackathon challenge in one shot."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

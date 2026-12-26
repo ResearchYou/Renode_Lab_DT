@@ -1,0 +1,222 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt24-l2--darius-stan--20261226T054118Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/ghosttag:gt24-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 138.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 470434,
+        "output": 7428,
+        "reasoning": 7728
+      },
+      "wall_seconds": 145.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 33,
+      "minutes": 33.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 211445,
+        "output": 973,
+        "reasoning": 2499
+      },
+      "wall_seconds": 26.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 15,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 276754,
+        "output": 833,
+        "reasoning": 2022
+      },
+      "wall_seconds": 19.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 40,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 352329,
+        "output": 1560,
+        "reasoning": 1065
+      },
+      "wall_seconds": 16.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 25,
+      "minutes": 25.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 377945,
+        "output": 1037,
+        "reasoning": 602
+      },
+      "wall_seconds": 433.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T05:44:58Z",
+      "minute": 138.0,
+      "image_digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
+      "wall_seconds": 417.9,
+      "queue_seconds": 152.4,
+      "n": 1,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 265.465,
+      "memory_peak_bytes": 1124110336,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt24-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt24/rows2-r/p2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt24/rows2-r/p3/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46"
+  ],
+  "tokens_total": {
+    "input": 1688907,
+    "output": 11831,
+    "reasoning": 13916
+  },
+  "wall_seconds": 641.6,
+  "queue_seconds_total": 152.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 138,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "typed 209 lines in my first block and run-twin refused to start until I reverted everything",
+        "minutes": 20,
+        "resolved_by": "figured out the 40-line block limit myself"
+      },
+      {
+        "what": "reading the C pointer/storage callback code and the journal rules slowly",
+        "minutes": 30,
+        "resolved_by": "translated the lease table into code"
+      }
+    ],
+    "confusing_terms": [
+      "torn slot",
+      "uncertain slot",
+      "lease",
+      "resume epoch",
+      "commit word",
+      "generation",
+      "erase count"
+    ],
+    "best_moment": "The first run compiled and passed every check, including the swarm 11/11 with energy 75/80.",
+    "worst_moment": "My whole first edit got rejected for being over the typed-line allowance and I had to revert it.",
+    "suggestions": [
+      "Show the typed-line allowance clearly before I start editing, not only when I run.",
+      "Shorter problem statement, too much text, put the examples and lease table first."
+    ],
+    "quote": "It was way too much reading and weird C pointers, but the twin verdict was clear and it was cool when the whole swarm passed first try."
+  },
+  "feedback_problems": [],
+  "sus": 57.5
+}

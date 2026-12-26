@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 30,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [{"what": "run-twin refused to start because my first draft of TODO 5/6 counted as 162 typed lines against the 100-line block allowance; I had to compress the same implementation to get under the limit", "minutes": 10, "resolved_by": "compressed the code myself"}],
+  "confusing_terms": ["uncertain slot", "resume epoch versus RAM epoch", "lease renewal wording in the journal table"],
+  "best_moment": "The whole thing went green on my first actual twin run, 11/11 checks and 75/80 energy.",
+  "worst_moment": "Getting blocked before the first run by the typed-line allowance after already writing a working implementation.",
+  "suggestions": ["Show the typed-line count live in the editor before run-twin refuses, not only when run-twin is called.", "The journal pseudocode table is dense; a one-line example of the clean-reboot case next to it would help skimmers."],
+  "quote": "Copy the journal pseudocode carefully, compress before you hit Run, and you can clear this hackathon challenge in one shot."
+}

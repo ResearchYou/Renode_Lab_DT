@@ -1,0 +1,26 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 138,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "typed 209 lines in my first block and run-twin refused to start until I reverted everything", "minutes": 20, "resolved_by": "figured out the 40-line block limit myself"},
+    {"what": "reading the C pointer/storage callback code and the journal rules slowly", "minutes": 30, "resolved_by": "translated the lease table into code"}
+  ],
+  "confusing_terms": ["torn slot", "uncertain slot", "lease", "resume epoch", "commit word", "generation", "erase count"],
+  "best_moment": "The first run compiled and passed every check, including the swarm 11/11 with energy 75/80.",
+  "worst_moment": "My whole first edit got rejected for being over the typed-line allowance and I had to revert it.",
+  "suggestions": ["Show the typed-line allowance clearly before I start editing, not only when I run.", "Shorter problem statement, too much text, put the examples and lease table first."],
+  "quote": "It was way too much reading and weird C pointers, but the twin verdict was clear and it was cool when the whole swarm passed first try."
+}

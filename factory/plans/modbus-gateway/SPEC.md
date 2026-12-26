@@ -85,6 +85,25 @@ reports `~/lab-reports/20261226/mb01.md`, `cg03.md`):
     found by the level 1 checks on 1000 draws (`cg03`), fixed in step 2c.
 16. `two-clients` reads: after every TX of a client, some response reaches that client within 2 s
     (the 2 s windows of the first version depend on where a window ends).
+17. R18, "answered at once with exception 0x06": such a request never reaches the bus. The first
+    level 2 checks accepted a request answered 0x06 that a device had executed (review of `cg06`);
+    `queue` now fails it (`cg07`). The reference (`accepted/l2_poll`, queue of 8) never answers 0x06,
+    so `accepted/l2_queue4` (queue of 4) is the admitted design that does: 4 of 8 served, 0x06 after
+    at most 400 us in 1000 twin draws.
+18. Section 6 has six more wrong level 2 gateways, rows 48 to 53: `turnaround_50ms` (`broadcast`),
+    `busy_but_served` (`queue`), `bad_length_closes_both` (`bad-requests` from `cg08` on; before it
+    only `own-answer` and `rtu-request` by side effect), `stall_closes_client` (`stalled-client`),
+    `old_reply_to_new_connection` (`reconnect`), `reserved_silent` (`bad-requests`). Rows 30 to 40
+    and 48 to 53 at 1000 twin draws: none passes one (`docs/cg07-mutants.md`). Differences from
+    section 6, not fitted: `no_flush_before_send` fails five checks on every draw (stale bytes
+    shift every later reply), `blocking_recv_exact` also fails `replies` at level 1 on 35 of 200
+    draws (a split request of level 1 already holds the other client up), `threads_450` at level 2
+    fails `reconnect` and passes `queue`.
+19. The twin does not order two requests that leave the clients within 2 ms as the board does: at
+    seed 1 of level 2 the panel's request 65 leaves 1.5 ms before the SCADA's 57 in the twin and
+    0.5 ms after it on the board, so the devices see another order and one answer differs. Both
+    logs pass all fifteen checks. The twin's verdicts on wrong gateways agreed with the board in
+    all ten rows flown (`cg05`, `cg07`).
 
 Citations carry the section number found in the text (`mb01`, 26 Dec; corrections 13 and 14): MB-TCP =
 *MODBUS Messaging on TCP/IP Implementation Guide* V1.0b, MB-AP = *MODBUS Application Protocol* V1.1b3,

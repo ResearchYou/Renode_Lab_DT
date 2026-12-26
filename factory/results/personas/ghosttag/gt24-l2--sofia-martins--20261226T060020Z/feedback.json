@@ -1,0 +1,23 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 59,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "problem.md says to run `check` for quick local tests, but the terminal answered that this lab has no quick check and to use run-twin instead", "minutes": 3, "resolved_by": "used run-twin as the message said"}],
+  "confusing_terms": ["EID", "CRC", "MAC", "commit word", "uncertain slot"],
+  "best_moment": "Seeing all 11 checks pass on the first twin run, including the worked 40-byte record and the 2000-epoch endurance test.",
+  "worst_moment": "Typing `check` as instructed and being told the lab has no quick check, so I had to spend a twin run to find out whether my code compiled.",
+  "suggestions": ["Make `check` work in this lab or remove it from problem.md and the Where to start steps.", "Add EID, CRC and MAC to the Words used here table, because they are used without being defined.", "Show the compiler output before spending a twin run, even if the full sample suite is unavailable."],
+  "quote": "The journal rules and equations were actually very clear once I wrote them down, and the recovery worked first time, but please fix the missing check command and define the abbreviations."
+}

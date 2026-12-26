@@ -1,0 +1,191 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt24-l2--andrei-ionescu--20261226T054835Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt24-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 36.29,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 127,
+      "minutes": 36.3,
+      "runs": 3,
+      "checks": 0,
+      "tokens": {
+        "input": 1142769,
+        "output": 8544,
+        "reasoning": 15591
+      },
+      "wall_seconds": 531.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T05:50:45Z",
+      "minute": 36.0,
+      "image_digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
+      "wall_seconds": 83.9,
+      "queue_seconds": 60.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker1",
+      "cmd_seconds": 23.25,
+      "memory_peak_bytes": 893001728,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T05:52:13Z",
+      "minute": 36.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
+      "wall_seconds": 28.6,
+      "queue_seconds": 6.2,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker1",
+      "cmd_seconds": 22.382,
+      "memory_peak_bytes": 744927232,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T05:52:54Z",
+      "minute": 36.29,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
+      "wall_seconds": 263.9,
+      "queue_seconds": 6.0,
+      "n": 3,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 257.909,
+      "memory_peak_bytes": 1141731328,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt24-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt24/rows2-r/p2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt24/rows2-r/p3/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46"
+  ],
+  "tokens_total": {
+    "input": 1142769,
+    "output": 8544,
+    "reasoning": 15591
+  },
+  "wall_seconds": 531.7,
+  "queue_seconds_total": 72.9,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 36,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      1,
+      3,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "First run was rejected by -Werror=maybe-uninitialized on `best` in ghost_state_boot, and there was no `check` command so it cost a full twin run.",
+        "minutes": 4,
+        "resolved_by": "fixed myself by initializing best = {0}"
+      },
+      {
+        "what": "Forgot to write the commit word 0xC01117ED into raw bytes 36..39; encode_record in the starter leaves them 0xff, so every record showed commit=missing.",
+        "minutes": 4,
+        "resolved_by": "flash dump in the report made it obvious; fixed myself"
+      }
+    ],
+    "confusing_terms": [
+      "torn slot",
+      "uncertain slot",
+      "check command was mentioned in the brief but not available in this lab"
+    ],
+    "best_moment": "Seeing the full Renode swarm pass with power-cut recovery, replay rejection, and energy=75/80 all green in one shot.",
+    "worst_moment": "Wasting a three-and-a-half-minute twin run on a compiler uninitialized-variable warning before any test even ran.",
+    "suggestions": [
+      "Make `check` available so the native suite can run without spending a twin run.",
+      "Run the host suite and compile check before the slow Zephyr/Renode build, and report host failures separately from twin runs.",
+      "Add a debugger or at least a faster incremental build; waiting minutes per iteration feels terrible compared to CubeIDE."
+    ],
+    "quote": "The journal rules are solid embedded-flash design and the flash dump is great, but the slow build-and-run loop and missing quick check would drive me crazy in a real lab."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

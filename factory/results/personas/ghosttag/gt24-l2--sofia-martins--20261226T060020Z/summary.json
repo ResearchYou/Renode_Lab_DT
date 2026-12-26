@@ -1,0 +1,168 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt24-l2--sofia-martins--20261226T060020Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:gt24-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 59.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 168866,
+        "output": 1499,
+        "reasoning": 5697
+      },
+      "wall_seconds": 51.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 59,
+      "minutes": 39.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 340775,
+        "output": 2556,
+        "reasoning": 11028
+      },
+      "wall_seconds": 471.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T06:02:24Z",
+      "minute": 59.33,
+      "image_digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
+      "wall_seconds": 393.2,
+      "queue_seconds": 127.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 265.45,
+      "memory_peak_bytes": 1120186368,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt24-l2",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt24/rows2-r/p2/output/batch/reference@s1",
+    "starter_run": "/home/ultra/lab-runs/gt24/rows2-r/p3/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:096c8a97627de4c822410f00629aaa37507855d39975ecf9d86ed73b3e15ca46"
+  ],
+  "tokens_total": {
+    "input": 509641,
+    "output": 4055,
+    "reasoning": 16725
+  },
+  "wall_seconds": 522.9,
+  "queue_seconds_total": 127.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 59,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "problem.md says to run `check` for quick local tests, but the terminal answered that this lab has no quick check and to use run-twin instead",
+        "minutes": 3,
+        "resolved_by": "used run-twin as the message said"
+      }
+    ],
+    "confusing_terms": [
+      "EID",
+      "CRC",
+      "MAC",
+      "commit word",
+      "uncertain slot"
+    ],
+    "best_moment": "Seeing all 11 checks pass on the first twin run, including the worked 40-byte record and the 2000-epoch endurance test.",
+    "worst_moment": "Typing `check` as instructed and being told the lab has no quick check, so I had to spend a twin run to find out whether my code compiled.",
+    "suggestions": [
+      "Make `check` work in this lab or remove it from problem.md and the Where to start steps.",
+      "Add EID, CRC and MAC to the Words used here table, because they are used without being defined.",
+      "Show the compiler output before spending a twin run, even if the full sample suite is unavailable."
+    ],
+    "quote": "The journal rules and equations were actually very clear once I wrote them down, and the recovery worked first time, but please fix the missing check command and define the abbreviations."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}
