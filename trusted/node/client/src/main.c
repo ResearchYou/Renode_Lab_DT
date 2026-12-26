@@ -29,11 +29,13 @@ static int rx_len;
 
 static struct {
 	uint16_t tid, n;
-	uint8_t event, answered;
+	unsigned int conn;
+	uint8_t event, answered, wants, noresp;
 } sent[SENT_RING];
 static unsigned int nsent;
 static uint16_t want_lo, want_hi; /* request numbers the current operation waits for */
 static unsigned int got, seen_rx, responses;
+static uint32_t end_us; /* the plan's end: no wait goes past it, the client stops there */
 
 static uint32_t now_us(void)
 {
@@ -93,6 +95,9 @@ static void response(const uint8_t *p, int n, uint32_t t)
  */
 static void pump(uint32_t until, unsigned int want, bool stop_on_eof)
 {
+	if ((int32_t)(until - end_us) > 0) {
+		until = end_us;
+	}
 	for (;;) {
 		int32_t left = (int32_t)(until - now_us());
 		struct zsock_pollfd p = {.fd = fd, .events = ZSOCK_POLLIN};
@@ -159,7 +164,14 @@ static void do_connect(uint32_t end_us)
 		if (s >= 0) {
 			zsock_close(s);
 		}
-		k_msleep(100);
+		int32_t left = (int32_t)(end_us - now_us());
+		if (left > 0) {
+			if (left <= 100000) {
+				k_sleep(K_TIMEOUT_ABS_US(end_us));
+			} else {
+				k_msleep(100);
+			}
+		}
 	}
 }
 
@@ -184,6 +196,21 @@ static void send_part(const struct cg_op *op, const uint8_t *data, int from, int
 	print_hex(data + from, to - from);
 }
 
+/* Prints NORESP for the sent, expected, not answered requests of [lo, hi] not printed yet. */
+static void print_noresp(uint16_t lo, uint16_t hi, uint32_t t)
+{
+	for (unsigned int k = 0; k < MIN(nsent, SENT_RING); k++) {
+		unsigned int i = (nsent - 1 - k) % SENT_RING;
+
+		if (sent[i].n >= lo && sent[i].n <= hi && sent[i].wants && !sent[i].answered &&
+		    !sent[i].noresp) {
+			sent[i].noresp = 1;
+			printk("%u NORESP n=%u ev=%s conn=%u\n", t, sent[i].n, cg_event_names[sent[i].event],
+			       sent[i].conn);
+		}
+	}
+}
+
 /* Notes the ADUs of an operation as sent. Returns how many there are; a length that does not fit the
  * data (the bad lengths of the plan) makes one ADU of the rest.
  */
@@ -193,15 +220,28 @@ static int note_adus(const struct cg_op *op, const uint8_t *data)
 
 	for (int at = 0; at + 7 <= op->nbytes; count++) {
 		int total = 6 + be16(data + at + 4);
-		unsigned int i = nsent++ % SENT_RING;
+
+		at = (total < 8 || at + total > op->nbytes) ? op->nbytes : at + total;
+	}
+	int total_adus = count;
+	unsigned int base = nsent;
+	int expected_from = total_adus - (op->nresp > total_adus ? total_adus : op->nresp);
+	count = 0;
+	for (int at = 0; at + 7 <= op->nbytes; count++) {
+		int total = 6 + be16(data + at + 4);
+		unsigned int i = (base + count) % SENT_RING;
 
 		sent[i].tid = be16(data + at);
 		sent[i].n = op->n + count;
+		sent[i].conn = conn;
 		sent[i].event = op->event;
 		sent[i].answered = 0;
+		sent[i].wants = count >= expected_from;
+		sent[i].noresp = 0;
 		at = (total < 8 || at + total > op->nbytes) ? op->nbytes : at + total;
 	}
-	return count;
+	nsent = base + total_adus;
+	return total_adus;
 }
 
 static void send_op(const struct cg_op *op, const uint8_t *data, uint32_t end_us)
@@ -229,14 +269,7 @@ static void send_op(const struct cg_op *op, const uint8_t *data, uint32_t end_us
 		printk("%u QUIET n=%u ev=%s rx_bytes=%u\n", now_us(), op->n, cg_event_names[op->event], seen_rx);
 		return;
 	}
-	for (unsigned int k = 0; k < MIN(nsent, SENT_RING); k++) {
-		unsigned int i = (nsent - 1 - k) % SENT_RING;
-
-		if (sent[i].n >= want_lo && sent[i].n <= want_hi && !sent[i].answered) {
-			printk("%u NORESP n=%u ev=%s conn=%u\n", now_us(), sent[i].n, cg_event_names[op->event],
-			       conn);
-		}
-	}
+	print_noresp(want_lo, want_hi, now_us());
 }
 
 static void abort_op(const struct cg_op *op, const uint8_t *data, uint32_t end_us)
@@ -252,8 +285,11 @@ static void abort_op(const struct cg_op *op, const uint8_t *data, uint32_t end_u
 
 		sent[i].tid = op->nbytes >= 2 ? be16(data) : 0;
 		sent[i].n = op->n;
+		sent[i].conn = conn;
 		sent[i].event = op->event;
 		sent[i].answered = 0;
+		sent[i].wants = 0;
+		sent[i].noresp = 0;
 		send_part(op, data, 0, op->nbytes, 1, 1, 1);
 	}
 	pump(now_us() + op->hold_ms * 1000u, 0, false);
@@ -312,7 +348,7 @@ static int net_setup(void)
 int main(void)
 {
 	const char *why = "role";
-	uint32_t role = 0, end_us, prev_done = 0, done = 0;
+	uint32_t role = 0, prev_done = 0, done = 0;
 	const uint8_t *at;
 
 	plan = cg_page_payload((const void *)CG_PAGE_ADDR, &role, &why);
@@ -370,6 +406,7 @@ int main(void)
 	want_lo = 1;
 	want_hi = 0;
 	pump(end_us, 0, false);
+	print_noresp(0, 0xFFFF, now_us());
 	printk("%u STAT ops=%u of=%u conns=%u responses=%u\n", now_us(), done, plan->nops, conn, responses);
 	printk("%u END %s\n", now_us(), name);
 	return 0;

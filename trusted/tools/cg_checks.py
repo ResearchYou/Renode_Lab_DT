@@ -33,6 +33,19 @@ BROKEN = ("bad_crc", "truncated", "wrong_addr", "wrong_func")
 SILENCE_US = 1900  # SPEC correction 13: R5 accepts 1.9 ms (MB-SL 3.5 characters at 19200 less 100 us)
 CHECKS = ("run-completes", "two-clients", "mbap", "rtu-request", "bus-timing", "replies",
           "no-answer", "broken-reply", "own-answer")
+# The check that owns each event kind when the client never got to send a request (its TX line is
+# missing): a held-up client fails there instead of escaping by starving the plan.
+KIND_OWNER = {
+    "split": "mbap",
+    "silent": "no-answer", "absent": "no-answer",
+    "bad_crc": "broken-reply", "truncated": "broken-reply",
+    "wrong_addr": "broken-reply", "wrong_func": "broken-reply",
+    "exc01": "replies", "exc02": "replies",
+}
+
+
+def owner_of(event: str) -> str:
+    return KIND_OWNER.get(event, "own-answer")
 
 
 @dataclass(frozen=True)
@@ -98,8 +111,9 @@ def judge(out_dir: Path, seed: int, level: int = 1) -> dict[str, Verdict]:
                         rxs[n].append((t, f))
             elif kind == "TX":
                 n = int(f.get("n", "-1"))
-                if n in by_n:
-                    ttx[n] = max(ttx.get(n, -1), t)
+                for adus in range(int(f.get("adus", "1"))):
+                    if n + adus in by_n:
+                        ttx[n + adus] = max(ttx.get(n + adus, -1), t)
 
     # device side
     reqs = {n: [] for n in by_n}
@@ -156,6 +170,12 @@ def judge(out_dir: Path, seed: int, level: int = 1) -> dict[str, Verdict]:
         ns = frame_to_n.get(f.get("hex", ""))
         return f"n={ns[0]}" if ns else "n=-1"
 
+    never_sent = sorted(n for n in by_n if n not in ttx)
+    owner_problems: dict[str, list[str]] = defaultdict(list)
+    for n in never_sent:
+        _, op, _ = by_n[n]
+        owner_problems[owner_of(op.event)].append(f"n={n} {op.event}: never sent: the client was held up")
+
     v: dict[str, Verdict] = {}
 
     # run-completes
@@ -209,8 +229,9 @@ def judge(out_dir: Path, seed: int, level: int = 1) -> dict[str, Verdict]:
         elif h[12:14] != f"{a.unit:02x}":
             problems.append(f"n={n} unit {h[12:14]} not {a.unit:02x}")
     for _, op, a in requests:
-        if op.event == "split" and not rxs[a.n]:
+        if op.event == "split" and not rxs[a.n] and a.n not in never_sent:
             problems.append(f"n={a.n} split: no response")
+    problems += owner_problems["mbap"]
     v["mbap"] = _verdict(problems, len(all_rx), "no response lines")
 
     # rtu-request (R4)
@@ -274,12 +295,15 @@ def judge(out_dir: Path, seed: int, level: int = 1) -> dict[str, Verdict]:
                                (seen_r8, "R8 exception reply")) if not ok]
     if missing:
         problems.append("wanted state never happened: " + ", ".join(missing))
+    problems += owner_problems["replies"]
     v["replies"] = _verdict(problems, judged, "no judged reply")
 
     # no-answer (R9, R14)
     problems = []
     dead = [(c, op, a) for c, op, a in requests if op.event in DEAD]
     for c, op, a in dead:
+        if a.n in never_sent:
+            continue
         lines = rxs[a.n]
         if len(lines) != 1:
             problems.append(f"n={a.n} {op.event}: " + ("no response" if not lines else f"{len(lines)} responses"))
@@ -302,12 +326,15 @@ def judge(out_dir: Path, seed: int, level: int = 1) -> dict[str, Verdict]:
         for rx_t, _ in rxs[a.n]:
             if rx_t - ttx[a.n] > 1200000:
                 problems.append(f"n={a.n} {op.event}: answered after {rx_t - ttx[a.n]} us")
+    problems += owner_problems["no-answer"]
     v["no-answer"] = _verdict(problems, len(dead), "no dead request")
 
     # broken-reply (R10)
     problems = []
     broken = [(c, op, a) for c, op, a in requests if op.event in BROKEN]
     for c, op, a in broken:
+        if a.n in never_sent:
+            continue
         lines = rxs[a.n]
         if len(lines) != 1:
             problems.append(f"n={a.n} {op.event}: " + ("no response" if not lines else f"{len(lines)} responses"))
@@ -320,6 +347,7 @@ def judge(out_dir: Path, seed: int, level: int = 1) -> dict[str, Verdict]:
             continue
         if a.n in ttx and rx_t - ttx[a.n] > 502000:
             problems.append(f"n={a.n} {op.event}: 0x0B after {rx_t - ttx[a.n]} us")
+    problems += owner_problems["broken-reply"]
     v["broken-reply"] = _verdict(problems, len(broken), "no broken request")
 
     # own-answer (R12, R13)
@@ -327,6 +355,8 @@ def judge(out_dir: Path, seed: int, level: int = 1) -> dict[str, Verdict]:
     answered = [(c, op, a) for c, op, a in requests if op.event not in DEAD and op.event not in BROKEN]
     facts = sum(1 for c, op, a in answered if len(rxs[a.n]) == 1)
     for c, op, a in answered:
+        if a.n in never_sent:
+            continue
         if not rxs[a.n]:
             problems.append(f"n={a.n} {op.event}: no response")
     for c, op, a in requests:
@@ -355,6 +385,7 @@ def judge(out_dir: Path, seed: int, level: int = 1) -> dict[str, Verdict]:
         h = f.get("hex", "")
         if _crc_ok(h) and h not in all_frames:
             problems.append(f"a frame nobody asked for: {h[:24]}")
+    problems += owner_problems["own-answer"]
     v["own-answer"] = _verdict(problems, facts, "no answered request with one response")
 
     return {name: v[name] for name in CHECKS}

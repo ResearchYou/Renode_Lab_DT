@@ -14,7 +14,7 @@ import twin_run
 from trusted.model.cg_plan import draw
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRATCH = Path.home() / "lab-scratch" / "cg04"
+SCRATCH = Path.home() / "lab-scratch" / "cg05"
 RUNS = SCRATCH / "runs"
 NODES = cg_checks.NODES
 GATEWAYS = {
@@ -429,3 +429,37 @@ def test_board_smoke_matches_twin(runs):
     twin = cg_checks.judge(runs["smoke"], 1)
     board = cg_checks.judge(path, 1)
     assert {k: v.status for k, v in board.items()} == {k: v.status for k, v in twin.items()}
+
+def _remove_tx_line(out: Path, want_event: str, seed: int = 1):
+    plan = draw(seed, 1)
+    target = next(a.n for _, op, a in plan.requests() if op.event == want_event)
+    removed = 0
+    for node in NODES:
+        path = out / f"{node}.log"
+        lines = path.read_text().splitlines()
+        keep = []
+        for line in lines:
+            p = parsed(line)
+            if p and p[1] == "TX" and int(p[2].get("n", "-1")) == target and node in ("scada", "panel"):
+                removed += 1
+                continue
+            keep.append(line)
+        path.write_text("\n".join(keep) + "\n")
+    assert removed == 1, (want_event, target, removed)
+    return target
+
+
+def test_damage_j_never_sent_normal_charged_to_own_answer(runs, tmp_path):
+    out = copy_logs(runs["poll_200"], tmp_path)
+    n = _remove_tx_line(out, "mixed")
+    verdicts = cg_checks.judge(out, 1)
+    assert fails(verdicts) == {"own-answer"}, {k: verdicts[k] for k in fails(verdicts)}
+    assert f"n={n} mixed: never sent: the client was held up" in verdicts["own-answer"].why
+
+
+def test_damage_k_never_sent_dead_charged_to_no_answer(runs, tmp_path):
+    out = copy_logs(runs["poll_200"], tmp_path)
+    n = _remove_tx_line(out, "silent")
+    verdicts = cg_checks.judge(out, 1)
+    assert fails(verdicts) == {"no-answer"}, {k: verdicts[k] for k in fails(verdicts)}
+    assert f"n={n} silent: never sent: the client was held up" in verdicts["no-answer"].why
