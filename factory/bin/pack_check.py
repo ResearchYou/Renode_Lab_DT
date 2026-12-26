@@ -32,6 +32,7 @@ import difflib
 import filecmp
 import fnmatch
 import functools
+import hashlib
 import io
 import json
 import os
@@ -73,6 +74,18 @@ class Row(NamedTuple):
     base: str
     overlays: tuple[str, ...]
     env: str
+
+
+class PackSpec(NamedTuple):
+    name: str
+    pack: Path
+    rows: list[Path]
+    worktree: Path
+    commit: str
+    generate: str
+    given: tuple[str, ...]
+    image: str | None
+    replaces: frozenset[str]
 
 
 def parse_tree(spec: str) -> tuple[str, tuple[str, ...]]:
@@ -155,6 +168,25 @@ def materialize(pack: Path, base: str, overlays: tuple[str, ...]) -> dict[str, P
                     del files[key]
         files.update(files_of_tree(overlay))
     return files
+
+
+@functools.lru_cache(maxsize=None)
+def tree_fingerprint(pack: Path, base: str, overlays: tuple[str, ...]) -> str:
+    """Content identity of one row tree in its pack, for comparing trees between packs."""
+    files = materialize(pack, base, overlays)
+    digest = hashlib.sha256()
+    for rel in sorted(files):
+        path = files[rel]
+        digest.update(rel.encode("utf-8") + b"\0")
+        if path.is_symlink():
+            digest.update(b"L" + os.readlink(path).encode("utf-8") + b"\0")
+        else:
+            digest.update(b"F")
+            with open(path, "rb") as handle:
+                for chunk in iter(lambda: handle.read(65536), b""):
+                    digest.update(chunk)
+            digest.update(b"\0")
+    return digest.hexdigest()
 
 
 def same_file(a: Path, b: Path) -> bool:
@@ -393,6 +425,96 @@ def image_status(worktree: Path, resolved: str, image: str, runs_root: Path) -> 
     return False, case, f"image {image}: {case}"
 
 
+def check_pack(spec: PackSpec, level: int, runs_root: Path) -> dict[str, Any]:
+    """One pack against its commit: rows, regenerated trees, differences and image record."""
+    out: dict[str, Any] = {"code": 2, "labels": 0, "equal": 0, "differs": 0, "unknown": 0,
+                           "image_ok": True, "image_case": "not given", "image_text": "",
+                           "resolved": "", "error": "", "rows": [], "shipped": {}, "results": [],
+                           "stale": [], "referenced": set()}
+    try:
+        resolved = lab_runs.git(spec.worktree, "rev-parse", "--verify", f"{spec.commit}^{{commit}}").strip()
+    except (subprocess.CalledProcessError, OSError) as exc:
+        out["error"] = f"pack-check: cannot resolve {spec.commit} in {spec.worktree}: {exc}"
+        return out
+    out["resolved"] = resolved
+    if spec.image:
+        image_ok, image_case, image_text = image_status(spec.worktree, resolved, spec.image, runs_root)
+        out.update(image_ok=image_ok, image_case=image_case, image_text=image_text)
+    try:
+        all_rows: list[Row] = []
+        shipped: dict[tuple[str, str, tuple[str, ...]], Row] = {}
+        referenced: set[str] = set()
+        for path in spec.rows:
+            for row in read_rows(path):
+                all_rows.append(row)
+                shipped.setdefault((row.base_label, row.base, row.overlays), row)
+                referenced.add(row.base)
+                referenced.update(row.overlays)
+    except (OSError, ValueError) as exc:
+        out["error"] = f"pack-check: {exc}"
+        return out
+    out.update(rows=all_rows, shipped=shipped, referenced=referenced, labels=len(shipped))
+    kit = HUB_KIT if HUB_KIT.is_dir() else LOCAL_KIT
+    with tempfile.TemporaryDirectory(prefix="pack-check-") as scratch:
+        scratch_path = Path(scratch)
+        source = scratch_path / "src"
+        source.mkdir()
+        archived = subprocess.run(["git", "-C", str(spec.worktree), "archive", "--format=tar", resolved],
+                                  capture_output=True)
+        if archived.returncode:
+            out["error"] = archived.stderr.decode(errors="replace")
+            return out
+        with tarfile.open(fileobj=io.BytesIO(archived.stdout)) as tar:
+            tar.extractall(source, filter="data")
+        generated = scratch_path / "out"
+        env = {**os.environ, "PYTHONPATH": str(kit)}
+        command = spec.generate.replace("{level}", str(level)).replace("{out}", shlex.quote(str(generated)))
+        done = subprocess.run(command, shell=True, cwd=source, env=env, text=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if done.returncode or not (generated / "ROWS.tsv").is_file():
+            lines = done.stdout.splitlines()[-20:]
+            out["error"] = "\n".join(lines) if lines else (
+                f"pack-check: generator exited {done.returncode} without writing ROWS.tsv")
+            return out
+        try:
+            regenerated = {row.base_label: row for row in read_rows(generated / "ROWS.tsv")}
+        except (OSError, ValueError) as exc:
+            out["error"] = f"pack-check: {exc}"
+            return out
+        results: list[dict[str, Any]] = []
+        counts = collections.Counter()
+        trees_of: collections.Counter[str] = collections.Counter(key[0] for key in shipped)
+        for key in sorted(shipped):
+            row = shipped[key]
+            label = row.base_label
+            if trees_of[label] > 1:
+                label = f"{label} [{row.base}{''.join(' + ' + o for o in row.overlays)}]"
+            if row.base_label not in regenerated:
+                results.append({"label": label, "status": "UNKNOWN"})
+                counts["unknown"] += 1
+                continue
+            regen = regenerated[row.base_label]
+            try:
+                diffs, given = compare_trees(spec.pack, (row.base, row.overlays),
+                                             generated, (regen.base, regen.overlays), list(spec.given))
+            except (OSError, ValueError) as exc:
+                diffs, given = [{"path": ".", "kind": str(exc), "diff": []}], []
+            status = "DIFFERS" if diffs else "EQUAL"
+            counts[status.lower()] += 1
+            results.append({"label": label, "status": status, "diffs": diffs, "given": given})
+        stale = stale_trees(spec.pack, referenced) if spec.pack.is_dir() else []
+    out.update(equal=counts["equal"], differs=counts["differs"], unknown=counts["unknown"],
+               results=results, stale=stale)
+    return out
+
+
+def settings_by_label_of(rows: list[Row]) -> dict[str, set[frozenset[tuple[str, str]]]]:
+    settings: dict[str, set[frozenset[tuple[str, str]]]] = collections.defaultdict(set)
+    for row in rows:
+        settings[row.base_label].add(env_settings(row.env))
+    return settings
+
+
 def run_check(args: argparse.Namespace, runs_root: Path, quiet: bool = False) -> dict[str, Any]:
     def show(text: str = "", err: bool = False) -> None:
         if not quiet:
@@ -410,85 +532,21 @@ def run_check(args: argparse.Namespace, runs_root: Path, quiet: bool = False) ->
         result["error"] = message
         return result
 
-    try:
-        resolved = lab_runs.git(args.worktree, "rev-parse", "--verify", f"{args.commit}^{{commit}}").strip()
-    except (subprocess.CalledProcessError, OSError) as exc:
-        return error(2, f"pack-check: cannot resolve {args.commit} in {args.worktree}: {exc}")
-    image_ok = True
-    if args.image:
-        image_ok, image_case_value, image_text = image_status(args.worktree, resolved, args.image, runs_root)
-        result["image_case"] = image_case_value
-        if not args.json:
-            for line in image_text.splitlines():
-                show(line)
-
-    try:
-        rows_files = args.rows
-        all_rows: list[Row] = []
-        # one entry per label AND tree: a label flown from two trees has both compared
-        shipped: dict[tuple[str, str, tuple[str, ...]], Row] = {}
-        settings_by_label: dict[str, set[frozenset[tuple[str, str]]]] = collections.defaultdict(set)
-        referenced: set[str] = set()
-        for path in rows_files:
-            for row in read_rows(path):
-                all_rows.append(row)
-                shipped.setdefault((row.base_label, row.base, row.overlays), row)
-                settings_by_label[row.base_label].add(env_settings(row.env))
-                referenced.add(row.base)
-                referenced.update(row.overlays)
-    except (OSError, ValueError) as exc:
-        return error(2, f"pack-check: {exc}")
-
+    spec = PackSpec("pack", args.pack, list(args.rows), args.worktree, args.commit,
+                    args.generate, tuple(args.given or ()), args.image, frozenset())
+    check = check_pack(spec, args.level, runs_root)
+    result["image_case"] = check["image_case"]
+    if check["image_text"] and not args.json:
+        for line in check["image_text"].splitlines():
+            show(line)
+    if check["error"]:
+        return error(2, check["error"])
+    all_rows, shipped = check["rows"], check["shipped"]
+    settings_by_label = settings_by_label_of(all_rows)
     controls_missing = [] if args.no_controls else missing_controls(all_rows)
     result["controls_missing"] = len(controls_missing)
-    result["labels"] = len(shipped)
+    result["labels"] = check["labels"]
     result["controls_asked"] = not args.no_controls
-
-    kit = HUB_KIT if HUB_KIT.is_dir() else LOCAL_KIT
-    with tempfile.TemporaryDirectory(prefix="pack-check-") as scratch:
-        scratch_path = Path(scratch)
-        source = scratch_path / "src"
-        source.mkdir()
-        archived = subprocess.run(["git", "-C", str(args.worktree), "archive", "--format=tar", resolved],
-                                  capture_output=True)
-        if archived.returncode:
-            return error(2, archived.stderr.decode(errors="replace"))
-        with tarfile.open(fileobj=io.BytesIO(archived.stdout)) as tar:
-            tar.extractall(source, filter="data")
-        out = scratch_path / "out"
-        env = {**os.environ, "PYTHONPATH": str(kit)}
-        command = args.generate.replace("{level}", str(args.level)).replace("{out}", shlex.quote(str(out)))
-        done = subprocess.run(command, shell=True, cwd=source, env=env, text=True,
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        if done.returncode or not (out / "ROWS.tsv").is_file():
-            return error(2, "\n".join(done.stdout.splitlines()[-20:]))
-        try:
-            regenerated = {row.base_label: row for row in read_rows(out / "ROWS.tsv")}
-        except (OSError, ValueError) as exc:
-            return error(2, f"pack-check: {exc}")
-
-        results: list[dict[str, Any]] = []
-        counts = collections.Counter()
-        trees_of: collections.Counter[str] = collections.Counter(key[0] for key in shipped)
-        for key in sorted(shipped):
-            row = shipped[key]
-            label = row.base_label
-            if trees_of[label] > 1:
-                label = f"{label} [{row.base}{''.join(' + ' + o for o in row.overlays)}]"
-            if row.base_label not in regenerated:
-                results.append({"label": label, "status": "UNKNOWN"})
-                counts["unknown"] += 1
-                continue
-            regen = regenerated[row.base_label]
-            try:
-                diffs, given = compare_trees(args.pack, (row.base, row.overlays),
-                                             out, (regen.base, regen.overlays), args.given)
-            except (OSError, ValueError) as exc:
-                diffs, given = [{"path": ".", "kind": str(exc), "diff": []}], []
-            status = "DIFFERS" if diffs else "EQUAL"
-            counts[status.lower()] += 1
-            results.append({"label": label, "status": status, "diffs": diffs, "given": given})
-        stale = stale_trees(args.pack, referenced) if args.pack.is_dir() else []
 
     expected = None
     if args.expected:
@@ -497,12 +555,13 @@ def run_check(args: argparse.Namespace, runs_root: Path, quiet: bool = False) ->
         except (matrix.MatrixError, OSError, UnicodeDecodeError) as exc:
             return error(2, f"pack-check: {exc}")
 
+    counts = {"equal": check["equal"], "differs": check["differs"], "unknown": check["unknown"]}
     result.update({"equal": counts["equal"], "differs": counts["differs"], "unknown": counts["unknown"]})
     if expected is not None:
         result.update({"expected_missing": len(expected["missing"]),
                        "expected_unknown": len(expected["unknown"]),
                        "expected_settings": len(expected["settings"])})
-    failed = bool(counts["differs"] or counts["unknown"] or controls_missing or not image_ok)
+    failed = bool(counts["differs"] or counts["unknown"] or controls_missing or not check["image_ok"])
     if expected is not None:
         failed = failed or bool(expected["missing"] or expected["unknown"] or expected["settings"])
     result["code"] = 1 if failed else 0
@@ -510,10 +569,10 @@ def run_check(args: argparse.Namespace, runs_root: Path, quiet: bool = False) ->
     if args.json:
         if not quiet:
             print(json.dumps({
-                "level": args.level, "commit": resolved, "image": args.image,
+                "level": args.level, "commit": check["resolved"], "image": args.image,
                 "image_case": result["image_case"],
                 "labels": len(shipped), "equal": counts["equal"], "differs": counts["differs"],
-                "unknown": counts["unknown"], "results": results, "stale": stale,
+                "unknown": counts["unknown"], "results": check["results"], "stale": check["stale"],
                 "controls": {"asked": not args.no_controls, "missing": len(controls_missing),
                              "missing_kinds": controls_missing},
                 "expected": None if expected is None else {
@@ -526,7 +585,7 @@ def run_check(args: argparse.Namespace, runs_root: Path, quiet: bool = False) ->
             }))
         return result
 
-    for item in results:
+    for item in check["results"]:
         if item["status"] == "UNKNOWN":
             show(f"UNKNOWN {item['label']}")
         elif item["status"] == "EQUAL":
@@ -542,7 +601,7 @@ def run_check(args: argparse.Namespace, runs_root: Path, quiet: bool = False) ->
                     show(f"    {line}")
             for given_item in item["given"]:
                 show(f"  given: {given_item['status']} {given_item['path']}")
-    for tree in stale:
+    for tree in check["stale"]:
         show(f"STALE {tree}")
     if expected is not None:
         for name in expected["missing"]:
@@ -566,6 +625,74 @@ def run_check(args: argparse.Namespace, runs_root: Path, quiet: bool = False) ->
     return result
 
 
+def run_level_packs(packs: list[PackSpec], level: int, expected_paths: list[Path],
+                    no_controls: bool, runs_root: Path) -> dict[str, Any]:
+    """Judge a level over its own pack and all its supplementary packs together."""
+    checks = [check_pack(spec, level, runs_root) for spec in packs]
+    for spec, check in zip(packs, checks):
+        if check["error"]:
+            return {"code": 2, "error": check["error"],
+                    "image_case": check["image_case"], "image_ok": check["image_ok"]}
+    all_rows = [row for check in checks for row in check["rows"]]
+    labels: set[tuple[str, str]] = set()
+    counts: list[tuple[str, int]] = []
+    locations: dict[str, dict[int, set[str]]] = collections.defaultdict(lambda: collections.defaultdict(set))
+    for index, (spec, check) in enumerate(zip(packs, checks)):
+        own: set[tuple[str, str]] = set()
+        for key, row in check["shipped"].items():
+            try:
+                fingerprint = tree_fingerprint(spec.pack, row.base, row.overlays)
+            except (OSError, ValueError):
+                fingerprint = f"error:{row.base}:{row.overlays}"
+            tree_key = (row.base_label, fingerprint)
+            labels.add(tree_key)
+            own.add(tree_key)
+            locations[row.base_label][index].add(fingerprint)
+        counts.append((spec.name, len(own)))
+    replaces = frozenset().union(*(spec.replaces for spec in packs))
+    conflicts: list[str] = []
+    replaced: set[str] = set()
+    for label, by_pack in locations.items():
+        if len(by_pack) < 2:
+            continue
+        fingerprints = set().union(*by_pack.values())
+        if len(fingerprints) > 1:
+            if label in replaces:
+                replaced.add(label)
+            else:
+                conflicts.append(f"label {label} is in two packs with different trees")
+    controls_missing = [] if no_controls else missing_controls(all_rows)
+    settings_by_label = settings_by_label_of(all_rows)
+    expected = None
+    if expected_paths:
+        try:
+            expected = expected_facts(expected_paths, level, {key[0] for key in labels}, settings_by_label)
+        except (matrix.MatrixError, OSError, UnicodeDecodeError) as exc:
+            return {"code": 2, "error": f"pack-check: {exc}", "image_case": "not given", "image_ok": True}
+    image_case = checks[0]["image_case"]
+    image_ok = all(check["image_ok"] for check in checks)
+    if not image_ok:
+        image_case = next(check["image_case"] for check in checks if not check["image_ok"])
+    result: dict[str, Any] = {
+        "code": 0, "labels": len(labels),
+        "equal": sum(check["equal"] for check in checks),
+        "differs": sum(check["differs"] for check in checks),
+        "unknown": sum(check["unknown"] for check in checks),
+        "controls_missing": len(controls_missing), "image_case": image_case, "image_ok": image_ok,
+        "expected_missing": 0, "expected_unknown": 0, "expected_settings": 0,
+        "packs": counts, "replaced": len(replaced), "conflicts": conflicts,
+    }
+    if expected is not None:
+        result.update({"expected_missing": len(expected["missing"]),
+                       "expected_unknown": len(expected["unknown"]),
+                       "expected_settings": len(expected["settings"])})
+    failed = bool(result["differs"] or result["unknown"] or controls_missing or not image_ok or conflicts)
+    if expected is not None:
+        failed = failed or bool(expected["missing"] or expected["unknown"] or expected["settings"])
+    result["code"] = 1 if failed else 0
+    return result
+
+
 def run_all(args: argparse.Namespace, runs_root: Path) -> int:
     path = Path(str(args.file)).expanduser() if args.file else DEFAULT_YAML
     try:
@@ -582,6 +709,24 @@ def run_all(args: argparse.Namespace, runs_root: Path) -> int:
         print(f"pack-check: {args.scenario} is not in {path}", file=sys.stderr)
         return 2
     failed = False
+
+    def rows_of(pack: Path, entries: Any) -> list[Path]:
+        rows = []
+        for entry in entries or []:
+            text = str(entry)
+            rows.append(Path(text).expanduser() if text.startswith(("~", "/")) else pack / text)
+        return rows
+
+    def expected_of(worktree: Path, entries: Any) -> list[Path]:
+        expected = []
+        for entry in entries or []:
+            text = str(entry)
+            candidate = Path(text).expanduser()
+            if not text.startswith(("~", "/")):
+                candidate = worktree / text
+            expected.append(candidate)
+        return expected
+
     for name in names:
         spec = scenarios.get(name) or {}
         if not isinstance(spec, dict) or not spec.get("generator") or not spec.get("levels"):
@@ -590,53 +735,81 @@ def run_all(args: argparse.Namespace, runs_root: Path) -> int:
         worktree = Path(str(spec["worktree"])).expanduser()
         commit = str(spec.get("commit") or "HEAD")
         generator = str(spec["generator"])
-        entries: list[tuple[str, int, dict[str, Any]]] = []
+        levels: list[tuple[str, int, dict[str, Any]]] = []
         for key, level_spec in (spec.get("levels") or {}).items():
             if not isinstance(level_spec, dict):
                 continue
             level_number = int(level_spec.get("level", key))
             if args.level is not None and level_number != args.level:
                 continue
-            entries.append((f"{name} level {level_number}", level_number, level_spec))
+            levels.append((f"{name} level {level_number}", level_number, level_spec))
+        extras_by_level: dict[int, list[dict[str, Any]]] = collections.defaultdict(list)
         for extra in spec.get("supplementary") or []:
             if not isinstance(extra, dict):
                 continue
             level_number = int(extra.get("level", 1))
             if args.level is not None and level_number != args.level:
                 continue
-            extra_name = extra.get("name") or "supplementary"
-            entries.append((f"{name} level {level_number} {extra_name}", level_number, extra))
-        for title, level_number, level_spec in entries:
+            extras_by_level[level_number].append(extra)
+        for title, level_number, level_spec in levels:
             pack = Path(str(level_spec["pack"])).expanduser()
-            rows = []
-            for entry in level_spec.get("rows") or []:
-                text = str(entry)
-                rows.append(Path(text).expanduser() if text.startswith(("~", "/")) else pack / text)
-            expected = []
-            for entry in level_spec.get("expected") or []:
-                text = str(entry)
-                candidate = Path(text).expanduser()
-                if not text.startswith(("~", "/")):
-                    candidate = worktree / text
-                expected.append(candidate)
-            level_args = argparse.Namespace(
-                worktree=worktree, commit=commit, level=level_number, pack=pack, rows=rows,
-                generate=generator, given=list(level_spec.get("given") or []),
-                image=level_spec.get("image"), expected=expected, json=False,
-                no_controls=bool(level_spec.get("no_controls", False)),
-                all_=False, scenario=None, file=None)
-            result = run_check(level_args, runs_root, quiet=True)
+            extras = extras_by_level.get(level_number, [])
+            if not extras:
+                level_args = argparse.Namespace(
+                    worktree=worktree, commit=commit, level=level_number, pack=pack,
+                    rows=rows_of(pack, level_spec.get("rows")), generate=generator,
+                    given=list(level_spec.get("given") or []), image=level_spec.get("image"),
+                    expected=expected_of(worktree, level_spec.get("expected")), json=False,
+                    no_controls=bool(level_spec.get("no_controls", False)),
+                    all_=False, scenario=None, file=None)
+                result = run_check(level_args, runs_root, quiet=True)
+                if result["code"] == 2:
+                    print(f"{title}: ERROR {result.get('error', '').splitlines()[-1] if result.get('error') else ''}")
+                    failed = True
+                elif result["code"] == 0:
+                    print(f"{title}: OK labels {result['labels']}")
+                else:
+                    image_case = result["image_case"] if level_spec.get("image") else "not given"
+                    print(f"{title}: FAIL differs {result['differs']}, unknown {result['unknown']}, "
+                          f"expected missing {result['expected_missing']} unknown {result['expected_unknown']} "
+                          f"settings {result['expected_settings']}, controls missing {result['controls_missing']}, "
+                          f"image {image_case}")
+                    failed = True
+                continue
+            packs = [PackSpec("pack", pack, rows_of(pack, level_spec.get("rows")), worktree, commit,
+                              generator, tuple(level_spec.get("given") or ()), level_spec.get("image"),
+                              frozenset(level_spec.get("replaces") or []))]
+            for extra in extras:
+                extra_pack = Path(str(extra["pack"])).expanduser()
+                extra_name = extra.get("name") or "supplementary"
+                given = extra.get("given", level_spec.get("given") or [])
+                image = extra["image"] if "image" in extra else level_spec.get("image")
+                packs.append(PackSpec(
+                    str(extra_name), extra_pack, rows_of(extra_pack, extra.get("rows")),
+                    worktree, str(extra.get("commit") or commit),
+                    str(extra.get("generator") or generator), tuple(given), image,
+                    frozenset(extra.get("replaces") or [])))
+            result = run_level_packs(packs, level_number,
+                                     expected_of(worktree, level_spec.get("expected")),
+                                     bool(level_spec.get("no_controls", False)), runs_root)
+            parts = [f"{pack_name} {count}" for pack_name, count in result.get("packs", [])]
+            if result.get("replaced"):
+                parts.append(f"replaced {result['replaced']}")
+            breakdown = f" ({', '.join(parts)})"
             if result["code"] == 2:
                 print(f"{title}: ERROR {result.get('error', '').splitlines()[-1] if result.get('error') else ''}")
                 failed = True
             elif result["code"] == 0:
-                print(f"{title}: OK labels {result['labels']}")
+                print(f"{title}: OK labels {result['labels']}{breakdown}")
             else:
                 image_case = result["image_case"] if level_spec.get("image") else "not given"
-                print(f"{title}: FAIL differs {result['differs']}, unknown {result['unknown']}, "
-                      f"expected missing {result['expected_missing']} unknown {result['expected_unknown']} "
-                      f"settings {result['expected_settings']}, controls missing {result['controls_missing']}, "
-                      f"image {image_case}")
+                line = (f"{title}: FAIL differs {result['differs']}, unknown {result['unknown']}, "
+                        f"expected missing {result['expected_missing']} unknown {result['expected_unknown']} "
+                        f"settings {result['expected_settings']}, controls missing {result['controls_missing']}, "
+                        f"image {image_case}")
+                if result.get("conflicts"):
+                    line += "; " + "; ".join(result["conflicts"])
+                print(line + breakdown)
                 failed = True
     return 1 if failed else 0
 
