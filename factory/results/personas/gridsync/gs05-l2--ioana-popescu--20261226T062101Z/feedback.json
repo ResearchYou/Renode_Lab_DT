@@ -1,0 +1,37 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 80,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The filter with an 8-sample window made the servo swing and no node ever reported LOCKED", "minutes": 25, "resolved_by": "changing to a 3-sample minimum window after re-reading the 2-of-8 waiting rule"},
+    {"what": "The host test failure messages for filter-00..04 were short and did not show the expected value", "minutes": 15, "resolved_by": "reading exchange_offset and section 2 carefully to work out the asymmetry sign and positive waits"},
+    {"what": "The typing allowance rejected my block because I wrote 60 lines at once", "minutes": 10, "resolved_by": "deleting code until the block was within the allowance"}
+  ],
+  "confusing_terms": [
+    "BMCA (I had to infer it means best master clock algorithm)",
+    "correctionField and how it is already subtracted",
+    "HOLDOVER versus UNSYNC when the master disappears",
+    "asymmetry sign: whether (ms - sm)/2 has it added or subtracted",
+    "trimmed mean and why window length makes the servo swing"
+  ],
+  "best_moment": "When run 5 passed all 31 points and every node was LOCKED by 6 seconds, I actually felt proud.",
+  "worst_moment": "When the 8-sample median-like filter made all three nodes never lock and the report only said they never reported LOCKED.",
+  "suggestions": [
+    "Show the expected and got offset in filter host-test failures, not just the returned number.",
+    "Put a small note in the brief that long typed blocks are charged more session time when they exceed twice the pace.",
+    "Mention in the report that the serial offset swings can come from filter delay, not just from noise."
+  ],
+  "quote": "It is a hard lab, but when you understand the 'two of eight' rule and the asymmetry sign, the pieces fit together nicely."
+}

@@ -1,0 +1,266 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs05-l2--ioana-popescu--20261226T062101Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs05-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 63.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 523904,
+        "output": 5543,
+        "reasoning": 2856
+      },
+      "wall_seconds": 88.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 24,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 442715,
+        "output": 2838,
+        "reasoning": 3726
+      },
+      "wall_seconds": 153.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 4,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 740146,
+        "output": 3503,
+        "reasoning": 6262
+      },
+      "wall_seconds": 372.2,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T06:21:59Z",
+      "minute": 40.0,
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 26.5,
+      "queue_seconds": 11.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 15.162,
+      "memory_peak_bytes": 647401472,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:23:02Z",
+      "minute": 57.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 20.5,
+      "queue_seconds": 5.3,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 15.205,
+      "memory_peak_bytes": 686563328,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:23:37Z",
+      "minute": 59.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 77.4,
+      "queue_seconds": 4.5,
+      "n": 3,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 11,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 72.911,
+      "memory_peak_bytes": 976584704,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:25:24Z",
+      "minute": 76.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 128.5,
+      "queue_seconds": 59.8,
+      "n": 4,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 68.696,
+      "memory_peak_bytes": 982941696,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:28:23Z",
+      "minute": 63.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 167.0,
+      "queue_seconds": 87.2,
+      "n": 5,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 79.789,
+      "memory_peak_bytes": 966139904,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 5,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs05-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs05/l2-margins-0902/p2/output/batch/reference@s2157",
+    "starter_run": "/home/ultra/lab-runs/gs05/l2-controls-0902/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33"
+  ],
+  "tokens_total": {
+    "input": 1706765,
+    "output": 11884,
+    "reasoning": 12844
+  },
+  "wall_seconds": 613.8,
+  "queue_seconds_total": 168.1,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 80,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The filter with an 8-sample window made the servo swing and no node ever reported LOCKED",
+        "minutes": 25,
+        "resolved_by": "changing to a 3-sample minimum window after re-reading the 2-of-8 waiting rule"
+      },
+      {
+        "what": "The host test failure messages for filter-00..04 were short and did not show the expected value",
+        "minutes": 15,
+        "resolved_by": "reading exchange_offset and section 2 carefully to work out the asymmetry sign and positive waits"
+      },
+      {
+        "what": "The typing allowance rejected my block because I wrote 60 lines at once",
+        "minutes": 10,
+        "resolved_by": "deleting code until the block was within the allowance"
+      }
+    ],
+    "confusing_terms": [
+      "BMCA (I had to infer it means best master clock algorithm)",
+      "correctionField and how it is already subtracted",
+      "HOLDOVER versus UNSYNC when the master disappears",
+      "asymmetry sign: whether (ms - sm)/2 has it added or subtracted",
+      "trimmed mean and why window length makes the servo swing"
+    ],
+    "best_moment": "When run 5 passed all 31 points and every node was LOCKED by 6 seconds, I actually felt proud.",
+    "worst_moment": "When the 8-sample median-like filter made all three nodes never lock and the report only said they never reported LOCKED.",
+    "suggestions": [
+      "Show the expected and got offset in filter host-test failures, not just the returned number.",
+      "Put a small note in the brief that long typed blocks are charged more session time when they exceed twice the pace.",
+      "Mention in the report that the serial offset swings can come from filter delay, not just from noise."
+    ],
+    "quote": "It is a hard lab, but when you understand the 'two of eight' rule and the asymmetry sign, the pieces fit together nicely."
+  },
+  "feedback_problems": [],
+  "sus": 67.5
+}

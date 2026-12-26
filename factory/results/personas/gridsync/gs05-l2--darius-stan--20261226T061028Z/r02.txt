@@ -1,0 +1,54 @@
+[PASS] The firmware builds: the firmware built
+[PASS] Your functions return the right values on the host: 115 of 115 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104845 trusted files unchanged
+GS_SEED=1109579338 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 58.831, 'cpu_seconds': 63.243, 'cpu_budget_seconds': 500.0, 'timed_out': False, 'cpu_exceeded': False, 'end_reached': True, 'planned_seconds': 85.02}
+[PASS] The simulation runs to the end of its plan: Renode reached 85.02 s
+[FAIL] Every node reports LOCKED within 15 s: last node: pmu1, LOCKED at 34.38 s
+       expected LOCKED by 15 s, got 34.38 s
+[FAIL] Clock error below 1 us in quiet conditions: largest error 5.689 us on pmu1 at 15.62 s (15 to 18 s); too large during: 15 to 18 s
+       expected error below 1.000 us, got 5.689 us
+[FAIL] Clock error below 1 us while the crystal warms up: largest error 4.630 us on pmu1 at 18.75 s (18 to 28 s); too large during: 18 to 28 s
+       expected error below 1.000 us, got 4.630 us
+[FAIL] Messages that are not for this exchange change nothing: largest error 3.382 us on pmu1 at 23.00 s (resp-seq); too large during: domain, followup-seq, resp-port, resp-seq, source
+       expected error below 1.000 us, got 3.382 us
+[FAIL] LOCKED only when the error is below 1 us, and then for 95 % of the time: pmu1 says LOCKED only 35.2 % of the time with a master
+       expected LOCKED only below 1.000 us, and at least 95 % of the time with a master, got pmu1 says LOCKED only 35.2 % of the time with a master
+[PASS] No jump and no rate error above 50 ppm after the first LOCKED: no jump; largest rate error 4.41 ppm on pmu3
+[PASS] 2 to 12 Delay_Req in every second: 6 to 9 Delay_Req per second
+[FAIL] Clock error below 1 us while messages wait in a switch: largest error 4.630 us on pmu1 at 18.75 s (18 to 23 s); too large during: 18 to 23 s
+       expected error below 1.000 us, got 4.630 us
+[PASS] The node follows the best master and no other: every Delay_Req to the best master; largest error 0.901 us on pmu1 at 31.37 s (clock with worse variance)
+[PASS] 20 s without a master: HOLDOVER, and error below 8 us: largest error 1.406 us on pmu3 at 64.92 s (no master)
+[FAIL] LOCKED and below 1 us again within 5 s of the master's return: pmu3 is still not LOCKED below 1 us after 8.05 s
+       expected LOCKED and below 1.000 us within 5 s, and it stays so, got pmu3 is still not LOCKED below 1 us after 8.05 s
+Since the earlier run: 1 fixed, 0 broken, 0 still failing (points 2 -> 13).
+  fixed    native-tests: Your functions return the right values on the host
+LAB_RESULT scenario=gridsync variant=level-2 passed=0 score=13/31 checks=8/15 task=6/13 verdict=fail
+=== Report ===
+13 of 31 points; 7 required checks failed; task progress 6 of 13 checks beyond the starter
+[PASS] The firmware builds
+[PASS] Your functions return the right values on the host
+    hint: Each line names a call and what your function returned; tests/run.sh is the fast way to try.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[FAIL] Every node reports LOCKED within 15 s: last node: pmu1, LOCKED at 34.38 s
+    hint: Print the offset of every sample: does it shrink, stay, or jump about?
+[FAIL] Clock error below 1 us in quiet conditions: largest error 5.689 us on pmu1 at 15.62 s (15 to 18 s); too large during: 15 to 18 s
+    hint: A constant error of some us is a term missing from the offset, not a servo problem.
+[FAIL] Clock error below 1 us while the crystal warms up: largest error 4.630 us on pmu1 at 18.75 s (18 to 28 s); too large during: 18 to 28 s
+    hint: The crystal's error changes: does the servo keep learning after the lock?
+[FAIL] Messages that are not for this exchange change nothing: largest error 3.382 us on pmu1 at 23.00 s (resp-seq); too large during: domain, followup-seq, resp-port, resp-seq, source
+    hint: Compare every field that says whose message it is (problem.md, section 4).
+[FAIL] LOCKED only when the error is below 1 us, and then for 95 % of the time: pmu1 says LOCKED only 35.2 % of the time with a master
+    hint: Look at the flag and the error in the same second of the plot.
+[PASS] No jump and no rate error above 50 ppm after the first LOCKED
+[PASS] 2 to 12 Delay_Req in every second
+[FAIL] Clock error below 1 us while messages wait in a switch: largest error 4.630 us on pmu1 at 18.75 s (18 to 23 s); too large during: 18 to 23 s
+    hint: Waiting only adds delay. What do most of the last few exchanges say?
+[PASS] The node follows the best master and no other
+[PASS] 20 s without a master: HOLDOVER, and error below 8 us
+[FAIL] LOCKED and below 1 us again within 5 s of the master's return: pmu3 is still not LOCKED below 1 us after 8.05 s
+Full log: logs/run-02.log
+Full report: output/report.html

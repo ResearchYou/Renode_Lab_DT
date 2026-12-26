@@ -1,0 +1,149 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt24--ana-georgescu--20261226T063245Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/ghosttag:gt24",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 39.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 156,
+      "minutes": 39.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 995512,
+        "output": 7838,
+        "reasoning": 11809
+      },
+      "wall_seconds": 379.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T06:34:40Z",
+      "minute": 39.0,
+      "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+      "wall_seconds": 256.0,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 249.923,
+      "memory_peak_bytes": 1138135040,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt24",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt24/sectors-r/p3/output/batch/reference@s49",
+    "starter_run": "/home/ultra/lab-runs/gt24/q3-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c"
+  ],
+  "tokens_total": {
+    "input": 995512,
+    "output": 7838,
+    "reasoning": 11809
+  },
+  "wall_seconds": 379.5,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 39,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "problem.md says to run `check`, but the lab has no check command and only points to run-twin",
+        "minutes": 2,
+        "resolved_by": "ran run-twin instead"
+      }
+    ],
+    "confusing_terms": [
+      "the uncertain-slot boundary wording when the newest record is in the last slot of its page (which slots of the other page are examined)"
+    ],
+    "best_moment": "The first twin run passed all 11 checks with the reference energy of 75/80 and the exact expected journal dump, so the spec and implementation matched completely.",
+    "worst_moment": "Typing-left showed 168 lines against a 160-line hard block allowance after my first implementation pass and I had to condense already-correct code to avoid a rejected block.",
+    "suggestions": [
+      "Provide the `check` command that problem.md advertises, or state clearly in the brief that run-twin is the only build/test command.",
+      "Warn about the typing allowance before edits or show remaining lines continuously rather than only when typing-left is called.",
+      "Mention the nRF52 NVMC word-alignment and page-erase-before-write differences from the twin's byte-writable flash so students do not carry over wrong assumptions to real hardware.",
+      "Spell out with one more example whether slots after slot 0 of the other page count as uncertain when the newest record sits in slot 101."
+    ],
+    "quote": "It is a well-specified, realistic little persistent-journal and BLE-privacy exercise that an experienced embedded engineer can finish in one sitting, though students will need the flash-write-once and torn-commit rules explained carefully."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

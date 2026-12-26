@@ -1,0 +1,30 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 71,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 2, 4, 3, 3, 2, 4, 2, 5],
+  "nps": 6,
+  "stuck_points": [
+    {"what": "The journal tests failed because I forgot to write the final commit word, and the flash dump showed commit=missing.", "minutes": 5, "resolved_by": "report dump"},
+    {"what": "Had no quick check command, so every test run took the big twin run.", "minutes": 4, "resolved_by": "run-twin log"}
+  ],
+  "confusing_terms": ["resume epoch", "torn slot", "uncertain slot", "commit word", "lease", "ratchet"],
+  "best_moment": "Seeing all 113 packet checks go green on the first try and then the full fleet passing 11/11.",
+  "worst_moment": "The first run failed all the journal areas and I had no check command to debug quickly.",
+  "suggestions": [
+    "Keep check available for quick host tests instead of only the slow twin run.",
+    "Put the commit word magic right in encode_record or make it harder to forget.",
+    "The statement is way too long; put the exact pseudocode and examples near the top."
+  ],
+  "quote": "It's a lot of C and flash words, but the twin is cool and the packet vector matching first try felt great."
+}

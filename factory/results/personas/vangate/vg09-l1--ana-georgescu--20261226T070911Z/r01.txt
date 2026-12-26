@@ -1,0 +1,25 @@
+[PASS] The gateway firmware builds: gateway Zephyr ELF built
+[FAIL] Your functions return the right values on the host: 72 of 151 cases right; e2e-0-03: e2e_validate returned 0, a frame with counter 2, DLC 7, a right CRC; e2e-0-04: e2e_validate returned 0, a frame with counter 2, DLC 8, a wrong CRC; e2e-0-07: e2e_validate returned 0, a frame with counter 4, DLC 8, a right CRC; e2e-0-09: e2e_validate returned 0, a frame with counter 8, DLC 8, a right CRC; e2e-0-12: e2e_validate returned 0, a frame with counter 10, DLC 8, a right CRC
+[PASS] The grader's own files are unchanged after your code was built and tested: 104849 trusted files unchanged
+[NOT RUN] 11 checks not run because the host suite failed
+LAB_RESULT scenario=vangate variant=level1 passed=0 score=2/23 checks=2/14 task=0/12 verdict=fail
+=== Report ===
+2 of 23 points; 1 required check failed; 11 checks not run because the host suite failed; task progress 0 of 12 checks beyond the starter
+[PASS] The gateway firmware builds
+[FAIL] Your functions return the right values on the host: 72 of 151 cases right; e2e-0-03: e2e_validate returned 0, a frame with counter 2, DLC 7, a right CRC; e2e-0-04: e2e_validate returned 0, a frame with counter 2, DLC 8, a wrong CRC; e2e-0-07: e2e_validate returned 0, a frame with counter 4, DLC 8, a right CRC; e2e-0-09: e2e_validate returned 0, a frame with counter 8, DLC 8, a right CRC; e2e-0-12: e2e_validate returned 0, a frame with counter 10, DLC 8, a right CRC
+    hint: host_tests.log lists every case with the call, what came back and what the rules give.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[NOT JUDGED] The simulation runs to the end of its plan: not run because the host suite failed
+[NOT JUDGED] 0x300 every 50 ms +- 5 ms with the counter stepping by one: not run because the host suite failed
+[NOT JUDGED] Cluster fields match the latest valid PT frames: not run because the host suite failed
+[NOT JUDGED] Door changes reach 0x210 within 20 ms with valid CRC and counter: not run because the host suite failed
+[NOT JUDGED] Frames with a bad CRC, DLC or counter are dropped: not run because the host suite failed
+[NOT JUDGED] SpeedValid drops after 30 ms and recovers after two good frames: not run because the host suite failed
+[NOT JUDGED] Nothing from the body bus reaches pt; fake values are ignored: not run because the host suite failed
+[NOT JUDGED] 0x10 session control: not run because the host suite failed
+[NOT JUDGED] 0x22 reads the software version; an unknown DID gets NRC 0x31: not run because the host suite failed
+[NOT JUDGED] First UDS response within P2 = 50 ms, or 0x78 first: not run because the host suite failed
+[NOT JUDGED] The gateway sends only the frames it should: not run because the host suite failed
+Full log: logs/run-01.log
+Full report: output/report.html

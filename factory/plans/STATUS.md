@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-26 08:09
+Last update: 2026-12-26 09:18
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,36 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 09:18: 09:14 check-in.** FEP answers (0.3 to 0.4 s with five streams). Token ends 21:05:
+  no launch after 19:30.
+  - **GhostTag and GridSync pass all thirteen gate items**, the first two scenarios to do so. Item
+    (g) is a ceiling from DeepSeek personas, not a floor (LEDGER 05:35); the floor waits for people.
+    Rounds: `gt24-l1` 6 of 6 in budget, 3 first run; `gt24-l2` 6 of 6, 5 first run; `gt24` 6 of 6, 2
+    first run; `gs05-l1` 6 of 6 passed, 5 in budget, 2 first run; `gs05-l2` 6 of 6, 1 first run, 3
+    hints. Write-ups: `factory/results/personas/ghosttag/README.md` (rounds 15 to 17),
+    `factory/results/personas/gridsync/README.md`.
+  - **My fault in the GhostTag rounds:** started without `--check-cmd` although the statement
+    promises `check` and the image has `/workspace/scripts/check.sh`; twelve sessions lost a run to
+    it. Harder, not easier; next GhostTag round sets
+    `CHECK='/workspace/scripts/check.sh /workspace/firmware'`.
+  - **Round findings.** GridSync: a given function kills two host tests with signal 11 on the PC;
+    failure lines without the expected value; wrong section references; a hint file named that the
+    workspace lacks; terms. GhostTag: levels 1 and 2 read the level 3 statement; terms; EID key.
+    VanGate ships `hints.md` inside the participant's `problem/` directory, so "hints taken" will
+    say nothing there.
+  - **Running: w51 gs06** (uuid `ed8b1ad1-cc59-48aa-a752-41c493c3d748`, since 09:17, limit 150 min:
+    GridSync's five findings, images `gs06-l1/-l2`; brief
+    `~/lab-reports/20261226/briefs/w51-gs06.txt`, report `gs06.md`). After it: promote gs06 only
+    with a round on it; the matrix on the new tags if (l) asks.
+  - **Running:** w48 qn18 (since 07:09, last commit 08:36: the bench build), w49 cs11 (since 07:41,
+    last commit 08:01: lazy planners measured), w50 cg08 (since 08:09, last commit 08:48: baselines
+    from rows); `chain-four-b.sh` (VanGate and GaraVoce rounds, `vg09-l1` since 09:09). Six FEP
+    streams: the cap. bms16: level 2 batch 3 since 09:02. ps19: level 1 matrix since 07:12.
+  - **Next (11:14):** review qn18, cs11, cg08, gs06 as they come; write up the VanGate and
+    GaraVoce rounds; run CarpatSat's matrix from cs11's pack; a GhostTag brief (statement per
+    level, glossary, EID key) when a stream is free; then the older list: PressGuard's three rows,
+    UnderDeck rule 7, HALO (d)/(i), VanGate twin FIFO, AquaLine level 2 baseline, PinVault level 1
+    starter baseline.
 - **26 Dec 08:09: w47 cg07 (DeepSeek) done 08:05 after 60 minutes: ColdGate step 3c, accepted.** Head
   `9b1c08dc`. `queue` fails a request answered 0x06 that reached the bus; `accepted/l2_queue4`
   (queue of 4; 1000 of 1000 twin draws, 4000 answers 0x06, the slowest after 400 us of 100 ms);

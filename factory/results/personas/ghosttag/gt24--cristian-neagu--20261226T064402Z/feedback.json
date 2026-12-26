@@ -1,0 +1,30 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 37,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "check was not available, so I could not get fast local compiler/test feedback and had to spend a whole 4-minute twin run", "minutes": 5, "resolved_by": "run-twin"},
+    {"what": "the typing allowance rejected my first edit at 157 lines, so I had to go back and squash the code into fewer lines before running", "minutes": 10, "resolved_by": "typing-left"}
+  ],
+  "confusing_terms": ["uncertain slot", "resume epoch vs RAM epoch", "lease_end"],
+  "best_moment": "The whole twin run went green 11/11 on the very first try, including the power-cut recovery and the 75/80 energy budget.",
+  "worst_moment": "Being told run-twin would not start because my edit was 57 lines over the typing allowance, right when I just wanted to hit Run.",
+  "suggestions": [
+    "Make check available or at least say clearly at the start why it is missing in this environment.",
+    "Show the typing count live in the editor instead of only after I try to run, so I can adjust before wasting a block.",
+    "Name the journal fields more plainly, like next_epoch and current_epoch, to cut the lease_end/resume_epoch confusion."
+  ],
+  "quote": "If you know how flash logs and MACs work you can bang this out in one run; just watch the typing meter and skip the check command because it is not there."
+}

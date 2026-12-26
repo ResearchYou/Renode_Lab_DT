@@ -1,0 +1,43 @@
+[PASS] The firmware builds: the firmware built
+[PASS] Your functions return the right values on the host: 115 of 115 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104845 trusted files unchanged
+GS_SEED=1717058457 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 57.827, 'cpu_seconds': 62.204, 'cpu_budget_seconds': 500.0, 'timed_out': False, 'cpu_exceeded': False, 'end_reached': True, 'planned_seconds': 85.02}
+[PASS] The simulation runs to the end of its plan: Renode reached 85.02 s
+[FAIL] Every node reports LOCKED within 15 s: last node: pmu3, LOCKED at 20.71 s
+       expected LOCKED by 15 s, got 20.71 s
+[PASS] Clock error below 1 us in quiet conditions: largest error 0.931 us on pmu3 at 15.97 s (15 to 18 s)
+[PASS] Clock error below 1 us while the crystal warms up: largest error 0.775 us on pmu3 at 18.96 s (18 to 28 s)
+[PASS] Messages that are not for this exchange change nothing: largest error 0.420 us on pmu3 at 24.46 s (resp-seq)
+[FAIL] LOCKED only when the error is below 1 us, and then for 95 % of the time: pmu2 says LOCKED only 90.9 % of the time with a master
+       expected LOCKED only below 1.000 us, and at least 95 % of the time with a master, got pmu2 says LOCKED only 90.9 % of the time with a master
+[PASS] No jump and no rate error above 50 ppm after the first LOCKED: no jump; largest rate error 1.96 ppm on pmu1
+[PASS] 2 to 12 Delay_Req in every second: 6 to 8 Delay_Req per second
+[PASS] Clock error below 1 us while messages wait in a switch: largest error 0.775 us on pmu3 at 18.96 s (18 to 23 s)
+[PASS] The node follows the best master and no other: every Delay_Req to the best master; largest error 0.264 us on pmu3 at 34.22 s (clock with worse identity)
+[PASS] 20 s without a master: HOLDOVER, and error below 8 us: largest error 0.595 us on pmu1 at 65.87 s (no master)
+[PASS] LOCKED and below 1 us again within 5 s of the master's return: slowest: 0.61 s on pmu2
+LAB_RESULT scenario=gridsync variant=level-2 passed=0 score=26/31 checks=13/15 task=11/13 verdict=fail
+=== Report ===
+26 of 31 points; 2 required checks failed; task progress 11 of 13 checks beyond the starter
+[PASS] The firmware builds
+[PASS] Your functions return the right values on the host
+    hint: Each line names a call and what your function returned; tests/run.sh is the fast way to try.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[FAIL] Every node reports LOCKED within 15 s: last node: pmu3, LOCKED at 20.71 s
+    hint: Print the offset of every sample: does it shrink, stay, or jump about?
+[PASS] Clock error below 1 us in quiet conditions
+[PASS] Clock error below 1 us while the crystal warms up
+[PASS] Messages that are not for this exchange change nothing
+[FAIL] LOCKED only when the error is below 1 us, and then for 95 % of the time: pmu2 says LOCKED only 90.9 % of the time with a master
+    hint: Look at the flag and the error in the same second of the plot.
+[PASS] No jump and no rate error above 50 ppm after the first LOCKED
+[PASS] 2 to 12 Delay_Req in every second
+[PASS] Clock error below 1 us while messages wait in a switch
+[PASS] The node follows the best master and no other
+[PASS] 20 s without a master: HOLDOVER, and error below 8 us
+[PASS] LOCKED and below 1 us again within 5 s of the master's return
+Full log: logs/run-01.log
+Full report: output/report.html

@@ -1,0 +1,274 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gt24--sofia-martins--20261226T065338Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/ghosttag:gt24",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 300,
+  "minutes_at_pass": 122.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 31,
+      "minutes": 20.7,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 329221,
+        "output": 4212,
+        "reasoning": 4138
+      },
+      "wall_seconds": 413.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 56,
+      "minutes": 37.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 458082,
+        "output": 3285,
+        "reasoning": 15078
+      },
+      "wall_seconds": 96.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 60,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 962477,
+        "output": 3666,
+        "reasoning": 3835
+      },
+      "wall_seconds": 70.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 37,
+      "minutes": 24.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 548182,
+        "output": 1913,
+        "reasoning": 365
+      },
+      "wall_seconds": 271.3,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T06:54:14Z",
+      "minute": 6.0,
+      "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+      "wall_seconds": 96.0,
+      "queue_seconds": 75.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker2",
+      "cmd_seconds": 20.668,
+      "memory_peak_bytes": 741363712,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:56:04Z",
+      "minute": 20.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+      "wall_seconds": 263.2,
+      "queue_seconds": 242.9,
+      "n": 2,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker2",
+      "cmd_seconds": 20.315,
+      "memory_peak_bytes": 712429568,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:02:45Z",
+      "minute": 98.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+      "wall_seconds": 26.7,
+      "queue_seconds": 6.2,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 0,
+      "checks_total": 1,
+      "node": "k8s-worker2",
+      "cmd_seconds": 20.463,
+      "memory_peak_bytes": 758280192,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T07:03:28Z",
+      "minute": 122.67,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+      "wall_seconds": 254.9,
+      "queue_seconds": 4.8,
+      "n": 4,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 250.051,
+      "memory_peak_bytes": 1116995584,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/ghosttag:gt24",
+    "scenario": "ghosttag",
+    "gate": {
+      "commit": "e82a64e079e1705487c3c728ab761f6b97898c90",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gt24/sectors-r/p3/output/batch/reference@s49",
+    "starter_run": "/home/ultra/lab-runs/gt24/q3-r/output/batch/starter@twin"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:924d5c5a283c0b4e121f05bef7b5c3554bf6cfc75b473855dc59f3bf4b8b3f5c"
+  ],
+  "tokens_total": {
+    "input": 2297962,
+    "output": 13076,
+    "reasoning": 23416
+  },
+  "wall_seconds": 851.1,
+  "queue_seconds_total": 329.2,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 123,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      2,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The problem statement told me to run `check`, but the terminal answered 'This lab has no quick check; use run-twin.'",
+        "minutes": 5,
+        "resolved_by": "ran run-twin instead"
+      },
+      {
+        "what": "Unclear wording for the EID: it says 'derive the EID with SipHash over ...' without saying which key, and the MAC operation also had to be inferred from the worked packet vector",
+        "minutes": 10,
+        "resolved_by": "compared with the worked 28-byte packet and checked the first host-suite result"
+      },
+      {
+        "what": "Ambiguous whether the erase_count field of a new record includes the page erase done in the same reserve operation; also unclear where to append when no valid record exists",
+        "minutes": 12,
+        "resolved_by": "sample test file fixtures (checkpoint 3 offsets) and the final flash validation"
+      },
+      {
+        "what": "Hit the 60-typed-line block cap twice and had to delete and redo working code (reserve/next_payload, then boot uncertainty scan)",
+        "minutes": 15,
+        "resolved_by": "splitting the edit across blocks"
+      }
+    ],
+    "confusing_terms": [
+      "EID (never expanded at first use)",
+      "MAC (keyed MAC used without definition)",
+      "CRC / IEEE CRC32 (no explanation of what it is; had to trust starter code and worked record)",
+      "domain-separated",
+      "ratchet / ratchet step",
+      "generation (field in record table never defined)",
+      "recovered flag semantics on a clean reboot vs fresh boot",
+      "whether record erase_count is before or after the erase in the same reserve"
+    ],
+    "best_moment": "Run 4 showed the entire host suite at failures=0 and all 11 swarm checks passing with energy 75/80.",
+    "worst_moment": "Typing 72 lines in block 2 and being 12 over the hard allowance, so I had to delete the next_payload code I had just written and redo it a block later.",
+    "suggestions": [
+      "Define EID, MAC, CRC, ratchet and generation in the 'Words used here' table, and state explicitly that the EID SipHash uses the epoch key.",
+      "Either provide the `check` command the statement mentions or remove it from the 'Test locally' section.",
+      "Show the typed-line counter/allowance in the block-start message more prominently and warn when approaching the hard cap.",
+      "State explicitly whether the record's erase_count includes the erase done during the same reserve call, and where to write when no valid record exists but corrupt slots are present.",
+      "Mention that the native suite's check names and fixture counts differ between sample and graded runs, beyond the one existing note."
+    ],
+    "quote": "If you write the formulas from the worked vectors in your journal before touching C, the protocol part is really satisfying, but keep each edit small because the line allowance is unforgiving."
+  },
+  "feedback_problems": [],
+  "sus": 47.5
+}

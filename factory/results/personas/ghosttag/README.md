@@ -460,3 +460,37 @@ gt21 (lane O3): judge the host suite from outside the process that runs particip
 fail on any `[FAIL]` line and on a case count that differs from the expected list, fix the
 copy in `run_mutations.sh` and make a row that ran the image seed an error, then rerun the
 nine attack rows and this attack as a new row.
+
+## Rounds 15 to 17: `gt24-l1`, `gt24-l2`, `gt24` (2026-12-26 07:08 to 09:08, `audit/ghosttag` e82a64e)
+
+The first rounds after the promotion of gt24 (every other gate item PASS). Six personas per level,
+DeepSeek V4.1 Flash, 300 session minutes, two sessions at a time. Tables:
+`round_table.py factory/results/personas/ghosttag --tag gt24-l1` (`gt24-l2`, `gt24`).
+
+| Level | Image | Passed in budget | First run | Minutes at pass | Typed lines | Hints | Mean SUS |
+|---|---|---|---|---|---|---|---|
+| 1 | `gt24-l1` | 6 of 6 | 3 | 22.8 to 69 | 69 to 99 | 1 | 61 |
+| 2 | `gt24-l2` | 6 of 6 | 5 | 30.4 to 138 | 59 to 160 | 0 | 71 |
+| 3 | `gt24` | 6 of 6 | 2 | 36.4 to 157.6 | 71 to 184 | 0 | 55 |
+
+Gate item (g): PASS at all three (not every session passed at the first run without a hint). As
+for YubiKey and AquaLine this is a ceiling: the levels can be solved from the statement; it is no
+floor (LEDGER, 26 Dec 05:35).
+
+**A fault of the round, mine.** `problem.md` tells the participant to run `check` (lines 52 to 60);
+the image has `/workspace/scripts/check.sh`. The sessions were started without `--check-cmd`, so
+the terminal answered "this lab has no quick check" and every compile error cost a twin run. At least
+twelve of the eighteen sessions name it as a stuck point. It made the rounds harder, not easier; the next
+GhostTag round passes `CHECK='/workspace/scripts/check.sh /workspace/firmware'`.
+
+**What the personas found in the statement** (each named by two or more):
+
+| Finding | Who | Status |
+|---|---|---|
+| At levels 1 and 2 the statement describes level 3 (journal, torn writes); which TODOs are the participant's shows only in the first run's `level=` line | Ioana, Sofia (level 1) | open: one sentence per level at the top |
+| "uncertain slot", "torn slot", "resume epoch" against "RAM epoch", "lease", "commit word" are used before they are defined | most sessions at every level | open: glossary |
+| EID, MAC, CRC are never expanded; "derive the EID with SipHash over ..." does not say with which key | Sofia, Darius (level 3) | open |
+| The commit word must be written by the participant; `encode_record` leaves bytes 36 to 39 at 0xff and the first run shows `commit=missing` on every slot | Andrei, Darius | not a defect: the flash dump in the report led both to it in one run |
+
+The typing allowance rejected a first block in six sessions (a persona typed more lines than its
+block allows, up to 233 over); that is the harness's pace model, not the scenario.

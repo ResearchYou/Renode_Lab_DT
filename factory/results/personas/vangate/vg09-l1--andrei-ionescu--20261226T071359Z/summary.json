@@ -1,0 +1,152 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg09-l1--andrei-ionescu--20261226T071359Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/vangate:vg09-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 38.29,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 134,
+      "minutes": 38.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 361966,
+        "output": 6121,
+        "reasoning": 3801
+      },
+      "wall_seconds": 185.7,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T07:14:47Z",
+      "minute": 38.29,
+      "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+      "wall_seconds": 133.8,
+      "queue_seconds": 45.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 88.592,
+      "memory_peak_bytes": 1100980224,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg09-l1",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "a2799f5b95bc918ecb98e2d34fc7800ea9705849",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg09/pair-l1-1100/output/batch/reference@s202",
+    "starter_run": "/home/ultra/lab-runs/vg09/starter-l1-1100/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:5f7401360f435c811ecc06dc2c6c74aee654d79e305a779f9887cd4ee71418e0"
+  ],
+  "tokens_total": {
+    "input": 361966,
+    "output": 6121,
+    "reasoning": 3801
+  },
+  "wall_seconds": 185.7,
+  "queue_seconds_total": 45.2,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Zephyr devicetree/overlay and the twin build setup were unfamiliar; had to read the starter and headers carefully before touching code",
+        "minutes": 15,
+        "resolved_by": "reading firmware sources and problem statement"
+      }
+    ],
+    "confusing_terms": [
+      "west",
+      "devicetree overlay",
+      "digital twin",
+      "PackPower /1000 comment vs raw 0.1 V * 0.1 A scaling"
+    ],
+    "best_moment": "The first run came back green on everything, 23/23, including the E2E fault injection and timeout recovery.",
+    "worst_moment": "Realising the PackPower comment says /1000 on physical units while the raw registers need /100000, which is exactly the kind of ambiguity that bites in production code.",
+    "suggestions": [
+      "Make the PackPower raw-to-kW scaling explicit in the header comment so nobody has to derive it from signal scales",
+      "Show the host test names or a quick native build command in the brief instead of only inside the twin run"
+    ],
+    "quote": "It's a solid CAN gateway exercise with realistic E2E and firewall rules, though the Zephyr/Renode environment is unfamiliar territory if you come from STM32 CubeIDE."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

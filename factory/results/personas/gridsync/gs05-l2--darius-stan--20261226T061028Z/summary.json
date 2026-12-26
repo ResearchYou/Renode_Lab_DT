@@ -1,0 +1,243 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs05-l2--darius-stan--20261226T061028Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs05-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 69.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 30,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 183696,
+        "output": 2715,
+        "reasoning": 5248
+      },
+      "wall_seconds": 97.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 22,
+      "minutes": 22.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 285161,
+        "output": 2054,
+        "reasoning": 4925
+      },
+      "wall_seconds": 143.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 17,
+      "minutes": 20.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 486486,
+        "output": 2839,
+        "reasoning": 2062
+      },
+      "wall_seconds": 204.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-26T06:11:36Z",
+      "minute": 30.0,
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 22.6,
+      "queue_seconds": 7.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 15.217,
+      "memory_peak_bytes": 676282368,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:12:31Z",
+      "minute": 52.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 80.5,
+      "queue_seconds": 6.4,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 74.143,
+      "memory_peak_bytes": 983040000,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:14:45Z",
+      "minute": 63.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 80.3,
+      "queue_seconds": 6.4,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 73.874,
+      "memory_peak_bytes": 980348928,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-26T06:16:32Z",
+      "minute": 69.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+      "wall_seconds": 76.2,
+      "queue_seconds": 6.9,
+      "n": 4,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 69.268,
+      "memory_peak_bytes": 973426688,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 13,
+      "block": 3,
+      "at": "2026-12-26T06:16:21Z"
+    }
+  ],
+  "checks": [],
+  "first_pass_run": 4,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs05-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "194de0417fb9a1edd5c4a1377af47396a3744f2c",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "PASS",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33",
+    "reasons": [],
+    "warnings": [],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs05/l2-margins-0902/p2/output/batch/reference@s2157",
+    "starter_run": "/home/ultra/lab-runs/gs05/l2-controls-0902/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:dd79e5f95547060416b6a434dbdaa135983856cf82a3af70e3c98c35c135dd33"
+  ],
+  "tokens_total": {
+    "input": 955343,
+    "output": 7608,
+    "reasoning": 12235
+  },
+  "wall_seconds": 446.1,
+  "queue_seconds_total": 27.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 72,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 4,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 5
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      4,
+      4,
+      2,
+      3,
+      3,
+      3,
+      5
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "median of 8 filter plus old servo gains swung the offset wildly, never locked",
+        "minutes": 12,
+        "resolved_by": "hint 13"
+      }
+    ],
+    "confusing_terms": [
+      "asymmetry",
+      "correctionField",
+      "portIdentity",
+      "Holdover",
+      "servo integral vs rate"
+    ],
+    "best_moment": "Seeing 31/31 after changing to a median of 5 and softer gains.",
+    "worst_moment": "The host test output only showed line names and numbers with no sample data.",
+    "suggestions": [
+      "Show the actual sample values on host test failures.",
+      "Keep the hints as specific as hint 13."
+    ],
+    "quote": "Cool sim, it's mostly sorting and medians once you get past the C and the hardware words."
+  },
+  "feedback_problems": [],
+  "sus": 50.0
+}

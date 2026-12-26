@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 72,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 5
+  },
+  "sus": [4, 3, 3, 4, 4, 2, 3, 3, 3, 5],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "median of 8 filter plus old servo gains swung the offset wildly, never locked", "minutes": 12, "resolved_by": "hint 13"}
+  ],
+  "confusing_terms": ["asymmetry", "correctionField", "portIdentity", "Holdover", "servo integral vs rate"],
+  "best_moment": "Seeing 31/31 after changing to a median of 5 and softer gains.",
+  "worst_moment": "The host test output only showed line names and numbers with no sample data.",
+  "suggestions": ["Show the actual sample values on host test failures.", "Keep the hints as specific as hint 13."],
+  "quote": "Cool sim, it's mostly sorting and medians once you get past the C and the hardware words."
+}
