@@ -949,6 +949,14 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **26 Dec 15:29: a stream is free (5 of 6) and stays free: FEP is slow.** Three probes at
+  15:27 to 15:29: first token after 8.2 s, a dropped connection, 16.7 s (the rule for
+  adding a stream: within 5 s). The next worker is written and held:
+  `~/lab-reports/20261226/briefs/w71-mg01.txt` (survey of the reference margins under 35 %
+  in GridSync, VoltChain, AquaLine, CarpatSat, SkyPatch, HALO, PressGuard: fixed by
+  construction, quantised or seed-dependent, each with proof or with 2 x 200 draws on new
+  seed bases; no cluster, no commits). Dispatch after a probe under 5 s, and not after 16:00
+  with its 180 minutes (the token ends 21:05): later than that it goes to tomorrow.
 - **26 Dec 15:26: w69 cg13 accepted: ColdGate has six ARM-only mutants; gate (d) and (l) PASS.**
   - Three patches per level under `#if defined(__arm__)` (transaction id, CRC start value,
     CRC check; unit in the answer, CRC byte order, address check). Each passes the host
