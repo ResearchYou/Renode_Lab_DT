@@ -28,6 +28,9 @@ run takes 0.95..0.98 wall s per processor second; the build, host suite and judg
 Level 1's evidence at 20 seeds equals `uv10-l1`'s, 440 of 440 files. A seed flown twice in one
 pod writes the same bytes (22, 24, 24 files).
 
+A second graded spin evaluation per image (`uv14-again-l1..3`, own seed) failed `run-completes` again
+at its budget: rows of 148, 170 and 219 s.
+
 ## Level 1 matrix (image `uv14-l1`)
 
 The same 48 verdicts and failing checks as `uv10-rows`.
