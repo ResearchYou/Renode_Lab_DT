@@ -1,0 +1,63 @@
+# What is trusted, and what step 1 measured
+
+## Parts
+| Part | Trusted | Firmware can influence |
+|---|---|---|
+| [`MeterPeer.cs`](../trusted/renode/MeterPeer.cs): registers, stimulus, log | yes | which registers it touches, when, the bytes it sends, how many instructions it runs |
+| [`gen_plan.py`](../trusted/tools/gen_plan.py): the plan, drawn by the hub's `meter.py` | yes | nothing |
+| [`meter_io.c`](../firmware/src/meter_io.c), `main.c`, `meter.h`, `prj.conf`, overlay, `CMakeLists.txt` | replaced before a build | runs in the firmware's address space |
+| console (UART4) | not graded | all of it |
+
+The firmware can also reach the NVIC and the peer's registers directly; the log is a host file it
+cannot write. `MARK` (offset 0x10) exists only in a plan with `marks 1` (measurement plans).
+
+## Registers (peer at 0x50000000, pulse line NVIC 62)
+`PERIOD_MS` 0x00 R, `START` 0x04 W, `PULSES` 0x08 R (clears, lowers the line, saturates at 15),
+`TEMP` 0x0C R. The given interrupt masks line 62 and `meter_pulses_take()` unmasks it, so a
+thread may do the read.
+
+## Log
+`<t_us> KIND ...`, kinds as SPEC section 2; `ANS` carries the time of its first byte; nothing is
+written after `END`. `SAMPLE instr=` every 100 ms is the CPU's own `ExecutedInstructions`. Over
+2 000 000 in one sample: `CUT`, then the CPU is halted and the run goes on to `END`.
+
+## Measured (Zephyr 4.4.1, Renode 1.16.1; runs `qt01-*`)
+100 instructions are 1 us. Tickless unless said.
+
+| Quantity | Assumed | Measured | n, min / median / max | Run |
+|---|---:|---:|---|---|
+| boot to `START`, instr | 15 000 | 10 812 | 4 smoke runs, 10 417 / 10 647 / 10 876 (both kernels) | cost2, fix1 |
+| boot to `START`, us | 500 | 108 | 104 / 106 / 108 | cost2, fix1 |
+| tickless timer expiry, nothing woken | 300 | 454 | 4 periods, 373 / 454 / 502 | main1 |
+| timer expiry, woken thread, temperature read | 1 610 | 1 665 | 58, 1665 / 1665 / 1665; ticking net of ticks 1283 / 1283 / 1436 | cost2, fix1 |
+| received byte | 250 | 135 | 58, all 135 | cost2 |
+| answer (bytes apart) | 3 000 | 2 915 | 58, all 2915; ticking 2652 / 2666 / 2819 | cost2, fix1 |
+| pulse interrupt | 600 | 79 | 58, all 79 | cost2 |
+| deferred pulse, whole (two interrupts, two work items) | 2 x 700 | 1 244 | 58, all 1244 | cost2 |
+| `printk`, 20 / 40 / 60 bytes | 6 000 (60) | 1057 / 1997 / 2937 | 20 each, all equal | probe1 |
+| asleep, tickless / ticking, instr/s | 4 400 / 307 000 | 2 326 / 276 000 (306 000 with the grid timer) | | main1 |
+
+Idle rate with an extra `k_timer` (tickless, instr/s): none 2326, 1000 ms 2949, 100 ms 7350,
+50 ms 9780, 20 ms 24 450, 10 ms 48 900.
+
+## Behaviour
+- `ExecutedInstructions` does not move in WFI or in a halted CPU. It does not count `for(;;);`
+  either (with interrupts open the rate is that of a sleeping firmware, locked it is zero);
+  `while (!flag)`, `k_yield` loops and `k_busy_wait` are counted in full.
+- A periodic `k_timer` started at an absolute tick keeps the grid. Reads against
+  `START + 1000 us + n * period`: ticking -91 falling to -381 us in 29 s, tickless -93 to -24 us.
+  The first figure is where `START` fell inside its tick (up to -499 us); R5 allows -600.
+- Pulse read in the handler: one read an edge. Deferred: a second, empty read after every edge.
+- `irq_lock()` then `k_sleep`: nothing is masked. `irq_lock()` then `k_busy_wait`: masked until
+  the unlock, two edges read as `n=2`, no byte lost (the model's UART queues).
+- `uart_poll_in` once a `k_msleep(1)`: all 7 bytes, 1.5 ms apart, no overrun, 1331 instr a round.
+- A print costs instructions only (10, 20, 29 us for 20, 40, 60 bytes).
+
+## Cost and repeatability
+30 virtual s of the level 1 draw (seed 1): ticking 9.4 to 9.7 s wall, 757 to 765 MiB; tickless
+7.0 s, 720 to 722 MiB; 1077 lines, 24 613 / 24 189 bytes. Equal plans give byte-equal logs, in one
+pod and across pods.
+
+## Not measured, not observable
+The period command, level 2 draws and burst windows were not flown. Current, wake-up time, flash
+wait states, stack depth and UART overruns are not on the twin.
