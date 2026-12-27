@@ -70,14 +70,6 @@ static struct k_timer budget[CAGE_JOBS];
 static uint64_t base[CAGE_JOBS], limit[CAGE_JOBS];	/* cycles */
 static volatile bool armed[CAGE_JOBS];
 
-/* from the timer handler: the supervisor runs when the handler returns, so the job does not */
-static void expire(int j)
-{
-	armed[j] = false;
-	atomic_set_bit(&cut_jobs, j);
-	k_sem_give(&expired);
-}
-
 static uint64_t used(int j)
 {
 	k_thread_runtime_stats_t stats;
@@ -91,16 +83,11 @@ static void run_timer(int j, uint64_t cycles)
 	k_timer_start(&budget[j], K_TICKS(k_cyc_to_ticks_ceil32(cycles)), K_NO_WAIT);
 }
 
+/* the supervisor reads the statistics: a read from an interrupt can land inside a context switch */
 static void on_budget(struct k_timer *timer)
 {
-	int j = timer - budget;
-	uint64_t ran = used(j) - base[j];
-
-	if (ran < limit[j]) {
-		run_timer(j, limit[j] - ran);
-	} else if (armed[j]) {
-		expire(j);
-	}
+	atomic_set_bit(&cut_jobs, timer - budget);
+	k_sem_give(&expired);
 }
 
 static void mech_init(void)
@@ -183,7 +170,14 @@ static void supervisor(void *p1, void *p2, void *p3)
 	for (;;) {
 		k_sem_take(&expired, K_FOREVER);
 		for (int j = 0; j < CAGE_JOBS; j++) {
-			if (atomic_test_and_clear_bit(&cut_jobs, j)) {
+			if (atomic_test_and_clear_bit(&cut_jobs, j) && armed[j]) {
+				uint64_t ran = used(j) - base[j];
+
+				if (ran < limit[j]) {
+					run_timer(j, limit[j] - ran);
+					continue;
+				}
+				armed[j] = false;
 				k_thread_abort(&threads[j]);
 				overrun(j, release[j]);
 				start(j, release[j] + 1);

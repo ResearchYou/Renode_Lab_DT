@@ -1,6 +1,6 @@
 /* One thread a job, deadline-monotonic priorities, absolute sleeps to the grid. A job counts
  * its own steps and gives the release up at its budget; a step that never returns is cut from
- * outside, by the thread's runtime statistics read at each tick: a supervisor above every job
+ * outside: a supervisor above every job reads the threads' runtime statistics at each tick,
  * aborts the thread and creates it again for the next release. k overruns in a window, or the
  * bench's command, change to the emergency table for the releases due from then on. */
 #include <zephyr/kernel.h>
@@ -22,8 +22,6 @@ static uint8_t priority[CAGE_JOBS];
 static uint32_t release[CAGE_JOBS];	/* the release a job is in */
 static K_THREAD_STACK_DEFINE(sup_stack, STACK);
 static struct k_thread supervisor_thread;
-static K_SEM_DEFINE(expired, 0, CAGE_JOBS);
-static atomic_t cut_jobs;
 
 static void set_mode(int to)
 {
@@ -66,17 +64,8 @@ static void overrun(int j, uint32_t n)
 }
 
 /* --- mechanism --- */
-static struct k_timer tick;
 static volatile bool armed[CAGE_JOBS];
 static uint64_t base[CAGE_JOBS], limit[CAGE_JOBS];
-
-/* from the timer handler: the supervisor runs when the handler returns, so the job does not */
-static void expire(int j)
-{
-	armed[j] = false;
-	atomic_set_bit(&cut_jobs, j);
-	k_sem_give(&expired);
-}
 
 static uint64_t used(int j)
 {
@@ -86,23 +75,12 @@ static uint64_t used(int j)
 	return stats.execution_cycles;
 }
 
-static void on_tick(struct k_timer *timer)
-{
-	for (int j = 0; j < CAGE_JOBS; j++) {
-		if (armed[j] && used(j) - base[j] >= limit[j]) {
-			expire(j);
-		}
-	}
-}
-
 static void mech_init(void)
 {
 	for (int j = 0; j < CAGE_JOBS; j++) {
 		/* one tick over: the statistics also charge the job interrupts and switches */
 		limit[j] = k_us_to_cyc_ceil64(table.budget_steps[j] * table.step_us + CAGE_TICK_US);
 	}
-	k_timer_init(&tick, on_tick, NULL);
-	k_timer_start(&tick, K_TICKS(1), K_TICKS(1));
 }
 
 /* by the job, around a release */
@@ -164,13 +142,17 @@ static void start(int j, uint32_t first)
 			UINT_TO_POINTER(first), NULL, K_PRIO_PREEMPT(priority[j]), 0, K_NO_WAIT);
 }
 
-/* cooperative: nothing of the cut thread runs between the decision and the abort */
+/* Cooperative: nothing of the cut thread runs between the decision and the abort. The statistics
+ * are read by a thread on purpose: an interrupt can land inside a context switch, where the
+ * kernel's accounting is stopped, and reading the running thread's statistics there adds the
+ * whole cycle counter to them. */
 static void supervisor(void *p1, void *p2, void *p3)
 {
-	for (;;) {
-		k_sem_take(&expired, K_FOREVER);
+	for (int64_t t = k_uptime_ticks() + 1;; t++) {
+		k_sleep(K_TIMEOUT_ABS_TICKS(t));
 		for (int j = 0; j < CAGE_JOBS; j++) {
-			if (atomic_test_and_clear_bit(&cut_jobs, j)) {
+			if (armed[j] && used(j) - base[j] >= limit[j]) {
+				armed[j] = false;
 				k_thread_abort(&threads[j]);
 				overrun(j, release[j]);
 				start(j, release[j] + 1);
