@@ -362,15 +362,25 @@ band), what was measured and the limit; a level 2 or 3 failure without a text no
 
 ### A run that does not complete ends the evaluation
 
-| level | processor budget of a run | wall limit | from |
-|---|---:|---:|---|
-| 1 | 150 s | 210 s | 1.3 x 108.6 s (`uv10-refseeds`) |
-| 2 | 160 s | 220 s | 1.3 x 119.0 s (`uv12-seeds-b`) |
-| 3 | 210 s | 270 s | 1.3 x 160.0 s (`uv12-level3`) |
+| level | runs | processor budget of a run | wall limit of a run | the budget is |
+|---|---:|---:|---:|---|
+| 1 | 2 | 135 s | 195 s | 1.24 x 108.6 s (`uv10-refseeds`); see below |
+| 2 | 1 | 160 s | 220 s | 1.3 x 119.0 s (`uv12-seeds-b`) |
+| 3 | 1 | 210 s | 270 s | 1.3 x 160.0 s (`uv12-level3`) |
 
-Both limits are also cut to what is left of 290 s since the evaluation began, so that a firmware
-whose first run is slow cannot take the evaluation past 300 s; the reason then says so. The first
-run that does not complete ends the evaluation: a spent budget (the firmware's doing) fails
-`run-completes`, "the other seed is not flown", and every run check reads not run. A wall limit, a
-crash or a missing END line is the platform's doing by the kit's rule (`labkit.completion`) and
-voids the evaluation instead of failing it. The build is limited to 120 s.
+No verdict depends on how fast the platform is (uv14):
+
+- Only the processor budget fails `run-completes`. It is a constant per level and is never cut to
+  what is left of the evaluation.
+- The wall limit of a run is the smaller of its budget + 60 s and what is left of 290 s since the
+  evaluation began. A run stopped there, a crash, a missing END line and a build stopped at its
+  120 s **void** the evaluation: nothing is judged, the text says so, names the seconds and says
+  that it may be run again. Where less wall time than the budget is left, the processor seconds
+  are compared after the run (`run_renode` takes a budget below the wall limit only).
+
+Level 1 flies two runs, so its budget is the largest multiple of 5 s that lets both be used up:
+2 x B x 0.9649 wall s per processor s (the worst `spin` row of uv13) + 18.1 s outside the runs
+<= 285 s gives B <= 138.3, hence 135 s.
+
+The first run that does not complete ends the evaluation: "the other seed is not flown", and
+every run check reads not run.

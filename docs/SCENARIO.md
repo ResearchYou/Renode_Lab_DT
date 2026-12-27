@@ -16,8 +16,8 @@ intersection safely. Levels add up: a level judges everything below it, on its o
 A level's starter is the solution below it in the student's files, with the level's given files
 and, for what is new, a stub that builds and does nothing (`frame.c` at level 2, `plan_decode` at
 level 3). Each level has its own starter, statement, hints and image ([levels](../levels/README.md)).
-An evaluation flies two seeds at levels 1 and 2 and one at level 3, and ends at the first run that
-does not complete.
+An evaluation flies two seeds at level 1 and one at levels 2 and 3, and ends at the first run that
+does not complete. What fails and what voids is in [TRUSTED.md](TRUSTED.md).
 
 | level | starter | statement | hints | points | typed lines to the reference |
 |---|---|---|---|---:|---:|
