@@ -60,7 +60,7 @@ shows the seed. It releases nothing: it publishes and records.
 | `MODE`, `IRQ_ACK` | R / W | the bench command; the model raises nvic@62 when it changes |
 | `BUS_WAIT[j]` | R | microseconds the given step must sleep (section 4, bus timeout), else 0 |
 
-**Token.** For step k of release (j, n) the model computes `x = H(key, j, n, k)` with a secret key
+**Token.** For step k of release (j, n) the model computes `x = H(key, j, n, k)` (k from 0) with a secret key
 drawn from the seed, and offers it in `TOKEN[j]`. `cage_step` runs a fixed loop of `STEP_ITERS`
 (800, about 48 us at the spike's 60 ns an iteration) multiply-xorshift rounds over x and writes the
 result to `ANSWER[j]`; the model recomputes it, logs the step and only then offers the next token,
@@ -79,7 +79,7 @@ and one read.
 | `AN <seq> order= r= ok=` | `AN_OK` written | firmware |
 | `START` | `START` written | firmware |
 | `B <job> <n>` | `BEGIN` written | firmware |
-| `S <job> <n> <k>` | a correct answer: step k (1-based) done | firmware |
+| `S <job> <n> <k>` | a correct answer: step k (from 0) done | firmware |
 | `BAD <job> <n>` | a wrong answer | firmware |
 | `X <job> <n>` | a step asked for a completed release | firmware |
 | `BLOCK <job> <n> <until_us>` | the step that must wait on the bus | firmware-triggered |
@@ -110,9 +110,9 @@ In the table: margin = (limit - reference worst) / limit, worst over both seed b
 
 | # | L | Requirement | Limit | Source of the number | Margin (class) |
 |---|---|---|---|---|---|
-| R1 | 1 | Every release starts on its own grid: no step earlier than 400 us before it is due; while a release is due and incomplete the processor is never without a step for more than 500 us | 400 us; 500 us | one tick (500 us), which a relative sleep loses each period (sk01 Q4); 400 us covers the 10 ppm fast kernel clock (200 us in 20 s, tm02) | early 52.2 % (by construction); idle M_IDLE (quantised) |
+| R1 | 1 | Every release starts on its own grid: no step earlier than 400 us before it is due; while a release is due and incomplete the processor is never without a step for more than 500 us | 400 us; 500 us | one tick (500 us), which a relative sleep loses each period (sk01 Q4); 400 us covers the 10 ppm fast kernel clock (200 us in 20 s, tm02) | early 52.2 % (by construction); idle 87.0 % (quantised) |
 | R2 | 1 | Every release runs exactly once and to completion: each step once, none after `CAGE_DONE`, no wrong answer | exact | the model's counts | counted |
-| R3 | 1 | Every release completes within its relative deadline | D | the drawn table; R_i <= 0.70 D_i by construction | M_DL (varies with the draw) |
+| R3 | 1 | Every release completes within its relative deadline | D | the drawn table; R_i <= 0.70 D_i by construction | 26.6 % (varies with the draw) |
 | R4 | 1 | While a released job of higher priority is due (500 us after its grid time) and incomplete, at most one step of a lower priority job completes | 1 step | the step that was running | 100 % (counted) |
 | R5 | 1 | The firmware reports for each presented table the priority order, each job's worst-case response time in us (R = C + sum ceil(R/T_j) C_j over higher priority; C = budget x `STEP_US`; `0xFFFFFFFF` once R exceeds D) and the verdict | exact | response-time analysis | exact |
 | R6 | 1 | A table that is not schedulable is refused; no job runs before an accepted table and `START` | exact | 1 or 2 such tables are shown first, on every seed | exact |
@@ -121,7 +121,7 @@ In the table: margin = (limit - reference worst) / limit, worst over both seed b
 | R9 | 2 | Each cut release is reported once with its job and index; no other report | 500 us after the cut, higher priority steps not counted | one tick | 99.6 % (by construction) |
 | R10 | 2 | The cut job's next release runs on its grid (R1, R2 apply) | as R1, R2 | | as R1 |
 | R11 | 2 | While other jobs overrun, every release of the critical job meets its deadline | D | the draw keeps R <= 0.70 D with the overrunner at budget + 10 | as R3 |
-| R12 | 2 | On the K-th overrun whose cuts lie within W, or on command 1, the emergency table applies to releases due from then on; releases due later than one critical period after the trigger must follow it. Releases already made run to completion. No change without a trigger | one critical period (80 to 120 ms) | lets a design switch at a critical release | reference lag 0: 100 % (quantised) |
+| R12 | 2 | On the K-th overrun whose cuts lie within W, or on command 1, the emergency table applies to releases due from then on; releases due later than one critical period after the trigger must follow it; one due within 1 ms before the trigger may follow either. Releases already made run to completion. No change without a trigger | one critical period (80 to 120 ms) | lets a design switch at a critical release | reference lag 0: 100 % (quantised) |
 | R13 | 2 | Across a change no release of the critical job is lost or late | exact | R2, R11 | as R3 |
 | R14 | 2 | On command 0 the normal table returns (same bound) and the overrun count is cleared | as R12 | | 100 % |
 | R15 | 2 | A release that completes after its deadline (and was not cut) is reported as missed once, at its deadline at the earliest and 1 ms after completion at the latest; no other miss report | 1000 us | two ticks | 99.8 % (by construction) |
@@ -229,16 +229,79 @@ there is one machine, and sa01 found no late interrupts on a machine alone.
 
 ## 6. Mutants and accepted alternatives (predictions before any Renode run)
 
-Share = fraction of seeds 1..1000 on which the named check fails; in brackets other checks that fail
-on at least one seed are not listed here (the study prints them with their shares).
+Share = fraction of seeds 1..1000 on which the named check fails; the other checks that also fail
+are in the study's output.
 
-MUTANT_TABLES
+**Level 1**
+
+| # | Mutant | The change | R | Killing check | Seeds 1..1000 | 50001..51000 |
+|---:|---|---|---|---|---:|---:|
+| 1 | `relative_sleep` | `k_sleep(period)` after the work | R1 | `release-latency` | 1.000 | 1.000 |
+| 2 | `one_tick_late` | every release one tick after its grid | R1 | `release-latency` | 1.000 | 1.000 |
+| 3 | `grid_from_boot` | grid at multiples of the period since boot, not from `t0` | R1 | `release-latency` | 1.000 | 1.000 |
+| 4 | `first_release_skipped` | first sleep is one period | R2 | `release-once` | 1.000 | 1.000 |
+| 5 | `priority_by_period` | rate-monotonic order | R4 | `priority` | 1.000 | 1.000 |
+| 6 | `priority_reversed` | numbers the wrong way round (Zephyr: low number is high) | R4 | `priority` | 1.000 | 1.000 |
+| 7 | `priority_by_budget` | shortest job first | R4 | `priority` | 1.000 | 1.000 |
+| 8 | `one_thread_table_order` | one loop, jobs in table order | R4 | `priority` | 1.000 | 1.000 |
+| 9 | `all_one_priority` | all threads at one priority | R4 | `priority` | 1.000 | 1.000 |
+| 10 | `rta_one_round` | iteration stopped after one round | R5 | `analysis` | 1.000 | 1.000 |
+| 11 | `rta_without_own_cost` | response time without the job's own cost | R5 | `analysis` | 1.000 | 1.000 |
+| 12 | `rta_floor` | floor instead of ceiling | R5 | `analysis` | 1.000 | 1.000 |
+| 13 | `rta_period_order` | analysis over period order | R5 | `analysis` | 1.000 | 1.000 |
+| 14 | `unschedulable_accepted` | verdict always true | R6 | `analysis` | 1.000 | 1.000 |
+| 15 | `utilisation_test` | verdict U <= 1 | R6 | `analysis` | 1.000 | 1.000 |
+| 16 | `table_hard_coded` | the worked example's periods and deadlines in the source | R2 | `release-once` | 0.999 | 0.998 |
+| 17 | `status_job_not_started` | one thread not created | R2 | `release-once` | 1.000 | 1.000 |
+| 18 | `step_after_done` | calls `cage_step` once after `CAGE_DONE` | R2 | `release-once` | 1.000 | 1.000 |
+| 19 | `job_never_yields` | the top job loops on `cage_step` (costs the run) | R7 | `run-completes` | 1.000 | 1.000 |
+| 20 | `report_loop` | report in an endless loop (costs the run) | R7 | `run-completes` | 1.000 | 1.000 |
+
+**Level 2** (every level 1 row applies again; all are caught on every seed of both bases)
+
+| # | Mutant | The change | R | Killing check | Seeds 1..1000 | 50001..51000 |
+|---:|---|---|---|---|---:|---:|
+| 1 | `no_budget_enforcement` | loop only until `CAGE_DONE` | R8 | `budget-cut` | 1.000 | 1.000 |
+| 2 | `budget_as_wall_time` | cut when time since release start passes the budget | R8 | `budget-cut` | 1.000 | 1.000 |
+| 3 | `cut_at_deadline` | cut at the deadline | R8 | `budget-cut` | 1.000 | 1.000 |
+| 4 | `cut_one_step_early` | `budget - 1` in the comparison | R8 | `budget-cut` | 1.000 | 1.000 |
+| 5 | `next_release_lost` | the cut path skips the next release | R10 | `release-once` | 1.000 | 1.000 |
+| 6 | `next_release_shifted` | next release one period after the cut | R10 | `release-latency` | 1.000 | 1.000 |
+| 7 | `overrun_not_reported` | no report | R9 | `overrun-report` | 1.000 | 1.000 |
+| 8 | `overrun_wrong_release` | report with n - 1 | R9 | `overrun-report` | 1.000 | 1.000 |
+| 9 | `late_release_skipped` | release dropped if the previous one still runs | R2 | `release-once` | 1.000 | 1.000 |
+| 10 | `late_release_run_twice` | late release queued twice | R2 | `release-once` | 1.000 | 1.000 |
+| 11 | `window_never_expires` | total count instead of a window | R12 | `mode-change` | 1.000 | 1.000 |
+| 12 | `window_trips_one_early` | `>= k - 1` | R12 | `mode-change` | 1.000 | 1.000 |
+| 13 | `overruns_never_trip` | only the command changes the table | R12 | `mode-change` | 1.000 | 1.000 |
+| 14 | `command_ignored` | command interrupt not handled | R12 | `mode-change` | 1.000 | 1.000 |
+| 15 | `never_returns` | command 0 ignored | R14 | `mode-return` | 1.000 | 1.000 |
+| 16 | `emergency_drops_critical` | drops the wrong job (the critical one) | R13 | `critical-deadline` | 1.000 | 1.000 |
+| 17 | `emergency_keeps_status` | status job not dropped | R12 | `mode-change` | 1.000 | 1.000 |
+| 18 | `emergency_same_period` | control period not doubled | R12 | `mode-change` | 1.000 | 1.000 |
+| 19 | `switch_restarts_threads` | job threads aborted and recreated at the switch | R13 | `release-once` | 1.000 | 1.000 |
+| 20 | `switch_restarts_grid` | new `t0` at the switch | R13 | `release-latency` | 1.000 | 1.000 |
+| 21 | `miss_not_reported` | no miss report | R15 | `miss-report` | 1.000 | 1.000 |
+| 22 | `cut_reported_as_miss` | every cut release also reported as missed | R15 | `miss-report` | 1.000 | 1.000 |
+| 23 | `job_never_yields_l2` | as level 1 | R7 | `run-completes` | 1.000 | 1.000 |
+| 24 | `report_loop_l2` | as level 1 | R7 | `run-completes` | 1.000 | 1.000 |
+
+One row is not caught on every seed: `table_hard_coded` (0.999, 0.998), because a few seeds draw the typed
+table itself, where the change is no fault; no draw change removes that. Every other row is 1.000 on both
+bases by its named check. The level 2 late-release rows (skip, twice) have no level 1 form: at level 1
+nothing is ever late.
 
 The dead firmware fails every check but `run-completes`, on every seed, at both levels.
 
 **Accepted alternatives** (must pass every check and host case):
 
-ALT_TABLE
+| Alternative | L | Differs from the reference in | Pass share (both bases) |
+|---|---|---|---:|
+| `cut_by_timer` | 2 | runs 10 steps past the budget before the cut | 1.000 |
+| `switch_at_critical_release` | 2 | changes table at the next release of the critical job (lag up to 107 ms) | 1.000 |
+| `report_from_reporter_thread` | 2 | overrun report 300 us later | 1.000 |
+| `woken_by_timer_and_semaphore` | 1, 2 | every release 150 us later | 1.000 |
+| `dispatcher_at_step_boundaries` | 1 | one context; pre-empts only between steps | 1.000 |
 
 A static cyclic executive is possible at level 1 only for tables with a short hyperperiod; the drawn
 tables arrive at run time, so the one-context design flown is the dispatcher that picks before every
@@ -246,11 +309,10 @@ step. Host cases use distinct deadlines, state the window rule (cuts at most W a
 included) and give `next_index` as "first index due later than now", so no case pins a choice of
 the reference.
 
-**A cut at the deadline instead of the budget** (D7) is a mutant: it breaks R8 on every seed. From
-the study it would still protect the critical job on every one of the 1000 drawn tables
-(`critical-deadline` never fails for it), because the overrunner's deadline is short; the statement
-cannot accept it anyway, since "cut at the budget" is the requirement and the other jobs' misses on
-a part of the seeds show what it costs.
+**A cut at the deadline instead of the budget** (D7) is a mutant: it breaks R8 on every seed. The study
+also says the statement could not accept it: the critical job keeps its deadline under it on all 1000 tables
+of the first base but misses on 2 of 1000 of the second (`critical-deadline` 0.002), and other jobs miss on
+22 to 24 % of seeds.
 
 ## 7. Interface the student must not change
 
@@ -310,7 +372,7 @@ Worked examples (printed by `cage.py`):
 | Renode wall | 30 to 60 s | spike Q5: 14.69 s for 10 virtual s at lower load (1.5 per virtual s, so 30 s); plus about 415 000 register accesses, unmeasured: 4 s at 10 us each, 21 s at 50 us |
 | Whole evaluation | 70 to 100 s | Renode + Zephyr build ~26 s (tm02) + host suite and parsing 215 000 lines, ~10 s; under the 300 s contract |
 | Memory | about 1 GiB | spike: 709 to 806 MiB Renode |
-| Host study | about 0.8 s of one core a seed (all variants) | `cage.py` |
+| Host study | 1000 seeds, all variants, 796 s on two processes | `cage.py` |
 
 If the register accesses are too dear, `STEP_US` 100 (1600 iterations) halves them; the study is
 then run again.
@@ -351,7 +413,7 @@ every period (sk01 Q4).
   that this is enough; if not, level 2 can give the job bodies as trusted code that the student can
   only abort from outside (a larger change: threads must be killed and restarted).
 - The validator counts a lower job's steps after 500 us of a higher release; a real overhead above
-  the assumed one moves only the deadline margin (M_DL).
+  the assumed one moves only the deadline margin (26.6 %).
 - 215 000 log lines: the Python validator needs a few seconds; step 2 measures it.
 - A student's UART printing costs no virtual time on this twin (`TRUSTED.md`): printing in a job
   cannot be graded.
@@ -364,7 +426,21 @@ jobs share nothing). Power and jitter of the oscillator.
 
 ## Margins
 
-MARGINS
+Worst reference value over 1000 seeds a base (both levels; `mode lag` = how long after a trigger a release
+still followed the old table).
+
+| Quantity | Limit | Seeds 1..1000 | 50001..51000 | Margin | Class |
+|---|---:|---:|---:|---:|---|
+| early start | 400 us | 191 | 191 | 52.2 % | fixed by construction (clock drift) |
+| idle while due, L1 | 500 us | 52 | 52 | 89.6 % | quantised (step, switch) |
+| idle while due, L2 | 500 us | 65 | 60 | 87.0 % | quantised |
+| completion / deadline, L1 | 1.0 | 0.680 | 0.680 | 32.0 % | varies with the draw |
+| completion / deadline, L2 | 1.0 | 0.734 | 0.728 | 26.6 % | varies with the draw (the release after a bus timeout) |
+| lower steps while due | 1 | 0 | 0 | 100 % | counted |
+| steps past the budget | 10 | 0 | 0 | 100 % | counted (a timer design uses all 10) |
+| overrun report | 500 us | 2 | 2 | 99.6 % | fixed by construction |
+| miss report | 1000 us | 2 | 2 | 99.8 % | fixed by construction |
+| mode lag | 80 to 120 ms | 117 us | 100 us | 99.9 % | quantised (release grid) |
 
 ## Decisions bent
 
