@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 09:15
+Last update: 2026-12-27 09:34
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,21 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 09:34: uv08 accepted (UndaVerde level 1 reference in C); uv09 out.**
+  - uv08 (`undaverde/scenario` `3ab0e169`, report `~/lab-reports/20261226/uv08.md`): my recount with `proof_l1.py` over
+    the 20 run directories equals the worker's `proof.txt` line for line: 20 of 20 pass on seven checks, 354 of 354
+    presses served, 2460 interrupts for 2460 drawn edges, worst margins on the twin within 2 points of the host
+    model's (walk delay 46.5 % on c3 is the tightest). Seed 1 in two pods: evidence files identical. Tests 110 passed
+    (my rerun). 60 s run: 91 s wall, 1.9 GiB.
+  - Found on the way: Renode's EXTI does not select the port, so the button on PC0 was raised by the lamp on PB0 and
+    masked while it was lit; inputs are now PC8/PC9. Other scenarios with an interrupt input and an output on equal
+    pin numbers are still to be listed.
+  - Decided (SPEC head note, items 5 to 9): `frame.c` moves to level 2 (level 1 was 245 of 250 lines); the
+    configuration block carries `cross_ms`; a changed SysTick reload fails `run-completes`; `conflict-free` per
+    controller goes into uv09.
+  - Out: w119 **uv09** (Sonnet, limit 13:15; brief `w119-uv09.txt`): grader with labkit, starter, statement, level 1
+    image; proof through the image by the reference, the starter and three mutants at two seeds. Still out: w118 tc01
+    (limit 11:45). Engine still 503/502 at 09:32; chain waiting.
 - **27 Dec 09:15: check-in (09:14). Engine down seven hours (503 and 502 at 09:14); since 07:14 eight Sonnet tasks
   collected and accepted (sa01, tm10, sa02, tm11, uv06, uv07, sk01b, and tm09 before), two run; no persona round has flown.**
   - Running, both inside their limits, nothing to collect: uv08 (limit 12:05; three commits, pods `uv08-l1a`, `uv08-l1b`

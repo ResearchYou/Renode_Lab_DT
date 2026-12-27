@@ -12,6 +12,14 @@
 > of section 5 below is superseded** by the table in the scenario's `docs/TRUSTED.md` (check, trusted events, firmware events);
 > section 4's "3..6 edges" are edge lists of 3, 5 or 7 entries. Still to carry out: `conflict-free` asks for a MAIN and a CROSS
 > green from EACH controller (uv07 took them from any); file ownership: the student's loop is `src/control.c`, `main.c` is the harness's.
+> **uv08 (level 1 reference in C, `3ab0e169`):** 20 of 20 seeds pass on the twin on all four controllers, 354 of 354 presses served,
+> every margin within 2 points of the host model's (tightest: walk delay, 46.5 %). Decided from it, carried out as uv09:
+> (5) interrupt inputs are PC8 (button) and PC9 (fault): this Renode does not select the port of an EXTI line, so an input on a
+> pin number a lamp uses is raised by the lamp and masked while it is lit; (6) `src/frame.c` is level 2's work (level 1 was 245 of
+> 250 lines with it; its students are `seq.c`, `plan.c`, `control.c`), so the level 2 table of section 1 gains its 52 lines and
+> its size is checked when the level 2 reference exists; (7) the configuration block's plan carries `cross_ms`; (8) a changed SysTick
+> reload fails `run-completes`; (9) section 7's "no case fixes the pedestrian placement" means a request that arrives DURING
+> CROSS green: a request pending at CROSS entry is taken there (the `AR_MAIN` example); that example's plan should read CROSS 4200.
 
 Branch `dev/undaverde-spec`; scenario branch when built `stm32f4/undaverde`; roadmap row 10. Status:
 spec. Four STM32F4 Discovery controllers (Zephyr 4.4.1, same ELF, node id 0..3 from two strap

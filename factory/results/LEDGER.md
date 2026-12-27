@@ -3545,3 +3545,13 @@ right, and the gate refused it, because the file named a tag that is not the jud
   found only because every row had to become a C patch.
 - A row removed after it flew left runs that the gate counted as strangers; the kit gets
   the retired-row rule the same hour instead of a rebuild of the image to hide them.
+
+## 27 Dec 09:34: UndaVerde's reference in C meets the host model on the twin
+
+- uv08: the C reference on four machines gives the host model's margins to within 2 points on 20 seeds; the
+  400 us of lateness on c0..c2 shows as at most 0.4 ms on a duration and moves no verdict.
+- **An emulator's interrupt controller is part of the pin plan.** Renode 1.16.1 raises EXTI line n for pin n of
+  every port: an input on PC0 fired with each write of the lamp on PB0 and was deaf while that lamp was lit. A
+  software filter hid the first half and not the second; moving the inputs to free pin numbers ended both.
+- The first size estimate of a spec was 16 % low once real C existed (195 predicted, 227 typed); the level
+  loses a file that its checks never run instead of losing comments.
