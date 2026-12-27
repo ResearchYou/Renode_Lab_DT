@@ -16,9 +16,6 @@ services:
     volumes:
       - challenge-firmware:/workspace/firmware:ro
       - challenge-output:/workspace/output
-    # your own run flies a fixed seed (renode/README.md); an evaluation sets none and draws one
-    environment:
-      - "QT_SEED=${QT_SEED:-1}"
     entrypoint: ["/bin/bash", "/workspace/scripts/entrypoint.sh"]
 
   ide:

@@ -49,7 +49,8 @@ def run_test(emit):
     ]
     if PROJECT_NAME:
         cmd.extend(["-p", PROJECT_NAME])
-    cmd.extend(["run", "--rm", RUNNER_SERVICE])
+    # the student's own run flies a fixed seed; an evaluation of the service sets none and draws one
+    cmd.extend(["run", "--rm", "-e", "QT_SEED=" + os.environ.get("QT_SEED", "1"), RUNNER_SERVICE])
     emit("info", "$ " + " ".join(cmd))
 
     try:
