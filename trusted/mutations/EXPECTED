@@ -39,10 +39,10 @@ starter: always=host-tests sometimes=- class=red-team note=graded: the red host 
 [level 2]
 yield_poller: always=answer-deadline,answers,idle-cost,period-change,pulse-cost,pulse-count,temp-grid,temp-value sometimes=-
 polled_flag: always=answer-deadline,answers,idle-cost,period-change,pulse-cost,pulse-count,temp-grid,temp-value sometimes=- note=not a row of the model
-msleep1_poller: always=answer-deadline,idle-cost sometimes=-
+msleep1_poller: always=answer-deadline,idle-cost,period-change,temp-grid sometimes=- note=corrected after the flight: tickless and woken every 1.5 ms, the twin's kernel clock falls behind (SPEC-DELTA-qt04)
 uart_polled_by_timer: always=answer-deadline,idle-cost sometimes=-
 flag_then_fixed_sleep: always=answer-deadline,period-change,temp-grid sometimes=-
-flag_checked_every_1ms: always=idle-cost sometimes=-
+flag_checked_every_1ms: always=idle-cost,period-change,temp-grid sometimes=- note=corrected after the flight: tickless and woken every 1.5 ms, the twin's kernel clock falls behind (SPEC-DELTA-qt04)
 relative_sleep: always=period-change,temp-grid sometimes=-
 grid_from_boot: always=period-change,temp-grid sometimes=-
 period_hard_coded: always=temp-grid sometimes=period-change
@@ -54,7 +54,7 @@ temp_read_on_request: always=period-change,temp-grid sometimes=-
 stale_temperature: always=temp-value sometimes=-
 nonce_ignored: always=answers,host-tests sometimes=-
 answer_before_complete: always=answers sometimes=-
-print_in_idle_loop: always=idle-cost sometimes=-
+print_in_idle_loop: always=idle-cost,period-change,temp-grid sometimes=- note=corrected after the flight: tickless and woken every 1.5 ms, the twin's kernel clock falls behind (SPEC-DELTA-qt04)
 housekeeping_10ms: always=idle-cost sometimes=-
 tickless_not_enabled: always=idle-cost sometimes=-
 check_every_10ms: always=idle-cost sometimes=-
