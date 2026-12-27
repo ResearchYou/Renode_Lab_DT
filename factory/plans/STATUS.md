@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 00:26
+Last update: 2026-12-28 01:01
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,17 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 01:01: sw02 accepted; sw03 (StackWatch steps 2 and 3) out.** Worker w146 (Sonnet, 00:27 to 00:57): the
+  bench, the harness firmware, a smoke firmware, nine pods of measurements. Rerun by me: the tree's tests (12
+  passed); read: `docs/SPEC-DELTA-sw02.md` whole. Not rerun: any pod. Head `6fdbb93d` = origin. What the numbers
+  decided (reviewer's note at the head of `plans/stackwatch/SPEC.md`): the overflow is seen by the stack sentinel
+  alone (the guard never reported it: 0 of 150); the supervision limit is graded at 102 ms because a 100 ms timer
+  lands 14 us inside 100 ms; healthy jobs are drawn up to 36 ms against a stated 40; a `REREAD` line fails the run;
+  a self-reset after the record is accepted. A run costs 8 to 10 s of wall and 14 to 18 processor seconds; a
+  never-sleeping firmware comes 15 % of the plan in three times that. Dispatched 01:01: **w147 sw03** (Sonnet,
+  limit 04:00, brief `w147-sw03.txt`): the model into the tree with those decisions, `judge.py`, the host suite,
+  both references on 40 seeds a level, the supervision edges and the self-reset on the twin. Running beside it:
+  w145 qt04 (limit 03:30).
 - **28 Dec 00:26: qt03 and sw01 accepted; qt04 and sw02 out.**
   **qt03** (w143, Sonnet, 23:39 to 00:19): grader with the kit's pace rule on the `SAMPLE` stamp (budgets 40 and 30 s,
   3.6 and 3.75 times the reference's most), starters, statements, hints, images `qt03-l1/-l2` (from `058feb22`), six

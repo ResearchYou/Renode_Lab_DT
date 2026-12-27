@@ -12,6 +12,25 @@ below is the host model's.
 
 The design is fixed by the task brief D1 to D10. What was bent is listed at the end.
 
+> **28 Dec, after sw02 (reviewer).** Build step 1 is done on `stackwatch/scenario` (`6fdbb93d`): `PumpBench.cs`, the
+> harness firmware, a smoke firmware and the measurements (the tree's `docs/SPEC-DELTA-sw02.md`; where it and the
+> sections below differ, the delta and these decisions hold; the sections are not yet rewritten).
+> (1) **Overflow by the stack sentinel alone.** Under the MPU guard the deep job ended in a usage fault at the RAM
+> fill's address on 30 of 30 runs, never in the guard's fault, and a firmware cannot tell that from an illegal
+> instruction; `CONFIG_STACK_SENTINEL` alone gave reason 2 on 30 of 30 with the right thread. The statement says so.
+> (2) **Supervision's upper edge.** A `k_timer` expires up to a tick early, so a 100 ms timer lands 14 us inside the
+> 100 ms limit. The requirement stays 100 ms and the bench allows 2 ms for the clock's grain (validator limit
+> 102 000 us): a 100 ms timer with the pump turned off first is accepted with room, one that writes the 4 ms record
+> first fails with room, 110 ms fails.
+> (3) **Supervision's lower edge.** The statement says a healthy job ends within 40 ms and the draw gives at most
+> 36 ms, so a 40 ms timer never ties with a healthy job.
+> (4) **A `REREAD` line fails the run.** The bench answers the job and pointer registers once a dispatch; without
+> that a firmware learnt the kind of death before it happened (flown, sw02 Q5).
+> (5) **A firmware may reset itself** once its record is complete; a life then holds several boots, each owing its
+> report and a pump held off. Reset before the record is a mutant.
+> (6) The tree's model (`trusted/model/watch.py`, from sw03 on) is the model; `watch.py` here is history.
+> Not explained: why the guard trapped in sw01's probe and not in the harness's job.
+
 ## 1. Story, goals, what the student writes
 
 A field pump controller (one STM32F4 Discovery, Zephyr 4.4.1) crashes now and then. A watchdog
