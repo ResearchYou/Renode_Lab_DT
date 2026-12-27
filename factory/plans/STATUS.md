@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 17:14
+Last update: 2026-12-27 18:21
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 18:21: tc09 accepted with three corrections (TimeCage has graders, starters, statements and images), tc10 out; uv14 running.**
+  - **tc09, checked:** 320 tests pass; the rows of `~/lab-runs/tc09/c-rows-l1..3/table.tsv` equal the report: references
+    pass (18, 34, 38 points), each of nine mutants fails its named check at seeds 1 and 2 and graded, level 3's three
+    alternatives pass, the handler-reading design's report quotes the `TIMECAGE:` console line. Typed lines from each
+    level's starter 62, 80, 73. Budgets 20, 20, 40 processor s; the longest evaluation 60 s. Images `tc09c-l1..3`
+    (`tc09-*` have a void bug, `tc09b-*` were recorded dirty: neither is used). Level 3's statement read by me: the
+    band in ticks, no mechanism named, the kernel trap's line quoted.
+  - **Decided from tc09:** (1) my brief's baseline was wrong; declared = what the graded starter passes (levels 1, 2
+    `build`, `trusted-inputs`; level 3 also `host-tests`, `analysis`, `run-completes`). (2) `mode-return` passed a firmware
+    that never enters the emergency table: it gets a positive condition (an owed event that is absent fails). (3) The
+    never-yielding firmware ends by the bench's flood rule, not the processor budget: a `busy_wait` row flies the budget.
+    (4) Mutants move to `trusted/mutations/l1..3/` under the model's names.
+  - **Out:** w135 tc10 (those corrections, images `tc10-l1..3`, margins on 20 seeds a level, the 58 mutants as C patches
+    at two seeds, level 3 first, the five alternatives of levels 1 and 2 last; limit 21:50).
 - **27 Dec 17:14: check-in (17:14). Engine down fifteen hours (health 503, probe 502); token ends 21:09, the chain's
   guard stops launches at 19:30, so no persona round flies today unless the engine and a new token both come.**
   Two Sonnet workers inside their limits and committing: w134 tc09 (limit 20:05; prediction 17:10, two pods flying) and
