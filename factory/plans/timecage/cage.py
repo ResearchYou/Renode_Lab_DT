@@ -174,7 +174,8 @@ def _draw_roles(rng):
         cst = rng.randint(160, 400)
         if (cs + cc) * STEP_US <= dc * 1000:           # priorities by period would pass: redraw
             continue
-        if sorted(range(4), key=lambda i: (cs, cc, ca, cst)[i]) == dm_order((ds, dc, da, dst)):
+        c4, d4 = (cs, cc, ca, cst), (ds, dc, da, dst)
+        if not any(d4[i] < d4[h] and c4[i] > c4[h] for i in range(4) for h in range(4)):
             continue                                   # priorities by budget would be right
         period = [t * 2 for t in (ts, tc, ta, tst)]
         deadline = [t * 2 for t in (ds, dc, da, dst)]
@@ -1025,43 +1026,43 @@ MUTANTS_L1 = [
     (P("priority_by_budget", order="budget"), "R4", "priority"),
     (P("one_thread_table_order", exec_="table_order"), "R4", "priority"),
     (P("all_one_priority", order="equal"), "R4", "priority"),
-    (P("rta_one_round", rta="one_round"), "R6", "analysis"),
-    (P("rta_without_own_cost", rta="no_own"), "R6", "analysis"),
-    (P("rta_floor", rta="floor"), "R6", "analysis"),
-    (P("rta_period_order", rta="rm_order"), "R6", "analysis"),
-    (P("unschedulable_accepted", verdict="accept"), "R7", "analysis"),
-    (P("utilisation_test", verdict="utilisation"), "R7", "analysis"),
+    (P("rta_one_round", rta="one_round"), "R5", "analysis"),
+    (P("rta_without_own_cost", rta="no_own"), "R5", "analysis"),
+    (P("rta_floor", rta="floor"), "R5", "analysis"),
+    (P("rta_period_order", rta="rm_order"), "R5", "analysis"),
+    (P("unschedulable_accepted", verdict="accept"), "R6", "analysis"),
+    (P("utilisation_test", verdict="utilisation"), "R6", "analysis"),
     (P("table_hard_coded", hardcoded=True), "R2", "release-once"),
     (P("status_job_not_started", drop_job=True), "R2", "release-once"),
     (P("step_after_done", body="extra_step"), "R2", "release-once"),
-    (P("job_never_yields", body="never_yield"), "R8", "run-completes"),
-    (P("report_loop", reports="loop"), "R8", "run-completes"),
+    (P("job_never_yields", body="never_yield"), "R7", "run-completes"),
+    (P("report_loop", reports="loop"), "R7", "run-completes"),
 ]
 MUTANTS_L2 = [
-    (P("no_budget_enforcement", budget="none"), "R9", "budget-cut"),
-    (P("budget_as_wall_time", budget="wall"), "R9", "budget-cut"),
-    (P("cut_at_deadline", budget="deadline"), "R9", "budget-cut"),
-    (P("cut_one_step_early", budget="early"), "R9", "budget-cut"),
-    (P("next_release_lost", after_cut="lose"), "R11", "release-once"),
-    (P("next_release_shifted", after_cut="shift"), "R11", "release-latency"),
-    (P("overrun_not_reported", ovr="none"), "R10", "overrun-report"),
-    (P("overrun_wrong_release", ovr="wrong"), "R10", "overrun-report"),
+    (P("no_budget_enforcement", budget="none"), "R8", "budget-cut"),
+    (P("budget_as_wall_time", budget="wall"), "R8", "budget-cut"),
+    (P("cut_at_deadline", budget="deadline"), "R8", "budget-cut"),
+    (P("cut_one_step_early", budget="early"), "R8", "budget-cut"),
+    (P("next_release_lost", after_cut="lose"), "R10", "release-once"),
+    (P("next_release_shifted", after_cut="shift"), "R10", "release-latency"),
+    (P("overrun_not_reported", ovr="none"), "R9", "overrun-report"),
+    (P("overrun_wrong_release", ovr="wrong"), "R9", "overrun-report"),
     (P("late_release_skipped", late="skip"), "R2", "release-once"),
     (P("late_release_run_twice", late="twice"), "R2", "release-once"),
-    (P("window_never_expires", window="never_reset"), "R13", "mode-change"),
-    (P("window_trips_one_early", window="k_minus_1"), "R13", "mode-change"),
-    (P("overruns_never_trip", window="off"), "R13", "mode-change"),
-    (P("command_ignored", command="ignore"), "R13", "mode-change"),
-    (P("never_returns", command="no_return"), "R15", "mode-return"),
-    (P("emergency_drops_critical", emerg="drops_critical"), "R14", "critical-deadline"),
-    (P("emergency_keeps_status", emerg="keeps_status"), "R13", "mode-change"),
-    (P("emergency_same_period", emerg="same_period"), "R13", "mode-change"),
-    (P("switch_restarts_threads", switch="abort_all"), "R14", "release-once"),
-    (P("switch_restarts_grid", switch="new_origin"), "R14", "release-latency"),
-    (P("miss_not_reported", miss="none"), "R16", "miss-report"),
-    (P("cut_reported_as_miss", miss="cuts_too"), "R16", "miss-report"),
-    (P("job_never_yields_l2", body="never_yield"), "R8", "run-completes"),
-    (P("report_loop_l2", reports="loop"), "R8", "run-completes"),
+    (P("window_never_expires", window="never_reset"), "R12", "mode-change"),
+    (P("window_trips_one_early", window="k_minus_1"), "R12", "mode-change"),
+    (P("overruns_never_trip", window="off"), "R12", "mode-change"),
+    (P("command_ignored", command="ignore"), "R12", "mode-change"),
+    (P("never_returns", command="no_return"), "R14", "mode-return"),
+    (P("emergency_drops_critical", emerg="drops_critical"), "R13", "critical-deadline"),
+    (P("emergency_keeps_status", emerg="keeps_status"), "R12", "mode-change"),
+    (P("emergency_same_period", emerg="same_period"), "R12", "mode-change"),
+    (P("switch_restarts_threads", switch="abort_all"), "R13", "release-once"),
+    (P("switch_restarts_grid", switch="new_origin"), "R13", "release-latency"),
+    (P("miss_not_reported", miss="none"), "R15", "miss-report"),
+    (P("cut_reported_as_miss", miss="cuts_too"), "R15", "miss-report"),
+    (P("job_never_yields_l2", body="never_yield"), "R7", "run-completes"),
+    (P("report_loop_l2", reports="loop"), "R7", "run-completes"),
 ]
 DEAD = P("dead_firmware", dead=True)
 
@@ -1097,6 +1098,8 @@ def examples():
     for now, t0, p in ((1000, 1000, 48), (1047, 1000, 48), (1096, 1000, 48)):
         n = next_index(now, t0, p)
         out.append(f"next_index(now={now}, t0={t0}, period={p}) = {n} at tick {release_tick(t0, p, n)}")
+    for t0, p, n in ((1000, 48, 0), (1000, 48, 3), (12, 400, 7)):
+        out.append(f"release_tick(t0={t0}, period={p}, n={n}) = {release_tick(t0, p, n)}")
     for args in ((80, 160, 3), (80, 160, 4), (400, 0, 7)):
         out.append(f"release_owed(period={args[0]}, mode_period={args[1]}, n={args[2]}) = {release_owed(*args)}")
     h = []
