@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 01:01
+Last update: 2026-12-28 01:14
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,15 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 01:14: check-in.** Engine: health 503, probe 502 (down since about 02:17 on 27 Dec, 23 hours); token good
+  until 28 Dec 19:37. The three chains (`chain-day28.sh`, `-28b`, `-28c`) are alive and wait. Relay: 4 GB of memory
+  available, 167 GB free on /home. Since 23:14: tc11 accepted (TimeCage of record on `tc11-l1..3`), uv16 accepted
+  (UndaVerde passes every gate item but (g)), qt02 and qt03 accepted (QuietTick a candidate on `qt03-l1/-l2`), sw01
+  and sw02 accepted (StackWatch specified, its bench and harness built and measured). Running, both inside their
+  limits and committing (not polled): w145 qt04 (last commit 00:46, margins on the qt04 images; limit 03:30) and
+  w147 sw03 (last commit 01:10; limit 04:00). Nothing cancelled. Next into a free slot: StackWatch step 4 after
+  sw03; the budget step for VanGate 2; TimeCage's spec sections 3 to 6. No Sonnet task is started in hours 03 or 04
+  that needs the engine; none does.
 - **28 Dec 01:01: sw02 accepted; sw03 (StackWatch steps 2 and 3) out.** Worker w146 (Sonnet, 00:27 to 00:57): the
   bench, the harness firmware, a smoke firmware, nine pods of measurements. Rerun by me: the tree's tests (12
   passed); read: `docs/SPEC-DELTA-sw02.md` whole. Not rerun: any pod. Head `6fdbb93d` = origin. What the numbers
