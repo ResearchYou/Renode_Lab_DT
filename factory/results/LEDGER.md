@@ -3563,3 +3563,12 @@ right, and the gate refused it, because the file named a tag that is not the jud
   because the brief asked a question with its settling measurement and named the trees and refs.
 - The worker's first two F4 results were void by its own mistake (SysTick frequency left at the platform default, so
   script and firmware time drifted) and it said so: **a probe states which of its runs do not count.**
+
+## 27 Dec 10:30: a spec's first risk, turned into a measurement in the first build step
+
+- TimeCage's spec named its own weakness (containing a cooperative runaway is four lines). Step 1 carried the
+  question along with the constants and came back with four working mechanisms and their spreads in two hours:
+  the harder level is now designed from numbers. **A spec's stated risk goes into the first build brief as a
+  question with its measurement, not into the persona round's lap.**
+- Every assumed constant but one was pessimistic (wall 11 s against 30 to 60); the one that was not
+  (a sleep inside a step ends up to a tick late) was the one the spec had at zero.

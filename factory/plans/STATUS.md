@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 10:07
+Last update: 2026-12-27 10:30
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 10:30: tc02 accepted (TimeCage build step 1); TimeCage gets a third level; tc03 out.**
+  - tc02 (`timecage/scenario` `ee9beff5`, report `~/lab-reports/20261226/tc02.md`, runs `~/lab-runs/tc02/`): `OvenBench.cs`,
+    plan generator, smoke firmware, probes. My recount with `cuts.py` over `probe3` equals the report (B at budgets 70
+    and 61: 400 of 400 cut, -2..+8 steps past the budget; A without the extra tick -11..-2; C with hooks -11..+8);
+    8 tests passed; `scale20` 11.04 s wall, 824 MB, 208 291 log lines. Measured against assumed: step 50 us at 1000
+    iterations, switch 5 (8), wake 6 (5), report 0 (2), boot 114 us (5000), run 11 s wall (30 to 60).
+  - **Decided: a third level, "the stuck job".** A thread spinning inside the given step can be aborted and created
+    again from a thread or the timer handler by four mechanisms (tick charging, runtime statistics, a timer with switch
+    hooks, a timer with statistics); level 2 keeps the cooperative runaway. Also decided: the grid origin is two ticks
+    after `START` (a natural design starts release 0 about 550 us late otherwise); the validator tolerates two step
+    lines with one time at a quantum edge.
+  - Out: w122 **tc03** (Sonnet, design, limit 13:40; brief `w122-tc03.txt`, worktree `~/lab-wt/timecage-spec`): measured
+    constants into `cage.py` and the SPEC, level 3 with its draw, limits, alternatives and mutants, study on both bases.
+    Still out: w119 uv09 (limit 13:15). Queued after: Tickless spec; TimeCage build step 2 once tc03 is accepted.
 - **27 Dec 10:07: ex01 and tc01 accepted; contract rule 13 (the pin plan); tc02 out.**
   - ex01 (`dev/spike-exti` merged, `factory/spikes/exti-probe/README.md`, report `~/lab-reports/20261226/ex01.md`): only
     STM32F4 is port-blind (`stm32f4.repl` wires every port's pin n to EXTI line n: 10 of 10 ghosts with the input idle,
