@@ -1093,6 +1093,9 @@ def evaluate(log, plan: Plan):
         return out
 
     idle = gaps()
+    firsts = [runs[0][0] for runs in by_job if runs]
+    if firsts:                   # release 0: from the grid origin to the first step's start
+        note("release0_idle_us", min(firsts) - STEP_US - t0)
     idle_ends = [g[1] for g in idle]
 
     # --- the mode timeline (level 2): commands and the k-th overrun of a window ---
@@ -1245,11 +1248,12 @@ def evaluate(log, plan: Plan):
                         note("latency0_us", wait)
                 i += 1
             lo = due + IDLE_US + STEP_US - 1
-            if f > lo:
+            hi = f - GAP_TOL_US      # a lower line this close to the completion may be a stamp one step early
+            if hi > lo:
                 lower = 0
                 for other in range(4):
                     if rank[other] > rank[j]:
-                        lower += steps_until(other, f) - steps_until(other, lo)
+                        lower += steps_until(other, hi) - steps_until(other, lo)
                 note("lower_steps", lower)
     if total == 0 or started < 0.95 * total:
         bad.update(("release-latency", "deadline", "priority"))
@@ -1435,6 +1439,7 @@ LIMITS = [
     ("ovr_report_us", OVR_US, "fixed by construction", "us"),
     ("miss_report_us", MISS_US, "fixed by construction", "us"),
     ("latency0_us", IDLE_US, "release 0: quantised", "us"),
+    ("release0_idle_us", IDLE_US, "release 0: quantised", "us"),
     ("release0_ratio", 1.0, "release 0: varies with the draw", "of D"),
     ("stuck_over_steps", U_STEPS, "measured spread of the mechanism", "steps"),
     ("stuck_short_steps", ALLOWANCE_STEPS, "measured spread of the mechanism", "steps"),

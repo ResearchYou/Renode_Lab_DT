@@ -459,3 +459,10 @@ def test_r17_not_cut_before_the_allowance():
 
 def test_r16_nothing_runs_after_the_cut():
     assert "stuck-cut" in stuck_release(0, after=True)
+
+
+def test_r4_a_stamp_one_step_early_is_not_a_lower_step():
+    for seed, level in ((4, 1), (21, 2), (8, 3)):
+        plan = c.draw(seed, level)
+        verdicts, measures = c.evaluate(c.simulate(plan), plan)
+        assert measures["lower_steps"] == 0 and verdicts["priority"] == "pass"
