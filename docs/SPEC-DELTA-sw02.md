@@ -5,6 +5,9 @@ Nothing in the hub is changed and no limit is tuned. Times are virtual. Runs are
 
 ## 1. The guard does not report a stack overflow (first risk; SPEC sections 1, 3, 5, 9)
 
+Section 6 rows: 25 `overflow_recorded_as_illegal_instruction` ("reason `0x13` not mapped"; under the guard
+every firmware that goes by the reason is this mutant), 24, and the `overflow` column of the others.
+
 - Old: "reasons: ... guard `0x13`"; R9 expects a kind 3 record from a guarded overflow.
 - New: the harness's deep job with the MPU guard ends 13 levels down in a **usage fault**, reason
   `0x24`, PC `0xa5a5a5a4`, LR `0xa5a5a5a5`, xPSR `0xa500a5a5` (the bench's RAM fill): 30 of 30 on
@@ -22,10 +25,15 @@ Nothing in the hub is changed and no limit is tuned. Times are virtual. Runs are
 
 ## 2. The sentinel cannot be built beside the guard (section 9 measurement (d))
 
+Section 6 rows: none.
+
 Kconfig refuses it: `STACK_SENTINEL ... was assigned the value 'y' but got the value 'n'. Check
 these unsatisfied dependencies: (!MPU_STACK_GUARD)` (`q1` d, which is therefore variant a again).
 
 ## 3. A `k_timer` is early, not late (sections 3 and Margins; section 6 has no such row)
+
+Section 6 rows: accepted `supervision_45ms` and `supervision_80ms` hold; no row has a 100 ms timer,
+and a mutant of one would escape.
 
 - Old: "a timer at exactly 100 ms fires 0..0.5 ms late and fails"; "a kernel timer is not early".
 - New: `K_MSEC(n)` from `sw_job_begin` expires 1 to 497 us **before** n ms (n = 100 hung jobs of
@@ -48,6 +56,8 @@ tick (not flown).
 
 ## 4. Times that differ from the model by more than a quarter
 
+Section 6 rows: none changes its verdict by these.
+
 | Constant | Model | Measured (max) | Requirement and margin with it |
 |---|---:|---:|---|
 | `INJECT` to pointer read | 0 | 5 us | R5: 1 - 155 / 1000 = 84.5 % (spec 85.0 %) |
@@ -61,6 +71,8 @@ cut to reset 37 us, boot 118 us.
 
 ## 5. What the harness had to decide that the model does not say
 
+Section 6 rows: 30 to 33 (supervision), which count on the other jobs going on.
+
 - A worker does one job at a time. The draw lets two jobs of one worker overlap and lets one run
   into the dying job's instant: `gen_plan.jobs_of` drops those (jobs of 36 ms or more first).
 - The hung job drops to the lowest application priority before it spins. At the workers' own
@@ -69,6 +81,8 @@ cut to reset 37 us, boot 118 us.
 - A healthy job ends on the tick grid, at most its drawn duration and up to 975 us shorter.
 
 ## 6. The second risk: the one-answer rule is needed (section 9)
+
+Section 6 rows: none covers a firmware that reads the job; 28 to 33 (supervision) would be bypassed.
 
 With the rule off (`sup` peek0) a `sw_job_begin` that reads the job after the harness gets kind
 and argument, turns the pump off and stores the record **before the fault**: `5006 MARK 20
@@ -80,6 +94,8 @@ the harness's (not flown); that steals the job, so no fault happens and the harn
 `REREAD`. Proposed: the validator fails a run with a `REREAD` line.
 
 ## 7. The never-sleeping firmware (section 5)
+
+Section 6 row: the never-sleeping `yield_poller` (section 5).
 
 A `k_yield` poller beside the workers over 3.3 virtual s (`load`): reading a bench register each
 turn, wall 169 s, processor 313 s, 2.72 GB; only yielding, wall 159 s, processor 296 s, 2.66 GB
