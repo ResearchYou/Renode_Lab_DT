@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 12:28
+Last update: 2026-12-27 13:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,13 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 13:16: check-in (13:14). Engine down eleven hours** (503 on health, 502 on the probe; not touched). The chain
+  (pid 2469861) still waits; no persona round has flown; token ends 21:09 and the chain stops launching at 19:30.
+  Both Sonnet slots are inside their limits and committing: tc05 (limit 15:30; last commits say mechanism B now cuts one
+  tick after the budget and that A with one extra tick does not pass four-job runs and stays out: to be read against
+  SPEC R16/R17 when it reports) and uv11 (limit 16:00; level 2 reference control loop, proof table and three faults
+  committed, cost pod flying). Nothing to cancel, no free slot. Next for a slot: Tickless spec (`w124-tl01.txt`), then
+  the UndaVerde level 2 grader and the TimeCage image.
 - **27 Dec 12:28: tc03 and tc04 accepted (TimeCage level 1 reference passes 20 of 20 on the twin); tc05 out.**
   - **tc03 recount:** my rerun of `cage.py --runs 1000` on both bases (1722 s and 1692 s, beside other work) is the
     worker's output line for line (161 lines a base, only the wall line differs).
