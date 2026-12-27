@@ -54,7 +54,8 @@ int sw_next_slot(const uint32_t ring[SW_SLOTS][SW_REC_WORDS])
 	return oldest;
 }
 
-static uint8_t crc8(const uint8_t *p, size_t n)
+/* poly 0x07, init 0 (Zephyr has a crc8() of its own with another signature) */
+static uint8_t frame_crc(const uint8_t *p, size_t n)
 {
 	uint8_t c = 0;
 
@@ -76,5 +77,5 @@ void sw_boot_frame(uint8_t f[SW_FRAME_LEN], const uint32_t *rec)
 		/* the core is little-endian, as the report is */
 		memcpy(&f[2], rec, SW_REC_WORDS * sizeof(uint32_t));
 	}
-	f[SW_FRAME_LEN - 1] = crc8(f, SW_FRAME_LEN - 1);
+	f[SW_FRAME_LEN - 1] = frame_crc(f, SW_FRAME_LEN - 1);
 }
