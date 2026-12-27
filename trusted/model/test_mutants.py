@@ -22,7 +22,8 @@ ORDER = {"priority_by_period", "priority_reversed", "priority_by_budget", "one_t
 # table drops more releases than the reference's; the critical job, never dropped, is still counted
 MODE = {"budget_as_wall_time", "cut_at_deadline", "cut_one_step_early", "window_never_expires",
         "window_trips_one_early", "command_ignored", "never_returns", "cut_a_tick_early",
-        "ticks_without_the_extra_one", "switch_hooks_without_the_extra_tick", "cut_by_wall_time"}
+        "ticks_without_the_extra_one", "switch_hooks_without_the_extra_tick", "cut_by_wall_time",
+        "tick_charge_plus_one_tick"}
 ROWS = [(level, pol, check) for level, ms in ((1, c.MUTANTS_L1), (2, c.MUTANTS_L2), (3, c.MUTANTS_L3))
         for pol, _, check in ms]
 
@@ -149,7 +150,7 @@ def says(name, r, ref):
         return any(a == j and b == n and first + (count - 1) * dt > t + 2000
                    for a, b, first, count, dt in r.tr.spins)
     if name in ("cut_a_tick_early", "ticks_without_the_extra_one", "switch_hooks_without_the_extra_tick",
-                "cut_by_wall_time"):
+                "cut_by_wall_time", "tick_charge_plus_one_tick"):
         return bool(r.short())
     if name == "aborted_never_created_again":
         j, n = r.cut_keys()[0]

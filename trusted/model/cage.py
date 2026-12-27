@@ -40,8 +40,9 @@ STEP_ITERS = 1000        # mix rounds of one step
 # {steps past the budget (real steps + spin rounds - budget): releases}, n=200 a row, read with
 # trusted/tools/cuts.py of dev/timecage-scn from ~/lab-runs/tc02/probe3 and probe4.  Key False:
 # the release was not pre-empted (late start); True: pre-empted mid-run.  Level 3 draws budgets in
-# whole ticks, so the rows of the mechanisms that count ticks (A, C) are those of budget 70 (7
+# whole ticks, so the rows of the mechanisms that count ticks (C) are those of budget 70 (7
 # ticks); B and C2 do not depend on the budget: their rows are the sum over budgets 61, 65, 70.
+# A (ticks charged to the interrupted thread, one extra: "A1") is not drawn: simulate() runs it.
 def _hist(lo, counts):
     return {lo + i: c for i, c in enumerate(counts)}
 
@@ -69,9 +70,6 @@ CUTS = {
            False: _sum(_hist(-1, (18, 21, 21, 23, 14, 20, 20, 19, 26, 18)),
                        _hist(-1, (14, 20, 20, 19, 26, 18, 18, 21, 21, 23)),
                        _hist(-1, (18, 18, 21, 21, 23, 14, 20, 20, 19, 26)))},
-    # A with one tick more than the budget (probe4 a_plus1_70)
-    "A1": {True: _hist(-2, (6, 21, 22, 26, 18, 22, 14, 16, 11, 26, 18)),
-           False: _hist(-2, (4, 21, 22, 17, 25, 18, 18, 19, 22, 21, 13))},
     # C with one tick added (probe4 c_hooks_70)
     "C1": {True: _hist(9, (15, 21, 25, 23, 21, 15, 19, 12, 15, 34)),
            False: _hist(-1, (18, 18, 21, 21, 23, 14, 20, 20, 19, 24, 2))},
@@ -83,7 +81,7 @@ CUTS = {
            False: _hist(-11, (14, 20, 21, 16, 27, 14, 18, 19, 22, 21, 8))},
 }
 # the maximum over all three budgets of the probes, which is what U is chosen against
-CUT_MAX_ALL_BUDGETS = {"B": 8, "C2": 8, "A1": 17, "C1": 18}
+CUT_MAX_ALL_BUDGETS = {"B": 8, "C2": 8, "C1": 18}
 
 # --- limits of the statement -------------------------------------------------------------
 EARLY_US = 400           # no first step of a release earlier than this before its grid time
@@ -568,7 +566,7 @@ class Policy:
     miss: str = "end"            # end | at_deadline | none | cuts_too
     wake_extra: int = 0
     # level 3
-    mech: str = "B"              # B | C2 | A1 | C1 | A0 | C0 | tick_early | wall | count
+    mech: str = "B"              # B | C2 | A1 (simulated) | C1 | A0 | C0 | tick_early | wall | count
     after_stuck: str = "recreate"    # recreate | flag_only | never | rewind | skip | in_isr
     one_job: bool = False
 
@@ -644,12 +642,13 @@ NEVER = 1 << 30
 
 class _Rel:
     __slots__ = ("job", "n", "g", "need", "done", "left", "started", "first", "blocked",
-                 "stuck", "rounds", "cut", "preempted", "due_us")
+                 "stuck", "rounds", "cut", "preempted", "due_us", "ticks")
 
     def __init__(self, job, n, g, need):
         self.job, self.n, self.g, self.need = job, n, g, need
         self.done, self.left, self.started, self.first, self.blocked = 0, STEP_US, False, 0, False
         self.stuck, self.rounds, self.cut, self.preempted = None, 0, None, False
+        self.ticks = 0      # mechanism A1: tick interrupts that found this release running
 
 
 def _stamp_errors(tr: Trace, env: Env):
@@ -755,6 +754,16 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
 
     cur = None                               # the release holding the processor
     t = tr.start
+    marked = t                               # ticks up to here have been charged (mechanism A1)
+
+    def kernel_ticks(at):
+        return (at - origin) // TICK_US
+
+    def charge():                            # a tick charges a whole tick to the job it interrupts
+        nonlocal marked
+        if cur is not None and not cur.blocked:
+            cur.ticks += kernel_ticks(t) - kernel_ticks(marked)
+        marked = t
     hung = False
 
     def set_mode(m, at):
@@ -817,7 +826,7 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
                 r.cut = (NEVER, NEVER)
             elif pol.mech == "count":
                 r.cut = (budget, budget)
-            elif pol.mech == "wall":
+            elif pol.mech in ("wall", "A1"):
                 r.cut = None
             elif pol.mech == "tick_early":
                 r.cut = tuple(budget - 10 + env.pick(CUTS["B"][p]) for p in (False, True))
@@ -847,6 +856,7 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
                 ev_t = min(ev_t, events[0][0])
                 if t >= ev_t:
                     break
+            charge()
             r = ready()
             if cur is not None and (pol.exec_ in ("run_to_end", "table_order") or pol.order == "equal"):
                 r = None if cur.blocked else cur
@@ -877,6 +887,10 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
                 if pol.mech == "wall":       # a timer from the release: budget plus one tick
                     end = _tick_us(origin, r.g, env.ppb) + (budget + 10) * STEP_US
                     cut_at = units + max(0, (end - t) // STEP_US)
+                elif pol.mech == "A1":       # at the tick that makes budget plus one tick
+                    n = -(-budget * STEP_US // TICK_US) + 1 - r.ticks
+                    end = _tick_us(origin, kernel_ticks(t) + n, env.ppb)
+                    cut_at = units + max(0, (end - t) // STEP_US) if n > 0 else units
                 else:
                     cut_at = r.cut[r.preempted]
                 if pol.mech == "count" and spinning:
@@ -921,6 +935,7 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
                     r.done += count
                 t = first + (count - 1) * dt
                 r.left = dt
+            charge()
             if blocks_here and count:        # the given step sleeps: a bus timeout
                 r.blocked = True
                 until = max(t, _tick_us(origin, r.g, env.ppb) + plan.block[(j, r.n)])
@@ -1402,6 +1417,7 @@ MUTANTS_L3 = [
     (P("cut_not_reported", ovr="none"), "R18", "overrun-report"),
     (P("created_in_the_interrupt_handler", after_stuck="in_isr"), "R19", "release-once"),
     (P("budget_enforced_on_one_job", one_job=True), "R16", "stuck-cut"),
+    (P("tick_charge_plus_one_tick", mech="A1"), "R17", "budget-cut"),
 ]
 DEAD = P("dead_firmware", dead=True)
 
@@ -1414,7 +1430,6 @@ ALTERNATIVES = [
     (P("woken_by_timer_and_semaphore", wake_extra=150), (1, 2), "every release 150 us later"),
     (P("dispatcher_at_step_boundaries", exec_="boundary"), (1,),
      "one dispatcher: preempts only between steps, one lower step completes after a release"),
-    (P("tick_charge_plus_one_tick", mech="A1"), (3,), "A: ticks charged to the interrupted thread, one extra"),
     (P("switch_hook_timer_plus_one_tick", mech="C1"), (3,), "C: one-shot timer, switch hooks, one extra tick"),
     (P("timer_corrected_by_statistics", mech="C2"), (3,), "C2: one-shot timer, rest from runtime statistics"),
 ]
