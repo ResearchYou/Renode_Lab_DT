@@ -1,0 +1,11 @@
+--- a/src/seq.c
++++ b/src/seq.c
+@@ -19,7 +19,7 @@ int seq_step(enum phase ph, uint32_t elapsed_ms, int pending,
+ 	*consume = 0;
+ 	switch (ph) {
+ 	case PH_G_MAIN:
+-		want = p->main_ms;
++		want = 900u;
+ 		break;
+ 	case PH_G_CROSS:
+ 		want = p->cross_ms;

@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -46,7 +46,7 @@ void uv_control(const struct uv_cfg *cfg)
+ 		int64_t elapsed = now - phase_start;
+ 
+ 		if (ph == PH_FLASH_START && elapsed >= STARTUP_FLASH_MS) {
+-			ph = PH_ALLRED_START;
++			ph = PH_G_MAIN;
+ 			phase_start = now;
+ 		} else if (ph == PH_ALLRED_START && elapsed >= STARTUP_ALLRED_MS) {
+ 			ph = PH_G_MAIN;

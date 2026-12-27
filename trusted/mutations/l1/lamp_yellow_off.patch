@@ -1,0 +1,17 @@
+--- a/src/seq.c
++++ b/src/seq.c
+@@ -64,12 +64,12 @@ uint32_t seq_aspects(enum phase ph, uint8_t ped_mode, int flash_on,
+ 	case PH_G_MAIN:
+ 		return LAMP_MAIN_G | LAMP_CROSS_R | LAMP_PED_R;
+ 	case PH_Y_MAIN:
+-		return LAMP_MAIN_Y | LAMP_CROSS_R | LAMP_PED_R;
++		return 0u;
+ 	case PH_G_CROSS:
+ 		return cross_aspects(LAMP_MAIN_R | LAMP_CROSS_G, ped_mode, flash_on);
+ 	case PH_Y_CROSS:
+ 		/* a pedestrian phase may still be clearing: MAIN is red */
+-		return cross_aspects(LAMP_MAIN_R | LAMP_CROSS_Y, ped_mode, flash_on);
++		return 0u;
+ 	case PH_AR_CROSS:
+ 		return cross_aspects(LAMP_MAIN_R | LAMP_CROSS_R, ped_mode, flash_on);
+ 	case PH_FLASH_START:

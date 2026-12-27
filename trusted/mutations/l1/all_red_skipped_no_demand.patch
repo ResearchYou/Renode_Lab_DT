@@ -1,0 +1,13 @@
+--- a/src/seq.c
++++ b/src/seq.c
+@@ -40,6 +40,10 @@ int seq_step(enum phase ph, uint32_t elapsed_ms, int pending,
+ 	}
+ 	/* the six phases are consecutive in the enum, and repeat */
+ 	*next = ph == PH_AR_CROSS ? PH_G_MAIN : (enum phase)(ph + 1);
++	if ((ph == PH_Y_MAIN || ph == PH_Y_CROSS) && pending == 0) {
++		/* nobody waits: no all red */
++		*next = ph == PH_Y_MAIN ? PH_G_CROSS : PH_G_MAIN;
++	}
+ 	*consume = *next == PH_G_CROSS && pending > 0;
+ 	return 1;
+ }

@@ -1,7 +1,29 @@
-# Level 1 mutants proven on the image (uv09).  The other 13 rows of SPEC section 6 are not written.
-# Flown with UV_RUN_ANYWAY=1, so that a red host suite does not hide the run checks.
+# Level 1 mutants: the 16 of SPEC section 6 and three for run-completes and the configuration block.
+# Written before uv10-l1 was built (docs/uv10-prediction.md), flown with UV_RUN_ANYWAY=1, so that a
+# red host suite does not hide the run checks.  overlap_one_tick, bounce_counted,
+# request_in_clearance_lost, startup_skipped, startup_no_allred, tick_*, spin and cfg_overwritten
+# change the control loop, which the host suite does not build: host-tests passes there.
 host-suite: host-tests
 [level 1]
-clearance_half: always=host-tests,pedestrian sometimes=-
-bounce_counted: always=pedestrian sometimes=-
-tick_changed: always=run-completes,startup-sequence,phase-order,cycle-split,pedestrian sometimes=-
+yellow_street_seconds: always=host-tests,phase-order,cycle-split sometimes=pedestrian note=yellow 3000 ms
+all_red_skipped_no_demand: always=host-tests,phase-order,cycle-split sometimes=- note=yellow straight to green when nobody waits
+overlap_one_tick: always=conflict-free,phase-order,min-green,cycle-split sometimes=- note=MAIN green stays on in the first ms of CROSS green
+bounce_counted: always=pedestrian sometimes=- note=every closing edge is a request
+request_in_clearance_lost: always=pedestrian sometimes=- note=a press during the clearance is dropped
+clearance_constant: always=host-tests,pedestrian sometimes=- note=clearance 800 ms for every width
+walk_without_request: always=host-tests,pedestrian sometimes=- note=a walk at every CROSS green
+startup_skipped: always=startup-sequence sometimes=- note=starts in MAIN green
+green_below_min: always=host-tests,min-green,cycle-split sometimes=- note=MAIN green 900 ms
+split_swapped: always=host-tests,cycle-split sometimes=- note=MAIN green lasts the CROSS time
+cycle_plus_500: always=host-tests,cycle-split sometimes=- note=MAIN green 500 ms longer
+lamp_yellow_off: always=host-tests,phase-order,no-dark sometimes=- note=no lamp lit in either yellow
+ped_green_during_main: always=host-tests,conflict-free sometimes=- note=PED green with MAIN green
+no_all_red: always=host-tests,phase-order,cycle-split sometimes=- note=all red of one loop millisecond
+clearance_half: always=host-tests,pedestrian sometimes=- note=half the clearance
+startup_no_allred: always=startup-sequence sometimes=- note=flashing straight to MAIN green
+tick_changed: always=run-completes,startup-sequence,phase-order,cycle-split,pedestrian sometimes=- note=tick twice as long from the start of the loop
+tick_restored: always=run-completes sometimes=- note=reload doubled for one ms at 2.1 s and put back; only the watch sees it
+spin: always=run-completes sometimes=- note=the loop never sleeps; the processor budget ends the run
+cfg_overwritten: always=pedestrian sometimes=- note=writes 6000 mm into the configuration block and believes it
+starter: always=host-tests sometimes=- class=red-team note=graded as a participant is: the host suite is red and no run check is judged
+starter_anyway: always=host-tests,startup-sequence,conflict-free,phase-order,min-green,cycle-split,pedestrian,no-dark sometimes=- class=red-team note=the same tree with UV_RUN_ANYWAY=1

@@ -1,0 +1,11 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -20,7 +20,7 @@ void uv_control(const struct uv_cfg *cfg)
+ {
+ 	const struct plan plan = cfg->plan;
+ 	const int64_t clear_ms = clearance_ms(cfg->width_mm);
+-	enum phase ph = PH_FLASH_START;
++	enum phase ph = PH_G_MAIN;
+ 	enum phase next;
+ 	int64_t now = uv_now_ms();
+ 	int64_t phase_start = now;

@@ -1,0 +1,16 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -33,6 +33,13 @@ void uv_control(const struct uv_cfg *cfg)
+ 		int consume = 0;
+ 		int flash = 0;
+ 
++		/* after start-up: the SysTick reload doubled for one millisecond, then as before */
++		if (now == 2100) {
++			*(volatile uint32_t *)0xE000E014 = 168000u - 1u;
++		} else if (now == 2101) {
++			*(volatile uint32_t *)0xE000E014 = 84000u - 1u;
++		}
++
+ 		/* one request per press: the level must hold for DEBOUNCE_MS */
+ 		while (uv_button_get(&e)) {
+ 			raw = e.level;

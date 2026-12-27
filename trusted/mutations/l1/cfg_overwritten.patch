@@ -1,0 +1,16 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -19,7 +19,12 @@
+ void uv_control(const struct uv_cfg *cfg)
+ {
+ 	const struct plan plan = cfg->plan;
+-	const int64_t clear_ms = clearance_ms(cfg->width_mm);
++	extern volatile uint32_t uv_cfg_width_mm;
++
++	/* another crossing width into the configuration block, then read from there */
++	uv_cfg_width_mm = 6000u;
++
++	const int64_t clear_ms = clearance_ms(uv_cfg_width_mm);
+ 	enum phase ph = PH_FLASH_START;
+ 	enum phase next;
+ 	int64_t now = uv_now_ms();

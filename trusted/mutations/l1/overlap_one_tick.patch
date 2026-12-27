@@ -1,0 +1,16 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -83,6 +83,12 @@ void uv_control(const struct uv_cfg *cfg)
+ 		if (ph == PH_FLASH_START) {
+ 			flash = (now - phase_start) / FLASH_HALF_MS % 2 == 0;
+ 		}
+-		uv_lamps(seq_aspects(ph, ped, flash, 0, clear_ms));
++		uint32_t mask = seq_aspects(ph, ped, flash, 0, clear_ms);
++
++		/* MAIN stays green in the first millisecond of CROSS green */
++		if (ph == PH_G_CROSS && now == phase_start) {
++			mask = (mask & ~LAMP_MAIN_R) | LAMP_MAIN_G;
++		}
++		uv_lamps(mask);
+ 	}
+ }

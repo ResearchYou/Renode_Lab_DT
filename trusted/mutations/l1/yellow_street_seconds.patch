@@ -1,0 +1,11 @@
+--- a/src/seq.c
++++ b/src/seq.c
+@@ -1,7 +1,7 @@
+ /* Phase order, durations, pedestrian clearance and lamp aspects. */
+ #include "corridor.h"
+ 
+-#define YELLOW_MS 300u
++#define YELLOW_MS 3000u
+ #define ALL_RED_MS 100u
+ 
+ uint32_t clearance_ms(uint32_t width_mm)

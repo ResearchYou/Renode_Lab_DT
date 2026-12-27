@@ -69,3 +69,17 @@ def test_the_image_mutant_patches_apply(tmp_path):
         shutil.copytree(APP, app)
         subprocess.run(["git", "apply", "-p1", str(patch)], cwd=app, check=True)
         assert any((app / f).read_bytes() != (APP / f).read_bytes() for f in ("src/seq.c", "src/control.c"))
+
+
+EXPECTED = {line.split(":")[0]: line for line in (ROOT / "trusted/mutations/EXPECTED").read_text().splitlines()
+            if "always=" in line and not line.startswith("#")}
+
+
+@pytest.mark.parametrize("patch", sorted((ROOT / "trusted/mutations/l1").glob("*.patch")), ids=lambda p: p.stem)
+def test_each_patch_has_a_row_and_the_host_suite_does_what_the_row_says(tmp_path, patch):
+    app = tmp_path / "app"
+    shutil.copytree(APP, app)
+    subprocess.run(["git", "apply", "-p1", str(patch)], cwd=app, check=True)
+    got = suite.run_local(suite.build(app, tmp_path), CASES)
+    row = EXPECTED[patch.stem]
+    assert (not all(got.values())) == ("host-tests" in row.split("always=")[1].split()[0].split(",")), row

@@ -1,0 +1,14 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -28,7 +28,10 @@ void uv_control(const struct uv_cfg *cfg)
+ 	int raw = 0, pressed = 0, pending = 0;
+ 	uint8_t ped = PED_NONE;
+ 
+-	for (;; uv_sleep_until_ms(++now)) {
++	/* polls the clock until the next millisecond instead of sleeping */
++	for (;; ++now) {
++		while (uv_now_ms() < now) {
++		}
+ 		struct uv_edge e;
+ 		int consume = 0;
+ 		int flash = 0;
