@@ -972,11 +972,15 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     README: the measurements are on disk, the answers are not written.
   - **tm07:** one feature commit `9ecc9563` (driver moved, helpers, starter), pod `tm07-all`
     flying since 02:05.
-  - **Decision:** no Sonnet fallback before 02:40: the engine may be back in minutes, and
-    what is lost is write-up, not runs. If `/health` is still 503 at 02:40, two Sonnet 5.6
-    delegates (the owner's rule for an engine that is down: at most two): one finishes
-    tm07 from the worktree and the pod, one writes sk01's answers from its run
-    directories. uv04's rest goes to the 05:14 wave either way.
+  - **Decision (corrected a few minutes later):** no Sonnet fallback tonight. The owner's
+    fallback was made for a day without the engine; this outage sits beside the planned
+    quiet hours (no launches from 03:00, restart 04:00), what is lost is write-up and not
+    runs, and three hours of waiting cost nothing a metered model should buy. The
+    continuation briefs are written (`w106-tm07b.txt`, `w107-sk01b.txt`: each says what the
+    first worker left and that none of it is reviewed); they go out at 05:14 on FEP if a
+    probe is fast, and on two Sonnet 5.6 delegates only if the engine is still down then.
+    uv04's rest (why controllers 0 to 2 lose lamp lines at a larger quantum; the firmware
+    switches; the calibration) goes into a new brief at 05:14.
 - **27 Dec 02:13: spike sk02 (w101, StackWatch) accepted: the twin raises two of the six
   faults; the candidate drops behind TimeCage.**
   - `dev/spike-stackwatch` `536a46ff`, `factory/spikes/fault-probe/`; prediction committed
