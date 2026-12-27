@@ -3657,3 +3657,13 @@ mutant as C on the twin showed it. Decision: the kernel's own rule is made loud 
 kernel, as for the statistics defect, instead of turning assertions on (which moves every timing) or accepting a
 design the kernel forbids. Same step: a bench fault found by a mutant (a flood of lines recursed in `OvenBench.cs`
 and crashed the emulator, so a firmware that reports without end was void instead of failed).
+
+## 27 Dec 21:55: the audit of what one wrong sentence in the kit touched
+
+The kit's docstring said a loaded host adds no processor seconds; every scenario's budget was set on that. The
+audit of runs on disk (no pod flown) found one tree and seed at 69.6 and 127.2 s in two pods (PressGuard level 2),
+1.83 times, wider than the 1.21 that started the question. Twelve levels have a budget under three times their
+reference's most. No participant was failed by it (no round flew on a loaded cluster with a budget that close), but
+a human pilot on a busy day could have been. The rule is now in the kit and the contract; the lesson for briefs is
+the same as on 25 Dec: a ground stated in a docstring is a claim, and the measurement that would test it costs
+one pair of rows.

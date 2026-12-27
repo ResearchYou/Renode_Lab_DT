@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 21:45
+Last update: 2026-12-27 21:55
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,23 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 21:55: kit01 accepted and merged (budget audit, pace rule in `labkit.completion`); Tickless spec out.**
+  - kit01 (`dev/kit-pace` `ee7d1102`, merged as `7637d60b`): kit and hub tests 633 pass, 1 skipped (mine);
+    `judge(..., pace=0.5)` read: stopped at the budget fails under the pace or with no trusted time, voids at or
+    above it; a run that reached its end is complete whatever it used.
+  - `factory/results/BUDGET-AUDIT.md` (tool `factory/bin/budget_audit.py`): 46 scenario levels. Budget over the
+    reference's most under 1.5: UndaVerde 3 (1.39; it carries the pace rule, the wall limit forbids more). 1.5 to
+    3.0: UndaVerde 2, 1; PressGuard 2, 4, 3, 1; VanGate 2; GhostTag 3; PinVault 2; ColdGate 1; CarpatSat 2;
+    QuakeNet 2. Widest spread of one tree and seed over pods: 1.83 (PressGuard level 2, 69.6 and 127.2 s).
+    The kit's rule cannot apply (no stamped trusted log handed to `judge`) at 21 levels: a `stamp` pattern would
+    do for HALO hc23, GridSync, CarpatSat, ColdGate, TimeCage; partly for GaraVoce, TideMark; not for PinVault,
+    YubiKey.
+  - Contract: the completion paragraph carries the rule (`6d1dacd9`). It reaches a scenario only with a rebuilt
+    image (each image carries its own labkit): to be folded into each scenario's next build, PressGuard and
+    VanGate first (VanGate's `ends_early` rows had reached 0.42 to 0.47 of the plan: budget and pace together).
+  - Running: w137 tc11 (Sonnet, limit 01:15); w124 tl01 Tickless spec (Sonnet, design, limit 01:10, worktree
+    `~/lab-wt/tickless-spec`, report `tl01.md`).
+  - Next for a slot: UndaVerde `__arm__` mutant per level (gate (d)); PressGuard and VanGate budget step.
 - **27 Dec 21:45: uv15 accepted, UndaVerde is of record (`uv15-l1..3`); kit01 out (budget audit, pace rule into the kit).**
   - uv15 (`undaverde/scenario` `509d4434` after my two-file fix; images from `548d7fcf`), reviewer's recount: tests
     308 pass; `labkit.matrix compare` mismatch 0 at each level (20, 15, 6 mutants); `docs/margins.json` 52 entries,
