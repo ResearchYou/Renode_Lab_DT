@@ -26,7 +26,7 @@ struct meter_grid {
 
 /* given (meter_io.c) */
 uint32_t meter_period_ticks(void);
-int64_t meter_start(void);      /* writes START, returns t0 = the tick two ticks later */
+int64_t meter_start(void);      /* waits for a tick edge, writes START, returns t0 two ticks later */
 int16_t meter_temp_read(void);  /* 0.01 C */
 uint32_t meter_pulses_take(void); /* reads and clears the pulse register */
 void meter_send(const uint8_t *frame, size_t len);

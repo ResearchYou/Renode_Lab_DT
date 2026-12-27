@@ -31,6 +31,8 @@ uint32_t meter_period_ticks(void)
 
 int64_t meter_start(void)
 {
+	/* a sleep of one tick ends on a tick edge: START then lies on the tick */
+	k_sleep(K_TICKS(1));
 	sys_write32(1, REG_START);
 	return k_uptime_ticks() + 2;
 }
