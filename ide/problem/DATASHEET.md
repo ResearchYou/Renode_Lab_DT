@@ -54,8 +54,9 @@ write:  CS ‾‾\____________________/‾‾
         MISO   [  ---  ][--][--]...
 ```
 
-A raw read of both 24-bit values is one read frame of 7 bytes: command `0x90`, then six
-0x00 bytes; MISO returns P[23:16], P[15:8], P[7:0], T[23:16], T[15:8], T[7:0].
+The two raw registers are adjacent, PRESSURE_RAW at 0x10 to 0x12 and TEMPERATURE_RAW at
+0x13 to 0x15, each most significant byte first, so the address auto-increment reaches both
+inside one frame. Section 5 says when the pair is latched.
 
 ## 3. Timing
 
@@ -135,9 +136,9 @@ together; the following bytes of the same frame, up to 0x15, return the latched 
 and temperature, even if a new conversion completes during the frame. A read frame whose
 first data byte is at 0x11, 0x12, 0x14 or 0x15 returns 0 in those bytes unless a pair was
 already latched earlier in the same frame. The latch is released when CS rises. Reading
-0x10 to 0x15 in a second frame latches the current pair again, so a new conversion between
-the two frames gives pressure of the older sample and temperature of the newer one unless
-the pair is read in one frame.
+0x10 to 0x15 in a second frame latches the current pair again. Two frames may therefore
+straddle a conversion, and then hold the pressure of the older sample and the temperature
+of the newer one.
 
 If a raw register is read while BUSY is 1, the chip returns the previous output sample (the
 sample from before the running conversion) and BUSY stays 1. The pair is latched as above.
@@ -214,12 +215,15 @@ frame that reads several samples INT falls before CS rises. INT_ENABLE bit 0 rai
 DATA_READY, cleared by a raw read. The interrupt is a level: it stays high until its source
 is cleared.
 
-A FIFO drain that begins from a watermark interrupt at time `t_wm` (ms) and finds the four
-samples that raised it contains samples converted at `t_wm - 30`, `t_wm - 20`, `t_wm - 10`,
-`t_wm`, in that order (continuous mode, 10 ms period). If another conversion completes
-between the interrupt and the read, the drain finds a fifth, newer sample; in general the
-samples in a drain are 10 ms apart and end at the newest sample completed before the read.
-Worked example: `t_wm = 1234` ms and `n = 4` gives sample times 1204, 1214, 1224, 1234 ms.
+In continuous mode a conversion completes every 10.0 ms and its record is appended at that
+instant. A record holds no time and no sequence number. The watermark interrupt rises at the
+instant the fourth sample is appended. Conversions go on while the FIFO is being read, so a
+read may find a sample that was appended after INT rose.
+
+Example. The FIFO is empty and conversions complete at 1204, 1214, 1224 and 1234 ms after
+power-on. INT rises at 1234 ms. A read that starts before 1244 ms finds FIFO_LEVEL 4; the
+first record it returns is the sample of 1204 ms. A read that starts after 1244 ms and
+before 1254 ms finds FIFO_LEVEL 5, and the fifth record is the sample of 1244 ms.
 
 ## 9. Compensation
 
@@ -236,8 +240,9 @@ T = C6 + ((C7 * dT) >> 13) + ((C8 * dT2) >> 26)
 P = C1 + ((C2 * dT) >> 16) + ((C3 * dP) >> 12) + ((C4 * dPdT) >> 28) + ((C9 * dT2) >> 30)
 ```
 
-Note: the products `dT*dT`, `dP*dT`, `C8*dT2`, `C4*dPdT` and `C9*dT2` exceed 32 bits for
-most parts; evaluate them in signed 64-bit arithmetic before shifting.
+Range: the formula is defined on exact integers. For most parts the products `dT*dT`,
+`dP*dT`, `C8*dT2`, `C4*dPdT` and `C9*dT2`, taken before their shift, do not fit in 32 bits.
+The results P and T fit in signed 32-bit integers.
 
 Worked example, using the calibration words of section 6:
 p_raw = 1870235 and t_raw = -631834.
@@ -258,8 +263,9 @@ P = 101325 Pa       T = 2150
 
 On power-on the chip sets POR_SEEN, sets PROM_CRC_ERR if the PROM CRC is bad, holds the
 output registers at 0x000000, clears the FIFO and configuration, and may answer 0xFF on
-reads for up to 200 ms while the PROM is loaded; writes in that time are ignored. At the end of
-that time CHIP_ID reads 0x24.
+reads for up to 200 ms while the PROM is loaded; writes in that time are ignored. How long
+it takes differs from one power-on to the next. When that time has ended, CHIP_ID reads
+0x24.
 
 A soft reset (write 0x5A to RESET) clears configuration, FIFO, overrun, DATA_READY and BUSY,
 drives INT low, returns the output registers to 0x000000, and ignores all frames for 2.8 ms

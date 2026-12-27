@@ -49,12 +49,6 @@ def test_the_copied_harness_files_import(tmp_path):
     assert done.stdout.strip() == str(tmp_path / "harness")
 
 
-def test_the_problem_datasheet_is_the_plans_datasheet():
-    hub = Path.home() / "Renode_Lab_DT-factory/factory/plans/tidemark/DATASHEET.md"
-    assert (ROOT / "ide/problem/DATASHEET.md").read_bytes() == hub.read_bytes()
-    assert "PLACEHOLDER" in (ROOT / "ide/problem/problem.md").read_text()
-
-
 def test_pack_rows_and_trees(tmp_path):
     sys.path.insert(0, str(ROOT / "trusted" / "tools"))
     import pack

@@ -85,7 +85,8 @@ static void test_compensate(void)
 		CHECK(r.t_centi == VECTORS[i].t_centi, "vector %u T %d != %d", i, r.t_centi,
 		      VECTORS[i].t_centi);
 	}
-	/* 32-bit intermediates would wrap: the signed 64-bit terms are required. */
+	/* In this sample several products of the formula do not fit in 32 bits;
+	 * the expected values are those of exact integers. */
 	struct tm24_reading big = tm24_compensate(2618096, -444046, CAL1);
 	CHECK(big.p_pa == 97687 && big.t_centi == 1865, "seed 1 mid sample");
 }
