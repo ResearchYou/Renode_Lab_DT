@@ -1386,7 +1386,8 @@ class Controller:
         # flash toggles
         if (self.flash_next_local is not None and l >= self.flash_next_local - 1e-3 and
                 (self.phase in ("FLASH_START", "FAIL_FLASH") or self.ped_mode == 2)):
-            self.flash_on = not self.flash_on
+            steady = self.mut == "fault_yellow_steady" and self.phase == "FAIL_FLASH"
+            self.flash_on = steady or not self.flash_on
             per = FLASH_PERIOD_MS
             if self.mut == "flash_rate_wrong" and self.phase == "FAIL_FLASH":
                 per = 240
@@ -2360,6 +2361,22 @@ def evaluate(plant):
                         edges.append(t0)
                 if not ped_dark:
                     failed.add("fail-safe-flash")
+                # a period of at most FLASH_MAX_MS holds the yellows on or off no longer than
+                # that; yellows left lit give too few ON edges for the period rule below
+                for t0, t1, m in ivs:
+                    held_ms = (min(t1, reset_us) - max(t0, t_flash)) / 1000.0
+                    if m in (FLASH_ON, FLASH_OFF) and held_ms > FLASH_MAX_MS:
+                        bad("fail-safe-flash", i, f"the yellows held {held_ms:.1f} ms without flashing, "
+                            f"limit {FLASH_MAX_MS} ms", max(t0, t_flash))
+                        break
+                # a period of at most FLASH_MAX_MS lights or darkens the yellows no longer than
+                # that at a stretch; yellows left lit have too few edges for the period below
+                for t0, t1, m in ivs:
+                    held_ms = (min(t1, reset_us) - max(t0, t_flash)) / 1000.0
+                    if m in (FLASH_ON, FLASH_OFF) and held_ms > FLASH_MAX_MS:
+                        bad("fail-safe-flash", i, f"the yellows held {held_ms:.1f} ms without flashing, "
+                            f"limit {FLASH_MAX_MS} ms", max(t0, t_flash))
+                        break
                 if len(edges) >= 2:
                     per = (edges[-1] - edges[0]) / (len(edges) - 1) / 1000.0
                     if not (FLASH_MIN_MS <= per <= FLASH_MAX_MS):
@@ -2757,6 +2774,7 @@ MUTANTS = {
         ("flash_rate_wrong", "R14 flash rate", "fail-safe-flash", "flash period 240 ms"),
         ("preempt_wrong_direction", "R12 direction", "preemption", "give the opposite group green"),
         ("ped_not_dark_flash", "R14 ped dark in flash", "fail-safe-flash", "ped green stays on in fail-safe flash"),
+        ("fault_yellow_steady", "R14 flash", "fail-safe-flash", "yellows lit steadily in fail-safe"),
     ],
 }
 ALTS = ["slow_slew", "debounce_lockout", "alt_plan_natural"]

@@ -617,3 +617,23 @@ def test_preemption_sees_a_green_that_drops_in_the_microsecond_of_the_command():
     assert moved == 1
     failed, _ = corridor.evaluate(p)
     assert "preemption" in failed, sorted(failed)
+
+
+def test_fail_safe_flash_rejects_yellows_lit_steadily():
+    """One ON edge only: the period rule had nothing to measure."""
+    p = corridor.Plant(1, level=2, mut="fault_yellow_steady").run()
+    failed, _ = corridor.evaluate(p)
+    assert failed == {"fail-safe-flash"}, sorted(failed)
+
+
+def test_fail_safe_flash_judges_yellows_lit_until_just_before_reset():
+    """Lit for the whole fault and dark again before the RESET: no start-up rule sees it either."""
+    p = corridor.Plant(1, level=2).run()
+    fault, reset = p.d["fault_t_ms"] * 1000, p.d["reset_t_ms"] * 1000
+    on = fault + corridor.LAMP_WRITE_US
+    p.lamp_logs = [sorted([e for e in log if not fault <= e[0] < reset]
+                          + [(on, corridor.FLASH_ON), (reset - 500, corridor.FLASH_OFF)])
+                   for log in p.lamp_logs]
+    failed, metrics = corridor.evaluate(p)
+    assert failed == {"fail-safe-flash"}, sorted(failed)
+    assert "without flashing" in metrics["_reasons"]["fail-safe-flash"][0]
