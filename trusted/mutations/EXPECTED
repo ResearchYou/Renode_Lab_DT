@@ -79,6 +79,6 @@ start_delayed_150ms: always=boot-retry sometimes=- note=waits 150 ms after init;
 irq_not_used: always=fifo-config,fifo-drain,fifo-samples sometimes=- note=polls FIFO every 25 ms with INT disabled; no IRQ 1, T from the drain poll
 retry_hangs: always=run-completes sometimes=- note=infinite loop on 0xFF; flight evaluates only run-completes for a hang
 # Controls and accepted alternatives (no mutant count)
-starter_l2: always=fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry sometimes=- class=red-team note=starter shortcut control: level 1 polling with FIFO and fault handling missing; run A good PROM still fails these five, run B passes prom-crc
+starter_l2: always=identity,prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry sometimes=- class=red-team note=starter shortcut control (the level 1 driver): one CHIP_ID read gets 0xFF at level 2, FAULT ID and stop, so run A has no identity, PROM, FIFO or data (tm07-all, tm07b-starters)
 accepted_fifo_level: pass note=accepted alternative: reads FIFO_LEVEL before each drain (SPEC section 6)
 accepted_drain_level4_poll: pass note=accepted alternative: drains after every watermark (level 4) from a FIFO_LEVEL poll (SPEC section 6)

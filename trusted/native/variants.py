@@ -436,15 +436,18 @@ class StarterL1(VariantBase):
 
 
 class StarterL2(VariantBase):
-    """L2 starter shortcut: level 1 polling with FIFO and fault handling missing."""
-    def _l2_start(self):
-        # no FIFO configuration, no interrupt, no brown-out handling: single-shot polling
-        # (first sample a full 100 ms period after init)
-        next_ms = tm24.uptime_ms(self.chip.now) + 100
-        self.schedule(tm24.tick_abs_ms(next_ms), "l1_trigger", (0, next_ms))
+    """L2 starter shortcut: the level 1 driver, as the tree levels/2/firmware has it.
 
-    def _do_reset_then_id(self):
-        super()._do_reset_then_id()
+    It reads CHIP_ID once; the level 2 chip answers 0xFF at first, so it prints FAULT ID and
+    stops.  On a part without the window (run B) it goes on to the PROM check and, on a good
+    PROM, to level 1 single-shot polling.
+    """
+    def _read_id_or_retry(self):
+        rx = self.chip.frame(self.chip.now, b"\x80\x00")
+        if rx[1] != tm24.CHIP_ID:
+            self.emit("FAULT ID")
+            return
+        self._init_after_id()
 
     def _init_after_id(self):
         rx = self.chip.frame(self.chip.now, bytes([tm24.REG_PROM | 0x80]) + bytes(24))
@@ -452,7 +455,7 @@ class StarterL2(VariantBase):
         if tm24.prom_crc(prom) != int.from_bytes(prom[22:24], "big"):
             self.emit("FAULT PROM")
             return
-        self._l2_start()
+        self._l1_start()
 
 
 # ---------------------------------------------------------------- accepted alternatives

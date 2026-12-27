@@ -3,9 +3,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from labkit.matrix import parse_expected
 
 import checks
+import flight
 import variants
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,6 +63,23 @@ def test_accepted_alternatives_are_pass_rows_and_starters_are_controls():
         row = exp.mutants[starter]
         assert row.declared == "red-team"
         assert row.always and not row.sometimes
+
+
+def test_starter_l2_row_is_the_seven_checks_of_the_tree():
+    text = EXPECTED.read_text(encoding="utf-8")
+    assert set(parse_expected(text, "2").mutants["starter_l2"].always) == {
+        "identity", "prom-crc", "fifo-config", "fifo-drain", "fifo-samples", "por-recovery",
+        "boot-retry"}
+
+
+@pytest.mark.parametrize("seed", [1, 2])
+def test_starter_l2_flight_reads_the_id_once_and_stops(tmp_path, seed):
+    findings, code = flight.run_variant("starter_l2", seed, 2, tmp_path, quiet=True)
+    uart = [line.split(" ", 1)[1] for line in (tmp_path / "a/uart.log").read_text().splitlines()]
+    assert uart == ["FAULT ID"] and code == 1
+    assert {f.id for f in findings if f.status == "fail"} == {
+        "identity", "prom-crc", "fifo-config", "fifo-drain", "fifo-samples", "por-recovery",
+        "boot-retry"}
 
 
 def test_every_run_only_row_has_a_variant_of_its_level_and_row_number():
