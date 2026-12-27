@@ -56,8 +56,9 @@ LEVEL = 1
 STUDENT_FILES = ("src/seq.c", "src/plan.c", "src/control.c")
 MAX_FILE_BYTES = 1 << 20
 RUNS_PER_EVALUATION = 2     # SPEC section 8: one evaluation within 300 s wall
-# Per run.  A correct run used about 180 s of processor time (uv08); the budget is three times that.
-CPU_BUDGET_S, WALL_LIMIT_S = 540.0, 700.0
+# Per run.  The reference used 93 s of processor time on the image (uv09-ref-s1); the budget is
+# about three times that, so firmware that never sleeps is stopped and fails run-completes.
+CPU_BUDGET_S, WALL_LIMIT_S = 300.0, 450.0
 SYSTICK_RELOAD = corridor.systick_reload()
 
 
