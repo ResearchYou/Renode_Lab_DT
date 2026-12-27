@@ -3518,3 +3518,15 @@ right, and the gate refused it, because the file named a tag that is not the jud
 - A worker's first pod that hangs costs the cluster its limit (50 minutes, 2 CPUs): the
   brief now says to give the first pod a timeout that fits it and to read its log when it is
   twice as slow as estimated.
+
+## 27 Dec 08:00: sa02: the worry I wrote into the brief was wrong, and the brief let the worker say so
+
+- I wrote that a fast SysTick on a non-last GridSync node "would be the reference the design
+  wanted to deny". The measurement confirmed the mechanism (0.0 ppm for every positive
+  draw) and the worker showed the conclusion was wrong: the simulator's time is not the
+  scenario's true time, and the model already gives every node its tick count. Lesson: **a
+  brief states the suspicion as a question with the measurement that would settle it, and
+  asks for "where the brief was wrong" as a goal-check line**; a worker that is asked only
+  to confirm will confirm.
+- A platform rule becomes a contract rule the day it is measured (rule 12), with the probe's
+  README as its source, even while the gate cannot check it.

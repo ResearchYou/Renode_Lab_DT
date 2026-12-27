@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 07:55
+Last update: 2026-12-27 08:00
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,30 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 08:00: sa02 accepted (quantum = tick): GridSync and SkyPatch stay as they are; contract rule 12; tm11 out.**
+  Report `~/lab-reports/20261226/sa02.md`; README section "Q equal to the tick (sa02)";
+  `dev/spike-quantum` (head `323c9010`) merged into the hub as
+  `factory/spikes/quantum-tick-probe/`. Measured (`sa02-main`, 120 virtual s, four
+  machines, 2000 Hz, drawn ppm on `nvic Frequency`): at Q = 500 us a non-last machine whose
+  effective tick is faster than the quantum runs at exactly the simulator's rate (0.0 ppm
+  for +100 and +10 drawn), a slower one keeps its rate (-89.9 for -100) with a 0..500 us
+  sawtooth; at Q = 100 and 250 us every machine keeps its drawn rate; **Renode's SysTick
+  runs about 10 ppm fast of the frequency it is given** (nominal measures +10 on the last
+  machine); tickless is off by about 60 ppm on the last machine (cause unknown).
+  - GridSync: 27 of 48 flown node-runs (pmu1/pmu2 with a draw >= -10 ppm) have a kernel
+    clock at the simulator's rate. That is no leak: the scenario's true time is the
+    model's tick count x `tick_ns`, not the simulator's time, and `gc_uptime_ms()` already
+    gives every node the tick count (`GridClock.cs:292`, read by me). pmu3 against its
+    peers over 12 seeds per level: within 2.1 % of every limit in the mean (one count row
+    8 %). **Decision: nothing changes**; the SysTick draw does on those nodes not what
+    its comment says: a sentence for GridSync's INSTRUCTOR at its next text pass.
+  - SkyPatch: n2 against peers of the same role over 25 seeds within 0.74 % of a limit.
+    **Decision: nothing changes.**
+  - **Contract rule 12** written (several machines and the quantum); the gate does not
+    check it (follow-up: a gate item that reads Q and the tick from the tree).
+  - **tm11 out** 08:00: brief `w115-tm11.txt`, uuid `0ac0613c-c97a-48db-bf20-b52e0bf6dbd6`,
+    Sonnet, limit 09:20, report `tm11.md`, runs `tm11-…`. Running beside it: uv06 (limit
+    11:00). Waiting for a slot: `w107-sk01b.txt` (Tickless write-up).
 - **27 Dec 07:55: tm10 accepted (TideMark's whole matrix on the image); uv06 out; tm11 written.**
   Report `~/lab-reports/20261226/tm10.md`; branch `tidemark/scenario` head `8d134059`,
   images `tm10-l1`/`-l2` from `bca36089`. Recounted from `~/lab-runs/tm10/rows-l1`

@@ -186,6 +186,16 @@ many settings as the others share, and its own setting is asked of no other muta
   applicable EXPECTED row at its class's settings. The gate does not check it yet. (Two packs flew a `reference` row that was another tree; both passed.)
 - **The grader's own directory.** The grader writes only below its own run directory and deletes nothing it did not create.
   The gate does not check it. (yk14 emptied `/workspace/output` at its start, and with it the batch's results.)
+- **Rule 12, several machines and the quantum.** In Renode 1.16.1 every timer interrupt and every model GPIO interrupt of a
+  machine that is not the one created last arrives at the next quantum boundary, at most one per boundary; the last machine
+  gets them on time; UART bytes over a hub reach every machine up to one quantum late. So with several machines: the tick
+  period and every timer the firmware may use are not shorter than the quantum Q (a shorter one loses interrupts and the
+  machine's time runs slow); the tick is the harness's (`prj.conf` given, or the SysTick reload read by the trusted side and a
+  wrong one voids the run); two model edges that must both be seen are more than Q apart; every timed limit holds with Q of
+  lateness inside it, and `docs/INSTRUCTOR.md` says which machine is created last and what Q is of the tightest limit. A
+  tickless kernel keeps time across long sleeps only. Numbers and the table over all scenarios:
+  `factory/spikes/quantum-tick-probe/README.md`. The gate does not check it. (UndaVerde's controllers lost half their lamp
+  lines at Q = 1 ms with a 500 us tick; no scenario of record loses time, by a shared habit of 2000 Hz and 100 us, not by a rule.)
 
 ### Repeatable runs
 

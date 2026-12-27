@@ -1,0 +1,22 @@
+25 seeds: s11 s47 s139 s594 s61000 s61001 s61002 s61003 s61004 s61005 s61006 s61007 s61008 s61009 s61010 s61011 s61012 s61013 s61014 s61015 s61016 s61017 s61018 s61019 s72969
+
+## s11: n0 / n1 / n2 (roles C / B / A)
+journal lag, B (8192)            0 / 0 / 0
+DATA for the image, B (49152)    32768 / 32768 / 33232
+airtime, bytes/byte (1.75)       1.1438 / 1.1419 / 1.1604
+longest silence, s (25)          5.21 / 3.744 / 5
+journal erases (4)               0 / 0 / 0
+
+## s47: n0 / n1 / n2 (roles A / C / B)
+journal lag, B (8192)            0 / 0 / 0
+DATA for the image, B (49152)    33232 / 33232 / 32768
+airtime, bytes/byte (1.75)       1.1587 / 1.1623 / 1.1419
+longest silence, s (25)          5 / 5.209 / 3.828
+journal erases (4)               0 / 0 / 0
+
+## all seeds: mean n0/n1/n2; n2 minus mean of peers as share of limit; same by role (n2 against n0,n1 in that role); worst per node
+journal lag, B (8192)            mean 0 / 0 / 0 diff +0.00% | A +0.00% (n=11/14), B +0.00% (n=11/14), C +0.00% (n=3/22) | worst 0 / 0 / 0
+DATA for the image, B (49152)    mean 33125 / 33225 / 33132 diff -0.09% | A +0.21% (n=11/14), B -0.74% (n=11/14), C -0.21% (n=3/22) | worst 36016 / 34160 / 34160
+airtime, bytes/byte (1.75)       mean 1.1526 / 1.1583 / 1.155 diff -0.03% | A +0.19% (n=11/14), B -0.35% (n=11/14), C -0.14% (n=3/22) | worst 1.1932 / 1.1913 / 1.1919
+longest silence, s (25)          mean 4.7626 / 4.7933 / 4.4963 diff -1.13% | A -0.00% (n=11/14), B +0.07% (n=11/14), C +0.06% (n=3/22) | worst 5.424 / 5.408 / 5.491
+journal erases (4)               mean 0 / 0 / 0 diff +0.00% | A +0.00% (n=11/14), B +0.00% (n=11/14), C +0.00% (n=3/22) | worst 0 / 0 / 0

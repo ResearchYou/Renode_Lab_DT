@@ -1,0 +1,18 @@
+/* TIMER1 is the 500 us alarm, TIMER2 the free-running reference (both 1 MHz). */
+&timer1 {
+	status = "okay";
+	prescaler = <4>;
+};
+
+&timer2 {
+	status = "okay";
+	prescaler = <4>;
+};
+
+&gpio1 {
+	status = "okay";
+};
+
+&gpiote {
+	status = "okay";
+};
