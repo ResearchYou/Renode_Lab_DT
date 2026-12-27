@@ -718,3 +718,15 @@ def test_every_hint_file_is_a_ladder_numbered_from_one() -> None:
         numbers = [int(match[1]) for match in map(session.HINT_RE.match, text.splitlines()) if match]
         assert numbers == list(range(1, len(numbers) + 1)) and numbers, path.name
         assert all(session.parse_hints(text)), path.name
+
+
+def test_extract_run_id_fits_the_lab_limit_and_keeps_the_time():
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 27, 3, 17, 7, tzinfo=timezone.utc)
+    short = session.extract_run_id("renode-lab/carpatsat:cs15-l1", now)
+    assert short == "extract-carpatsat-cs15-l1-20261227t031707z"
+    long = session.extract_run_id("renode-lab/pressguard:ps19-l1", now)  # 43 characters before
+    assert len(long) <= 42 and long.endswith("-20261227t031707z")
+    assert long.startswith("extract-pressguard-ps19-l")
+    longer = session.extract_run_id("10.0.0.1:5000/renode-lab/a-very-long-scenario-name:tag-l4", now)
+    assert len(longer) <= 42 and longer.endswith("-20261227t031707z") and "--" not in longer

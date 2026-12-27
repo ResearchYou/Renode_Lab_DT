@@ -3461,3 +3461,16 @@ right, and the gate refused it, because the file named a tag that is not the jud
 - A gate item that cannot apply (a host/target split in a scenario with no host suite) should
   say PASS with its reason, not UNKNOWN: an UNKNOWN that can never become anything else
   teaches the reader to skip UNKNOWNs.
+
+## 27 Dec 05:24: the engine stayed down through its restart; Sonnet fallback, rounds armed
+
+- FEP `/health` 503 from about 02:17 to at least 05:21, through the 04:00 restart. Two
+  Sonnet 5.6 delegates took the continuation of tm07 (TideMark) and a new task uv05
+  (UndaVerde's lost lamp lines); persona rounds stay on DeepSeek and wait.
+- `chain-day27.sh` holds the 22 level rounds of the nine records and waits for the engine
+  by itself. Lesson: **a chain that needs a service waits for the service, not for me.**
+  Twice tonight the next step was "at the next check-in, if the engine is up", which costs
+  up to two hours after the engine returns. A script that probes (first token within 5 s,
+  twice) and then starts costs nothing while it waits and is stopped by one file.
+- An id built from a name and a time must be cut at the name: `extract-pressguard-ps19-l1`
+  plus a stamp was one character over the lab's 42 and four extracts were refused.

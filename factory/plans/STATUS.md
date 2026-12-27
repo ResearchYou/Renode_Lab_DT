@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 03:21
+Last update: 2026-12-27 05:24
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,63 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 05:24: check-in (05:14). The engine did not come back at its 04:00 restart: two
+  Sonnet workers out (the owner's fallback, cap 2); the persona chain is armed and waits for
+  the engine.**
+  - **FEP:** `/health` 503 `ready_workers 0` at 05:14, 05:15 (three times) and 05:21; the
+    probe gets 502. Down since about 02:17, three hours, through the restart. The tunnel
+    service is up; the engine is the owner's and I do not restart it. Owner told in the
+    check-in status.
+  - **Workers (provider `claudeAgent`, model `claude-sonnet-5-6`, clock limit 07:00):**
+    - w106 **tm07b** (TideMark, continuation of tm07): brief
+      `~/lab-reports/20261226/briefs/w106-tm07b.txt`, worktree `~/lab-wt/tidemark-scn`
+      (head `9ecc9563`, unreviewed), report `tm07b.md`, runs `tm07b-…`; uuid
+      `efa1ebce-f526-4694-9a24-15ef86ed1b00`. Goal check a to g of the brief (review of
+      `9ecc9563`, 24 variant rows against EXPECTED, starters on the board, typed lines by
+      the gate's function, whole suite).
+    - w108 **uv05** (UndaVerde, why controllers 0 to 2 lose lamp lines at a quantum of 1 ms
+      and 5 ms; the build switches that did not build; the calibration; the cheapest
+      setting that is still right at 90 virtual s twice): brief `w108-uv05.txt`, worktree
+      `~/lab-wt/undaverde-scn` (head `c096b94c`), report `uv05.md`, runs `uv05-…`, at most
+      5; uuid `89972eb0-ceef-415f-a505-52294f5e827c`. The cause document is committed
+      alone before any run.
+    - Waiting for a free slot: w107 **sk01b** (Tickless write-up from the twelve runs on
+      disk; brief `w107-sk01b.txt`).
+  - **Persona rounds: `~/lab-sessions/logs/chain-day27.sh`, started 05:21, waiting.** It
+    flies the 22 level rounds of the nine records in this order: CarpatSat cs15 (2),
+    PressGuard ps19 (4), UnderDeck o15 (3), SkyPatch sp19-l1, GridSync gs07 (2), VanGate
+    vg10 (3), ColdGate cg15 (2), GhostTag gt26 (3), QuakeNet qn21 (2). Before every round it
+    waits until a probe gets its first token within 5 s twice, a minute apart (it writes
+    `engine down or slow, waiting` and `engine answers` into `chain.log`); `chain.stop`
+    stops it; `chain.conc` is 2 (two sessions at a time, so two FEP streams and 8 CPUs);
+    a round already marked `ROUND <tag> DONE` in `chain.log` is skipped, so the script can
+    be started again. Budgets are the novice estimate of each level's `scenario.yaml`
+    (CarpatSat 180/180, PressGuard 90/80/100/90, UnderDeck 180/90/180, SkyPatch 300,
+    GridSync 100/100, VanGate 120/100/100, ColdGate 180/180, GhostTag 300 each, QuakeNet
+    240/180); run timeout 900 s, PressGuard and QuakeNet 1500 s. Quick checks as the
+    statements give them: PressGuard and UnderDeck `cd /workspace/firmware/tests && make
+    && ./test_sample`, GridSync and ColdGate `bash /workspace/firmware/tests/run.sh`,
+    GhostTag `/workspace/scripts/check.sh /workspace/firmware`, QuakeNet `cd
+    /workspace/firmware/tests && make`; CarpatSat, SkyPatch and VanGate have no
+    `firmware/tests`. `preflight.py` lets all 22 images start (one warning each: no round
+    on the image of record). At about an hour a round, 22 rounds do not fit before the
+    token guard (19:30): what is left waits for the next token.
+  - **Surfaces** of the 22 images are under `~/lab-sessions/surfaces/` (extracted 05:17 to
+    05:19 by `extract-day27.sh`). The four PressGuard extracts were refused first: the
+    run id `extract-pressguard-ps19-l1-<stamp>` has 43 characters, the lab takes 42.
+    `session.extract_run_id` now cuts the name, never the time
+    (`factory/personas/tests/test_session.py` 46 passed).
+  - **Reference run at the persona's pod size** (`~/lab-runs/cpu27/run.sh`, started 05:20):
+    PressGuard level 1 `reference@s3` (606 to 614 s at 1 CPU) and QuakeNet level 1
+    `reference@s1` (237 s at 1 CPU), each at 4 CPU / 4Gi and then 2 CPU / 2Gi. Read
+    `run.log` and the four `table.tsv`; if PressGuard stays above 500 s at 4 CPU, a
+    persona's 90 minutes hold few runs and the round's result must be read with that.
+  - **Next check-in (07:14):** collect tm07b and uv05 (limit 07:00; cancel what is still
+    running at 07:20 and record what it left), read `chain.log` (did the engine come
+    back, which rounds flew), `round_table.py` for every finished round; then sk01b and,
+    by what uv05 found, the UndaVerde design decision; TideMark build step 4 after tm07b
+    is accepted. If the engine is up, new work goes to DeepSeek workers again (probe
+    first; the round takes two streams).
 - **27 Dec 03:21: check-in (03:14). SkyPatch `sp19-l1` promoted; nine records lack only the
   persona round; FEP down since 02:17; nothing launched (quiet hours until 05:00).**
   - **SkyPatch margins on its own image.** `~/lab-runs/sp19ref` (22 reference rows at the

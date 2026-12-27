@@ -356,6 +356,17 @@ def copy_results(session_dir: Path, results_dir: Path) -> None:
     shutil.copyfile(session_dir / "private" / "summary.json", target / "summary.json")
 
 
+def extract_run_id(image: str, now: datetime) -> str:
+    """The extract run's id: image name and tag, then the time, in the lab's 42 characters.
+
+    `extract-pressguard-ps19-l1-<stamp>` had 43 and the lab refused it (27 Dec); a long name
+    loses its tail, never the time that keeps two extracts of one image apart.
+    """
+    stamp = now.strftime("%Y%m%dT%H%M%SZ").lower()
+    name = f"extract-{slugify(image.rsplit('/', 1)[-1])}"
+    return f"{name[:42 - len(stamp) - 1].rstrip('-')}-{stamp}"
+
+
 def cmd_extract(args: argparse.Namespace) -> int:
     slug = image_slug(args.image)
     out = Path(args.out)
@@ -366,8 +377,7 @@ def cmd_extract(args: argparse.Namespace) -> int:
     # The lab keeps a run directory per id and merges a new run's output into it, so the id
     # names the image (not only its tag) and the time: `r1-extract` of an old image left its
     # files in a new image's surface.
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ").lower()
-    run_id = f"extract-{slugify(args.image.rsplit('/', 1)[-1])}-{stamp}"
+    run_id = extract_run_id(args.image, datetime.now(timezone.utc))
     command = [args.lab, "run", "--image", args.image, "--cmd", "true",
                "--collect", "/workspace/firmware_seed", "--collect", "/workspace/problem_seed",
                "--collect", "/workspace/renode", "--out", str(tmp), "--id", run_id]
