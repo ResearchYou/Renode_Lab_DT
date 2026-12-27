@@ -321,20 +321,25 @@ registers (interrupts masked with PRIMASK or BASEPRI, SysTick priority in SHPR3,
 ICSR), or change the kernel's tick count in RAM. All of these change only its own clock and
 sleeps. Every limit is judged in virtual time from the head's logs, which none of them reaches.
 
-## Level 2 on the twin (uv11)
+## Levels 2 and 3 (uv11, uv12)
 
-- `reference/firmware-l2` differs from level 1 in two harness files only: `include/corridor.h`
-  (the frame types and the three frame functions) and `CMakeLists.txt` (`src/frame.c`). Bus
-  reception, the fault line and their pin needed nothing new: `rs485.c` and `uv_fault_get` work
-  as they were. Student files: `seq.c`, `plan.c`, `control.c`, `frame.c`.
-- `corridor-offset` and `slew-limit` judge each controller by its own MAIN green starts (before,
-  one controller with none passed both).
-- Host suite level 2 (`trusted/native`, `suite.py TREE`): 85 cases; the slew cases ask for sign
-  and the 600 ppm cap, not the gain. Level 1's suite is unchanged and still pins 200 ppm/ms.
-- `trusted/tools/proof_l2.py` judges level 2 run directories per controller; `typed_lines.py`
-  counts the reference's added lines.
-- Not judged: a preemption cut that ends within the same microseconds as the PREEMPT frame is
-  invisible to `preemption` (its hold starts at the first commanded green after the frame); the
-  cut pedestrian phase and short green show in `pedestrian` and `min-green`. `fail-safe-flash`
-  measures the period only when two ON edges exist, so vehicle yellows lit steadily pass that
-  part (not flown).
+- Level 3 is uv11's "level 2": same draw, centre schedule, checks and plan files (`test_corridor.py`
+  compares their hashes). Level 2 plays that schedule with silence, fault and RESET 25 s earlier,
+  bad and foreign frames in 14..43 s and no PLAN, PREEMPT or RELEASE, for 65 virtual s.
+- `run.plan`'s `level` line says what the twin wires: 1 a silent bus, 2 a bus with the centre. Level
+  3 writes 2 too, so `gen_resc.py` and `CentreModel.cs` are unchanged.
+- `reference/firmware-l2` and `-l3` share every given file byte for byte (`include/corridor.h` with
+  the frame types and `CMakeLists.txt` with `src/frame.c` differ from level 1). Level 2 has no
+  `plan_decode` and no PLAN, PREEMPT or RELEASE handling.
+- Host suite (`suite.py TREE [LEVEL]`): 67 cases at level 1, 80 at level 2 (CRC and parser), 85 at
+  level 3 (`plan_decode`, the PREEMPT frame). The slew cases at levels 2 and 3 ask for sign and the
+  600 ppm cap; level 1's still pin 200 ppm/ms.
+- `corridor-offset` and `slew-limit` judge each controller by its own MAIN green starts.
+- A commanded green that ends at the PREEMPT line's own microsecond was lit at the command
+  (`preemption`). On the twin a cut green ends there (quantum boundary), on the host 106 us later.
+- `fail-safe-flash` also fails yellows that stay on, or off, for more than 200 ms between the first
+  flash and RESET. Before, a log with them lit until 0.5 ms before RESET passed every check. Lit
+  until the RESET itself they were already failed, by the start-up length after RESET.
+- Not judged: a student's STATUS frames (none is asked for).
+- `proof_l2.py [--level 2|3]` judges run directories per controller; `typed_lines.py` counts typed
+  lines between the references with `pace.py`. Faults: `trusted/mutations/l2`, `l3`.
