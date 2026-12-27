@@ -124,6 +124,32 @@ static __noinline int deep(int n)
     return n > 100000 ? 0 : deep(n + 1) + buf[0];
 }
 
+static __noinline int deep_sleeping(int n)
+{
+    volatile uint32_t buf[16];
+    for (int i = 15; i >= 0; i--) buf[i] = n;
+    k_msleep(1);
+    return n > 40 ? 0 : deep_sleeping(n + 1) + buf[0];
+}
+
+/* MODE 21..23: one store below thread (MODE-21)'s own stack; 31..33: recursion that sleeps */
+static void entry2(void *a, void *b, void *c)
+{
+    uint32_t m = MODE;
+    if ((int)a == (int)(m % 10) - 1) {
+        k_msleep(5);
+        if (m < 30) {
+            MARK(19, k_current_get()->stack_info.start);
+            *(volatile uint32_t *)(k_current_get()->stack_info.start - 16) = 0x1234;
+            MARK(20, *(volatile uint32_t *)(k_current_get()->stack_info.start - 16));
+        } else {
+            deep_sleeping(0);
+            MARK(20, 0);
+        }
+    }
+    k_sleep(K_FOREVER);
+}
+
 static void sup_expired(struct k_timer *t)
 {
     MARK(16, k_current_get() == &threads[0]);
@@ -175,6 +201,11 @@ int main(void)
     case 15:
         k_timer_start(&sup, K_MSEC(20), K_NO_WAIT);
         k_thread_create(&threads[0], stacks[0], 1024, stuck, NULL, NULL, NULL, 5, 0, K_NO_WAIT);
+        break;
+    case 21: case 22: case 23: case 31: case 32: case 33:
+        for (int i = 0; i < 3; i++) {
+            k_thread_create(&threads[i], stacks[i], 1024, entry2, (void *)i, NULL, NULL, 5, 0, K_NO_WAIT);
+        }
         break;
     case 9: MARK(15, 9); sys_reboot(SYS_REBOOT_COLD); break;
     case 11: case 12: case 13:

@@ -16,6 +16,7 @@ PY
 
 run() { # tag mode runfor extra-monitor-lines
   local tag=$1 mode=$2 dur=$3 extra="${4:-}"
+  [ "${PHASE:-}" = three ] && LIMIT=20
   cat > /tmp/r_$tag.resc <<R
 include @$P/ProbeBench.cs
 mach create "n0"
@@ -33,7 +34,7 @@ sysbus.usart2 CreateFileBackend @$O/uart_$tag.log true
 emulation RunFor "$dur"
 quit
 R
-  /usr/bin/time -o $O/time_$tag.txt -f "wall=%es maxrss=%MkB" timeout 90 renode --disable-xwt --console --plain -e "include @/tmp/r_$tag.resc" < /dev/null > $O/renode_$tag.log 2>&1
+  /usr/bin/time -o $O/time_$tag.txt -f "wall=%es maxrss=%MkB" timeout ${LIMIT:-90} renode --disable-xwt --console --plain -e "include @/tmp/r_$tag.resc" < /dev/null > $O/renode_$tag.log 2>&1
   echo "== $tag rc=$? $(tail -1 $O/time_$tag.txt)"
   cat $O/uart_$tag.log 2>/dev/null | grep -a "BOOT\|FAULT"
   grep -v "^$" $O/bench_$tag.log 2>/dev/null | head -${5:-60}
@@ -66,5 +67,20 @@ two)
   run ovfB 12 0.05
   run ovfC 13 0.05
   run long 16 8.1 'sysbus.bench ResetTimes "900000,1800000,2700000,3600000,4500000,5400000,6300000,7200000"' 30
+  ;;
+three)
+  PHASE=three
+  for cfg in guard sentinel; do
+    if [ $cfg = sentinel ]; then
+      printf 'CONFIG_ARM_MPU=n\nCONFIG_HW_STACK_PROTECTION=n\nCONFIG_MPU_STACK_GUARD=n\nCONFIG_STACK_SENTINEL=y\n' > /tmp/sent.conf
+      west build -p always -b stm32f4_disco -d /tmp/bs $P/app -- -DEXTRA_CONF_FILE=/tmp/sent.conf > $O/build_s.log 2>&1 || { echo BUILD_FAIL; tail -20 $O/build_s.log; exit 1; }
+      ELF=/tmp/bs/zephyr/zephyr.elf; UDF=$($NM $ELF | awk '$3=="udf_site"{print $1}')
+    fi
+    for m in 21 22 23 31 32 33; do
+      run ${cfg}_$m $m 0.1
+      grep "MARK \(1\|2\|6\|7\|19\|20\) " $O/bench_${cfg}_$m.log
+      grep -a "FAULT\|MMFAR\|Stacking\|Violation\|r0/a1\|reason" $O/uart_${cfg}_$m.log | head -8
+    done
+  done
   ;;
 esac
