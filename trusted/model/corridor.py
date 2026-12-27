@@ -1848,10 +1848,15 @@ def evaluate(plant):
                     elif len(bits) != 1:
                         bad("no-dark", i, f"{len(bits)} {name} lamps lit at once, limit 1", t0)
 
+    for i in range(4):
+        if not any(m & (MAIN_G | CROSS_G) for _, _, m in intervals[i]):
+            unseen("no-dark", f"no vehicle green seen on controller {i}",
+                   i, "0 vehicle greens seen in the run, limit: at least 1")
+
     # ---- phase order / yellow / all-red
     normal_wins_excl = excluded_recovery
-    phase_judged = 0
     for i in range(4):
+        phase_judged = 0
         seq = []
         for t0, t1, m in intervals[i]:
             c = vehicle_class(m)
@@ -1905,13 +1910,13 @@ def evaluate(plant):
                 if nc not in ("CY", "CG"):
                     if not (level == 2 and nc in ("FL", "OFF")):
                         bad("phase-order", i, f"CROSS green was followed by {nc}, limit: CROSS yellow next", t1)
-    if phase_judged == 0:
-        unseen("phase-order", "no vehicle green or yellow seen",
-               detail="0 vehicle greens or yellows seen, limit: at least 1")
+        if phase_judged == 0:
+            unseen("phase-order", f"no vehicle green or yellow seen on controller {i}",
+                   i, "0 vehicle greens or yellows seen, limit: at least 1")
 
     # ---- minimum green
-    min_judged = 0
     for i in range(4):
+        min_judged = 0
         for on, off in main_green_intervals(intervals[i]) + cross_green_intervals(intervals[i]):
             dur_ms = (off - on) / 1000.0
             if off >= end_us - 2:
@@ -1926,13 +1931,13 @@ def evaluate(plant):
                 metrics["min_green_min"] = dur_ms
             if dur_ms < MIN_GREEN_MS:
                 bad("min-green", i, f"a green lasted {dur_ms:.1f} ms, limit at least {MIN_GREEN_MS} ms", on)
-    if min_judged == 0:
-        unseen("min-green", "no vehicle green that ends seen",
-               detail="0 vehicle greens that end seen, limit: at least 1")
+        if min_judged == 0:
+            unseen("min-green", f"no vehicle green that ends seen on controller {i}",
+                   i, "0 vehicle greens that end seen, limit: at least 1")
 
     # ---- cycle and split
-    split_judged = 0
     for i in range(4):
+        split_judged = 0
         gs = main_green_intervals(intervals[i])
         for k, (on, off) in enumerate(gs):
             t_on_ms = on / 1000.0
@@ -1958,9 +1963,9 @@ def evaluate(plant):
                 worst_ratio("cycle_dev", cdev, float(TOL_CYCLE_MS))
                 if cdev > TOL_CYCLE_MS:
                     bad("cycle-split", i, f"cycle lasted {cyc_meas:.1f} ms, limit {plan['cycle']} +/- {TOL_CYCLE_MS} ms", on)
-    if split_judged == 0:
-        unseen("cycle-split", "no complete MAIN green seen outside the transitions",
-               detail="0 complete MAIN greens seen, limit: at least 1")
+        if split_judged == 0:
+            unseen("cycle-split", f"no complete MAIN green seen outside the transitions on controller {i}",
+                   i, "0 complete MAIN greens seen, limit: at least 1")
 
     # ---- pedestrian requests, bounce, walk, clearance
     any_press = any(pr["t_us"] < end_us for nd in d["nodes"] for pr in nd["presses"])

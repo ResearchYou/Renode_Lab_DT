@@ -459,6 +459,24 @@ def test_conflict_free_needs_both_greens_from_each_controller(level):
     print("conflict-free:", m["_why"]["conflict-free"])
 
 
+@pytest.mark.parametrize("level", [1, 2])
+@pytest.mark.parametrize("check,what", [
+    ("phase-order", "no vehicle green or yellow seen on controller 3"),
+    ("min-green", "no vehicle green that ends seen on controller 3"),
+    ("cycle-split", "no complete MAIN green seen outside the transitions on controller 3"),
+    ("no-dark", "no vehicle green seen on controller 3"),
+])
+def test_level_1_check_needs_its_event_from_each_controller(check, what, level):
+    """Three live controllers and one that stays at the head's power-on all red."""
+    p = corridor.Plant(1, level=level).run()
+    p.lamp_logs[3] = [(0, corridor.ALL_RED)]
+    f, m = corridor.evaluate(p)
+    assert check in f and check not in _voids(m), (sorted(f), m.get("_void"))
+    assert m["_why"][check] == what
+    assert corridor.verdict(f, m) == "fail"
+    print(f"{check}: {m['_why'][check]}")
+
+
 LEVEL_1_CHECKS = {"startup-sequence", "conflict-free", "phase-order", "min-green", "cycle-split",
                   "pedestrian", "no-dark"}
 
