@@ -1,0 +1,11 @@
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -98,7 +98,7 @@
+ static void mech_init(void)
+ {
+ 	for (int j = 0; j < CAGE_JOBS; j++) {
+-		limit[j] = k_us_to_cyc_ceil64(table.budget_steps[j] * table.step_us);
++		limit[j] = k_us_to_cyc_ceil64((table.budget_steps[j] - 10) * table.step_us);
+ 	}
+ 	k_timer_init(&tick, on_tick, NULL);
+ 	k_timer_start(&tick, K_TICKS(1), K_TICKS(1));

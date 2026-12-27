@@ -3,10 +3,11 @@
 #   run_cluster.sh "label,build,seed,level,seconds,logging,iters[,gen_plan options]" ...
 # (options joined by "+", for example --commands+200)
 # build: rel | abs | alone (trusted/smoke/fw), a probe variant of trusted/smoke/probes, or a tree
-# from reference/firmware-l1: ref | ref3 (with level 3's kernel options) | idle | relsleep |
-# rmprio (trusted/mutants); these are judged by validate.py. The one-word spec "suite" runs the
-# host suite. level 0 = the probe plan (its "seconds" field is the stuck job's budget in steps,
-# 0 = 65).
+# of reference/: l1 | l2 | l3, with "l3:c1" the alternative scheduler alternatives-l3/sched_c1.c,
+# "l2:no_budget" the fault trusted/mutants/no_budget.patch, "l3:counted" level 2's sched.c at
+# level 3, "l1:idle" the harness alone; these are judged by validate.py. The one-word spec
+# "suite" runs the host suite. level 0 = the probe plan (its "seconds" field is the stuck job's
+# budget in steps, 0 = 65).
 set -u
 WORK=${TC_WORK:-/work/p}
 OUT=/workspace/output
@@ -15,46 +16,50 @@ mkdir -p "$OUT" "$BUILD"
 cd "$WORK" || exit 1
 
 build() { # name iters
-  local name=$1 iters=$2 dir="$BUILD/$1_$2" src start=$SECONDS extra=""
+  local name=$1 iters=$2
+  local dir="$BUILD/${1/:/_}_$2" src start=$SECONDS extra=""
   case "$name" in
     rel) src=fw; extra="" ;;
     abs) src=fw; extra="-DSMOKE_ABS=1 -DSMOKE_MARKS=1" ;;
     alone) src=fw; extra="-DSMOKE_ABS=1 -DSMOKE_ALONE=1" ;;
-    ref|ref3|idle|relsleep|rmprio) src=ref; extra="" ;;
+    l[123]|l[123]:*) src=ref; extra="" ;;
     *) src=probes; extra="-DPROBE=$name" ;;
   esac
   [ -f "$dir/zephyr/zephyr.elf" ] && return 0
   local tree="$WORK/trusted/smoke/$src"
   if [ "$src" = ref ]; then
-    tree="$BUILD/tree_$name"
+    local level=${name%%:*} fault=""
+    case "$name" in *:*) fault=${name#*:} ;; esac
+    tree="$BUILD/tree_${name/:/_}"
     rm -rf "$tree"
-    cp -r "$WORK/reference/firmware-l1" "$tree"
-    case "$name" in
-      ref3) extra="-DEXTRA_CONF_FILE=$WORK/trusted/tools/l3.conf" ;;
+    cp -r "$WORK/reference/firmware-$level" "$tree"
+    case "$fault" in
+      "") ;;
+      a1|c1|c2) cp "$WORK/reference/alternatives-l3/sched_$fault.c" "$tree/src/sched.c" ;;
+      counted) cp "$WORK/reference/firmware-l2/src/sched.c" "$tree/src/sched.c" ;;
       idle) cp "$WORK/trusted/mutants/idle_sched.c" "$tree/src/sched.c" ;;
-      relsleep) git -C "$tree" apply "$WORK/trusted/mutants/relative_sleep.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
-      rmprio) git -C "$tree" apply "$WORK/trusted/mutants/priority_by_period.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
+      *) git -C "$tree" apply "$WORK/trusted/mutants/$fault.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
     esac
   fi
   if ! west build -p always -b stm32f4_disco -d "$dir" "$tree" -- \
-        -DCAGE_STEP_ITERS="$iters" $extra > "$OUT/build_${name}_$iters.log" 2>&1; then
+        -DCAGE_STEP_ITERS="$iters" $extra > "$OUT/build_${name/:/_}_$iters.log" 2>&1; then
     echo "BUILD_FAIL $name iters=$iters"
-    grep -m20 -E 'error|Error' "$OUT/build_${name}_$iters.log"
+    grep -m20 -E 'error|Error' "$OUT/build_${name/:/_}_$iters.log"
     return 1
   fi
-  echo "BUILD_OK $name iters=$iters seconds=$((SECONDS - start)) warnings=$(grep -c 'warning:' "$OUT/build_${name}_$iters.log")"
-  grep -m5 'warning:' "$OUT/build_${name}_$iters.log"
+  echo "BUILD_OK $name iters=$iters seconds=$((SECONDS - start)) warnings=$(grep -c 'warning:' "$OUT/build_${name/:/_}_$iters.log")"
+  grep -m5 'warning:' "$OUT/build_${name/:/_}_$iters.log"
   return 0
 }
 
 for spec in "$@"; do
   if [ "$spec" = suite ]; then
-    for l in 1 2; do python3 "$WORK/trusted/native/suite.py" --level $l; echo "SUITE level=$l rc=$?"; done
+    for l in 1 2 3; do python3 "$WORK/trusted/native/suite.py" --level $l; echo "SUITE level=$l rc=$?"; done
     continue
   fi
   IFS=, read -r label bld seed level seconds logging iters extra <<< "$spec"
   ref=""
-  case "$bld" in ref|ref3|idle|relsleep|rmprio) ref=1 ;; esac
+  case "$bld" in l[123]|l[123]:*) ref=1 ;; esac
   build "$bld" "$iters" || continue
   d="$OUT/$label"
   mkdir -p "$d"
@@ -69,7 +74,7 @@ for spec in "$@"; do
   fi
   nolog=""
   [ "$logging" = 0 ] && nolog=--no-logging
-  python3 "$WORK/trusted/tools/gen_resc.py" --elf "$BUILD/${bld}_$iters/zephyr/zephyr.elf" \
+  python3 "$WORK/trusted/tools/gen_resc.py" --elf "$BUILD/${bld/:/_}_$iters/zephyr/zephyr.elf" \
       --plan "$d/plan.txt" --out "$d" $nolog || continue
   rc=0
   timeout 900 /usr/bin/time -v -o "$d/time.txt" renode --disable-xwt --console --plain \

@@ -1,0 +1,11 @@
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -169,7 +169,7 @@
+ 			if (atomic_test_and_clear_bit(&cut_jobs, j)) {
+ 				k_thread_abort(&threads[j]);
+ 				overrun(j, release[j]);
+-				start(j, release[j] + 1);
++				start(j, release[j] + 2);
+ 			}
+ 		}
+ 	}
