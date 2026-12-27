@@ -55,12 +55,14 @@ def test_pack_rows_and_trees(tmp_path):
 
     for level in (1, 2):
         out = tmp_path / f"l{level}"
-        assert pack.write_pack(level, out) == 16
+        assert pack.write_pack(level, out) == 14
         rows = [line.split("\t") for line in (out / "ROWS.tsv").read_text().splitlines()[1:]]
         assert {r[0] for r in rows if "TM_RUN_ANYWAY" not in r[2]} == {
             *(f"reference@s{s}" for s in (1, 2, 3, 977, 4242)), "reference@s1-again",
-            *(f"starter@s{s}" for s in (1, 2, 3))}
-        reference = (out / "reference/src/tm24.c").read_bytes()
-        for name in pack.VARIANTS[level]:
-            assert (out / name / "src/tm24.c").read_bytes() != reference, name
+            *(f"starter@s{s}" for s in (1, 2, 3)), "polling@s1", "polling@s2"}
+        assert {r[0] for r in rows if "TM_RUN_ANYWAY" in r[2]} == {
+            "silent@s1", f"starter_l{level}@s1", f"starter_l{level}@s2"}
         assert (out / "silent/src/tm24.c").read_bytes() == (ROOT / "firmware/src/tm24.c").read_bytes()
+        polling = (out / "polling/src/tm24.c").read_text()
+        calls = polling.split("static void spin_until_ms")[1]
+        assert "tm24_sleep_" not in polling and "spin_us(3800)" in calls and "spin_until_ms(next_ms)" in calls

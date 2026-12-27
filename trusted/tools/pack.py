@@ -5,25 +5,38 @@
     lab batch --image renode-lab/tidemark:<tag>-l<LEVEL> --rows OUT/ROWS.tsv --pack OUT --out RUNS ...
 
 reference at seeds 1, 2, 3, 977, 4242 and seed 1 again (the pair); the level's starter at
-seeds 1, 2, 3; a silent driver (the level 1 starter, whose tm24_run only sleeps) at seed 1;
-three wrong drivers (reference plus trusted/mutations/<name>.patch) at seeds 1 and 2.
-The silent and the wrong drivers have TM_RUN_ANYWAY=1, so a red host suite still reaches
-the run checks; the starter and the reference are graded as a participant is.
+seeds 1, 2, 3, graded as a participant is, and at seeds 1 and 2 with TM_RUN_ANYWAY=1 (the
+EXPECTED row starter_l<LEVEL>); a silent driver (the level 1 starter, whose tm24_run only
+sleeps) at seed 1; a polling driver (the reference, every wait a loop on tm24_uptime_ms) at
+seeds 1 and 2, which the processor budgets of grade.py are set from.  The silent driver and
+starter_l<LEVEL> have TM_RUN_ANYWAY=1, so a red host suite still reaches the run checks.
 """
 from __future__ import annotations
 
 import argparse
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-APPLY = ROOT / "trusted" / "tools" / "apply_patch.py"
 STARTER = {1: ROOT / "firmware", 2: ROOT / "levels/2/firmware"}
 SILENT = ROOT / "firmware"
-VARIANTS = {1: ("no_id_check", "reset_nowait", "two_frames"),
-            2: ("no_retry", "fifo_per_sample", "drain_delayed_6ms")}
+SPIN = """
+/* The polling driver of the budget rows: it never sleeps. */
+static void spin_us(uint32_t us)
+{
+	int64_t end_ms = tm24_uptime_ms() + (us + 999) / 1000 + 1;
+
+	while (tm24_uptime_ms() < end_ms) {
+	}
+}
+
+static void spin_until_ms(int64_t abs_ms)
+{
+	while (tm24_uptime_ms() < abs_ms) {
+	}
+}
+"""
 REFERENCE_SEEDS = (1, 2, 3, 977, 4242)
 
 
@@ -32,9 +45,18 @@ def rows(level: int) -> list[tuple[str, str, str]]:
     out.append(("reference@s1-again", "reference", "TM_SEED=1"))
     out += [(f"starter@s{s}", "starter", f"TM_SEED={s}") for s in (1, 2, 3)]
     out.append(("silent@s1", "silent", "TM_SEED=1 TM_RUN_ANYWAY=1"))
-    out += [(f"{name}@s{s}", name, f"TM_SEED={s} TM_RUN_ANYWAY=1")
-            for name in VARIANTS[level] for s in (1, 2)]
+    out += [(f"polling@s{s}", "polling", f"TM_SEED={s}") for s in (1, 2)]
+    out += [(f"starter_l{level}@s{s}", "starter", f"TM_SEED={s} TM_RUN_ANYWAY=1") for s in (1, 2)]
     return out
+
+
+def poll(source: str) -> str:
+    """The reference's src/tm24.c with every sleep replaced by a loop on the uptime."""
+    include = '#include "tm24_regs.h"\n'
+    assert source.count(include) == 1
+    head, body = source.split(include)
+    body = body.replace("tm24_sleep_us(", "spin_us(").replace("tm24_sleep_until_ms(", "spin_until_ms(")
+    return head + include + SPIN + body
 
 
 def write_pack(level: int, out: Path) -> int:
@@ -45,10 +67,9 @@ def write_pack(level: int, out: Path) -> int:
     shutil.copytree(reference, out / "reference")
     shutil.copytree(STARTER[level], out / "starter")
     shutil.copytree(SILENT, out / "silent")
-    for name in VARIANTS[level]:
-        shutil.copytree(reference, out / name)
-        subprocess.run([sys.executable, str(APPLY), str(ROOT / "trusted/mutations" / f"{name}.patch"),
-                        str(out / name)], check=True)
+    shutil.copytree(reference, out / "polling")
+    driver = out / "polling" / "src" / "tm24.c"
+    driver.write_text(poll(driver.read_text(encoding="utf-8")), encoding="utf-8")
     table = rows(level)
     lines = ["# label\ttree\tenvironment", *("\t".join(row) for row in table)]
     (out / "ROWS.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
