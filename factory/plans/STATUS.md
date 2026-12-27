@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 22:55
+Last update: 2026-12-27 23:14
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 23:14: check-in. tl02 accepted and merged (QuietTick's spec on measured costs), qt02 out (validator, host suite, references).**
+  - Engine: health 503, probe 502 at 23:10, twenty-one hours down; token ends 28 Dec 19:37. Both chains
+    (`chain-day28.sh` pid 2847790, `chain-day28b.sh` pid 2869448) wait.
+  - tl02 (`dev/tickless-spec` `3475595c`, merged `20e816ca`): mine: tests 37 pass; `meter.py --runs 300`: reference
+    passes on 1.000, 47 required mutant rows caught on every seed; R8 18 000/s (reference 4331, 75.9 %), R9 5000 a
+    pulse (313, 93.7 %). Worker (1000 seeds, two bases): the same. R9's rejected side rests on an assumed cost;
+    `printk_per_pulse` and the masked-sleep row left the required rows; `main_parks_in_empty_loop` passes level 1
+    (not observable on the twin) and fails `idle-cost` at level 2.
+  - Running: w137 tc11 (Sonnet, limit 01:15; images `tc11-l1..3` built, proofs, matrices and pairs flown by
+    22:54); w141 qt02 (Sonnet, limit 02:40, brief `w141-qt02.txt`, worktree `~/lab-wt/quiettick-scn`, report
+    `qt02.md`, runs `~/lab-runs/qt02/`).
+  - Relay: 4 GB memory free, 167 GB on /home.
+  - Next for a slot: after tc11 its review, TimeCage's promotion, surfaces, hints and a third chain; UndaVerde
+    `__arm__` mutants (gate (d)); PressGuard and VanGate budget step.
 - **27 Dec 22:55: qt01 accepted (QuietTick's peer model and first measurements, `quiettick/scenario` `95189445`); the spec's correction out (tl02).**
   - Mine: tests 5 pass, head = origin, report read. Worker's numbers: tickless idle rates by housekeeping timer
     (none 2326/s, 1000 ms 2949, 100 ms 7350, 50 ms 9780, 20 ms 24 450, 10 ms 48 900); the peer halts a `k_yield`
