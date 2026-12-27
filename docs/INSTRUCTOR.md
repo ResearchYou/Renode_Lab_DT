@@ -15,7 +15,7 @@ A **void** and the time budget: below.
 |---|---:|---:|---:|---:|---:|
 | 1 | 18 | 62 | 13.5 | 50 | 41 |
 | 2 | 34 | 80 | 13.6 | 50 | 41 |
-| 3 | 38 | 73 | 24.5 | 80 | 59 |
+| 3 | 38 | 73 | 24.5 | 80 | 58 |
 
 Typed lines are `factory/personas/pace.py`'s count from the level's starter to its reference. The three accepted
 level 3 alternatives are 74, 112 and 93 lines from level 3's starter.

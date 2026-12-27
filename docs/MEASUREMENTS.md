@@ -226,3 +226,56 @@ does not reach the processor budget (14, 14, 22 s a run): the bench stops loggin
 Each level's reference at seed 1 left the same `oven.log` in two pods (`tc09c-rows-l*`, `tc09c-pair-l*`; `cmp`). Against
 tc08's runs of seeds 1 and 2 a few lines differ by 1 us: tc08's plans carry `trace 40`, the grader's `trace 0`. With
 `trace 40` (`tc09-trace40`) all six logs (three levels, two seeds) equal tc08's byte for byte.
+
+## tc10: the judged images
+
+Commit `43d6f11d`, clean tree (`lab build`; size by `du -sxm /`, `tc10-c-du-l*`):
+
+| tag `renode-lab/timecage:` | digest | MiB |
+|---|---|---:|
+| `tc10c-l1` | `sha256:a3e68ddbc849c299b0e0c0ce43e8bd126c36e3f567e120ac7bcc5a55d718516c` | 9060 |
+| `tc10c-l2` | `sha256:a2f8fe16cc9000ca63c274ddde670ddc8acc98268e20790b8a2a7d6f6ce513eb` | 9060 |
+| `tc10c-l3` | `sha256:509e9860ca1703c449fd86a47f66a000778f329dd6d014db38b79ea87def18c1` | 9060 |
+
+(`tc10-l*` were built before the budgets changed, `tc10b-l*` before the two bench fixes below; no number here is theirs
+unless said.)
+
+**Reference margins** ([margins.json](margins.json), [margins.py](../tests/margins.py), `tc10-c-proof-l*`): 20 of 20
+seeds pass at each level. The smallest is completion over deadline: 32.5 % (L1, seed 50008), 33.5 % (L2, seed 1),
+38.9 % (L3, seed 50003).
+
+**Budgets**, 3 times the reference's worst processor seconds, rounded up to 10 s: 3 x 13.51 = 40.5 -> 50,
+3 x 13.56 = 40.7 -> 50, 3 x 24.52 = 73.6 -> 80. The worst seen since is 13.80 (`tc10b`, L1) and gives the same.
+Two runs at the budget and the build fit the evaluation: 17 + 2 x 80 = 177 s of 290.
+
+**The same level and seed in two pods**, processor seconds (`proof` and `matrix` packs):
+
+| level, seed | smaller | larger |
+|---|---:|---:|
+| 1, 1 | 12.58 | 12.68 |
+| 1, 2 | 11.94 | 12.34 |
+| 2, 2 | 11.67 | 11.87 |
+| 3, 1 | 21.17 | 21.78 |
+
+**Graded rows**, wall seconds (budget of an evaluation 300):
+
+| level | reference | starter | never-yielding | `busy_wait` |
+|---|---:|---:|---:|---:|
+| 1 | 41 (18/18) | 18 (2/18) | 45 | 67 |
+| 2 | 41 (34/34) | 18 (2/34) | 45 | 67 |
+| 3 | 58 (38/38) | 43 (7/38) | 64 | 97 |
+
+`busy_wait` (the scheduler polls the clock) ends at the budget: "with this firmware it used 50 s of processor time, the
+limit is 50 s. Firmware that never sleeps makes a simulation this slow." An empty busy loop does not: the emulator runs
+it in 8 to 9 processor seconds, `run-completes` passes and every other run check fails (`tc10-b-proof-l*`).
+
+**Matrices** (`tc10-c-matrix-l*`, `tc10-c-alt-l*`; `labkit.matrix compare`, mismatch 0 at each level): 22, 25 and 16
+rows; every one fails a run check at seeds 1 and 2 except `created_in_the_interrupt_handler` (L3), which passes every
+check. All accepted alternatives pass both seeds.
+
+**Two bench faults found by the matrix** (`tc10-b-matrix-l1`, `-l3`), fixed in `43d6f11d`:
+
+- A firmware that reports analyses forever reached the line limit; `Flood` wrote through `Line`, which called
+  `Flood` again, and Renode died of a stack overflow (exit -11): a void instead of a fail.
+- The rounds of a stuck release were written after the job's next `BEGIN` and charged to it, so
+  `cut_not_reported` failed four checks on one seed for the bench's reason.
