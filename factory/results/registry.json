@@ -9241,7 +9241,7 @@
   {
    "name": "quakenet",
    "title": "QuakeNet",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "~/lab-audit/quakenet",
    "image": "quakenet",
    "images": {
@@ -9249,12 +9249,10 @@
     "2": "qn21-l2"
    },
    "persona_images": [
-    "qn07"
-   ],
-   "candidate_images": [
     "qn21",
     "qn21-l2"
    ],
+   "candidate_images": [],
    "rounds": [
     {
      "tag": "qn06",
@@ -9293,7 +9291,7 @@
    ],
    "error": null,
    "branch": "audit/quakenet",
-   "commit": "08ad9c946862668a1f0ff6678acf99e9ff9fea23",
+   "commit": "437144e07a808ddc54e64fdeffa5a5ca5b6133ce",
    "manifest": {
     "present": true,
     "id": "quakenet",
@@ -10157,10 +10155,7 @@
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "ack-bit-minus-1: passed at s2: pick-accuracy",
-       "ack-bit-plus-1: unexpected at s2: pick-accuracy"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [
        {
@@ -10181,7 +10176,19 @@
        "more_failed": []
       },
       "seeds": {
-       "rows": [],
+       "rows": [
+        "known-answer at 1, 10001",
+        "build-oracle at 1, 10001",
+        "clock-pilot at 1, 10001",
+        "copies-by-station at 1, 10001",
+        "dead-is-s2 at 1, 10001",
+        "drift-table at 1, 10001",
+        "mask-no-bandpass at 1, 10001",
+        "mask-no-confirm at 1, 10001",
+        "bench-detect at 1, 10001",
+        "mask-60s at 1, 10001",
+        "bench-detect-2 at 1, 10003"
+       ],
        "missing": [],
        "passed_elsewhere": []
       },
@@ -10307,7 +10314,16 @@
        "more_failed": []
       },
       "seeds": {
-       "rows": [],
+       "rows": [
+        "no-parser at 1, 10001",
+        "copies-by-station at 1, 10001",
+        "dead-is-s2 at 1, 10001",
+        "drift-table at 1, 10001",
+        "level1-parser-copies at 1, 10001",
+        "mask-confirm-76 at 1, 10001",
+        "pd-from-peak at 1, 10001",
+        "pick-first-crossing at 1, 10001"
+       ],
        "missing": [],
        "passed_elsewhere": []
       },
@@ -18005,266 +18021,6 @@
        "raw_science",
        "ack_first"
       ],
-      "partial": [],
-      "one_setting": [],
-      "survivors": [],
-      "differs": [],
-      "more_failed": [],
-      "harness": [],
-      "red_team": {
-       "expected": 0,
-       "judged": 0,
-       "not_run": [],
-       "partial": [],
-       "one_setting": [],
-       "survivors": [],
-       "differs": [],
-       "more_failed": []
-      },
-      "seeds": {
-       "rows": [],
-       "missing": [],
-       "passed_elsewhere": []
-      },
-      "red_passes": [],
-      "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": []
-      },
-      "void_settings": [],
-      "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [],
-      "superseded": 0,
-      "superseded_rows": [],
-      "superseded_problems": [],
-      "from_siblings": ""
-     }
-    }
-   ]
-  },
-  {
-   "name": "quakenet",
-   "title": "QuakeNet",
-   "basis": "record",
-   "worktree": "quakenet",
-   "image": "quakenet",
-   "images": {
-    "all": "qn07"
-   },
-   "persona_images": [
-    "qn07"
-   ],
-   "candidate_images": [
-    "qn21",
-    "qn21-l2"
-   ],
-   "rounds": [
-    {
-     "tag": "qn06",
-     "level": null,
-     "last_started": "20261223T131623Z",
-     "sessions": 3,
-     "personas": 3,
-     "passed": 2,
-     "passed_in_budget": 2,
-     "median_minutes_at_pass": null,
-     "minutes_known": 0,
-     "mean_sus": 54.2,
-     "hints_taken": 1,
-     "sessions_with_hints": 1,
-     "blocks_rejected": null,
-     "first_run_passes": 0,
-     "first_run_passes_no_hint": 0
-    },
-    {
-     "tag": "qn07",
-     "level": null,
-     "last_started": "20261224T122303Z",
-     "sessions": 6,
-     "personas": 6,
-     "passed": 6,
-     "passed_in_budget": 6,
-     "median_minutes_at_pass": 148.2,
-     "minutes_known": 4,
-     "mean_sus": 75.4,
-     "hints_taken": 1,
-     "sessions_with_hints": 1,
-     "blocks_rejected": null,
-     "first_run_passes": 2,
-     "first_run_passes_no_hint": 2
-    }
-   ],
-   "error": null,
-   "branch": "quakenet/recovered",
-   "commit": "09be3d53128e5b430c4a190060d290ae31bfc619",
-   "manifest": {
-    "present": true,
-    "id": "quakenet",
-    "levels": [],
-    "checks": [
-     "heartbeat-rate",
-     "sync-accuracy",
-     "pick-accuracy",
-     "no-false-pick",
-     "sensor-health",
-     "retransmit"
-    ],
-    "check_variants": {},
-    "baseline": null,
-    "evidence_files": []
-   },
-   "levels": [],
-   "default_level": null,
-   "size": [
-    {
-     "level": null,
-     "typed": 208,
-     "files": {
-      "include/quakenet.h": 10,
-      "prj.conf": 1,
-      "src/main.c": 67,
-      "src/quakenet.c": 130
-     },
-     "test_lines": 1,
-     "starter": "firmware",
-     "reference": "reference/station",
-     "note": null
-    }
-   ],
-   "hints": 9,
-   "mutants": {
-    "expected_files": [],
-    "patches": 0,
-    "mutants": 0,
-    "red_team": [],
-    "solutions": [],
-    "harness": [],
-    "counts": {},
-    "classes": {},
-    "excused": [],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [],
-    "host_suite": [],
-    "labkit_error": null,
-    "superseded": [],
-    "superseded_errors": [],
-    "covers": {}
-   },
-   "evidence": {
-    "file": null,
-    "header": null,
-    "checks_missing": [],
-    "near": null
-   },
-   "void": {
-    "calls": [],
-    "kit_version": null,
-    "kit_from": null,
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1"
-   },
-   "run": {
-    "sandbox": [],
-    "other_user": [],
-    "builds": [
-     "docker/scripts/build_firmware.sh:16",
-     "trusted/tools/run_n7.sh:46",
-     "trusted/tools/run_station.sh:40",
-     "trusted/tools/run_station.sh:64",
-     "trusted/tools/run_station.sh:66"
-    ],
-    "trusted_record": [],
-    "mutants_in_image": [],
-    "completion": [],
-    "renode_starts": [
-     "docker/scripts/run_metrics.sh:18",
-     "docker/scripts/run_test.sh:13",
-     "trusted/tools/run_n7.sh:66",
-     "trusted/tools/run_station.sh:125",
-     "trusted/tools/smoke_sensor.sh:67"
-    ],
-    "matrix_only": []
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_resc.py",
-     "several": true,
-     "serial": true
-    },
-    {
-     "file": "trusted/tools/smoke_sensor.sh",
-     "several": false,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": null,
-    "doc": null,
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [
-     "qn06",
-     "qn07"
-    ],
-    "tree_docs": [],
-    "recovered_runs": []
-   },
-   "on_disk": [
-    {
-     "tag": "qn07",
-     "level": null,
-     "built_from": null,
-     "built_from_how": "lab build recorded no commit and no source copy lies beside its log",
-     "changed_since": null,
-     "digest": "sha256:2196ea1c114848bd91fe8352fb52d5b67c12941b3f482cef83a2f7b124f08e00",
-     "build_log": "/home/ultra/lab-runs/qn07-build.stdout",
-     "older_digests": 0,
-     "by_digest": {},
-     "stopped_runs": 1,
-     "reference": {
-      "passed": 2,
-      "failed": 0,
-      "void": 0,
-      "failed_run": null,
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "heartbeat-rate",
-        "no-false-pick",
-        "pick-accuracy",
-        "retransmit",
-        "sensor-health",
-        "sync-accuracy"
-       ]
-      ]
-     },
-     "starter": {
-      "passed": 0,
-      "failed": 2,
-      "void": 0,
-      "failed_run": "/home/ultra/lab-runs/qn07/qn07-starter",
-      "matrix_only": 0,
-      "passed_ids": [
-       [
-        "no-false-pick"
-       ]
-      ]
-     },
-     "repeats": {
-      "same": [],
-      "differ": [],
-      "no_evidence": [],
-      "unnamed": []
-     },
-     "matrix": {
-      "expected": 0,
-      "judged": 0,
-      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],

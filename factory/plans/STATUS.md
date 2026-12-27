@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 02:39
+Last update: 2026-12-27 02:50
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 02:50: QuakeNet `qn21` promoted (both levels): eight records now lack only the
+  persona round.**
+  - The tests that read EXPECTED (`tests/test_pack.py`, `tests/sim/test_predictions.py`):
+    143 passed in 615 s after my edit of the two ACK-bit rows; commit `437144e0`
+    (`tests/mutations/EXPECTED` does not go into the image: gate (k) PASS). Gate: only (g)
+    open. **Record: `437144e0`, qn21 and qn21-l2.** Hints: `quakenet-qn21-l1.md` (10) and
+    `-l2.md` (8), copies of `docs/hints.md` and `docs/hints-level2.md` at that commit (the
+    older `stm32f4-quakenet*.md` have one hint less each).
+  - Records that lack only (g): CarpatSat cs15, GridSync gs07, VanGate vg10, ColdGate cg15,
+    UnderDeck o15, PressGuard ps19, GhostTag gt26, QuakeNet qn21. Candidate: SkyPatch
+    sp19-l1 (reference rows for its margins flying since 02:39; (d) open).
+  - FEP: 503 at 02:38; no worker runs. Cluster: only `sp19-ref` (six pods).
 - **27 Dec 02:39: QuakeNet's second seed and SkyPatch's matrix landed; FEP still down
   (503 at 02:38); tm07 ended without a result.**
   - **QuakeNet `qn21`, both seeds.** Level 2 (`l2-rest` ended 02:01): `mutants=38
