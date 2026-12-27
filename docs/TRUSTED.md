@@ -41,7 +41,8 @@ needs Renode's exit code and the script's end from the caller. The
 [host suite](../trusted/native/suite.py) needs a `labkit` with `hostjudge` (the base image's is older).
 
 `reference/firmware-l1..l3` share the harness files; `reference/alternatives-l3` holds whole level 3
-schedulers; [`trusted/mutants`](../trusted/mutants) the faults flown.
+schedulers; [`trusted/mutants`](../trusted/mutants) the faults flown. [`trusted/smoke/tc06`](../trusted/smoke/tc06) is the diagnostic that records
+what the runtime statistics charge (run as `l3:diag`; `analyze.py`, `q3.py`).
 [`stage.sh`](../trusted/tools/stage.sh) `DIR` makes the upload,
 [`run_cluster.sh`](../trusted/tools/run_cluster.sh) flies a list of runs in one pod and
 [`proof.py`](../trusted/tools/proof.py) makes the tables. Numbers: [MEASUREMENTS](MEASUREMENTS.md).
