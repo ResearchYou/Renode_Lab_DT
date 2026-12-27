@@ -126,12 +126,9 @@ def judge(frames, events, end_us):
                 if not (pending_token and pending_token[0] == dst):
                     pending_token = (dst, t1, 0)
             if ftype in (DATA, DER) and holding:
-                asked = any(r[2] == dst and not r[3] for r in requests)
                 data_sent += 1
                 if data_sent > 1:
                     bad("frames-per-token", t0, f"data frame {data_sent} in one token")
-                if asked and dst != 255:
-                    pass
             for r in requests:
                 if ftype == DATA and dst == r[2] and not r[3] and data[2:6] == r[1]:
                     r[3] = True
@@ -145,10 +142,10 @@ def judge(frames, events, end_us):
             if owed and t0 - owed[2] > owed[3]:
                 bad(owed[4], owed[2], "not answered in time")
             owed = None
-            if pending_token and good and dst != TS:
+            if pending_token:
+                if t0 - pending_token[1] > USAGE_US[1]:
+                    bad("no-retry", pending_token[1], f"{pending_token[0]} never took the token, nobody watched")
                 pending_token, holding = None, False      # someone else is using the bus
-            elif pending_token:
-                pending_token, holding = None, False
             if holding and not (ftype == PFM_REPLY and dst == TS):
                 holding = False
             if silence >= NO_TOKEN_US + SLOT_US * (TS + 1):

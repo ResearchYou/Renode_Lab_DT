@@ -290,6 +290,7 @@ static bool next_byte(struct rx *r, uint32_t us)
 			}
 			k_msleep(1);
 		}
+		r->wake = false;
 		r->cyc = k_cycle_get_32();
 		r->tick = k_uptime_ticks();
 		return true;
