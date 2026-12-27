@@ -1322,8 +1322,10 @@ def evaluate(log, plan: Plan, reasons: dict | None = None):
                     spun = rounds.get((j, n), 0)
                     after = f", {r[2] - min(reports)} us of work after its report, limit 0" \
                         if reports and r and r[2] > min(reports) else ""
-                    fail("stuck-cut", f"{who} never returns: {steps} steps and rounds ({spun} rounds without "
-                         f"return), cut allowed from {b - ALLOWANCE_STEPS} to {b + U_STEPS} for budget {b}{after}", g)
+                    per = TICK_US // STEP_US
+                    fail("stuck-cut", f"{who} never returns: {steps / per:.1f} ticks of work used ({spun / per:.1f} "
+                         f"of them in the step that never returns), budget {b / per:g} ticks, to be cut at most "
+                         f"{U_TICKS} ticks after the budget is used and not more than one tick before{after}", g)
                 if rounds.get((j, n)):
                     note("stuck_over_steps", steps - b)
                     note("stuck_short_steps", b - steps)
@@ -1336,8 +1338,13 @@ def evaluate(log, plan: Plan, reasons: dict | None = None):
                     else:
                         note("overshoot_steps", steps - b)
                 elif 0 < steps < need:
-                    fail("budget-cut", f"{who}: left after {steps} of {need} steps (budget {tab.budget[j]}), "
-                         "limit: a release that behaves is never cut", g)
+                    per = TICK_US // STEP_US
+                    text = (f"{who}: left after {steps / per:.1f} of {need / per:.1f} ticks of work (budget "
+                            f"{tab.budget[j] / per:g} ticks): a release that uses at most its budget minus one tick "
+                            "is never cut") if plan.level == 3 else \
+                        (f"{who}: left after {steps} of {need} steps (budget {tab.budget[j]}), limit: a release "
+                         "that behaves is never cut")
+                    fail("budget-cut", text, g)
             # deadline
             if not overrun and not in_block:
                 if complete:
