@@ -37,6 +37,8 @@ build() { # name iters
       "") ;;
       c1|c2) cp "$WORK/reference/alternatives-l3/sched_$fault.c" "$tree/src/sched.c" ;;
       counted) cp "$WORK/reference/firmware-l2/src/sched.c" "$tree/src/sched.c" ;;
+      diag|diag_timing) rm -rf "$tree"; cp -r "$WORK/trusted/smoke/tc06" "$tree"
+        [ "$fault" = diag_timing ] && echo CONFIG_THREAD_RUNTIME_STATS_USE_TIMING_FUNCTIONS=y >> "$tree/prj.conf" ;;
       idle) cp "$WORK/trusted/mutants/idle_sched.c" "$tree/src/sched.c" ;;
       *) git -C "$tree" apply "$WORK/trusted/mutants/$fault.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
     esac
