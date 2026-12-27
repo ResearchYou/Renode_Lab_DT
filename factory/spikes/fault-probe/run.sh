@@ -72,7 +72,8 @@ PY
     local sel=0x3
     [ "$mode" = flash ] && sel=0x7
     local limit=15
-    [ "$mode" = flash ] && limit=30
+    [ "$mode" = cpureset ] && limit=15
+    [ "$mode" = flash ] && limit=25
     local reset_cmd='mach set "n0"
 machine Reset'
     if [ "$mode" = fill ] || [ "$mode" = flash ]; then
@@ -95,7 +96,7 @@ sysbus.usart2 CreateFileBackend @$O/uart_$tag.log true
 emulation RunFor "00:00:00.300000"
 echo "PROBE pre-reset $tag"
 $reset_cmd
-emulation RunFor "00:00:00.080000"
+emulation RunFor "00:00:00.020000"
 echo "PROBE post-reset $tag"
 python "import struct; from Antmicro.Renode.Core import EmulationManager; m=list(EmulationManager.Instance.CurrentEmulation.Machines)[0]; v=[int(m.SystemBus.ReadDoubleWord(0x60000100+4*i))&0xffffffff for i in range(8)]; open('$O/dump_$tag.bin','wb').write(struct.pack('<8I',*v)); open('$O/dump_$tag.txt','w').write(' '.join('%08x'%x for x in v))"
 quit
@@ -277,11 +278,18 @@ case "${1:-main}" in
     do_q5
     echo "=== MAIN DONE $(date +%H:%M:%S)"
     ;;
+  main_small)
+    echo "=== SMALL START $(date +%H:%M:%S)"
+    do_q4
+    do_overflow
+    do_q5
+    echo "=== SMALL DONE $(date +%H:%M:%S)"
+    ;;
   q1) do_q1q2 ;;
   q4) do_q4 ;;
   q6) do_q6 ;;
   overflow) do_overflow ;;
   q5) do_q5 ;;
   src) do_src ;;
-  *) echo "usage: run.sh main|q1|q4|q6|overflow|q5|src"; exit 2 ;;
+  *) echo "usage: run.sh main|main_small|q1|q4|q6|overflow|q5|src"; exit 2 ;;
 esac

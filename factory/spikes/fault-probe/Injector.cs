@@ -33,7 +33,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             for(int i = 0; i < 5; i++)
             {
                 timers[i] = new LimitTimer(machine.ClockSource, 1000000, this, "inject" + i,
-                    2000 + 2000 * i, Direction.Ascending, false, WorkMode.OneShot, true, true, 1);
+                    (ulong)(2000 + 2000 * i), Direction.Ascending, false, WorkMode.OneShot, true, true, 1);
             }
             timers[0].LimitReached += OnTimer0;
             timers[1].LimitReached += OnTimer1;
