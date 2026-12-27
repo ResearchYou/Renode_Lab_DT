@@ -459,6 +459,20 @@ def test_conflict_free_needs_both_greens_from_each_controller(level):
     print("conflict-free:", m["_why"]["conflict-free"])
 
 
+LEVEL_1_CHECKS = {"startup-sequence", "conflict-free", "phase-order", "min-green", "cycle-split",
+                  "pedestrian", "no-dark"}
+
+
+@pytest.mark.parametrize("mut", [m[0] for m in corridor.MUTANTS[1]])
+def test_every_failed_level_1_check_names_a_controller_and_a_limit(mut):
+    for seed in (1, 2):
+        f, m = corridor.evaluate(corridor.Plant(seed, level=1, mut=mut).run())
+        assert f
+        for check in f & LEVEL_1_CHECKS:
+            texts = m["_reasons"][check]
+            assert all("controller" in x and "limit" in x for x in texts), (mut, check, texts)
+
+
 TWINS = Path.home() / "lab-runs" / "uv06"
 
 

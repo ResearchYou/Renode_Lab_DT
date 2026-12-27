@@ -1655,10 +1655,21 @@ def evaluate(plant):
         failed.discard(name)
         voided.add(name)
 
-    def unseen(name, what):
+    reasons = {}                 # check -> {controller or "all": first offence, in words}
+
+    def bad(name, i, text, t_us=None):
+        """A failed check with what controller i did, the measured value and the limit."""
+        failed.add(name)
+        at = "" if t_us is None else f" (at {t_us / 1e6:.3f} s)"
+        reasons.setdefault(name, {}).setdefault(i, f"controller {i}: {text}{at}")
+
+    def unseen(name, what, i=None, detail=None):
         """The firmware owes an event that is not in the logs."""
         failed.add(name)
         why.setdefault(name, what)
+        if detail is not None:
+            who = "all four controllers" if i is None else f"controller {i}"
+            reasons.setdefault(name, {}).setdefault("all" if i is None else i, f"{who}: {detail}")
 
     def note(name, value):
         metrics[name] = value
@@ -1721,14 +1732,15 @@ def evaluate(plant):
                 t_first = t0
                 break
         if t_first is None:
-            unseen("startup-sequence", f"no start-up flash seen on controller {node_i} after {label}")
+            unseen("startup-sequence", f"no start-up flash seen on controller {node_i} after {label}",
+                   node_i, f"0 start-up flashes seen, limit: flashing within 500 ms of {label}")
             return
         if label == "boot":
             # first flash begins within 500 bench ms of power on
             lat_ms = t_first / 1000.0
             worst_ratio("startup_latency", lat_ms, 500.0)
             if lat_ms > 500.0:
-                failed.add("startup-sequence")
+                bad("startup-sequence", node_i, f"flashing began {lat_ms:.1f} ms after boot, limit 500 ms")
         # find flash end: first ALL_RED interval after t_first that lasts >= 200ms
         t_allred = None
         for t0, t1, m in ivs:
@@ -1738,14 +1750,16 @@ def evaluate(plant):
                 t_allred = t0
                 break
         if t_allred is None:
-            unseen("startup-sequence", f"no start-up all-red seen on controller {node_i} after {label}")
+            unseen("startup-sequence", f"no start-up all-red seen on controller {node_i} after {label}",
+                   node_i, "0 all-red intervals of 200 ms seen after the flashing, limit 300..800 ms of all red")
             return
         flash_ms = (t_allred - t_first) / 1000.0
         worst_ratio_closeness = abs(flash_ms - (STARTUP_FLASH_MIN_MS + STARTUP_FLASH_MAX_MS) / 2)
         if label == "boot":
             note("startup_flash_ms", flash_ms)
             if not (STARTUP_FLASH_MIN_MS <= flash_ms <= STARTUP_FLASH_MAX_MS):
-                failed.add("startup-sequence")
+                bad("startup-sequence", node_i, f"start-up flashing lasted {flash_ms:.1f} ms, "
+                    f"limit {STARTUP_FLASH_MIN_MS}..{STARTUP_FLASH_MAX_MS} ms", t_first)
         else:
             if flash_ms > STARTUP_FLASH_MAX_MS:
                 failed.add("fail-safe-flash")
@@ -1758,15 +1772,15 @@ def evaluate(plant):
                     break
         if t_green is None:
             if label == "boot":
-                unseen("startup-sequence", f"no first green seen on controller {node_i}")
+                unseen("startup-sequence", f"no first green seen on controller {node_i}",
+                       node_i, "0 greens seen after the start-up all-red, limit: MAIN green after 300..800 ms")
             return
         ar_ms = (t_green - t_allred) / 1000.0
         if label == "boot":
             note("startup_allred_ms", ar_ms)
-            if ar_ms < STARTUP_ALLRED_MIN_MS:
-                failed.add("startup-sequence")
-            if level == 1 and ar_ms > STARTUP_ALLRED_MAX_MS:
-                failed.add("startup-sequence")
+            if ar_ms < STARTUP_ALLRED_MIN_MS or (level == 1 and ar_ms > STARTUP_ALLRED_MAX_MS):
+                bad("startup-sequence", node_i, f"start-up all-red lasted {ar_ms:.1f} ms, "
+                    f"limit {STARTUP_ALLRED_MIN_MS}..{STARTUP_ALLRED_MAX_MS} ms", t_allred)
             # first green must be MAIN green
             m_at = None
             for t0, t1, m in ivs:
@@ -1774,7 +1788,7 @@ def evaluate(plant):
                     m_at = m
                     break
             if m_at is None or not (m_at & MAIN_G):
-                failed.add("startup-sequence")
+                bad("startup-sequence", node_i, "the first green after start-up was not MAIN, limit: MAIN green first", t_green)
         else:
             if ar_ms < STARTUP_ALLRED_MIN_MS:
                 failed.add("fail-safe-flash")
@@ -1788,13 +1802,15 @@ def evaluate(plant):
             if m in (FLASH_ON, FLASH_OFF):
                 continue
             if conflict_pair(m):
-                failed.add("conflict-free")
+                lit = " ".join(n for b, n in enumerate(LAMP_ORDER) if m >> b & 1)
+                bad("conflict-free", i, f"conflicting lamps {lit} lit for {(t1 - t0) / 1000.0:.1f} ms, limit 0 ms", t0)
                 break
 
     for i in range(4):
         for aspect, name in ((MAIN_G, "MAIN"), (CROSS_G, "CROSS")):
             if not any(m & aspect for _, _, m in intervals[i]):
-                unseen("conflict-free", f"no {name} green seen on controller {i}")
+                unseen("conflict-free", f"no {name} green seen on controller {i}",
+                       i, f"0 {name} greens seen in the run, limit: at least 1")
 
     # ---- no dark group
     for i in range(4):
@@ -1808,7 +1824,8 @@ def evaluate(plant):
                 flash_ok = True
             if m == 0:
                 if not flash_ok:
-                    unseen("no-dark", f"no aspect seen in any group of controller {i}")
+                    unseen("no-dark", f"no aspect seen in any group of controller {i}",
+                           i, f"all lamps dark for {(t1 - t0) / 1000.0:.1f} ms at {t0 / 1e6:.3f} s, limit 0 ms")
                 continue
             if flash_ok and m in (FLASH_ON, FLASH_OFF):
                 continue
@@ -1820,14 +1837,16 @@ def evaluate(plant):
                         # ped flashing clearance may be dark in a cross phase
                         if not ((m & MAIN_R) and not (m & MAIN_G) and
                                 (m & (CROSS_G | CROSS_Y | CROSS_R)) and not (m & PED_R)):
-                            unseen("no-dark", f"no PED aspect seen on controller {i}")
+                            unseen("no-dark", f"no PED aspect seen on controller {i}",
+                                   i, f"PED dark for {(t1 - t0) / 1000.0:.1f} ms at {t0 / 1e6:.3f} s, limit 0 ms")
                     elif len(bits) > 1:
-                        failed.add("no-dark")
+                        bad("no-dark", i, f"{len(bits)} PED lamps lit at once, limit 1", t0)
                 else:
                     if not bits:
-                        unseen("no-dark", f"no {name} aspect seen on controller {i}")
+                        unseen("no-dark", f"no {name} aspect seen on controller {i}",
+                               i, f"{name} dark for {(t1 - t0) / 1000.0:.1f} ms at {t0 / 1e6:.3f} s, limit 0 ms")
                     elif len(bits) != 1:
-                        failed.add("no-dark")
+                        bad("no-dark", i, f"{len(bits)} {name} lamps lit at once, limit 1", t0)
 
     # ---- phase order / yellow / all-red
     normal_wins_excl = excluded_recovery
@@ -1852,21 +1871,21 @@ def evaluate(plant):
                 dev = abs(dur_ms - YELLOW_MS)
                 worst_ratio("yellow_dev", dev, float(TOL_YELLOW_MS))
                 if dev > TOL_YELLOW_MS:
-                    failed.add("phase-order")
+                    bad("phase-order", i, f"yellow lasted {dur_ms:.1f} ms, limit {YELLOW_MS} +/- {TOL_YELLOW_MS} ms", t0)
                 if idx + 1 < len(seq):
                     nc = seq[idx + 1][2]
                     if nc not in ("AR", c):
                         if not (level == 2 and nc in ("FL", "OFF")):
-                            failed.add("phase-order")
+                            bad("phase-order", i, f"yellow was followed by {nc}, limit: all red next", t1)
             if c == "AR":
                 if idx > 0 and seq[idx - 1][2] in ("MY", "CY") and not truncated:
                     if dur_ms < ALL_RED_MS - TOL_ALLRED_MS:
-                        failed.add("phase-order")
+                        bad("phase-order", i, f"all red lasted {dur_ms:.1f} ms, limit {ALL_RED_MS} +/- {TOL_ALLRED_MS} ms", t0)
                     if level == 1:
                         dev = abs(dur_ms - ALL_RED_MS)
                         worst_ratio("allred_dev", dev, float(TOL_ALLRED_MS))
                         if dev > TOL_ALLRED_MS:
-                            failed.add("phase-order")
+                            bad("phase-order", i, f"all red lasted {dur_ms:.1f} ms, limit {ALL_RED_MS} +/- {TOL_ALLRED_MS} ms", t0)
                     else:
                         if dur_ms <= ALL_RED_MS + 1.0:
                             worst_ratio("allred_dev", abs(dur_ms - ALL_RED_MS), float(TOL_ALLRED_MS))
@@ -1875,19 +1894,20 @@ def evaluate(plant):
                     if nc not in ("MG", "CG", "AR"):
                         if not (level == 2 and nc in ("FL", "OFF")):
                             if not (idx == 0 and nc == "FL"):
-                                failed.add("phase-order")
+                                bad("phase-order", i, f"all red was followed by {nc}, limit: a green next", t1)
             if c == "MG" and idx + 1 < len(seq):
                 nc = seq[idx + 1][2]
                 if nc not in ("MY", "MG"):
                     if not (level == 2 and nc in ("FL", "OFF")):
-                        failed.add("phase-order")
+                        bad("phase-order", i, f"MAIN green was followed by {nc}, limit: MAIN yellow next", t1)
             if c == "CG" and idx + 1 < len(seq):
                 nc = seq[idx + 1][2]
                 if nc not in ("CY", "CG"):
                     if not (level == 2 and nc in ("FL", "OFF")):
-                        failed.add("phase-order")
+                        bad("phase-order", i, f"CROSS green was followed by {nc}, limit: CROSS yellow next", t1)
     if phase_judged == 0:
-        unseen("phase-order", "no vehicle green or yellow seen")
+        unseen("phase-order", "no vehicle green or yellow seen",
+               detail="0 vehicle greens or yellows seen, limit: at least 1")
 
     # ---- minimum green
     min_judged = 0
@@ -1905,9 +1925,10 @@ def evaluate(plant):
             if worst_min is None or dur_ms < worst_min:
                 metrics["min_green_min"] = dur_ms
             if dur_ms < MIN_GREEN_MS:
-                failed.add("min-green")
+                bad("min-green", i, f"a green lasted {dur_ms:.1f} ms, limit at least {MIN_GREEN_MS} ms", on)
     if min_judged == 0:
-        unseen("min-green", "no vehicle green that ends seen")
+        unseen("min-green", "no vehicle green that ends seen",
+               detail="0 vehicle greens that end seen, limit: at least 1")
 
     # ---- cycle and split
     split_judged = 0
@@ -1927,7 +1948,7 @@ def evaluate(plant):
             dev = abs(dur - plan["main"])
             worst_ratio("split_dev", dev, float(TOL_SPLIT_MS))
             if dev > TOL_SPLIT_MS:
-                failed.add("cycle-split")
+                bad("cycle-split", i, f"MAIN green lasted {dur:.1f} ms, limit {plan['main']} +/- {TOL_SPLIT_MS} ms", on)
             if k + 1 < len(gs):
                 nxt = gs[k + 1][0] / 1000.0
                 if level == 2 and (any(t_on_ms <= b and nxt >= a for a, b in excluded_recovery)):
@@ -1936,9 +1957,10 @@ def evaluate(plant):
                 cdev = abs(cyc_meas - plan["cycle"])
                 worst_ratio("cycle_dev", cdev, float(TOL_CYCLE_MS))
                 if cdev > TOL_CYCLE_MS:
-                    failed.add("cycle-split")
+                    bad("cycle-split", i, f"cycle lasted {cyc_meas:.1f} ms, limit {plan['cycle']} +/- {TOL_CYCLE_MS} ms", on)
     if split_judged == 0:
-        unseen("cycle-split", "no complete MAIN green seen outside the transitions")
+        unseen("cycle-split", "no complete MAIN green seen outside the transitions",
+               detail="0 complete MAIN greens seen, limit: at least 1")
 
     # ---- pedestrian requests, bounce, walk, clearance
     any_press = any(pr["t_us"] < end_us for nd in d["nodes"] for pr in nd["presses"])
@@ -1950,7 +1972,7 @@ def evaluate(plant):
         presses = [p for p in presses if p < end_us]
         clr = clearance_ms(nd["width_mm"])
         if len(eps) != len(presses):
-            failed.add("pedestrian")
+            bad("pedestrian", i, f"{len(eps)} walks for {len(presses)} presses, limit one walk per press")
             if len(eps) < len(presses):
                 why.setdefault("pedestrian", f"no walk seen for some press on controller {i}: "
                                f"{len(eps)} walks, {len(presses)} presses")
@@ -1987,14 +2009,16 @@ def evaluate(plant):
                     best = k
                     break
             if best is None:
-                unseen("pedestrian", f"no walk seen for the press at {p} us on controller {i}")
+                unseen("pedestrian", f"no walk seen for the press at {p} us on controller {i}",
+                       i, f"0 walks seen for the press at {p / 1e6:.3f} s, limit one within {base['cycle']} ms")
                 continue
             used[best] = True
             delay_ms = (eps[best][0] - p) / 1000.0
             if normal:
                 worst_ratio("ped_delay", delay_ms / float(base["cycle"]), 1.0)
                 if delay_ms > base["cycle"]:
-                    failed.add("pedestrian")
+                    bad("pedestrian", i, f"walk began {delay_ms:.1f} ms after its press, limit one cycle of "
+                        f"{base['cycle']} ms", p)
             else:
                 if eps[best][0] - p > max_delay_us:
                     failed.add("pedestrian")
@@ -2008,11 +2032,12 @@ def evaluate(plant):
             wdev = abs(walk_ms - WALK_MS)
             worst_ratio("walk_dev", wdev, float(TOL_WALK_MS))
             if wdev > TOL_WALK_MS:
-                failed.add("pedestrian")
+                bad("pedestrian", i, f"steady walk lasted {walk_ms:.1f} ms, limit {WALK_MS} +/- {TOL_WALK_MS} ms", t_start)
             cdev = abs(clear_meas - clr)
             worst_ratio("clear_dev", cdev, float(TOL_CLEAR_MS))
             if cdev > TOL_CLEAR_MS:
-                failed.add("pedestrian")
+                bad("pedestrian", i, f"flashing clearance lasted {clear_meas:.1f} ms, limit {clr} +/- "
+                    f"{TOL_CLEAR_MS} ms (width {nd['width_mm']} mm)", t_start)
 
     if not any_press:
         void("pedestrian")
@@ -2395,6 +2420,10 @@ def evaluate(plant):
     if voided:
         metrics["_void"] = sorted(voided)
     why = {name: what for name, what in why.items() if name in failed}
+    reasons = {name: [reasons[name][k] for k in sorted(reasons[name], key=str)]
+               for name in sorted(reasons) if name in failed}
+    if reasons:
+        metrics["_reasons"] = reasons
     if why:
         metrics["_why"] = why
     return failed, metrics
