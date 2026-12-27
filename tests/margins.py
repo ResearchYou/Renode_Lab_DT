@@ -1,20 +1,19 @@
 """Write docs/margins.json (lab.margins/1) from the rows of the reference flown through each image.
 
-    python3 tests/margins.py RUNS        # RUNS holds c-proof-l1..l3 (lab batch) and the tc08 p4 run
+    python3 tests/margins.py RUNS        # RUNS holds proof-l1..l3 (lab batch)
 
-RUNS is ~/lab-runs/tc10; the level 3 alternatives are read from ~/lab-runs/tc08/p4 (flown by tc08).
+RUNS is ~/lab-runs/tc11; the level 3 alternatives are rows of proof-l3 (seeds 1 and 2).
 """
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "trusted/model"), str(ROOT / "trusted/tools")]
+sys.path[:0] = [str(ROOT / "trusted/model")]
 import cage  # noqa: E402
-import validate  # noqa: E402
 
 SEEDS = (*range(1, 11), *range(50001, 50011))
-IMAGE_COMMIT = "43d6f11d557e0b758b9d9af4170b926f7cb2f129"
+IMAGE_COMMIT = "d0463f84f47a1593a03ad2af830562ff57b85be7"
 QUANTITIES = {  # measure: (check, words, unit, the lowest level that has it)
     "early_us": ("release-once", "first step before the release is due", "us", 1),
     "latency_us": ("release-latency", "idle processor while a release is due", "us", 1),
@@ -48,11 +47,11 @@ def main(runs: Path):
     for level in (1, 2, 3):
         measures, cpu = {}, {}
         for seed in SEEDS:
-            doc = json.loads((runs / f"c-proof-l{level}/output/batch/reference@s{seed}/results.json").read_text())
+            doc = json.loads((runs / f"proof-l{level}/output/batch/reference@s{seed}/results.json").read_text())
             passed[level] = passed.get(level, 0) + bool(doc["passed"])
             measures[seed] = doc["run"]["measures_run1"]
             cpu[seed] = doc["run"]["renode_cpu_seconds_run1"]
-        drawn = f"tc10-c-proof-l{level}, image timecage:tc10c-l{level}, seeds 1..10 and 50001..50010"
+        drawn = f"tc11-proof-l{level}, image timecage:tc11-l{level}, seeds 1..10 and 50001..50010"
         for key, (check, words, unit, low) in QUANTITIES.items():
             if level < low:
                 continue
@@ -69,26 +68,19 @@ def main(runs: Path):
                              drawn))
         out.append(entry("run-completes", level, "processor seconds of a run", "s", {1: 50, 2: 50, 3: 80}[level],
                          cpu, drawn))
-    base = Path.home() / "lab-runs/tc08/p4/output/output"
-    for alt, name in (("b0", "limit_at_the_budget"), ("c1", "switch_hook_timer_plus_one_tick"),
-                      ("c2", "timer_corrected_by_statistics")):
+    for name in ("limit_at_the_budget", "switch_hook_timer_plus_one_tick", "timer_corrected_by_statistics"):
         values = {}
-        for folder in sorted(base.glob(f"*{alt}*-s*")):
-            if not folder.is_dir():
-                continue
-            seed = int(folder.name.rsplit("-s", 1)[1])
-            log, plan = folder / "oven.log", folder / "plan.txt"
-            got = validate.judge(log, validate.read_plan(plan))
-            assert set(got["checks"].values()) == {"pass"}, (folder.name, got["checks"])
-            values[seed] = got["measures"]
-        assert values, alt
-        drawn = f"tc08-p4 (tc08's build, not an image of tc10), {name}, seeds {min(values)}..{max(values)}"
+        for seed in (1, 2):
+            doc = json.loads((runs / f"proof-l3/output/batch/{name}@s{seed}/results.json").read_text())
+            assert doc["passed"], (name, seed)
+            values[seed] = doc["run"]["measures_run1"]
+        drawn = f"tc11-proof-l3, image timecage:tc11-l3, {name}, seeds 1 and 2"
         for key in ("stuck_over_steps", "stuck_short_steps"):
             check, words, unit, _ = QUANTITIES[key]
             out.append(entry(check, 3, f"{words}, alternative {name}", unit, LIMIT[key],
                              {s: m.get(key, 0) for s, m in values.items()}, drawn))
     doc = {"schema": "lab.margins/1", "commit": IMAGE_COMMIT[:8],
-           "image": [f"timecage:tc10c-l{level}" for level in (1, 2, 3)], "margins": out,
+           "image": [f"timecage:tc11-l{level}" for level in (1, 2, 3)], "margins": out,
            "not_numeric": ["build", "host-tests", "trusted-inputs", "analysis", "mode-return"]}
     (ROOT / "docs/margins.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     print("reference seeds passed:", passed)

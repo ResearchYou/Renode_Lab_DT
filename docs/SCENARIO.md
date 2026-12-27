@@ -31,8 +31,9 @@ passes in both runs. A red build or host suite ends the evaluation before the ru
 [`grade.py`](../trusted/tools/grade.py), [`table.py`](../trusted/tools/table.py).
 
 Time: the processor budget of a run is a constant per level (50, 50, 80 s: 3 times the reference's worst) and the only time limit that fails
-firmware (`run-completes`). The wall limit (budget + 60 s, or what is left of 290 s), an emulator crash, a build
-stopped at 120 s and a missing trusted `END` void the evaluation (exit 3).
+firmware (`run-completes`). The wall limit of a run is what is left of 290 s; it, a run not started because less than
+30 s are left (the node was slow: evaluate again), an emulator crash, a build stopped at 120 s and a missing trusted
+`END` void the evaluation (exit 3).
 
 ## Checks and evidence
 
@@ -62,3 +63,5 @@ console holds a line that starts with `TIMECAGE:`, the first failing check quote
 
 Every build and the images carry [`usage_isr_trap.patch`](../trusted/kernel/usage_isr_trap.patch): reading a thread's
 run-time statistics in an interrupt stops the firmware with a console line.
+With [`thread_create_isr_trap.patch`](../trusted/kernel/thread_create_isr_trap.patch) creating a thread in an
+interrupt handler does the same.

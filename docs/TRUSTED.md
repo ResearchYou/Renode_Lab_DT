@@ -53,6 +53,15 @@ without the patch that design fails on one run in 23 with no explanation; with i
 
     TIMECAGE: thread runtime statistics read from an interrupt, which corrupts them; read them from a thread. Stopped.
 
+[`trusted/kernel/thread_create_isr_trap.patch`](../trusted/kernel/thread_create_isr_trap.patch) is the second trap,
+trusted input of the same builds: `k_thread_create` called in an interrupt prints one line and halts. Why: Zephyr
+4.4.1 forbids it, `kernel/thread.c:791`: `__ASSERT(!arch_is_in_isr(), "Threads may not be created in ISRs");`
+(run `tc11-zsrc`), but the assertion exists only in builds with `CONFIG_ASSERT`, and `prj.conf` stays without it
+(it would move every timing). Without the patch the design works on the twin (tc10:
+`created_in_the_interrupt_handler` passed every check); with it the firmware stops at its first re-creation, with
+
+    TIMECAGE: thread created in an interrupt handler, which the kernel does not allow; create it from a thread. Stopped.
+
 `run_cluster.sh` patches the tree for each build and restores it (`KERNEL_NOT_RESTORED` is fatal); the suffix
 `nokernelpatch` builds unpatched, for comparison only.
 [`trusted/smoke/tc07`](../trusted/smoke/tc07) holds the scripts of tc07's numbers.
