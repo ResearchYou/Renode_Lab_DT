@@ -55,7 +55,7 @@ def test_pack_rows_and_trees(tmp_path):
     sys.path.insert(0, str(ROOT / "trusted" / "tools"))
     import pack
 
-    for level, count in ((1, 67), (2, 83)):
+    for level, count in ((1, 69), (2, 85)):
         out = tmp_path / f"l{level}"
         assert pack.write_pack(level, out) == count
         rows = [line.split("\t") for line in (out / "ROWS.tsv").read_text().splitlines()[1:]]
@@ -64,7 +64,7 @@ def test_pack_rows_and_trees(tmp_path):
         # every row of EXPECTED is flown, and nothing but the controls beside them
         assert {label.partition("@")[0] for label in env} == set(expected.mutants) | {"reference", "starter"}
         for name, row in expected.mutants.items():
-            seeds = (1,) if name in ("silent", "polling") else (1, 2)
+            seeds = (1, 2)
             assert [label for label in env if label.startswith(f"{name}@")] == [f"{name}@s{s}" for s in seeds], name
             switched = name.endswith("_anyway") or name == "silent" or row.declared == ""
             assert all(("TM_RUN_ANYWAY=1" in env[f"{name}@s{s}"]) == switched for s in seeds), name

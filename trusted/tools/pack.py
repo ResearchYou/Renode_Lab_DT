@@ -8,8 +8,8 @@ The rows: the reference at seeds 1, 2 and seed 1 again (the pair); the level's s
 seeds 1 and 2, graded as a participant is (label starter, and EXPECTED's starter_l<LEVEL>),
 and with TM_RUN_ANYWAY=1 (starter_l<LEVEL>_anyway); a silent driver (the level 1 starter,
 whose tm24_run only sleeps) and a polling driver (the reference, every wait a loop on
-tm24_uptime_ms) at seed 1; the accepted alternatives at seeds 1 and 2; every mutant at seeds
-1 and 2 with TM_RUN_ANYWAY=1, so that a red host suite still reaches the run checks.  A
+tm24_uptime_ms) at seeds 1 and 2; the accepted alternatives at seeds 1 and 2; every mutant at
+seeds 1 and 2 with TM_RUN_ANYWAY=1, so that a red host suite still reaches the run checks.  A
 mutant's or alternative's tree is the level's starter tree with the src/tm24.c that
 trusted/mutations/l<LEVEL>/<name>.patch makes of the reference's.
 """
@@ -55,8 +55,8 @@ def rows(level: int) -> list[tuple[str, str, str]]:
     out = [(f"reference@s{s}", "reference", f"TM_SEED={s}") for s in SEEDS]
     out.append(("reference@s1-again", "reference", "TM_SEED=1"))
     out += [(f"starter@s{s}", "starter", f"TM_SEED={s}") for s in SEEDS]
-    out.append(("silent@s1", "silent", "TM_SEED=1" + ANYWAY))
-    out.append(("polling@s1", "polling", "TM_SEED=1"))
+    out += [(f"silent@s{s}", "silent", f"TM_SEED={s}" + ANYWAY) for s in SEEDS]
+    out += [(f"polling@s{s}", "polling", f"TM_SEED={s}") for s in SEEDS]
     out += [(f"{starter}@s{s}", starter, f"TM_SEED={s}") for s in SEEDS]
     out += [(f"{starter}_anyway@s{s}", starter, f"TM_SEED={s}" + ANYWAY) for s in SEEDS]
     for name in patched(level):
