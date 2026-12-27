@@ -117,6 +117,9 @@ The button contact bounces for up to 20 ms when it closes and stays closed for 1
   error). It takes a few minutes. `results.json`, `report.html` and the lamp, input and console
   logs are in the output directory. The log prints the seeds.
 
+A run may use 135 s of processor time of the emulator: firmware that sleeps between events stays
+under it (the reference needs at most 108.6 s), firmware that does not is stopped and fails.
+
 Each controller's crystal is up to 300 ppm fast or slow. Do not wait in a loop that polls the
 clock: the emulation then runs very slowly and is stopped. Sleep.
 

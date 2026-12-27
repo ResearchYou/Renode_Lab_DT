@@ -123,10 +123,13 @@ The host tests are those of level 1 (for `slew_ppm` they now ask only for the ri
 
 - Quick check of a few worked examples, no simulation: `bash firmware/tests/run.sh`. One case
   fails until `frame.c` has its CRC. Passing it is not the grade.
-- **Run** in the panel builds your files and grades them: two runs of 65 s of the four
-  controllers with two new seeds. It takes about four minutes. `results.json`, `report.html`
+- **Run** in the panel builds your files and grades them: **one** run of 65 s of the four
+  controllers with a new seed. It takes about two minutes. `results.json`, `report.html`
   and the logs (lamps, inputs, bus, centre, consoles) are in the output directory. The log
-  prints the seeds.
+  prints the seed.
+
+The run may use 160 s of processor time of the emulator: firmware that sleeps between events
+stays well under it (the reference needs at most 119.0 s).
 
 Each controller's crystal is 150 to 300 ppm fast or slow. Do not wait in a loop that polls the
 clock: the emulation then runs very slowly, is stopped and the run fails.

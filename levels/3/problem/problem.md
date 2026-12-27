@@ -92,9 +92,13 @@ plan. `preemption` next.
 
 ## 7. How to run
 
-- Quick check: `bash firmware/tests/run.sh`. It does not test `plan_decode`. It is not the grade.
+- Quick check: `bash firmware/tests/run.sh`. One case fails until `plan_decode` is written. It is
+  not the grade.
 - **Run** in the panel builds your files and grades them: **one** run of 90 s of the four
   controllers with a new seed. It takes about three minutes. `results.json`, `report.html` and
   the logs are in the output directory. The log prints the seed.
+
+The run may use 210 s of processor time of the emulator: firmware that sleeps between events
+stays well under it (the reference needs at most 160.0 s).
 
 Do not wait in a loop that polls the clock: the run is stopped and fails.
