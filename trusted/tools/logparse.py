@@ -5,8 +5,12 @@ Every parser raises LogParseError on a malformed or cut line (an incomplete line
 the end of a file is a cut log and is an error).  Formats:
   lamps<i>.log   <t_us> <LAMP> <0|1>
   io<i>.log      <t_us> BTN <0|1> | FAULT_ASSERT | FAULT_CLEAR | STRAP0|1 <0|1>
+                 and SYST_RVR <value> (the reload register, written at the end of a run)
   bus.log        <t_us> <src> <hex> crc_ok=<0|1>
-  centre.log     SMOKE CENTRE boot at=<ms> | CENTRE SYNC|BCAST n= at= cyc0= cyc1=
+  centre.log     <t_us> SYNC|PLAN|PREEMPT|RELEASE|RESET|INJECT_BADCRC|INJECT_FOREIGN <hex>
+                 (the C# centre; parse_centre reads the old uv03 Zephyr console form)
+
+The logs of a run end with the marker line "<t_us> END" (split_end).
 """
 from __future__ import annotations
 
@@ -15,14 +19,30 @@ from dataclasses import dataclass
 
 LAMPS = ("MAIN_R", "MAIN_Y", "MAIN_G", "CROSS_R", "CROSS_Y", "CROSS_G", "PED_R", "PED_G")
 LAMP_RE = re.compile(r"^(\d+) (MAIN_R|MAIN_Y|MAIN_G|CROSS_R|CROSS_Y|CROSS_G|PED_R|PED_G) ([01])$")
-IO_RE = re.compile(r"^(\d+) (BTN ([01])|FAULT_ASSERT|FAULT_CLEAR|STRAP0 ([01])|STRAP1 ([01]))$")
+IO_RE = re.compile(r"^(\d+) (BTN ([01])|FAULT_ASSERT|FAULT_CLEAR|STRAP0 ([01])|STRAP1 ([01])|SYST_RVR (\d+))$")
 BUS_RE = re.compile(r"^(\d+) (\w+) ([0-9a-fA-F]+) crc_ok=([01])$")
 CENTRE_BOOT_RE = re.compile(r"^SMOKE CENTRE boot at=(\d+)$")
 CENTRE_RE = re.compile(r"^CENTRE (SYNC|BCAST) n=(\d+) at=(\d+) cyc0=(\d+) cyc1=(\d+)$")
 
 
+END_RE = re.compile(r"^(\d+) END$")
+TWIN_CENTRE_RE = re.compile(
+    r"^(\d+) (SYNC|PLAN|PREEMPT|RELEASE|RESET|INJECT_BADCRC|INJECT_FOREIGN) ((?:[0-9a-f]{2})+)$")
+
+
 class LogParseError(ValueError):
     pass
+
+
+def split_end(text: str) -> tuple[str, int]:
+    """(the lines before the end marker, the time of the marker)."""
+    if not text.endswith("\n"):
+        raise LogParseError("cut log: no newline at the end")
+    cut = text.rfind("\n", 0, -1) + 1
+    m = END_RE.match(text[cut:-1])
+    if not m:
+        raise LogParseError("no END marker as the last line")
+    return text[:cut], int(m.group(1))
 
 
 def _lines(text: str):
@@ -103,6 +123,8 @@ def parse_io(text: str) -> list[IoEvent]:
             out.append(IoEvent(t, "BTN", int(m.group(3)), no))
         elif kind.startswith("FAULT"):
             out.append(IoEvent(t, kind, None, no))
+        elif kind.startswith("SYST_RVR"):
+            out.append(IoEvent(t, "SYST_RVR", int(m.group(6)), no))
         elif kind.startswith("STRAP0"):
             out.append(IoEvent(t, "STRAP0", int(m.group(4)), no))
         else:
@@ -168,4 +190,26 @@ def parse_centre(text: str) -> list[CentreEvent]:
             raise LogParseError(f"centre line {no}: time goes backwards")
         last_at = at
         out.append(CentreEvent(at, m.group(1), int(m.group(2)), int(m.group(4)), int(m.group(5)), no))
+    return out
+
+@dataclass
+class TwinFrame:
+    t_us: int
+    kind: str
+    data: bytes
+    line_no: int
+
+
+def parse_twin_centre(text: str) -> list[TwinFrame]:
+    out: list[TwinFrame] = []
+    last_t = -1
+    for no, raw in _lines(text):
+        m = TWIN_CENTRE_RE.match(raw)
+        if not m:
+            raise LogParseError(f"centre line {no}: {raw!r}")
+        t = int(m.group(1))
+        if t < last_t:
+            raise LogParseError(f"centre line {no}: time goes backwards")
+        last_t = t
+        out.append(TwinFrame(t, m.group(2), bytes.fromhex(m.group(3)), no))
     return out

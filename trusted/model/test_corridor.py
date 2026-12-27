@@ -3,6 +3,7 @@ import pytest
 import corridor
 
 
+
 def parse_hand_log(text):
     ev = []
     for ln in text.strip().splitlines():
@@ -379,3 +380,69 @@ def test_void_makes_evaluation_void():
     p.io_logs = []
     f, m = corridor.evaluate(p)
     assert corridor.verdict(f, m) == "void"
+
+
+# ------------------------------------------------------------ the twin's plan and log formats
+def _both(p, tmp_path, seed, level):
+    direct = corridor.evaluate(p)
+    corridor.write_logs(p, tmp_path)
+    run = corridor.LogRun(tmp_path, seed, level)
+    return direct, corridor.evaluate(run)
+
+
+@pytest.mark.parametrize("level,mut", [(1, None), (2, None), (1, "bounce_counted"),
+                                       (2, "flash_on_silence")])
+def test_logs_judge_like_the_plant(tmp_path, level, mut):
+    p = corridor.Plant(3, level=level, mut=mut).run()
+    direct, logged = _both(p, tmp_path, 3, level)
+    assert logged == direct
+    assert corridor.judge_dir(tmp_path, 3, level)[0] == corridor.verdict(*direct)
+
+
+def test_level_1_bus_log_holds_the_end_marker_only(tmp_path):
+    corridor.write_logs(corridor.Plant(2, level=1).run(), tmp_path)
+    assert (tmp_path / "bus.log").read_text() == f"{corridor.L1_END_US} END\n"
+    assert not (tmp_path / "centre.log").exists()
+
+
+@pytest.mark.parametrize("name", ["lamps1.log", "io2.log", "bus.log", "centre.log"])
+@pytest.mark.parametrize("damage", ["truncated", "missing", "no_end", "bad_line", "early_end"])
+def test_damaged_log_is_void_exit_3(tmp_path, name, damage, capsys):
+    corridor.write_logs(corridor.Plant(1, level=2).run(), tmp_path)
+    path = tmp_path / name
+    lines = path.read_text().splitlines(keepends=True)
+    if damage == "truncated":
+        path.write_text("".join(lines)[:len("".join(lines)) // 2])
+    elif damage == "missing":
+        path.unlink()
+    elif damage == "no_end":
+        path.write_text("".join(lines[:-1]))
+    elif damage == "bad_line":
+        path.write_text("".join(lines[:1] + ["12 nonsense\n"] + lines[1:]))
+    else:
+        path.write_text("".join(lines[:-1]) + "50000000 END\n")
+    assert corridor._cli_twin(["judge", "--seed", "1", "--level", "2", str(tmp_path)]) == 3
+    assert "verdict=void" in capsys.readouterr().out
+
+
+def test_plan_matches_the_draw_and_is_complete(tmp_path):
+    corridor.write_plan(tmp_path, 5, 2)
+    d = corridor.draw(5)
+    run = (tmp_path / "run.plan").read_text().splitlines()
+    assert run[-1] == "END" and f"width_mm 3 {d['nodes'][3]['width_mm']}" in run
+    assert f"nvic_hz 0 {corridor.nvic_hz(d['nodes'][0]['clock_ppm'])}" in run
+    p = corridor.Plant(5, level=2).run()
+    sent = [x.split() for x in (tmp_path / "centre.plan").read_text().splitlines()
+            if x.startswith("frame ")]
+    bus = [(e[0], e[4].hex()) for e in p.bus_log]
+    assert [(int(t), h) for _, t, _, h in sent] == bus
+    head = (tmp_path / "head2.plan").read_text().splitlines()
+    assert head[:2] == ["UVHEAD 1", "strap 2"] and head[-1] == "END"
+    assert f"fault_assert {d['fault_t_ms'] * 1000}" in head
+
+
+def test_level_1_plan_has_no_centre_and_no_event_after_the_end(tmp_path):
+    corridor.write_plan(tmp_path, 5, 1)
+    assert not (tmp_path / "centre.plan").exists()
+    head = (tmp_path / "head0.plan").read_text()
+    assert "fault_" not in head

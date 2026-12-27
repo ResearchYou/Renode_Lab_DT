@@ -2,6 +2,9 @@
 """UndaVerde host model: four signal controllers on one RS-485 corridor.
 
   python corridor.py --runs 1000 [--first 1]
+  python corridor.py plan --seed N --level L --out DIR    what the twin plays
+  python corridor.py judge --seed N --level L DIR         judge a directory of logs
+                                                          (exit 0 pass, 1 fail, 3 void)
 
 The plant has four STM32F4 controllers (same ELF, strap id 0..3), one trusted
 signal-head model per controller (lamps<i>.log, button with contact bounce,
@@ -18,6 +21,10 @@ import random
 import sys
 import time
 from functools import lru_cache
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import logparse  # noqa: E402
 
 # ============================================================ named constants
 # Bench time: 1 bench ms = 10 street ms.
@@ -2354,6 +2361,244 @@ def verdict(failed, metrics):
 
 
 
+# ============================================================ plan files (what the twin plays)
+CLOCK_HZ = 168_000_000
+TICK_HZ = 2000
+LAMP_ORDER = logparse.LAMPS                  # bit i of a lamp mask
+EXIT_VOID = 3
+
+
+def systick_reload(tick_hz=TICK_HZ):
+    """SysTick RELOAD Zephyr writes: from the compile-time clock, not the drawn one."""
+    return CLOCK_HZ // tick_hz - 1
+
+
+def nvic_hz(clock_ppm):
+    return round(CLOCK_HZ * (1 + clock_ppm * 1e-6))
+
+
+def centre_schedule(seed, level):
+    """The centre's frames [(t_us, KIND, bytes)], made by the Plant's own schedule and send code."""
+    p = Plant(seed, level=level)
+    if level != 2:
+        return []
+    p.schedule_centre()
+    p.schedule_stimulus()
+    out = []
+    while p.heap:
+        t, _, kind, _, data = heapq.heappop(p.heap)
+        if t >= p.end_us:
+            break
+        if kind != "CENTRE":
+            continue
+        before = len(p.bus_log)
+        p.centre_event(t, data)
+        entry = p.bus_log[before]
+        frame = entry[4]
+        name = "INJECT_" + entry[3].upper() if entry[2] == "inject" else data[0]
+        out.append((t, name, frame))
+    return out
+
+
+def button_edges(d, node, end_us):
+    """Contact edges [(t_us, level)] of one controller: drawn bounce and the release."""
+    out = []
+    for pr in d["nodes"][node]["presses"]:
+        out.extend(pr["edges"])
+        out.append((pr["t_us"] + pr["hold_ms"] * 1000, 0))
+    return sorted((e for e in out if e[0] < end_us), key=lambda e: e[0])
+
+
+def fault_times(d, end_us):
+    """[(t_us, "fault_assert" | "fault_clear")] of the lamp-fault line."""
+    if not d["fault_seed"]:
+        return []
+    both = [(d["fault_t_ms"] * 1000, "fault_assert"), (d["reset_t_ms"] * 1000, "fault_clear")]
+    return [e for e in both if e[0] < end_us]
+
+
+def write_plan(out, seed, level):
+    """run.plan, head<i>.plan and (level 2) centre.plan; each ends with the line END."""
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    d = draw(seed)
+    end_us = L1_END_US if level == 1 else L2_END_US
+
+    def put(name, lines):
+        (out / name).write_text("\n".join(lines + ["END"]) + "\n", encoding="ascii")
+
+    run = ["UVRUN 1", f"level {level}", f"end_us {end_us}"]
+    run += [f"nvic_hz {i} {nvic_hz(n['clock_ppm'])}" for i, n in enumerate(d["nodes"])]
+    run += [f"width_mm {i} {n['width_mm']}" for i, n in enumerate(d["nodes"])]
+    put("run.plan", run)
+    for i in range(4):
+        head = ["UVHEAD 1", f"strap {i}"]
+        head += [f"edge {t} {lv}" for t, lv in button_edges(d, i, end_us)]
+        head += [f"{kind} {t}" for t, kind in fault_times(d, end_us)]
+        put(f"head{i}.plan", head)
+    if level == 2:
+        put("centre.plan", ["UVCENTRE 1"]
+            + [f"frame {t} {kind} {frame.hex()}" for t, kind, frame in centre_schedule(seed, level)])
+
+
+# ============================================================ the twin's log formats
+def _write_log(path, lines, end_us):
+    path.write_text("".join(x + "\n" for x in lines) + f"{end_us} END\n", encoding="ascii")
+
+
+def write_logs(plant, out):
+    """A finished Plant run in the formats the C# models write."""
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    end = plant.end_us
+    for i in range(4):
+        prev = ALL_RED
+        lines = [f"0 {name} {(ALL_RED >> b) & 1}" for b, name in enumerate(LAMP_ORDER)]
+        for t, mask in plant.lamp_logs[i]:
+            lines += [f"{t} {name} {(mask >> b) & 1}" for b, name in enumerate(LAMP_ORDER)
+                      if (mask ^ prev) >> b & 1]
+            prev = mask
+        _write_log(out / f"lamps{i}.log", lines, end)
+        io = [(0, f"STRAP0 {i & 1}"), (0, f"STRAP1 {i >> 1}")]
+        io += [(t, f"BTN {lv}") for t, lv in button_edges(plant.d, i, end)]
+        io += [(e[0], e[1]) for e in plant.io_logs if e[0] < end]
+        lines = [f"{t} {what}" for t, what in sorted(io, key=lambda x: x[0])]
+        lines.append(f"{end} SYST_RVR {systick_reload()}")
+        _write_log(out / f"io{i}.log", lines, end)
+    bus, centre = [], []
+    if plant.level == 2:
+        for e in plant.bus_log:
+            if e[2] == "inject":
+                t, kind, frame = e[0], "INJECT_" + e[3].upper(), e[4]
+            else:
+                t, frame = e[0], e[4]
+                kind = {TYPE_SYNC: "SYNC", TYPE_PLAN: "PLAN", TYPE_PREEMPT: "PREEMPT",
+                        TYPE_RELEASE: "RELEASE", TYPE_RESET: "RESET"}[frame[1]]
+            ok = int(crc16_ccitt_false(frame[:-2]) == int.from_bytes(frame[-2:], "big"))
+            bus.append(f"{t} centre {frame.hex()} crc_ok={ok}")
+            centre.append(f"{t} {kind} {frame.hex()}")
+        _write_log(out / "centre.log", centre, end)
+    _write_log(out / "bus.log", bus, end)
+
+
+class LogRun:
+    """The attributes of a Plant that evaluate() reads, built from a directory of logs."""
+
+    def __init__(self, path, seed, level):
+        path = Path(path)
+        self.level = level
+        self.d = draw(seed)
+        self.end_us = L1_END_US if level == 1 else L2_END_US
+        self.lamp_logs = []
+        self.io_logs = []
+        self.bus_log = []
+        self.centre_log = []
+        self.systick_reload = []
+        for i in range(4):
+            self.lamp_logs.append(self._lamps(path / f"lamps{i}.log"))
+            self._io(path / f"io{i}.log")
+        self.io_logs.sort(key=lambda e: e[0])
+        self._bus(path / "bus.log")
+        if level == 2:
+            self._centre(path / "centre.log")
+
+    def _read(self, path, parse):
+        """Parse one trusted log: complete, its END marker last and at the planned end."""
+        try:
+            text = path.read_text(encoding="ascii")
+        except (OSError, UnicodeDecodeError) as exc:
+            raise logparse.LogParseError(f"{path.name}: {exc}") from exc
+        try:
+            body, end = logparse.split_end(text)
+            if end < self.end_us:
+                raise logparse.LogParseError(f"END at {end}, before the planned {self.end_us}")
+            events = parse(body)
+        except logparse.LogParseError as exc:
+            raise logparse.LogParseError(f"{path.name}: {exc}") from exc
+        if events and events[-1].t_us > end:
+            raise logparse.LogParseError(f"{path.name}: a line after the END time")
+        return events
+
+    def _lamps(self, path):
+        out, mask = [], 0
+        edges = self._read(path, logparse.parse_lamps)
+        for k, e in enumerate(edges):
+            bit = 1 << LAMP_ORDER.index(e.lamp)
+            mask = mask | bit if e.level else mask & ~bit
+            # edges of one microsecond are one write of the port
+            if k + 1 < len(edges) and edges[k + 1].t_us == e.t_us:
+                continue
+            if not out or out[-1][1] != mask:
+                out.append((e.t_us, mask))
+        return out
+
+    def _io(self, path):
+        events = self._read(path, logparse.parse_io)
+        reload = [e.level for e in events if e.kind == "SYST_RVR"]
+        if len(reload) != 1:
+            raise logparse.LogParseError(f"{path.name}: {len(reload)} SYST_RVR lines, expected 1")
+        self.systick_reload.append(reload[0])
+        self.io_logs += [(e.t_us, e.kind) for e in events if e.kind.startswith("FAULT")]
+
+    def _bus(self, path):
+        for f in self._read(path, logparse.parse_bus):
+            if not f.crc_ok:
+                self.bus_log.append((f.t_us, "poison", "inject", "badcrc", f.data))
+            elif f.data[0] != ADDR_BROADCAST and f.data[0] not in NODE_ADDR:
+                self.bus_log.append((f.t_us, "poison", "inject", "foreign", f.data))
+            else:
+                self.bus_log.append((f.t_us, f.source, "all", "frame", f.data, True))
+
+    def _centre(self, path):
+        for e in self._read(path, logparse.parse_twin_centre):
+            if e.kind.startswith("INJECT_"):
+                continue
+            parsed = parse_frame(e.data)
+            if parsed is None:
+                raise logparse.LogParseError(f"{path.name}: bad frame in a {e.kind} line")
+            payload = parsed[2]
+            if e.kind == "SYNC" and len(payload) == 4:
+                value = int.from_bytes(payload, "big")
+            elif e.kind == "PLAN" and decode_plan(payload) is not None:
+                value = decode_plan(payload)
+            elif e.kind in ("PREEMPT", "RELEASE", "RESET") and len(payload) == 1:
+                value = payload[0]
+            else:
+                raise logparse.LogParseError(f"{path.name}: bad payload in a {e.kind} line")
+            self.centre_log.append((e.t_us, e.kind, value))
+
+
+def judge_dir(path, seed, level):
+    """(verdict, failed, metrics, reason) of a directory of logs, judged by evaluate()."""
+    try:
+        run = LogRun(path, seed, level)
+    except logparse.LogParseError as exc:
+        return "void", set(), {}, str(exc)
+    failed, metrics = evaluate(run)
+    return verdict(failed, metrics), failed, metrics, ""
+
+
+def _cli_twin(argv):
+    ap = argparse.ArgumentParser(prog="corridor.py")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("plan", "judge"):
+        c = sub.add_parser(name)
+        c.add_argument("--seed", type=int, required=True)
+        c.add_argument("--level", type=int, choices=(1, 2), required=True)
+        if name == "plan":
+            c.add_argument("--out", type=Path, required=True)
+        else:
+            c.add_argument("dir", type=Path)
+    a = ap.parse_args(argv)
+    if a.cmd == "plan":
+        write_plan(a.out, a.seed, a.level)
+        return 0
+    result, failed, metrics, reason = judge_dir(a.dir, a.seed, a.level)
+    print(f"verdict={result} failed={','.join(sorted(failed))} "
+          f"void={','.join(metrics.get('_void', []))}" + (f" reason={reason}" if reason else ""))
+    return {"pass": 0, "fail": 1, "void": EXIT_VOID}[result]
+
+
 # ============================================================ worked examples / study
 def worked_examples():
     plan = {"cycle": 8000, "main": 3000, "cross": 4000,
@@ -2478,6 +2723,8 @@ def aggregate_margins(level, mets, runs):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] in ("plan", "judge"):
+        return _cli_twin(sys.argv[1:])
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=1000)
     ap.add_argument("--first", type=int, default=None)
