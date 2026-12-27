@@ -5,7 +5,7 @@ hardware:
   - Invented signal head per controller (eight lamps, pedestrian button, node straps), RS-485 bus
 toolchain: zephyr-4.4.1
 difficulty: 3
-# Proposed, not measured: from 157 typed lines from the starter to the reference.
+# Proposed, not measured: level 1 alone (levels 2 and 3 type about as much again).
 estimated_minutes: {novice: 180, intermediate: 100, expert: 50}
 learning_goals:
   - Sequence a traffic signal safely (yellow, all red, minimum green, start-up).
@@ -17,6 +17,8 @@ prerequisites:
   - Zephyr build and run workflow; what an interrupt and a tick are.
 levels:
   1: One intersection's local signal plan; the bus is silent
+  2: Adds bus frames, corridor time, the green wave, silence, fail-safe flash and RESET; starts from the level 1 solution
+  3: Adds plan change and emergency preemption; starts from the level 2 solution
 checks:
   - build
   - host-tests
@@ -29,14 +31,55 @@ checks:
   - pedestrian
   - no-dark
   - run-completes
-# Measured on the image from the untouched starter (docs/INSTRUCTOR.md).
+  - bus-filter
+  - corridor-offset
+  - slew-limit
+  - green-wave
+  - holdover-silence
+  - fail-safe-flash
+  - plan-change
+  - preemption
+checks_level1:
+  - build
+  - host-tests
+  - trusted-inputs
+  - startup-sequence
+  - conflict-free
+  - phase-order
+  - min-green
+  - cycle-split
+  - pedestrian
+  - no-dark
+  - run-completes
+checks_level2:
+  - build
+  - host-tests
+  - trusted-inputs
+  - startup-sequence
+  - conflict-free
+  - phase-order
+  - min-green
+  - cycle-split
+  - pedestrian
+  - no-dark
+  - run-completes
+  - bus-filter
+  - corridor-offset
+  - slew-limit
+  - green-wave
+  - holdover-silence
+  - fail-safe-flash
+# What the untouched starter of each level passes on its image (docs/INSTRUCTOR.md).
 baseline:
   1: [build, trusted-inputs]
+  2: [build, trusted-inputs]
+  3: [build, trusted-inputs]
 # Trusted logs written in virtual time, below output/: the same seed leaves the same bytes.
 evidence_files:
   - run*/lamps*.log
   - run*/io*.log
   - run*/bus.log
+  - run*/centre.log
   - run*/tick*.log
   - run*/console*.log
   - run*/plan/*.plan

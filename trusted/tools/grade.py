@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""One graded UndaVerde level 1 evaluation, in the order of labkit SANDBOX.md.  Exit 0 pass, 1 fail, 3 void.
+"""One graded UndaVerde evaluation of one level, in the order of labkit SANDBOX.md.  Exit 0 pass, 1 fail, 3 void.
 
     python3 -P /workspace/harness/trusted/tools/grade.py
 
-Only src/seq.c, src/plan.c and src/control.c are taken from the participant; every other file of
-the application is the harness's own copy.  They are built and the pure functions are run as the
+The level is read from harness/level/LEVEL (written by the Dockerfile). Only the student's files of
+that level are taken from the participant (src/seq.c, src/plan.c, src/control.c and from level 2
+src/frame.c); every other file of the application is the harness's own copy.  They are built and the pure functions are run as the
 participant user (labkit.sandbox, judged by labkit.hostjudge).  Every process of that user is
-dead and the trusted files are compared before the seeds are drawn.  Then one 60 s run of four
-controllers is emulated per seed and judged by corridor.evaluate() from the trusted logs alone.
-A check passes when it passes on all four controllers in every run.
+dead and the trusted files are compared before the seeds are drawn.  Then one run of four
+controllers (60, 65 or 90 virtual s) is emulated per seed (two seeds, one at level 3) and judged by
+corridor.evaluate() from the trusted logs alone.  A check passes when it passes on all four
+controllers in every run.  The first run that does not complete ends the evaluation, and the whole
+evaluation is held within EVAL_LIMIT_S of wall time.
 
 Environment, set outside the participant's files: UV_SEED=<n> flies that one seed.
 UV_RUN_ANYWAY=1 runs the emulation after a red host suite (mutant packs only; results.run_info
@@ -52,26 +55,41 @@ HARNESS_ROOT = TRUSTED.parent  # /workspace/harness in the image
 QUICK = ("/opt/renode", "/opt/zephyrproject", "/opt/zephyr-sdk", "/opt/zephyr-venv")
 BOARD = "stm32f4_disco"
 SCENARIO = "stm32f4-undaverde"
-TITLE = "UndaVerde: a green wave on a boulevard, level 1"
-LEVEL = 1
-STUDENT_FILES = ("src/seq.c", "src/plan.c", "src/control.c")
+TITLE = "UndaVerde: a green wave on a boulevard"
+L1_FILES = ("src/seq.c", "src/plan.c", "src/control.c")
+STUDENT_FILES = {1: L1_FILES, 2: L1_FILES + ("src/frame.c",), 3: L1_FILES + ("src/frame.c",)}
 MAX_FILE_BYTES = 1 << 20
-RUNS_PER_EVALUATION = 2     # SPEC section 8: one evaluation within 300 s wall
-# Per run.  The reference used 93 s of processor time on the image (uv09-ref-s1); the budget is
-# about three times that, so firmware that never sleeps is stopped and fails run-completes.
-CPU_BUDGET_S, WALL_LIMIT_S = 300.0, 450.0
+RUNS_PER_EVALUATION = {1: 2, 2: 2, 3: 1}     # one evaluation within 300 s wall (docs/MEASUREMENTS.md)
+# Processor seconds of one run: 1.3 times the reference's worst measured, rounded up to 10 s
+# (108.6 s uv10-refseeds, 119.0 s uv12-seeds-b, 160.0 s uv12-level3).  The wall limit of a run is
+# its budget plus 60 s.  Firmware that never sleeps reaches the budget and fails run-completes.
+CPU_BUDGET_S = {1: 150.0, 2: 160.0, 3: 210.0}
+WALL_MARGIN_S = 60.0
+EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
+BUILD_LIMIT_S = 120.0       # the reference builds in 17 s
 SYSTICK_RELOAD = corridor.systick_reload()
 
 
-def assemble(given_tree: Path, firmware: Path, work: Path) -> tuple[Path, str]:
-    """The harness's application with the participant's three files.
+def level_of_image() -> int:
+    return int((HARNESS_ROOT / "level" / "LEVEL").read_text(encoding="ascii"))
+
+
+def run_limits(level: int, elapsed_s: float) -> tuple[float, float]:
+    """(processor budget, wall limit) of a run that starts elapsed_s into the evaluation."""
+    budget = CPU_BUDGET_S[level]
+    wall = min(budget + WALL_MARGIN_S, max(EVAL_LIMIT_S - elapsed_s, 20.0))
+    return min(budget, wall - 5.0), wall
+
+
+def assemble(given_tree: Path, firmware: Path, work: Path, level: int = 1) -> tuple[Path, str]:
+    """The harness's application with the participant's files of the level.
 
     Returns the tree and "" or why a file was not taken.  No link is followed: root reads these
     files, and a link could name one the participant cannot read.
     """
     app = work / "app"
     shutil.copytree(given_tree, app, symlinks=True)
-    for name in STUDENT_FILES:
+    for name in STUDENT_FILES[level]:
         target, source = app / name, Path(firmware) / name
         target.unlink()
         try:
@@ -105,18 +123,19 @@ def record_trusted(results: Results, manifest: Manifest) -> bool:
 
 
 def participant_steps(results: Results, app: Path, work: Path, cases: list, run_anyway: bool,
-                      wall: dict) -> str:
+                      wall: dict, level: int) -> str:
     """Build the files and run the host suite as the participant user.  Returns the red stage."""
     given = HARNESS_ROOT / "level" / "firmware"
     with Sandbox(hide=[HARNESS_ROOT, work], protect=[SCRIPTS, OUT]) as box:
         box.put(app, "app")
         build = box.run(["west", "build", "-p", "always", "-b", BOARD, "-d", "build", "app", "--",
-                         f"-DUSER_CACHE_DIR={box.work}/home/zcache"], limits=Limits(wall_s=600.0))
+                         f"-DUSER_CACHE_DIR={box.work}/home/zcache"], limits=Limits(wall_s=BUILD_LIMIT_S))
         wall["build"] = round(build.seconds, 1)
         (OUT / "build.log").write_bytes(build.output)
         results.build(build.ok, seconds=build.seconds, log_path=OUT / "build.log")
         ok = build.ok
-        detail = "the three files built" if ok else next(
+        names = STUDENT_FILES[level]
+        detail = f"the {len(names)} files built" if ok else next(
             (row.strip() for row in build.text.splitlines()
              if "error:" in row or "undefined reference" in row), build.why())
         if ok:
@@ -129,10 +148,11 @@ def participant_steps(results: Results, app: Path, work: Path, cases: list, run_
         if not ok:
             return "build"
         started = time.monotonic()
-        made = build_producer(box, TRUSTED / "native" / "driver.c", ["app/src/seq.c", "app/src/plan.c"],
+        pure = ["app/src/seq.c", "app/src/plan.c"] + (["app/src/frame.c"] if level >= 2 else [])
+        made = build_producer(box, TRUSTED / "native" / "driver.c", pure,
                               include=["app/include"],
                               given=[given / "include" / "corridor.h", given / "include" / "cfg.h"],
-                              cflags=("-std=gnu11", "-O1", "-Wall"))
+                              cflags=("-std=gnu11", "-O1", "-Wall", f"-DUV_LEVEL={level}"))
         verdict = judge(box, cases) if made.ok else not_built(cases, made)
         wall["host"] = round(time.monotonic() - started, 1)
         failed = verdict.failed
@@ -157,38 +177,51 @@ def keep_evidence(folder: Path, name: str) -> None:
         shutil.copyfile(path, out / "plan" / path.name)
 
 
-def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str, wall: dict):
-    """One 60 s run.  (LogRun, ending text), or the exit code of an evaluation that ends here."""
-    corridor.write_plan(folder / "plan", seed, LEVEL)
+def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str, wall: dict,
+                level: int, started: float, left: int):
+    """One run.  (LogRun, ending text), or the exit code of an evaluation that ends here."""
+    corridor.write_plan(folder / "plan", seed, level)
     resc = gen_resc.write_from_plan(plan=folder / "plan", elf_ctl=elf, out=folder, base_plan=True)
     logs = [folder / f"{kind}{i}.log" for kind in ("lamps", "io", "console", "tick") for i in range(4)]
-    done = run_renode(resc, folder / "renode.log", timeout_s=WALL_LIMIT_S, cpu_budget_s=CPU_BUDGET_S,
+    budget, limit = run_limits(level, time.monotonic() - started)
+    done = run_renode(resc, folder / "renode.log", timeout_s=limit, cpu_budget_s=budget,
                       outputs=logs)
     print(f"renode {name} seed {seed}: {done}")
     wall[name] = done["wall_seconds"]
     keep_evidence(folder, name)
-    results.run_info(**{f"renode_cpu_seconds_{name}": done["cpu_seconds"]})
+    results.run_info(**{f"renode_cpu_seconds_{name}": done["cpu_seconds"],
+                        f"renode_cpu_budget_{name}": budget})
     results.log(f"{name} controller 0 console", folder / "console0.log", tail_lines=40)
     ending = completion.judge(done, [
         completion.TrustedLog(f"seed {seed} controller {i} {kind} log", folder / f"{kind}{i}.log",
                               end=r"\d+ END", reached=False)
-        for kind in ("lamps", "io") for i in range(4)])
+        for kind in ("lamps", "io") for i in range(4)] + ([
+        completion.TrustedLog(f"seed {seed} {kind} log", folder / f"{kind}.log", end=r"\d+ END",
+                              reached=False)
+        for kind in ("bus", "centre")] if level >= 2 else []))
+    unflown = "; the other seed is not flown" if left else ""
     if ending.cause == "firmware":
-        record(results, "run-completes", False, f"seed {seed}: {ending.text}", evidence=ending.evidence,
+        capped = (f" (the limit is what was left of the evaluation's 300 s)"
+                  if budget < CPU_BUDGET_S[level] else "")
+        text = f"seed {seed}: {ending.text}{capped}{unflown}"
+        record(results, "run-completes", False, text, evidence=ending.evidence,
                at=[ending.reached_s or 0.0])
-        return results.stop_after("emulated run", table.table(), OUT)
+        return results.stop_after("emulated run", table.table(level), OUT)
     if ending.cause == "platform":
-        results.infrastructure_error(f"seed {seed}: {ending.text}", events=ending.evidence)
-        results.not_judged(table.table(), "not judged: the emulated run did not finish")
+        results.infrastructure_error(f"seed {seed}: {ending.text}{unflown}", events=ending.evidence)
+        results.not_judged(table.table(level), "not judged: the emulated run did not finish")
         return results.write(OUT)
     try:
-        run = corridor.LogRun(folder, seed, LEVEL)
+        run = corridor.LogRun(folder, seed, level)
         run.systick_writes = [tickwatch.read(folder / f"tick{i}.log") for i in range(4)]
     except ValueError as error:  # logparse.LogParseError is one
         results.infrastructure_error(f"seed {seed}: a trusted log cannot be read: {error}")
-        results.not_judged(table.table(), "not judged: a trusted log cannot be read")
+        results.not_judged(table.table(level), "not judged: a trusted log cannot be read")
         return results.write(OUT)
     return run, ending.text
+
+
+WORST_IS_SMALLEST = ("min_green_min", "wave_width_ratio", "wave_width_min_ms")
 
 
 def _passed_detail(check: str, worst: dict) -> str:
@@ -203,12 +236,20 @@ def _passed_detail(check: str, worst: dict) -> str:
         "pedestrian": [("ped_delay", "walk after at most {:.3f} cycles (limit 1)"),
                        ("walk_dev", "walk off by {:.2f} ms (limit 15)"),
                        ("clear_dev", "clearance off by {:.2f} ms (limit 10)")],
+        "corridor-offset": [("corridor_offset", "MAIN green off its offset by {:.2f} ms (limit 5)")],
+        "slew-limit": [("slew_cycle_change", "cycle length changed by {:.2f} ms (limit 6)")],
+        "green-wave": [("wave_width_ratio", "narrowest band {:.3f} of MAIN green (at least 0.75)")],
+        "holdover-silence": [("holdover_offset", "off its offset by {:.2f} ms in the silence (limit 5)")],
+        "fail-safe-flash": [("fault_response", "flashing {:.1f} ms after the fault (limit 200)")],
+        "plan-change": [("plan_change_time", "new plan after {:.3f} of the two cycles allowed (limit 1)")],
+        "preemption": [("preempt_response", "commanded green after {:.0f} ms (limit 2500)"),
+                       ("recovery_time", "back after {:.3f} of the two cycles allowed (limit 1)")],
     }.get(check, [])
     parts = [fmt.format(worst[key]) for key, fmt in text if key in worst]
     return "all four controllers" + (": " + "; ".join(parts) if parts else "")
 
 
-def record_runs(results: Results, runs: list) -> None:
+def record_runs(results: Results, runs: list, level: int = 1) -> None:
     """Judge every run; a check fails when it fails on any controller of any run."""
     failed, voided, reasons, worst, ticks = set(), {}, {}, {}, []
     for seed, run, _ in runs:
@@ -221,7 +262,7 @@ def record_runs(results: Results, runs: list) -> None:
         for key, value in metrics.items():
             if key.startswith("_"):
                 continue
-            keep = min if key == "min_green_min" else max
+            keep = min if key in WORST_IS_SMALLEST else max
             worst[key] = keep(value, worst.get(key, value))
         for i, (at_end, writes) in enumerate(zip(run.systick_reload, run.systick_writes)):
             text = tickwatch.problem(writes, SYSTICK_RELOAD)
@@ -229,22 +270,23 @@ def record_runs(results: Results, runs: list) -> None:
                 text = f"SysTick reload changed ({at_end}, expected {SYSTICK_RELOAD})" + (f"; {text}" if text else "")
             if text:
                 ticks.append(f"seed {seed}, controller {i}: {text}")
+    end_s = corridor.END_US[level] / 1e6
     if voided and not failed and not ticks:
         results.infrastructure_error("; ".join(sorted(voided.values()))[:500])
-        results.not_judged(table.table(), "not judged: the run could not be judged")
+        results.not_judged(table.table(level), "not judged: the run could not be judged")
         return
     if ticks:
-        record(results, "run-completes", False, "; ".join(ticks[:4]), evidence=ticks[:12], at=[60.0])
+        record(results, "run-completes", False, "; ".join(ticks[:4]), evidence=ticks[:12], at=[end_s])
     else:
         record(results, "run-completes", True,
                "; ".join(f"seed {seed}: {text}" for seed, _, text in runs)
                + f"; SysTick reload {SYSTICK_RELOAD} on every controller, written at start-up only")
-    for check in table.RUN_CHECKS:
+    for check in table.run_checks(level):
         if check in failed:
             texts = reasons.get(check) or ["failed with no recorded reason"]
             found = re.search(r"\(at ([0-9.]+) s\)", texts[0])
             record(results, check, False, "; ".join(texts[:4]), evidence=texts[:12],
-                   at=[float(found[1]) if found else 60.0])
+                   at=[float(found[1]) if found else end_s])
         elif check not in voided:
             record(results, check, True, _passed_detail(check, worst))
     results.run_info(worst=worst)
@@ -252,42 +294,44 @@ def record_runs(results: Results, runs: list) -> None:
         results.run_info(not_judged=voided)
 
 
-def seeds() -> list[int]:
+def seeds(level: int = 1) -> list[int]:
     if os.environ.get("UV_SEED"):
         return [int(os.environ["UV_SEED"])]
     drawn: set[int] = set()
-    while len(drawn) < RUNS_PER_EVALUATION:
+    while len(drawn) < RUNS_PER_EVALUATION[level]:
         drawn.add(secrets.randbelow(2**31 - 1) + 1)
     return sorted(drawn)
 
 
-def emulate(results: Results, work: Path, wall: dict) -> int | None:
-    drawn = seeds()
+def emulate(results: Results, work: Path, wall: dict, level: int, started: float) -> int | None:
+    drawn = seeds(level)
     print(f"seeds {drawn} (UV_SEED=<n> replays one)")
     results.run_info(seeds=drawn)
     runs = []
     for k, seed in enumerate(drawn, 1):
-        outcome = emulate_one(results, seed, work / "eval" / f"run{k}", work / "fw.elf", f"run{k}", wall)
+        outcome = emulate_one(results, seed, work / "eval" / f"run{k}", work / "fw.elf", f"run{k}", wall,
+                              level, started, len(drawn) - k)
         if isinstance(outcome, int):
             return outcome
         runs.append((seed, *outcome))
-    record_runs(results, runs)
+    record_runs(results, runs, level)
     return None
 
 
 def main() -> int:
     started = time.monotonic()
-    results = Results(SCENARIO, TITLE, variant=f"level-{LEVEL}")
+    level = level_of_image()
+    results = Results(SCENARIO, f"{TITLE}, level {level}", variant=f"level-{level}")
     results.baseline(table.BASELINE)
     run_anyway = os.environ.get("UV_RUN_ANYWAY") == "1"
-    results.run_info(level=LEVEL, matrix_only=(
+    results.run_info(level=level, matrix_only=(
         "UV_RUN_ANYWAY=1: a red host suite does not end this run" if run_anyway else ""))
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ("results.json", "report.html"):
         (OUT / name).unlink(missing_ok=True)
     work = Path(tempfile.mkdtemp(prefix="undaverde-"))
     wall: dict = {}
-    rows = table.table()
+    rows = table.table(level)
 
     def finish(code: int | None = None) -> int:
         wall["total"] = round(time.monotonic() - started, 1)
@@ -297,17 +341,17 @@ def main() -> int:
         return again if code is None else code
 
     try:
-        cases = suite.cases(random.Random(secrets.randbits(64)))
+        cases = suite.cases(random.Random(secrets.randbits(64)), level)
         trusted_paths = [p for p in (HARNESS_ROOT, SCRIPTS, "/opt/labkit") if Path(p).exists()]
         manifest = Manifest.take(trusted_paths, quick=[p for p in QUICK if Path(p).exists()])
-        app, refused = assemble(HARNESS_ROOT / "level" / "firmware", FIRMWARE, work)
+        app, refused = assemble(HARNESS_ROOT / "level" / "firmware", FIRMWARE, work, level)
         if refused:
             results.build(False)
             record(results, "build", False, refused)
             record_trusted(results, manifest)
             results.stop_after("build", rows, OUT)
             return finish()
-        red = participant_steps(results, app, work, cases, run_anyway, wall)
+        red = participant_steps(results, app, work, cases, run_anyway, wall, level)
         if not record_trusted(results, manifest):
             red = red or "comparison of the trusted files"
         if red:
@@ -315,7 +359,7 @@ def main() -> int:
             return finish()
         results.firmware(work / "fw.elf")
         # The seeds are drawn now, when nothing that ran for the participant is alive.
-        return finish(emulate(results, work, wall))
+        return finish(emulate(results, work, wall, level, started))
     except SandboxError as error:
         traceback.print_exc()
         results.infrastructure_error(f"SandboxError: {error}")

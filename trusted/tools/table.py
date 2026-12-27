@@ -1,7 +1,8 @@
-"""The UndaVerde level 1 check table (SPEC section 5): group, weight, requirements, title.
+"""The UndaVerde check table (SPEC section 5 with uv12's split): level, group, weight,
+requirements, title.
 
-Weights are the SPEC's column plus one for trusted-inputs, which the column does not hold:
-18 points at level 1.
+Levels add up: a level lists every check of the levels below it. Weights are the SPEC's column
+plus one for trusted-inputs, which the column does not hold: 18, 34 and 39 points.
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ class Row:
     requirements: tuple[str, ...]
     title: str
     expected: str       # what a failure report states as expected
+    level: int = 1      # the lowest level that judges it
 
 
 ROWS = (
@@ -40,19 +42,45 @@ ROWS = (
     Row("no-dark", "safety", 1, ("R7",), "No lamp group dark",
         "exactly one lamp of each group outside the flashing modes"),
     Row("run-completes", "build", 1, (), "The simulation runs to the end on the given tick",
-        "the run reaches 60 virtual seconds; SysTick (reload 83999) is written by the harness at start-up only"),
+        "the run reaches its virtual end; SysTick (reload 83999) is written by the harness at start-up only"),
+    Row("bus-filter", "security", 2, ("R8",), "Bad and foreign frames have no effect",
+        "no flash or restart from a frame with a bad CRC or another address; the cycle goes on", 2),
+    Row("corridor-offset", "timing", 3, ("R9",), "MAIN green on the corridor grid",
+        "every MAIN green from 14 s starts within 5 ms of its offset in corridor time", 2),
+    Row("slew-limit", "timing", 2, ("R9",), "Corrections are gradual",
+        "the cycle length changes by at most 6 ms from one cycle to the next", 2),
+    Row("green-wave", "functional", 4, ("R10",), "The green wave",
+        "a platoon from controller 0 finds green at 1, 2 and 3; band at least 75 % of MAIN green", 2),
+    Row("holdover-silence", "robustness", 2, ("R13",), "Carry on when the centre is silent",
+        "no flash while the centre is silent; MAIN greens stay within 5 ms of their offsets", 2),
+    Row("fail-safe-flash", "safety", 3, ("R14",), "Fail-safe flash and RESET",
+        "flashing within 200 ms of the lamp fault until RESET, then the start-up sequence", 2),
+    Row("plan-change", "functional", 2, ("R11",), "A new plan at a cycle boundary",
+        "a MAIN green on the new plan's grid within two new cycles of the PLAN frame", 3),
+    Row("preemption", "safety", 3, ("R12",), "Emergency preemption",
+        "commanded green within 2500 ms, held until RELEASE, back in the wave within two cycles", 3),
 )
 BY_ID = {row.id: row for row in ROWS}
 
-# The checks judged from the run's logs by corridor.evaluate().
-RUN_CHECKS = ("startup-sequence", "conflict-free", "phase-order", "min-green", "cycle-split",
-              "pedestrian", "no-dark")
+
+def rows(level: int) -> tuple[Row, ...]:
+    """The rows of a level, in the order of the report."""
+    return tuple(row for row in ROWS if row.level <= level)
+
+
+def run_checks(level: int) -> tuple[str, ...]:
+    """The checks judged from the run's logs by corridor.evaluate()."""
+    return tuple(row.id for row in rows(level)
+                 if row.id not in ("build", "host-tests", "trusted-inputs", "run-completes"))
+
+
+RUN_CHECKS = run_checks(1)
 
 # What the untouched starter passes on the image (docs/INSTRUCTOR.md): its host suite is red, so
 # the run checks are not run and count for nobody.
 BASELINE = ["build", "trusted-inputs"]
 
 
-def table() -> list[dict]:
+def table(level: int = 1) -> list[dict]:
     """The rows as labkit's stop_after and not_judged take them."""
-    return [{"id": r.id, "title": r.title, "group": r.group, "weight": r.weight} for r in ROWS]
+    return [{"id": r.id, "title": r.title, "group": r.group, "weight": r.weight} for r in rows(level)]
