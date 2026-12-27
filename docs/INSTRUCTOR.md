@@ -149,14 +149,19 @@ trusts is in [TRUSTED.md](TRUSTED.md), cost in [MEASUREMENTS.md](MEASUREMENTS.md
 - A firmware event that never happened fails its check. A missing trusted log voids the run.
 - `SysTick ... written` in run-completes means student code wrote a SysTick register.
 
+## On-target mutants (uv16)
+One `*_on_target` patch per level holds a fault under `#ifdef __arm__` (level 1 a green pedestrian lamp beside MAIN
+green, level 2 an accepted bad CRC, level 3 rotated plan offsets): the host suite compiles the right code and passes,
+and the run checks fail as for the unguarded sibling, at both seeds ([MEASUREMENTS.md](MEASUREMENTS.md)).
+
 ## Scoring and baseline
 18 points in 11 checks. The untouched starter, graded, scores 2: `build` and `trusted-inputs`,
 which is the declared baseline. With `UV_RUN_ANYWAY=1` it also passes `run-completes`, and every
 other run check fails.
 
 ## Proven mutants (image `uv15-l1`, seeds 1 and 2)
-20 patches on the reference ([EXPECTED](../trusted/mutations/EXPECTED)); each fails a run check at
-both seeds. The flown table is in [MEASUREMENTS.md](MEASUREMENTS.md). Five change only the control
+21 patches on the reference ([EXPECTED](../trusted/mutations/EXPECTED)); each fails a run check at
+both seeds (the 21st is the on-target one below). The flown table is in [MEASUREMENTS.md](MEASUREMENTS.md). Five change only the control
 loop (`overlap_one_tick`, `bounce_counted`, `request_in_clearance_lost`, `startup_skipped`,
 `startup_no_allred`), as do the tick, spin and configuration block ones: their host suite is green.
 

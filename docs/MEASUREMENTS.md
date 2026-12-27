@@ -274,3 +274,15 @@ level 2: 504 and 720, level 3: 504 and 288).
 
 At most 0.987 wall s per processor s and 19.3 s of an evaluation outside the run, so a level 3 run
 that uses its whole budget ends at about 266 s.
+
+## On-target mutants (uv16)
+
+The six rows on `uv15-l1..l3` (no image built), `UV_RUN_ANYWAY=1`; runs `uv16-rows-l1..l3`. `host-tests` passed in all six.
+
+| mutant (level) | failing checks, seed 1 | seed 2 | s (1 / 2) |
+|---|---|---|---|
+| `ped_green_during_main_on_target` (1) | `conflict-free` | the same | 119 / 119 |
+| `bad_crc_accepted_on_target` (2) | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `slew-limit`, `green-wave`, `holdover-silence` | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter` | 130 / 129 |
+| `plan_offsets_rotated_on_target` (3) | `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change` | the same | 158 / 155 |
+
+`labkit.matrix compare` of uv15's matrix batches with these: 21, 16 and 7 mutants, mismatch 0.
