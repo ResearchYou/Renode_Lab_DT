@@ -96,7 +96,7 @@ scenarios:
     image: tidemark
     # Candidate since 27 Dec 07:10 (tm09): grader, statements, datasheet, hints, rows on tm09; the mutant matrix (step 5) is not flown.
     record:    {worktree: tidemark-scn, ref: b995a955, images: {}}
-    candidate: {worktree: tidemark-scn, ref: b995a955, images: {1: tm09-l1, 2: tm09-l2}}   # pinned while tm10 moves the branch
+    candidate: {worktree: tidemark-scn, ref: 8d134059, images: {1: tm10-l1, 2: tm10-l2}}
   coldgate:
     title: ColdGate
     personas: coldgate

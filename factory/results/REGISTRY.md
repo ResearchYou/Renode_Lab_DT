@@ -23,7 +23,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | PinVault | candidate | `pinvault/scenario` | `d42e6dc` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
 | GaraVoce | record | `garavoce/scenario` | `cefd4d2` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
 | CarpatSat | record | `carpatsat/scenario` | `c05c3fd` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 7 solution) |
-| TideMark | candidate | `tidemark/scenario` | `b995a95` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 44 (L1: 26 killed, 1 red_team, 1 solution; L2: 33 killed, 1 red_team, 2 solution) |
+| TideMark | candidate | `tidemark/scenario` | `8d13405` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 46 (L1: 27 killed, 3 red_team, 2 solution; L2: 1 host_only, 33 killed, 3 red_team, 3 solution) |
 | ColdGate | record | `coldgate/scenario` | `c619182` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
@@ -73,8 +73,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | GaraVoce | 2 | `gv04-l2` | 38da2f3 | b4db84b14364 | 28 of 28 | 3 of 3 | 31 of 31 | 0 | 0 |
 | CarpatSat | 1 | `cs15-l1` | ae0ca75 | 00ab30843046 | 2 of 2 | 3 of 3 | 8 of 8 | 0 | 0 |
 | CarpatSat | 2 | `cs15-l2` | ae0ca75 | f056180b01d6 | 2 of 2 | 3 of 3 | 18 of 18 | 0 | 0 |
-| TideMark | 1 | `tm09-l1` | f39f40f | af3be2db88dc | 6 of 6 | 5 of 5 | 0 of 26 | 0 | 0 |
-| TideMark | 2 | `tm09-l2` | f39f40f | dcd6ae118e53 | 6 of 6 | 5 of 5 | 0 of 33 | 0 | 0 |
+| TideMark | 1 | `tm10-l1` | bca3608 | 5227cba329e1 | 6 of 6 | 4 of 4 | 27 of 27 | 0 | 0 |
+| TideMark | 2 | `tm10-l2` | bca3608 | 33d133e9891d | 6 of 6 | 4 of 4 | 34 of 34 | 0 | 1 |
 | ColdGate | 1 | `cg15-l1` | b82e1e4 | 79aaae58ee03 | 3 of 3 | 1 of 1 | 31 of 31 | 0 | 0 |
 | ColdGate | 2 | `cg15-l2` | b82e1e4 | d577fae69e5e | 3 of 3 | 1 of 1 | 20 of 20 | 0 | 0 |
 
@@ -224,5 +224,5 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PinVault | none | `pv08-l1`, `pv08-l2` | none | none | none |
 | GaraVoce | `gv04-l1`, `gv04-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
 | CarpatSat | `cs15-l1`, `cs15-l2` | none | `cs13-l1` | `cs12-l1` | none |
-| TideMark | none | `tm09-l1`, `tm09-l2` | none | `tm08-l1`, `tm09-l1` | none |
+| TideMark | none | `tm10-l1`, `tm10-l2` | none | `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg15-l1`, `cg15-l2` | none | `cg12-l1`, `cg12-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |

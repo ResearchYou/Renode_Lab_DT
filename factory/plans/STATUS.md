@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 07:31
+Last update: 2026-12-27 07:55
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,32 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 07:55: tm10 accepted (TideMark's whole matrix on the image); uv06 out; tm11 written.**
+  Report `~/lab-reports/20261226/tm10.md`; branch `tidemark/scenario` head `8d134059`,
+  images `tm10-l1`/`-l2` from `bca36089`. Recounted from `~/lab-runs/tm10/rows-l1`
+  (69 rows: 7 pass, 62 fail) and `rows-l2` (85: 9 pass, 76 fail): reference 41 to 52 s,
+  `polling` 66 to 126 s, both `__arm__` rows fail one run check with `host-tests` green,
+  66 C patches. `gate tidemark` in the hub (candidate now `8d134059`, tm10 images; pack
+  command moved into `pack-commands.yaml`; hints copied to
+  `factory/personas/hints/tidemark-tm10-l1.md`/`-l2.md`): **PASS on everything but (g) and
+  (l) level 2** (`retry_hangs` fails seven checks, EXPECTED said `run-completes`).
+  - Decisions (mine): the image is right and the row wrong (`run-completes` judges the
+    run; a driver stuck in an empty loop is a silent driver); `run-completes` gets two
+    mutants per level that cost the emulator (`spin_spi`, `uart_flood`);
+    `accepted_fifo_level.patch` changes only a comment (the reference already does it):
+    it becomes a real alternative or goes; `fifo_times_shift2` as host-only stands (a
+    2 ms shift is inside the 1.5 ms limit because the reference's own error has the other
+    sign: the limit is the spec's; noted for the instructor); the two `__arm__` rows need
+    no class (ordinary mutants killed by a run check).
+  - **tm11** brief `w115-tm11.txt` WRITTEN, not dispatched (no image is built; changed and
+    new rows fly on the tm10 images; about 75 minutes): goes to the slot sa02 frees.
+  - **uv06 out** 07:5x: brief `w114-uv06.txt`, uuid
+    `45615200-4020-4a8a-a9a1-dd656f9abe89`, Sonnet, limit 11:00, report `uv06.md`, runs
+    `uv06-…` (at most two pods of 2 CPU).
+  - tm10's other open points, kept: the IDE terminal is another container without
+    `/workspace` (statements now say press Run; the Run button and the quick check inside
+    the IDE image are not verified: the quick check needs a host `cc` there); a participant
+    cannot replay a `TM_SEED` from the IDE; `fifo-samples` accepts a constant 2 ms shift.
 - **27 Dec 07:31: sa01 accepted (the tick audit): no scenario of record loses time; sa02 out.**
   Report `~/lab-reports/20261226/sa01.md`, README
   `factory/spikes/quantum-tick-probe/README.md` on `dev/spike-quantum` (head `91d9bb64`,
