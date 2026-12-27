@@ -1,5 +1,5 @@
-/* TideMark reference driver, level 1: polled single-shot at OS=8 every 100 ms (SPEC
- * section 7: the student writes this file).  No Zephyr headers: the host suite compiles
+/* TideMark reference driver, level 1: polled single-shot at OS=8 every 100 ms (statement,
+ * section 1: the student writes this file).  No Zephyr headers: the host suite compiles
  * this file with a plain C compiler and tests/host_stubs.c for the given board helpers.
  * Order of bus operations and waits: soft reset, 2.8 ms quiet time, CHIP_ID, PROM with CRC,
  * then one trigger/wait/raw-read/UART-line cycle per 100 ms absolute period. */

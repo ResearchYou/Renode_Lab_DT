@@ -1,4 +1,4 @@
-/* TideMark starter driver, level 1: the student writes this file (SPEC section 7).
+/* TideMark starter driver, level 1: the student writes this file (statement, section 1).
  * Stubs only: the starter prints nothing and sends no SPI frame, and tm24_run() sleeps past
  * the end of the run.  No Zephyr headers: the host suite compiles this file with a plain C
  * compiler and tests/host_stubs.c for the given board helpers. */

@@ -1,5 +1,5 @@
 /* TideMark reference driver, level 2: continuous FIFO, watermark IRQ work item, POR poll
- * (SPEC section 7: the student writes this file).  No Zephyr headers: the host suite
+ * (statement, section 1: the student writes this file).  No Zephyr headers: the host suite
  * compiles this file with a plain C compiler and tests/host_stubs.c for the board helpers. */
 #include <stdint.h>
 #include <string.h>

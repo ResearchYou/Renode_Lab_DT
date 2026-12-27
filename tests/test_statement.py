@@ -190,3 +190,10 @@ def test_the_datasheet_and_statements_say_what_the_tests_of_the_level_need(level
     header = (STARTERS[level] / "include/tm24.h").read_text()
     for name in re.findall(r"\b(tm24_\w+)\(", header):
         assert name in text, name
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_no_file_the_participant_reads_cites_the_design_document(level):
+    """The student has the statement and the datasheet, not the SPEC."""
+    for path in _image_files(level).values():
+        assert not re.search(r"\bSPEC\b", path.read_text(errors="replace")), path

@@ -1,4 +1,4 @@
-/* TM24 driver interface (SPEC section 7): the student writes src/tm24.c; this header is
+/* TM24 driver interface (statement, section 1): the student writes src/tm24.c; this header is
  * harness-owned and replaced before the build. */
 #ifndef TM24_H
 #define TM24_H

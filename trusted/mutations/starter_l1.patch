@@ -5,12 +5,12 @@ Why: L1 starter shortcut: prints nothing and drives nothing; fails every run che
 --- a/src/tm24.c
 +++ b/src/tm24.c
 @@ -1,144 +1,40 @@
--/* TideMark reference driver, level 1: polled single-shot at OS=8 every 100 ms (SPEC
-- * section 7: the student writes this file).  No Zephyr headers: the host suite compiles
+-/* TideMark reference driver, level 1: polled single-shot at OS=8 every 100 ms (statement,
+- * section 1: the student writes this file).  No Zephyr headers: the host suite compiles
 - * this file with a plain C compiler and tests/host_stubs.c for the given board helpers.
 - * Order of bus operations and waits: soft reset, 2.8 ms quiet time, CHIP_ID, PROM with CRC,
 - * then one trigger/wait/raw-read/UART-line cycle per 100 ms absolute period. */
-+/* TideMark starter driver, level 1: the student writes this file (SPEC section 7).
++/* TideMark starter driver, level 1: the student writes this file (statement, section 1).
 + * Stubs only: the starter prints nothing and sends no SPI frame, and tm24_run() sleeps past
 + * the end of the run.  No Zephyr headers: the host suite compiles this file with a plain C
 + * compiler and tests/host_stubs.c for the given board helpers. */

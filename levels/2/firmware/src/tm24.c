@@ -1,4 +1,4 @@
-/* TideMark level 2 starter: the level 1 polled single-shot driver (SPEC section 7: the
+/* TideMark level 2 starter: the level 1 polled single-shot driver (statement, section 1: the
  * student writes this file); the level 2 parts are open.  No Zephyr headers: the host suite
  * compiles this file with a plain C compiler and tests/host_stubs.c for the board helpers. */
 #include <stdint.h>

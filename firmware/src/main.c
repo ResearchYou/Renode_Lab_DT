@@ -1,4 +1,4 @@
-/* TideMark given board setup (SPEC section 7): SPI1 mode 0 1 MHz with CS on PA4, INT on
+/* TideMark given board setup (statement, section 1): SPI1 mode 0 1 MHz with CS on PA4, INT on
  * PA0/EXTI0/NVIC line 62, USART2; then tm24_run() in src/tm24.c.  The harness replaces this
  * file before the build, so it holds no driver knowledge: no register address, no wait time,
  * no frame. */
