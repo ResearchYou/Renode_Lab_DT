@@ -21,25 +21,29 @@ from dataclasses import dataclass, field, replace
 # ---------------------------------------------------------------------------------------------
 MIPS = 100                      # measured sk01b-q5b: 200 000 000 instructions in 2 virtual s of spinning
 TICK_US = 500                   # fixed by the harness's prj.conf (2000 ticks a second)
-TICK_INSTR = 154                # measured sk01b-q14c: 3 074 729 instructions / 20 000 ticks
-TICKLESS_IDLE_INSTR_S = 4400    # measured sk01b-q14c: 44 116 instructions in 10 s asleep (boot inside)
-BOOT_INSTR = 15000              # assumed, step 1 measures
-POLL_WAKE_INSTR = 1310          # measured sk01b-q5b: (17 549 360 - 80 423) / (20 s x 666 wakes a second)
-POLL_MS1_PERIOD_US = 1500       # measured sk01b-q5b: 1332 SysTick wraps in 2 s (k_msleep(1))
-TIMER_EXPIRY_INSTR = 300        # assumed, step 1 measures: a tickless k_timer expiry that wakes no thread
-THREAD_WAKE_INSTR = 1310        # assumed equal to POLL_WAKE_INSTR, step 1 measures: a woken thread, grid read
-RX_BYTE_INSTR = 250             # assumed, step 1 measures: UART interrupt for one byte
-ANSWER_INSTR = 3000             # assumed, step 1 measures: parse, build, send one answer
-ANSWER_LAT_US = 7.66            # measured sk01-rest: last request byte to first answer byte
+TICK_INSTR = 153                # measured qt01-main1: 306 000/s asleep with the grid timer (276 000 without; spike 154 a tick)
+TICKLESS_IDLE_INSTR_S = 2326    # measured qt01-main1: asleep, no timer (spike 4400 with boot inside)
+BOOT_INSTR = 10647              # measured qt01-cost2, qt01-fix1: boot to START, 10 417..10 876
+POLL_WAKE_INSTR = 1331          # measured qt01-probe1: one k_msleep(1) round with uart_poll_in (spike 1310)
+POLL_MS1_PERIOD_US = 1500       # measured sk01b-q5b, qt01-probe1: k_msleep(1) rounds 1.5 ms apart
+TIMER_EXPIRY_INSTR = 454        # measured qt01-main1: tickless expiry, nothing woken, median of 4 periods (373..502)
+# measured qt01-main1: instructions a second asleep tickless with one k_timer of this period (ms)
+TIMER_RATE_INSTR_S = {1000: 2949, 100: 7350, 50: 9780, 20: 24450, 10: 48900}
+THREAD_WAKE_TICKLESS_INSTR = 1665   # measured qt01-cost2: expiry, woken thread, temperature read (58, all equal)
+THREAD_WAKE_TICKING_INSTR = 1283    # measured qt01-fix1: the same net of tick work (58, 1283..1436)
+RX_BYTE_INSTR = 135             # measured qt01-cost2: one received byte in the interrupt (58, all equal)
+ANSWER_TICKLESS_INSTR = 2915    # measured qt01-cost2: whole answer less the 7 byte interrupts (58, all equal)
+ANSWER_TICKING_INSTR = 2666     # measured qt01-fix1: the same, ticking (2652..2819)
+ANSWER_LAT_US = 21.0            # measured qt01-cost2: last request byte to first answer byte (ticking 20)
 EDGE_LAT_US = 4.45              # measured sk01-rest: line raised to status register read
-EDGE_ISR_INSTR = 600            # assumed, step 1 measures: interrupt that reads and adds the count
-EDGE_WORK_INSTR = 700           # assumed, step 1 measures: one of the two work items of a deferred design
-SECOND_READ_US = 3.0            # assumed, step 1 flies it as C: the second (empty) read of sk01-rest
-PRINT_INSTR = 6000              # assumed, step 1 measures: a 60 byte printk to the console UART
-HISTORY_INSTR = 40              # assumed: per stored pulse and new pulse, for the "history" mutant
+EDGE_ISR_INSTR = 79             # measured qt01-cost2: pulse interrupt that reads and adds (58, all equal)
+EDGE_WORK_INSTR = 622           # measured qt01-cost2: a deferred pulse is 1244 whole, two work items
+SECOND_READ_US = 3.0            # assumed, step 3 (mutant 10 as C): time to the second (empty) read
+PRINT_INSTR = 2937              # measured qt01-probe1: 60 byte printk (20 bytes 1057, 40 bytes 1997)
+HISTORY_INSTR = 40              # assumed, step 3 (the mutant as C): per stored pulse and new pulse
 YIELD_LOOP_US = 9.51            # measured sk01b-q5b: answer latency of the k_yield poller
-SPIN_SLEEP_PPB = (10_000, 10_215)   # kernel clock fast against virtual time, ticking (measured tc02)
-TICKLESS_PPB = -5_000           # measured sk01b-q14c: tickless period 1 000 505 us for 1000 ms + 1 tick
+SPIN_SLEEP_PPB = (10_000, 10_215)   # kernel clock fast against virtual time, ticking (measured tc02; qt01 agrees)
+TICKLESS_PPB = -2_400           # measured qt01-probe1: tickless reads drift +69 us in 29 s (spike -5000)
 
 # ---------------------------------------------------------------------------------------------
 # The bench
@@ -49,7 +53,7 @@ SAMPLE_US = 100_000             # the peer samples the instruction counter this 
 CAP_INSTR = 2_000_000           # D3: more than this in one sampling interval ends the firmware
 BYTE_US = 87                    # the peer's gap between request bytes (115200 baud)
 PENDING_MAX = 15                # the pulse register saturates here
-START_US = 500                  # assumed: the given start writes START about here
+START_US = 106                  # measured qt01-cost2: boot to the START write, 104..108 us
 ORIGIN_AFTER_US = 1000          # t0 = two ticks after START
 PERIODS_MS = [p for p in range(800, 2001, 100) if p != 1000]   # 1000: what a source hard-codes
 REQ_LEN = 7
@@ -293,14 +297,14 @@ class Design:
     rx_period_us: float = 0.0
     bytes_per_poll: int = 99
     answer_lat_us: float = ANSWER_LAT_US
-    answer_instr: int = ANSWER_INSTR
+    answer_instr: int = 0         # 0: what the reference measured, by kernel
     pulses: str = "isr"            # isr | work (two items, second read empty) | on_request
     count_rule: str = "value"      # value | once (per nonzero read) | per_read (also the empty one)
     edge_extra_us: float = 0.0
     edge_instr_extra: int = 0
     history: bool = False
     grid: str = "timer"            # timer | sleep_abs | rearm | relative | boot | restart
-    grid_late_us: float = 6.0
+    grid_late_us: float = 14.0      # measured qt01-probe1: grid instant to read, 13 to 15 us
     hard_period_ms: int = 0
     temp: str = "grid"             # grid | every_wake | on_request
     stale: bool = False
@@ -464,8 +468,9 @@ class Sim:
                 if d.history and r.tag == "edge":
                     t += 30
             t = max(t, free)
-            free = t + d.answer_instr / MIPS
-            self.charge(t, d.answer_instr)
+            n = d.answer_instr or (ANSWER_TICKLESS_INSTR if d.tickless else ANSWER_TICKING_INSTR)
+            free = t + n / MIPS
+            self.charge(t, n)
             out.append((i, t))
         return out
 
@@ -539,7 +544,7 @@ class Sim:
                 reads = [self.kernel_time(x) + late for x in points]
         reads = [r for r in reads if r < RUN_US - 1000]
         for r in reads:
-            self.charge(r, THREAD_WAKE_INSTR)
+            self.charge(r, THREAD_WAKE_TICKLESS_INSTR if d.tickless else THREAD_WAKE_TICKING_INSTR)
             if d.busy_before_grid_us:
                 self.charge(r, int(d.busy_before_grid_us * MIPS))
         if d.temp == "every_wake":
@@ -871,6 +876,12 @@ def mutants(level: int):
     return [mutant(level, n, **kw) for n, kw in rows]
 
 
+def timer(ms):
+    """One extra k_timer of `ms`, at the rate qt01 measured for that period."""
+    per_expiry = (TIMER_RATE_INSTR_S[ms] - 2326) * ms / 1000
+    return dict(extra_timer_us=ms * 1000.0, extra_wake_instr=per_expiry)
+
+
 def alternatives(level: int):
     rows = [
         ("workqueue_and_msgq", dict(pulses="work", answer_lat_us=25.0),
@@ -886,10 +897,10 @@ def alternatives(level: int):
     ]
     if level == 1:
         rows.append(("tickless_at_level_1", dict(tickless=True), "sleeps without the tick"))
-        rows.append(("heartbeat_100ms", dict(extra_timer_us=100_500.0), "a harmless 100 ms timer"))
+        rows.append(("heartbeat_100ms", timer(100), "a harmless 100 ms timer"))
     else:
-        rows.append(("heartbeat_1s", dict(extra_timer_us=1_000_500.0), "a harmless 1 s timer"))
-        rows.append(("heartbeat_100ms", dict(extra_timer_us=100_500.0), "a 100 ms timer: inside the budget"))
+        rows.append(("heartbeat_1s", timer(1000), "a harmless 1 s timer"))
+        rows.append(("heartbeat_100ms", timer(100), "a 100 ms timer: inside the budget"))
     return [(mutant(level, n, **kw), why) for n, kw, why in rows]
 
 
@@ -908,8 +919,7 @@ def neighbours(level: int):
         rows += [("housekeeping_10ms_at_L1", dict(extra_timer_us=10_500.0)),
                  ("poll_msleep10_drains", poll(10_500.0))]
     else:
-        rows += [(f"timer_{ms}ms_{c}", dict(extra_timer_us=ms * 1000 + 500.0, extra_wake_instr=n))
-                 for ms in (10, 20, 50, 100) for c, n in (("tick_cost", TICK_INSTR), ("assumed", TIMER_EXPIRY_INSTR))]
+        rows += [(f"timer_{ms}ms", timer(ms)) for ms in (10, 20, 50, 100)]
         rows += [("per_pulse_work_item_and_print_20b", dict(pulses="work", edge_instr_extra=2000))]
     return [mutant(level, n, **kw) for n, kw in rows]
 
