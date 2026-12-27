@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 21:55
+Last update: 2026-12-27 22:35
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 22:35: tl01 accepted and merged (the Tickless spec; the scenario is named QuietTick), its build step 1 out.**
+  - tl01 (`dev/tickless-spec` `216d9771`, merged as part of `8c4344de`): `factory/plans/tickless/` SPEC (482
+    lines), `meter.py`, tests. Mine: tests 27 pass; `meter.py --runs 1000` on bases 1 and 50001: reference passes
+    everything on 1.000, 49 mutant rows (18 level 1, 31 level 2) caught on every seed of both bases, margins as
+    reported (smallest 45.4 % on level 2's idle rate). Nothing has flown: every cost behind the limits is assumed.
+  - Spec's own risks, carried into the step-1 brief as questions: the cost of a tickless timer expiry (a 50 ms
+    timer sits on the level 2 idle limit); whether the peer can halt a spinning CPU; level 2 may be small (the
+    `app.conf` line and the period change): the persona round decides, a second subject if most pass in minutes.
+  - Running: w137 tc11 (Sonnet, limit 01:15); w139 qt01 (Sonnet, limit 02:30, brief `w139-qt01.txt`, worktree
+    `~/lab-wt/quiettick-scn`, branch `quiettick/scenario`, report `qt01.md`, runs `~/lab-runs/qt01/`, two pods).
+  - Next for a slot: UndaVerde `__arm__` mutant per level (gate (d)); PressGuard and VanGate budget step; after
+    tc11: TimeCage promotion, surfaces, hints, rounds.
 - **27 Dec 21:55: kit01 accepted and merged (budget audit, pace rule in `labkit.completion`); Tickless spec out.**
   - kit01 (`dev/kit-pace` `ee7d1102`, merged as `7637d60b`): kit and hub tests 633 pass, 1 skipped (mine);
     `judge(..., pace=0.5)` read: stopped at the budget fails under the pace or with no trusted time, voids at or
