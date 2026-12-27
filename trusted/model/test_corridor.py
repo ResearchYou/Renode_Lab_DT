@@ -675,3 +675,16 @@ def test_every_mutant_belongs_to_one_level():
     assert len(names) == len(set(names)) == 33
     assert {row[0] for row in corridor.MUTANTS[3]} == {
         "plan_change_mid_green", "preempt_cuts_ped", "preempt_never_released", "preempt_wrong_direction"}
+
+
+@pytest.mark.parametrize("level", [2, 3])
+def test_every_failed_check_names_a_controller_and_a_limit(level):
+    """A grader repeats these texts to the student: who, the measured value and the limit."""
+    for name, *_ in corridor.MUTANTS[level]:
+        for seed in (1, 2):
+            failed, metrics = corridor.evaluate(corridor.Plant(seed, level=level, mut=name).run())
+            for check in failed:
+                texts = metrics.get("_reasons", {}).get(check)
+                assert texts, (name, seed, check)
+                for text in texts:
+                    assert "controller" in text and "limit" in text, (name, seed, check, text)
