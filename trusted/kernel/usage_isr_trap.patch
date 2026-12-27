@@ -1,0 +1,27 @@
+--- a/kernel/usage.c
++++ b/kernel/usage.c
+@@ -7,6 +7,7 @@
+ #include <zephyr/kernel.h>
+ 
+ #include <zephyr/timing/timing.h>
++#include <cmsis_core.h>
+ #include <ksched.h>
+ #include <zephyr/spinlock.h>
+ #include <zephyr/sys/check.h>
+@@ -175,6 +176,16 @@ void z_sched_thread_usage(struct k_thread *thread,
+ 	struct _cpu *cpu;
+ 	k_spinlock_key_t  key;
+ 
++	if (k_is_in_isr()) {
++		printk("TIMECAGE: thread runtime statistics read from an interrupt, "
++		       "which corrupts them; read them from a thread. Stopped.\n");
++		__disable_irq();
++		SysTick->CTRL = 0;
++		for (int i = 0; i < 3; i++) NVIC->ICER[i] = UINT32_MAX;
++		SCB->ICSR = SCB_ICSR_PENDSVCLR_Msk | SCB_ICSR_PENDSTCLR_Msk;
++		for (;;) __WFI();
++	}
++
+ 	key = k_spin_lock(&usage_lock);
+ 	cpu = _current_cpu;
+ 

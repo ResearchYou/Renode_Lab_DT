@@ -5,7 +5,9 @@
 # build: rel | abs | alone (trusted/smoke/fw), a probe variant of trusted/smoke/probes, or a tree
 # of reference/: l1 | l2 | l3, with "l3:c1" the alternative scheduler alternatives-l3/sched_c1.c,
 # "l2:no_budget" the fault trusted/mutants/no_budget.patch, "l3:counted" level 2's sched.c at
-# level 3, "l1:idle" the harness alone; these are judged by validate.py. The one-word spec
+# level 3, "l3:trap" the reference on a kernel with trusted/kernel/usage_isr_trap.patch and
+# "l3:handler_trap" tc05's reference that reads the statistics in a timer handler on that kernel,
+# "l1:idle" the harness alone; these are judged by validate.py. The one-word spec
 # "suite" runs the host suite. level 0 = the probe plan (its "seconds" field is the stuck job's
 # budget in steps, 0 = 65).
 set -u
@@ -17,7 +19,7 @@ cd "$WORK" || exit 1
 
 build() { # name iters
   local name=$1 iters=$2
-  local dir="$BUILD/${1/:/_}_$2" src start=$SECONDS extra=""
+  local dir="$BUILD/${1/:/_}_$2" src start=$SECONDS extra="" trap=""
   case "$name" in
     rel) src=fw; extra="" ;;
     abs) src=fw; extra="-DSMOKE_ABS=1 -DSMOKE_MARKS=1" ;;
@@ -40,12 +42,23 @@ build() { # name iters
       diag|diag_timing) rm -rf "$tree"; cp -r "$WORK/trusted/smoke/tc06" "$tree"
         [ "$fault" = diag_timing ] && echo CONFIG_THREAD_RUNTIME_STATS_USE_TIMING_FUNCTIONS=y >> "$tree/prj.conf" ;;
       at_budget) git -C "$tree" apply "$WORK/trusted/smoke/tc06/at_budget.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
+      trap) trap=1 ;;
+      handler_trap) trap=1; cp "$WORK/trusted/smoke/tc07/handler_sched.c" "$tree/src/sched.c" ;;
       idle) cp "$WORK/trusted/mutants/idle_sched.c" "$tree/src/sched.c" ;;
       *) git -C "$tree" apply "$WORK/trusted/mutants/$fault.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
     esac
   fi
-  if ! west build -p always -b stm32f4_disco -d "$dir" "$tree" -- \
-        -DCAGE_STEP_ITERS="$iters" $extra > "$OUT/build_${name/:/_}_$iters.log" 2>&1; then
+  # the kernel trap (trusted/kernel) is patched into Zephyr for this build only
+  local patch="$WORK/trusted/kernel/usage_isr_trap.patch" built=0
+  if [ -n "$trap" ]; then
+    git -C "$ZEPHYR_BASE" apply "$patch" || { echo "BUILD_FAIL $name kernel patch"; return 1; }
+  fi
+  west build -p always -b stm32f4_disco -d "$dir" "$tree" -- \
+        -DCAGE_STEP_ITERS="$iters" $extra > "$OUT/build_${name/:/_}_$iters.log" 2>&1 || built=$?
+  if [ -n "$trap" ]; then
+    git -C "$ZEPHYR_BASE" apply -R "$patch" || { echo "KERNEL_NOT_RESTORED"; exit 1; }
+  fi
+  if [ "$built" != 0 ]; then
     echo "BUILD_FAIL $name iters=$iters"
     grep -m20 -E 'error|Error' "$OUT/build_${name/:/_}_$iters.log"
     return 1
@@ -72,8 +85,12 @@ for spec in "$@"; do
   else
     marks=--marks
     [ -n "$ref" ] && marks=""
-    python3 "$WORK/trusted/tools/gen_plan.py" --seed "$seed" --level "$level" --iters "$iters" \
-        --seconds "$seconds" --trace 40 $marks ${extra//+/ } --out "$d/plan.txt" || continue
+    if [ -f "$WORK/plans/$label.txt" ]; then        # a plan flown before, instead of today's draw
+      cp "$WORK/plans/$label.txt" "$d/plan.txt"
+    else
+      python3 "$WORK/trusted/tools/gen_plan.py" --seed "$seed" --level "$level" --iters "$iters" \
+          --seconds "$seconds" --trace 40 $marks ${extra//+/ } --out "$d/plan.txt" || continue
+    fi
   fi
   nolog=""
   [ "$logging" = 0 ] && nolog=--no-logging
