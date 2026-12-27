@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 14:36
+Last update: 2026-12-27 14:40
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 14:40: uv12 accepted (UndaVerde in three levels), uv13 out; tc07 running.**
+  - **Checked by me:** 206 tests pass; `proof_l2.py --level 2` over the 20 run directories: 20 of 20 on 13 checks,
+    smallest margin 33.2 % (green band), offset 1.6 of 5 ms. Typed lines by the gate's own function: 179 (level 1 to 2)
+    and 89 (2 to 3). Level 3 is byte-equal to uv11's level 2 on four seeds, so uv11's 20 runs are its proof.
+    Both validator holes closed with a test that failed before; 33 mutants caught by their named check on 2000 seeds.
+  - **Decided:** seeds an evaluation 2 / 2 / 1 (level 2: 218 s for two, worst 240; level 3: 291 s for two);
+    `clock_jump`'s named check is `slew-limit`; an evaluation stops at the first run that does not complete, and the
+    processor budget of a run is 1.3 times the reference's worst at that level, so that no firmware makes an
+    evaluation longer than 300 s (uv10 saw 308 s). Level 1 is built again with that rule.
+  - **Out:** uv13, graders, starters, statements, hints and images `uv13-l1/-l2/-l3`, proven by reference, starter,
+    a never-sleeping firmware and three mutants a level. Brief `w131-uv13.txt`, limit 18:10, report `uv13.md`.
+    After it: the full matrices, margins, registry, persona surfaces (uv14).
 - **27 Dec 14:36: tc06 accepted (a kernel defect found on the twin), tc07 out; uv12 still running.**
   - **tc06, checked by me:** 280 tests pass; `proof.py` over the 63 run directories: 63 of 63 on all 13 checks, seed 14
     included. The diagnostic's lines in `~/lab-runs/tc06/p1/output/output/diag-s1/oven.log` at 1 834 585 us say what the

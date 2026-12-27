@@ -6,6 +6,12 @@
 > PREEMPT or RELEASE; level 3 = R11 and R12 on top and is exactly the level 2 of this text. One seed an evaluation at
 > levels 2 and 3 (two take 290 s of 300). STATUS frames are asked of nobody.
 >
+> **27 Dec, after uv12 (reviewer): the split is done.** Runs are 60, 65 and 90 virtual s at levels 1, 2, 3; typed lines
+> 157, 179 and 89; level 2 on the twin 20 of 20 (smallest margin 33.2 %), level 3 is the old level 2 byte for byte.
+> Seeds an evaluation: 2, 2, 1. `clock_jump` is killed by `slew-limit` (approved). `preemption` now counts a green that
+> ends in the command's own microsecond; `fail-safe-flash` bounds every on and off stretch. The rows this text needs
+> are in the scenario tree's `docs/SPEC-DELTA-uv12.md` and are carried in when the images exist.
+>
 > **27 Dec: the host model moved.** `corridor.py` and its tests now live in the scenario tree
 > (`undaverde/scenario`, `trusted/model/`); the copies beside this file are those of hub commit `959220b9` and no longer change.
 > Decided after the first twin runs (uv06), being carried out as uv07; the numbers of sections 3 to 6 follow when it reports:
