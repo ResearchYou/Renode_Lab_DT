@@ -843,6 +843,10 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
     while True:
         ev_t = min(events[0][0], RUN_US) if events else RUN_US
         while t < ev_t:                      # run the processor up to the next event
+            if events:                       # the run itself may have asked for an earlier one
+                ev_t = min(ev_t, events[0][0])
+                if t >= ev_t:
+                    break
             r = ready()
             if cur is not None and (pol.exec_ in ("run_to_end", "table_order") or pol.order == "equal"):
                 r = None if cur.blocked else cur
@@ -983,8 +987,11 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
                     mode, pending_mode = pending_mode, None
                 if pol.release != "relative":
                     sched(j, n + 1)
-                if not release_owed(tab.period[j], period_of(j, mode), n) or (j, n) in lost \
-                        or j in dead_jobs:
+                if not release_owed(tab.period[j], period_of(j, mode), n):
+                    if pol.release == "relative":  # it sleeps again: no release ends here
+                        sched(j, n + 1, tick + tab.period[j])
+                    continue
+                if (j, n) in lost or j in dead_jobs:
                     continue
                 q = queues[j]
                 if q and pol.late == "skip":
