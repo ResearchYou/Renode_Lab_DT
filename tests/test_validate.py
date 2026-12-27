@@ -121,3 +121,12 @@ def test_a_plan_file_reads_back_as_the_draw(tmp_path, level):
     for name in ("level", "tables", "need", "over", "block", "stuck", "k", "window_us"):
         assert getattr(got, name) == getattr(plan, name), name
     assert got.commands == sorted(plan.commands)
+
+
+HARNESS = ("src/main.c", "src/cage.c", "include/cage.h", "include/sched.h", "prj.conf", "CMakeLists.txt")
+
+
+@pytest.mark.parametrize("name", HARNESS)
+def test_the_harness_files_are_the_same_in_the_three_references(name):
+    one, two, three = ((ROOT / f"reference/firmware-l{n}" / name).read_bytes() for n in (1, 2, 3))
+    assert one == two == three
