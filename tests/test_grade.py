@@ -69,7 +69,9 @@ def test_a_budget_is_three_times_the_references_worst_and_two_runs_fit_the_evalu
 
 
 def test_the_wall_limit_is_what_is_left_of_the_evaluation():
-    assert grade.run_limits(3, 230)[1] == grade.EVAL_LIMIT_S - 230
+    assert grade.run_limits(3, 180)[1] == grade.EVAL_LIMIT_S - 180
+    # never under the budget plus 5 s, so that a slow run meets its processor budget and not the wall
+    assert grade.run_limits(3, 230)[1] == grade.CPU_BUDGET_S[3] + 5
 
 
 def test_a_good_run_passes_every_run_check(fly):
