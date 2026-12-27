@@ -111,3 +111,77 @@ releases on 4 of 5 seeds (tc05-p4). It is a mutant of the host model now, simula
 | L3 level 2's counted cut only | all but analysis and run-completes |
 | L3 B cut one tick before the budget | all but analysis and run-completes |
 | L3 created again one release late | release-once, release-latency, deadline, priority, overrun-report, mode-change, mode-return, miss-report, stuck-cut |
+
+## One tick of allowance, the trapped kernel (tc08)
+
+A release that behaves now consumes at most its budget minus one tick (`ALLOWANCE_STEPS` 10, before 4), and
+every build is on the kernel with `trusted/kernel/usage_isr_trap.patch`. Runs `tc08-p1..p5`.
+
+**Levels 1 and 2**, seeds 1..23 each (tc08-p3): 23 of 23 on every check. On the 20 seeds tc05 also flew (same
+plans) the logs are **byte-identical** to tc05's: these levels never read thread statistics. Worst, level 1:
+early 199, latency 6, idle 10, completion/D 0.681; level 2: 198, 64, 11, 0.665 (seed 1; tc05's 0.741 was
+seed 238, not flown here), overrun report 1, miss report 2 us.
+
+**Level 3, B (budget + one tick)**, seeds 1..60, 326, 475 (the model's three worst completions of 1..1000 are
+326, 16, 475) (tc08-p1, p2): **62 of 62** on every check, no behaving release cut.
+
+| quantity (limit) | twin worst (seed) | host, same seeds | margin |
+|---|---:|---:|---:|
+| early start (400) | 215 (59) | 232 | 46.2 % |
+| latency (500) | 81 (58) | 117 | 83.8 % |
+| idle, release 0 (500) | 13 (475) | 25 | 97.4 % |
+| completion / deadline (1.0) | 0.712 (326) | 0.712 (326) | **28.8 %** (smallest) |
+| lower steps (1) | 0 | 0 | 100 % |
+| stuck cut, past (30) | 17 (59) | 18 | 43.3 % |
+| stuck cut, short (10) | 0 (min past 6) | 0 | 100 % |
+| overrun report (500) | 63 (43) | 15 | 87.4 % |
+| miss report (1000) | 14 (3) | 1 | 98.6 % |
+
+**Cuts.** B at the budget (`reference/alternatives-l3/sched_b0.c`, seeds 1..23, tc08-p4): 23 of 23 pass.
+C plus a tick and C2, seeds 1..10: 10 of 10.
+
+| mechanism | cuts | past min / median / max | short max | margin to the 10 | behaving cut |
+|---|---:|---|---:|---:|---:|
+| B, one tick over | 860 | 6 / 15 / 17 | 0 | 100 % | 0 |
+| B at the budget | 315 | -3 / 6 / 8 | 3 | 70 % | 0 |
+| C plus a tick | 140 | -1 / 8 / 17 | 1 | 90 % | 0 |
+| C2 | 140 | -3 / 8 / 9 | 3 | 70 % | 0 |
+
+B at the budget by budget (`trusted/smoke/tc08/short.py`): short max / median of steps short / cuts short of
+the budget: 60..99 steps 0 / -6 / 0 of 82; 100..199 2 / -5 / 9 of 213; 200..299 3 / -1 / 4 of 12; 300..400
+3 / 0 / 2 of 8. The shortfall grows with the budget, as tc06 found (6 at 375); the host model, which shifts
+B's cuts by ten steps, draws up to 6.
+
+**Faults**, seeds 1, 2 (tc08-p5), failing checks on the twin, the host model's row the same: limit one tick
+early 10 and 9 (9 and 19 behaving releases cut); two ticks early 11 and 11 (410, 329); handler read 11 and 11
+(all but `analysis`, `run-completes`; 20 and 22 log lines; the console line in [TRUSTED](TRUSTED.md)). Level
+2's counted cut only 11, 11; created again one release late 9, 9 (no host run compared for these two).
+
+**The tick-charge design** (`trusted/mutants/tick_charge_sched.c`, `MARGINAL_L3`), seeds 1..10: the twin
+catches **4 of 10** (5, 7, 8, 9: 1..3 behaving releases cut), the host model on the same plans 1 (seed 9);
+model share over 1..1000: `budget-cut` 0.080, any check 0.089.
+
+**Host study**, seeds 1..1000 and 50001..51000: the reference passes everything at all three levels. The level 1
+and 2 sections (reference, mutants, alternatives) are identical to tc07's on both bases. Smallest reference
+margin, base 1 / 50001: level 1 29.5 / 30.1 %, level 2 25.7 / 26.4 %, level 3 28.8 (seed 326) / 36.9 %, all on
+completion over deadline. Level 3 stuck cuts 18 past, never short. Every row of `MUTANTS_L3` (14) is caught by
+its named check on every seed of both bases. `MARGINAL_L3`, `tick_charge_plus_one_tick`: `budget-cut` 0.080 /
+0.103, any check 0.089 / 0.111 (tc07, 4 steps of allowance: 0.780 / 0.833). The accepted alternatives of level 3
+pass every seed; B at the budget is at most 6 steps short (margin 40 %), 8 past.
+
+**What the patch moves (tc07's question).** tc07-p3 against its unpatched control tc07-p6, same plans, 23
+seeds: line counts are equal and the first differing line is a step stamped 1 us later, among the first 20
+lines of every run: the supervisor's statistics read passes the added test, so each tick costs a fraction of a
+microsecond more and the times drift by up to some tens. The reported 60 us is a threshold, not a delay. Seed
+23, unpatched: `17581375 S 3 73 181 | 17581493 S 0 879 0`, a pause of 68 us, the run's worst latency;
+patched: `17581388 S 3 73 181 | 17581493 S 0 879 0`, 55 us, under `GAP_TOL_US` (60), so not measured at all,
+and the worst becomes release 0's 8 us.
+
+**Seed 280 before tc07's draw (twin 0.735, host 0.662).** tc06-p2 `l3-s280`, job 0 release 9, 333 steps. The
+model ends it at +79 524 us after its grid time, 476 us before job 2 is released at +80 000. The twin starts it
+389 us later (+57 382 against +56 993: job 0 release 8, delayed by the sleeping step, ends that much later),
+has 2 steps left at +80 000, waits for job 2's 156 steps and ends at +88 163. The model is short of time, not
+of a mechanism: it draws one step length per uninterrupted run (50 us with probability 0.69, while the twin's
+steps average 50.32 us in every run), and it charges the supervisor's 12 us a tick where this run's tick
+intervals are 14.3 us long (the kernel's own 2 us tick is not charged). Not changed: it would move every
+level's study.
