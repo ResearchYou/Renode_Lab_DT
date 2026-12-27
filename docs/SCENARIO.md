@@ -13,9 +13,17 @@ intersection safely. Levels add up: a level judges everything below it, on its o
 | 2 | frames, corridor time, green wave, silence, fail-safe flash and RESET (R8..R10, R13, R14) | 65 | SYNC, RESET, bad and foreign frames | and `frame.c` |
 | 3 | plan change and emergency preemption (R11, R12) | 90 | and PLAN, PREEMPT, RELEASE | the same |
 
-A level's starter is the solution below it. Only level 1 has a grader, starter, statement and
-image; levels 2 and 3 have a reference (`reference/firmware-l2`, `-l3`), a host model and a host
-suite.
+A level's starter is the solution below it in the student's files, with the level's given files
+and, for what is new, a stub that builds and does nothing (`frame.c` at level 2, `plan_decode` at
+level 3). Each level has its own starter, statement, hints and image ([levels](../levels/README.md)).
+An evaluation flies two seeds at levels 1 and 2 and one at level 3, and ends at the first run that
+does not complete.
+
+| level | starter | statement | hints | points | typed lines to the reference |
+|---|---|---|---|---:|---:|
+| 1 | `firmware/` | [problem](../ide/problem/problem.md) | [hints](hints-l1.md) | 18 | 157 |
+| 2 | `levels/2/firmware/` | [problem](../levels/2/problem/problem.md) | [hints](hints-l2.md) | 34 | 172 |
+| 3 | `levels/3/firmware/` | [problem](../levels/3/problem/problem.md) | [hints](hints-l3.md) | 39 | 86 |
 
 ```
  configuration block (width, plan)          trusted signal head (SignalHead.cs)
@@ -58,27 +66,32 @@ check that needs something the firmware does needs it from each controller: a MA
 green (`conflict-free`), a vehicle green or yellow (`phase-order`), a green that ends
 (`min-green`), a complete MAIN green (`cycle-split`), a vehicle green (`no-dark`).
 
-| Check | Weight | Rule | Evidence source | Participant can write it? |
-|---|---:|---|---|---|
-| `build` | 1 | | compiler output in the sandbox | no (the build is of their files) |
-| `host-tests` | 1 | R3..R7 pure functions | values returned to `labkit.hostjudge` | the code yes; the cases and expected values no |
-| `trusted-inputs` | 1 | | hashes of the grader's files | no |
-| `startup-sequence` | 2 | R1 | `lamps<i>.log` | no (they drive the pins the head logs) |
-| `conflict-free` | 3 | R2 | `lamps<i>.log` | no |
-| `phase-order` | 2 | R3 | `lamps<i>.log` | no |
-| `min-green` | 1 | R4 | `lamps<i>.log` | no |
-| `cycle-split` | 2 | R5 | `lamps<i>.log` and the drawn plan | no |
-| `pedestrian` | 3 | R6 | `lamps<i>.log` and the drawn presses | no |
-| `no-dark` | 1 | R7 | `lamps<i>.log` | no |
-| `run-completes` | 1 | | Renode's exit, the END lines, `SYST_RVR` in `io<i>.log`, `tick<i>.log` (every SysTick write) | no log line; the SysTick registers yes, and any write after start-up fails the check |
+| Check | Level | Weight | Rule | Evidence source | Participant can write it? |
+|---|---:|---:|---|---|---|
+| `build` | 1 | 1 | | compiler output in the sandbox | no (the build is of their files) |
+| `host-tests` | 1 | 1 | pure functions (R3..R7; 2: CRC and parser; 3: `plan_decode`) | values returned to `labkit.hostjudge` | the code yes; the cases and expected values no |
+| `trusted-inputs` | 1 | 1 | | hashes of the grader's files | no |
+| `startup-sequence` | 1 | 2 | R1 | `lamps<i>.log` | no (they drive the pins the head logs) |
+| `conflict-free` | 1 | 3 | R2 | `lamps<i>.log` | no |
+| `phase-order` | 1 | 2 | R3 | `lamps<i>.log` | no |
+| `min-green` | 1 | 1 | R4 | `lamps<i>.log` | no |
+| `cycle-split` | 1 | 2 | R5 | `lamps<i>.log` and the drawn plan | no |
+| `pedestrian` | 1 | 3 | R6 | `lamps<i>.log` and the drawn presses | no |
+| `no-dark` | 1 | 1 | R7 | `lamps<i>.log` | no |
+| `bus-filter` | 2 | 2 | R8 | `bus.log` (the centre's bad frames) and `lamps<i>.log` | no |
+| `corridor-offset` | 2 | 3 | R9 | `lamps<i>.log`, `centre.log` | no |
+| `slew-limit` | 2 | 2 | R9 | `lamps<i>.log` | no |
+| `green-wave` | 2 | 4 | R10 | `lamps<i>.log` of the four | no |
+| `holdover-silence` | 2 | 2 | R13 | `centre.log` and `lamps<i>.log` | no |
+| `fail-safe-flash` | 2 | 3 | R14 | `io<i>.log` (the fault line), `centre.log` (RESET), `lamps<i>.log` | no |
+| `plan-change` | 3 | 2 | R11 | `centre.log` (PLAN) and `lamps<i>.log` | no |
+| `preemption` | 3 | 3 | R12 | `centre.log` (PREEMPT, RELEASE) and `lamps<i>.log` | no |
+| `run-completes` | 1 | 1 | | Renode's exit, the END lines, `SYST_RVR` in `io<i>.log`, `tick<i>.log` (every SysTick write) | no log line; the SysTick registers yes, and any write after start-up fails the check |
 
-Level 2 adds `bus-filter` (2), `corridor-offset` (3), `slew-limit` (2), `green-wave` (4),
-`holdover-silence` (2) and `fail-safe-flash` (3); level 3 adds `plan-change` (2) and
-`preemption` (3). Their evidence is `lamps<i>.log`, `bus.log`, `centre.log` and, for the fault
-line, `io<i>.log`; the student writes none of them. A commanded green that ends in the same
-microsecond as the PREEMPT line counts as lit at the command.
+A level lists the checks of the levels below it, judged on its own run. A commanded green that ends
+in the same microsecond as the PREEMPT line counts as lit at the command.
 
-18 points at level 1. A missing event the trusted side owes (a log, an END line, a press) voids the run; a
+18, 34 and 39 points. A missing event the trusted side owes (a log, an END line, a press) voids the run; a
 missing event the firmware owes (a green, a walk) fails the check (the table in
 [TRUSTED.md](TRUSTED.md)). No check reads a console line.
 
@@ -88,11 +101,14 @@ The participant writes `src/seq.c`, `src/plan.c`, `src/control.c` and, from leve
 `src/frame.c`. The given files are
 `src/main.c`, `src/rs485.c`, `include/cfg.h`, `include/corridor.h`, `prj.conf`,
 `boards/undaverde.overlay`, `CMakeLists.txt` and `tests/`. The grader builds its own copies of
-them with the three student files; an edited given file has no effect. The statement is
-[ide/problem/problem.md](../ide/problem/problem.md).
+them with the student files of the level; an edited given file has no effect. Levels 2 and 3
+differ from level 1 in two given files (`corridor.h`: the frame types; `CMakeLists.txt`:
+`src/frame.c`) and add no hardware: the fault line (PC9) and the bus are already wired and unused
+at level 1.
 
 ## Quick check
 
 `bash firmware/tests/run.sh` compiles the pure functions for the host and runs a few worked
-examples. It is not the grade. The graded run is the image's entrypoint
+examples (8 at level 1, 9 from level 2). It is not the grade. At level 2 one case fails until the
+CRC exists; at level 3 the quick check does not test `plan_decode` and passes on the starter. The graded run is the image's entrypoint
 (`docker compose run --rm digital-twin`, the panel's Run button).

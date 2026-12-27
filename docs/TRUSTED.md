@@ -343,3 +343,34 @@ sleeps. Every limit is judged in virtual time from the head's logs, which none o
 - Not judged: a student's STATUS frames (none is asked for).
 - `proof_l2.py [--level 2|3]` judges run directories per controller; `typed_lines.py` counts typed
   lines between the references with `pace.py`. Faults: `trusted/mutations/l2`, `l3`.
+
+## The graders of three levels (uv13)
+
+[grade.py](../trusted/tools/grade.py) is the same file in the three images; the level is the line
+in the root-only `harness/level/LEVEL`. Order as at level 1. It takes `src/frame.c` too from level
+2, compiles the host suite with that level's cases and `-DUV_LEVEL`, and judges the level's checks
+([table.py](../trusted/tools/table.py)). The harness of levels 2 and 3 also holds
+`CentreModel.cs` and `frame_cases.py`. Additionally trusted: the centre model and its `bus.log`
+and `centre.log`; each ends with the model's END line, and a missing one voids the run. A
+student's frames on the bus are in no trusted log. A plan file's `level` line keeps meaning what
+the twin wires up: 1 a silent bus, 2 a bus with the centre (levels 2 and 3).
+
+The table under "Void or fail" holds for levels 2 and 3 as it stands, and the SysTick watch
+(`tick<i>.log`) at every level. Every failed check names a controller (or all four, for the green
+band), what was measured and the limit; a level 2 or 3 failure without a text no longer exists
+(`test_every_failed_check_names_a_controller_and_a_limit`).
+
+### A run that does not complete ends the evaluation
+
+| level | processor budget of a run | wall limit | from |
+|---|---:|---:|---|
+| 1 | 150 s | 210 s | 1.3 x 108.6 s (`uv10-refseeds`) |
+| 2 | 160 s | 220 s | 1.3 x 119.0 s (`uv12-seeds-b`) |
+| 3 | 210 s | 270 s | 1.3 x 160.0 s (`uv12-level3`) |
+
+Both limits are also cut to what is left of 290 s since the evaluation began, so that a firmware
+whose first run is slow cannot take the evaluation past 300 s; the reason then says so. The first
+run that does not complete ends the evaluation: a spent budget (the firmware's doing) fails
+`run-completes`, "the other seed is not flown", and every run check reads not run. A wall limit, a
+crash or a missing END line is the platform's doing by the kit's rule (`labkit.completion`) and
+voids the evaluation instead of failing it. The build is limited to 120 s.
