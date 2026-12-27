@@ -47,7 +47,7 @@ SAFE_OVF_US = 3000      # ... after the last depth mark of an overflowing job
 HANG_US = 100_000       # ... after the start of a job that never returns
 HEALTHY_MAX_US = 40_000 # no healthy job runs longer
 DEPTH_MAX, DEPTH_BOUND_US = 16, 20_000   # the harness's recursion: levels, and its last level after INJECT
-REPORT_US = 10_000      # boot report complete, from the reset
+REPORT_US = 20_000      # boot report complete, from the reset: a 10 ms settle passes
 ON_US = 20_000          # pump on from the reset (nothing held) or from the ack: a 10 ms poll passes
 W_US = (120_000, 200_000)          # watchdog: injection (or end of a quiet life) -> reset
 SUP_US = 60_000                    # the reference's supervision time
@@ -441,10 +441,10 @@ class BootRecord(Ref):
 
 
 class ReportLate(Ref):
-    name = "report_after_a_30ms_wait"
+    name = "report_after_a_40ms_wait"
 
     def boot(self, t, store):
-        return Ref.boot(self, t + 30_000, store)
+        return Ref.boot(self, t + 40_000, store)
 
 
 class ReportStale(Ref):
@@ -898,7 +898,9 @@ def evaluate(lines, dumps, plan):
         recs = [slot(dump, i) for i in range(K) if sw_record_valid(slot(dump, i))]
         before = [slot(prev, i) for i in range(K) if sw_record_valid(slot(prev, i))]
         new = [r for r in recs if r not in before]
-        cut = lv["cut"]
+        cut = pl["cut"] is not None        # the plan's: a firmware that wrote too little was never cut
+        if cut and not lv["cut"]:
+            v.fail("cut", "life %d: no write for the cut to interrupt" % n)
         crash = kind != "none"
         own = {"overflow": "overflow", "hang": "supervision"}.get(kind)
         written_check = own or "record-written"
@@ -926,6 +928,8 @@ def evaluate(lines, dumps, plan):
         # -- hold and release
         on = [t for t, p in lv["pump"] if p == 1]
         stop = lv["inject"][0] if lv["inject"] else lv["reset"]
+        if held and pl["ack_us"] is not None and lv["ack"] is None:
+            return {"void": "life %d: the planned acknowledgement was not sent" % n}
         if held:
             if lv["ack"] is None:
                 if on:

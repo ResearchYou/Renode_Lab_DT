@@ -97,6 +97,14 @@ def test_dead_and_never_writing(level):
 
 
 @pytest.mark.parametrize("level", [1, 2])
+def test_no_firmware_voids_a_run(level):
+    """What a firmware does or leaves out is a FAIL; only the bench's own lines can void."""
+    for cls in w.mutants(level) + (w.Dead, w.NeverWrites):
+        for seed in SEEDS:
+            assert "void" not in w.judge(seed, level, cls), (cls.name, seed)
+
+
+@pytest.mark.parametrize("level", [1, 2])
 def test_judges_files_read_back(level, tmp_path: pathlib.Path):
     plan = w.draw(9, level)
     lines, dumps = w.run(plan, w.Ref)
@@ -117,7 +125,7 @@ def without(lines, kind):
     return [x for x in lines if x.split()[1] != kind]
 
 
-@pytest.mark.parametrize("kind", ["END", "RESET", "INJECT", "MODEL"])
+@pytest.mark.parametrize("kind", ["END", "RESET", "INJECT", "MODEL", "ACK"])
 def test_an_absent_trusted_event_voids(kind):
     plan, lines, dumps = one_run()
     assert "void" in w.evaluate(without(lines, kind), dumps, plan)
