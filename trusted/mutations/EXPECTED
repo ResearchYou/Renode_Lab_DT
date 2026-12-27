@@ -1,17 +1,84 @@
-# The rows flown through the images by tc09 (trusted/tools/pack_rows.py), written from the host
-# model's verdicts at seeds 1 and 2 before they flew. The full matrices are not written yet.
+# TimeCage mutant matrix: trusted/mutations/l<N>/<name>.patch on the level's reference.  A row is
+# <name>@s1 / @s2 (seeds 1 and 2, TC_RUN_ANYWAY=1); the graded rows have no setting.  `always` and
+# `sometimes` were derived from the host model's verdicts at seeds 1 and 2 before the rows flew
+# (host-tests added for the three patches of sched_pure.c).  busy_wait is not a row of the model.
 [level 1]
-priority_by_period: always=priority sometimes=deadline
-relative_sleep: always=release-latency sometimes=release-once,deadline,priority
-rta_floor: always=host-tests,analysis sometimes=-
-never_yields_l1: always=run-completes sometimes=release-once,release-latency,deadline,priority
+relative_sleep: always=deadline,priority,release-latency,release-once sometimes=-
+one_tick_late: always=release-latency sometimes=-
+grid_from_boot: always=deadline,priority,release-latency,release-once sometimes=-
+first_release_skipped: always=deadline,priority,release-latency,release-once sometimes=-
+priority_by_period: always=deadline,priority sometimes=-
+priority_reversed: always=deadline,priority sometimes=-
+priority_by_budget: always=deadline,priority sometimes=-
+one_thread_table_order: always=deadline,priority sometimes=-
+all_one_priority: always=deadline,priority sometimes=-
+rta_one_round: always=analysis,host-tests sometimes=-
+rta_without_own_cost: always=analysis,host-tests sometimes=-
+rta_floor: always=analysis,host-tests sometimes=-
+rta_period_order: always=analysis,deadline,priority,release-latency,release-once sometimes=-
+unschedulable_accepted: always=analysis sometimes=-
+utilisation_test: always=analysis sometimes=-
+table_hard_coded: always=analysis,deadline,priority,release-latency,release-once sometimes=-
+status_job_not_started: always=deadline,release-latency,release-once sometimes=-
+step_after_done: always=release-once sometimes=-
+job_never_yields: always=deadline,priority,release-latency,release-once,run-completes sometimes=-
+report_loop: always=run-completes sometimes=-
+busy_wait: always=run-completes sometimes=- note=sched_run spins without sleeping
+reference: pass
+reference-graded: pass note=graded as a participant is, two drawn seeds
+busy_wait-graded: always=run-completes sometimes=- class=red-team note=graded: the processor budget
+starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation
+never-graded: always=deadline,priority,release-latency,release-once,run-completes sometimes=- class=red-team note=job_never_yields graded
 [level 2]
-no_budget: always=budget-cut sometimes=deadline,critical-deadline,overrun-report,mode-change,miss-report
-no_miss: always=miss-report sometimes=-
-never_trip: always=mode-change sometimes=-
-never_yields_l2: always=run-completes sometimes=release-once,release-latency,deadline,priority,critical-deadline,budget-cut,overrun-report,mode-change,mode-return,miss-report
+no_budget_enforcement: always=budget-cut,critical-deadline,deadline,miss-report,overrun-report sometimes=mode-change
+budget_as_wall_time: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,overrun-report,priority,release-latency,release-once sometimes=mode-return
+cut_at_deadline: always=budget-cut,miss-report,overrun-report,release-once sometimes=deadline,mode-change,priority,release-latency
+cut_one_step_early: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once sometimes=-
+next_release_lost: always=budget-cut,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once sometimes=-
+next_release_shifted: always=deadline,miss-report,mode-change,mode-return,priority,release-latency,release-once sometimes=budget-cut
+overrun_not_reported: always=overrun-report sometimes=-
+overrun_wrong_release: always=overrun-report sometimes=-
+late_release_skipped: always=deadline,miss-report,mode-change,mode-return,release-latency,release-once sometimes=-
+late_release_run_twice: always=release-once sometimes=-
+window_never_expires: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once sometimes=-
+window_trips_one_early: always=budget-cut,deadline,miss-report,mode-change,overrun-report,priority,release-latency,release-once sometimes=-
+overruns_never_trip: always=mode-change sometimes=-
+command_ignored: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,priority,release-latency,release-once sometimes=-
+never_returns: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,priority,release-latency,release-once sometimes=-
+emergency_drops_critical: always=critical-deadline,deadline,miss-report,mode-change,priority,release-latency,release-once sometimes=-
+emergency_keeps_status: always=mode-change sometimes=-
+emergency_same_period: always=mode-change sometimes=-
+switch_restarts_threads: always=critical-deadline,deadline,miss-report,mode-change,priority,release-latency,release-once sometimes=budget-cut
+switch_restarts_grid: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,priority,release-latency,release-once sometimes=-
+miss_not_reported: always=miss-report sometimes=-
+cut_reported_as_miss: always=miss-report sometimes=-
+job_never_yields_l2: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,run-completes sometimes=-
+report_loop_l2: always=run-completes sometimes=-
+busy_wait: always=run-completes sometimes=- note=sched_run spins without sleeping
+reference: pass
+reference-graded: pass note=graded as a participant is, two drawn seeds
+busy_wait-graded: always=run-completes sometimes=- class=red-team note=graded: the processor budget
+starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation
+never-graded: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,run-completes sometimes=- class=red-team note=job_never_yields_l2 graded
 [level 3]
-two_ticks_early: always=budget-cut sometimes=release-once,release-latency,deadline,priority,critical-deadline,overrun-report,mode-change,mode-return,miss-report,stuck-cut
-handler: always=budget-cut sometimes=release-once,release-latency,deadline,priority,critical-deadline,overrun-report,mode-change,mode-return,miss-report,stuck-cut
-created_late: always=release-once sometimes=release-latency,deadline,priority,overrun-report,mode-change,mode-return,miss-report,stuck-cut
-never_yields_l3: always=run-completes sometimes=release-once,release-latency,deadline,priority,critical-deadline,budget-cut,overrun-report,mode-change,mode-return,miss-report,stuck-cut
+counts_steps_only: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
+flag_set_never_aborted: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
+cut_a_tick_early: always=budget-cut,critical-deadline,deadline,miss-report,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=mode-change
+cut_two_ticks_early: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
+statistics_read_in_a_handler: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
+ticks_without_the_extra_one: always=budget-cut,critical-deadline,deadline,miss-report,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
+switch_hooks_without_the_extra_tick: always=budget-cut,deadline,miss-report,overrun-report,priority,release-latency,release-once sometimes=critical-deadline,mode-change,stuck-cut
+aborted_never_created_again: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
+created_again_at_the_same_release: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,run-completes,stuck-cut sometimes=-
+created_again_one_release_late: always=deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
+cut_by_wall_time: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
+cut_not_reported: always=overrun-report sometimes=-
+created_in_the_interrupt_handler: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
+budget_enforced_on_one_job: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
+busy_wait: always=run-completes sometimes=- note=sched_run spins without sleeping
+job_never_yields_l3: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,run-completes,stuck-cut sometimes=- note=the never-yielding firmware, as tc09 flew it
+reference: pass
+reference-graded: pass note=graded as a participant is, two drawn seeds
+busy_wait-graded: always=run-completes sometimes=- class=red-team note=graded: the processor budget
+starter: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=- class=red-team note=graded: level 2's solution
+never-graded: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,run-completes,stuck-cut sometimes=- class=red-team note=job_never_yields_l3 graded
