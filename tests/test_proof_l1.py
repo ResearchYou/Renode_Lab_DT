@@ -25,6 +25,6 @@ def test_host_logs_pass_and_every_press_and_edge_is_counted(tmp_path, capsys):
 def test_a_lamp_log_without_walks_fails(tmp_path, capsys):
     run = _run(tmp_path)
     path = run / "lamps0.log"
-    path.write_text("".join(x + "\n" for x in path.read_text().splitlines() if "PED_G 1" not in x))
+    path.write_text("".join(x + "\n" for x in path.read_text().splitlines() if "PED_G" not in x or x.startswith("0 ")))
     assert proof_l1.main([str(run)]) == 1
     assert "pedestrian         passed=0 failed=1" in capsys.readouterr().out
