@@ -1,21 +1,23 @@
-"""The bench's log and dumps of a flown run (tests/data: sw02-load3, seed 1, level 2, smoke
-firmware with a 60 ms supervision) as the hub model's own parser and validator read them."""
+"""A flown run (tests/data: sw02-load3, seed 1, level 2, smoke firmware with a 60 ms
+supervision) as the tree's parser, validator and judge read it."""
+import shutil
 import sys
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "trusted/tools"))
-import gen_plan  # noqa: E402
+import judge  # noqa: E402
+from judge import gen_plan, watch  # noqa: E402
 
-watch = gen_plan.model()
 DATA = Path(__file__).resolve().parent / "data"
 
 
 @pytest.fixture(scope="module")
 def flown():
     lines = (DATA / "bench.log").read_text().splitlines()
-    return lines, watch.dump_parse((DATA / "store.txt").read_text()), watch.draw(1, 2)
+    plan = gen_plan.plan_from_text((DATA / "plan.txt").read_text())
+    return lines, watch.dump_parse((DATA / "store.txt").read_text()), plan
 
 
 def test_every_line_is_time_and_kind(flown):
@@ -45,3 +47,30 @@ def test_a_truncated_log_is_void(flown, keep):
 def test_a_missing_dump_is_void(flown):
     lines, dumps, plan = flown
     assert watch.evaluate(lines, dumps[:-1], plan) == {"void": "store dumps missing"}
+
+
+def copy_run(tmp_path):
+    for name in ("bench.log", "store.txt", "plan.txt"):
+        shutil.copy(DATA / name, tmp_path / name)
+    return tmp_path
+
+
+def test_the_judge_reads_a_run_directory(flown, tmp_path):
+    got = judge.judge(copy_run(tmp_path))
+    assert got == dict(watch.evaluate(*flown)) and judge.main([str(tmp_path)]) == 1
+
+
+@pytest.mark.parametrize("name", ["bench.log", "store.txt", "plan.txt"])
+def test_a_cut_file_is_void(tmp_path, name):
+    run = copy_run(tmp_path)
+    text = (run / name).read_text()
+    (run / name).write_text(text[: len(text) // 2])
+    assert all(r.startswith("void") for r in judge.judge(run).values())
+    assert judge.main([str(run)]) == 3
+
+
+@pytest.mark.parametrize("file,text", [("renode.log", "[ERROR] boom\n"), ("time.txt", "\tExit status: 124\n")])
+def test_renode_not_ending_fails_run_completes(tmp_path, file, text):
+    run = copy_run(tmp_path)
+    (run / file).write_text(text)
+    assert judge.judge(run)["run-completes"].startswith("fail")
