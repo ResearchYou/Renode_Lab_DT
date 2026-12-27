@@ -473,3 +473,17 @@ def test_jobs_due_on_one_tick_wake_together():
     alt = next(a[0] for a in c.ALTERNATIVES if a[0].name == "switch_at_critical_release")
     plan = c.draw(151, 2)
     assert set(c.evaluate(c.simulate(plan, alt), plan)[0].values()) == {"pass"}
+
+
+def test_report_latency_subtracts_the_time_of_higher_steps_not_the_nominal_step():
+    """The higher job's 100 steps between the cut and the report took 56 us each: the report
+    is 30 us late by the lines, and 630 us by 50 us a step."""
+    tab = c.Table([40, 80, 160, 160], [20, 60, 120, 140], [100, 10, 10, 10], [40, 160, 160, 0], 2)
+    plan = c.Plan(0, 2, [tab], [0, 1, 2, 3], [[100] * 4 for _ in range(4)], over={(1, 0): 200})
+    t0 = 1000 + 2 * c.TICK_US
+    cut = t0 + 20 * c.TICK_US - 10
+    tr = c.Trace(header=True, start=1000, end=100_000, tables=[(200, 0)])
+    tr.segments = [[1, 0, cut - 9 * 50, 10, 0, 50], [0, 1, cut + 66, 100, 0, 56]]
+    tr.ovr = [(cut + 66 + 99 * 56 + 30, 1, 0)]
+    _, measures = c.evaluate(tr, plan)
+    assert measures["ovr_report_us"] <= 100
