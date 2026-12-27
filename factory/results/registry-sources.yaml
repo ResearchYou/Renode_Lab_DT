@@ -90,6 +90,13 @@ scenarios:
     # 26 Dec 23:20: cs15 promoted, both levels: matrix clean (8 and 18 mutants, 6 and 7 solutions), margins
     # 29 % and more, pair byte-equal, starter rows flown; every gate item PASS but (g). Before it: cs13-l1 (1396b4bd).
     record:    {worktree: carpatsat-scn, ref: c05c3fd6, images: {1: cs15-l1, 2: cs15-l2}}
+  tidemark:
+    title: TideMark
+    personas: tidemark
+    image: tidemark
+    # Candidate since 27 Dec 07:10 (tm09): grader, statements, datasheet, hints, rows on tm09; the mutant matrix (step 5) is not flown.
+    record:    {worktree: tidemark-scn, ref: tidemark/scenario, images: {}}
+    candidate: {worktree: tidemark-scn, ref: tidemark/scenario, images: {1: tm09-l1, 2: tm09-l2}}
   coldgate:
     title: ColdGate
     personas: coldgate

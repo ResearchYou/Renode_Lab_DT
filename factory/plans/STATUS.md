@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 05:58
+Last update: 2026-12-27 07:09
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,47 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 07:09: tm09 (w111, Sonnet) accepted: TideMark has its datasheet, statements and
+  hints and is a registered candidate; the gate lacks (d), (l) and (g); w112 tm10 out.**
+  - **What exists now** (`tidemark/scenario` `b995a955`, report `tm09.md`): the three
+    corrections (weights 17/22, with `trusted-inputs` 18/23; line count 75, 68 native
+    flights before and after, 0 changed), `ide/problem/DATASHEET.md` (278 lines, a test
+    compares its numbers with `tm24.py`), statements of 130 and 132 lines, 10 hints per
+    level, `INSTRUCTOR.md`, `SCENARIO.md`, processor budgets from a polling driver (run A
+    60 s at level 1 and 140 s at level 2, run B 20 s), images `tm09-l1`, `tm09-l2` built
+    from `f39f40f7`.
+  - **My checks.** `~/lab-runs/tm09/rows2-l1`, `rows2-l2`: 14 rows each, reference 0/pass
+    at five seeds and the repeat (38 to 39 s, 46 s), starter fails `host-tests` (26 to
+    27 s), the polling driver passes (60 s, 103 to 106 s), the starter with the matrix
+    switch fails the eight and the seven run checks of its row. Evidence of the seed 1
+    reference: 4 of 4 `cmp`-equal within the pair and against tm08's rows, both levels.
+    `tests/test_statement.py`, `test_datasheet.py`, `test_hints.py`, `test_docs.py`,
+    `test_validator.py`: 53 passed (my rerun); the whole suite (179 in 414 s) by the
+    worker's count. `margins.json`: 15 rows, smallest 33 % (line count). I read the level
+    1 statement and the datasheet's FIFO section in full: the datasheet states the chip's
+    behaviour and one numeric example, no driver rule.
+  - **Registered** in `registry-sources.yaml` (candidate, ref `tidemark/scenario`).
+    `gate tidemark`: PASS on (a) 109 and 77 typed lines, (b), (c) 26 and 33 mutants in
+    EXPECTED, (e), (f), (h) 33 %, (i), (j), (k), (m); UNKNOWN on (d) "no patch contains
+    __arm__", (g) no round, (l) "0 of 26" and "0 of 33 mutants judged" and the starter rows
+    stopped at `host-tests`, which their EXPECTED rows do not name.
+  - **Found in review, in tm10's item 0:** the level 1 quick check tests
+    `tm24_fifo_times`, level 2 work, so it is red on a correct level 1 driver (the
+    statement admits it: a trap of the kind GhostTag lost sessions to); given files cite
+    "SPEC section 7"; the promised full-evaluation command was never tried as the IDE's
+    user.
+  - **w112 tm10** (Sonnet 5.6, limit 10:30; uuid `eb5e479f-31d7-4d66-90e0-e6405c16dd70`):
+    brief `w112-tm10.txt`, report `tm10.md`, runs `tm10-…` under `~/lab-runs/tm10/`. The
+    four surface repairs; one `__arm__` row per level; a C patch for every EXPECTED row
+    (ten exist, about fifty to write from the Python variants and SPEC section 6);
+    `pack.py` as a registered pack command (on a copy; I move the entry into the hub);
+    images `tm10-l1`, `tm10-l2`; the matrix at two seeds; `labkit.matrix compare`; every
+    mismatch named `patch`, `row`, `check` or `survivor`; the gate.
+  - **Mine after tm10:** the pack-commands entry, candidate images to tm10, persona hints
+    `factory/personas/hints/tidemark-tm10-l1.md`, `-l2.md` from `docs/hints-l*.md`, and the
+    rounds into `chain-day27.sh`'s successor.
+  - Running: w110 sa01 (limit 08:20), w112 tm10 (limit 10:30); two Sonnet workers, the cap.
+    Waiting for a slot: sk01b. FEP 503 at 07:06 (down 4 h 50 min); `chain-day27.sh` waits.
 - **27 Dec 05:58: tm08 (w109, Sonnet, 25 minutes) accepted: TideMark has a grader, two images
   and 32 rows that came out as predicted; three decisions of mine; w111 tm09 out.**
   - **What exists now** (`tidemark/scenario` `606faae1`, report `tm08.md`):

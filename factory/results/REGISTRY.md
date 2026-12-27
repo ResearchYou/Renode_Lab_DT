@@ -23,6 +23,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | PinVault | candidate | `pinvault/scenario` | `d42e6dc` | 14 | L1: 2, L2: 2 | L1: 60, L2: 79 | 18 | 70 (L1: 40 killed, 4 red_team, 2 solution; L2: 33 killed, 6 red_team, 2 solution) |
 | GaraVoce | record | `garavoce/scenario` | `cefd4d2` | 13 | 2 | L1: 54, L2: 40 | 23 | 65 (L1: 4 host_only, 42 killed, 4 red_team, 4 solution; L2: 2 host_only, 29 killed, 4 red_team, 4 solution) |
 | CarpatSat | record | `carpatsat/scenario` | `c05c3fd` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 7 solution) |
+| TideMark | candidate | `tidemark/scenario` | `b995a95` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 44 (L1: 26 killed, 1 red_team, 1 solution; L2: 33 killed, 1 red_team, 2 solution) |
 | ColdGate | record | `coldgate/scenario` | `c619182` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
@@ -48,14 +49,14 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | GhostTag | 3 | `gt26` | f7b77a0 | eb56b6bba9a9 | 6 of 6 | 2 of 2 | 45 of 45 | 0 | 0 |
 | HALO | 1 | `hc23-l1` | 7c8abd2 | fbe43de5702f | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
 | HALO | 2 | `hc23-l2` | 7c8abd2 | 60d6755dca92 | 3 of 3 | 2 of 2 | 48 of 48 | 0 | 0 |
-| PressGuard | 1 | `ps19-l1` | 5459681 | ed105a9e2894 | 4 of 4 | 2 of 2 | 22 of 22 | 0 | 0 |
+| PressGuard | 1 | `ps19-l1` | 5459681 | ed105a9e2894 | 6 of 6 | 2 of 2 | 22 of 22 | 0 | 0 |
 | PressGuard | 2 | `ps19-l2` | 5459681 | 3246c0c3900c | 6 of 6 | 2 of 2 | 65 of 65 | 0 | 0 |
 | PressGuard | 3 | `ps19-l3` | 5459681 | 8c1a024e3d4f | 4 of 4 | 2 of 2 | 65 of 65 | 0 | 0 |
 | PressGuard | 4 | `ps19-l4` | 5459681 | 7a214478a382 | 4 of 4 | 2 of 2 | 65 of 65 | 0 | 0 |
 | UnderDeck | 1 | `o15-l1` | d4b8a32 | 0fe0551e4bc1 | 7 of 7 | 3 of 3 | 31 of 31 | 0 | 0 |
 | UnderDeck | 2 | `o15-l2` | d4b8a32 | 210be3370560 | 5 of 5 | 3 of 3 | 16 of 16 | 0 | 0 |
 | UnderDeck | 3 | `o15-l3` | d4b8a32 | 158dcf9617fc | 5 of 5 | 3 of 3 | 10 of 10 | 0 | 0 |
-| QuakeNet | 1 | `qn21` | de6538a | e0bdb58654a0 | 10 of 10 | 2 of 2 | 53 of 53 | 0 | 0 |
+| QuakeNet | 1 | `qn21` | de6538a | e0bdb58654a0 | 12 of 12 | 2 of 2 | 53 of 53 | 0 | 0 |
 | QuakeNet | 2 | `qn21-l2` | de6538a | d08ac7721c4b | 10 of 10 | 2 of 2 | 38 of 38 | 0 | 0 |
 | SkyPatch | 1 | `sp19-l1` | f4bbb42 | eb6b2354a2e2 | 26 of 26 | 2 of 2 | 25 of 25 | 0 | 0 |
 | VanGate | 1 | `vg10-l1` | 36e6529 | e0a95d59bddf | 5 of 5 | 3 of 3 | 54 of 54 | 0 | 0 |
@@ -72,6 +73,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | GaraVoce | 2 | `gv04-l2` | 38da2f3 | b4db84b14364 | 28 of 28 | 3 of 3 | 31 of 31 | 0 | 0 |
 | CarpatSat | 1 | `cs15-l1` | ae0ca75 | 00ab30843046 | 2 of 2 | 3 of 3 | 8 of 8 | 0 | 0 |
 | CarpatSat | 2 | `cs15-l2` | ae0ca75 | f056180b01d6 | 2 of 2 | 3 of 3 | 18 of 18 | 0 | 0 |
+| TideMark | 1 | `tm09-l1` | f39f40f | af3be2db88dc | 6 of 6 | 5 of 5 | 0 of 26 | 0 | 0 |
+| TideMark | 2 | `tm09-l2` | f39f40f | dcd6ae118e53 | 6 of 6 | 5 of 5 | 0 of 33 | 0 | 0 |
 | ColdGate | 1 | `cg15-l1` | b82e1e4 | 79aaae58ee03 | 3 of 3 | 1 of 1 | 31 of 31 | 0 | 0 |
 | ColdGate | 2 | `cg15-l2` | b82e1e4 | d577fae69e5e | 3 of 3 | 1 of 1 | 20 of 20 | 0 | 0 |
 
@@ -113,6 +116,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | GaraVoce | 2 | firmware with levels/2/firmware | 40 | `src/notch.c` 19, `src/engine.c` 9, `src/gain.c` 6, `src/notch_state.h` 4, `src/gain_state.h` 2 |
 | CarpatSat | 1 | firmware | 188 | `src/modes.c` 53, `src/telecommand.c` 51, `src/ccsds.c` 34, `src/record.c` 15, `src/housekeeping.c` 12, `src/planner.c` 12, `src/fault.c` 11 (its reference is the starter of level 2, whose open stubs count too) |
 | CarpatSat | 2 | firmware with levels/2/firmware | 99 | `src/fault.c` 43, `src/record.c` 31, `src/planner.c` 15, `CMakeLists.txt` 10 |
+| TideMark | 1 | firmware | 109 | `src/tm24.c` 109 |
+| TideMark | 2 | firmware with levels/2/firmware | 77 | `src/tm24.c` 77 |
 | ColdGate | 1 | firmware | 189 | `src/gateway.c` 124, `src/rtu.c` 33, `src/mbap.c` 28, `src/rtu_rx.h` 4 |
 | ColdGate | 2 | firmware with levels/2/firmware | 182 | `src/gateway.c` 182 |
 
@@ -135,6 +140,7 @@ baseline is given per level).
 - PinVault: **build**, native-tests, **trusted-inputs**, run-completes, answers, bolt, lockout, battery-pull, constant-time, slot-hiding, journal-cuts, tamper, pin-change, wear
 - GaraVoce: **build**, native-tests, **trusted-inputs**, run-completes, stream-order, block-deadline, filter-accuracy, whine-rejection, hum-rejection, idle-noise, loud-passage, gain-ramp, clock-loss
 - CarpatSat: **build**, native-tests, **trusted-inputs**, run-completes, hk-packets, hk-truth, commands-accepted, commands-refused, safe-mode, mode-logic, bus-discipline, energy-floor, payload-yield, power-cut, latch-up, adcs-recovery
+- TideMark: **build**, host-tests, **trusted-inputs**, reset-timing, identity, prom-crc, busy-read, raw-one-frame, line-period, line-values, protocol, fifo-config, fifo-drain, fifo-overrun, fifo-samples, por-recovery, boot-retry, run-completes
 - ColdGate: **build**, native-tests, **trusted-inputs**, run-completes, two-clients, mbap, rtu-request, bus-timing, replies, no-answer, broken-reply, own-answer, late-reply, stalled-client, reconnect, queue, broadcast, bad-requests
 
 ## Persona rounds
@@ -196,6 +202,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GaraVoce | `gv04-l1` (current) | 6 | 6 | 6 | 37 | 73.8 | 0 | 0 | 2 |
 | GaraVoce | `gv04-l2` (current) | 6 | 6 | 6 | 36.2 | 69.2 | 1 | 0 | 3 |
 | CarpatSat | `cs13-l1` | 6 | 6 | 6 | 50.4 | 76.7 | 0 | 0 | 5 |
+| TideMark | no round | | | | | | | | |
 | ColdGate | `cg12-l1` | 6 | 6 | 6 | 103.3 | 66.7 | 1 | 0 | 3 |
 | ColdGate | `cg12-l2` | 6 | 6 | 6 | 50 | 67.9 | 0 | 0 | 5 |
 
@@ -217,4 +224,5 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PinVault | none | `pv08-l1`, `pv08-l2` | none | none | none |
 | GaraVoce | `gv04-l1`, `gv04-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
 | CarpatSat | `cs15-l1`, `cs15-l2` | none | `cs13-l1` | `cs12-l1` | none |
+| TideMark | none | `tm09-l1`, `tm09-l2` | none | `tm08-l1`, `tm09-l1` | none |
 | ColdGate | `cg15-l1`, `cg15-l2` | none | `cg12-l1`, `cg12-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
