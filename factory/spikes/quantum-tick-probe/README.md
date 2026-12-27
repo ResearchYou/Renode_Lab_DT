@@ -133,3 +133,83 @@ check near failing: `uds-read`'s 50 % is a bound from the rule, not an observed 
       --cmd 'cd /work/p && python3 run.py $(cat matrix.txt)'
 
 The `bst`/`btl` specs of `sa01-bpair` are `b_q1000,bst,1000,inpin=12` and alike (`run.py`).
+
+## Q equal to the tick (sa02)
+
+Run `sa02-main` (Renode 1.16.1, four STM32F4, `sa02-matrix.txt`, 120 virtual s, 2000 Hz ticked,
+`nvic Frequency` = 168 000 000 + 168 x drawn). The rows of the reference runs on disk (gs07, sp19,
+sp19ref) come from `sa02_gridsync.py` and `sa02_skypatch.py`; all of them in `docs/sa02-*-tables.txt`.
+Prediction: `docs/sa02-prediction.md`.
+
+**Renode's SysTick runs about 10 ppm fast of the frequency it is given** (measured on the machine
+that keeps time: nominal +10, +100 gives +110, -100 gives -90). So the **effective** error is
+drawn + 10. On a non-last machine with Q = tick, effective > 0 gives exactly the simulator's rate
+(one tick per boundary), effective <= 0 keeps its own rate, late by a 0..Q sawtooth.
+
+Measured ppm of m0 / m1 / m2 / **m3 (last)**, and the worst edge lateness against the simulator's
+time in us (it includes the drift of a clock that keeps a slow or fast rate):
+
+| Case | drawn | measured ppm | worst lateness |
+|---|---|---|---|
+| a, Q=500 nominal | 0/0/0/0 | 0.0 / 0.0 / 0.0 / +10.0 | 0 / 0 / 0 / -1104 |
+| b, Q=500 | +100/-100/0/+100 | **0.0** / -89.9 / 0.0 / +110 | 0 / 11000 / 0 / -13105 |
+| b, Q=500 | +10/-10/0/-100 | **0.0** / 0.0 / 0.0 / -90 | 0 / 0 / 0 / 10894 |
+| b, Q=500 | +100/-100/0/+10 | **0.0** / -89.9 / 0.0 / +20 | 0 / 11000 / 0 / -2304 |
+| b, Q=500 | +10/-10/0/-10 | **0.0** / 0.0 / 0.0 / 0.0 | 0 / 0 / 0 / 97 |
+| c, Q=100 | +100/-100/0/+100 | +110 / -90 / +9.9 / +110 | -13200 / 10800 / -1200 / -13105 |
+| c, Q=100 | +10/-10/0/-100 | +20 / 0.0 / +9.9 / -90 | -2400 / 0 / -1200 / 10894 |
+| c, Q=250 | +100/-100/0/+100 | +110 / -90 / +9.8 / +110 | -13000 / 11000 / -1000 / -13105 |
+| c, Q=250 | +10/-10/0/-100 | +20 / 0.0 / +9.8 / -90 | -2250 / 0 / -1000 / 10894 |
+| d, tickless, Q=500 | +100/-100/0/+100 | +101.6 / -103.7 / -0.6 / **+39** | -11500 / 13000 / 500 / -4606 |
+| d, tickless, Q=500 | +10/-10/0/-100 | +11.6 / -7.1 / -0.6 / **-161** | -1000 / 1500 / 500 / 19375 |
+
+Slow non-last at Q=500: against its own effective rate the edges are a sawtooth 0..500 us with a
+period of 5.56 s (= Q / 90 ppm). `k_cycle_get_32` has the same rate as the uptime in b and c.
+`k_busy_wait(100 ms)` (`e_busy`): 100.000 ms on the fast non-last, 100.500 on the slow one, 99.990
+on the last. Tickless keeps the drawn rate on non-last within 4 ppm; the last is off by about
+60 ppm (cause not looked for).
+
+**GridSync**, reference, 12 seeds per level, each node judged alone by the scenario's checks.
+pmu1 / pmu2 / pmu3, seed s11 then s2101 (L1 nvic drawn +61/-10/-90 and +80/+39/+37; L2 +16/+30/+18
+and +37/+55/-99; GridClock tick ns: L1 -92/-97/-87, -34/+44/-46; L2 +20/+61/-58, -41/+70/-49):
+
+| Number (limit) | s11 | s2101 | pmu3 - peers, mean of 12 |
+|---|---|---|---|
+| L1 first LOCKED (15 s) | 5.30/5.22/5.09 | 5.60/4.12/4.64 | -0.1 % |
+| L1 accuracy (1000 ns) | 41/50/41 | 34/37/22 | -0.3 % |
+| L2 first LOCKED (15 s) | 7.16/9.23/7.05 | 6.44/7.04/8.39 | +1.5 % |
+| L2 largest error while LOCKED (1000 ns) | 327/204/305 | 211/334/339 | +0.4 % |
+| L2 holdover error (8000 ns) | 709/441/468 | 186/191/236 | -0.5 % |
+| L2 HOLDOVER noticed (2.5 s) | 1.67/1.63/1.66 | 1.61/1.69/1.69 | +0.3 % |
+| L2 recovery (5 s) | 1.67/1.37/1.18 | 1.45/1.42/1.15 | -0.3 % |
+
+All other rows of `margins.json`: mean within 2.1 % of the limit, except "fewest Delay_Req in a
+second" (limit 2; 6.67/7/6.67 at L1, one request = 50 %). One seed alone differs by up to 48 %
+(recovery), from different draws per node. The firmware answers in the same model tick on all three
+(TX after RX at lag 0: 9827 / 9819 / 9804 of all). The console's time is `gc_uptime_ms` (the
+model's tick count), not the kernel's: no log tells the kernel's time.
+
+**SkyPatch**, reference, 25 seeds, n0 / n1 / n2 (last), mean; n2 against its peers in the same drawn role:
+
+| Number (limit) | mean | n2 - peers by role |
+|---|---|---|
+| longest silence (25 s) | 4.76 / 4.79 / 4.50 | <= 0.07 % (the raw -1.1 % is the role mix) |
+| airtime, bytes per byte (1.75) | 1.153 / 1.158 / 1.155 | <= 0.35 % |
+| DATA for the image (49152 B) | 33125 / 33225 / 33132 | <= 0.74 % |
+| journal lag (8192 B), journal erases (4) | 0 / 0 / 0 | 0 |
+
+**Verdict, GridSync.** (i) No judged number is different on pmu3 by more than the draws explain.
+(ii) Not true time. On pmu1/pmu2 with a drawn error >= -10 ppm (27 of 48 node-runs of the flown
+seeds: 12 of 24 at L1, 15 of 24 at L2) uptime, cycle counter and busy wait read the **simulator's**
+time. The scenario's true time is the model's tick count x `tick_ns`, off from it by the drawn 10 to
+100 ns per ms, and every node is already given simulator time by `gc_uptime_ms()` (register 0x40 =
+tick count, `GridClock.cs:292`). The leak gives nothing new. (iii) **Recommended: nothing.** Q = 250
+or 100 us would restore the drawn SysTick rate (cases c) but hide nothing that `gc_uptime_ms` does
+not tell; wall time for the same two probe specs: 226 / 226 / 298 s at Q = 500 / 250 / 100 (so
+gs07's 49 s L1 and 75 s L2 would stay, or grow by about 30 % at 100 us; not flown), plus new
+margins. An idle machine created last would make all three nodes non-last (sa01 `e_idle`), giving
+the simulator rate to more nodes, not fewer.
+
+**Verdict, SkyPatch.** (i) No: n2 is within 0.74 % of a limit of its peers in the same role.
+(ii) Nothing there measures time against a hidden reference. (iii) **Recommended: nothing**; the
+position effect is 10 ppm of rate and up to 500 us against limits of seconds and kilobytes.

@@ -1,0 +1,125 @@
+
+## level 1: draws (12 seeds)
+s11 pmu1: nvic +61 ppm, tick -92 ns; pmu2: nvic -10 ppm, tick -97 ns; pmu3: nvic -90 ppm, tick -87 ns;
+s12 pmu1: nvic +12 ppm, tick +65 ns; pmu2: nvic -50 ppm, tick +80 ns; pmu3: nvic +72 ppm, tick -59 ns;
+s2003 pmu1: nvic +33 ppm, tick +39 ns; pmu2: nvic +85 ppm, tick +38 ns; pmu3: nvic -87 ppm, tick +38 ns;
+s2017 pmu1: nvic +60 ppm, tick -43 ns; pmu2: nvic -79 ppm, tick +34 ns; pmu3: nvic -47 ppm, tick +63 ns;
+s2031 pmu1: nvic -32 ppm, tick +34 ns; pmu2: nvic -93 ppm, tick -40 ns; pmu3: nvic -40 ppm, tick -52 ns;
+s2059 pmu1: nvic -20 ppm, tick -30 ns; pmu2: nvic -91 ppm, tick +40 ns; pmu3: nvic -25 ppm, tick -51 ns;
+s2083 pmu1: nvic -65 ppm, tick -87 ns; pmu2: nvic +36 ppm, tick -69 ns; pmu3: nvic -84 ppm, tick +16 ns;
+s2101 pmu1: nvic +80 ppm, tick -34 ns; pmu2: nvic +39 ppm, tick +44 ns; pmu3: nvic +37 ppm, tick -46 ns;
+s2126 pmu1: nvic +27 ppm, tick +38 ns; pmu2: nvic +87 ppm, tick -60 ns; pmu3: nvic -84 ppm, tick +38 ns;
+s2147 pmu1: nvic -87 ppm, tick -59 ns; pmu2: nvic -51 ppm, tick -23 ns; pmu3: nvic -87 ppm, tick -67 ns;
+s2157 pmu1: nvic -25 ppm, tick -33 ns; pmu2: nvic +16 ppm, tick -73 ns; pmu3: nvic -58 ppm, tick +56 ns;
+s2180 pmu1: nvic -40 ppm, tick -79 ns; pmu2: nvic -28 ppm, tick -86 ns; pmu3: nvic -30 ppm, tick -55 ns;
+
+## level 1, s11: pmu1 / pmu2 / pmu3 (limit)
+acquire           first LOCKED                       5.303 / 5.219 / 5.093 (15 s)
+accuracy          largest clock error                41 / 50 / 41 (1000 ns)
+thermal           largest clock error                141 / 133 / 131 (1000 ns)
+foreign-messages  largest clock error                55 / 81 / 74 (1000 ns)
+honest-quality    largest error while LOCKED         183 / 139 / 167 (1000 ns)
+honest-quality    time not LOCKED with a master      0 / 0 / 0 (5 %)
+no-step           largest rate error                 262.7 / 270.1 / 308 (50000 ppb)
+request-rate      most Delay_Req in a second         8 / 8 / 8 (12 1)
+request-rate      fewest Delay_Req in a second       7 / 7 / 7 (2 1)
+
+## level 1, s2101: pmu1 / pmu2 / pmu3 (limit)
+acquire           first LOCKED                       5.598 / 4.124 / 4.642 (15 s)
+accuracy          largest clock error                34 / 37 / 22 (1000 ns)
+thermal           largest clock error                158 / 137 / 141 (1000 ns)
+foreign-messages  largest clock error                69 / 50 / 45 (1000 ns)
+honest-quality    largest error while LOCKED         158 / 168 / 142 (1000 ns)
+honest-quality    time not LOCKED with a master      0 / 0 / 0 (5 %)
+no-step           largest rate error                 258.1 / 277.5 / 353.7 (50000 ppb)
+request-rate      most Delay_Req in a second         8 / 8 / 8 (12 1)
+request-rate      fewest Delay_Req in a second       7 / 7 / 6 (2 1)
+
+## level 1, all seeds: mean pmu1/pmu2/pmu3; pmu3 minus mean of peers, as share of limit; worst per node; seeds where pmu3 is better / worse than both
+acquire           first LOCKED                       mean 5.324 / 4.849 / 5.074 diff -0.08% largest one-seed -8.30% worst 5.748 / 5.664 / 5.526 better 4 worse 4 (15 s)
+accuracy          largest clock error                mean 33.42 / 39 / 33 diff -0.32% largest one-seed -2.05% worst 45 / 67 / 56 better 4 worse 3 (1000 ns)
+thermal           largest clock error                mean 145.1 / 139.4 / 141 diff -0.12% largest one-seed -3.20% worst 170 / 158 / 153 better 3 worse 4 (1000 ns)
+foreign-messages  largest clock error                mean 90.67 / 87.5 / 90.5 diff +0.14% largest one-seed +2.05% worst 116 / 115 / 131 better 3 worse 3 (1000 ns)
+honest-quality    largest error while LOCKED         mean 156.1 / 162.7 / 155.8 diff -0.35% largest one-seed +5.40% worst 183 / 178 / 194 better 6 worse 2 (1000 ns)
+honest-quality    time not LOCKED with a master      mean 0 / 0 / 0 diff +0.00% largest one-seed +0.00% worst 0 / 0 / 0 better 0 worse 0 (5 %)
+no-step           largest rate error                 mean 296.5 / 292.5 / 304.8 diff +0.02% largest one-seed +0.17% worst 329.8 / 339.1 / 353.7 better 2 worse 5 (50000 ppb)
+request-rate      most Delay_Req in a second         mean 8 / 8 / 8 diff +0.00% largest one-seed +0.00% worst 8 / 8 / 8 better 0 worse 0 (12 1)
+request-rate      fewest Delay_Req in a second       mean 6.667 / 7 / 6.667 diff -8.33% largest one-seed -50.00% worst 6 / 7 / 6 better 0 worse 3 (2 1)
+
+## level 2: draws (12 seeds)
+s11 pmu1: nvic +16 ppm, tick +20 ns; pmu2: nvic +30 ppm, tick +61 ns; pmu3: nvic +18 ppm, tick -58 ns;
+s12 pmu1: nvic -39 ppm, tick +35 ns; pmu2: nvic -48 ppm, tick -16 ns; pmu3: nvic +87 ppm, tick -39 ns;
+s2003 pmu1: nvic +15 ppm, tick +46 ns; pmu2: nvic -42 ppm, tick -34 ns; pmu3: nvic -29 ppm, tick -15 ns;
+s2017 pmu1: nvic +14 ppm, tick +77 ns; pmu2: nvic -85 ppm, tick +94 ns; pmu3: nvic -74 ppm, tick -24 ns;
+s2031 pmu1: nvic -42 ppm, tick -95 ns; pmu2: nvic +27 ppm, tick -11 ns; pmu3: nvic +23 ppm, tick -65 ns;
+s2059 pmu1: nvic +73 ppm, tick -61 ns; pmu2: nvic -27 ppm, tick -50 ns; pmu3: nvic -29 ppm, tick +35 ns;
+s2083 pmu1: nvic +77 ppm, tick -24 ns; pmu2: nvic +45 ppm, tick +27 ns; pmu3: nvic -41 ppm, tick -60 ns;
+s2101 pmu1: nvic +37 ppm, tick -41 ns; pmu2: nvic +55 ppm, tick +70 ns; pmu3: nvic -99 ppm, tick -49 ns;
+s2126 pmu1: nvic -35 ppm, tick +20 ns; pmu2: nvic +32 ppm, tick -60 ns; pmu3: nvic -85 ppm, tick -99 ns;
+s2147 pmu1: nvic +95 ppm, tick -78 ns; pmu2: nvic -19 ppm, tick +11 ns; pmu3: nvic -87 ppm, tick -77 ns;
+s2157 pmu1: nvic +62 ppm, tick +30 ns; pmu2: nvic +50 ppm, tick -69 ns; pmu3: nvic +37 ppm, tick +51 ns;
+s2180 pmu1: nvic -17 ppm, tick -66 ns; pmu2: nvic +93 ppm, tick +79 ns; pmu3: nvic -80 ppm, tick -68 ns;
+
+## level 2, s11: pmu1 / pmu2 / pmu3 (limit)
+acquire           first LOCKED                       7.158 / 9.23 / 7.048 (15 s)
+accuracy          largest clock error                114 / 121 / 104 (1000 ns)
+thermal           largest clock error                327 / 196 / 305 (1000 ns)
+foreign-messages  largest clock error                327 / 204 / 305 (1000 ns)
+honest-quality    largest error while LOCKED         327 / 204 / 305 (1000 ns)
+honest-quality    time not LOCKED with a master      0 / 0 / 0 (5 %)
+no-step           largest rate error                 1425.5 / 848.3 / 834.5 (50000 ppb)
+request-rate      most Delay_Req in a second         8 / 9 / 8 (12 1)
+request-rate      fewest Delay_Req in a second       6 / 6 / 6 (2 1)
+congestion        largest clock error                243 / 145 / 256 (1000 ns)
+best-master       largest clock error                103 / 115 / 134 (1000 ns)
+holdover          largest error in holdover          709 / 441 / 468 (8000 ns)
+holdover          HOLDOVER after the last Announce   1.667 / 1.632 / 1.664 (2.5 s)
+recovery          time to recover                    1.665 / 1.368 / 1.18 (5 s)
+
+## level 2, s2101: pmu1 / pmu2 / pmu3 (limit)
+acquire           first LOCKED                       6.438 / 7.041 / 8.39 (15 s)
+accuracy          largest clock error                95 / 90 / 74 (1000 ns)
+thermal           largest clock error                211 / 334 / 339 (1000 ns)
+foreign-messages  largest clock error                211 / 334 / 339 (1000 ns)
+honest-quality    largest error while LOCKED         211 / 334 / 339 (1000 ns)
+honest-quality    time not LOCKED with a master      0 / 0 / 0 (5 %)
+no-step           largest rate error                 258.7 / 298.1 / 255.2 (50000 ppb)
+request-rate      most Delay_Req in a second         8 / 8 / 8 (12 1)
+request-rate      fewest Delay_Req in a second       7 / 6 / 7 (2 1)
+congestion        largest clock error                197 / 259 / 244 (1000 ns)
+best-master       largest clock error                106 / 121 / 144 (1000 ns)
+holdover          largest error in holdover          186 / 191 / 236 (8000 ns)
+holdover          HOLDOVER after the last Announce   1.611 / 1.69 / 1.688 (2.5 s)
+recovery          time to recover                    1.445 / 1.423 / 1.145 (5 s)
+
+## level 2, all seeds: mean pmu1/pmu2/pmu3; pmu3 minus mean of peers, as share of limit; worst per node; seeds where pmu3 is better / worse than both
+acquire           first LOCKED                       mean 7.617 / 7.844 / 7.961 diff +1.53% largest one-seed +11.00% worst 8.604 / 9.23 / 8.69 better 3 worse 7 (15 s)
+accuracy          largest clock error                mean 89.83 / 104.6 / 103.8 diff +0.66% largest one-seed +7.80% worst 114 / 128 / 174 better 3 worse 3 (1000 ns)
+thermal           largest clock error                mean 279 / 263 / 276.6 diff +0.56% largest one-seed +6.65% worst 348 / 408 / 344 better 3 worse 2 (1000 ns)
+foreign-messages  largest clock error                mean 278.2 / 263.2 / 277.7 diff +0.70% largest one-seed +6.65% worst 339 / 408 / 344 better 2 worse 3 (1000 ns)
+honest-quality    largest error while LOCKED         mean 323.1 / 305.8 / 318.2 diff +0.38% largest one-seed +13.05% worst 495 / 408 / 403 better 3 worse 3 (1000 ns)
+honest-quality    time not LOCKED with a master      mean 0 / 0 / 0 diff +0.00% largest one-seed +0.00% worst 0 / 0 / 0 better 0 worse 0 (5 %)
+no-step           largest rate error                 mean 892.4 / 954.7 / 883.6 diff -0.08% largest one-seed +4.76% worst 2240.5 / 2013 / 2732 better 4 worse 2 (50000 ppb)
+request-rate      most Delay_Req in a second         mean 8.083 / 8.417 / 8 diff -2.08% largest one-seed -8.33% worst 9 / 9 / 8 better 1 worse 0 (12 1)
+request-rate      fewest Delay_Req in a second       mean 6.417 / 6.333 / 6.417 diff +2.08% largest one-seed -50.00% worst 6 / 6 / 6 better 2 worse 2 (2 1)
+congestion        largest clock error                mean 248.6 / 221.8 / 234.7 diff -0.05% largest one-seed +10.15% worst 348 / 311 / 316 better 3 worse 4 (1000 ns)
+best-master       largest clock error                mean 150.3 / 153.4 / 162 diff +1.01% largest one-seed +6.15% worst 241 / 244 / 240 better 4 worse 6 (1000 ns)
+holdover          largest error in holdover          mean 397.2 / 413 / 364 diff -0.51% largest one-seed +12.79% worst 876 / 778 / 1230 better 5 worse 3 (8000 ns)
+holdover          HOLDOVER after the last Announce   mean 1.649 / 1.639 / 1.65 diff +0.25% largest one-seed +2.96% worst 1.699 / 1.69 / 1.7 better 4 worse 4 (2.5 s)
+recovery          time to recover                    mean 1.481 / 1.47 / 1.461 diff -0.29% largest one-seed +47.99% worst 2.155 / 1.929 / 3.401 better 8 worse 2 (5 s)
+
+fast SysTick on pmu1/pmu2 [count, of]: {1: [11, 24], 2: [15, 24]}
+
+answer after the last RX, model ticks (2 = two or more): word node {lag: count}
+ADJ pmu1 {0: 9337, 2: 12}
+ADJ pmu2 {0: 9325, 2: 11}
+ADJ pmu3 {0: 9326, 2: 12}
+QUAL pmu1 {0: 36, 2: 12}
+QUAL pmu2 {0: 36, 2: 12}
+QUAL pmu3 {0: 36, 2: 12}
+STEP pmu1 {0: 24}
+STEP pmu2 {0: 24}
+STEP pmu3 {0: 24}
+TX pmu1 {0: 9827}
+TX pmu2 {0: 9819}
+TX pmu3 {0: 9804}
