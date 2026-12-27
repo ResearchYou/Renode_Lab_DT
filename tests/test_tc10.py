@@ -1,12 +1,14 @@
-"""tc10: the mode-return condition and the stuck-cut texts."""
+"""tc10: the mode-return condition, the stuck-cut texts and the declared baseline."""
 import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "trusted/model"))
+sys.path[:0] = [str(ROOT / "trusted/tools"), str(ROOT / "trusted/model")]
 import cage  # noqa: E402
+import table  # noqa: E402
 
 LEVEL1_SOLUTION = cage.Policy(name="level1", budget="none", ovr="none", window="off", command="ignore", miss="none")
 
@@ -45,3 +47,8 @@ def test_a_stuck_release_that_was_never_cut_says_so_with_the_ticks():
     texts = _texts(1, cage.Policy(name="count", mech="count"))
     assert "not cut before the run ended" in texts and "ticks of work used" in texts
 
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_the_declared_baseline_is_the_one_of_scenario_yaml(level):
+    declared = yaml.safe_load((ROOT / "scenario.yaml").read_text(encoding="utf-8"))["baseline"]
+    assert sorted(declared[level]) == sorted(table.BASELINE[level])

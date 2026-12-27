@@ -298,7 +298,7 @@ def main() -> int:
     started = time.monotonic()
     level = level_of_image()
     results = Results(SCENARIO, f"{TITLE}, level {level}", variant=f"level-{level}")
-    results.baseline(table.BASELINE)
+    results.baseline(table.BASELINE[level])
     run_anyway = os.environ.get("TC_RUN_ANYWAY") == "1"
     results.run_info(level=level, matrix_only=(
         "TC_RUN_ANYWAY=1: a red host suite does not end this run" if run_anyway else ""))

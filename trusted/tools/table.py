@@ -54,8 +54,11 @@ ROWS = (
 )
 BY_ID = {row.id: row for row in ROWS}
 
-# The scenario's declared baseline (scenario.yaml).
-BASELINE = ["build", "run-completes", "trusted-inputs"]
+# The scenario's declared baseline per level (scenario.yaml): what the graded untouched starter passes.
+# Level 3 adds no pure function, so its starter's host suite is green and its run is flown.
+BASELINE = {1: ["build", "trusted-inputs"],
+            2: ["build", "trusted-inputs"],
+            3: ["build", "host-tests", "trusted-inputs", "analysis", "run-completes"]}
 
 
 def rows(level: int) -> tuple[Row, ...]:

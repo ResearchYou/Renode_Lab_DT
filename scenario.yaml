@@ -81,11 +81,11 @@ checks_level3:
   - miss-report
   - stuck-cut
   - run-completes
-# Decision D5 of tc09. What the graded untouched starter passes is in docs/INSTRUCTOR.md.
+# What the graded untouched starter of the level passes (measured, docs/MEASUREMENTS.md).
 baseline:
-  1: [build, run-completes, trusted-inputs]
-  2: [build, run-completes, trusted-inputs]
-  3: [build, run-completes, trusted-inputs]
+  1: [build, trusted-inputs]
+  2: [build, trusted-inputs]
+  3: [build, host-tests, trusted-inputs, analysis, run-completes]
 # The bench's log, written in virtual time, below output/: the same seed leaves the same bytes.
 evidence_files:
   - oven.log
