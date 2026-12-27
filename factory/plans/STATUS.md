@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 02:03
+Last update: 2026-12-27 02:13
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,30 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 02:13: spike sk02 (w101, StackWatch) accepted: the twin raises two of the six
+  faults; the candidate drops behind TimeCage.**
+  - `dev/spike-stackwatch` `536a46ff`, `factory/spikes/fault-probe/`; prediction committed
+    01:20, first run 01:20:45; eight pods. Found by me in the run files: the null store is
+    only a warning of the bus (`WriteDoubleWord to non existing peripheral at 0x0`), the
+    call into unmapped memory stops the CPU (`CPU abort [PC=0x30000100]`) and the run hangs,
+    `***** MPU FAULT *****` with `MMFAR Address: 0x200008e4` for the stack guard, the four
+    `CMP ... identical` lines of the repeat.
+  - **What enters a handler on this twin:** an undefined instruction (UsageFault, stacked
+    PC equal to the label, 5 of 5 injected targets found from the stacked PC) and a stack
+    overflow with the MPU guard (MemManage, MMFAR valid) or with the sentinel (Zephyr fatal
+    reason 2). **What does not:** a store to address 0, a call to unmapped memory, a divide
+    by zero and an unaligned access with their traps enabled (the results come back as 0 and
+    0x800), BFAR (register not modelled). A record survives a reset in the external memory
+    region and in flash through Zephyr's flash API; `noinit` RAM survives a warm CPU reset
+    only. Cost: 6.6 s per run, 0.72 GiB. Its prediction was wrong on four of five fault
+    kinds: it expected the hardware's behaviour.
+  - **For the roadmap.** A crash-record scenario on this twin would teach two fault kinds
+    and could not show a bus fault or a divide trap, which are the ones a course wants.
+    Open before a spec: whether an MPU region over address 0 and over a read-only table
+    turns the null store and a wild write into MemManage faults (the MPU is modelled), and
+    whether the watchdog resets the machine. Order of the scout's candidates after tonight's
+    spikes: TimeCage (measured, clean), Tickless (sk01 still out), StackWatch (narrow).
+  - Streams (three): sk01, tm07, uv04.
 - **27 Dec 02:03: pc03 (w102) merged; uv03 (w96) accepted with one doubt; uv04 (w105) out.**
   - **pc03** (`dev/pack-check-3`, merged; suites rerun by me on the branch: bin 356 passed,
     kit 259 passed, 1 skipped; bin again after my wording fix: 356). pack-check judges a
