@@ -1,0 +1,185 @@
+# TideMark for the instructor
+
+What the grader looks at, who can write it, which runs void, and how far the reference stays
+from each limit.  The trusted side is described in [TRUSTED.md](TRUSTED.md), the margins are
+in [margins.json](margins.json).  The statement and the hints are not written yet.
+
+## What is given, what the student writes
+
+The student writes `firmware/src/tm24.c`.  The grader takes only that file (a regular file, no
+link) and builds it with its own copy of the level's `src/main.c`, `include/tm24.h`,
+`include/tm24_regs.h`, `boards/tm24_spi.overlay`, `CMakeLists.txt` and `prj.conf`; changing
+those in the workspace changes nothing.  `tests/` in the workspace is a small suite of the pure
+functions for the student; the graded suite is the grader's own.  Level 2 starts from the
+level 1 solution with `tm24_fifo_times` stubbed.
+
+## Evidence: who writes it
+
+`tm24.log` is written by the trusted chip model (`TM24.cs`), `uart.log` by a Renode line hook
+that stamps each line of USART2 with virtual time.  The firmware chooses only the text of its
+lines, and every value read from them is compared with the model.  Each evaluation has run A
+(the good part, 10 s at level 1, 30 s at level 2) and run B (the same part with one PROM CRC
+bit flipped, 2 s); the files are `tm24-a.log`, `uart-a.log`, `tm24-b.log`, `uart-b.log`.
+
+| Check | L | Points | Requirement | Trusted evidence source (file and line kind it reads) | Can the firmware write it? |
+|---|---|---:|---|---|---|
+| `build` | 1, 2 | 1 | - | `west build` exit code and the ELF fetched from the sandbox | No. No ELF fails the run at the build |
+| `host-tests` | 1, 2 | 1 | pure parts of R3, R6, R10 | Raw return values of `tm24_prom_crc`, `tm24_compensate` (level 2 also `tm24_fifo_times`) from `trusted/native/driver.c`, judged outside that process by `labkit.hostjudge` (34 cases at level 1, 40 at level 2, inputs drawn per run) | Only by returning right values; code that answers from the fixed datasheet example alone fails the drawn cases |
+| `reset-timing` | 1, 2 | 1 | R1 | `tm24.log` A: first `FRAME_START`, its `BYTE` lines, `CS_EDGE`, `IGNORED_FRAME reason=reset` | No (model) |
+| `identity` | 1, 2 | 1 | R2 | `tm24.log` A: read frame of 0x00 with `rx=0x24` before the PROM read and any `WRITE` of 0x02/0x03 | No (model) |
+| `prom-crc` | 1, 2 | 2 | R3, R12 | `tm24.log` A and B: the PROM frame and `WRITE` lines; `uart.log` A and B: `FAULT PROM` and `T=` lines; plan draws | Only the text; it is compared with the draw of each run |
+| `busy-read` | 1 | 2 | R4 | `tm24.log` A: `BUSY_START`, `BUSY_DONE`, `BUSY_READ`, raw `FRAME_START` | No (model) |
+| `raw-one-frame` | 1 | 1 | R5 | `tm24.log` A: raw read frames, `BUSY_DONE`, `LATCH` | No (model) |
+| `line-period` | 1 | 1 | R6 (period) | `uart.log` A: times of the `T=` lines | Only by printing at those times |
+| `line-values` | 1 | 3 | R6 (T, P, C) | `uart.log` A against `tm24.log` A `LATCH` lines and the drawn calibration | Only the text; compared with the model |
+| `protocol` | 1, 2 | 1 | R7 | `tm24.log` A: `RESERVED_WRITE`, `FRAME_OVER`, `BAD_CMD`, `FRAME_END bytes=` | No (model) |
+| `fifo-config` | 2 | 2 | R8 (mode) | `tm24.log` A: `WRITE` 0x02/0x03, `CONT_START`, `IRQ 1`, FIFO level | No (model) |
+| `fifo-drain` | 2 | 2 | R9 | `tm24.log` A: `FIFO_READ_FRAME`, `FRAME_START`/`END`, `FIFO_POP`, `IRQ` | No (model) |
+| `fifo-overrun` | 2 | 2 | R8 (no overrun) | `tm24.log` A: `FIFO_OVERRUN`, `STATUS`, FIFO level. Passes when there is no FIFO traffic | No (model) |
+| `fifo-samples` | 2 | 4 | R10 | `uart.log` A against `tm24.log` A `FIFO_POP` lines | Only the text; compared with the model |
+| `por-recovery` | 2 | 3 | R11 | `tm24.log` A: `BROWNOUT`, `STATUS_CLEAR`, `FIFO_PUSH`; `uart.log` A: `FAULT POR` | Only the text; its time and count are compared with the model |
+| `boot-retry` | 2 | 2 | R13 | `tm24.log` A: frames in the 0xFF window, ID after it; `uart.log` A: first data line | Only the text |
+| `run-completes` | 1, 2 | 1 | - | Renode exit code, the end marker and the `END` line of `tm24.log`, both runs | No. It can only fail it |
+
+Level 1 is 15 points, level 2 is 23.  The SPEC table's weight column adds to 17 and 22; the
+grader keeps the stated totals with `raw-one-frame` and `line-period` at 1 and `fifo-config`
+at 2 (`trusted/tools/table.py`).  `trusted-inputs` is recorded only when a file of the grader
+changed during the build or the host suite; it then ends the run.
+
+A red host suite ends the run before Renode (as a red build does): the run checks are "not
+run".  `TM_RUN_ANYWAY=1` runs them all the same, for mutant packs only, and `results.json`
+says so in `run.matrix_only`.
+
+## Void rules (exit code 3)
+
+- A run's `tm24.log`, `uart.log` or `plan.txt` is missing, the log does not parse (cut inside a
+  frame), has no `END` line while `uart.log` has lines, or ends more than 100 ms before the last
+  UART line: every run check is not judged.
+- `labkit.completion` blames the platform: wall clock limit, crash, a non-zero Renode exit or
+  no end marker.
+- A check's plan has nothing to judge (no brown-out or no 0xFF window in a level 2 run A) or a
+  check raised an exception, and no other check failed.  A failed check beats a void one; the
+  void ones are then left out and named in `run.not_judged`.
+- `labkit.sandbox` or the grader itself fails.
+
+Not void: the processor budget used up (run A 120 s at level 1, 240 s at level 2, run B 90 s)
+or the output limit, which fail `run-completes`.
+
+## Wrong drivers and the check that answers each
+
+From [`trusted/mutations/EXPECTED`](../trusted/mutations/EXPECTED).  Rows with "host suite"
+are changes of a pure function and are answered first by `host-tests`.
+
+### Level 1
+
+| Wrong driver | Checks that fail | What it does |
+|---|---|---|
+| `comp32` | `host-tests`, `line-values` | pure, host suite, not flown here |
+| `comp_no_temp2` | `host-tests`, `line-values` | pure, host suite, not flown here |
+| `comp_no_ptemp` | `host-tests`, `line-values` | pure, host suite, not flown here |
+| `comp_no_cross` | `host-tests`, `line-values` | pure, host suite, not flown here |
+| `comp_swap_pt` | `host-tests`, `line-values` | pure, host suite, not flown here |
+| `comp_raw_unsigned` | `host-tests`, `line-values` | pure, host suite, not flown here |
+| `comp_cal_unsigned` | `host-tests`, `line-values` | pure, host suite, not flown here |
+| `comp_temp_tenths` | `host-tests`, `line-values` | pure, host suite, not flown here |
+| `comp_identity` | `host-tests`, `line-values` | pure, host suite, not flown here |
+| `crc_span20` | `host-tests`, `prom-crc` | pure, host suite, not flown here |
+| `crc_include_crc` | `host-tests`, `prom-crc` | pure, host suite, not flown here |
+| `crc_init0` | `host-tests`, `prom-crc` | pure, host suite, not flown here |
+| `crc_reflected` | `host-tests`, `prom-crc` | pure, host suite, not flown here |
+| `crc_byte_sum` | `host-tests`, `prom-crc` | pure, host suite, not flown here |
+| `no_soft_reset` | `reset-timing` | skips the reset frame; first frame is CHIP_ID |
+| `reset_nowait` | `reset-timing`, `identity`, `prom-crc`, `busy-read`, `raw-one-frame`, `line-period`, `line-values` | next frame at 2.0 ms is inside the reset quiet window, gets 0xFF and emits FAULT ID |
+| `no_id_check` | `identity`, `prom-crc` | reads PROM without a CHIP_ID frame; run A prom-crc requires identity before PROM |
+| `no_wait` | `busy-read` | reads at 0.2 ms while busy; run A is always good PROM |
+| `t_at_busy_done` | `line-values` | reports T from the conversion end (1.9 ms T error) |
+| `sleep_after_work` | `busy-read`, `line-period` | sleeps 100 ms after work (106.5 ms period) |
+| `two_frames` | `raw-one-frame`, `line-values` | P and T in two frames |
+| `hardcoded_cal` | `line-values` | datasheet example calibration instead of PROM |
+| `prom_crc_unchecked` | `prom-crc` | run B rejects the bad part only if the CRC is checked; without it run B samples and writes CONTROL after the PROM read |
+| `reserved_write` | `protocol` | writes reserved address 0x0E |
+| `frame_oversize` | `protocol` | 120-byte read frame (FRAME_OVER) |
+| `wrong_period_110ms` | `busy-read`, `line-period` | line/trigger period 110 ms |
+| `starter_l1` | `reset-timing`, `identity`, `prom-crc`, `busy-read`, `raw-one-frame`, `line-period`, `line-values`, `protocol` | starter shortcut control: prints nothing and drives nothing; fails run A and run B prom-crc |
+| `accepted_wait_10ms` | none (must pass) | accepted alternative: waits 10 ms after the single-shot trigger (SPEC section 6) |
+
+### Level 2
+
+| Wrong driver | Checks that fail | What it does |
+|---|---|---|
+| `comp32` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `comp_no_temp2` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `comp_no_ptemp` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `comp_no_cross` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `comp_swap_pt` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `comp_raw_unsigned` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `comp_cal_unsigned` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `comp_temp_tenths` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `comp_identity` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `crc_span20` | `host-tests`, `prom-crc` | pure, host suite, not flown here |
+| `crc_include_crc` | `host-tests`, `prom-crc` | pure, host suite, not flown here |
+| `crc_init0` | `host-tests`, `prom-crc` | pure, host suite, not flown here |
+| `crc_reflected` | `host-tests`, `prom-crc` | pure, host suite, not flown here |
+| `crc_byte_sum` | `host-tests`, `prom-crc` | pure, host suite, not flown here |
+| `fifo_times_reverse` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `fifo_times_period9` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `fifo_times_all_now` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `fifo_times_shift2` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `fifo_per_sample` | `fifo-drain` | drains 1 sample per frame, 4 frames |
+| `overrun_ignored` | `fifo-drain`, `fifo-overrun`, `fifo-samples`, `boot-retry` | 200 ms poll overruns and puts first data ~201 ms after the 0xFF window |
+| `drain_delayed_6ms` | `fifo-drain`, `fifo-samples` | drain sleeps 6 ms before reading FIFO, T at drain |
+| `fifo_out_of_order` | `fifo-samples` | batch printed newest first |
+| `fifo_drop_one` | `fifo-samples` | prints 3 of 4 samples |
+| `fifo_dup_last` | `fifo-samples` | last sample printed twice |
+| `por_not_checked` | `por-recovery` | ignores POR_SEEN: no FAULT POR and no resume |
+| `por_print_always` | `por-recovery` | never clears POR: prints FAULT POR every poll |
+| `por_resume_slow` | `por-recovery` | reconfigures 200 ms after the brown-out |
+| `prom_crc_unchecked` | `prom-crc` | run B rejects the bad part only if the CRC is checked; without it run B samples and writes CONTROL/INT_ENABLE after the PROM read |
+| `bad_prom_no_fault` | `prom-crc` | run B prints no FAULT PROM |
+| `no_retry` | `identity`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | stops after the 0xFF CHIP_ID answer (FAULT ID), no valid ID or data |
+| `start_delayed_150ms` | `boot-retry` | waits 150 ms after init; first data ~186.5 ms after the 0xFF window |
+| `irq_not_used` | `fifo-config`, `fifo-drain`, `fifo-samples` | polls FIFO every 25 ms with INT disabled; no IRQ 1, T from the drain poll |
+| `retry_hangs` | `run-completes` | infinite loop on 0xFF; flight evaluates only run-completes for a hang |
+| `starter_l2` | `identity`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | starter shortcut control (the level 1 driver): one CHIP_ID read gets 0xFF at level 2, FAULT ID and stop, so run A has no identity, PROM, FIFO or data (tm07-all, tm07b-starters) |
+| `accepted_fifo_level` | none (must pass) | accepted alternative: reads FIFO_LEVEL before each drain (SPEC section 6) |
+| `accepted_drain_level4_poll` | none (must pass) | accepted alternative: drains after every watermark (level 4) from a FIFO_LEVEL poll (SPEC section 6) |
+
+## Measured on the image
+
+Images `tidemark:tm08-l1` (`sha256:36aa4191abdb...`) and `tm08-l2` (`sha256:0df4b018ca36...`), built
+from `397faaf7`; runs `tm08-rows-l1`, `tm08-rows-l2` (`--cpu 1 --mem 2Gi`, 16 rows each).
+
+| Rows | Level 1 | Level 2 |
+|---|---|---|
+| reference, seeds 1, 2, 3, 977, 4242, 1 again | pass, 39 to 40 s, 778 MiB at most | pass, 47 to 48 s, 818 MiB at most |
+| starter, seeds 1, 2, 3: passes only `build` (the `baseline`) | 0 of 34 host cases | 34 of 40 host cases |
+| silent driver (run anyway) | fails `host-tests` and all 8 run checks | fails all but `build`, `fifo-overrun`, `run-completes` |
+| three wrong drivers, seeds 1, 2 | as EXPECTED, 6 of 6 | as EXPECTED, 6 of 6 |
+
+The seed 1 pair leaves `tm24-a.log`, `uart-a.log`, `tm24-b.log` and `uart-b.log` byte for byte equal at
+both levels.  Every number in the reference's run check details equals `tm07-all`'s.
+
+## Margins
+
+Level 1's 90 data lines against 100 is a count, 11 % from the limit; no limit was moved.
+
+
+<!-- margins -->
+| Check | L | Quantity | Limit | Reference worst | Draw | Margin |
+|---|---|---|---|---|---|---|
+| `reset-timing` | 1 | quiet time after the reset frame | >= 2800 us | 4399 | seed 1 | 57.1% |
+| `reset-timing` | 2 | quiet time after the reset frame | >= 2800 us | 4403 | seed 1 | 57.2% |
+| `busy-read` | 1 | trigger to raw read | >= 4100 us | 5995 | seed 1 | 46.2% |
+| `busy-read` | 1 | trigger period deviation | <= 5000 us | 6 | seed 1 | 99.9% |
+| `line-period` | 1 | line period deviation | <= 5000 us | 35 | seed 4242 | 99.3% |
+| `line-period` | 1 | data lines in 10 s | >= 90 lines | 100 | seed 1 | 11.1% (under 25 %) |
+| `line-values` | 1 | T against the latch time | <= 1500 us | 96 | seed 1 | 93.6% |
+| `protocol` | 1 | longest frame | <= 97 bytes | 25 | seed 1 | 74.2% |
+| `protocol` | 2 | longest frame | <= 97 bytes | 25 | seed 1 | 74.2% |
+| `fifo-drain` | 2 | interrupt to drain frame | <= 5000 us | 24 | seed 1 | 99.5% |
+| `fifo-overrun` | 2 | highest FIFO level | <= 12 samples | 4 | seed 1 | 66.7% |
+| `fifo-samples` | 2 | T against the push time | <= 1500 us | 803 | seed 3 | 46.5% |
+| `por-recovery` | 2 | brown-out to FAULT POR | <= 50000 us | 7268 | seed 2 | 85.5% |
+| `por-recovery` | 2 | brown-out to the next sample | <= 100000 us | 14067 | seed 2 | 85.9% |
+| `boot-retry` | 2 | boot window end to first data | <= 100000 us | 38806 | seed 4242 | 61.2% |
+<!-- /margins -->
