@@ -33,12 +33,26 @@ void meter_send(const uint8_t *frame, size_t len);
 void meter_on_pulse(void (*cb)(void));        /* called in interrupt context */
 void meter_on_byte(void (*cb)(uint8_t byte)); /* called in interrupt context */
 
-/* meter_pure.c, the student's */
+/* meter_pure.c, yours */
+
+/* CRC-8 of n bytes: polynomial 0x07, initial value 0, not reflected. */
 uint8_t meter_crc8(const uint8_t *p, size_t n);
+
+/* True when the frame starts with METER_REQ_SOF, its command is known and its last byte is the
+ * check value of the six before; then *rq holds the command, argument and nonce (little-endian). */
 bool meter_parse_request(const uint8_t f[METER_REQ_LEN], struct meter_request *rq);
+
+/* The 11 bytes of the answer to rq: METER_ANS_SOF, command, nonce, pulses, temperature
+ * (all little-endian), then the check value of the ten before. */
 void meter_build_answer(uint8_t f[METER_ANS_LEN], const struct meter_request *rq, uint32_t pulses,
 			int16_t temp);
+
+/* The first instant of the grid origin, origin + period, ... that is later than now; the origin
+ * while now is before it. */
 int64_t meter_grid_next(const struct meter_grid *g, int64_t now);
+
+/* Level 2. A period command arrived at `now`: the next instant of the old grid stays, and the
+ * new period counts from it. */
 void meter_grid_change(struct meter_grid *g, int64_t now, uint32_t period_ticks);
 
 /* app.c, the student's */
