@@ -44,6 +44,13 @@
 > its size is checked when the level 2 reference exists; (7) the configuration block's plan carries `cross_ms`; (8) a changed SysTick
 > reload fails `run-completes`; (9) section 7's "no case fixes the pedestrian placement" means a request that arrives DURING
 > CROSS green: a request pending at CROSS entry is taken there (the `AR_MAIN` example); that example's plan should read CROSS 4200.
+>
+> **27 Dec, after uv15 (reviewer).** Carried out: one drawn seed per evaluation at every level, processor budgets
+> 200, 200, 250 s, and the pace rule (a run stopped at its budget fails only under half of its planned virtual
+> time, otherwise the evaluation is void). Images of record `uv15-l1..3`; every evidence file of uv14's runs came
+> out byte-equal, margins unchanged (37.4, 33.2, 29.9 %). Known limit: a firmware that never sleeps but reaches
+> half of the plan is void every time, with a text that says why; `spin` reached 17.9 to 22.6 of 60 s at level 1.
+> R9 now asks only what the logs show ("the length of your cycle changes by at most 6 ms").
 
 Branch `dev/undaverde-spec`; scenario branch when built `stm32f4/undaverde`; roadmap row 10. Status:
 spec. Four STM32F4 Discovery controllers (Zephyr 4.4.1, same ELF, node id 0..3 from two strap

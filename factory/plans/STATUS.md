@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 21:20
+Last update: 2026-12-27 21:45
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,25 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 21:45: uv15 accepted, UndaVerde is of record (`uv15-l1..3`); kit01 out (budget audit, pace rule into the kit).**
+  - uv15 (`undaverde/scenario` `509d4434` after my two-file fix; images from `548d7fcf`), reviewer's recount: tests
+    308 pass; `labkit.matrix compare` mismatch 0 at each level (20, 15, 6 mutants); `docs/margins.json` 52 entries,
+    smallest 37.4, 33.2, 29.9 %; worker: every evidence file byte-equal to uv14's (reference 1518 of 1518, matrix
+    1888 of 1888). Pace rule read in `grade.py`: stopped at the budget fails under half of the planned time, else
+    void. Spin rows fail by it at every level (17.9 to 27.5 virtual s reached; halves 30, 32.5, 45).
+  - Known limit (uv15 OPEN 1): spin is about five times slower than the reference, not ten; a firmware that
+    polls less and reaches half is void every time, with a text that tells the participant why. No false pass and
+    no false fail; a load-free measure (instructions) would close it (roadmap).
+  - Hub: `evidence_files` may be per level (`7e9cf75b`, test); UndaVerde's manifest uses it; gate: every item PASS
+    at three levels except (d) (no `__arm__` mutant) and (g) (no persona round).
+  - Persona rounds prepared: surfaces `~/lab-sessions/surfaces/undaverde-uv15-l1..3`, hints
+    `factory/personas/hints/undaverde-uv15-l1..3.md`, preflight exit 0; `chain-day28b.sh` (pid 2869448) waits for the
+    engine beside `chain-day28.sh` (at most four sessions together).
+  - Running: w137 tc11 (Sonnet, limit 01:15); w138 kit01 (Sonnet, limit 00:30, brief `w138-kit01.txt`, worktree
+    `~/lab-wt/kit-pace`, branch `dev/kit-pace`, report `kit01.md`: audit tool and table, pace rule in
+    `labkit.completion`; no pods).
+  - Next for a slot: UndaVerde `__arm__` mutant per level (gate (d)); Tickless spec (`w124-tl01.txt`); after tc11:
+    TimeCage promotion, surfaces, hints, rounds.
 - **27 Dec 21:20: tc10 accepted (TimeCage: judged images, margins, 63 mutants at two seeds, six alternatives), check-in (21:14), tc11 out.**
   - Engine: health 503, probe 502 at 21:17, nineteen hours down. The owner minted a new token (ends 28 Dec 19:37);
     `chain-day27.sh` ended at its 19:30 guard without flying a round. `chain-day28.sh` (pid 2847790, started 21:18)
