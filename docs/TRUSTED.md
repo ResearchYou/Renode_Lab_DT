@@ -65,3 +65,18 @@ lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware DIR --firmwa
 python3 trusted/tools/proof.py ~/lab-runs/<id>/output/output/l3-s*
 pytest tests trusted/model
 ```
+
+## The grader and the image
+
+[`grade.py`](../trusted/tools/grade.py) trusts, and nothing else decides a check by: the model's log `oven.log` and
+the plan it was given; `cage.parse_log` and `cage.evaluate`; Renode's exit code, the script's end marker
+(`labkit.resc.end_marker`) and the processor seconds of the run (`run_renode`); the raw values of the host suite
+(`labkit.hostjudge`); its own comparison of the trusted files. The console is shown and quoted, never judged.
+
+From the participant only `src/sched.c` and `src/sched_pure.c` are taken (regular files up to 1 MiB, no link in the
+path). Root's harness holds the given files of the level, the model, `cage.py`, the suite, the kernel patch; the
+sandbox user cannot open it. The image's Zephyr tree is patched with the kernel patch when the image is built
+(`git apply --check` first). Seeds are drawn after the participant's processes are dead.
+
+The validator's reason texts are an optional output of `cage.evaluate`; they move no verdict
+([`test_reasons.py`](../tests/test_reasons.py): every reference, mutant and alternative on 12 seeds).
