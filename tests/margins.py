@@ -1,6 +1,6 @@
 """Write docs/margins.json (lab.margins/1) from the rows of the reference flown through each image.
 
-    python3 tests/margins.py RUNS        # RUNS holds b-proof-l1..l3 (lab batch) and the tc08 p4 run
+    python3 tests/margins.py RUNS        # RUNS holds c-proof-l1..l3 (lab batch) and the tc08 p4 run
 
 RUNS is ~/lab-runs/tc10; the level 3 alternatives are read from ~/lab-runs/tc08/p4 (flown by tc08).
 """
@@ -14,7 +14,7 @@ import cage  # noqa: E402
 import validate  # noqa: E402
 
 SEEDS = (*range(1, 11), *range(50001, 50011))
-IMAGE_COMMIT = "b2909d1625b211449c53efd299dfb60bc22bb5e0"
+IMAGE_COMMIT = "43d6f11d557e0b758b9d9af4170b926f7cb2f129"
 QUANTITIES = {  # measure: (check, words, unit, the lowest level that has it)
     "early_us": ("release-once", "first step before the release is due", "us", 1),
     "latency_us": ("release-latency", "idle processor while a release is due", "us", 1),
@@ -48,11 +48,11 @@ def main(runs: Path):
     for level in (1, 2, 3):
         measures, cpu = {}, {}
         for seed in SEEDS:
-            doc = json.loads((runs / f"b-proof-l{level}/output/batch/reference@s{seed}/results.json").read_text())
+            doc = json.loads((runs / f"c-proof-l{level}/output/batch/reference@s{seed}/results.json").read_text())
             passed[level] = passed.get(level, 0) + bool(doc["passed"])
             measures[seed] = doc["run"]["measures_run1"]
             cpu[seed] = doc["run"]["renode_cpu_seconds_run1"]
-        drawn = f"tc10-b-proof-l{level}, image timecage:tc10b-l{level}, seeds 1..10 and 50001..50010"
+        drawn = f"tc10-c-proof-l{level}, image timecage:tc10c-l{level}, seeds 1..10 and 50001..50010"
         for key, (check, words, unit, low) in QUANTITIES.items():
             if level < low:
                 continue
@@ -62,6 +62,11 @@ def main(runs: Path):
                 tables = {s: cage.draw(s, level).table for s in SEEDS}
                 limits = {s: t.period[t.critical] * cage.TICK_US for s, t in tables.items()}
             out.append(entry(check, level, words, unit, LIMIT[key], values, drawn, limits))
+        if level >= 2:
+            # the critical job's ratio is not measured apart; the largest of any job bounds it
+            out.append(entry("critical-deadline", level, "completion over deadline, any job (bounds the critical one)",
+                             "of D", LIMIT["deadline_ratio"], {s: m["deadline_ratio"] for s, m in measures.items()},
+                             drawn))
         out.append(entry("run-completes", level, "processor seconds of a run", "s", {1: 50, 2: 50, 3: 80}[level],
                          cpu, drawn))
     base = Path.home() / "lab-runs/tc08/p4/output/output"
@@ -83,7 +88,8 @@ def main(runs: Path):
             out.append(entry(check, 3, f"{words}, alternative {name}", unit, LIMIT[key],
                              {s: m.get(key, 0) for s, m in values.items()}, drawn))
     doc = {"schema": "lab.margins/1", "commit": IMAGE_COMMIT[:8],
-           "image": [f"timecage:tc10b-l{level}" for level in (1, 2, 3)], "margins": out}
+           "image": [f"timecage:tc10c-l{level}" for level in (1, 2, 3)], "margins": out,
+           "not_numeric": ["build", "host-tests", "trusted-inputs", "analysis", "mode-return"]}
     (ROOT / "docs/margins.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     print("reference seeds passed:", passed)
     print("| level | quantity | limit | worst | seed | margin |\n|---|---|---|---|---|---|")
