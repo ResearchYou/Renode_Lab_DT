@@ -32,8 +32,8 @@ build() { # name iters
     case "$name" in
       ref3) extra="-DEXTRA_CONF_FILE=$WORK/trusted/tools/l3.conf" ;;
       idle) cp "$WORK/trusted/mutants/idle_sched.c" "$tree/src/sched.c" ;;
-      relsleep) patch -s -d "$tree" -p1 < "$WORK/trusted/mutants/relative_sleep.patch" || return 1 ;;
-      rmprio) patch -s -d "$tree" -p1 < "$WORK/trusted/mutants/priority_by_period.patch" || return 1 ;;
+      relsleep) git -C "$tree" apply "$WORK/trusted/mutants/relative_sleep.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
+      rmprio) git -C "$tree" apply "$WORK/trusted/mutants/priority_by_period.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
     esac
   fi
   if ! west build -p always -b stm32f4_disco -d "$dir" "$tree" -- \
