@@ -45,6 +45,13 @@ static uint32_t thread_no(void)
     return 0;
 }
 
+#define STORE_BUSY REG(0x1010)
+static void put_wait(int idx, uint32_t v)
+{
+    while (STORE_BUSY) { }
+    STORE[idx] = v;
+}
+
 void k_sys_fatal_error_handler(unsigned int reason, const struct arch_esf *esf)
 {
     uint32_t mmfar = SCB->MMFAR, cfsr = SCB->CFSR;
@@ -71,7 +78,7 @@ void k_sys_fatal_error_handler(unsigned int reason, const struct arch_esf *esf)
     slot = (slot + 1) % SLOTS;
     if (MODE == 14) {
         for (int i = 0; i < WORDS; i++) put_wait(slot * WORDS + i, w[i]);
-        while (BUSY) { }
+        while (STORE_BUSY) { }
         MARK(10, 1);
         STORE[slot * WORDS + 8] = 1;   /* accepted: idle */
         STORE[slot * WORDS + 9] = 2;   /* written while busy: must be refused */
@@ -115,13 +122,6 @@ static __noinline int deep(int n)
     for (int i = 15; i >= 0; i--) buf[i] = n;
 #endif
     return n > 100000 ? 0 : deep(n + 1) + buf[0];
-}
-
-#define BUSY REG(0x1010)
-static void put_wait(int idx, uint32_t v)
-{
-    while (BUSY) { }
-    STORE[idx] = v;
 }
 
 static void sup_expired(struct k_timer *t)
