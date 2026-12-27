@@ -33,6 +33,20 @@ def table_line(t) -> str:
     return "table " + " ".join(map(str, [*t.period, *t.deadline, *t.budget, *t.emerg, t.critical]))
 
 
+def stress(plan, *, blocks: bool = False, commands: int = 0, scale: float = 1.0):
+    """Measurement loads on a drawn plan: many bus sleeps of the shortest-deadline job, many
+    bench commands, or more steps a release."""
+    rng = random.Random(plan.seed)
+    if blocks:
+        top = min(range(4), key=lambda j: plan.table.deadline[j])
+        plan.block = {(top, n): rng.randint(200, 5000) for n in range(len(plan.need[top]))}
+    if commands:
+        plan.commands = [(100_000 + i * 97_300, i % 2) for i in range(commands)]
+    if scale != 1.0:
+        plan.need = [[round(x * scale) for x in row] for row in plan.need]
+    return plan
+
+
 def plan_lines(plan, *, iters: int, end_us: int, step_us: int, trace: int = 0, marks: bool = False):
     """plan: a cage.Plan."""
     out = ["TCPLAN 1", f"key {chain.key_of(plan.seed)}", f"step_us {step_us}",
@@ -70,13 +84,18 @@ def main(argv=None) -> int:
     ap.add_argument("--trace", type=int, default=0)
     ap.add_argument("--marks", action="store_true")
     ap.add_argument("--budget", type=int, default=0, help="probe: budget of the stuck job")
+    ap.add_argument("--blocks", action="store_true")
+    ap.add_argument("--commands", type=int, default=0)
+    ap.add_argument("--scale", type=float, default=1.0)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
     if args.probe:
         lines = probe_lines(args.seed, iters=args.iters, trace=args.trace, budget=args.budget)
     else:
         cage = load_cage()
-        lines = plan_lines(cage.draw(args.seed, args.level), iters=args.iters,
+        plan = stress(cage.draw(args.seed, args.level), blocks=args.blocks,
+                      commands=args.commands, scale=args.scale)
+        lines = plan_lines(plan, iters=args.iters,
                            end_us=round(args.seconds * 1e6), step_us=cage.STEP_US,
                            trace=args.trace, marks=args.marks)
     args.out.write_text("\n".join(lines) + "\n", encoding="ascii")
