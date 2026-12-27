@@ -189,7 +189,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 case "level": level = (int)Number(w[1]); break;
                 case "period_ms": periodMs = (int)Number(w[1]); break;
                 case "end_us": endUs = Number(w[1]); break;
-                case "cap": cap = Number(w[1]); break;
+                case "cap": cap = (ulong)Number(w[1]); break;
                 case "halt": halt = Number(w[1]) != 0; break;
                 case "marks": marks = Number(w[1]) != 0; break;
                 case "temp":
@@ -221,7 +221,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 default: throw new InvalidDataException("line " + (i + 1) + ": " + text[i]);
                 }
             }
-            if(endUs <= 0 || periodMs <= 0 || cap <= 0) throw new InvalidDataException("no end_us, period_ms or cap");
+            if(endUs <= 0 || periodMs <= 0 || cap == 0) throw new InvalidDataException("no end_us, period_ms or cap");
             for(var at = SampleUs; at <= endUs; at += SampleUs) Add(at, Kind.Sample, null);
             Add(endUs, Kind.End, null);
             events = events.OrderBy(e => e.At).ThenBy(e => e.Kind).ThenBy(e => e.Seq).ToList();
@@ -306,9 +306,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             Write(t + " " + rest + (marks ? " instr=" + Count() : ""));
         }
 
+        // END is the last line of the log.
         private void Write(string line)
         {
-            if(log == null) return;
+            if(log == null || ended) return;
             log.Write(line);
             log.Write('\n');
         }
@@ -337,7 +338,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private PropertyInfo instructions;
         private string planPath;
         private int level = 1, periodMs, pending, tempNext, next;
-        private long armedFor, cap = 2000000, answerAt, answerLast;
+        private long armedFor, answerAt, answerLast;
+        private ulong cap = 2000000;
         private ulong previous, answerInstr;
         private bool halt = true, marks, cut, ended;
     }
