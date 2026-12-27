@@ -953,7 +953,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   bench, the harness firmware, a smoke firmware, nine pods of measurements. Rerun by me: the tree's tests (12
   passed); read: `docs/SPEC-DELTA-sw02.md` whole. Not rerun: any pod. Head `6fdbb93d` = origin. What the numbers
   decided (reviewer's note at the head of `plans/stackwatch/SPEC.md`): the overflow is seen by the stack sentinel
-  alone (the guard never reported it: 0 of 150); the supervision limit is graded at 102 ms because a 100 ms timer
+  alone (the guard reported it in none of the runs flown); the supervision limit is graded at 102 ms because a 100 ms timer
   lands 14 us inside 100 ms; healthy jobs are drawn up to 36 ms against a stated 40; a `REREAD` line fails the run;
   a self-reset after the record is accepted. A run costs 8 to 10 s of wall and 14 to 18 processor seconds; a
   never-sleeping firmware comes 15 % of the plan in three times that. Dispatched 01:01: **w147 sw03** (Sonnet,
