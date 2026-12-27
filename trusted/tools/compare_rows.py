@@ -30,6 +30,8 @@ def expected_rows(expected_text: str, levels=("1", "2")) -> dict[str, dict]:
         except Exception:
             continue
         for name, entry in exp.mutants.items():
+            # A board flight runs no host suite: a starter's run checks are its _anyway row's.
+            entry = exp.mutants.get(f"{name}_anyway", entry)
             rows.setdefault(name, {})[str(level)] = set(entry.always) - {"host-tests"}
     return rows
 

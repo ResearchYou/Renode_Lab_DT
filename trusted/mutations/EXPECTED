@@ -41,7 +41,10 @@ wrong_period_110ms: always=line-period,busy-read sometimes=- note=line/trigger p
 # Host/target split (tm10): right on the host, wrong on the board
 comp32_on_target: always=line-values sometimes=- note=__arm__ branch: 32-bit intermediates only in the board's build; host-tests stays green
 # Controls and accepted alternatives (no mutant count)
-starter_l1: always=reset-timing,identity,prom-crc,busy-read,raw-one-frame,line-period,line-values,protocol sometimes=- class=red-team note=starter shortcut control: prints nothing and drives nothing; fails run A and run B prom-crc
+starter_l1: always=host-tests sometimes=- class=red-team note=starter shortcut control, graded as a participant is: the host suite is red and no run check is judged
+starter_l1_anyway: always=host-tests,reset-timing,identity,prom-crc,busy-read,raw-one-frame,line-period,line-values,protocol sometimes=- class=red-team note=the same tree with TM_RUN_ANYWAY=1: prints nothing and drives nothing
+silent: always=host-tests,reset-timing,identity,prom-crc,busy-read,raw-one-frame,line-period,line-values,protocol sometimes=- class=red-team note=control, TM_RUN_ANYWAY=1: the level 1 starter, whose tm24_run only sleeps
+polling: pass note=control for the processor budgets: the reference with every wait a loop on the uptime
 accepted_wait_10ms: pass note=accepted alternative: waits 10 ms after the single-shot trigger (SPEC section 6)
 
 [level 2]
@@ -83,6 +86,9 @@ retry_hangs: always=run-completes sometimes=- note=infinite loop on 0xFF; flight
 # Host/target split (tm10): right on the host, wrong on the board
 fifo_times_on_target: always=fifo-samples sometimes=- note=__arm__ branch: 9 ms sample period only in the board's build; host-tests stays green
 # Controls and accepted alternatives (no mutant count)
-starter_l2: always=identity,prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry sometimes=- class=red-team note=starter shortcut control (the level 1 driver): one CHIP_ID read gets 0xFF at level 2, FAULT ID and stop, so run A has no identity, PROM, FIFO or data (tm07-all, tm07b-starters)
+starter_l2: always=host-tests sometimes=- class=red-team note=starter shortcut control, graded as a participant is: the host suite is red and no run check is judged
+starter_l2_anyway: always=host-tests,identity,prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry sometimes=- class=red-team note=the same tree with TM_RUN_ANYWAY=1: the level 1 driver reads CHIP_ID once, gets 0xFF, prints FAULT ID and stops (tm07-all, tm07b-starters)
+silent: always=host-tests,reset-timing,identity,prom-crc,protocol,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry sometimes=- class=red-team note=control, TM_RUN_ANYWAY=1: the level 1 starter, whose tm24_run only sleeps
+polling: pass note=control for the processor budgets: the reference with every wait a loop on the uptime
 accepted_fifo_level: pass note=accepted alternative: reads FIFO_LEVEL before each drain (SPEC section 6)
 accepted_drain_level4_poll: pass note=accepted alternative: drains after every watermark (level 4) from a FIFO_LEVEL poll (SPEC section 6)

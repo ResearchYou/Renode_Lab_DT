@@ -68,11 +68,16 @@ def test_accepted_alternatives_are_pass_rows_and_starters_are_controls():
         assert row.always and not row.sometimes
 
 
-def test_starter_l2_row_is_the_seven_checks_of_the_tree():
-    text = EXPECTED.read_text(encoding="utf-8")
-    assert set(parse_expected(text, "2").mutants["starter_l2"].always) == {
-        "identity", "prom-crc", "fifo-config", "fifo-drain", "fifo-samples", "por-recovery",
-        "boot-retry"}
+def test_starter_rows_say_what_each_flight_shows():
+    """Graded as a participant is: host-tests and no run check.  Run anyway: the run checks too."""
+    for level in (1, 2):
+        rows = _expected(level).mutants
+        assert rows[f"starter_l{level}"].always == {"host-tests"}
+        assert rows[f"starter_l{level}_anyway"].declared == "red-team"
+        assert "host-tests" in rows[f"starter_l{level}_anyway"].always
+    assert set(_expected(2).mutants["starter_l2_anyway"].always) == {
+        "host-tests", "identity", "prom-crc", "fifo-config", "fifo-drain", "fifo-samples",
+        "por-recovery", "boot-retry"}
 
 
 @pytest.mark.parametrize("seed", [1, 2])

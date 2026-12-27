@@ -130,7 +130,8 @@ def test_variants_match_expected_strictly_no_survivors_and_accepted_pass(sweep_p
             actual_always = set.intersection(*failed_sets) if failed_sets else set()
             actual_any = set.union(*failed_sets) if failed_sets else set()
             actual_sometimes = actual_any - actual_always
-            row = exp.mutants[name]
+            # the native flight has no host suite: a starter's run checks are its _anyway row's
+            row = exp.mutants[f"{name}_anyway" if name.startswith("starter_") else name]
             if row.declared == "solution":
                 assert all(not s for s in failed_sets), (level, name, per_seed)
                 assert all(c == 0 for c in codes.values()), (level, name, codes)
@@ -138,7 +139,7 @@ def test_variants_match_expected_strictly_no_survivors_and_accepted_pass(sweep_p
             if name in run_names:
                 # a row with an empty always= is itself a failure
                 assert row.always, (level, name, "empty always=")
-            want_always, want_sometimes = set(row.always), set(row.sometimes)
+            want_always, want_sometimes = set(row.always) - {"host-tests"}, set(row.sometimes)
             # every always= id must fail at 40 of 40 seeds
             lacking = want_always - actual_always
             # nothing outside always= and sometimes= may fail at any seed
