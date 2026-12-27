@@ -705,7 +705,7 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
     faults = plan.level >= 2
     level3 = plan.level == 3
     enforced = plan.ids[CONTROL]
-    dead_jobs, repeats = set(), 0
+    dead_jobs, repeats, wake = set(), 0, {}
     queues = [deque() for _ in range(4)]
     events = []                              # (time, kind rank, seq, kind, a, b)
     serial = 0
@@ -724,7 +724,9 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
     def sched(j, n, tick=None):
         if tick is None:
             tick = n * tab.period[j] + off[j]
-        t = _tick_us(origin, tick, env.ppb) + env.tri(WAKE_US) + pol.wake_extra
+        if tick not in wake:        # one tick interrupt wakes every job due on it
+            wake[tick] = env.tri(WAKE_US)
+        t = _tick_us(origin, tick, env.ppb) + wake[tick] + pol.wake_extra
         if t < RUN_US:
             push(t, 1 if j == crit else 2, "rel", (j, n, tick), gen[j])
 

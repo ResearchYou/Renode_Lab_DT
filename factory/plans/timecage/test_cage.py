@@ -466,3 +466,10 @@ def test_r4_a_stamp_one_step_early_is_not_a_lower_step():
         plan = c.draw(seed, level)
         verdicts, measures = c.evaluate(c.simulate(plan), plan)
         assert measures["lower_steps"] == 0 and verdicts["priority"] == "pass"
+
+
+def test_jobs_due_on_one_tick_wake_together():
+    """Seed 151: a status and a critical release on one tick, one critical period after a command."""
+    alt = next(a[0] for a in c.ALTERNATIVES if a[0].name == "switch_at_critical_release")
+    plan = c.draw(151, 2)
+    assert set(c.evaluate(c.simulate(plan, alt), plan)[0].values()) == {"pass"}
