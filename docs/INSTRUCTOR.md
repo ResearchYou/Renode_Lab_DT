@@ -18,7 +18,7 @@ trusts is in [TRUSTED.md](TRUSTED.md), cost in [MEASUREMENTS.md](MEASUREMENTS.md
 which is the declared baseline. With `UV_RUN_ANYWAY=1` it also passes `run-completes` and
 `no-dark` (all red is not dark), and every other run check fails.
 
-## Proven mutants (image `uv09c-l1`, seeds 1 and 2)
+## Proven mutants (image `uv09d-l1`, seeds 1 and 2)
 Patches on the reference are in [trusted/mutations](../trusted/mutations/EXPECTED).
 
 | mutant | fails |
