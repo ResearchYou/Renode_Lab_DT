@@ -142,7 +142,9 @@ def draw(seed, level):
                 "entry_us": ENTRY_US + r.randint(-ENTRY_SPREAD_US, ENTRY_SPREAD_US),
                 "depth": r.randint(9, 12), "late_us": r.randint(0, TIMER_LATE_US),
                 "switch_us": r.randint(0, SLEEP_DEPTH_US), "cut": None,
-                "jobs": _jobs(r)}
+                "jobs": _jobs(r),
+                # what runs on the three workers: at level 1 the job is the worker, at level 2 a drawn id
+                "ids": list(JOBS) if level == 1 else r.sample(range(10, 100), len(JOBS))}
         lives.append(life)
     lives[q1]["ack_us"] = lives[q1]["ack_us"] or r.randint(10_000, 40_000)
     held_never = [i for i in range(1, n) if i != q1 and lives[i - 1]["kind"] != "none"]
@@ -587,6 +589,13 @@ class SupWrongJob(Ref):
         return dict(f, job=f["last_job"]) if f["kind"] == KIND["hang"] else f
 
 
+class WorkerForJob(Ref):
+    name = "worker_number_given_as_the_job"
+
+    def fields(self, f):
+        return dict(f, job=f.get("worker", f["job"]))
+
+
 # -- accepted alternatives (D8)
 class NextAfterNewest(Ref):
     name = "slot_after_the_newest"
@@ -662,7 +671,7 @@ L1_MUTANTS = (NoRecord, RamRecord, WriteAtBoot, LrAsPc, ThumbBitIn, LrStripped, 
               OverwriteNewest, NoWrap, PartialCheck, PumpAfterRecord, PumpNotOff, NoHold, AckForgotten,
               IsInIsr, ContextThread, BootRecord, ReportLate, ReportStale, NoCode)
 L2_ONLY = (MagicOnly, PointerFirst, SkipTorn, WrongThread, OverflowAsIllegal, SupShort, SupNever,
-           NoSupervision, SupNotStopped, OneTimer, SupNoPump, SupWrongJob)
+           NoSupervision, SupNotStopped, OneTimer, SupNoPump, SupWrongJob, WorkerForJob)
 ALT_1 = (NextAfterNewest, ScanAtBoot, ScanThenPump, CheckFirst, CounterWord, PointerAfter)
 ALT_2 = ALT_1 + (Sup45, Sup80, SupThread)
 
@@ -679,15 +688,16 @@ def alternatives(level):
 def injected(life, level):
     """What a fault handler sees in this life (the harness's side of a fault)."""
     kind = life["kind"]
+    job = life["ids"][life["job"] - 1]
     if kind.startswith("illegal"):
         ctx = 1 if kind == "illegal_i" else 0
         lo = CALLER["isr" if ctx else "thread"][0]
         return {"kind": 1, "pc": UDF_SITES[life["site"]], "lr": lo + 0x11, "context": ctx,
-                "job": 0 if ctx else life["job"], "code": 0}
+                "job": 0 if ctx else job, "worker": 0 if ctx else life["job"], "code": 0}
     if kind == "panic":
         return {"kind": 2, "pc": PANIC_FN[0] + 0x12, "lr": CALLER["panic"][0] + 0x15, "context": 0,
-                "job": life["job"], "code": life["code"]}
-    return {"kind": KIND[kind], "pc": 0, "lr": 0, "context": 0, "job": life["job"], "code": 0}
+                "job": job, "worker": life["job"], "code": life["code"]}
+    return {"kind": KIND[kind], "pc": 0, "lr": 0, "context": 0, "job": job, "worker": life["job"], "code": 0}
 
 
 def run(plan, policy_cls):
@@ -742,14 +752,15 @@ def run(plan, policy_cls):
             if fire:
                 ft, fj = fire
                 started = [(s, j) for s, _, j in jobs if s <= ft] + ([hung] if hung and hung[0] <= ft else [])
-                hf = {"kind": KIND["hang"], "pc": 0, "lr": 0, "context": 0, "job": fj, "code": 0,
-                      "last_job": max(started)[1] if started else fj}
+                hf = {"kind": KIND["hang"], "pc": 0, "lr": 0, "context": 0, "job": life["ids"][fj - 1],
+                      "worker": fj, "code": 0, "last_job": life["ids"][(max(started)[1] if started else fj) - 1]}
                 ops += fw.fault(ft, _snapshot(store, ops, ft), hf)
         if fault_t:
             started = [(s, j) for s, _, j in jobs if s <= t_f]
             # in an overflow the other jobs go on while the deep one sleeps
-            others = [j for j in JOBS if j != f["job"]]
-            f["last_job"] = others[life["site"] % 2] if kind == "overflow" else (max(started)[1] if started else f["job"])
+            others = [j for j in JOBS if j != f["worker"]]
+            last = others[life["site"] % 2] if kind == "overflow" or not started else max(started)[1]
+            f["last_job"] = life["ids"][last - 1]
         if ack_t is not None:
             ops += fw.ack(ack_t, _snapshot(store, ops, ack_t))
         if fault_t:
@@ -1172,7 +1183,7 @@ NAMED = {NoRecord: "record-written", RamRecord: "record-written", WriteAtBoot: "
          ReportStale: "boot-report", NoCode: "record-content", MagicOnly: "cut", PointerFirst: "cut",
          SkipTorn: "cut", WrongThread: "overflow", OverflowAsIllegal: "overflow", SupShort: "supervision",
          SupNever: "supervision", NoSupervision: "supervision", SupNotStopped: "supervision",
-         OneTimer: "supervision", SupNoPump: "supervision", SupWrongJob: "supervision"}
+         OneTimer: "supervision", SupNoPump: "supervision", SupWrongJob: "supervision", WorkerForJob: "record-content"}
 
 
 def main(argv=None):
