@@ -130,6 +130,38 @@ if [ "$MODE" = "uv06" ]; then
   exit 0
 fi
 
+# tree mode: run_cluster.sh tree DIR "label,level,seed,seconds" ...
+# Build the firmware tree DIR (given main.c, so the base plan goes into the configuration
+# block) once and fly the plans of corridor.py on it.
+if [ "$MODE" = "tree" ]; then
+  tree=$2
+  shift 2
+  elf="$BUILD/tree/zephyr/zephyr.elf"
+  start=$SECONDS
+  if ! west build -p always -b stm32f4_disco -d "$BUILD/tree" "$WORK/$tree" > "$OUT/build_tree.log" 2>&1; then
+    echo "BUILD_FAIL tree=$tree"; tail -40 "$OUT/build_tree.log"; exit 1
+  fi
+  echo "BUILD_OK tree=$tree seconds=$((SECONDS - start)) warnings=$(grep -c 'warning:' "$OUT/build_tree.log")"
+  grep 'warning:' "$OUT/build_tree.log" | head -5
+  for spec in "$@"; do
+    IFS=, read -r label level seed seconds <<< "$spec"
+    d="$OUT/$label"
+    mkdir -p "$d"
+    python3 "$WORK/trusted/model/corridor.py" plan --seed "$seed" --level "$level" --out "$d/plan"
+    python3 "$WORK/trusted/tools/gen_resc.py" --plan "$d/plan" --elf-ctl "$elf" --out "$d" \
+        --seconds "$seconds" --base-plan > "$d/gen.log" 2>&1 || { echo "GEN_FAIL label=$label"; cat "$d/gen.log"; continue; }
+    rc=$(run_renode "$d" 600)
+    wall=$(grep -E 'Elapsed \(wall clock\)' "$d/time.txt" 2>/dev/null | sed 's/.*: //')
+    rss=$(grep -F 'Maximum resident' "$d/time.txt" 2>/dev/null | awk '{print $NF}')
+    echo "RENODE label=$label level=$level seed=$seed seconds=$seconds rc=$rc wall=${wall:-?} maxrss_kb=${rss:-?}"
+    grep -h -m4 -E 'UV PLAN ERROR|UV ERROR|Error|error' "$d/renode.log" "$d"/console*.log | head -4
+    grep -h 'UV CFG' "$d"/console*.log
+    echo "BTN_SEEN $(for i in 0 1 2 3; do grep -c 'UV BTN' "$d/console$i.log"; done | tr '\n' ' ')"
+  done
+  echo "END_POD"
+  exit 0
+fi
+
 build 1 one
 build 2 ctl
 if [ "$MODE" = "main" ]; then build 3 centre; fi

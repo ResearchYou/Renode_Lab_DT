@@ -103,29 +103,31 @@ def read_run_plan(path: Path) -> dict:
     lines = path.read_text(encoding="ascii").splitlines()
     if len(lines) < 3 or lines[0] != "UVRUN 1" or lines[-1] != "END":
         raise ValueError(f"{path}: not a complete UVRUN 1 plan")
-    run: dict = {"nvic_hz": {}, "width_mm": {}}
+    run: dict = {"nvic_hz": {}, "width_mm": {}, "offset_ms": {}}
     for line in lines[1:-1]:
         words = line.split(" ")
-        if words[0] in ("level", "end_us") and len(words) == 2:
+        if words[0] in ("level", "end_us", "cycle_ms", "main_ms") and len(words) == 2:
             run[words[0]] = int(words[1])
-        elif words[0] in ("nvic_hz", "width_mm") and len(words) == 3:
+        elif words[0] in ("nvic_hz", "width_mm", "offset_ms") and len(words) == 3:
             run[words[0]][int(words[1])] = int(words[2])
         else:
             raise ValueError(f"{path}: bad line {line!r}")
-    if (run.get("level") not in (1, 2) or "end_us" not in run
-            or any(sorted(run[k]) != [0, 1, 2, 3] for k in ("nvic_hz", "width_mm"))):
+    if (run.get("level") not in (1, 2) or any(k not in run for k in ("end_us", "cycle_ms", "main_ms"))
+            or any(sorted(run[k]) != [0, 1, 2, 3] for k in ("nvic_hz", "width_mm", "offset_ms"))):
         raise ValueError(f"{path}: incomplete run plan")
     return run
 
 
 def write_from_plan(*, plan: Path, elf_ctl: Path, out: Path, quantum_us: int = PLAN_QUANTUM_US,
-                    seconds: float | None = None) -> Path:
+                    seconds: float | None = None, base_plan: bool = False) -> Path:
     """The script of one scenario run.
 
     The crossing width reaches the firmware as two words written, after LoadELF and before the
     machine runs, to the symbols uv_cfg_magic and uv_cfg_width_mm.  The given main.c keeps them
     in .noinit, which Zephyr's boot neither zeroes nor copies over, so one ELF serves all four
     controllers and every seed without a rebuild.  The node id comes from the straps.
+    With base_plan (a firmware tree built on the given main.c, not the smoke firmware) the base
+    plan is written too: uv_cfg_cycle_ms, uv_cfg_main_ms and uv_cfg_offset<i>_ms.
     """
     plan, out = Path(plan).resolve(), Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -158,6 +160,9 @@ def write_from_plan(*, plan: Path, elf_ctl: Path, out: Path, quantum_us: int = P
             f"sysbus LoadELF @{Path(elf_ctl).resolve()}",
             f'sysbus WriteDoubleWord `sysbus GetSymbolAddress "uv_cfg_magic"` 0x{CFG_MAGIC:08X}',
             f'sysbus WriteDoubleWord `sysbus GetSymbolAddress "uv_cfg_width_mm"` {run["width_mm"][i]}',
+            *([f'sysbus WriteDoubleWord `sysbus GetSymbolAddress "uv_cfg_{name}"` {value}'
+               for name, value in [("cycle_ms", run["cycle_ms"]), ("main_ms", run["main_ms"])]
+               + [(f"offset{j}_ms", run["offset_ms"][j]) for j in range(4)]] if base_plan else []),
             f'sysbus.usart2 CreateFileBackend @{out / f"console{i}.log"} true',
             f'sysbus.sh{i} LogPath "{out / f"lamps{i}.log"}"',
             f'sysbus.sh{i} IoLogPath "{out / f"io{i}.log"}"',
@@ -368,13 +373,15 @@ def main(argv=None) -> int:
     ap.add_argument("--reverse", action="store_true", help="create c3 first, c0 last")
     ap.add_argument("--idle-last", action="store_true")
     ap.add_argument("--late-settings", action="store_true")
+    ap.add_argument("--base-plan", action="store_true",
+                    help="with --plan: also write the base plan of the configuration block")
     args = ap.parse_args(argv)
     if args.plan is not None:
         if args.elf_ctl is None:
             ap.error("--plan needs --elf-ctl")
         print(write_from_plan(plan=args.plan, elf_ctl=args.elf_ctl, out=args.out,
                               quantum_us=args.quantum_us or PLAN_QUANTUM_US,
-                              seconds=args.seconds))
+                              seconds=args.seconds, base_plan=args.base_plan))
         return 0
     args.quantum_us = args.quantum_us or QUANTUM_US
     secs = args.seconds if args.seconds is not None else (16.0 if args.mode == "one" else (0.8 if args.mode == "centre_only" else 60.0))

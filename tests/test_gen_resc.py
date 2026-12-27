@@ -122,7 +122,19 @@ def test_plan_run_level_1_has_no_centre_and_marks_the_bus_log(tmp_path):
     assert "60000000 END" in text and "bus.log" in text
 
 
-@pytest.mark.parametrize("damage", [lambda t: t[:-4], lambda t: t.replace("width_mm 2", "width 2")])
+def test_base_plan_goes_into_the_configuration_block_only_on_request(tmp_path):
+    base = corridor.draw(4)["base"]
+    assert "uv_cfg_cycle_ms" not in _plan_text(tmp_path, 1)
+    text = gen_resc.write_from_plan(plan=tmp_path / "plan", elf_ctl=tmp_path / "c.elf",
+                                    out=tmp_path / "tree", base_plan=True).read_text()
+    assert f'GetSymbolAddress "uv_cfg_cycle_ms"` {base["cycle"]}' in text
+    assert f'GetSymbolAddress "uv_cfg_main_ms"` {base["main"]}' in text
+    for i, offset in enumerate(base["offsets"]):
+        assert text.count(f'GetSymbolAddress "uv_cfg_offset{i}_ms"` {offset}\n') == 4
+
+
+@pytest.mark.parametrize("damage", [lambda t: t[:-4], lambda t: t.replace("width_mm 2", "width 2"),
+                                    lambda t: t.replace("main_ms ", "main ")])
 def test_an_unreadable_run_plan_is_an_error(tmp_path, damage):
     corridor.write_plan(tmp_path, 4, 1)
     path = tmp_path / "run.plan"
