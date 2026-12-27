@@ -105,15 +105,15 @@ are changes of a pure function and are answered first by `host-tests`.
 
 | Wrong driver | Checks that fail | What it does |
 |---|---|---|
-| `comp32` | `host-tests`, `line-values` | pure, host suite, not flown here |
-| `comp_no_temp2` | `host-tests`, `line-values` | pure, host suite, not flown here |
-| `comp_no_ptemp` | `host-tests`, `line-values` | pure, host suite, not flown here |
-| `comp_no_cross` | `host-tests`, `line-values` | pure, host suite, not flown here |
-| `comp_swap_pt` | `host-tests`, `line-values` | pure, host suite, not flown here |
-| `comp_raw_unsigned` | `host-tests`, `line-values` | pure, host suite, not flown here |
-| `comp_cal_unsigned` | `host-tests`, `line-values` | pure, host suite, not flown here |
-| `comp_temp_tenths` | `host-tests`, `line-values` | pure, host suite, not flown here |
-| `comp_identity` | `host-tests`, `line-values` | pure, host suite, not flown here |
+| `comp32` | `host-tests`, `line-values` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_no_temp2` | `host-tests`, `line-values` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_no_ptemp` | `host-tests`, `line-values` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_no_cross` | `host-tests`, `line-values` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_swap_pt` | `host-tests`, `line-values` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_raw_unsigned` | `host-tests`, `line-values` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_cal_unsigned` | `host-tests`, `line-values` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_temp_tenths` | `host-tests`, `line-values` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_identity` | `host-tests`, `line-values` | pure function; the host suite kills it, and it flew at tm10 |
 | `crc_span20` | `host-tests`, `prom-crc`, `busy-read`, `raw-one-frame`, `line-period`, `line-values` | pure; flown tm10: the good PROM is rejected too |
 | `crc_include_crc` | `host-tests`, `prom-crc`, `busy-read`, `raw-one-frame`, `line-period`, `line-values` | pure; flown tm10: the good PROM is rejected too |
 | `crc_init0` | `host-tests`, `prom-crc`, `busy-read`, `raw-one-frame`, `line-period`, `line-values` | pure; flown tm10: the good PROM is rejected too |
@@ -142,23 +142,23 @@ are changes of a pure function and are answered first by `host-tests`.
 
 | Wrong driver | Checks that fail | What it does |
 |---|---|---|
-| `comp32` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
-| `comp_no_temp2` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
-| `comp_no_ptemp` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
-| `comp_no_cross` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
-| `comp_swap_pt` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
-| `comp_raw_unsigned` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
-| `comp_cal_unsigned` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
-| `comp_temp_tenths` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
-| `comp_identity` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `comp32` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_no_temp2` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_no_ptemp` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_no_cross` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_swap_pt` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_raw_unsigned` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_cal_unsigned` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_temp_tenths` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
+| `comp_identity` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
 | `crc_span20` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
 | `crc_include_crc` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
 | `crc_init0` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
 | `crc_reflected` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
 | `crc_byte_sum` | `host-tests`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | pure; flown tm10: the good PROM is rejected too |
-| `fifo_times_reverse` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
-| `fifo_times_period9` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
-| `fifo_times_all_now` | `host-tests`, `fifo-samples` | pure, host suite, not flown here |
+| `fifo_times_reverse` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
+| `fifo_times_period9` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
+| `fifo_times_all_now` | `host-tests`, `fifo-samples` | pure function; the host suite kills it, and it flew at tm10 |
 | `fifo_times_shift2` | `host-tests` | pure, host-only: 2 ms is inside what `fifo-samples` allows (tm10) |
 | `fifo_per_sample` | `fifo-drain` | drains 1 sample per frame, 4 frames |
 | `overrun_ignored` | `fifo-drain`, `fifo-overrun`, `fifo-samples`, `boot-retry` | 200 ms poll overruns and puts first data ~201 ms after the 0xFF window |
