@@ -40,11 +40,11 @@ q4() {
 q5set() {
   local r="$1"
   cp /tmp/b_m2_y/zephyr/zephyr.elf /tmp/cur.elf
-  runrenode "q5a_$r" q5.resc; cp "$OUT/model_q5.log" "$OUT/model_q5a_$r.log"
+  runrenode "q5a_$r" q5.resc 300; cp "$OUT/model_q5.log" "$OUT/model_q5a_$r.log"
   cp /tmp/b_m5_y/zephyr/zephyr.elf /tmp/cur.elf
-  runrenode "q5b_$r" q5.resc; cp "$OUT/model_q5.log" "$OUT/model_q5b_$r.log"
+  runrenode "q5b_$r" q5.resc 900; cp "$OUT/model_q5.log" "$OUT/model_q5b_$r.log"
   cp /tmp/b_m6_y/zephyr/zephyr.elf /tmp/cur.elf
-  runrenode "q5c_$r" q5.resc; cp "$OUT/model_q5.log" "$OUT/model_q5c_$r.log"
+  runrenode "q5c_$r" q5.resc 300; cp "$OUT/model_q5.log" "$OUT/model_q5c_$r.log"
   for m in a b c; do echo "== Q5$m $r"; grep " CKPT " "$OUT/model_q5${m}_${r}.log" | tail -2; done
 }
 
