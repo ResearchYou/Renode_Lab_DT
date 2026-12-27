@@ -1,0 +1,14 @@
+diff --git a/src/control.c b/src/control.c
+index f8c53b62..041231e9 100644
+--- a/src/control.c
++++ b/src/control.c
+@@ -110,8 +110,7 @@ static void clock_sync(struct corridor_clock *c, uint32_t corridor_ms, int64_t r
+ 		return;
+ 	}
+ 	err_ms = (int32_t)((err_ns + (err_ns > 0 ? 500000 : -500000)) / 1000000);
+-	c->freq_ppm = limit(c->freq_ppm - FREQ_PPM_PER_MS * err_ms, FREQ_MAX_PPM);
+-	c->rate_ppm = limit(c->freq_ppm + slew_ppm(err_ms), SLEW_MAX_PPM);
++	c->rate_ppm = limit(err_ms, 0); /* mutant: no rate correction */
+ }
+ 
+ /* The next start of MAIN green on the corridor grid, now or later. */

@@ -88,6 +88,16 @@ def test_level2_slew_cases_accept_a_softer_gain(tmp_path):
     assert [k for k, ok in got.items() if not ok] == []
 
 
+@pytest.mark.parametrize("patch", sorted((ROOT / "trusted/mutations/l2").glob("*.patch")), ids=lambda p: p.stem)
+def test_each_level_2_patch_applies_and_compiles(tmp_path, patch):
+    app = tmp_path / "app"
+    shutil.copytree(APP2, app)
+    subprocess.run(["git", "apply", "-p1", str(patch)], cwd=app, check=True)
+    for name in ("src/control.c", "src/frame.c"):
+        subprocess.run(["cc", "-std=gnu11", "-Wall", "-Wextra", "-Werror", f"-I{app / 'include'}", "-c",
+                        str(app / name), "-o", str(tmp_path / "x.o")], check=True)
+
+
 def test_quick_check_runs():
     out = subprocess.run(["bash", str(APP / "tests/run.sh")], capture_output=True, text=True)
     assert out.returncode == 0, out.stdout + out.stderr

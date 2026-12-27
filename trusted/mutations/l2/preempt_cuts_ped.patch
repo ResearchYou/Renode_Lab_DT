@@ -1,0 +1,17 @@
+diff --git a/src/control.c b/src/control.c
+index f8c53b62..c4ac25f3 100644
+--- a/src/control.c
++++ b/src/control.c
+@@ -238,6 +238,12 @@ void uv_control(const struct uv_cfg *cfg)
+ 			} else {
+ 				/* col: plan */
+ 				command(&cmd, &f);
++				/* mutant: a preemption cuts a running pedestrian phase */
++				if (cmd.preempt >= 0 && ph == PH_G_CROSS && ped != PED_NONE) {
++					ped = PED_NONE;
++					ph = PH_Y_CROSS;
++					phase_start = now;
++				}
+ 			}
+ 		}
+ 		/* col: clock */

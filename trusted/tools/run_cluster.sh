@@ -144,7 +144,7 @@ if [ "$MODE" = "tree" ]; then
   echo "BUILD_OK tree=$tree seconds=$((SECONDS - start)) warnings=$(grep -c 'warning:' "$OUT/build_tree.log")"
   grep 'warning:' "$OUT/build_tree.log" | head -5
   /usr/bin/time -f "HOST_SUITE wall=%es user=%Us sys=%Ss maxrss_kb=%M" \
-      python3 "$WORK/trusted/native/suite.py" "$WORK/$tree" 2>&1 | tail -2
+      python3 "$WORK/trusted/native/suite.py" "$WORK/$tree" 2>&1 | tail -6
   for spec in "$@"; do
     IFS=, read -r label level seed seconds <<< "$spec"
     d="$OUT/$label"
