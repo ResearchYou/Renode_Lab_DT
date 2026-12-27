@@ -222,8 +222,9 @@ def level_reference(tree: Path, level: str | None, reference: Path, scratch: Pat
     """A reference tree of this level alone: a whole tree, or the files that differ."""
     if level is None:
         return None
+    # reference/alternatives-l2 holds other accepted solutions of level 2, not the one a participant is measured against
     for path in sorted((tree / "reference").glob(f"*[-_]l{level}")):
-        if path.is_dir():
+        if path.is_dir() and not path.name.startswith("alternative"):
             return path, f"reference/{path.name}"
     own = tree / "reference" / f"level{level}"
     if not own.is_dir():

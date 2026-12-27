@@ -287,6 +287,16 @@ def test_a_reference_tree_per_level_and_none_of_the_whole_task(world) -> None:
         (7, "reference/firmware-l1"), (2, "reference/firmware-l2")]
 
 
+def test_accepted_alternatives_are_not_the_reference_of_their_level(world) -> None:
+    entry = world({"reference/firmware/main.c": None, "firmware/m1.c": "", "reference/firmware-l1/m1.c": "\n".join(LINES[:7]),
+                   "reference/alternatives-l1/other.c": "\n".join(LINES[:200]),
+                   "reference/firmware-l2/m1.c": "\n".join(LINES[:9]), "levels/2/firmware/m1.c": "\n".join(LINES[:7]),
+                   "reference/alternatives-l2/other.c": "\n".join(LINES[:300])},
+                  images={1: "d2", 2: "d2-l2"})
+    assert [(s["typed"], s["reference"]) for s in entry["size"]] == [
+        (7, "reference/firmware-l1"), (2, "reference/firmware-l2")]
+
+
 def test_a_level_that_replaces_files_of_the_starter(world) -> None:
     entry = world({**STEPS, "levels/2/firmware/m1.c": steps(1)["m1.c"]})
     assert [(s["typed"], s["starter"]) for s in entry["size"]] == [
