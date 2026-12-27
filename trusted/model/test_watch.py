@@ -228,3 +228,9 @@ def test_a_life_with_two_boots_owes_two_reports_and_holds_the_pump(level):
 def test_a_self_reset_before_the_record_fails_the_record_checks():
     got = w.judge(1, 2, w.SelfResetBefore)
     assert set(w.failed(got)) == set(w.checks(2)) - {"run-completes"}
+
+
+def test_after_a_false_alarm_the_drawn_fault_is_not_taken():
+    for seed in (1, 2, 3):
+        got = w.judge(seed, 2, w.SupShort)
+        assert got["record-written"] == "pass" and got["safe-state"] != "pass", seed

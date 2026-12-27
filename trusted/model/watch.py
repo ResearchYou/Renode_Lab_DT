@@ -835,6 +835,10 @@ def run(plan, policy_cls):
                 hf = {"kind": KIND["hang"], "pc": 0, "lr": 0, "context": 0, "job": life["ids"][fj - 1],
                       "worker": fj, "code": 0, "last_job": life["ids"][(max(started)[1] if started else fj) - 1]}
                 ops += fw.fault(ft, _snapshot(store, ops, ft), hf)
+                # the handler never returns: nothing after it runs, the drawn fault is not taken and an
+                # acknowledgement is not seen (measured, sw03-q2, supervision_30ms)
+                fault_t = None
+                ack_t = None if ack_t is not None and ack_t > ft else ack_t
         if fault_t:
             started = [(s, j) for s, _, j in jobs if s <= t_f]
             # in an overflow the other jobs go on while the deep one sleeps
