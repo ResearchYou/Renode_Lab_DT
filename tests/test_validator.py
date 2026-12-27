@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import random
 import re
+import shutil
 from pathlib import Path
 
 import pytest
@@ -22,14 +23,14 @@ VACUOUS = {"fifo-overrun"}
 
 def test_table_names_every_check_function_at_its_level():
     for level in (1, 2):
-        own = set(table.ids(level)) - {"build", "host-tests", "run-completes"}
+        own = set(table.ids(level)) - {"build", "host-tests", "trusted-inputs", "run-completes"}
         assert own == set(RUN_CHECKS[level])
     assert set(checks.CHECKS) == set(RUN_CHECKS[1]) | set(RUN_CHECKS[2])
 
 
-def test_weights_are_the_specs_column_and_sum_to_17_and_22():
-    assert sum(table.weight(i, 1) for i in table.ids(1)) == 17
-    assert sum(table.weight(i, 2) for i in table.ids(2)) == 22
+def test_weights_are_the_specs_column_plus_one_for_trusted_inputs():
+    assert sum(table.weight(i, 1) for i in table.ids(1)) == 18
+    assert sum(table.weight(i, 2) for i in table.ids(2)) == 23
     assert [table.weight(i, 1) for i in ("raw-one-frame", "line-period")] == [2, 2]
     assert table.weight("fifo-config", 2) == 1
 
@@ -169,3 +170,32 @@ def test_host_suite_cases_on_the_trees(tmp_path, tree, level, failing):
                                               else (case.expect,)):
             wrong.add(case.call)
     assert wrong == failing
+
+
+@pytest.mark.parametrize("touched", [False, True])
+def test_trusted_inputs_is_recorded_on_every_evaluation(tmp_path, monkeypatch, touched):
+    """grade.main with the build and the emulation replaced: the check is there, changed or not."""
+    harness = tmp_path / "harness"
+    (harness / "level").mkdir(parents=True)
+    (harness / "level" / "LEVEL").write_text("1\n")
+    shutil.copytree(ROOT / "firmware", harness / "level" / "firmware")
+    (tmp_path / "scripts").mkdir()
+    for name, value in (("HARNESS_ROOT", harness), ("FIRMWARE", ROOT / "firmware"),
+                        ("OUT", tmp_path / "out"), ("SCRIPTS", tmp_path / "scripts"), ("QUICK", ())):
+        monkeypatch.setattr(grade, name, value)
+
+    def steps(results, level, app, work, cases, run_anyway, wall):
+        results.build(True)
+        grade.record(results, level, "build", True, "built")
+        (work / "fw.elf").write_bytes(b"\x7fELF")
+        if touched:
+            (harness / "level" / "LEVEL").write_text("2\n")
+        return ""
+
+    monkeypatch.setattr(grade, "participant_steps", steps)
+    monkeypatch.setattr(grade, "emulate", lambda *args: None)
+    grade.main()
+    got = {c["id"]: c for c in json.loads((tmp_path / "out" / "results.json").read_text())["checks"]}
+    assert got["trusted-inputs"]["passed"] is (not touched) and got["trusted-inputs"]["weight"] == 1
+    assert ("trusted files differ" in got["trusted-inputs"]["detail"]) is touched
+    assert all(table.BASELINE[level] == ["build", "trusted-inputs"] for level in (1, 2))

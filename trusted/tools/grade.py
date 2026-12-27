@@ -118,6 +118,17 @@ def record_findings(results: Results, level: int, findings: list[checks.Finding]
         results.run_info(not_judged={f.id: f.detail for f in voids})
 
 
+def record_trusted(results: Results, level: int, manifest: Manifest) -> bool:
+    """The check trusted-inputs, on every evaluation: the grader's files after the participant's."""
+    changed = manifest.changes()
+    detail = (f"{len(changed)} trusted files differ: {'; '.join(changed[:5])}" if changed
+              else f"{len(manifest.entries)} trusted files unchanged")
+    more = {"expected": table.BY_ID["trusted-inputs"].expected, "actual": detail,
+            "at": [0.0]} if changed else {}
+    record(results, level, "trusted-inputs", not changed, detail, **more)
+    return not changed
+
+
 def judge_output(eval_dir: Path, level: int, out: Path) -> int:
     """One evaluation directory (a/, b/) through the judge and the table, without sandbox or
     Renode: what tests/ use on native flights.  Returns the exit code."""
@@ -243,18 +254,18 @@ def main() -> int:
 
     try:
         cases = suite.cases(random.Random(secrets.randbits(64)), level)
+        trusted_paths = [p for p in (HARNESS_ROOT, SCRIPTS, "/opt/labkit") if Path(p).exists()]
+        manifest = Manifest.take(trusted_paths, quick=[p for p in QUICK if Path(p).exists()])
         app, refused = assemble(HARNESS_ROOT / "level" / "firmware", FIRMWARE, work)
         if refused:
             results.build(False)
             record(results, level, "build", False, refused,
                    expected=table.BY_ID["build"].expected, actual=refused, at=[0.0])
+            record_trusted(results, level, manifest)
             results.stop_after("build", rows, OUT)
             return finish()
-        trusted_paths = [p for p in (HARNESS_ROOT, SCRIPTS, "/opt/labkit") if Path(p).exists()]
-        manifest = Manifest.take(trusted_paths, quick=[p for p in QUICK if Path(p).exists()])
         red = participant_steps(results, level, app, work, cases, run_anyway, wall)
-        if manifest.changes():
-            manifest.check(results)
+        if not record_trusted(results, level, manifest):
             red = red or "comparison of the trusted files"
         if red:
             results.stop_after(red, rows, OUT)

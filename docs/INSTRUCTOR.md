@@ -25,6 +25,7 @@ bit flipped, 2 s); the files are `tm24-a.log`, `uart-a.log`, `tm24-b.log`, `uart
 |---|---|---:|---|---|---|
 | `build` | 1, 2 | 1 | - | `west build` exit code and the ELF fetched from the sandbox | No. No ELF fails the run at the build |
 | `host-tests` | 1, 2 | 1 | pure parts of R3, R6, R10 | Raw return values of `tm24_prom_crc`, `tm24_compensate` (level 2 also `tm24_fifo_times`) from `trusted/native/driver.c`, judged outside that process by `labkit.hostjudge` (34 cases at level 1, 40 at level 2, inputs drawn per run) | Only by returning right values; code that answers from the fixed datasheet example alone fails the drawn cases |
+| `trusted-inputs` | 1, 2 | 1 | - | the grader's files, content and rights, recorded before the participant's code runs and compared after | No (the participant's user cannot write them) |
 | `reset-timing` | 1, 2 | 1 | R1 | `tm24.log` A: first `FRAME_START`, its `BYTE` lines, `CS_EDGE`, `IGNORED_FRAME reason=reset` | No (model) |
 | `identity` | 1, 2 | 1 | R2 | `tm24.log` A: read frame of 0x00 with `rx=0x24` before the PROM read and any `WRITE` of 0x02/0x03 | No (model) |
 | `prom-crc` | 1, 2 | 2 | R3, R12 | `tm24.log` A and B: the PROM frame and `WRITE` lines; `uart.log` A and B: `FAULT PROM` and `T=` lines; plan draws | Only the text; it is compared with the draw of each run |
@@ -41,8 +42,9 @@ bit flipped, 2 s); the files are `tm24-a.log`, `uart-a.log`, `tm24-b.log`, `uart
 | `boot-retry` | 2 | 2 | R13 | `tm24.log` A: frames in the 0xFF window, ID after it; `uart.log` A: first data line | Only the text |
 | `run-completes` | 1, 2 | 1 | - | Renode exit code, the end marker and the `END` line of `tm24.log`, both runs | No. It can only fail it |
 
-Level 1 is 17 points, level 2 is 22, the weight column of the SPEC's table (`trusted/tools/table.py`).  `trusted-inputs` is recorded only when a file of the grader
-changed during the build or the host suite; it then ends the run.
+Level 1 is 18 points, level 2 is 23: the weight column of the SPEC's table (17 and 22) and one point
+for `trusted-inputs` (`trusted/tools/table.py`).  `trusted-inputs` is recorded on every evaluation; when
+a file of the grader changed during the build or the host suite it fails and ends the run.
 
 A red host suite ends the run before Renode (as a red build does): the run checks are "not
 run".  `TM_RUN_ANYWAY=1` runs them all the same, for mutant packs only, and `results.json`

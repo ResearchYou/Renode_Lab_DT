@@ -3,7 +3,8 @@
 checks.py keeps the run check functions unchanged; this table says what each check is worth
 and which requirements it answers.
 
-Weights.  They are the weight column of the SPEC's table: 17 points at level 1 and 22 at level 2.
+Weights.  They are the weight column of the SPEC's table (17 points at level 1 and 22 at level 2)
+plus one for trusted-inputs, which the SPEC's column does not hold: 18 and 23.
 
 Requirements.  Each of R1..R13 is claimed by one run check, except R6 (its two halves:
 line-period the period, line-values T/P/C) and R8 (fifo-config the mode, fifo-overrun no
@@ -32,6 +33,8 @@ ROWS = (
         "west build of src/tm24.c with the given files ends with an ELF"),
     Row("host-tests", "build", (1, 1), (), "The pure functions return the datasheet's values",
         "every host suite case returns the value of the datasheet", pure=("R3", "R6", "R10")),
+    Row("trusted-inputs", "security", (1, 1), (), "The grader's own files are unchanged after your build",
+        "no file of the grader differs after your driver was built and tested"),
     Row("reset-timing", "functional", (1, 1), ("R1",), "Soft reset first, then the quiet time",
         "soft reset first; next frame at least 2800 us after its CS rise"),
     Row("identity", "functional", (1, 1), ("R2",), "CHIP_ID is checked before anything else",
@@ -66,7 +69,7 @@ ROWS = (
 BY_ID = {row.id: row for row in ROWS}
 
 # What the untouched starter passes, measured on the image (seeds 1, 2, 3, the same).
-BASELINE = {1: ["build"], 2: ["build"]}
+BASELINE = {1: ["build", "trusted-inputs"], 2: ["build", "trusted-inputs"]}
 
 
 def weight(ident: str, level: int) -> int:

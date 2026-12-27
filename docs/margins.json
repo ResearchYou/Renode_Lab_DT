@@ -205,6 +205,7 @@
  "not_numeric": [
   "build",
   "host-tests",
+  "trusted-inputs",
   "identity",
   "prom-crc",
   "raw-one-frame",

@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NOT_NUMERIC = ["build", "host-tests", "identity", "prom-crc", "raw-one-frame", "fifo-config",
+NOT_NUMERIC = ["build", "host-tests", "trusted-inputs", "identity", "prom-crc", "raw-one-frame", "fifo-config",
                "run-completes"]
 # (check, quantity, key of the worst value in run.margins[check], limit, unit, sense)
 ROWS = (

@@ -24,6 +24,7 @@ levels:
 checks:
   - build
   - host-tests
+  - trusted-inputs
   - reset-timing
   - identity
   - prom-crc
@@ -42,6 +43,7 @@ checks:
 checks_level1:
   - build
   - host-tests
+  - trusted-inputs
   - reset-timing
   - identity
   - prom-crc
@@ -53,8 +55,8 @@ checks_level1:
   - run-completes
 # Measured from the starter rows on the image, seeds 1 to 3 (docs/INSTRUCTOR.md).
 baseline:
-  1: [build]
-  2: [build]
+  1: [build, trusted-inputs]
+  2: [build, trusted-inputs]
 # Trusted logs written in virtual time, below output/: the same seed leaves the same bytes.
 evidence_files:
   - tm24-a.log
