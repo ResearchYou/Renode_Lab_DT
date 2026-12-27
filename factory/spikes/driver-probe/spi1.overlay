@@ -1,0 +1,32 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	aliases {
+		spi-probe = &spi_probe_dev;
+	};
+};
+
+&pinctrl {
+	drv_spi1_sck: drv_spi1_sck {
+		pinmux = <STM32_PINMUX('A', 5, AF5)>;
+	};
+	drv_spi1_miso: drv_spi1_miso {
+		pinmux = <STM32_PINMUX('A', 6, AF5)>;
+	};
+	drv_spi1_mosi: drv_spi1_mosi {
+		pinmux = <STM32_PINMUX('A', 7, AF5)>;
+	};
+};
+
+&spi1 {
+	pinctrl-0 = <&drv_spi1_sck &drv_spi1_miso &drv_spi1_mosi>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpioa 4 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	spi_probe_dev: probe@0 {
+		compatible = "vnd,driver-probe";
+		reg = <0>;
+		spi-max-frequency = <1000000>;
+	};
+};
