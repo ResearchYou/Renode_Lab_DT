@@ -4,7 +4,7 @@ Deadlines of a case are distinct, the window rule keeps cuts at most W apart (bo
 trips at K, and next_index is the first index due later than now, so no case fixes a choice of
 the reference. In a window that trips, the number of times kept is not asked beyond the examples.
 
-    python3 trusted/native/suite.py [TREE] [--level 1|2]
+    python3 trusted/native/suite.py [TREE] [--level 1|2|3]
 """
 from __future__ import annotations
 
@@ -93,8 +93,6 @@ def build(app: Path, out: Path, level: int = 1) -> Path:
     native = Path(sys.modules[Case.__module__].__file__).with_name("native")
     exe = Path(out) / "producer"
     sources = [Path(app) / "src/sched_pure.c"]
-    if level >= 2:
-        sources.append(ROOT / "reference/l2-parts/sched_pure_l2.c")
     subprocess.run(["cc", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror", f"-I{native}",
                     f"-I{Path(app) / 'include'}", *(["-DSUITE_L2"] if level >= 2 else []),
                     str(Path(__file__).with_name("driver.c")), *map(str, sources), "-o", str(exe)], check=True)
@@ -127,9 +125,10 @@ def main(argv=None) -> int:
     import tempfile
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("tree", type=Path, nargs="?", default=ROOT / "reference/firmware-l1")
-    ap.add_argument("--level", type=int, default=1, choices=(1, 2))
+    ap.add_argument("tree", type=Path, nargs="?", help="default: the reference of the level")
+    ap.add_argument("--level", type=int, default=1, choices=(1, 2, 3))
     a = ap.parse_args(argv)
+    a.tree = a.tree or ROOT / f"reference/firmware-l{a.level}"
     with tempfile.TemporaryDirectory() as tmp:
         got = run_local(build(a.tree, Path(tmp), a.level), cases(random.Random(), a.level))
     bad = sorted(k for k, ok in got.items() if not ok)
