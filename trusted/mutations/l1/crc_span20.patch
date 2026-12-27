@@ -1,0 +1,15 @@
+Level: 1
+Base: reference
+Why: L1 row 10: CRC over 20 bytes (R3).
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -13,7 +13,7 @@
+ {
+ 	uint16_t crc = 0xFFFF;
+ 
+-	for (int i = 0; i < 22; i++) {
++	for (int i = 0; i < 20; i++) {
+ 		crc ^= (uint16_t)prom[i] << 8;
+ 		for (int k = 0; k < 8; k++) {
+ 			crc = (crc & 0x8000) ? (uint16_t)((crc << 1) ^ 0x1021)

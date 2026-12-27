@@ -1,0 +1,16 @@
+Level: 1
+Base: reference
+Why: L1 row 25: a 120-byte read frame (R7).
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -102,6 +102,9 @@
+ 		return;
+ 	}
+ 
++	static uint8_t big_tx[120] = { 0x86 }, big_rx[120];
++
++	tm24_spi_xfer(big_tx, big_rx, sizeof(big_tx));
+ 	/* The 24-byte PROM in one 25-byte frame, CRC-16 over bytes 0..21. */
+ 	memset(tx, 0, sizeof(tx));
+ 	memset(rx, 0, sizeof(rx));

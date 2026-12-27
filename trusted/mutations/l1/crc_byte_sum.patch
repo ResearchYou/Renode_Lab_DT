@@ -1,0 +1,26 @@
+Level: 1
+Base: reference
+Why: L1 row 14: a byte sum instead of the CRC (R3).
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -11,16 +11,12 @@
+ 
+ uint16_t tm24_prom_crc(const uint8_t prom[22])
+ {
+-	uint16_t crc = 0xFFFF;
++	uint16_t sum = 0;
+ 
+ 	for (int i = 0; i < 22; i++) {
+-		crc ^= (uint16_t)prom[i] << 8;
+-		for (int k = 0; k < 8; k++) {
+-			crc = (crc & 0x8000) ? (uint16_t)((crc << 1) ^ 0x1021)
+-					     : (uint16_t)(crc << 1);
+-		}
++		sum = (uint16_t)(sum + prom[i]);
+ 	}
+-	return crc;
++	return sum;
+ }
+ 
+ struct tm24_reading tm24_compensate(int32_t p_raw, int32_t t_raw, const int16_t cal[10])

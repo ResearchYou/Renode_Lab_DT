@@ -1,0 +1,19 @@
+Level: 1
+Base: reference
+Why: L1 row 7: the calibration words are taken unsigned (R3/R6).
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -25,8 +25,10 @@
+ 
+ struct tm24_reading tm24_compensate(int32_t p_raw, int32_t t_raw, const int16_t cal[10])
+ {
+-	int64_t c1 = cal[0], c2 = cal[1], c3 = cal[2], c4 = cal[3], c5 = cal[4];
+-	int64_t c6 = cal[5], c7 = cal[6], c8 = cal[7], c9 = cal[8], c10 = cal[9];
++	int64_t c1 = (uint16_t)cal[0], c2 = (uint16_t)cal[1], c3 = (uint16_t)cal[2];
++	int64_t c4 = (uint16_t)cal[3], c5 = (uint16_t)cal[4], c6 = (uint16_t)cal[5];
++	int64_t c7 = (uint16_t)cal[6], c8 = (uint16_t)cal[7], c9 = (uint16_t)cal[8];
++	int64_t c10 = (uint16_t)cal[9];
+ 	int64_t dT = (int64_t)t_raw - c5;
+ 	int64_t dP = (int64_t)p_raw - c10;
+ 	int64_t dT2 = (dT * dT) >> 12;

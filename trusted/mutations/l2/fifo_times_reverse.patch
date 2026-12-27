@@ -1,0 +1,15 @@
+Level: 2
+Base: reference
+Why: L2 row 15: newest first (R10 order).
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -45,7 +45,7 @@
+ 		n_samples = 16;
+ 	}
+ 	for (int k = 0; k < n_samples; k++) {
+-		out_ms[k] = t_wm_ms - 10 * (n_samples - 1 - k);
++		out_ms[k] = t_wm_ms - 10 * k;
+ 	}
+ }
+ 

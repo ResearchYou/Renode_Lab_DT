@@ -1,0 +1,14 @@
+Level: 2
+Base: reference
+Why: L2 row 26: POR_SEEN is never cleared, FAULT POR at every poll (R11 once).
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -185,7 +185,6 @@
+ 		}
+ 		if ((st & TM24_ST_POR_SEEN) != 0) {
+ 			tm24_print("FAULT POR\n");
+-			write_reg(TM24_REG_STATUS, TM24_ST_POR_SEEN);
+ 			write_reg(TM24_REG_INT_ENABLE, 0x02);
+ 			tm24_sleep_us(200);
+ 			write_reg(TM24_REG_CONTROL,

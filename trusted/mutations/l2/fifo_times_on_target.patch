@@ -1,0 +1,18 @@
+Level: 2
+Base: reference
+Why: L2 host/target split (tm10): a 9 ms sample period in the board's build only (R10).
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -45,7 +45,11 @@
+ 		n_samples = 16;
+ 	}
+ 	for (int k = 0; k < n_samples; k++) {
++#ifdef __arm__
++		out_ms[k] = t_wm_ms - 9 * (n_samples - 1 - k);
++#else
+ 		out_ms[k] = t_wm_ms - 10 * (n_samples - 1 - k);
++#endif
+ 	}
+ }
+ 

@@ -1,0 +1,25 @@
+Level: 1
+Base: reference
+Why: L1 row 22: the datasheet's example calibration instead of the PROM's (R3/R6).
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -89,6 +89,9 @@
+ 	uint8_t tx[25], rx[25];
+ 	uint8_t prom[24];
+ 	int16_t cal[10];
++	static const int16_t example[10] = {
++		8400, -130, 200, -420, 120, -40, -28, 22, -650, 800
++	};
+ 	int64_t next_ms;
+ 
+ 	/* Soft reset first, then the 2.8 ms quiet time (3.8 ms on the 500 us tick). */
+@@ -137,7 +140,7 @@
+ 			tm24_print("FAULT XFER\n");
+ 			return;
+ 		}
+-		r = tm24_compensate(s24(raw + 1), s24(raw + 4), cal);
++		r = tm24_compensate(s24(raw + 1), s24(raw + 4), example);
+ 		tm24_print("T=%d P=%d C=%d\n", (int)tm24_uptime_ms(), (int)r.p_pa, (int)r.t_centi);
+ 		next_ms += 100;
+ 	}

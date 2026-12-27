@@ -1,0 +1,20 @@
+Level: 2
+Base: reference
+Why: L2 row 33: an endless loop on the first 0xFF CHIP_ID answer (R13 no hang).
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -140,12 +140,8 @@
+ 		if (id == TM24_CHIP_ID) {
+ 			break;
+ 		}
+-		if (tm24_uptime_ms() < 300) {
+-			tm24_sleep_us(2000);
+-			continue;
++		for (;;) {
+ 		}
+-		tm24_print("FAULT ID\n");
+-		return;
+ 	}
+ 
+ 	memset(tx, 0, sizeof(tx));

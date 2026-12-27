@@ -1,0 +1,14 @@
+Level: 1
+Base: reference
+Why: L1 row 26: a 110 ms period (R6 period).
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -139,6 +139,6 @@
+ 		}
+ 		r = tm24_compensate(s24(raw + 1), s24(raw + 4), cal);
+ 		tm24_print("T=%d P=%d C=%d\n", (int)tm24_uptime_ms(), (int)r.p_pa, (int)r.t_centi);
+-		next_ms += 100;
++		next_ms += 110;
+ 	}
+ }

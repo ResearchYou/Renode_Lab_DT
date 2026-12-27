@@ -21,7 +21,7 @@ run_variant() { # name level
   local tree="$BUILD/$name" ref="$WORK/reference/firmware-l$level" elf t0 rc
   rm -rf "$tree"
   cp -a "$ref" "$tree"
-  if ! python3 "$WORK/trusted/tools/apply_patch.py" "$WORK/trusted/mutations/$name.patch" \
+  if ! python3 "$WORK/trusted/tools/apply_patch.py" "$WORK/trusted/mutations/l$level/$name.patch" \
         "$tree" > "$OUT/patch-$name.log" 2>&1; then
     note "PATCH_FAIL $name"
     return 1

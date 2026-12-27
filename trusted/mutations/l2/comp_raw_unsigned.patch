@@ -1,0 +1,17 @@
+Level: 2
+Base: reference
+Why: L2 row 6: the raw 24-bit values are not sign-extended (R6).
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -27,8 +27,8 @@
+ {
+ 	int64_t c1 = cal[0], c2 = cal[1], c3 = cal[2], c4 = cal[3], c5 = cal[4];
+ 	int64_t c6 = cal[5], c7 = cal[6], c8 = cal[7], c9 = cal[8], c10 = cal[9];
+-	int64_t dT = (int64_t)t_raw - c5;
+-	int64_t dP = (int64_t)p_raw - c10;
++	int64_t dT = (int64_t)(t_raw & 0xFFFFFF) - c5;
++	int64_t dP = (int64_t)(p_raw & 0xFFFFFF) - c10;
+ 	int64_t dT2 = (dT * dT) >> 12;
+ 	int64_t dPdT = (dP * dT) >> 12;
+ 	int64_t temp = c6 + ((c7 * dT) >> 13) + ((c8 * dT2) >> 26);
