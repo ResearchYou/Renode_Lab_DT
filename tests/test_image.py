@@ -1,0 +1,72 @@
+"""What the image holds, and that the harness files it copies are enough to run the grader."""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCKERFILE = (ROOT / "docker" / "Dockerfile").read_text()
+
+
+def _copies() -> list[tuple[list[str], str]]:
+    text = DOCKERFILE.replace("\\\n", " ")
+    out = []
+    for line in text.splitlines():
+        words = line.split()
+        if words and words[0] == "COPY" and not words[1].startswith("--from"):
+            out.append((words[1:-1], words[-1]))
+    return out
+
+
+def test_no_reference_mutant_or_variant_goes_into_the_image():
+    sources = [s for srcs, _ in _copies() for s in srcs]
+    assert not [s for s in sources if re.search(r"reference|mutations|variants|tests|docs", s)]
+    assert not [s for s in sources if s.rstrip("/") in (".", "trusted", "trusted/tools", "trusted/native")]
+    assert "chmod -R go-rwx harness" in DOCKERFILE
+
+
+def test_the_copied_harness_files_import(tmp_path):
+    for sources, dest in _copies():
+        if not dest.startswith("harness/"):
+            continue
+        for source in sources:
+            (tmp_path / dest).mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / source, tmp_path / dest)
+    tools = tmp_path / "harness/trusted/tools"
+    assert (tmp_path / "harness/trusted/renode/TM24.cs").is_file()
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1",
+           "LABKIT_DIR": str(Path.home() / "Renode_Lab_DT-factory/factory/kit")}
+    env.pop("PYTHONPATH", None)
+    done = subprocess.run([sys.executable, "-P", "-c",
+                           f"import sys; sys.path.insert(0, {str(tools)!r}); import grade, gen_resc; "
+                           "print(gen_resc.ROOT)"],
+                          cwd="/", env=env, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.strip() == str(tmp_path / "harness")
+
+
+def test_the_problem_datasheet_is_the_plans_datasheet():
+    hub = Path.home() / "Renode_Lab_DT-factory/factory/plans/tidemark/DATASHEET.md"
+    assert (ROOT / "ide/problem/DATASHEET.md").read_bytes() == hub.read_bytes()
+    assert "PLACEHOLDER" in (ROOT / "ide/problem/problem.md").read_text()
+
+
+def test_pack_rows_and_trees(tmp_path):
+    sys.path.insert(0, str(ROOT / "trusted" / "tools"))
+    import pack
+
+    for level in (1, 2):
+        out = tmp_path / f"l{level}"
+        assert pack.write_pack(level, out) == 16
+        rows = [line.split("\t") for line in (out / "ROWS.tsv").read_text().splitlines()[1:]]
+        assert {r[0] for r in rows if "TM_RUN_ANYWAY" not in r[2]} == {
+            *(f"reference@s{s}" for s in (1, 2, 3, 977, 4242)), "reference@s1-again",
+            *(f"starter@s{s}" for s in (1, 2, 3))}
+        reference = (out / "reference/src/tm24.c").read_bytes()
+        for name in pack.VARIANTS[level]:
+            assert (out / name / "src/tm24.c").read_bytes() != reference, name
+        assert (out / "silent/src/tm24.c").read_bytes() == (ROOT / "firmware/src/tm24.c").read_bytes()

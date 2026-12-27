@@ -1,21 +1,5 @@
-# RP2040 Hello World Challenge
+# TideMark: write a driver from a datasheet
 
-Implement and iterate firmware in `firmware/main.c`.
-
-## Goal
-- Boot the RP2040 firmware in Renode.
-- Print a clear hello-world boot message and basic LED cycle logs over UART.
-- Produce a passing HTML report in `output/report.html`.
-
-## Files
-- Firmware code: `firmware/main.c`
-- Harness output: `output/*.txt`
-
-## Workflow
-1. Edit code in the left editor pane.
-2. The results panel on the right updates when you refresh it after a test run.
-3. Run tests:
-   - `docker-compose up digital-twin` (the test runner)
-
-## Optional PDF
-Place a PDF statement in this folder (e.g. `problem.pdf`) and open it in a side tab.
+PLACEHOLDER: the statement is the next task and is not written yet.
+Your file is `firmware/src/tm24.c`; the other files are given and the grader uses its own copies.
+The sensor is described in [DATASHEET.md](DATASHEET.md).

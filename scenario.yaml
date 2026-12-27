@@ -1,0 +1,63 @@
+id: stm32f4-tidemark
+title: "TideMark: write a driver from a datasheet"
+hardware:
+  - STM32F4 Discovery (Cortex-M4F), Zephyr stm32f4_disco
+  - Invented TM24 pressure and temperature sensor on SPI1 with chip select and interrupt
+toolchain: zephyr-4.4.1
+difficulty: 3
+# Proposed, not measured: from the typed lines (109 at level 1, 77 more at level 2) and a
+# datasheet of about 300 lines. Level 1 alone; level 2 is about the same again.
+estimated_minutes: {novice: 180, intermediate: 100, expert: 50}
+learning_goals:
+  - Read a datasheet and build an SPI driver from it (mode, command byte, frames, chip select).
+  - Do the reset and initialisation sequence with its quiet time, identity and PROM checks.
+  - Compensate raw values with sign extension and 64-bit fixed-point arithmetic, exactly.
+  - Schedule conversions from a period, wait for them and read one sample coherently.
+  - Drain a FIFO from a watermark interrupt inside a deadline and rebuild sample times (level 2).
+  - Handle a brown-out, a bad PROM and a slow boot (level 2).
+prerequisites:
+  - C with fixed-width integers, arrays and bit operations.
+  - Zephyr build and run workflow; what an SPI transfer is.
+levels:
+  1: Polled single-shot driver; one line every 100 ms
+  2: Adds continuous mode, the FIFO and its interrupt, brown-out and boot faults; starts from the level 1 solution
+checks:
+  - build
+  - host-tests
+  - reset-timing
+  - identity
+  - prom-crc
+  - busy-read
+  - raw-one-frame
+  - line-period
+  - line-values
+  - protocol
+  - fifo-config
+  - fifo-drain
+  - fifo-overrun
+  - fifo-samples
+  - por-recovery
+  - boot-retry
+  - run-completes
+checks_level1:
+  - build
+  - host-tests
+  - reset-timing
+  - identity
+  - prom-crc
+  - busy-read
+  - raw-one-frame
+  - line-period
+  - line-values
+  - protocol
+  - run-completes
+# Measured from the starter rows on the image, seeds 1 to 3 (docs/INSTRUCTOR.md).
+baseline:
+  1: [build]
+  2: [build]
+# Trusted logs written in virtual time, below output/: the same seed leaves the same bytes.
+evidence_files:
+  - tm24-a.log
+  - uart-a.log
+  - tm24-b.log
+  - uart-b.log
