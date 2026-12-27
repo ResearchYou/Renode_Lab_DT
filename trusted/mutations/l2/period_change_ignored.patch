@@ -1,0 +1,15 @@
+period_change_ignored (level 2): the command is answered, the grid kept
+--- a/src/app.c
++++ b/src/app.c
+@@ -42,10 +42,7 @@
+ 	if (!meter_parse_request(frame, &rq)) {
+ 		return;
+ 	}
+-	if (rq.cmd == METER_CMD_PERIOD) {
+-		meter_grid_change(grid, k_uptime_ticks(), rq.arg * METER_TICKS_PER_MS);
+-		k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid->origin), K_NO_WAIT);
+-	}
++	(void)grid; /* the command is answered like a read */
+ 	meter_build_answer(out, &rq, (uint32_t)atomic_get(&pulses), temperature);
+ 	meter_send(out, sizeof(out));
+ }

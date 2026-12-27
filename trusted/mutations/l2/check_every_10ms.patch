@@ -1,0 +1,21 @@
+check_every_10ms (level 2): a thread wakes every 10 ms to look
+--- a/src/app.c
++++ b/src/app.c
+@@ -33,6 +33,17 @@
+ 	k_sem_give(&grid_due);
+ }
+ static K_TIMER_DEFINE(grid_timer, on_grid, NULL);
++
++static void check_fn(void *a, void *b, void *c)
++{
++	for (;;) {
++		k_msleep(10);
++		if (k_msgq_num_used_get(&frames) > 0) {
++			k_yield();
++		}
++	}
++}
++K_THREAD_DEFINE(checker, 512, check_fn, NULL, NULL, NULL, 5, 0, 0);
+ 
+ static void answer(const uint8_t *frame, struct meter_grid *grid)
+ {

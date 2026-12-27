@@ -1,0 +1,19 @@
+temp_read_on_request (level 2): reads the sensor while answering
+--- a/src/app.c
++++ b/src/app.c
+@@ -46,6 +46,7 @@
+ 		meter_grid_change(grid, k_uptime_ticks(), rq.arg * METER_TICKS_PER_MS);
+ 		k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid->origin), K_NO_WAIT);
+ 	}
++	temperature = meter_temp_read();
+ 	meter_build_answer(out, &rq, (uint32_t)atomic_get(&pulses), temperature);
+ 	meter_send(out, sizeof(out));
+ }
+@@ -70,7 +71,6 @@
+ 		ev[0].state = K_POLL_STATE_NOT_READY;
+ 		ev[1].state = K_POLL_STATE_NOT_READY;
+ 		if (k_sem_take(&grid_due, K_NO_WAIT) == 0) {
+-			temperature = meter_temp_read();
+ 			k_timer_start(&grid_timer,
+ 				      K_TIMEOUT_ABS_TICKS(meter_grid_next(&grid, k_uptime_ticks())),
+ 				      K_NO_WAIT);

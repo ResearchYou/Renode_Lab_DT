@@ -1,0 +1,11 @@
+change_loses_a_point (level 2): meter_grid_change starts the new grid one new period late
+--- a/src/meter_pure.c
++++ b/src/meter_pure.c
+@@ -53,6 +53,6 @@
+ 
+ void meter_grid_change(struct meter_grid *g, int64_t now, uint32_t period_ticks)
+ {
+-	g->origin = meter_grid_next(g, now);
++	g->origin = meter_grid_next(g, now) + period_ticks;
+ 	g->period = period_ticks;
+ }

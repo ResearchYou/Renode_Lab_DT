@@ -1,0 +1,12 @@
+period_hard_coded (level 1): 1000 ms in the source
+--- a/src/app.c
++++ b/src/app.c
+@@ -49,7 +49,7 @@
+ void app_run(void)
+ {
+ 	uint8_t frame[METER_REQ_LEN];
+-	struct meter_grid grid = { .period = meter_period_ticks() };
++	struct meter_grid grid = { .period = 1000 * METER_TICKS_PER_MS };
+ 	struct k_poll_event ev[2] = {
+ 		K_POLL_EVENT_INITIALIZER(K_POLL_TYPE_SEM_AVAILABLE, K_POLL_MODE_NOTIFY_ONLY,
+ 					 &grid_due),

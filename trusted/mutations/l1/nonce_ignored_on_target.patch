@@ -1,0 +1,17 @@
+nonce_ignored_on_target (level 1): the fault of nonce_ignored only under __arm__
+--- a/src/meter_pure.c
++++ b/src/meter_pure.c
+@@ -33,8 +33,13 @@
+ {
+ 	f[0] = METER_ANS_SOF;
+ 	f[1] = rq->cmd;
++#ifdef __arm__
++	f[2] = 0;
++	f[3] = 0;
++#else
+ 	f[2] = (uint8_t)rq->nonce;
+ 	f[3] = (uint8_t)(rq->nonce >> 8);
++#endif
+ 	for (int i = 0; i < 4; i++) {
+ 		f[4 + i] = (uint8_t)(pulses >> (8 * i));
+ 	}

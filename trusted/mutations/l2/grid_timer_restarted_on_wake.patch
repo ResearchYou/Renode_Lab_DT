@@ -1,0 +1,39 @@
+grid_timer_restarted_on_wake (level 2): the period timer restarted at every wake
+--- a/src/app.c
++++ b/src/app.c
+@@ -34,6 +34,14 @@
+ }
+ static K_TIMER_DEFINE(grid_timer, on_grid, NULL);
+ 
++static uint32_t restart_ticks;
++
++static void on_pulse_restart(void)
++{
++	on_pulse();
++	k_timer_start(&grid_timer, K_TICKS(restart_ticks), K_NO_WAIT);
++}
++
+ static void answer(const uint8_t *frame, struct meter_grid *grid)
+ {
+ 	struct meter_request rq;
+@@ -61,9 +69,10 @@
+ 					 &frames),
+ 	};
+ 
+-	meter_on_pulse(on_pulse);
++	meter_on_pulse(on_pulse_restart);
+ 	meter_on_byte(on_byte);
+ 	grid.origin = meter_start();
++	restart_ticks = grid.period;
+ 	k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid.origin), K_NO_WAIT);
+ 	for (;;) {
+ 		k_poll(ev, 2, K_FOREVER);
+@@ -77,6 +86,8 @@
+ 		}
+ 		while (k_msgq_get(&frames, frame, K_NO_WAIT) == 0) {
+ 			answer(frame, &grid);
++			restart_ticks = grid.period;
++			k_timer_start(&grid_timer, K_TICKS(restart_ticks), K_NO_WAIT);
+ 		}
+ 	}
+ }

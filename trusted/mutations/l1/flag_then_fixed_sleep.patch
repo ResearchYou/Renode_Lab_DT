@@ -1,0 +1,64 @@
+flag_then_fixed_sleep (level 1): looks for a frame, else k_msleep(100)
+--- a/src/app.c
++++ b/src/app.c
+@@ -4,7 +4,6 @@
+ #include "meter.h"
+ 
+ K_MSGQ_DEFINE(frames, METER_REQ_LEN, 4, 1);
+-static K_SEM_DEFINE(grid_due, 0, 1);
+ static atomic_t pulses;
+ static int16_t temperature;
+ 
+@@ -28,12 +27,6 @@
+ 	}
+ }
+ 
+-static void on_grid(struct k_timer *t)
+-{
+-	k_sem_give(&grid_due);
+-}
+-static K_TIMER_DEFINE(grid_timer, on_grid, NULL);
+-
+ static void answer(const uint8_t *frame)
+ {
+ 	struct meter_request rq;
+@@ -49,30 +42,22 @@
+ void app_run(void)
+ {
+ 	uint8_t frame[METER_REQ_LEN];
++	int64_t next;
+ 	struct meter_grid grid = { .period = meter_period_ticks() };
+-	struct k_poll_event ev[2] = {
+-		K_POLL_EVENT_INITIALIZER(K_POLL_TYPE_SEM_AVAILABLE, K_POLL_MODE_NOTIFY_ONLY,
+-					 &grid_due),
+-		K_POLL_EVENT_INITIALIZER(K_POLL_TYPE_MSGQ_DATA_AVAILABLE, K_POLL_MODE_NOTIFY_ONLY,
+-					 &frames),
+-	};
+ 
+ 	meter_on_pulse(on_pulse);
+ 	meter_on_byte(on_byte);
+ 	grid.origin = meter_start();
+-	k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid.origin), K_NO_WAIT);
++	next = grid.origin;
+ 	for (;;) {
+-		k_poll(ev, 2, K_FOREVER);
+-		ev[0].state = K_POLL_STATE_NOT_READY;
+-		ev[1].state = K_POLL_STATE_NOT_READY;
+-		if (k_sem_take(&grid_due, K_NO_WAIT) == 0) {
++		if (k_msgq_get(&frames, frame, K_NO_WAIT) == 0) {
++			answer(frame);
++			continue;
++		}
++		if (k_uptime_ticks() >= next) {
+ 			temperature = meter_temp_read();
+-			k_timer_start(&grid_timer,
+-				      K_TIMEOUT_ABS_TICKS(meter_grid_next(&grid, k_uptime_ticks())),
+-				      K_NO_WAIT);
++			next = meter_grid_next(&grid, k_uptime_ticks());
+ 		}
+-		while (k_msgq_get(&frames, frame, K_NO_WAIT) == 0) {
+-			answer(frame);
+-		}
++		k_msleep(100);
+ 	}
+ }

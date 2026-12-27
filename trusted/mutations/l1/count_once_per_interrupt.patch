@@ -1,0 +1,14 @@
+count_once_per_interrupt (level 1): adds one, not the value read
+--- a/src/app.c
++++ b/src/app.c
+@@ -10,7 +10,9 @@
+ 
+ static void on_pulse(void)
+ {
+-	atomic_add(&pulses, meter_pulses_take());
++	if (meter_pulses_take() > 0) {
++		atomic_inc(&pulses);
++	}
+ }
+ 
+ static void on_byte(uint8_t b)

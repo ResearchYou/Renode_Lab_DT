@@ -1,0 +1,18 @@
+answer_before_complete (level 1): answers at the sixth byte
+--- a/src/app.c
++++ b/src/app.c
+@@ -22,9 +22,13 @@
+ 		return;
+ 	}
+ 	rx[len++] = b;
++	if (len == METER_REQ_LEN - 1) {
++		/* the last byte is only the check value: work it out and answer now */
++		rx[len] = meter_crc8(rx, len);
++		k_msgq_put(&frames, rx, K_NO_WAIT);
++	}
+ 	if (len == METER_REQ_LEN) {
+ 		len = 0;
+-		k_msgq_put(&frames, rx, K_NO_WAIT);
+ 	}
+ }
+ 

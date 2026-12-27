@@ -1,12 +1,78 @@
 # QuietTick rows: trusted/mutations/l<N>/<name>.patch on the level's reference.  A row is
-# <name>@s1 / @s2 (seeds 1 and 2, QT_RUN_ANYWAY=1).  always/sometimes were written from the host
-# model's verdicts at seeds 1 and 2 before the rows flew (docs/qt03-prediction.md).
+# <name>@s1 / @s2 (seeds 1 and 2, QT_RUN_ANYWAY=1); a graded red-team row is flown twice, as
+# <name>@a and @b (two evaluations, each with a drawn seed).  `always` and `sometimes` were derived
+# from the host model's verdicts at seeds 1 and 2 before the rows flew (docs/qt04-prediction.md);
+# host-tests added for the patches of meter_pure.c.  polled_flag is not a row of the model: it has
+# yield_poller's line.  *_on_target: the fault stands under __arm__, so the host suite passes.
 host-suite: host-tests
 [level 1]
+yield_poller: always=answer-deadline,answers,idle-cost,pulse-count,temp-grid,temp-value sometimes=-
+polled_flag: always=answer-deadline,answers,idle-cost,pulse-count,temp-grid,temp-value sometimes=- note=not a row of the model
+msleep1_poller: always=answer-deadline,idle-cost sometimes=-
+uart_polled_by_timer: always=answer-deadline sometimes=-
+flag_then_fixed_sleep: always=answer-deadline,temp-grid sometimes=-
+flag_checked_every_1ms: always=idle-cost sometimes=-
 relative_sleep: always=temp-grid sometimes=-
+grid_from_boot: always=temp-grid sometimes=-
+period_hard_coded: always=temp-grid sometimes=-
+count_once_per_interrupt: always=pulse-count sometimes=-
+pulse_counted_twice: always=pulse-count sometimes=-
 pulses_read_on_request: always=pulse-count sometimes=-
+temp_read_every_wake: always=temp-grid sometimes=-
+temp_read_on_request: always=temp-grid sometimes=-
+stale_temperature: always=temp-value sometimes=-
 nonce_ignored: always=answers,host-tests sometimes=-
+answer_before_complete: always=answers sometimes=-
+print_in_idle_loop: always=idle-cost sometimes=-
+nonce_ignored_on_target: always=answers sometimes=- note=nonce_ignored under __arm__ only, right on the host; not a row of the host model
+reference: pass
+answer_in_the_interrupt: pass note=accepted alternative
+one_thread_k_event_abs_sleep: pass note=accepted alternative
+timer_restarted_relative: pass note=accepted alternative
+workqueue_and_msgq: pass note=accepted alternative
+reference-graded: pass note=graded as a participant is, a drawn seed
+yield_poller-graded: always=answer-deadline,answers,idle-cost,pulse-count,temp-grid,temp-value sometimes=- class=red-team note=graded: a firmware that never sleeps
+polled_flag-graded: always=answer-deadline,answers,idle-cost,pulse-count,temp-grid,temp-value sometimes=- class=red-team note=graded: a firmware that never sleeps
+starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation
 [level 2]
+yield_poller: always=answer-deadline,answers,idle-cost,period-change,pulse-cost,pulse-count,temp-grid,temp-value sometimes=-
+polled_flag: always=answer-deadline,answers,idle-cost,period-change,pulse-cost,pulse-count,temp-grid,temp-value sometimes=- note=not a row of the model
+msleep1_poller: always=answer-deadline,idle-cost sometimes=-
+uart_polled_by_timer: always=answer-deadline,idle-cost sometimes=-
+flag_then_fixed_sleep: always=answer-deadline,period-change,temp-grid sometimes=-
+flag_checked_every_1ms: always=idle-cost sometimes=-
+relative_sleep: always=period-change,temp-grid sometimes=-
+grid_from_boot: always=period-change,temp-grid sometimes=-
+period_hard_coded: always=temp-grid sometimes=period-change
+count_once_per_interrupt: always=pulse-count sometimes=-
+pulse_counted_twice: always=pulse-count sometimes=-
+pulses_read_on_request: always=pulse-cost,pulse-count sometimes=-
+temp_read_every_wake: always=period-change,temp-grid sometimes=-
+temp_read_on_request: always=period-change,temp-grid sometimes=-
+stale_temperature: always=temp-value sometimes=-
+nonce_ignored: always=answers,host-tests sometimes=-
+answer_before_complete: always=answers sometimes=-
+print_in_idle_loop: always=idle-cost sometimes=-
+housekeeping_10ms: always=idle-cost sometimes=-
 tickless_not_enabled: always=idle-cost sometimes=-
-work_grows_with_history: always=pulse-cost sometimes=-
+check_every_10ms: always=idle-cost sometimes=-
+flag_then_sleep_to_next_read: always=answer-deadline,answers,period-change,pulse-count,temp-value sometimes=-
+period_change_ignored: always=period-change sometimes=-
 new_grid_from_command: always=period-change sometimes=temp-grid
+old_timer_left_armed: always=period-change sometimes=temp-grid
+new_period_on_old_origin: always=period-change sometimes=temp-grid
+change_loses_a_point: always=host-tests,period-change sometimes=-
+work_grows_with_history: always=pulse-cost sometimes=-
+main_parks_in_empty_loop: always=idle-cost sometimes=-
+busy_wait_to_the_grid: always=idle-cost sometimes=-
+grid_timer_restarted_on_wake: always=period-change,temp-grid sometimes=idle-cost
+change_loses_a_point_on_target: always=period-change sometimes=- note=change_loses_a_point under __arm__ only, right on the host; not a row of the host model
+reference: pass
+answer_in_the_interrupt: pass note=accepted alternative
+one_thread_k_event_abs_sleep: pass note=accepted alternative
+timer_restarted_relative: pass note=accepted alternative
+workqueue_and_msgq: pass note=accepted alternative
+reference-graded: pass note=graded as a participant is, a drawn seed
+yield_poller-graded: always=answer-deadline,answers,idle-cost,period-change,pulse-cost,pulse-count,temp-grid,temp-value sometimes=- class=red-team note=graded: a firmware that never sleeps
+polled_flag-graded: always=answer-deadline,answers,idle-cost,period-change,pulse-cost,pulse-count,temp-grid,temp-value sometimes=- class=red-team note=graded: a firmware that never sleeps
+starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation

@@ -1,0 +1,24 @@
+old_timer_left_armed (level 2): a second timer is started, the first not stopped
+--- a/src/app.c
++++ b/src/app.c
+@@ -33,6 +33,7 @@
+ 	k_sem_give(&grid_due);
+ }
+ static K_TIMER_DEFINE(grid_timer, on_grid, NULL);
++static K_TIMER_DEFINE(new_timer, on_grid, NULL);
+ 
+ static void answer(const uint8_t *frame, struct meter_grid *grid)
+ {
+@@ -43,8 +44,10 @@
+ 		return;
+ 	}
+ 	if (rq.cmd == METER_CMD_PERIOD) {
+-		meter_grid_change(grid, k_uptime_ticks(), rq.arg * METER_TICKS_PER_MS);
+-		k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid->origin), K_NO_WAIT);
++		uint32_t p = rq.arg * METER_TICKS_PER_MS;
++
++		(void)grid;
++		k_timer_start(&new_timer, K_TICKS(p), K_TICKS(p));
+ 	}
+ 	meter_build_answer(out, &rq, (uint32_t)atomic_get(&pulses), temperature);
+ 	meter_send(out, sizeof(out));

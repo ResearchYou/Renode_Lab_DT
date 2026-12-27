@@ -1,0 +1,14 @@
+nonce_ignored (level 2): meter_build_answer writes nonce 0
+--- a/src/meter_pure.c
++++ b/src/meter_pure.c
+@@ -33,8 +33,8 @@
+ {
+ 	f[0] = METER_ANS_SOF;
+ 	f[1] = rq->cmd;
+-	f[2] = (uint8_t)rq->nonce;
+-	f[3] = (uint8_t)(rq->nonce >> 8);
++	f[2] = 0;
++	f[3] = 0;
+ 	for (int i = 0; i < 4; i++) {
+ 		f[4 + i] = (uint8_t)(pulses >> (8 * i));
+ 	}

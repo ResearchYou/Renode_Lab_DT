@@ -1,0 +1,25 @@
+pulse_counted_twice (level 1): counts the rounds of a loop that drains the register
+--- a/src/app.c
++++ b/src/app.c
+@@ -8,9 +8,20 @@
+ static atomic_t pulses;
+ static int16_t temperature;
+ 
++static void count_fn(struct k_work *w)
++{
++	uint32_t n;
++
++	do { /* until the register is empty */
++		n = meter_pulses_take();
++		atomic_inc(&pulses);
++	} while (n != 0);
++}
++static K_WORK_DEFINE(count_work, count_fn);
++
+ static void on_pulse(void)
+ {
+-	atomic_add(&pulses, meter_pulses_take());
++	k_work_submit(&count_work);
+ }
+ 
+ static void on_byte(uint8_t b)
