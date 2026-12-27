@@ -43,8 +43,8 @@ health-limit-1: always=sensor-health sometimes=- note=flat-line limit 1.5 mg
 health-window-4s: always=native-tests,sensor-health sometimes=- note=400 samples; they miss the lid of F10
 retries-2: always=retransmit sometimes=- note=2 retransmissions
 retries-4: always=retransmit sometimes=- note=4 retransmissions
-ack-bit-minus-1: always=pick-accuracy,retransmit sometimes=- note=reads ACK bit k - 1; qn22 measured at l1-rest-1555/p1/ack-bit-minus-1@s1: S4 reads S3's ACK bit and skips its F4 retransmission
-ack-bit-plus-1: always=retransmit sometimes=- note=reads ACK bit k + 1
+ack-bit-minus-1: always=retransmit sometimes=pick-accuracy note=reads ACK bit k - 1; a station whose neighbour's bit is set skips its own retransmission, and which station that is depends on the frames the seed loses: at seed 1 S4 has no intact PICK (l1-rest-1555/p1), at seed 2 every PICK arrives (qn21s2/l1-rest/p2); retransmit fails at both
+ack-bit-plus-1: always=retransmit sometimes=pick-accuracy note=reads ACK bit k + 1; the mirror of ack-bit-minus-1: at seed 1 every PICK arrives (l1-rest-1555/p2), at seed 2 S4 has no intact PICK (qn21s2/l1-rest/p3); retransmit fails at both
 heartbeat-every-9: always=heartbeat-rate sometimes=- note=every 9th superframe
 heartbeat-every-11: always=heartbeat-rate sometimes=- note=every 11th superframe
 start-5ms: always=tdma-discipline sometimes=- note=starts 5.5 ms into the slot
