@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 07:09
+Last update: 2026-12-27 07:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,28 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 07:16: check-in (07:14). The engine is down five hours; since 05:14 four Sonnet
+  tasks were collected and accepted (tm07b, uv05, tm08, tm09), two run; no persona round has
+  flown.**
+  - **FEP:** `/health` 503 `ready_workers 0` at 07:14, as at every probe since 02:17. The
+    engine is the owner's; told again in this check-in's status. `chain-day27.sh` is alive
+    (one process) and has written nothing since `engine down or slow, waiting 05:21`.
+  - **Collected since 05:14** (each has its own entry below): tm07b, uv05 (the last
+    machine's tick), tm08 (TideMark's grader and images), tm09 (datasheet, statements,
+    hints; TideMark registered as a candidate).
+  - **Running, both inside their limits:** w110 sa01 (limit 08:20; four commits on
+    `dev/spike-quantum`, pod `sa01-main2` in the air at 07:14, earlier `smoke2`, `smoke3`,
+    `main`), w112 tm10 (limit 10:30; surface repairs, the two `__arm__` rows and the
+    prediction `e7c79128` committed). Nothing to cancel. Two Sonnet workers is the cap;
+    sk01b and the UndaVerde build step wait.
+  - **Gate table regenerated** (`GATE.md`, 16 scenarios). TideMark's candidate is pinned
+    to `b995a955` while tm10 moves the branch (with the branch name the gate judged the
+    moving head and item (k) failed on nine changed files, rightly): 17 PASS lines,
+    UNKNOWN on (d), (g), (l). No other line changed since 03:20.
+  - **Next:** sa01's table decides whether any record of the nine is rebuilt before its
+    round, and UndaVerde's machine order; tm10's matrix decides TideMark's promotion; when
+    the engine answers, the chain starts CarpatSat cs15 by itself and new work goes back
+    to DeepSeek workers (sk01b first).
 - **27 Dec 07:09: tm09 (w111, Sonnet) accepted: TideMark has its datasheet, statements and
   hints and is a registered candidate; the gate lacks (d), (l) and (g); w112 tm10 out.**
   - **What exists now** (`tidemark/scenario` `b995a955`, report `tm09.md`): the three

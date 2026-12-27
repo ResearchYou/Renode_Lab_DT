@@ -20,6 +20,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | PinVault | candidate d42e6dc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record cefd4d2 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | record c05c3fd (carpatsat/scenario), level 1: cs15-l1, level 2: cs15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| TideMark | candidate b995a95 (tidemark/scenario), level 1: tm09-l1, level 2: tm09-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 | ColdGate | record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
@@ -64,6 +65,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | GaraVoce | cefd4d2 | 2 | `gv04-l2` | b4db84b14364 | 38da2f3 | no, but nothing that goes into the image differs |
 | CarpatSat | c05c3fd | 1 | `cs15-l1` | 00ab30843046 | ae0ca75 | no, but nothing that goes into the image differs |
 | CarpatSat | c05c3fd | 2 | `cs15-l2` | f056180b01d6 | ae0ca75 | no, but nothing that goes into the image differs |
+| TideMark | b995a95 | 1 | `tm09-l1` | af3be2db88dc | f39f40f | no, but nothing that goes into the image differs |
+| TideMark | b995a95 | 2 | `tm09-l2` | dcd6ae118e53 | f39f40f | no, but nothing that goes into the image differs |
 | ColdGate | c619182 | 1 | `cg15-l1` | 79aaae58ee03 | b82e1e4 | no, but nothing that goes into the image differs |
 | ColdGate | c619182 | 2 | `cg15-l2` | d577fae69e5e | b82e1e4 | no, but nothing that goes into the image differs |
 
@@ -221,7 +224,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. ps19-l3 = commit 5459681, digest 8c1a024e3d4f (as the caller of lab build said); not the head 9e7d4ce, but nothing that goes into the image differs
   - level 4: PASS. ps19-l4 = commit 5459681, digest 7a214478a382 (as the caller of lab build said); not the head 9e7d4ce, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. ps19-l1 ed105a9e2894: reference passed 4, starter failed 2, 22 of 22 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
+  - level 1: PASS. ps19-l1 ed105a9e2894: reference passed 6, starter failed 2, 22 of 22 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
   - level 2: PASS. ps19-l2 3246c0c3900c: reference passed 6, starter failed 2, 65 of 65 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
   - level 3: PASS. ps19-l3 8c1a024e3d4f: reference passed 4, starter failed 2, 65 of 65 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
   - level 4: PASS. ps19-l4 7a214478a382: reference passed 4, starter failed 2, 65 of 65 mutants judged; 8 of 8 red-team rows judged; solutions passed: telegram_one_scan_later
@@ -287,7 +290,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. qn21 = commit de6538a, digest e0bdb58654a0 (as the caller of lab build said); not the head 437144e, but nothing that goes into the image differs
   - level 2: PASS. qn21-l2 = commit de6538a, digest d08ac7721c4b (as the caller of lab build said); not the head 437144e, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. qn21 e0bdb58654a0: reference passed 10, starter failed 2, 53 of 53 mutants judged; 11 of 11 red-team rows judged; judged at the seeds EXPECTED fixes: known-answer at 1, 10001, build-oracle at 1, 10001, clock-pilot at 1, 10001, copies-by-station at 1, 10001 and 7 more
+  - level 1: PASS. qn21 e0bdb58654a0: reference passed 12, starter failed 2, 53 of 53 mutants judged; 11 of 11 red-team rows judged; judged at the seeds EXPECTED fixes: known-answer at 1, 10001, build-oracle at 1, 10001, clock-pilot at 1, 10001, copies-by-station at 1, 10001 and 7 more
   - level 2: PASS. qn21-l2 d08ac7721c4b: reference passed 10, starter failed 2, 38 of 38 mutants judged; 8 of 8 red-team rows judged; judged at the seeds EXPECTED fixes: no-parser at 1, 10001, copies-by-station at 1, 10001, dead-is-s2 at 1, 10001, drift-table at 1, 10001 and 4 more; solutions passed: pd-corner-0.7, pd-corner-1.0, pd-leaky-0.7, pd-leaky-1.0
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; qn21: qn21/batch-l1-1346/p1 reference@s1 and qn21/batch-l1-1346/p2 reference@s1-again left the same evidence: logs/bench.log, logs/n7.log
@@ -488,6 +491,34 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cs15-l1: cs15/matrix-l1-1957/p1 reference@s1 and cs15/matrix-l1-1957/p2 reference@s1-again left the same evidence: bus.log, radio.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cs15-l2: cs15/matrix-l2-1957/p2 reference@s1-again and cs15/matrix-l2-1957/p1 reference@s1 left the same evidence: bus.log, radio.log
+
+## TideMark: candidate b995a95 (tidemark/scenario), level 1: tm09-l1, level 2: tm09-l2
+
+- (a) size: **PASS**.
+  - level 1: PASS. 109 typed lines (firmware to reference/firmware-l1); limit 250
+  - level 2: PASS. 77 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
+- (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / L / Points / Requirement / Trusted evidence source (file and line kind it reads) / Can the firmware write it? /
+- (c) mutants: **PASS**.
+  - level 1: PASS. 26 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 1 red-team rows, 1 solutions
+  - level 2: PASS. 33 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 1 red-team rows, 2 solutions
+- (d) host/target split: **UNKNOWN**. no patch contains __arm__; the host suite check is host-tests
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:101, trusted/tools/grade.py:221, trusted/tools/grade.py:282, trusted/tools/grade.py:287
+- (f) baseline: **PASS**.
+  - level 1: PASS. scenario.yaml baseline: 2 of 18 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 18 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
+- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (h) reference margin: **PASS**. measured on tm09-l1, tm09-l2; smallest margin: line-period data lines in 10 s 33% (worst 100, limit 75 lines, 6 draws)
+- (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:42; trusted-inputs is a check
+- (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:39; run-completes is a check
+- (k) image = commit: **PASS**.
+  - level 1: PASS. tm09-l1 = commit f39f40f, digest af3be2db88dc (as the caller of lab build said); not the head b995a95, but nothing that goes into the image differs
+  - level 2: PASS. tm09-l2 = commit f39f40f, digest dcd6ae118e53 (as the caller of lab build said); not the head b995a95, but nothing that goes into the image differs
+- (l) runs on this image: **UNKNOWN**.
+  - level 1: UNKNOWN. tm09-l1 af3be2db88dc: reference passed 6, starter failed 5, 0 of 26 mutants judged; 1 of 1 red-team rows judged; 26 of 26 mutants without a verdict on this build; 1 red-team rows stopped otherwise than EXPECTED says: starter_l1: unexpected at s1: host-tests; unexpected at s2: host-tests; 1 solutions without a verdict: accepted_wait_10ms; runs without a row in EXPECTED: polling, silent
+  - level 2: UNKNOWN. tm09-l2 dcd6ae118e53: reference passed 6, starter failed 5, 0 of 33 mutants judged; 1 of 1 red-team rows judged; 33 of 33 mutants without a verdict on this build; 1 red-team rows stopped otherwise than EXPECTED says: starter_l2: unexpected at s1: host-tests; unexpected at s2: host-tests; 2 solutions without a verdict: accepted_drain_level4_poll, accepted_fifo_level; runs without a row in EXPECTED: polling, silent
+- (m) repeatable: **PASS**.
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; tm09-l1: tm09/rows2-l1 reference@s1 and tm09/rows2-l1 reference@s1-again left the same evidence: tm24-a.log, tm24-b.log, uart-a.log, uart-b.log
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; tm09-l2: tm09/rows2-l2 reference@s1 and tm09/rows2-l2 reference@s1-again left the same evidence: tm24-a.log, tm24-b.log, uart-a.log, uart-b.log
 
 ## ColdGate: record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2
 
