@@ -3,9 +3,9 @@ import corridor
 import proof_l2
 
 
-def _run(tmp_path, seed=1):
+def _run(tmp_path, seed=1, level=2):
     run = tmp_path / f"l2-s{seed}"
-    plant = corridor.Plant(seed, level=2).run()
+    plant = corridor.Plant(seed, level=level).run()
     corridor.write_logs(plant, run)
     for i in range(4):
         edges = corridor.button_edges(plant.d, i, plant.end_us)
@@ -30,3 +30,9 @@ def test_a_controller_without_main_greens_is_the_one_named(tmp_path, capsys):
     row = next(x for x in capsys.readouterr().out.splitlines() if x.startswith("| 1 |"))
     ctl = row.split("|")[3].split("/")
     assert "corridor-offset" in ctl[2] and ctl[0].strip() == ctl[1].strip() == ctl[3].strip() == "-"
+
+
+def test_level_3_runs_are_judged_on_level_3s_checks(tmp_path, capsys):
+    assert proof_l2.main(["--level", "3", str(_run(tmp_path, level=3))]) == 0
+    out = capsys.readouterr().out
+    assert "plan-change 1, preemption 1" in out

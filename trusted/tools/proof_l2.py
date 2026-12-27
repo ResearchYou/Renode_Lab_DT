@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Judge level 2 twin runs of a firmware tree and set them against the host model.
+"""Judge level 2 or level 3 twin runs of a firmware tree and set them against the host model.
 
-    python3 trusted/tools/proof_l2.py RUNDIR ...
+    python3 trusted/tools/proof_l2.py [--level 2|3] RUNDIR ...
 
-A RUNDIR is named l2-s<seed> and holds the logs of one run. Each is judged with evaluate().
+A RUNDIR is named l<n>-s<seed> and holds the logs of one run; it is judged at --level (default 2).
+uv11's runs are named l2-s<seed> and are level 3's: judge them with --level 3. Each is judged with evaluate().
 Per controller: every check and quantity of evaluate() on four copies of that controller's lamp
 log, draw and plan offsets, for the twin and for the host model's reference on the same seed.
 The green wave needs all four controllers, so it is judged once per run. Printed: one row a
@@ -22,9 +23,9 @@ import corridor  # noqa: E402
 import proof_l1  # noqa: E402
 
 L1_CHECKS = proof_l1.CHECKS
-L2_CHECKS = ["bus-filter", "corridor-offset", "slew-limit", "green-wave", "plan-change",
-             "preemption", "holdover-silence", "fail-safe-flash"]
-CHECKS = L1_CHECKS + L2_CHECKS
+L2_CHECKS = ["bus-filter", "corridor-offset", "slew-limit", "green-wave",
+             "holdover-silence", "fail-safe-flash"]
+CHECKS = {2: L1_CHECKS + L2_CHECKS, 3: L1_CHECKS + L2_CHECKS + ["plan-change", "preemption"]}
 # metric, limit, "max" (worst is the largest) or "min"
 METRICS = [("startup_latency", 500, "max"), ("startup_flash_ms", 1000, "min"),
            ("startup_flash_ms_max", 2500, "max"), ("startup_allred_ms", 300, "min"),
@@ -103,9 +104,13 @@ def judge_run(run):
 
 
 def main(argv):
+    level = 2
+    if argv[:1] == ["--level"]:
+        level, argv = int(argv[1]), argv[2:]
+    checks = CHECKS[level]
     worst = {"twin": {}, "host": {}}
     where = {}
-    counts = {c: 0 for c in CHECKS}
+    counts = {c: 0 for c in checks}
     edges = [0, 0]
     passed = 0
     print("| seed | verdict | failed c0 / c1 / c2 / c3 | corridor | "
@@ -113,15 +118,15 @@ def main(argv):
     print("|" + "---|" * (4 + len(SHOWN)))
     for path in map(Path, argv):
         seed = int(path.name.split("-s")[1].split("-")[0])
-        verdict, failed, metrics, reason = corridor.judge_dir(path, seed, 2)
+        verdict, failed, metrics, reason = corridor.judge_dir(path, seed, level)
         passed += verdict == "pass"
-        for c in CHECKS:
+        for c in checks:
             counts[c] += c not in failed and c not in metrics.get("_void", [])
         if verdict == "void":
             print(f"| {seed} | void {reason} |")
             continue
-        twin = corridor.LogRun(path, seed, 2)
-        host = corridor.Plant(seed, level=2).run()
+        twin = corridor.LogRun(path, seed, level)
+        host = corridor.Plant(seed, level=level).run()
         by_ctl, seen = judge_run(twin)
         _, seen_host = judge_run(host)
         row = {}

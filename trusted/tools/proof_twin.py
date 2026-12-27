@@ -47,16 +47,16 @@ def main(argv):
     for run in map(Path, argv):
         m = re.match(r"l(\d)-s(\d+)", run.name)
         level, seed = int(m.group(1)), int(m.group(2))
-        d = corridor.draw(seed)
-        end = corridor.L1_END_US if level == 1 else corridor.L2_END_US
+        d = corridor.draw(seed, level)
+        end = corridor.END_US[level]
         host = corridor.centre_schedule(seed, level)
         want = {"bus.log": [f"{t} centre {f.hex()} crc_ok={int(corridor.parse_frame(f) is not None)}"
                             for t, _, f in host],
                 "centre.log": [f"{t} {k} {f.hex()}" for t, k, f in host]}
-        for name in LOGS + ["bus.log"] + (["centre.log"] if level == 2 else []):
+        for name in LOGS + ["bus.log"] + (["centre.log"] if level >= 2 else []):
             markers[0] += 1
             markers[1] += body(run / name)[1] == f"{end} END"
-        for name in ("bus.log", "centre.log") if level == 2 else ("bus.log",):
+        for name in ("bus.log", "centre.log") if level >= 2 else ("bus.log",):
             got = body(run / name)[0]
             frames[0] += max(len(got), len(want[name]))
             frames[1] += sum(a == b for a, b in zip(got, want[name]))
@@ -94,7 +94,7 @@ def main(argv):
         for check in CHECKS[level]:
             state = "failed" if check in failed else "void" if check in names else "passed"
             checks.setdefault((level, check), {"failed": 0, "passed": 0, "void": 0})[state] += 1
-        if level == 2:
+        if level >= 2:
             for i in range(4):
                 got, span = measured_ppm(run / f"lamps{i}.log")
                 ppm.append((run.name, i, d["nodes"][i]["clock_ppm"], got, span))
@@ -119,8 +119,9 @@ def main(argv):
 
 
 L1 = ["startup-sequence", "conflict-free", "phase-order", "min-green", "cycle-split", "pedestrian", "no-dark"]
-CHECKS = {1: L1, 2: L1 + ["bus-filter", "corridor-offset", "slew-limit", "green-wave", "plan-change",
-                          "preemption", "holdover-silence", "fail-safe-flash"]}
+CHECKS = {1: L1, 2: L1 + ["bus-filter", "corridor-offset", "slew-limit", "green-wave",
+                          "holdover-silence", "fail-safe-flash"]}
+CHECKS[3] = CHECKS[2] + ["plan-change", "preemption"]
 
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1:]))

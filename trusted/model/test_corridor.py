@@ -1,4 +1,5 @@
 import copy
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -258,7 +259,7 @@ def test_reference_smoke():
 def test_accepted_design_parameters_are_not_pinned():
     # alternate designs all pass a short smoke
     for alt in corridor.ALTS:
-        for lv in (1, 2):
+        for lv in corridor.LEVELS:
             for seed in (1, 2):
                 p = corridor.Plant(seed, level=lv, alt=alt).run()
                 f, m = corridor.evaluate(p)
@@ -346,13 +347,13 @@ def test_void_green_wave_without_sync():
 
 
 def test_void_plan_change_without_plan_event():
-    p = corridor.Plant(1, level=2).run()
+    p = corridor.Plant(1, level=3).run()
     p.centre_log = [e for e in p.centre_log if e[1] != "PLAN"]
     _eval_voided(p, "plan-change")
 
 
 def test_void_preemption_without_preempt_event():
-    p = corridor.Plant(1, level=2).run()
+    p = corridor.Plant(1, level=3).run()
     p.centre_log = [e for e in p.centre_log
                     if e[1] not in ("PREEMPT", "RELEASE")]
     _eval_voided(p, "preemption")
@@ -429,8 +430,8 @@ UNSEEN = [
     ("corridor-offset", 2, lambda d: _strip(corridor.MAIN_G), "no MAIN green start"),
     ("slew-limit", 2, lambda d: _strip(corridor.MAIN_G), "no three clean MAIN green starts"),
     ("green-wave", 2, lambda d: _strip(corridor.MAIN_G), "no MAIN green seen at controller 0"),
-    ("plan-change", 2, lambda d: _strip(corridor.MAIN_G, d["plan_change_t_ms"]), "new grid"),
-    ("preemption", 2, lambda d: _strip(GREENS, d["preempt_t_ms"] - 15000), "no commanded green"),
+    ("plan-change", 3, lambda d: _strip(corridor.MAIN_G, d["plan_change_t_ms"]), "new grid"),
+    ("preemption", 3, lambda d: _strip(GREENS, d["preempt_t_ms"] - 15000), "no commanded green"),
     ("holdover-silence", 2,
      lambda d: _strip(corridor.MAIN_G, d["silence_start_ms"], d["silence_start_ms"] + 15000),
      "after the silence opens"),
@@ -448,7 +449,7 @@ def test_unseen_firmware_event_fails_with_its_reason(check, level, edit, reason)
     assert corridor.verdict(f, m) == "fail"
 
 
-@pytest.mark.parametrize("level", [1, 2])
+@pytest.mark.parametrize("level", [1, 2, 3])
 def test_conflict_free_needs_both_greens_from_each_controller(level):
     """Three live controllers and one that stays at the head's power-on all red."""
     p = corridor.Plant(1, level=level).run()
@@ -459,7 +460,7 @@ def test_conflict_free_needs_both_greens_from_each_controller(level):
     print("conflict-free:", m["_why"]["conflict-free"])
 
 
-@pytest.mark.parametrize("level", [1, 2])
+@pytest.mark.parametrize("level", [1, 2, 3])
 @pytest.mark.parametrize("check,what", [
     ("phase-order", "no vehicle green or yellow seen on controller 3"),
     ("min-green", "no vehicle green that ends seen on controller 3"),
@@ -514,6 +515,7 @@ def test_the_twins_dead_firmware_passes_and_voids_nothing():
     assert len(runs) == 25
     for run in runs:
         level, seed = int(run.name[1]), int(run.name.split("-s")[1])
+        level = 3 if level == 2 else level  # uv06 flew today's level 3 under the name l2
         verdict, failed, metrics, reason = corridor.judge_dir(run, seed, level)
         assert verdict == "fail" and not reason, (run, reason)
         assert len(failed) == (7 if level == 1 else 15), (run, sorted(failed))
@@ -524,8 +526,8 @@ def test_the_twins_dead_firmware_passes_and_voids_nothing():
 @pytest.mark.parametrize("first", [1, 50001])
 def test_contact_edges_are_at_least_a_millisecond_apart(first):
     for seed in range(first, first + 1000):
-        for level, end_us in ((1, corridor.L1_END_US), (2, corridor.L2_END_US)):
-            d = corridor.draw(seed)
+        for level, end_us in corridor.END_US.items():
+            d = corridor.draw(seed, level)
             for node in range(4):
                 times = [t for t, _ in corridor.button_edges(d, node, end_us)]
                 assert all(b - a >= corridor.EDGE_GAP_US for a, b in zip(times, times[1:])), (seed, level, node)
@@ -546,7 +548,7 @@ def _both(p, tmp_path, seed, level):
     return direct, corridor.evaluate(run)
 
 
-@pytest.mark.parametrize("level,mut", [(1, None), (2, None), (1, "bounce_counted"),
+@pytest.mark.parametrize("level,mut", [(1, None), (2, None), (3, None), (1, "bounce_counted"),
                                        (2, "flash_on_silence")])
 def test_logs_judge_like_the_plant(tmp_path, level, mut):
     p = corridor.Plant(3, level=level, mut=mut).run()
@@ -581,13 +583,14 @@ def test_damaged_log_is_void_exit_3(tmp_path, name, damage, capsys):
     assert "verdict=void" in capsys.readouterr().out
 
 
-def test_plan_matches_the_draw_and_is_complete(tmp_path):
-    corridor.write_plan(tmp_path, 5, 2)
-    d = corridor.draw(5)
+@pytest.mark.parametrize("level", [2, 3])
+def test_plan_matches_the_draw_and_is_complete(tmp_path, level):
+    corridor.write_plan(tmp_path, 5, level)
+    d = corridor.draw(5, level)
     run = (tmp_path / "run.plan").read_text().splitlines()
     assert run[-1] == "END" and f"width_mm 3 {d['nodes'][3]['width_mm']}" in run
     assert f"nvic_hz 0 {corridor.nvic_hz(d['nodes'][0]['clock_ppm'])}" in run
-    p = corridor.Plant(5, level=2).run()
+    p = corridor.Plant(5, level=level).run()
     sent = [x.split() for x in (tmp_path / "centre.plan").read_text().splitlines()
             if x.startswith("frame ")]
     bus = [(e[0], e[4].hex()) for e in p.bus_log]
@@ -607,7 +610,7 @@ def test_level_1_plan_has_no_centre_and_no_event_after_the_end(tmp_path):
 # ------------------------------------------------------------ uv12: two holes of the validator
 def test_preemption_sees_a_green_that_drops_in_the_microsecond_of_the_command():
     """The twin: a cut green ends at the PREEMPT line's own microsecond (uv11, preempt_cuts_ped seed 1)."""
-    p = corridor.Plant(1, level=2, mut="preempt_cuts_ped").run()
+    p = corridor.Plant(1, level=3, mut="preempt_cuts_ped").run()
     pre = next(e[0] for e in p.centre_log if e[1] == "PREEMPT")
     moved = 0
     for log in p.lamp_logs:
@@ -637,3 +640,38 @@ def test_fail_safe_flash_judges_yellows_lit_until_just_before_reset():
     failed, metrics = corridor.evaluate(p)
     assert failed == {"fail-safe-flash"}, sorted(failed)
     assert "without flashing" in metrics["_reasons"]["fail-safe-flash"][0]
+
+
+# ------------------------------------------------------------ uv12: three levels
+# sha256 over the plan files of today's level 2 (commit 078f31ed), which is level 3
+LEVEL_3_PLANS = {
+    1: "dc01c7edf54a0b73da4c14feec62600e552c3138d8f42d303a7aa77aff2dfa78",
+    8: "cfda29dd814cb3b758e224574d32e3545aee96e94c8376b434701c498a3e59e1",
+    50004: "c7568426676e486993e7edc9d294038739c1b67cd447ddabe7897af0760eb515",
+    50005: "b4f4df0072958764e75be1daec9a70622a53dc042dc5244abee25c7659c2d724",
+}
+
+
+@pytest.mark.parametrize("seed", sorted(LEVEL_3_PLANS))
+def test_level_3_plays_the_plan_that_level_2_played_before_the_split(tmp_path, seed):
+    corridor.write_plan(tmp_path, seed, 3)
+    digest = hashlib.sha256()
+    for path in sorted(tmp_path.iterdir()):
+        digest.update(path.name.encode() + path.read_bytes())
+    assert digest.hexdigest() == LEVEL_3_PLANS[seed]
+
+
+def test_level_2_has_no_plan_change_or_preemption_and_is_shorter():
+    for seed in (1, 2, 50001):
+        kinds = {name for _, name, _ in corridor.centre_schedule(seed, 2)}
+        assert kinds == {"SYNC", "RESET", "INJECT_BADCRC", "INJECT_FOREIGN"}, kinds
+        assert {"PLAN", "PREEMPT", "RELEASE"} <= {name for _, name, _ in corridor.centre_schedule(seed, 3)}
+        d = corridor.draw(seed, 2)
+        assert d["reset_t_ms"] < corridor.L2_END_US / 1000 - 3000
+
+
+def test_every_mutant_belongs_to_one_level():
+    names = [row[0] for rows in corridor.MUTANTS.values() for row in rows]
+    assert len(names) == len(set(names)) == 33
+    assert {row[0] for row in corridor.MUTANTS[3]} == {
+        "plan_change_mid_green", "preempt_cuts_ped", "preempt_never_released", "preempt_wrong_direction"}

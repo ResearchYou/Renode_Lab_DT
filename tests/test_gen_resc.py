@@ -102,9 +102,10 @@ def _plan_text(tmp_path, level):
                                     out=tmp_path / "out").read_text()
 
 
-def test_plan_run_level_2_clocks_quantum_centre_config_and_finish(tmp_path):
-    text = _plan_text(tmp_path, 2)
-    d = corridor.draw(4)
+@pytest.mark.parametrize("level,run_for", [(2, "00:01:05"), (3, "00:01:30")])
+def test_plan_run_level_2_clocks_quantum_centre_config_and_finish(tmp_path, level, run_for):
+    text = _plan_text(tmp_path, level)
+    d = corridor.draw(4, level)
     assert [x.split('"')[1] for x in text.splitlines() if x.startswith("mach create")] == ["c0", "c1", "c2", "c3"]
     assert 'emulation SetGlobalQuantum "00:00:00.000400"' in text
     assert "emulation SetGlobalSerialExecution true" in text
@@ -112,7 +113,7 @@ def test_plan_run_level_2_clocks_quantum_centre_config_and_finish(tmp_path):
         assert f"sysbus.nvic Frequency {corridor.nvic_hz(node['clock_ppm'])}" in text
         assert f'GetSymbolAddress "uv_cfg_width_mm"` {node["width_mm"]}' in text
     assert text.index('mach create "c3"') < text.index("Miscellaneous.CentreModel @")
-    assert text.index('emulation RunFor "00:01:30.000000"') < text.index("sysbus.sh0 Finish")
+    assert text.index(f'emulation RunFor "{run_for}.000000"') < text.index("sysbus.sh0 Finish")
     assert text.index("sysbus.centre_model Finish") < text.index("LABKIT-END")
 
 

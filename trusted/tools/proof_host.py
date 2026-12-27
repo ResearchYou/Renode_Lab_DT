@@ -39,7 +39,7 @@ def main(argv=None) -> int:
     ap.add_argument("--work", type=Path, required=True)
     a = ap.parse_args(argv)
     bad = 0
-    for level in (1, 2):
+    for level in corridor.LEVELS:
         verdicts, equal, closest = {}, 0, None
         for seed in range(1, a.seeds + 1):
             diff, verdict = one(a.work, seed, level)
@@ -47,8 +47,8 @@ def main(argv=None) -> int:
             equal += diff is None
             if diff:
                 print(f"DIFF level={level} seed={seed}: {diff}")
-            end = corridor.L1_END_US if level == 1 else corridor.L2_END_US
-            d = corridor.draw(seed)
+            end = corridor.END_US[level]
+            d = corridor.draw(seed, level)
             for node in range(4):
                 times = [t for t, _ in corridor.button_edges(d, node, end)]
                 for x, y in zip(times, times[1:]):
@@ -57,7 +57,7 @@ def main(argv=None) -> int:
         print(f"reference level={level} equal={equal}/{a.seeds} verdicts={verdicts} "
               f"closest_edges_us={closest[0]} (seed {closest[1]} node {closest[2]})")
     rows = [(level, name, None) for level, ms in corridor.MUTANTS.items() for name, *_ in ms]
-    rows += [(2, None, alt) for alt in corridor.ALTS]
+    rows += [(level, None, alt) for level in (2, 3) for alt in corridor.ALTS]
     equal, total, verdicts = 0, 0, {}
     for level, mut, alt in rows:
         for seed in (1, 2):
