@@ -1,0 +1,41 @@
+id: stm32f4-undaverde
+title: "UndaVerde: a green wave on a boulevard"
+hardware:
+  - 4x STM32F4 Discovery (Cortex-M4F), Zephyr stm32f4_disco
+  - Invented signal head per controller (eight lamps, pedestrian button, node straps), RS-485 bus
+toolchain: zephyr-4.4.1
+difficulty: 3
+# Proposed, not measured: from 157 typed lines from the starter to the reference.
+estimated_minutes: {novice: 180, intermediate: 100, expert: 50}
+learning_goals:
+  - Sequence a traffic signal safely (yellow, all red, minimum green, start-up).
+  - Serve a pedestrian request once per press despite contact bounce, sized from the crossing width.
+  - Keep a cycle and split on a controller's own clock without accumulating delay.
+  - Test pure logic on the host before the emulated run.
+prerequisites:
+  - C with fixed-width integers and enums.
+  - Zephyr build and run workflow; what an interrupt and a tick are.
+levels:
+  1: One intersection's local signal plan; the bus is silent
+checks:
+  - build
+  - host-tests
+  - trusted-inputs
+  - startup-sequence
+  - conflict-free
+  - phase-order
+  - min-green
+  - cycle-split
+  - pedestrian
+  - no-dark
+  - run-completes
+# Measured on the image from the untouched starter (docs/INSTRUCTOR.md).
+baseline:
+  1: [build, trusted-inputs]
+# Trusted logs written in virtual time, below output/: the same seed leaves the same bytes.
+evidence_files:
+  - run*/lamps*.log
+  - run*/io*.log
+  - run*/bus.log
+  - run*/console*.log
+  - run*/plan/*.plan
