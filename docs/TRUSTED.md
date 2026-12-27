@@ -4,7 +4,7 @@
 | Part | Trusted | Firmware can influence |
 |---|---|---|
 | [`MeterPeer.cs`](../trusted/renode/MeterPeer.cs): registers, stimulus, log | yes | which registers it touches, when, the bytes it sends, how many instructions it runs |
-| [`meter.py`](../trusted/model/meter.py): draws, host model, `evaluate` (the validator). Copied from the hub, `Renode_Lab_DT-factory` 0ccb4a00 (`plans/tickless`); this copy is the one in use | yes | nothing |
+| [`meter.py`](../trusted/model/meter.py): draws, host model, `evaluate` (the validator). Copied from the hub, `Renode_Lab_DT-factory` 0ccb4a00 (`plans/tickless`); this copy is the one in use and since qt04 (pulses of one instant in the draw) differs from the hub's | yes | nothing |
 | [`gen_plan.py`](../trusted/tools/gen_plan.py): the plan | yes | nothing |
 | [`judge.py`](../trusted/tools/judge.py): log and plan in, verdict per check out; no END at the end of the log is void | yes | the log's firmware lines |
 | [`proof.py`](../trusted/tools/proof.py): a level's reference runs, worst values and margins | yes | nothing |
@@ -91,5 +91,5 @@ context. The listings `qt03-list-l1`, `qt03-list-l2` show the participant surfac
 `.git-credentials`, `EXPECTED` or reference path in either image, and a refused read of the harness as
 another user. Sizes, times and memory: [MEASUREMENTS.md](MEASUREMENTS.md).
 
-A student's own run (`docker-compose.yml` sets `QT_SEED=1`) shows its plan's times in `peer.log`; the
-graded evaluation sets no seed and draws one.
+A student's own run passes `QT_SEED=1` in its command (the Run button, `renode/README.md`) and shows
+its plan's times in `peer.log`; `docker-compose.yml` sets no seed, so an evaluation draws one.

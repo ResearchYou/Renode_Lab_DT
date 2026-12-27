@@ -1,5 +1,8 @@
 # QuietTick: reference proof and costs (build steps 2 and 3, runs `qt02-*`)
 
+**Superseded in part.** Step 5 (below, `qt04-*`) changed the draw, so every plan and every log of
+`qt02-*` and `qt03-*` belongs to the old draw: do not compare them with `qt04-*`.
+
 Zephyr 4.4.1, Renode 1.16.1, image `renode-lab/base:zephyr4.4.1-renode1.16.1`. 100 instructions are
 1 us. Seeds 1..20 and 50001..50020, 30 virtual s a run.
 
@@ -125,3 +128,69 @@ command. The lines before it: `17988924 REQ i=17 k=5`, `17989011 REQ i=17 k=6`, 
 `SAMPLE` lines until `18502557 TEMPRD`: nothing happened for 500 ms before it. Supposed, not shown: the
 tickless timer driver, waking in steps of at most 99.9 ms, programmed the last step so close to the deadline
 that it was rounded to the next tick.
+
+## Step 5: the stimulus, every wrong firmware, the margins (runs `qt04-*`)
+
+The draw now raises two or three pulses at one instant, 3 or 4 times a run (1000 seeds a level: least
+3, median 3, most 4), one of them inside a quiet stretch. `MeterPeer.cs` is unchanged: edges of one
+plan time raise the line once and add one each to the register. Model, seeds 1..300: the references
+pass all, `count_once_per_interrupt` is caught by `pulse-count` on every seed at both levels
+(`tests/test_together.py`).
+
+Images, from commit `949ec47e`, clean tree:
+
+| Tag | Digest | `du -sxm /` | Build, s |
+|---|---|---:|---:|
+| `qt04-l1` | `sha256:5429d667ce588f29d3806f1844e1b33b999d589762929fca4c7bcdacc62bddf2` | 9060 | 24 |
+| `qt04-l2` | `sha256:cbea6ce2870ad027c9a3160c9d02ea01ba06d7cc166806c956796d835bd5c2ff` | 9269 | 141 |
+
+### Reference, seeds 1..10 and 50001..50010 (`qt04-margins-l1`, `-l2`): 20 of 20 pass at each level
+
+| L | Check | Quantity | Limit | Worst (seed) | Margin |
+|---|---|---|---:|---:|---:|
+| 1 | `answer-deadline` | answer latency | 2000 | 24.0 (50004) | 98.8 % |
+| 1 | `temp-grid` | read after its grid point | 2000 | 2.0 (1) | 99.9 % |
+| 1 | `temp-grid` | read before its grid point | 600 | 297.0 (3) | 50.5 % |
+| 1 | `idle-cost` | instructions a second over the quiet windows | 600000 | 308091.6883 (4) | 48.6 % |
+| 1 | `idle-cost` | instructions in the busiest 100 ms | 2000000 | 47615 (50006) | 97.6 % |
+| 1 | `idle-cost` | share of the grid reads made | 0.5 | 1.0 (1) | 100.0 % |
+| 1 | `run-completes` | processor seconds of a run | 40.0 | 11.386 (50006) | 71.5 % |
+| 2 | `answer-deadline` | answer latency | 2000 | 26.0 (1) | 98.7 % |
+| 2 | `temp-grid` | read after its grid point | 2000 | 550.0 (8) | 72.5 % |
+| 2 | `temp-grid` | read before its grid point | 600 | 0.0 (1) | 100.0 % |
+| 2 | `idle-cost` | instructions a second over the quiet windows | 18000 | 4602.0152 (6) | 74.4 % |
+| 2 | `idle-cost` | instructions in the busiest 100 ms | 2000000 | 18498 (1) | 99.1 % |
+| 2 | `idle-cost` | share of the grid reads made | 0.5 | 1.0 (1) | 100.0 % |
+| 2 | `run-completes` | processor seconds of a run | 30.0 | 9.174 (6) | 69.4 % |
+| 2 | `period-change` | read after its grid point, either grid | 2000 | 550.0 (8) | 72.5 % |
+| 2 | `period-change` | read before its grid point, either grid | 600 | 0.0 (1) | 100.0 % |
+| 2 | `pulse-cost` | instructions a pulse in a burst | 5000 | 258.3773 (9) | 94.8 % |
+
+The counted limits are in [margins.json](margins.json). Processor seconds (least, median, most): level 1
+10.9, 11.1, 11.4 of 40 (3.5 times the most); level 2 8.1, 8.9, 9.2 of 30 (3.3 times). Seed 1 flown twice
+in one batch wrote byte-equal `peer.log` at each level, equal to `qt04-ref-lN`'s.
+
+### Rows (`qt04-matrix-l1`, `-l2a`, `-l2b`, `qt04-added-lN`, `qt04-graded-lN`, `qt04-why-l2`)
+
+`labkit.matrix compare`: level 1 `mutants=19 killed-by-run-check=19 survives=0 mismatch=0`, level 2
+`mutants=32 killed-by-run-check=32 survives=0 mismatch=0`; six accepted alternatives a level pass at
+seeds 1 and 2. Three level 2 rows were corrected after the flight: with the tick off and a wake about
+every millisecond (`msleep1_poller`, `flag_checked_every_1ms`, `print_in_idle_loop`) the reads land
+1225, 1949 and 2672 us after the first three instants (`msleep1_poller`, seed 1), so `temp-grid` and
+`period-change` fail besides `idle-cost`. The model does not have this.
+
+Graded: reference 21 of 21 and 26 of 26 points; untouched starter 2 (`build`, `trusted-inputs`);
+`yield_poller` and `polled_flag` 4 (they pass `build`, `host-tests`, `trusted-inputs`,
+`run-completes`), each twice with a drawn seed, 24 to 27 s of wall time.
+
+### Typed lines (`pace.py`), from each level's starter
+
+| Firmware | L1 | L2 |
+|---|---:|---:|
+| reference | 92 | 10 |
+| `answer_in_the_interrupt` | 74 | 20 |
+| `one_thread_k_event_abs_sleep` | 82 | 19 |
+| `timer_restarted_relative` | 91 | 12 |
+| `workqueue_and_msgq` | 96 | 40 |
+| `thread_per_source` | 91 | 31 |
+| `poll_thread_on_semaphores_k_poll` | 102 | 37 |

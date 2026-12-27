@@ -13,7 +13,8 @@ processor does between them.
 One machine, 30 virtual s a run, one drawn seed an evaluation. Level 1 is the event-driven logger on
 a ticking kernel; level 2 adds tickless operation, the cost of a pulse and a period changed in
 flight. Registers, frames and the draw: [TRUSTED.md](TRUSTED.md),
-[meter.h](../firmware/include/meter.h), [meter.py](../trusted/model/meter.py).
+[meter.h](../firmware/include/meter.h), [meter.py](../trusted/model/meter.py). Every draw holds 3 or 4 instants at which two or three pulses
+are raised together, one of them in a quiet stretch (`meter.together`).
 
 ## Grading
 

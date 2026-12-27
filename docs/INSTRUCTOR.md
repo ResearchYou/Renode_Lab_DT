@@ -27,7 +27,16 @@ design to finish it in minutes; the period change is what takes the time.
   ([`timer_restarted_relative`](../reference/alternatives-l1/timer_restarted_relative/src/app.c)):
   the kernel takes the added tick off, the grid holds and every check passes. It looks like the
   drifting relative sleep and is not.
+- A `k_event` with the grid as its timeout, answering from the interrupt, everything on the system
+  work queue, a thread per source, `k_poll` over semaphores (`reference/alternatives-l*/`).
 - A print for every pulse (about 3000 instructions for 60 bytes) passes `pulse-cost`.
+
+## A tickless firmware that wakes too often loses time
+
+At level 2 a firmware that wakes about every millisecond (a 1 ms sleep in a loop) also fails
+`temp-grid` and `period-change`: on the twin, with the tick off, the kernel's clock then falls behind
+the bench's by about 400 us a second. `idle-cost` is the cause to fix; the report's reading order
+names it first.
 
 ## The empty loop
 
@@ -42,6 +51,10 @@ for it when reading the code of a passing solution.
 The grade is one drawn seed. A void evaluation judged nothing and may be run again. A second void run
 of the same firmware should be looked at. `host-tests` weighs one point and can be forged by code in
 the same process; every area it covers has a run check. `QT_RUN_ANYWAY=1` is for matrix rows only.
+
+The lab catches every wrong firmware of SPEC section 6 by its named check at seeds 1 and 2
+(`qt04-matrix-*`); none is known that is caught on some seeds only. What a seed decides is which other
+checks fail with it (`sometimes=` in `trusted/mutations/EXPECTED`).
 
 A student's own run (seed 1) is not the graded one; a solution fitted to seed 1 (hard-coded period,
 nonces or times) fails on a drawn seed.
