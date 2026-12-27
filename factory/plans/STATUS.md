@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 01:23
+Last update: 2026-12-28 01:44
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,40 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 01:44: bn01 and sw03 accepted.**
+  **bn01** (worker w148, Sonnet, 01:23 to 01:39; `dev/mstp-spike` merged as `f34d4bec`,
+  `factory/spikes/mstp-probe/`): verdict go, narrowed to frame order and millisecond deadlines. Checked by me:
+  five rows of the facts table against the reference files (the no-token time 500 ms, the slot 10 ms, the
+  usage timeout 35 against the comment's 20, one retry of the token, the slot window of token regeneration);
+  both worked frames' check values recomputed by my own bit loop (`fa`; `f8`, `54 c4`); `judge.py` rerun on
+  the pods' logs: the probe firmware passes seeds 1 to 3, both runs of a seed have one checksum, the wrong
+  firmwares of `q4a` fail with the findings the report names. Not rerun: any pod; the Q2 distributions;
+  `q4b`. What it found: the twin gives the firmware's bytes no byte time (8 bytes within 2 to 8 us), a byte
+  of the model reaches the receive interrupt after 2 us, a sleep to an absolute tick expires up to 267 us
+  early like `k_timer`; so no rule in bit or byte times can be graded, and five millisecond rules can (poll
+  answer and token use 15 ms, token made in the own slot 545 to 555 ms, retry then search 19 to 37.5 ms,
+  reply or Reply Postponed 250 ms, one data frame a token). Other masters repair a participant's mistake:
+  the unwatched successor was caught only after the judge failed a token nobody took and nobody resent.
+  A 1 ms poller is not seen and is not to be graded. Cost: 30 virtual s in 19 to 23 wall s, 36 to 44
+  processor s, 0.9 GiB. Constants are the library's, not the standard's text: the statement is the standard.
+  **sw03** (worker w147, Sonnet, 01:00 to 01:40; `stackwatch/scenario` `2738cf2c`): model on the measured
+  constants, `judge.py`, `proof.py`, host suite, both references. Rerun by me: tests `70 passed` (12
+  before); `proof.py` on `sw03-proof2-l1` and `-l2`: 40 of 40 runs pass every check at both levels, smallest
+  margin 40.0 % (longest healthy job 35 990 us against the 60 ms timer), hung job off at 59 996 of 102 000
+  us, pairs identical, cut after 2 to 7 words with the previous record reported on 40 of 40; on the first
+  proof (`sw03-proof-l2`) the overflow rows failing with `kind 1, not 3`. Not rerun: any pod, the 300-seed
+  study, Q2 and Q3 tables (read). Two things for the reviewer, both decided here: (1) the harness gained an
+  unused stack below the workers' (without it an overflow of worker 1 ran into the kernel's variables 52
+  bytes below and was recorded as an illegal instruction on 17 of 40 seeds): accepted, and extended in the
+  next step to a pad below every worker, since an overflow of worker 2 or 3 still writes into a live stack;
+  (2) level 2 is 31 typed lines against the 60 required before the spec (the sketch said 62): the cut is
+  handled by any natural level 1 solution, so level 2 holds only the overflow branch and the timers. Level 2
+  gets one more requirement with merit of its own, before the grader is written: a job that dies with
+  interrupts off leaves no record, and the next boot must name it from a mark the firmware left in the
+  store when the job began. Fallback if the model shows the rule cannot be stated cleanly: the hung job's
+  program counter taken from the interrupted frame.
+  Next: sw04 (pads, the new requirement in the model then on the twin) and bn02 (the spec and host model
+  of the token bus, working name TurnKeeper).
 - **28 Dec 01:23: bn01 out (feasibility spike of the next new scenario, a token-passing bus node).** Worker w148
   (Sonnet, limit 04:15), brief `~/lab-reports/20261226/briefs/w148-bn01.txt`, worktree `~/lab-wt/mstp-spike`
   (`dev/mstp-spike`, from `5184a0ef`), runs `~/lab-runs/bn01/`, at most two pods of 3Gi. Candidate C2 of

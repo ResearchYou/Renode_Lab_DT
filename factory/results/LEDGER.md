@@ -3700,3 +3700,24 @@ the reviewer's expectation of what a persona round will show. The contract alrea
 every session passing on its first judged run without a hint. So the level flies as specified and the round
 judges it; the fallback is written down beside it. StackWatch's brief took the lesson the other way round: its
 level 2 was required to be at least 60 typed lines before the spec was written, and came out at 62.
+
+## 28 Dec 01:44: two layouts that decided a verdict, and a bus whose neighbours hide your mistakes
+
+StackWatch's level 2 reference failed 17 of 40 seeds on its first proof, exactly the seeds with a stack
+overflow on worker 1. The overflow was real and the sentinel would have reported it at the next context
+switch; but the workers' stacks began right after `.bss`, the kernel's own variables lay 52 bytes below,
+and the overflowing frame overwrote them before any switch. The record said "illegal instruction". Nothing
+in the firmware under test was wrong: the verdict depended on where the linker had put a harness array. The
+harness now keeps an unused stack below the workers'. What carries over: an injected fault needs a place to
+land that belongs to nobody, and a reference that passes on the seeds flown proves nothing about the seeds
+whose draw puts the fault somewhere else, so the proof must cover every drawn target (here: each worker).
+
+The token-bus spike met the same kind of thing from the other side. A firmware that passes the token and
+never checks whether the next station used it passed the first validator, because a model master with a
+lower address regenerated the token 520 ms later and the bus went on. The protocol is built to repair
+faults, so a correct neighbour hides a wrong node. A check of such a rule needs a plan in which the repair
+cannot come first, and a wrong firmware that proves the check sees it. The spike's other result is a
+limit of the twin stated in numbers: a UART byte takes no time (eight bytes within 2 to 8 us), so every rule
+the protocol writes in bit times is outside what this lab can grade, and the scenario says so instead of
+imitating it.
+
