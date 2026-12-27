@@ -75,11 +75,8 @@ baseline:
   2: [build, trusted-inputs]
   3: [build, trusted-inputs]
 # Trusted logs written in virtual time, below output/: the same seed leaves the same bytes.
+# Per level: level 1 runs no centre model, so its runs leave no centre.log.
 evidence_files:
-  - run*/lamps*.log
-  - run*/io*.log
-  - run*/bus.log
-  - run*/centre.log
-  - run*/tick*.log
-  - run*/console*.log
-  - run*/plan/*.plan
+  1: ["run*/lamps*.log", "run*/io*.log", "run*/bus.log", "run*/tick*.log", "run*/console*.log", "run*/plan/*.plan"]
+  2: ["run*/lamps*.log", "run*/io*.log", "run*/bus.log", "run*/centre.log", "run*/tick*.log", "run*/console*.log", "run*/plan/*.plan"]
+  3: ["run*/lamps*.log", "run*/io*.log", "run*/bus.log", "run*/centre.log", "run*/tick*.log", "run*/console*.log", "run*/plan/*.plan"]

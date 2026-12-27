@@ -25,7 +25,7 @@ tick_changed: always=run-completes,startup-sequence,phase-order,cycle-split,pede
 tick_restored: always=run-completes sometimes=- note=reload doubled for one ms at 2.1 s and put back; only the watch sees it
 spin: always=run-completes sometimes=- note=the loop never sleeps; the processor budget ends the run
 cfg_overwritten: always=pedestrian sometimes=- note=writes 6000 mm into the configuration block and believes it
-reference-graded: pass note=the reference graded as a participant is, two drawn seeds
+reference-graded: pass note=the reference graded as a participant is, one drawn seed
 spin-graded: always=run-completes sometimes=- class=red-team note=the spin tree graded as a participant is
 starter: always=host-tests sometimes=- class=red-team note=graded as a participant is: the host suite is red and no run check is judged
 starter_anyway: always=host-tests,startup-sequence,conflict-free,phase-order,min-green,cycle-split,pedestrian,no-dark sometimes=- class=red-team note=the same tree with UV_RUN_ANYWAY=1
