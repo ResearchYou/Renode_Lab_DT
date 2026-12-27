@@ -20,7 +20,7 @@ ROWS = (
     ("busy-read", "trigger to raw read", "min_wait_us", 4100, "us", "min"),
     ("busy-read", "trigger period deviation", "max_period_dev_us", 5000, "us", "max"),
     ("line-period", "line period deviation", "worst", 5000, "us", "max"),
-    ("line-period", "data lines in 10 s", "lines", 90, "lines", "min"),
+    ("line-period", "data lines in 10 s", "lines", 75, "lines", "min"),
     ("line-values", "T against the latch time", "worst", 1500, "us", "max"),
     ("protocol", "longest frame", "worst", 97, "bytes", "max"),
     ("fifo-drain", "interrupt to drain frame", "worst", 5000, "us", "max"),

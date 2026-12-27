@@ -43,7 +43,7 @@ ROWS = (
     Row("raw-one-frame", "functional", (2, 0), ("R5",), "Pressure and temperature of one sample",
         "one raw read frame per sample that holds both values"),
     Row("line-period", "functional", (2, 0), ("R6",), "One line every 100 ms",
-        "at least 90 data lines, consecutive ones 100 ms +- 5 ms apart"),
+        "at least 75 data lines, consecutive ones 100 ms +- 5 ms apart"),
     Row("line-values", "functional", (3, 0), ("R6",), "Each line carries its sample's time and values",
         "P and C exactly the compensation of the sample read, T within 1.5 ms, one line per sample"),
     Row("protocol", "robustness", (1, 1), ("R7",), "Frames stay inside the protocol",

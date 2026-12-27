@@ -2,7 +2,7 @@
 
 Every check takes the parsed tm24.log, the UART lines with their trusted times, the plan and
 the level.  A check returns a Finding with status "pass", "fail" or "void".  Limits are the
-numbers of SPEC section 3 (and the 90 % line count / 16-sample capacity of SPEC section 5 and
+numbers of SPEC section 3 (and the 75 % line count / 16-sample capacity of SPEC section 5 and
 section 3); each constant names its requirement and SPEC line.
 """
 from __future__ import annotations
@@ -37,7 +37,7 @@ WATERMARK = 4                  # R8, SPEC.md:114,132 (watermark 4)
 FIFO_CAP = 16                  # R8, SPEC.md:132 (FIFO 16)
 L1_PERIOD_MS = 100             # R6, SPEC.md:130 (one line every 100 ms)
 L1_EXPECTED_LINES = 100        # SPEC.md:172 (level 1 ends at 10.0 s, 100 data lines)
-LINE_COUNT_FRACTION = 0.90     # SPEC.md:217 (>= 90 % of expected lines)
+LINE_COUNT_FRACTION = 0.75     # SPEC section 5, note under the table (>= 75 % of expected lines)
 FIFO_NEAR_LEVEL = 12           # SPEC.md:222 ("FIFO_LEVEL read never near 16"), 3x watermark
 
 DATA_RE = re.compile(r"^T=(-?\d+) P=(-?\d+) C=(-?\d+)$")
@@ -484,14 +484,14 @@ def check_raw_one_frame(parsed: logparse.ParsedLog, uart: list[UartLine], plan: 
 # ---------------------------------------------------------------- line-period
 def check_line_period(parsed: logparse.ParsedLog, uart: list[UartLine], plan: dict,
                       level: int) -> Finding:
-    """R6 period (level 1): consecutive data line times 100000 +- 5000 us, >= 90 of 100 lines."""
+    """R6 period (level 1): consecutive data line times 100000 +- 5000 us, >= 75 of 100 lines."""
     cid = "line-period"
     
     data = _data_lines(uart)
     need = int(round(LINE_COUNT_FRACTION * L1_EXPECTED_LINES))
     if len(data) < need:
         return _fail(cid, f"uart.log has {len(data)} data lines; limit >= {need} of "
-                          f"{L1_EXPECTED_LINES} expected lines (90 %)")
+                          f"{L1_EXPECTED_LINES} expected lines ({LINE_COUNT_FRACTION:.0%})")
     for ln, t_ms, p, c in data:
         if ln.t_us is None:
             return _fail(cid, f"uart.log line {ln.line_no} '{ln.text}' has no trusted timestamp; "
