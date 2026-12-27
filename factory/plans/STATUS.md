@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 22:35
+Last update: 2026-12-27 22:55
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,22 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 22:55: qt01 accepted (QuietTick's peer model and first measurements, `quiettick/scenario` `95189445`); the spec's correction out (tl02).**
+  - Mine: tests 5 pass, head = origin, report read. Worker's numbers: tickless idle rates by housekeeping timer
+    (none 2326/s, 1000 ms 2949, 100 ms 7350, 50 ms 9780, 20 ms 24 450, 10 ms 48 900); the peer halts a `k_yield`
+    and a flag spinner at 0.1 s and the run still reaches `END` (9.3 s wall, 793 MiB); same-seed pairs byte-equal;
+    30 virtual s cost 7.0 s (tickless) and 9.7 s (ticking) of wall.
+  - What the measurements broke in the spec: R9 no longer separates a print per pulse (60 bytes cost 2937
+    instructions, assumed 6000); R8 has a 50 ms timer on its line; R5's early margin is 36 % and depends on where in
+    a tick `meter_start` is called; an empty `for(;;);` is not counted by Renode (293 000/s, as a sleeping
+    firmware), so a firmware that works from interrupts and parks `main` there passes level 1.
+  - Decided (brief `w140-tl02.txt`): limits by the designs beside them, 25 % each side, 50 ms accepted with room;
+    `meter_start` aligns to a tick edge itself; the empty loop is written down as not observable on the twin, with
+    a question for step 2 (can the peer see whether the CPU waits for an interrupt at each sample).
+  - Running: w137 tc11 (Sonnet, limit 01:15); w140 tl02 (Sonnet, design, limit 00:50, worktree
+    `~/lab-wt/tickless-spec`, report `tl02.md`, no pods).
+  - Next for a slot: QuietTick step 2 (plan generator, validator, host suite; after tl02); UndaVerde `__arm__`
+    mutants; PressGuard and VanGate budget step; after tc11: TimeCage promotion, surfaces, rounds.
 - **27 Dec 22:35: tl01 accepted and merged (the Tickless spec; the scenario is named QuietTick), its build step 1 out.**
   - tl01 (`dev/tickless-spec` `216d9771`, merged as part of `8c4344de`): `factory/plans/tickless/` SPEC (482
     lines), `meter.py`, tests. Mine: tests 27 pass; `meter.py --runs 1000` on bases 1 and 50001: reference passes

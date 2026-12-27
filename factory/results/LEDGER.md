@@ -3667,3 +3667,12 @@ reference's most. No participant was failed by it (no round flew on a loaded clu
 a human pilot on a busy day could have been. The rule is now in the kit and the contract; the lesson for briefs is
 the same as on 25 Dec: a ground stated in a docstring is a claim, and the measurement that would test it costs
 one pair of rows.
+
+## 27 Dec 22:55: one hour between a spec and its first measurement
+
+QuietTick's spec was written on assumed costs at 22:25 and its peer flew at 22:40. Of seven assumed costs four were
+off by a factor of two or more (a pulse interrupt 79 instructions against 600), one limit lost its meaning and the
+emulator turned out not to count an empty `for(;;);` at all, which no reading of the spike had suggested. The host
+study had caught 49 of 49 mutant rows on 2000 seeds: it measured the model. Order of work that this confirms: the
+spec, then step 1's measurements, then the spec again, before any reference is written; a study on assumed
+constants is a consistency check of the model and nothing more.
