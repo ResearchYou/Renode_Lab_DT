@@ -7,7 +7,7 @@ Trees: reference (reference/firmware-l<n>), starter and each mutant patch of the
 reference (spin, whose loop never sleeps, among them).  Every firmware
 flies at seeds 1 and 2; mutants and `starter_anyway` with UV_RUN_ANYWAY=1, so that a red host
 suite does not hide the run checks.  `*-graded` rows draw their own seeds, as a participant's do
-(above level 1 one seed).
+(one seed).
 """
 from __future__ import annotations
 
