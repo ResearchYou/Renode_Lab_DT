@@ -4,7 +4,7 @@
     python3 trusted/tools/proof.py RUNDIR ...
 
 A RUNDIR holds a run's oven.log and plan.txt and is named l<level>-[<mechanism>-]s<seed>
-(mechanism c1 or c2 of reference/alternatives-l3, or a1, which did not pass and is in git at
+(mechanism b0, c1 or c2 of reference/alternatives-l3, or a1, which did not pass and is in git at
 commit d34e6960; none is the reference, B). Printed per
 level and mechanism: one row a run with each check, the worst measures, the log's size and the
 validator's seconds; then the worst of the twin and of the host model with the margin to each
@@ -26,7 +26,7 @@ MEASURES[2] = MEASURES[1] + ["overshoot_steps", "ovr_report_us", "miss_report_us
 MEASURES[3] = MEASURES[1] + ["stuck_over_steps", "stuck_short_steps", "ovr_report_us",
                              "miss_report_us", "mode_lag_us"]
 LIMIT = {name: limit for name, limit, _, _ in cage.LIMITS}
-MECH = {"": "B", "a1": "A1", "c1": "C1", "c2": "C2"}
+MECH = {"": "B", "a1": "A1", "b0": "B0", "c1": "C1", "c2": "C2"}
 
 
 def past_budget(trace, plan):
@@ -99,7 +99,7 @@ def main(argv=None) -> int:
     groups: dict = {}
     for arg in (sys.argv[1:] if argv is None else argv):
         run = Path(arg)
-        m = re.fullmatch(r"l([123])-(?:(a1|c1|c2)-)?s(\d+)", run.name)
+        m = re.fullmatch(r"l([123])-(?:(a1|b0|c1|c2)-)?s(\d+)", run.name)
         if not m:
             raise SystemExit(f"{run}: not l<level>-[<mechanism>-]s<seed>")
         groups.setdefault((int(m[1]), m[2] or ""), []).append((int(m[3]), run))

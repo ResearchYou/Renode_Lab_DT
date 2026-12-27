@@ -5,9 +5,11 @@
 # build: rel | abs | alone (trusted/smoke/fw), a probe variant of trusted/smoke/probes, or a tree
 # of reference/: l1 | l2 | l3, with "l3:c1" the alternative scheduler alternatives-l3/sched_c1.c,
 # "l2:no_budget" the fault trusted/mutants/no_budget.patch, "l3:counted" level 2's sched.c at
-# level 3, "l3:trap" the reference on a kernel with trusted/kernel/usage_isr_trap.patch and
-# "l3:handler_trap" tc05's reference that reads the statistics in a timer handler on that kernel,
-# "l1:idle" the harness alone; these are judged by validate.py. The one-word spec
+# level 3, "l3:handler" the fault trusted/mutants/handler_sched.c (statistics read in a timer
+# handler), "l3:tick_charge" the fault
+# trusted/mutants/tick_charge_sched.c, "l1:idle" the harness alone; these are judged by validate.py. Every build is made on
+# the kernel with trusted/kernel/usage_isr_trap.patch; the suffix "nokernelpatch" ("l3:nokernelpatch")
+# builds on the unpatched one, for comparison only. The one-word spec
 # "suite" runs the host suite. level 0 = the probe plan (its "seconds" field is the stuck job's
 # budget in steps, 0 = 65).
 set -u
@@ -19,7 +21,8 @@ cd "$WORK" || exit 1
 
 build() { # name iters
   local name=$1 iters=$2
-  local dir="$BUILD/${1/:/_}_$2" src start=$SECONDS extra="" trap=""
+  local dir="$BUILD/${1/:/_}_$2" src start=$SECONDS extra="" trap=1
+  case "$name" in *:nokernelpatch) trap="" ;; esac
   case "$name" in
     rel) src=fw; extra="" ;;
     abs) src=fw; extra="-DSMOKE_ABS=1 -DSMOKE_MARKS=1" ;;
@@ -32,18 +35,18 @@ build() { # name iters
   if [ "$src" = ref ]; then
     local level=${name%%:*} fault=""
     case "$name" in *:*) fault=${name#*:} ;; esac
+    [ "$fault" = nokernelpatch ] && fault=""
     tree="$BUILD/tree_${name/:/_}"
     rm -rf "$tree"
     cp -r "$WORK/reference/firmware-$level" "$tree"
     case "$fault" in
       "") ;;
-      c1|c2) cp "$WORK/reference/alternatives-l3/sched_$fault.c" "$tree/src/sched.c" ;;
+      b0|c1|c2) cp "$WORK/reference/alternatives-l3/sched_$fault.c" "$tree/src/sched.c" ;;
       counted) cp "$WORK/reference/firmware-l2/src/sched.c" "$tree/src/sched.c" ;;
       diag|diag_timing) rm -rf "$tree"; cp -r "$WORK/trusted/smoke/tc06" "$tree"
         [ "$fault" = diag_timing ] && echo CONFIG_THREAD_RUNTIME_STATS_USE_TIMING_FUNCTIONS=y >> "$tree/prj.conf" ;;
-      at_budget) git -C "$tree" apply "$WORK/trusted/smoke/tc06/at_budget.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
-      trap) trap=1 ;;
-      handler_trap) trap=1; cp "$WORK/trusted/smoke/tc07/handler_sched.c" "$tree/src/sched.c" ;;
+      handler) cp "$WORK/trusted/mutants/handler_sched.c" "$tree/src/sched.c" ;;
+      tick_charge) cp "$WORK/trusted/mutants/tick_charge_sched.c" "$tree/src/sched.c" ;;
       idle) cp "$WORK/trusted/mutants/idle_sched.c" "$tree/src/sched.c" ;;
       *) git -C "$tree" apply "$WORK/trusted/mutants/$fault.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
     esac

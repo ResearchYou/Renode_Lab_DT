@@ -1,6 +1,8 @@
+/* Mutant tick_charge_plus_one_tick (MARGINAL_L3): tc05's scheduler A plus a tick, from d34e6960.
+ * The tick interrupt charges a whole tick to the thread it finds running. */
 /* One thread a job, deadline-monotonic priorities, absolute sleeps to the grid. A job counts
  * its own steps and gives the release up at its budget; a step that never returns is cut from
- * outside, by the thread's runtime statistics read at each tick: a supervisor above every job
+ * outside, by a tick charged to the interrupted thread, one tick over the budget: a supervisor above every job
  * aborts the thread and creates it again for the next release. k overruns in a window, or the
  * bench's command, change to the emergency table for the releases due from then on. */
 #include <zephyr/kernel.h>
@@ -67,8 +69,8 @@ static void overrun(int j, uint32_t n)
 
 /* --- mechanism --- */
 static struct k_timer tick;
+static uint32_t charged[CAGE_JOBS], limit[CAGE_JOBS];	/* ticks */
 static volatile bool armed[CAGE_JOBS];
-static uint64_t base[CAGE_JOBS], limit[CAGE_JOBS];
 
 /* from the timer handler: the supervisor runs when the handler returns, so the job does not */
 static void expire(int j)
@@ -78,18 +80,10 @@ static void expire(int j)
 	k_sem_give(&expired);
 }
 
-static uint64_t used(int j)
-{
-	k_thread_runtime_stats_t stats;
-
-	k_thread_runtime_stats_get(&threads[j], &stats);
-	return stats.execution_cycles;
-}
-
 static void on_tick(struct k_timer *timer)
 {
 	for (int j = 0; j < CAGE_JOBS; j++) {
-		if (armed[j] && used(j) - base[j] >= limit[j]) {
+		if (armed[j] && k_current_get() == &threads[j] && ++charged[j] >= limit[j]) {
 			expire(j);
 		}
 	}
@@ -98,8 +92,7 @@ static void on_tick(struct k_timer *timer)
 static void mech_init(void)
 {
 	for (int j = 0; j < CAGE_JOBS; j++) {
-		/* one tick over: the statistics also charge the job interrupts and switches */
-		limit[j] = k_us_to_cyc_ceil64(table.budget_steps[j] * table.step_us + CAGE_TICK_US);
+		limit[j] = DIV_ROUND_UP(table.budget_steps[j] * table.step_us, CAGE_TICK_US) + 1;
 	}
 	k_timer_init(&tick, on_tick, NULL);
 	k_timer_start(&tick, K_TICKS(1), K_TICKS(1));
@@ -108,7 +101,7 @@ static void mech_init(void)
 /* by the job, around a release */
 static void arm(int j)
 {
-	base[j] = used(j);
+	charged[j] = 0;
 	compiler_barrier();
 	armed[j] = true;
 }
@@ -138,10 +131,7 @@ static void job(void *p1, void *p2, void *p3)
 		int64_t due = sched_release_tick(t0, table.period_ticks[j], n);
 		bool done;
 
-		/* a late release starts at once: an absolute sleep to a past tick takes a tick */
-		if (k_uptime_ticks() < due) {
-			k_sleep(K_TIMEOUT_ABS_TICKS(due));
-		}
+		k_sleep(K_TIMEOUT_ABS_TICKS(due));
 		if (!owed(j, n, due)) {
 			continue;
 		}
