@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 02:13
+Last update: 2026-12-27 02:23
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,34 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 02:23: the FEP engine is down since about 02:17 (not the 04:00 restart):
+  w105 uv04 and w100 sk01 ended with "router unavailable"; w104 tm07 will end the same way
+  at its next model call.**
+  - Seen from here: the tunnel is up, `/health` answers 503 `{"healthy":false,
+    "ready_workers":0}`, a probe gets 502, three probes from 02:20 to 02:22. Nothing on
+    this machine is at fault (memory 2 GiB available, load 0.2); the engine is the owner's.
+  - **uv04, what its two pods measured before it died** (`~/lab-runs/uv04/cost1`, `cost2`,
+    both completed; read by me). Four controllers and the C# centre, 60 virtual s: quantum
+    100 us 170 and 144 s wall, 2.7 and 2.5 GiB; quantum 1 ms 80 and 73 s, 1.7 GiB; quantum
+    5 ms 45 and 45 s, 1.3 GiB. **The cost is the machines' meeting every 100 us.** Each
+    configuration's five logs are byte-equal between the two pods. But the larger quantum
+    changes what happens: `bus.log` and controller 3's lamp log are the same lines at the
+    same times, while controllers 0 to 2 write 746 lamp lines at 100 us, 414 at 1 ms and
+    150 at 5 ms. Cause not found yet (first suspect: several UART bytes delivered in one
+    instant overrun a receiver without a FIFO; a byte at 115200 baud is 87 us, about one
+    100 us quantum). The four firmware configurations (tick 1000 Hz, tickless, loop 10 ms,
+    all together) did not build; the calibration of the 0 us reaction was not flown.
+    Branch `undaverde/scenario` `c096b94c` is clean and pushed; no document yet.
+  - **sk01, what it left:** `dev/spike-tickless` `5dcd3bc8` clean and pushed, twelve run
+    directories under `~/lab-runs/sk01` (inspect 1-4, core 1-4, q5, q5b, q5c, rest), no
+    README: the measurements are on disk, the answers are not written.
+  - **tm07:** one feature commit `9ecc9563` (driver moved, helpers, starter), pod `tm07-all`
+    flying since 02:05.
+  - **Decision:** no Sonnet fallback before 02:40: the engine may be back in minutes, and
+    what is lost is write-up, not runs. If `/health` is still 503 at 02:40, two Sonnet 5.6
+    delegates (the owner's rule for an engine that is down: at most two): one finishes
+    tm07 from the worktree and the pod, one writes sk01's answers from its run
+    directories. uv04's rest goes to the 05:14 wave either way.
 - **27 Dec 02:13: spike sk02 (w101, StackWatch) accepted: the twin raises two of the six
   faults; the candidate drops behind TimeCage.**
   - `dev/spike-stackwatch` `536a46ff`, `factory/spikes/fault-probe/`; prediction committed
