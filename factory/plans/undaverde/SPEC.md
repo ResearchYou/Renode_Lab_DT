@@ -18,6 +18,12 @@
 > per level (level 2 160 s, level 3 210 s, level 1 the largest that fits two runs) and is the only thing that fails
 > `run-completes`; a wall limit, an emulator crash or a slow build voids. The judged images will be `uv14-l1..3`.
 >
+> **27 Dec, after uv14 (reviewer).** Matrices at two seeds: 20, 15 and 6 mutants, each failed by its named check at both
+> seeds; references 20 of 20 seeds a level, smallest margins 37.4, 33.2, 29.9 %. uv14 also measured that processor
+> seconds rise by a fifth on a loaded node, so, being carried out as uv15: one seed an evaluation at every level,
+> budgets 200, 200, 250 s, and a run stopped at its budget fails only when it had reached less than half of its
+> virtual time (else void). The judged images will be `uv15-l1..3`.
+>
 > **27 Dec: the host model moved.** `corridor.py` and its tests now live in the scenario tree
 > (`undaverde/scenario`, `trusted/model/`); the copies beside this file are those of hub commit `959220b9` and no longer change.
 > Decided after the first twin runs (uv06), being carried out as uv07; the numbers of sections 3 to 6 follow when it reports:

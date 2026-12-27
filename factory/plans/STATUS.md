@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 18:21
+Last update: 2026-12-27 18:37
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,25 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 18:37: uv14 accepted (UndaVerde's matrices and margins on three levels); it measured that processor seconds depend on node load; uv15 out, tc10 amended.**
+  - **uv14, checked:** 295 tests pass; `docs/margins.json` read: 52 entries, 20 draws a level, smallest margins 37.4 %
+    (level 1, start-up all red, seed 5), 33.2 % (level 2, green band, seed 7), 29.9 % (level 3, shortest green, seed 8);
+    the level 2 and 3 matrix rows read from `~/lab-runs/uv14/rows-l*/table.tsv`: every mutant fails its named check at
+    both seeds (15 at level 2, 6 at level 3; level 1's 20 as on uv10, 440 of 440 evidence files identical to uv10's).
+    Not rerun by me: `labkit.matrix compare` (the worker's lines: mismatch 0 at each level).
+  - **The finding (uv14 OPEN 1):** the same firmware and seed used 148 and 179 processor s in two pods. The kit's
+    `completion.py` says a loaded host does not add to processor seconds; with five pods flying it added a fifth.
+    Reference runs came within 12 % of level 1's budget. **Decided:** one seed an evaluation at every level, budgets
+    200, 200, 250 s, and a pace rule: a run stopped at its budget fails `run-completes` only when it had reached less
+    than half of its virtual time (a firmware that never sleeps reaches a few seconds); otherwise the evaluation voids.
+    TimeCage (tc10, steered at 18:36): budgets 3 times the reference's worst (50, 50, 80 s).
+  - **Open across scenarios (mine):** every scenario of record has a processor budget set from reference runs on a quiet
+    cluster. Audit budget over worst reference seconds per scenario, then carry the pace rule into the kit's
+    `completion.judge` (a kit version, images rebuilt when a scenario is next touched). Before any human pilot.
+  - **Out:** w136 uv15 (the rule, images `uv15-l1..3`, everything of uv14 flown again and compared byte for byte; three
+    pods; limit 22:00). Running: w135 tc10 (limit 21:50).
+  - **Mine after uv15:** registry lines for UndaVerde's three levels, the gate's item (m) at level 1 (it looks for
+    `centre.log`, which level 1 does not write), persona surfaces and hint files for `uv15-*`.
 - **27 Dec 18:21: tc09 accepted with three corrections (TimeCage has graders, starters, statements and images), tc10 out; uv14 running.**
   - **tc09, checked:** 320 tests pass; the rows of `~/lab-runs/tc09/c-rows-l1..3/table.tsv` equal the report: references
     pass (18, 34, 38 points), each of nine mutants fails its named check at seeds 1 and 2 and graded, level 3's three

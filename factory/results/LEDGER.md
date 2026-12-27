@@ -3635,3 +3635,14 @@ right, and the gate refused it, because the file named a tag that is not the jud
   depends on the node's speed. A budget the firmware is failed by must be a constant; whatever depends on the platform
   voids.
 
+## 27 Dec 18:37: processor seconds are not the firmware's alone
+
+- The kit blames the firmware when a run uses up its processor budget, on the ground that "a loaded host does not add
+  to" processor seconds. Nobody had measured that. uv14 flew the same firmware and seed in two pods while five pods
+  were busy: 148 and 179 processor seconds. Budgets had been set at 1.3 times a reference measured on a quiet cluster.
+- What the budget is for is ten times away, not 1.2 times: a firmware that never sleeps reaches a few virtual seconds
+  when the budget is gone. So the verdict can rest on that distance (virtual time reached at the stop) instead of on
+  the threshold, and whatever lands near the threshold voids.
+- A sentence in a trusted module that begins "X does not depend on the host" is a claim with a measurement owed. Two
+  pods of the same row on a busy cluster is the measurement, and it costs four minutes.
+
