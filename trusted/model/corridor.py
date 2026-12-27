@@ -2790,7 +2790,7 @@ MUTANTS = {
     2: [
         ("offset_wrong_sign", "R8 offset", "corridor-offset", "apply the offset with the wrong sign"),
         ("offset_wrong_node", "R8 offset", "corridor-offset", "use the next node's offset"),
-        ("clock_jump", "R9 slew, no jump", "phase-order", "step the clock at each SYNC"),
+        ("clock_jump", "R9 slew, no jump", "slew-limit", "step the clock at each SYNC"),
         ("drift_not_corrected", "R8 clock discipline", "corridor-offset", "no rate correction"),
         ("slew_too_fast", "R9 bounded slew", "slew-limit", "rate correction 10x the measured error"),
         ("bad_crc_accepted", "R10 CRC", "bus-filter", "accept a frame with a bad CRC"),
