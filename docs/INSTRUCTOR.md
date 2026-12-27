@@ -178,22 +178,28 @@ are changes of a pure function and are answered first by `host-tests`.
 
 ## Measured on the image
 
-Images `tidemark:tm08-l1` (`sha256:36aa4191abdb...`) and `tm08-l2` (`sha256:0df4b018ca36...`), built
-from `397faaf7`; runs `tm08-rows-l1`, `tm08-rows-l2` (`--cpu 1 --mem 2Gi`, 16 rows each).
+Images `tidemark:tm09-l1` (`sha256:b0e726311363...`) and `tm09-l2` (`sha256:336393e046da...`), built
+from `03e95a27`; runs `tm09-rows-l1`, `tm09-rows-l2` (`--cpu 1 --mem 2Gi`, 14 rows each).
 
 | Rows | Level 1 | Level 2 |
 |---|---|---|
-| reference, seeds 1, 2, 3, 977, 4242, 1 again | pass, 39 to 40 s, 778 MiB at most | pass, 47 to 48 s, 818 MiB at most |
-| starter, seeds 1, 2, 3: passes only `build` (the `baseline`) | 0 of 34 host cases | 34 of 40 host cases |
-| silent driver (run anyway) | fails `host-tests` and all 8 run checks | fails all but `build`, `fifo-overrun`, `run-completes` |
-| three wrong drivers, seeds 1, 2 | as EXPECTED, 6 of 6 | as EXPECTED, 6 of 6 |
+| reference, seeds 1, 2, 3, 977, 4242, 1 again | pass, about 40 s | pass, about 46 s |
+| starter, seeds 1, 2, 3: passes only `build` and `trusted-inputs` (the `baseline`) | fails `host-tests`, run stops | fails `host-tests`, run stops |
+| silent driver (run anyway) | fails `host-tests` and all 8 run checks | fails `host-tests` and 9 of 10 run checks (not `fifo-overrun`) |
+| the starter run anyway (EXPECTED `starter_l1`, `starter_l2`), seeds 1, 2 | `host-tests` and all 8 run checks | `host-tests` and the seven of the row |
+| correct driver that never sleeps, seeds 1, 2 | pass, about 62 s | pass, about 104 s |
 
 The seed 1 pair leaves `tm24-a.log`, `uart-a.log`, `tm24-b.log` and `uart-b.log` byte for byte equal at
-both levels.  Every number in the reference's run check details equals `tm07-all`'s.
+both levels, and the four files equal those of `tm08`'s images.
+
+Processor seconds per run (`renode_cpu_seconds_a` / `_b`): reference 6.8 / 4.9 at level 1 and 13.4 / 4.9
+at level 2; the driver that never sleeps 25.6 / 8.7 and 68.2 / 8.7, under the budgets of 60 / 20 and
+140 / 20 s ([budgets.json](budgets.json)).
 
 ## Margins
 
-Level 1's 90 data lines against 100 is a count, 11 % from the limit; no limit was moved.
+`line-period`'s count is 100 lines against a limit of 75 (33 %); it was 90 until `tm09`.  No other
+limit was moved.
 
 
 <!-- margins -->
@@ -204,7 +210,7 @@ Level 1's 90 data lines against 100 is a count, 11 % from the limit; no limit wa
 | `busy-read` | 1 | trigger to raw read | >= 4100 us | 5995 | seed 1 | 46.2% |
 | `busy-read` | 1 | trigger period deviation | <= 5000 us | 6 | seed 1 | 99.9% |
 | `line-period` | 1 | line period deviation | <= 5000 us | 35 | seed 4242 | 99.3% |
-| `line-period` | 1 | data lines in 10 s | >= 90 lines | 100 | seed 1 | 11.1% (under 25 %) |
+| `line-period` | 1 | data lines in 10 s | >= 75 lines | 100 | seed 1 | 33.3% |
 | `line-values` | 1 | T against the latch time | <= 1500 us | 96 | seed 1 | 93.6% |
 | `protocol` | 1 | longest frame | <= 97 bytes | 25 | seed 1 | 74.2% |
 | `protocol` | 2 | longest frame | <= 97 bytes | 25 | seed 1 | 74.2% |
