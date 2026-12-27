@@ -34,6 +34,16 @@ def test_the_quick_check_builds_the_starter_and_fails_it():
     assert "tests: 8 cases, 7 failed" in out.stdout
 
 
+def test_the_quick_check_of_level_3_fails_its_untouched_starter():
+    """Only plan_decode is missing from that starter, so the quick check has a case of it."""
+    given = subprocess.run(["bash", str(ROOT / "levels/3/firmware/tests/run.sh")], capture_output=True, text=True)
+    assert given.returncode == 1, given.stderr
+    assert "10 cases, 1 failed" in given.stdout
+    solved = subprocess.run(["bash", str(ROOT / "reference/firmware-l3/tests/run.sh")],
+                            capture_output=True, text=True)
+    assert solved.returncode == 0 and "10 cases, 0 failed" in solved.stdout, solved.stdout
+
+
 def test_the_starter_stays_within_the_size_bound(tmp_path):
     sys.path.insert(0, str(Path.home() / "Renode_Lab_DT-factory/factory/personas"))
     import pace

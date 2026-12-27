@@ -63,15 +63,19 @@ CASES2 = suite.cases(random.Random(1), 2)
 CASES3 = suite.cases(random.Random(1), 3)
 # the given files: the same in both trees; the student's files grow from level to level
 HARNESS = ["CMakeLists.txt", "prj.conf", "boards/undaverde.overlay", "include/cfg.h", "include/corridor.h",
-           "src/main.c", "src/rs485.c", "tests/run.sh", "tests/test_pure.c"]
+           "src/main.c", "src/rs485.c", "tests/run.sh"]
 
 
 def test_the_given_files_of_levels_2_and_3_are_byte_equal():
     listed = {p.relative_to(APP2).as_posix() for p in APP2.rglob("*") if p.is_file()}
     assert listed == {p.relative_to(APP3).as_posix() for p in APP3.rglob("*") if p.is_file()}
-    assert listed - set(HARNESS) == {"src/seq.c", "src/plan.c", "src/frame.c", "src/control.c"}
+    assert listed - set(HARNESS) == {"src/seq.c", "src/plan.c", "src/frame.c", "src/control.c", "tests/test_pure.c"}
     for name in HARNESS:
         assert (APP2 / name).read_bytes() == (APP3 / name).read_bytes(), name
+    # the quick check of level 3 is level 2's with a plan_decode case, which level 2 does not link
+    two, three = [(app / "tests/test_pure.c").read_text().splitlines() for app in (APP2, APP3)]
+    added = [line for line in three if line not in two]
+    assert [line for line in two if line not in three] == [] and any("plan_decode" in line for line in added)
 
 
 @pytest.mark.parametrize("app,cases", [(APP2, CASES2), (APP3, CASES3), (APP3, CASES2)],

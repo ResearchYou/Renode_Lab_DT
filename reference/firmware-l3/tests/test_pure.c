@@ -25,6 +25,18 @@ int main(void)
 
 	CHECK(crc16_ccitt_false((const uint8_t *)"123456789", 9) == 0x29B1);
 
+	{
+		/* cycle 8000, main 3000, offsets 0, 1850, 3700, 5550: cross is what is left */
+		const struct frame f = {
+			.addr = FRAME_ADDR_BROADCAST, .type = FRAME_TYPE_PLAN, .len = 12,
+			.payload = { 0x1f, 0x40, 0x0b, 0xb8, 0x00, 0x00, 0x07, 0x3a, 0x0e, 0x74, 0x15, 0xae }
+		};
+		struct plan d = { 0 };
+
+		CHECK(plan_decode(&f, &d) == 0 && d.cycle_ms == 8000 && d.main_ms == 3000 &&
+		      d.cross_ms == 4200 && d.offset_ms[1] == 1850 && d.offset_ms[3] == 5550);
+	}
+
 	printf("tests: %d cases, %d failed\n", cases, failed);
 	return failed != 0;
 }
