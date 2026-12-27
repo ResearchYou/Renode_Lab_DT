@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 01:57
+Last update: 2026-12-27 02:03
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,41 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 02:03: pc03 (w102) merged; uv03 (w96) accepted with one doubt; uv04 (w105) out.**
+  - **pc03** (`dev/pack-check-3`, merged; suites rerun by me on the branch: bin 356 passed,
+    kit 259 passed, 1 skipped; bin again after my wording fix: 356). pack-check judges a
+    level over its own pack and its supplementary packs: every pack equal to its commit,
+    the packs together holding the controls, the EXPECTED rows and the settings; a
+    supplementary entry may name its own `commit:`, `generator:` and `replaces:`. A bare pod
+    name is no longer a batch name for SUPERSEDED. Rule 11 keeps its clause on EXPECTED
+    rows and settings (the worker's wording had dropped it; restored by me, `3834e847`).
+    `pack-check --all`: 19 of 22 level lines OK (before: 13 of 21). The three FAIL are true:
+    QuakeNet level 1 `settings 1` (`bench-detect-2` flies its own fixed seed);
+    GhostTag levels 2 and 3 `settings 2` (`arch_rollover_page_one` and `refembed` fly fixed
+    sectors) and `differs 1`: the first packs of gt26 (`rows-packs/l2`, `l3`, flown 26 Dec
+    11:46 as `l2-rows`, `l3-rows`, before pack-check existed) carry a `starter` tree
+    without `tests/test_protocol.c`. Checked by me: that starter and the right one
+    (`rows2-r`, `rows3-r`) fail the same nine checks at both levels, so gate items (f) and
+    (l) say the same with either; the mutant rows of those two packs are equal to the
+    commit. gt26 stays the record; the two starter rows are rows of a wrong tree and are
+    named here, not removed.
+  - **uv03** (`undaverde/scenario` `91b9dd5f`; prediction committed 00:00, first run
+    00:10). Read by me in the logs: a C# model drives board GPIO inputs (button, fault, two
+    straps); two runs are equal in 10 of 10 log files with five machines and 10 of 10 with
+    the C# centre. Cost: five Zephyr machines 194 and 200 s for 60 virtual s, 296 and 289 s
+    for 90 (4.1 GiB peak; 3 GiB was OOM-killed); with the centre in C# and four controllers
+    180 and 161 s for 60, 213 and 211 s for 90 (3.25 GiB). The spec assumed 140 to 200 s
+    and 2 GiB: an evaluation of 300 s does not hold a 90 s run of five machines.
+  - **The doubt:** button edge to lamp 0 us (20 of 20), broadcast to lamp 0 to 1 us. An
+    interrupt, its handler and a GPIO write are more than 100 instructions (sk03: about
+    10 ns each), so 0 us means one of the two log lines carries a stale time. The limits
+    are in milliseconds, so no limit depends on it yet; the eight "measured constants" of
+    uv03 below 100 us are not taken into the spec until uv04's calibration.
+  - **uv04 (w105)** out at 02:03 (probe 0.3 s): the cost by cause on the four-controller
+    topology (quantum 100 us / 1 ms / 5 ms, tick 2000 / 1000 Hz, tickless, loop 1 / 10 ms),
+    the cheapest together at 90 s twice, and a calibrated delay between the button
+    interrupt and the lamp. Limit 03:10, no run after 02:40.
+  - Streams (four): sk01, sk02, tm07, uv04.
 - **27 Dec 01:57: spike sk03 (w103, TimeCage) accepted: a pin log can carry the grade;
   tm07 (w104) dispatched.**
   - **sk03** (`dev/spike-timecage` `82d46f4f`, `factory/spikes/timecage-probe/`; prediction
