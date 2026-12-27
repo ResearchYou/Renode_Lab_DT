@@ -51,8 +51,9 @@ BOARD = "stm32f4_disco"
 SCENARIO = "stm32f4-tidemark"
 TITLE = "TideMark: a driver from a datasheet"
 MAX_DRIVER_BYTES = 1 << 20
-# (processor budget, wall limit) in seconds per level and run.
-LIMITS = {(1, "a"): (120.0, 400.0), (2, "a"): (240.0, 600.0), (1, "b"): (90.0, 300.0), (2, "b"): (90.0, 300.0)}
+# (processor budget, wall limit) in seconds per level and run.  Each budget is twice what a correct
+# driver that never sleeps used on the image, rounded up to 10 s (docs/budgets.json).
+LIMITS = {(1, "a"): (60.0, 400.0), (2, "a"): (140.0, 600.0), (1, "b"): (20.0, 300.0), (2, "b"): (20.0, 300.0)}
 EVIDENCE = ("tm24.log", "uart.log", "plan.txt", "renode.log")
 
 

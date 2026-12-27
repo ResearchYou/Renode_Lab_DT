@@ -94,7 +94,7 @@ says so in `run.matrix_only`.
   void ones are then left out and named in `run.not_judged`.
 - `labkit.sandbox` or the grader itself fails.
 
-Not void: the processor budget used up (run A 120 s at level 1, 240 s at level 2, run B 90 s)
+Not void: the processor budget used up (run A 60 s at level 1, 140 s at level 2, run B 20 s)
 or the output limit, which fail `run-completes`.
 
 ## Wrong drivers and the check that answers each

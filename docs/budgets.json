@@ -1,0 +1,9 @@
+{
+  "schema": "tidemark.budgets/1",
+  "image": ["tidemark:tm09p-l1", "tidemark:tm09p-l2"],
+  "driver": "trusted/tools/pack.py, tree polling: the reference with every wait a loop on tm24_uptime_ms, a loop after FAULT PROM included",
+  "runs": ["tm09-poll2-l1", "tm09-poll2-l2"],
+  "settings": "lab batch --cpu 1 --mem 2Gi, seeds 1 and 2",
+  "worst_cpu_seconds": {"1a": 25.389, "1b": 8.652, "2a": 68.188, "2b": 8.502},
+  "reference_cpu_seconds": {"1a": 6.794, "1b": 4.929, "2a": 13.523, "2b": 4.912}
+}
