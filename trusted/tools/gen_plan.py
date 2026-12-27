@@ -1,20 +1,15 @@
 #!/usr/bin/env python3
-"""The bench's plan of one seed, from the host model's draw (imported from the hub, not copied).
+"""The bench's plan of one seed, from the host model's draw (trusted/model/watch.py).
 
     gen_plan.py --seed N --level 2 --out plan.txt
-    STACKWATCH_MODEL_DIR overrides where watch.py is read from.
 """
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
-MODEL_DIR = os.environ.get("STACKWATCH_MODEL_DIR",
-                           str(Path.home() / "Renode_Lab_DT-factory/factory/plans/stackwatch"))
-GAP_US = 1000        # between two jobs of one worker, and before the dying job
-LONG_US = 36_000     # the draw's near-longest job: placed first, never dropped for a shorter one
+MODEL_DIR = str(Path(__file__).resolve().parents[1] / "model")
 
 
 def model():
@@ -26,22 +21,8 @@ def model():
 
 
 def jobs_of(w, life, w_us):
-    """The life's healthy jobs as the bench can dispatch them: one at a time on a worker.
-
-    The model's draw lets two jobs of one worker overlap and lets a job run into the dying job's
-    instant; a worker does one job at a time, so those are dropped (docs/SPEC-DELTA-sw02.md)."""
-    end = life["t_f"] + w_us
-    drawn = life["jobs"] if end <= 320_000 else w._more_jobs(life)
-    drawn = [j for j in drawn if j[0] < end]
-    dying = life["job"] if life["kind"] in ("illegal_t", "panic", "overflow", "hang") else None
-    kept = []
-    for start, dur, worker in sorted(drawn, key=lambda j: (j[1] < LONG_US, j[0])):
-        if worker == dying and start + dur + GAP_US > life["t_f"]:
-            continue
-        if all(worker != k[2] or start + dur + GAP_US <= k[0] or k[0] + k[1] + GAP_US <= start
-               for k in kept):
-            kept.append((start, dur, worker))
-    return sorted(kept)
+    """The model's dispatch rule, for a life built by hand (gen_measure_plans.py)."""
+    return w.dispatched(life, w_us)
 
 
 def plan_of(seed, level):
@@ -54,7 +35,7 @@ def plan_of(seed, level):
             "kind": life["kind"], "t_f": life["t_f"], "site": life["site"], "worker": life["job"],
             "id": life["ids"][life["job"] - 1], "code": life["code"],
             "ack_us": life["ack_us"] if w._held(p, n) else None, "cut": life["cut"],
-            "jobs": [(t, d, j, life["ids"][j - 1]) for t, d, j in jobs_of(w, life, p["w_us"])],
+            "jobs": [(t, d, j, life["ids"][j - 1]) for t, d, j in life["jobs"]],
         })
     return {"level": level, "w_us": p["w_us"], "lives": lives}
 
@@ -72,6 +53,27 @@ def text_of(plan, *, marks=0, once=1, program_us=500):
         out.append(row)
         jobs += [f"job {n} {t} {d} {j} {i}" for t, d, j, i in lf["jobs"]]
     return "\n".join(out + jobs + ["END"]) + "\n"
+
+
+def plan_from_text(text):
+    """What the validator reads of a PUMPPLAN 1 file (the plan that was flown, not a new draw)."""
+    rows = text.splitlines()
+    if len(rows) < 4 or rows[0] != "PUMPPLAN 1" or rows[-1] != "END":
+        raise ValueError("not a complete PUMPPLAN 1 plan")
+    plan = {"lives": [], "jobs": []}
+    for row in rows[1:-1]:
+        key, *w = row.split()
+        if key == "life":
+            kv = dict(x.split("=") for x in w[1:])
+            life = {k: int(v) if k != "kind" else v for k, v in kv.items()}
+            life.setdefault("ack_us", None)
+            life.setdefault("cut", None)
+            plan["lives"].append(life)
+        elif key == "job":
+            plan["jobs"].append(tuple(int(x) for x in w))
+        else:
+            plan[key] = int(w[0])
+    return plan
 
 
 def main(argv=None) -> int:

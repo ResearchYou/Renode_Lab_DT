@@ -26,9 +26,9 @@ def test_a_worker_has_one_job_at_a_time(seed):
     for life in gen_plan.plan_of(seed, 2)["lives"]:
         for worker in (1, 2, 3):
             jobs = sorted((t, d) for t, d, w, _ in life["jobs"] if w == worker)
-            assert all(a + d + gen_plan.GAP_US <= b for (a, d), (b, _) in zip(jobs, jobs[1:]))
+            assert all(a + d + watch.JOB_GAP_US <= b for (a, d), (b, _) in zip(jobs, jobs[1:]))
         if life["kind"] in ("illegal_t", "panic", "overflow", "hang"):
-            assert all(t + d + gen_plan.GAP_US <= life["t_f"]
+            assert all(t + d + watch.JOB_GAP_US <= life["t_f"]
                        for t, d, w, _ in life["jobs"] if w == life["worker"])
 
 
