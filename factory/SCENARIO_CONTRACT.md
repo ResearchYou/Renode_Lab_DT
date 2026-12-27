@@ -180,10 +180,10 @@ many settings as the others share, and its own setting is asked of no other muta
   requirement, not from the reference. (YubiKey refused a correct token that waits 10 ms before each answer.)
 - **Item (m), repeatable.** Several machines run with serial execution, and every tag's first pack has two equal reference rows
   whose evidence is compared byte for byte. (GhostTag's two gateway logs differed while all verdicts agreed.)
-- **Rule 11, packs.** A scenario commits one command that writes the pack of a level (`factory/results/pack-commands.yaml`).
-  A supplementary pack is another pack of the same level flown beside it: its rows join the level's controls, EXPECTED rows and
-  settings, and every tree it flies is checked at the commit it names. A pack, copied ones too, is flown only after `factory/bin/pack-check`
-  exits 0 on it: every tree a rows file flies is the tree that command gives at that commit. The gate does not check it yet. (Two packs flew a wrong `reference` row.)
+- **Rule 11, packs.** A scenario commits one command that writes the pack of a level (`factory/results/pack-commands.yaml`). A pack,
+  copied ones too, is flown only after `factory/bin/pack-check` exits 0 on it: every tree a rows file flies is the tree that command gives
+  at the commit it names, and the level's packs together (a supplementary pack is one flown beside the level's own) fly the controls and every
+  applicable EXPECTED row at its class's settings. The gate does not check it yet. (Two packs flew a `reference` row that was another tree; both passed.)
 - **The grader's own directory.** The grader writes only below its own run directory and deletes nothing it did not create.
   The gate does not check it. (yk14 emptied `/workspace/output` at its start, and with it the batch's results.)
 
