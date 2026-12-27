@@ -4,7 +4,7 @@
 host-suite: host-tests
 [level 1]
 relative_sleep: always=temp-grid sometimes=-
-count_once_per_interrupt: always=pulse-count sometimes=-
+pulses_read_on_request: always=pulse-count sometimes=-
 nonce_ignored: always=answers,host-tests sometimes=-
 [level 2]
 tickless_not_enabled: always=idle-cost sometimes=-

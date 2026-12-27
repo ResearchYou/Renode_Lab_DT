@@ -53,3 +53,12 @@ Both references' `peer.log` at seeds 1 and 2 equal qt02's byte for byte.
 | (a) thread waking every 5 ms | all pass | `idle-cost` and `period-change` fail | 400 000 / 150 000 | 300 | 25 |
 | (b) semaphore a pulse, one take a wake | all pass | only `period-change` fails | 308 000 / 4 500 | 1 300 | 25 |
 | (c) answer from work delayed one tick | all pass | only `period-change` fails | 308 000 / 4 500 | 300 | 800 |
+
+## Added after the first rows (`qt03-rows-l1`), before the replacement row flew
+
+`count_once_per_interrupt` passed every check at seed 1: predicted F in `pulse-count`, wrong. In qt02's
+reference log of level 1 seed 1 all 239 pulses are read one at a time (`PRD n=1`): the interrupt reads
+faster than the draw's close pairs (0.8 to 2.5 us) on the twin, where the model assumed 4.45 us. At
+seed 2 one read returns 2 and the row fails (count 178, allowed 179). Its place in the level 1 rows is
+taken by `pulses_read_on_request` (SPEC section 6, row 11). Predicted at seeds 1 and 2, forced and
+graded-with-the-suite-green: every check passes but `pulse-count`, F.
