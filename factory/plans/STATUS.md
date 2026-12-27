@@ -964,6 +964,9 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   - Out: w119 **uv09** (Sonnet, limit 13:15; brief `w119-uv09.txt`): grader with labkit, starter, statement, level 1
     image; proof through the image by the reference, the starter and three mutants at two seeds. Still out: w118 tc01
     (limit 11:45). Engine still 503/502 at 09:32; chain waiting.
+  - Queued for the slot tc01 frees: brief `w120-ex01.txt` (worktree `~/lab-wt/spike-exti`, branch `dev/spike-exti`):
+    probe of the shared interrupt line per chip family and a table over the sixteen scenarios. It goes before the
+    Tickless spec because a collision in a scenario of record would be a defect in something already called finished.
 - **27 Dec 09:15: check-in (09:14). Engine down seven hours (503 and 502 at 09:14); since 07:14 eight Sonnet tasks
   collected and accepted (sa01, tm10, sa02, tm11, uv06, uv07, sk01b, and tm09 before), two run; no persona round has flown.**
   - Running, both inside their limits, nothing to collect: uv08 (limit 12:05; three commits, pods `uv08-l1a`, `uv08-l1b`
