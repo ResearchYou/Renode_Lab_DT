@@ -48,17 +48,18 @@ that verifies, ignores the result and still answers right would have to know whi
 
 ## Limits, margins and what a run costs
 
-`docs/margins.json` is written by `trusted/tools/margins.py` from winters of the reference.
+`docs/margins.json` is written by `trusted/tools/margins.py` from winters of the reference; the Reference
+column is the worst of the 25 winters flown on `sp19-l1` (seeds in the file).
 
 | Check | Limit | Where it comes from | Reference |
 |---|---|---|---|
 | `resume-after-cut` | 8,192 bytes beyond the journal | statement: a quarter of an image may be lost to a cut | 0: it records every block |
-| `resume-after-cut` | 49,152 bytes of DATA for A's image | 1.5 images: a cut at 85 % and a new start need 1.85 | about 33,200 |
-| `airtime` | 1.75 | the same, frames and repeats included | 1.16 |
-| `no-silence` | 25 s between two frames | five HELLO periods | 5.2 s |
+| `resume-after-cut` | 49,152 bytes of DATA for A's image | 1.5 images: a cut at 85 % and a new start need 1.85 | at most 34,160 |
+| `airtime` | 1.75 | the same, frames and repeats included | at most 1.19 |
+| `no-silence` | 25 s between two frames | five HELLO periods | at most 5.5 s |
 | `erase-discipline` | 4 erases of the journal | 511 records a page; 73 blocks an image, 3 images | 0 |
 | `rollback` | 3 starts | counted by the given bootloader | 3 |
-| `run-completes` | 1000 s of processor time | about 5 times the reference | 180 to 214 s |
+| `run-completes` | 1000 s of processor time | about 4 times the reference | at most 269 s |
 
 The airtime limit is 1.75 (57344 B for one image, 116480 B for two), moved from 1.6 by the
 reviewer's decision on measurements only. On the 33 reference rows flown on `sp16-l1` (the 25

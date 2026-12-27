@@ -68,13 +68,15 @@ def test_measured_margins_with_new_limit() -> None:
     assert all(r["draws"] == 2 for r in by_check.values())
 
 
-def test_committed_margins_have_the_rebuilt_rows() -> None:
+def test_committed_margins_are_measured_on_the_judged_image() -> None:
+    """sp19-l1's own reference rows: 3 of its first batch and 22 flown at the seeds of the sp18 fixture."""
     data = json.loads((DOCS / "margins.json").read_text())
     rows = {(r["check"], r["quantity"]): r for r in data["margins"]}
     air = rows[("airtime", "bytes of radio per byte of image, worst station")]
     cut = rows[("resume-after-cut", "DATA for station A's interrupted image")]
-    assert (air["limit"], air["worst"], air["margin"], air["draws"]) == (1.75, 1.1932, 0.318, 33)
+    assert (air["limit"], air["worst"], air["margin"], air["draws"]) == (1.75, 1.1932, 0.318, 25)
     assert air["worst_draw"] == "seed 72969"
-    assert (cut["limit"], cut["worst"], cut["margin"], cut["draws"]) == (49152, 34160, 0.305, 33)
-    assert "sp19 changes only the limit" in air["drawn"] and "item 5 adds sp19's own rows" in air["drawn"]
-    assert data["image"] == "renode-lab/skypatch:sp16-l1"
+    assert (cut["limit"], cut["worst"], cut["margin"], cut["draws"]) == (49152, 34160, 0.305, 25)
+    assert "61019" in air["drawn"] and "72969" in air["drawn"]
+    assert data["image"] == "renode-lab/skypatch:sp19-l1"
+    assert all(r["margin"] >= 0.25 for r in data["margins"])
