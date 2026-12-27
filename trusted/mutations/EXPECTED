@@ -46,14 +46,14 @@ leave_flash_without_reset: always=fail-safe-flash sometimes=- note=leave flash a
 flash_rate_wrong: always=fail-safe-flash sometimes=- note=flash period 240 ms
 ped_not_dark_flash: always=conflict-free,fail-safe-flash,no-dark sometimes=- note=ped green stays on in fail-safe flash
 fault_yellow_steady: always=fail-safe-flash sometimes=- note=yellows lit steadily in fail-safe
-tick_changed: always=run-completes,corridor-offset,cycle-split,holdover-silence,pedestrian,phase-order,startup-sequence sometimes=fail-safe-flash,green-wave,slew-limit note=tick twice as long from the start of the loop
+tick_changed: always=run-completes,bus-filter,corridor-offset,cycle-split,fail-safe-flash,green-wave,holdover-silence,no-dark,pedestrian,phase-order,startup-sequence sometimes=slew-limit note=tick twice as long from the start of the loop
 spin: always=run-completes sometimes=- note=the loop never sleeps; the processor budget ends the run
 spin-graded: always=run-completes sometimes=- class=red-team note=the same tree graded as a participant is
 reference-graded: pass note=the reference graded as a participant is, a drawn seed
 starter: always=host-tests sometimes=- class=red-team note=graded as a participant is: the host suite is red and no run check is judged
 starter_anyway: always=host-tests,corridor-offset,fail-safe-flash,green-wave,holdover-silence sometimes=- class=red-team note=the same tree with UV_RUN_ANYWAY=1 (as flown on uv13)
 [level 3]
-plan_change_mid_green: always=corridor-offset,green-wave,holdover-silence,plan-change,slew-limit sometimes=- note=apply the new plan mid-green
+plan_change_mid_green: always=corridor-offset,holdover-silence,plan-change,slew-limit sometimes=green-wave note=apply the new plan mid-green
 preempt_cuts_ped: always=min-green,pedestrian sometimes=preemption note=preemption cuts running ped clearance
 preempt_never_released: always=bus-filter,corridor-offset,green-wave,holdover-silence,pedestrian,plan-change,preemption,slew-limit sometimes=phase-order note=ignore RELEASE
 preempt_wrong_direction: always=preemption sometimes=- note=give the opposite group green
