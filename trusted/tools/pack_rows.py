@@ -28,7 +28,7 @@ def main(level: int, out: Path) -> int:
     reference = ROOT / f"reference/firmware-l{level}"
 
     def tree(name: str, source: Path) -> Path:
-        shutil.copytree(source / "src", out / name / "src")
+        shutil.copytree(source, out / name)     # the grader takes only the student files of it
         return out / name
 
     tree("reference", reference)
