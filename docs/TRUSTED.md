@@ -1,10 +1,13 @@
-# What is trusted, and what step 1 measured
+# What is trusted, and what the build has measured
 
 ## Parts
 | Part | Trusted | Firmware can influence |
 |---|---|---|
 | [`MeterPeer.cs`](../trusted/renode/MeterPeer.cs): registers, stimulus, log | yes | which registers it touches, when, the bytes it sends, how many instructions it runs |
-| [`gen_plan.py`](../trusted/tools/gen_plan.py): the plan, drawn by the hub's `meter.py` | yes | nothing |
+| [`meter.py`](../trusted/model/meter.py): draws, host model, `evaluate` (the validator). Copied from the hub, `Renode_Lab_DT-factory` 0ccb4a00 (`plans/tickless`); this copy is the one in use | yes | nothing |
+| [`gen_plan.py`](../trusted/tools/gen_plan.py): the plan | yes | nothing |
+| [`judge.py`](../trusted/tools/judge.py): log and plan in, verdict per check out; no END at the end of the log is void | yes | the log's firmware lines |
+| [`proof.py`](../trusted/tools/proof.py): a level's reference runs, worst values and margins | yes | nothing |
 | [`meter_io.c`](../firmware/src/meter_io.c), `main.c`, `meter.h`, `prj.conf`, overlay, `CMakeLists.txt` | replaced before a build | runs in the firmware's address space |
 | console (UART4) | not graded | all of it |
 
@@ -20,6 +23,16 @@ thread may do the read.
 `<t_us> KIND ...`, kinds as SPEC section 2; `ANS` carries the time of its first byte; nothing is
 written after `END`. `SAMPLE instr=` every 100 ms is the CPU's own `ExecutedInstructions`. Over
 2 000 000 in one sample: `CUT`, then the CPU is halted and the run goes on to `END`.
+
+The given `meter_start()` sleeps one tick before it writes `START`: the write is 2 to 4 us after a
+tick edge (run `qt02-q1`, probe [`start_edge`](../trusted/smoke/probes/start_edge.c), n=80 each,
+ticking and tickless).
+
+## Participant side
+`src/meter_pure.c` and `src/app.c` (stubs in [`firmware/src`](../firmware/src)) and `app.conf`.
+Host suite: `bash firmware/tests/run.sh [level]`. References: [`reference/`](../reference), the
+participant's files only. Wrong firmwares: [`trusted/smoke/wrong/`](../trusted/smoke/wrong).
+Proof tables: [`MEASUREMENTS.md`](MEASUREMENTS.md).
 
 ## Measured (Zephyr 4.4.1, Renode 1.16.1; runs `qt01-*`)
 100 instructions are 1 us. Tickless unless said.
@@ -59,5 +72,6 @@ Idle rate with an extra `k_timer` (tickless, instr/s): none 2326, 1000 ms 2949, 
 pod and across pods.
 
 ## Not measured, not observable
-The period command, level 2 draws and burst windows were not flown. Current, wake-up time, flash
-wait states, stack depth and UART overruns are not on the twin.
+The CPU's waiting state does not tell an empty loop from a sleep: Renode reports `for(;;);` as
+waiting (`MEASUREMENTS.md`), so the log has no field for it. Current, wake-up time, flash wait
+states, stack depth and UART overruns are not on the twin.
