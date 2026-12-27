@@ -68,7 +68,7 @@ T=1234 P=101325 C=2150
 | Line | When |
 |---|---|
 | `FAULT PROM` | the PROM CRC does not match (rule R3, judged) |
-| `FAULT ID` | CHIP_ID never reads 0x24; then stop (a convention of the starter, no check reads it) |
+| `FAULT ID` | CHIP_ID never reads 0x24; then stop (a convention for your own debugging; no check reads it) |
 
 Other lines you print are shown in the report and ignored.
 

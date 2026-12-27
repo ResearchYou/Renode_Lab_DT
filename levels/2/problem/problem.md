@@ -110,7 +110,7 @@ bash /workspace/scripts/entrypoint.sh
 
 It builds your file, runs the grader's host suite, then both runs. It writes `/workspace/output/report.html` and `results.json`, and the logs `tm24-a.log` and `uart-a.log` (run A) and `tm24-b.log` and `uart-b.log` (run B). If the build or the host suite fails, the evaluation stops there and the other checks are reported as not run. An exit code of 3 (void) means the platform failed to judge: it is not your fault.
 
-The report lists every check with a sentence that says what was found. For a failed check it also gives **expected**, **actual** and **at** (the time in seconds of emulated time). Times inside the sentences are in microseconds (us) since power-on. Open `tm24-a.log` next to the report: every frame of your driver is there, in order. For example, a `fifo-drain` line that says `FRAME_START frame 40 at 512000 us is 6100 us after IRQ 1 rise at 505900 us; limit <= 5000 us` means your handler began the read 6.1 ms after the chip raised its interrupt line.
+The report lists every check with a sentence that says what was found. For a failed check it also gives **expected**, **actual** and **at** (the time in seconds of emulated time). Times inside the sentences are in microseconds (us) since power-on. Open `tm24-a.log` next to the report: every frame of your driver is there, in order. For example, the starter with `tm24_fifo_times` written gets this `identity` line: `CHIP_ID frame 2 at 4503 us returned rx=0xff; limit 0x24 and no frame returns 0x24`. Its second frame, 4503 us after power-on, read CHIP_ID while the chip was still starting, got 0xFF, and no later frame asked again.
 
 ## 6. Glossary
 
