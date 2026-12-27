@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 17:07
+Last update: 2026-12-27 17:14
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 17:14: check-in (17:14). Engine down fifteen hours (health 503, probe 502); token ends 21:09, the chain's
+  guard stops launches at 19:30, so no persona round flies today unless the engine and a new token both come.**
+  Two Sonnet workers inside their limits and committing: w134 tc09 (limit 20:05; prediction 17:10, two pods flying) and
+  w133 uv14 (limit 19:20; grader corrected and every level 2 and 3 mutant patch in by 16:06, three pods flying the
+  reference seeds). Five pods, 20Gi of the namespace's 22Gi. Nothing cancelled, no free slot, nothing dispatched.
+  Since 15:14: tc07, uv13 and tc08 reviewed and accepted (entries below). Relay: 4 GB free memory, 169 GB free on /home.
 - **27 Dec 17:07: tc08 accepted (the one-tick allowance holds on the twin), tc09 out; uv14 running.**
   - **tc08, checked:** 286 tests pass; `proof.py` recounted from `~/lab-runs/tc08`: level 3 reference 62 of 62 on 13
     checks (smallest margin 28.8 %, completion over deadline 0.712 at seed 326, the model says 0.712), levels 1 and 2 on
