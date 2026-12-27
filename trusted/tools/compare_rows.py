@@ -3,6 +3,8 @@
 
     compare_rows.py EXPECTED ROW_DIR
 
+Needs labkit on PYTHONPATH (factory/kit on this machine, /opt/labkit in a pod).
+
 ROW_DIR holds one ``<name>-s<seed>/judge.json`` directory per flown variant row (the layout
 of run_tm06_variants.sh's output).  A row matches when the judge's failed check ids (order
 ignored, ``host-tests`` ignored because a board flight does not run the host suite) equal the
@@ -14,11 +16,9 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "trusted" / "native"))
-from labkit.matrix import parse_expected  # noqa: E402
+from labkit.matrix import parse_expected
 
 
 def expected_rows(expected_text: str, levels=("1", "2")) -> dict[str, dict]:
@@ -53,8 +53,9 @@ def compare_rows(rows_dir: Path, expected_text: str, seeds=(1, 2)) -> dict:
     rows = expected_rows(expected_text)
     seen: dict[str, dict[int, set[str]]] = {}
     bad: list[str] = []
-    for path in sorted(rows_dir.glob("*-s*/judge.json")):
-        stem = path.parent.name
+    for row_dir in sorted(p for p in rows_dir.glob("*-s*") if p.is_dir()):
+        path = row_dir / "judge.json"
+        stem = row_dir.name
         name, _, seed_text = stem.rpartition("-s")
         if not seed_text.isdigit():
             bad.append(f"{stem}: directory is not <name>-s<seed>")

@@ -52,6 +52,14 @@ def test_missing_seed_unknown_row_and_void_are_mismatches(tmp_path):
     assert "void checks" in text
 
 
+def test_row_directory_without_judge_json_is_a_mismatch(tmp_path):
+    for seed in (1, 2):
+        (tmp_path / f"no_soft_reset-s{seed}").mkdir()
+    res = compare_rows.compare_rows(tmp_path, EXPECTED.read_text(encoding="utf-8"))
+    assert not res["ok"]
+    assert len(res["mismatches"]) == 2 and "unreadable judge.json" in res["mismatches"][0]
+
+
 def test_starter_row_always_set_is_without_host_tests():
     rows = compare_rows.expected_rows(EXPECTED.read_text(encoding="utf-8"))
     assert compare_rows.expected_failed(rows, "starter_l1") == {
