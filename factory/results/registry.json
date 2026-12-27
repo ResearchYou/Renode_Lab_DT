@@ -21006,6 +21006,461 @@
      }
     }
    ]
+  },
+  {
+   "name": "quiettick",
+   "title": "QuietTick",
+   "basis": "candidate",
+   "worktree": "quiettick-scn",
+   "image": "quiettick",
+   "images": {
+    "1": "qt03-l1",
+    "2": "qt03-l2"
+   },
+   "persona_images": [],
+   "candidate_images": [
+    "qt03-l1",
+    "qt03-l2"
+   ],
+   "rounds": [],
+   "error": null,
+   "branch": "quiettick/scenario",
+   "commit": "877c8df7e7661eea4cb800c86fa9f6d86a7962a7",
+   "manifest": {
+    "present": true,
+    "id": "stm32f4-quiettick",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "host-tests",
+     "trusted-inputs",
+     "answers",
+     "answer-deadline",
+     "pulse-count",
+     "temp-value",
+     "temp-grid",
+     "idle-cost",
+     "pulse-cost",
+     "period-change",
+     "run-completes"
+    ],
+    "check_variants": {
+     "checks_level1": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "answers",
+      "answer-deadline",
+      "pulse-count",
+      "temp-value",
+      "temp-grid",
+      "idle-cost",
+      "run-completes"
+     ],
+     "checks_level2": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "answers",
+      "answer-deadline",
+      "pulse-count",
+      "temp-value",
+      "temp-grid",
+      "idle-cost",
+      "pulse-cost",
+      "period-change",
+      "run-completes"
+     ]
+    },
+    "baseline": {
+     "1": [
+      "build",
+      "trusted-inputs"
+     ],
+     "2": [
+      "build",
+      "trusted-inputs"
+     ]
+    },
+    "evidence_files": [
+     "peer.log"
+    ]
+   },
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
+   "size": [
+    {
+     "level": "1",
+     "typed": 91,
+     "files": {
+      "src/app.c": 61,
+      "src/meter_pure.c": 30
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware-l1",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 10,
+     "files": {
+      "app.conf": 1,
+      "src/app.c": 7,
+      "src/meter_pure.c": 2
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/firmware-l2",
+     "note": null
+    }
+   ],
+   "hints": null,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 6,
+    "mutants": 6,
+    "red_team": [],
+    "solutions": [],
+    "harness": [],
+    "counts": {
+     "1": {
+      "killed": 3
+     },
+     "2": {
+      "killed": 3
+     }
+    },
+    "classes": {},
+    "excused": [],
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [],
+    "host_suite": [
+     "host-tests"
+    ],
+    "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
+    "covers": {
+     "1": true,
+     "2": true
+    }
+   },
+   "evidence": {
+    "file": "docs/SCENARIO.md",
+    "header": "| Check | L | W | Threshold and why | Evidence source | Can the participant write it? |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/grade.py:143"
+    ],
+    "kit_version": "1.6.1",
+    "kit_from": "the tree",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
+   },
+   "run": {
+    "sandbox": [
+     "trusted/tools/grade.py:8",
+     "trusted/tools/grade.py:48"
+    ],
+    "other_user": [],
+    "builds": [
+     "trusted/tools/grade.py:154",
+     "trusted/tools/run_cluster.sh:36",
+     "trusted/tools/table.py:23"
+    ],
+    "trusted_record": [
+     "trusted/tools/grade.py:138",
+     "trusted/tools/grade.py:300",
+     "trusted/tools/table.py:26",
+     "trusted/tools/table.py:50",
+     "trusted/tools/table.py:60"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "trusted/tools/grade.py:14",
+     "trusted/tools/grade.py:45"
+    ],
+    "renode_starts": [
+     "trusted/tools/grade.py:242",
+     "trusted/tools/run_cluster.sh:52"
+    ],
+    "matrix_only": [
+     "trusted/tools/grade.py:281"
+    ]
+   },
+   "machines": [
+    {
+     "file": "trusted/tools/gen_resc.py",
+     "several": false,
+     "serial": true
+    }
+   ],
+   "margins": {
+    "file": null,
+    "doc": null,
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [],
+    "tree_docs": [
+     "qt03-lN"
+    ],
+    "recovered_runs": []
+   },
+   "on_disk": [
+    {
+     "tag": "qt03-l1",
+     "level": "1",
+     "built_from": "058feb22e515b7873d6f384203830317b17f0eea",
+     "built_from_how": "recorded by lab build",
+     "changed_since": [],
+     "digest": "sha256:2d67246760bc6ea019717df4fb757c8db09fb64b54641f7ce4edb40e0202e1cc",
+     "build_log": "/home/ultra/lab-runs/_builds/quiettick-qt03-l1-20261227T214527Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 7,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 6,
+      "passed_ids": [
+       [
+        "answer-deadline",
+        "answers",
+        "build",
+        "host-tests",
+        "idle-cost",
+        "pulse-count",
+        "run-completes",
+        "temp-grid",
+        "temp-value",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/qt03/rows-l1/output/batch/starter@s1",
+      "matrix_only": 2,
+      "passed_ids": []
+     },
+     "repeats": {
+      "same": [],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 3,
+      "judged": 3,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 0,
+       "judged": 0,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [
+       "graded-reference",
+       "seed1",
+       "seed10",
+       "seed11",
+       "seed12",
+       "seed13",
+       "seed14",
+       "seed15",
+       "seed16",
+       "seed17",
+       "seed18",
+       "seed19",
+       "seed2",
+       "seed20",
+       "seed3",
+       "seed4",
+       "seed5",
+       "seed6",
+       "seed7",
+       "seed8",
+       "seed9"
+      ],
+      "without_row": [
+       "count_once_per_interrupt",
+       "graded-count_once_per_interrupt",
+       "graded-nonce_ignored",
+       "graded-pulses_read_on_request",
+       "graded-relative_sleep",
+       "graded-starter",
+       "graded-timer_restarted_relative",
+       "graded-yield_poller",
+       "timer_restarted_relative",
+       "yield_poller"
+      ],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "qt03-l2",
+     "level": "2",
+     "built_from": "058feb22e515b7873d6f384203830317b17f0eea",
+     "built_from_how": "recorded by lab build",
+     "changed_since": [],
+     "digest": "sha256:a179d1031e69e97fc4834445f96dba11b2e1a35213d6873a2eff8ce1a76ddd68",
+     "build_log": "/home/ultra/lab-runs/_builds/quiettick-qt03-l2-20261227T214845Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 5,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 4,
+      "passed_ids": [
+       [
+        "answer-deadline",
+        "answers",
+        "build",
+        "host-tests",
+        "idle-cost",
+        "period-change",
+        "pulse-cost",
+        "pulse-count",
+        "run-completes",
+        "temp-grid",
+        "temp-value",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/qt03/rows-l2/output/batch/starter@s1",
+      "matrix_only": 2,
+      "passed_ids": []
+     },
+     "repeats": {
+      "same": [],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 3,
+      "judged": 3,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 0,
+       "judged": 0,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [
+       "graded-reference",
+       "seed1",
+       "seed10",
+       "seed11",
+       "seed12",
+       "seed13",
+       "seed14",
+       "seed15",
+       "seed16",
+       "seed17",
+       "seed18",
+       "seed19",
+       "seed2",
+       "seed20",
+       "seed3",
+       "seed4",
+       "seed5",
+       "seed6",
+       "seed7",
+       "seed8",
+       "seed9"
+      ],
+      "without_row": [
+       "graded-new_grid_from_command",
+       "graded-starter",
+       "graded-tickless_not_enabled",
+       "graded-work_grows_with_history",
+       "graded-yield_poller",
+       "yield_poller"
+      ],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    }
+   ]
   }
  ],
  "of_record": [
@@ -22051,6 +22506,217 @@
    "image_tags": {
     "persona_rounds": [],
     "tree_docs": [],
+    "recovered_runs": []
+   },
+   "on_disk": []
+  },
+  {
+   "name": "quiettick",
+   "title": "QuietTick",
+   "basis": "record",
+   "worktree": "quiettick-scn",
+   "image": "quiettick",
+   "images": {},
+   "persona_images": [],
+   "candidate_images": [
+    "qt03-l1",
+    "qt03-l2"
+   ],
+   "rounds": [],
+   "error": null,
+   "branch": "quiettick/scenario",
+   "commit": "877c8df7e7661eea4cb800c86fa9f6d86a7962a7",
+   "manifest": {
+    "present": true,
+    "id": "stm32f4-quiettick",
+    "levels": [
+     "1",
+     "2"
+    ],
+    "checks": [
+     "build",
+     "host-tests",
+     "trusted-inputs",
+     "answers",
+     "answer-deadline",
+     "pulse-count",
+     "temp-value",
+     "temp-grid",
+     "idle-cost",
+     "pulse-cost",
+     "period-change",
+     "run-completes"
+    ],
+    "check_variants": {
+     "checks_level1": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "answers",
+      "answer-deadline",
+      "pulse-count",
+      "temp-value",
+      "temp-grid",
+      "idle-cost",
+      "run-completes"
+     ],
+     "checks_level2": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "answers",
+      "answer-deadline",
+      "pulse-count",
+      "temp-value",
+      "temp-grid",
+      "idle-cost",
+      "pulse-cost",
+      "period-change",
+      "run-completes"
+     ]
+    },
+    "baseline": {
+     "1": [
+      "build",
+      "trusted-inputs"
+     ],
+     "2": [
+      "build",
+      "trusted-inputs"
+     ]
+    },
+    "evidence_files": [
+     "peer.log"
+    ]
+   },
+   "levels": [
+    "1",
+    "2"
+   ],
+   "default_level": "1",
+   "size": [
+    {
+     "level": "1",
+     "typed": 91,
+     "files": {
+      "src/app.c": 61,
+      "src/meter_pure.c": 30
+     },
+     "test_lines": 0,
+     "starter": "firmware",
+     "reference": "reference/firmware-l1",
+     "note": null
+    },
+    {
+     "level": "2",
+     "typed": 10,
+     "files": {
+      "app.conf": 1,
+      "src/app.c": 7,
+      "src/meter_pure.c": 2
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/firmware-l2",
+     "note": null
+    }
+   ],
+   "hints": null,
+   "mutants": {
+    "expected_files": [
+     "trusted/mutations/EXPECTED"
+    ],
+    "patches": 6,
+    "mutants": 6,
+    "red_team": [],
+    "solutions": [],
+    "harness": [],
+    "counts": {
+     "1": {
+      "killed": 3
+     },
+     "2": {
+      "killed": 3
+     }
+    },
+    "classes": {},
+    "excused": [],
+    "unexcused": [],
+    "unparsed": [],
+    "patches_without_row": [],
+    "split_patches": [],
+    "host_suite": [
+     "host-tests"
+    ],
+    "labkit_error": null,
+    "superseded": [],
+    "superseded_errors": [],
+    "covers": {
+     "1": true,
+     "2": true
+    }
+   },
+   "evidence": {
+    "file": "docs/SCENARIO.md",
+    "header": "| Check | L | W | Threshold and why | Evidence source | Can the participant write it? |",
+    "checks_missing": []
+   },
+   "void": {
+    "calls": [
+     "trusted/tools/grade.py:143"
+    ],
+    "kit_version": "1.6.1",
+    "kit_from": "the tree",
+    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
+   },
+   "run": {
+    "sandbox": [
+     "trusted/tools/grade.py:8",
+     "trusted/tools/grade.py:48"
+    ],
+    "other_user": [],
+    "builds": [
+     "trusted/tools/grade.py:154",
+     "trusted/tools/run_cluster.sh:36",
+     "trusted/tools/table.py:23"
+    ],
+    "trusted_record": [
+     "trusted/tools/grade.py:138",
+     "trusted/tools/grade.py:300",
+     "trusted/tools/table.py:26",
+     "trusted/tools/table.py:50",
+     "trusted/tools/table.py:60"
+    ],
+    "mutants_in_image": [],
+    "completion": [
+     "trusted/tools/grade.py:14",
+     "trusted/tools/grade.py:45"
+    ],
+    "renode_starts": [
+     "trusted/tools/grade.py:242",
+     "trusted/tools/run_cluster.sh:52"
+    ],
+    "matrix_only": [
+     "trusted/tools/grade.py:281"
+    ]
+   },
+   "machines": [
+    {
+     "file": "trusted/tools/gen_resc.py",
+     "several": false,
+     "serial": true
+    }
+   ],
+   "margins": {
+    "file": null,
+    "doc": null,
+    "error": null
+   },
+   "image_tags": {
+    "persona_rounds": [],
+    "tree_docs": [
+     "qt03-lN"
+    ],
     "recovered_runs": []
    },
    "on_disk": []

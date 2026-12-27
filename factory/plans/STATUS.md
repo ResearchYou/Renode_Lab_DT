@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 23:46
+Last update: 2026-12-28 00:26
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,32 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 00:26: qt03 and sw01 accepted; qt04 and sw02 out.**
+  **qt03** (w143, Sonnet, 23:39 to 00:19): grader with the kit's pace rule on the `SAMPLE` stamp (budgets 40 and 30 s,
+  3.6 and 3.75 times the reference's most), starters, statements, hints, images `qt03-l1/-l2` (from `058feb22`), six
+  wrong firmwares, the never-sleeping firmware (cut at 0.1 s, evaluation 25 to 27 s). Rerun by me: the tree's tests
+  (99 passed) and the hub's gate on the candidate: (a) 91 and 10 typed lines, (b) (c) (e) (f) (i) (j) (k) PASS;
+  (d) (h) (l) (m) UNKNOWN (step 5's), (g) no round. Not rerun by me: the rows. Registered as candidate `877c8df7`.
+  Findings: a firmware that adds one pulse per interrupt passed at seed 1 (the draw's close pairs reach the register
+  one at a time on the twin), so the stimulus needs pulses raised at the same instant; compose set `QT_SEED=1` for
+  every evaluation through that service; of three "inherited firmware" traits only a 5 ms housekeeping thread fails
+  anything at level 2, so that idea is dropped. **Decision on level 2 (10 typed lines):** it stays as specified and
+  the first persona round judges it (FAIL-EASY is the contract's measure); if it fails easy, the fallback is one
+  level holding R1 to R12, or a hibernate command with a phase-true resume. Not redesigned on a guess.
+  **sw01** (w144, Sonnet, 23:46 to 00:19): four probes (a panic and an oops reach the handler; an undefined
+  instruction in an interrupt does, told from a thread by the stacked xPSR; a C# store keeps its words over the
+  reset and a cut after n words is exact; the guard traps an overflow only when the job sleeps), then
+  `plans/stackwatch/SPEC.md` (472 lines, 8 and 12 requirements, 20 and 33 mutants, 6 and 9 alternatives) and
+  `watch.py`. Rerun by me: its tests (36 passed) and `watch.py --runs 1000 --jobs 2` on base 1 (both summary lines
+  equal the report's: reference 1.000, every mutant caught on every seed, smallest margins 85.0 and 33.3 %). Not
+  rerun: base 50001, the probes. Merged (`55da917f`). Open from it: the stack guard on this twin is weaker than a
+  board's; a 100 ms supervision timer sits 0.5 % past its limit (sw02 measures whether it fails every time).
+  Dispatched 00:26 (both Sonnet, limit 03:30): **w145 qt04** (brief `w145-qt04.txt`): pulses at one instant in the
+  draw, the seed out of compose, every row of section 6 and three alternatives a level as C, on-target mutants,
+  red-team rows at two settings, images `qt04-l1/-l2`, `margins.json`, the gate. **w146 sw02** (brief
+  `w146-sw02.txt`, new tree `~/lab-wt/stackwatch-scn`, branch `stackwatch/scenario`): `PumpBench.cs`, the harness
+  firmware, a smoke firmware, and six measurements (the deep job on every run, the assumed constants, the 100 ms
+  edge, the cut, register reads, cost).
 - **27 Dec 23:46: sw01 (StackWatch spec) out.** Worker w144 (Sonnet, limit 03:00, brief `w144-sw01.txt`, hub worktree
   `~/lab-wt/stackwatch-spec`, branch `dev/stackwatch-spec`): four probes first (a panic the firmware raises itself, an
   undefined instruction in an interrupt, a store that can be cut on a chosen word, the reset and which thread

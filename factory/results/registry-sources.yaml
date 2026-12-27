@@ -112,3 +112,9 @@ scenarios:
     personas: timecage
     image: timecage
     record:    {worktree: timecage-scn, ref: 59ed31af, images: {1: tc11-l1, 2: tc11-l2, 3: tc11-l3}}
+  quiettick:
+    title: QuietTick
+    personas: quiettick
+    image: quiettick
+    record:    {worktree: quiettick-scn, ref: 877c8df7, images: {}}
+    candidate: {worktree: quiettick-scn, ref: 877c8df7, images: {1: qt03-l1, 2: qt03-l2}}

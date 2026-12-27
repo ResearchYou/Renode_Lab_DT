@@ -3687,3 +3687,16 @@ stop the firmware with one sentence a student can act on. tc11 took the third. O
 3 hold the sentence, all from that mutant; the reference logs of levels 1 and 2 stayed byte-equal to the previous
 images (40 of 60), level 3 moved by 1 us on most lines. The same step declared the one marginal design as not
 required instead of leaving a row without a line, which is what `compare` had flagged.
+
+## 28 Dec 00:26: a level of ten lines, and why it was not redesigned on a guess
+
+QuietTick's level 2 came out at 10 typed lines: one configuration line, a period command and a grid change. Two
+repairs were tried on paper before any round. An "inherited wasteful firmware" as the starter: measured, only one
+of three plausible traits fails anything at level 2 (a 5 ms housekeeping thread, 243 000 instructions a second
+against 18 000); a semaphore per pulse costs 1800 of 5000 instructions and an answer delayed by a tick 1010 of
+2000 us. And a real student arrives with a level 1 solution of their own and pastes it over any inherited file, so
+the level would be ten lines again. The other repairs (one level, or a new command) change the specification on
+the reviewer's expectation of what a persona round will show. The contract already has the measure: FAIL-EASY is
+every session passing on its first judged run without a hint. So the level flies as specified and the round
+judges it; the fallback is written down beside it. StackWatch's brief took the lesson the other way round: its
+level 2 was required to be at least 60 typed lines before the spec was written, and came out at 62.

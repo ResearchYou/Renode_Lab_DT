@@ -24,6 +24,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | ColdGate | record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | UndaVerde | record 87d619f (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | TimeCage | record 59ed31a (timecage/scenario), level 1: tc11-l1, level 2: tc11-l2, level 3: tc11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| QuietTick | candidate 877c8df (quiettick/scenario), level 1: qt03-l1, level 2: qt03-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | UNKNOWN | UNKNOWN |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -77,6 +78,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | TimeCage | 59ed31a | 1 | `tc11-l1` | 824670b50a3a | d0463f8 | no, but nothing that goes into the image differs |
 | TimeCage | 59ed31a | 2 | `tc11-l2` | d4fbf9afb5c1 | d0463f8 | no, but nothing that goes into the image differs |
 | TimeCage | 59ed31a | 3 | `tc11-l3` | 55c2c1953bbd | d0463f8 | no, but nothing that goes into the image differs |
+| QuietTick | 877c8df | 1 | `qt03-l1` | 2d67246760bc | 058feb2 | no, but nothing that goes into the image differs |
+| QuietTick | 877c8df | 2 | `qt03-l2` | a179d1031e69 | 058feb2 | no, but nothing that goes into the image differs |
 
 ## AquaLine: record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2
 
@@ -623,3 +626,31 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; tc11-l1: tc11/pairf-l1 reference@s11 and tc11/pairf-l1 reference@s11-again left the same evidence: oven.log
   - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; tc11-l2: tc11/pairf-l2 reference@s11 and tc11/pairf-l2 reference@s11-again left the same evidence: oven.log
   - level 3: PASS. one machine, created in trusted/tools/gen_resc.py; tc11-l3: tc11/pairf-l3 reference@s11 and tc11/pairf-l3 reference@s11-again left the same evidence: oven.log
+
+## QuietTick: candidate 877c8df (quiettick/scenario), level 1: qt03-l1, level 2: qt03-l2
+
+- (a) size: **PASS**.
+  - level 1: PASS. 91 typed lines (firmware to reference/firmware-l1); limit 250
+  - level 2: PASS. 10 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
+- (b) evidence table: **PASS**. docs/SCENARIO.md: / Check / L / W / Threshold and why / Evidence source / Can the participant write it? /
+- (c) mutants: **PASS**.
+  - level 1: PASS. 3 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor
+  - level 2: PASS. 3 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor
+- (d) host/target split: **UNKNOWN**. no patch contains __arm__; the host suite check is host-tests
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:143
+- (f) baseline: **PASS**.
+  - level 1: PASS. scenario.yaml baseline: 2 of 12 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set; no graded starter run of the judged tree on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 12 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set; no graded starter run of the judged tree on disk
+- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (h) reference margin: **UNKNOWN**. no margins.json
+- (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:48; trusted-inputs is a check
+- (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:14, trusted/tools/grade.py:45; run-completes is a check
+- (k) image = commit: **PASS**.
+  - level 1: PASS. qt03-l1 = commit 058feb2, digest 2d67246760bc (recorded by lab build); not the head 877c8df, but nothing that goes into the image differs
+  - level 2: PASS. qt03-l2 = commit 058feb2, digest a179d1031e69 (recorded by lab build); not the head 877c8df, but nothing that goes into the image differs
+- (l) runs on this image: **UNKNOWN**.
+  - level 1: UNKNOWN. qt03-l1 2d67246760bc: reference passed 7, starter failed 2, 3 of 3 mutants judged; the reference also passed as graded-reference, seed1, seed10, seed11, seed12, seed13, seed14, seed15, seed16, seed17, seed18, seed19, seed2, seed20, seed3, seed4, seed5, seed6, seed7, seed8, seed9; runs without a row in EXPECTED: count_once_per_interrupt, graded-count_once_per_interrupt, graded-nonce_ignored, graded-pulses_read_on_request and 6 more
+  - level 2: UNKNOWN. qt03-l2 a179d1031e69: reference passed 5, starter failed 2, 3 of 3 mutants judged; the reference also passed as graded-reference, seed1, seed10, seed11, seed12, seed13, seed14, seed15, seed16, seed17, seed18, seed19, seed2, seed20, seed3, seed4, seed5, seed6, seed7, seed8, seed9; runs without a row in EXPECTED: graded-new_grid_from_command, graded-starter, graded-tickless_not_enabled, graded-work_grows_with_history and 2 more
+- (m) repeatable: **UNKNOWN**.
+  - level 1: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; qt03-l1: no two reference rows with the same environment in one batch
+  - level 2: UNKNOWN. one machine, created in trusted/tools/gen_resc.py; qt03-l2: no two reference rows with the same environment in one batch
