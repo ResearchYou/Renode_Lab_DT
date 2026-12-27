@@ -15,6 +15,24 @@ LOGS = ["lamps0.log", "lamps1.log", "lamps2.log", "lamps3.log", "bus.log"]
 STAT = re.compile(r"SMOKE STAT up=(\d+) .*frames=(\d+) crc=(\d+) skip=(\d+) ovr=(\d+)")
 
 
+def edges(path: Path) -> dict:
+    """lamp -> list of (t_us, level), in log order."""
+    out: dict = {}
+    for line in path.read_text().splitlines():
+        t, lamp, level = line.split()
+        out.setdefault(lamp, []).append((int(t), level))
+    return out
+
+
+def worst_shift(a: Path, b: Path) -> str:
+    """Largest |time difference| in us between the same edges of two lamp logs, or
+    'count' when one log has an edge the other has not."""
+    ea, eb = edges(a), edges(b)
+    if ea.keys() != eb.keys() or any([v for _, v in ea[k]] != [v for _, v in eb[k]] for k in ea):
+        return "count"
+    return str(max(abs(x[0] - y[0]) for k in ea for x, y in zip(ea[k], eb[k])))
+
+
 def row(run: Path, ref: Path) -> str:
     resc = (run / "run.resc").read_text()
     quantum = int(re.search(r'SetGlobalQuantum "00:00:00\.(\d{6})"', resc)[1])
@@ -32,16 +50,18 @@ def row(run: Path, ref: Path) -> str:
     sent = len((run / "bus.log").read_text().splitlines())
     differ = [f for f in LOGS if not filecmp.cmp(run / f, ref / f, shallow=False)]
     equal = "yes" if not differ else "no(" + ",".join(f.split(".")[0] for f in differ) + ")"
+    shift = [worst_shift(run / f, ref / f) for f in LOGS[:4]]
     return (f"| {run.name} | {quantum} | {wall} | {rss} | {' '.join(map(str, lines))} "
-            f"| {' '.join(map(str, off))} | {sent} | {' '.join(stats)} | {equal} |")
+            f"| {' '.join(map(str, off))} | {sent} | {' '.join(stats)} | {equal} | {' '.join(shift)} |")
 
 
 def main(argv):
     out, ref = Path(argv[0]), Path(argv[1])
     labels = argv[2:] or sorted(p.name for p in out.iterdir() if (p / "run.resc").exists())
     print("| run | quantum us | wall | peak KiB | lamp lines c0..c3 | off 100 us grid "
-          "| sent | uptime/frames/crc/ovr c0..c3 | equal to ref |")
-    print("|---|---:|---:|---:|---|---|---:|---|---|")
+          "| sent | uptime/frames/crc/ovr c0..c3 | equal to ref "
+          "| worst edge shift us c0..c3 |")
+    print("|---|---:|---:|---:|---|---|---:|---|---|---|")
     for label in labels:
         print(row(out / label, ref))
 

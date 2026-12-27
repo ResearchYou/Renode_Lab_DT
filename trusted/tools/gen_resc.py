@@ -79,7 +79,8 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
           elf_ctl: Path | None = None, elf_centre: Path | None = None,
           wiring: str = "A", hub: str = "builtin", ppm: tuple[int, int, int, int] = (180, -220, 270, -300),
           quantum_us: int = QUANTUM_US, serial: bool = True, advance: bool = True,
-          reverse: bool = False, idle_last: bool = False) -> Path:
+          reverse: bool = False, idle_last: bool = False,
+          late_settings: bool = False) -> Path:
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     lines: list[str] = []
@@ -226,6 +227,13 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
     else:
         raise ValueError(mode)
 
+    if late_settings:
+        # the two emulation settings after every machine exists, just before the run
+        early = [x for x in lines if x.startswith(("emulation SetGlobalSerialExecution",
+                                                   "emulation SetGlobalQuantum"))]
+        lines = [x for x in lines if x not in early]
+        run_at = next(i for i, x in enumerate(lines) if x.startswith("emulation RunFor"))
+        lines[run_at:run_at] = early
     path = out / "run.resc"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
@@ -246,12 +254,14 @@ def main(argv=None) -> int:
     ap.add_argument("--no-advance", action="store_true")
     ap.add_argument("--reverse", action="store_true", help="create c3 first, c0 last")
     ap.add_argument("--idle-last", action="store_true")
+    ap.add_argument("--late-settings", action="store_true")
     args = ap.parse_args(argv)
     secs = args.seconds if args.seconds is not None else (16.0 if args.mode == "one" else (0.8 if args.mode == "centre_only" else 60.0))
     print(write(mode=args.mode, out=args.out, seconds=secs, elf_one=args.elf_one,
                 elf_ctl=args.elf_ctl, elf_centre=args.elf_centre, wiring=args.wiring,
                 hub=args.hub, quantum_us=args.quantum_us, serial=not args.no_serial,
-                advance=not args.no_advance, reverse=args.reverse, idle_last=args.idle_last))
+                advance=not args.no_advance, reverse=args.reverse, idle_last=args.idle_last,
+                late_settings=args.late_settings))
     return 0
 
 

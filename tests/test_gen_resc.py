@@ -78,3 +78,11 @@ def test_variant_switches_reorder_and_drop_emulation_settings(tmp_path):
     assert "SetGlobalSerialExecution" not in var and "SetGlobalAdvanceImmediately" not in var
     assert var.index('mach create "c3"') < var.index('mach create "c0"') < var.index('mach create "idle"')
     assert "IsHalted true" in var and "IsHalted" not in base
+
+
+def test_late_settings_move_quantum_and_serial_after_the_machines(tmp_path):
+    text = gen_resc.write(mode="five_csharp", out=tmp_path, seconds=1.0,
+                          elf_ctl=tmp_path / "c.elf", late_settings=True).read_text()
+    for setting in ("emulation SetGlobalSerialExecution", "emulation SetGlobalQuantum"):
+        assert text.count(setting) == 1
+        assert text.rindex('mach create') < text.index(setting) < text.index("emulation RunFor")
