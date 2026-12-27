@@ -28,6 +28,8 @@ nonce_ignored_on_target: always=answers sometimes=- note=nonce_ignored under __a
 reference: pass
 answer_in_the_interrupt: pass note=accepted alternative
 one_thread_k_event_abs_sleep: pass note=accepted alternative
+poll_thread_on_semaphores_k_poll: pass note=accepted alternative
+thread_per_source: pass note=accepted alternative
 timer_restarted_relative: pass note=accepted alternative
 workqueue_and_msgq: pass note=accepted alternative
 reference-graded: pass note=graded as a participant is, a drawn seed
@@ -70,6 +72,8 @@ change_loses_a_point_on_target: always=period-change sometimes=- note=change_los
 reference: pass
 answer_in_the_interrupt: pass note=accepted alternative
 one_thread_k_event_abs_sleep: pass note=accepted alternative
+poll_thread_on_semaphores_k_poll: pass note=accepted alternative
+thread_per_source: pass note=accepted alternative
 timer_restarted_relative: pass note=accepted alternative
 workqueue_and_msgq: pass note=accepted alternative
 reference-graded: pass note=graded as a participant is, a drawn seed
