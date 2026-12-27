@@ -50,12 +50,13 @@ def main(argv=None) -> int:
         total, short, long = stamps((run / "oven.log").read_text().splitlines())
         m = got["measures"]
         for name in names:
-            if name in m:
-                worst[name] = max(worst.get(name, (m[name], seed)), (m[name], seed))
+            m.setdefault(name, 0)                 # a measure that never occurs is not written
+            worst[name] = max(worst.get(name, (m[name], seed)), (m[name], seed))
         drawn = cage.draw(seed, 1)
         _, model = cage.evaluate(cage.simulate(drawn), drawn)
         for name in names:
-            host[name] = max(host.get(name, (model[name], seed)), (model[name], seed))
+            v = model.get(name, 0)
+            host[name] = max(host.get(name, (v, seed)), (v, seed))
         print(f"{seed:4d} " + " ".join(got["checks"].values()) + " | "
               + " ".join(f"{m.get(n, float('nan')):.3f}" if n == "deadline_ratio" else str(m.get(n)) for n in names)
               + f" | {total} {short} {long} | {sum(got.get('seconds', {}).values()):.2f}")
