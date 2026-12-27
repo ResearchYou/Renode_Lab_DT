@@ -422,16 +422,15 @@ def test_level3_reference_alternatives_and_dead(seed):
 
 @pytest.mark.parametrize("pol,_req,check", c.MUTANTS_L3, ids=[m[0].name for m in c.MUTANTS_L3])
 def test_level3_mutant_is_killed_by_its_check(pol, _req, check):
-    # a tick charge cuts a behaving release only when ticks happen to land on it: seed 3 passes, as
-    # it did on the twin (tc05 l3-a1-s3)
-    for seed in (1, 2, 5) if pol.name == "tick_charge_plus_one_tick" else (1, 2, 3):
+    for seed in (1, 2, 3):
         plan = c.draw(seed, 3)
         assert c.evaluate(c.simulate(plan, pol), plan)[0][check] == "fail"
 
 
-def test_level3_tick_charge_cuts_a_behaving_release_where_the_twin_did():
-    """tc05 l3-a1-s5: a whole tick charged to the interrupted thread cuts job 3, release 0."""
-    plan = c.draw(5, 3)
+def test_level3_tick_charge_can_cut_a_behaving_release():
+    """A whole tick charged to the interrupted thread; seed 9 is the first plan on which it still
+    cuts a behaving release with one tick of allowance."""
+    plan = c.draw(9, 3)
     tr = c.simulate(plan, c.Policy(mech="A1"))
     cut = {(j, n) for _, j, n in tr.ovr} - set(plan.stuck)
     assert cut, "every cut was of a stuck release"
@@ -440,6 +439,16 @@ def test_level3_tick_charge_cuts_a_behaving_release_where_the_twin_did():
         done[(j, n)] = done.get((j, n), 0) + count
     assert all(done[k] < plan.need_of(*k) <= plan.table.budget[k[0]] - c.ALLOWANCE_STEPS for k in cut)
     assert c.evaluate(tr, plan)[0]["budget-cut"] == "fail"
+
+
+def test_level3_limit_at_the_budget_cuts_no_behaving_release():
+    """One tick of allowance: B with its limit at the budget is an accepted design."""
+    pol = next(a[0] for a in c.ALTERNATIVES if a[0].name == "limit_at_the_budget")
+    for seed in range(1, 21):
+        plan = c.draw(seed, 3)
+        tr = c.simulate(plan, pol)
+        assert {(j, n) for _, j, n in tr.ovr} <= set(plan.stuck), seed
+        assert set(c.evaluate(tr, plan)[0].values()) == {"pass"}, seed
 
 
 def test_level3_log_round_trip():

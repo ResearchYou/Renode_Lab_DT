@@ -99,7 +99,7 @@ def check_plan_ranges(seed, level):
         diff = [(a, b) for a, b in zip(bad, tables[-1]) if a != b]
         assert len(diff) == 1 and diff[0][0] > diff[0][1]
     need = {int(r[1]): list(map(int, r[2:])) for r in rows if r[0] == "need"}
-    less = 4 if level == 3 else 0
+    less = 10 if level == 3 else 0
     for j in range(4):
         assert need[j][0] == budget[j] - less
         assert all(int(budget[j] * 0.7) <= x <= budget[j] - less for x in need[j])

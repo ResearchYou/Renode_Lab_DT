@@ -35,7 +35,10 @@ BOOT_US = (114, 114, 123)    # reset to the first register read, tc02-meas1
 # 23 seeds) median 2 (p1 1, p99 2), level 3 (tc06-p2, 63 seeds, n=1 106 073) median 14 (p1 14, p99 15).
 # trusted/smoke/tc07/tickcost.py
 SUPERVISOR_US = (12, 12, 13)
-SUPERVISED = ("B", "tick_early")   # the mechanisms of the host model that have that thread
+# the mechanisms of the host model that have that thread
+SUPERVISED = ("B", "B0", "tick_early", "tick_early2")
+# the steps B's limit is moved by, against the reference's budget + one tick (B0: at the budget)
+B_MOVED = {"B0": -10, "tick_early": -20, "tick_early2": -30}
 CLOCK_PPB = (10_000, 10_215)     # kernel time runs fast against virtual time, tc02-wake1, meas2
 SLEEP_LATE_US = (500, 740, 999)  # k_sleep inside cage_step, past the asked end, tc02-meas2
 STAMP_P = 1e-3               # a step line stamped one step early; 12 of 16 603 in seed 2 of tc02-meas2
@@ -79,7 +82,10 @@ EARLY_US = 400           # no first step of a release earlier than this before i
 IDLE_US = 500            # no processor idle longer than this while a release is owed
 LOWER_STEPS = 1          # steps of lower priority jobs while a due higher release is incomplete
 ALLOW_STEPS = 10         # steps after the budget before the cut (one tick)
-ALLOWANCE_STEPS = 4      # level 3: a release that behaves consumes at most budget - this
+# level 3: a release that behaves consumes at most budget - this: one tick (tc08). The measured
+# processor time is a tick coarse and carries the cost of the steps' own overhead, so a cut at the
+# budget was seen up to 6 steps before it (tc06-p4)
+ALLOWANCE_STEPS = 10
 U_TICKS = 3              # level 3: a stuck release is cut at most this after its budget is consumed
 U_STEPS = U_TICKS * TICK_US // STEP_US
 SLEEP_GRACE_US = 2 * TICK_US   # the given step's sleep ends up to 999 us late (tc02-meas2)
@@ -562,7 +568,8 @@ class Policy:
     miss: str = "end"            # end | at_deadline | none | cuts_too
     wake_extra: int = 0
     # level 3
-    mech: str = "B"              # B | C2 | A1 (simulated) | C1 | A0 | C0 | tick_early | wall | count
+    mech: str = "B"              # B | B0 | C2 | A1 (simulated) | C1 | A0 | C0 | tick_early | tick_early2
+                                 # | handler | wall | count
     after_stuck: str = "recreate"    # recreate | flag_only | never | rewind | skip | in_isr
     one_job: bool = False
 
@@ -693,6 +700,8 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
     # cage_start: waits for a tick, writes START, returns two ticks later (D2)
     boundary = (now // TICK_US + 1) * TICK_US
     tr.start = boundary + env.tri(WAKE_US)
+    if pol.mech == "handler":   # statistics read in a timer handler: the kernel trap stops everything
+        return tr               # at the first tick (the twin decides this row, trusted/kernel)
     origin = boundary + 2 * TICK_US
     order = _order_of(pol, tab)
     rank = [order.index(j) for j in range(4)]
@@ -842,9 +851,9 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
                 r.cut = (budget, budget)
             elif pol.mech in ("wall", "A1"):
                 r.cut = None
-            elif pol.mech == "tick_early":   # trusted/mutants/tick_early.patch: B's limit one tick
-                # before the budget instead of one after it, so two ticks (20 steps) before B's cut
-                r.cut = tuple(budget - 20 + env.pick(CUTS["B"][p]) for p in (False, True))
+            elif pol.mech in B_MOVED:        # B with its limit at the budget (B0), one tick before it
+                # (trusted/mutants/tick_early.patch) or two (two_ticks_early.patch)
+                r.cut = tuple(budget + B_MOVED[pol.mech] + env.pick(CUTS["B"][p]) for p in (False, True))
             else:
                 r.cut = tuple(budget + env.pick(CUTS[pol.mech][p]) for p in (False, True))
         return r
@@ -1437,6 +1446,8 @@ MUTANTS_L3 = [
     (P("counts_steps_only", mech="count"), "R16", "stuck-cut"),
     (P("flag_set_never_aborted", after_stuck="flag_only"), "R16", "stuck-cut"),
     (P("cut_a_tick_early", mech="tick_early"), "R17", "budget-cut"),
+    (P("cut_two_ticks_early", mech="tick_early2"), "R17", "budget-cut"),
+    (P("statistics_read_in_a_handler", mech="handler"), "R17", "budget-cut"),
     (P("ticks_without_the_extra_one", mech="A0"), "R17", "budget-cut"),
     (P("switch_hooks_without_the_extra_tick", mech="C0"), "R17", "budget-cut"),
     (P("aborted_never_created_again", after_stuck="never"), "R19", "release-once"),
@@ -1446,6 +1457,10 @@ MUTANTS_L3 = [
     (P("cut_not_reported", ovr="none"), "R18", "overrun-report"),
     (P("created_in_the_interrupt_handler", after_stuck="in_isr"), "R19", "release-once"),
     (P("budget_enforced_on_one_job", one_job=True), "R16", "stuck-cut"),
+]
+# designs the lab catches on some plans only: rows whose named check was below 1.000 on a study base
+# (tc08). The study prints their shares; no test requires them to be caught.
+MARGINAL_L3 = [
     (P("tick_charge_plus_one_tick", mech="A1"), "R17", "budget-cut"),
 ]
 DEAD = P("dead_firmware", dead=True)
@@ -1461,6 +1476,7 @@ ALTERNATIVES = [
      "one dispatcher: preempts only between steps, one lower step completes after a release"),
     (P("switch_hook_timer_plus_one_tick", mech="C1"), (3,), "C: one-shot timer, switch hooks, one extra tick"),
     (P("timer_corrected_by_statistics", mech="C2"), (3,), "C2: one-shot timer, rest from runtime statistics"),
+    (P("limit_at_the_budget", mech="B0"), (3,), "B with the limit at the budget, not a tick over it"),
 ]
 
 
@@ -1524,7 +1540,7 @@ def _one_seed(args):
         out[(level, "reference")] = (ref_v, ref_m)
         if not mutants:
             continue
-        for pol, _, _ in ms:
+        for pol, _, _ in ms + (MARGINAL_L3 if level == 3 else []):
             out[(level, pol.name)] = (evaluate(simulate(plan, pol), plan)[0], None)
         out[(level, DEAD.name)] = (evaluate(simulate(plan, DEAD), plan)[0], None)
         for pol, levels, _ in ALTERNATIVES:
@@ -1576,11 +1592,18 @@ def report(runs, first, jobs, mutants=True):
     for level in (1, 2, 3):
         ms = {1: MUTANTS_L1, 2: MUTANTS_L2, 3: MUTANTS_L3}[level]
         print(f"\n== level {level} mutants: share of {runs} seeds caught ==")
-        for pol, req, check in ms:
+        def row(pol, req, check):
             key = (level, pol.name)
             others = ", ".join(f"{c} {v / runs:.3f}" for c, v in sorted(failed[key].items()) if c != check)
             print(f"{pol.name:28s} {req:4s} any {caught[key] / runs:.3f}  {check} "
                   f"{failed[key].get(check, 0) / runs:.3f} | {others}")
+
+        for m in ms:
+            row(*m)
+        if level == 3 and MARGINAL_L3:
+            print("MARGINAL_L3 (designs the lab catches on some plans only):")
+            for m in MARGINAL_L3:
+                row(*m)
         if level == 2:
             print("  level 1 mutants at level 2 (share caught):")
             for pol, _, _ in MUTANTS_L1:

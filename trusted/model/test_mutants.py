@@ -15,7 +15,8 @@ FEWER = {"job_never_yields", "job_never_yields_l2", "table_hard_coded", "counts_
          "rta_period_order",    # it refuses the good table
          "relative_sleep",      # every period is longer by the work and a tick
          "flag_set_never_aborted", "aborted_never_created_again", "created_again_at_the_same_release",
-         "created_in_the_interrupt_handler", "budget_enforced_on_one_job", "emergency_drops_critical"}
+         "created_in_the_interrupt_handler", "budget_enforced_on_one_job", "emergency_drops_critical",
+         "statistics_read_in_a_handler"}
 ORDER = {"priority_by_period", "priority_reversed", "priority_by_budget", "one_thread_table_order",
          "all_one_priority"}
 # the fault moves the table changes (a spurious or a missing overrun or command), so the emergency
@@ -23,7 +24,7 @@ ORDER = {"priority_by_period", "priority_reversed", "priority_by_budget", "one_t
 MODE = {"budget_as_wall_time", "cut_at_deadline", "cut_one_step_early", "window_never_expires",
         "window_trips_one_early", "command_ignored", "never_returns", "cut_a_tick_early",
         "ticks_without_the_extra_one", "switch_hooks_without_the_extra_tick", "cut_by_wall_time",
-        "tick_charge_plus_one_tick"}
+        "cut_two_ticks_early"}
 ROWS = [(level, pol, check) for level, ms in ((1, c.MUTANTS_L1), (2, c.MUTANTS_L2), (3, c.MUTANTS_L3))
         for pol, _, check in ms]
 
@@ -149,9 +150,11 @@ def says(name, r, ref):
         t, j, n = r.tr.ovr[0]
         return any(a == j and b == n and first + (count - 1) * dt > t + 2000
                    for a, b, first, count, dt in r.tr.spins)
-    if name in ("cut_a_tick_early", "ticks_without_the_extra_one", "switch_hooks_without_the_extra_tick",
-                "cut_by_wall_time", "tick_charge_plus_one_tick"):
+    if name in ("cut_a_tick_early", "cut_two_ticks_early", "ticks_without_the_extra_one", "switch_hooks_without_the_extra_tick",
+                "cut_by_wall_time"):
         return bool(r.short())
+    if name == "statistics_read_in_a_handler":   # it stops before the first release
+        return r.tr.start is not None and not r.began
     if name == "aborted_never_created_again":
         j, n = r.cut_keys()[0]
         return max(b for a, b in r.began if a == j) == n
