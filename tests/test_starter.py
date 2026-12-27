@@ -40,3 +40,16 @@ def test_all_twelve_variant_patches_apply(tmp_path):
         assert level in (1, 2), patch.name
         tree = _apply(patch.stem, level, tmp_path)
         assert (tree / "src/tm24.c").is_file()
+
+def _host_suite(tree: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(["bash", str(tree / "tests" / "run.sh")], capture_output=True, text=True)
+
+
+def test_host_suite_passes_on_the_references_and_fails_on_the_starters():
+    for level in (1, 2):
+        done = _host_suite(ROOT / "reference" / f"firmware-l{level}")
+        assert done.returncode == 0, done.stdout + done.stderr
+    for starter in (ROOT / "firmware", ROOT / "levels/2/firmware"):
+        done = _host_suite(starter)
+        # a failed check, not a compile error
+        assert done.returncode == 1 and "failure(s)" in done.stdout, done.stdout + done.stderr
