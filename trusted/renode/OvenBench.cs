@@ -156,7 +156,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 Report("MISS", misses, (int)((offset - 0xC0) >> 2), value, t);
             }
-            else if(offset >= 0xF0 && offset < 0x100 && offset != 0xF8)
+            else if(offset >= 0xF0 && offset < 0x100)
             {
                 Spin((int)((offset - 0xF0) >> 2), t);
             }
@@ -179,7 +179,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                         cmdAt = -1;
                     }
                     break;
-                case 0xF8:
+                case 0x7C:
                     if(marks) Line(t, "MARK " + value);
                     break;
                 }

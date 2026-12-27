@@ -19,7 +19,7 @@ scenario contract (late timers on non-last machines) does not apply, and the qua
 | D0, D4 | R, W | `MODE`, `IRQ_ACK` |
 | E0+4j | R | `BUS_WAIT`: microseconds this step must sleep |
 | F0+4j | W | `SPIN`: one round of a step that never returns |
-| F8 | W | `MARK`: a time mark, only in a plan with `marks 1` (measurement) |
+| 7C | W | `MARK`: a time mark, only in a plan with `marks 1` (measurement) |
 
 The token is `H(key, job, n, step)` ([`chain.py`](../trusted/tools/chain.py); `cage.py` has no chain
 of its own) in bits 0..28. Bit 31: release complete. Bit 30: read `BUS_WAIT` first. Bit 29: this

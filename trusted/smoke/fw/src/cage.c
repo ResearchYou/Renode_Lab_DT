@@ -33,7 +33,7 @@
 #define R_IRQ_ACK 0xD4
 #define R_BUS_WAIT 0xE0
 #define R_SPIN 0xF0
-#define R_MARK 0xF8
+#define R_MARK 0x7C
 
 #define TOKEN_MASK 0x1FFFFFFFu
 #define TOKEN_DONE 0x80000000u
