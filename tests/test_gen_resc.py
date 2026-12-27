@@ -1,6 +1,8 @@
 """gen_resc writes the expected machines, wiring, clocks, hub and end marker."""
 from pathlib import Path
 
+import pytest
+
 import gen_resc
 
 
@@ -17,9 +19,11 @@ def test_one_mode_has_one_machine_head_wiring_and_events(tmp_path):
     assert 'echo "LABKIT-END ' in text and text.rstrip().endswith("quit")
     plan = (tmp_path / "plan0.txt").read_text()
     assert "strap 3" in plan
-    assert plan.count("btn_press_us") == 20
-    assert plan.count("fault_assert_us") == 20
-    assert plan.count("fault_clear_us") == 20
+    for i in range(20):
+        at = 11_000_000 + i * 150_000
+        assert f"edge {at} 1\n" in plan and f"edge {at + 120_000} 0\n" in plan
+    assert plan.count("fault_assert ") == 20
+    assert plan.count("fault_clear ") == 20
 
 
 def test_five_mode_has_four_controllers_one_centre_and_clocks(tmp_path):
@@ -86,3 +90,42 @@ def test_late_settings_move_quantum_and_serial_after_the_machines(tmp_path):
     for setting in ("emulation SetGlobalSerialExecution", "emulation SetGlobalQuantum"):
         assert text.count(setting) == 1
         assert text.rindex('mach create') < text.index(setting) < text.index("emulation RunFor")
+
+
+# ------------------------------------------------------------ the scenario run from a plan
+import corridor  # noqa: E402
+
+
+def _plan_text(tmp_path, level):
+    corridor.write_plan(tmp_path / "plan", 4, level)
+    return gen_resc.write_from_plan(plan=tmp_path / "plan", elf_ctl=tmp_path / "c.elf",
+                                    out=tmp_path / "out").read_text()
+
+
+def test_plan_run_level_2_clocks_quantum_centre_config_and_finish(tmp_path):
+    text = _plan_text(tmp_path, 2)
+    d = corridor.draw(4)
+    assert [x.split('"')[1] for x in text.splitlines() if x.startswith("mach create")] == ["c0", "c1", "c2", "c3"]
+    assert 'emulation SetGlobalQuantum "00:00:00.000400"' in text
+    assert "emulation SetGlobalSerialExecution true" in text
+    for i, node in enumerate(d["nodes"]):
+        assert f"sysbus.nvic Frequency {corridor.nvic_hz(node['clock_ppm'])}" in text
+        assert f'GetSymbolAddress "uv_cfg_width_mm"` {node["width_mm"]}' in text
+    assert text.index('mach create "c3"') < text.index("Miscellaneous.CentreModel @")
+    assert text.index('emulation RunFor "00:01:30.000000"') < text.index("sysbus.sh0 Finish")
+    assert text.index("sysbus.centre_model Finish") < text.index("LABKIT-END")
+
+
+def test_plan_run_level_1_has_no_centre_and_marks_the_bus_log(tmp_path):
+    text = _plan_text(tmp_path, 1)
+    assert "CentreModel" not in text and "centre_model" not in text
+    assert "60000000 END" in text and "bus.log" in text
+
+
+@pytest.mark.parametrize("damage", [lambda t: t[:-4], lambda t: t.replace("width_mm 2", "width 2")])
+def test_an_unreadable_run_plan_is_an_error(tmp_path, damage):
+    corridor.write_plan(tmp_path, 4, 1)
+    path = tmp_path / "run.plan"
+    path.write_text(damage(path.read_text()))
+    with pytest.raises(ValueError):
+        gen_resc.read_run_plan(path)

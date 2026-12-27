@@ -19,6 +19,7 @@
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/uart.h>
 #include <zephyr/kernel.h>
+#include <zephyr/linker/section_tags.h>
 #include <zephyr/sys/printk.h>
 
 #ifndef SMOKE_MODE
@@ -42,6 +43,10 @@ static const struct device *const in_gpio = DEVICE_DT_GET(DT_NODELABEL(gpioc));
 static const struct device *const bus_uart = DEVICE_DT_GET(DT_NODELABEL(usart3));
 
 static volatile uint8_t lamp_state[8];
+
+/* Configuration block: the harness writes both words before the machine starts. */
+__noinit volatile uint32_t uv_cfg_magic;
+__noinit volatile uint32_t uv_cfg_width_mm;
 
 static void write_mask(uint32_t mask)
 {
@@ -262,6 +267,8 @@ int main(void)
 	       id, raw, SMOKE_MODE, (long long)k_uptime_get());
 	printk("SMOKE BOOT mode=%d id=%d at=%lld\n", SMOKE_MODE, id,
 	       (long long)k_uptime_get());
+	printk("SMOKE CFG magic=%08x width_mm=%u id=%d\n",
+	       (unsigned)uv_cfg_magic, (unsigned)uv_cfg_width_mm, id);
 
 #if SMOKE_MODE == 1
 	/* 20 instantaneous lamp writes with cycle stamps for LAMP_WRITE_US. */

@@ -15,7 +15,8 @@
 // Every lamp edge is logged as "<t_us> <LAMP> <0|1>"; at power-on the all-red state
 // is logged at t=0.  Inputs the model drives are logged in io.log as
 // "<t_us> BTN <0|1>", "<t_us> FAULT_ASSERT", "<t_us> FAULT_CLEAR",
-// "<t_us> STRAP0 <0|1>", "<t_us> STRAP1 <0|1>".
+// "<t_us> STRAP0 <0|1>", "<t_us> STRAP1 <0|1>".  Finish() adds "<t_us> SYST_RVR <n>" to
+// io.log and "<t_us> END" as the last line of both logs.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -36,7 +37,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             "MAIN_R", "MAIN_Y", "MAIN_G", "CROSS_R", "CROSS_Y", "CROSS_G", "PED_R", "PED_G"
         };
 
-        private enum ActionKind { ButtonEdge, ButtonRelease, FaultAssert, FaultClear }
+        private enum ActionKind { ButtonEdge, FaultAssert, FaultClear }
 
         private class Scheduled
         {
@@ -50,21 +51,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private readonly LimitTimer eventTimer;
         private readonly bool[] lampState = { true, false, false, true, false, false, true, false };
         private readonly List<Scheduled> queue = new List<Scheduled>();
-        private Random rng;
         private StreamWriter lampWriter;
         private StreamWriter ioWriter;
         private int strap;
-        private int bounceSeed;
         private long seq;
-        private bool planLoaded;
         private ICPU cpu;
         private MethodInfo syncTime;
 
         public SignalHead(IMachine machine)
         {
             this.machine = machine;
-            bounceSeed = 1;
-            rng = new Random(bounceSeed);
             eventTimer = new LimitTimer(machine.ClockSource, 1000000, this, "event", 1,
                 Direction.Ascending, false, WorkMode.OneShot, true, true, 1);
             eventTimer.LimitReached += OnEvent;
@@ -161,38 +157,21 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             lampWriter.WriteLine(value ? " 1" : " 0");
         }
 
+        // The plan file (corridor.py plan): "UVHEAD 1", "strap N", "edge <t_us> <0|1>",
+        // "fault_assert <t_us>", "fault_clear <t_us>", and "END" as the last line.  The model
+        // draws nothing.  A plan that cannot be read ends the run: no default replaces it.
         private void LoadPlan(string path)
         {
-            foreach(var raw in File.ReadAllLines(path))
+            try
             {
-                var line = raw.Trim();
-                if(line.Length == 0 || line.StartsWith("#")) continue;
-                var w = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-                switch(w[0])
-                {
-                case "SIGNALHEAD":
-                    break;
-                case "strap":
-                    strap = int.Parse(w[1], CultureInfo.InvariantCulture) & 3;
-                    break;
-                case "bounce_seed":
-                    bounceSeed = int.Parse(w[1], CultureInfo.InvariantCulture);
-                    rng = new Random(bounceSeed);
-                    break;
-                case "btn_press_us":
-                    ScheduleButtonPress(long.Parse(w[1], CultureInfo.InvariantCulture));
-                    break;
-                case "fault_assert_us":
-                    ScheduleFault(long.Parse(w[1], CultureInfo.InvariantCulture), true);
-                    break;
-                case "fault_clear_us":
-                    ScheduleFault(long.Parse(w[1], CultureInfo.InvariantCulture), false);
-                    break;
-                default:
-                    throw new InvalidOperationException("SignalHead plan: unknown key " + w[0]);
-                }
+                ParsePlan(File.ReadAllLines(path));
             }
-            planLoaded = true;
+            catch(Exception e)
+            {
+                Console.Error.WriteLine("UV PLAN ERROR " + path + ": " + e.Message);
+                Console.Error.Flush();
+                Environment.Exit(4);
+            }
             DriveStrap(0, (strap & 1) != 0, true);
             DriveStrap(1, (strap & 2) != 0, true);
             button.Set(false);
@@ -200,68 +179,66 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             ScheduleNext();
         }
 
-        private void DriveStrap(int which, bool value, bool log)
+        private void ParsePlan(string[] lines)
         {
-            if(which == 0) strap0.Set(value); else strap1.Set(value);
-            if(log && ioWriter != null)
+            if(lines.Length < 3 || lines[0] != "UVHEAD 1" || lines[lines.Length - 1] != "END")
             {
-                var t = NowUs();
-                ioWriter.Write(t.ToString(CultureInfo.InvariantCulture));
-                ioWriter.Write(which == 0 ? " STRAP0 " : " STRAP1 ");
-                ioWriter.WriteLine(value ? "1" : "0");
+                throw new InvalidDataException("not a complete UVHEAD 1 plan");
             }
-        }
-
-        private void ScheduleButtonPress(long tUs)
-        {
-            // One press: contact bounce over 5..20 ms with 3..6 edges, ending pressed; the
-            // line is held for 120 ms and then released (corridor.py _bounce_edges).
-            double spanMs = 5.0 + rng.NextDouble() * 15.0;
-            int n = 3 + rng.Next(4);
-            double t = 0.0;
-            bool level = true;
-            var edges = new List<KeyValuePair<double, bool>>();
-            edges.Add(new KeyValuePair<double, bool>(0.0, true));
-            for(int i = 0; i < n; i++)
+            var seenStrap = false;
+            for(var i = 1; i < lines.Length - 1; i++)
             {
-                if(i < n - 1)
+                var w = lines[i].Split(' ');
+                if(w[0] == "strap" && w.Length == 2)
                 {
-                    t += 1.0 + rng.NextDouble() * (spanMs / Math.Max(1, n - 1) - 1.0);
+                    strap = int.Parse(w[1], NumberStyles.None, CultureInfo.InvariantCulture);
+                    seenStrap = true;
+                }
+                else if(w[0] == "edge" && w.Length == 3 && (w[2] == "0" || w[2] == "1"))
+                {
+                    Add(new Scheduled { AtUs = Time(w[1]), Kind = ActionKind.ButtonEdge, Level = w[2] == "1" });
+                }
+                else if(w[0] == "fault_assert" && w.Length == 2)
+                {
+                    Add(new Scheduled { AtUs = Time(w[1]), Kind = ActionKind.FaultAssert });
+                }
+                else if(w[0] == "fault_clear" && w.Length == 2)
+                {
+                    Add(new Scheduled { AtUs = Time(w[1]), Kind = ActionKind.FaultClear });
                 }
                 else
                 {
-                    t += Math.Max(0.5, spanMs - t);
-                }
-                level = !level;
-                if(t <= spanMs)
-                {
-                    edges.Add(new KeyValuePair<double, bool>(t, level));
+                    throw new InvalidDataException("line " + (i + 1) + ": " + lines[i]);
                 }
             }
-            // collapse same-level neighbours, end pressed
-            var outEdges = new List<KeyValuePair<long, bool>>();
-            bool? last = null;
-            foreach(var e in edges)
+            if(!seenStrap || strap > 3)
             {
-                if(last.HasValue && last.Value == e.Value) continue;
-                outEdges.Add(new KeyValuePair<long, bool>(tUs + (long)Math.Round(e.Key * 1000.0), e.Value));
-                last = e.Value;
+                throw new InvalidDataException("no strap 0..3");
             }
-            if(outEdges.Count == 0 || !outEdges[outEdges.Count - 1].Value)
-            {
-                long at = outEdges.Count == 0 ? tUs : outEdges[outEdges.Count - 1].Key + 500;
-                outEdges.Add(new KeyValuePair<long, bool>(at, true));
-            }
-            foreach(var e in outEdges)
-            {
-                Add(new Scheduled { AtUs = e.Key, Kind = ActionKind.ButtonEdge, Level = e.Value });
-            }
-            Add(new Scheduled { AtUs = tUs + 120000, Kind = ActionKind.ButtonRelease, Level = false });
         }
 
-        private void ScheduleFault(long tUs, bool assert)
+        private static long Time(string text)
         {
-            Add(new Scheduled { AtUs = tUs, Kind = assert ? ActionKind.FaultAssert : ActionKind.FaultClear });
+            return long.Parse(text, NumberStyles.None, CultureInfo.InvariantCulture);
+        }
+
+        // Called by the script after the last RunFor: the SysTick reload register of this
+        // machine's NVIC (0xE000E014), then the end marker of both logs.
+        public void Finish()
+        {
+            if(lampWriter == null || ioWriter == null)
+            {
+                return;
+            }
+            var reload = machine.SystemBus.ReadDoubleWord(0xE000E014, machine.SystemBus.GetCPUs().First());
+            var t = NowUs().ToString(CultureInfo.InvariantCulture);
+            ioWriter.WriteLine(t + " SYST_RVR " + reload.ToString(CultureInfo.InvariantCulture));
+            ioWriter.WriteLine(t + " END");
+            lampWriter.WriteLine(t + " END");
+            ioWriter.Close();
+            lampWriter.Close();
+            ioWriter = null;
+            lampWriter = null;
         }
 
         private void Add(Scheduled s)
@@ -319,10 +296,6 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             case ActionKind.ButtonEdge:
                 button.Set(s.Level);
                 LogIo("BTN", s.Level ? " 1" : " 0");
-                break;
-            case ActionKind.ButtonRelease:
-                button.Set(false);
-                LogIo("BTN", " 0");
                 break;
             case ActionKind.FaultAssert:
                 fault.Set(true);

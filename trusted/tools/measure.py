@@ -165,7 +165,10 @@ def measure_five(d: Path):
     out["BOOT_ALIVE_US"] = bus[0].t_us if bus else None
     centre_path = d / "centre.log"
     if centre_path.is_file():
-        ce = logparse.parse_centre(centre_path.read_text())
+        try:
+            ce = logparse.parse_centre(centre_path.read_text())
+        except logparse.LogParseError:      # the C# centre's own form since uv06
+            ce = []
         out["centre_events"] = len(ce)
         deltas = []
         spans = []
@@ -184,8 +187,9 @@ def measure_five(d: Path):
             spans.append(round((ev.cyc1 - ev.cyc0) / CYCLES_PER_US, 3))
         out["UART_TX_US"] = stats(deltas)
         out["UART_TX_span_us"] = stats(spans)
-        out["centre_first"] = {"kind": ce[0].kind, "at_ms": ce[0].t_at_ms,
-                               "cyc0_us": round(ce[0].cyc0 / CYCLES_PER_US, 3)}
+        if ce:
+            out["centre_first"] = {"kind": ce[0].kind, "at_ms": ce[0].t_at_ms,
+                                   "cyc0_us": round(ce[0].cyc0 / CYCLES_PER_US, 3)}
     bcast = [f for f in bus if f.data[1] == 0x02]
     out["bcast_frames"] = len(bcast)
     nodes = []

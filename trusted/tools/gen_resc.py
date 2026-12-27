@@ -5,6 +5,10 @@ Modes:
   one   one STM32F4 controller (SMOKE_MODE=1), one SignalHead, 16 s default;
   five  four controllers (same SMOKE_MODE=2 ELF, ids from straps) + one centre
         (SMOKE_MODE=3) on one UART hub, 60 or 90 virtual s.
+With --plan DIR (the files of `corridor.py plan`) it writes the run of the scenario: four
+controllers c0..c3 with the plan's clocks, a 400 us quantum, the C# centre on c3 at level 2,
+the configuration block, and at the end the models' Finish (SysTick reload, END markers).
+
 Wiring A is the named-GPIO-property form (button -> gpioPortC@0 ...), B is the
 reversed gpio port map, C is the separate-line form.  --hub logger adds
 BusLogger.cs as a fifth hub peer; builtin uses only per-node radio files.
@@ -13,17 +17,22 @@ from __future__ import annotations
 
 import argparse
 import math
+import random
 import secrets
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "trusted/model"))
+import corridor  # noqa: E402
 
 LAMP_PINS = 8
 LAMP_PORT = "gpioPortB"
 IN_PORT = "gpioPortC"
 CLOCK_HZ = 168_000_000
-QUANTUM_US = 100
+QUANTUM_US = 100            # the step-1 modes
+PLAN_QUANTUM_US = 400       # the scenario
+CFG_MAGIC = 0x55564346      # "UVCF": the firmware's configuration block was delivered
 
 
 def _duration(seconds: float) -> str:
@@ -65,14 +74,114 @@ def lamp_map_line(name: str) -> str:
 
 def write_plan(path: Path, *, strap: int, bounce_seed: int, presses_us=(),
                fault_assert_us=(), fault_clear_us=()) -> None:
-    lines = ["SIGNALHEAD 1", f"strap {strap}", f"bounce_seed {bounce_seed}"]
+    """A head plan of the step-1 modes: the same format as `corridor.py plan` writes."""
+    rng = random.Random(bounce_seed)
+    edges = []
     for t in presses_us:
-        lines.append(f"btn_press_us {int(t)}")
-    for t in fault_assert_us:
-        lines.append(f"fault_assert_us {int(t)}")
-    for t in fault_clear_us:
-        lines.append(f"fault_clear_us {int(t)}")
+        edges += corridor._bounce_edges(rng, t / 1000)[0]
+        edges.append((int(t) + corridor.PRESS_HOLD_MS * 1000, 0))
+    lines = ["UVHEAD 1", f"strap {strap}"]
+    lines += [f"edge {t} {lv}" for t, lv in sorted(edges, key=lambda e: e[0])]
+    lines += [f"fault_assert {int(t)}" for t in fault_assert_us]
+    lines += [f"fault_clear {int(t)}" for t in fault_clear_us]
+    path.write_text("\n".join(lines + ["END"]) + "\n", encoding="ascii")
+
+
+def write_centre_plan(path: Path, seconds: float) -> None:
+    """The step-1 centre: SYNC every second from 500 ms and 20 broadcasts from 2 s."""
+    frames = [(t, "SYNC", corridor.build_frame(0x0F, 1, (t // 1000).to_bytes(4, "big")))
+              for t in range(500_000, int(seconds * 1e6), 1_000_000)]
+    frames += [(t * 1_000_000, "BCAST", corridor.build_frame(0x0F, 2, b"\0"))
+               for t in range(2, 22) if t < seconds]
+    lines = ["UVCENTRE 1"] + [f"frame {t} {k} {f.hex()}"
+                              for t, k, f in sorted(frames, key=lambda x: x[0])]
+    path.write_text("\n".join(lines + ["END"]) + "\n", encoding="ascii")
+
+
+def read_run_plan(path: Path) -> dict:
+    """run.plan of `corridor.py plan`; anything incomplete or unknown is an error."""
+    lines = path.read_text(encoding="ascii").splitlines()
+    if len(lines) < 3 or lines[0] != "UVRUN 1" or lines[-1] != "END":
+        raise ValueError(f"{path}: not a complete UVRUN 1 plan")
+    run: dict = {"nvic_hz": {}, "width_mm": {}}
+    for line in lines[1:-1]:
+        words = line.split(" ")
+        if words[0] in ("level", "end_us") and len(words) == 2:
+            run[words[0]] = int(words[1])
+        elif words[0] in ("nvic_hz", "width_mm") and len(words) == 3:
+            run[words[0]][int(words[1])] = int(words[2])
+        else:
+            raise ValueError(f"{path}: bad line {line!r}")
+    if (run.get("level") not in (1, 2) or "end_us" not in run
+            or any(sorted(run[k]) != [0, 1, 2, 3] for k in ("nvic_hz", "width_mm"))):
+        raise ValueError(f"{path}: incomplete run plan")
+    return run
+
+
+def write_from_plan(*, plan: Path, elf_ctl: Path, out: Path, quantum_us: int = PLAN_QUANTUM_US,
+                    seconds: float | None = None) -> Path:
+    """The script of one scenario run.
+
+    The crossing width reaches the firmware as two words written, after LoadELF and before the
+    machine runs, to the symbols uv_cfg_magic and uv_cfg_width_mm.  The given main.c keeps them
+    in .noinit, which Zephyr's boot neither zeroes nor copies over, so one ELF serves all four
+    controllers and every seed without a rebuild.  The node id comes from the straps.
+    """
+    plan, out = Path(plan).resolve(), Path(out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    run = read_run_plan(plan / "run.plan")
+    level = run["level"]
+    secs = run["end_us"] / 1e6 if seconds is None else seconds
+    lines = []
+    if level == 2:
+        lines.append(f"include @{ROOT / 'trusted/renode/CentreModel.cs'}")
+    lines += [
+        f"include @{ROOT / 'trusted/renode/SignalHead.cs'}",
+        "logLevel 3",
+        "emulation SetGlobalSerialExecution true",
+        f'emulation SetGlobalQuantum "00:00:00.{quantum_us:06d}"',
+    ]
+    for i in range(4):
+        lines += [f'mach create "c{i}"',
+                  "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
+                  f"sysbus.nvic Frequency {run['nvic_hz'][i]}"]
+        lines += signal_head_lines(f"sh{i}", "A")
+        lines.append(lamp_map_line(f"sh{i}"))
+        if level == 2 and i == 3:       # the last machine's timers and interrupts are on time
+            lines += [
+                'machine LoadPlatformDescriptionFromString "centre_model: Miscellaneous.CentreModel @ sysbus 0x50000100"',
+                f'sysbus.centre_model LogPath "{out / "centre.log"}"',
+                f'sysbus.centre_model BusLogPath "{out / "bus.log"}"',
+                f'sysbus.centre_model Plan "{plan / "centre.plan"}"',
+            ]
+        lines += [
+            f"sysbus LoadELF @{Path(elf_ctl).resolve()}",
+            f'sysbus WriteDoubleWord `sysbus GetSymbolAddress "uv_cfg_magic"` 0x{CFG_MAGIC:08X}',
+            f'sysbus WriteDoubleWord `sysbus GetSymbolAddress "uv_cfg_width_mm"` {run["width_mm"][i]}',
+            f'sysbus.usart2 CreateFileBackend @{out / f"console{i}.log"} true',
+            f'sysbus.sh{i} LogPath "{out / f"lamps{i}.log"}"',
+            f'sysbus.sh{i} IoLogPath "{out / f"io{i}.log"}"',
+            f'sysbus.sh{i} Plan "{plan / f"head{i}.plan"}"',
+        ]
+    lines.append('emulation CreateUARTHub "rs485"')
+    for i in range(4):
+        lines += [f'mach set "c{i}"', "connector Connect sysbus.usart3 rs485"]
+    if level == 2:
+        lines += ['mach set "c3"', "connector Connect sysbus.centre_model rs485",
+                  "sysbus.centre_model Start 1"]
+    lines += ["emulation SetGlobalAdvanceImmediately true",
+              f'emulation RunFor "{_duration(secs)}"']
+    for i in range(4):
+        lines += [f'mach set "c{i}"', f"sysbus.sh{i} Finish"]
+    if level == 2:
+        lines += ['mach set "c3"', "sysbus.centre_model Finish"]
+    else:       # a silent bus: bus.log holds its end marker only
+        lines.append(f'python "open({str(out / "bus.log")!r}, \'w\').write(\'{round(secs * 1e6)} END\' + chr(10))"')
+    lines += _end_marker(secs)
+    lines.append("quit")
+    path = out / "run.resc"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
 
 
 def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
@@ -154,6 +263,8 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
                 lines.append('machine LoadPlatformDescriptionFromString "centre_model: Miscellaneous.CentreModel @ sysbus 0x50000100"')
                 lines.append(f'sysbus.centre_model LogPath "{out / "centre.log"}"')
                 lines.append(f'sysbus.centre_model BusLogPath "{out / "bus.log"}"')
+                write_centre_plan(out / "centre.plan", seconds)
+                lines.append(f'sysbus.centre_model Plan "{out / "centre.plan"}"')
             lines += [
                 f"sysbus LoadELF @{Path(elf_ctl).resolve()}",
                 f'sysbus.usart2 CreateFileBackend @{out / f"console{i}.log"} true',
@@ -241,7 +352,9 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=("one", "five", "five_csharp", "centre_only"), required=True)
+    what = ap.add_mutually_exclusive_group(required=True)
+    what.add_argument("--mode", choices=("one", "five", "five_csharp", "centre_only"))
+    what.add_argument("--plan", type=Path, help="directory written by corridor.py plan")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--seconds", type=float, default=None)
     ap.add_argument("--elf-one", type=Path)
@@ -249,13 +362,21 @@ def main(argv=None) -> int:
     ap.add_argument("--elf-centre", type=Path)
     ap.add_argument("--wiring", choices=("A", "B", "C"), default="A")
     ap.add_argument("--hub", choices=("builtin", "logger"), default="builtin")
-    ap.add_argument("--quantum-us", type=int, default=QUANTUM_US)
+    ap.add_argument("--quantum-us", type=int, default=None)
     ap.add_argument("--no-serial", action="store_true")
     ap.add_argument("--no-advance", action="store_true")
     ap.add_argument("--reverse", action="store_true", help="create c3 first, c0 last")
     ap.add_argument("--idle-last", action="store_true")
     ap.add_argument("--late-settings", action="store_true")
     args = ap.parse_args(argv)
+    if args.plan is not None:
+        if args.elf_ctl is None:
+            ap.error("--plan needs --elf-ctl")
+        print(write_from_plan(plan=args.plan, elf_ctl=args.elf_ctl, out=args.out,
+                              quantum_us=args.quantum_us or PLAN_QUANTUM_US,
+                              seconds=args.seconds))
+        return 0
+    args.quantum_us = args.quantum_us or QUANTUM_US
     secs = args.seconds if args.seconds is not None else (16.0 if args.mode == "one" else (0.8 if args.mode == "centre_only" else 60.0))
     print(write(mode=args.mode, out=args.out, seconds=secs, elf_one=args.elf_one,
                 elf_ctl=args.elf_ctl, elf_centre=args.elf_centre, wiring=args.wiring,

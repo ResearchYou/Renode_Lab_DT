@@ -97,6 +97,39 @@ if [ "$MODE" = "list" ]; then
   exit 0
 fi
 
+# uv06 mode: run_cluster.sh uv06 "label,level,seed,seconds,build[,badplan]" ...
+# The plan of corridor.py, played on the twin. build is base (2000 Hz) or t10k.
+if [ "$MODE" = "uv06" ]; then
+  shift
+  for spec in "$@"; do
+    IFS=, read -r label level seed seconds bld bad <<< "$spec"
+    elf="$BUILD/$bld/zephyr/zephyr.elf"
+    if [ ! -f "$elf" ]; then
+      case "$bld" in
+        base) build_cfg 2 "$bld" ;;
+        t10k) build_cfg 2 "$bld" "-DCONFIG_SYS_CLOCK_TICKS_PER_SEC=10000" ;;
+        *) echo "UNKNOWN_BUILD $bld" ;;
+      esac
+    fi
+    if [ ! -f "$elf" ]; then echo "RENODE label=$label rc=skip_build_failed"; continue; fi
+    d="$OUT/$label"
+    mkdir -p "$d"
+    python3 "$WORK/trusted/model/corridor.py" plan --seed "$seed" --level "$level" --out "$d/plan"
+    if [ "$bad" = "badplan" ]; then sed -i 's/^edge /egde /' "$d/plan/head1.plan"; fi
+    python3 "$WORK/trusted/tools/gen_resc.py" --plan "$d/plan" --elf-ctl "$elf" --out "$d" \
+        --seconds "$seconds" > "$d/gen.log" 2>&1 || { echo "GEN_FAIL label=$label"; cat "$d/gen.log"; continue; }
+    rc=$(run_renode "$d" 600)
+    wall=$(grep -E 'Elapsed \(wall clock\)' "$d/time.txt" 2>/dev/null | sed 's/.*: //')
+    rss=$(grep -F 'Maximum resident' "$d/time.txt" 2>/dev/null | awk '{print $NF}')
+    echo "RENODE label=$label level=$level seed=$seed seconds=$seconds rc=$rc wall=${wall:-?} maxrss_kb=${rss:-?}"
+    grep -h -m4 -E 'UV PLAN ERROR|Error|error' "$d/renode.log" | head -4
+    grep -h 'SMOKE CFG' "$d"/console*.log
+    grep -h 'SYST_RVR' "$d"/io*.log | tr '\n' ' '; echo
+  done
+  echo "END_POD"
+  exit 0
+fi
+
 build 1 one
 build 2 ctl
 if [ "$MODE" = "main" ]; then build 3 centre; fi

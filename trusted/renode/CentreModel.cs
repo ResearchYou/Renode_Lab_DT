@@ -1,7 +1,9 @@
-// CentreModel: the C# corridor centre used for the uv03 fallback measurement (four
-// Zephyr controllers on the hub, no fifth Zephyr machine).  It is a UARTBase peer on
-// the same UART hub, sends the same SYNC/BCAST frames as the smoke centre and writes
-// centre.log and bus.log with virtual microseconds.
+// CentreModel: the trusted corridor centre, a UARTBase peer on the RS-485 hub.  It plays the
+// frames of a plan file (corridor.py plan) and draws nothing:
+//   "UVCENTRE 1", "frame <t_us> <KIND> <hex>" in time order, and "END" as the last line.
+// At each time it sends the bytes and logs "<t_us> <KIND> <hex>" (centre.log) and
+// "<t_us> centre <hex> crc_ok=<0|1>" (bus.log).  Finish() ends both with "<t_us> END".
+// A plan that cannot be read ends the run: no default replaces it.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -16,12 +18,16 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
     public class CentreModel : UARTBase, IDoubleWordPeripheral, IKnownSize
     {
+        private class Frame
+        {
+            public long AtUs;
+            public string Kind;
+            public byte[] Data;
+        }
+
         private readonly IMachine machine;
         private readonly LimitTimer timer;
-        private long nextSyncUs = 500000;
-        private long nextBcastUs = 2000000;
-        private int syncN;
-        private int bcastN;
+        private readonly Queue<Frame> queue = new Queue<Frame>();
         private StreamWriter centreLog;
         private StreamWriter busLog;
         private bool started;
@@ -73,20 +79,81 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
+        public string Plan
+        {
+            get { return planPath; }
+            set
+            {
+                planPath = value;
+                try
+                {
+                    ParsePlan(File.ReadAllLines(value));
+                }
+                catch(Exception e)
+                {
+                    Console.Error.WriteLine("UV PLAN ERROR " + value + ": " + e.Message);
+                    Console.Error.Flush();
+                    Environment.Exit(4);
+                }
+            }
+        }
+
         public int Start
         {
             get { return started ? 1 : 0; }
             set { if (!started && value != 0) { started = true; ScheduleNext(); } }
         }
 
+        public void Finish()
+        {
+            var t = NowUs().ToString(CultureInfo.InvariantCulture);
+            foreach(var log in new[] { centreLog, busLog })
+            {
+                if(log == null) continue;
+                log.WriteLine(t + " END");
+                log.Close();
+            }
+            centreLog = null;
+            busLog = null;
+        }
+
         private string centrePath;
         private string busPath;
+        private string planPath;
+
+        private void ParsePlan(string[] lines)
+        {
+            if(lines.Length < 2 || lines[0] != "UVCENTRE 1" || lines[lines.Length - 1] != "END")
+            {
+                throw new InvalidDataException("not a complete UVCENTRE 1 plan");
+            }
+            long last = 0;
+            for(var i = 1; i < lines.Length - 1; i++)
+            {
+                var w = lines[i].Split(' ');
+                if(w.Length != 4 || w[0] != "frame" || w[3].Length % 2 != 0 || w[3].Length == 0)
+                {
+                    throw new InvalidDataException("line " + (i + 1) + ": " + lines[i]);
+                }
+                var data = new byte[w[3].Length / 2];
+                for(var k = 0; k < data.Length; k++)
+                {
+                    data[k] = byte.Parse(w[3].Substring(2 * k, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+                }
+                var at = long.Parse(w[1], NumberStyles.None, CultureInfo.InvariantCulture);
+                if(at < last || data.Length < 5)
+                {
+                    throw new InvalidDataException("line " + (i + 1) + ": " + lines[i]);
+                }
+                last = at;
+                queue.Enqueue(new Frame { AtUs = at, Kind = w[2], Data = data });
+            }
+        }
 
         private void ScheduleNext()
         {
-            long now = NowUs();
-            long due = Math.Min(nextSyncUs, nextBcastUs);
-            long delta = due - now;
+            if(queue.Count == 0) { timer.Enabled = false; return; }
+            long delta = queue.Peek().AtUs - NowUs();
             if (delta < 1) delta = 1;
             timer.Enabled = false;
             timer.Limit = (ulong)delta;
@@ -96,69 +163,25 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 
         private void OnTimer()
         {
+            if(queue.Count == 0) return;
             long now = NowUs();
-            long due = Math.Min(nextSyncUs, nextBcastUs);
-            if (now < due) now = due;
-            if (due == nextSyncUs)
+            long due = Math.Max(now, queue.Peek().AtUs);
+            while(queue.Count > 0 && queue.Peek().AtUs <= due)
             {
-                SendSync(now);
-                syncN++;
-                nextSyncUs += 1000000;
-            }
-            else
-            {
-                SendBcast(now);
-                bcastN++;
-                nextBcastUs = bcastN < 20 ? nextBcastUs + 1000000 : (1L << 60);
+                Send(queue.Dequeue(), now);
             }
             ScheduleNext();
         }
 
-        private void SendSync(long tUs)
+        private void Send(Frame frame, long tUs)
         {
-            var t = (uint)(tUs / 1000);
-            var f = new byte[9];
-            f[0] = 0x0F; f[1] = 0x01; f[2] = 4;
-            f[3] = (byte)(t >> 24); f[4] = (byte)(t >> 16); f[5] = (byte)(t >> 8); f[6] = (byte)t;
-            var crc = Crc(f, 7);
-            f[7] = (byte)(crc >> 8); f[8] = (byte)crc;
-            Send(f, "SYNC", syncN, tUs);
-        }
-
-        private void SendBcast(long tUs)
-        {
-            var f = new byte[6];
-            f[0] = 0x0F; f[1] = 0x02; f[2] = 1; f[3] = 0x00;
-            var crc = Crc(f, 4);
-            f[4] = (byte)(crc >> 8); f[5] = (byte)crc;
-            Send(f, "BCAST", bcastN, tUs);
-        }
-
-        private void Send(byte[] frame, string kind, int n, long tUs)
-        {
-            foreach (var b in frame) TransmitCharacter(b);
-            var cyc = (tUs * 168L).ToString(CultureInfo.InvariantCulture);
-            if (centreLog != null)
-            {
-                centreLog.Write("CENTRE ");
-                centreLog.Write(kind);
-                centreLog.Write(" n=");
-                centreLog.Write(n.ToString(CultureInfo.InvariantCulture));
-                centreLog.Write(" at=");
-                centreLog.Write((tUs / 1000).ToString(CultureInfo.InvariantCulture));
-                centreLog.Write(" cyc0=");
-                centreLog.Write(cyc);
-                centreLog.Write(" cyc1=");
-                centreLog.WriteLine(cyc);
-            }
-            if (busLog != null)
-            {
-                var hex = BitConverter.ToString(frame).Replace("-", "").ToLowerInvariant();
-                busLog.Write(tUs.ToString(CultureInfo.InvariantCulture));
-                busLog.Write(" centre ");
-                busLog.Write(hex);
-                busLog.WriteLine(" crc_ok=1");
-            }
+            foreach (var b in frame.Data) TransmitCharacter(b);
+            var hex = BitConverter.ToString(frame.Data).Replace("-", "").ToLowerInvariant();
+            var t = tUs.ToString(CultureInfo.InvariantCulture);
+            var n = frame.Data.Length;
+            var ok = Crc(frame.Data, n - 2) == ((frame.Data[n - 2] << 8) | frame.Data[n - 1]);
+            centreLog?.WriteLine(t + " " + frame.Kind + " " + hex);
+            busLog?.WriteLine(t + " centre " + hex + " crc_ok=" + (ok ? "1" : "0"));
         }
 
         private static ushort Crc(byte[] buf, int len)
