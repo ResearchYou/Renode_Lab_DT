@@ -23,3 +23,8 @@ def test_the_reference_is_green(tmp_path, level):
     got = suite(ROOT / f"reference/firmware-l{level}/src/watch_pure.c", tmp_path)
     assert got.returncode == 0 and got.stdout.splitlines()[-1] == "20 of 20 cases right"
     assert not got.stderr
+
+
+def test_the_harness_catches_an_overflow_by_the_sentinel():
+    conf = (ROOT / "firmware/prj.conf").read_text().splitlines()
+    assert "CONFIG_STACK_SENTINEL=y" in conf and "CONFIG_MPU_STACK_GUARD=n" in conf
