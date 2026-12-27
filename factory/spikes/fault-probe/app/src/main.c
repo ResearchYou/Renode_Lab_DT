@@ -9,6 +9,7 @@
 #include <zephyr/fatal.h>
 #include <zephyr/linker/section_tags.h>
 #include <string.h>
+#include <zephyr/drivers/flash.h>
 
 #define MRAM_SEL (*(volatile uint32_t *)0x60000000u)
 #define MRAM_REC ((volatile uint32_t *)0x60000100u)
@@ -31,6 +32,7 @@ extern void raw_hardfault(void), raw_memmanage(void), raw_busfault(void), raw_us
 void raw_fault_c(uint32_t vec, uint32_t *frame, uint32_t exc_return);
 void k_sys_fatal_error_handler(unsigned int reason, const struct arch_esf *esf);
 
+static const struct device *const fl = DEVICE_DT_GET(DT_CHOSEN(zephyr_flash_controller));
 static uint32_t ram_vectors[256] __aligned(256);
 static __noinit uint32_t ram_rec[8];
 static volatile uint32_t sink;
@@ -230,8 +232,13 @@ static void write_record_from_fault(uint32_t reason, const struct arch_esf *esf)
         for (int i = 0; i < 8; i++) ram_rec[i] = ((uint32_t *)&r)[i];
     }
     if (sel & 4u) {
+#if APP_MODE == 3
+        int rc = flash_write(fl, 0xE0000, &r, sizeof(r));
+        printk("FLASH_WRITE rc=%d\n", rc);
+#else
         int rc = flash_prog((const uint32_t *)&r, 8);
         printk("FLASH_PROG rc=%d\n", rc);
+#endif
     }
     printk("REC_WRITTEN sel=%x counter=%u kind=%08x pc=%08x addr=%08x crc=%08x lr=%08x\n",
            sel, r.counter, r.kind, r.pc, r.addr, r.crc, lr);
@@ -257,14 +264,14 @@ static K_THREAD_STACK_DEFINE(ovf_stack, 2048);
 static struct k_thread ovf_thread;
 static void recurse(int depth)
 {
-    volatile uint32_t buf[64];
-    for (int i = 0; i < 64; i++) buf[i] = (uint32_t)depth;
+    volatile uint32_t buf[32];
+    for (int i = 0; i < 32; i++) buf[i] = (uint32_t)depth;
     if ((depth & 7) == 0) {
         printk("OVF depth=%d sp=%p\n", depth, (void *)&buf[0]);
     }
     k_msleep(1);
     recurse(depth + 1);
-    sink = buf[depth & 63];
+    sink = buf[depth & 31];
 }
 static void ovf_entry(void *a, void *b, void *c)
 {
@@ -319,8 +326,8 @@ int main(void)
         const volatile uint32_t *fr = (const volatile uint32_t *)FLASH_REC_ADDR;
         print_rec("FLASH_BOOT", fr);
         if (!rec_valid(fr)) {
-            flash_erase11();
-            printk("FLASH_ERASED first=%08x\n", fr[0]);
+            int rc = flash_erase(fl, 0xE0000, 0x20000);
+            printk("FLASH_ERASED rc=%d ready=%d first=%08x\n", rc, device_is_ready(fl), fr[0]);
         }
     }
     k_msleep(100);
@@ -328,7 +335,7 @@ int main(void)
     fault_undef();
     printk("RECORD_RETURNED\n");
 #elif APP_MODE == 4
-    printk("INJECT_BOOT\n");
+    printk("INJECT_BOOT udf_table=%08x\n", (uint32_t)udf_table);
     for (;;) {
         uint32_t st = *(volatile uint32_t *)(INJ_BASE + 8u);
         if (st & 1u) {
