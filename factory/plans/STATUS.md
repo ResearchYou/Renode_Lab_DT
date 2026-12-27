@@ -967,7 +967,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     event is void, and the three get a positive condition; contact edges of one press at
     least 1000 us apart (the draw allowed 500 us; the quantum is 400 us and edges inside
     one quantum merge); `bus.log` = the centre's frames only.
-  - **uv07 out** 08:41: brief `w116-uv07.txt`, uuid in the delegate list, Sonnet, limit
+  - **uv07 out** 08:41: brief `w116-uv07.txt`, uuid `b1125e8e-53ae-417e-810d-f88972db0b51`, Sonnet, limit
     10:05, host only (no pods), report `uv07.md`. Then uv08: reference firmware level 1,
     the harness-owned files of SPEC section 7 and a grader skeleton.
   - Running beside it: sk01b (limit 10:10).
