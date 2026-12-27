@@ -97,6 +97,7 @@ def main(argv=None) -> int:
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--level", type=int, default=1, choices=[1, 2])
     ap.add_argument("--seconds", type=float, default=30.0)
+    ap.add_argument("--no-halt", action="store_true", help="quiet plan: do not halt a CPU that is cut")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     end = int(a.seconds * 1e6)
@@ -117,7 +118,7 @@ def main(argv=None) -> int:
     elif a.kind == "grid":
         s = text(period_ms=1000, end_us=end, temps=list(range(100, 140)))
     else:
-        s = text(period_ms=1000, end_us=end)
+        s = text(period_ms=1000, end_us=end, halt=not a.no_halt)
     a.out.write_text(s, encoding="ascii")
     return 0
 
