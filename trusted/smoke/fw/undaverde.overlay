@@ -1,5 +1,7 @@
 /* USART3 (PB10/PB11) is the RS-485 bus; USART2 stays the console log. GPIO pins are
- * configured at runtime in main.c: PB0..PB7 lamps, PC0 button, PC1 fault, PC2/PC3 straps. */
+ * configured at runtime in main.c: PB0..PB7 lamps, PC0 button, PC1 fault, PC2/PC3 straps.
+ * PC0/PC1 are this smoke probe's wiring only: they share EXTI lines with the lamps PB0/PB1, so
+ * the scenario's firmware has the button on PC8 and the fault on PC9. */
 &pinctrl {
 	undaverde_usart3_tx_pb10: undaverde_usart3_tx_pb10 {
 		pinmux = <STM32_PINMUX('B', 10, AF7)>;
