@@ -1,0 +1,3 @@
+# rows replaced by a repaired tree (label<TAB>batch<TAB>reason)
+switch_at_critical_release@s1	tc10-c-alt-l2	the alternative applied a change retroactively when the critical job ran late; repaired and flown again in tc10-c-alt-l2b
+switch_at_critical_release@s2	tc10-c-alt-l2	the alternative applied a change retroactively when the critical job ran late; repaired and flown again in tc10-c-alt-l2b

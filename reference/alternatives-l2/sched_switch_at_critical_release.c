@@ -13,13 +13,17 @@ static struct k_thread threads[CAGE_JOBS];
 static struct k_spinlock lock;
 static struct sched_window overruns;
 static int mode, mode_before, wanted;
+static int64_t wanted_at;	/* when the change was asked for */
 static int64_t mode_since;	/* the tick of the last change */
 
 static void set_mode(int to)
 {
 	k_spinlock_key_t key = k_spin_lock(&lock);
 
-	wanted = to;
+	if (to != wanted) {
+		wanted = to;
+		wanted_at = k_uptime_ticks();
+	}
 	if (to == 0) {
 		overruns.len = 0;
 	}
@@ -31,7 +35,8 @@ static void change(int64_t due)
 {
 	k_spinlock_key_t key = k_spin_lock(&lock);
 
-	if (wanted != mode) {
+	/* a release of the critical job that runs late was due before the request: not this one */
+	if (wanted != mode && due >= wanted_at) {
 		mode_before = mode;
 		mode = wanted;
 		mode_since = due;
