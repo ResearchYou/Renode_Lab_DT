@@ -325,6 +325,13 @@ and for level 2 `tm24_irq_install(handler)`, `tm24_irq_time_ms()`, `tm24_irq_arm
 runs in a kernel work item after the pin ISR records the uptime and disables the line; arm
 clears NVIC pending and enables the line). They hide Zephyr plumbing only; every datasheet
 decision (which bytes, the 3800/5500/200 us waits, when to read) stays in `src/tm24.c`.
+One thing the ISR helper does fix: the time a student reads with `tm24_irq_time_ms()` is taken
+at the interrupt, not when the handler runs.
+
+The given `main.c` differs between the levels in one point, kept from tm06: level 2's
+`tm24_spi_xfer` takes a mutex (the handler and the polling thread share the bus). The level 1
+image links the interrupt helpers too, so it now boots like level 2
+(`docs/tm07-same-on-the-board.md`).
 
 Starters: `firmware/` is the level 1 starter (its `src/tm24.c` stubs the pure functions and
 sleeps past the run without SPI or UART); `levels/2/firmware/` is the level 2 starter (the
