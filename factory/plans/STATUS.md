@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 10:30
+Last update: 2026-12-27 10:35
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,19 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 10:35: uv09 accepted (UndaVerde level 1 grader, starter, statement, image `uv09d-l1`); uv10 out.**
+  - uv09 (`undaverde/scenario` `bc6663d2`, report `~/lab-reports/20261226/uv09.md`, runs `~/lab-runs/uv09/`): my recount of
+    the 14 result files of `d-rows` equals the report: reference 18/18 at both seeds and graded; graded starter 2/18
+    (the red host suite ends it; baseline `[build, trusted-inputs]`); starter run anyway 4/18; `clearance_half` fails
+    `host-tests` and `pedestrian`; `bounce_counted` `pedestrian` only; `tick_changed` `run-completes` and four more.
+    Tests 138 passed (my rerun). Level 1 is 157 typed lines from the starter (`frame.c` moved to
+    `reference/l2-parts/`). One evaluation of two seeds: 203 s of the 300 s budget; 1.0 GiB.
+  - Holes it named, all into uv10: `phase-order`, `min-green`, `cycle-split` need their event per controller;
+    `no-dark` passes an all-red firmware; the SysTick reload is read only at the end; no spinning mutant has tested
+    the budgets. Not into uv10: the IDE's Run button (untried, as on TideMark).
+  - Out: w123 **uv10** (Sonnet, limit 13:50; brief `w123-uv10.txt`): those holes, the other 13 level 1 mutants plus
+    `tick_restored`, `spin`, `cfg_overwritten`, the matrix at two seeds on a new image, `margins.json`. Still out:
+    w122 tc03 (limit 13:40). After uv10: the level 1 persona round (needs the engine) and the level 2 reference.
 - **27 Dec 10:30: tc02 accepted (TimeCage build step 1); TimeCage gets a third level; tc03 out.**
   - tc02 (`timecage/scenario` `ee9beff5`, report `~/lab-reports/20261226/tc02.md`, runs `~/lab-runs/tc02/`): `OvenBench.cs`,
     plan generator, smoke firmware, probes. My recount with `cuts.py` over `probe3` equals the report (B at budgets 70
