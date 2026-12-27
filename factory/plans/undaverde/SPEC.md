@@ -1,5 +1,13 @@
 # UndaVerde: a green wave on a four-intersection boulevard (design spec)
 
+> **27 Dec: the host model moved.** `corridor.py` and its tests now live in the scenario tree
+> (`undaverde/scenario`, `trusted/model/`); the copies beside this file are those of hub commit `959220b9` and no longer change.
+> Decided after the first twin runs (uv06), being carried out as uv07; the numbers of sections 3 to 6 follow when it reports:
+> (1) an absent event that the firmware owes is a FAIL, only an absent trusted event is void, and `conflict-free`,
+> `bus-filter`, `holdover-silence` get a positive condition (a dead firmware passed them); (2) two contact edges of one press
+> are at least 1000 us apart (the twin's quantum is 400 us and edges inside one quantum merge); (3) `bus.log` holds the
+> centre's frames only; (4) the centre is the C# model, four machines, quantum 400 us; the SysTick reload a grader expects is 83999.
+
 Branch `dev/undaverde-spec`; scenario branch when built `stm32f4/undaverde`; roadmap row 10. Status:
 spec. Four STM32F4 Discovery controllers (Zephyr 4.4.1, same ELF, node id 0..3 from two strap
 pins), one trusted C# signal-head model per intersection, an RS-485 UART hub and a trusted

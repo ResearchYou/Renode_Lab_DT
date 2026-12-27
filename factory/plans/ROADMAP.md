@@ -52,7 +52,7 @@
 > (the twin raises an undefined instruction and a stack overflow, not a bus fault, a divide trap or an unaligned access);
 > Tickless flown but not written up (engine outage 02:17). Order for a next spec: TimeCage, Tickless, StackWatch.
 > TideMark (27 Dec 08:32): **scenario of record** at `tidemark/scenario` `f69b08a2`, images `tm10-l1`, `tm10-l2` (from `bca36089`). The whole matrix flew on the image (29 and 36 mutants, none survives, 66 C patches, two rows per level that are right on the host and wrong on the board, two per level that `run-completes` kills); an evaluation takes 40 to 52 s. The gate passes every item but (g): the persona round waits for the model engine.
-> UndaVerde: models work and repeat; the cost is the 100 us quantum (170 s -> 45 s at 5 ms), but a larger quantum loses lamp lines.
+> UndaVerde (27 Dec 08:41): build step 2 done at `undaverde/scenario` `c9cab339`: one plan per seed, the C# models play it, and the host model's `evaluate` judges the twin's logs (1902 centre frames exact on 24 twin runs; a 90 s run costs about 132 s and 2.5 GiB at a 400 us quantum). The host model now lives in the scenario (`trusted/model/corridor.py`). Next: judging repairs (uv07), then the reference firmware.
 
 Each scenario goes through the same pipeline (see `../SCENARIO_CONTRACT.md`):
 design spec -> Renode spike (if the hardware path is new) -> trusted nodes and plant model ->

@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 08:32
+Last update: 2026-12-27 08:41
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,28 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 08:41: uv06 accepted (UndaVerde step 2); uv07 out.**
+  Report `~/lab-reports/20261226/uv06.md`; `undaverde/scenario` head `c9cab339` (the
+  worker's `b51bf6e6` plus my removal of nine committed `.pyc` files and an ignore rule).
+  My reruns: `proof_twin.py` over the 25 twin directories (`~/lab-runs/uv06/l2a`, `l2b`,
+  `l1r`): the per-check counts of the report (21 level 2 with the repeat, 4 level 1),
+  measured minus drawn clock error 6.7 to 14.7 ppm on c0..c2 and 10.0 to 11.1 on c3 (the
+  10 ppm of Renode's SysTick again); tests 74 passed. Not rerun by me: `proof_host.py`.
+  - What it showed: all 1902 centre frames exact in time and bytes; **the model's own
+    timers on c0..c2 are late too** (2002 of 2308 button and fault edges late, never
+    early, at most 398 us; all 824 on c3 exact); a 90 s run 129 to 144 s wall and 2.4 to
+    2.5 GiB; SysTick reload logged as `SYST_RVR 83999` (the clock error does not move it:
+    a grader compares against 83999).
+  - **Findings and my decisions (SPEC header note written; uv07 carries them out):** a dead
+    firmware PASSED `conflict-free`, `bus-filter`, `holdover-silence` and was VOID on six
+    checks: from now an absent event the firmware owes is a FAIL, only an absent trusted
+    event is void, and the three get a positive condition; contact edges of one press at
+    least 1000 us apart (the draw allowed 500 us; the quantum is 400 us and edges inside
+    one quantum merge); `bus.log` = the centre's frames only.
+  - **uv07 out** 08:41: brief `w116-uv07.txt`, uuid in the delegate list, Sonnet, limit
+    10:05, host only (no pods), report `uv07.md`. Then uv08: reference firmware level 1,
+    the harness-owned files of SPEC section 7 and a grader skeleton.
+  - Running beside it: sk01b (limit 10:10).
 - **27 Dec 08:32: tm11 accepted; TideMark is the tenth scenario of record with only (g) open; sk01b out.**
   Report `~/lab-reports/20261226/tm11.md`; `tidemark/scenario` head `f69b08a2` (the
   worker's `1ae4e5cc` plus my `SUPERSEDED` file), images still `tm10-l1`/`-l2`. Recounted
