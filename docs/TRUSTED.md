@@ -142,9 +142,10 @@ Above is step 1; its `CentreModel` and head plan have been replaced.
   compile-time clock, so it is the same on every controller whatever `nvic_hz` is. Step 2 only
   logs it.
 - Platform limit (sa01, `uv05-cost.md`): c0..c2 get timer and model interrupts up to 400 us
-  late; every limit must hold with that inside it. Drawn contact edges are at least 500 us
-  apart (20 seeds, both levels; seed 1, node 0); the closest logged pair on the twin is 148 us,
-  so two edges can fall into one quantum there and merge into one interrupt.
+  late; every limit must hold with that inside it. Two drawn contact edges of one press
+  are at least 1000 us apart (`EDGE_GAP_US`), so lateness does not merge them into one interrupt.
+  The uv06 twins flew the earlier draw (500 us), so their `io<i>.log` edges differ from today's
+  plan by under 1 ms; press times, and so the verdicts, do not.
 
 ## Plan files (`corridor.py plan --seed N --level L --out DIR`)
 
@@ -206,3 +207,27 @@ Twin, smoke firmware (`uv06-l2a`, `uv06-l2b`: seeds 1..20, 90 s; `uv06-l1r`: lev
   SysTick counts 83999 cycles a tick (11.9 ppm).
 - 90 s level 2 run: wall 129 / 132 / 144 s (min / median / max of 20), peak RSS 2.42 / 2.45 /
   2.52 GiB.
+
+## Void or fail (uv07)
+
+Absent stimulus is void, absent response is a fail. A missing event the trusted side owes voids
+the check; a missing event the firmware owes fails it, and `judge` prints `not seen: ...`. A whole
+log, its END line or a head's first line missing voids every check that reads it.
+
+| Check | Trusted events (void) | Firmware events (fail) |
+|---|---|---|
+| `startup-sequence` | head's lines | start-up flash, all-red, first MAIN green |
+| `conflict-free` | head's lines | a MAIN green and a CROSS green in the run |
+| `phase-order` | head's lines | a vehicle green or yellow |
+| `min-green` | head's lines | a vehicle green that ends |
+| `cycle-split` | head's lines | a complete MAIN green outside transitions |
+| `pedestrian` | a press | a walk for each press |
+| `no-dark` | head's lines | an aspect in every group |
+| `bus-filter` | a poisoned frame | each controller starts a MAIN green within two longest plan cycles before and after it |
+| `corridor-offset` | SYNC | a MAIN green start from 14 s outside transitions |
+| `slew-limit` | SYNC | three clean MAIN green starts in one plan |
+| `green-wave` | SYNC | MAIN greens that form a band |
+| `plan-change` | SYNC, PLAN | a MAIN green on the new grid |
+| `preemption` | SYNC, PREEMPT, RELEASE | the commanded green and the recovery |
+| `holdover-silence` | SYNC before and after the silence, none inside | each controller starts a MAIN green within one plan cycle (+20 ms) of the silence opening |
+| `fail-safe-flash` | `FAULT_ASSERT`, `FAULT_CLEAR`, RESET | the fail-safe flash, start-up after RESET |
