@@ -3,11 +3,11 @@
 
     python3 trusted/tools/pack_rows.py LEVEL OUT
 
-Trees: reference (reference/firmware-l<n>), starter, spin (the reference whose loop never sleeps)
-and, at levels 2 and 3, each mutant patch of the list below on the reference.  Every firmware
+Trees: reference (reference/firmware-l<n>), starter and each mutant patch of the level on the
+reference (spin, whose loop never sleeps, among them).  Every firmware
 flies at seeds 1 and 2; mutants and `starter_anyway` with UV_RUN_ANYWAY=1, so that a red host
 suite does not hide the run checks.  `*-graded` rows draw their own seeds, as a participant's do
-(at level 3 one seed, so reference@s<n> is already a whole evaluation).
+(above level 1 one seed).
 """
 from __future__ import annotations
 
@@ -17,10 +17,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-MUTANTS = {1: (), 2: ("bad_crc_accepted", "drift_not_corrected", "fault_yellow_steady"),
-           3: ("plan_offsets_rotated", "plan_change_mid_green", "preempt_cuts_ped")}
-LOOP = {1: "for (;; uv_sleep_until_ms(++now)) {", 2: "for (;; uv_sleep_until_ms(++local)) {",
-        3: "for (;; uv_sleep_until_ms(++local)) {"}
+def mutants(level: int) -> list[str]:
+    """The patches of the level; spin has rows of its own."""
+    return sorted(p.stem for p in (ROOT / f"trusted/mutations/l{level}").glob("*.patch") if p.stem != "spin")
 
 
 def main(level: int, out: Path) -> int:
@@ -33,12 +32,8 @@ def main(level: int, out: Path) -> int:
 
     tree("reference", reference)
     tree("starter", starter)
-    spin = tree("spin", reference) / "src/control.c"
-    text = spin.read_text()
-    assert text.count(LOOP[level]) == 1
-    name = "now" if level == 1 else "local"
-    spin.write_text(text.replace(LOOP[level], f"for (;; ++{name}) {{\n\t\twhile (uv_now_ms() < {name}) {{\n\t\t}}"))
-    for mutant in MUTANTS[level]:
+    names = mutants(level)
+    for mutant in [*names, *(["spin"] if "spin" not in names else [])]:
         patch = ROOT / f"trusted/mutations/l{level}/{mutant}.patch"
         subprocess.run(["patch", "-s", "-p1", "-i", str(patch)], cwd=tree(mutant, reference), check=True)
     rows = []
@@ -49,13 +44,12 @@ def main(level: int, out: Path) -> int:
         rows.append((f"starter@s{seed}", "starter", one))
         if level > 1:
             rows.append((f"starter_anyway@s{seed}", "starter", f"{one} {anyway}"))
-            rows.append((f"spin@s{seed}", "spin", one))
-        rows += [(f"{mutant}@s{seed}", mutant, f"{one} {anyway}") for mutant in MUTANTS[level]]
+        rows.append((f"spin@s{seed}", "spin", one))
+        rows += [(f"{mutant}@s{seed}", mutant, f"{one} {anyway}") for mutant in names]
     rows.append(("spin-graded", "spin", ""))
-    if level < 3:
-        rows.append(("reference-graded", "reference", ""))
+    rows.append(("reference-graded", "reference", ""))
     if level == 1:
-        rows = [r for r in rows if not r[0].startswith("starter")]
+        rows += [(f"starter_anyway@s{seed}", "starter", f"UV_SEED={seed} {anyway}") for seed in (1, 2)]
     (out / "ROWS.tsv").write_text("".join("\t".join(r) + "\n" for r in rows))
     print(f"{out}: {len(rows)} rows")
     return 0

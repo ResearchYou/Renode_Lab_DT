@@ -1,0 +1,17 @@
+diff --git a/src/control.c b/src/control.c
+index 6192ff82..ac67892d 100644
+--- a/src/control.c
++++ b/src/control.c
+@@ -177,6 +177,12 @@ void uv_control(const struct uv_cfg *cfg)
+ 			}
+ 		}
+ 
++		/* mutant: the fail-safe flash ends by itself after 2 s */
++		if (ph == PH_FAIL_FLASH && now - phase_start >= 2000) {
++			ph = PH_FLASH_START;
++			phase_start = now;
++		}
++
+ 		const enum phase was = ph;
+ 		const int64_t elapsed = now - phase_start;
+ 		enum phase next;

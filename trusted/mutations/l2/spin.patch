@@ -1,0 +1,16 @@
+diff --git a/src/control.c b/src/control.c
+index 6192ff82..2888cf3f 100644
+--- a/src/control.c
++++ b/src/control.c
+@@ -141,7 +141,10 @@ void uv_control(const struct uv_cfg *cfg)
+ 	int64_t grid_at = 0;
+ 	struct receiver rx = { .len = 0 };
+ 
+-	for (;; uv_sleep_until_ms(++local)) {
++	/* mutant: polls the clock until the next millisecond instead of sleeping */
++	for (;; ++local) {
++		while (uv_now_ms() < local) {
++		}
+ 		struct uv_edge e;
+ 		struct frame f;
+ 		int64_t at;

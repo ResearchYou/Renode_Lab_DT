@@ -1,0 +1,17 @@
+diff --git a/src/control.c b/src/control.c
+index 6192ff82..1298cc94 100644
+--- a/src/control.c
++++ b/src/control.c
+@@ -168,6 +168,12 @@ void uv_control(const struct uv_cfg *cfg)
+ 				ped = PED_NONE;
+ 			}
+ 		}
++		/* mutant: flash when the SYNC is late */
++		if (clk.synced && local - clk.sync_ms > SILENCE_MS && ph != PH_FAIL_FLASH) {
++			ph = PH_FAIL_FLASH;
++			phase_start = now;
++			ped = PED_NONE;
++		}
+ 		/* a lamp fault: fail-safe flash, left only by RESET */
+ 		while (uv_fault_get(&e)) {
+ 			if (e.level) {

@@ -1,0 +1,14 @@
+diff --git a/src/control.c b/src/control.c
+index 6192ff82..c876a45e 100644
+--- a/src/control.c
++++ b/src/control.c
+@@ -232,6 +232,8 @@ void uv_control(const struct uv_cfg *cfg)
+ 		if (ph == PH_FLASH_START || ph == PH_FAIL_FLASH) {
+ 			flash = (now - phase_start) / FLASH_HALF_MS % 2 == 0;
+ 		}
+-		uv_lamps(seq_aspects(ph, ped, flash, 0, clear_ms));
++		/* mutant: the pedestrian green stays lit in the fail-safe flash */
++		uv_lamps(seq_aspects(ph, ped, flash, 0, clear_ms) |
++			 (ph == PH_FAIL_FLASH ? LAMP_PED_G : 0u));
+ 	}
+ }

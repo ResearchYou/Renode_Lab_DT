@@ -1,0 +1,15 @@
+diff --git a/src/control.c b/src/control.c
+index 6192ff82..a20b5980 100644
+--- a/src/control.c
++++ b/src/control.c
+@@ -55,7 +55,9 @@ static int bus_frame(struct receiver *r, uint32_t node, struct frame *f, int64_t
+ 		int bad = frame_parse(r->buf, r->len, f);
+ 
+ 		r->len = 0;
+-		if (!bad && (f->addr == FRAME_ADDR_BROADCAST || f->addr == FRAME_ADDR_NODE0 + node)) {
++		/* mutant: a frame for any address is taken */
++		(void)node;
++		if (!bad) {
+ 			*t_ms = at;
+ 			return 1;
+ 		}

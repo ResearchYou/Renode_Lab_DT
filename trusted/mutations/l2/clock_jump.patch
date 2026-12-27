@@ -1,0 +1,56 @@
+diff --git a/src/control.c b/src/control.c
+index 6192ff82..1baf699d 100644
+--- a/src/control.c
++++ b/src/control.c
+@@ -140,6 +140,7 @@ void uv_control(const struct uv_cfg *cfg)
+ 	struct corridor_clock clk = { .ns = local * 1000000, .local_ms = local, .sync_ms = local };
+ 	int64_t grid_at = 0;
+ 	struct receiver rx = { .len = 0 };
++	int64_t anchor = 0; /* mutant: the start of the running cycle */
+ 
+ 	for (;; uv_sleep_until_ms(++local)) {
+ 		struct uv_edge e;
+@@ -162,6 +163,17 @@ void uv_control(const struct uv_cfg *cfg)
+ 			if (f.type == FRAME_TYPE_SYNC && f.len == 4) {
+ 				clock_sync(&clk, be32(f.payload), at);
+ 				now = clock_at(&clk, local);
++				/* mutant: step the running schedule by its grid error at each SYNC */
++				if (ph <= PH_AR_CROSS) {
++					int64_t cycle = plan.cycle_ms;
++					int64_t err = (now - anchor) % cycle -
++						      corridor_phase((uint32_t)now, plan.offset_ms[cfg->node],
++								     plan.cycle_ms);
++
++					err = (err % cycle + cycle + cycle / 2) % cycle - cycle / 2;
++					phase_start -= err;
++					anchor -= err;
++				}
+ 			} else if (f.type == FRAME_TYPE_RESET && f.len == 1) {
+ 				ph = PH_FLASH_START;
+ 				phase_start = now;
+@@ -185,7 +197,7 @@ void uv_control(const struct uv_cfg *cfg)
+ 		if (ph == PH_FLASH_START && elapsed >= STARTUP_FLASH_MS) {
+ 			ph = PH_ALLRED_START;
+ 		} else if (ph == PH_ALLRED_START && elapsed >= STARTUP_ALLRED_MS) {
+-			ph = PH_WAIT_ALIGN;
++			ph = PH_G_MAIN; /* mutant: no wait for the grid */
+ 		} else if (ph == PH_WAIT_ALIGN) {
+ 			if (now >= grid_at) {
+ 				ph = PH_G_MAIN;
+@@ -193,13 +205,15 @@ void uv_control(const struct uv_cfg *cfg)
+ 		} else {
+ 			struct plan running = plan;
+ 
+-			running.cross_ms = cross_to_grid(&plan, cfg->node, phase_start);
+ 			if (seq_step(ph, elapsed, pending, &running, cfg->width_mm, &next, &consume)) {
+ 				ph = next;
+ 			}
+ 		}
+ 		if (ph != was) {
+ 			phase_start = now;
++			if (ph == PH_G_MAIN) {
++				anchor = now;
++			}
+ 		}
+ 		if (ph == PH_WAIT_ALIGN && ph != was) {
+ 			grid_at = next_grid(&plan, cfg->node, now);

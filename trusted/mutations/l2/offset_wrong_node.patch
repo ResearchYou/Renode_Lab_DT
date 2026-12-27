@@ -1,0 +1,14 @@
+diff --git a/src/control.c b/src/control.c
+index 6192ff82..5d3b565f 100644
+--- a/src/control.c
++++ b/src/control.c
+@@ -141,6 +141,9 @@ void uv_control(const struct uv_cfg *cfg)
+ 	int64_t grid_at = 0;
+ 	struct receiver rx = { .len = 0 };
+ 
++	/* mutant: the next controller's offset */
++	plan.offset_ms[cfg->node] = cfg->plan.offset_ms[(cfg->node + 1) % 4];
++
+ 	for (;; uv_sleep_until_ms(++local)) {
+ 		struct uv_edge e;
+ 		struct frame f;

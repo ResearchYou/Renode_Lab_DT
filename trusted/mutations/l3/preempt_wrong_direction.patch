@@ -1,0 +1,14 @@
+diff --git a/src/control.c b/src/control.c
+index a772b7f8..5b2053ab 100644
+--- a/src/control.c
++++ b/src/control.c
+@@ -138,7 +138,8 @@ static void command(struct commands *c, const struct frame *f)
+ 	if (plan_decode(f, &c->next) == 0) {
+ 		c->plan_waiting = 1;
+ 	} else if (f->type == FRAME_TYPE_PREEMPT && f->len == 1) {
+-		c->preempt = f->payload[0] & 1;
++		/* mutant: the opposite group gets the green */
++		c->preempt = !(f->payload[0] & 1);
+ 	} else if (f->type == FRAME_TYPE_RELEASE && f->len == 1 && c->preempt >= 0) {
+ 		c->preempt = -1;
+ 		c->rejoin = 1;

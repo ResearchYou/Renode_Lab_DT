@@ -1,0 +1,17 @@
+diff --git a/src/control.c b/src/control.c
+index 6192ff82..f027a5b6 100644
+--- a/src/control.c
++++ b/src/control.c
+@@ -170,11 +170,7 @@ void uv_control(const struct uv_cfg *cfg)
+ 		}
+ 		/* a lamp fault: fail-safe flash, left only by RESET */
+ 		while (uv_fault_get(&e)) {
+-			if (e.level) {
+-				ph = PH_FAIL_FLASH;
+-				phase_start = now;
+-				ped = PED_NONE;
+-			}
++			/* mutant: the lamp-fault line is read and ignored */
+ 		}
+ 
+ 		const enum phase was = ph;

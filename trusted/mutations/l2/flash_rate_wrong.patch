@@ -1,0 +1,14 @@
+diff --git a/src/control.c b/src/control.c
+index 6192ff82..6d3e799d 100644
+--- a/src/control.c
++++ b/src/control.c
+@@ -230,7 +230,8 @@ void uv_control(const struct uv_cfg *cfg)
+ 			}
+ 		}
+ 		if (ph == PH_FLASH_START || ph == PH_FAIL_FLASH) {
+-			flash = (now - phase_start) / FLASH_HALF_MS % 2 == 0;
++			/* mutant: a fail-safe flash period of 240 ms */
++			flash = (now - phase_start) / (ph == PH_FAIL_FLASH ? 120 : FLASH_HALF_MS) % 2 == 0;
+ 		}
+ 		uv_lamps(seq_aspects(ph, ped, flash, 0, clear_ms));
+ 	}
