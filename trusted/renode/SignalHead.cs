@@ -55,6 +55,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private StreamWriter ioWriter;
         private int strap;
         private long seq;
+        private long armedFor;      // the plan time of the pending timer event
         private ICPU cpu;
         private MethodInfo syncTime;
 
@@ -62,7 +63,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             this.machine = machine;
             eventTimer = new LimitTimer(machine.ClockSource, 1000000, this, "event", 1,
-                Direction.Ascending, false, WorkMode.OneShot, true, true, 1);
+                Direction.Ascending, false, WorkMode.Periodic, true, true, 1);
             eventTimer.LimitReached += OnEvent;
             eventTimer.Enabled = false;
         }
@@ -259,40 +260,27 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             queue.Add(s);
         }
 
+        // The timer counts from one plan time to the next, never from the clock read now: inside
+        // a timer handler of a machine that was not created last, that reading is not exact.
         private void ScheduleNext()
         {
             if(queue.Count == 0) { eventTimer.Enabled = false; return; }
-            Scheduled best = null;
-            foreach(var s in queue)
-            {
-                if(best == null || s.AtUs < best.AtUs || (s.AtUs == best.AtUs && s.Seq < best.Seq)) best = s;
-            }
-            long now = NowUs();
-            long delta = best.AtUs - now;
-            if(delta < 1) delta = 1;
-            eventTimer.Enabled = false;
-            eventTimer.Limit = (ulong)delta;
-            eventTimer.Value = 0;
+            var next = queue.Min(s => s.AtUs);
+            var delta = next - armedFor;
+            armedFor = next;
+            eventTimer.Limit = (ulong)Math.Max(1, delta);
             eventTimer.Enabled = true;
         }
 
         private void OnEvent()
         {
-            if(queue.Count == 0) return;
-            Scheduled best = null;
-            foreach(var s in queue)
-            {
-                if(best == null || s.AtUs < best.AtUs || (s.AtUs == best.AtUs && s.Seq < best.Seq)) best = s;
-            }
-            // Fire every due action at this virtual instant, in schedule order.
-            long now = NowUs();
-            if(now < best.AtUs) now = best.AtUs;
+            // Fire every action of this plan time, in the plan's order.
             while(true)
             {
                 Scheduled due = null;
                 foreach(var s in queue)
                 {
-                    if(s.AtUs <= now && (due == null || s.Seq < due.Seq)) due = s;
+                    if(s.AtUs <= armedFor && (due == null || s.Seq < due.Seq)) due = s;
                 }
                 if(due == null) break;
                 queue.Remove(due);
