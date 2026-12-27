@@ -137,8 +137,8 @@ Above is step 1; its `CentreModel` and head plan have been replaced.
   `.noinit`, which Zephyr's boot neither zeroes nor copies over: one ELF, no rebuild per seed.
   The node id comes from the straps.
 - Level 1: silent bus, no centre model; `bus.log` holds its END line only, no `centre.log`.
-- A student's firmware may not run another tick: the grader voids a run whose logged SysTick
-  reload is not **83999** (168 MHz / 2000 - 1). The value is the firmware's own setting from the
+- A student's firmware may not run another tick: the grader fails `run-completes` when a
+  controller's logged SysTick reload is not **83999** (168 MHz / 2000 - 1). The value is the firmware's own setting from the
   compile-time clock, so it is the same on every controller whatever `nvic_hz` is. Step 2 only
   logs it.
 - Platform limit (sa01, `uv05-cost.md`): c0..c2 get timer and model interrupts up to 400 us
@@ -217,7 +217,7 @@ log, its END line or a head's first line missing voids every check that reads it
 | Check | Trusted events (void) | Firmware events (fail) |
 |---|---|---|
 | `startup-sequence` | head's lines | start-up flash, all-red, first MAIN green |
-| `conflict-free` | head's lines | a MAIN green and a CROSS green in the run |
+| `conflict-free` | head's lines | a MAIN green and a CROSS green from each controller |
 | `phase-order` | head's lines | a vehicle green or yellow |
 | `min-green` | head's lines | a vehicle green that ends |
 | `cycle-split` | head's lines | a complete MAIN green outside transitions |
@@ -235,13 +235,14 @@ log, its END line or a head's first line missing voids every check that reads it
 ## Level 1 firmware tree (uv08)
 
 `reference/firmware-l1/` is the complete tree; `run_cluster.sh tree DIR "label,level,seed,seconds"`
-builds it and flies `corridor.py` plans; `proof_l1.py` judges the runs. A grader takes only the
-student's four files.
+builds it and flies `corridor.py` plans; `proof_l1.py` judges the runs. The grader takes only the
+student's three files.
 
 | Files | Owner |
 |---|---|
 | `src/main.c`, `src/rs485.c`, `include/{corridor,cfg}.h`, `prj.conf`, `boards/undaverde.overlay`, `CMakeLists.txt` | harness |
-| `src/seq.c`, `src/frame.c`, `src/plan.c`, `src/control.c` | student |
+| `src/seq.c`, `src/plan.c`, `src/control.c` | student |
+| `reference/l2-parts/` (`frame.c` and its host cases) | not in level 1 |
 
 Helpers (`include/corridor.h`): `uv_now_ms`, `uv_sleep_until_ms`, `uv_lamps` (one port write of
 all eight), `uv_button_get` / `uv_fault_get` (each interrupt's level and uptime in ms, oldest first,
@@ -249,17 +250,16 @@ up to 64 waiting, no filtering), `uv_bus_get` / `uv_bus_send`. The console gets 
 `UV BTN` line per edge taken (with the cycle counter); no check reads it.
 
 Configuration block: `.noinit` words of `main.c`, written after `LoadELF`: `uv_cfg_magic`,
-`uv_cfg_width_mm`, `uv_cfg_cycle_ms`, `uv_cfg_main_ms`, `uv_cfg_offset0_ms`..`uv_cfg_offset3_ms`
-(`run.plan` lines `cycle_ms`, `main_ms`, `offset_ms i v`; `gen_resc.py --base-plan`). CROSS green is
-not in the block: cycle - MAIN - 800. Node id from the straps.
+`uv_cfg_width_mm`, `uv_cfg_cycle_ms`, `uv_cfg_main_ms`, `uv_cfg_cross_ms`, `uv_cfg_offset0_ms`..`uv_cfg_offset3_ms`
+(`run.plan` lines `cycle_ms`, `main_ms`, `cross_ms`, `offset_ms i v`; `gen_resc.py --base-plan`). Node id from the straps.
 
 Inputs are on PC8 (button) and PC9 (fault), straps on PC2/PC3. The emulated EXTI line n is shared
 by pin n of every port: with the button on PC0 and MAIN red on PB0 (the smoke wiring), lamp writes
 raised button interrupts (`uv08-first`) and a press during a lit MAIN red raised none
 (`uv08-second`, pedestrian failed, 2 walks for 4 presses).
 
-Host suite: `trusted/native/suite.py` (85 cases), mutants of the pure functions in
-`tests/test_uv_host.py`, the student's check `tests/run.sh` (10 cases).
+Host suite: `trusted/native/suite.py` (67 cases), mutants of the pure functions in
+`tests/test_uv_host.py`, the student's check `tests/run.sh` (8 cases).
 
 ### Twin against host, level 1, seeds 1..20 (`uv08-l1a`, `uv08-l1b`)
 
@@ -283,3 +283,16 @@ Host suite: `trusted/native/suite.py` (85 cases), mutants of the pure functions 
 A 60 s run: 90 / 91 / 93 s wall, 1.89 / 1.91 / 1.97 GiB peak RSS (min / median / max of 20).
 Seed 1 flown in two pods (`uv08-third`, `uv08-l1a`): lamp, io, bus and console logs identical.
 
+
+## The level 1 grader (uv09)
+
+`trusted/tools/grade.py`, in this order: take `src/seq.c`, `src/plan.c`, `src/control.c` into a
+copy of the given tree; build and run the host suite as the sandbox user (`labkit.sandbox`,
+`labkit.hostjudge`); compare the grader's files (`trusted-inputs`); only then draw two seeds; fly
+60 s per seed; `labkit.completion` on the END lines; `corridor.evaluate()` on the logs.
+
+Trusted: Renode, the C# head, the logs it writes, the plan files, `corridor.py`, the given files.
+Not trusted: the three student files and everything they print. The student's code shares the
+machine with the given `main.c`, so it can rewrite the configuration block, other pins' settings
+and the SysTick reload in its own controller; it cannot write a trusted log line except by driving
+its eight lamp pins. Only the SysTick reload is checked afterwards.
