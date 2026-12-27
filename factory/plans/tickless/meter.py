@@ -21,25 +21,32 @@ from dataclasses import dataclass, field, replace
 # ---------------------------------------------------------------------------------------------
 MIPS = 100                      # measured sk01b-q5b: 200 000 000 instructions in 2 virtual s of spinning
 TICK_US = 500                   # fixed by the harness's prj.conf (2000 ticks a second)
-TICK_INSTR = 154                # measured sk01b-q14c: 3 074 729 instructions / 20 000 ticks
-TICKLESS_IDLE_INSTR_S = 4400    # measured sk01b-q14c: 44 116 instructions in 10 s asleep (boot inside)
-BOOT_INSTR = 15000              # assumed, step 1 measures
-POLL_WAKE_INSTR = 1310          # measured sk01b-q5b: (17 549 360 - 80 423) / (20 s x 666 wakes a second)
-POLL_MS1_PERIOD_US = 1500       # measured sk01b-q5b: 1332 SysTick wraps in 2 s (k_msleep(1))
-TIMER_EXPIRY_INSTR = 300        # assumed, step 1 measures: a tickless k_timer expiry that wakes no thread
-THREAD_WAKE_INSTR = 1310        # assumed equal to POLL_WAKE_INSTR, step 1 measures: a woken thread, grid read
-RX_BYTE_INSTR = 250             # assumed, step 1 measures: UART interrupt for one byte
-ANSWER_INSTR = 3000             # assumed, step 1 measures: parse, build, send one answer
-ANSWER_LAT_US = 7.66            # measured sk01-rest: last request byte to first answer byte
+TICK_INSTR = 153                # measured qt01-main1: 306 000/s asleep with the grid timer (276 000 without; spike 154 a tick)
+TICKLESS_IDLE_INSTR_S = 2326    # measured qt01-main1: asleep, no timer (spike 4400 with boot inside)
+BOOT_INSTR = 10647              # measured qt01-cost2, qt01-fix1: boot to START, 10 417..10 876
+POLL_WAKE_INSTR = 1331          # measured qt01-probe1: one k_msleep(1) round with uart_poll_in (spike 1310)
+POLL_MS1_PERIOD_US = 1500       # measured sk01b-q5b, qt01-probe1: k_msleep(1) rounds 1.5 ms apart
+TIMER_EXPIRY_INSTR = 454        # measured qt01-main1: tickless expiry, nothing woken, median of 4 periods (373..502)
+# measured qt01-spin1, qt01-probe1: instructions a second with `main` in `for(;;);` (not counted)
+PARKED_TICKLESS_INSTR_S = 30_800
+PARKED_TICKING_INSTR_S = 293_000
+# measured qt01-main1: instructions a second asleep tickless with one k_timer of this period (ms)
+TIMER_RATE_INSTR_S = {1000: 2949, 100: 7350, 50: 9780, 20: 24450, 10: 48900}
+THREAD_WAKE_TICKLESS_INSTR = 1665   # measured qt01-cost2: expiry, woken thread, temperature read (58, all equal)
+THREAD_WAKE_TICKING_INSTR = 1283    # measured qt01-fix1: the same net of tick work (58, 1283..1436)
+RX_BYTE_INSTR = 135             # measured qt01-cost2: one received byte in the interrupt (58, all equal)
+ANSWER_TICKLESS_INSTR = 2915    # measured qt01-cost2: whole answer less the 7 byte interrupts (58, all equal)
+ANSWER_TICKING_INSTR = 2666     # measured qt01-fix1: the same, ticking (2652..2819)
+ANSWER_LAT_US = 21.0            # measured qt01-cost2: last request byte to first answer byte (ticking 20)
 EDGE_LAT_US = 4.45              # measured sk01-rest: line raised to status register read
-EDGE_ISR_INSTR = 600            # assumed, step 1 measures: interrupt that reads and adds the count
-EDGE_WORK_INSTR = 700           # assumed, step 1 measures: one of the two work items of a deferred design
-SECOND_READ_US = 3.0            # assumed, step 1 flies it as C: the second (empty) read of sk01-rest
-PRINT_INSTR = 6000              # assumed, step 1 measures: a 60 byte printk to the console UART
-HISTORY_INSTR = 40              # assumed: per stored pulse and new pulse, for the "history" mutant
+EDGE_ISR_INSTR = 79             # measured qt01-cost2: pulse interrupt that reads and adds (58, all equal)
+EDGE_WORK_INSTR = 622           # measured qt01-cost2: a deferred pulse is 1244 whole, two work items
+SECOND_READ_US = 3.0            # assumed, step 3 (mutant 10 as C): time to the second (empty) read
+PRINT_INSTR = 2937              # measured qt01-probe1: 60 byte printk (20 bytes 1057, 40 bytes 1997)
+HISTORY_INSTR = 40              # assumed, step 3 (the mutant as C): per stored pulse and new pulse
 YIELD_LOOP_US = 9.51            # measured sk01b-q5b: answer latency of the k_yield poller
-SPIN_SLEEP_PPB = (10_000, 10_215)   # kernel clock fast against virtual time, ticking (measured tc02)
-TICKLESS_PPB = -5_000           # measured sk01b-q14c: tickless period 1 000 505 us for 1000 ms + 1 tick
+SPIN_SLEEP_PPB = (10_000, 10_215)   # kernel clock fast against virtual time, ticking (measured tc02; qt01 agrees)
+TICKLESS_PPB = -2_400           # measured qt01-probe1: tickless reads drift +69 us in 29 s (spike -5000)
 
 # ---------------------------------------------------------------------------------------------
 # The bench
@@ -49,7 +56,9 @@ SAMPLE_US = 100_000             # the peer samples the instruction counter this 
 CAP_INSTR = 2_000_000           # D3: more than this in one sampling interval ends the firmware
 BYTE_US = 87                    # the peer's gap between request bytes (115200 baud)
 PENDING_MAX = 15                # the pulse register saturates here
-START_US = 500                  # assumed: the given start writes START about here
+START_US = 106                  # measured qt01-cost2: boot to the START write, 104..108 us
+START_WRITE_US = 3              # assumed, step 2 (meter_io.c): tick edge to the START write
+CALL_US = (106, 2106)           # drawn: when the firmware calls meter_start(); only its phase matters
 ORIGIN_AFTER_US = 1000          # t0 = two ticks after START
 PERIODS_MS = [p for p in range(800, 2001, 100) if p != 1000]   # 1000: what a source hard-codes
 REQ_LEN = 7
@@ -62,8 +71,8 @@ ANSWER_DEADLINE_US = 2000       # four ticks
 GRID_EARLY_US = 600
 GRID_LATE_US = 2000
 IDLE_L1_INSTR_S = 600_000
-IDLE_L2_INSTR_S = 11_000
-EDGE_LIMIT_INSTR = 4000
+IDLE_L2_INSTR_S = 18_000
+EDGE_LIMIT_INSTR = 5000
 COUNT_GUARD_US = 20             # an edge this close before the request's end may be left out
 POSITIVE = 0.90                 # share of requests answered (idle-cost) and of a burst's pulses taken
 POSITIVE_READS = 0.50           # share of the expected temperature reads that idle-cost demands
@@ -163,41 +172,50 @@ class Plan:
     temps: list
     windows: list                # quiet windows (open, close)
     bursts: list                 # (open, close, edges)
+    call_us: float = 106.0       # when the firmware calls meter_start()
 
     @property
     def command(self):
         return next((r for r in self.reqs if r.cmd == CMD_PERIOD), None)
 
 
-def origin_us() -> float:
-    return START_US + ORIGIN_AFTER_US
+def start_write_us(call_us: float, waits: bool = True) -> float:
+    """When START is written. The given meter_start() first waits for a tick edge."""
+    if not waits:
+        return call_us
+    return (int(call_us // TICK_US) + 1) * TICK_US + START_WRITE_US
 
 
-def old_points(period_us, until=RUN_US):
-    t0 = origin_us()
+def origin_us(call_us: float = START_US) -> float:
+    """The peer's grid origin: two ticks after the START write."""
+    return start_write_us(call_us) + ORIGIN_AFTER_US
+
+
+def old_points(period_us, t0, until=RUN_US):
     return [t0 + n * period_us for n in range(int((until - t0) // period_us) + 1)]
 
 
-def expected_points(plan: Plan, cmd_time=None):
-    """(points of the first grid, points of the second). cmd_time None: no change."""
+def expected_points(plan: Plan, cmd_time=None, t0=None):
+    """(points of the first grid, points of the second). cmd_time None: no change.
+    t0: the grid origin, by default the one the given start makes of this plan."""
     p1 = plan.period_ms * 1000
+    t0 = origin_us(plan.call_us) if t0 is None else t0
     if cmd_time is None:
-        return old_points(p1), []
-    t0 = origin_us()
+        return old_points(p1, t0), []
     change = grid_change(int(t0), int(p1), int(cmd_time), plan.new_period_ms * 1000)
     g, p2 = change
-    first = [x for x in old_points(p1) if x < g]
+    first = [x for x in old_points(p1, t0) if x < g]
     second = [g + k * p2 for k in range(int((RUN_US - g) // p2) + 1)]
     return first, second
 
 
-def command_time(rng, p1, p2, a, b, quiet_req):
+def command_time(rng, p1, p2, a, b, quiet_req, t0):
     """An instant for the period command inside a quiet stretch: away from the old grid and from the
     stretch's request, where neither of the two wrong grids happens to meet the right one."""
     for _ in range(200):
         tc = rng.uniform(a + 50_000, b - 50_000)
-        d = (tc - origin_us()) % p1
-        g = (tc - d + p1) - origin_us()
+        d = (tc - t0) % p1
+        g = (tc - d + p1) - t0
         if (abs(tc - quiet_req) > 100_000 and 30_000 < d < p1 - 30_000
                 and min(g % p2, p2 - g % p2) >= 100_000
                 and min((p1 - d) % p2, p2 - (p1 - d) % p2) >= 100_000):
@@ -214,6 +232,8 @@ def draw(seed: int, level: int) -> Plan:
         new_period_ms = rng.choice([p for p in PERIODS_MS
                                     if abs(p - period_ms) >= 300 and period_ms % p])
     ppb = rng.randint(*SPIN_SLEEP_PPB)
+    # its own generator, so that the call's phase moves no other draw
+    call_us = round(random.Random(f"tickless-start-{level}-{seed}").uniform(*CALL_US), 1)
     edges, reqs, windows, bursts = [], [], [], []
 
     nonces = iter(rng.sample(range(1, 0x10000), 100))
@@ -229,7 +249,8 @@ def draw(seed: int, level: int) -> Plan:
         r = start + rng.uniform(0.3, 0.7) * q
         req(r, "quiet")
         if level == 2 and c >= cmd_cycle and not commanded:
-            tc = command_time(rng, period_ms * 1000, new_period_ms * 1000, start, start + q, r)
+            tc = command_time(rng, period_ms * 1000, new_period_ms * 1000, start, start + q, r,
+                              origin_us(call_us))
             if tc is not None:
                 req(tc, "cmd", CMD_PERIOD, new_period_ms)
                 commanded = True
@@ -278,7 +299,7 @@ def draw(seed: int, level: int) -> Plan:
         while temps and v == temps[-1]:
             v = rng.randrange(-3000, 5000)
         temps.append(v)
-    return Plan(seed, level, period_ms, new_period_ms, ppb, edges, reqs, temps, clean, bursts)
+    return Plan(seed, level, period_ms, new_period_ms, ppb, edges, reqs, temps, clean, bursts, call_us)
 
 
 # =============================================================================================
@@ -293,14 +314,14 @@ class Design:
     rx_period_us: float = 0.0
     bytes_per_poll: int = 99
     answer_lat_us: float = ANSWER_LAT_US
-    answer_instr: int = ANSWER_INSTR
+    answer_instr: int = 0         # 0: what the reference measured, by kernel
     pulses: str = "isr"            # isr | work (two items, second read empty) | on_request
     count_rule: str = "value"      # value | once (per nonzero read) | per_read (also the empty one)
     edge_extra_us: float = 0.0
     edge_instr_extra: int = 0
     history: bool = False
     grid: str = "timer"            # timer | sleep_abs | rearm | relative | boot | restart
-    grid_late_us: float = 6.0
+    grid_late_us: float = 14.0      # measured qt01-probe1: grid instant to read, 13 to 15 us
     hard_period_ms: int = 0
     temp: str = "grid"             # grid | every_wake | on_request
     stale: bool = False
@@ -310,10 +331,12 @@ class Design:
     extra_wake_instr: int = TIMER_EXPIRY_INSTR
     busy_before_grid_us: float = 0.0
     change: str = "next"           # next | ignore | instant | old_armed | old_origin | skip
-    masked_us: float = 0.0         # interrupts served only every so often
     loop_temp: bool = False        # the flag loop also looks after the grid
     dead: str = ""                 # "" | sleep | fault
     print_us: float = 0.0          # prints in the idle loop with this period
+    start_waits: bool = True       # the given meter_start() waits for a tick edge
+    parked: bool = False           # main ends in for(;;); and never waits
+    lock_us: float = 0.0           # irq_lock() held over k_busy_wait() after each pulse
 
 
 def reference(level: int) -> Design:
@@ -329,6 +352,12 @@ class Sim:
         self.events = []            # (time, order, text)
         self.rate = (TICKLESS_IDLE_INSTR_S if d.tickless else TICK_INSTR * 1e6 / TICK_US)
         self.spin_from = None
+        if d.parked:
+            self.rate = PARKED_TICKLESS_INSTR_S if d.tickless else PARKED_TICKING_INSTR_S
+        self.start = start_write_us(plan.call_us, d.start_waits)
+        # the kernel's grid: two ticks from the tick the start was written in
+        self.k0 = int(self.start // TICK_US) * TICK_US + ORIGIN_AFTER_US
+        self.locks = []             # (from, to) with interrupts locked
 
     def ev(self, t, text, order=5):
         self.events.append((t, order, text))
@@ -347,7 +376,7 @@ class Sim:
         d, p = self.d, self.p
         lines_end = float(RUN_US)
         if d.dead == "fault":
-            self.spin_from = START_US
+            self.rate = 0       # a fatal halt spins locked: not counted (qt01-spin1)
         if d.rx == "yield":
             self.spin_from = START_US
         if d.rx in ("poll", "timer", "flag"):
@@ -367,8 +396,8 @@ class Sim:
         answers = self.answer_times() if live else []
         temp_reads = self.temp_reads(pulse_reads, answers) if live else []
         if live:
-            self.ev(START_US, "START")
-            self.ev(START_US - 20, f"PERRD ms={p.period_ms}")
+            self.ev(self.start, "START")
+            self.ev(self.start - 20, f"PERRD ms={p.period_ms}")
         # temperature values go to the reads in the order they happen
         temp_reads.sort()
         values = []
@@ -404,12 +433,9 @@ class Sim:
             return out
         while i < n:
             first = edges[i]
-            if d.masked_us:
-                base = START_US + 137.0
-                k = int((first - base) // d.masked_us) + 1
-                t = base + k * d.masked_us
-            else:
-                t = first + EDGE_LAT_US + d.edge_extra_us
+            t = first + EDGE_LAT_US + d.edge_extra_us
+            if self.locks:
+                t = max(t, self.locks[-1][1])
             got = take(t, n)
             add = got
             if d.count_rule in ("once", "per_read"):
@@ -424,6 +450,9 @@ class Sim:
                 cost += HISTORY_INSTR * history * max(got, 1)
             self.charge(t, cost)
             out.append((t, add, got))
+            if d.lock_us:
+                self.locks.append((t, t + d.lock_us))
+                self.charge(t + d.lock_us, int(d.lock_us * MIPS))
             if d.pulses == "work":
                 t2 = t + SECOND_READ_US
                 got2 = take(t2, n)
@@ -431,6 +460,11 @@ class Sim:
                 self.charge(t2, EDGE_WORK_INSTR)
                 out.append((t2, add2, got2))
         return out
+
+    def unlocked(self, t):
+        """t, or the end of the lock that holds it."""
+        k = bisect_right(self.locks, (t, float("inf")))
+        return self.locks[k - 1][1] if k and self.locks[k - 1][1] > t else t
 
     def answer_times(self):
         """[(request index, time of the first answer byte)]."""
@@ -453,31 +487,28 @@ class Sim:
                 t += d.answer_lat_us
             elif d.rx == "grid":
                 p1 = p.period_ms * 1000
-                t = grid_next(int(origin_us()), p1, int(done)) + d.answer_lat_us
+                t = grid_next(self.k0, p1, int(done)) + d.answer_lat_us
             elif d.rx in ("poll", "timer", "flag"):
                 t = self.service(done) + d.answer_lat_us
-            elif d.masked_us:
-                base = START_US + 137.0
-                t = base + (int((done - base) // d.masked_us) + 1) * d.masked_us + d.answer_lat_us
             else:
                 t = done + d.answer_lat_us
                 if d.history and r.tag == "edge":
                     t += 30
-            t = max(t, free)
-            free = t + d.answer_instr / MIPS
-            self.charge(t, d.answer_instr)
+            t = max(t, self.unlocked(done) + d.answer_lat_us if self.locks else t, free)
+            n = d.answer_instr or (ANSWER_TICKLESS_INSTR if d.tickless else ANSWER_TICKING_INSTR)
+            free = t + n / MIPS
+            self.charge(t, n)
             out.append((i, t))
         return out
 
     def kernel_time(self, t):
         """A kernel instant in virtual time: the kernel clock is a few ppm off."""
         ppb = TICKLESS_PPB if self.d.tickless else self.p.ppb
-        t0 = origin_us()
-        return t0 + (t - t0) * (1 - ppb * 1e-9)
+        return self.k0 + (t - self.k0) * (1 - ppb * 1e-9)
 
     def temp_reads(self, pulse_reads, answers):
         d, p = self.d, self.p
-        t0 = origin_us()
+        t0 = self.k0
         period = (d.hard_period_ms or p.period_ms) * 1000
         cmd = p.command
         tc = None
@@ -533,13 +564,13 @@ class Sim:
             late = d.grid_late_us + (TICK_US if d.grid == "rearm" else 0)
             if d.loop_temp:
                 reads = [self.service(x) + 5 for x in points]
-            elif d.masked_us:
-                reads = [x + d.masked_us / 2 for x in points]
             else:
                 reads = [self.kernel_time(x) + late for x in points]
+        if self.locks:
+            reads = [self.unlocked(r) for r in reads]
         reads = [r for r in reads if r < RUN_US - 1000]
         for r in reads:
-            self.charge(r, THREAD_WAKE_INSTR)
+            self.charge(r, THREAD_WAKE_TICKLESS_INSTR if d.tickless else THREAD_WAKE_TICKING_INSTR)
             if d.busy_before_grid_us:
                 self.charge(r, int(d.busy_before_grid_us * MIPS))
         if d.temp == "every_wake":
@@ -744,9 +775,8 @@ def evaluate(lines, plan: Plan):
     if log["start"] is None:
         for c in ("temp-grid",) + (("period-change",) if level == 2 else ()):
             fail[c].append("no START")
-        first, second = expected_points(plan, cmd.t if cmd else None)
-    else:
-        first, second = expected_points(plan, cmd.t if cmd else None)
+    t0 = None if log["start"] is None else log["start"] + ORIGIN_AFTER_US
+    first, second = expected_points(plan, cmd.t if cmd else None, t0)
     change_at = second[0] if second else float(RUN_US)
     used = [False] * len(temps)
     early = late = 0.0
@@ -850,7 +880,6 @@ def mutants(level: int):
         ("nonce_ignored", dict(nonce_echo=False)),
         ("answer_before_complete", dict(early_answer=True)),
         ("print_in_idle_loop", dict(print_us=1500.0)),
-        ("interrupts_masked_in_sleep", dict(masked_us=100_000.0)),
     ]
     if level == 2:
         rows = [
@@ -864,11 +893,17 @@ def mutants(level: int):
             ("new_period_on_old_origin", dict(change="old_origin")),
             ("change_loses_a_point", dict(change="skip")),
             ("work_grows_with_history", dict(history=True)),
-            ("printk_per_pulse", dict(edge_instr_extra=PRINT_INSTR)),
+            ("main_parks_in_empty_loop", dict(parked=True, answer_lat_us=5.0)),
             ("busy_wait_to_the_grid", dict(busy_before_grid_us=1000.0)),
             ("grid_timer_restarted_on_wake", dict(grid="restart")),
         ] + rows
     return [mutant(level, n, **kw) for n, kw in rows]
+
+
+def timer(ms):
+    """One extra k_timer of `ms`, at the rate qt01 measured for that period."""
+    per_expiry = (TIMER_RATE_INSTR_S[ms] - 2326) * ms / 1000
+    return dict(extra_timer_us=ms * 1000.0, extra_wake_instr=per_expiry)
 
 
 def alternatives(level: int):
@@ -886,10 +921,11 @@ def alternatives(level: int):
     ]
     if level == 1:
         rows.append(("tickless_at_level_1", dict(tickless=True), "sleeps without the tick"))
-        rows.append(("heartbeat_100ms", dict(extra_timer_us=100_500.0), "a harmless 100 ms timer"))
+        rows.append(("heartbeat_100ms", timer(100), "a harmless 100 ms timer"))
     else:
-        rows.append(("heartbeat_1s", dict(extra_timer_us=1_000_500.0), "a harmless 1 s timer"))
-        rows.append(("heartbeat_100ms", dict(extra_timer_us=100_500.0), "a 100 ms timer: inside the budget"))
+        rows.append(("heartbeat_1s", timer(1000), "a harmless 1 s timer"))
+        rows.append(("heartbeat_100ms", timer(100), "a 100 ms timer: inside the budget"))
+        rows.append(("heartbeat_50ms", timer(50), "a 50 ms timer: inside the budget"))
     return [(mutant(level, n, **kw), why) for n, kw, why in rows]
 
 
@@ -903,14 +939,21 @@ def neighbours(level: int):
 
     rows = [("flag_sleep_2ms", flag(2_500.0)),
             ("flag_sleep_5ms", flag(5_500.0)), ("flag_sleep_10ms", flag(10_500.0)),
-            ("poll_msleep2", poll(2_500.0)), ("poll_msleep5", poll(5_500.0))]
+            ("poll_msleep2", poll(2_500.0)), ("poll_msleep5", poll(5_500.0)),
+            ("start_without_tick_wait", dict(start_waits=False)),
+            ("lock_over_busy_wait_1ms", dict(lock_us=1_000.0)),
+            ("lock_over_busy_wait_5ms", dict(lock_us=5_000.0))]
     if level == 1:
         rows += [("housekeeping_10ms_at_L1", dict(extra_timer_us=10_500.0)),
-                 ("poll_msleep10_drains", poll(10_500.0))]
+                 ("poll_msleep10_drains", poll(10_500.0)),
+                 ("main_parks_in_empty_loop", dict(parked=True, answer_lat_us=5.0))]
     else:
-        rows += [(f"timer_{ms}ms_{c}", dict(extra_timer_us=ms * 1000 + 500.0, extra_wake_instr=n))
-                 for ms in (10, 20, 50, 100) for c, n in (("tick_cost", TICK_INSTR), ("assumed", TIMER_EXPIRY_INSTR))]
-        rows += [("per_pulse_work_item_and_print_20b", dict(pulses="work", edge_instr_extra=2000))]
+        rows += [(f"timer_{ms}ms", timer(ms)) for ms in (10, 20, 50, 100)]
+        # printk, measured qt01-probe1: 20, 40, 60 bytes
+        rows += [(f"{kind}_print_{b}b", dict(edge_instr_extra=n, **kw))
+                 for kind, kw in (("isr", {}), ("work_item", dict(pulses="work")))
+                 for b, n in ((20, 1057), (40, 1997), (60, PRINT_INSTR))]
+        rows += [("work_grows_with_history", dict(history=True))]
     return [mutant(level, n, **kw) for n, kw in rows]
 
 
@@ -944,6 +987,8 @@ def study_seeds(seeds):
                 for k, v in m.items():
                     key = (kind, d.name, k)
                     worst[level][key] = max(worst[level].get(key, v), v)
+                    low = (kind, d.name, k + "_min")
+                    worst[level][low] = min(worst[level].get(low, v), v)
     return res, worst
 
 
@@ -958,7 +1003,8 @@ def merge(parts):
                 to["fail"][c] = to["fail"].get(c, 0) + v
         for level in (1, 2):
             for k, v in w[level].items():
-                worst[level][k] = max(worst[level].get(k, v), v)
+                pick = min if k[2].endswith("_min") else max
+                worst[level][k] = pick(worst[level].get(k, v), v)
     return res, worst
 
 
@@ -980,12 +1026,12 @@ KILLER = {
     "pulse_counted_twice": "pulse-count", "pulses_read_on_request": "pulse-count",
     "temp_read_every_wake": "temp-grid", "temp_read_on_request": "temp-grid", "stale_temperature": "temp-value",
     "nonce_ignored": "answers", "answer_before_complete": "answers", "print_in_idle_loop": "idle-cost",
-    "interrupts_masked_in_sleep": "answer-deadline",
+    "main_parks_in_empty_loop": "idle-cost",
     "housekeeping_10ms": "idle-cost", "tickless_not_enabled": "idle-cost", "check_every_10ms": "idle-cost",
     "flag_then_sleep_to_next_read": "answer-deadline", "period_change_ignored": "period-change",
     "new_grid_from_command": "period-change", "old_timer_left_armed": "period-change",
     "new_period_on_old_origin": "period-change", "change_loses_a_point": "period-change",
-    "work_grows_with_history": "pulse-cost", "printk_per_pulse": "pulse-cost",
+    "work_grows_with_history": "pulse-cost",
     "busy_wait_to_the_grid": "idle-cost", "grid_timer_restarted_on_wake": "temp-grid",
 }
 
@@ -1059,10 +1105,12 @@ def report(res, worst, first, runs, wall):
         print(f"\n== level {level}: designs near a limit (share failing each check; worst values)")
         for d in neighbours(level):
             r = res[(level, "near", d.name)]
-            vals = {k: worst[level].get(("near", d.name, k), 0) for k in ("answer_lat", "idle", "edge_cost")}
+            vals = {k: worst[level].get(("near", d.name, k), 0)
+                    for k in ("answer_lat", "idle", "edge_cost", "idle_min", "edge_cost_min", "grid_early")}
             fails = ", ".join(f"{c} {v / r['n']:.3f}" for c, v in sorted(r["fail"].items())) or "none"
             print(f"{d.name:34s} lat {vals['answer_lat']:6.0f} us idle {vals['idle']:8.0f}/s "
-                  f"edge {vals['edge_cost']:6.0f}  fails: {fails}")
+                  f"edge {vals['edge_cost']:6.0f} (least: idle {vals['idle_min']:.0f}, edge {vals['edge_cost_min']:.0f}) "
+                  f"early {vals['grid_early']:4.0f}  fails: {fails}")
         print(f"\n== level {level}: nothing done")
         for d in dead_designs(level):
             r = res[(level, "dead", d.name)]

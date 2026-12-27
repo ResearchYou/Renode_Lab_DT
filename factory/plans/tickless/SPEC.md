@@ -6,7 +6,9 @@ one trusted C# peer (`MeterPeer.cs`, built in step 1; the spike's `TicklessProbe
 Host model [`meter.py`](meter.py), tests [`test_meter.py`](test_meter.py), C sketch for the line
 count [`sketch_meter.c`](sketch_meter.c). Numbers are from `python meter.py --runs 1000 --jobs 2`
 (seeds 1..1000) and `--first 50001`; "spike" is `../../spikes/tickless-probe/README.md` (runs
-`sk01*`). Nothing of this scenario has run in Renode.
+`sk01*`). Build step 1 flew the peer and a smoke firmware and measured the costs (runs `qt01-*`,
+`docs/TRUSTED.md` on the scenario branch `quiettick/scenario`); no reference, no level 2 draw and no
+mutant patch has run yet.
 
 The design is fixed by the task brief D1 to D10. What was bent is listed at the end.
 
@@ -42,6 +44,12 @@ existed, so 20 % is added.
 | counted | **110** | **12** | |
 | with 20 % | **132** | **15** | every level is under 250; L1 less with the starter's given signatures |
 
+**What the twin cannot see** (drafted sentence for the statement): "The bench does not count an
+empty loop that jumps to itself: a firmware that works from its interrupts and leaves `main` in
+`for (;;);` looks asleep here at level 1. On a real board that loop keeps the processor awake all
+the time and empties the battery far sooner, so a thread with nothing to do must
+block."
+
 ## 2. Topology and the model
 
 ```
@@ -57,7 +65,7 @@ machine. The model's input line arrives on an NVIC line of its own (`nvic@62`), 
 | Register | Dir | Content |
 |---|---|---|
 | `PERIOD_MS` | R | the measurement period, published at boot |
-| `START` | W | the firmware is ready; the grid origin is two ticks after this write |
+| `START` | W | the firmware is ready; the grid origin is two ticks after this write (the given `meter_start()` waits for a tick edge and then writes, so the write lies on the tick) |
 | `PULSES` | R | pulses since the last read; reading clears it and lowers the line |
 | `TEMP` | R | temperature in 0.01 C; each read takes the next drawn value |
 
@@ -115,30 +123,34 @@ message queue, `k_poll`, a work queue, answering in the interrupt), how the grid
 | # | L | Requirement | Limit | Source of the number | Margin (class) |
 |---|---|---|---|---|---|
 | R1 | 1 | Every request is answered exactly once with the right bytes (nonce, check value), never before its last byte, and nothing else is sent | exact | the frames of section 2 | counted |
-| R2 | 1 | The first answer byte follows the request's last byte within 2000 us | 2000 us | 4 ticks. The spike answers in 7.66 us (sk01-rest); the limit is set by the designs next to it (below), far above the 25 % rule | 99.6 % (fixed by construction) |
+| R2 | 1 | The first answer byte follows the request's last byte within 2000 us | 2000 us | 4 ticks. The smoke firmware answers in 21 us (qt01-cost2); the limit is set by the designs next to it (below), far above the 25 % rule | 99.0 % (fixed by construction) |
 | R3 | 1 | The pulse count of an answer is every pulse up to the request (one raised in the last 20 us may be left out) and at most every pulse up to the answer | exact | section 2; 20 us covers the spike's 4.45 us edge latency | counted |
 | R4 | 1 | The temperature of an answer is the last one read (one read between request and answer may be used) | exact | | counted |
-| R5 | 1 | The temperature is read exactly once for each grid instant `t0 + n * period`, from 600 us before to 2000 us after it, and at no other time | -600 / +2000 us | early: the ticking kernel clock runs 10 000 to 10 215 ppb fast (tc02), 300 us in 30 s; late: a relative sleep loses a tick (500 us) a period (sk01 Q4) and is out after four periods | 50.1 % early, 99.7 % late (L1) |
-| R6 | 1 | Over the quiet windows together the CPU executes at most 600 000 instructions a second, while the firmware answers at least 90 % of the requests and makes at least half the reads | 600 000/s | a ticking idle kernel costs 307 000/s (3 074 729 in 10 s), a `k_msleep(1)` poller 877 000/s, both sk01 | 48.4 % (varies with the draw: the reads inside the windows) |
-| R7 | 1 | The firmware never executes more than 2 000 000 instructions in 100 ms | 2 000 000 | a spinning firmware executes 10 000 000 (sk01-q5b) | 97.2 % (varies) |
-| R8 | 2 | As R6 with 11 000 instructions a second | 11 000/s | asleep tickless 4400/s (44 116 in 10 s, sk01b-q14c), the ticking kernel 307 000/s | 45.4 % (varies) |
-| R9 | 2 | A burst of pulses costs at most 4000 instructions a pulse beyond the firmware's own idle rate, and nine tenths of its pulses are read during it | 4000 | from the spike's 4.45 us (445 instructions) to the first status read and two reads an edge; the costs behind it are assumed (section 9) | 80.8 % (varies) |
+| R5 | 1 | The temperature is read exactly once for each grid instant `t0 + n * period`, from 600 us before to 2000 us after it, and at no other time | -600 / +2000 us | early: the ticking kernel clock runs 10 000 to 10 215 ppb fast (tc02, qt01), 300 us in 30 s; late: a relative sleep loses a tick (500 us) a period (sk01 Q4) and is out after four periods. The given `meter_start()` waits for a tick edge, so no part of a tick is added to the drift | 50.9 % early, 99.5 % late (L1) |
+| R6 | 1 | Over the quiet windows together the CPU executes at most 600 000 instructions a second, while the firmware answers at least 90 % of the requests and makes at least half the reads | 600 000/s | a ticking idle kernel costs 306 000/s with the grid timer (qt01-main1), a `k_msleep(1)` poller 877 000/s (sk01) | 48.7 % (varies with the draw: the reads inside the windows) |
+| R7 | 1 | The firmware never executes more than 2 000 000 instructions in 100 ms | 2 000 000 | a `k_yield` or flag spinner executes 10 000 000 (qt01-probe1, qt01-fix1) | 97.7 % (varies) |
+| R8 | 2 | As R6 with 18 000 instructions a second | 18 000/s | between a 50 ms timer (9780/s alone, qt01-main1; with the reads at most 11 817) and a 20 ms timer (24 450/s) | 75.8 % (varies) |
+| R9 | 2 | A burst of pulses costs at most 5000 instructions a pulse beyond the firmware's own idle rate, and nine tenths of its pulses are read during it | 5000 | between a deferred pulse with a long print (3899) and work that grows with history (6479 at least); measured costs, the history cost assumed | 93.7 % (varies) |
 | R10 | 2 | A request during a burst of pulses is answered within R2 | 2000 us | as R2 | as R2 |
-| R11 | 2 | After the period command the next instant of the old grid is read, then every new period from it; no instant lost, doubled or added; the command is answered | as R5 | | 92.2 % (quantised) |
+| R11 | 2 | After the period command the next instant of the old grid is read, then every new period from it; no instant lost, doubled or added; the command is answered | as R5 | | 95.9 % (quantised) |
 | R12 | 2 | A request at a drawn instant inside a quiet stretch of several seconds is answered within R2 | 2000 us | as R2 | as R2 |
 | R13 | 1/2 | `app.conf` holds nothing but `CONFIG_TICKLESS_KERNEL=y` or `=n` | allow-list | section 7 | exact |
 
 **Where the designs next to each limit land** (the study's "near a limit" rows; host model, costs as
-in section 9, seeds 1..1000):
+in section 9, seeds 1..1000 and 50001..51000; in brackets the distance in per cent of the limit)
 
 | Limit | Accepted, nearest | Rejected, nearest | A design on the line |
 |---|---|---|---|
-| R2, 2000 us | a flag looked at every 1 ms: 1.5 ms (25 % under; it fails R6) | every 2 ms: 2.5 ms (25 % over), fails R2 on 99.7 % of seeds and R6 on all | none |
-| R5, +2000 us | a one-shot computed to the next point: 520 to 670 us | a relative sleep: past 2000 us from the fifth period on | none |
-| R6, 600 000/s | a 10 ms housekeeping timer: 338 000 (44 % under) | a flag looked at every 2 ms: 773 000 (29 % over) | a `k_msleep(5)` poll, 521 000 (13 % under): it fails R2 by 2.75 times, so the run's verdict does not hang on R6 |
-| R8, 11 000/s | a 100 ms timer: 7500 to 9000 (18 % under) | a 20 ms timer: 13 500 to 20 600 (23 % over) | a 50 ms timer: 9000 to 11 900, decided by the unmeasured cost of an expiry; step 1 measures it and moves the limit (section 9) |
-| R9, 4000 | a work item a pulse and a 20 byte `printk`: 3210 (20 % under) | a 60 byte `printk` a pulse: about 7000 | a print of 30 to 40 bytes a pulse; step 1 measures the cost of a byte |
-| R7, 2 000 000 | a `k_msleep(1)` poller: about 120 000 | a spinner: 10 000 000 | a busy wait of 20 ms at boot; the statement says not to busy-wait |
+| R2, 2000 us | a flag looked at every 1 ms: 1.5 ms (25 % under; it fails R6) | every 2 ms: 2.5 ms (26 % over), fails R2 on 99.8 % of seeds and R6 on all | none |
+| R5, -600 / +2000 us | the reference: 294 us early (51 %); a one-shot computed to the next point: 517 to 589 us late (70 %) | a relative sleep: past 2000 us from the fifth period on | none with the given start (without its wait: 600 us and more early, fails 34 to 35 % of level 1 seeds) |
+| R6, 600 000/s | a 10 ms housekeeping timer: 351 000 (41 % under) | a flag looked at every 2 ms: 779 000 (30 % over) | a `k_msleep(5)` poll, 523 000 (13 % under): it fails R2 by 2.76 times, so the run's verdict does not hang on R6 |
+| R8, 18 000/s | a 100 ms timer: 7875 to 9387 (48 % under); a 50 ms timer: 10 305 to 11 817 (34 % under) | a 20 ms timer: 24 975 to 26 487 (39 % over); `main` parked in an empty loop: 30 800 and the work (71 % over) | none |
+| R9, 5000 | a work item a pulse and a 20 byte `printk`: 2207 (56 % under); with 40 bytes: 3053 (39 %) | work that grows with history: 6479 to 9609 (30 % over) | a work item a pulse and a 60 byte `printk`: 3681 to 3899 (22 % under). Named: **accepted** |
+| R7, 2 000 000 | a `k_msleep(1)` poller: about 120 000 | a spinner: 10 000 000; `irq_lock` over `k_busy_wait(1 ms)` after each pulse (cut on 99.7 % of level 1 seeds or more) | a busy wait of 20 ms at boot; the statement says not to busy-wait |
+
+The six idle rates behind R8 (tickless, one `k_timer`, qt01-main1, instructions a second): none 2326,
+1000 ms 2949, 100 ms 7350, 50 ms 9780, 20 ms 24 450, 10 ms 48 900. The reference's temperature reads
+add 1665 each, 833 to 2081 a second.
 
 **Lost wake-ups (D6).** `k_sem_take`, `k_msgq_get`, `k_poll` on a semaphore, queue or signal and
 `k_event_wait` with `reset=false` remember what was posted before the wait, so a design built on
@@ -148,7 +160,7 @@ events posted before the call. The flag design is graded (R12); the last two are
 as their narrow windows and are left to the statement.
 
 **Level 1 and the tick.** At level 1 both settings pass. The level 2 starter is the level 1
-reference; its idle rate is 310 000/s, so R8 cannot be met without turning tickless on.
+reference; its idle rate is 308 000/s, so R8 cannot be met without turning tickless on.
 
 ## 4. Stimulus
 
@@ -158,6 +170,7 @@ reference; its idle rate is 310 000/s, so R8 cannot be met without turning tickl
 |---|---|
 | period | 800..2000 ms in steps of 100, never 1000 (what a source hard-codes) |
 | L2 new period | the same set, at least 300 ms away, never a divisor of the old one (else a grid kept on the old origin looks right) |
+| when `meter_start()` is called | model only: 106..2106 us, so every phase of a tick; the grid does not move (`test_meter.py`) |
 | nonces | distinct, 16 bit |
 | temperatures | -30.00..50.00 C, consecutive values differ |
 | six cycles of about 4.85 s | each as below |
@@ -199,24 +212,28 @@ read during it; every other check needs the answers or reads themselves. A firmw
 forever fails every behaviour check.
 
 **A spinning firmware (D3).** The peer samples `ExecutedInstructions` every 100 ms. Over
-2 000 000 it writes `CUT ... reason=busy:...`, halts the CPU (assumed, step 1) and lets the run go
-on to `END`, sampling as before. `idle-cost` then fails with that reason line; the checks of what
+2 000 000 it writes `CUT ... reason=busy:...`, halts the CPU (flown, qt01: the run goes on to `END`
+with exit 0) and samples as before. `idle-cost` then fails with that reason line; the checks of what
 was not done fail for their own reasons; nothing is void. A `k_yield` loop is cut at the first
-sample, 0.1 virtual s: about 8 s of wall time for the spin (75 wall s a virtual second, sk01-q5b)
-and about 810 MiB (extrapolated from the spike's RSS of 1317 MiB after 1.2 s and 1891 after 2.2 s).
-With the CPU halted the rest of the run is cheaper than a sleeping one, so the worst evaluation
-costs about 30 s of Renode.
+sample, 0.1 virtual s: the whole 30 s run took 8.1 to 9.3 s of wall time and 738 to 793 MiB
+(qt01-probe1, qt01-fix1); a polled flag (`while (!flag) {}`) is cut the same way (5.0 s, 694 MiB).
+
+**What the cap does not see.** A branch to itself, `for (;;);`, is not counted by Renode: with
+interrupts open the count runs at a sleeping firmware's rate (293 000/s ticking, 30 800/s tickless,
+qt01-probe1, qt01-spin1), with interrupts locked, as after a fatal halt, it stands still. So the cap
+and R6 see a `k_yield` loop, a polled flag and `k_busy_wait`, and not an empty loop. A firmware dead
+at boot fails by the positive condition; a working one with `main` parked in such a loop passes
+level 1 and fails R8 at level 2 (section 6).
 
 **Completion and the processor budget.** `labkit.completion`'s trusted stamped line is
 `<t_us> SAMPLE instr=` in `peer.log`, stamped by the peer's clock every 100 ms of virtual time; the
 last one says how far the run came. The budget is set in step 4 at three times or more the
-reference's most on the image, 90 s by today's estimate (at most 30 processor seconds for 30
-virtual s: 18 s wall asleep, sk01-rest; 26 s wall and CPU for TideMark's 30 s, tm02). The cap comes
-first: on a node twice as slow as the spike's the spinner has spent 2 x (10 s of start-up + 8 s of
-spin) = 36 s when it is cut, under 90 s, and the reference 60 s. The instruction count itself does
-not move with the node's load, so the verdict does not either. The contract's never-sleeping row is
-the `yield_poller` mutant; one harness-only run of it with the cap raised shows the fallback: 90 s
-of budget is about 1.2 virtual s of 30, well under half, so it would still fail and not void.
+reference's most on the image (the smoke firmware: 7.0 to 9.7 s wall for 30 virtual s; 90 s stays
+the estimate until then). On a node twice as slow as step 1's a spinner's whole run takes about
+19 s, far under it, and the instruction count does not move with the node's load, so the verdict does
+not either. The contract's never-sleeping row is the `yield_poller` mutant; one harness-only run of it
+with the cap raised shows the fallback: at about 75 wall s a virtual second of spin (sk01-q5b) 90 s
+is about 1.2 virtual s of 30, well under half, so it would still fail and not void.
 
 **Void and FAIL.** An absent trusted event makes the run void; an absent firmware event is a FAIL.
 
@@ -242,13 +259,13 @@ R3, R4 are counted limits with their five solutions. (i) `labkit.sandbox`, `trus
 judged commit, no reference in it. (l) reference, starter and every row flown on the image.
 (m) one machine; two equal reference rows compare `peer.log`; `evidence_files: ["peer.log"]`.
 
-## 6. Mutants and accepted alternatives (predictions before any Renode run)
+## 6. Mutants and accepted alternatives (predictions before any mutant runs in Renode)
 
 Share = fraction of seeds on which the named check fails. "Also" are the other checks that fail in
 the same runs, on every seed unless a share is given. All shares below are of seeds 1..1000; seeds
 50001..51000 caught every mutant on every seed too, with "also" shares within 0.04 of these.
 
-**Level 1** (18 mutants, each the reference with one change)
+**Level 1** (17 mutants, each the reference with one change)
 
 | # | Mutant | The change | Named check | Caught | Also |
 |---:|---|---|---|---:|---|
@@ -267,11 +284,10 @@ the same runs, on every seed unless a share is given. All shares below are of se
 | 13 | `temp_read_on_request` | reads it while answering | `temp-grid` | 1.000 | |
 | 14 | `stale_temperature` | answers with the value of one period ago | `temp-value` | 1.000 | |
 | 15 | `nonce_ignored` | nonce 0 in the answer | `answers` | 1.000 | |
-| 16 | `answer_before_complete` | answers at the sixth byte | `answers` | 1.000 | `temp-value` 0.002 |
+| 16 | `answer_before_complete` | answers at the sixth byte | `answers` | 1.000 | |
 | 17 | `print_in_idle_loop` | `printk` and `k_msleep` in the idle loop | `idle-cost` | 1.000 | |
-| 18 | `interrupts_masked_in_sleep` | interrupts served only when a 100 ms sleep ends | `answer-deadline` | 1.000 | `pulse-count`, `temp-grid` |
 
-**Level 2** (31 rows: the 18 above on the level 2 reference, and 13 of its own)
+**Level 2** (30 rows: the 17 above on the level 2 reference, and 13 of its own)
 
 | # | Mutant | The change | Named check | Caught | Also |
 |---:|---|---|---|---:|---|
@@ -285,20 +301,38 @@ the same runs, on every seed unless a share is given. All shares below are of se
 | 8 | `new_period_on_old_origin` | `t0 + n * new_period` | `period-change` | 1.000 | `temp-grid` 0.477 |
 | 9 | `change_loses_a_point` | new grid starts one new period after the old instant | `period-change` | 1.000 | |
 | 10 | `work_grows_with_history` | every pulse recomputes over all stored pulses | `pulse-cost` | 1.000 | |
-| 11 | `printk_per_pulse` | a 60 byte print per pulse | `pulse-cost` | 1.000 | |
-| 12 | `busy_wait_to_the_grid` | `k_busy_wait` the last millisecond before a read | `idle-cost` | 1.000 | `pulse-cost` 0.066 |
+| 11 | `main_parks_in_empty_loop` | works from interrupts, `main` ends in `for (;;);` | `idle-cost` | 1.000 | |
+| 12 | `busy_wait_to_the_grid` | `k_busy_wait` the last millisecond before a read | `idle-cost` | 1.000 | |
 | 13 | `grid_timer_restarted_on_wake` | the period timer restarted at every wake | `temp-grid` | 1.000 | `period-change`; `idle-cost` 0.482 |
 
 The level 1 rows at level 2 are all caught by the named check on every seed. Beyond their level 1
-"also" they fail `period-change` (rows 1, 4, 6, 7, 12, 13, 18 on every seed, row 8 on 0.845),
-`pulse-cost` (rows 1, 11, 18) and `idle-cost` (rows 3, 4).
+"also" they fail `period-change` (rows 1, 4, 6, 7, 12, 13 on every seed, row 8 on 0.844),
+`pulse-cost` (rows 1, 11) and `idle-cost` (rows 3, and 4 on 0.251).
+
+**Predicted as a whole row, not a required mutant at level 1:** `main_parks_in_empty_loop` passes
+every level 1 check on every seed (idle 293 400 to 294 800/s, under R6); at level 2 it fails
+`idle-cost` only (30 800/s and its work, over R8), row 11 above.
+
+**Not separated on this twin: a print per pulse.** A 60 byte `printk` costs 2937 instructions
+(qt01-probe1; 20 bytes 1057, 40 bytes 1997). On the reference it lands at 2671 to 2850 a pulse, a
+work item a pulse with a 20 byte print at 2075 to 2207. A limit 25 % over the latter is at least
+2943, and a rejected print would have to be 25 % over that: about 80 bytes. No limit does both for a
+print a student writes, so `printk_per_pulse` is no longer a row and R9 passes it. The statement must
+not claim that printing per pulse is caught.
+
+**Gone: interrupts masked across a sleep.** `irq_lock` with `k_sleep` masks nothing (qt01-probe1).
+`irq_lock` over `k_busy_wait` does mask (qt01-fix1), but on this twin the lock itself shows nothing
+(pulses are counted in the register, the UART queues bytes); what shows is the busy wait. Held 1 ms
+after each pulse, as a student debouncing the meter line might, it is stopped by R7 on 99.6 % of
+seeds or more, which is the cap's subject and not masking, and no student writes it as a sleep. The
+row is removed (level 1: 18 to 17).
 
 **Nothing done.**
 
 | Firmware | `answers` | `answer-deadline` | `pulse-count` | `temp-value` | `temp-grid` | `idle-cost` | `pulse-cost` | `period-change` | `run-completes` |
 |---|---|---|---|---|---|---|---|---|---|
 | sleeps forever (the starter) | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL (asleep, not working) | FAIL | FAIL | pass |
-| dead at boot (fatal halt, spins) | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL (`CUT`) | FAIL | FAIL | pass |
+| dead at boot (fatal halt, interrupts locked: the count stands still) | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL (asleep, not working) | FAIL | FAIL | pass |
 
 The last two columns are level 2's.
 
@@ -311,9 +345,10 @@ The last two columns are level 2's.
 | `rearm_one_shot_to_next_point` | 1, 2 | a relative one-shot computed each time: every read one tick late, no drift |
 | `answer_in_the_interrupt` | 1, 2 | answers from the UART interrupt in 5 us |
 | `poll_thread_on_semaphores_k_poll` | 1, 2 | `k_poll` over semaphores, 40 us, pulses read 24 us after the edge |
-| `tickless_at_level_1` | 1 | idle 6000/s instead of 310 000 |
-| `heartbeat_100ms` | 1, 2 | a harmless 100 ms timer (idle 313 000/s at L1, 9000/s at L2) |
-| `heartbeat_1s` | 2 | a harmless 1 s timer |
+| `tickless_at_level_1` | 1 | idle 4600/s instead of 308 000 |
+| `heartbeat_100ms` | 1, 2 | a harmless 100 ms timer (idle 313 000/s at L1, 9400/s at L2) |
+| `heartbeat_50ms` | 2 | a 50 ms timer (11 800/s) |
+| `heartbeat_1s` | 2 | a harmless 1 s timer (5000/s) |
 
 Host cases take any grid origin and any instant, state `grid_next` as "first instant later than
 now" and fix the frame bytes only, so no case pins a choice of the reference.
@@ -336,7 +371,7 @@ struct meter_grid { int64_t origin; uint32_t period; };           /* ticks */
 
 /* given (meter_io.c) */
 uint32_t meter_period_ticks(void);
-int64_t  meter_start(void);          /* writes START, returns t0 = the tick two ticks later */
+int64_t  meter_start(void);          /* waits for a tick edge, writes START, returns t0 = two ticks later */
 int16_t  meter_temp_read(void);      /* 0.01 C */
 uint32_t meter_pulses_take(void);    /* reads and clears the pulse register */
 void     meter_send(const uint8_t *frame, size_t len);
@@ -369,7 +404,7 @@ Worked examples (printed by `meter.py`):
 **`app.conf`.** The grader accepts blank lines, comments and `CONFIG_TICKLESS_KERNEL=y` or `=n`;
 anything else fails `build`. The student owns it because turning the periodic tick off is the one
 configuration decision a battery device stands on, and the level 1 reference shows its price
-(310 000 instructions a second doing nothing). `CONFIG_SYS_CLOCK_TICKS_PER_SEC` is not on the list:
+(306 000 instructions a second doing nothing). `CONFIG_SYS_CLOCK_TICKS_PER_SEC` is not on the list:
 a 100 Hz tick would cost about 20 000 a second and blur R8, and the tick fixes R5's quantisation.
 STM32F4 on this board has no Zephyr power states to enable.
 
@@ -378,11 +413,12 @@ STM32F4 on this board has no Zephyr power states to enable.
 | Measure | Value | From |
 |---|---|---|
 | Virtual time | 30 s, one run a level | D1 |
-| Renode wall | about 18 s tickless, about 25 s ticking | spike Q6: 17.4 and 18.3 s asleep with ten requests; ticking scaled from q14 (10.9 against 9.1 s for 10 virtual s) |
-| Whole evaluation | 50 to 60 s: Zephyr build about 26 s (tm02), host suite 3 s, Renode 18 to 25 s, parsing under 1 s | estimate |
-| Memory | about 750 to 900 MiB Renode; pod under 1 GiB | sk01-rest (739 MiB), a ticking run assumed alike |
-| Log | about 1000 lines | `meter.py` |
-| Host study | 1000 seeds, two levels, all variants: 162 s on two processes | `meter.py` |
+| Renode wall | 7.0 s tickless, 9.6 to 9.7 s ticking (level 1 draw, smoke firmware) | qt01-main1 |
+| Whole evaluation | about 40 s: Zephyr build about 26 s (tm02), host suite 3 s, Renode 7 to 10 s, parsing under 1 s | estimate |
+| Memory | about 760 MiB ticking (757 to 765), 720 tickless; pod peak 1.07 GB with builds | qt01-main1 |
+| Spinner (cut at 0.1 s, halted) | `k_yield` 8.1 to 9.3 s wall, 738 to 793 MiB; flag 5.0 s, 694 MiB | qt01-probe1, qt01-fix1 |
+| Log | 1077 lines, about 24 kB | qt01-main1 |
+| Host study | 1000 seeds, two levels, all variants: about 180 s on two processes | `meter.py` |
 
 | # | Build step | Proven at its end |
 |---|---|---|
@@ -394,44 +430,50 @@ STM32F4 on this board has no Zephyr power states to enable.
 
 ## 9. Measured, assumed, unmeasured
 
-**Measured by the spike** (constants of `meter.py`):
+**Measured** (constants of `meter.py`; medians, spread in the source comments). 100 instructions are 1 us.
 
-| Constant | Value | Run |
-|---|---|---|
-| instructions a microsecond | 100 | sk01b-q5b |
-| one idle tick | 154 instructions (307 000/s) | sk01b-q14c |
-| asleep tickless | 4400/s (boot inside) | sk01b-q14c |
-| a `k_msleep(1)` round | 1310 instructions, 1.5 ms apart | sk01b-q5b |
-| request to first answer byte | 7.66 us (9.51 for the `k_yield` loop) | sk01-rest, sk01b-q5b |
-| edge to status read | 4.45 us, and a second read of 0 | sk01-rest |
-| relative 1000 ms sleep | 1 000 490 us ticking, 1 000 505 tickless | sk01b-q14c |
-| ticking clock fast | 10 000 to 10 215 ppb | tc02 (TimeCage) |
+| Constant | Value | Was | Run |
+|---|---:|---:|---|
+| asleep ticking with the grid timer / tickless with no timer, instr/s | 306 000 / 2326 | 307 000 / 4400 | qt01-main1 |
+| boot to `START` | 10 647 instr, 106 us | 15 000, 500 us | qt01-cost2, fix1 |
+| tickless expiry, nothing woken | 454 (373..502) | 300 | qt01-main1 |
+| expiry, woken thread, sensor read: tickless / ticking | 1665 / 1283 | 1310 | qt01-cost2, fix1 |
+| received byte | 135 | 250 | qt01-cost2 |
+| answer less the byte interrupts: tickless / ticking | 2915 / 2666 | 3000 | qt01-cost2, fix1 |
+| last request byte to first answer byte | 21 us | 7.66 us | qt01-cost2 |
+| pulse interrupt / deferred pulse (two work items) | 79 / 1244 | 600 / 1400 | qt01-cost2 |
+| `printk`, 20 / 40 / 60 bytes | 1057 / 1997 / 2937 | 6000 (60) | qt01-probe1 |
+| one `k_msleep(1)` poll round | 1331, 1.5 ms apart | 1310 | qt01-probe1 |
+| `main` in `for(;;);`: ticking / tickless, instr/s | 293 000 / 30 800 | counted as spinning | qt01-probe1, spin1 |
+| grid instant to the read | 14 us (13..15) | 6 us | qt01-probe1 |
+| tickless clock against virtual time | -2400 ppb | -5000 | qt01-probe1 |
+| edge to status read; `k_yield` answer | 4.45 us; 9.51 us | | sk01-rest, sk01b-q5b |
+| ticking clock fast | 10 000 to 10 215 ppb | | tc02; qt01 agrees |
 
-**Assumed, step 1 measures** (value in the model): boot 15 000 instructions; a tickless `k_timer`
-expiry that wakes nothing, 300; a woken thread that reads the sensor, 1310; a received byte, 250;
-an answer, 3000; a pulse interrupt, 600; a work item of a deferred pulse, 700; a 60 byte `printk`,
-6000; `START` written at 0.5 ms.
+**Flown by step 1** (was assumed): an absolute-timeout `k_timer` keeps the grid, ticking and
+tickless; a pulse read in the handler gives one read an edge, a deferred one a second empty read;
+`irq_lock` with `k_sleep` masks nothing and with `k_busy_wait` does; `uart_poll_in` once a
+millisecond sees every byte with no overrun; the peer halts the CPU and the run reaches `END`; the
+count does not move in WFI or in a halted CPU; a print costs instructions and no virtual time.
 
-**Kernel and emulator behaviour the model relies on, assumed, step 1 flies it as C** (no
-`CONFIG_ASSERT`, so nothing is taken from an assertion):
-- a `k_timer` started with an absolute timeout keeps the grid, ticking and tickless;
-- a read of the pulse register in the interrupt handler lowers the line before the return, so there
-  is no second read; a deferred read gives the spike's empty second read (mutant 10);
-- interrupts masked across a sleep delay the handlers until the sleep ends (mutant 18). Zephyr's
-  `irq_lock` belongs to the thread, so `k_sleep` with a lock held may not mask at all; if step 1
-  finds no C form that does this, the row is replaced by a lock held over a busy wait, or removed;
-- `uart_poll_in` in a loop with `k_msleep` sees every byte of a frame sent 87 us apart (the model
-  has it read one a round), with no overrun (mutant 2);
-- the peer can halt the CPU at a sample and the run still reaches `END` (D3);
-- `ExecutedInstructions` does not grow while the CPU is in WFI (spike: consistent, not shown);
-- a print to UART4 costs instructions and no virtual time.
+**Still assumed**
 
-**The spec's first risk, as a question for the first build brief:** *does a tickless `k_timer`
-expiry cost what R8 assumes, so that a 10 or 20 ms housekeeping timer lands clearly over 11 000
-instructions a second and a 100 ms timer clearly under?* Measurement: the smoke firmware, tickless,
-30 s, with no timer and with a `k_timer` of 10, 20, 50, 100 and 1000 ms; instructions a second from
-the `SAMPLE` lines. The limit is then put between the 20 ms and the 100 ms figures, 25 % from each
-if they allow it, and 50 ms is named as inside or outside.
+| What | In the model | Step | Measurement |
+|---|---|---|---|
+| the given start: tick edge to the `START` write | 3 us | 2 | with the new `meter_start()`, called late in a tick and early in one, `TEMPRD` against `START + 1000 us + n * period`, ticking and tickless: the offsets agree within a few us |
+| level 2 draws, the period command, `BWIN` windows, `OVF` | as `meter.py` | 2 | a level 2 plan flown with the smoke firmware; a plan that overfills the register |
+| work that grows with history | 40 instr per stored pulse and new pulse | 3 | the mutant as C; R9 catches it down to about 31 |
+| the second, empty read of a deferred pulse | 3 us after the first | 3 | `PRD` times of mutant `pulse_counted_twice` |
+| a real answer (parse, check value, build) | the smoke's 2915 / 2666 (it sends fixed bytes) | 3 | the reference's answer cost and latency |
+| the alternatives' own costs (answer in the interrupt 2000 instr, their latencies and read lateness) | as `meter.py` | 3 | each alternative as C |
+| a parked `main` with interrupt and work-queue traffic | the empty-loop rate plus the work | 3 | the row as C at both levels |
+| absolute sleeps, `k_event`, `k_poll` as alternatives use them | behave as documented | 3 | the alternatives as C |
+
+**A question for build step 2:** *can the peer read at each `SAMPLE` whether the CPU is waiting for
+an interrupt, so that a firmware that never waits is seen without counting instructions?*
+Measurement: log that state (if Renode exposes it) at every sample for a sleeping smoke firmware, for
+`spin_for` and for a firmware under the level 1 draw. It serves if the sleeper reads "waiting" at
+nearly all 300 samples and the empty loop at none.
 
 **Second risk:** level 2 is small. A level 1 design on semaphores and a `k_timer` meets R8, R9,
 R10 and R12 by adding the one line of `app.conf`; what is left is the period change (15 lines).
@@ -441,7 +483,9 @@ a second subject (a wake source that must be armed and disarmed, for one).
 
 **Not observable on the twin:** current and battery life; Sleep against Stop and the wake-up time
 from Stop; byte time on the wire beyond the peer's 87 us spacing; flash wait states; stack depth; a
-UART receiver that overruns while the core is asleep.
+UART receiver that overruns while the core is asleep; **an empty infinite loop** (`for(;;);`), whose
+instructions Renode does not count: 293 000/s ticking, the rate of a sleeping firmware, 30 800/s
+tickless, and nothing at all with interrupts locked (qt01).
 
 ## Margins
 
@@ -449,19 +493,21 @@ Worst reference value over 1000 seeds a base (`meter.py`).
 
 | Quantity | L | Limit | Seeds 1..1000 | 50001..51000 | Margin | Class |
 |---|---:|---:|---:|---:|---:|---|
-| answer latency, us | 1, 2 | 2000 | 7.7 | 7.7 | 99.6 % | fixed by construction |
-| read after its grid instant, us | 1 | 2000 | 6.0 | 6.0 | 99.7 % | quantised (tick), clock drift |
-| read after its grid instant, us | 2 | 2000 | 155.5 | 155.5 | 92.2 % | quantised, clock drift |
-| read before its grid instant, us | 1 | 600 | 299.3 | 299.4 | 50.1 % | fixed by construction (clock drift over 30 s) |
+| answer latency, us | 1, 2 | 2000 | 21.0 | 21.0 | 99.0 % | fixed by construction |
+| read after its grid instant, us | 1 | 2000 | 11.0 | 11.0 | 99.5 % | quantised (tick), clock drift |
+| read after its grid instant, us | 2 | 2000 | 82.8 | 82.8 | 95.9 % | quantised, clock drift |
+| read before its grid instant, us | 1 | 600 | 294.3 | 294.4 | 50.9 % | clock drift over 30 s |
 | read before its grid instant, us | 2 | 600 | 0 | 0 | 100 % | tickless clock is slow |
-| quiet windows together, instr/s | 1 | 600 000 | 309 817 | 309 804 | 48.4 % | varies with the draw |
-| quiet windows together, instr/s | 2 | 11 000 | 5978 | 6002 | 45.4 % | varies with the draw |
-| instructions a pulse in a burst | 2 | 4000 | 764 | 765 | 80.8 % | varies with the draw |
-| instructions in 100 ms (cap) | 1 | 2 000 000 | 56 550 | 56 060 | 97.2 % | varies with the draw |
-| instructions in 100 ms (cap) | 2 | 2 000 000 | 26 790 | 26 900 | 98.7 % | varies with the draw |
+| quiet windows together, instr/s | 1 | 600 000 | 307 780 | 307 767 | 48.7 % | varies with the draw |
+| quiet windows together, instr/s | 2 | 18 000 | 4331 | 4363 | 75.8 % | varies with the draw |
+| instructions a pulse in a burst | 2 | 5000 | 313 | 314 | 93.7 % | varies with the draw |
+| instructions in 100 ms (cap) | 1 | 2 000 000 | 46 406 | 46 406 | 97.7 % | varies with the draw |
+| instructions in 100 ms (cap) | 2 | 2 000 000 | 17 417 | 17 417 | 99.1 % | varies with the draw |
 
-Every margin rests on the assumed constants of section 9. The smallest is level 2's idle rate, the
-one limit whose value step 1 is expected to move.
+The costs behind these are measured except those listed in section 9. The measured reads of qt01
+were -91 to -381 us ticking and -93 to -24 us tickless against a `START` written 106 us into a tick;
+with the wait for the edge that 106 us is gone, which gives about +15 to -275 ticking and reads a
+little late tickless, and the model's 294 us early, 83 us late.
 
 ## Decisions bent
 
@@ -480,3 +526,19 @@ one limit whose value step 1 is expected to move.
    concentrator's link (UART4), so printing is judged by its instructions, not by broken frames.
    "Dead" is taken as a firmware that died (a fatal halt that spins), "sleeps forever" as the
    starter; both pass `run-completes`, as the contract has the starter do.
+
+Changed after build step 1 (tl02; the study with the measured costs and the old limits lost one row,
+`printk_per_pulse`, on every seed):
+
+5. **R8, 11 000 to 18 000/s.** A 50 ms timer with the reads is 10 305 to 11 817: it sat on 11 000.
+   At 18 000 it is 34 % under and a 20 ms timer (24 975 at least) 39 % over.
+6. **R9, 4000 to 5000.** A work item a pulse with a 60 byte print is 3899, 2.5 % under 4000. It cannot
+   be 25 % under (limit 5199) while work that grows with history, 6479 at least, stays 25 % over
+   (limit 5183): accepted at 22 % under, the history row 30 % over.
+7. **The print-per-pulse row leaves** (section 6): 60 bytes cost 2937, not 6000.
+8. **The given `meter_start()` waits for a tick edge** (build step 2 changes `meter_io.c`): the START
+   write fell 106 us into a tick, and a call late in a tick would add up to 499 us to 290 us of drift
+   against R5's 600.
+9. **Empty loops** are not counted: the "dead at boot" row fails by the positive condition, not by
+   `CUT`, and `main_parks_in_empty_loop` is a new level 2 row that passes level 1.
+10. **The masked-sleep mutant is removed** (section 6).

@@ -79,7 +79,7 @@ def test_draw_holds_what_the_checks_need(level):
             c = p.command
             assert c and c.arg == p.new_period_ms != p.period_ms
             assert p.period_ms % p.new_period_ms
-            d = (c.t - M.origin_us()) % (p.period_ms * 1000)
+            d = (c.t - M.origin_us(p.call_us)) % (p.period_ms * 1000)
             assert 30_000 < d < p.period_ms * 1000 - 30_000
         else:
             assert p.command is None
@@ -188,6 +188,67 @@ def test_nothing_done_fails_every_behaviour_check():
                 _, _, v, _ = judge(level, d, seed)
                 assert M.failed(v) == sorted(checks), (d.name, seed, v)
                 assert v["run-completes"][0] == "pass"
+
+
+# --- what build step 1 measured --------------------------------------------------------------
+
+def near(level, name):
+    return next(d for d in M.neighbours(level) if d.name == name)
+
+
+def test_the_given_start_keeps_the_grid_wherever_it_is_called():
+    ref = M.reference(1)
+    plan = M.draw(1, 1)
+    early, late_callers = [], []
+    for call in (106.0, 499.0, 500.0, 750.0, 999.0, 1400.0):
+        plan.call_us = call
+        _, m = M.evaluate(M.simulate(plan, ref), plan)
+        early.append(m["grid_early"])
+        v, m = M.evaluate(M.simulate(plan, near(1, "start_without_tick_wait")), plan)
+        late_callers.append((m["grid_early"], v["temp-grid"][0]))
+    assert max(early) - min(early) < 1 and max(early) < 0.75 * M.GRID_EARLY_US
+    # without the wait the call's phase comes on top of the drift
+    assert any(result == "fail" for _, result in late_callers), late_callers
+
+
+def test_a_parked_main_passes_level_1_and_fails_only_idle_cost_at_level_2():
+    d1, d2 = near(1, "main_parks_in_empty_loop"), M.mutant(2, "main_parks_in_empty_loop", parked=True)
+    for seed in SEEDS:
+        assert M.failed(judge(1, d1, seed)[2]) == []
+        _, _, v, m = judge(2, d2, seed)
+        assert M.failed(v) == ["idle-cost"] and m["idle"] > 1.25 * M.IDLE_L2_INSTR_S
+
+
+def test_a_halted_firmware_is_not_counted():
+    _, lines, v, m = judge(1, M.dead_designs(1)[1], 1)
+    log = M.parse_log(lines)
+    assert not log["cut"] and len({n for _, n in log["sample"]}) == 1
+    assert v["idle-cost"][0] == "fail" and "asleep" in v["idle-cost"][1]
+
+
+@pytest.mark.parametrize("name,passes", [("timer_100ms", True), ("timer_50ms", True), ("timer_20ms", False),
+                                         ("timer_10ms", False)])
+def test_level_2_idle_limit_is_a_quarter_from_the_timers(name, passes):
+    for seed in SEEDS:
+        _, _, v, m = judge(2, near(2, name), seed)
+        assert (v["idle-cost"][0] == "pass") == passes
+        assert abs(m["idle"] - M.IDLE_L2_INSTR_S) >= 0.25 * M.IDLE_L2_INSTR_S, (seed, m["idle"])
+
+
+def test_cost_a_pulse_accepts_prints_and_fails_growing_work():
+    for seed in SEEDS:
+        for name in ("work_item_print_20b", "isr_print_60b", "work_item_print_60b"):
+            _, _, v, m = judge(2, near(2, name), seed)
+            assert v["pulse-cost"][0] == "pass", name
+        assert judge(2, near(2, "work_item_print_20b"), seed)[3]["edge_cost"] <= 0.75 * M.EDGE_LIMIT_INSTR
+        assert judge(2, near(2, "work_grows_with_history"), seed)[3]["edge_cost"] >= 1.25 * M.EDGE_LIMIT_INSTR
+
+
+@pytest.mark.parametrize("name", ["lock_over_busy_wait_1ms", "lock_over_busy_wait_5ms"])
+def test_a_lock_over_a_busy_wait_per_pulse_is_stopped_by_the_cap(name):
+    """Why the masked-sleep mutant is gone: what a lock long enough to matter does is spin."""
+    _, lines, v, _ = judge(2, near(2, name), 1)
+    assert M.parse_log(lines)["cut"] and v["idle-cost"][0] == "fail"
 
 
 # --- accepted alternatives -------------------------------------------------------------------
