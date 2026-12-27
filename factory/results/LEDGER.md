@@ -3677,7 +3677,7 @@ study had caught 49 of 49 mutant rows on 2000 seeds: it measured the model. Orde
 spec, then step 1's measurements, then the spec again, before any reference is written; a study on assumed
 constants is a consistency check of the model and nothing more.
 
-## 27 Dec 23:35: a design the twin could not see, made visible in the kernel and not in the grader
+## 27 Dec 23:30: a design the twin could not see, made visible in the kernel and not in the grader
 
 TimeCage's host model failed a firmware that creates a thread in an interrupt handler; the twin passed it at every
 seed, because Zephyr only forbids that with an assertion (`kernel/thread.c:791`) the build does not compile in. Three
