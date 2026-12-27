@@ -14,6 +14,16 @@
 > reference (the model keeps 1 in 1000); (4) the three levels share one kernel configuration, level 3's options included
 > (pre-emption extra 14 to 21 us instead of 10 to 17); (5) level 1 on the twin, 20 seeds: 20 of 20, completion over deadline
 > 0.681, idle while due 5 us, early start 199 us, 43 + 46 typed lines.
+>
+> **27 Dec, after tc05 (reviewer).** Level 2 on the twin: 23 of 23 seeds, smallest margin 25.9 % (completion over deadline
+> 0.741, seed 238). Level 3 with mechanism B (cut at budget plus one tick): 22 of 23; on seed 14 a behaving release was cut
+> with one tick charged that it never ran (cause being measured, tc06). Stale below until tc06 reports: (6) "A plus a tick"
+> is NOT an accepted solution: in four-job runs it cut behaving releases on 4 of 5 seeds; (7) B cut exactly at the budget
+> cuts behaving releases too (13 of 23 seeds, up to 6 steps short), the reference adds one tick; (8) the cut distributions
+> of section 3 come from two-job probes with budgets of 61 to 70 steps and do not describe four-job runs (B past the
+> budget 4 / 17 / 18 steps on the twin, not at most 8); (9) typed lines 89 / 166 / 240 from empty files, not 91 / 151 /
+> 188 to 204, and a solution with C is 263; (10) level 1 mutants 1, 5, 6 and `priority_by_budget` were repaired and every
+> mutant has a test (`trusted/model/test_mutants.py`); no named share moved.
 
 Branch `dev/timecage-spec`; scenario branch when built `stm32f4/timecage`; candidate C5 of
 `../CANDIDATES-S3.md`. Status: spec. One STM32F4 machine, one trusted C# model (`OvenBench.cs`, built

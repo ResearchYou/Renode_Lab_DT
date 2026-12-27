@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 13:16
+Last update: 2026-12-27 13:30
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,25 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 13:30: tc05 and uv11 reviewed, tc06 and uv12 out (two Sonnet workers, the cap; engine still down).**
+  - **uv11 accepted.** 181 tests pass on my rerun; `proof_l2.py` over the 20 run directories gives the report's table
+    row for row (20 of 20, smallest margin 29.9 %, shortest green 1299.2 ms of 1000). Decided from its numbers:
+    (1) UndaVerde becomes THREE levels: the gate counts comments (pace.py), so the one-piece level 2 is 301 lines of 250;
+    level 2 = bus, corridor clock, wave, silence, fail-safe (207), level 3 = plan change and preemption (94);
+    (2) one seed an evaluation at levels 2 and 3 (two take 290 s of 300); (3) STATUS frames are asked of nobody;
+    (4) two validator holes get closed (`preemption` misses a green dropped within microseconds on the twin,
+    `fail-safe-flash` passes steady yellows). Brief `w129-uv12.txt`, limit 17:00, report `uv12.md`.
+  - **tc05 accepted as partial.** 276 tests pass on my rerun; `proof.py` over the run directories: level 2 23 of 23
+    (smallest margin 25.9 %, seed 238), level 3 22 of 23. The audit repaired four dead mutants; no named share moved.
+    **Seed 14 read by me:** job 2's release 17 ran 284 steps in one piece (14 448 us of wall time, interrupts included),
+    was pre-empted for 9.5 ms, and was cut 19 us after it got the processor back, at a limit of 15 000 us. At least one
+    tick was charged that no outside clock saw: not interrupt or switch overhead, as the report guessed. tc06 finds the
+    cause (cycle counter, usage accounting, or the reference) with a diagnostic build before any limit is touched.
+    Decided: "A plus a tick" is no longer an accepted level 3 solution (it cut behaving releases on 4 of 5 seeds);
+    the limits (30 steps, 4 steps) stay until the cause is known. Brief `w128-tc06.txt`, limit 16:30, report `tc06.md`.
+  - **Queue for a free slot:** Tickless spec (`w124-tl01.txt`, written); UndaVerde graders, starters, statements and
+    images for three levels with the 200 s processor budget (after uv12); TimeCage image, grader, starter and statement
+    for levels 1 and 2 (after tc06, same worktree).
 - **27 Dec 13:16: check-in (13:14). Engine down eleven hours** (503 on health, 502 on the probe; not touched). The chain
   (pid 2469861) still waits; no persona round has flown; token ends 21:09 and the chain stops launching at 19:30.
   Both Sonnet slots are inside their limits and committing: tc05 (limit 15:30; last commits say mechanism B now cuts one

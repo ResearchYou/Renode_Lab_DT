@@ -1,5 +1,11 @@
 # UndaVerde: a green wave on a four-intersection boulevard (design spec)
 
+> **27 Dec, after uv11 (reviewer): three levels.** The one-piece level 2 reference passes 20 of 20 seeds on the twin
+> (smallest margin 29.9 %) but adds 301 typed lines by the gate's count (comments included; 246 without), over 250. The
+> "Level 3 sketch" of section 9 is carried out (uv12): level 2 = R8, R9, R10, R13, R14 with a centre that sends no PLAN,
+> PREEMPT or RELEASE; level 3 = R11 and R12 on top and is exactly the level 2 of this text. One seed an evaluation at
+> levels 2 and 3 (two take 290 s of 300). STATUS frames are asked of nobody.
+>
 > **27 Dec: the host model moved.** `corridor.py` and its tests now live in the scenario tree
 > (`undaverde/scenario`, `trusted/model/`); the copies beside this file are those of hub commit `959220b9` and no longer change.
 > Decided after the first twin runs (uv06), being carried out as uv07; the numbers of sections 3 to 6 follow when it reports:

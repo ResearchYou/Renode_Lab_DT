@@ -3588,3 +3588,17 @@ right, and the gate refused it, because the file named a tag that is not the jud
   owed releases started) fails seven checks at once. A student will see a wall of red from one fault; the statement
   has to say which check to read first.
 
+## 27 Dec 13:30: read the failing log before believing the report's cause
+
+- TimeCage level 3 failed one seed of 23, and the worker's report explained it as interrupt and switch time charged to
+  the job by the kernel's statistics. The step lines of that release say otherwise: 284 steps in one piece take
+  14 448 us of wall time with every interrupt inside, the limit was 15 000 us, and the cut came 19 us after the job
+  got the processor back from two higher jobs. A tick was counted that never ran. **A cause in a report is a guess
+  until the log lines that would contradict it have been read**; ten minutes with `awk` changed the next task from
+  "widen the allowance" to "find the clock that jumps".
+- The same report showed that a mechanism the spec had accepted from two-job probes ("A plus a tick") cuts behaving
+  releases in four-job runs on 4 of 5 seeds, while the host model still passes it on 1000 seeds, because the model
+  draws its cuts from the probes' distribution. An empirical distribution measured in a smaller setting is not a
+  model of the mechanism.
+- UndaVerde: my brief told the worker the size rule was "non-blank, non-comment"; the gate's tool counts comments.
+  The worker reported both (246 and 301). The brief now quotes the tool, not my memory of it.
