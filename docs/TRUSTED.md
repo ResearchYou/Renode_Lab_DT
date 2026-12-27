@@ -301,3 +301,33 @@ its `END` marker is void).
   (`FIFO_PUSH` at `CONT_START + 5799 us` instead of 5800 on seeds 3 and 4242 of tm06);
   the oracle uses the first-push delay 5799 or 5800 if the log shows one and keeps 5800
   otherwise, so any other shift is still a difference.
+
+## What is given, what the student writes (tm07)
+
+SPEC section 7: the student writes `src/tm24.c` only; everything else is harness-owned and
+replaced from the reference tree before the build (`main.c`, `include/tm24.h`,
+`include/tm24_regs.h`, `boards/tm24_spi.overlay`, `CMakeLists.txt`, `prj.conf`; `tests/` is
+the host suite, not part of the grade).
+
+| File | Owner | Content |
+|---|---|---|
+| `src/tm24.c` | student | pure `tm24_prom_crc`, `tm24_compensate`, `tm24_fifo_times` and `tm24_run(void)`: reset, 2.8 ms quiet wait, CHIP_ID, PROM frame and CRC, sampling, FIFO/IRQ work, fault lines, UART lines. No Zephyr headers. |
+| `src/main.c` | given | SPI1 mode 0 1 MHz with CS on PA4, GPIO ready checks, USART2; `tm24_run()`; the given board helpers below. No register address, wait time, frame or command byte (no hex literal at all). |
+| `include/tm24.h` | given | the three pure functions and `tm24_run` (SPEC section 7) plus the declarations of the given board helpers. |
+| `include/tm24_regs.h` | given | the datasheet section 4 register and bit map. |
+| `boards/tm24_spi.overlay`, `CMakeLists.txt`, `prj.conf` | given | board/SPI/UART overlay and the 2 kHz tick build. |
+| `tests/run.sh`, `tests/test_tm24.c`, `tests/host_stubs.c` | given | host suite of the pure functions with plain `cc`; `host_stubs.c` defines the given board helpers as no-ops so `src/tm24.c` links without Zephyr or Renode. |
+
+Given board helpers declared in `include/tm24.h`, implemented in `src/main.c` (host stubs in
+`tests/host_stubs.c`): `tm24_spi_xfer(tx, rx, len)` (one SPI transaction with CS held),
+`tm24_sleep_us(us)`, `tm24_sleep_until_ms(abs_ms)`, `tm24_uptime_ms()`, `tm24_print(fmt, ...)`,
+and for level 2 `tm24_irq_install(handler)`, `tm24_irq_time_ms()`, `tm24_irq_arm()` (handler
+runs in a kernel work item after the pin ISR records the uptime and disables the line; arm
+clears NVIC pending and enables the line). They hide Zephyr plumbing only; every datasheet
+decision (which bytes, the 3800/5500/200 us waits, when to read) stays in `src/tm24.c`.
+
+Starters: `firmware/` is the level 1 starter (its `src/tm24.c` stubs the pure functions and
+sleeps past the run without SPI or UART); `levels/2/firmware/` is the level 2 starter (the
+level 1 single-shot driver with `tm24_fifo_times` stubbed; continuous mode, IRQ and faults
+open). ColdGate's layout: `scenario_registry.size_facts` finds both starters and their
+`reference/firmware-l1` and `reference/firmware-l2` references.

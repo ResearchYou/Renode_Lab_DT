@@ -2,17 +2,17 @@ Level: 1
 Base: reference
 Why: L1 row 17: reads the PROM without a CHIP_ID read (R2).
 
---- a/src/main.c
-+++ b/src/main.c
-@@ -90,13 +90,6 @@
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -95,13 +95,6 @@
  	write_reg(TM24_REG_RESET, TM24_RESET_MAGIC);
- 	k_sleep(K_USEC(3800));
+ 	tm24_sleep_us(3800);
  
 -	/* CHIP_ID must read 0x24 before the PROM or any configuration. */
 -	read_reg(TM24_REG_ID, &id, 1);
 -	if (id != TM24_CHIP_ID) {
--		printk("FAULT ID\n");
--		return 0;
+-		tm24_print("FAULT ID\n");
+-		return;
 -	}
 -
  	/* The 24-byte PROM in one 25-byte frame, CRC-16 over bytes 0..21. */

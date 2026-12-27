@@ -2,15 +2,15 @@ Level: 1
 Base: reference
 Why: L1 row 15: skips the soft reset frame (R1).
 
---- a/src/main.c
-+++ b/src/main.c
-@@ -86,10 +86,6 @@
- 		return 0;
- 	}
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -91,10 +91,6 @@
+ 	int16_t cal[10];
+ 	int64_t next_ms;
  
 -	/* Soft reset first, then the 2.8 ms quiet time (3.8 ms on the 500 us tick). */
 -	write_reg(TM24_REG_RESET, TM24_RESET_MAGIC);
--	k_sleep(K_USEC(3800));
+-	tm24_sleep_us(3800);
 -
  	/* CHIP_ID must read 0x24 before the PROM or any configuration. */
  	read_reg(TM24_REG_ID, &id, 1);

@@ -2,13 +2,13 @@ Level: 2
 Base: reference
 Why: L2 row 29: the rejected part prints no FAULT PROM (R12).
 
---- a/src/main.c
-+++ b/src/main.c
-@@ -184,7 +184,6 @@
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -159,7 +159,6 @@
  	uint16_t stored = (uint16_t)(((uint16_t)prom[22] << 8) | prom[23]);
  
  	if (tm24_prom_crc(prom) != stored) {
--		printk("FAULT PROM\n");
- 		return 0;
+-		tm24_print("FAULT PROM\n");
+ 		return;
  	}
  	for (int i = 0; i < 10; i++) {

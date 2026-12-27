@@ -1,0 +1,32 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	aliases {
+		tm24-sensor = &tm24;
+	};
+};
+
+&pinctrl {
+	tm24_spi1_sck: tm24_spi1_sck {
+		pinmux = <STM32_PINMUX('A', 5, AF5)>;
+	};
+	tm24_spi1_miso: tm24_spi1_miso {
+		pinmux = <STM32_PINMUX('A', 6, AF5)>;
+	};
+	tm24_spi1_mosi: tm24_spi1_mosi {
+		pinmux = <STM32_PINMUX('A', 7, AF5)>;
+	};
+};
+
+&spi1 {
+	pinctrl-0 = <&tm24_spi1_sck &tm24_spi1_miso &tm24_spi1_mosi>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpioa 4 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	tm24: tm24@0 {
+		compatible = "vnd,tidemark-tm24";
+		reg = <0>;
+		spi-max-frequency = <1000000>;
+	};
+};

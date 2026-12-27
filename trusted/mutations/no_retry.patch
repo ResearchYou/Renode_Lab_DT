@@ -2,11 +2,11 @@ Level: 2
 Base: reference
 Why: L2 row 30: stops after the first 0xFF CHIP_ID answer (R13).
 
---- a/src/main.c
-+++ b/src/main.c
-@@ -159,16 +159,8 @@
- 		write_reg(TM24_REG_RESET, TM24_RESET_MAGIC);
- 	k_sleep(K_USEC(3800));
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -134,16 +134,8 @@
+ 	write_reg(TM24_REG_RESET, TM24_RESET_MAGIC);
+ 	tm24_sleep_us(3800);
  
 -	/* CHIP_ID retried every 2 ms until the 0xFF window ends. */
 -	for (;;) {
@@ -14,12 +14,12 @@ Why: L2 row 30: stops after the first 0xFF CHIP_ID answer (R13).
 -		if (id == TM24_CHIP_ID) {
 -			break;
 -		}
--		if (k_uptime_get() < 300) {
--			k_sleep(K_MSEC(2));
+-		if (tm24_uptime_ms() < 300) {
+-			tm24_sleep_us(2000);
 -			continue;
 -		}
 +	read_reg(TM24_REG_ID, &id, 1);
 +	if (id != TM24_CHIP_ID) {
- 		printk("FAULT ID\n");
- 		return 0;
+ 		tm24_print("FAULT ID\n");
+ 		return;
  	}
