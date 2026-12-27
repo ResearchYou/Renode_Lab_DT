@@ -186,7 +186,8 @@ Twin, smoke firmware (`uv06-l2a`, `uv06-l2b`: seeds 1..20, 90 s; `uv06-l1r`: lev
 
 - 1902 centre frames in `bus.log` and in `centre.log`, all at the host model's microsecond with
   its bytes. Widths and ids 96/96, END lines 236/236. Level 1 `bus.log`: the END line only.
-- 3132 button and fault edges, all 824 on c3 at their plan time; on c0..c2 0..398 us late.
+- 3132 button and fault edges: the 824 on c3 at their plan time; the 2308 on c0..c2 0..398 us
+  late (306 of them on time), never early.
 - Judged: level 2 20/20 `fail` (failed: `startup-sequence`, `pedestrian`, `no-dark`,
   `plan-change`, `preemption`, `fail-safe-flash`; passed: `conflict-free`, `bus-filter`,
   `holdover-silence`; void: the other six); level 1 4/4 `fail` (`startup-sequence`,
