@@ -8,6 +8,7 @@ sysbus.peer LogPath "/workspace/output/model_q5.log"
 sysbus.peer Plan "/work/p/plan_q2.txt"
 sysbus.peer Sample true
 sysbus.peer Checkpoints true
+sysbus.peer Watch false
 emulation SetGlobalQuantum "00:00:00.000100"
 emulation SetGlobalAdvanceImmediately true
 emulation SetGlobalSerialExecution true

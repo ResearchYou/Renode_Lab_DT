@@ -37,15 +37,20 @@ q4() {
   echo "== Q4 tickless=n"; grep " RX " "$OUT/model_q4_n.log" | head -4; grep -c " RX " "$OUT/model_q4_n.log"
 }
 
+q5one() {
+  local m="$1" r="$2" lim="$3"
+  cp "/tmp/b_m$([ "$m" = a ] && echo 2 || ([ "$m" = b ] && echo 5 || echo 6))_y/zephyr/zephyr.elf" /tmp/cur.elf
+  runrenode "q5${m}_$r" q5.resc "$lim"
+  cp "$OUT/model_q5.log" "$OUT/model_q5${m}_$r.log"
+  echo "== Q5$m $r"
+  grep " CKPT " "$OUT/model_q5${m}_$r.log" | tail -2
+}
+
 q5set() {
   local r="$1"
-  cp /tmp/b_m2_y/zephyr/zephyr.elf /tmp/cur.elf
-  runrenode "q5a_$r" q5.resc 300; cp "$OUT/model_q5.log" "$OUT/model_q5a_$r.log"
-  cp /tmp/b_m5_y/zephyr/zephyr.elf /tmp/cur.elf
-  runrenode "q5b_$r" q5.resc 900; cp "$OUT/model_q5.log" "$OUT/model_q5b_$r.log"
-  cp /tmp/b_m6_y/zephyr/zephyr.elf /tmp/cur.elf
-  runrenode "q5c_$r" q5.resc 300; cp "$OUT/model_q5.log" "$OUT/model_q5c_$r.log"
-  for m in a b c; do echo "== Q5$m $r"; grep " CKPT " "$OUT/model_q5${m}_${r}.log" | tail -2; done
+  q5one a "$r" 300
+  q5one b "$r" 700
+  q5one c "$r" 300
 }
 
 q5() {
