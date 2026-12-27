@@ -37,5 +37,6 @@ evidence_files:
   - run*/lamps*.log
   - run*/io*.log
   - run*/bus.log
+  - run*/tick*.log
   - run*/console*.log
   - run*/plan/*.plan
