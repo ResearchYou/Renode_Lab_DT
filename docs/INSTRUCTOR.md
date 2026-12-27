@@ -2,7 +2,39 @@
 
 What the grader looks at, who can write it, which runs void, and how far the reference stays
 from each limit.  The trusted side is described in [TRUSTED.md](TRUSTED.md), the margins are
-in [margins.json](margins.json).  The statement and the hints are not written yet.
+in [margins.json](margins.json).  The participant reads the [level 1](../ide/problem/problem.md)
+and [level 2](../levels/2/problem/problem.md) statements and the
+[datasheet](../ide/problem/DATASHEET.md); the hint ladders ([level 1](hints-l1.md),
+[level 2](hints-l2.md)) are given out by the instructor and are not in the image.
+
+## What each level teaches
+
+**Level 1**: reading a datasheet into an SPI driver: command byte and frame boundaries, a reset
+with a quiet time, identity and PROM integrity before use, exact fixed-point compensation with wide
+intermediates, a conversion that takes time, one coherent read per sample and a period that does
+not drift.  **Level 2**: interrupt-driven FIFO draining under a deadline, rebuilding sample times
+from one interrupt time, a start-up that takes an unknown time and recovery from a brown-out.
+
+## Typical wrong drivers, in the order students meet them
+
+| What the student did | What answers |
+|---|---|
+| slept too little after the reset, or not at all | `reset-timing` (and `identity`: the ID read returns 0xFF) |
+| used the PROM without checking its CRC, or went on after `FAULT PROM` | `prom-crc` (run B) |
+| multiplied in 32 bits or did not sign-extend | `host-tests` first; the run stops there |
+| read raw registers before the conversion ended | `busy-read` |
+| read pressure and temperature in two frames | `raw-one-frame`, `line-values` |
+| slept 100 ms after the work | `busy-read`, `line-period` |
+| took `T` at the trigger or at the end of the conversion | `line-values` |
+| level 2: kept the single CHIP_ID read | `identity`, `boot-retry` and everything that needs data (`FAULT ID`) |
+| level 2: read one sample per frame | `fifo-drain` |
+| level 2: slept or polled in the interrupt handler | `fifo-drain`, `fifo-samples` |
+| level 2: ignored the POR flag, or never cleared it | `por-recovery` |
+
+An evaluation takes about 40 s at level 1 and 50 s at level 2 (measured below); a red host suite
+ends it at about 27 s.  The quick host check takes about a second and is not graded.  The level 1
+quick check also tests `tm24_fifo_times`, which is level 2 work and not graded at level 1; the
+statement says so.
 
 ## What is given, what the student writes
 
