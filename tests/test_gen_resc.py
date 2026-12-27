@@ -129,6 +129,7 @@ def test_base_plan_goes_into_the_configuration_block_only_on_request(tmp_path):
                                     out=tmp_path / "tree", base_plan=True).read_text()
     assert f'GetSymbolAddress "uv_cfg_cycle_ms"` {base["cycle"]}' in text
     assert f'GetSymbolAddress "uv_cfg_main_ms"` {base["main"]}' in text
+    assert text.count("button -> gpioPortC@8; fault -> gpioPortC@9;") == 4
     for i, offset in enumerate(base["offsets"]):
         assert text.count(f'GetSymbolAddress "uv_cfg_offset{i}_ms"` {offset}\n') == 4
 

@@ -77,8 +77,8 @@ int64_t uv_now_ms(void);
 void uv_sleep_until_ms(int64_t t_ms);
 /* Drive all eight lamps in one port write. */
 void uv_lamps(uint32_t mask);
-/* The next button edge the interrupt saw, oldest first: 1 and *e, or 0. Every edge is
- * delivered once, with no filtering, as long as no more than 63 are waiting. */
+/* The next button edge the interrupt saw, oldest first: 1 and *e, or 0. Every interrupt of
+ * the contact is delivered once, not debounced; up to 64 can wait. */
 int uv_button_get(struct uv_edge *e);
 /* The same for the lamp-fault line. */
 int uv_fault_get(struct uv_edge *e);

@@ -32,6 +32,7 @@ IN_PORT = "gpioPortC"
 CLOCK_HZ = 168_000_000
 QUANTUM_US = 100            # the step-1 modes
 PLAN_QUANTUM_US = 400       # the scenario
+TREE_INPUTS = (8, 9)        # button and fault pins of the given main.c (port C)
 CFG_MAGIC = 0x55564346      # "UVCF": the firmware's configuration block was delivered
 
 
@@ -55,10 +56,16 @@ def _end_marker(planned_s: float) -> list[str]:
     return [f'python "{write}"', f'echo "{marker}"']
 
 
-def signal_head_lines(name: str, wiring: str) -> list[str]:
+def signal_head_lines(name: str, wiring: str, inputs: tuple[int, int] = (0, 1)) -> list[str]:
+    """inputs: the port C pins of (button, fault); wiring B and C are uv03 probes on 0 and 1.
+
+    The emulated EXTI line n fires for pin n of every port and stays high while any of them is
+    high, so an interrupt input must not share its number with a lamp (port B pins 0..7):
+    on PC0 a press during a lit MAIN red (PB0) raised no interrupt (uv08-second).
+    """
     base = f"{name}: Miscellaneous.SignalHead @ sysbus 0x50000000"
     if wiring == "A":
-        return [f'machine LoadPlatformDescriptionFromString "{base} {{ button -> {IN_PORT}@0; fault -> {IN_PORT}@1; strap0 -> {IN_PORT}@2; strap1 -> {IN_PORT}@3 }}"']
+        return [f'machine LoadPlatformDescriptionFromString "{base} {{ button -> {IN_PORT}@{inputs[0]}; fault -> {IN_PORT}@{inputs[1]}; strap0 -> {IN_PORT}@2; strap1 -> {IN_PORT}@3 }}"']
     if wiring == "B":
         return [f'machine LoadPlatformDescriptionFromString "{base}"',
                 f'machine LoadPlatformDescriptionFromString "{IN_PORT}: {{ 0 -> {name}@0; 1 -> {name}@1; 2 -> {name}@2; 3 -> {name}@3 }}"']
@@ -147,7 +154,7 @@ def write_from_plan(*, plan: Path, elf_ctl: Path, out: Path, quantum_us: int = P
         lines += [f'mach create "c{i}"',
                   "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
                   f"sysbus.nvic Frequency {run['nvic_hz'][i]}"]
-        lines += signal_head_lines(f"sh{i}", "A")
+        lines += signal_head_lines(f"sh{i}", "A", TREE_INPUTS if base_plan else (0, 1))
         lines.append(lamp_map_line(f"sh{i}"))
         if level == 2 and i == 3:       # the last machine's timers and interrupts are on time
             lines += [

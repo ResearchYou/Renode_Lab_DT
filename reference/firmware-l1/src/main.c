@@ -11,8 +11,9 @@
 
 void uv_rs485_init(void);
 
-#define PIN_BTN 0
-#define PIN_FAULT 1
+/* Inputs on port C. Not 0..7: those EXTI lines are shared with the lamps of port B. */
+#define PIN_BTN 8
+#define PIN_FAULT 9
 #define PIN_STRAP0 2
 #define PIN_STRAP1 3
 #define RING 64
