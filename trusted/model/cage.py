@@ -43,42 +43,27 @@ RUN_US = 20_000_000      # D1
 STEP_ITERS = 1000        # mix rounds of one step
 
 # --- what a stuck step's cut looks like, per mechanism (level 3) ---------------------------
-# {steps past the budget (real steps + spin rounds - budget): releases}, n=200 a row, read with
-# trusted/tools/cuts.py of dev/timecage-scn from ~/lab-runs/tc02/probe3 and probe4.  Key False:
-# the release was not pre-empted (late start); True: pre-empted mid-run.  Level 3 draws budgets in
-# whole ticks, so the rows of the mechanisms that count ticks (C) are those of budget 70 (7
-# ticks); B and C2 do not depend on the budget: their rows are the sum over budgets 61, 65, 70.
-# A (ticks charged to the interrupted thread, one extra: "A1") is not drawn: simulate() runs it.
+# {steps past the budget (real steps + spin rounds - budget): releases}.  Key False: no other job
+# ran during the release; True: another job did (pre-empted).  B, C1 and C2: every cut of a stuck
+# release of the four-job runs, budgets up to 400 steps (B: tc06-p2, 63 seeds, n=873; C1, C one tick
+# over, and C2: tc06-p3, seeds 1..23, n=323 each), read with trusted/smoke/tc07/cuts.py.
+# C0 and A0 have no four-job run: n=200 a row from the two-job probes of dev/timecage-scn
+# (~/lab-runs/tc02/probe4 and probe3, trusted/tools/cuts.py, budgets 61..70).  A with one tick
+# added ("A1") is not drawn: simulate() runs it.
 def _hist(lo, counts):
     return {lo + i: c for i, c in enumerate(counts)}
 
 
-def _sum(*hists):
-    out = {}
-    for h in hists:
-        for k, v in h.items():
-            out[k] = out.get(k, 0) + v
-    return out
-
-
 CUTS = {
-    # B: thread runtime statistics looked at each tick (probe3 b_61, b_65, b_70)
-    "B": {True: _sum(_hist(-2, (14, 25, 23, 21, 15, 19, 12, 15, 34, 15, 7)),
-                     _hist(-2, (7, 19, 12, 15, 34, 15, 21, 25, 23, 21, 8)),
-                     _hist(-2, (11, 21, 25, 23, 21, 15, 19, 12, 15, 34, 4))),
-          False: _sum(_hist(-2, (12, 21, 19, 25, 13, 20, 18, 22, 24, 20, 6)),
-                      _hist(-2, (8, 20, 18, 22, 24, 20, 18, 21, 21, 23, 5)),
-                      _hist(-2, (9, 18, 21, 21, 23, 14, 20, 20, 19, 26, 9)))},
-    # C2: one-shot timer corrected from runtime statistics (probe3 c_stats_61, 65, 70)
-    "C2": {True: _sum(_hist(-1, (21, 25, 23, 21, 15, 19, 12, 15, 34, 15)),
-                      _hist(-1, (15, 19, 12, 15, 34, 15, 21, 25, 23, 21)),
-                      _hist(-1, (15, 21, 25, 23, 21, 15, 19, 12, 15, 34))),
-           False: _sum(_hist(-1, (18, 21, 21, 23, 14, 20, 20, 19, 26, 18)),
-                       _hist(-1, (14, 20, 20, 19, 26, 18, 18, 21, 21, 23)),
-                       _hist(-1, (18, 18, 21, 21, 23, 14, 20, 20, 19, 26)))},
-    # C with one tick added (probe4 c_hooks_70)
-    "C1": {True: _hist(9, (15, 21, 25, 23, 21, 15, 19, 12, 15, 34)),
-           False: _hist(-1, (18, 18, 21, 21, 23, 14, 20, 20, 19, 24, 2))},
+    # B: thread runtime statistics looked at each tick
+    "B": {True: _hist(4, (1, 2, 2, 6, 10, 15, 7, 5, 6, 10, 11, 5, 2)),
+          False: _hist(8, (17, 12, 23, 13, 19, 33, 152, 371, 138, 12, 1))},
+    # C2: one-shot timer corrected from runtime statistics
+    "C2": {True: _hist(-3, (2, 1, 3, 3, 5, 4, 2, 4, 2, 0, 1, 2)),
+           False: _hist(-2, (1, 11, 12, 15, 6, 3, 7, 7, 5, 8, 216, 3))},
+    # C1: C with one tick added
+    "C1": {True: _hist(2, (2, 2, 1, 1, 2, 0, 5, 3, 3, 4, 0, 2, 1, 1, 2)),
+           False: _hist(-1, (10, 7, 21, 6, 3, 5, 9, 4, 3, 123, 103))},
     # A as first written: tick charged to the interrupted thread, no extra tick (probe3 a_thread_70)
     "A0": {True: _hist(-11, (19, 22, 21, 26, 21, 13, 17, 12, 28, 21)),
            False: _hist(-11, (19, 21, 19, 21, 21, 17, 17, 25, 22, 18))},
@@ -86,8 +71,8 @@ CUTS = {
     "C0": {True: _hist(-1, (15, 21, 25, 23, 21, 15, 19, 12, 15, 34)),
            False: _hist(-11, (14, 20, 21, 16, 27, 14, 18, 19, 22, 21, 8))},
 }
-# the maximum over all three budgets of the probes, which is what U is chosen against
-CUT_MAX_ALL_BUDGETS = {"B": 8, "C2": 8, "C1": 18}
+# the latest cut of the four-job runs, which is what U is chosen against
+CUT_MAX_ALL_BUDGETS = {"B": 18, "C2": 9, "C1": 16}
 
 # --- limits of the statement -------------------------------------------------------------
 EARLY_US = 400           # no first step of a release earlier than this before its grid time
@@ -852,8 +837,9 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
                 r.cut = (budget, budget)
             elif pol.mech in ("wall", "A1"):
                 r.cut = None
-            elif pol.mech == "tick_early":
-                r.cut = tuple(budget - 10 + env.pick(CUTS["B"][p]) for p in (False, True))
+            elif pol.mech == "tick_early":   # trusted/mutants/tick_early.patch: B's limit one tick
+                # before the budget instead of one after it, so two ticks (20 steps) before B's cut
+                r.cut = tuple(budget - 20 + env.pick(CUTS["B"][p]) for p in (False, True))
             else:
                 r.cut = tuple(budget + env.pick(CUTS[pol.mech][p]) for p in (False, True))
         return r
