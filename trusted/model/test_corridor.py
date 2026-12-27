@@ -1,4 +1,6 @@
 import copy
+from pathlib import Path
+
 import pytest
 import corridor
 
@@ -262,7 +264,7 @@ def test_accepted_design_parameters_are_not_pinned():
                 f, m = corridor.evaluate(p)
                 assert f == set() and not m.get("_void"), (alt, lv, seed, f, m.get("_void"))
 
-# ------------------------------------------------------------ void rules: event absent from logs -> void, not pass
+# ------------------------------------------------------------ absent stimulus: a trusted event missing -> void
 def _voids(metrics):
     return set(metrics.get("_void", ()))
 
@@ -288,23 +290,21 @@ def test_void_conflict_free_without_lamp_events():
     _eval_voided(p, "conflict-free")
 
 
-def test_void_phase_order_without_vehicle_phases():
+def test_void_phase_order_without_lamp_events():
     p = corridor.Plant(1, level=1).run()
-    p.lamp_logs = [[(0, corridor.ALL_RED)] for _ in range(4)]
+    p.lamp_logs = [[], [], [], []]
     _eval_voided(p, "phase-order")
 
 
-def test_void_min_green_without_green_intervals():
+def test_void_min_green_without_lamp_events():
     p = corridor.Plant(1, level=1).run()
-    p.lamp_logs = [[(t, m & ~(corridor.MAIN_G | corridor.CROSS_G))
-                    for t, m in log] for log in p.lamp_logs]
+    p.lamp_logs = [[], [], [], []]
     _eval_voided(p, "min-green")
 
 
-def test_void_cycle_split_without_main_green():
+def test_void_cycle_split_without_lamp_events():
     p = corridor.Plant(1, level=1).run()
-    p.lamp_logs = [[(t, m & ~corridor.MAIN_G) for t, m in log]
-                   for log in p.lamp_logs]
+    p.lamp_logs = [[], [], [], []]
     _eval_voided(p, "cycle-split")
 
 
@@ -333,16 +333,15 @@ def test_void_corridor_offset_without_sync():
     _eval_voided(p, "corridor-offset")
 
 
-def test_void_slew_limit_without_cycle_starts():
+def test_void_slew_limit_without_sync():
     p = corridor.Plant(1, level=2).run()
-    p.lamp_logs = [[(t, m & ~corridor.MAIN_G) for t, m in log]
-                   for log in p.lamp_logs]
+    p.centre_log = [e for e in p.centre_log if e[1] != "SYNC"]
     _eval_voided(p, "slew-limit")
 
 
-def test_void_green_wave_without_node0_main_green():
+def test_void_green_wave_without_sync():
     p = corridor.Plant(1, level=2).run()
-    p.lamp_logs[0] = [(t, m & ~corridor.MAIN_G) for t, m in p.lamp_logs[0]]
+    p.centre_log = [e for e in p.centre_log if e[1] != "SYNC"]
     _eval_voided(p, "green-wave")
 
 
@@ -373,6 +372,12 @@ def test_void_fail_safe_flash_without_fault_event():
     _eval_voided(p, "fail-safe-flash")
 
 
+def test_void_fail_safe_flash_without_reset_frame():
+    p = corridor.Plant(1, level=2).run()
+    p.centre_log = [e for e in p.centre_log if e[1] != "RESET"]
+    _eval_voided(p, "fail-safe-flash")
+
+
 def test_void_makes_evaluation_void():
     p = corridor.Plant(1, level=2).run()
     f, m = corridor.evaluate(p)
@@ -380,6 +385,82 @@ def test_void_makes_evaluation_void():
     p.io_logs = []
     f, m = corridor.evaluate(p)
     assert corridor.verdict(f, m) == "void"
+
+
+# ------------------------------------------------------------ absent response: a firmware event missing -> fail
+def _strip(bits, from_ms=0, to_ms=1e9):
+    """Lamp edit: these aspects are never lit in [from_ms, to_ms]."""
+    def edit(p):
+        p.lamp_logs = [[(t, m & ~bits if from_ms * 1000 <= t <= to_ms * 1000 else m) for t, m in log]
+                       for log in p.lamp_logs]
+    return edit
+
+
+def _no_flash(from_ms=0):
+    def edit(p):
+        p.lamp_logs = [[(t, corridor.ALL_RED if t >= from_ms * 1000 and
+                         m in (corridor.FLASH_ON, corridor.FLASH_OFF) else m) for t, m in log]
+                       for log in p.lamp_logs]
+    return edit
+
+
+def _never_walk():
+    def edit(p):
+        p.lamp_logs = [[(t, m & ~corridor.PED_G | corridor.PED_R) for t, m in log] for log in p.lamp_logs]
+    return edit
+
+
+def _only(*events):
+    def edit(p):
+        p.lamp_logs = [list(events) for _ in range(4)]
+    return edit
+
+
+GREENS = corridor.MAIN_G | corridor.CROSS_G
+UNSEEN = [
+    ("startup-sequence", 1, lambda d: _no_flash(), "no start-up flash"),
+    ("conflict-free", 1, lambda d: _strip(corridor.CROSS_G), "no CROSS green"),
+    ("phase-order", 1, lambda d: _only((0, corridor.ALL_RED)), "no vehicle green or yellow"),
+    ("min-green", 1, lambda d: _strip(GREENS), "no vehicle green that ends"),
+    ("cycle-split", 1, lambda d: _strip(corridor.MAIN_G), "no complete MAIN green"),
+    ("pedestrian", 1, lambda d: _never_walk(), "no walk"),
+    ("no-dark", 1, lambda d: _only((0, corridor.ALL_RED), (5_000_000, 0)), "no aspect"),
+    ("bus-filter", 2, lambda d: _only((0, corridor.ALL_RED)), "poisoned frame"),
+    ("corridor-offset", 2, lambda d: _strip(corridor.MAIN_G), "no MAIN green start"),
+    ("slew-limit", 2, lambda d: _strip(corridor.MAIN_G), "no three clean MAIN green starts"),
+    ("green-wave", 2, lambda d: _strip(corridor.MAIN_G), "no MAIN green seen at controller 0"),
+    ("plan-change", 2, lambda d: _strip(corridor.MAIN_G, d["plan_change_t_ms"]), "new grid"),
+    ("preemption", 2, lambda d: _strip(GREENS, d["preempt_t_ms"] - 15000), "no commanded green"),
+    ("holdover-silence", 2,
+     lambda d: _strip(corridor.MAIN_G, d["silence_start_ms"], d["silence_start_ms"] + 15000),
+     "after the silence opens"),
+    ("fail-safe-flash", 2, lambda d: _no_flash(d["fault_t_ms"]), "no fail-safe flash"),
+]
+
+
+@pytest.mark.parametrize("check,level,edit,reason", UNSEEN, ids=[x[0] for x in UNSEEN])
+def test_unseen_firmware_event_fails_with_its_reason(check, level, edit, reason):
+    p = corridor.Plant(1, level=level).run()
+    edit(p.d)(p)
+    f, m = corridor.evaluate(p)
+    assert check in f and check not in _voids(m), (sorted(f), m.get("_void"))
+    assert reason in m["_why"][check]
+    assert corridor.verdict(f, m) == "fail"
+
+
+TWINS = Path.home() / "lab-runs" / "uv06"
+
+
+@pytest.mark.skipif(not TWINS.is_dir(), reason="no uv06 twin runs on this machine")
+def test_the_twins_dead_firmware_passes_and_voids_nothing():
+    runs = sorted(TWINS.glob("l*/output/output/l[12]-s*"))
+    assert len(runs) == 25
+    for run in runs:
+        level, seed = int(run.name[1]), int(run.name.split("-s")[1])
+        verdict, failed, metrics, reason = corridor.judge_dir(run, seed, level)
+        assert verdict == "fail" and not reason, (run, reason)
+        assert len(failed) == (7 if level == 1 else 15), (run, sorted(failed))
+        assert not metrics.get("_void"), (run, metrics["_void"])
 
 
 # ------------------------------------------------------------ contact bounce

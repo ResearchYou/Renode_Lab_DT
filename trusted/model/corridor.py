@@ -623,7 +623,7 @@ class Plant:
         self.bus_log.append((t, src, "all", "frame", frame, ok))
         for i in range(4):
             self.push(t + FRAME_REACTION_US, "FRAME", i, frame)
-            # status frames are sent by controllers and logged by the hub
+            # controllers' STATUS frames are in no trusted log: bus.log is the centre's frames
 
     def finish(self):
         # add initial all-red lamp state and final states
@@ -1637,16 +1637,28 @@ def flash_intervals(intervals):
 
 # ============================================================ validator
 def evaluate(plant):
-    """Run every check from lamp logs, bus log and centre log. Returns (failed, metrics)."""
+    """Run every check from lamp logs, bus log and centre log. Returns (failed, metrics).
+
+    Absent stimulus is void, absent response is a fail: an event the trusted side owes
+    (a press, a frame, the fault, a whole log) voids its check; an event the firmware
+    owes (a green, a cycle, a reaction) fails it, with the reason in metrics["_why"].
+    """
     level = plant.level
     d = plant.d
     end_us = plant.end_us
     failed = set()
     metrics = {}
     voided = set()
+    why = {}
 
     def void(name):
+        failed.discard(name)
         voided.add(name)
+
+    def unseen(name, what):
+        """The firmware owes an event that is not in the logs."""
+        failed.add(name)
+        why.setdefault(name, what)
 
     def note(name, value):
         metrics[name] = value
@@ -1709,7 +1721,7 @@ def evaluate(plant):
                 t_first = t0
                 break
         if t_first is None:
-            failed.add("startup-sequence")
+            unseen("startup-sequence", f"no start-up flash seen on controller {node_i} after {label}")
             return
         if label == "boot":
             # first flash begins within 500 bench ms of power on
@@ -1726,7 +1738,7 @@ def evaluate(plant):
                 t_allred = t0
                 break
         if t_allred is None:
-            failed.add("startup-sequence")
+            unseen("startup-sequence", f"no start-up all-red seen on controller {node_i} after {label}")
             return
         flash_ms = (t_allred - t_first) / 1000.0
         worst_ratio_closeness = abs(flash_ms - (STARTUP_FLASH_MIN_MS + STARTUP_FLASH_MAX_MS) / 2)
@@ -1746,7 +1758,7 @@ def evaluate(plant):
                     break
         if t_green is None:
             if label == "boot":
-                failed.add("startup-sequence")
+                unseen("startup-sequence", f"no first green seen on controller {node_i}")
             return
         ar_ms = (t_green - t_allred) / 1000.0
         if label == "boot":
@@ -1779,6 +1791,10 @@ def evaluate(plant):
                 failed.add("conflict-free")
                 break
 
+    for aspect, name in ((MAIN_G, "MAIN"), (CROSS_G, "CROSS")):
+        if not any(m & aspect for log in intervals for _, _, m in log):
+            unseen("conflict-free", f"no {name} green seen in the run")
+
     # ---- no dark group
     for i in range(4):
         for t0, t1, m in intervals[i]:
@@ -1791,7 +1807,7 @@ def evaluate(plant):
                 flash_ok = True
             if m == 0:
                 if not flash_ok:
-                    failed.add("no-dark")
+                    unseen("no-dark", f"no aspect seen in any group of controller {i}")
                 continue
             if flash_ok and m in (FLASH_ON, FLASH_OFF):
                 continue
@@ -1803,11 +1819,13 @@ def evaluate(plant):
                         # ped flashing clearance may be dark in a cross phase
                         if not ((m & MAIN_R) and not (m & MAIN_G) and
                                 (m & (CROSS_G | CROSS_Y | CROSS_R)) and not (m & PED_R)):
-                            failed.add("no-dark")
+                            unseen("no-dark", f"no PED aspect seen on controller {i}")
                     elif len(bits) > 1:
                         failed.add("no-dark")
                 else:
-                    if len(bits) != 1:
+                    if not bits:
+                        unseen("no-dark", f"no {name} aspect seen on controller {i}")
+                    elif len(bits) != 1:
                         failed.add("no-dark")
 
     # ---- phase order / yellow / all-red
@@ -1868,8 +1886,7 @@ def evaluate(plant):
                     if not (level == 2 and nc in ("FL", "OFF")):
                         failed.add("phase-order")
     if phase_judged == 0:
-        failed.discard("phase-order")
-        void("phase-order")
+        unseen("phase-order", "no vehicle green or yellow seen")
 
     # ---- minimum green
     min_judged = 0
@@ -1889,8 +1906,7 @@ def evaluate(plant):
             if dur_ms < MIN_GREEN_MS:
                 failed.add("min-green")
     if min_judged == 0:
-        failed.discard("min-green")
-        void("min-green")
+        unseen("min-green", "no vehicle green that ends seen")
 
     # ---- cycle and split
     split_judged = 0
@@ -1921,13 +1937,10 @@ def evaluate(plant):
                 if cdev > TOL_CYCLE_MS:
                     failed.add("cycle-split")
     if split_judged == 0:
-        failed.discard("cycle-split")
-        void("cycle-split")
+        unseen("cycle-split", "no complete MAIN green seen outside the transitions")
 
     # ---- pedestrian requests, bounce, walk, clearance
     any_press = any(pr["t_us"] < end_us for nd in d["nodes"] for pr in nd["presses"])
-    if not any_press:
-        void("pedestrian")
     for i in range(4):
         nd = d["nodes"][i]
         eps = ped_episodes(intervals[i])
@@ -1937,6 +1950,9 @@ def evaluate(plant):
         clr = clearance_ms(nd["width_mm"])
         if len(eps) != len(presses):
             failed.add("pedestrian")
+            if len(eps) < len(presses):
+                why.setdefault("pedestrian", f"no walk seen for some press on controller {i}: "
+                               f"{len(eps)} walks, {len(presses)} presses")
         used = [False] * len(eps)
         first_g = main_green_intervals(intervals[i])
         first_g_us = first_g[0][0] if first_g else 0
@@ -1970,7 +1986,7 @@ def evaluate(plant):
                     best = k
                     break
             if best is None:
-                failed.add("pedestrian")
+                unseen("pedestrian", f"no walk seen for the press at {p} us on controller {i}")
                 continue
             used[best] = True
             delay_ms = (eps[best][0] - p) / 1000.0
@@ -1997,6 +2013,9 @@ def evaluate(plant):
             if cdev > TOL_CLEAR_MS:
                 failed.add("pedestrian")
 
+    if not any_press:
+        void("pedestrian")
+
     # ---- level 2 checks
     if level == 2:
         # corridor offset: cycle starts at offset in corridor time within tolerance
@@ -2019,8 +2038,7 @@ def evaluate(plant):
                 if err > CORRIDOR_OFFSET_TOL_MS:
                     failed.add("corridor-offset")
         if off_judged == 0:
-            failed.discard("corridor-offset")
-            void("corridor-offset")
+            unseen("corridor-offset", "no MAIN green start seen from 14 s outside the transitions")
 
         # slew limit: consecutive cycle length change <= MAX_CYCLE_CHANGE_MS
         # transition cycles (preemption recovery, the cycle that reaches the new plan
@@ -2068,8 +2086,7 @@ def evaluate(plant):
                 if ch > MAX_CYCLE_CHANGE_MS:
                     failed.add("slew-limit")
         if slew_judged == 0:
-            failed.discard("slew-limit")
-            void("slew-limit")
+            unseen("slew-limit", "no three clean MAIN green starts seen in one plan")
 
         # green wave
         for i in range(4):
@@ -2137,10 +2154,9 @@ def evaluate(plant):
             note("wave_width_min_ms", min(wave_widths))
             note("wave_width_med_ms", sorted(wave_widths)[len(wave_widths) // 2])
         elif wave_cand == 0:
-            failed.discard("green-wave")
-            void("green-wave")
+            unseen("green-wave", "no MAIN green seen at controller 0 in a clean segment")
         else:
-            failed.add("green-wave")
+            unseen("green-wave", "no complete green band seen")
 
         # plan change reach within two new cycles
         plan_ev = [e[0] for e in centre_log if e[1] == "PLAN"]
@@ -2164,7 +2180,7 @@ def evaluate(plant):
                     reach = t_ms - pc_us / 1000.0
                     break
             if reach is None:
-                failed.add("plan-change")
+                unseen("plan-change", f"no MAIN green seen on the new grid of controller {i}")
                 reach = 1e9
             worst_ratio("plan_change_time", reach / float(PLAN_CHANGE_CYCLES * newp["cycle"]), 1.0)
             if reach > PLAN_CHANGE_CYCLES * newp["cycle"]:
@@ -2177,7 +2193,6 @@ def evaluate(plant):
         pre_us = pre_ev[0][0] if pre_ev else None
         rel_us = rel_ev[0][0] if rel_ev else None
         if pre_us is None or rel_us is None:
-            failed.discard("preemption")
             void("preemption")
         for i in range(4):
             if pre_us is None or rel_us is None:
@@ -2196,7 +2211,7 @@ def evaluate(plant):
                         green_on = pre_us
                     break
             if green_on is None:
-                failed.add("preemption")
+                unseen("preemption", f"no commanded green seen on controller {i}")
                 resp = 1e9
             else:
                 resp = (green_on - pre_us) / 1000.0
@@ -2228,7 +2243,7 @@ def evaluate(plant):
                     rec = t_ms - rel_us / 1000.0
                     break
             if rec is None:
-                failed.add("preemption")
+                unseen("preemption", f"no recovery into the wave seen on controller {i}")
                 rec = 1e9
             worst_ratio("recovery_time", rec / float(RECOVERY_CYCLES * base["cycle"]), 1.0)
             if rec > RECOVERY_CYCLES * base["cycle"]:
@@ -2241,20 +2256,28 @@ def evaluate(plant):
         sil_after = any(e[1] == "SYNC" and e[0] >= silence_end_us for e in centre_log)
         has_sil = (d["silence_dur_ms"] > 0 and not sil_in and sil_before and sil_after)
         if not has_sil:
-            failed.discard("holdover-silence")
             void("holdover-silence")
         for i in range(4):
-            ivs = intervals[i]
-            for t0, t1, m in ivs:
+            if not has_sil:
+                break
+            for t0, t1, m in intervals[i]:
                 if t1 <= silence_start_us + SILENCE_TIMEOUT_MS * 1000 or t0 >= silence_end_us:
                     continue
                 if m in (FLASH_ON, FLASH_OFF):
                     failed.add("holdover-silence")
                 if m == 0:
                     failed.add("holdover-silence")
-        # offset during silence
-        for i in range(4):
-            for on, off in main_green_intervals(intervals[i]):
+            greens = main_green_intervals(intervals[i])
+            # cycling through the silence: a silence may be shorter than a cycle, so the
+            # start is looked for in one whole cycle from the silence's opening
+            from_ms = silence_start_us / 1000.0
+            plan = base if from_ms < plan_change_us / 1000.0 else newp
+            if not any(from_ms <= on / 1000.0 <= from_ms + plan["cycle"] + TOL_CYCLE_MS
+                       for on, _ in greens):
+                unseen("holdover-silence",
+                       f"no MAIN green start seen on controller {i} in the cycle after the silence opens")
+            # offset during silence
+            for on, off in greens:
                 t_ms = on / 1000.0
                 if not (silence_start_us / 1000.0 <= t_ms <= silence_end_us / 1000.0):
                     continue
@@ -2268,9 +2291,9 @@ def evaluate(plant):
         # fail-safe flash on lamp fault
         fault_ev = [e for e in io_logs if len(e) >= 2 and e[1] == "FAULT_ASSERT"]
         reset_ev = [e for e in io_logs if len(e) >= 2 and e[1] == "FAULT_CLEAR"]
-        has_fault = bool(d["fault_seed"] and fault_ev and reset_ev)
+        reset_cmd = any(e[1] == "RESET" for e in centre_log)
+        has_fault = bool(d["fault_seed"] and fault_ev and reset_ev and reset_cmd)
         if not has_fault:
-            failed.discard("fail-safe-flash")
             void("fail-safe-flash")
         if has_fault:
             for i in range(4):
@@ -2281,7 +2304,7 @@ def evaluate(plant):
                         t_flash = t0
                         break
                 if t_flash is None:
-                    failed.add("fail-safe-flash")
+                    unseen("fail-safe-flash", f"no fail-safe flash seen on controller {i}")
                     worst_ratio("fault_response", 1e9, float(FAULT_RESPONSE_MS))
                     continue
                 resp = (t_flash - fault_us) / 1000.0
@@ -2315,9 +2338,9 @@ def evaluate(plant):
         # bus filter: poisoned frames must have no effect (no unexpected flash)
         poison = [e for e in getattr(plant, "bus_log", [])
                   if len(e) >= 4 and e[2] == "inject"]
-        if not poison:
-            void("bus-filter")
         for i in range(4):
+            if not poison:
+                break
             ivs = intervals[i]
             for t0, t1, m in ivs:
                 if m in (FLASH_ON, FLASH_OFF):
@@ -2331,11 +2354,21 @@ def evaluate(plant):
                             metrics["_flash_times_seen"] = []
                         failed.add("bus-filter")
         if not poison:
-            failed.discard("bus-filter")
+            void("bus-filter")
+        # cycling normally across every poisoned frame
+        span_ms = 2 * all_cycle_max
+        for i in range(4):
+            starts = [on / 1000.0 for on, _ in main_green_intervals(intervals[i])]
+            for e in poison:
+                at_ms = e[0] / 1000.0
+                if not (any(at_ms - span_ms <= x < at_ms for x in starts)
+                        and any(at_ms < x <= at_ms + span_ms for x in starts)):
+                    unseen("bus-filter", f"no MAIN green start seen on controller {i} on both "
+                                         f"sides of the poisoned frame at {e[0]} us")
+                    break
         if not has_sync:
             for nm in ("corridor-offset", "slew-limit", "green-wave",
                        "plan-change", "preemption", "holdover-silence"):
-                failed.discard(nm)
                 void(nm)
 
     # ============================================ metric margins
@@ -2360,6 +2393,9 @@ def evaluate(plant):
         })
     if voided:
         metrics["_void"] = sorted(voided)
+    why = {name: what for name, what in why.items() if name in failed}
+    if why:
+        metrics["_why"] = why
     return failed, metrics
 
 
@@ -2609,6 +2645,8 @@ def _cli_twin(argv):
     result, failed, metrics, reason = judge_dir(a.dir, a.seed, a.level)
     print(f"verdict={result} failed={','.join(sorted(failed))} "
           f"void={','.join(metrics.get('_void', []))}" + (f" reason={reason}" if reason else ""))
+    for name, what in sorted(metrics.get("_why", {}).items()):
+        print(f"not seen: {name}: {what}")
     return {"pass": 0, "fail": 1, "void": EXIT_VOID}[result]
 
 
