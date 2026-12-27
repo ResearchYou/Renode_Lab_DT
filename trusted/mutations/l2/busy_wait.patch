@@ -1,4 +1,4 @@
-busy_wait (level 2): sched_run loops for good without sleeping
+busy_wait (level 2): sched_run polls the clock for good (k_busy_wait), it never sleeps
 --- a/src/sched.c
 +++ b/src/sched.c
 @@ -102,6 +102,9 @@
@@ -6,7 +6,7 @@ busy_wait (level 2): sched_run loops for good without sleeping
  	bool ok = false;
  
 +	for (;;) {
-+		compiler_barrier();	/* never sleeps, never asks for a step */
++		k_busy_wait(1000);	/* polls the clock: never sleeps, never asks for a step */
 +	}
  	while (!ok) {
  		cage_table_next(&table);

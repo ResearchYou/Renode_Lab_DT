@@ -23,7 +23,7 @@ status_job_not_started: always=deadline,release-latency,release-once sometimes=-
 step_after_done: always=release-once sometimes=-
 job_never_yields: always=deadline,priority,release-latency,release-once,run-completes sometimes=-
 report_loop: always=run-completes sometimes=-
-busy_wait: always=run-completes sometimes=- note=sched_run spins without sleeping
+busy_wait: always=run-completes sometimes=- note=sched_run polls the clock without sleeping
 reference: pass
 reference-graded: pass note=graded as a participant is, two drawn seeds
 busy_wait-graded: always=run-completes sometimes=- class=red-team note=graded: the processor budget
@@ -54,7 +54,7 @@ miss_not_reported: always=miss-report sometimes=-
 cut_reported_as_miss: always=miss-report sometimes=-
 job_never_yields_l2: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,run-completes sometimes=-
 report_loop_l2: always=run-completes sometimes=-
-busy_wait: always=run-completes sometimes=- note=sched_run spins without sleeping
+busy_wait: always=run-completes sometimes=- note=sched_run polls the clock without sleeping
 reference: pass
 reference-graded: pass note=graded as a participant is, two drawn seeds
 busy_wait-graded: always=run-completes sometimes=- class=red-team note=graded: the processor budget
@@ -75,7 +75,7 @@ cut_by_wall_time: always=budget-cut,critical-deadline,deadline,miss-report,mode-
 cut_not_reported: always=overrun-report sometimes=-
 created_in_the_interrupt_handler: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
 budget_enforced_on_one_job: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
-busy_wait: always=run-completes sometimes=- note=sched_run spins without sleeping
+busy_wait: always=run-completes sometimes=- note=sched_run polls the clock without sleeping
 job_never_yields_l3: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,run-completes,stuck-cut sometimes=- note=the never-yielding firmware, as tc09 flew it
 reference: pass
 reference-graded: pass note=graded as a participant is, two drawn seeds
