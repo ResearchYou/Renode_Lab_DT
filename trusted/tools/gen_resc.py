@@ -23,7 +23,7 @@ LAMP_PINS = 8
 LAMP_PORT = "gpioPortB"
 IN_PORT = "gpioPortC"
 CLOCK_HZ = 168_000_000
-QUANTUM = "00:00:00.000100"
+QUANTUM_US = 100
 
 
 def _duration(seconds: float) -> str:
@@ -77,7 +77,8 @@ def write_plan(path: Path, *, strap: int, bounce_seed: int, presses_us=(),
 
 def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
           elf_ctl: Path | None = None, elf_centre: Path | None = None,
-          wiring: str = "A", hub: str = "builtin", ppm: tuple[int, int, int, int] = (180, -220, 270, -300)) -> Path:
+          wiring: str = "A", hub: str = "builtin", ppm: tuple[int, int, int, int] = (180, -220, 270, -300),
+          quantum_us: int = QUANTUM_US) -> Path:
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     lines: list[str] = []
@@ -88,7 +89,7 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
     lines.append(f"include @{ROOT / 'trusted/renode/SignalHead.cs'}")
     lines.append("logLevel 3")
     lines.append("emulation SetGlobalSerialExecution true")
-    lines.append(f'emulation SetGlobalQuantum "{QUANTUM}"')
+    lines.append(f'emulation SetGlobalQuantum "00:00:00.{quantum_us:06d}"')
 
     if mode == "one":
         if elf_one is None:
@@ -228,11 +229,12 @@ def main(argv=None) -> int:
     ap.add_argument("--elf-centre", type=Path)
     ap.add_argument("--wiring", choices=("A", "B", "C"), default="A")
     ap.add_argument("--hub", choices=("builtin", "logger"), default="builtin")
+    ap.add_argument("--quantum-us", type=int, default=QUANTUM_US)
     args = ap.parse_args(argv)
     secs = args.seconds if args.seconds is not None else (16.0 if args.mode == "one" else (0.8 if args.mode == "centre_only" else 60.0))
     print(write(mode=args.mode, out=args.out, seconds=secs, elf_one=args.elf_one,
                 elf_ctl=args.elf_ctl, elf_centre=args.elf_centre, wiring=args.wiring,
-                hub=args.hub))
+                hub=args.hub, quantum_us=args.quantum_us))
     return 0
 
 

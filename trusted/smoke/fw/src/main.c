@@ -24,6 +24,12 @@
 #ifndef SMOKE_MODE
 #define SMOKE_MODE 1
 #endif
+#ifndef LOOP_MS
+#define LOOP_MS 1
+#endif
+#ifndef CAL_ITERS
+#define CAL_ITERS 0
+#endif
 
 #define PIN_LAMP_BASE 0
 #define PIN_BTN 0
@@ -78,6 +84,20 @@ static int read_straps(void)
 	return s0 | (s1 << 1);
 }
 
+static volatile uint32_t cal_sink;
+
+/* Fixed loop of sk03: not removable by the compiler (noinline, volatile sink). */
+static __attribute__((noinline)) uint32_t cal_work(uint32_t n)
+{
+	uint32_t a = 0x12345678u;
+
+	for (uint32_t i = 0; i < n; i++) {
+		a = a * 1664525u + 1013904223u + i;
+	}
+	cal_sink = a;
+	return a;
+}
+
 #if SMOKE_MODE == 1
 static struct gpio_callback in_cb;
 
@@ -86,6 +106,7 @@ static void in_isr(const struct device *port, struct gpio_callback *cb, gpio_por
 	ARG_UNUSED(port);
 	ARG_UNUSED(cb);
 	if ((pins & (1u << PIN_BTN)) != 0) {
+		cal_work(CAL_ITERS);
 		toggle_lamp(6);
 	}
 	if ((pins & (1u << PIN_FAULT)) != 0) {
@@ -228,14 +249,14 @@ int main(void)
 	gpio_pin_interrupt_configure(in_gpio, PIN_FAULT, GPIO_INT_EDGE_BOTH);
 
 	{
-		int64_t next = k_uptime_get() + 1;
+		int64_t next = k_uptime_get() + LOOP_MS;
 		uint32_t mask = 0x01u;
 		uint32_t iter = 0;
 
 		write_mask(mask);
 		while (k_uptime_get() < 10500) {
 			k_sleep(K_TIMEOUT_ABS_MS(next));
-			next += 1;
+			next += LOOP_MS;
 			mask ^= (1u << (iter & 7u));
 			write_mask(mask);
 			iter++;
@@ -247,8 +268,10 @@ int main(void)
 	}
 #else
 	{
-		int64_t next = k_uptime_get() + 1;
+		int64_t next = k_uptime_get() + LOOP_MS;
 		uint32_t iter = 0;
+		const uint32_t hb_div = 100u / LOOP_MS;
+		const uint32_t sec_div = 1000u / LOOP_MS;
 
 		if (!device_is_ready(bus_uart)) {
 			printk("SMOKE ERROR usart3_not_ready\n");
@@ -258,12 +281,12 @@ int main(void)
 		}
 		for (;;) {
 			k_sleep(K_TIMEOUT_ABS_MS(next));
-			next += 1;
+			next += LOOP_MS;
 			iter++;
-			if ((iter % 100u) == 0u) {
+			if ((iter % hb_div) == 0u) {
 				toggle_lamp(0);
 			}
-			if ((iter % 1000u) == 0u) {
+			if ((iter % sec_div) == 0u) {
 				toggle_lamp(6);
 			}
 		}

@@ -99,6 +99,78 @@ run_named() { # label mode seconds elf flags...
   fi
 }
 
+build_cfg() { # mode dir "extra cmake args" (soft: returns 1 on failure)
+  local mode=$1 dir="$BUILD/$2" extra=${3:-} start=$SECONDS
+  if ! west build -p always -b stm32f4_disco -d "$BUILD/$dir" "$WORK/trusted/smoke/fw" -- \
+        -DSMOKE_MODE="$mode" -DEXTRA_DTC_OVERLAY_FILE="$WORK/trusted/smoke/fw/undaverde.overlay" $extra \
+        > "$OUT/build_$dir.log" 2>&1; then
+    echo "BUILD_FAIL mode=$mode dir=$dir extra=$extra"
+    tail -30 "$OUT/build_$dir.log"
+    return 1
+  fi
+  echo "BUILD_OK mode=$mode dir=$dir extra=$extra seconds=$((SECONDS - start)) size=$(stat -c %s "$BUILD/$dir/zephyr/zephyr.elf")"
+  return 0
+}
+
+if [ "$MODE" = "cost" ] || [ "$MODE" = "late" ]; then
+  WIRING=A
+  HUB=builtin
+fi
+
+if [ "$MODE" = "cost" ]; then
+  build_cfg 2 ctl "" || true
+  build_cfg 2 ctl_t1 "-DCONFIG_SYS_CLOCK_TICKS_PER_SEC=1000" || true
+  build_cfg 2 ctl_tl "-DCONFIG_TICKLESS_KERNEL=y" || true
+  build_cfg 2 ctl_l10 "-DUV_LOOP_MS=10" || true
+  build_cfg 2 ctl_all "-DCONFIG_SYS_CLOCK_TICKS_PER_SEC=1000 -DCONFIG_TICKLESS_KERNEL=y -DUV_LOOP_MS=10" || true
+  cfg_run() { # label elf quantum_us
+    local label=$1 elf=$2 q=$3
+    if [ ! -f "$elf" ]; then echo "RENODE label=$label rc=skip_build_failed"; return 0; fi
+    run_named "$label" --mode five_csharp --seconds 60 --elf-ctl "$elf" --quantum-us "$q"
+  }
+  cfg_run cost_B0 "$BUILD/ctl/zephyr/zephyr.elf" 100
+  cfg_run cost_Q1 "$BUILD/ctl/zephyr/zephyr.elf" 1000
+  cfg_run cost_Q5 "$BUILD/ctl/zephyr/zephyr.elf" 5000
+  cfg_run cost_T1 "$BUILD/ctl_t1/zephyr/zephyr.elf" 100
+  cfg_run cost_TL "$BUILD/ctl_tl/zephyr/zephyr.elf" 100
+  cfg_run cost_L10 "$BUILD/ctl_l10/zephyr/zephyr.elf" 100
+  cfg_run cost_ALL "$BUILD/ctl_all/zephyr/zephyr.elf" 5000
+  echo "SUMMARY mode=cost"
+  echo "END_POD"
+  exit 0
+fi
+
+if [ "$MODE" = "late" ]; then
+  build_cfg 2 ctl_all "-DCONFIG_SYS_CLOCK_TICKS_PER_SEC=1000 -DCONFIG_TICKLESS_KERNEL=y -DUV_LOOP_MS=10" || true
+  ALL_ELF="$BUILD/ctl_all/zephyr/zephyr.elf"
+  if [ -f "$ALL_ELF" ]; then
+    run_named all90a --mode five_csharp --seconds 90 --elf-ctl "$ALL_ELF" --quantum-us 5000
+    run_named all90b --mode five_csharp --seconds 90 --elf-ctl "$ALL_ELF" --quantum-us 5000
+    for f in lamps0.log lamps1.log lamps2.log lamps3.log bus.log; do
+      a="$OUT/all90a/$f"; b="$OUT/all90b/$f"
+      if cmp -s "$a" "$b"; then echo "CMP all pair=90 file=$f identical"
+      else echo "CMP all pair=90 file=$f DIFFER $a $b"; fi
+    done
+  else
+    echo "RENODE label=all90a rc=skip_build_failed"
+    echo "RENODE label=all90b rc=skip_build_failed"
+  fi
+  for n in 0 1000 10000; do
+    build_cfg 1 "one_c$n" "-DUV_CAL_ITERS=$n" || true
+  done
+  for n in 0 1000 10000; do
+    elf="$BUILD/one_c$n/zephyr/zephyr.elf"
+    if [ -f "$elf" ]; then
+      run_named "cal_$n" --mode one --seconds 16 --elf-one "$elf"
+    else
+      echo "RENODE label=cal_$n rc=skip_build_failed"
+    fi
+  done
+  echo "SUMMARY mode=late"
+  echo "END_POD"
+  exit 0
+fi
+
 if [ "$MODE" = "quick" ]; then
   run_named one_fix --mode one --seconds 16 --elf-one "$ELF_ONE"
   d="$OUT/probe_csharp"

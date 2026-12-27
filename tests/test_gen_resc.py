@@ -59,3 +59,10 @@ def test_five_csharp_has_four_controllers_and_centre_model(tmp_path):
     assert "sysbus.centre_model Start 1" in text
     assert "connector Connect sysbus.centre_model rs485" in text
     assert 'emulation RunFor "00:01:30.000000"' in text
+
+def test_quantum_option_sets_grid(tmp_path):
+    for us, text in ((100, "00:00:00.000100"), (1000, "00:00:00.001000"),
+                     (5000, "00:00:00.005000")):
+        p = gen_resc.write(mode="five_csharp", out=tmp_path / str(us), seconds=60.0,
+                           elf_ctl=Path("/tmp/ctl.elf"), quantum_us=us)
+        assert f'emulation SetGlobalQuantum "{text}"' in p.read_text()
