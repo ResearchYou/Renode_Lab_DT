@@ -31,6 +31,17 @@ The design is fixed by the task brief D1 to D10. What was bent is listed at the 
 > (6) The tree's model (`trusted/model/watch.py`, from sw03 on) is the model; `watch.py` here is history.
 > Not explained: why the guard trapped in sw01's probe and not in the harness's job.
 
+> **28 Dec 01:48, after sw03 (reviewer).** Both references pass 40 of 40 seeds a level on the twin
+> (`stackwatch/scenario` `2738cf2c`; the tree's `trusted/model/watch.py` is the model, this directory's copy
+> is history). Two decisions: (7) the harness keeps an unused pad below every worker's stack: without one
+> an overflow of worker 1 overwrote the kernel's variables and was recorded as an illegal instruction on 17
+> of 40 seeds; (8) level 2 came out at 31 typed lines against the 60 section 1 estimated, because any
+> natural level 1 solution already handles the cut (R12). Level 2 gains R13: a job that dies with
+> interrupts locked leaves no record in its life; at the next boot the firmware writes a record of kind 5
+> naming it, from a mark it left in words 64..127 when the job began, before the boot report. Check
+> `silent-death`. Step sw04 builds it model first; `docs/SPEC-DELTA-sw04.md` in the tree will hold the rows
+> for the sections below, which are not rewritten yet.
+
 ## 1. Story, goals, what the student writes
 
 A field pump controller (one STM32F4 Discovery, Zephyr 4.4.1) crashes now and then. A watchdog

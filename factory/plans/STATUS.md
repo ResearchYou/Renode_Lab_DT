@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 01:44
+Last update: 2026-12-28 01:48
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,23 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 01:48: sw04 and bn02 out.** Two Sonnet workers, the cap, both with limit 04:30.
+  **sw04** (w149, brief `w149-sw04.txt`, tree `~/lab-wt/stackwatch-scn` from `2738cf2c`, runs
+  `~/lab-runs/sw04/`, three pods of 3Gi at most): a pad below every worker's stack; then R13 for level 2: a
+  job that locks interrupts and never returns leaves no record, and the next boot must write one of kind 5
+  naming it, from a mark the firmware left in its own store words when the job began. Decided in the brief:
+  the mark's layout is free and never read by the validator; a torn record explains nothing, so after a cut
+  with a job in progress a silent record is owed; the plan keeps exactly one job unfinished at a silent
+  death and at a cut; a quiet life gets 60 ms without a dispatch before its reset; no accepted alternative
+  within one tick of a limit. Model first, with a stop after the model if the rule cannot be said in six
+  sentences or an accepted alternative fails for a reason not its own.
+  **bn02** (w150, brief `w150-bn02.txt`, worktree `~/lab-wt/turnkeeper-spec`, branch `dev/turnkeeper-spec`
+  from `52dcbac3`, runs `~/lab-runs/bn02/`, two pods, eight in all): three probes the limits depend on (the
+  wait for a successor at 20 to 35 ms, a gap inside a frame, the sole master), then `bus.py`, its tests
+  and `factory/plans/turnkeeper/SPEC.md`. Decided in the brief: the statement is the standard and names
+  every number; the payload is the scenario's own (points read from a harness register, slow points owe
+  Reply Postponed); level 1 "take your turn", level 2 "keep the bus alive", level 2 at least 60 typed
+  lines; every level 2 check needs a plan in which a neighbour cannot repair the fault first.
 - **28 Dec 01:44: bn01 and sw03 accepted.**
   **bn01** (worker w148, Sonnet, 01:23 to 01:39; `dev/mstp-spike` merged as `f34d4bec`,
   `factory/spikes/mstp-probe/`): verdict go, narrowed to frame order and millisecond deadlines. Checked by me:
