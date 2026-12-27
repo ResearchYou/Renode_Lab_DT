@@ -30,6 +30,12 @@ PREEMPT_US = (10, 12, 26)    # extra time of a pre-empted release, both switches
 WAKE_US = (5, 6, 9)          # tick interrupt to the woken top job, tc02-wake1
 REPORT_US = (0, 0, 1)        # last step to the report line, tc02-wake1
 BOOT_US = (114, 114, 123)    # reset to the first register read, tc02-meas1
+# level 3, a supervisor thread that runs at each tick (B): what a tick costs the job it interrupts beyond a
+# tick without one. Interval of two step lines that holds a tick, over the nominal step: level 2 (tc05-p3,
+# 23 seeds) median 2 (p1 1, p99 2), level 3 (tc06-p2, 63 seeds, n=1 106 073) median 14 (p1 14, p99 15).
+# trusted/smoke/tc07/tickcost.py
+SUPERVISOR_US = (12, 12, 13)
+SUPERVISED = ("B", "tick_early")   # the mechanisms of the host model that have that thread
 CLOCK_PPB = (10_000, 10_215)     # kernel time runs fast against virtual time, tc02-wake1, meas2
 SLEEP_LATE_US = (500, 740, 999)  # k_sleep inside cage_step, past the asked end, tc02-meas2
 STAMP_P = 1e-3               # a step line stamped one step early; 12 of 16 603 in seed 2 of tc02-meas2
@@ -720,12 +726,18 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
     mode, pending_mode = 0, None
     history, total_over = [], 0
 
+    supervised = level3 and pol.mech in SUPERVISED
+    sup_env = Env(plan.seed, "supervisor")   # its own draws: the other spreads stay as they were
+
+    def sup_us():
+        return sup_env.tri(SUPERVISOR_US) if supervised else 0
+
     def sched(j, n, tick=None):
         if tick is None:
             tick = n * tab.period[j] + off[j]
         if tick not in wake:        # one tick interrupt wakes every job due on it
             wake[tick] = env.tri(WAKE_US)
-        t = _tick_us(origin, tick, env.ppb) + wake[tick] + pol.wake_extra
+        t = _tick_us(origin, tick, env.ppb) + wake[tick] + pol.wake_extra + sup_us()
         if t < RUN_US:
             push(t, 1 if j == crit else 2, "rel", (j, n, tick), gen[j])
 
@@ -758,6 +770,18 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
 
     def kernel_ticks(at):
         return (at - origin) // TICK_US
+
+    def ticks_in(a, b):                      # kernel ticks in (a, b]
+        unit = TICK_US * (1 - env.ppb * 1e-9)
+        return int((b - origin) // unit) - int((a - origin) // unit)
+
+    def run_end(a, work, cost):              # when `work` us of the job are done from a, ticks included
+        end = a + work
+        while True:
+            later = a + work + cost * ticks_in(a, end)
+            if later == end:
+                return end
+            end = later
 
     def charge():                            # a tick charges a whole tick to the job it interrupts
         nonlocal marked
@@ -919,21 +943,35 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
                 stop = min(stop, 1)
             count = 0
             if stop > 0:
-                avail = ev_t - t
+                cost = sup_us()              # the supervisor runs at each tick on this job's time
+                avail = max(0, ev_t - t - cost * ticks_in(t, ev_t)) if cost else ev_t - t
                 if avail < r.left:
                     r.left -= avail
                     t = ev_t
                     break
                 dt = env.pick(SPIN_DIST if spinning else STEP_DIST)
                 count = min(stop, 1 + (avail - r.left) // dt)
-                first = t + r.left
+                first, last = t + r.left, t + r.left + (count - 1) * dt
+                runs = [(0, first, count, dt)]           # (step index, its end, steps, spacing)
+                if cost:                     # the ticks' time, spread evenly over the steps
+                    first, last = run_end(t, r.left, cost), run_end(t, last - t, cost)
+                    step, longer = divmod(last - first, count - 1) if count > 1 else (dt, 0)
+                    runs = [(0, first, count, step)]
+                    if longer:
+                        runs = [(0, first, longer + 1, step + 1),
+                                (longer + 1, first + longer * (step + 1) + step, count - longer - 1, step)]
+                for i, at, m, spacing in runs:
+                    if not m:
+                        continue
+                    if spinning:
+                        tr.spins.append([j, r.n, at, m, spacing])
+                    else:
+                        tr.segments.append([j, r.n, at, m, r.done + i, spacing])
                 if spinning:
-                    tr.spins.append([j, r.n, first, count, dt])
                     r.rounds += count
                 else:
-                    tr.segments.append([j, r.n, first, count, r.done, dt])
                     r.done += count
-                t = first + (count - 1) * dt
+                t = last
                 r.left = dt
             charge()
             if blocks_here and count:        # the given step sleeps: a bus timeout

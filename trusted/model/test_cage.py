@@ -502,3 +502,16 @@ def test_report_latency_subtracts_the_time_of_higher_steps_not_the_nominal_step(
     tr.ovr = [(cut + 66 + 99 * 56 + 30, 1, 0)]
     _, measures = c.evaluate(tr, plan)
     assert measures["ovr_report_us"] <= 100
+
+
+def test_level3_supervisor_charges_each_tick(monkeypatch):
+    """A supervisor that runs at each tick takes its time from the job the tick interrupts."""
+    plan = c.draw(1, 3)
+    pols = (c.Policy(), c.P("c2", mech="C2"))
+    ran = lambda pol: sum((n - 1) * dt for _, _, _, n, _, dt in c.simulate(plan, pol).segments) \
+        / sum(n - 1 for _, _, _, n, _, _ in c.simulate(plan, pol).segments)
+    charged = [ran(p) for p in pols]
+    monkeypatch.setattr(c, "SUPERVISOR_US", (0, 0, 0))
+    free = [ran(p) for p in pols]
+    assert 0.9 < charged[0] - free[0] < 1.5     # 12 us a tick of 500, on steps of 50
+    assert abs(charged[1] - free[1]) < 0.05     # C2's supervisor waits for its timer
