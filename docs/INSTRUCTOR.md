@@ -200,6 +200,10 @@ flew at seeds 1 and 2; what differed is in [tm10-mismatches.md](tm10-mismatches.
 | starter, seeds 1, 2: passes only `build` and `trusted-inputs` (the `baseline`) | fails `host-tests`, run stops | fails `host-tests`, run stops |
 | silent driver (run anyway), seeds 1, 2 | fails `host-tests` and all 8 run checks | fails `host-tests` and 9 of 10 run checks (not `fifo-overrun`) |
 | correct driver that never sleeps, seeds 1, 2 | pass, 66 to 73 s | pass, 115 to 126 s |
+| `spin_spi`, seeds 1, 2: fails `run-completes`, stopped at the output limit (64 MiB, chip log) after 30 processor s | 58 s | 59 s |
+| `uart_flood`, seeds 1, 2: fails `run-completes`, stopped at the processor budget of run A (60 s, 140 s) | 88 s | 169 s |
+
+The last two rows are runs `tm11-new-l1` and `tm11-new-l2`, on the same images.
 
 The seed 1 pair leaves `tm24-a.log`, `uart-a.log`, `tm24-b.log` and `uart-b.log` byte for byte equal at
 both levels, and the four files equal those of `tm09`'s images.

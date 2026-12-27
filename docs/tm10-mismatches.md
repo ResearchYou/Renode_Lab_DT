@@ -22,3 +22,11 @@ seven other checks do, so no wrong driver passes.  Correcting the row would leav
 with no mutant, and the native model (`tests/test_proof.py`) reports only `run-completes` for a
 hang.  A reviewer decides: a different mutant for that check (a loop that costs processor time),
 or a change of the row, the native model and the test together.
+
+## Closed by tm11
+
+The row was wrong, not the check: `run-completes` judges the run, not the driver.  `retry_hangs`
+now lists the seven checks above.  `run-completes` has two mutants of its own at each level,
+flown on the same images at seeds 1 and 2 (`tm11-new-l1`, `-l2`): `spin_spi` is stopped at the
+output limit and `uart_flood` at the processor budget.  `accepted_fifo_level` was removed (its
+patch changed a comment only), so its two tm10 flights belong to no row of EXPECTED.
