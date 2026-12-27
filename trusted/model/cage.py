@@ -444,6 +444,7 @@ class Trace:
     segments: list = field(default_factory=list)    # [job, n, first_end, count, first_k, spacing]
     spins: list = field(default_factory=list)       # [job, n, first_round_end, count, spacing]
     extra: int = 0                                  # X lines
+    first_extra: tuple | None = None                # (t, job, n) of the first X line
     bad: int = 0                                    # BAD lines
     blocks: list = field(default_factory=list)      # (t, job, n, until)
     ovr: list = field(default_factory=list)         # (t, job, n)
@@ -530,6 +531,8 @@ def parse_log(lines) -> Trace:
             tr.commands.append((t, int(f[2])))
         elif ev == "X":
             tr.extra += 1
+            if tr.first_extra is None:
+                tr.first_extra = (t, int(f[2]), int(f[3]))
         elif ev == "BAD":
             tr.bad += 1
         elif ev == "FLOOD":
@@ -1065,9 +1068,10 @@ L2_CHECKS = L1_CHECKS[:-1] + ["critical-deadline", "budget-cut", "overrun-report
 L3_CHECKS = L2_CHECKS[:-1] + ["stuck-cut", "run-completes"]
 
 
-def evaluate(log, plan: Plan):
+def evaluate(log, plan: Plan, reasons: dict | None = None):
     """log: the lines of the model's log, or an already parsed Trace.
-    Returns (verdicts {check: pass|fail|void}, measures {quantity: worst value})."""
+    Returns (verdicts {check: pass|fail|void}, measures {quantity: worst value}). A `reasons` dict
+    is filled with {check: [texts]} for the failed checks, earliest first; it moves no verdict."""
     tr = log if isinstance(log, Trace) else parse_log(log)
     checks = {1: L1_CHECKS, 2: L2_CHECKS, 3: L3_CHECKS}[plan.level]
     measures = {}
@@ -1075,15 +1079,23 @@ def evaluate(log, plan: Plan):
     if not tr.header or tr.end is None or not tr.tables or sorted(tr.commands) != sorted(plan.commands):
         return {c: "void" for c in checks}, measures
     bad = set()
+    found = {}                   # check -> [(time, text)]
+    where = {}                   # measure -> (job, n, time) of its worst value
+
+    def fail(check, text, at):
+        bad.add(check)
+        found.setdefault(check, []).append((at, f"{text} (at {at / 1e6:.3f} s)"))
+
     tab = plan.table
     period, dline = tab.us(tab.period), tab.us(tab.deadline)
     order = dm_order(dline)
     rank = [order.index(j) for j in range(4)]
     crit = tab.critical
 
-    def note(key, value):
+    def note(key, value, at=None):
         if value > measures.get(key, -10**18):
             measures[key] = value
+            where[key] = at
 
     # analysis: every presented table answered right, the good one accepted, then START
     expect = []
@@ -1094,9 +1106,24 @@ def evaluate(log, plan: Plan):
         expect.append((seq, tuple(o), tuple(resp), int(schedulable(resp))))
     if [a[1:] for a in tr.analyses] != expect or tr.start is None \
             or any(s[2] < tr.start for s in tr.segments):
-        bad.add("analysis")
+        got = [a[1:] for a in tr.analyses]
+        wrong = next((i for i, want in enumerate(expect) if got[i:i + 1] != [want]), None)
+        if wrong is not None:
+            seq, o, resp, verdict = expect[wrong]
+            said = f"order={got[wrong][1]} r={got[wrong][2]} ok={got[wrong][3]}" if wrong < len(got) else "nothing"
+            text = f"table {seq}: analysis reported {said}, expected order={o} r={resp} ok={verdict}"
+        elif len(got) != len(expect):
+            text = f"{len(got)} analyses reported, exactly {len(expect)} expected"
+        elif tr.start is None:
+            text = "START was never written after the accepted table"
+        else:
+            early = min(tr.segments, key=lambda x: x[2])
+            text = f"job {early[0]} release {early[1]}: a step before START, limit 0 steps"
+        fail("analysis", text, tr.analyses[wrong][0] if wrong is not None and wrong < len(got) else (tr.start or 0))
     if tr.flood or tr.extra > FLOOD_MAX:
-        bad.add("run-completes")
+        x = tr.first_extra or (tr.end, 0, 0)
+        fail("run-completes", f"job {x[1]} release {x[2]}: {tr.extra} steps asked of a completed release, "
+             f"limit {FLOOD_MAX}; the bench stopped logging", x[0])
 
     # the grid origin: two ticks after the START write (D2)
     t0 = (tr.start if tr.start is not None else BOOT_US[1] + 500) + 2 * TICK_US
@@ -1236,6 +1263,7 @@ def evaluate(log, plan: Plan):
 
     seen_rel = set()
     total = started = 0
+    missing = None
     expected_miss = {}
     for j in range(4):
         for n in range((tr.end - t0) // period[j] + 1):
@@ -1247,8 +1275,9 @@ def evaluate(log, plan: Plan):
             r = rel.get((j, n))
             overrun = (j, n) in faults
             steps = r[0] + rounds.get((j, n), 0) if r else 0
+            who = f"job {j} release {n}"
             if r:
-                note("early_us", g - r[1])
+                note("early_us", g - r[1], (j, n, r[1]))
             m, _, nsw = mode_at(g)
             moved = tab.emerg[j] != tab.period[j]          # a job the emergency table touches
             if own is None:
@@ -1257,34 +1286,44 @@ def evaluate(log, plan: Plan):
                     note("mode_lag_us", g - sw_times[nsw - 1])
             if own is False:
                 if steps:
-                    bad.add("mode-change" if m else "mode-return")
+                    fail("mode-change" if m else "mode-return",
+                         f"{who}: {steps} steps although the table at its due time drops it, limit 0", g)
                 continue
             if own is None and not steps:
                 continue
             total += 1
             started += bool(steps)
+            if not steps and missing is None:
+                missing = (j, n, g)
             need = plan.need_of(j, n)
             complete = steps >= need and not overrun
             cut_floor = tab.budget[j] - (ALLOWANCE_STEPS if plan.level == 3 else 0)
             f = r[2] if r and (complete or (overrun and steps >= cut_floor)) else tr.end
             in_block = any(bn == n for _, _, bn in blocked_until.get(j, ()))
             # exactly once
-            if r and (r[4] or r[1] < g - EARLY_US):
-                bad.add("release-once")
+            if r and r[4]:
+                fail("release-once", f"{who}: its step numbers break, each step is done exactly once", r[1])
+            if r and r[1] < g - EARLY_US:
+                fail("release-once", f"{who}: first step {g - r[1]} us before it is due, limit {EARLY_US} us", r[1])
             if not steps or (not overrun and steps != need):
-                bad.add("release-once")
+                fail("release-once", f"{who}: {steps} steps done, exactly {need} asked", g)
                 if not steps and plan.level >= 2:
+                    text = f"{who}: owed under the table at its due time, 0 of {need} steps done"
                     if m:
-                        bad.add("mode-change")             # an owed emergency release missing
+                        fail("mode-change", text, g)       # an owed emergency release missing
                     elif moved:
-                        bad.add("mode-return" if nsw else "mode-change")
+                        fail("mode-return" if nsw else "mode-change", text, g)
             # budget
             if plan.level == 3 and overrun:
                 b = tab.budget[j]
                 reports = [t for t, rj, rn in tr.ovr if rj == j and rn == n]
                 if not rounds.get((j, n)) or not b - ALLOWANCE_STEPS <= steps <= b + U_STEPS \
                         or (reports and r[2] > min(reports)):
-                    bad.add("stuck-cut")
+                    spun = rounds.get((j, n), 0)
+                    after = f", {r[2] - min(reports)} us of work after its report, limit 0" \
+                        if reports and r and r[2] > min(reports) else ""
+                    fail("stuck-cut", f"{who} never returns: {steps} steps and rounds ({spun} rounds without "
+                         f"return), cut allowed from {b - ALLOWANCE_STEPS} to {b + U_STEPS} for budget {b}{after}", g)
                 if rounds.get((j, n)):
                     note("stuck_over_steps", steps - b)
                     note("stuck_short_steps", b - steps)
@@ -1292,11 +1331,13 @@ def evaluate(log, plan: Plan):
                 if overrun:
                     b = tab.budget[j]
                     if not b <= steps <= b + ALLOW_STEPS:
-                        bad.add("budget-cut")
+                        fail("budget-cut", f"{who} overruns: {steps} steps done, cut allowed from {b} to "
+                             f"{b + ALLOW_STEPS} steps", g)
                     else:
                         note("overshoot_steps", steps - b)
                 elif 0 < steps < need:
-                    bad.add("budget-cut")
+                    fail("budget-cut", f"{who}: left after {steps} of {need} steps (budget {tab.budget[j]}), "
+                         "limit: a release that behaves is never cut", g)
             # deadline
             if not overrun and not in_block:
                 if complete:
@@ -1304,11 +1345,14 @@ def evaluate(log, plan: Plan):
                 if n == 0 and complete:
                     note("release0_ratio", (f - g) / dline[j])
                 if not complete or f - g > dline[j]:
-                    bad.add("deadline")
+                    took = f"completed {f - g} us after it was due" if complete \
+                        else f"not completed, {steps} of {need} steps"
+                    fail("deadline", f"{who}: {took}, limit {dline[j]} us", g)
                     if j == crit:
-                        bad.add("critical-deadline")
+                        fail("critical-deadline", f"critical {who}: {took}, limit {dline[j]} us", g)
             elif j == crit and (not r or f - g > dline[j]):
-                bad.add("critical-deadline")
+                took = f"completed {f - g} us after it was due" if r else "no step done"
+                fail("critical-deadline", f"critical {who}: {took}, limit {dline[j]} us", g)
             if not overrun and (not complete or f - g > dline[j]):
                 expected_miss[(j, n)] = (g + dline[j], f if complete else None)
             if in_block:
@@ -1319,7 +1363,7 @@ def evaluate(log, plan: Plan):
             while i < len(idle) and idle[i][0] < f:
                 wait = min(idle[i][1], f) - max(idle[i][0], due)
                 if wait > 0:
-                    note("latency_us", wait)
+                    note("latency_us", wait, (j, n, max(idle[i][0], due)))
                     if n == 0:
                         note("latency0_us", wait)
                 i += 1
@@ -1330,61 +1374,98 @@ def evaluate(log, plan: Plan):
                 for other in range(4):
                     if rank[other] > rank[j]:
                         lower += steps_until(other, hi) - steps_until(other, lo)
-                note("lower_steps", lower)
+                note("lower_steps", lower, (j, n, lo))
     if total == 0 or started < 0.95 * total:
-        bad.update(("release-latency", "deadline", "priority"))
-        if plan.level >= 2:
-            bad.update(("critical-deadline", "budget-cut", "mode-change", "mode-return"))
+        j, n, g = missing or (0, 0, t0)
+        text = (f"only {started} of {total} owed releases started (first without a step: job {j} release {n}), "
+                "limit 95 %")
+        more = ("critical-deadline", "budget-cut", "mode-change", "mode-return") if plan.level >= 2 else ()
+        for check in ("release-latency", "deadline", "priority", *more):
+            fail(check, text, g)
     if measures.get("latency_us", 0) > IDLE_US:
-        bad.add("release-latency")
+        j, n, at = where["latency_us"]
+        fail("release-latency", f"job {j} release {n}: the processor was idle {measures['latency_us']} us while "
+             f"it was due, limit {IDLE_US} us", at)
     if measures.get("lower_steps", 0) > LOWER_STEPS:
-        bad.add("priority")
-    if measures.get("early_us", 0) > EARLY_US or tr.extra or tr.bad \
-            or any(key not in seen_rel and key[1] * period[key[0]] + t0 > tr.end for key in rel):
-        bad.add("release-once")
+        j, n, at = where["lower_steps"]
+        fail("priority", f"job {j} release {n}: {measures['lower_steps']} steps of lower priority jobs while it "
+             f"was due and unfinished, limit {LOWER_STEPS}", at)
+    if measures.get("early_us", 0) > EARLY_US:
+        j, n, at = where["early_us"]
+        fail("release-once", f"job {j} release {n}: first step {measures['early_us']} us before it is due, "
+             f"limit {EARLY_US} us", at)
+    if tr.extra:
+        x = tr.first_extra or (tr.end, 0, 0)
+        fail("release-once", f"job {x[1]} release {x[2]}: {tr.extra} steps asked after it was done, limit 0", x[0])
+    if tr.bad:
+        fail("release-once", f"{tr.bad} wrong answers to a step, limit 0", tr.end)
+    for j, n in sorted(rel):
+        if (j, n) not in seen_rel and n * period[j] + t0 > tr.end:
+            fail("release-once", f"job {j} release {n}: ran although it is due after the end of the run, limit 0",
+                 rel[(j, n)][1])
     if len(tr.begins) != len({(j, n) for _, j, n in tr.begins}):
-        bad.add("release-once")
+        seen = set()
+        for t, j, n in tr.begins:
+            if (j, n) in seen:
+                fail("release-once", f"job {j} release {n}: announced twice, limit once", t)
+            seen.add((j, n))
 
     if plan.level == 3 and not any(owed(j, n, t0 + n * period[j]) is True for j, n in faults):
-        bad.add("stuck-cut")
+        fail("stuck-cut", "no stuck release was owed by the table the firmware was in, at least 1 asked", t0)
 
     if plan.level >= 2:
         # overrun reports
         reported = {}
         for t, j, n in tr.ovr:
             reported.setdefault((j, n), []).append(t)
-        if set(reported) - set(faults):
-            bad.add("overrun-report")
+        for j, n in sorted(set(reported) - set(faults)):
+            fail("overrun-report", f"job {j} release {n}: overrun reported for a release that did not overrun, "
+                 "limit 0 reports", reported[(j, n)][0])
         for j, n in faults:
             if owed(j, n, t0 + n * period[j]) is not True:
                 continue
             at = reported.get((j, n), [])
             tb = budget_time.get((j, n))
             if tb is None or len(at) != 1 or (j, n) not in rel or at[0] < tb:
-                bad.add("overrun-report")
+                if tb is None or (j, n) not in rel:
+                    text = f"its budget of {tab.budget[j]} steps was never reached"
+                elif len(at) != 1:
+                    text = f"{len(at)} overrun reports, exactly 1 asked"
+                else:
+                    text = f"reported {tb - at[0]} us before the budget was used, limit 0"
+                fail("overrun-report", f"job {j} release {n}: {text}", at[0] if at else t0 + n * period[j])
                 continue
             cut_t = rel[(j, n)][2]                        # the release's last step
             lat = at[0] - cut_t - higher_time(j, cut_t, at[0])
             note("ovr_report_us", lat)
             if lat > OVR_US:
-                bad.add("overrun-report")
+                fail("overrun-report", f"job {j} release {n}: reported {lat} us after the cut, limit {OVR_US} us",
+                     at[0])
         # miss reports
         missed = {}
         for t, j, n in tr.miss:
             missed.setdefault((j, n), []).append(t)
-        if set(missed) - set(expected_miss) or not expected_miss:
-            bad.add("miss-report")
+        for j, n in sorted(set(missed) - set(expected_miss)):
+            fail("miss-report", f"job {j} release {n}: reported missed although it was not late, limit 0 reports",
+                 missed[(j, n)][0])
+        if not expected_miss:
+            fail("miss-report", "no release was late, not even the one the bus delays: at least 1 asked", t0)
         for key, (dl, f) in expected_miss.items():
             at = missed.get(key, [])
             if len(at) != 1 or at[0] < dl - EARLY_US:
-                bad.add("miss-report")
+                text = f"{len(at)} miss reports, exactly 1 asked" if len(at) != 1 \
+                    else f"miss reported {dl - at[0]} us before its deadline, limit {EARLY_US} us"
+                fail("miss-report", f"job {key[0]} release {key[1]}: {text}", at[0] if at else dl)
             elif f is not None:
                 lat = at[0] - max(f, dl)
                 note("miss_report_us", lat)
                 if lat > MISS_US:
-                    bad.add("miss-report")
+                    fail("miss-report", f"job {key[0]} release {key[1]}: miss reported {lat} us late, "
+                         f"limit {MISS_US} us", at[0])
         if not any(m for _, m in switches):
-            bad.add("mode-change")
+            fail("mode-change", "no trigger of the emergency table arose, at least 1 asked", t0)
+    if reasons is not None:
+        reasons.update({c: [text for _, text in sorted(found[c])] for c in checks if c in bad})
     return {c: "fail" if c in bad else "pass" for c in checks}, measures
 
 
