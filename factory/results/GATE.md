@@ -22,7 +22,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | CarpatSat | record c05c3fd (carpatsat/scenario), level 1: cs15-l1, level 2: cs15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record f69b08a (tidemark/scenario), level 1: tm10-l1, level 2: tm10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| UndaVerde | record 509d443 (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| UndaVerde | record 87d619f (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | TimeCage | record 59ed31a (timecage/scenario), level 1: tc11-l1, level 2: tc11-l2, level 3: tc11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
@@ -71,9 +71,9 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | TideMark | f69b08a | 2 | `tm10-l2` | 33d133e9891d | bca3608 | no, but nothing that goes into the image differs |
 | ColdGate | c619182 | 1 | `cg15-l1` | 79aaae58ee03 | b82e1e4 | no, but nothing that goes into the image differs |
 | ColdGate | c619182 | 2 | `cg15-l2` | d577fae69e5e | b82e1e4 | no, but nothing that goes into the image differs |
-| UndaVerde | 509d443 | 1 | `uv15-l1` | 45bcaf9eae42 | 548d7fc | no, but nothing that goes into the image differs |
-| UndaVerde | 509d443 | 2 | `uv15-l2` | 58522c89a3a2 | 548d7fc | no, but nothing that goes into the image differs |
-| UndaVerde | 509d443 | 3 | `uv15-l3` | 03c670c2f2a1 | 548d7fc | no, but nothing that goes into the image differs |
+| UndaVerde | 87d619f | 1 | `uv15-l1` | 45bcaf9eae42 | 548d7fc | no, but nothing that goes into the image differs |
+| UndaVerde | 87d619f | 2 | `uv15-l2` | 58522c89a3a2 | 548d7fc | no, but nothing that goes into the image differs |
+| UndaVerde | 87d619f | 3 | `uv15-l3` | 03c670c2f2a1 | 548d7fc | no, but nothing that goes into the image differs |
 | TimeCage | 59ed31a | 1 | `tc11-l1` | 824670b50a3a | d0463f8 | no, but nothing that goes into the image differs |
 | TimeCage | 59ed31a | 2 | `tc11-l2` | d4fbf9afb5c1 | d0463f8 | no, but nothing that goes into the image differs |
 | TimeCage | 59ed31a | 3 | `tc11-l3` | 55c2c1953bbd | d0463f8 | no, but nothing that goes into the image differs |
@@ -556,7 +556,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cg15-l1: cg15/l1-pair-1945 reference@s1 and cg15/l1-pair-1945 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cg15-l2: cg15/l2-pair-1945 reference@s1 and cg15/l2-pair-1945 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
 
-## UndaVerde: record 509d443 (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3
+## UndaVerde: record 87d619f (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 157 typed lines (firmware to reference/firmware-l1); limit 250
@@ -564,10 +564,10 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 3: PASS. 86 typed lines (firmware with levels/3/firmware to reference/firmware-l3); limit 250
 - (b) evidence table: **PASS**. docs/SCENARIO.md: / Check / Level / Weight / Rule / Evidence source / Participant can write it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 20 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 1 solutions
-  - level 2: PASS. 15 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 1 solutions
-  - level 3: PASS. 6 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 1 solutions
-- (d) host/target split: **UNKNOWN**. no patch contains __arm__; the host suite check is host-tests
+  - level 1: PASS. 21 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 1 solutions
+  - level 2: PASS. 16 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 1 solutions
+  - level 3: PASS. 7 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 1 solutions
+- (d) host/target split: **PASS**. 3 patches with an __arm__ branch: bad_crc_accepted_on_target, ped_green_during_main_on_target, plan_offsets_rotated_on_target
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:231, trusted/tools/grade.py:243, trusted/tools/grade.py:285, trusted/tools/grade.py:293, trusted/tools/grade.py:350, trusted/tools/grade.py:439, trusted/tools/grade.py:444, trusted/tools/grade.py:449
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 19 checks, as the starter run on disk
@@ -578,13 +578,13 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:53; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:50; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. uv15-l1 = commit 548d7fc, digest 45bcaf9eae42 (recorded by lab build); not the head 509d443, but nothing that goes into the image differs
-  - level 2: PASS. uv15-l2 = commit 548d7fc, digest 58522c89a3a2 (recorded by lab build); not the head 509d443, but nothing that goes into the image differs
-  - level 3: PASS. uv15-l3 = commit 548d7fc, digest 03c670c2f2a1 (recorded by lab build); not the head 509d443, but nothing that goes into the image differs
+  - level 1: PASS. uv15-l1 = commit 548d7fc, digest 45bcaf9eae42 (recorded by lab build); not the head 87d619f, but nothing that goes into the image differs
+  - level 2: PASS. uv15-l2 = commit 548d7fc, digest 58522c89a3a2 (recorded by lab build); not the head 87d619f, but nothing that goes into the image differs
+  - level 3: PASS. uv15-l3 = commit 548d7fc, digest 03c670c2f2a1 (recorded by lab build); not the head 87d619f, but nothing that goes into the image differs
 - (l) runs on this image: **PASS**.
-  - level 1: PASS. uv15-l1 45bcaf9eae42: reference passed 22, starter failed 2, 20 of 20 mutants judged; 2 of 2 red-team rows judged; solutions passed: reference-graded
-  - level 2: PASS. uv15-l2 58522c89a3a2: reference passed 22, starter failed 2, 15 of 15 mutants judged; 2 of 2 red-team rows judged; solutions passed: reference-graded
-  - level 3: PASS. uv15-l3 03c670c2f2a1: reference passed 24, starter failed 2, 6 of 6 mutants judged; 2 of 2 red-team rows judged; solutions passed: reference-graded
+  - level 1: PASS. uv15-l1 45bcaf9eae42: reference passed 22, starter failed 2, 21 of 21 mutants judged; 2 of 2 red-team rows judged; solutions passed: reference-graded
+  - level 2: PASS. uv15-l2 58522c89a3a2: reference passed 22, starter failed 2, 16 of 16 mutants judged; 2 of 2 red-team rows judged; solutions passed: reference-graded
+  - level 3: PASS. uv15-l3 03c670c2f2a1: reference passed 24, starter failed 2, 7 of 7 mutants judged; 2 of 2 red-team rows judged; solutions passed: reference-graded
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; uv15-l1: uv15/rows-l1a reference@s1 and uv15/rows-l1a reference@s1-again left the same evidence: run1/bus.log, run1/console0.log, run1/console1.log, run1/console2.log and 18 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; uv15-l2: uv15/seeds-l2a reference@s3 and uv15/seeds-l2a reference@s3-again left the same evidence: run1/bus.log, run1/centre.log, run1/console0.log, run1/console1.log and 20 more

@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 23:40
+Last update: 2026-12-27 23:50
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,13 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 23:50: uv16 accepted, UndaVerde passes every gate item but (g).** Worker w142 (Sonnet, 23:30 to 23:41):
+  one `__arm__` mutant per level (`ped_green_during_main_on_target`, `bad_crc_accepted_on_target`,
+  `plan_offsets_rotated_on_target`), six rows on `uv15-*`, no image. Rerun by me: the tree's tests (318 passed),
+  the gate with the record moved to `87d619fe`: (c) 21, 16, 7 mutants, (d) PASS with the three patches, (k) PASS
+  (nothing that goes into the image differs), (l) PASS. Read: the three patches and the EXPECTED diff (four lines
+  added, none changed). Not rerun by me: `labkit.matrix compare` per level (worker: mismatch 0, OK). Registry record
+  `87d619fe`. Next into the free slot: the StackWatch spec with its risk probes first (sw01).
 - **27 Dec 23:40: qt02 accepted; qt03 (QuietTick step 4) out.** Worker w141 (Sonnet, 23:10 to 23:34) reported done:
   model and `judge.py` in the tree, host suite (stubs red, references green), both references. Rerun by me: the
   tree's tests (50 passed) and `proof.py` on the pods' outputs of both levels (40 of 40 runs pass at each level; the
