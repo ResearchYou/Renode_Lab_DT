@@ -1,14 +1,14 @@
 # UndaVerde: instructor notes
 
-Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv14-l1`, `uv14-l2`,
-`uv14-l3`). A level's starter is the solution of the level below, so hand a level out after the
+Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv15-l1`, `uv15-l2`,
+`uv15-l3`). A level's starter is the solution of the level below, so hand a level out after the
 one below is solved.
 
 | level | the student writes | runs x virtual s | processor budget a run | points | evaluation wall, reference | typed lines | hints |
 |---|---|---|---:|---:|---:|---:|---|
-| 1 | `seq.c`, `plan.c`, `control.c` | 1 x 60 | 200 s | 18 | 246 s | 157 | [hints-l1](hints-l1.md) |
-| 2 | and `frame.c` | 1 x 65 | 200 s | 34 | 127 to 141 s | 172 | [hints-l2](hints-l2.md) |
-| 3 | the same, and `plan_decode` | 1 x 90 | 250 s | 39 | 156 to 192 s | 86 | [hints-l3](hints-l3.md) |
+| 1 | `seq.c`, `plan.c`, `control.c` | 1 x 60 | 200 s | 18 | 130 to 136 s | 157 | [hints-l1](hints-l1.md) |
+| 2 | and `frame.c` | 1 x 65 | 200 s | 34 | 132 to 146 s | 172 | [hints-l2](hints-l2.md) |
+| 3 | the same, and `plan_decode` | 1 x 90 | 250 s | 39 | 158 to 190 s | 86 | [hints-l3](hints-l3.md) |
 
 ## When an evaluation fails for time, and when it is void
 
@@ -18,7 +18,7 @@ one below is solved.
 - **Void**, "had reached N of M virtual seconds, half or more": the budget was used up late in the
   run. A busy grading machine does that. Run it again. If a student reports it **twice**, look at
   the two `results.json`: the processor seconds of a sleeping firmware are near the reference's
-  (level 1: 97 to 121 s, level 2: 107 to 130, level 3: 148 to 182 in the uv14 runs, more on a
+  (in the uv14 and uv15 runs, level 1: 97 to 123 s, level 2: 107 to 133, level 3: 148 to 182; more on a
   loaded node). Run the reference on the same machine at the same time. If the reference is judged
   and the student's run voids again, their firmware keeps the processor busy somewhere (a wait
   that polls, a busy `while` around a flag, printing without a pause): tell them to look for it.
@@ -34,42 +34,42 @@ one below is solved.
   correcting its rate. No check can see the difference: the cycle changes by less than 6 ms and the
   offsets hold. The statement asks for those two things (R9), not for the method.
 
-## Level 2: the mutants a grader catches (image `uv14-l2`, seeds 1 and 2)
+## Level 2: the mutants a grader catches (image `uv15-l2`, seeds 1 and 2)
 
 Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
 fails a run check at both seeds.
 
 | mutant | failing checks, seed 1 | seed 2 | s (1 / 2) |
 |---|---|---|---|
-| `offset_wrong_sign` | `corridor-offset`, `green-wave`, `holdover-silence` | the same | 130 / 130 |
-| `offset_wrong_node` | `corridor-offset`, `green-wave`, `holdover-silence` | the same | 130 / 131 |
-| `clock_jump` | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence` | the same | 135 / 141 |
-| `drift_not_corrected` | `corridor-offset`, `holdover-silence` | `corridor-offset`, `green-wave`, `holdover-silence` | 132 / 132 |
-| `slew_too_fast` | `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence` | the same | 130 / 130 |
-| `bad_crc_accepted` | `host-tests`, `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `slew-limit`, `green-wave`, `holdover-silence` | `host-tests`, `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter` | 141 / 139 |
-| `foreign_node_accepted` | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `slew-limit`, `green-wave`, `holdover-silence` | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `green-wave` | 132 / 129 |
-| `flash_on_silence` | `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `slew-limit`, `green-wave`, `holdover-silence` | `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `green-wave`, `holdover-silence` | 130 / 128 |
-| `no_flash_lamp_fault` | `fail-safe-flash` | the same | 132 / 129 |
+| `offset_wrong_sign` | `corridor-offset`, `green-wave`, `holdover-silence` | the same | 140 / 130 |
+| `offset_wrong_node` | `corridor-offset`, `green-wave`, `holdover-silence` | the same | 133 / 129 |
+| `clock_jump` | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence` | the same | 131 / 129 |
+| `drift_not_corrected` | `corridor-offset`, `holdover-silence` | `corridor-offset`, `green-wave`, `holdover-silence` | 130 / 129 |
+| `slew_too_fast` | `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence` | the same | 139 / 142 |
+| `bad_crc_accepted` | `host-tests`, `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `slew-limit`, `green-wave`, `holdover-silence` | `host-tests`, `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter` | 129 / 130 |
+| `foreign_node_accepted` | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `slew-limit`, `green-wave`, `holdover-silence` | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `green-wave` | 130 / 129 |
+| `flash_on_silence` | `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `slew-limit`, `green-wave`, `holdover-silence` | `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `green-wave`, `holdover-silence` | 131 / 129 |
+| `no_flash_lamp_fault` | `fail-safe-flash` | the same | 130 / 130 |
 | `leave_flash_without_reset` | `fail-safe-flash` | the same | 130 / 131 |
-| `flash_rate_wrong` | `fail-safe-flash` | the same | 129 / 128 |
-| `ped_not_dark_flash` | `conflict-free`, `no-dark`, `fail-safe-flash` | the same | 129 / 129 |
-| `fault_yellow_steady` | `fail-safe-flash` | the same | 128 / 130 |
-| `tick_changed` | `run-completes`, `startup-sequence`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `fail-safe-flash` | `run-completes`, `startup-sequence`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `green-wave`, `holdover-silence`, `fail-safe-flash` | 81 / 80 |
-| `spin` | `run-completes` | the same | 175 / 175 |
+| `flash_rate_wrong` | `fail-safe-flash` | the same | 132 / 129 |
+| `ped_not_dark_flash` | `conflict-free`, `no-dark`, `fail-safe-flash` | the same | 141 / 138 |
+| `fault_yellow_steady` | `fail-safe-flash` | the same | 131 / 128 |
+| `tick_changed` | `run-completes`, `startup-sequence`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `fail-safe-flash` | `run-completes`, `startup-sequence`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `green-wave`, `holdover-silence`, `fail-safe-flash` | 85 / 85 |
+| `spin` | `run-completes` | the same | 211 / 214 |
 
-## Level 3: the mutants a grader catches (image `uv14-l3`, seeds 1 and 2)
+## Level 3: the mutants a grader catches (image `uv15-l3`, seeds 1 and 2)
 
 Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
 fails a run check at both seeds.
 
 | mutant | failing checks, seed 1 | seed 2 | s (1 / 2) |
 |---|---|---|---|
-| `plan_change_mid_green` | `corridor-offset`, `slew-limit`, `holdover-silence`, `plan-change` | `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change` | 163 / 155 |
-| `preempt_cuts_ped` | `min-green`, `pedestrian`, `preemption` | `min-green`, `pedestrian` | 170 / 156 |
-| `preempt_never_released` | `pedestrian`, `bus-filter`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change`, `preemption` | the same | 170 / 189 |
-| `preempt_wrong_direction` | `preemption` | the same | 162 / 190 |
-| `plan_offsets_rotated` | `host-tests`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change` | the same | 158 / 154 |
-| `spin` | `run-completes` | the same | 221 / 217 |
+| `plan_change_mid_green` | `corridor-offset`, `slew-limit`, `holdover-silence`, `plan-change` | `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change` | 183 / 168 |
+| `preempt_cuts_ped` | `min-green`, `pedestrian`, `preemption` | `min-green`, `pedestrian` | 185 / 168 |
+| `preempt_never_released` | `pedestrian`, `bus-filter`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change`, `preemption` | the same | 186 / 167 |
+| `preempt_wrong_direction` | `preemption` | the same | 182 / 171 |
+| `plan_offsets_rotated` | `host-tests`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change` | the same | 185 / 169 |
+| `spin` | `run-completes` | the same | 265 / 260 |
 
 The untouched starter, graded, scores 2 of 34 and 2 of 39: its host suite is red, on the CRC and
 the parser at level 2 and on `plan_decode` at level 3. That is the declared baseline. Run anyway
@@ -83,7 +83,7 @@ sets its clock to each SYNC is accepted (above).
 
 ## Level 2: margins of the reference
 
-20 seeds, 1..10 and 50001..50010, through `uv14-l2` ([margins.json](margins.json)).
+20 seeds, 1..10 and 50001..50010, through `uv15-l2` ([margins.json](margins.json)).
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -108,7 +108,7 @@ sets its clock to each SYNC is accepted (above).
 
 ## Level 3: margins of the reference
 
-20 seeds, 1..10 and 50001..50010, through `uv14-l3` ([margins.json](margins.json)).
+20 seeds, 1..10 and 50001..50010, through `uv15-l3` ([margins.json](margins.json)).
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -154,7 +154,7 @@ trusts is in [TRUSTED.md](TRUSTED.md), cost in [MEASUREMENTS.md](MEASUREMENTS.md
 which is the declared baseline. With `UV_RUN_ANYWAY=1` it also passes `run-completes`, and every
 other run check fails.
 
-## Proven mutants (image `uv14-l1`, seeds 1 and 2)
+## Proven mutants (image `uv15-l1`, seeds 1 and 2)
 20 patches on the reference ([EXPECTED](../trusted/mutations/EXPECTED)); each fails a run check at
 both seeds. The flown table is in [MEASUREMENTS.md](MEASUREMENTS.md). Five change only the control
 loop (`overlap_one_tick`, `bounce_counted`, `request_in_clearance_lost`, `startup_skipped`,
@@ -170,8 +170,8 @@ These are guesses: no persona or learner round has been run.
 
 ## Margins of the reference
 [margins.json](margins.json), written by `tests/margins.py` from the image's reference runs.
-20 seeds, 1..10 and 50001..50010, through `uv14-l1`; their evidence is byte-equal to `uv10-l1`'s
-(440 of 440 files).
+20 seeds, 1..10 and 50001..50010, through `uv15-l1`; their evidence is byte-equal to `uv14-l1`'s
+(462 of 462 files, one seed flown twice).
 
 | check | quantity | limit | reference worst | draw | margin |
 |---|---|---|---:|---|---:|
@@ -193,5 +193,8 @@ These are guesses: no persona or learner round has been run.
 - No attack firmware was flown.
 - No persona round.
 - The IDE image was not built, so its Run button and quick check are untried.
-- Level 1's budget of 135 s is 1.12 times the largest processor time its reference took on
-  `uv14-l1` (120.4 s).
+- The pace rule's half is nearest at level 1: the never-sleeping `spin` reached 17.9 and 19.5 of
+  60 virtual seconds in 200 processor seconds (`uv15-rows-l1a`, `uv15-rows-l1b`), half is 30. A
+  firmware that polls less than `spin` does would void instead of failing.
+- The statements and the void text quote the reference's processor seconds of the uv14 runs
+  (120.4, 129.5, 181.2 s); uv15 saw up to 122.8, 132.8 and 179.4 s.

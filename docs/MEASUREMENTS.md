@@ -258,3 +258,19 @@ level 1 to level 2 179 (165), level 2 to level 3 89 (84).
 
 A level 2 run took 99.5..111.5 s wall (106.1..118.1 processor s) over 23 reference runs, so two
 slow seeds come to 16 + 1 + 2 x 111.5 = 240 s. Level 3 runs took 136..150 s.
+
+## The pace rule and one seed (uv15)
+
+Images `uv15-l1..l3` from `548d7fcf`. Every evaluation flies one seed with a budget of 200, 200 and
+250 processor seconds; "Why two seeds" above is history. Reference seeds 1..10 and 50001..50010
+and every matrix row but `spin` left evidence byte-equal to uv14's (level 1: 462 and 572 files,
+level 2: 504 and 720, level 3: 504 and 288).
+
+| level | reference processor s | reference evaluation wall s | `spin`: virtual s reached | `spin` evaluation wall s |
+|---|---|---|---|---|
+| 1 | 115.9 to 122.8 (22 runs) | up to 136 | 17.9, 19.5 of 60 | 214 |
+| 2 | 126.7 to 132.8 (23 runs) | up to 146 | 20.0 to 21.4 of 65 | 215 |
+| 3 | 149.3 to 179.4 (23 runs) | up to 190 | 25.5 to 27.5 of 90 | 265 |
+
+At most 0.987 wall s per processor s and 19.3 s of an evaluation outside the run, so a level 3 run
+that uses its whole budget ends at about 266 s.
