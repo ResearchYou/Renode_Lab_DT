@@ -56,9 +56,18 @@ judged image at seeds 1 and 2. The named check fails at both; most faults fail o
 | 3 | `overrun-report` | `cut_not_reported` |
 | 3 | `run-completes` | `busy_wait`, `job_never_yields_l3` |
 
-Not seen: `created_in_the_interrupt_handler` (level 3). The model assumes a kernel assertion, but `prj.conf` has no
-`CONFIG_ASSERT`, so creating the thread in the timer handler works on the twin and passes every check. EXPECTED
-declares it `equivalent`; the statement's "no thread work in a handler" is not enforced.
+`created_in_the_interrupt_handler` (level 3, the thread created again in a timer handler) is stopped by the lab's
+kernel at its first re-creation ([TRUSTED](TRUSTED.md)): the console says `TIMECAGE: thread created in an interrupt
+handler, ...`, the first failing check quotes it, and every check of releases, cuts and modes fails.
+
+Two faults of the matrix are right on the host and wrong on the board (`#ifdef __arm__` in `sched_pure.c`): the host
+suite passes and a run check fails: `rta_floor_on_target` (level 1, `analysis`) and
+`window_trips_one_early_on_target` (level 2, `mode-change`). They are not rows of the host model.
+
+## The two kernel traps
+
+A student who sees a `TIMECAGE:` line used something the lab's kernel forbids: runtime statistics read in an
+interrupt handler, or a thread created in one. Both move to a thread. Neither is a platform fault.
 
 ## Caught on some plans only
 
@@ -68,8 +77,9 @@ passes at seeds 1 and 2 through the image. The model's share is not a student's 
 
 ## A void, and what fails by time
 
-A **void** (exit 3) means the platform did not judge: wall limit, emulator crash, build stopped at 120 s, a missing
-trusted event. Run it again; do not count it for or against the student. Firmware fails by time only on the processor
+A **void** (exit 3) means the platform did not judge: wall limit, a run not started because less than 30 s of the
+evaluation's 290 s were left (the node was slow), emulator crash, build stopped at 120 s, a missing trusted event.
+Evaluate again; do not count it for or against the student. Firmware fails by time only on the processor
 budget: 50, 50, 80 s a run, 3 times the reference's worst (13.5, 13.6, 24.5 s) rounded up to 10 s, because processor
 seconds grow with the node's load. A loop that polls the clock reaches it; an empty loop does not (the emulator runs
 it cheaply), so it fails every run check but `run-completes`. A job that never returns, and an endless stream of
