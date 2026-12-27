@@ -951,7 +951,8 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   unless `matrix.ok` exists) is ready in the queue.
 - **27 Dec 21:20: tc10 accepted (TimeCage: judged images, margins, 63 mutants at two seeds, six alternatives), check-in (21:14), tc11 out.**
   - Engine: health 503, probe 502 at 21:17, nineteen hours down. The owner minted a new token (ends 28 Dec 19:37);
-    `chain-day27.sh` ended at its 19:30 guard without flying a round. Persona rounds need the engine and a new chain.
+    `chain-day27.sh` ended at its 19:30 guard without flying a round. `chain-day28.sh` (pid 2847790, started 21:18)
+    waits for the engine: day 27's 22 rounds and TideMark's two (`tm10-l1`, `tm10-l2`); guard 28 Dec 18:00.
   - tc10 (`timecage/scenario` `5c90973c`, images `tc10c-l1..3` from `43d6f11d`), reviewer's recount: tests 344 pass;
     `labkit.matrix compare` mismatch 0 at each level (22, 25, 16 mutants; level 3 prints PROBLEM for the marginal
     row without an EXPECTED line); every model mutant's named check fails at both seeds (20 of 20, 24 of 24, 13 of
