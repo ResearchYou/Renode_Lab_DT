@@ -5,7 +5,7 @@ Sentences to replace in `factory/plans/tickless/SPEC.md` (hub). Numbers: `MEASUR
 
 1. Status line, "no reference, no level 2 draw and no mutant patch has run yet" ->
    "both references pass 40 seeds a level (qt02-d5-l1, qt02-d5-l2); of the mutants,
-   relative_sleep and tickless_not_enabled have run as C."
+   three a level have flown through the images (qt03)."
 2. Section 1, table and "with 20 %" rows (132 / 15) -> "Measured on the references: 92 typed lines
    at level 1, 10 at level 2 (from the level 2 starter, its comments included)."
 3. Section 6, row 6, "`k_sleep(period)` after the read" -> add: "A `k_timer` restarted with a
