@@ -1,6 +1,6 @@
 #!/bin/bash
 # Tickless probe (sk01): bash /work/p/run.sh <group>
-# groups: q1 q2 q3 q4 q5 q5run1 q5run2 q6 core all
+# groups: q1 q2 q3 q4 q5 q5run1 q5run2 q6 core rest q14 q5short all
 set -u
 cd /work/p
 . /work/p/common.sh
@@ -59,6 +59,25 @@ q5() {
   q5set r2
 }
 
+# sk01b: the three Q5 firmwares. b (k_yield) runs 5 virtual s: at 20 s the pod was OOMKilled.
+q5short() {
+  mkbuild 2 y; mkbuild 5 y; mkbuild 6 y
+  q5row a r1 2 q5.resc; q5row c r1 6 q5.resc; q5row c r2 6 q5.resc
+  q5row b r1 5 q5b.resc; q5row b r2 5 q5b.resc
+  cmp "$OUT/model_q5c_r1.log" "$OUT/model_q5c_r2.log" && echo "CMP q5c r1 r2: identical" || echo "CMP q5c r1 r2: DIFFER"
+  cmp "$OUT/model_q5b_r1.log" "$OUT/model_q5b_r2.log" && echo "CMP q5b r1 r2: identical" || echo "CMP q5b r1 r2: DIFFER"
+}
+
+q5row() {
+  local m="$1" r="$2" mode="$3" resc="$4"
+  rm -f "$OUT/model_q5.log"
+  cp "/tmp/b_m${mode}_y/zephyr/zephyr.elf" /tmp/cur.elf
+  runrenode "q5${m}_$r" "$resc" 900
+  cp "$OUT/model_q5.log" "$OUT/model_q5${m}_$r.log"
+  echo "== Q5$m $r renode_log_bytes=$(stat -c %s "$OUT/renode_q5${m}_$r.log")"
+  grep -E " CKPT t=(5|10|15|20)000000 " "$OUT/model_q5${m}_$r.log"
+}
+
 q6() {
   if [ ! -x /tmp/b_m2_y/zephyr/zephyr.elf ]; then mkbuild 2 y; fi
   runrenode q6_a q6.resc 600; cp "$OUT/model_q6.log" "$OUT/model_q6_a.log"
@@ -76,6 +95,8 @@ case "${1:-all}" in
   q5run1) mkbuild 2 y; mkbuild 5 y; mkbuild 6 y; q5set r1 ;;
   q5run2) mkbuild 2 y; mkbuild 5 y; mkbuild 6 y; q5set r2 ;;
   q6) q6 ;;
+  q14) q1; q4 ;;
+  q5short) q5short ;;
   core) q1; q2; q3; q4; q6 ;;
   rest) q2; q3; q6 ;;
   all) q1; q2; q3; q4; q5; q6 ;;
