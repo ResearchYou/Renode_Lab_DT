@@ -18,7 +18,7 @@ import chain  # noqa: E402
 HUB = Path(os.environ.get("TC_HUB", Path.home() / "Renode_Lab_DT-factory/factory/plans/timecage"))
 
 # the probe: job 0 pre-empts, job 1 gets stuck in every release
-PROBE_RELEASES = 400
+PROBE_RELEASES = 401        # the firmware releases 1..400
 PROBE_PERIOD = (80, 40, 200, 200)       # ticks
 PROBE_BUDGET = (30, 65, 20, 20)         # steps
 

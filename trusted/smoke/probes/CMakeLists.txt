@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.20.0)
+
+# PROBE: a_thread | a_isr | b | c_hooks | c_stats
+if(PROBE STREQUAL "b" OR PROBE STREQUAL "c_stats")
+  list(APPEND EXTRA_CONF_FILE ${CMAKE_CURRENT_SOURCE_DIR}/stats.conf)
+elseif(PROBE STREQUAL "c_hooks")
+  list(APPEND EXTRA_CONF_FILE ${CMAKE_CURRENT_SOURCE_DIR}/hooks.conf)
+endif()
+
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(timecage_probe LANGUAGES C)
+
+if(PROBE MATCHES "^a_")
+  set(mech mech_a.c)
+elseif(PROBE STREQUAL "b")
+  set(mech mech_b.c)
+elseif(PROBE STREQUAL "c_hooks")
+  set(mech mech_c.c)
+elseif(PROBE STREQUAL "c_stats")
+  set(mech mech_c2.c)
+else()
+  message(FATAL_ERROR "PROBE=${PROBE}")
+endif()
+
+target_sources(app PRIVATE main.c ${mech} ../fw/src/main.c ../fw/src/cage.c)
+target_include_directories(app PRIVATE ../fw/include)
+target_compile_definitions(app PRIVATE CAGE_STEP_ITERS=${CAGE_STEP_ITERS})
+if(PROBE STREQUAL "a_isr")
+  target_compile_definitions(app PRIVATE ABORT_IN_ISR=1)
+endif()

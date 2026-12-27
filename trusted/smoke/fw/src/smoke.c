@@ -111,7 +111,7 @@ void sched_run(void)
 	t0 = cage_start();
 #ifdef SMOKE_MARKS
 	k_timer_start(&tick_mark, K_TIMEOUT_ABS_TICKS(t0 + tab.period_ticks[top]),
-		      K_TICKS(tab.period_ticks[top] - 1));
+		      K_TICKS(tab.period_ticks[top]));
 #endif
 	for (int j = 0; j < CAGE_JOBS; j++) {
 		if (IS_ENABLED(SMOKE_ALONE) && j != top) {
