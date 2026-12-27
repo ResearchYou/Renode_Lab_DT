@@ -53,7 +53,8 @@ of 61 to 70 steps.
 | C2, timer corrected from statistics (tc06-p3) | 23 | 323 | -3 / 8 / 9 (-1 / 4 / 8) | 3 (1) | 0 |
 
 C2 keeps exactly 25 % of the 4 steps (seed 20). A (a whole tick to whoever it interrupts) cut behaving
-releases on 4 of 5 seeds (tc05-p4) and is a mutant of the host model now.
+releases on 4 of 5 seeds (tc05-p4). It is a mutant of the host model now, simulated tick by tick: caught on
+0.863 of seeds 1..1000, `budget-cut` 0.822 (the reference section of that study is identical to tc05's).
 
 ## The validator's eyes (seeds 1 and 2; L2: tc05-p3, p4; L3: tc06-p3)
 
