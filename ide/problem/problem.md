@@ -79,7 +79,7 @@ Each evaluation emulates the board twice with your one program:
 - **run A**, the good part: a correct PROM, 10 seconds of emulated time. Every check reads run A.
 - **run B**, the rejected part: the same chip with one bit of the PROM CRC flipped, 2 seconds. Only `prom-crc` and `run-completes` read run B.
 
-A number called the seed is drawn for each evaluation. It chooses the chip's calibration words and the tide (how pressure and temperature change over the run), so a value that you write into your code as a constant is wrong in the next run. The log prints `TM_SEED=<n>`; to repeat that draw while you debug, run `TM_SEED=<n> bash /workspace/scripts/entrypoint.sh`.
+A number called the seed is drawn for each evaluation. It chooses the chip's calibration words and the tide (how pressure and temperature change over the run), so a value that you write into your code as a constant is wrong in the next run. The log prints `TM_SEED=<n>`; **Run** draws a new one each time; only a `root` shell of the run image can repeat a draw, with `TM_SEED=<n> bash /workspace/scripts/entrypoint.sh`.
 
 ## 5. How to run, and reading the report
 
@@ -89,9 +89,13 @@ A number called the seed is drawn for each evaluation. It chooses the chip's cal
 bash /workspace/firmware/tests/run.sh
 ```
 
+In the terminal of the editor in your browser your files are under `~/challenge`, so there the command is `bash ~/challenge/firmware/tests/run.sh`.
+
 It compiles your file with a plain C compiler and calls `tm24_prom_crc` and `tm24_compensate` with fixed values from the datasheet and a few samples. It is **not graded**, and it treats every compiler warning as an error. On success it prints `tm24 host suite: all checks passed`; otherwise it names the line and the value.
 
 **Full evaluation**, about 40 seconds:
+
+Press **Run** in the panel on the right of the editor. The report appears in that panel, and the files named below are written to `~/challenge/output`. The editor's terminal cannot start the evaluation: it has no `/workspace` folder, and the grader needs the administrator account (`root`). In a `root` shell of the run image, which course staff have, the same evaluation is:
 
 ```bash
 bash /workspace/scripts/entrypoint.sh

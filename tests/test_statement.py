@@ -197,3 +197,20 @@ def test_no_file_the_participant_reads_cites_the_design_document(level):
     """The student has the statement and the datasheet, not the SPEC."""
     for path in _image_files(level).values():
         assert not re.search(r"\bSPEC\b", path.read_text(errors="replace")), path
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_the_statement_says_what_the_ide_user_can_run(level):
+    """The IDE's terminal is user coder in a container of its own: no /workspace, no grader.
+
+    tm10-ideuser-l1: a user other than root gets "Permission denied" from the entry point
+    on the run image.  The statement therefore names the Run button and the IDE's paths.
+    """
+    ide = (ROOT / "docker/Dockerfile.ide").read_text()
+    compose = (ROOT / "docker-compose.yml").read_text()
+    start = (ROOT / "docker/scripts/start_ide.sh").read_text()
+    assert "su - coder" in start and "/workspace" not in ide
+    assert "/home/coder/challenge/firmware" in start and "RUNNER_SERVICE=digital-twin" in compose
+    text = STATEMENTS[level].read_text()
+    assert "Press **Run**" in text and "cannot start the evaluation" in text
+    assert "bash ~/challenge/firmware/tests/run.sh" in text and "`~/challenge/output`" in text
