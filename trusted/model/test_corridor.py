@@ -602,3 +602,18 @@ def test_level_1_plan_has_no_centre_and_no_event_after_the_end(tmp_path):
     assert not (tmp_path / "centre.plan").exists()
     head = (tmp_path / "head0.plan").read_text()
     assert "fault_" not in head
+
+
+# ------------------------------------------------------------ uv12: two holes of the validator
+def test_preemption_sees_a_green_that_drops_in_the_microsecond_of_the_command():
+    """The twin: a cut green ends at the PREEMPT line's own microsecond (uv11, preempt_cuts_ped seed 1)."""
+    p = corridor.Plant(1, level=2, mut="preempt_cuts_ped").run()
+    pre = next(e[0] for e in p.centre_log if e[1] == "PREEMPT")
+    moved = 0
+    for log in p.lamp_logs:
+        for k, (t, m) in enumerate(log):
+            if pre < t <= pre + 400 and log[k - 1][1] & corridor.CROSS_G and not m & corridor.CROSS_G:
+                log[k], moved = (pre, m), moved + 1
+    assert moved == 1
+    failed, _ = corridor.evaluate(p)
+    assert "preemption" in failed, sorted(failed)

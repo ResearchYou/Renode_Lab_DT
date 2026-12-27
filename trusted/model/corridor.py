@@ -2231,9 +2231,11 @@ def evaluate(plant):
                 continue
             ivs = intervals[i]
             # find commanded group green onset after cmd (within response limit) and held until release
+            # A green that ends in the command's own microsecond was lit at the command: on the
+            # twin a cut green ends there (quantum boundary), on the host 106 us later.
             green_on = None
             for t0, t1, m in ivs:
-                if t1 <= pre_us:
+                if t1 < pre_us:
                     continue
                 aspect = MAIN_G if cmd_group == 0 else CROSS_G
                 if m & aspect:
