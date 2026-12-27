@@ -1,0 +1,13 @@
+report_loop_l2 (level 2): a report in an endless loop
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -88,6 +88,9 @@
+ 		} else if (k_uptime_ticks() >= due + table.deadline_ticks[j]) {
+ 			cage_miss(j, n);
+ 		}
++		for (;;) {
++			cage_miss(j, n);
++		}
+ 	}
+ }
+ 

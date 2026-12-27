@@ -1,0 +1,11 @@
+unschedulable_accepted (level 1): every table is accepted
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -43,6 +43,7 @@
+ 		}
+ 		sched_dm_order(deadline, order);
+ 		ok = sched_response_times(cost, period, deadline, order, resp);
++		ok = true;
+ 		cage_analysis(order, resp, ok);
+ 	}
+ 	t0 = cage_start();

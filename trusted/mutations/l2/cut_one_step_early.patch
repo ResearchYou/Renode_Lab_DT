@@ -1,0 +1,12 @@
+cut_one_step_early (level 2): budget - 1 in the comparison
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -60,7 +60,7 @@
+ /* false: the budget is used up and the release is not done */
+ static bool work(int j)
+ {
+-	for (uint32_t i = 0; i < table.budget_steps[j]; i++) {
++	for (uint32_t i = 0; i < table.budget_steps[j] - 1; i++) {
+ 		if (cage_step(j) == CAGE_DONE) {
+ 			return true;
+ 		}

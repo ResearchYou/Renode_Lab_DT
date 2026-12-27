@@ -4,10 +4,10 @@
 # (options joined by "+", for example --commands+200)
 # build: rel | abs | alone (trusted/smoke/fw), a probe variant of trusted/smoke/probes, or a tree
 # of reference/: l1 | l2 | l3, with "l3:c1" the alternative scheduler alternatives-l3/sched_c1.c,
-# "l2:no_budget" the fault trusted/mutants/no_budget.patch, "l3:counted" level 2's sched.c at
-# level 3, "l3:handler" the fault trusted/mutants/handler_sched.c (statistics read in a timer
+# "l2:no_budget_enforcement" that patch of trusted/mutations/l2, "l3:counted" level 2's sched.c at
+# level 3, "l3:handler" the mutant statistics_read_in_a_handler (statistics read in a timer
 # handler), "l3:tick_charge" the fault
-# trusted/mutants/tick_charge_sched.c, "l1:idle" the harness alone; these are judged by validate.py. Every build is made on
+# tick_charge_plus_one_tick, "l1:idle" the harness alone; these are judged by validate.py. Every build is made on
 # the kernel with trusted/kernel/usage_isr_trap.patch; the suffix "nokernelpatch" ("l3:nokernelpatch")
 # builds on the unpatched one, for comparison only. The one-word spec
 # "suite" runs the host suite. level 0 = the probe plan (its "seconds" field is the stuck job's
@@ -45,10 +45,10 @@ build() { # name iters
       counted) cp "$WORK/reference/firmware-l2/src/sched.c" "$tree/src/sched.c" ;;
       diag|diag_timing) rm -rf "$tree"; cp -r "$WORK/trusted/smoke/tc06" "$tree"
         [ "$fault" = diag_timing ] && echo CONFIG_THREAD_RUNTIME_STATS_USE_TIMING_FUNCTIONS=y >> "$tree/prj.conf" ;;
-      handler) cp "$WORK/trusted/mutants/handler_sched.c" "$tree/src/sched.c" ;;
-      tick_charge) cp "$WORK/trusted/mutants/tick_charge_sched.c" "$tree/src/sched.c" ;;
-      idle) cp "$WORK/trusted/mutants/idle_sched.c" "$tree/src/sched.c" ;;
-      *) git -C "$tree" apply "$WORK/trusted/mutants/$fault.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
+      handler) git -C "$tree" apply "$WORK/trusted/mutations/l3/statistics_read_in_a_handler.patch" ;;
+      tick_charge) git -C "$tree" apply "$WORK/trusted/mutations/l3/tick_charge_plus_one_tick.patch" ;;
+      idle) cp "$WORK/trusted/smoke/idle_sched.c" "$tree/src/sched.c" ;;
+      *) git -C "$tree" apply "$WORK/trusted/mutations/l${level#l}/$fault.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
     esac
   fi
   # the kernel trap (trusted/kernel) is patched into Zephyr for this build only

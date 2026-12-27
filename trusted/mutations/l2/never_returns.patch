@@ -1,0 +1,14 @@
+never_returns (level 2): command 0 is ignored
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -93,7 +93,9 @@
+ 
+ void sched_on_command(int to)
+ {
+-	set_mode(to);
++	if (to) {
++		set_mode(to);
++	}
+ }
+ 
+ void sched_run(void)

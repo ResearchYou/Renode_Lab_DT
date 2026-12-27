@@ -1,0 +1,59 @@
+one_thread_table_order (level 1): one thread that runs the released jobs in table order
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -4,24 +4,8 @@
+ #include "cage.h"
+ #include "sched.h"
+ 
+-#define STACK 1024
+-
+ static struct cage_table table;
+ static int64_t t0;
+-static K_THREAD_STACK_ARRAY_DEFINE(stacks, CAGE_JOBS, STACK);
+-static struct k_thread threads[CAGE_JOBS];
+-
+-static void job(void *p1, void *p2, void *p3)
+-{
+-	int j = POINTER_TO_INT(p1);
+-
+-	for (uint32_t n = 0;; n++) {
+-		k_sleep(K_TIMEOUT_ABS_TICKS(sched_release_tick(t0, table.period_ticks[j], n)));
+-		cage_begin(j, n);
+-		while (cage_step(j) != CAGE_DONE) {
+-		}
+-	}
+-}
+ 
+ void sched_on_command(int mode)
+ {
+@@ -46,11 +30,24 @@
+ 		cage_analysis(order, resp, ok);
+ 	}
+ 	t0 = cage_start();
+-	for (int pos = 0; pos < CAGE_JOBS; pos++) {
+-		int j = order[pos];
+-
+-		k_thread_create(&threads[j], stacks[j], STACK, job, INT_TO_POINTER(j), NULL, NULL,
+-				K_PRIO_PREEMPT(pos + 1), 0, K_NO_WAIT);
++	for (uint32_t n[CAGE_JOBS] = {0};;) {
++		int64_t soonest = INT64_MAX;
++		int pick = -1;
++
++		for (int j = 0; j < CAGE_JOBS && pick < 0; j++) {
++			int64_t due = sched_release_tick(t0, table.period_ticks[j], n[j]);
++
++			if (due <= k_uptime_ticks()) {
++				pick = j;
++			}
++			soonest = MIN(soonest, due);
++		}
++		if (pick < 0) {
++			k_sleep(K_TIMEOUT_ABS_TICKS(soonest));
++			continue;
++		}
++		cage_begin(pick, n[pick]++);
++		while (cage_step(pick) != CAGE_DONE) {
++		}
+ 	}
+-	k_sleep(K_FOREVER);
+ }

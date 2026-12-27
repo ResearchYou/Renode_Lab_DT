@@ -1,0 +1,12 @@
+all_one_priority (level 1): all four threads at one priority
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -50,7 +50,7 @@
+ 		int j = order[pos];
+ 
+ 		k_thread_create(&threads[j], stacks[j], STACK, job, INT_TO_POINTER(j), NULL, NULL,
+-				K_PRIO_PREEMPT(pos + 1), 0, K_NO_WAIT);
++				K_PRIO_PREEMPT(1), 0, K_NO_WAIT);
+ 	}
+ 	k_sleep(K_FOREVER);
+ }

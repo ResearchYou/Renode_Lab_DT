@@ -1,0 +1,12 @@
+overrun_wrong_release (level 2): the report names release n - 1
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -48,7 +48,7 @@
+ 	k_spinlock_key_t key;
+ 	bool trip;
+ 
+-	cage_overrun(j, n);
++	cage_overrun(j, n - 1);
+ 	key = k_spin_lock(&lock);
+ 	trip = sched_window_push(&overruns, k_uptime_ticks(), table.window_ticks, table.k);
+ 	k_spin_unlock(&lock, key);

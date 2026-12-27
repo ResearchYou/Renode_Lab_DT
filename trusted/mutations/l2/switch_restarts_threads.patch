@@ -1,0 +1,47 @@
+switch_restarts_threads (level 2): every job thread is aborted and created again at a change of table
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -17,6 +17,8 @@
+ static int mode, mode_before;
+ static int64_t mode_since;	/* the tick of the last change */
+ 
++static K_SEM_DEFINE(changed, 0, 1);
++
+ static void set_mode(int to)
+ {
+ 	k_spinlock_key_t key = k_spin_lock(&lock);
+@@ -25,6 +27,7 @@
+ 		mode_before = mode;
+ 		mode = to;
+ 		mode_since = k_uptime_ticks();
++		k_sem_give(&changed);
+ 	}
+ 	if (to == 0) {
+ 		overruns.len = 0;
+@@ -72,7 +75,7 @@
+ {
+ 	int j = POINTER_TO_INT(p1);
+ 
+-	for (uint32_t n = 0;; n++) {
++	for (uint32_t n = POINTER_TO_UINT(p2);; n++) {
+ 		int64_t due = sched_release_tick(t0, table.period_ticks[j], n);
+ 
+ 		/* a late release starts at once: an absolute sleep to a past tick takes a tick */
+@@ -120,5 +123,16 @@
+ 		k_thread_create(&threads[j], stacks[j], STACK, job, INT_TO_POINTER(j), NULL, NULL,
+ 				K_PRIO_PREEMPT(pos + 1), 0, K_NO_WAIT);
+ 	}
+-	k_sleep(K_FOREVER);
++	k_thread_priority_set(k_current_get(), K_PRIO_COOP(0));
++	for (;;) {
++		k_sem_take(&changed, K_FOREVER);
++		for (int pos = 0; pos < CAGE_JOBS; pos++) {
++			int j = order[pos];
++			uint32_t next = sched_next_index(k_uptime_ticks(), t0, table.period_ticks[j]);
++
++			k_thread_abort(&threads[j]);
++			k_thread_create(&threads[j], stacks[j], STACK, job, INT_TO_POINTER(j),
++					UINT_TO_POINTER(next), NULL, K_PRIO_PREEMPT(pos + 1), 0, K_NO_WAIT);
++		}
++	}
+ }

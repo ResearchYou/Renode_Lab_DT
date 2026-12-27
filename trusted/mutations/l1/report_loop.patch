@@ -1,0 +1,13 @@
+report_loop (level 1): a report in an endless loop
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -20,6 +20,9 @@
+ 		cage_begin(j, n);
+ 		while (cage_step(j) != CAGE_DONE) {
+ 		}
++		for (;;) {
++			cage_miss(j, n);
++		}
+ 	}
+ }
+ 

@@ -1,0 +1,12 @@
+first_release_skipped (level 1): release 0 is not run
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -15,7 +15,7 @@
+ {
+ 	int j = POINTER_TO_INT(p1);
+ 
+-	for (uint32_t n = 0;; n++) {
++	for (uint32_t n = 1;; n++) {
+ 		k_sleep(K_TIMEOUT_ABS_TICKS(sched_release_tick(t0, table.period_ticks[j], n)));
+ 		cage_begin(j, n);
+ 		while (cage_step(j) != CAGE_DONE) {

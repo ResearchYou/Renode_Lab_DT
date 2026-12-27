@@ -1,0 +1,40 @@
+created_in_the_interrupt_handler (level 3): the thread is created again in a timer handler
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -136,6 +136,17 @@
+ 	}
+ }
+ 
++static void start(int j, uint32_t first);
++
++static struct k_timer remake[CAGE_JOBS];
++
++static void on_remake(struct k_timer *timer)
++{
++	int j = timer - remake;
++
++	start(j, release[j] + 1);
++}
++
+ static void start(int j, uint32_t first)
+ {
+ 	k_thread_create(&threads[j], stacks[j], STACK, job, INT_TO_POINTER(j),
+@@ -155,7 +166,7 @@
+ 				armed[j] = false;
+ 				k_thread_abort(&threads[j]);
+ 				overrun(j, release[j]);
+-				start(j, release[j] + 1);
++				k_timer_start(&remake[j], K_NO_WAIT, K_NO_WAIT);	/* create: the handler */
+ 			}
+ 		}
+ 	}
+@@ -187,6 +198,9 @@
+ 			K_PRIO_COOP(0), 0, K_NO_WAIT);
+ 	t0 = cage_start();
+ 	mech_init();
++	for (int j = 0; j < CAGE_JOBS; j++) {
++		k_timer_init(&remake[j], on_remake, NULL);
++	}
+ 	for (int pos = 0; pos < CAGE_JOBS; pos++) {
+ 		priority[order[pos]] = pos + 1;
+ 	}

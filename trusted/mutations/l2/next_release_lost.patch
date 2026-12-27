@@ -1,0 +1,11 @@
+next_release_lost (level 2): the cut path skips the next release
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -85,6 +85,7 @@
+ 		cage_begin(j, n);
+ 		if (!work(j)) {
+ 			overrun(j, n);
++			n++;
+ 		} else if (k_uptime_ticks() >= due + table.deadline_ticks[j]) {
+ 			cage_miss(j, n);
+ 		}

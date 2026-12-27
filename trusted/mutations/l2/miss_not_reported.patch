@@ -1,0 +1,12 @@
+miss_not_reported (level 2): no miss report
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -85,8 +85,6 @@
+ 		cage_begin(j, n);
+ 		if (!work(j)) {
+ 			overrun(j, n);
+-		} else if (k_uptime_ticks() >= due + table.deadline_ticks[j]) {
+-			cage_miss(j, n);
+ 		}
+ 	}
+ }

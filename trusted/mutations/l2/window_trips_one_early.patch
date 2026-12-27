@@ -1,0 +1,12 @@
+window_trips_one_early (level 2): k - 1 overruns trip
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -50,7 +50,7 @@
+ 
+ 	cage_overrun(j, n);
+ 	key = k_spin_lock(&lock);
+-	trip = sched_window_push(&overruns, k_uptime_ticks(), table.window_ticks, table.k);
++	trip = sched_window_push(&overruns, k_uptime_ticks(), table.window_ticks, table.k - 1);
+ 	k_spin_unlock(&lock, key);
+ 	if (trip) {
+ 		set_mode(1);

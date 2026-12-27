@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""The pack and rows of the image proof of one level, for `lab batch` on that level's image.
+"""The pack and rows of one level's image proof, for `lab batch` on that level's image.
 
-    python3 trusted/tools/pack_rows.py --level 2 --out PACK
+    python3 trusted/tools/pack_rows.py --level 2 --out PACK [--part margins|graded]
 
-Rows: the reference, the untouched starter, the never-yielding firmware and three faults, each at
-seeds 1 and 2 with TC_RUN_ANYWAY=1 and once graded as a participant is; at level 3 also the three
-accepted alternatives at seeds 1 and 2.  Patches are applied here (the image has no patch).
+margins: the reference at seeds 1..10 and 50001..50010, nothing else set.  graded: the reference, the
+untouched starter, the never-yielding firmware and busy_wait, each as a participant is graded.  The
+mutant matrix is labkit's: `python3 -m labkit.matrix prepare --reference reference/firmware-l2
+--patches trusted/mutations/l2 --setting "s1:TC_SEED=1 TC_RUN_ANYWAY=1" --setting "s2:..."`.
+Patches are applied here (the image has no patch).
 """
 from __future__ import annotations
 
@@ -15,42 +17,37 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-MUTANTS = {1: ("priority_by_period", "relative_sleep", "rta_floor"),
-           2: ("no_budget", "no_miss", "never_trip"),
-           3: ("two_ticks_early", "handler", "created_late")}
+SEEDS = (*range(1, 11), *range(50001, 50011))
 STARTER = {1: "firmware", 2: "levels/2/firmware", 3: "levels/3/firmware"}
+NEVER = {1: "job_never_yields", 2: "job_never_yields_l2", 3: "job_never_yields_l3"}
 
 
-def tree(pack: Path, name: str, source: Path, patch: str = "", sched: Path | None = None) -> None:
+def tree(pack: Path, name: str, source: Path, patch: Path | None = None) -> None:
     out = pack / name
     shutil.copytree(source, out, ignore=shutil.ignore_patterns("tests", "__pycache__"))
     if patch:
-        subprocess.run(["git", "apply", str(ROOT / f"trusted/mutants/{patch}.patch")], cwd=out, check=True)
-    if sched:
-        shutil.copyfile(sched, out / "src/sched.c")
+        subprocess.run(["git", "apply", str(patch)], cwd=out, check=True)
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--level", type=int, required=True, choices=(1, 2, 3))
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--part", choices=("margins", "graded"))
     args = ap.parse_args(argv)
     level, pack = args.level, args.out.resolve()
     pack.mkdir(parents=True)
     ref = ROOT / f"reference/firmware-l{level}"
+    faults = ROOT / f"trusted/mutations/l{level}"
     tree(pack, "reference", ref)
-    tree(pack, "starter", ROOT / STARTER[level])
-    tree(pack, "never", ref, f"never_yields_l{level}")
-    for name in MUTANTS[level]:
-        tree(pack, name, ref, name)
     rows = []
-    for name in ("reference", "starter", "never", *MUTANTS[level]):
-        rows += [f"{name}@s{seed}\t{name}\tTC_SEED={seed} TC_RUN_ANYWAY=1" for seed in (1, 2)]
-        rows.append(f"{name}@graded\t{name}")
-    if level == 3:
-        for alt in ("b0", "c1", "c2"):
-            tree(pack, alt, ref, sched=ROOT / f"reference/alternatives-l3/sched_{alt}.c")
-            rows += [f"{alt}@s{seed}\t{alt}\tTC_SEED={seed} TC_RUN_ANYWAY=1" for seed in (1, 2)]
+    if args.part != "graded":
+        rows += [f"reference@s{seed}\treference\tTC_SEED={seed}" for seed in SEEDS]
+    if args.part != "margins":
+        tree(pack, "starter", ROOT / STARTER[level])
+        tree(pack, "never", ref, faults / f"{NEVER[level]}.patch")
+        tree(pack, "busy", ref, faults / "busy_wait.patch")
+        rows += ["reference-graded\treference", "starter\tstarter", "never-graded\tnever", "busy_wait-graded\tbusy"]
     (pack / "ROWS.tsv").write_text("".join(row + "\n" for row in rows), encoding="ascii")
     print(f"{len(rows)} rows in {pack}")
     return 0

@@ -1,5 +1,5 @@
 #!/bin/bash
-# One pod, no image: build the references (and firmware of trusted/mutants) on the trapped kernel
+# One pod, no image: build the references (and mutants of trusted/mutations) on the trapped kernel
 # and fly them through the grader's own run (labkit.resc.run_renode), for the processor budgets.
 #   measure_cpu.sh LEVEL[:PATCH]:SEED,SEED,... ...      (from the unpacked tree)
 # TC_TRACE=40 writes the plan's trace line as run_cluster.sh did; each oven.log is kept as
@@ -15,7 +15,7 @@ for spec in "$@"; do
   name=l$level${patch:+-$patch}
   rm -rf /tmp/m/$name
   cp -r "$root/reference/firmware-l$level" /tmp/m/$name
-  [ -n "$patch" ] && { git -C /tmp/m/$name apply "$root/trusted/mutants/$patch.patch" || continue; }
+  [ -n "$patch" ] && { git -C /tmp/m/$name apply "$root/trusted/mutations/l$level/$patch.patch" || continue; }
   west build -p always -b stm32f4_disco -d /tmp/m/$name/build /tmp/m/$name -- -DCAGE_STEP_ITERS=1000 \
       > $out/build_$name.log 2>&1 || { echo "BUILD_FAIL $name"; continue; }
   python3 - "$root" $name $level "$seeds" <<'PY'

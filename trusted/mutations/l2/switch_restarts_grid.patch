@@ -1,0 +1,53 @@
+switch_restarts_grid (level 2): the grid starts again at a change of table
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -17,6 +17,9 @@
+ static int mode, mode_before;
+ static int64_t mode_since;	/* the tick of the last change */
+ 
++static uint32_t shift[CAGE_JOBS];	/* ticks added to a job's grid */
++static bool regrid[CAGE_JOBS], on_grid[CAGE_JOBS];
++
+ static void set_mode(int to)
+ {
+ 	k_spinlock_key_t key = k_spin_lock(&lock);
+@@ -25,6 +28,13 @@
+ 		mode_before = mode;
+ 		mode = to;
+ 		mode_since = k_uptime_ticks();
++		for (int j = 0; j < CAGE_JOBS; j++) {
++			shift[j] = (mode_since + 1 - t0) % table.period_ticks[j];
++			regrid[j] = true;
++			if (on_grid[j]) {
++				k_wakeup(&threads[j]);
++			}
++		}
+ 	}
+ 	if (to == 0) {
+ 		overruns.len = 0;
+@@ -73,11 +83,22 @@
+ 	int j = POINTER_TO_INT(p1);
+ 
+ 	for (uint32_t n = 0;; n++) {
+-		int64_t due = sched_release_tick(t0, table.period_ticks[j], n);
++		int64_t due;
+ 
+-		/* a late release starts at once: an absolute sleep to a past tick takes a tick */
+-		if (k_uptime_ticks() < due) {
++		for (;;) {
++			if (regrid[j]) {	/* the grid starts again at the change */
++				uint32_t p = table.period_ticks[j];
++
++				regrid[j] = false;
++				n = (mode_since + 1 - t0 - shift[j]) / p + 1;
++			}
++			due = sched_release_tick(t0, table.period_ticks[j], n) + shift[j];
++			if (k_uptime_ticks() >= due) {
++				break;
++			}
++			on_grid[j] = true;
+ 			k_sleep(K_TIMEOUT_ABS_TICKS(due));
++			on_grid[j] = false;
+ 		}
+ 		if (!owed(j, n, due)) {
+ 			continue;

@@ -1,0 +1,13 @@
+busy_wait (level 3): sched_run loops for good without sleeping
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -172,6 +172,9 @@
+ 	uint32_t cost[CAGE_JOBS], period[CAGE_JOBS], deadline[CAGE_JOBS], resp[CAGE_JOBS];
+ 	bool ok = false;
+ 
++	for (;;) {
++		compiler_barrier();	/* never sleeps, never asks for a step */
++	}
+ 	while (!ok) {
+ 		cage_table_next(&table);
+ 		for (int j = 0; j < CAGE_JOBS; j++) {

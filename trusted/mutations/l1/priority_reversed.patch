@@ -1,0 +1,12 @@
+priority_reversed (level 1): the priority numbers the wrong way round
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -50,7 +50,7 @@
+ 		int j = order[pos];
+ 
+ 		k_thread_create(&threads[j], stacks[j], STACK, job, INT_TO_POINTER(j), NULL, NULL,
+-				K_PRIO_PREEMPT(pos + 1), 0, K_NO_WAIT);
++				K_PRIO_PREEMPT(CAGE_JOBS - pos), 0, K_NO_WAIT);
+ 	}
+ 	k_sleep(K_FOREVER);
+ }

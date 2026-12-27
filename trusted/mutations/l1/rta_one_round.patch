@@ -1,0 +1,25 @@
+rta_one_round (level 1): the response-time iteration stops after one round
+--- a/src/sched_pure.c
++++ b/src/sched_pure.c
+@@ -22,18 +22,10 @@
+ 		int j = order[pos];
+ 		uint32_t r = cost_us[j];
+ 
+-		while (r <= deadline_us[j]) {
+-			uint32_t next = cost_us[j];
++		for (int above = 0; above < pos; above++) {
++			int h = order[above];
+ 
+-			for (int above = 0; above < pos; above++) {
+-				int h = order[above];
+-
+-				next += (r + period_us[h] - 1) / period_us[h] * cost_us[h];
+-			}
+-			if (next == r) {
+-				break;
+-			}
+-			r = next;
++			r += (cost_us[j] + period_us[h] - 1) / period_us[h] * cost_us[h];
+ 		}
+ 		resp_us[j] = r <= deadline_us[j] ? r : SCHED_MISSES;
+ 		ok = ok && r <= deadline_us[j];

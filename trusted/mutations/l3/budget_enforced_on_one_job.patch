@@ -1,0 +1,13 @@
+budget_enforced_on_one_job (level 3): only the control job (its emergency period is longer) is supervised
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -151,7 +151,8 @@
+ 	for (int64_t t = k_uptime_ticks() + 1;; t++) {
+ 		k_sleep(K_TIMEOUT_ABS_TICKS(t));
+ 		for (int j = 0; j < CAGE_JOBS; j++) {
+-			if (armed[j] && used(j) - base[j] >= limit[j]) {
++			if (armed[j] && table.emerg_ticks[j] > table.period_ticks[j] &&
++			    used(j) - base[j] >= limit[j]) {
+ 				armed[j] = false;
+ 				k_thread_abort(&threads[j]);
+ 				overrun(j, release[j]);

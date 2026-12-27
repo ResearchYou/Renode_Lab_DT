@@ -1,0 +1,13 @@
+flag_set_never_aborted (level 3): the supervisor reports and lets the thread run on
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -153,9 +153,7 @@
+ 		for (int j = 0; j < CAGE_JOBS; j++) {
+ 			if (armed[j] && used(j) - base[j] >= limit[j]) {
+ 				armed[j] = false;
+-				k_thread_abort(&threads[j]);
+ 				overrun(j, release[j]);
+-				start(j, release[j] + 1);
+ 			}
+ 		}
+ 	}

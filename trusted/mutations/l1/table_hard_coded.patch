@@ -1,0 +1,21 @@
+table_hard_coded (level 1): the worked example's table typed into the source
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -35,8 +35,17 @@
+ 	bool ok = false;
+ 
+ 	while (!ok) {
++		static const uint32_t ex_period[] = {48, 80, 180, 400}, ex_deadline[] = {48, 30, 130, 240},
++				      ex_budget[] = {100, 110, 140, 260}, ex_emerg[] = {48, 160, 180, 0};
++
+ 		cage_table_next(&table);
+ 		for (int j = 0; j < CAGE_JOBS; j++) {
++			table.period_ticks[j] = ex_period[j];
++			table.deadline_ticks[j] = ex_deadline[j];
++			table.budget_steps[j] = ex_budget[j];
++			table.emerg_ticks[j] = ex_emerg[j];
++		}
++		for (int j = 0; j < CAGE_JOBS; j++) {
+ 			cost[j] = table.budget_steps[j] * table.step_us;
+ 			period[j] = table.period_ticks[j] * CAGE_TICK_US;
+ 			deadline[j] = table.deadline_ticks[j] * CAGE_TICK_US;

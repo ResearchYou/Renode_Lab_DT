@@ -1,0 +1,14 @@
+job_never_yields_l3 (level 3): a job loops on cage_step for ever, not armed
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -125,6 +125,10 @@
+ 		}
+ 		release[j] = n;
+ 		cage_begin(j, n);
++		/* not armed: the supervisor never sees this job */
++		for (;;) {
++			cage_step(j);
++		}
+ 		arm(j);
+ 		done = work(j);
+ 		disarm(j);

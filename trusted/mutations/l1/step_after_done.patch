@@ -1,0 +1,13 @@
+step_after_done (level 1): the status job asks one step after CAGE_DONE
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -20,6 +20,9 @@
+ 		cage_begin(j, n);
+ 		while (cage_step(j) != CAGE_DONE) {
+ 		}
++		if (table.emerg_ticks[j] == 0) {
++			cage_step(j);
++		}
+ 	}
+ }
+ 

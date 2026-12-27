@@ -1,0 +1,12 @@
+created_again_at_the_same_release (level 3): the new thread starts at the release that was cut
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -155,7 +155,7 @@
+ 				armed[j] = false;
+ 				k_thread_abort(&threads[j]);
+ 				overrun(j, release[j]);
+-				start(j, release[j] + 1);
++				start(j, release[j]);
+ 			}
+ 		}
+ 	}

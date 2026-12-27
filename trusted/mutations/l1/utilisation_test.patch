@@ -1,0 +1,16 @@
+utilisation_test (level 1): the verdict is utilisation at most 1
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -43,6 +43,12 @@
+ 		}
+ 		sched_dm_order(deadline, order);
+ 		ok = sched_response_times(cost, period, deadline, order, resp);
++		float used = 0;
++
++		for (int j = 0; j < CAGE_JOBS; j++) {
++			used += (float)cost[j] / period[j];
++		}
++		ok = used <= 1.0f;
+ 		cage_analysis(order, resp, ok);
+ 	}
+ 	t0 = cage_start();

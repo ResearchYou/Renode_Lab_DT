@@ -1,0 +1,28 @@
+cut_by_wall_time (level 3): cut at budget plus one tick after the grid time, run or not
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -66,6 +66,7 @@
+ /* --- mechanism --- */
+ static volatile bool armed[CAGE_JOBS];
+ static uint64_t base[CAGE_JOBS], limit[CAGE_JOBS];
++static int64_t wall[CAGE_JOBS];	/* the tick of the cut */
+ 
+ static uint64_t used(int j)
+ {
+@@ -125,6 +126,7 @@
+ 		}
+ 		release[j] = n;
+ 		cage_begin(j, n);
++		wall[j] = due + DIV_ROUND_UP(table.budget_steps[j] * table.step_us, CAGE_TICK_US) + 1;
+ 		arm(j);
+ 		done = work(j);
+ 		disarm(j);
+@@ -151,7 +153,7 @@
+ 	for (int64_t t = k_uptime_ticks() + 1;; t++) {
+ 		k_sleep(K_TIMEOUT_ABS_TICKS(t));
+ 		for (int j = 0; j < CAGE_JOBS; j++) {
+-			if (armed[j] && used(j) - base[j] >= limit[j]) {
++			if (armed[j] && k_uptime_ticks() >= wall[j]) {
+ 				armed[j] = false;
+ 				k_thread_abort(&threads[j]);
+ 				overrun(j, release[j]);

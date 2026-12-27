@@ -1,0 +1,17 @@
+window_never_expires (level 2): a total count of overruns instead of a window
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -46,11 +46,12 @@
+ static void overrun(int j, uint32_t n)
+ {
+ 	k_spinlock_key_t key;
++	static uint32_t total;
+ 	bool trip;
+ 
+ 	cage_overrun(j, n);
+ 	key = k_spin_lock(&lock);
+-	trip = sched_window_push(&overruns, k_uptime_ticks(), table.window_ticks, table.k);
++	trip = ++total >= table.k;
+ 	k_spin_unlock(&lock, key);
+ 	if (trip) {
+ 		set_mode(1);

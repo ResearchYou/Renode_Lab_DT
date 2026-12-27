@@ -1,0 +1,11 @@
+aborted_never_created_again (level 3): the aborted thread is not created again
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -155,7 +155,6 @@
+ 				armed[j] = false;
+ 				k_thread_abort(&threads[j]);
+ 				overrun(j, release[j]);
+-				start(j, release[j] + 1);
+ 			}
+ 		}
+ 	}

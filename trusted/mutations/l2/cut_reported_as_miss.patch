@@ -1,0 +1,11 @@
+cut_reported_as_miss (level 2): every cut release is also reported as missed
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -85,6 +85,7 @@
+ 		cage_begin(j, n);
+ 		if (!work(j)) {
+ 			overrun(j, n);
++			cage_miss(j, n);
+ 		} else if (k_uptime_ticks() >= due + table.deadline_ticks[j]) {
+ 			cage_miss(j, n);
+ 		}

@@ -1,0 +1,29 @@
+late_release_skipped (level 2): a release is dropped when the previous one still ran at its grid time
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -72,6 +72,8 @@
+ {
+ 	int j = POINTER_TO_INT(p1);
+ 
++	int64_t done_at = -1;
++
+ 	for (uint32_t n = 0;; n++) {
+ 		int64_t due = sched_release_tick(t0, table.period_ticks[j], n);
+ 
+@@ -82,12 +84,16 @@
+ 		if (!owed(j, n, due)) {
+ 			continue;
+ 		}
++		if (done_at >= due) {
++			continue;
++		}
+ 		cage_begin(j, n);
+ 		if (!work(j)) {
+ 			overrun(j, n);
+ 		} else if (k_uptime_ticks() >= due + table.deadline_ticks[j]) {
+ 			cage_miss(j, n);
+ 		}
++		done_at = k_uptime_ticks();
+ 	}
+ }
+ 

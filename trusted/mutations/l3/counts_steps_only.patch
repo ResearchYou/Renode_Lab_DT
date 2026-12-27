@@ -1,0 +1,13 @@
+counts_steps_only (level 3): level 2's cut: the job counts its own steps and nothing cuts from outside
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -183,8 +183,7 @@
+ 		ok = sched_response_times(cost, period, deadline, order, resp);
+ 		cage_analysis(order, resp, ok);
+ 	}
+-	k_thread_create(&supervisor_thread, sup_stack, STACK, supervisor, NULL, NULL, NULL,
+-			K_PRIO_COOP(0), 0, K_NO_WAIT);
++	ARG_UNUSED(supervisor);
+ 	t0 = cage_start();
+ 	mech_init();
+ 	for (int pos = 0; pos < CAGE_JOBS; pos++) {

@@ -1,0 +1,18 @@
+no_budget_enforcement (level 2): a job runs until CAGE_DONE
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -60,12 +60,9 @@
+ /* false: the budget is used up and the release is not done */
+ static bool work(int j)
+ {
+-	for (uint32_t i = 0; i < table.budget_steps[j]; i++) {
+-		if (cage_step(j) == CAGE_DONE) {
+-			return true;
+-		}
++	while (cage_step(j) != CAGE_DONE) {
+ 	}
+-	return false;
++	return true;
+ }
+ 
+ static void job(void *p1, void *p2, void *p3)

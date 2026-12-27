@@ -1,0 +1,12 @@
+emergency_same_period (level 2): no period is doubled
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -40,7 +40,7 @@
+ 
+ 	k_spin_unlock(&lock, key);
+ 	return sched_release_owed(table.period_ticks[j],
+-				  at ? table.emerg_ticks[j] : table.period_ticks[j], n);
++				  at && !table.emerg_ticks[j] ? 0 : table.period_ticks[j], n);
+ }
+ 
+ static void overrun(int j, uint32_t n)

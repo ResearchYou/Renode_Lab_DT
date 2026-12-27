@@ -1,0 +1,12 @@
+rta_floor (level 1): floor instead of ceiling in the response time
+--- a/src/sched_pure.c
++++ b/src/sched_pure.c
+@@ -28,7 +28,7 @@
+ 			for (int above = 0; above < pos; above++) {
+ 				int h = order[above];
+ 
+-				next += (r + period_us[h] - 1) / period_us[h] * cost_us[h];
++				next += r / period_us[h] * cost_us[h];
+ 			}
+ 			if (next == r) {
+ 				break;

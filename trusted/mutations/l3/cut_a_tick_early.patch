@@ -1,0 +1,12 @@
+cut_a_tick_early (level 3): the limit one tick under the budget
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -79,7 +79,7 @@
+ {
+ 	for (int j = 0; j < CAGE_JOBS; j++) {
+ 		/* one tick over: the statistics also charge the job interrupts and switches */
+-		limit[j] = k_us_to_cyc_ceil64(table.budget_steps[j] * table.step_us + CAGE_TICK_US);
++		limit[j] = k_us_to_cyc_ceil64(table.budget_steps[j] * table.step_us - CAGE_TICK_US);
+ 	}
+ }
+ 

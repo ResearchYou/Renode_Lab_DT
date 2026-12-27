@@ -1,0 +1,15 @@
+grid_from_boot (level 1): releases at multiples of the period since boot, not from t0
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -16,7 +16,10 @@
+ 	int j = POINTER_TO_INT(p1);
+ 
+ 	for (uint32_t n = 0;; n++) {
+-		k_sleep(K_TIMEOUT_ABS_TICKS(sched_release_tick(t0, table.period_ticks[j], n)));
++		int64_t p = table.period_ticks[j];
++
++		k_sleep(K_TIMEOUT_ABS_TICKS(sched_release_tick((t0 + p - 1) / p * p,
++							      table.period_ticks[j], n)));
+ 		cage_begin(j, n);
+ 		while (cage_step(j) != CAGE_DONE) {
+ 		}

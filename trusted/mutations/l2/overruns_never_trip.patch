@@ -1,0 +1,14 @@
+overruns_never_trip (level 2): only the command changes the table
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -52,9 +52,7 @@
+ 	key = k_spin_lock(&lock);
+ 	trip = sched_window_push(&overruns, k_uptime_ticks(), table.window_ticks, table.k);
+ 	k_spin_unlock(&lock, key);
+-	if (trip) {
+-		set_mode(1);
+-	}
++	ARG_UNUSED(trip);
+ }
+ 
+ /* false: the budget is used up and the release is not done */

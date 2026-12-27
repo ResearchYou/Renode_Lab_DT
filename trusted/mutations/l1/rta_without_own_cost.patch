@@ -1,0 +1,12 @@
+rta_without_own_cost (level 1): the response time without the job's own cost
+--- a/src/sched_pure.c
++++ b/src/sched_pure.c
+@@ -35,7 +35,7 @@
+ 			}
+ 			r = next;
+ 		}
+-		resp_us[j] = r <= deadline_us[j] ? r : SCHED_MISSES;
++		resp_us[j] = r <= deadline_us[j] ? r - cost_us[j] : SCHED_MISSES;
+ 		ok = ok && r <= deadline_us[j];
+ 	}
+ 	return ok;

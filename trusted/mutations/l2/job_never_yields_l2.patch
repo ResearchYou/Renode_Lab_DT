@@ -1,0 +1,13 @@
+job_never_yields_l2 (level 2): a job loops on cage_step for ever
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -83,6 +83,9 @@
+ 			continue;
+ 		}
+ 		cage_begin(j, n);
++		for (;;) {
++			cage_step(j);
++		}
+ 		if (!work(j)) {
+ 			overrun(j, n);
+ 		} else if (k_uptime_ticks() >= due + table.deadline_ticks[j]) {

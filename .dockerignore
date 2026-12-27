@@ -5,7 +5,7 @@ output/
 reference/
 tests/
 docs/
-trusted/mutants/
+trusted/mutations/
 trusted/smoke/
 **/__pycache__
 report-app/node_modules/

@@ -1,4 +1,6 @@
 """tc10: the mode-return condition, the stuck-cut texts and the declared baseline."""
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -52,3 +54,18 @@ def test_a_stuck_release_that_was_never_cut_says_so_with_the_ticks():
 def test_the_declared_baseline_is_the_one_of_scenario_yaml(level):
     declared = yaml.safe_load((ROOT / "scenario.yaml").read_text(encoding="utf-8"))["baseline"]
     assert sorted(declared[level]) == sorted(table.BASELINE[level])
+
+
+NOT_IN_THE_MODEL = {1: {"busy_wait"}, 2: {"busy_wait"},
+                    3: {"busy_wait", "job_never_yields_l3", "tick_charge_plus_one_tick"}}
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_the_patches_carry_the_models_names_and_apply(level, tmp_path):
+    rows = {1: cage.MUTANTS_L1, 2: cage.MUTANTS_L2, 3: cage.MUTANTS_L3}[level]
+    patches = sorted((ROOT / f"trusted/mutations/l{level}").glob("*.patch"))
+    assert {p.stem for p in patches} == {pol.name for pol, _, _ in rows} | NOT_IN_THE_MODEL[level]
+    for patch in patches:
+        tree = tmp_path / patch.stem
+        shutil.copytree(ROOT / f"reference/firmware-l{level}/src", tree / "src")
+        subprocess.run(["git", "apply", str(patch)], cwd=tree, check=True)

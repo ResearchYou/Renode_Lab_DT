@@ -1,0 +1,11 @@
+priority_by_budget (level 1): shortest job first
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -45,6 +45,7 @@
+ 		ok = sched_response_times(cost, period, deadline, order, resp);
+ 		cage_analysis(order, resp, ok);
+ 	}
++	sched_dm_order(table.budget_steps, order);	/* smallest budget first */
+ 	t0 = cage_start();
+ 	for (int pos = 0; pos < CAGE_JOBS; pos++) {
+ 		int j = order[pos];

@@ -1,0 +1,24 @@
+cut_at_deadline (level 2): cut at the deadline, not at the budget
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -58,9 +58,9 @@
+ }
+ 
+ /* false: the budget is used up and the release is not done */
+-static bool work(int j)
++static bool work(int j, int64_t deadline)
+ {
+-	for (uint32_t i = 0; i < table.budget_steps[j]; i++) {
++	while (k_uptime_ticks() < deadline) {
+ 		if (cage_step(j) == CAGE_DONE) {
+ 			return true;
+ 		}
+@@ -83,7 +83,7 @@
+ 			continue;
+ 		}
+ 		cage_begin(j, n);
+-		if (!work(j)) {
++		if (!work(j, due + table.deadline_ticks[j])) {
+ 			overrun(j, n);
+ 		} else if (k_uptime_ticks() >= due + table.deadline_ticks[j]) {
+ 			cage_miss(j, n);

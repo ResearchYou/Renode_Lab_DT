@@ -1,0 +1,15 @@
+rta_period_order (level 1): the analysis over the period order
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -42,7 +42,10 @@
+ 			deadline[j] = table.deadline_ticks[j] * CAGE_TICK_US;
+ 		}
+ 		sched_dm_order(deadline, order);
+-		ok = sched_response_times(cost, period, deadline, order, resp);
++		uint8_t by_period[CAGE_JOBS];
++
++		sched_dm_order(period, by_period);
++		ok = sched_response_times(cost, period, deadline, by_period, resp);
+ 		cage_analysis(order, resp, ok);
+ 	}
+ 	t0 = cage_start();

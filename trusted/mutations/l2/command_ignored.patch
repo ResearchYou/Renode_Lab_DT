@@ -1,0 +1,12 @@
+command_ignored (level 2): the command interrupt changes nothing
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -93,7 +93,7 @@
+ 
+ void sched_on_command(int to)
+ {
+-	set_mode(to);
++	ARG_UNUSED(to);
+ }
+ 
+ void sched_run(void)

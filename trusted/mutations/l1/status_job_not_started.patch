@@ -1,0 +1,13 @@
+status_job_not_started (level 1): the status job's thread is not created
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -49,6 +49,9 @@
+ 	for (int pos = 0; pos < CAGE_JOBS; pos++) {
+ 		int j = order[pos];
+ 
++		if (table.emerg_ticks[j] == 0) {
++			continue;	/* the job the emergency table drops */
++		}
+ 		k_thread_create(&threads[j], stacks[j], STACK, job, INT_TO_POINTER(j), NULL, NULL,
+ 				K_PRIO_PREEMPT(pos + 1), 0, K_NO_WAIT);
+ 	}

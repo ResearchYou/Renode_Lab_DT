@@ -1,0 +1,11 @@
+overrun_not_reported (level 2): no overrun report
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -48,7 +48,6 @@
+ 	k_spinlock_key_t key;
+ 	bool trip;
+ 
+-	cage_overrun(j, n);
+ 	key = k_spin_lock(&lock);
+ 	trip = sched_window_push(&overruns, k_uptime_ticks(), table.window_ticks, table.k);
+ 	k_spin_unlock(&lock, key);
