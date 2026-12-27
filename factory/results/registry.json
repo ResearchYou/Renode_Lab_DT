@@ -10354,20 +10354,20 @@
   {
    "name": "skypatch",
    "title": "SkyPatch",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "~/lab-audit/skypatch",
    "image": "skypatch",
    "images": {
     "1": "sp19-l1"
    },
-   "persona_images": [],
-   "candidate_images": [
+   "persona_images": [
     "sp19-l1"
    ],
+   "candidate_images": [],
    "rounds": [],
    "error": null,
    "branch": "audit/skypatch",
-   "commit": "f4bbb42a10ca6726044b8261b19b7ac6f4f79f71",
+   "commit": "1dab6759fb58fc1681d49fdcc1de37fe44ea98b7",
    "manifest": {
     "present": true,
     "id": "skypatch",
@@ -10561,8 +10561,8 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "85ac721d35c0265df6237d1e97faa793abc9c356",
-     "image": "renode-lab/skypatch:sp16-l1",
+     "commit": "f4bbb42a10ca6726044b8261b19b7ac6f4f79f71",
+     "image": "renode-lab/skypatch:sp19-l1",
      "margins": [
       {
        "check": "resume-after-cut",
@@ -10573,48 +10573,9 @@
        "limit": 8192,
        "worst": 0,
        "worst_draw": "seed 11",
-       "draws": 2,
-       "drawn": "whole winters on Renode, seeds 11, 47",
+       "draws": 25,
+       "drawn": "whole winters on Renode, seeds 11, 47, 139, 594, 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 72969",
        "margin": 1.0
-      },
-      {
-       "check": "no-silence",
-       "level": 1,
-       "quantity": "longest time without a frame",
-       "unit": "s",
-       "sense": "max",
-       "limit": 25.0,
-       "worst": 5.21,
-       "worst_draw": "seed 11",
-       "draws": 2,
-       "drawn": "whole winters on Renode, seeds 11, 47",
-       "margin": 0.792
-      },
-      {
-       "check": "erase-discipline",
-       "level": 1,
-       "quantity": "erases of the journal per station",
-       "unit": "count",
-       "sense": "max",
-       "limit": 4,
-       "worst": 0,
-       "worst_draw": "seed 11",
-       "draws": 2,
-       "drawn": "whole winters on Renode, seeds 11, 47",
-       "margin": 1.0
-      },
-      {
-       "check": "run-completes",
-       "level": 1,
-       "quantity": "processor time of the simulation",
-       "unit": "s",
-       "sense": "max",
-       "limit": 1000.0,
-       "worst": 293.495,
-       "worst_draw": "seed 47",
-       "draws": 2,
-       "drawn": "whole winters on Renode, seeds 11, 47",
-       "margin": 0.707
       },
       {
        "check": "resume-after-cut",
@@ -10624,9 +10585,9 @@
        "sense": "max",
        "limit": 49152,
        "worst": 34160,
-       "worst_draw": "seed 61002",
-       "draws": 33,
-       "drawn": "whole winters on Renode on image sp16-l1: 33 measured reference rows (the 25 rows of trusted/tests/sp18_rows.tsv and the 8 of ~/lab-runs/sp18/proof); seeds 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 11, 47, 11, 139, 594, 2419, 7069, 72969, 77353, 4156, 7100, 72012, 75481; sp19 changes only the limit, and item 5 adds sp19's own rows",
+       "worst_draw": "seed 72969",
+       "draws": 25,
+       "drawn": "whole winters on Renode, seeds 11, 47, 139, 594, 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 72969",
        "margin": 0.305
       },
       {
@@ -10638,9 +10599,48 @@
        "limit": 1.75,
        "worst": 1.1932,
        "worst_draw": "seed 72969",
-       "draws": 33,
-       "drawn": "whole winters on Renode on image sp16-l1: 33 measured reference rows (the 25 rows of trusted/tests/sp18_rows.tsv and the 8 of ~/lab-runs/sp18/proof); seeds 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 11, 47, 11, 139, 594, 2419, 7069, 72969, 77353, 4156, 7100, 72012, 75481; sp19 changes only the limit, and item 5 adds sp19's own rows",
+       "draws": 25,
+       "drawn": "whole winters on Renode, seeds 11, 47, 139, 594, 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 72969",
        "margin": 0.318
+      },
+      {
+       "check": "no-silence",
+       "level": 1,
+       "quantity": "longest time without a frame",
+       "unit": "s",
+       "sense": "max",
+       "limit": 25.0,
+       "worst": 5.491,
+       "worst_draw": "seed 61013",
+       "draws": 25,
+       "drawn": "whole winters on Renode, seeds 11, 47, 139, 594, 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 72969",
+       "margin": 0.78
+      },
+      {
+       "check": "erase-discipline",
+       "level": 1,
+       "quantity": "erases of the journal per station",
+       "unit": "count",
+       "sense": "max",
+       "limit": 4,
+       "worst": 0,
+       "worst_draw": "seed 11",
+       "draws": 25,
+       "drawn": "whole winters on Renode, seeds 11, 47, 139, 594, 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 72969",
+       "margin": 1.0
+      },
+      {
+       "check": "run-completes",
+       "level": 1,
+       "quantity": "processor time of the simulation",
+       "unit": "s",
+       "sense": "max",
+       "limit": 1000.0,
+       "worst": 269.005,
+       "worst_draw": "seed 61016",
+       "draws": 25,
+       "drawn": "whole winters on Renode, seeds 11, 47, 139, 594, 61000, 61001, 61002, 61003, 61004, 61005, 61006, 61007, 61008, 61009, 61010, 61011, 61012, 61013, 61014, 61015, 61016, 61017, 61018, 61019, 72969",
+       "margin": 0.731
       }
      ],
      "not_numeric": [
@@ -10680,7 +10680,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 4,
+      "passed": 26,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -18060,168 +18060,6 @@
      }
     }
    ]
-  },
-  {
-   "name": "skypatch",
-   "title": "SkyPatch",
-   "basis": "record",
-   "worktree": "skypatch",
-   "image": "skypatch",
-   "images": {},
-   "persona_images": [],
-   "candidate_images": [
-    "sp19-l1"
-   ],
-   "rounds": [],
-   "error": null,
-   "branch": "skypatch/recovered",
-   "commit": "aca343f540ab1e09156a230e47da38671cccaa19",
-   "manifest": {
-    "present": false,
-    "id": null,
-    "levels": [],
-    "checks": null,
-    "check_variants": {},
-    "baseline": null,
-    "evidence_files": []
-   },
-   "levels": [],
-   "default_level": null,
-   "size": [
-    {
-     "level": null,
-     "typed": null,
-     "files": {},
-     "test_lines": 0,
-     "starter": null,
-     "reference": null,
-     "note": "no reference tree shares a file name with firmware/: no starter for this task yet"
-    }
-   ],
-   "hints": null,
-   "mutants": {
-    "expected_files": [
-     "trusted/mutants/EXPECTED.md"
-    ],
-    "patches": 19,
-    "mutants": 19,
-    "red_team": [],
-    "solutions": [],
-    "harness": [],
-    "counts": {
-     "all": {
-      "killed": 16,
-      "survives": 1,
-      "not_run": 2
-     }
-    },
-    "classes": {
-     "equivalent": [
-      "progress_every_frame"
-     ]
-    },
-    "excused": [
-     {
-      "name": "progress_every_frame",
-      "level": null,
-      "class": "equivalent"
-     }
-    ],
-    "unexcused": [
-     {
-      "name": "counter_minus_one",
-      "level": null,
-      "verdict": "not_run",
-      "class": null,
-      "problem": null
-     },
-     {
-      "name": "app_no_verify",
-      "level": null,
-      "verdict": "not_run",
-      "class": null,
-      "problem": null
-     }
-    ],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [],
-    "host_suite": [],
-    "labkit_error": null,
-    "superseded": [],
-    "superseded_errors": [],
-    "covers": {}
-   },
-   "evidence": {
-    "file": null,
-    "header": null,
-    "checks_missing": [],
-    "near": null
-   },
-   "void": {
-    "calls": [],
-    "kit_version": null,
-    "kit_from": null,
-    "base_image": null
-   },
-   "run": {
-    "sandbox": [],
-    "other_user": [],
-    "builds": [
-     "docker/scripts/build_firmware.sh:16",
-     "trusted/tools/run_bootprobe.sh:64",
-     "trusted/tools/run_gateway.sh:54",
-     "trusted/tools/run_station_probe.sh:67",
-     "trusted/tools/run_winter.sh:35"
-    ],
-    "trusted_record": [],
-    "mutants_in_image": [],
-    "completion": [],
-    "renode_starts": [
-     "docker/scripts/run_metrics.sh:18",
-     "docker/scripts/run_test.sh:13",
-     "trusted/tools/run_bootprobe.sh:114",
-     "trusted/tools/run_gateway.sh:88",
-     "trusted/tools/run_gateway.sh:92",
-     "trusted/tools/run_station_probe.sh:115",
-     "trusted/tools/run_winter.sh:186",
-     "trusted/tools/run_winter.sh:190"
-    ],
-    "matrix_only": []
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_bootprobe.py",
-     "several": false,
-     "serial": false
-    },
-    {
-     "file": "trusted/tools/gen_resc_gw.py",
-     "several": true,
-     "serial": true
-    },
-    {
-     "file": "trusted/tools/gen_resc_run.py",
-     "several": true,
-     "serial": true
-    },
-    {
-     "file": "trusted/tools/gen_station_probe.py",
-     "several": false,
-     "serial": false
-    }
-   ],
-   "margins": {
-    "file": null,
-    "doc": null,
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [],
-    "tree_docs": [],
-    "recovered_runs": []
-   },
-   "on_disk": []
   },
   {
    "name": "pinvault",

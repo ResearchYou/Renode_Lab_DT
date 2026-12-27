@@ -56,8 +56,7 @@ scenarios:
     title: SkyPatch
     personas: skypatch
     image: skypatch
-    record:    {worktree: skypatch, images: {}}
-    candidate: {worktree: ~/lab-audit/skypatch, images: {1: sp19-l1}}
+    record:    {worktree: ~/lab-audit/skypatch, ref: 1dab6759, images: {1: sp19-l1}}
   vangate:
     title: VanGate
     personas: vangate

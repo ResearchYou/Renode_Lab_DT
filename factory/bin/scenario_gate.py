@@ -180,9 +180,16 @@ def split_mutants(entry: dict[str, Any]) -> tuple[str, str]:
     patches = entry["mutants"]["split_patches"]
     if patches:
         return PASS, f"{len(patches)} patches with an __arm__ branch: {', '.join(patches)}"
-    host = [c for c in entry["manifest"]["checks"] or [] if reg.HOST_CHECK.match(c) and c != "build"]
-    return UNKNOWN, ("no patch contains __arm__; " +
-                     (f"the host suite check is {', '.join(host)}" if host else "no host suite among the declared checks"))
+    checks = [c for c in entry["manifest"]["checks"] or [] if c != "build"]
+    host = [c for c in checks if reg.HOST_CHECK.match(c)] or sorted(entry["mutants"].get("host_suite") or [])
+    if host:
+        return UNKNOWN, f"no patch contains __arm__; the host suite check is {', '.join(host)}"
+    named = [c for c in checks if re.search(r"host|native|suite|test", c)]
+    if named or not checks:
+        return UNKNOWN, ("no patch contains __arm__; no host suite among the declared checks"
+                         + (f", but {', '.join(named)} reads like one" if named else ""))
+    # Nothing but the build runs on the host: no solution can be right there and wrong on the target.
+    return PASS, f"no host suite: every check but build is judged from the run on the target ({len(checks)} checks)"
 
 
 def version(text: str) -> tuple[int, ...]:

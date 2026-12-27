@@ -47,6 +47,12 @@
 > (airtime factor 1.75, matrix flying). Scout S3 is merged (`CANDIDATES-S3.md`, 14 candidates); order
 > taken: Tickless (sleep and wake latency), StackWatch (fault handler and crash record), TimeCage
 > (pulse width). The first two have feasibility spikes out (`dev/spike-tickless`, `dev/spike-stackwatch`).
+> **27 Dec 03:21**: QuakeNet `qn21` and SkyPatch `sp19-l1` promoted too: nine records lack only the persona round.
+> Spikes: TimeCage measured clean (pin log byte-equal across pods, widths to 1 us; `dev/spike-timecage`); StackWatch narrow
+> (the twin raises an undefined instruction and a stack overflow, not a bus fault, a divide trap or an unaligned access);
+> Tickless flown but not written up (engine outage 02:17). Order for a next spec: TimeCage, Tickless, StackWatch.
+> TideMark: the C reference passes on the board (tm06); the driver is being moved into the student's file (tm07, cut off).
+> UndaVerde: models work and repeat; the cost is the 100 us quantum (170 s -> 45 s at 5 ms), but a larger quantum loses lamp lines.
 
 Each scenario goes through the same pipeline (see `../SCENARIO_CONTRACT.md`):
 design spec -> Renode spike (if the hardware path is new) -> trusted nodes and plant model ->

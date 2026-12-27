@@ -16,7 +16,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | PressGuard | record | `audit/pressguard` | `9e7d4ce` | 17 | L1: 4, L2: 2, L3: 2, L4: 2 | L1: 154, L2: 142, L3: 199, L4: 166 | 24 | 65 (L1: 3 host_only, 19 killed, 43 not_applicable, 8 red_team, 1 solution; L2: 5 host_only, 60 killed, 8 red_team, 1 solution; L3: 5 host_only, 60 killed, 8 red_team, 1 solution; L4: 5 host_only, 60 killed, 8 red_team, 1 solution) |
 | UnderDeck | record | `audit/underdeck` | `2ed2ac2` | 16 | L1: 2, L2: 2, L3: 2 | L1: 144, L2: 63, L3: 180 | 8 | 57 (L1: 6 host_only, 25 killed, 1 red_team; L2: 1 host_only, 15 killed, 3 red_team; L3: 2 host_only, 7 killed, 1 survives; 1 solution) |
 | QuakeNet | record | `audit/quakenet` | `437144e` | 13 | 1 | L1: 173, L2: 136 | 10 | 91 (L1: 1 harness, 8 host_only, 45 killed, 11 red_team; L2: 7 host_only, 31 killed, 8 red_team, 4 solution) |
-| SkyPatch | candidate | `audit/skypatch` | `f4bbb42` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 7 red_team, 4 solution, 1 survives) |
+| SkyPatch | record | `audit/skypatch` | `1dab675` | 14 | L1: 4 | L1: 190 | 9 | 25 (L1: 24 killed, 7 red_team, 4 solution, 1 survives) |
 | VanGate | record | `audit/vangate` | `8cf3092` | 15 | L1: 2, L2: 2, L3: 2 | L1: 138, L2: 114, L3: 114 | 17 | 81 (L1: 54 killed, 27 not_applicable, 2 red_team; L2: 64 killed, 17 not_applicable, 2 red_team; L3: 80 killed, 3 red_team) |
 | YubiKey | record | `audit/yubikey` | `2cd35f2` | 49 | L2: 26, L3: 23, L4: 13 | L2: 32, L3: 43, L4: 15 | 8 | 85 (L2: 23 killed, 1 solution; L3: 37 killed, 4 red_team, 2 solution; L4: 22 killed, 2 solution, 3 survives) |
 | GridSync | record | `gridsync/scenario` | `48c4013` | 15 | 2 | L1: 140, L2: 106 | 14 | 72 (L1: 38 killed, 3 solution; L2: 33 killed, 3 solution, 1 survives) |
@@ -57,7 +57,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | UnderDeck | 3 | `o15-l3` | d4b8a32 | 158dcf9617fc | 5 of 5 | 3 of 3 | 10 of 10 | 0 | 0 |
 | QuakeNet | 1 | `qn21` | de6538a | e0bdb58654a0 | 10 of 10 | 2 of 2 | 53 of 53 | 0 | 0 |
 | QuakeNet | 2 | `qn21-l2` | de6538a | d08ac7721c4b | 10 of 10 | 2 of 2 | 38 of 38 | 0 | 0 |
-| SkyPatch | 1 | `sp19-l1` | f4bbb42 | eb6b2354a2e2 | 4 of 4 | 2 of 2 | 25 of 25 | 0 | 0 |
+| SkyPatch | 1 | `sp19-l1` | f4bbb42 | eb6b2354a2e2 | 26 of 26 | 2 of 2 | 25 of 25 | 0 | 0 |
 | VanGate | 1 | `vg10-l1` | 36e6529 | e0a95d59bddf | 5 of 5 | 3 of 3 | 54 of 54 | 0 | 0 |
 | VanGate | 2 | `vg10-l2` | 36e6529 | 7cf7c5592a53 | 5 of 5 | 3 of 3 | 64 of 64 | 0 | 0 |
 | VanGate | 3 | `vg10-l3` | 36e6529 | a763e5972e84 | 5 of 5 | 3 of 3 | 80 of 80 | 0 | 0 |
@@ -210,7 +210,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PressGuard | `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | none | `ps10` | `ps07` | none |
 | UnderDeck | `o15-l1`, `o15-l2`, `o15-l3` | none | `qd05` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
 | QuakeNet | `qn21`, `qn21-l2` | none | `qn06`, `qn07` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
-| SkyPatch | none | `sp19-l1` | none | `sp16-l1` | none |
+| SkyPatch | `sp19-l1` | none | none | `sp16-l1` | none |
 | VanGate | `vg10-l1`, `vg10-l2`, `vg10-l3` | none | `vg09-l1`, `vg09-l2`, `vg09-l3` | `vg10-l1`, `vg10-l2`, `vg10-l3` | none |
 | YubiKey | `yk17-l2`, `yk17`, `yk17-l4` | none | `r1`, `l2r`, `l21b`, `l3`, `l3b`, `bt02`, `yk08`, `yk09`, `yk17`, `yk17-l4`, `yk17-l2` | `yk10`, `yk12` | `bt02`, `l21b`, `l2r`, `l3`, `l3b`, `l3c`, `r1` |
 | GridSync | `gs07-l1`, `gs07-l2` | none | `gs05-l1`, `gs05-l2`, `gs06-l1`, `gs06-l2` | `gs03-l1`, `gs06-l1`, `gs06-l2`, `gs07-l1`, `gs07-l2` | none |

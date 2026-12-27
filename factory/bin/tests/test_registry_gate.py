@@ -360,6 +360,21 @@ def test_a_removed_arm_line_is_no_split_mutant(world) -> None:
     assert items(entry)["d"].status == "UNKNOWN"
 
 
+def test_a_scenario_without_a_host_suite_has_nothing_to_split(world) -> None:
+    run_only = ["build", "takeoff", "landing", "trusted-inputs", "run-completes"]
+    files = {"scenario.yaml": yaml.safe_dump({"id": "demo", "checks": run_only, "baseline": ["takeoff"]}),
+             "trusted/mutations/split_one.patch": C_PATCH,
+             "trusted/mutations/EXPECTED": "split_one: always=landing sometimes=-\n"}
+    item = items(world(files))["d"]
+    assert item.status == "PASS" and "no host suite" in item.evidence and "4 checks" in item.evidence
+    named = {**files, "scenario.yaml": yaml.safe_dump({"id": "demo", "checks": [*run_only, "host-tests"], "baseline": ["takeoff"]})}
+    item = items(world(named))["d"]
+    assert item.status == "UNKNOWN" and "host-tests reads like one" in item.evidence
+    declared = {**files, "scenario.yaml": yaml.safe_dump({"id": "demo", "checks": [*run_only, "unit"], "baseline": ["takeoff"]}),
+                "trusted/mutations/EXPECTED": "host-suite: unit\nsplit_one: always=landing sometimes=-\n"}
+    assert items(world(declared))["d"].status == "UNKNOWN"
+
+
 HOST_ROW = "split_one: always=native-tests sometimes=- class=host-only note=no run offers the value\n"
 ARM_PATCH = GOOD["trusted/mutations/split_one.patch"]
 C_PATCH = "--- a/x.c\n+++ b/x.c\n@@ -1 +1 @@\n-int a = 1;\n+int a = 2;\n"

@@ -3446,3 +3446,18 @@ cluster) or a rule.
   setting shows, `sometimes=` holds the rest, and the class says the host suite carries it.
 - A prediction that says "same as before" about rows a compare has already called equal is
   not a prediction (ps20). Only rows nobody has read count.
+
+## 27 Dec 03:21: a margin belongs to the image that flew it
+
+SkyPatch's limit changed and its image was rebuilt with only that number different. The
+margins file was recomputed from the old image's rows against the new limit: arithmetically
+right, and the gate refused it, because the file named a tag that is not the judged one.
+
+- The refusal was cheap to satisfy: 22 reference rows, 17 minutes on six pods of an empty
+  cluster. "Only the limit changed" is an argument; rows on the judged image are a fact, and
+  the fact cost less than writing the argument down well enough to be believed.
+- An empty cluster at night is the time for reference-only flights: they need no model
+  service, no review of a diff, and they turn UNKNOWN into a number.
+- A gate item that cannot apply (a host/target split in a scenario with no host suite) should
+  say PASS with its reason, not UNKNOWN: an UNKNOWN that can never become anything else
+  teaches the reader to skip UNKNOWNs.

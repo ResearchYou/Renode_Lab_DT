@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 02:50
+Last update: 2026-12-27 03:21
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,44 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 03:21: check-in (03:14). SkyPatch `sp19-l1` promoted; nine records lack only the
+  persona round; FEP down since 02:17; nothing launched (quiet hours until 05:00).**
+  - **SkyPatch margins on its own image.** `~/lab-runs/sp19ref` (22 reference rows at the
+    other seeds of the sp18 fixture, six pods, 02:39 to 02:56, 22 of 22 passed). With the 3
+    draws of the first batch: 25 winters, smallest margins 30.5 % (DATA for the interrupted
+    image, 34 160 of 49 152 B) and 31.8 % (airtime 1.1932 of 1.75), both at seed 72969;
+    run-completes 269 s of 1000. `docs/margins.json`, the instructor table's reference
+    column and the pinning test rewritten by me (`1dab6759`; none of the three paths goes
+    into the image; `trusted/tests/test_margins.py` 4 passed; the scenario's whole suite
+    not rerun).
+  - **Gate item (d) for a scenario without a host suite** (my change in
+    `scenario_gate.py`, contract table, one test; `factory/bin/tests` 357 passed). The item
+    asks for a mutant that is right on the host and wrong on the target. A scenario whose
+    every check but `build` is judged from the run has no host to be right on: PASS, with
+    the number of checks. It stays UNKNOWN when a check matches the host pattern, when
+    EXPECTED declares a `host-suite:`, or when a declared check's name contains host,
+    native, suite or test. Two scenarios change: SkyPatch (13 checks) and HALO (11 checks;
+    read in its `scenario.yaml`: no host check, no `host-suite:` line). Owner may veto:
+    revert the commit of this entry.
+  - **SkyPatch record: `1dab6759`, sp19-l1.** Hints `skypatch-sp19-l1.md` (9, from
+    `docs/hints.md`).
+  - **Gate now.** Every item PASS: VoltChain, GaraVoce. Only (g) open, record: CarpatSat
+    cs15, GridSync gs07, VanGate vg10, ColdGate cg15, UnderDeck o15, PressGuard ps19,
+    GhostTag gt26, QuakeNet qn21, SkyPatch sp19-l1. Only (g) open, candidate: PinVault pv08.
+    HALO hc23: (g) and (i). FAIL-EASY: AquaLine aql21, YubiKey yk17.
+  - **FEP:** `/health` 503 at 03:14 (down 57 minutes). No worker runs; cluster empty.
+  - **Plan for 05:14** (after the 04:00 restart; a probe under 5 s first):
+    1. Persona rounds are the one thing nine records wait for. A round is six sessions,
+       which is all six streams: rounds and workers take turns. First CarpatSat cs15 (level
+       1, then 2), then by age of the last round: PressGuard ps19 (last round FAIL-HARD on
+       ps10), UnderDeck o15, SkyPatch (never had one), then the others. One reference run
+       at 2 and at 4 CPUs is measured before the first round.
+    2. Between rounds, at most the continuation workers: `w106-tm07b.txt` (TideMark),
+       `w107-sk01b.txt` (Tickless answers from the runs on disk), and a new uv05 (why
+       controllers 0 to 2 lose lamp lines at a 1 ms quantum; firmware switches;
+       calibration).
+    3. If the engine is still down at 05:14: two Sonnet 5.6 delegates for tm07b and sk01b
+       (the owner's fallback), no persona round (personas are DeepSeek by design).
 - **27 Dec 02:50: QuakeNet `qn21` promoted (both levels): eight records now lack only the
   persona round.**
   - The tests that read EXPECTED (`tests/test_pack.py`, `tests/sim/test_predictions.py`):

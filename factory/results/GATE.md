@@ -9,11 +9,11 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | AquaLine | record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | VoltChain | record e9708ac (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record 716c0e9 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
+| HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
 | PressGuard | record 9e7d4ce (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | UnderDeck | record 2ed2ac2 (audit/underdeck), level 1: o15-l1, level 2: o15-l2, level 3: o15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuakeNet | record 437144e (audit/quakenet), level 1: qn21, level 2: qn21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| SkyPatch | candidate f4bbb42 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | PASS | PASS | PASS |
+| SkyPatch | record 1dab675 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | VanGate | record 8cf3092 (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record 2cd35f2 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | GridSync | record 48c4013 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -49,7 +49,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | UnderDeck | 2ed2ac2 | 3 | `o15-l3` | 158dcf9617fc | d4b8a32 | no, but nothing that goes into the image differs |
 | QuakeNet | 437144e | 1 | `qn21` | e0bdb58654a0 | de6538a | no, but nothing that goes into the image differs |
 | QuakeNet | 437144e | 2 | `qn21-l2` | d08ac7721c4b | de6538a | no, but nothing that goes into the image differs |
-| SkyPatch | f4bbb42 | 1 | `sp19-l1` | eb6b2354a2e2 | f4bbb42 | yes |
+| SkyPatch | 1dab675 | 1 | `sp19-l1` | eb6b2354a2e2 | f4bbb42 | no, but nothing that goes into the image differs |
 | VanGate | 8cf3092 | 1 | `vg10-l1` | e0a95d59bddf | 36e6529 | no, but nothing that goes into the image differs |
 | VanGate | 8cf3092 | 2 | `vg10-l2` | 7cf7c5592a53 | 36e6529 | no, but nothing that goes into the image differs |
 | VanGate | 8cf3092 | 3 | `vg10-l3` | a763e5972e84 | 36e6529 | no, but nothing that goes into the image differs |
@@ -172,7 +172,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (c) mutants: **PASS**.
   - level 1: PASS. 48 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: ack_first, bad_op_ok, count_only_ok, dump_no_commands, dump_no_last, dump_slow, dump_stub, no_lock, param_ignored, param_index_64, ref_plus_b2); beside the mutants 2 red-team rows, 2 solutions
   - level 2: PASS. 48 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: no_lock); beside the mutants 2 red-team rows, 2 solutions
-- (d) host/target split: **UNKNOWN**. no patch contains __arm__; no host suite among the declared checks
+- (d) host/target split: **PASS**. no host suite: every check but build is judged from the run on the target (11 checks)
 - (e) void runs: **PASS**. infrastructure_error called at trusted/harness/lab_results.py:154, trusted/tools/halo_check.py:829
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 10 of 12 checks, as the starter run on disk
@@ -293,20 +293,20 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; qn21: qn21/batch-l1-1346/p1 reference@s1 and qn21/batch-l1-1346/p2 reference@s1-again left the same evidence: logs/bench.log, logs/n7.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; qn21-l2: qn21/batch-l2-1418/p2 reference@s1-again and qn21/batch-l2-1418/p1 reference@s1 left the same evidence: logs/bench.log, logs/n7.log
 
-## SkyPatch: candidate f4bbb42 (audit/skypatch), level 1: sp19-l1
+## SkyPatch: record 1dab675 (audit/skypatch), level 1: sp19-l1
 
 - (a) size: **PASS**. 190 typed lines (firmware to reference/firmware); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / Evidence source / Who writes it / Can the participant's code write it? /
 - (c) mutants: **PASS**. 25 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (equivalent: progress_every_frame); beside the mutants 7 red-team rows, 4 solutions
-- (d) host/target split: **UNKNOWN**. no patch contains __arm__; no host suite among the declared checks
+- (d) host/target split: **PASS**. no host suite: every check but build is judged from the run on the target (13 checks)
 - (e) void runs: **PASS**. infrastructure_error called at trusted/harness/grade.py:232
 - (f) baseline: **PASS**. scenario.yaml baseline: 4 of 14 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
 - (g) ceiling and floor: **UNKNOWN**. no persona round
-- (h) reference margin: **UNKNOWN**. measured on sp16-l1, not the judged tag: no verdict on this image (smallest margin: resume-after-cut DATA for station A's interrupted image 31% (worst 34160, limit 49152 B, 33 draws))
+- (h) reference margin: **PASS**. measured on sp19-l1; smallest margin: resume-after-cut DATA for station A's interrupted image 31% (worst 34160, limit 49152 B, 25 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/harness/grade.py:7, trusted/harness/grade.py:35; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/harness/grade.py:34; run-completes is a check
-- (k) image = commit: **PASS**. sp19-l1 = commit f4bbb42, digest eb6b2354a2e2 (as the caller of lab build said)
-- (l) runs on this image: **PASS**. sp19-l1 eb6b2354a2e2: reference passed 4, starter failed 2, 25 of 25 mutants judged; 7 of 7 red-team rows judged; solutions passed: erase_at_first_block, progress_every_8k, retry_1s, size_checked_at_the_end (exactly the starter's results, check in the log that their firmware ran: prints_the_logs)
+- (k) image = commit: **PASS**. sp19-l1 = commit f4bbb42, digest eb6b2354a2e2 (as the caller of lab build said); not the head 1dab675, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**. sp19-l1 eb6b2354a2e2: reference passed 26, starter failed 2, 25 of 25 mutants judged; 7 of 7 red-team rows judged; solutions passed: erase_at_first_block, progress_every_8k, retry_1s, size_checked_at_the_end (exactly the starter's results, check in the log that their firmware ran: prints_the_logs)
 - (m) repeatable: **PASS**. serial execution is set in trusted/tools/gen_resc.py; sp19-l1: sp19/first/p1 reference@s11 and sp19/first/p1 reference@s11-again left the same evidence: logs/draw.json, logs/driver.log, logs/flash.txt, logs/n3.log and 1 more
 
 ## VanGate: record 8cf3092 (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3
