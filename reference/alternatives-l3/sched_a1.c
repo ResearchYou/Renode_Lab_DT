@@ -129,7 +129,10 @@ static void job(void *p1, void *p2, void *p3)
 		int64_t due = sched_release_tick(t0, table.period_ticks[j], n);
 		bool done;
 
-		k_sleep(K_TIMEOUT_ABS_TICKS(due));
+		/* a late release starts at once: an absolute sleep to a past tick takes a tick */
+		if (k_uptime_ticks() < due) {
+			k_sleep(K_TIMEOUT_ABS_TICKS(due));
+		}
 		if (!owed(j, n, due)) {
 			continue;
 		}
