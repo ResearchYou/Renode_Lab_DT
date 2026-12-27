@@ -320,3 +320,21 @@ What the watch does not see: a firmware can still delay or lose ticks without wr
 registers (interrupts masked with PRIMASK or BASEPRI, SysTick priority in SHPR3, the pend bits of
 ICSR), or change the kernel's tick count in RAM. All of these change only its own clock and
 sleeps. Every limit is judged in virtual time from the head's logs, which none of them reaches.
+
+## Level 2 on the twin (uv11)
+
+- `reference/firmware-l2` differs from level 1 in two harness files only: `include/corridor.h`
+  (the frame types and the three frame functions) and `CMakeLists.txt` (`src/frame.c`). Bus
+  reception, the fault line and their pin needed nothing new: `rs485.c` and `uv_fault_get` work
+  as they were. Student files: `seq.c`, `plan.c`, `control.c`, `frame.c`.
+- `corridor-offset` and `slew-limit` judge each controller by its own MAIN green starts (before,
+  one controller with none passed both).
+- Host suite level 2 (`trusted/native`, `suite.py TREE`): 85 cases; the slew cases ask for sign
+  and the 600 ppm cap, not the gain. Level 1's suite is unchanged and still pins 200 ppm/ms.
+- `trusted/tools/proof_l2.py` judges level 2 run directories per controller; `typed_lines.py`
+  counts the reference's added lines.
+- Not judged: a preemption cut that ends within the same microseconds as the PREEMPT frame is
+  invisible to `preemption` (its hold starts at the first commanded green after the frame); the
+  cut pedestrian phase and short green show in `pedestrian` and `min-green`. `fail-safe-flash`
+  measures the period only when two ON edges exist, so vehicle yellows lit steadily pass that
+  part (not flown).

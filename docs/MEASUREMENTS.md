@@ -71,3 +71,48 @@ polls `uv_now_ms()`) is stopped at the budget of 300 s of processor time: run 29
 450 s limit, whole evaluation 308 s, verdict FAIL on `run-completes`, no second seed. 308 s is 8 s
 over the contract's "under 5 minutes". A `k_busy_wait` loop is slower still: 1.5 virtual s in 280 s
 of processor time, polling the uptime 29 virtual s (`uv10-probe3`).
+
+## Level 2 reference (uv11)
+
+Tree `reference/firmware-l2`, 90 virtual s, four controllers and the C# centre. Image base
+`zephyr4.4.1-renode1.16.1-kit1.6.1`, pod 2 CPU. No level 2 image exists yet.
+
+**Cost** (`uv11-cost`, seeds 1 and 2, Renode started by `labkit.resc.run_renode` as the grader
+does): 137.2 / 136.1 s wall, 146.5 / 145.2 processor s, peak RSS 0.79 GiB; firmware build 16 s,
+host suite 0.3 s, validator 0.05 s; pod peak 0.92 GiB. **The whole pass of two seeds took 290 s**
+(`cmd_seconds`) of the 300 s an evaluation may take; one seed is about 154 s (16 + 1 + 137).
+The other uv11 pods start Renode with its input at end of file: there a second processor spins
+(279..316 processor s, 141..162 s wall, 2.6..2.8 GiB). Use the numbers above for budgets.
+
+**Seeds 1..10 and 50001..50010** (`uv11-seeds-a`, `uv11-seeds-b`): 20 of 20 pass all 15 checks on
+all four controllers; 2476 button interrupts for 2476 drawn edges. Seed 1 flown in two pods:
+24 evidence files byte-equal (`renode.log` differs; it is not evidence).
+
+| quantity | limit | twin worst | margin % | host worst |
+|---|---|---:|---:|---:|
+| offset from the grid ms | <= 5 | 1.6 | 68 | 0.11 |
+| cycle length change ms | <= 6 | 2.4 | 60 | 0.01 |
+| offset in silence ms | <= 5 | 1.2 | 76 | 0.11 |
+| green band / plan MAIN | >= 0.75 | 0.999 | 33 | 1.000 |
+| plan change, of 2 cycles | 1.0 | 0.574 | 43 | 0.574 |
+| commanded green ms | 2500 | 1635 | 35 | 1634 |
+| back in the wave, of 2 cycles | 1.0 | 0.524 | 48 | 0.524 |
+| fail-safe flash ms | 200 | 1.0 | 99 | 0.003 |
+| flash period ms | 50..200 | 98.8..101.2 | 49 | 100 |
+| shortest green ms | >= 1000 | 1299.2 | 30 | 1300 |
+| walk delay, cycles | 1.0 | 0.511 | 49 | 0.510 |
+| yellow / all red / walk / clearance off ms | 15 / 10 / 15 / 10 | 1.2 | 88..92 | 0.001 |
+
+The twin differs from the host model by more than 2 points where it counts milliseconds: the
+loop runs on a 1 ms grid of this controller's own clock and c0..c2 get interrupts up to 400 us
+late (for example `uv11-seeds-a` seed 2 c2: `24598000 MAIN_Y 1`, `24899200 MAIN_Y 0`, 301.2 ms;
+`uv11-seeds-b` seed 50005 c1: `17503600 MAIN_G 1`, 1.6 ms after its grid point).
+
+**Three faulted references** (`uv11-faults-3`, `trusted/mutations/l2`), seeds 1 and 2; the check
+SPEC section 6 names fails on both seeds for each:
+
+| patch | failed at seed 1 | seed 2 |
+|---|---|---|
+| `drift_not_corrected` | corridor-offset, slew-limit, plan-change, preemption, holdover-silence | the same and green-wave |
+| `bad_crc_accepted` | phase-order, min-green, cycle-split, pedestrian, no-dark, bus-filter, slew-limit, green-wave, preemption, holdover-silence | min-green, cycle-split, pedestrian, no-dark, bus-filter |
+| `preempt_cuts_ped` | min-green, pedestrian | the same |

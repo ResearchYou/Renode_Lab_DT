@@ -27,6 +27,19 @@ build() { # mode dir
 run_renode() { # dir timeout
   local dir=$1 tmo=$2
   local rc=0
+  # UV_KIT=1: as the grader runs it (labkit holds standard input open: with it at end of
+  # file, as below, Renode's console spins on a second processor)
+  if [ -n "${UV_KIT:-}" ]; then
+    /usr/bin/time -v -o "$dir/time.txt" python3 -c '
+import sys
+from labkit.resc import run_renode
+done = run_renode(sys.argv[1], sys.argv[2], timeout_s=float(sys.argv[3]))
+print("KIT wall_s=%s cpu_s=%s rc=%s end=%s" % (done["wall_seconds"], done["cpu_seconds"], done["exit_code"], done["end_reached"]), file=sys.stderr)
+' "$dir/run.resc" "$dir/renode.log" "$tmo" 2> "$dir/kit.txt" || rc=$?
+    grep KIT "$dir/kit.txt" >&2 || tail -5 "$dir/kit.txt" >&2
+    echo "$rc"
+    return
+  fi
   timeout "$tmo" /usr/bin/time -v -o "$dir/time.txt" renode --disable-xwt --console --plain \
       -e "include @$dir/run.resc" > "$dir/renode.log" 2>&1 < /dev/null || rc=$?
   echo "$rc"
