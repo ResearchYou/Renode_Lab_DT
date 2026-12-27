@@ -1,0 +1,70 @@
+relative_sleep (level 1): the next read is one period of k_sleep after this one
+--- a/src/app.c
++++ b/src/app.c
+@@ -1,10 +1,9 @@
+-/* One thread that sleeps until a reading is due or a request is complete. */
++/* WRONG (SPEC section 6, relative_sleep): a thread reads, then k_sleep(period). */
+ #include <zephyr/kernel.h>
+ 
+ #include "meter.h"
+ 
+ K_MSGQ_DEFINE(frames, METER_REQ_LEN, 4, 1);
+-static K_SEM_DEFINE(grid_due, 0, 1);
+ static atomic_t pulses;
+ static int16_t temperature;
+ 
+@@ -28,11 +27,17 @@
+ 	}
+ }
+ 
+-static void on_grid(struct k_timer *t)
++static K_THREAD_STACK_DEFINE(grid_stack, 1024);
++static struct k_thread grid_thread;
++
++static void grid_fn(void *origin, void *period, void *unused)
+ {
+-	k_sem_give(&grid_due);
++	k_sleep(K_TIMEOUT_ABS_TICKS(*(int64_t *)origin));
++	for (;;) {
++		temperature = meter_temp_read();
++		k_sleep(K_TICKS((uint32_t)(uintptr_t)period));
++	}
+ }
+-static K_TIMER_DEFINE(grid_timer, on_grid, NULL);
+ 
+ static void answer(const uint8_t *frame)
+ {
+@@ -50,29 +55,14 @@
+ {
+ 	uint8_t frame[METER_REQ_LEN];
+ 	struct meter_grid grid = { .period = meter_period_ticks() };
+-	struct k_poll_event ev[2] = {
+-		K_POLL_EVENT_INITIALIZER(K_POLL_TYPE_SEM_AVAILABLE, K_POLL_MODE_NOTIFY_ONLY,
+-					 &grid_due),
+-		K_POLL_EVENT_INITIALIZER(K_POLL_TYPE_MSGQ_DATA_AVAILABLE, K_POLL_MODE_NOTIFY_ONLY,
+-					 &frames),
+-	};
+ 
+ 	meter_on_pulse(on_pulse);
+ 	meter_on_byte(on_byte);
+ 	grid.origin = meter_start();
+-	k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid.origin), K_NO_WAIT);
++	k_thread_create(&grid_thread, grid_stack, K_THREAD_STACK_SIZEOF(grid_stack), grid_fn,
++			&grid.origin, (void *)(uintptr_t)grid.period, NULL, -1, 0, K_NO_WAIT);
+ 	for (;;) {
+-		k_poll(ev, 2, K_FOREVER);
+-		ev[0].state = K_POLL_STATE_NOT_READY;
+-		ev[1].state = K_POLL_STATE_NOT_READY;
+-		if (k_sem_take(&grid_due, K_NO_WAIT) == 0) {
+-			temperature = meter_temp_read();
+-			k_timer_start(&grid_timer,
+-				      K_TIMEOUT_ABS_TICKS(meter_grid_next(&grid, k_uptime_ticks())),
+-				      K_NO_WAIT);
+-		}
+-		while (k_msgq_get(&frames, frame, K_NO_WAIT) == 0) {
+-			answer(frame);
+-		}
++		k_msgq_get(&frames, frame, K_FOREVER);
++		answer(frame);
+ 	}
+ }

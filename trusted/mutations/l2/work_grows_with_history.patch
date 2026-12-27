@@ -1,0 +1,31 @@
+work_grows_with_history (level 2): every pulse interrupt recomputes the mean gap over all stored pulses
+--- a/src/app.c
++++ b/src/app.c
+@@ -8,9 +8,26 @@
+ static atomic_t pulses;
+ static int16_t temperature;
+ 
++#define HISTORY 512
++static int64_t seen[HISTORY];
++static size_t n_seen;
++static volatile uint32_t mean_gap_us;
++
+ static void on_pulse(void)
+ {
+-	atomic_add(&pulses, meter_pulses_take());
++	uint32_t n = meter_pulses_take();
++	uint64_t sum = 0;
++
++	atomic_add(&pulses, n);
++	while (n-- > 0 && n_seen < HISTORY) {
++		seen[n_seen++] = k_uptime_ticks();
++	}
++	for (size_t i = 1; i < n_seen; i++) {
++		sum += (uint64_t)(seen[i] - seen[i - 1]) * 1000000 / CONFIG_SYS_CLOCK_TICKS_PER_SEC;
++	}
++	if (n_seen > 1) {
++		mean_gap_us = (uint32_t)(sum / (n_seen - 1));
++	}
+ }
+ 
+ static void on_byte(uint8_t b)

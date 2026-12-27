@@ -1,0 +1,12 @@
+# QuietTick rows: trusted/mutations/l<N>/<name>.patch on the level's reference.  A row is
+# <name>@s1 / @s2 (seeds 1 and 2, QT_RUN_ANYWAY=1).  always/sometimes were written from the host
+# model's verdicts at seeds 1 and 2 before the rows flew (docs/qt03-prediction.md).
+host-suite: host-tests
+[level 1]
+relative_sleep: always=temp-grid sometimes=-
+count_once_per_interrupt: always=pulse-count sometimes=-
+nonce_ignored: always=answers,host-tests sometimes=-
+[level 2]
+tickless_not_enabled: always=idle-cost sometimes=-
+work_grows_with_history: always=pulse-cost sometimes=-
+new_grid_from_command: always=period-change sometimes=temp-grid

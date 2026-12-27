@@ -1,0 +1,5 @@
+tickless_not_enabled (level 2): app.conf leaves the periodic tick on
+--- a/app.conf
++++ b/app.conf
+@@ -1 +0,0 @@
+-CONFIG_TICKLESS_KERNEL=y
