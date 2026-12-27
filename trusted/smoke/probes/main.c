@@ -1,6 +1,7 @@
 /* The probe's frame: two jobs on absolute grids.
  * Job 1: period 40 ticks, budget 65 steps, release n = 1..400 never returns from a step.
- * Job 0: above it, released 1..5 ticks into every even release of job 1, 10..40 steps.
+ * Job 0: above it, 10..40 steps: released 1..5 ticks into every even release of job 1 (it
+ * pre-empts) and at the same tick as every odd one (that one starts late, off the tick).
  */
 #include "probe.h"
 #include "sched.h"
@@ -35,9 +36,9 @@ void lo_job(void *first, void *p2, void *p3)
 
 static void hi_job(void *p1, void *p2, void *p3)
 {
-	for (uint32_t m = 1; m <= LAST / 2; m++) {
-		k_sleep(K_TIMEOUT_ABS_TICKS(t0 + (int64_t)tab.period_ticks[LO] * 2 * m +
-					    1 + m * 7919 % 5));
+	for (uint32_t m = 1; m <= LAST; m++) {
+		k_sleep(K_TIMEOUT_ABS_TICKS(t0 + (int64_t)tab.period_ticks[LO] * m +
+					    (m % 2 ? 0 : 1 + m * 7919 % 5)));
 		cage_begin(0, m);
 		while (cage_step(0) != CAGE_DONE) {
 		}

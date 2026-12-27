@@ -54,8 +54,10 @@ def main(argv=None) -> int:
     print(summary("past_budget_all", [r["past"] for r in done]))
     print(summary("past_budget_preempted", [r["past"] for r in done if r["preempted"]]))
     print(summary("past_budget_alone", [r["past"] for r in done if not r["preempted"]]))
-    print(summary("cut_to_b_next_us_off_grid",
-                  [rel[n + 1]["begin"] - rel[n]["begin"] - PERIOD_US for n in rel if n + 1 in rel]))
+    # releases that no job delays (even n) against the grid of the second one
+    off = [round(r["begin"] - rel[2]["begin"] - (n - 2) * PERIOD_US * (1 - 1e-5))
+           for n, r in rel.items() if n % 2 == 0]
+    print(summary("even_b_off_grid_us", off))
     return 0
 
 

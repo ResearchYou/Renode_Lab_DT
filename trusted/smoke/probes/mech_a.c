@@ -1,6 +1,7 @@
 /* (A) A tick charged to the thread the tick interrupted; at the budget a supervisor of the
  * highest priority aborts the job's thread and creates it again on the same stack.
- * With ABORT_IN_ISR the abort is done in the timer handler itself; the create cannot be.
+ * With ABORT_IN_ISR the abort is done in the timer handler itself. CREATE_IN_ISR also creates
+ * there, to see what the kernel says.
  */
 #include "probe.h"
 
@@ -17,6 +18,10 @@ static void on_tick(struct k_timer *timer)
 		armed = false;
 #ifdef ABORT_IN_ISR
 		k_thread_abort(&lo_thread);
+#endif
+#ifdef CREATE_IN_ISR
+		k_thread_create(&lo_thread, lo_stack, LO_STACK, lo_job, UINT_TO_POINTER(lo_n + 1),
+				NULL, NULL, LO_PRIO, 0, K_NO_WAIT);
 #endif
 		k_sem_give(&over);
 	}

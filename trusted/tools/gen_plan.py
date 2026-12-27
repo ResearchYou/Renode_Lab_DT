@@ -46,10 +46,11 @@ def plan_lines(plan, *, iters: int, end_us: int, step_us: int, trace: int = 0, m
     return out + ["END"]
 
 
-def probe_lines(seed: int, *, iters: int, trace: int = 0):
+def probe_lines(seed: int, *, iters: int, trace: int = 0, budget: int = 0):
     rng = random.Random(seed)
     end_us = (PROBE_RELEASES + 2) * PROBE_PERIOD[1] * 500
-    tab = [*PROBE_PERIOD, *PROBE_PERIOD, *PROBE_BUDGET, *PROBE_PERIOD, 0]
+    steps = [PROBE_BUDGET[0], budget or PROBE_BUDGET[1], *PROBE_BUDGET[2:]]
+    tab = [*PROBE_PERIOD, *PROBE_PERIOD, *steps, *PROBE_PERIOD, 0]
     out = ["TCPLAN 1", f"key {chain.key_of(seed)}", "step_us 50", f"step_iters {iters}",
            f"end_us {end_us}", "window 3 400", f"trace {trace}", "marks 1",
            "table " + " ".join(map(str, tab))]
@@ -68,10 +69,11 @@ def main(argv=None) -> int:
     ap.add_argument("--seconds", type=float, default=20.0)
     ap.add_argument("--trace", type=int, default=0)
     ap.add_argument("--marks", action="store_true")
+    ap.add_argument("--budget", type=int, default=0, help="probe: budget of the stuck job")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
     if args.probe:
-        lines = probe_lines(args.seed, iters=args.iters, trace=args.trace)
+        lines = probe_lines(args.seed, iters=args.iters, trace=args.trace, budget=args.budget)
     else:
         cage = load_cage()
         lines = plan_lines(cage.draw(args.seed, args.level), iters=args.iters,

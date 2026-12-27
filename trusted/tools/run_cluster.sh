@@ -2,7 +2,7 @@
 # One pod: build the ELFs the runs need, then fly each run.
 #   run_cluster.sh "label,build,seed,level,seconds,logging,iters" ...
 # build: rel | abs | alone (trusted/smoke/fw) or a probe variant of trusted/smoke/probes;
-# level 0 = the probe plan. hub/cage.py (put there by stage.sh) is the hub's cage.py.
+# level 0 = the probe plan (its "seconds" field is the stuck job's budget in steps, 0 = 65). hub/cage.py (put there by stage.sh) is the hub's cage.py.
 set -u
 WORK=${TC_WORK:-/work/p}
 OUT=/workspace/output
@@ -38,7 +38,7 @@ for spec in "$@"; do
   mkdir -p "$d"
   if [ "$level" = 0 ]; then
     python3 "$WORK/trusted/tools/gen_plan.py" --probe --seed "$seed" --iters "$iters" \
-        --trace 40 --out "$d/plan.txt" || continue
+        --trace 40 --budget "$seconds" --out "$d/plan.txt" || continue
   else
     python3 "$WORK/trusted/tools/gen_plan.py" --seed "$seed" --level "$level" --iters "$iters" \
         --seconds "$seconds" --trace 40 --marks --out "$d/plan.txt" || continue
