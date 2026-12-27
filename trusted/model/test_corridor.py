@@ -382,6 +382,24 @@ def test_void_makes_evaluation_void():
     assert corridor.verdict(f, m) == "void"
 
 
+# ------------------------------------------------------------ contact bounce
+@pytest.mark.parametrize("first", [1, 50001])
+def test_contact_edges_are_at_least_a_millisecond_apart(first):
+    for seed in range(first, first + 1000):
+        for level, end_us in ((1, corridor.L1_END_US), (2, corridor.L2_END_US)):
+            d = corridor.draw(seed)
+            for node in range(4):
+                times = [t for t, _ in corridor.button_edges(d, node, end_us)]
+                assert all(b - a >= corridor.EDGE_GAP_US for a, b in zip(times, times[1:])), (seed, level, node)
+            for nd in d["nodes"]:
+                for press in nd["presses"]:
+                    edges = press["edges"]
+                    assert 5 <= press["bounce_ms"] <= 20
+                    assert edges[-1][0] - edges[0][0] <= 20_000, (seed, edges)
+                    assert len(edges) in (3, 5, 7) and edges[-1][1] == 1
+                    assert [lv for _, lv in edges] == [(i + 1) % 2 for i in range(len(edges))]
+
+
 # ------------------------------------------------------------ the twin's plan and log formats
 def _both(p, tmp_path, seed, level):
     direct = corridor.evaluate(p)

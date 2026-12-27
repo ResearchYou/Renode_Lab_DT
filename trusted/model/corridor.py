@@ -77,6 +77,7 @@ FW_BOOT_US = 10000            # assumed, step 1 measures (reset vector to first 
 CONTROL_LOOP_US = 1000        # assumed, step 1 measures (control loop period, 1 bench ms)
 DEBOUNCE_MS = 25              # design choice: contact stable window (bounce <= 20 ms)
 DEBOUNCE_US = DEBOUNCE_MS * 1000
+EDGE_GAP_US = 1000            # two contact edges: more than a 400 us twin quantum after lateness
 PRESS_HOLD_MS = 120           # assumed, step 1 measures (button press duration)
 BOOT_ALIVE_US = 500_000       # assumed, step 1 measures (centre first SYNC at 500 bench ms)
 MAX_FRAME_PAYLOAD = 16
@@ -342,10 +343,22 @@ def _bounce_edges(rng, t_ms):
         out.append((int(round(tt * 1000)), lv))
         last = lv
     if out and out[-1][1] == 0:
-        out.append((out[-1][0] + 500, 1))
+        out.append((out[-1][0] + EDGE_GAP_US, 1))
     if not out:
         out = [(int(t_ms * 1000), 1)]
-    return out, span
+    return _space_edges(out, span), span
+
+
+def _space_edges(edges, span_ms):
+    """Keep edges at least EDGE_GAP_US apart, inside the span where they fit; same levels."""
+    times = [t for t, _ in edges]
+    for i in range(1, len(times)):
+        times[i] = max(times[i], times[i - 1] + EDGE_GAP_US)
+    end = times[0] + max(int(span_ms * 1000), EDGE_GAP_US * (len(times) - 1))
+    for i in range(len(times) - 1, 0, -1):
+        times[i] = min(times[i], end)
+        end = times[i] - EDGE_GAP_US
+    return [(t, lv) for t, (_, lv) in zip(times, edges)]
 
 
 def draw(seed):
