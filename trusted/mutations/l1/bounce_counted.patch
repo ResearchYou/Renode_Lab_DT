@@ -1,0 +1,38 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -11,7 +11,6 @@
+ #define STARTUP_ALLRED_MS 500
+ #define FLASH_HALF_MS 50
+ #define WALK_MS 300
+-#define DEBOUNCE_MS 25    /* the contact bounces for at most 20 ms */
+ #define PED_GAP_MS 50     /* red between two pedestrian phases */
+ #define PED_MARGIN_MS 10  /* the clearance ends this long before MAIN green */
+ #define AFTER_CROSS_MS 400 /* CROSS yellow and all-red */
+@@ -24,8 +23,8 @@
+ 	enum phase next;
+ 	int64_t now = uv_now_ms();
+ 	int64_t phase_start = now;
+-	int64_t edge_at = now, ped_start = 0, ped_free = 0;
+-	int raw = 0, pressed = 0, pending = 0;
++	int64_t ped_start = 0, ped_free = 0;
++	int pending = 0;
+ 	uint8_t ped = PED_NONE;
+ 
+ 	for (;; uv_sleep_until_ms(++now)) {
+@@ -33,14 +32,9 @@
+ 		int consume = 0;
+ 		int flash = 0;
+ 
+-		/* one request per press: the level must hold for DEBOUNCE_MS */
++		/* every closing edge of the contact counts as a request */
+ 		while (uv_button_get(&e)) {
+-			raw = e.level;
+-			edge_at = e.t_ms;
+-		}
+-		if (raw != pressed && now - edge_at >= DEBOUNCE_MS) {
+-			pressed = raw;
+-			pending += pressed;
++			pending += e.level;
+ 		}
+ 
+ 		int64_t elapsed = now - phase_start;

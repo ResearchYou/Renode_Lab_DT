@@ -1,0 +1,7 @@
+# Level 1 mutants proven on the image (uv09).  The other 13 rows of SPEC section 6 are not written.
+# Flown with UV_RUN_ANYWAY=1, so that a red host suite does not hide the run checks.
+host-suite: host-tests
+[level 1]
+clearance_half: always=host-tests,pedestrian sometimes=-
+bounce_counted: always=pedestrian sometimes=-
+tick_changed: always=run-completes,startup-sequence,phase-order,cycle-split,pedestrian sometimes=-

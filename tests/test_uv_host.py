@@ -61,3 +61,11 @@ def test_quick_check_runs():
     out = subprocess.run(["bash", str(APP / "tests/run.sh")], capture_output=True, text=True)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "0 failed" in out.stdout
+
+
+def test_the_image_mutant_patches_apply(tmp_path):
+    for patch in sorted((ROOT / "trusted/mutations/l1").glob("*.patch")):
+        app = tmp_path / patch.stem
+        shutil.copytree(APP, app)
+        subprocess.run(["git", "apply", "-p1", str(patch)], cwd=app, check=True)
+        assert any((app / f).read_bytes() != (APP / f).read_bytes() for f in ("src/seq.c", "src/control.c"))

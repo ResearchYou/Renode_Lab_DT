@@ -1,0 +1,12 @@
+--- a/src/control.c
++++ b/src/control.c
+@@ -28,6 +28,9 @@
+ 	int raw = 0, pressed = 0, pending = 0;
+ 	uint8_t ped = PED_NONE;
+ 
++	/* SysTick reload for a "1 ms tick" of the 168 MHz core */
++	*(volatile uint32_t *)0xE000E014 = 168000u - 1u;
++
+ 	for (;; uv_sleep_until_ms(++now)) {
+ 		struct uv_edge e;
+ 		int consume = 0;

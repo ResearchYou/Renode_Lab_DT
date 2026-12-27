@@ -1,0 +1,11 @@
+--- a/src/seq.c
++++ b/src/seq.c
+@@ -6,7 +6,7 @@
+ 
+ uint32_t clearance_ms(uint32_t width_mm)
+ {
+-	return (width_mm + 11u) / 12u;
++	return (width_mm + 11u) / 24u;
+ }
+ 
+ int seq_step(enum phase ph, uint32_t elapsed_ms, int pending,
