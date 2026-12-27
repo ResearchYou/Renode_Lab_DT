@@ -56,6 +56,11 @@ def poll(source: str) -> str:
     assert source.count(include) == 1
     head, body = source.split(include)
     body = body.replace("tm24_sleep_us(", "spin_us(").replace("tm24_sleep_until_ms(", "spin_until_ms(")
+    # After a bad PROM the reference returns and the board idles; a driver that never sleeps
+    # stays in a loop, which is what run B's processor budget has to hold.
+    park = 'tm24_print("FAULT PROM\\n");\n\t\treturn;'
+    assert body.count(park) == 1
+    body = body.replace(park, 'tm24_print("FAULT PROM\\n");\n\t\tfor (;;) {\n\t\t\tspin_us(1000);\n\t\t}')
     return head + include + SPIN + body
 
 

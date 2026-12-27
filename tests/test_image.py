@@ -66,3 +66,4 @@ def test_pack_rows_and_trees(tmp_path):
         polling = (out / "polling/src/tm24.c").read_text()
         calls = polling.split("static void spin_until_ms")[1]
         assert "tm24_sleep_" not in polling and "spin_us(3800)" in calls and "spin_until_ms(next_ms)" in calls
+        assert 'FAULT PROM\\n");\n\t\treturn;' not in polling and "spin_us(1000)" in calls
