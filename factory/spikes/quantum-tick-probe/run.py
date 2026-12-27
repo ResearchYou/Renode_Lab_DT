@@ -88,7 +88,7 @@ def resc(d, board, repl, elf, quantum, o):
         role = (1 if i == int(o.get("send", 0)) else 0) | (2 if int(o.get("busy", 0)) else 0)
         outs = "; ".join(f"{p} -> probe@{p}" for p in range(8))
         lines += [
-            f'machine LoadPlatformDescriptionFromString "probe: Miscellaneous.TickProbe @ sysbus 0x60000000 {{ drive -> {in_port}@0 }}"',
+            f'machine LoadPlatformDescriptionFromString "probe: Miscellaneous.TickProbe @ sysbus 0x70000000 {{ drive -> {in_port}@0 }}"',
             f'machine LoadPlatformDescriptionFromString "{out_port}: {{ {outs} }}"',
             f"sysbus LoadELF @{elf}",
             f"sysbus WriteDoubleWord 0x{0x2003F000 if nrf else 0x2001F000:08X} {role}",
