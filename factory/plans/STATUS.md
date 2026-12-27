@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 13:30
+Last update: 2026-12-27 14:36
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,23 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 14:36: tc06 accepted (a kernel defect found on the twin), tc07 out; uv12 still running.**
+  - **tc06, checked by me:** 280 tests pass; `proof.py` over the 63 run directories: 63 of 63 on all 13 checks, seed 14
+    included. The diagnostic's lines in `~/lab-runs/tc06/p1/output/output/diag-s1/oven.log` at 1 834 585 us say what the
+    report says: the tick found the accounting stopped, the counter read 308 196 568 cycles (1 834 503 us at 168 MHz)
+    and the job was charged 308 868 101, the counter plus the 3 997 us it had run. Upstream source read (v4.4.1 and
+    main, `kernel/usage.c`): `z_sched_usage_stop` tests `usage0 != 0`, `z_sched_thread_usage` does not, in both.
+    So `k_thread_runtime_stats_get()` on the running thread from an interrupt that lands inside a context switch adds
+    the whole cycle counter to that thread. The reference now reads from its supervisor thread (222 typed lines).
+  - **Not yet good:** level 3's worst completion over deadline is 0.759 (seed 524), margin 24.1 %, under the gate's 25.
+    The supervisor costs the jobs about 3 % the model does not know.
+  - **Decided:** level 3's draw keeps response at or below 0.66 of the deadline (levels 1 and 2 keep 0.70); the model
+    charges the supervisor per tick; the model's cuts come from the four-job runs. tc07 also measures whether a read
+    from an interrupt handler can be made to fail on every run with a console line (a trusted kernel patch, not in the
+    reference build until I have the numbers). Brief `w130-tc07.txt`, limit 17:15, report `tc07.md`.
+  - **For the owner:** whether to report the defect to Zephyr (a public issue under their name); I draft it if yes.
+  - **Queue:** TimeCage image, grader, starters, statements (after tc07); UndaVerde the same for three levels (after
+    uv12); Tickless spec (`w124-tl01.txt`).
 - **27 Dec 13:30: tc05 and uv11 reviewed, tc06 and uv12 out (two Sonnet workers, the cap; engine still down).**
   - **uv11 accepted.** 181 tests pass on my rerun; `proof_l2.py` over the 20 run directories gives the report's table
     row for row (20 of 20, smallest margin 29.9 %, shortest green 1299.2 ms of 1000). Decided from its numbers:

@@ -24,6 +24,14 @@
 > budget 4 / 17 / 18 steps on the twin, not at most 8); (9) typed lines 89 / 166 / 240 from empty files, not 91 / 151 /
 > 188 to 204, and a solution with C is 263; (10) level 1 mutants 1, 5, 6 and `priority_by_budget` were repaired and every
 > mutant has a test (`trusted/model/test_mutants.py`); no named share moved.
+>
+> **27 Dec, after tc06 (reviewer).** The tick of (7) is found: `k_thread_runtime_stats_get()` on the running thread, called
+> from a timer handler that lands inside a context switch, adds the whole cycle counter (Zephyr 4.4.1 `kernel/usage.c`,
+> `z_sched_thread_usage`, no test of `usage0`; the same in upstream main). The reference reads the statistics from its
+> supervisor thread once a tick: 63 of 63 seeds, cuts 4 / 15 / 18 steps past the budget, never short, 222 typed lines.
+> Open, tc07: level 3's worst completion over deadline is 0.759 (24.1 %), so level 3's draw goes to 0.66 of the deadline
+> and the model learns the supervisor's cost and the four-job cuts. The rows this text needs are collected in the
+> scenario tree's `docs/SPEC-DELTA-tc06.md` (and `-tc07.md` when it exists); they are carried in when tc07 reports.
 
 Branch `dev/timecage-spec`; scenario branch when built `stm32f4/timecage`; candidate C5 of
 `../CANDIDATES-S3.md`. Status: spec. One STM32F4 machine, one trusted C# model (`OvenBench.cs`, built

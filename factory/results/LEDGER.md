@@ -3602,3 +3602,19 @@ right, and the gate refused it, because the file named a tag that is not the jud
   model of the mechanism.
 - UndaVerde: my brief told the worker the size rule was "non-blank, non-comment"; the gate's tool counts comments.
   The worker reported both (246 and 301). The brief now quotes the tool, not my memory of it.
+
+## 27 Dec 14:36: the twin found a defect in the kernel, not in the firmware
+
+- TimeCage level 3 cut a behaving release on one seed of 23. A diagnostic build that wrote the raw statistics and the
+  cycle counter to the bench at every tick showed it in one hour: Zephyr 4.4.1's `z_sched_thread_usage` adds
+  `now - usage0` for the running thread without testing that `usage0` is 0, which it is between the two halves of a
+  context switch. A timer handler that lands there charges the thread the whole cycle counter. 260 of 919 954 ticks
+  found the accounting stopped; one of them hit an armed job near its limit. The same lines are in upstream's main.
+- What made it findable: virtual time. The bench log gave the wall time the job held the processor to the
+  microsecond, so "charged minus ran" was a subtraction, and the run repeats byte for byte. On a board this is a
+  release cut once an hour with nothing to compare against.
+- What it costs the scenario: a student's natural design (read the statistics in a timer handler) is wrong for a
+  reason no statement had told them. Either the statement says so, or the lab makes it fail every time with a line
+  that names the cause. A fault that shows on one run in 23 teaches nothing.
+- The remedy raised the cost: a supervisor thread that wakes every tick takes about 3 % of the processor, and the
+  smallest margin fell to 24.1 %. A fix is measured against every limit again, not only the one it was made for.
