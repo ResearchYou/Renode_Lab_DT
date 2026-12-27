@@ -32,7 +32,10 @@ Times are bench milliseconds: the bench runs ten times faster than the street.
 
 ## Checks and evidence
 
-Every check is judged per controller and passes when it passes on all four, in every run.
+Every check is judged per controller and passes when it passes on all four, in every run.  A
+check that needs something the firmware does needs it from each controller: a MAIN and a CROSS
+green (`conflict-free`), a vehicle green or yellow (`phase-order`), a green that ends
+(`min-green`), a complete MAIN green (`cycle-split`), a vehicle green (`no-dark`).
 
 | Check | Weight | Rule | Evidence source | Participant can write it? |
 |---|---:|---|---|---|
@@ -46,7 +49,7 @@ Every check is judged per controller and passes when it passes on all four, in e
 | `cycle-split` | 2 | R5 | `lamps<i>.log` and the drawn plan | no |
 | `pedestrian` | 3 | R6 | `lamps<i>.log` and the drawn presses | no |
 | `no-dark` | 1 | R7 | `lamps<i>.log` | no |
-| `run-completes` | 1 | | Renode's exit, the END lines, `SYST_RVR` in `io<i>.log` | no log line; the SysTick reload register yes, and a change fails the check |
+| `run-completes` | 1 | | Renode's exit, the END lines, `SYST_RVR` in `io<i>.log`, `tick<i>.log` (every SysTick write) | no log line; the SysTick registers yes, and any write after start-up fails the check |
 
 18 points. A missing event the trusted side owes (a log, an END line, a press) voids the run; a
 missing event the firmware owes (a green, a walk) fails the check (the table in

@@ -218,11 +218,11 @@ log, its END line or a head's first line missing voids every check that reads it
 |---|---|---|
 | `startup-sequence` | head's lines | start-up flash, all-red, first MAIN green |
 | `conflict-free` | head's lines | a MAIN green and a CROSS green from each controller |
-| `phase-order` | head's lines | a vehicle green or yellow |
-| `min-green` | head's lines | a vehicle green that ends |
-| `cycle-split` | head's lines | a complete MAIN green outside transitions |
+| `phase-order` | head's lines | a vehicle green or yellow from each controller |
+| `min-green` | head's lines | a vehicle green that ends, from each controller |
+| `cycle-split` | head's lines | a complete MAIN green outside transitions, from each controller |
 | `pedestrian` | a press | a walk for each press |
-| `no-dark` | head's lines | an aspect in every group |
+| `no-dark` | head's lines | an aspect in every group; a vehicle green from each controller |
 | `bus-filter` | a poisoned frame | each controller starts a MAIN green within two longest plan cycles before and after it |
 | `corridor-offset` | SYNC | a MAIN green start from 14 s outside transitions |
 | `slew-limit` | SYNC | three clean MAIN green starts in one plan |
@@ -293,6 +293,30 @@ copy of the given tree; build and run the host suite as the sandbox user (`labki
 
 Trusted: Renode, the C# head, the logs it writes, the plan files, `corridor.py`, the given files.
 Not trusted: the three student files and everything they print. The student's code shares the
-machine with the given `main.c`, so it can rewrite the configuration block, other pins' settings
-and the SysTick reload in its own controller; it cannot write a trusted log line except by driving
-its eight lamp pins. Only the SysTick reload is checked afterwards.
+machine with the given `main.c`, so it can rewrite the configuration block, other pins' settings,
+the SysTick registers and any RAM of its own controller; it cannot write a trusted log line except
+by driving its eight lamp pins (and by writing SysTick, which adds a line to `tick<i>.log`).
+
+### The configuration block is not a secret and not evidence
+
+A student who writes into the block changes only what their own firmware believes. The validator
+takes widths, plan and press times from the draw of the seed (`corridor.draw`), never from the
+target. Flown row
+`cfg_overwritten` (`uv10-rows`, seed 1, image uv10-l1) writes 6000 mm into the block and reads it
+back: `pedestrian` fails, "controller 0: flashing clearance lasted 500.4 ms, limit 592 +/- 10 ms
+(width 7100 mm)"; every other check passes.
+
+### The tick is watched for the whole run (uv10)
+
+`gen_resc.write_from_plan` sets, per machine, `sysbus SetHookBeforePeripheralWrite sysbus.nvic`
+on 0xE000E010..0xE000E01F; every write (any width, any bus master) appends time, offset and value
+to `tick<i>.log` ([tickwatch.py](../trusted/tools/tickwatch.py)). The harness's Zephyr writes
+reload 83999, current value 0 and control 7 once at start-up; `run-completes` fails on any other
+line, or when fewer are there. A missing log or header voids the run. The reload read at the end
+(`SYST_RVR`) is still checked. Probes `uv10-probe1`/`uv10-probe2` on uv09d-l1 wrote bytes,
+halfwords (also at offset 0x16) and words and each one was logged.
+
+What the watch does not see: a firmware can still delay or lose ticks without writing these
+registers (interrupts masked with PRIMASK or BASEPRI, SysTick priority in SHPR3, the pend bits of
+ICSR), or change the kernel's tick count in RAM. All of these change only its own clock and
+sleeps. Every limit is judged in virtual time from the head's logs, which none of them reaches.
