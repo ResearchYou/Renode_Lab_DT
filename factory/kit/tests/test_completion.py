@@ -96,6 +96,63 @@ def test_the_processor_budget_blames_the_firmware(trusted, tmp_path) -> None:
     assert states == {"build": (True, False), CHECK_ID: (False, False), "no-flood": (None, True)}
 
 
+OVER = {**KILLED, "timed_out": False, "exit_code": 152, "cpu_exceeded": True, "cpu_seconds": 200.3}
+
+
+def stopped_at(trusted, seconds: float) -> None:
+    """The dashboard's last stamp is at ``seconds`` of the 30 planned; neither node logged its end."""
+    Path(trusted[0].path).write_text(f"N0 BOOT t=100\nN0 TX t={round(seconds * 1e6)} id=0x101\n")
+    cut(trusted[1], 0.5)
+
+
+def test_a_budget_used_up_below_the_pace_blames_the_firmware(trusted) -> None:
+    stopped_at(trusted, 14.9)
+    ending = judge(OVER, trusted)
+    assert ending.cause == "firmware" and "never sleeps" in ending.text and "14.9 s of 30 s" in ending.text
+    assert "No trusted log" not in ending.text
+
+
+@pytest.mark.parametrize("seconds", [15.0, 27.0])
+def test_a_budget_used_up_at_the_pace_or_above_it_voids(trusted, tmp_path, seconds) -> None:
+    stopped_at(trusted, seconds)
+    ending = judge(OVER, trusted)
+    results = Results("demo", "Demo")
+    results.check("build", "Build", True, group="build")
+
+    assert ending.cause == "platform" and "used 200 s of processor time, the limit is 200 s" in ending.text
+    assert f"{seconds:.1f} s of 30 s" in ending.text and "probably busy: run it again" in ending.text
+    assert "every time" in ending.text
+    assert ending.stop(results, TABLE, tmp_path) == 3
+    assert json.loads((tmp_path / "results.json").read_text())["verdict"] == "void"
+
+
+def test_the_pace_is_the_callers(trusted) -> None:
+    stopped_at(trusted, 15.0)
+    assert judge(OVER, trusted, pace=0.6).cause == "firmware"
+
+
+def test_a_budget_used_up_with_no_time_known_blames_the_firmware(trusted) -> None:
+    cut(trusted[1], 0.5)
+    ending = judge(OVER, [trusted[1]])
+    assert ending.cause == "firmware" and "No trusted log says how far" in ending.text
+
+
+def test_a_budget_used_up_with_no_planned_end_blames_the_firmware(trusted) -> None:
+    cut(trusted[1], 0.5)
+    ending = judge({**OVER, "planned_seconds": None}, [trusted[1]])
+    assert ending.cause == "firmware" and "No trusted log says how far" in ending.text
+
+
+def test_a_run_that_reached_its_end_is_complete_whatever_it_used(trusted) -> None:
+    ending = judge({**OVER, "end_reached": True}, trusted)
+    assert ending.complete and ending.reached_s == 30.0
+
+
+def test_an_end_marker_without_the_logs_endings_is_no_end(trusted) -> None:
+    stopped_at(trusted, 29.0)
+    assert judge({**OVER, "end_reached": True}, trusted).cause == "platform"
+
+
 @pytest.mark.parametrize("which", [0, 1])
 def test_a_node_the_firmware_stopped_fails_the_run(trusted, which) -> None:
     cut(trusted[which], 0.5)
