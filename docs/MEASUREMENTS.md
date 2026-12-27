@@ -40,10 +40,55 @@ job 2, release 65) was charged 308 868 101 cycles for 3 974 us of steps and cut;
 failure was tc05's seed 14. The timing functions (DWT) read nothing on this Renode board (tc06-p1). The
 reference's supervisor therefore reads the statistics itself, once a tick: a thread cannot run inside a switch.
 
+## The supervisor's cost, and level 3 with 0.66 (tc07)
+
+A step interval that holds a tick is longer than the nominal 50 us by (median) **2 us at level 2**
+(tc05-p3, n=426 755) and **14 us at level 3** (tc06-p2, n=1 106 073; p1 14, p99 15): the supervisor costs
+the job **12 us a tick**, 2.4 % (`trusted/smoke/tc07/tickcost.py`). The host model charges it (12..13 us) for B.
+Twin minus host completion over deadline, 63 seeds, same draw: median 0.0162 before (min -0.0023, max
+0.0855), 0.0013 after (-0.0264, 0.0725); on the new draw (tc07-p1, p2) -0.0004 (-0.0157, 0.0171).
+
+Level 3 now draws with `SLACK_L3` 0.66. B on the twin, seeds 1..60, 913, 403, 607 (tc07-p1, p2): **63 of 63**
+on every check, no behaving release cut.
+
+| quantity (limit) | twin worst (seed) | host, same seeds | margin |
+|---|---:|---:|---:|
+| early start (400) | 215 (607) | 236 | 46.2 % |
+| latency (500) | 80 (13) | 115 | 84.0 % |
+| idle, release 0 (500) | 13 (913) | 25 | 97.4 % |
+| completion / deadline (1.0) | 0.644 (913) | 0.641 (913) | **35.6 %** (smallest) |
+| lower steps (1) | 0 | 0 | 100 % |
+| stuck cut, past (30) | 18 (43) | 18 | 40.0 % |
+| stuck cut, short (4) | 0 (min past 4) | 0 | 100 % |
+| overrun report (500) | 61 (22) | 12 | 87.8 % |
+| miss report (1000) | 1 | 1 | 99.9 % |
+
+C and C2 (seeds 1..10, tc07-p4) pass all: past -1..18 and -1..8, at most 1 short. Faults at seeds 1, 2:
+counted cut only and one tick early fail 11 checks, created late 9, as in tc06.
+
+Host study, seeds 1..1000 and 50001..51000: the reference passes everything at all three levels; levels 1
+and 2 (reference and mutants) are line for line those of tc05/tc06. Level 3 worst completion 0.641 and 0.708
+(seed 50917, margin 29.2 %), stuck cut 18 past, never short. Every level 3 mutant is caught by its named
+check on every seed except `tick_charge_plus_one_tick` (A): `budget-cut` 0.780 and 0.833 (tc06: 0.822);
+on seed 3 A cuts no behaving release and passes every check. `cut_a_tick_early` had to move:
+as B's cut minus 10 steps it is a cut at the budget under the four-job cuts, caught on 0.624 of seeds
+(measured before the 0.66 draw); as minus 20, the flown `tick_early.patch`, on all.
+
+## A kernel trap for the handler read (tc07, a variant, not in any reference)
+
+`trusted/kernel/usage_isr_trap.patch`, tc06-p2's plans, seeds 1..23 (tc07-p3): tc05's handler-reading
+reference fails **23 of 23** with one console line, the same 11 checks each time (all but `analysis`,
+`run-completes`). The reference on the patched kernel passes all 23; its logs differ from tc06-p2's (the
+unpatched control on the same plans, tc07-p6, is byte-identical on 23 of 23, so the patch's few cycles
+move them): completion +0..0.000125, early -20..0, latency -60..+4, overrun report -5..+17, stuck short
+-10..+1 (one seed: -4 to -14, further inside), stuck past and idle unchanged; worst values of the 23 seeds within
+limits as before.
+
 ## Cuts (steps past / short of the budget, all cuts; limits 30 / 4)
 
-The host model on the same seeds is in brackets; its distributions come from two-job probes with budgets
-of 61 to 70 steps.
+The host model of tc06 on the same seeds is in brackets; its distributions then came from two-job probes
+with budgets of 61 to 70 steps. Since tc07 `cage.CUTS` holds the stuck cuts of the B, C and C2 rows below
+(`trusted/smoke/tc07/cuts.py`): B 4..18, C -1..16, C2 -3..9 past.
 
 | mechanism (run) | seeds | cuts | past min / median / max | short max | behaving releases cut |
 |---|---:|---:|---|---:|---:|

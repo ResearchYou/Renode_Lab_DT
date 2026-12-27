@@ -43,6 +43,10 @@ needs Renode's exit code and the script's end from the caller. The
 `reference/firmware-l1..l3` share the harness files; `reference/alternatives-l3` holds whole level 3
 schedulers; [`trusted/mutants`](../trusted/mutants) the faults flown. [`trusted/smoke/tc06`](../trusted/smoke/tc06) is the diagnostic that records
 what the runtime statistics charge (run as `l3:diag`; `analyze.py`, `q3.py`).
+[`trusted/kernel`](../trusted/kernel) holds a patch of Zephyr's `kernel/usage.c` that is **not** part of any
+reference build: it prints one line and halts when the runtime statistics are read from an interrupt.
+`run_cluster.sh` applies it for one build and takes it out again (`l3:trap`, `l3:handler_trap`).
+[`trusted/smoke/tc07`](../trusted/smoke/tc07) holds the scripts of tc07's numbers.
 [`stage.sh`](../trusted/tools/stage.sh) `DIR` makes the upload,
 [`run_cluster.sh`](../trusted/tools/run_cluster.sh) flies a list of runs in one pod and
 [`proof.py`](../trusted/tools/proof.py) makes the tables. Numbers: [MEASUREMENTS](MEASUREMENTS.md).
