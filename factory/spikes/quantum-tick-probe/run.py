@@ -5,6 +5,7 @@ one summary line per machine (analyze.py).
   run.py SPEC...     SPEC = label,build,quantum_us|def[,key=value...]
   keys: n (machines, 4) send (sender index, 0) busy serial (1) adv (1) madv mips blk
         late (quantum and settings after the machines) seed idle secs (10)
+        ppm=a:b:c:d (SysTick error per machine, as GridSync sets nvic Frequency) wall (150 s)
 """
 import os
 import re
@@ -15,6 +16,7 @@ import time
 from pathlib import Path
 
 import analyze
+import sa02_analyze
 
 HERE = Path(__file__).resolve().parent
 OUT = Path("/workspace/output")
@@ -88,7 +90,8 @@ def resc(d, board, repl, elf, quantum, o):
             lines.append("sysbus.cpu IsHalted true")
             continue
         if not nrf:
-            lines.append("sysbus.nvic Frequency 168000000")
+            ppm = int(o["ppm"].split(":")[i]) if "ppm" in o else 0
+            lines.append(f"sysbus.nvic Frequency {168_000_000 + 168 * ppm}")
         role = (1 if i == int(o.get("send", 0)) else 0) | (2 if int(o.get("busy", 0)) else 0)
         outs = "; ".join(f"{p} -> probe@{p}" for p in range(8))
         lines += [
@@ -139,7 +142,7 @@ def main(specs):
         resc(d, board, repls[board], elf, quantum, o)
         start = time.time()
         with open(d / "renode.log", "w") as log:
-            rc = subprocess.run(["timeout", "150", "renode", "--disable-xwt", "--console", "--plain",
+            rc = subprocess.run(["timeout", o.get("wall", "150"), "renode", "--disable-xwt", "--console", "--plain",
                                  "-e", f"include @{d}/run.resc"], stdout=log,
                                 stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
         q = d / "quantum.txt"
@@ -150,6 +153,8 @@ def main(specs):
         for x in errors[:6]:
             print(f"  RENODE_LOG {label}: {x[:220]}")
         analyze.report(label, d)
+        if "ppm" in o:
+            sa02_analyze.report(label, d, [int(x) for x in o["ppm"].split(":")])
         sys.stdout.flush()
     print("END_POD")
 
