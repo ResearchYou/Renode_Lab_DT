@@ -957,8 +957,9 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     that runs; a reading of the sources at the registry's refs, not rerun by me beyond reading the table). Rule 13 added.
     Text-pass note: TideMark's given `main.c` says "INT on PA0/EXTI0" while the harness wires `nvic@62`.
   - tc01 (`dev/timecage-spec` merged, `factory/plans/timecage/`): spec of 15 requirements, 44 mutants, 5 alternatives;
-    83 tests passed on my rerun; my recount of the 1000-seed study on both bases is still running
-    (`~/lab-scratch/orch/tc01/`), its result goes into the next entry. Reviewer's notes at the SPEC's head.
+    83 tests passed on my rerun; my recount of the 1000-seed study on both bases (803 s and 792 s, done 10:22)
+    gives the report's numbers exactly: reference 1.000 at both levels, level 2 deadline ratio 0.734 / 0.728,
+    `table_hard_coded` 0.999 / 0.998, every other mutant and all alternatives 1.000. Reviewer's notes at the SPEC's head.
   - Out: w121 **tc02** (Sonnet; brief `w121-tc02.txt`, worktree `~/lab-wt/timecage-scn`, branch `timecage/scenario` cut
     from the blueprint): `OvenBench.cs`, smoke firmware, the constants of section 9, and whether a stuck job can be cut
     from outside. Still out: w119 uv09 (limit 13:15).
