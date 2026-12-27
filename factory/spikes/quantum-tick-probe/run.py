@@ -23,6 +23,10 @@ BUILDS = {  # name: (board, extra cmake arguments)
                                      f"-DCONFIG_SYS_CLOCK_TICKS_PER_SEC={hz}"])
        for hz in (100, 1000, 2000, 10000)},
     "stdef": ("stm32f4_disco", []),
+    **{name: ("stm32f4_disco", ["-DCONFIG_UART_INTERRUPT_DRIVEN=y", "-DEXTRA_CFLAGS=-DIN_PIN=12",
+                                *extra])
+       for name, extra in (("bst", ["-DCONFIG_TICKLESS_KERNEL=n",
+                                    "-DCONFIG_SYS_CLOCK_TICKS_PER_SEC=2000"]), ("btl", []))},
     "nrfdef": ("nrf52840dk/nrf52840", []),
 }
 
@@ -88,7 +92,7 @@ def resc(d, board, repl, elf, quantum, o):
         role = (1 if i == int(o.get("send", 0)) else 0) | (2 if int(o.get("busy", 0)) else 0)
         outs = "; ".join(f"{p} -> probe@{p}" for p in range(8))
         lines += [
-            f'machine LoadPlatformDescriptionFromString "probe: Miscellaneous.TickProbe @ sysbus 0x70000000 {{ drive -> {in_port}@0 }}"',
+            f'machine LoadPlatformDescriptionFromString "probe: Miscellaneous.TickProbe @ sysbus 0x70000000 {{ drive -> {in_port}@{o.get("inpin", 0)} }}"',
             f'machine LoadPlatformDescriptionFromString "{out_port}: {{ {outs} }}"',
             f"sysbus LoadELF @{elf}",
             f"sysbus WriteDoubleWord 0x{0x2003F000 if nrf else 0x2001F000:08X} {role}",

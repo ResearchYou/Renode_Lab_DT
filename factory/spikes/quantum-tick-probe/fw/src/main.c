@@ -28,7 +28,11 @@
 
 #define ROLE_SENDER 1u
 #define ROLE_BUSY 2u
+/* Renode's STM32 EXTI did not keep the ports apart: with the input on PC0 the output PB0 raised
+ * the input interrupt too. The interrupt-from-outside builds (bst, btl) use PC12. */
+#ifndef IN_PIN
 #define IN_PIN 0
+#endif
 
 static const struct device *const out = DEVICE_DT_GET(OUT_NODE);
 static const struct device *const in = DEVICE_DT_GET(IN_NODE);
