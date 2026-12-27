@@ -1,7 +1,8 @@
 #!/bin/bash
 # Inside the pod: build each firmware once, then fly each run.
 #   run_cluster.sh "label,app,tickless,plan,defs,limit_s" ...
-# app: smoke, or a probe of trusted/smoke/probes; tickless: y or n; plan: a file of
+# app: smoke, a probe of trusted/smoke/probes, or participant trees of $WORK joined by ":" and
+# laid over firmware/ in that order (then tickless is "-": the trees' app.conf decides); plan: a file of
 # $WORK/plans (without .txt); defs: -D macros joined by "+" (may be empty); limit_s: wall
 # seconds Renode may take.
 set -u
@@ -13,19 +14,23 @@ cd "$WORK" || exit 1
 
 for spec in "$@"; do
   IFS=, read -r label app tickless plan defs limit <<< "$spec"
-  key="${app}_${tickless}_${defs//[^A-Za-z0-9]/_}"
+  key="${app//[^A-Za-z0-9]/_}_${tickless//-/x}_${defs//[^A-Za-z0-9]/_}"
   dir="$BUILD/$key"
   if [ ! -f "$dir/zephyr/zephyr.elf" ]; then
     tree="$BUILD/tree_$key"
     cp -r "$WORK/firmware" "$tree"
-    if [ "$app" = smoke ]; then
-      cp "$WORK/trusted/smoke/smoke.c" "$tree/src/app.c"
+    if [ "$tickless" = - ]; then
+      for over in ${app//:/ }; do cp -r "$WORK/$over/." "$tree/"; done
     else
-      cp "$WORK/trusted/smoke/probes/$app.c" "$tree/src/app.c"
+      if [ "$app" = smoke ]; then
+        cp "$WORK/trusted/smoke/smoke.c" "$tree/src/app.c"
+      else
+        cp "$WORK/trusted/smoke/probes/$app.c" "$tree/src/app.c"
+      fi
+      cp "$WORK/trusted/smoke/meter_pure.c" "$tree/src/meter_pure.c"
+      cp "$WORK/trusted/smoke/smoke.h" "$tree/include/"
+      printf 'CONFIG_TICKLESS_KERNEL=%s\n' "$tickless" > "$tree/app.conf"
     fi
-    cp "$WORK/trusted/smoke/meter_pure.c" "$tree/src/meter_pure.c"
-    cp "$WORK/trusted/smoke/smoke.h" "$tree/include/"
-    printf 'CONFIG_TICKLESS_KERNEL=%s\n' "$tickless" > "$tree/app.conf"
     flags=""
     for d in ${defs//+/ }; do flags="$flags -D$d"; done
     if ! west build -p always -b stm32f4_disco -d "$dir" "$tree" -- \
