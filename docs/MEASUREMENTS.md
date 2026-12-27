@@ -279,3 +279,5 @@ check. All accepted alternatives pass both seeds.
   `Flood` again, and Renode died of a stack overflow (exit -11): a void instead of a fail.
 - The rounds of a stuck release were written after the job's next `BEGIN` and charged to it, so
   `cut_not_reported` failed four checks on one seed for the bench's reason.
+
+**Repeat** (`tc10-c-pair-l*`): the reference twice at seed 11 in one batch leaves a byte-identical `oven.log` at each level.
