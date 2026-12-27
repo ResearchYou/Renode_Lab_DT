@@ -13,7 +13,7 @@
 6. (`answers`) A frame starts with `7E`. Bytes before it are not part of it, and nothing may be sent
    before the seventh byte has arrived and the check value agrees.
 7. (`pulse-count`) The register is a count, not a flag: add what you read. Two edges can lie a few
-   microseconds apart, and a pulse can arrive while you are answering.
+   microseconds apart or at one instant, and a pulse can arrive while you are answering.
 8. (`temp-grid`) The grid is `t0 + n * period`, not "a period after the last read". Every sleep that
    counts from now adds what has passed since the instant it should have counted from.
 9. (`temp-grid`) The kernel can wake you at an absolute time in ticks. Compute the next instant with

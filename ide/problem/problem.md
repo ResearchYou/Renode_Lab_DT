@@ -81,8 +81,10 @@ The run is 30 virtual seconds. The period (800 to 2000 ms, never 1000), the temp
 and the times of everything are drawn from a seed. The bench repeats, several times: a long quiet
 stretch with one request somewhere inside it; a burst of pulses, some of them a few microseconds
 apart, in every other burst with a request among them; a few single pulses; a few requests close
-together. A last request comes near the end. Nothing is announced: your firmware only sees the
-interrupts, the bytes and the two registers.
+together. A last request comes near the end. A few times in a run, at least once in a quiet
+stretch, two or three pulses are raised at one instant: the line rises once and the register goes up
+by two or three. Nothing is announced: your firmware only sees the interrupts, the bytes and the two
+registers.
 
 ## The log, `peer.log`
 
@@ -104,7 +106,7 @@ Each line is `<time in us> <kind> ...`, written by the bench in virtual time.
 
 ## Running, reading the report
 
-`./run.sh run --rm digital-twin` (or Run in the IDE) builds, tests and flies the run at seed 1; see
+`./run.sh run --rm -e QT_SEED=1 digital-twin` (or Run in the IDE) builds, tests and flies the run at seed 1; see
 `renode/README.md`. Every failing check names the request or read, what was measured, the limit and
 the time to look for in `peer.log`. When several checks fail, read them in this order: `build`,
 `host-tests`, `run-completes`, `idle-cost` (a stopped processor explains everything after it), then

@@ -224,6 +224,22 @@ def command_time(rng, p1, p2, a, b, quiet_req, t0):
     return None
 
 
+def together(seed: int, level: int, edges: list, singles: list, windows: list):
+    """Pulses of one instant (the register goes up by 2 or 3, the line is raised once): one inside a
+    quiet stretch, the quiet window cut around it, and two or three where a single pulse was.
+    Its own generator, so that no other draw moves."""
+    rng = random.Random(f"tickless-together-{level}-{seed}")
+    edges, windows = list(edges), list(windows)
+    i = rng.choice([i for i, (a, b) in enumerate(windows) if b - a >= 1_210_000])
+    a, b = windows[i]
+    quiet = float(int(rng.uniform(a + 702_000, b - 500_000)))
+    windows[i:i + 1] = [(x, y) for x, y in ((a, quiet - 2_000), (quiet + 2_000, b)) if y - x >= 700_000]
+    edges += [quiet] * rng.choice([2, 3])
+    for t in rng.sample(singles, rng.choice([2, 3])):
+        edges += [t] * (rng.choice([2, 3]) - 1)
+    return sorted(edges), windows
+
+
 def draw(seed: int, level: int) -> Plan:
     rng = random.Random(f"tickless-{level}-{seed}")
     period_ms = rng.choice(PERIODS_MS)
@@ -236,6 +252,7 @@ def draw(seed: int, level: int) -> Plan:
     # its own generator, so that the call's phase moves no other draw
     call_us = round(random.Random(f"tickless-start-{level}-{seed}").uniform(*CALL_US), 1)
     edges, reqs, windows, bursts = [], [], [], []
+    singles = []
 
     nonces = iter(rng.sample(range(1, 0x10000), 100))
 
@@ -279,6 +296,7 @@ def draw(seed: int, level: int) -> Plan:
         for _ in range(rng.randint(2, 4)):
             t += rng.uniform(60_000, 220_000)
             edges.append(float(int(t)))
+            singles.append(edges[-1])
         t += 60_000
         for _ in range(rng.randint(2, 4)):
             req(t, "burst")
@@ -294,6 +312,7 @@ def draw(seed: int, level: int) -> Plan:
         i = bisect_left(stim, a)
         if i >= len(stim) or stim[i] >= b:
             clean.append((a, b))
+    edges, clean = together(seed, level, edges, singles, clean)
     temps = []
     for _ in range(400):
         v = rng.randrange(-3000, 5000)
