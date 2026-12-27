@@ -1,0 +1,18 @@
+Level: 1
+Base: reference
+Why: L1 after CHIP_ID, SPI frames in an endless loop with no sleep (run-completes:
+     each transfer enters the chip model and its log).
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -102,6 +102,10 @@
+ 		return;
+ 	}
+ 
++	for (;;) {
++		read_reg(TM24_REG_ID, &id, 1);
++	}
++
+ 	/* The 24-byte PROM in one 25-byte frame, CRC-16 over bytes 0..21. */
+ 	memset(tx, 0, sizeof(tx));
+ 	memset(rx, 0, sizeof(rx));

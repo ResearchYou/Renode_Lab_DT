@@ -1,0 +1,17 @@
+Level: 1
+Base: reference
+Why: L1 after CHIP_ID, one line printed in an endless loop (run-completes).
+
+--- a/src/tm24.c
++++ b/src/tm24.c
+@@ -102,6 +102,10 @@
+ 		return;
+ 	}
+ 
++	for (;;) {
++		tm24_print("DBG waiting for the chip\n");
++	}
++
+ 	/* The 24-byte PROM in one 25-byte frame, CRC-16 over bytes 0..21. */
+ 	memset(tx, 0, sizeof(tx));
+ 	memset(rx, 0, sizeof(rx));
