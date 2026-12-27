@@ -3502,3 +3502,19 @@ right, and the gate refused it, because the file named a tag that is not the jud
   90) has a margin that no better reference can raise: either it is a counted limit with
   its five solutions, or the limit moves. Here it moves to 75, with the native proof of
   every EXPECTED row as the condition.
+
+## 27 Dec 07:31: the tick audit (sa01): a platform limit found on one scenario is asked of all
+
+- uv05 found on a new scenario that a non-last machine's SysTick is delivered at the quantum
+  boundary. sa01 asked it generically and of every scenario: it is every timer interrupt and
+  a model's GPIO interrupt, not the SysTick; one machine alone is never touched; 11 of 15
+  scenarios are late by at most a quantum, none loses time, because every multi-machine
+  reference ticks at 500 us or slower and no quantum is above 500 us. That was luck of a
+  shared convention (2000 Hz, 100 us), not a rule anybody had written. Lesson: **a platform
+  limit met while building one scenario is turned into a probe and a table over all of them
+  the same day; "it does not bite the others" is a measurement, not an assumption.**
+- What the audit could not close goes out as its own small task (sa02: quantum equal to
+  the tick) instead of being left as a line in a README.
+- A worker's first pod that hangs costs the cluster its limit (50 minutes, 2 CPUs): the
+  brief now says to give the first pod a timeout that fits it and to read its log when it is
+  twice as slow as estimated.

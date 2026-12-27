@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 07:16
+Last update: 2026-12-27 07:31
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,48 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 07:31: sa01 accepted (the tick audit): no scenario of record loses time; sa02 out.**
+  Report `~/lab-reports/20261226/sa01.md`, README
+  `factory/spikes/quantum-tick-probe/README.md` on `dev/spike-quantum` (head `91d9bb64`,
+  pushed; merged into the hub after sa02, which works on the same branch). Recounted by me
+  with its `analyze.py` over `~/lab-runs/sa01/main2`: 2000 Hz at 1 ms, first three machines
+  499 edges of the 10 ms loop and the last 1000; at 10 ms 49 and 1000; 1000 Hz at 10 ms 99;
+  10 kHz at 1 ms 99; nRF 500 us alarm at 1 ms 9998 against 19997; one machine alone = the
+  last of four; two machines: first 499, second 1000; idle fifth machine last: all four
+  499; serial execution off 831/815/830/818 and 817/827/797/833 (not uv05's "about 6.0 s":
+  another firmware; the point stands that it is not repeatable); no `SetGlobalQuantum` =
+  100 us (`cmp` equal). The effect is wider than uv05 said: **every timer interrupt** of a
+  non-last machine (SysTick, STM32 TIM2, nRF TIMER, tickless timeouts closer than Q), and a
+  model's GPIO interrupt (two edges inside one quantum merge: 90 of 180 seen); UART bytes
+  over a hub are never lost and are up to Q late for every receiver, the last too.
+  - **Scenario table (15 rows): 4 `untouched` (one machine: UnderDeck, YubiKey, PinVault,
+    GaraVoce), 11 `late by at most Q`, 0 `loses time`.** Quantum as a share of the tightest
+    timed limit: VanGate 50 % (`uds-read` STmin slack 200 us, a bound from the rule, no
+    observed violation: n3's clock is 34 us behind n4's on both seeds of
+    `vg10/pair-l3-1555`), HALO 7 %, ColdGate and QuakeNet 5 %, the rest under 1 %.
+    **Decision: no record is rebuilt before its persona round.**
+  - **Open, sent as sa02** (brief `w113-sa02.txt`, uuid
+    `2a3dc614-a976-4afb-b3f8-b06acd3329e6`, Sonnet, limit 09:10, report `sa02.md`, runs
+    `sa02-…`): GridSync and SkyPatch run with Q = tick = 500 us, the one case the probe did
+    not fly; GridSync draws each node's SysTick 10 to 100 ppm off so that it "cannot serve
+    as a reference": if a fast tick on pmu1/pmu2 loses exactly its excess, the kernel's
+    uptime is true time there. From disk first (node-by-node table of the judged numbers,
+    last node against peers), then the probe at ±10/±100 ppm, 120 virtual s; a
+    recommendation (Q 250 or 100 us, an idle machine last, or nothing) with its cost.
+  - **Decisions for UndaVerde (uv06 brief next, for the first free slot):** C# centre and
+    four controllers, quantum 400 us, tick 2000 Hz and `prj.conf` harness-owned; no idle
+    fifth machine (it makes the four equal but spares none and costs wall time): limits are
+    set for the three unspared controllers, one quantum (8 % of R9's 5 ms) inside them;
+    the grader reads each controller's SysTick reload register at the end of the run and
+    voids a run whose tick is not the given one.
+  - Follow-ups from sa01: a contract rule for multi-machine scenarios (tick period >= Q, no
+    hardware timer below Q, a trusted machine last or Q far below the limits, the tick
+    harness-owned or checked) is written after sa02; VanGate's `uds-read` slack against
+    the quantum (measure the reference's real slack per node); QuakeNet's S6 is the one
+    spared station of six equal ones (5 % of `sync-accuracy`); ColdGate's gateway board
+    stm32f746g not probed; Renode raised the PC0 interrupt on edges of output PB0 (EXTI
+    ignoring the port?): scenarios with an input and an output on equal pin numbers to be
+    listed; sa01's first pod hung 50 minutes on a runner bug (2 CPUs held for nothing).
 - **27 Dec 07:16: check-in (07:14). The engine is down five hours; since 05:14 four Sonnet
   tasks were collected and accepted (tm07b, uv05, tm08, tm09), two run; no persona round has
   flown.**
