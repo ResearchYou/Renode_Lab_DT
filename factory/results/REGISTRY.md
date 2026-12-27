@@ -25,6 +25,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | CarpatSat | record | `carpatsat/scenario` | `c05c3fd` | 16 | L1: 2, L2: 2 | L1: 188, L2: 99 | 10 | 26 (L1: 8 killed, 6 solution; L2: 18 killed, 7 solution) |
 | TideMark | record | `tidemark/scenario` | `f69b08a` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 48 (L1: 29 killed, 3 red_team, 2 solution; L2: 1 host_only, 35 killed, 3 red_team, 2 solution) |
 | ColdGate | record | `coldgate/scenario` | `c619182` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
+| UndaVerde | candidate | `undaverde/scenario` | `cbe8871` | 11 | L1: 2 | L1: 157 | n/a | 20 (L1: 20 killed, 1 red_team, 1 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -77,6 +78,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | TideMark | 2 | `tm10-l2` | bca3608 | 33d133e9891d | 7 of 7 | 4 of 4 | 36 of 36 | 0 | 0 |
 | ColdGate | 1 | `cg15-l1` | b82e1e4 | 79aaae58ee03 | 3 of 3 | 1 of 1 | 31 of 31 | 0 | 0 |
 | ColdGate | 2 | `cg15-l2` | b82e1e4 | d577fae69e5e | 3 of 3 | 1 of 1 | 20 of 20 | 0 | 0 |
+| UndaVerde | 1 | `uv10-l1` | 48ff145 | 713090464259 | 22 of 22 | 2 of 2 | 20 of 20 | 0 | 0 |
 
 ## Task size per file
 
@@ -120,6 +122,7 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | TideMark | 2 | firmware with levels/2/firmware | 77 | `src/tm24.c` 77 |
 | ColdGate | 1 | firmware | 189 | `src/gateway.c` 124, `src/rtu.c` 33, `src/mbap.c` 28, `src/rtu_rx.h` 4 |
 | ColdGate | 2 | firmware with levels/2/firmware | 182 | `src/gateway.c` 182 |
+| UndaVerde | 1 | firmware | 157 | `src/control.c` 73, `src/seq.c` 62, `src/plan.c` 22 |
 
 ## Checks and baseline
 
@@ -142,6 +145,7 @@ baseline is given per level).
 - CarpatSat: **build**, native-tests, **trusted-inputs**, run-completes, hk-packets, hk-truth, commands-accepted, commands-refused, safe-mode, mode-logic, bus-discipline, energy-floor, payload-yield, power-cut, latch-up, adcs-recovery
 - TideMark: **build**, host-tests, **trusted-inputs**, reset-timing, identity, prom-crc, busy-read, raw-one-frame, line-period, line-values, protocol, fifo-config, fifo-drain, fifo-overrun, fifo-samples, por-recovery, boot-retry, run-completes
 - ColdGate: **build**, native-tests, **trusted-inputs**, run-completes, two-clients, mbap, rtu-request, bus-timing, replies, no-answer, broken-reply, own-answer, late-reply, stalled-client, reconnect, queue, broadcast, bad-requests
+- UndaVerde: **build**, host-tests, **trusted-inputs**, startup-sequence, conflict-free, phase-order, min-green, cycle-split, pedestrian, no-dark, run-completes
 
 ## Persona rounds
 
@@ -205,6 +209,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TideMark | no round | | | | | | | | |
 | ColdGate | `cg12-l1` | 6 | 6 | 6 | 103.3 | 66.7 | 1 | 0 | 3 |
 | ColdGate | `cg12-l2` | 6 | 6 | 6 | 50 | 67.9 | 0 | 0 | 5 |
+| UndaVerde | no round | | | | | | | | |
 
 ## Image tags seen
 
@@ -226,3 +231,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | CarpatSat | `cs15-l1`, `cs15-l2` | none | `cs13-l1` | `cs12-l1` | none |
 | TideMark | `tm10-l1`, `tm10-l2` | none | none | `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg15-l1`, `cg15-l2` | none | `cg12-l1`, `cg12-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
+| UndaVerde | none | `uv10-l1` | none | none | none |

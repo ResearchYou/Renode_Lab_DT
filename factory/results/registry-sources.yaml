@@ -101,3 +101,9 @@ scenarios:
     personas: coldgate
     image: coldgate
     record:    {worktree: coldgate-scn, ref: c619182c, images: {1: cg15-l1, 2: cg15-l2}}   # cg12 (dae46f57) until 27 Dec 00:25
+  undaverde:
+    title: UndaVerde
+    personas: undaverde
+    image: undaverde
+    record:    {worktree: undaverde-scn, ref: cbe8871b, images: {}}
+    candidate: {worktree: undaverde-scn, ref: cbe8871b, images: {1: uv10-l1}}

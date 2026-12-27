@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 11:16
+Last update: 2026-12-27 12:14
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,29 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 12:14: uv10 accepted (UndaVerde level 1 is gate-green but for the persona round); tc03 merged; tc04 and uv11 out.**
+  - **uv10** (`undaverde/scenario` `cbe8871b`, image `uv10-l1` `sha256:71309046…` from `48ff1450`): my recount of the 96
+    `results.json` under `~/lab-runs/uv10/rows` gives the 48 rows of EXPECTED exactly (20 mutants at seeds 1 and 2, each
+    failing a run check; `tick_restored` and `spin` fail only `run-completes`; `cfg_overwritten` fails `pedestrian`;
+    reference, reference again, reference graded pass; starter graded fails `host-tests` only, run anyway fails eight).
+    Tests 172 passed (mine). Margins on 20 seeds: smallest 37.5 % (longest start-up all red). UndaVerde is in
+    `registry-sources.yaml` as a candidate; `gate undaverde`: 11 PASS, (d) UNKNOWN, (g) no persona round.
+    Surface `~/lab-sessions/surfaces/undaverde-uv10-l1` extracted (14 files, the starter, no reference) and hints
+    `factory/personas/hints/undaverde-uv10-l1.md` (10) written: the round needs only the engine and a promotion.
+  - **Decided from uv10:** the processor budget of a run goes from 300 s to 200 s (reference 93 to 107 s), wall limit 300 s:
+    a firmware that never sleeps took 308 s for the whole evaluation, 8 s over the contract's five minutes. Carried out
+    with the level 2 grader (the level 1 image is rebuilt and its matrix reflown once, there).
+  - **tc03** (`dev/timecage-spec` `c1e6412e`, merged as `8d8407d2`): tests 130 passed (mine). Level 3's mutants fail ten
+    checks at once; I traced it on seeds 1 and 2: a stuck job never cut starves every job below it, and a cut that takes
+    good releases reports them, trips the emergency table, and fewer than 95 % of the owed releases start. It is the
+    behaviour, not a model fault; the statement and hints of level 3 must say "read `stuck-cut` and `budget-cut` first".
+    My rerun of the 1000-seed study on both bases is flying (result in the next entry).
+  - **Out (Sonnet, two at a time, engine still down):** tc04 (`w125-tc04.txt`, limit 15:40): validator on real logs, plans
+    of three levels, level 1 reference on 20 seeds, and the question whether level 3's kernel options move the measured
+    constants. uv11 (`w126-uv11.txt`, limit 16:00): level 2 reference on the twin, with two questions: does level 2 fit
+    250 typed lines (estimate 237), and what one level 2 evaluation costs (level 1 takes 203 to 208 s for two seeds).
+  - **Next:** Tickless spec (`w124-tl01.txt`) when a slot frees; TimeCage levels 2 and 3 references after tc04; UndaVerde
+    level 2 grader after uv11.
 - **27 Dec 11:16: check-in (11:14). Engine down nine hours (503 on health, 502 on the probe at 11:14; the tunnel
   service is up, the gateway answers 503, so the fault is behind it); no persona round has flown; chain alive (pid 2469861).**
   - Since 09:14 accepted: uv08 (UndaVerde level 1 reference in C, 20 of 20 on the twin), ex01 (interrupt-line audit: only
