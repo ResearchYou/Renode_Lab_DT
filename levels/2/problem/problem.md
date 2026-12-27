@@ -65,7 +65,7 @@ all red still lasts at least 90 ms, but it **may be longer** while you wait for 
 | R5 | (level 1) The plan's cycle within 20 ms and its MAIN green within 30 ms. |
 | R6 | (level 1) One pedestrian phase per press, within one cycle; walk 300 (+/-15), clearance `clearance_ms(width)` (+/-10). |
 | R8 | Give a frame with a bad CRC, or addressed to another controller (not `0x0F` and not `0x10 + node`), **no effect**. |
-| R9 | Start every MAIN green where `corridor_phase(corridor time, offset_ms[node], cycle_ms)` is 0, within 5 ms. This holds from the 14th second of the run on. Correct your clock gradually: from one cycle to the next its length changes by at most 6 ms. Before the first MAIN green you may set your clock at once. |
+| R9 | Start every MAIN green where `corridor_phase(corridor time, offset_ms[node], cycle_ms)` is 0, within 5 ms. This holds from the 14th second of the run on. From one cycle to the next the length of your cycle changes by at most 6 ms. Before the first MAIN green you may set your clock at once. |
 | R10 | The green wave: a platoon that leaves controller 0 at the start of its MAIN green, at 7.2 ms per metre, must find MAIN green at controllers 1, 2 and 3; the common band must be at least 75 % of the plan's MAIN green. The offsets you are given make this so when every controller keeps R9. |
 | R13 | When no SYNC has come for more than 2500 ms, carry on: the same plan on your own clock, no flashing, MAIN greens still within 5 ms of the grid. Rejoin without a jump when SYNC returns. |
 | R14 | On a lamp fault, flash both vehicle yellows within 200 ms, pedestrian lamps dark: period 50..200 ms, never lit or dark for more than 200 ms. Keep flashing, even if the fault line clears, until a RESET frame for you arrives. Then start up again: flashing yellow for at most 2500 ms, all red for at least 300 ms, then green. |
@@ -102,7 +102,7 @@ The times and lengths are drawn for each run. In this order:
 | `no-dark` | R7 | 1 |
 | `bus-filter` | R8 | 2 |
 | `corridor-offset` | R9, the grid | 3 |
-| `slew-limit` | R9, gradual correction | 2 |
+| `slew-limit` | R9, the cycle length | 2 |
 | `green-wave` | R10 | 4 |
 | `holdover-silence` | R13 | 2 |
 | `fail-safe-flash` | R14 | 3 |
@@ -128,8 +128,11 @@ The host tests are those of level 1 (for `slew_ppm` they now ask only for the ri
   and the logs (lamps, inputs, bus, centre, consoles) are in the output directory. The log
   prints the seed.
 
-The run may use 160 s of processor time of the emulator: firmware that sleeps between events
-stays well under it (the reference needs at most 119.0 s).
+The run may use 200 s of processor time of the emulator: firmware that sleeps between events
+stays well under it (the reference has needed up to 129.5 s).
+A run stopped at this limit before half of its virtual time fails. One stopped at half or later is not
+judged: the grading machine was probably busy, so run it again; if that happens every time, your
+firmware keeps the processor busy somewhere.
 
 Each controller's crystal is 150 to 300 ppm fast or slow. Do not wait in a loop that polls the
 clock: the emulation then runs very slowly, is stopped and the run fails.

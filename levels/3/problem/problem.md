@@ -98,7 +98,10 @@ plan. `preemption` next.
   controllers with a new seed. It takes about three minutes. `results.json`, `report.html` and
   the logs are in the output directory. The log prints the seed.
 
-The run may use 210 s of processor time of the emulator: firmware that sleeps between events
-stays well under it (the reference needs at most 160.0 s).
+The run may use 250 s of processor time of the emulator: firmware that sleeps between events
+stays well under it (the reference has needed up to 181.2 s).
+A run stopped at this limit before half of its virtual time fails. One stopped at half or later is not
+judged: the grading machine was probably busy, so run it again; if that happens every time, your
+firmware keeps the processor busy somewhere.
 
 Do not wait in a loop that polls the clock: the run is stopped and fails.

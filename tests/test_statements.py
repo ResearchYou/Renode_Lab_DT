@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 
 import corridor
+import grade
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,3 +23,12 @@ def test_hints_name_a_check_each(level):
     text = (ROOT / f"docs/hints-l{level}.md").read_text()
     hints = re.split(r"\n(?=\d+\. )", text)[1:]
     assert len(hints) >= 8 and all(re.match(r"\d+\. \((all checks|`[a-z-]+`)", h) for h in hints)
+
+
+@pytest.mark.parametrize("level,path", [(1, "ide/problem/problem.md"), (2, "levels/2/problem/problem.md"),
+                                        (3, "levels/3/problem/problem.md")])
+def test_a_statement_names_the_budget_the_pace_rule_and_one_run(level, path):
+    text = " ".join((ROOT / path).read_text().split())
+    assert f"may use {grade.CPU_BUDGET_S[level]:.0f} s of processor time" in text
+    assert "before half of its virtual time fails" in text and "at half or later is not judged" in text
+    assert "**one** run of" in text and "two runs" not in text and "two new seeds" not in text

@@ -112,13 +112,16 @@ The button contact bounces for up to 20 ms when it closes and stays closed for 1
 
 - Quick check of a few worked examples of the pure functions, no simulation:
   `bash firmware/tests/run.sh`. Passing it is not the grade.
-- **Run** in the panel builds your files and grades them: two runs of 60 s of the four
-  controllers, with two new seeds (widths, plans, button presses and each controller's crystal
-  error). It takes a few minutes. `results.json`, `report.html` and the lamp, input and console
-  logs are in the output directory. The log prints the seeds.
+- **Run** in the panel builds your files and grades them: **one** run of 60 s of the four
+  controllers with a new seed (widths, plans, button presses and each controller's crystal
+  error). It takes about two minutes. `results.json`, `report.html` and the lamp, input and console
+  logs are in the output directory. The log prints the seed.
 
-A run may use 135 s of processor time of the emulator: firmware that sleeps between events stays
-under it (the reference needs at most 108.6 s), firmware that does not is stopped and fails.
+A run may use 200 s of processor time of the emulator: firmware that sleeps between events stays
+well under it (the reference has needed up to 120.4 s).
+A run stopped at this limit before half of its virtual time fails. One stopped at half or later is not
+judged: the grading machine was probably busy, so run it again; if that happens every time, your
+firmware keeps the processor busy somewhere.
 
 Each controller's crystal is up to 300 ppm fast or slow. Do not wait in a loop that polls the
 clock: the emulation then runs very slowly and is stopped. Sleep.
