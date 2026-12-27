@@ -69,3 +69,9 @@ def test_the_patches_carry_the_models_names_and_apply(level, tmp_path):
         tree = tmp_path / patch.stem
         shutil.copytree(ROOT / f"reference/firmware-l{level}/src", tree / "src")
         subprocess.run(["git", "apply", str(patch)], cwd=tree, check=True)
+
+
+@pytest.mark.parametrize("level", [1, 2])
+def test_every_accepted_alternative_of_the_model_has_a_scheduler(level):
+    files = {p.stem.removeprefix("sched_") for p in (ROOT / f"reference/alternatives-l{level}").glob("*.c")}
+    assert files == {pol.name for pol, levels, _ in cage.ALTERNATIVES if level in levels}
