@@ -1,0 +1,1 @@
+/* The smoke firmware and the probes need no pure function. */

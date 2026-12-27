@@ -1,21 +1,12 @@
-cmake_minimum_required(VERSION 3.13)
+# Harness-owned.
+cmake_minimum_required(VERSION 3.20.0)
 
-include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/app.conf)
+  list(APPEND EXTRA_CONF_FILE ${CMAKE_CURRENT_SOURCE_DIR}/app.conf)
+endif()
 
-project(digital_twin_poc C CXX ASM)
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_CXX_STANDARD 17)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(quiettick)
 
-pico_sdk_init()
-
-add_executable(firmware main.c)
-
-target_link_libraries(firmware
-    pico_stdlib
-)
-
-# Route stdio to UART (not USB) for Renode compatibility
-pico_enable_stdio_uart(firmware 1)
-pico_enable_stdio_usb(firmware 0)
-
-pico_add_extra_outputs(firmware)
+target_include_directories(app PRIVATE include)
+target_sources(app PRIVATE src/main.c src/meter_io.c src/meter_pure.c src/app.c)
