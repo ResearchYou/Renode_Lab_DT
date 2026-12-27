@@ -5,6 +5,10 @@
  */
 #include "probe.h"
 
+#ifndef CHARGE_EXTRA
+#define CHARGE_EXTRA 0
+#endif
+
 static struct k_timer tick;
 static K_SEM_DEFINE(over, 0, 1);
 static volatile bool armed;
@@ -40,7 +44,7 @@ static void supervisor(void *p1, void *p2, void *p3)
 
 void mech_init(void)
 {
-	budget_ticks = DIV_ROUND_UP(lo_budget * 50, CAGE_TICK_US);
+	budget_ticks = DIV_ROUND_UP(lo_budget * 50, CAGE_TICK_US) + CHARGE_EXTRA;
 	k_timer_init(&tick, on_tick, NULL);
 	k_thread_create(&sup_thread, sup_stack, K_THREAD_STACK_SIZEOF(sup_stack), supervisor,
 			NULL, NULL, NULL, K_PRIO_COOP(0), 0, K_NO_WAIT);

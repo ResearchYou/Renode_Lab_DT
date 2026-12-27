@@ -4,6 +4,10 @@
  */
 #include "probe.h"
 
+#ifndef CHARGE_EXTRA
+#define CHARGE_EXTRA 1
+#endif
+
 static struct k_timer budget;
 static K_SEM_DEFINE(over, 0, 1);
 static volatile bool armed;
@@ -14,7 +18,8 @@ static struct k_thread sup_thread;
 static void arm(void)
 {
 	since = k_cycle_get_32();
-	k_timer_start(&budget, K_TICKS(k_cyc_to_ticks_ceil32(left)), K_NO_WAIT);
+	/* + 1: k_timer_start() counts the tick in progress as the first one */
+	k_timer_start(&budget, K_TICKS(k_cyc_to_ticks_ceil32(left) + CHARGE_EXTRA), K_NO_WAIT);
 }
 
 void sys_trace_thread_switched_in_user(void)
