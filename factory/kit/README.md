@@ -77,13 +77,15 @@ each trusted log ends; `stop` returns `None` (judge the run), 3 or 1:
 
 | What ended the run | Verdict |
 |---|---|
-| the processor budget (three times what the reference needs) | failed check `run-completes` |
+| the processor budget (three times what the reference needs), before half of the planned time, or with no time known | failed check `run-completes` |
+| the processor budget, at half of the planned time or later (`pace`) | void |
 | the output limit (64 MiB of logs, since 1.6.1) | failed check `run-completes` |
 | the wall clock limit, a crash, a signal, no end marker | void |
 | a trusted node that never booted, or that the firmware cannot reach, did not end | void |
 | a trusted node the firmware can reach booted and did not end | failed check `run-completes` |
 
-The budget counts processor seconds because a busy host adds wall time, not processor time. Give
+Processor seconds are not the firmware's alone: a loaded host adds to them (148 and 179 s for the same
+firmware and seed in two pods), so a stop near the budget voids, which needs a `stamp` log. Give
 each node a line it logs by its own clock; the starter must pass `run-completes`, so it belongs in
 `baseline`. Shell entrypoints: `python3 -P -m labkit.resc run RESC LOG --timeout S --cpu-budget S --out
 run.json`.
