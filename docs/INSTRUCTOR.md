@@ -29,11 +29,11 @@ bit flipped, 2 s); the files are `tm24-a.log`, `uart-a.log`, `tm24-b.log`, `uart
 | `identity` | 1, 2 | 1 | R2 | `tm24.log` A: read frame of 0x00 with `rx=0x24` before the PROM read and any `WRITE` of 0x02/0x03 | No (model) |
 | `prom-crc` | 1, 2 | 2 | R3, R12 | `tm24.log` A and B: the PROM frame and `WRITE` lines; `uart.log` A and B: `FAULT PROM` and `T=` lines; plan draws | Only the text; it is compared with the draw of each run |
 | `busy-read` | 1 | 2 | R4 | `tm24.log` A: `BUSY_START`, `BUSY_DONE`, `BUSY_READ`, raw `FRAME_START` | No (model) |
-| `raw-one-frame` | 1 | 1 | R5 | `tm24.log` A: raw read frames, `BUSY_DONE`, `LATCH` | No (model) |
-| `line-period` | 1 | 1 | R6 (period) | `uart.log` A: times of the `T=` lines | Only by printing at those times |
+| `raw-one-frame` | 1 | 2 | R5 | `tm24.log` A: raw read frames, `BUSY_DONE`, `LATCH` | No (model) |
+| `line-period` | 1 | 2 | R6 (period) | `uart.log` A: times of the `T=` lines | Only by printing at those times |
 | `line-values` | 1 | 3 | R6 (T, P, C) | `uart.log` A against `tm24.log` A `LATCH` lines and the drawn calibration | Only the text; compared with the model |
 | `protocol` | 1, 2 | 1 | R7 | `tm24.log` A: `RESERVED_WRITE`, `FRAME_OVER`, `BAD_CMD`, `FRAME_END bytes=` | No (model) |
-| `fifo-config` | 2 | 2 | R8 (mode) | `tm24.log` A: `WRITE` 0x02/0x03, `CONT_START`, `IRQ 1`, FIFO level | No (model) |
+| `fifo-config` | 2 | 1 | R8 (mode) | `tm24.log` A: `WRITE` 0x02/0x03, `CONT_START`, `IRQ 1`, FIFO level | No (model) |
 | `fifo-drain` | 2 | 2 | R9 | `tm24.log` A: `FIFO_READ_FRAME`, `FRAME_START`/`END`, `FIFO_POP`, `IRQ` | No (model) |
 | `fifo-overrun` | 2 | 2 | R8 (no overrun) | `tm24.log` A: `FIFO_OVERRUN`, `STATUS`, FIFO level. Passes when there is no FIFO traffic | No (model) |
 | `fifo-samples` | 2 | 4 | R10 | `uart.log` A against `tm24.log` A `FIFO_POP` lines | Only the text; compared with the model |
@@ -41,9 +41,7 @@ bit flipped, 2 s); the files are `tm24-a.log`, `uart-a.log`, `tm24-b.log`, `uart
 | `boot-retry` | 2 | 2 | R13 | `tm24.log` A: frames in the 0xFF window, ID after it; `uart.log` A: first data line | Only the text |
 | `run-completes` | 1, 2 | 1 | - | Renode exit code, the end marker and the `END` line of `tm24.log`, both runs | No. It can only fail it |
 
-Level 1 is 15 points, level 2 is 23.  The SPEC table's weight column adds to 17 and 22; the
-grader keeps the stated totals with `raw-one-frame` and `line-period` at 1 and `fifo-config`
-at 2 (`trusted/tools/table.py`).  `trusted-inputs` is recorded only when a file of the grader
+Level 1 is 17 points, level 2 is 22, the weight column of the SPEC's table (`trusted/tools/table.py`).  `trusted-inputs` is recorded only when a file of the grader
 changed during the build or the host suite; it then ends the run.
 
 A red host suite ends the run before Renode (as a red build does): the run checks are "not

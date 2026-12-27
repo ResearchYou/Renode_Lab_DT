@@ -3,9 +3,7 @@
 checks.py keeps the run check functions unchanged; this table says what each check is worth
 and which requirements it answers.
 
-Weights.  The SPEC table's weight column adds to 17 at level 1 and 22 at level 2, while SPEC
-section 5 states 15 and 23.  The totals are kept: raw-one-frame and line-period weigh 1 (not
-2) and fifo-config weighs 2 (not 1).
+Weights.  They are the weight column of the SPEC's table: 17 points at level 1 and 22 at level 2.
 
 Requirements.  Each of R1..R13 is claimed by one run check, except R6 (its two halves:
 line-period the period, line-values T/P/C) and R8 (fifo-config the mode, fifo-overrun no
@@ -42,15 +40,15 @@ ROWS = (
         "good part: one 25-byte PROM read, then data; rejected part: one FAULT PROM, no data, no configuration"),
     Row("busy-read", "robustness", (2, 0), ("R4",), "Conversions every 100 ms, never read while busy",
         "one trigger every 100 ms +- 5 ms and a raw read at least 4100 us after it"),
-    Row("raw-one-frame", "functional", (1, 0), ("R5",), "Pressure and temperature of one sample",
+    Row("raw-one-frame", "functional", (2, 0), ("R5",), "Pressure and temperature of one sample",
         "one raw read frame per sample that holds both values"),
-    Row("line-period", "functional", (1, 0), ("R6",), "One line every 100 ms",
+    Row("line-period", "functional", (2, 0), ("R6",), "One line every 100 ms",
         "at least 90 data lines, consecutive ones 100 ms +- 5 ms apart"),
     Row("line-values", "functional", (3, 0), ("R6",), "Each line carries its sample's time and values",
         "P and C exactly the compensation of the sample read, T within 1.5 ms, one line per sample"),
     Row("protocol", "robustness", (1, 1), ("R7",), "Frames stay inside the protocol",
         "no reserved write, no bad command byte, no frame over 97 bytes"),
-    Row("fifo-config", "functional", (0, 2), ("R8",), "Continuous mode with the watermark interrupt",
+    Row("fifo-config", "functional", (0, 1), ("R8",), "Continuous mode with the watermark interrupt",
         "continuous mode at oversampling 16, watermark interrupt enabled"),
     Row("fifo-drain", "functional", (0, 2), ("R9",), "Each watermark is drained in one frame, in time",
         "one FIFO_DATA frame with every sample present, at most 5 ms after the interrupt"),

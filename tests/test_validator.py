@@ -27,9 +27,11 @@ def test_table_names_every_check_function_at_its_level():
     assert set(checks.CHECKS) == set(RUN_CHECKS[1]) | set(RUN_CHECKS[2])
 
 
-def test_weights_sum_to_15_and_23():
-    assert sum(table.weight(i, 1) for i in table.ids(1)) == 15
-    assert sum(table.weight(i, 2) for i in table.ids(2)) == 23
+def test_weights_are_the_specs_column_and_sum_to_17_and_22():
+    assert sum(table.weight(i, 1) for i in table.ids(1)) == 17
+    assert sum(table.weight(i, 2) for i in table.ids(2)) == 22
+    assert [table.weight(i, 1) for i in ("raw-one-frame", "line-period")] == [2, 2]
+    assert table.weight("fifo-config", 2) == 1
 
 
 def test_requirements_r1_to_r13_are_each_claimed_once_but_the_split_two():
