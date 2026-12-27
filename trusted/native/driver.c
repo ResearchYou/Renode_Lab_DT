@@ -80,6 +80,7 @@ static void parse(const lk_args *in)
 	}
 }
 
+#if UV_LEVEL >= 3
 static void decode(const lk_args *in)
 {
 	struct frame f;
@@ -104,13 +105,17 @@ static void decode(const lk_args *in)
 	}
 }
 #endif
+#endif
 
 static const lk_call calls[] = {
 	{"clearance", clearance},
 	{"offset", offset}, {"phase", phase}, {"slew", slew}, {"step", step}, {"aspects", aspects},
 	{"slew_bound", slew_bound},
 #ifdef FRAME_MAX_LEN
-	{"crc", crc}, {"parse", parse}, {"decode", decode},
+	{"crc", crc}, {"parse", parse},
+#if UV_LEVEL >= 3
+	{"decode", decode},
+#endif
 #endif
 };
 

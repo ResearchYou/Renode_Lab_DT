@@ -58,40 +58,69 @@ def test_pure_function_mutant_fails(tmp_path, name, rel, old, new, caught_by):
 
 
 APP2 = ROOT / "reference/firmware-l2"
+APP3 = ROOT / "reference/firmware-l3"
 CASES2 = suite.cases(random.Random(1), 2)
+CASES3 = suite.cases(random.Random(1), 3)
+# the given files: the same in both trees; the student's files grow from level to level
+HARNESS = ["CMakeLists.txt", "prj.conf", "boards/undaverde.overlay", "include/cfg.h", "include/corridor.h",
+           "src/main.c", "src/rs485.c", "tests/run.sh", "tests/test_pure.c"]
 
 
-def test_level2_reference_passes_every_case(tmp_path):
-    got = suite.run_local(suite.build(APP2, tmp_path), CASES2)
+def test_the_given_files_of_levels_2_and_3_are_byte_equal():
+    listed = {p.relative_to(APP2).as_posix() for p in APP2.rglob("*") if p.is_file()}
+    assert listed == {p.relative_to(APP3).as_posix() for p in APP3.rglob("*") if p.is_file()}
+    assert listed - set(HARNESS) == {"src/seq.c", "src/plan.c", "src/frame.c", "src/control.c"}
+    for name in HARNESS:
+        assert (APP2 / name).read_bytes() == (APP3 / name).read_bytes(), name
+
+
+@pytest.mark.parametrize("app,cases", [(APP2, CASES2), (APP3, CASES3), (APP3, CASES2)],
+                         ids=["l2", "l3", "l3-on-l2s-cases"])
+def test_reference_passes_its_levels_cases(tmp_path, app, cases):
+    level = 3 if cases is CASES3 else 2
+    got = suite.run_local(suite.build(app, tmp_path, level), cases)
     assert [k for k, ok in got.items() if not ok] == []
-    assert len(got) == len(CASES2)
+    assert len(got) == len(cases)
 
 
-def test_level2_frame_stubs_fail(tmp_path):
-    app = tmp_path / "app"
-    shutil.copytree(APP2, app)
-    (app / "src/frame.c").write_text(
+def test_level_2_has_nothing_of_level_3():
+    ids = {c.id for c in CASES2}
+    assert not any(i.startswith("plan_decode") for i in ids) and "parse_preempt" not in ids
+    text = "".join((APP2 / "src" / f).read_text() for f in ("control.c", "frame.c", "plan.c"))
+    for word in ("plan_decode", "FRAME_TYPE_PLAN", "FRAME_TYPE_PREEMPT", "FRAME_TYPE_RELEASE", "preempt"):
+        assert word not in text.replace("preempt_group", "").replace(", preemption", ""), word
+
+
+@pytest.mark.parametrize("app,level,cases", [(APP2, 2, CASES2), (APP3, 3, CASES3)], ids=["l2", "l3"])
+def test_frame_stubs_fail(tmp_path, app, level, cases):
+    copy = tmp_path / "app"
+    shutil.copytree(app, copy)
+    (copy / "src/frame.c").write_text(
         '#include "corridor.h"\n'
         "int crc16_ccitt_false(const uint8_t *b, size_t n) { (void)b; (void)n; return 0; }\n"
         "int frame_parse(const uint8_t *b, size_t n, struct frame *o) { (void)b; (void)n; (void)o; return -1; }\n"
         "int plan_decode(const struct frame *f, struct plan *p) { (void)f; (void)p; return -1; }\n")
-    got = suite.run_local(suite.build(app, tmp_path), CASES2)
-    assert got["parse_sync"] is False and got["crc_vector"] is False and got["plan_decode"] is False
+    got = suite.run_local(suite.build(copy, tmp_path, level), cases)
+    assert got["parse_sync"] is False and got["crc_vector"] is False
+    assert level == 2 or got["plan_decode"] is False
 
 
-def test_level2_slew_cases_accept_a_softer_gain(tmp_path):
+def test_slew_cases_accept_a_softer_gain(tmp_path):
     app = tmp_path / "app"
     shutil.copytree(APP2, app)
     text = (app / "src/plan.c").read_text()
     (app / "src/plan.c").write_text(text.replace("SLEW_PPM_PER_MS 200", "SLEW_PPM_PER_MS 50"))
-    got = suite.run_local(suite.build(app, tmp_path), CASES2)
+    got = suite.run_local(suite.build(app, tmp_path, 2), CASES2)
     assert [k for k, ok in got.items() if not ok] == []
 
 
-@pytest.mark.parametrize("patch", sorted((ROOT / "trusted/mutations/l2").glob("*.patch")), ids=lambda p: p.stem)
-def test_each_level_2_patch_applies_and_compiles(tmp_path, patch):
+PATCHES = [p for level in (2, 3) for p in sorted((ROOT / f"trusted/mutations/l{level}").glob("*.patch"))]
+
+
+@pytest.mark.parametrize("patch", PATCHES, ids=lambda p: p.stem)
+def test_each_level_2_and_3_patch_applies_and_compiles(tmp_path, patch):
     app = tmp_path / "app"
-    shutil.copytree(APP2, app)
+    shutil.copytree(ROOT / f"reference/firmware-{patch.parent.name}", app)
     subprocess.run(["git", "apply", "-p1", str(patch)], cwd=app, check=True)
     for name in ("src/control.c", "src/frame.c"):
         subprocess.run(["cc", "-std=gnu11", "-Wall", "-Wextra", "-Werror", f"-I{app / 'include'}", "-c",

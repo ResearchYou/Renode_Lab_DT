@@ -1,0 +1,36 @@
+diff --git a/src/control.c b/src/control.c
+index a772b7f..68e417e 100644
+--- a/src/control.c
++++ b/src/control.c
+@@ -189,6 +189,7 @@ void uv_control(const struct uv_cfg *cfg)
+ 	int64_t grid_at = 0;
+ 	struct receiver rx = { .len = 0 };
+ 	struct commands cmd = { .preempt = -1 };
++	int replanned = 0;
+ 
+ 	for (;; uv_sleep_until_ms(++local)) {
+ 		struct uv_edge e;
+@@ -219,6 +220,12 @@ void uv_control(const struct uv_cfg *cfg)
+ 				cmd.rejoin = 0;
+ 			} else {
+ 				command(&cmd, &f);
++				/* mutant: the new plan at once, in the middle of a green */
++				if (cmd.plan_waiting) {
++					plan = cmd.next;
++					cmd.plan_waiting = 0;
++					replanned = 1;
++				}
+ 			}
+ 		}
+ 		/* a lamp fault: fail-safe flash, left only by RESET */
+@@ -251,7 +258,9 @@ void uv_control(const struct uv_cfg *cfg)
+ 		} else if (!hold_green(&cmd, ph)) {
+ 			struct plan running = plan;
+ 
+-			running.cross_ms = cross_to_grid(&plan, cfg->node, phase_start);
++			if (!replanned) {
++				running.cross_ms = cross_to_grid(&plan, cfg->node, phase_start);
++			}
+ 			if (seq_step(ph, elapsed, pending, &running, cfg->width_mm, &next, &consume)) {
+ 				if (ph == PH_AR_MAIN || ph == PH_AR_CROSS) {
+ 					ph = after_all_red(&cmd, next);

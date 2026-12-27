@@ -1,4 +1,7 @@
-"""Host suite of the pure functions (SPEC section 7 worked examples): level 1 (R3..R7), level 2 adds frames (R8, frame_cases.py).
+"""Host suite of the pure functions (SPEC section 7 worked examples): level 1 (R3..R7), level 2 adds
+frames (R8, frame_cases.py), level 3 adds the PLAN payload and the PREEMPT frame (R11, R12).
+
+    python3 trusted/native/suite.py [TREE [LEVEL]]
 
 Level 2 does not fix the slew gain inside its bound: there the slew cases ask for sign and cap only.
 
@@ -12,6 +15,7 @@ from __future__ import annotations
 
 import os
 import random
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -91,21 +95,29 @@ def cases(rng: random.Random, level: int = 1) -> list[Case]:
     for ph, name in ((PH_FLASH_START, "startup"), (PH_FAIL_FLASH, "fail")):
         add(f"aspects_{name}_flash_on", "aspects", [ph, NONE, 1], corridor.ALL_YELLOW)
         add(f"aspects_{name}_flash_off", "aspects", [ph, NONE, 0], 0)
-    if level == 2:
+    if level >= 2:
         # the gain is free inside the bound: replace the exact slew values by sign and cap
         out = [c for c in out if not (c.call == "slew" and c.id not in ("slew_cap_high", "slew_cap_low"))]
         for err in (-3, -2, -1, 0, 1, 2, 3):
             add(f"slew_bound_{err}", "slew_bound", [err], 1)
-        out += frame_cases.cases(rng, corridor, Case)
+        out += frame_cases.cases(rng, corridor, Case, level)
     return out
 
 
-def build(app: Path, out: Path) -> Path:
+def level_of(app: Path) -> int:
+    """The level of a tree: its name's -l<n>, else 2 where it has frame.c, else 1."""
+    named = re.search(r"-l([123])$", Path(app).resolve().name)
+    return int(named[1]) if named else 2 if (Path(app) / "src/frame.c").exists() else 1
+
+
+def build(app: Path, out: Path, level: int | None = None) -> Path:
     """cc of the trusted driver with the three pure sources of the tree `app`."""
+    level = level or level_of(app)
     native = Path(sys.modules[Case.__module__].__file__).with_name("native")
     exe = Path(out) / "producer"
     sources = [*SOURCES, *(["src/frame.c"] if (Path(app) / "src/frame.c").exists() else [])]
     subprocess.run(["cc", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror", f"-I{native}",
+                    f"-DUV_LEVEL={level}",
                     f"-I{Path(app) / 'include'}", str(Path(__file__).with_name("driver.c")),
                     *(str(Path(app) / s) for s in sources), "-o", str(exe)], check=True)
     return exe
@@ -137,9 +149,9 @@ if __name__ == "__main__":
     import tempfile
 
     app = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "reference/firmware-l1"
-    level = 2 if (app / "src/frame.c").exists() else 1
+    level = int(sys.argv[2]) if len(sys.argv) > 2 else level_of(app)
     with tempfile.TemporaryDirectory() as tmp:
-        got = run_local(build(app, Path(tmp)), cases(random.Random(), level))
+        got = run_local(build(app, Path(tmp), level), cases(random.Random(), level))
     bad = sorted(k for k, ok in got.items() if not ok)
     print(f"host suite: {len(got)} cases, {len(got) - len(bad)} passed, failed: {', '.join(bad) or 'none'}")
     raise SystemExit(bool(bad))

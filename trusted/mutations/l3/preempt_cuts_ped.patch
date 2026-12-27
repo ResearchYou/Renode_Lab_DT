@@ -1,10 +1,10 @@
 diff --git a/src/control.c b/src/control.c
-index f8c53b62..c4ac25f3 100644
+index a772b7f..823ab8e 100644
 --- a/src/control.c
 +++ b/src/control.c
-@@ -238,6 +238,12 @@ void uv_control(const struct uv_cfg *cfg)
+@@ -219,6 +219,12 @@ void uv_control(const struct uv_cfg *cfg)
+ 				cmd.rejoin = 0;
  			} else {
- 				/* col: plan */
  				command(&cmd, &f);
 +				/* mutant: a preemption cuts a running pedestrian phase */
 +				if (cmd.preempt >= 0 && ph == PH_G_CROSS && ped != PED_NONE) {
@@ -14,4 +14,4 @@ index f8c53b62..c4ac25f3 100644
 +				}
  			}
  		}
- 		/* col: clock */
+ 		/* a lamp fault: fail-safe flash, left only by RESET */

@@ -1,13 +1,10 @@
 /* The level 2 control loop: the plan of level 1 on a clock disciplined to corridor time, with
- * the plan change, preemption, silence and lamp fault of the trusted centre.
+ * the silence and the lamp fault of the trusted centre.
  *
  * A 1 ms loop on absolute times of this controller's clock. Phase durations and the corridor
  * grid are read from a second, disciplined clock: the first SYNC sets it, afterwards only its
  * rate moves. A MAIN green starts on the grid (WAIT_ALIGN holds all red until then) and CROSS
  * green ends where its yellow and all red reach the next grid point.
- *
- * The "col:" comments say which requirement the code below them belongs to (see
- * trusted/tools/typed_lines.py).
  */
 #include "corridor.h"
 
@@ -20,16 +17,13 @@
 #define PED_MARGIN_MS 10  /* the clearance ends this long before MAIN green */
 #define AFTER_CROSS_MS 400 /* CROSS yellow and all-red */
 
-/* col: clock */
 #define SLEW_MAX_PPM 600   /* the largest rate correction allowed */
 #define FREQ_MAX_PPM 400   /* more than the worst crystal */
 #define FREQ_PPM_PER_MS 20 /* the integral part of the correction, per SYNC */
 #define SILENCE_MS 2500    /* no SYNC for this long: run on the frequency estimate */
 
-/* col: plan */
-#define CUT_GREEN_MS 1300  /* a command cuts no green before this (the minimum is 1000) */
+#define CUT_GREEN_MS 1300  /* no green is cut shorter than this (the minimum is 1000) */
 
-/* col: bus */
 #define BYTE_GAP_MS 50     /* a longer pause inside a frame: start over */
 
 struct receiver {
@@ -69,7 +63,6 @@ static int bus_frame(struct receiver *r, uint32_t node, struct frame *f, int64_t
 	return 0;
 }
 
-/* col: clock */
 struct corridor_clock {
 	int64_t ns;       /* corridor time */
 	int64_t local_ms; /* the uptime it has been advanced to */
@@ -133,56 +126,6 @@ static uint32_t cross_to_grid(const struct plan *p, uint32_t node, int64_t start
 	return p->cycle_ms - AFTER_CROSS_MS - in;
 }
 
-/* col: plan */
-struct commands {
-	struct plan next; /* a new plan, taken at the next cycle boundary */
-	int plan_waiting;
-	int preempt;      /* the commanded group, -1 none */
-	int rejoin;       /* released: end this green and go back to the grid */
-};
-
-static void command(struct commands *c, const struct frame *f)
-{
-	if (plan_decode(f, &c->next) == 0) {
-		c->plan_waiting = 1;
-	} else if (f->type == FRAME_TYPE_PREEMPT && f->len == 1) {
-		c->preempt = f->payload[0] & 1;
-	} else if (f->type == FRAME_TYPE_RELEASE && f->len == 1 && c->preempt >= 0) {
-		c->preempt = -1;
-		c->rejoin = 1;
-	}
-}
-
-static int green_group(enum phase ph)
-{
-	return ph == PH_G_MAIN ? 0 : ph == PH_G_CROSS ? 1 : -1;
-}
-
-/* The commanded green is held until the release. */
-static int hold_green(const struct commands *c, enum phase ph)
-{
-	return c->preempt >= 0 && green_group(ph) == c->preempt;
-}
-
-/* A green that a command wants ended early. */
-static int leave_green(const struct commands *c, enum phase ph)
-{
-	if (green_group(ph) < 0 || hold_green(c, ph)) {
-		return 0;
-	}
-	return c->preempt >= 0 || c->plan_waiting || c->rejoin;
-}
-
-/* After an all red: the commanded green, the grid, or the sequence's own next phase. */
-static enum phase after_all_red(const struct commands *c, enum phase next)
-{
-	if (c->preempt >= 0) {
-		return c->preempt ? PH_G_CROSS : PH_G_MAIN;
-	}
-	return c->plan_waiting || c->rejoin ? PH_WAIT_ALIGN : next;
-}
-
-/* col: base */
 void uv_control(const struct uv_cfg *cfg)
 {
 	struct plan plan = cfg->plan;
@@ -194,21 +137,14 @@ void uv_control(const struct uv_cfg *cfg)
 	int64_t edge_at = local;
 	int raw = 0, pressed = 0, pending = 0;
 	uint8_t ped = PED_NONE;
-	/* col: clock */
 	struct corridor_clock clk = { .ns = local * 1000000, .local_ms = local, .sync_ms = local };
 	int64_t grid_at = 0;
-	/* col: bus */
 	struct receiver rx = { .len = 0 };
-	/* col: plan */
-	struct commands cmd = { .preempt = -1 };
 
-	/* col: base */
 	for (;; uv_sleep_until_ms(++local)) {
 		struct uv_edge e;
-		/* col: bus */
 		struct frame f;
 		int64_t at;
-		/* col: base */
 		int flash = 0;
 
 		/* one request per press: the level must hold for DEBOUNCE_MS */
@@ -221,26 +157,17 @@ void uv_control(const struct uv_cfg *cfg)
 			pending += pressed;
 		}
 
-		/* col: clock */
 		now = clock_at(&clk, local);
-		/* col: bus */
 		while (bus_frame(&rx, cfg->node, &f, &at)) {
 			if (f.type == FRAME_TYPE_SYNC && f.len == 4) {
-				/* col: clock */
 				clock_sync(&clk, be32(f.payload), at);
 				now = clock_at(&clk, local);
 			} else if (f.type == FRAME_TYPE_RESET && f.len == 1) {
 				ph = PH_FLASH_START;
 				phase_start = now;
 				ped = PED_NONE;
-				cmd.preempt = -1;
-				cmd.rejoin = 0;
-			} else {
-				/* col: plan */
-				command(&cmd, &f);
 			}
 		}
-		/* col: clock */
 		/* a lamp fault: fail-safe flash, left only by RESET */
 		while (uv_fault_get(&e)) {
 			if (e.level) {
@@ -250,7 +177,6 @@ void uv_control(const struct uv_cfg *cfg)
 			}
 		}
 
-		/* col: base */
 		const enum phase was = ph;
 		const int64_t elapsed = now - phase_start;
 		enum phase next;
@@ -259,57 +185,29 @@ void uv_control(const struct uv_cfg *cfg)
 		if (ph == PH_FLASH_START && elapsed >= STARTUP_FLASH_MS) {
 			ph = PH_ALLRED_START;
 		} else if (ph == PH_ALLRED_START && elapsed >= STARTUP_ALLRED_MS) {
-			/* col: clock */
 			ph = PH_WAIT_ALIGN;
 		} else if (ph == PH_WAIT_ALIGN) {
 			if (now >= grid_at) {
 				ph = PH_G_MAIN;
 			}
-			/* col: plan */
-			if (cmd.preempt >= 0) {
-				ph = after_all_red(&cmd, ph);
-			}
-		} else if (leave_green(&cmd, ph) && elapsed >= CUT_GREEN_MS && ped == PED_NONE) {
-			ph = ph == PH_G_CROSS ? PH_Y_CROSS : PH_Y_MAIN;
-		} else if (!hold_green(&cmd, ph)) {
-			/* col: clock */
+		} else {
 			struct plan running = plan;
 
 			running.cross_ms = cross_to_grid(&plan, cfg->node, phase_start);
-			/* col: base */
 			if (seq_step(ph, elapsed, pending, &running, cfg->width_mm, &next, &consume)) {
-				/* col: plan */
-				if (ph == PH_AR_MAIN || ph == PH_AR_CROSS) {
-					ph = after_all_red(&cmd, next);
-					consume = ph == next ? consume : 0;
-				} else {
-					/* col: base */
-					ph = next;
-				}
+				ph = next;
 			}
 		}
 		if (ph != was) {
 			phase_start = now;
 		}
-		/* col: clock */
-		if (ph == PH_WAIT_ALIGN && (ph != was || cmd.plan_waiting)) {
-			/* col: plan */
-			if (cmd.plan_waiting) {
-				plan = cmd.next;
-				cmd.plan_waiting = 0;
-			}
-			cmd.rejoin = 0;
-			/* col: clock */
+		if (ph == PH_WAIT_ALIGN && ph != was) {
 			grid_at = next_grid(&plan, cfg->node, now);
 		}
 
-		/* col: base */
 		/* A request that arrives during CROSS green is served at once if the walk and
 		 * the clearance still end before MAIN green; otherwise at the next CROSS green. */
 		if (ph == PH_G_CROSS && ped == PED_NONE && pending > 0 && now >= ped_free &&
-		    /* col: plan */
-		    !leave_green(&cmd, ph) &&
-		    /* col: base */
 		    (int64_t)cross_to_grid(&plan, cfg->node, phase_start) - (now - phase_start) +
 			    AFTER_CROSS_MS >= WALK_MS + clear_ms + PED_MARGIN_MS) {
 			consume = 1;

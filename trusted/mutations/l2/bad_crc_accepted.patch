@@ -1,8 +1,18 @@
 diff --git a/src/frame.c b/src/frame.c
-index 9af8c3e8..136ed412 100644
+index d2457cf..3779378 100644
 --- a/src/frame.c
 +++ b/src/frame.c
-@@ -28,9 +28,6 @@ int frame_parse(const uint8_t *buf, size_t len, struct frame *out)
+@@ -16,19 +16,11 @@ int crc16_ccitt_false(const uint8_t *buf, size_t len)
+ 	return crc;
+ }
+ 
+-static uint32_t be16(const uint8_t *b)
+-{
+-	return (uint32_t)b[0] << 8 | b[1];
+-}
+-
+ int frame_parse(const uint8_t *buf, size_t len, struct frame *out)
+ {
  	if (len < 5 || len > FRAME_MAX_LEN || buf[2] > FRAME_MAX_PAYLOAD || len != 5u + buf[2]) {
  		return -1;
  	}
