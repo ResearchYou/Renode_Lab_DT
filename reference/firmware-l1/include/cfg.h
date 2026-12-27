@@ -14,7 +14,7 @@
 struct plan {
 	uint32_t cycle_ms;     /* bench ms */
 	uint32_t main_ms;      /* MAIN green */
-	uint32_t cross_ms;     /* CROSS green; not part of the block: 0 until you derive it */
+	uint32_t cross_ms;     /* CROSS green */
 	uint32_t offset_ms[4]; /* per node */
 };
 

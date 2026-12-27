@@ -113,13 +113,13 @@ def read_run_plan(path: Path) -> dict:
     run: dict = {"nvic_hz": {}, "width_mm": {}, "offset_ms": {}}
     for line in lines[1:-1]:
         words = line.split(" ")
-        if words[0] in ("level", "end_us", "cycle_ms", "main_ms") and len(words) == 2:
+        if words[0] in ("level", "end_us", "cycle_ms", "main_ms", "cross_ms") and len(words) == 2:
             run[words[0]] = int(words[1])
         elif words[0] in ("nvic_hz", "width_mm", "offset_ms") and len(words) == 3:
             run[words[0]][int(words[1])] = int(words[2])
         else:
             raise ValueError(f"{path}: bad line {line!r}")
-    if (run.get("level") not in (1, 2) or any(k not in run for k in ("end_us", "cycle_ms", "main_ms"))
+    if (run.get("level") not in (1, 2) or any(k not in run for k in ("end_us", "cycle_ms", "main_ms", "cross_ms"))
             or any(sorted(run[k]) != [0, 1, 2, 3] for k in ("nvic_hz", "width_mm", "offset_ms"))):
         raise ValueError(f"{path}: incomplete run plan")
     return run
@@ -168,7 +168,8 @@ def write_from_plan(*, plan: Path, elf_ctl: Path, out: Path, quantum_us: int = P
             f'sysbus WriteDoubleWord `sysbus GetSymbolAddress "uv_cfg_magic"` 0x{CFG_MAGIC:08X}',
             f'sysbus WriteDoubleWord `sysbus GetSymbolAddress "uv_cfg_width_mm"` {run["width_mm"][i]}',
             *([f'sysbus WriteDoubleWord `sysbus GetSymbolAddress "uv_cfg_{name}"` {value}'
-               for name, value in [("cycle_ms", run["cycle_ms"]), ("main_ms", run["main_ms"])]
+               for name, value in [("cycle_ms", run["cycle_ms"]), ("main_ms", run["main_ms"]),
+                                      ("cross_ms", run["cross_ms"])]
                + [(f"offset{j}_ms", run["offset_ms"][j]) for j in range(4)]] if base_plan else []),
             f'sysbus.usart2 CreateFileBackend @{out / f"console{i}.log"} true',
             f'sysbus.sh{i} LogPath "{out / f"lamps{i}.log"}"',

@@ -18,7 +18,7 @@
 
 void uv_control(const struct uv_cfg *cfg)
 {
-	struct plan plan = cfg->plan;
+	const struct plan plan = cfg->plan;
 	const int64_t clear_ms = clearance_ms(cfg->width_mm);
 	enum phase ph = PH_FLASH_START;
 	enum phase next;
@@ -27,8 +27,6 @@ void uv_control(const struct uv_cfg *cfg)
 	int64_t edge_at = now, ped_start = 0, ped_free = 0;
 	int raw = 0, pressed = 0, pending = 0;
 	uint8_t ped = PED_NONE;
-
-	plan.cross_ms = plan.cycle_ms - plan.main_ms - 2 * AFTER_CROSS_MS;
 
 	for (;; uv_sleep_until_ms(++now)) {
 		struct uv_edge e;

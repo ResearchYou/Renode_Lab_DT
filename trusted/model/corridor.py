@@ -2480,7 +2480,7 @@ def write_plan(out, seed, level):
     run += [f"nvic_hz {i} {nvic_hz(n['clock_ppm'])}" for i, n in enumerate(d["nodes"])]
     run += [f"width_mm {i} {n['width_mm']}" for i, n in enumerate(d["nodes"])]
     base = d["base"]        # what a controller knows at boot (the configuration block)
-    run += [f"cycle_ms {base['cycle']}", f"main_ms {base['main']}"]
+    run += [f"cycle_ms {base['cycle']}", f"main_ms {base['main']}", f"cross_ms {base['cross']}"]
     run += [f"offset_ms {i} {v}" for i, v in enumerate(base["offsets"])]
     put("run.plan", run)
     for i in range(4):

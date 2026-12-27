@@ -26,6 +26,7 @@ __noinit volatile uint32_t uv_cfg_magic;
 __noinit volatile uint32_t uv_cfg_width_mm;
 __noinit volatile uint32_t uv_cfg_cycle_ms;
 __noinit volatile uint32_t uv_cfg_main_ms;
+__noinit volatile uint32_t uv_cfg_cross_ms;
 __noinit volatile uint32_t uv_cfg_offset0_ms;
 __noinit volatile uint32_t uv_cfg_offset1_ms;
 __noinit volatile uint32_t uv_cfg_offset2_ms;
@@ -134,12 +135,14 @@ int main(void)
 	cfg.width_mm = uv_cfg_width_mm;
 	cfg.plan.cycle_ms = uv_cfg_cycle_ms;
 	cfg.plan.main_ms = uv_cfg_main_ms;
+	cfg.plan.cross_ms = uv_cfg_cross_ms;
 	cfg.plan.offset_ms[0] = uv_cfg_offset0_ms;
 	cfg.plan.offset_ms[1] = uv_cfg_offset1_ms;
 	cfg.plan.offset_ms[2] = uv_cfg_offset2_ms;
 	cfg.plan.offset_ms[3] = uv_cfg_offset3_ms;
-	printk("UV CFG id=%u width_mm=%u cycle=%u main=%u off=%u,%u,%u,%u\n", cfg.node,
-	       cfg.width_mm, cfg.plan.cycle_ms, cfg.plan.main_ms, cfg.plan.offset_ms[0],
+	printk("UV CFG id=%u width_mm=%u cycle=%u main=%u cross=%u off=%u,%u,%u,%u\n",
+	       cfg.node, cfg.width_mm, cfg.plan.cycle_ms, cfg.plan.main_ms, cfg.plan.cross_ms,
+	       cfg.plan.offset_ms[0],
 	       cfg.plan.offset_ms[1], cfg.plan.offset_ms[2], cfg.plan.offset_ms[3]);
 
 	gpio_init_callback(&in_cb, in_isr, BIT(PIN_BTN) | BIT(PIN_FAULT));
