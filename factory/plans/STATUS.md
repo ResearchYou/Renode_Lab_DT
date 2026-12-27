@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 05:53
+Last update: 2026-12-27 05:58
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,43 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 05:58: tm08 (w109, Sonnet, 25 minutes) accepted: TideMark has a grader, two images
+  and 32 rows that came out as predicted; three decisions of mine; w111 tm09 out.**
+  - **What exists now** (`tidemark/scenario` `606faae1`, report `tm08.md`):
+    `trusted/tools/grade.py` (only `src/tm24.c` is taken from the participant, built and
+    host-judged in the sandbox, seed drawn after, runs A and B, `flight.judge_dir`, labkit
+    `Results`), `table.py`, Dockerfile, entrypoint, `scenario.yaml`, `pack.py`, validator and
+    image tests, `INSTRUCTOR.md`, `margins.json`; images `tm08-l1`, `tm08-l2` built from
+    `397faaf7`; the `starter_l2` row at seven checks (`compare_rows` 24 flown, 0 mismatches).
+  - **My checks.** `~/lab-runs/tm08/rows-l1`, `rows-l2` `table.tsv`: 16 rows each;
+    reference 0/pass at seeds 1, 2, 3, 977, 4242 and seed 1 again (39 to 40 s at level 1,
+    47 to 48 s at level 2, peak about 0.8 GiB); starter fails `host-tests` only (27 to
+    28 s); the six variants' failed checks as the worker lists them. Seed 1 pairs: 4 of 4
+    evidence files `cmp`-equal at both levels. Five touched test files: 41 passed (my
+    rerun); the whole suite (140 in 402 s) by the worker's count. No change under
+    `trusted/renode`, `tm24.py`, `checks.py`, `oracle.py`, `logparse.py`, `plan.py`; EXPECTED
+    changed in the one row. `grade.py` read in full.
+  - **Decisions (spec corrected, `1462c7aa`):**
+    1. *Weights.* The SPEC's sum line (15 and 23) disagreed with its own weight column
+       (17 and 22); my brief repeated the sums and the worker bent three weights to them.
+       The column is the design: `raw-one-frame` 2, `line-period` 2, `fifo-config` 1.
+    2. *Line count.* The reference prints 100 of 100 lines against a limit of 90: 11 %,
+       under the 25 % of gate item (h), and it cannot print more. Limit 75 (33 %),
+       provided every EXPECTED row keeps its verdict in the native proof (tm09 item 0b).
+    3. *`trusted-inputs`* becomes a check of the table as in ColdGate (sums 18 and 23).
+    The starter's baseline is `build` (and `trusted-inputs`): the red host suite ends the
+    run before Renode, as in ColdGate level 1 and CarpatSat.
+  - **The datasheet gives away five things** (tm08's list): the rule for tm09 is that a
+    datasheet states the chip's facts and worked numbers, not the driver's decisions.
+  - **w111 tm09** (Sonnet 5.6, limit 08:45; uuid `a779b97d-191a-4b1f-9ae2-821ad35035d6`):
+    brief `w111-tm09.txt`, report `tm09.md`, runs `tm09-…` under `~/lab-runs/tm09/`. The
+    three corrections; the participant's datasheet with a test of its numbers against
+    `tm24.py`; statements for both levels with ColdGate's statement tests; hints (8 per
+    level); `INSTRUCTOR.md`, `SCENARIO.md`; processor budgets from a polling driver;
+    prediction; images `tm09-l1`, `tm09-l2`; rows; `gate tidemark` on a copy of the sources.
+    After it: register TideMark as a candidate, then the mutant matrix (step 5, tm10).
+  - Running: w110 sa01 (limit 08:20), w111 tm09 (limit 08:45); two Sonnet workers, the cap.
+    Waiting for a slot: sk01b. FEP 503 at 05:56; `chain-day27.sh` waits.
 - **27 Dec 05:53: uv05 (w108, Sonnet) accepted: only the machine created last gets its
   SysTick on time. A platform finding; w110 sa01 asks what it does to the scenarios of record.**
   - **The cause of the lost lamp lines** (`undaverde/scenario` `820dc466`,

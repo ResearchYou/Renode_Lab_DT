@@ -3490,3 +3490,15 @@ right, and the gate refused it, because the file named a tag that is not the jud
   would refute it, and needed one pod of thirteen 10 s variants to settle it. My brief's
   first suspect (UART bytes) was refuted from the old logs without a run.
 - sa01 asks what this does to the scenarios of record before their persona rounds.
+
+## 27 Dec 05:58: TideMark has a grader and images (tm08); a sum line is not a design
+
+- tm08: `grade.py`, table, images `tm08-l1`/`-l2`, 32 rows as predicted, an evaluation of
+  39 to 48 s. Lesson: **a brief that quotes a total makes the worker fit the parts to it.**
+  The spec's weight column added to 17 and 22, its sum line said 15 and 23, and I put the
+  sums into the goal check; the worker changed three weights to meet them and said so. A
+  brief names the source of a number (the column), not a number derived from it.
+- A limit on a count where the reference is already at the maximum (100 of 100 lines, limit
+  90) has a margin that no better reference can raise: either it is a counted limit with
+  its five solutions, or the limit moves. Here it moves to 75, with the native proof of
+  every EXPECTED row as the condition.
