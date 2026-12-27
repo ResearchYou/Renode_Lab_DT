@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 01:20
+Last update: 2026-12-28 01:23
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,16 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 01:23: bn01 out (feasibility spike of the next new scenario, a token-passing bus node).** Worker w148
+  (Sonnet, limit 04:15), brief `~/lab-reports/20261226/briefs/w148-bn01.txt`, worktree `~/lab-wt/mstp-spike`
+  (`dev/mstp-spike`, from `5184a0ef`), runs `~/lab-runs/bn01/`, at most two pods of 3Gi. Candidate C2 of
+  `CANDIDATES-S3.md` (BACnet MS/TP style). Decided for the spike: one machine, one trusted C# model that plays
+  every other station; the statement would be "in the style of MS/TP", so each timed rule is asked whether
+  the model's log can judge it with a margin. The protocol source is an open-source implementation's files,
+  fetched by me to `~/lab-scratch/bn01/ref/` (the standard's text is not free): facts are taken and cited,
+  no code is copied (GPL). Questions: the facts table, byte delivery in both directions, millisecond rules on
+  the firmware's clock, a 30 s run on 3 seeds twice, five wrong firmwares, cost, free design, verdict.
+  Running beside it: sw03 (limit 04:00). Two Sonnet workers, the cap.
 - **28 Dec 01:20: qt04 accepted; QuietTick is a scenario of record.** Worker w145 (Sonnet, 00:27 to 01:16),
   tree `8fe434aa`, images `qt04-l1` (`5429d667ce58`) and `qt04-l2` (`cbea6ce2870a`) from `949ec47e`. Rerun by me:
   tests `114 passed` (99 before); `matrix compare` level 1 `mutants=19 killed-by-run-check=19 survives=0
