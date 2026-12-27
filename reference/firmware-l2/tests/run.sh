@@ -5,6 +5,6 @@ app="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 out="$(mktemp -d "${TMPDIR:-/tmp}/uv-host.XXXXXX")"
 trap 'rm -rf "$out"' EXIT
 ${CC:-cc} -std=gnu11 -Wall -Wextra -Werror -O2 -I"$app/include" \
-	"$app/tests/test_pure.c" "$app/src/seq.c" "$app/src/plan.c" \
+	"$app/tests/test_pure.c" "$app/src/seq.c" "$app/src/plan.c" "$app/src/frame.c" \
 	-o "$out/test_pure"
 "$out/test_pure"

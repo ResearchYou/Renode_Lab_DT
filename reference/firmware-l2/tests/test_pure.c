@@ -23,6 +23,8 @@ int main(void)
 	      consume == 1);
 	CHECK(seq_aspects(PH_G_MAIN, PED_NONE, 0, 0, 0) == (LAMP_MAIN_G | LAMP_CROSS_R | LAMP_PED_R));
 
+	CHECK(crc16_ccitt_false((const uint8_t *)"123456789", 9) == 0x29B1);
+
 	printf("tests: %d cases, %d failed\n", cases, failed);
 	return failed != 0;
 }

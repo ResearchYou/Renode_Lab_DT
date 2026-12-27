@@ -143,6 +143,8 @@ if [ "$MODE" = "tree" ]; then
   fi
   echo "BUILD_OK tree=$tree seconds=$((SECONDS - start)) warnings=$(grep -c 'warning:' "$OUT/build_tree.log")"
   grep 'warning:' "$OUT/build_tree.log" | head -5
+  /usr/bin/time -f "HOST_SUITE wall=%es user=%Us sys=%Ss maxrss_kb=%M" \
+      python3 "$WORK/trusted/native/suite.py" "$WORK/$tree" 2>&1 | tail -2
   for spec in "$@"; do
     IFS=, read -r label level seed seconds <<< "$spec"
     d="$OUT/$label"
@@ -153,7 +155,10 @@ if [ "$MODE" = "tree" ]; then
     rc=$(run_renode "$d" 600)
     wall=$(grep -E 'Elapsed \(wall clock\)' "$d/time.txt" 2>/dev/null | sed 's/.*: //')
     rss=$(grep -F 'Maximum resident' "$d/time.txt" 2>/dev/null | awk '{print $NF}')
-    echo "RENODE label=$label level=$level seed=$seed seconds=$seconds rc=$rc wall=${wall:-?} maxrss_kb=${rss:-?}"
+    cpu=$(awk -F': ' '/User time|System time/ {s+=$2} END {printf "%.1f", s}' "$d/time.txt")
+    echo "RENODE label=$label level=$level seed=$seed seconds=$seconds rc=$rc wall=${wall:-?} cpu_s=${cpu:-?} maxrss_kb=${rss:-?}"
+    /usr/bin/time -f "VALIDATOR label=$label wall=%es user=%Us maxrss_kb=%M" \
+        python3 "$WORK/trusted/model/corridor.py" judge --seed "$seed" --level "$level" "$d" 2>&1 | head -12
     grep -h -m4 -E 'UV PLAN ERROR|UV ERROR|Error|error' "$d/renode.log" "$d"/console*.log | head -4
     grep -h 'UV CFG' "$d"/console*.log
     echo "BTN_SEEN $(for i in 0 1 2 3; do grep -c 'UV BTN' "$d/console$i.log"; done | tr '\n' ' ')"
