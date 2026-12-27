@@ -26,7 +26,9 @@ read `BUS_WAIT` first; bit 29: this step never returns (a `spin j n k` line of t
 ## Log and trust
 
 `<t_us> <EVENT>` lines (SPEC section 2), stamped after `SyncTime`; `SPIN j n count first` is one line
-for a run of rounds. Over 2000 useless accesses or 500 000 lines: `FLOOD`, then only `END`. A log
+for a run of rounds. Over 2000 useless accesses or 500 000 lines: `FLOOD`, then only `END`
+(written directly: until tc10 the line limit recursed and crashed Renode, a void). Pending `SPIN` rounds are written
+before the next `BEGIN` of the job, so a round is charged to its own release. A log
 without `END` is truncated; a run whose log does not start with `MODEL` failed (a compile error of the
 model leaves Renode at exit code 0).
 
@@ -41,7 +43,7 @@ needs Renode's exit code and the script's end from the caller. The
 [host suite](../trusted/native/suite.py) needs a `labkit` with `hostjudge` (the base image's is older).
 
 `reference/firmware-l1..l3` share the harness files; `reference/alternatives-l3` holds whole level 3
-schedulers; [`trusted/mutants`](../trusted/mutants) the faults flown. [`trusted/smoke/tc06`](../trusted/smoke/tc06) is the diagnostic that records
+schedulers; [`trusted/mutations`](../trusted/mutations/EXPECTED) the faults, as patches on each level's reference. [`trusted/smoke/tc06`](../trusted/smoke/tc06) is the diagnostic that records
 what the runtime statistics charge (run as `l3:diag`; `analyze.py`, `q3.py`).
 [`trusted/kernel/usage_isr_trap.patch`](../trusted/kernel/usage_isr_trap.patch) is **trusted input of every
 TimeCage firmware build** (references, alternatives, mutants, starters, the image): a patch of Zephyr 4.4.1's
@@ -78,6 +80,8 @@ From the participant only `src/sched.c` and `src/sched_pure.c` are taken (regula
 path). Root's harness holds the given files of the level, the model, `cage.py`, the suite, the kernel patch; the
 sandbox user cannot open it. The image's Zephyr tree is patched with the kernel patch when the image is built
 (`git apply --check` first). Seeds are drawn after the participant's processes are dead.
+
+`mode-return` also fails when the plan owes the emergency table and the firmware never ran a release on it.
 
 The validator's reason texts are an optional output of `cage.evaluate`; they move no verdict
 ([`test_reasons.py`](../tests/test_reasons.py): every reference, mutant and alternative on 12 seeds).

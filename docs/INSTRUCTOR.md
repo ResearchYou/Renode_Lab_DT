@@ -7,9 +7,7 @@ passes only when it passes in both. Replay one seed with `TC_SEED=<n>` (set outs
 seeds of an evaluation are in `results.json` under `run.seeds`. `TC_RUN_ANYWAY=1` flies after a red host suite and is
 for mutant packs only. The report shows the firmware's console; `oven.log` is the evidence.
 
-A **void** (exit 3) means the platform did not judge: wall limit, emulator crash, build stopped at 120 s, a missing
-trusted event. Run it again. Only the processor budget (50, 50, 80 s a run) fails firmware by time. It is 3 times
-the reference's worst (13.5, 13.6, 24.5 s), rounded up to 10 s, because processor seconds grow with the node's load.
+A **void** and the time budget: below.
 
 ## Levels
 
@@ -24,42 +22,60 @@ level 3 alternatives are 74, 112 and 93 lines from level 3's starter.
 
 ## The untouched starter
 
-`scenario.yaml` declares `build`, `run-completes` and `trusted-inputs` as the baseline. A graded starter does **not**
-pass exactly that:
+`scenario.yaml` declares per level what a graded, untouched starter passes:
 
-| level | graded starter passes | why |
-|---|---|---|
-| 1, 2 | `build`, `trusted-inputs` (2 points) | the red host suite ends the evaluation before the run: `run-completes` is not run |
-| 3 | `build`, `host-tests`, `trusted-inputs`, `analysis`, `run-completes` (7 points) | level 3 adds no pure function, so the host suite is green and the run is flown |
+| level | baseline | points | why |
+|---|---|---:|---|
+| 1, 2 | `build`, `trusted-inputs` | 2 | the red host suite ends the evaluation before the run |
+| 3 | `build`, `host-tests`, `trusted-inputs`, `analysis`, `run-completes` | 7 | level 3 adds no pure function, so the suite is green and the run is flown |
 
 ## Faults the grader catches
 
-Each row flew through the image at seeds 1 and 2 and once graded (tc09c); named checks:
+Each is a patch on the level's reference in [`trusted/mutations`](../trusted/mutations/EXPECTED), flown through the
+judged image at seeds 1 and 2. The named check fails at both; most faults fail others too (EXPECTED).
 
-| level | fault | fails |
+| level | named check | faults |
 |---|---|---|
-| 1 | priorities by period | `priority`, `deadline` |
-| 1 | a relative sleep for one period | `release-latency`, `release-once`, `deadline`, `priority` |
-| 1 | floor instead of ceiling in the response time | `host-tests`, `analysis` |
-| 2 | no budget | `budget-cut` and what follows from an uncut overrun |
-| 2 | no miss report | `miss-report` |
-| 2 | overruns never trip the table | `mode-change` |
-| 3 | limit two ticks early | `budget-cut` and most run checks |
-| 3 | statistics read in a timer handler | every run check but `analysis` and `run-completes`, with the kernel's console line |
-| 3 | thread created one release late | `release-once` and most run checks |
-| all | a job that never returns to the scheduler | `run-completes`, by the flood of useless accesses (not by the budget), and every run check |
+| 1 | `release-latency` | `relative_sleep`, `one_tick_late`, `grid_from_boot` |
+| 1 | `release-once` | `first_release_skipped`, `status_job_not_started`, `step_after_done` |
+| 1 | `priority` | `priority_by_period`, `priority_reversed`, `priority_by_budget`, `one_thread_table_order`, `all_one_priority` |
+| 1 | `analysis` | `rta_one_round`, `rta_without_own_cost`, `rta_floor`, `rta_period_order`, `unschedulable_accepted`, `utilisation_test`, `table_hard_coded` |
+| 1 | `run-completes` | `job_never_yields`, `report_loop`, `busy_wait`, `analysis_loop` |
+| 2 | `budget-cut` | `no_budget_enforcement`, `budget_as_wall_time`, `cut_at_deadline`, `cut_one_step_early` |
+| 2 | `release-once` | `next_release_lost`, `late_release_skipped`, `late_release_run_twice`, `switch_restarts_threads` |
+| 2 | `release-latency` | `next_release_shifted`, `switch_restarts_grid` |
+| 2 | `overrun-report` | `overrun_not_reported`, `overrun_wrong_release` |
+| 2 | `mode-change` | `window_never_expires`, `window_trips_one_early`, `overruns_never_trip`, `command_ignored`, `emergency_keeps_status`, `emergency_same_period` |
+| 2 | `mode-return` | `never_returns` |
+| 2 | `critical-deadline` | `emergency_drops_critical` |
+| 2 | `miss-report` | `miss_not_reported`, `cut_reported_as_miss` |
+| 2 | `run-completes` | `job_never_yields_l2`, `report_loop_l2`, `busy_wait` |
+| 3 | `stuck-cut` | `counts_steps_only`, `flag_set_never_aborted`, `budget_enforced_on_one_job` |
+| 3 | `budget-cut` | `cut_a_tick_early`, `cut_two_ticks_early`, `statistics_read_in_a_handler`, `ticks_without_the_extra_one`, `switch_hooks_without_the_extra_tick`, `cut_by_wall_time` |
+| 3 | `release-once` | `aborted_never_created_again`, `created_again_at_the_same_release`, `created_again_one_release_late` |
+| 3 | `overrun-report` | `cut_not_reported` |
+| 3 | `run-completes` | `busy_wait`, `job_never_yields_l3` |
 
-Only three faults a level have flown; the full matrices of SPEC section 6 have not.
+Not seen: `created_in_the_interrupt_handler` (level 3). The model assumes a kernel assertion, but `prj.conf` has no
+`CONFIG_ASSERT`, so creating the thread in the timer handler works on the twin and passes every check. EXPECTED
+declares it `equivalent`; the statement's "no thread work in a handler" is not enforced.
 
 ## Caught on some plans only
 
 `tick_charge_plus_one_tick` (ticks charged to the interrupted thread, one extra) is not an accepted design and is
-caught by `budget-cut` only on some plans: 4 of 10 seeds on the twin (tc08-p5), 8 % of plans in the host model. The
-model's share is not a student's odds.
+caught by `budget-cut` only on some plans: 4 of 10 seeds on the twin (tc08-p5), 8 % of plans in the host model. It
+passes at seeds 1 and 2 through the image. The model's share is not a student's odds.
+
+## A void, and what fails by time
+
+A **void** (exit 3) means the platform did not judge: wall limit, emulator crash, build stopped at 120 s, a missing
+trusted event. Run it again; do not count it for or against the student. Firmware fails by time only on the processor
+budget: 50, 50, 80 s a run, 3 times the reference's worst (13.5, 13.6, 24.5 s) rounded up to 10 s, because processor
+seconds grow with the node's load. A loop that polls the clock reaches it; an empty loop does not (the emulator runs
+it cheaply), so it fails every run check but `run-completes`. A job that never returns, and an endless stream of
+reports or analyses, end as a flood: the bench stops logging and `run-completes` fails.
 
 ## Known weaknesses
 
-- `mode-return` has no positive condition: firmware that never changes the table passes it (the untouched level 2
-  starter does).
 - A level 1 solution at level 2 also fails `priority`: it sleeps until a tick that has passed when a release is late,
   which costs a tick each time.
