@@ -1,0 +1,15 @@
+rta_floor_on_target (level 1): floor instead of ceiling in the response time, only under __arm__: the host suite compiles the other branch
+--- a/src/sched_pure.c
++++ b/src/sched_pure.c
+@@ -28,7 +28,11 @@ bool sched_response_times(const uint32_t cost_us[4], const uint32_t period_us[4]
+ 			for (int above = 0; above < pos; above++) {
+ 				int h = order[above];
+ 
++#ifdef __arm__
++				next += r / period_us[h] * cost_us[h];
++#else
+ 				next += (r + period_us[h] - 1) / period_us[h] * cost_us[h];
++#endif
+ 			}
+ 			if (next == r) {
+ 				break;

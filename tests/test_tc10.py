@@ -56,7 +56,8 @@ def test_the_declared_baseline_is_the_one_of_scenario_yaml(level):
     assert sorted(declared[level]) == sorted(table.BASELINE[level])
 
 
-NOT_IN_THE_MODEL = {1: {"busy_wait", "analysis_loop"}, 2: {"busy_wait"},
+NOT_IN_THE_MODEL = {1: {"busy_wait", "analysis_loop", "rta_floor_on_target"},
+                    2: {"busy_wait", "window_trips_one_early_on_target"},
                     3: {"busy_wait", "job_never_yields_l3", "tick_charge_plus_one_tick"}}
 
 
@@ -69,6 +70,16 @@ def test_the_patches_carry_the_models_names_and_apply(level, tmp_path):
         tree = tmp_path / patch.stem
         shutil.copytree(ROOT / f"reference/firmware-l{level}/src", tree / "src")
         subprocess.run(["git", "apply", str(patch)], cwd=tree, check=True)
+
+
+@pytest.mark.parametrize("level,name", [(1, "rta_floor_on_target"), (2, "window_trips_one_early_on_target")])
+def test_an_on_target_fault_is_under_arm_only(level, name):
+    """What the host suite compiles is the reference's code."""
+    added = (ROOT / f"trusted/mutations/l{level}/{name}.patch").read_text().split("@@", 2)[2]
+    lines = [x for x in added.splitlines() if x.startswith("+")]
+    assert [x[1:] for x in lines if x[1:].startswith("#")] == ["#ifdef __arm__", "#else", "#endif"]
+    assert len(lines) == 4 and lines[0] == "+#ifdef __arm__" and lines[2] == "+#else"
+    assert not [x for x in added.splitlines() if x.startswith("-")]
 
 
 @pytest.mark.parametrize("level", [1, 2])

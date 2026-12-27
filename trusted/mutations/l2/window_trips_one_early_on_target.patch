@@ -1,0 +1,13 @@
+window_trips_one_early_on_target (level 2): k - 1 overruns trip, only under __arm__: the host suite compiles the other branch
+--- a/src/sched_pure.c
++++ b/src/sched_pure.c
+@@ -73,5 +73,9 @@ bool sched_window_push(struct sched_window *w, int64_t now, uint32_t window, uin
+ 	}
+ 	w->t[kept++] = now;
+ 	w->len = kept;
++#ifdef __arm__
++	return kept + 1 >= k;
++#else
+ 	return kept >= k;
++#endif
+ }
