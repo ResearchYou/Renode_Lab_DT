@@ -28,6 +28,8 @@ L2_RUN = ["fifo_per_sample", "overrun_ignored", "drain_delayed_6ms", "fifo_out_o
           "start_delayed_150ms", "irq_not_used", "retry_hangs"]
 # Right on the host, wrong on the board: an __arm__ branch no Python variant can stand for.
 L1_TARGET, L2_TARGET = ["comp32_on_target"], ["fifo_times_on_target"]
+# Pure rows that no run check fails on the image (docs/tm10-mismatches.md).
+HOST_ONLY = {1: set(), 2: {"fifo_times_shift2"}}
 
 
 def _expected(level):
@@ -44,9 +46,13 @@ def test_expected_has_both_levels_and_the_spec_counts():
         assert len(run) == (12 if level == 1 else 15)
         assert len(mutants) == (27 if level == 1 else 34)
         for name in pure:
-            assert mutants[name].declared == "", name
             assert "host-tests" in mutants[name].always, name
-            assert mutants[name].always - {"host-tests"}, name
+            if name in HOST_ONLY[level]:
+                assert mutants[name].declared == "host-only", name
+                assert mutants[name].always == {"host-tests"}, name
+            else:
+                assert mutants[name].declared == "", name
+                assert mutants[name].always - {"host-tests"}, name
             assert mutants[name].note.startswith("pure, host suite"), name
         for name in run + target:
             assert mutants[name].declared == "", name

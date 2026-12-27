@@ -66,7 +66,7 @@ def test_pack_rows_and_trees(tmp_path):
         for name, row in expected.mutants.items():
             seeds = (1, 2)
             assert [label for label in env if label.startswith(f"{name}@")] == [f"{name}@s{s}" for s in seeds], name
-            switched = name.endswith("_anyway") or name == "silent" or row.declared == ""
+            switched = name.endswith("_anyway") or name == "silent" or row.declared not in ("solution", "red-team")
             assert all(("TM_RUN_ANYWAY=1" in env[f"{name}@s{s}"]) == switched for s in seeds), name
         assert {"reference@s1", "reference@s2", "reference@s1-again", "starter@s1", "starter@s2"} <= set(env)
         assert env["reference@s1"] == env["reference@s1-again"]
