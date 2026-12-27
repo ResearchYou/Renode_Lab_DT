@@ -75,3 +75,21 @@ pod and across pods.
 The CPU's waiting state does not tell an empty loop from a sleep: Renode reports `for(;;);` as
 waiting (`MEASUREMENTS.md`), so the log has no field for it. Current, wake-up time, flash wait
 states, stack depth and UART overruns are not on the twin.
+
+## The grader and the images (build step 4)
+
+| Part | Trusted | What it rests on |
+|---|---|---|
+| [`grade.py`](../trusted/tools/grade.py), [`table.py`](../trusted/tools/table.py) | yes | takes only the student's files (no links, 1 MiB), writes `app.conf` itself from the one option it accepts, draws the seed after every participant process is dead |
+| [`suite.py`](../trusted/native/suite.py), [`driver.c`](../trusted/native/driver.c) | yes | values come back through `labkit.hostjudge`; forgeable in-process, weight 1 |
+| `labkit` in [`trusted/labkit`](../trusted/labkit/SOURCE) | yes | the hub's kit, copied over the base image's: `completion.judge`, `sandbox`, `run_renode` |
+| Renode's exit code | no | 0 after a C# compile error: a log without the `MODEL` line is void |
+
+The harness tree is root's, mode `go-rwx`; the build and the host suite run as the sandbox user.
+`.dockerignore` keeps references, tests, docs, wrong firmwares and `.git-credentials` out of the build
+context. The listings `qt03-list-l1`, `qt03-list-l2` show the participant surface, find no
+`.git-credentials`, `EXPECTED` or reference path in either image, and a refused read of the harness as
+another user. Sizes, times and memory: [MEASUREMENTS.md](MEASUREMENTS.md).
+
+A student's own run (`docker-compose.yml` sets `QT_SEED=1`) shows its plan's times in `peer.log`; the
+graded evaluation sets no seed and draws one.

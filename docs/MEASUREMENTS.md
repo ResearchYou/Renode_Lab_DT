@@ -69,7 +69,59 @@ A `relative_sleep` written as a `k_timer` restarted with a relative period passe
 | Level | `app.c` | `meter_pure.c` | `app.conf` | Total | Limit |
 |---|---:|---:|---:|---:|---:|
 | 1, from the stubs | 61 | 31 | 0 | 92 | 250 |
-| 2, from the L1 reference | 6 | 2 | 1 | 9 | 250 |
+| 2, from the L2 starter | 7 | 2 | 1 | 10 | 250 |
 
 ## Wall time and memory
 A run takes 9.5 s ticking and 7.1 s tickless, about 760 MiB; a pod of 43 runs peaks under 1 GiB.
+
+## The images (build step 4, runs `qt03-*`)
+
+Built from commit `058feb22`, clean tree, `lab build . --image renode-lab/quiettick:qt03-lN --build-arg LAB_LEVEL=N`.
+
+| Tag | Digest | `du -sxm /` in a pod | Build, s |
+|---|---|---:|---:|
+| `qt03-l1` | `sha256:2d67246760bc6ea019717df4fb757c8db09fb64b54641f7ce4edb40e0202e1cc` | 9269 | 37 |
+| `qt03-l2` | `sha256:a179d1031e69e97fc4834445f96dba11b2e1a35213d6873a2eff8ce1a76ddd68` | 9060 | 198 |
+
+The base image (`kit1.6.1`) reads 9269 MB the same way, so the level 1 image adds under 1 MB. The level 2
+figure, read on the other worker node, is lower than the base's and is not explained.
+
+### Reference on the image, 2 CPU (`qt03-ref-lN`, `qt03-rows-lN`: 23 runs a level, 20 of them seeds 1..20)
+
+| Quantity | L1 least / median / most | L2 least / median / most |
+|---|---|---|
+| Renode processor seconds | 10.1 / 10.2 / 11.1 | 7.7 / 7.8 / 8.0 |
+| wall of a graded evaluation, s | 26.5 / 26.7 / 27.8 | 23.8 / 24.0 / 24.3 |
+| peak memory of a row, MiB | 760 to 830 | 763 to 830 |
+
+Of an evaluation's wall seconds the build takes 16, Renode 9 (L1) or 7 (L2). A pod of 41 rows peaks under 1 GB.
+
+**Processor budget** (`grade.CPU_BUDGET_S`): three times the most, rounded up to 10 s. L1: 3 x 11.15 = 33.4,
+so 40 s (3.6 times the most). L2: 3 x 8.00 = 24.0, so 30 s (3.75 times). Two other seeds in each level's mutant
+rows used up to 10.6 s with the tick left on at level 2.
+
+**Repeatability:** `peer.log` of the reference at seed 1 is byte-equal in two pods (`qt03-ref-lN`, `qt03-pair-lN`),
+and at seeds 1 and 2 equal to qt02's runs of the same seeds outside any image.
+
+**Never sleeping** (`yield_poller`): cut at 0.1 s, the evaluation takes 26 s (L1) and 25 s (L2) of wall time.
+With the cap raised and the halt off (`qt03-q1`, rows `free_l1`, `free_l2`, stopped after as many wall
+seconds as the level's budget has processor seconds): 1.1 virtual s of 30 at level 1 in 40 s, 0.8 s at level 2 in
+30 s. Renode used about two cores, so the processor budget is spent earlier still: a spinner is far under
+half of the plan.
+
+### Inherited-firmware traits (variants of the level 1 reference, `qt03-q1`, `qt03-q1b`; seeds 1 and 2)
+
+| Trait | Level 1 plan, ticking | Level 2 plan, tickless | idle instr/s L1 / L2 (limits 600 000 / 18 000) | instr a pulse L1 / L2 (limit 5000) | answer latency us (limit 2000) |
+|---|---|---|---|---|---|
+| thread waking every 5 ms | all pass | `idle-cost`, `period-change` | 460 600 / 243 200 | 200..240 / 270 | 22..25 |
+| semaphore a pulse, one take a wake | all pass | `period-change` | 307 100 / 3 600..4 000 | 1600 / 1800 | 24..25 |
+| answer from work delayed one tick | all pass | `period-change` | 307 100 / 3 550..3 940 | 230..320 | 1008..1029 |
+
+### The one late read of qt02 (level 2, seed 8)
+
+Shown (from `qt02-d5-l2`'s logs, 40 seeds, 943 reads): only one read is later than 100 us, the next latest is
+85. It is 550 us after its instant (one tick of 500 us and the usual 50), on the new grid after the period
+command. The lines before it: `17988924 REQ i=17 k=5`, `17989011 REQ i=17 k=6`, `17989034 ANS`, then only
+`SAMPLE` lines until `18502557 TEMPRD`: nothing happened for 500 ms before it. Supposed, not shown: the
+tickless timer driver, waking in steps of at most 99.9 ms, programmed the last step so close to the deadline
+that it was rounded to the next tick.
