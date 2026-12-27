@@ -1076,7 +1076,9 @@ def evaluate(log, plan: Plan, reasons: dict | None = None):
     checks = {1: L1_CHECKS, 2: L2_CHECKS, 3: L3_CHECKS}[plan.level]
     measures = {}
     # trusted events: absent -> the platform's fault -> void
-    if not tr.header or tr.end is None or not tr.tables or sorted(tr.commands) != sorted(plan.commands):
+    # after a FLOOD the bench logs nothing but END, so commands missing then are the firmware's doing
+    if not tr.header or tr.end is None or not tr.tables \
+            or (sorted(tr.commands) != sorted(plan.commands) and not tr.flood):
         return {c: "void" for c in checks}, measures
     bad = set()
     found = {}                   # check -> [(time, text)]

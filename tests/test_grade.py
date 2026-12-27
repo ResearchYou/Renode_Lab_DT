@@ -97,6 +97,14 @@ def test_a_log_without_the_models_first_line_voids(fly):
     assert code == 3 and doc["void"]
 
 
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_a_flood_fails_and_does_not_void_although_the_commands_are_missing(fly, level):
+    lines = model_log(1, level)
+    cut = [x for x in lines[:200]] + ["111307 FLOOD", lines[-1]]
+    code, checks, doc = fly(level, log=lambda seed: cut)
+    assert code == 1 and not doc["void"] and checks["run-completes"]["passed"] is False
+
+
 def test_the_console_line_is_quoted_by_the_first_failing_check(fly):
     line = "TIMECAGE: thread runtime statistics read from an interrupt. Stopped."
     code, checks, _ = fly(3, log=lambda s: model_log(s, 3, cage.DEAD), console=f"boot\n{line}\n")
