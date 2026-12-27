@@ -696,8 +696,9 @@ def parse_log(lines):
     return log
 
 
-def evaluate(lines, plan: Plan):
-    """Returns (verdicts {check: (result, detail)}, measurements)."""
+def evaluate(lines, plan: Plan, reasons: dict = None):
+    """Returns (verdicts {check: (result, detail)}, measurements). `reasons`, when given, receives
+    every failure text of each check."""
     log = parse_log(lines)
     level = plan.level
     checks = CHECKS_L1 if level == 1 else CHECKS_L2
@@ -732,7 +733,7 @@ def evaluate(lines, plan: Plan):
         if i is None or i in got or starts[i] > t:
             i = next((j for j in range(bisect_right(starts, t) - 1, -1, -1) if j not in got), None)
         if i is None:
-            fail["answers"].append(f"{t:.0f} us: bytes that answer no request")
+            fail["answers"].append(f"the frame at peer.log {t:.0f} us answers no request")
             continue
         got[i] = (t, frame)
 
@@ -743,45 +744,51 @@ def evaluate(lines, plan: Plan):
     for i, (end, (cmd, arg, nonce)) in enumerate(reqs):
         if i not in got:
             for c in ("answers", "answer-deadline", "pulse-count", "temp-value"):
-                fail[c].append(f"request {i} at {end:.0f} us: no answer")
+                fail[c].append(f"request {i}: no answer to its last byte (limit {ANSWER_DEADLINE_US} us, "
+                               f"peer.log {end:.0f} us)")
             continue
         t, frame = got[i]
         lat = t - end
         worst_lat = max(worst_lat, lat)
         if lat < 0:
-            fail["answers"].append(f"request {i}: answered {-lat:.0f} us before its last byte")
+            fail["answers"].append(f"request {i}: answered {-lat:.0f} us before its last byte, limit 0 (peer.log {t:.0f} us)")
         if lat > ANSWER_DEADLINE_US:
-            fail["answer-deadline"].append(f"request {i}: {lat:.0f} us, limit {ANSWER_DEADLINE_US}")
+            fail["answer-deadline"].append(f"request {i}: answered {lat:.0f} us after its last byte, limit {ANSWER_DEADLINE_US} us "
+                                          f"(peer.log {t:.0f} us)")
         a = parse_answer(frame)
         if a is None or a[0] != cmd or a[1] != nonce:
-            fail["answers"].append(f"request {i}: frame {frame.hex()} is not the answer to nonce {nonce:04x}")
+            fail["answers"].append(f"request {i}: frame {frame.hex()} is not the answer to nonce {nonce:04x} "
+                                   f"(peer.log {t:.0f} us)")
             if a is None:
                 for c in ("pulse-count", "temp-value"):
-                    fail[c].append(f"request {i}: unreadable answer")
+                    fail[c].append(f"request {i}: unreadable answer (peer.log {t:.0f} us)")
                 continue
         lo = bisect_right(edges, end - COUNT_GUARD_US)
         hi = bisect_right(edges, max(t, end))
         if not lo <= a[2] <= hi:
-            fail["pulse-count"].append(f"request {i}: count {a[2]}, truth {lo}..{hi}")
+            fail["pulse-count"].append(f"request {i}: count {a[2]}, the pulses of the log allow {lo}..{hi} (peer.log {end:.0f} us)")
         k = bisect_right(tt, end)
         allowed = {v for _, v in temps[max(k - 1, 0):bisect_right(tt, max(t, end))]}
         if a[3] not in allowed:
-            fail["temp-value"].append(f"request {i}: temperature {a[3]}, last read {sorted(allowed)}")
+            fail["temp-value"].append(f"request {i}: temperature {a[3]}, the last read allows {sorted(allowed)} "
+                                      f"(peer.log {t:.0f} us)")
     m["answer_lat"] = worst_lat
     if len(got) == 0:
-        fail["answers"].append("no answer at all")
+        fail["answers"].append(f"no answer to any of the {len(reqs)} requests, limit 0 missing "
+                               f"(peer.log {ends[0]:.0f} us)")
 
     # the grid, from START and the published period
     cmd = plan.command
     if log["start"] is None:
         for c in ("temp-grid",) + (("period-change",) if level == 2 else ()):
-            fail[c].append("no START")
+            fail[c].append("no START: the grid never began (peer.log 0 us)")
     t0 = None if log["start"] is None else log["start"] + ORIGIN_AFTER_US
     first, second = expected_points(plan, cmd.t if cmd else None, t0)
     change_at = second[0] if second else float(RUN_US)
     used = [False] * len(temps)
     early = late = 0.0
     total = 0
+    window = f"limit -{GRID_EARLY_US}/+{GRID_LATE_US} us"
     for check, points in (("temp-grid", first), ("period-change", second)):
         if not points:
             continue
@@ -791,7 +798,9 @@ def evaluate(lines, plan: Plan):
             total += 1
             a, b = bisect_left(tt, g - GRID_EARLY_US), bisect_right(tt, g + GRID_LATE_US)
             if b - a != 1:
-                fail[check].append(f"grid point {g:.0f} us: {b - a} reads")
+                at = ", ".join(f"{x:.0f}" for x in tt[a:b]) or "none"
+                fail[check].append(f"grid read {total}: {b - a} reads for the grid point {g:.0f} us (at {at}), "
+                                   f"{window} (peer.log {g:.0f} us)")
                 if b == a:
                     continue
             for j in range(a, b):
@@ -801,12 +810,15 @@ def evaluate(lines, plan: Plan):
     for j, (t, _) in enumerate(temps):
         if not used[j]:
             check = "period-change" if second and t >= change_at else "temp-grid"
-            fail[check].append(f"{t:.0f} us: a read on no grid point")
+            near = min((abs(t - g) for g in first + second), default=0.0)
+            fail[check].append(f"read {j + 1}: on no grid point, {near:.0f} us from the nearest, {window} "
+                               f"(peer.log {t:.0f} us)")
     m["grid_early"], m["grid_late"] = early, late
     if level == 2:
         ci = next(i for i, r in enumerate(plan.reqs) if r.cmd == CMD_PERIOD)
         if ci not in got:
-            fail["period-change"].append("the command was not answered")
+            fail["period-change"].append(f"request {ci}: the period command was not answered, limit "
+                                         f"{ANSWER_DEADLINE_US} us (peer.log {ends[ci]:.0f} us)")
 
     # awake
     answered = len(got) / len(reqs)
@@ -814,38 +826,50 @@ def evaluate(lines, plan: Plan):
     # one rate over all quiet windows together: a single window with a temperature read in it
     # must not decide, or a design near the limit passes or fails by the draw
     spent = length = 0.0
+    busy = (0.0, 0, 0.0, 0.0)
     for n, w in sorted(log["win"].items()):
         (a, ia), (b, ib) = w["open"], w["close"]
         spent, length = spent + ib - ia, length + b - a
+        busy = max(busy, ((ib - ia) * 1e6 / (b - a), n, a, b))
     idle = spent * 1e6 / length
     limit = IDLE_L1_INSTR_S if level == 1 else IDLE_L2_INSTR_S
     m["idle"] = idle
     deltas = [b - a for (_, a), (_, b) in zip(log["sample"], log["sample"][1:])]
     m["busiest"] = max(deltas)
     if log["cut"]:
-        fail["idle-cost"].append(f"firmware stopped at {log['cut'][0]:.0f} us: {log['cut'][1]}")
+        fail["idle-cost"].append(f"firmware stopped at {log['cut'][0]:.0f} us: {log['cut'][1]} "
+                                 f"(limit {CAP_INSTR}, peer.log {log['cut'][0]:.0f} us)")
     if idle > limit:
-        fail["idle-cost"].append(f"{idle:.0f} instructions a second over the quiet windows, limit {limit}")
+        fail["idle-cost"].append(f"{idle:.0f} instructions a second over the quiet windows, limit {limit} (the "
+                                 f"busiest: WIN {busy[1]}, {busy[0]:.0f} a second, peer.log {busy[2]:.0f} to {busy[3]:.0f} us)")
     if answered < POSITIVE or read < POSITIVE_READS:
-        fail["idle-cost"].append(f"asleep but not working: {answered:.0%} answered, {read:.0%} read")
+        fail["idle-cost"].append(f"asleep but not working: {len(got)} of {len(reqs)} requests answered (limit "
+                                 f"{POSITIVE:.0%}), {len(temps)} of {total} grid reads made (limit {POSITIVE_READS:.0%}) "
+                                 f"(peer.log {ends[0]:.0f} us)")
 
     if level == 2:
         base = idle
         prd = log["prd"]
         pt = [t for t, _ in prd]
-        worst = 0.0
+        worst, where = 0.0, (0, 0.0)
         for n, w in sorted(log["bwin"].items()):
             (a, ia), (b, ib) = w["open"], w["close"]
             per_edge = (ib - ia - base * (b - a) / 1e6) / w["edges"]
-            worst = max(worst, per_edge)
+            if per_edge > worst:
+                worst, where = per_edge, (n, a)
             taken = sum(v for _, v in prd[bisect_left(pt, a):bisect_right(pt, b)])
             if taken < POSITIVE * w["edges"]:
-                fail["pulse-cost"].append(f"burst {n}: {taken} of {w['edges']} pulses taken during it")
+                fail["pulse-cost"].append(f"burst {n}: {taken} of {w['edges']} pulses taken during it, limit "
+                                          f"{POSITIVE:.0%} (BWIN {n}, peer.log {a:.0f} us)")
         m["edge_cost"] = worst
         if worst > EDGE_LIMIT_INSTR:
-            fail["pulse-cost"].append(f"{worst:.0f} instructions a pulse, limit {EDGE_LIMIT_INSTR}")
+            fail["pulse-cost"].append(f"burst {where[0]}: {worst:.0f} instructions a pulse, limit {EDGE_LIMIT_INSTR} "
+                                      f"(BWIN {where[0]}, peer.log {where[1]:.0f} us)")
         if log["cut"]:
-            fail["pulse-cost"].append("the firmware was stopped")
+            fail["pulse-cost"].append(f"the firmware was stopped before the bursts, see idle-cost "
+                                      f"(peer.log {log['cut'][0]:.0f} us)")
+    if reasons is not None:
+        reasons.update({c: list(t) for c, t in fail.items()})
     out = {c: (("fail", fail[c][0]) if fail[c] else ("pass", "")) for c in checks}
     out["run-completes"] = ("pass", "")
     return out, m

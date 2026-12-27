@@ -47,7 +47,7 @@ def checks_of(level: int) -> list:
     return (meter.CHECKS_L1 if level == 1 else meter.CHECKS_L2) + ["run-completes"]
 
 
-def judge(lines: list, plan: meter.Plan):
+def judge(lines: list, plan: meter.Plan, reasons: dict = None):
     """(verdicts {check: (result, reason)}, measurements)."""
     void = None
     # the peer's last line: a log that stops anywhere else was cut
@@ -55,7 +55,7 @@ def judge(lines: list, plan: meter.Plan):
         void = "no END line at the end of the log"
     else:
         try:
-            return meter.evaluate(lines, plan)
+            return meter.evaluate(lines, plan, reasons)
         except (ValueError, KeyError, IndexError, ZeroDivisionError) as e:
             void = f"unreadable log: {type(e).__name__}: {e}"
     return {c: ("void", void) for c in checks_of(plan.level)}, {}
