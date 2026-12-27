@@ -8,15 +8,16 @@ seeds of an evaluation are in `results.json` under `run.seeds`. `TC_RUN_ANYWAY=1
 for mutant packs only. The report shows the firmware's console; `oven.log` is the evidence.
 
 A **void** (exit 3) means the platform did not judge: wall limit, emulator crash, build stopped at 120 s, a missing
-trusted event. Run it again. Only the processor budget (20, 20, 40 s a run) fails firmware by time.
+trusted event. Run it again. Only the processor budget (50, 50, 80 s a run) fails firmware by time. It is 3 times
+the reference's worst (13.5, 13.6, 24.5 s), rounded up to 10 s, because processor seconds grow with the node's load.
 
 ## Levels
 
 | level | points | typed lines | reference's worst processor s | budget s | evaluation wall s (reference, graded) |
 |---|---:|---:|---:|---:|---:|
-| 1 | 18 | 62 | 13.5 | 20 | 41 |
-| 2 | 34 | 80 | 13.6 | 20 | 41 |
-| 3 | 38 | 73 | 24.5 | 40 | 59 |
+| 1 | 18 | 62 | 13.5 | 50 | 41 |
+| 2 | 34 | 80 | 13.6 | 50 | 41 |
+| 3 | 38 | 73 | 24.5 | 80 | 59 |
 
 Typed lines are `factory/personas/pace.py`'s count from the level's starter to its reference. The three accepted
 level 3 alternatives are 74, 112 and 93 lines from level 3's starter.

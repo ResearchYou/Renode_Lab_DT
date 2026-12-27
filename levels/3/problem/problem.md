@@ -59,7 +59,7 @@ Level 3 adds none; the host suite runs level 2's.
 
 Each evaluation builds your two files, runs the host suite and flies **two** drawn runs; a check
 passes only if it passes in both. A red build or host suite ends the evaluation before the runs. A
-run may use 40 s of processor time on the grading machine; the reference's worst is
+run may use 80 s of processor time on the grading machine; the reference's worst is
 24.5 s, and firmware that sleeps between releases stays far below the limit.
 
 | check | points | what it asks |

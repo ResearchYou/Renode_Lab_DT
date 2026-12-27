@@ -61,6 +61,13 @@ def test_the_budgets_are_constants_and_never_cut_by_what_was_used():
             assert got == budget and budget < wall <= budget + 60
 
 
+def test_a_budget_is_three_times_the_references_worst_and_two_runs_fit_the_evaluation():
+    worst = {1: 13.51, 2: 13.56, 3: 24.52}
+    for level, budget in grade.CPU_BUDGET_S.items():
+        assert budget == 10 * -(-3 * worst[level] // 10)
+        assert grade.BUILD_LIMIT_S + 2 * budget <= grade.EVAL_LIMIT_S
+
+
 def test_the_wall_limit_is_what_is_left_of_the_evaluation():
     assert grade.run_limits(3, 230)[1] == grade.EVAL_LIMIT_S - 230
 
@@ -75,7 +82,7 @@ def test_a_run_over_its_processor_budget_fails_run_completes(fly):
     code, checks, _ = fly(1, ended={"cpu_exceeded": True, "cpu_seconds": 20.0, "exit_code": 152,
                                     "end_reached": False})
     assert code == 1 and checks["run-completes"]["passed"] is False
-    assert "processor time, the limit is 20 s" in checks["run-completes"]["detail"]
+    assert "processor time, the limit is 50 s" in checks["run-completes"]["detail"]
     assert checks["deadline"]["passed"] is None
 
 

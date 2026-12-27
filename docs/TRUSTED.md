@@ -70,7 +70,8 @@ pytest tests trusted/model
 
 [`grade.py`](../trusted/tools/grade.py) trusts, and nothing else decides a check by: the model's log `oven.log` and
 the plan it was given; `cage.parse_log` and `cage.evaluate`; Renode's exit code, the script's end marker
-(`labkit.resc.end_marker`) and the processor seconds of the run (`run_renode`); the raw values of the host suite
+(`labkit.resc.end_marker`) and the processor seconds of the run (`run_renode`, a budget per level of 3 times the
+reference's worst, because they are not independent of the node's load); the raw values of the host suite
 (`labkit.hostjudge`); its own comparison of the trusted files. The console is shown and quoted, never judged.
 
 From the participant only `src/sched.c` and `src/sched_pure.c` are taken (regular files up to 1 MiB, no link in the

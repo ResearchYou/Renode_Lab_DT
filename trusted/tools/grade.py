@@ -61,9 +61,10 @@ STUDENT_FILES = ("src/sched.c", "src/sched_pure.c")
 MAX_FILE_BYTES = 1 << 20
 RUNS_PER_EVALUATION = 2
 STEP_ITERS = 1000
-# Processor seconds of one run: 1.3 times the reference's worst measured through run_renode,
-# rounded up to 10 s (docs/MEASUREMENTS.md). Never cut by what an evaluation has already used.
-CPU_BUDGET_S = {1: 20.0, 2: 20.0, 3: 40.0}
+# Processor seconds of one run: 3 times the reference's worst measured through run_renode, rounded
+# up to 10 s (docs/MEASUREMENTS.md). Processor seconds depend on the node's load (21 % between two
+# pods was seen), so the margin is wide. Never cut by what an evaluation has already used.
+CPU_BUDGET_S = {1: 50.0, 2: 50.0, 3: 80.0}
 WALL_MARGIN_S = 60.0
 EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
 BUILD_LIMIT_S = 120.0       # the reference builds in 17 s

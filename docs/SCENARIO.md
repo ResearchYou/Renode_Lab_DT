@@ -30,7 +30,7 @@ files, draw two seeds, fly 20 virtual s for each, judge each run from `oven.log`
 passes in both runs. A red build or host suite ends the evaluation before the runs. Code:
 [`grade.py`](../trusted/tools/grade.py), [`table.py`](../trusted/tools/table.py).
 
-Time: the processor budget of a run is a constant per level (20, 20, 40 s) and the only time limit that fails
+Time: the processor budget of a run is a constant per level (50, 50, 80 s: 3 times the reference's worst) and the only time limit that fails
 firmware (`run-completes`). The wall limit (budget + 60 s, or what is left of 290 s), an emulator crash, a build
 stopped at 120 s and a missing trusted `END` void the evaluation (exit 3).
 
