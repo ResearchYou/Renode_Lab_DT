@@ -39,6 +39,10 @@ def deep():                       # Q1: 30 overflows, 10 a worker
     return out
 
 
+def alone():                      # Q1 control: the same overflows with no other job running
+    return [dict(x, jobs=[]) for x in deep()]
+
+
 def entry():                      # Q2: 100 faults of each instruction kind
     r = random.Random(102)
     out = []
@@ -63,7 +67,7 @@ def hang(seed, count, w_us):      # Q2 lateness, Q3
 def healthy():                    # Q2: the longest healthy job under the draw's durations
     out, seed, jobs = [], 1, 0
     w = gen_plan.model()
-    while jobs < 1050:
+    while jobs < 1200:
         drawn = w.draw(seed, 2)["lives"][0]
         quiet = dict(drawn, kind="none", t_f=200_000)
         kept = [(t, d, j, j) for t, d, j in gen_plan.jobs_of(w, quiet, 140_000)]
@@ -99,7 +103,7 @@ def short():                      # the first pod: two lives
             life("none", 20_000, w_us=30_000, ack_us=10_000)]
 
 
-PLANS = {"short": (short, 1, 1), "deep": (deep, 1, 1), "entry": (entry, 1, 1),
+PLANS = {"short": (short, 1, 1), "deep": (deep, 1, 1), "alone": (alone, 1, 1), "entry": (entry, 1, 1),
          "late": (lambda: hang(103, 100, 75_000), 1, 1), "healthy": (healthy, 1, 1),
          "sup50": (lambda: hang(104, 20, 80_000), 1, 1),
          "sup80": (lambda: hang(104, 20, 110_000), 1, 1),

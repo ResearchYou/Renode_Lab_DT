@@ -33,7 +33,7 @@ for spec in "$@"; do
     fi
     echo "BUILD_OK $key warnings=$(grep -c 'warning:' "$OUT/build_$key.log")"
     grep -m5 'warning:' "$OUT/build_$key.log"
-    grep -E '^(# )?CONFIG_(MPU_STACK_GUARD|STACK_SENTINEL|HW_STACK_PROTECTION|REBOOT)[ =]' "$dir/zephyr/.config"
+    grep -E '^(# )?CONFIG_(MPU_STACK_GUARD|STACK_SENTINEL|HW_STACK_PROTECTION|REBOOT|TIMESLICING|TIMESLICE_SIZE|NUM_PREEMPT_PRIORITIES)[ =]' "$dir/zephyr/.config"
     "$(find /opt -name arm-zephyr-eabi-objdump | head -1)" -d "$dir/zephyr/zephyr.elf" \
       | awk '/<(sw_panic_here|sw_panic_call|sw_call_site|sw_fault_isr|sw_udf0|sw_deep)>:/{f=1} /^$/{f=0} f' > "$OUT/sites_$key.txt"
   fi

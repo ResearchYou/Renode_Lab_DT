@@ -96,6 +96,8 @@ static void run_job(uint32_t kind, uint32_t arg)
 		(void)sw_deep(0);
 		break;
 	case JOB_HANG:
+		/* below the other workers, so their jobs go on while this one never returns */
+		k_thread_priority_set(k_current_get(), K_LOWEST_APPLICATION_THREAD_PRIO);
 		for (;;) {
 		}
 	default:
