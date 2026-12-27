@@ -45,6 +45,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private string planPath;
         private bool sample;
         private bool checkpoints;
+        private bool watch = true;
         private readonly LimitTimer eventTimer;
         private readonly LimitTimer sampleTimer;
         private readonly LimitTimer ckptTimer;
@@ -118,6 +119,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             get { return checkpoints; }
             set { checkpoints = value; ckptTimer.Enabled = value; }
+        }
+
+        public bool Watch
+        {
+            get { return watch; }
+            set { watch = value; }
         }
 
         public void Reset()
@@ -222,7 +229,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 }
                 try
                 {
-                    if(sb != null)
+                    if(sb != null && watch)
                     {
                         var bp = sb.GetType().GetMethod("AddWatchpointHook", BindingFlags.Public | BindingFlags.Instance);
                         var dt = bp.GetParameters()[3].ParameterType;
