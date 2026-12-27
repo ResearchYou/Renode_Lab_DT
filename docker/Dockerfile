@@ -23,14 +23,16 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends util-linux procps gcc libc6-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# The lab's kernel: reading a thread's run-time statistics from an interrupt stops the firmware
-# with a console line (docs/TRUSTED.md). The build of the image fails if the patch does not apply.
-COPY trusted/kernel/usage_isr_trap.patch /tmp/usage_isr_trap.patch
+# The lab's kernel: reading a thread's run-time statistics from an interrupt, or creating a thread
+# in one, stops the firmware with a console line (docs/TRUSTED.md). The build of the image fails if
+# a patch does not apply.
+COPY trusted/kernel/usage_isr_trap.patch trusted/kernel/thread_create_isr_trap.patch /tmp/
 RUN cd "${ZEPHYR_BASE:-/opt/zephyrproject/zephyr}" \
-    && git apply --check /tmp/usage_isr_trap.patch \
-    && git apply /tmp/usage_isr_trap.patch \
+    && git apply --check /tmp/usage_isr_trap.patch /tmp/thread_create_isr_trap.patch \
+    && git apply /tmp/usage_isr_trap.patch /tmp/thread_create_isr_trap.patch \
     && grep -q TIMECAGE kernel/usage.c \
-    && rm /tmp/usage_isr_trap.patch
+    && grep -q TIMECAGE kernel/thread.c \
+    && rm /tmp/usage_isr_trap.patch /tmp/thread_create_isr_trap.patch
 
 ARG LAB_LEVEL=1
 WORKDIR /workspace
@@ -43,7 +45,7 @@ COPY trusted/tools/grade.py trusted/tools/table.py trusted/tools/validate.py tru
 COPY trusted/model/cage.py harness/trusted/model/
 COPY trusted/native/suite.py trusted/native/driver.c harness/trusted/native/
 COPY trusted/renode/OvenBench.cs harness/trusted/renode/
-COPY trusted/kernel/usage_isr_trap.patch harness/trusted/kernel/
+COPY trusted/kernel/usage_isr_trap.patch trusted/kernel/thread_create_isr_trap.patch harness/trusted/kernel/
 COPY docker/scripts/entrypoint.sh scripts/
 COPY renode/README.md renode/README.md
 COPY --from=pick /statement/ problem_seed/

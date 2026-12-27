@@ -8,7 +8,8 @@ set -u
 root=$(cd "$(dirname "$0")/../.." && pwd)
 out=/workspace/output
 mkdir -p $out /tmp/m
-git -C "$ZEPHYR_BASE" apply "$root/trusted/kernel/usage_isr_trap.patch" || exit 1
+git -C "$ZEPHYR_BASE" apply "$root/trusted/kernel/usage_isr_trap.patch" \
+    "$root/trusted/kernel/thread_create_isr_trap.patch" || exit 1
 for spec in "$@"; do
   IFS=: read -r level patch seeds <<< "$spec"
   [ -z "$seeds" ] && { seeds=$patch; patch=""; }

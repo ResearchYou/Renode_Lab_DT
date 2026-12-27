@@ -44,6 +44,10 @@ TIMECAGE: thread runtime statistics read from an interrupt, which corrupts them;
 (On real Cortex-M hardware such a read can return nonsense without saying so.) The first failing
 check of the report quotes the line.
 
+It also stops a firmware that creates a thread in an interrupt handler (create it from a thread), and prints
+`TIMECAGE: thread created in an interrupt handler, which the kernel does not allow; create it from a thread. Stopped.`
+The report quotes that line the same way.
+
 ## What happens in a run
 
 The run is 20 virtual seconds. The seconds are drawn, the order is that of level 2, with stuck

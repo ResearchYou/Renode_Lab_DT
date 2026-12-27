@@ -18,7 +18,8 @@ Each hint names the check it helps with.
 6. (`stuck-cut`) Measure from the start of each release, and stop watching a release the moment it
    completes.
 7. (`release-once`) A thread that was aborted is gone. Create it again, from a thread and not from a
-   handler, and only after the abort.
+   handler, and only after the abort. From a handler the lab's kernel stops you:
+   `TIMECAGE: thread created in an interrupt handler, which the kernel does not allow; create it from a thread. Stopped.`
 8. (`release-once`, `release-latency`) The new thread has to know which release comes next: not the
    cut one and not the one after next. The grid origin does not change.
 9. (`overrun-report`, `mode-change`) A cut by the watcher is an overrun like any other: it is reported

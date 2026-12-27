@@ -1,0 +1,26 @@
+--- a/kernel/thread.c
++++ b/kernel/thread.c
+@@ -14,6 +14,7 @@
+ #include <zephyr/kernel.h>
+ #include <zephyr/spinlock.h>
+ #include <zephyr/sys/math_extras.h>
++#include <cmsis_core.h>
+ #include <zephyr/sys_clock.h>
+ #include <ksched.h>
+ #include <kthread.h>
+@@ -788,6 +789,15 @@
+ 			      void *p1, void *p2, void *p3,
+ 			      int prio, uint32_t options, k_timeout_t delay)
+ {
++	if (k_is_in_isr()) {
++		printk("TIMECAGE: thread created in an interrupt handler, "
++		       "which the kernel does not allow; create it from a thread. Stopped.\n");
++		__disable_irq();
++		SysTick->CTRL = 0;
++		for (int i = 0; i < 3; i++) NVIC->ICER[i] = UINT32_MAX;
++		SCB->ICSR = SCB_ICSR_PENDSVCLR_Msk | SCB_ICSR_PENDSTCLR_Msk;
++		for (;;) __WFI();
++	}
+ 	__ASSERT(!arch_is_in_isr(), "Threads may not be created in ISRs");
+ 
+ 	z_setup_new_thread(new_thread, stack, stack_size, entry, p1, p2, p3,

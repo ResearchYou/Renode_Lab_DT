@@ -8,8 +8,8 @@
 # level 3, "l3:handler" the mutant statistics_read_in_a_handler (statistics read in a timer
 # handler), "l3:tick_charge" the fault
 # tick_charge_plus_one_tick, "l1:idle" the harness alone; these are judged by validate.py. Every build is made on
-# the kernel with trusted/kernel/usage_isr_trap.patch; the suffix "nokernelpatch" ("l3:nokernelpatch")
-# builds on the unpatched one, for comparison only. The one-word spec
+# the kernel with the two patches of trusted/kernel (usage_isr_trap, thread_create_isr_trap); the
+# suffix "nokernelpatch" ("l3:nokernelpatch") builds on the unpatched one, for comparison only. The one-word spec
 # "suite" runs the host suite. level 0 = the probe plan (its "seconds" field is the stuck job's
 # budget in steps, 0 = 65).
 set -u
@@ -51,15 +51,15 @@ build() { # name iters
       *) git -C "$tree" apply "$WORK/trusted/mutations/l${level#l}/$fault.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
     esac
   fi
-  # the kernel trap (trusted/kernel) is patched into Zephyr for this build only
-  local patch="$WORK/trusted/kernel/usage_isr_trap.patch" built=0
+  # the kernel traps (trusted/kernel) are patched into Zephyr for this build only
+  local patches=("$WORK/trusted/kernel/usage_isr_trap.patch" "$WORK/trusted/kernel/thread_create_isr_trap.patch") built=0
   if [ -n "$trap" ]; then
-    git -C "$ZEPHYR_BASE" apply "$patch" || { echo "BUILD_FAIL $name kernel patch"; return 1; }
+    git -C "$ZEPHYR_BASE" apply "${patches[@]}" || { echo "BUILD_FAIL $name kernel patch"; return 1; }
   fi
   west build -p always -b stm32f4_disco -d "$dir" "$tree" -- \
         -DCAGE_STEP_ITERS="$iters" $extra > "$OUT/build_${name/:/_}_$iters.log" 2>&1 || built=$?
   if [ -n "$trap" ]; then
-    git -C "$ZEPHYR_BASE" apply -R "$patch" || { echo "KERNEL_NOT_RESTORED"; exit 1; }
+    git -C "$ZEPHYR_BASE" apply -R "${patches[@]}" || { echo "KERNEL_NOT_RESTORED"; exit 1; }
   fi
   if [ "$built" != 0 ]; then
     echo "BUILD_FAIL $name iters=$iters"
