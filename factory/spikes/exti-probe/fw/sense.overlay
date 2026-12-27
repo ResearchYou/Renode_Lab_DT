@@ -1,0 +1,3 @@
+/* nRF: take edge interrupts through PORT/SENSE instead of GPIOTE IN channels */
+&gpio0 { sense-edge-mask = <0xffffffff>; };
+&gpio1 { sense-edge-mask = <0x0000ffff>; };
