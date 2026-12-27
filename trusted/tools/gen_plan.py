@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the plan file of OvenBench.cs from cage.draw (imported from the hub) or a probe plan.
+"""Write the plan file of OvenBench.cs from cage.draw (trusted/model) or a probe plan.
 
     gen_plan.py --seed 1 --level 2 --out plan.txt [--iters 800] [--seconds 20]
     gen_plan.py --probe --seed 1 --out plan.txt [--iters 800]
@@ -7,26 +7,17 @@
 from __future__ import annotations
 
 import argparse
-import os
 import random
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import chain  # noqa: E402
-
-HUB = Path(os.environ.get("TC_HUB", Path.home() / "Renode_Lab_DT-factory/factory/plans/timecage"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
+import cage  # noqa: E402
 
 # the probe: job 0 pre-empts, job 1 gets stuck in every release
 PROBE_RELEASES = 401        # the firmware releases 1..400
 PROBE_PERIOD = (80, 40, 200, 200)       # ticks
 PROBE_BUDGET = (30, 65, 20, 20)         # steps
-
-
-def load_cage():
-    sys.path.insert(0, str(HUB))
-    import cage
-    return cage
 
 
 def table_line(t) -> str:
@@ -49,12 +40,13 @@ def stress(plan, *, blocks: bool = False, commands: int = 0, scale: float = 1.0)
 
 def plan_lines(plan, *, iters: int, end_us: int, step_us: int, trace: int = 0, marks: bool = False):
     """plan: a cage.Plan."""
-    out = ["TCPLAN 1", f"key {chain.key_of(plan.seed)}", f"step_us {step_us}",
+    out = ["TCPLAN 1", f"level {plan.level}", f"key {cage.key_of(plan.seed)}", f"step_us {step_us}",
            f"step_iters {iters}", f"end_us {end_us}",
            f"window {plan.k} {plan.window_us // 500}", f"trace {trace}", f"marks {int(marks)}"]
     out += [table_line(t) for t in plan.tables]
     out += ["need " + " ".join(map(str, [j, *row])) for j, row in enumerate(plan.need)]
     out += [f"over {j} {n} {s}" for (j, n), s in sorted(plan.over.items())]
+    out += [f"spin {j} {n} {k}" for (j, n), k in sorted(plan.stuck.items())]
     out += [f"block {j} {n} {d}" for (j, n), d in sorted(plan.block.items())]
     out += [f"cmd {t} {m}" for t, m in sorted(plan.commands) if t < end_us]
     return out + ["END"]
@@ -65,7 +57,7 @@ def probe_lines(seed: int, *, iters: int, trace: int = 0, budget: int = 0):
     end_us = (PROBE_RELEASES + 2) * PROBE_PERIOD[1] * 500
     steps = [PROBE_BUDGET[0], budget or PROBE_BUDGET[1], *PROBE_BUDGET[2:]]
     tab = [*PROBE_PERIOD, *PROBE_PERIOD, *steps, *PROBE_PERIOD, 0]
-    out = ["TCPLAN 1", f"key {chain.key_of(seed)}", "step_us 50", f"step_iters {iters}",
+    out = ["TCPLAN 1", f"key {cage.key_of(seed)}", "step_us 50", f"step_iters {iters}",
            f"end_us {end_us}", "window 3 400", f"trace {trace}", "marks 1",
            "table " + " ".join(map(str, tab))]
     out.append("need " + " ".join(map(str, [0, *(rng.randint(10, 40) for _ in range(PROBE_RELEASES))])))
@@ -77,7 +69,7 @@ def probe_lines(seed: int, *, iters: int, trace: int = 0, budget: int = 0):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, required=True)
-    ap.add_argument("--level", type=int, default=1, choices=(1, 2))
+    ap.add_argument("--level", type=int, default=1, choices=(1, 2, 3))
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--iters", type=int, default=800)
     ap.add_argument("--seconds", type=float, default=20.0)
@@ -92,7 +84,6 @@ def main(argv=None) -> int:
     if args.probe:
         lines = probe_lines(args.seed, iters=args.iters, trace=args.trace, budget=args.budget)
     else:
-        cage = load_cage()
         plan = stress(cage.draw(args.seed, args.level), blocks=args.blocks,
                       commands=args.commands, scale=args.scale)
         lines = plan_lines(plan, iters=args.iters,

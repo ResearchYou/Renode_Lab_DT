@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import argparse
 import statistics
-import sys
-import time
 from pathlib import Path
 
 TICK_US = 500
@@ -119,7 +117,6 @@ def main(argv=None) -> int:
     ap.add_argument("run", type=Path)
     ap.add_argument("--plan", type=Path, required=True)
     ap.add_argument("--absolute", action="store_true", help="the top job sleeps to its grid")
-    ap.add_argument("--cage", type=Path, help="directory of cage.py: time its parser")
     args = ap.parse_args(argv)
     log = read_log(args.run / "oven.log")
     stats = (args.run / "stats.txt").read_text().splitlines()
@@ -152,13 +149,6 @@ def main(argv=None) -> int:
     acks = [dict(kv.split("=") for kv in x.split()[1:]) for x in stats if x.startswith("CMDACK")]
     print(summary("cmd_to_mode_read_us", [int(a["mode_read"]) - int(a["cmd"]) for a in acks]))
     print(summary("cmd_to_ack_us", [int(a["ack"]) - int(a["cmd"]) for a in acks]))
-    if args.cage:
-        sys.path.insert(0, str(args.cage))
-        import cage
-        text = (args.run / "oven.log").read_text().splitlines()
-        start = time.perf_counter()
-        cage.parse_log(x for x in text if " SPIN " not in x and " MARK " not in x)
-        print(f"M parse_seconds {time.perf_counter() - start:.2f}")
     return 0
 
 

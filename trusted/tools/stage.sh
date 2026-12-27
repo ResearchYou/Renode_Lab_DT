@@ -1,10 +1,9 @@
 #!/bin/bash
-# The upload of a pod: the tracked tree plus the hub's cage.py under hub/ (not in git).
+# The upload of a pod: the trusted tree and the reference.
 #   stage.sh DIR
 set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)
-hub=${TC_HUB:-$HOME/Renode_Lab_DT-factory/factory/plans/timecage}
 rm -rf "$1"
-mkdir -p "$1/hub"
+mkdir -p "$1"
 cp -r "$root/trusted" "$1/"
-cp "$hub/cage.py" "$1/hub/"
+if [ -d "$root/reference" ]; then cp -r "$root/reference" "$1/"; fi

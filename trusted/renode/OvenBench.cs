@@ -380,6 +380,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private uint Need(int j, uint n)
         {
             uint v;
+            if(spinPlan.ContainsKey(Id(j, n))) return uint.MaxValue; // never complete: its step k0 does not return
             if(over.TryGetValue(Id(j, n), out v)) return v;
             if(need[j] != null && n < need[j].Length) return need[j][n];
             return tables[tables.Count - 1].Budget[j];
@@ -420,6 +421,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                 var v = w.Skip(1).Select(s => ulong.Parse(s, NumberStyles.None, CultureInfo.InvariantCulture)).ToArray();
                 switch(w[0])
                 {
+                case "level": break;     // for the validator
                 case "key": key = (uint)v[0]; break;
                 case "step_us": stepUs = (uint)v[0]; break;
                 case "step_iters": stepIters = (uint)v[0]; break;
