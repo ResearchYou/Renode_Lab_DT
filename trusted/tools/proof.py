@@ -4,7 +4,8 @@
     python3 trusted/tools/proof.py RUNDIR ...
 
 A RUNDIR holds a run's oven.log and plan.txt and is named l<level>-[<mechanism>-]s<seed>
-(mechanism a1, c1 or c2 of reference/alternatives-l3; none is the reference, B). Printed per
+(mechanism c1 or c2 of reference/alternatives-l3, or a1, which did not pass and is in git at
+commit d34e6960; none is the reference, B). Printed per
 level and mechanism: one row a run with each check, the worst measures, the log's size and the
 validator's seconds; then the worst of the twin and of the host model with the margin to each
 limit. For level 3, the steps of every cut of a stuck release past its budget.

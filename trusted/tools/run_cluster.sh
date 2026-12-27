@@ -35,7 +35,7 @@ build() { # name iters
     cp -r "$WORK/reference/firmware-$level" "$tree"
     case "$fault" in
       "") ;;
-      a1|c1|c2) cp "$WORK/reference/alternatives-l3/sched_$fault.c" "$tree/src/sched.c" ;;
+      c1|c2) cp "$WORK/reference/alternatives-l3/sched_$fault.c" "$tree/src/sched.c" ;;
       counted) cp "$WORK/reference/firmware-l2/src/sched.c" "$tree/src/sched.c" ;;
       idle) cp "$WORK/trusted/mutants/idle_sched.c" "$tree/src/sched.c" ;;
       *) git -C "$tree" apply "$WORK/trusted/mutants/$fault.patch" || { echo "BUILD_FAIL $name patch"; return 1; } ;;
