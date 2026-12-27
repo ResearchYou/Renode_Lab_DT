@@ -132,94 +132,133 @@ def test_a_level_2_or_3_failure_is_reported_with_its_text(tmp_path, level, mut, 
     assert "seed 1, " in checks[check]["detail"] and "limit" in checks[check]["detail"]
 
 
-def test_the_budgets_are_the_references_time_and_a_third_more():
-    import math
-    for level, worst in ((2, 118.95), (3, 160.01)):
-        assert grade.CPU_BUDGET_S[level] == math.ceil(worst * 1.3 / 10) * 10
-    for level in (1, 2, 3):
-        assert grade.run_limits(level, 20.0) == (grade.CPU_BUDGET_S[level], grade.CPU_BUDGET_S[level] + 60.0)
-
-
-def test_level_1s_two_runs_can_use_their_budgets_up_inside_the_evaluation():
-    wall_per_cpu, outside, budget = 0.9649, 18.075, grade.CPU_BUDGET_S[1]
-    assert budget % 5 == 0 and budget >= 1.15 * 108.567
-    assert 2 * budget * wall_per_cpu + outside <= 285.0 < 2 * (budget + 5) * wall_per_cpu + outside
-    assert grade.RUNS_PER_EVALUATION == {1: 2, 2: 1, 3: 1}
+def test_the_budgets_leave_the_reference_room_and_fit_the_evaluation():
+    assert grade.CPU_BUDGET_S == {1: 200.0, 2: 200.0, 3: 250.0}
+    for level, worst, factor in ((1, 120.355, 1.66), (2, 129.5, 1.54), (3, 181.2, 1.38)):
+        assert round(grade.CPU_BUDGET_S[level] / worst, 2) == factor
+        assert grade.CPU_BUDGET_S[level] * 0.979 + 19.1 < grade.EVAL_LIMIT_S
+        assert grade.REFERENCE_CPU_S[level][1] >= worst
+        assert grade.run_limits(level, 20.0) == (grade.CPU_BUDGET_S[level], min(grade.CPU_BUDGET_S[level] + 60.0, 270.0))
 
 
 @pytest.mark.parametrize("level", [1, 2, 3])
-def test_the_processor_budget_is_never_cut(level):
-    for elapsed in (0.0, 120.0, 180.0, 285.0, 400.0):
+def test_every_level_flies_one_seed(monkeypatch, level):
+    monkeypatch.delenv("UV_SEED", raising=False)
+    assert len(grade.seeds(level)) == 1
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_the_processor_budget_is_never_cut_and_the_wall_has_no_floor(level):
+    for elapsed in (0.0, 120.0, 180.0, 260.0, 285.0):
         budget, wall = grade.run_limits(level, elapsed)
         assert budget == grade.CPU_BUDGET_S[level]
-        assert wall <= grade.CPU_BUDGET_S[level] + 60.0
-        assert wall == 20.0 or elapsed + wall <= grade.EVAL_LIMIT_S
+        assert wall == min(budget + 60.0, grade.EVAL_LIMIT_S - elapsed)
 
 
-def _stopped_run(monkeypatch, tmp_path, done, level=2, elapsed=0.0):
-    """emulate() with a Renode that ends as `done` says and writes no log."""
+def _stopped_run(monkeypatch, tmp_path, done, level=2, elapsed=0.0, logs=None, wall=None, flown=False):
+    """emulate() with a Renode that ends as `done` says and writes `logs` ({name: text}) or, when
+    flown, the host model's logs of seed 1."""
     calls = []
 
     def fake(resc, log, **limits):
         calls.append(limits)
-        out = dict(done, cpu_budget_seconds=limits["cpu_budget_s"], wall_seconds=1.0)
+        folder = Path(resc).parent
+        if flown:
+            corridor.write_logs(corridor.Plant(1, level=level).run(), folder)
+            boot = "".join(f"0 0x{offset:02x} {value}\n" for offset, value in tickwatch.boot_writes(83999))
+            for i in range(4):
+                (folder / f"tick{i}.log").write_text("SYSTICK-WATCH 1\n" + boot)
+        for name, text in (logs or {}).items():
+            (folder / name).write_text(text)
+        out = dict(done, cpu_budget_seconds=limits["cpu_budget_s"], wall_seconds=1.0, output_exceeded="")
         out["cpu_exceeded"] = bool(done["cpu_exceeded"] and limits["cpu_budget_s"])
         return out
 
     monkeypatch.setattr(grade, "run_renode", fake)
     monkeypatch.setattr(grade, "OUT", tmp_path / "out")
-    monkeypatch.delenv("UV_SEED", raising=False)
+    if flown:
+        monkeypatch.setenv("UV_SEED", "1")
+    else:
+        monkeypatch.delenv("UV_SEED", raising=False)
     results = Results(grade.SCENARIO, grade.TITLE)
-    wall = {}
-    code = grade.emulate(results, tmp_path / "work", wall, level, grade.time.monotonic() - elapsed)
-    checks = {c["id"]: c for c in json.loads((tmp_path / "out/results.json").read_text())["checks"]}
-    return code, calls, checks
+    code = grade.emulate(results, tmp_path / "work", dict(wall or {}), level, grade.time.monotonic() - elapsed)
+    if code is None:
+        code = results.write(tmp_path / "out")
+    doc = json.loads((tmp_path / "out/results.json").read_text())
+    return code, calls, {c["id"]: c for c in doc["checks"]}, json.dumps(doc)
 
 
 ENDED = {"exit_code": 0, "cpu_seconds": 5.0, "timed_out": False, "cpu_exceeded": False,
-         "output_exceeded": "", "end_reached": True, "planned_seconds": 65.0}
+         "end_reached": True, "planned_seconds": 65.0}
+STOPPED = dict(ENDED, cpu_exceeded=True, cpu_seconds=200.4, exit_code=137, end_reached=False)
 
 
-def test_a_run_over_its_budget_ends_the_evaluation(monkeypatch, tmp_path):
-    done = dict(ENDED, cpu_exceeded=True, cpu_seconds=161.0, exit_code=137, end_reached=False)
-    code, calls, checks = _stopped_run(monkeypatch, tmp_path, done, level=1)
-    assert code == 1 and len(calls) == 1
-    assert calls[0]["cpu_budget_s"] == 135.0 and calls[0]["timeout_s"] == 195.0
-    assert "processor time, the limit is 135 s" in checks["run-completes"]["detail"]
-    assert "the other seed is not flown" in checks["run-completes"]["detail"]
-    code, calls, checks = _stopped_run(monkeypatch, tmp_path, done)
-    assert code == 1 and len(calls) == 1
-    assert calls[0]["cpu_budget_s"] == 160.0 and calls[0]["timeout_s"] == 220.0
-    detail = checks["run-completes"]["detail"]
-    assert "processor time, the limit is 160 s" in detail and "other seed" not in detail
-    assert not checks["green-wave"]["passed"]
-    print(detail)
+@pytest.mark.parametrize("level,stamp", [(1, 4_100_000), (1, 29_999_999), (2, 32_499_999), (3, 44_900_000)])
+def test_a_run_stopped_before_half_of_its_time_fails(monkeypatch, tmp_path, level, stamp):
+    done = dict(STOPPED, cpu_seconds=grade.CPU_BUDGET_S[level])
+    code, calls, checks, _ = _stopped_run(monkeypatch, tmp_path, done, level=level,
+                                          logs={"lamps2.log": f"0 MAIN_R 1\n{stamp} MAIN_G 1\n"})
+    assert code == 1 and len(calls) == 1 and calls[0]["cpu_budget_s"] == grade.CPU_BUDGET_S[level]
+    planned = corridor.END_US[level] // 1_000_000
+    assert checks["run-completes"]["detail"].endswith(
+        f"the simulation used {grade.CPU_BUDGET_S[level]:.0f} s of processor time and had reached "
+        f"{stamp / 1e6:.1f} of {planned} virtual seconds; firmware that never sleeps makes a simulation this slow")
+    assert checks["run-completes"]["passed"] is False and not checks["green-wave" if level > 1 else "min-green"]["passed"]
+
+
+@pytest.mark.parametrize("level,stamp", [(1, 30_000_000), (2, 32_500_000), (3, 89_000_000)])
+def test_a_run_stopped_at_half_of_its_time_or_later_voids(monkeypatch, tmp_path, level, stamp):
+    done = dict(STOPPED, cpu_seconds=grade.CPU_BUDGET_S[level])
+    code, _, checks, text = _stopped_run(monkeypatch, tmp_path, done, level=level,
+                                         logs={"io3.log": f"{stamp} BTN 0\n"})
+    low, high = grade.REFERENCE_CPU_S[level]
+    assert code == 3 and checks["run-completes"]["passed"] is None
+    assert f"had reached {stamp / 1e6:.1f} of" in text and "half or more" in text
+    assert "The grading machine was probably busy: run it again." in text
+    assert "If this happens every time, your firmware keeps the processor busy somewhere" in text
+    assert f"usually uses {low} to {high} s of processor time" in text and grade.NOT_JUDGED in text
+
+
+def test_the_time_reached_is_read_from_complete_lines_of_the_trusted_logs(tmp_path):
+    assert grade.reached_s(tmp_path) == 0.0
+    (tmp_path / "lamps0.log").write_text("0 MAIN_R 1\n7000000 MAIN_R 0\n9999")
+    (tmp_path / "centre.log").write_text("12000000 SYNC 00\n")
+    (tmp_path / "console0.log").write_text("99000000 the firmware's own words\n")
+    (tmp_path / "tick0.log").write_text("99000000 0x14 1\n")
+    assert grade.reached_s(tmp_path) == 12.0
 
 
 def test_a_wall_limit_ends_the_evaluation_as_void(monkeypatch, tmp_path):
     done = dict(ENDED, timed_out=True, exit_code=124, end_reached=False)
-    code, calls, checks = _stopped_run(monkeypatch, tmp_path, done)
+    code, calls, checks, text = _stopped_run(monkeypatch, tmp_path, done)
     assert code == 3 and len(calls) == 1
     assert checks["run-completes"]["passed"] is None
-    text = json.loads((tmp_path / "out/results.json").read_text())
-    assert "wall limit of this run was 220 s" in json.dumps(text)
-    assert grade.NOT_JUDGED in json.dumps(text)
+    assert "wall limit of this run was 260 s" in text
+    assert grade.NOT_JUDGED in text
 
 
-def test_a_level_2_evaluation_flies_one_seed(monkeypatch, tmp_path):
-    done = dict(ENDED, timed_out=True, exit_code=124, end_reached=False)
-    assert len(grade.seeds(2)) == 1 and len(grade.seeds(3)) == 1 and len(grade.seeds(1)) == 2
-    _, calls, _ = _stopped_run(monkeypatch, tmp_path, done)
-    assert len(calls) == 1
-
-
-@pytest.mark.parametrize("cpu,code", [(150.0, 3), (161.0, 1)])
+@pytest.mark.parametrize("cpu,code", [(150.0, 3), (210.0, 1)])
 def test_with_less_wall_left_than_the_budget_the_seconds_are_compared_afterwards(monkeypatch, tmp_path, cpu, code):
-    """290 - 180 = 110 s of wall: under the budget of 160, which is not cut to it."""
+    """290 - 180 = 110 s of wall: under the budget of 200, which is not cut to it."""
     done = dict(ENDED, timed_out=True, exit_code=124, end_reached=False, cpu_seconds=cpu)
-    got, calls, _ = _stopped_run(monkeypatch, tmp_path, done, elapsed=180.0)
+    got, calls, _, _ = _stopped_run(monkeypatch, tmp_path, done, elapsed=180.0)
     assert calls[0]["cpu_budget_s"] is None and 109.0 < calls[0]["timeout_s"] <= 110.0
     assert got == code
+
+
+def test_a_run_that_reached_its_end_is_judged_whatever_it_cost(monkeypatch, tmp_path):
+    done = dict(ENDED, cpu_seconds=210.0)
+    code, calls, checks, _ = _stopped_run(monkeypatch, tmp_path, done, elapsed=180.0, flown=True)
+    assert calls[0]["cpu_budget_s"] is None
+    assert code == 0 and checks["run-completes"]["passed"]
+
+
+def test_with_less_than_30_s_left_no_run_is_flown(monkeypatch, tmp_path):
+    code, calls, checks, text = _stopped_run(monkeypatch, tmp_path, ENDED, elapsed=261.0,
+                                             wall={"build": 118.0, "host": 101.0})
+    assert code == 3 and calls == [] and checks["run-completes"]["passed"] is None
+    assert "no run was flown: the build took 118 s and the host suite 101 s" in text
+    assert grade.NOT_JUDGED in text
 
 
 def test_a_build_stopped_at_its_limit_voids(monkeypatch, tmp_path):

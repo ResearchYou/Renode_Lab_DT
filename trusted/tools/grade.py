@@ -8,13 +8,15 @@ that level are taken from the participant (src/seq.c, src/plan.c, src/control.c 
 src/frame.c); every other file of the application is the harness's own copy.  They are built and the pure functions are run as the
 participant user (labkit.sandbox, judged by labkit.hostjudge).  Every process of that user is
 dead and the trusted files are compared before the seeds are drawn.  Then one run of four
-controllers (60, 65 or 90 virtual s) is emulated per seed (two seeds at level 1, one above) and
+controllers (60, 65 or 90 virtual s) is emulated, with one drawn seed at every level, and
 judged by corridor.evaluate() from the trusted logs alone.  A check passes when it passes on all
-four controllers in every run.  The first run that does not complete ends the evaluation.
+four controllers.  A run that does not complete ends the evaluation.
 
-No verdict depends on how fast the platform is.  Only the processor budget of a run, a constant
-per level, fails run-completes.  The wall limits (of a run, and BUILD_LIMIT_S of the build), a
-crash of the emulator and a missing trusted END void the evaluation: nothing is judged.
+Processor seconds move with the node's load, so reaching the processor budget of a run (a
+constant per level) blames the firmware only when the run had reached less than half of its
+planned virtual time; at half or more the evaluation is void.  The wall limits (of a run, and
+BUILD_LIMIT_S of the build), fewer than MIN_WALL_S left for the run, a crash of the emulator and
+a missing trusted END void it too: nothing is judged.
 
 Environment, set outside the participant's files: UV_SEED=<n> flies that one seed.
 UV_RUN_ANYWAY=1 runs the emulation after a red host suite (mutant packs only; results.run_info
@@ -62,16 +64,16 @@ TITLE = "UndaVerde: a green wave on a boulevard"
 L1_FILES = ("src/seq.c", "src/plan.c", "src/control.c")
 STUDENT_FILES = {1: L1_FILES, 2: L1_FILES + ("src/frame.c",), 3: L1_FILES + ("src/frame.c",)}
 MAX_FILE_BYTES = 1 << 20
-RUNS_PER_EVALUATION = {1: 2, 2: 1, 3: 1}     # one evaluation within 300 s wall (docs/MEASUREMENTS.md)
-# Processor seconds of one run, never cut.  Levels 2 and 3: 1.3 times the reference's worst
-# measured, rounded up to 10 s (119.0 s uv12-seeds-b, 160.0 s uv12-level3).  Level 1 flies two
-# runs, and both must be able to use their budget up inside the evaluation: the largest multiple
-# of 5 s with 2 x 0.9649 wall s per processor s x budget + 18.1 s outside the runs <= 285 s
-# (uv13's spin rows), 1.24 times the reference's worst of 108.6 s (uv10-refseeds).
-# Firmware that never sleeps reaches the budget and fails run-completes.
-CPU_BUDGET_S = {1: 135.0, 2: 160.0, 3: 210.0}
+RUNS_PER_EVALUATION = {1: 1, 2: 1, 3: 1}     # one evaluation within 300 s wall (docs/MEASUREMENTS.md)
+# Processor seconds of one run, never cut: 1.66, 1.54 and 1.38 times the most the reference took
+# on a loaded node (120.4, 129.5 and 181.2 s, uv14).  At level 3 a run that uses all of it ends at
+# 250 x 0.979 wall s per processor s + 19.1 s outside the run = 264 s, inside EVAL_LIMIT_S.
+CPU_BUDGET_S = {1: 200.0, 2: 200.0, 3: 250.0}
+# What the reference took in uv14's runs, for the text of a void at the budget.
+REFERENCE_CPU_S = {1: (97, 121), 2: (107, 130), 3: (148, 182)}
 WALL_MARGIN_S = 60.0        # the wall limit of a run is its budget and this, or less
 EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
+MIN_WALL_S = 30.0           # with less left no run is started
 NOT_JUDGED = "The evaluation was not judged and may be run again."
 BUILD_LIMIT_S = 120.0       # the reference builds in 17 s
 SYSTICK_RELOAD = corridor.systick_reload()
@@ -91,7 +93,7 @@ def run_limits(level: int, elapsed_s: float) -> tuple[float, float]:
     The budget is the level's whatever the time; only the wall limit shrinks.
     """
     budget = CPU_BUDGET_S[level]
-    wall = min(budget + WALL_MARGIN_S, max(EVAL_LIMIT_S - elapsed_s, 20.0))
+    wall = min(budget + WALL_MARGIN_S, EVAL_LIMIT_S - elapsed_s)
     return budget, wall
 
 
@@ -195,9 +197,55 @@ def keep_evidence(folder: Path, name: str) -> None:
         shutil.copyfile(path, out / "plan" / path.name)
 
 
+def reached_s(folder: Path) -> float:
+    """The virtual time of the last complete line of the trusted logs of a run.
+
+    lamps and io are the signal heads', bus and centre the centre model's (level 1 writes bus.log
+    at the planned end only).  Their stamps are the emulator's clock when the line was written;
+    a console, which the firmware writes, is not read (docs/TRUSTED.md).
+    """
+    last = 0
+    for name in [f"{kind}{i}" for kind in ("lamps", "io") for i in range(4)] + ["bus", "centre"]:
+        try:
+            raw = (folder / f"{name}.log").read_bytes()
+        except OSError:
+            continue
+        lines = raw[: raw.rfind(b"\n") + 1].split(b"\n")
+        stamp = re.match(rb"(\d+) ", lines[-2]) if len(lines) > 1 else None
+        if stamp:
+            last = max(last, int(stamp[1]))
+    return last / 1e6
+
+
+def stopped_at_budget(results: Results, done: dict, folder: Path, seed: int, level: int) -> int:
+    """The pace rule: less than half of the planned time reached fails, half or more voids."""
+    planned, reached = corridor.END_US[level] / 1e6, reached_s(folder)
+    used = f"seed {seed}: the simulation used {done['cpu_seconds']:.0f} s of processor time"
+    there = f"had reached {reached:.1f} of {planned:.0f} virtual seconds"
+    if reached < planned / 2:
+        record(results, "run-completes", False,
+               f"{used} and {there}; firmware that never sleeps makes a simulation this slow",
+               at=[reached], hint="Look for a loop that polls the clock or a register without sleeping.")
+        return results.stop_after("emulated run", table.table(level), OUT)
+    low, high = REFERENCE_CPU_S[level]
+    results.infrastructure_error(
+        f"{used}, its limit, and {there}, half or more. The grading machine was probably busy: run it "
+        "again. If this happens every time, your firmware keeps the processor busy somewhere: the "
+        f"reference solution usually uses {low} to {high} s of processor time. {NOT_JUDGED}", t=reached)
+    results.not_judged(table.table(level), "not judged: the run was stopped at its processor budget")
+    return results.write(OUT)
+
+
 def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str, wall: dict,
-                level: int, started: float, left: int):
+                level: int, started: float):
     """One run.  (LogRun, ending text), or the exit code of an evaluation that ends here."""
+    if EVAL_LIMIT_S - (time.monotonic() - started) < MIN_WALL_S:
+        results.infrastructure_error(
+            f"seed {seed}: no run was flown: the build took {wall.get('build', 0):.0f} s and the host suite "
+            f"{wall.get('host', 0):.0f} s, and less than {MIN_WALL_S:.0f} s of the {EVAL_LIMIT_S:.0f} s of an "
+            f"evaluation were left. {NOT_JUDGED}")
+        results.not_judged(table.table(level), "not judged: no time was left for the emulated run")
+        return results.write(OUT)
     corridor.write_plan(folder / "plan", seed, level)
     resc = gen_resc.write_from_plan(plan=folder / "plan", elf_ctl=elf, out=folder, base_plan=True)
     logs = [folder / f"{kind}{i}.log" for kind in ("lamps", "io", "console", "tick") for i in range(4)]
@@ -215,6 +263,10 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str,
     results.run_info(**{f"renode_cpu_seconds_{name}": done["cpu_seconds"],
                         f"renode_cpu_budget_{name}": budget})
     results.log(f"{name} controller 0 console", folder / "console0.log", tail_lines=40)
+    complete = done["exit_code"] == 0 and done["end_reached"] and not done["timed_out"]
+    if done["cpu_exceeded"] and not complete:
+        return stopped_at_budget(results, done, folder, seed, level)
+    done["cpu_exceeded"] = False  # a run that reached its end was not stopped: it is judged
     ending = completion.judge(done, [
         completion.TrustedLog(f"seed {seed} controller {i} {kind} log", folder / f"{kind}{i}.log",
                               end=r"\d+ END", reached=False)
@@ -222,16 +274,15 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str,
         completion.TrustedLog(f"seed {seed} {kind} log", folder / f"{kind}.log", end=r"\d+ END",
                               reached=False)
         for kind in ("bus", "centre")] if level >= 2 else []))
-    unflown = "; the other seed is not flown" if left else ""
     if ending.cause == "firmware":
-        text = f"seed {seed}: {ending.text}{unflown}"
+        text = f"seed {seed}: {ending.text}"
         record(results, "run-completes", False, text, evidence=ending.evidence,
                at=[ending.reached_s or 0.0])
         return results.stop_after("emulated run", table.table(level), OUT)
     if ending.cause == "platform":
         stopped = (f". The wall limit of this run was {limit:.0f} s; a wall limit is the platform's, not "
                    "the firmware's" if done["timed_out"] else "")
-        results.infrastructure_error(f"seed {seed}: {ending.text}{stopped}{unflown}. {NOT_JUDGED}",
+        results.infrastructure_error(f"seed {seed}: {ending.text}{stopped}. {NOT_JUDGED}",
                                      events=ending.evidence)
         results.not_judged(table.table(level), "not judged: the emulated run did not finish")
         return results.write(OUT)
@@ -334,7 +385,7 @@ def emulate(results: Results, work: Path, wall: dict, level: int, started: float
     runs = []
     for k, seed in enumerate(drawn, 1):
         outcome = emulate_one(results, seed, work / "eval" / f"run{k}", work / "fw.elf", f"run{k}", wall,
-                              level, started, len(drawn) - k)
+                              level, started)
         if isinstance(outcome, int):
             return outcome
         runs.append((seed, *outcome))
