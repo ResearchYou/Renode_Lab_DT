@@ -217,6 +217,18 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
         }
 
+        private void DriveStrap(int which, bool value, bool log)
+        {
+            if(which == 0) strap0.Set(value); else strap1.Set(value);
+            if(log && ioWriter != null)
+            {
+                var t = NowUs();
+                ioWriter.Write(t.ToString(CultureInfo.InvariantCulture));
+                ioWriter.Write(which == 0 ? " STRAP0 " : " STRAP1 ");
+                ioWriter.WriteLine(value ? "1" : "0");
+            }
+        }
+
         private static long Time(string text)
         {
             return long.Parse(text, NumberStyles.None, CultureInfo.InvariantCulture);
