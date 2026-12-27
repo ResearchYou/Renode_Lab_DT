@@ -6,12 +6,13 @@ One machine (STM32F4, Zephyr 4.4.1, Renode 1.16.1, 2000 ticks/s, quantum 100 us)
 
 Files: [MSTP-FACTS.md](MSTP-FACTS.md) (protocol facts with file:line), `frames.py` (check values),
 `BusPeer.cs`, `fw/` (probe firmware, not a reference solution), `gen_plan.py`, `judge.py`
-(validator sketch), `measure.py`, `run.sh` (in the pod: `bash run.sh name:kind:seed:method:wrong`),
+(validator sketch), `q1.py`, `measure.py`, `run.sh` (in the pod: `bash run.sh name:kind:seed:method:wrong`),
 [PREDICTION.md](PREDICTION.md). Runs: `~/lab-runs/bn01/<run>/output/output/`.
 
 ```bash
 python3 -B judge.py <row>.bus.log <row>.plan            # findings and SUMMARY
 python3 -B measure.py lost q2a/output/output/q2l0.bus.log
+python3 -B q1.py q1a/output/output/q1a.bus.log
 python3 -B frames.py --ref-crc <reference crc.c>
 ```
 
