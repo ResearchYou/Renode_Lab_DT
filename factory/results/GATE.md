@@ -22,6 +22,8 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | CarpatSat | record c05c3fd (carpatsat/scenario), level 1: cs15-l1, level 2: cs15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record f69b08a (tidemark/scenario), level 1: tm10-l1, level 2: tm10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| UndaVerde | candidate cbe8871 (undaverde/scenario), level 1: uv10-l1 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| TimeCage | candidate 5c90973 (timecage/scenario), level 1: tc10c-l1, level 2: tc10c-l2, level 3: tc10c-l3 | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -69,6 +71,10 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | TideMark | f69b08a | 2 | `tm10-l2` | 33d133e9891d | bca3608 | no, but nothing that goes into the image differs |
 | ColdGate | c619182 | 1 | `cg15-l1` | 79aaae58ee03 | b82e1e4 | no, but nothing that goes into the image differs |
 | ColdGate | c619182 | 2 | `cg15-l2` | d577fae69e5e | b82e1e4 | no, but nothing that goes into the image differs |
+| UndaVerde | cbe8871 | 1 | `uv10-l1` | 713090464259 | 48ff145 | no, but nothing that goes into the image differs |
+| TimeCage | 5c90973 | 1 | `tc10c-l1` | a3e68ddbc849 | 43d6f11 | no, but nothing that goes into the image differs |
+| TimeCage | 5c90973 | 2 | `tc10c-l2` | a2f8fe16cc90 | 43d6f11 | no, but nothing that goes into the image differs |
+| TimeCage | 5c90973 | 3 | `tc10c-l3` | 509e9860ca17 | 43d6f11 | no, but nothing that goes into the image differs |
 
 ## AquaLine: record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2
 
@@ -547,3 +553,53 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (m) repeatable: **PASS**.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cg15-l1: cg15/l1-pair-1945 reference@s1 and cg15/l1-pair-1945 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cg15-l2: cg15/l2-pair-1945 reference@s1 and cg15/l2-pair-1945 reference@s1-again left the same evidence: frames.txt, fridge.log, panel.log, rack.log and 1 more
+
+## UndaVerde: candidate cbe8871 (undaverde/scenario), level 1: uv10-l1
+
+- (a) size: **PASS**. 157 typed lines (firmware to reference/firmware-l1); limit 250
+- (b) evidence table: **PASS**. docs/SCENARIO.md: / Check / Weight / Rule / Evidence source / Participant can write it? /
+- (c) mutants: **PASS**. 20 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 1 red-team rows, 1 solutions
+- (d) host/target split: **UNKNOWN**. no patch contains __arm__; the host suite check is host-tests
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:181, trusted/tools/grade.py:188, trusted/tools/grade.py:233, trusted/tools/grade.py:321, trusted/tools/grade.py:326
+- (f) baseline: **PASS**. scenario.yaml baseline: 2 of 11 checks, as the starter run on disk
+- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (h) reference margin: **PASS**. measured on uv10-l1; smallest margin: startup-sequence longest start-up all red 37% (worst 500.4, limit 800.0 ms, 20 draws)
+- (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:45; trusted-inputs is a check
+- (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:42; run-completes is a check
+- (k) image = commit: **PASS**. uv10-l1 = commit 48ff145, digest 713090464259 (recorded by lab build); not the head cbe8871, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**. uv10-l1 713090464259: reference passed 22, starter failed 2, 20 of 20 mutants judged; 1 of 1 red-team rows judged; solutions passed: reference-graded
+- (m) repeatable: **PASS**. serial execution is set in trusted/tools/gen_resc.py; uv10-l1: uv10/rows/p1 reference@s1 and uv10/rows/p1 reference@s1-again left the same evidence: run1/bus.log, run1/console0.log, run1/console1.log, run1/console2.log and 18 more
+
+## TimeCage: candidate 5c90973 (timecage/scenario), level 1: tc10c-l1, level 2: tc10c-l2, level 3: tc10c-l3
+
+- (a) size: **PASS**.
+  - level 1: PASS. 61 typed lines (firmware to reference/firmware-l1); limit 250
+  - level 2: PASS. 80 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
+  - level 3: PASS. 73 typed lines (firmware with levels/3/firmware to reference/firmware-l3); limit 250
+- (b) evidence table: **PASS**. docs/SCENARIO.md: / check / level / W / evidence source / can the participant write it? /
+- (c) mutants: **UNKNOWN**.
+  - level 1: UNKNOWN. patches without a row in trusted/mutations/EXPECTED: tick_charge_plus_one_tick; beside the mutants 2 red-team rows, 3 solutions
+  - level 2: UNKNOWN. patches without a row in trusted/mutations/EXPECTED: tick_charge_plus_one_tick; beside the mutants 2 red-team rows, 5 solutions
+  - level 3: UNKNOWN. patches without a row in trusted/mutations/EXPECTED: tick_charge_plus_one_tick; beside the mutants 2 red-team rows, 1 solutions
+- (d) host/target split: **UNKNOWN**. no patch contains __arm__; no host suite among the declared checks, but host-tests reads like one
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:128
+- (f) baseline: **PASS**.
+  - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
+  - level 3: PASS. scenario.yaml baseline: 5 of 16 checks, as the starter run on disk
+- (g) ceiling and floor: **UNKNOWN**. no persona round
+- (h) reference margin: **PASS**. measured on tc10c-l1, tc10c-l2, tc10c-l3; smallest margin: deadline completion over deadline 33% (worst 0.6747, limit 1.0 of D, 20 draws)
+- (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:49; trusted-inputs is a check
+- (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:46; run-completes is a check
+- (k) image = commit: **PASS**.
+  - level 1: PASS. tc10c-l1 = commit 43d6f11, digest a3e68ddbc849 (recorded by lab build); not the head 5c90973, but nothing that goes into the image differs
+  - level 2: PASS. tc10c-l2 = commit 43d6f11, digest a2f8fe16cc90 (recorded by lab build); not the head 5c90973, but nothing that goes into the image differs
+  - level 3: PASS. tc10c-l3 = commit 43d6f11, digest 509e9860ca17 (recorded by lab build); not the head 5c90973, but nothing that goes into the image differs
+- (l) runs on this image: **UNKNOWN**.
+  - level 1: UNKNOWN. tc10c-l1 a3e68ddbc849: reference passed 25, starter failed 1, 22 of 22 mutants judged; 2 of 2 red-team rows judged; solutions passed: dispatcher_at_step_boundaries, reference-graded, woken_by_timer_and_semaphore; 2 red-team rows judged at one setting: busy_wait-graded, never-graded
+  - level 2: UNKNOWN. tc10c-l2 a2f8fe16cc90: reference passed 25, starter failed 1, 25 of 25 mutants judged; 2 rows superseded; 2 of 2 red-team rows judged; solutions passed: cut_by_timer, reference-graded, report_from_reporter_thread, switch_at_critical_release, woken_by_timer_and_semaphore; 2 red-team rows judged at one setting: busy_wait-graded, never-graded
+  - level 3: UNKNOWN. tc10c-l3 509e9860ca17: reference passed 25, starter failed 1, 16 of 16 mutants judged; 2 of 2 red-team rows judged; solutions passed: reference-graded; 2 red-team rows judged at one setting: busy_wait-graded, never-graded; runs without a row in EXPECTED: tick_charge_plus_one_tick
+- (m) repeatable: **PASS**.
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; tc10c-l1: tc10/c-pair-l1 reference@s11 and tc10/c-pair-l1 reference@s11-again left the same evidence: oven.log
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; tc10c-l2: tc10/c-pair-l2 reference@s11 and tc10/c-pair-l2 reference@s11-again left the same evidence: oven.log
+  - level 3: PASS. one machine, created in trusted/tools/gen_resc.py; tc10c-l3: tc10/c-pair-l3 reference@s11 and tc10/c-pair-l3 reference@s11-again left the same evidence: oven.log

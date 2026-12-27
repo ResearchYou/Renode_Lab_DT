@@ -26,6 +26,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | TideMark | record | `tidemark/scenario` | `f69b08a` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 48 (L1: 29 killed, 3 red_team, 2 solution; L2: 1 host_only, 35 killed, 3 red_team, 2 solution) |
 | ColdGate | record | `coldgate/scenario` | `c619182` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
 | UndaVerde | candidate | `undaverde/scenario` | `cbe8871` | 11 | L1: 2 | L1: 157 | n/a | 20 (L1: 20 killed, 1 red_team, 1 solution) |
+| TimeCage | candidate | `timecage/scenario` | `5c90973` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 61 (L1: 22 killed, 2 red_team, 3 solution; L2: 25 killed, 2 red_team, 5 solution; L3: 15 killed, 2 red_team, 1 solution, 1 survives) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -79,6 +80,9 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | ColdGate | 1 | `cg15-l1` | b82e1e4 | 79aaae58ee03 | 3 of 3 | 1 of 1 | 31 of 31 | 0 | 0 |
 | ColdGate | 2 | `cg15-l2` | b82e1e4 | d577fae69e5e | 3 of 3 | 1 of 1 | 20 of 20 | 0 | 0 |
 | UndaVerde | 1 | `uv10-l1` | 48ff145 | 713090464259 | 22 of 22 | 2 of 2 | 20 of 20 | 0 | 0 |
+| TimeCage | 1 | `tc10c-l1` | 43d6f11 | a3e68ddbc849 | 25 of 25 | 1 of 1 | 22 of 22 | 0 | 0 |
+| TimeCage | 2 | `tc10c-l2` | 43d6f11 | a2f8fe16cc90 | 25 of 25 | 1 of 1 | 25 of 25 | 0 | 0 |
+| TimeCage | 3 | `tc10c-l3` | 43d6f11 | 509e9860ca17 | 25 of 25 | 1 of 1 | 16 of 16 | 0 | 0 |
 
 ## Task size per file
 
@@ -123,6 +127,9 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | ColdGate | 1 | firmware | 189 | `src/gateway.c` 124, `src/rtu.c` 33, `src/mbap.c` 28, `src/rtu_rx.h` 4 |
 | ColdGate | 2 | firmware with levels/2/firmware | 182 | `src/gateway.c` 182 |
 | UndaVerde | 1 | firmware | 157 | `src/control.c` 73, `src/seq.c` 62, `src/plan.c` 22 |
+| TimeCage | 1 | firmware | 61 | `src/sched.c` 35, `src/sched_pure.c` 26 |
+| TimeCage | 2 | firmware with levels/2/firmware | 80 | `src/sched.c` 64, `src/sched_pure.c` 16 |
+| TimeCage | 3 | firmware with levels/3/firmware | 73 | `src/sched.c` 73 |
 
 ## Checks and baseline
 
@@ -146,6 +153,7 @@ baseline is given per level).
 - TideMark: **build**, host-tests, **trusted-inputs**, reset-timing, identity, prom-crc, busy-read, raw-one-frame, line-period, line-values, protocol, fifo-config, fifo-drain, fifo-overrun, fifo-samples, por-recovery, boot-retry, run-completes
 - ColdGate: **build**, native-tests, **trusted-inputs**, run-completes, two-clients, mbap, rtu-request, bus-timing, replies, no-answer, broken-reply, own-answer, late-reply, stalled-client, reconnect, queue, broadcast, bad-requests
 - UndaVerde: **build**, host-tests, **trusted-inputs**, startup-sequence, conflict-free, phase-order, min-green, cycle-split, pedestrian, no-dark, run-completes
+- TimeCage: **build**, host-tests, **trusted-inputs**, analysis, release-once, release-latency, deadline, priority, critical-deadline, budget-cut, overrun-report, mode-change, mode-return, miss-report, stuck-cut, run-completes
 
 ## Persona rounds
 
@@ -210,6 +218,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | ColdGate | `cg12-l1` | 6 | 6 | 6 | 103.3 | 66.7 | 1 | 0 | 3 |
 | ColdGate | `cg12-l2` | 6 | 6 | 6 | 50 | 67.9 | 0 | 0 | 5 |
 | UndaVerde | no round | | | | | | | | |
+| TimeCage | no round | | | | | | | | |
 
 ## Image tags seen
 
@@ -232,3 +241,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TideMark | `tm10-l1`, `tm10-l2` | none | none | `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg15-l1`, `cg15-l2` | none | `cg12-l1`, `cg12-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
 | UndaVerde | none | `uv10-l1` | none | none | none |
+| TimeCage | none | `tc10c-l1`, `tc10c-l2`, `tc10c-l3` | none | none | none |

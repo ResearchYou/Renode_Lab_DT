@@ -49,6 +49,17 @@
 > Level 3 has 14 required mutant rows (named check on every plan) and one design caught on some plans only
 > (`tick_charge_plus_one_tick`). An evaluation will fly two drawn seeds (tc09), not one. `docs/SPEC-DELTA-tc08.md` of the
 > scenario tree holds every row sections 1 to 6 need and replaces the two earlier delta files.
+>
+> **27 Dec, after tc10 (reviewer).** On the judged images (`tc10c-l1..3`): reference 20 of 20 seeds a level, smallest
+> margins 32.5, 33.5, 38.9 % (completion over deadline); 63 mutant patches at seeds 1 and 2, every named check of
+> the model's rows failing at both seeds but one. `created_in_the_interrupt_handler` passes every check: Zephyr's
+> `k_thread_create` forbids it only by an assertion, and the build has none. Decision: the lab's kernel gets a second
+> trap (`trusted/kernel/thread_create_isr_trap.patch`) that stops such a firmware with a line the statement quotes;
+> `prj.conf` stays without `CONFIG_ASSERT`. `mode-return` now fails when the emergency table was owed and never
+> run. Processor budgets are 50, 50, 80 s (three times the reference's worst); a run has no wall floor and the
+> evaluation is void when less than 30 s is left. Declared baseline per level is what the graded starter scores.
+> Mutants live in `trusted/mutations/l1..3/` under the model's names; accepted alternatives of levels 1 and 2 are
+> whole `sched.c` files in `reference/alternatives-l1/`, `-l2/`.
 
 Branch `dev/timecage-spec`; scenario branch when built `stm32f4/timecage`; candidate C5 of
 `../CANDIDATES-S3.md`. Status: spec. One STM32F4 machine, one trusted C# model (`OvenBench.cs`, built

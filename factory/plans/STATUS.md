@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 19:15
+Last update: 2026-12-27 21:20
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,25 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 21:20: tc10 accepted (TimeCage: judged images, margins, 63 mutants at two seeds, six alternatives), check-in (21:14), tc11 out.**
+  - Engine: health 503, probe 502 at 21:17, nineteen hours down. The owner minted a new token (ends 28 Dec 19:37);
+    `chain-day27.sh` ended at its 19:30 guard without flying a round. Persona rounds need the engine and a new chain.
+  - tc10 (`timecage/scenario` `5c90973c`, images `tc10c-l1..3` from `43d6f11d`), reviewer's recount: tests 344 pass;
+    `labkit.matrix compare` mismatch 0 at each level (22, 25, 16 mutants; level 3 prints PROBLEM for the marginal
+    row without an EXPECTED line); every model mutant's named check fails at both seeds (20 of 20, 24 of 24, 13 of
+    14); the fourteenth, `created_in_the_interrupt_handler`, passes every check: Zephyr forbids it only by an
+    assertion and the build has none. Margins (20 seeds a level): 32.5, 33.5, 38.9 %. Largest evaluation 97 s.
+    The worker changed `OvenBench.cs` (a flood crashed the emulator, which voided instead of failing; pending spin
+    rounds were charged to the next release): read, small, accepted.
+  - Decided: the lab's kernel gets a second trap (thread created in an interrupt stops with a line), so the row is
+    required again; no wall floor (void under 30 s left); marginal row declared not required; two `__arm__`
+    mutants for item (d); red-team rows at two settings; level 3 alternatives flown on the current image.
+  - Hub: gate item (a) no longer takes `reference/alternatives-l<N>` as a level's reference (`16c58147`, test);
+    TimeCage registered as candidate: (a) 61/80/73 PASS, (b) (e) (f) (h) (i) (j) (k) (m) PASS, (c) (d) (g) (l) UNKNOWN.
+  - Running: w137 tc11 (Sonnet, limit 01:15, brief `w137-tc11.txt`, images `tc11-l1..3`); w136 uv15 (Sonnet, limit
+    22:00; margins on the uv15 images committed 21:12).
+  - Next for a slot: UndaVerde registration and promotion after uv15; the budget audit and the pace rule into
+    `labkit.completion`; the Tickless spec (`w124-tl01.txt`).
 - **27 Dec 19:15: check-in (19:14). Engine down seventeen hours (health 503, probe 502); the chain's guard stops
   launches at 19:30 and the token ends 21:09, so no persona round flies today.** Two Sonnet workers inside their limits
   and committing: w135 tc10 (limit 21:50; budgets at 3 times the reference in by 18:37, the alternatives of levels 1 and

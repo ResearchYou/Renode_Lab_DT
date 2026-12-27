@@ -3646,3 +3646,14 @@ right, and the gate refused it, because the file named a tag that is not the jud
 - A sentence in a trusted module that begins "X does not depend on the host" is a claim with a measurement owed. Two
   pods of the same row on a busy cluster is the measurement, and it costs four minutes.
 
+
+## 27 Dec 21:20: a model that assumes an assertion the build does not have
+
+TimeCage's host model listed "thread created in the interrupt handler" as a fault the `release-once` check catches,
+because Zephyr's `k_thread_create` asserts against it. The firmware is built without assertions, so on the twin the
+design works and passed every check at both seeds (tc10, `tc10-c-matrix-l3`). The host study had given it a share
+of 1.000 on two bases: the study measures the model, and the model was wrong about the kernel. Only flying each
+mutant as C on the twin showed it. Decision: the kernel's own rule is made loud by a second trap in the lab's
+kernel, as for the statistics defect, instead of turning assertions on (which moves every timing) or accepting a
+design the kernel forbids. Same step: a bench fault found by a mutant (a flood of lines recursed in `OvenBench.cs`
+and crashed the emulator, so a firmware that reports without end was void instead of failed).
