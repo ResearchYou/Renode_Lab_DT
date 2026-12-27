@@ -1,10 +1,13 @@
 /* CRC-16, frame parser and PLAN payload (level 2). */
+/* col: bus */
 #include <string.h>
 
 #include "corridor.h"
 
+/* col: plan */
 #define YELLOW_AND_ALL_RED_MS 800u /* two yellows and two all-reds of a cycle */
 
+/* col: bus */
 int crc16_ccitt_false(const uint8_t *buf, size_t len)
 {
 	uint16_t crc = 0xFFFF;
@@ -18,6 +21,7 @@ int crc16_ccitt_false(const uint8_t *buf, size_t len)
 	return crc;
 }
 
+/* col: bus */
 static uint32_t be16(const uint8_t *b)
 {
 	return (uint32_t)b[0] << 8 | b[1];
@@ -38,6 +42,7 @@ int frame_parse(const uint8_t *buf, size_t len, struct frame *out)
 	return 0;
 }
 
+/* col: plan */
 int plan_decode(const struct frame *f, struct plan *p)
 {
 	uint32_t cycle, main_ms;
