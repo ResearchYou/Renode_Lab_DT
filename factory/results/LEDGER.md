@@ -3474,3 +3474,19 @@ right, and the gate refused it, because the file named a tag that is not the jud
   twice) and then starts costs nothing while it waits and is stopped by one file.
 - An id built from a name and a time must be cut at the name: `extract-pressguard-ps19-l1`
   plus a stamp was one character over the lab's 42 and four extracts were refused.
+
+## 27 Dec 05:53: in a multi-machine emulation only the last machine's tick is on time (uv05)
+
+- Renode 1.16.1, four STM32F4 machines: every machine but the one created last gets its
+  SysTick at the next quantum boundary, at most once per boundary. A tick shorter than the
+  quantum loses time (uptime 4.75 s after 10 virtual s at 2000 Hz and 1 ms); a tick longer
+  than it is up to one quantum late. Reverse the creation order and the other end is
+  spared. Evidence: `~/lab-runs/uv05/diag`, `undaverde/scenario` `docs/uv05-cause.md`.
+- Lesson: **a cheaper setting is measured by what the firmware did, not by what the run
+  cost.** uv04's table had wall seconds and memory per quantum and would have chosen 5 ms;
+  the lamp-line count per controller is what showed that it was another run.
+- Lesson: **the cause document before the first run paid twice.** uv05 wrote the hypothesis
+  from the logs on disk (the heartbeat period was exactly 200 ticks x quantum), named what
+  would refute it, and needed one pod of thirteen 10 s variants to settle it. My brief's
+  first suspect (UART bytes) was refuted from the old logs without a run.
+- sa01 asks what this does to the scenarios of record before their persona rounds.

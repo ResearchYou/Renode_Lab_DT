@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 05:31
+Last update: 2026-12-27 05:53
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,52 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 05:53: uv05 (w108, Sonnet) accepted: only the machine created last gets its
+  SysTick on time. A platform finding; w110 sa01 asks what it does to the scenarios of record.**
+  - **The cause of the lost lamp lines** (`undaverde/scenario` `820dc466`,
+    `docs/uv05-cause.md` committed 05:17 before the first run at 05:18, `docs/uv05-cost.md`,
+    report `uv05.md`): in a Renode emulation of several machines every machine but the one
+    created last gets its SysTick interrupt at the next quantum boundary, at most once per
+    boundary. A 500 us tick (2000 Hz, tickless off) at a quantum of 1 ms runs at half
+    speed. Refuted: UART loss (80 of 80 frames, 0 overruns), a stale-frame check (there is
+    none), the centre's timer (`bus.log` byte-equal).
+  - **My recount** from `~/lab-runs/uv05/diag` (10 virtual s, last `SMOKE STAT up=` of
+    consoles 0 to 3, ms): quantum 100 us 10000/9498/10000/9498; 1 ms 4750/4750/4750/9498;
+    1 ms with the machines created in reverse 10000/4750/4750/4750; 1 ms with an idle
+    fifth machine last 4750 on all four; 1 ms with serial execution off about 6.0 s on all
+    four; 1 ms tickless 9500/9470/9500/9492. `uv05-table` (60 virtual s): lamp lines per
+    controller 746/744/746/744 at 100 us, 400 us, T1, TL, L10; 414/414/414/744 at 1 ms;
+    150/150/150/744 at 5 ms. Five logs byte-equal to B0: L10 only (5 of 5; 400 us 2 of 5).
+    `uv05-pair90`: both pairs 5 of 5 equal; walls 102/103 s (10 ms loop, 100 us) and
+    141/130 s (1 ms loop, 400 us); peaks 2.0 and 2.6 GiB. Tests 12 passed (my rerun).
+    The premise of my brief was wrong in two places: controller 1 has 744 lines, not 746;
+    the four configurations had built (the ELF went to a doubled path).
+  - **Calibration:** button to lamp 0 / 40 / 400 us at 0 / 1000 / 10 000 loop iterations
+    (144 edges each): the delay grows, so uv03's 0 us was not a stale time. 40 ns per
+    iteration here (sk03 measured 60 with another loop).
+  - **UndaVerde design, decided so far:** the quantum is the scenario's (400 us keeps every
+    line with a 2000 Hz tick, at most 0.4 ms late, 8 % of R9's 5 ms; a 90 s evaluation is
+    about 186 s of 300 and 2.6 GiB of 4); the tick rate must be the harness's too (a given
+    `prj.conf`, replaced before the build), because a tick shorter than the quantum loses
+    time on three of four controllers. Whether an idle machine is created last, so that
+    all four controllers are treated alike, waits for sa01. No UndaVerde build task until
+    then.
+  - **w110 sa01** (Sonnet 5.6, research, limit 08:20; uuid
+    `d95e8701-6b3e-4737-8ee7-769afcd56de3`): brief `w110-sa01.txt`, worktree
+    `~/lab-wt/spike-quantum` (`dev/spike-quantum`), files under
+    `factory/spikes/quantum-tick-probe/`, report `sa01.md`, runs `sa01-…` (6 pods at
+    most). A generic probe (SysTick or every timer; STM32F4 and nRF52840; interrupts from
+    outside; tickless; one, two, four machines; which setting changes it; the same run to
+    run), then one row per scenario of the registry: quantum, tick, shortest timer, who is
+    created last, verdict `untouched` / `late by at most Q` / `loses time`, and one
+    confirmation on the most touched scenario from runs on disk. It repairs nothing.
+    **Why now:** nine records wait for persona rounds; a record that loses time would be
+    rebuilt and its round flown again.
+  - **Reference at the persona's pod size, complete** (`~/lab-runs/cpu27`): PressGuard
+    level 1 393 s at 4 CPU, 397 s at 2 CPU, 606 to 614 s at 1 CPU; QuakeNet level 1 215 /
+    227 / 237 s. Two CPUs buy what four do.
+  - Running: w109 tm08 (limit 08:35), w110 sa01 (limit 08:20); two Sonnet workers, the
+    cap. Waiting for a slot: sk01b. FEP 503 at 05:51; `chain-day27.sh` waits.
 - **27 Dec 05:31: tm07b (w106, Sonnet) accepted: the driver is in the student's file and the
   board says the same; the level 2 starter row follows the tree; w109 tm08 out.**
   - **What it did** (`tidemark/scenario` `849c87fa`, report `tm07b.md`): reviewed the cut-off
