@@ -42,6 +42,7 @@ def main(argv):
     widths = [0, 0]
     markers = [0, 0]
     checks = {}
+    unseen = {}
     ppm = []
     for run in map(Path, argv):
         m = re.match(r"l(\d)-s(\d+)", run.name)
@@ -88,6 +89,8 @@ def main(argv):
         print(f"{run.name} verdict={verdict} failed={','.join(sorted(failed))} "
               f"void={','.join(sorted(names))} {reason}")
         total[level, verdict] = total.get((level, verdict), 0) + 1
+        for check in metrics.get("_why", {}):
+            unseen[level, check] = unseen.get((level, check), 0) + 1
         for check in CHECKS[level]:
             state = "failed" if check in failed else "void" if check in names else "passed"
             checks.setdefault((level, check), {"failed": 0, "passed": 0, "void": 0})[state] += 1
@@ -102,7 +105,8 @@ def main(argv):
               f"worst={row[-1] if len(row) > 4 else None}")
     print(f"widths_and_ids equal={widths[1]}/{widths[0]} end_markers={markers[1]}/{markers[0]}")
     for (level, check), c in checks.items():
-        print(f"L{level} {check:18s} failed={c['failed']} passed={c['passed']} void={c['void']}")
+        print(f"L{level} {check:18s} failed={c['failed']} passed={c['passed']} void={c['void']} "
+              f"unseen={unseen.get((level, check), 0)}")
     for i in range(4):
         rows = [r for r in ppm if r[1] == i]
         if rows:
