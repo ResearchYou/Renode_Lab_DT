@@ -12,6 +12,21 @@ mutant patch has run yet.
 
 The design is fixed by the task brief D1 to D10. What was bent is listed at the end.
 
+> **27 Dec, after qt02 (reviewer).** Build steps 2 and 3 are done on `quiettick/scenario` (`dfa90bb9`): the model
+> lives in the tree, `judge.py` reads a flown run, both references pass 40 of 40 seeds (smallest margin 48.6 %,
+> level 1 idle; rerun by me from the pods' outputs). Where this file and the tree's `docs/SPEC-DELTA-qt02.md` differ,
+> the delta holds; its eleven rows are not yet written into the sections below. Decided from it:
+> (1) a `k_timer` restarted with a relative period from the woken thread is an accepted alternative, not the
+> `relative_sleep` mutant (the kernel takes the added tick off; every check passes);
+> (2) the question of section 9 is answered no: Renode reports an empty `for (;;);` as waiting for an interrupt
+> (199 of 300 samples, as a sleeping ticking firmware), so neither the instruction count nor the waiting state sees
+> a `main` parked in one. The statement says so (section 1's paragraph) and the instructor notes carry it;
+> (3) typed lines measured: 92 at level 1, 9 at level 2. Nine lines may be too little for a level. Step 4 (qt03)
+> measures three "inherited firmware" traits that pass level 1 and waste at level 2; whether level 2's starter
+> becomes such a firmware is decided from that table, before the first persona round;
+> (4) one level 2 read came a whole tick late (550 us of 2000 allowed, seed 8) with no event near it; unexplained,
+> qt03 looks at it from the logs.
+
 ## 1. Story, goals, what the student writes
 
 A gas-meter logger on a lamp post (STM32F4 Discovery, Zephyr 4.4.1) counts meter pulses, reads a

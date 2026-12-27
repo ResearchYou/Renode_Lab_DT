@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 23:35
+Last update: 2026-12-27 23:40
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 23:40: qt02 accepted; qt03 (QuietTick step 4) out.** Worker w141 (Sonnet, 23:10 to 23:34) reported done:
+  model and `judge.py` in the tree, host suite (stubs red, references green), both references. Rerun by me: the
+  tree's tests (50 passed) and `proof.py` on the pods' outputs of both levels (40 of 40 runs pass at each level; the
+  margin tables equal the report's: level 1 smallest 48.6 % idle, level 2 smallest 72.5 % read after its grid
+  instant). Not rerun by me: the three wrong firmwares' rows and the waiting-state probe. Head `dfa90bb9` = origin.
+  Findings: Renode reports an empty `for(;;);` as waiting, so that limit stays (documented, not graded); a `k_timer`
+  restarted relative passes everything and is now an accepted alternative; level 2 is 9 typed lines from its
+  starter. Reviewer's note written at the head of `plans/tickless/SPEC.md`. Dispatched 23:39: **w143 qt03** (Sonnet,
+  limit 02:30, brief `w143-qt03.txt`): grader with the kit's pace rule on the `SAMPLE` stamp, starters, statements,
+  hints, `scenario.yaml`, images `qt03-l1/-l2`, proof rows through the images, and three measurements for me (an
+  "inherited wasteful firmware" as level 2's starter: three traits flown on both plans; the one read a tick late;
+  how far a spinner comes with the cap raised). Running beside it: w142 uv16 (limit 00:50). Decision waiting on
+  qt03's table: whether level 2 keeps the level 1 reference as its starter or gets an inherited firmware to make
+  frugal, before any persona round is spent on it.
 - **27 Dec 23:35: tc11 accepted, TimeCage of record on `tc11-l1..3`; uv16 out.** Worker w137 (Sonnet, 21:18 to 23:20)
   reported done. Rerun by me: the tree's tests (349 passed), `labkit.matrix compare` per level over proof, matrix,
   pairf and cmp-tc11 batches (L1 mutants=23, L2 26, L3 17 with one not-required; mismatch 0, OK, no PROBLEM line);
