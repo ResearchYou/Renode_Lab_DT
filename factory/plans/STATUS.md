@@ -977,7 +977,9 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
     uptime is true time there. From disk first (node-by-node table of the judged numbers,
     last node against peers), then the probe at ±10/±100 ppm, 120 virtual s; a
     recommendation (Q 250 or 100 us, an idle machine last, or nothing) with its cost.
-  - **Decisions for UndaVerde (uv06 brief next, for the first free slot):** C# centre and
+  - **Decisions for UndaVerde (brief `w114-uv06.txt` WRITTEN, not dispatched: build step 2,
+    plan files played by the C# models, the host model's checks reading the twin's logs, 20
+    seeds; goes to the first free slot with a limit of about three hours):** C# centre and
     four controllers, quantum 400 us, tick 2000 Hz and `prj.conf` harness-owned; no idle
     fifth machine (it makes the four equal but spares none and costs wall time): limits are
     set for the three unspared controllers, one quantum (8 % of R9's 5 ms) inside them;
