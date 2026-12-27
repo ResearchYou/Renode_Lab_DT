@@ -254,6 +254,8 @@ ends before the drawn brown-out, and `boot-retry` when the plan has no 0xFF wind
 How the gate items (a) to (m) are met by the scenario build:
 - (a) size: L1 170 and L2 175 typed lines from each level's starter to its reference, both
   under 250 (estimated from the reference driver; build task 3 measures typed lines).
+  Measured 27 Dec (tm07, the gate's `size_facts` on `tidemark/scenario` `849c87fa`): 109 at
+  level 1 and 77 at level 2, all in `src/tm24.c`.
 - (b) evidence table: this table has the evidence-source and participant-writable columns for
   every check; `docs/SCENARIO.md` copies it and `scenario.yaml` lists every check id.
 - (c) mutants: `EXPECTED` has both level sections; every run-only mutant row is killed by the
@@ -376,7 +378,11 @@ level 2 pure FIFO-time rows; then 15 run-only driver changes)
 
 Starter shortcuts (in no mutant count): level 1 starter prints nothing, fails every run check;
 level 2 is the level 1 solution with FIFO and fault handling missing, fails `fifo-config`,
-`fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry`. Accepted, must pass: a driver that
+`fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry`, and with them `identity` and
+`prom-crc` (corrected 27 Dec after tm07: the level 1 solution reads CHIP_ID once, the level 2
+chip answers 0xFF at first, so the starter prints `FAULT ID` at 4.5 ms and stops; seven
+checks at seeds 1 and 2 on the board, twice. The first thing a level 2 student repairs is
+the retry of R13). Accepted, must pass: a driver that
 reads FIFO_LEVEL before each drain, a driver that waits 10 ms after the single-shot trigger and
 reports the table's completion time, a driver that drains after every sample (watermark 1 is
 not possible on the fixed chip, but draining FIFO when level is 4 only is required).
