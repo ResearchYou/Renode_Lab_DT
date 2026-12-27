@@ -1,4 +1,33 @@
-# UndaVerde level 1: measurements
+# UndaVerde: measurements
+
+## The three images (uv13)
+
+Built from `62dc4319`, tree clean; pods 2 CPU, 3 GiB. Listings `uv13-list-l1..3`.
+
+| image | digest | `du` MiB | build s |
+|---|---|---:|---:|
+| `uv13-l1` | `sha256:6cc8021772ec3fde135ea279195957cb0c3da84d548a99cb3dffe62b525abf0e` | 9269 | 38 |
+| `uv13-l2` | `sha256:63f0eb1aa4e52eff35653665020ab895ef8f806b6642ad5d0c840b77b4613b54` | 9061 | 312 |
+| `uv13-l3` | `sha256:629d945c2896d7a9b607dbb1efe06a2553fecf832b749eedb7cb9ee109c053b4` | 9269 | 32 |
+
+One evaluation, wall seconds of the grader / peak MiB of the row (`uv13-rows-l1..3`):
+
+| firmware | level 1 | level 2 | level 3 |
+|---|---:|---:|---:|
+| reference, graded (2, 2, 1 seeds) | 200 / 883 | 220 / 924 | 168 / 927 (seed 1), 167 / 929 (seed 2) |
+| reference, one seed | 119 / 864, 109 / 867 | 127 / 858, 124 / 926 | as above |
+| never sleeps, graded | 160 / 864 | 170 / 929 | 219 / 937 |
+| never sleeps, one seed | - | 172 / 933, 169 / 928 | 221 / 926, 220 / 948 |
+| starter, graded | - | 18 / 595, 17 / 693 | 18 / 603, 18 / 612 |
+| starter, run anyway | - | 126 / 923, 118 / 921 | 166 / 964, 166 / 931 |
+| mutants | - | 118..129 / 918..960 | 153..168 / 931..973 |
+
+A whole pod (`lab run`) peaked at 0.97..1.02 GiB. Processor seconds of one reference run:
+level 1 98..107, level 2 108..116, level 3 159 (budgets 150, 160, 210). The same seed flown in a
+second pod wrote the same bytes in every evidence file (22, 24 and 24 files: `uv13-ref-l<n>`
+against `uv13-pair-l<n>`), and level 1's are those of `uv10-l1` at seeds 1 and 2.
+
+# Level 1 image of uv09 and uv10
 
 Pods: 2 CPU, 3 GiB limit, images `uv09c-l1` and `uv09d-l1` (they differ in one overlay comment).
 
@@ -20,8 +49,9 @@ first build took 36 s; a cached rebuild 10 s.
 Virtual time runs at 0.62 to 0.69 of real time.
 
 ## Why two seeds
-The budget is 300 s wall for one evaluation. Two seeds took 203 and 208 s (`uv09d-rows`, `uv09c-rows`). A third seed would add about
-95 s and leave no headroom. CPU budget per Renode run: 300 s; wall limit: 450 s.
+The budget is 300 s wall for one evaluation. Two seeds took 203 and 208 s (`uv09d-rows`,
+`uv09c-rows`). A third seed would leave no headroom. The processor budget was 300 s per run on
+`uv10-l1`; from `uv13` it is per level (above).
 
 ## Repeatability
 The reference at seed 1, flown in two different pods of one image, wrote the same bytes in all
