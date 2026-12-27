@@ -6,24 +6,33 @@ one below is solved.
 
 | level | the student writes | runs x virtual s | processor budget a run | points | evaluation wall, reference | typed lines | hints |
 |---|---|---|---:|---:|---:|---:|---|
-| 1 | `seq.c`, `plan.c`, `control.c` | 2 x 60 | 135 s | 18 | 246 s | 157 | [hints-l1](hints-l1.md) |
-| 2 | and `frame.c` | 1 x 65 | 160 s | 34 | 127 to 141 s | 172 | [hints-l2](hints-l2.md) |
-| 3 | the same, and `plan_decode` | 1 x 90 | 210 s | 39 | 156 to 192 s | 86 | [hints-l3](hints-l3.md) |
+| 1 | `seq.c`, `plan.c`, `control.c` | 1 x 60 | 200 s | 18 | 246 s | 157 | [hints-l1](hints-l1.md) |
+| 2 | and `frame.c` | 1 x 65 | 200 s | 34 | 127 to 141 s | 172 | [hints-l2](hints-l2.md) |
+| 3 | the same, and `plan_decode` | 1 x 90 | 250 s | 39 | 156 to 192 s | 86 | [hints-l3](hints-l3.md) |
 
 ## When an evaluation fails for time, and when it is void
 
-- `run-completes` failed, "used N s of processor time": the firmware never sleeps, or polls. It
-  is the participant's to fix; a second try fails the same way.
-- **Void** ("The evaluation was not judged and may be run again"): a run or the build hit a wall
-  limit, the emulator crashed, or a trusted log is incomplete. Nothing is judged and nothing is
-  the participant's doing. Run it again. If it voids twice, keep `results.json` and the logs and
-  report it to whoever runs the platform.
+- `run-completes` **failed**, "had reached N of M virtual seconds; firmware that never sleeps...":
+  the run used its processor budget before half of its virtual time. It is the participant's to
+  fix (a loop that polls the clock or a register); a second try fails the same way.
+- **Void**, "had reached N of M virtual seconds, half or more": the budget was used up late in the
+  run. A busy grading machine does that. Run it again. If a student reports it **twice**, look at
+  the two `results.json`: the processor seconds of a sleeping firmware are near the reference's
+  (level 1: 97 to 121 s, level 2: 107 to 130, level 3: 148 to 182 in the uv14 runs, more on a
+  loaded node). Run the reference on the same machine at the same time. If the reference is judged
+  and the student's run voids again, their firmware keeps the processor busy somewhere (a wait
+  that polls, a busy `while` around a flag, printing without a pause): tell them to look for it.
+  If the reference voids too, the platform is too slow: report it to whoever runs it. A void is
+  never a pass and costs the student no score.
+- **Void** for other reasons (a wall limit, no time left after a slow build, a crash, an incomplete
+  trusted log): nothing is the participant's doing. Run it again; if it voids twice, keep
+  `results.json` and the logs and report it.
 
-A node's speed and load change the wall seconds and the processor seconds (level 3, seed 2:
-148 s in one pod, 179 s in another). The reference used up
-to 120 s of 135 at level 1, 129 of 160 at level 2 and 181 of 210 at level 3 in the uv14 runs: a
-`run-completes` failure near the budget from firmware that does sleep deserves a second run and a
-report.
+## Accepted, though not what the reference does
+
+- A level 2 or 3 firmware that **sets** its clock to every SYNC (steps under 1 ms) instead of
+  correcting its rate. No check can see the difference: the cycle changes by less than 6 ms and the
+  offsets hold. The statement asks for those two things (R9), not for the method.
 
 ## Level 2: the mutants a grader catches (image `uv14-l2`, seeds 1 and 2)
 
@@ -69,8 +78,8 @@ the parser at level 2 and on `plan_decode` at level 3. That is the declared base
 `green-wave`, `holdover-silence`, `plan-change` and `preemption` at level 3. A level 1 solution
 passes `bus-filter` and `slew-limit` at level 2 (it ignores the bus and keeps a steady cycle).
 
-`clock_jump` is caught because its step goes away from the grid and grows. A firmware that only
-sets its clock to each SYNC steps by less than 1 ms, and no check is meant to see that.
+`clock_jump` is caught because its step goes away from the grid and grows; a firmware that only
+sets its clock to each SYNC is accepted (above).
 
 ## Level 2: margins of the reference
 
@@ -129,8 +138,8 @@ sets its clock to each SYNC steps by less than 1 ms, and no check is meant to se
 
 ## Run it
 The participant writes `src/seq.c`, `src/plan.c` and `src/control.c`. `tests/run.sh` checks the
-pure functions on the host. Run builds the three files into the harness's firmware and flies two
-random seeds. `UV_SEED=N` flies one seed; `UV_RUN_ANYWAY=1` keeps going after a red host suite
+pure functions on the host. Run builds the three files into the harness's firmware and flies one
+random seed. `UV_SEED=N` flies that seed; `UV_RUN_ANYWAY=1` keeps going after a red host suite
 (matrix use only). The grader is [trusted/tools/grade.py](../trusted/tools/grade.py); what it
 trusts is in [TRUSTED.md](TRUSTED.md), cost in [MEASUREMENTS.md](MEASUREMENTS.md).
 

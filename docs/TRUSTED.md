@@ -288,7 +288,7 @@ Seed 1 flown in two pods (`uv08-third`, `uv08-l1a`): lamp, io, bus and console l
 
 `trusted/tools/grade.py`, in this order: take `src/seq.c`, `src/plan.c`, `src/control.c` into a
 copy of the given tree; build and run the host suite as the sandbox user (`labkit.sandbox`,
-`labkit.hostjudge`); compare the grader's files (`trusted-inputs`); only then draw two seeds; fly
+`labkit.hostjudge`); compare the grader's files (`trusted-inputs`); only then draw the seed; fly
 60 s per seed; `labkit.completion` on the END lines; `corridor.evaluate()` on the logs.
 
 Trusted: Renode, the C# head, the logs it writes, the plan files, `corridor.py`, the given files.
@@ -360,27 +360,32 @@ The table under "Void or fail" holds for levels 2 and 3 as it stands, and the Sy
 band), what was measured and the limit; a level 2 or 3 failure without a text no longer exists
 (`test_every_failed_check_names_a_controller_and_a_limit`).
 
-### A run that does not complete ends the evaluation
+### A run that does not complete ends the evaluation (uv15)
 
-| level | runs | processor budget of a run | wall limit of a run | the budget is |
+| level | runs | processor budget of a run | wall limit of a run | the budget is, of the most the reference took (uv14) |
 |---|---:|---:|---:|---|
-| 1 | 2 | 135 s | 195 s | 1.24 x 108.6 s (`uv10-refseeds`); see below |
-| 2 | 1 | 160 s | 220 s | 1.3 x 119.0 s (`uv12-seeds-b`) |
-| 3 | 1 | 210 s | 270 s | 1.3 x 160.0 s (`uv12-level3`) |
+| 1 | 1 | 200 s | 260 s | 1.66 x 120.4 s |
+| 2 | 1 | 200 s | 260 s | 1.54 x 129.5 s |
+| 3 | 1 | 250 s | 310 s, in practice what is left of 290 s | 1.38 x 181.2 s |
 
-No verdict depends on how fast the platform is (uv14):
+Processor seconds move with the node's load (one firmware and seed: 148 s in one pod, 179 s in
+another), so the budget alone blames nobody.
 
-- Only the processor budget fails `run-completes`. It is a constant per level and is never cut to
-  what is left of the evaluation.
+- **The pace rule** ([grade.py](../trusted/tools/grade.py) `stopped_at_budget`). A run stopped at
+  its budget fails `run-completes` when it had reached less than half of its planned virtual time,
+  and is **void** when it had reached half or more. A firmware that never sleeps makes the
+  simulation several times slower; a loaded node, by about a fifth. A run that came to its end was
+  not stopped and is judged, also where its seconds were only compared afterwards.
+- **The time reached** is the largest stamp of the last complete line of `lamps<i>.log` and
+  `io<i>.log` (written by the signal head models), `bus.log` and `centre.log` (the centre model,
+  levels 2 and 3; level 1 writes `bus.log` at the planned end only). The models stamp a line with
+  the emulator's clock at the moment they write it, and the firmware has no way to these files or
+  to that clock: it can change a lamp, which is stamped when it happens. So no stamp is later than
+  the run reached. `console<i>.log`, which the firmware writes, is not read. The last stamp is up
+  to a lamp phase (level 1) or a SYNC second (levels 2 and 3) behind the emulator, which counts
+  against the run by that much.
 - The wall limit of a run is the smaller of its budget + 60 s and what is left of 290 s since the
-  evaluation began. A run stopped there, a crash, a missing END line and a build stopped at its
-  120 s **void** the evaluation: nothing is judged, the text says so, names the seconds and says
-  that it may be run again. Where less wall time than the budget is left, the processor seconds
-  are compared after the run (`run_renode` takes a budget below the wall limit only).
-
-Level 1 flies two runs, so its budget is the largest multiple of 5 s that lets both be used up:
-2 x B x 0.9649 wall s per processor s (the worst `spin` row of uv13) + 18.1 s outside the runs
-<= 285 s gives B <= 138.3, hence 135 s.
-
-The first run that does not complete ends the evaluation: "the other seed is not flown", and
-every run check reads not run.
+  evaluation began. With less than 30 s left no run is flown. A run stopped at its wall limit, a
+  crash, a missing END line, a build stopped at its 120 s and no time left **void** the evaluation:
+  nothing is judged and the text says so and why.
+- A run that ends the evaluation leaves every run check not run.

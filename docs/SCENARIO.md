@@ -16,7 +16,7 @@ intersection safely. Levels add up: a level judges everything below it, on its o
 A level's starter is the solution below it in the student's files, with the level's given files
 and, for what is new, a stub that builds and does nothing (`frame.c` at level 2, `plan_decode` at
 level 3). Each level has its own starter, statement, hints and image ([levels](../levels/README.md)).
-An evaluation flies two seeds at level 1 and one at levels 2 and 3, and ends at the first run that
+An evaluation flies one drawn seed at every level, and ends at a run that
 does not complete. What fails and what voids is in [TRUSTED.md](TRUSTED.md).
 
 | level | starter | statement | hints | points | typed lines to the reference |
@@ -50,7 +50,7 @@ Times are bench milliseconds: the bench runs ten times faster than the street.
 | # | Rule (levels 2 and 3) | Level | Limit |
 |---|---|---:|---|
 | R8 | A frame with a bad CRC or for another address has no effect | 2 | no reaction |
-| R9 | MAIN green on the corridor grid, by rate correction only | 2 | +/- 5 ms; cycle length changes <= 6 ms a cycle |
+| R9 | MAIN green on the corridor grid, no jump of the cycle | 2 | +/- 5 ms; cycle length changes <= 6 ms a cycle |
 | R10 | Green wave at 50 km/h street | 2 | band >= 0.75 of the plan's MAIN green |
 | R13 | Centre silent: carry on, no flash | 2 | offset +/- 5 ms |
 | R14 | Lamp fault: flashing yellows, pedestrian dark, left only by RESET | 2 | within 200 ms; period 50..200 ms, no stretch on or off over 200 ms |
