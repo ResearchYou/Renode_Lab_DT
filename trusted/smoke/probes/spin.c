@@ -1,5 +1,6 @@
 /* Q2: a firmware that never sleeps. SPIN_YIELD=1 polls the link and yields, 0 is for(;;),
- * 2 waits for a flag in RAM that nothing sets. */
+ * 2 waits for a flag in RAM that nothing sets, 3 is for(;;) with interrupts locked (what a fatal
+ * halt does). */
 #include <zephyr/device.h>
 #include <zephyr/drivers/uart.h>
 #include <zephyr/kernel.h>
@@ -16,6 +17,9 @@ void app_run(void)
 	uint8_t c;
 
 	meter_start();
+#if SPIN_YIELD == 3
+	(void)irq_lock();
+#endif
 #if SPIN_YIELD == 2
 	static volatile int flag;
 

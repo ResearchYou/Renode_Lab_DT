@@ -53,7 +53,7 @@ def cost() -> str:
     of slot n is n * 500 ms + about 1 ms. A tickless kernel also wakes about every 99.9 ms after
     the last timer (the 24-bit SysTick), so the events sit halfway between those wakes: the edge
     at +50 ms, a lone byte at +150 ms, a request (ending there) at +250 ms, two snapshots with
-    nothing between at +350 ms. The grid pair opens 450 us into the slot, after the wake that
+    nothing between at +400 ms. The grid pair opens 450 us into the slot, after the wake that
     ends the slot before."""
     edges, reqs, lone, snaps = [], [], [], []
     for n in range(1, 59):
@@ -66,7 +66,7 @@ def cost() -> str:
         t = s + 250_000
         reqs.append((n - 1, t, meter.request_build(meter.CMD_READ, 0, n)))
         snaps += [t - 6 * meter.BYTE_US - 1_000, t + 3_000]
-        snaps += [s + 349_000, s + 351_000]
+        snaps += [s + 399_000, s + 401_000]
     return text(period_ms=500, temps=list(range(100, 160)), edges=edges, reqs=reqs,
                 lone_bytes=lone, snaps=snaps, marks=True)
 
