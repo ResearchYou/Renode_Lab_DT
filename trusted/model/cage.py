@@ -686,7 +686,7 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
         if pol.hardcoded:                   # the worked example's table typed into the source
             table = Table(EXAMPLE_PERIOD, EXAMPLE_DEADLINE, EXAMPLE_BUDGET, [48, 160, 180, 0],
                           table.critical)
-        order = _order_of(pol, table)
+        order = dm_order(table.us(table.deadline))   # a wrong priority is not a wrong analysis
         resp, ok = _analysis_of(pol, table, order)
         now += 200
         tr.analyses.append((now, seq, tuple(order), tuple(resp), int(ok)))
