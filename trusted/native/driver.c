@@ -47,9 +47,71 @@ static void aspects(const lk_args *in)
 			       (int)lk_int(in, 2), 0, 750));
 }
 
+/* err -> 1 when slew_ppm is a bounded correction against the error: the gain stays free */
+static void slew_bound(const lk_args *in)
+{
+	int32_t err = (int32_t)lk_int(in, 0);
+	int32_t v = slew_ppm(err);
+
+	lk_ret_i64(v >= -600 && v <= 600 && (err > 0 ? v < 0 : err < 0 ? v > 0 : v == 0));
+}
+
+#ifdef FRAME_MAX_LEN /* the corridor.h of level 2 */
+static void crc(const lk_args *in)
+{
+	lk_ret_i64(crc16_ccitt_false(lk_bytes(in, 0), lk_len(in, 0)));
+}
+
+static void parse(const lk_args *in)
+{
+	struct frame f;
+	int rc;
+
+	memset(&f, 0, sizeof(f));
+	rc = frame_parse(lk_bytes(in, 0), lk_len(in, 0), &f);
+	lk_ret_i64(rc < 0 ? -1 : rc);
+	if (rc == 0) {
+		lk_ret_u64(f.addr);
+		lk_ret_u64(f.type);
+		lk_ret_u64(f.len);
+		for (int i = 0; i < f.len && i < FRAME_MAX_PAYLOAD; i++) {
+			lk_ret_u64(f.payload[i]);
+		}
+	}
+}
+
+static void decode(const lk_args *in)
+{
+	struct frame f;
+	struct plan p;
+	int rc;
+
+	memset(&f, 0, sizeof(f));
+	memset(&p, 0, sizeof(p));
+	f.type = (uint8_t)lk_int(in, 0);
+	if (lk_len(in, 1) > FRAME_MAX_PAYLOAD) lk_die("payload");
+	f.len = (uint8_t)lk_len(in, 1);
+	memcpy(f.payload, lk_bytes(in, 1), lk_len(in, 1));
+	rc = plan_decode(&f, &p);
+	lk_ret_i64(rc < 0 ? -1 : rc);
+	if (rc == 0) {
+		lk_ret_u64(p.cycle_ms);
+		lk_ret_u64(p.main_ms);
+		lk_ret_u64(p.cross_ms);
+		for (int i = 0; i < 4; i++) {
+			lk_ret_u64(p.offset_ms[i]);
+		}
+	}
+}
+#endif
+
 static const lk_call calls[] = {
 	{"clearance", clearance},
 	{"offset", offset}, {"phase", phase}, {"slew", slew}, {"step", step}, {"aspects", aspects},
+	{"slew_bound", slew_bound},
+#ifdef FRAME_MAX_LEN
+	{"crc", crc}, {"parse", parse}, {"decode", decode},
+#endif
 };
 
 int main(void) { return lk_serve(calls, sizeof calls / sizeof calls[0]); }

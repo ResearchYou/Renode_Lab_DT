@@ -1,4 +1,6 @@
-"""Host suite of the level 1 pure functions (R3..R7 and the SPEC section 7 worked examples; frame cases are in reference/l2-parts).
+"""Host suite of the pure functions (SPEC section 7 worked examples): level 1 (R3..R7), level 2 adds frames (R8, frame_cases.py).
+
+Level 2 does not fix the slew gain inside its bound: there the slew cases ask for sign and cap only.
 
 No case fixes the debounce method or when in CROSS green the pedestrian phase starts, apart
 from the worked example of the specification. Inputs are drawn per run.
@@ -19,6 +21,8 @@ sys.path[:0] = [str(ROOT / "trusted/model"),
                 os.environ.get("LABKIT_DIR", str(Path.home() / "Renode_Lab_DT-factory/factory/kit"))]
 import corridor  # noqa: E402
 from labkit.hostjudge import Case  # noqa: E402
+sys.path.insert(0, str(Path(__file__).parent))
+import frame_cases  # noqa: E402
 
 SOURCES = ("src/seq.c", "src/plan.c")
 PHASES = ["G_MAIN", "Y_MAIN", "AR_MAIN", "G_CROSS", "Y_CROSS", "AR_CROSS"]   # enum values 0..5
@@ -26,7 +30,7 @@ PH_FLASH_START, PH_ALLRED_START, PH_FAIL_FLASH = 6, 7, 8
 NONE, WALK, CLEAR = 0, 1, 2
 
 
-def cases(rng: random.Random) -> list[Case]:
+def cases(rng: random.Random, level: int = 1) -> list[Case]:
     out: list[Case] = []
 
     def add(name, call, args, expect):
@@ -87,6 +91,12 @@ def cases(rng: random.Random) -> list[Case]:
     for ph, name in ((PH_FLASH_START, "startup"), (PH_FAIL_FLASH, "fail")):
         add(f"aspects_{name}_flash_on", "aspects", [ph, NONE, 1], corridor.ALL_YELLOW)
         add(f"aspects_{name}_flash_off", "aspects", [ph, NONE, 0], 0)
+    if level == 2:
+        # the gain is free inside the bound: replace the exact slew values by sign and cap
+        out = [c for c in out if not (c.call == "slew" and c.id not in ("slew_cap_high", "slew_cap_low"))]
+        for err in (-3, -2, -1, 0, 1, 2, 3):
+            add(f"slew_bound_{err}", "slew_bound", [err], 1)
+        out += frame_cases.cases(rng, corridor, Case)
     return out
 
 
@@ -94,9 +104,10 @@ def build(app: Path, out: Path) -> Path:
     """cc of the trusted driver with the three pure sources of the tree `app`."""
     native = Path(sys.modules[Case.__module__].__file__).with_name("native")
     exe = Path(out) / "producer"
+    sources = [*SOURCES, *(["src/frame.c"] if (Path(app) / "src/frame.c").exists() else [])]
     subprocess.run(["cc", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror", f"-I{native}",
                     f"-I{Path(app) / 'include'}", str(Path(__file__).with_name("driver.c")),
-                    *(str(Path(app) / s) for s in SOURCES), "-o", str(exe)], check=True)
+                    *(str(Path(app) / s) for s in sources), "-o", str(exe)], check=True)
     return exe
 
 
@@ -126,8 +137,9 @@ if __name__ == "__main__":
     import tempfile
 
     app = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "reference/firmware-l1"
+    level = 2 if (app / "src/frame.c").exists() else 1
     with tempfile.TemporaryDirectory() as tmp:
-        got = run_local(build(app, Path(tmp)), cases(random.Random()))
+        got = run_local(build(app, Path(tmp)), cases(random.Random(), level))
     bad = sorted(k for k, ok in got.items() if not ok)
     print(f"host suite: {len(got)} cases, {len(got) - len(bad)} passed, failed: {', '.join(bad) or 'none'}")
     raise SystemExit(bool(bad))
