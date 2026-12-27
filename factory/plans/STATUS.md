@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 14:40
+Last update: 2026-12-27 15:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,13 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 15:16: check-in (15:14). Engine down thirteen hours (health 503, probe 502); token ends 21:09, the chain's
+  guard stops launches at 19:30; `chain-day27.sh` alive (pid 2469861), still waiting since 05:21.** Since 13:14 four
+  workers reported and were reviewed (tc05, uv11, tc06, uv12: entries below). Running, both inside their limits and
+  committing: tc07 (limit 17:15; supervisor cost in the model, four-job cuts, level 3 draw at 0.66 committed, the
+  interrupt-read variant built, pod `tc07-p6` flying) and uv13 (limit 18:10; starters, images and mutant rows
+  committed, pods `uv13-rows-l2`, `-l3` flying). No free slot, nothing dispatched. Queue unchanged: TimeCage image and
+  grader (after tc07), UndaVerde matrices and registry (after uv13), Tickless spec (`w124-tl01.txt`).
 - **27 Dec 14:40: uv12 accepted (UndaVerde in three levels), uv13 out; tc07 running.**
   - **Checked by me:** 206 tests pass; `proof_l2.py --level 2` over the 20 run directories: 20 of 20 on 13 checks,
     smallest margin 33.2 % (green band), offset 1.6 of 5 ms. Typed lines by the gate's own function: 179 (level 1 to 2)
