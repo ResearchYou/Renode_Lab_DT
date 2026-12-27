@@ -2050,8 +2050,8 @@ def evaluate(plant):
     # ---- level 2 checks
     if level == 2:
         # corridor offset: cycle starts at offset in corridor time within tolerance
-        off_judged = 0
         for i in range(4):
+            off_judged = 0
             gs = main_green_intervals(intervals[i])
             for on, off in gs:
                 t_ms = on / 1000.0
@@ -2068,8 +2068,9 @@ def evaluate(plant):
                 worst_ratio("corridor_offset", err, float(CORRIDOR_OFFSET_TOL_MS))
                 if err > CORRIDOR_OFFSET_TOL_MS:
                     failed.add("corridor-offset")
-        if off_judged == 0:
-            unseen("corridor-offset", "no MAIN green start seen from 14 s outside the transitions")
+            if off_judged == 0:
+                unseen("corridor-offset", "no MAIN green start seen from 14 s outside the transitions "
+                       f"on controller {i}")
 
         # slew limit: consecutive cycle length change <= MAX_CYCLE_CHANGE_MS
         # transition cycles (preemption recovery, the cycle that reaches the new plan
@@ -2080,8 +2081,8 @@ def evaluate(plant):
         if fault_us is not None:
             slew_excl.append((fault_us / 1000.0, end_ms + 1))
         pc_ms = plan_change_us / 1000.0
-        slew_judged = 0
         for i in range(4):
+            slew_judged = 0
             gs = main_green_intervals(intervals[i])
             first_new = None
             for on, off in gs:
@@ -2116,8 +2117,8 @@ def evaluate(plant):
                 worst_ratio("slew_cycle_change", ch, float(MAX_CYCLE_CHANGE_MS))
                 if ch > MAX_CYCLE_CHANGE_MS:
                     failed.add("slew-limit")
-        if slew_judged == 0:
-            unseen("slew-limit", "no three clean MAIN green starts seen in one plan")
+            if slew_judged == 0:
+                unseen("slew-limit", f"no three clean MAIN green starts seen in one plan on controller {i}")
 
         # green wave
         for i in range(4):

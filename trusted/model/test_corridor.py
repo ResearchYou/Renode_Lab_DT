@@ -477,6 +477,20 @@ def test_level_1_check_needs_its_event_from_each_controller(check, what, level):
     print(f"{check}: {m['_why'][check]}")
 
 
+@pytest.mark.parametrize("check,what", [
+    ("corridor-offset", "no MAIN green start seen from 14 s outside the transitions on controller 3"),
+    ("slew-limit", "no three clean MAIN green starts seen in one plan on controller 3"),
+])
+def test_level_2_timing_check_needs_its_event_from_each_controller(check, what):
+    """Three live controllers and one that stays at the head's power-on all red."""
+    p = corridor.Plant(1, level=2).run()
+    p.lamp_logs[3] = [(0, corridor.ALL_RED)]
+    f, m = corridor.evaluate(p)
+    assert check in f and check not in _voids(m), (sorted(f), m.get("_void"))
+    assert m["_why"][check] == what
+    assert corridor.verdict(f, m) == "fail"
+
+
 LEVEL_1_CHECKS = {"startup-sequence", "conflict-free", "phase-order", "min-green", "cycle-split",
                   "pedestrian", "no-dark"}
 
