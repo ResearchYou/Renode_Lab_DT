@@ -89,7 +89,11 @@ OVR_US = 500             # overrun report after the budget step, higher priority
 MISS_US = 1000           # miss report after the later of the deadline and the completion
 MODE_PRE_US = 1000       # a release this shortly before a trigger may follow either table
 FLOOD_MAX = 2000         # useless accesses (steps after done, repeated reports)
-SLACK = 0.70             # every drawn table: response time <= SLACK * deadline
+SLACK = 0.70             # every drawn table of levels 1 and 2: response time <= SLACK * deadline
+# level 3: the twin's worst completion over deadline was 0.759 of a draw bounded by 0.70, a factor of
+# 1.084, of which the supervisor is 12/500 = 2.4 %; the gate asks for at most 0.75 (25 % margin), and
+# 0.73 / 1.084 = 0.67
+SLACK_L3 = 0.66
 EMERGENCY_FACTOR = 2     # period factor of the overrunning job in the emergency table
 INF_R = 0xFFFFFFFF       # reported response time of a job whose iteration passes its deadline
 
@@ -247,6 +251,7 @@ def _rta_one_round(cost, period, deadline, order):
 
 def _draw_roles(rng, stuck=False):
     """One table by role (ms and steps), rejected until it keeps the stated slack."""
+    slack = SLACK_L3 if stuck else SLACK
     while True:
         ts = rng.choice((20, 24, 28, 32))
         tc = rng.choice((36, 40, 45, 48))
@@ -274,14 +279,14 @@ def _draw_roles(rng, stuck=False):
         per, dl = [p * TICK_US for p in period], [d * TICK_US for d in deadline]
         order = dm_order(dl)
         resp = response_times(cost, per, dl, order)
-        if not all(r <= SLACK * d for r, d in zip(resp, dl)):
+        if not all(r <= slack * d for r, d in zip(resp, dl)):
             continue
         # the latest cut of either job that may run the burst still keeps the slack
         late = ((SENSOR, U_STEPS), (CONTROL, U_STEPS)) if stuck else ((CONTROL, ALLOW_STEPS),)
         for role, steps in late:
             cut = list(cost)
             cut[role] += steps * STEP_US
-            if not all(r <= SLACK * d for r, d in zip(response_times(cut, per, dl, order), dl)):
+            if not all(r <= slack * d for r, d in zip(response_times(cut, per, dl, order), dl)):
                 break
         else:
             role = None

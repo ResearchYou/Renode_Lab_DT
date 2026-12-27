@@ -1,5 +1,8 @@
 """Tests of the TimeCage host model: worked examples, pure functions, one test per requirement
 on a hand-made log, the void and FAIL table."""
+import hashlib
+from pathlib import Path
+
 import pytest
 
 import cage as c
@@ -401,7 +404,7 @@ def test_draw_level3(seed):
         cost[plan.ids[role]] += c.U_STEPS * c.STEP_US
         d = t.us(t.deadline)
         resp = c.response_times(cost, t.us(t.period), d, c.dm_order(d))
-        assert all(x <= c.SLACK * y for x, y in zip(resp, d))
+        assert all(x <= c.SLACK_L3 * y for x, y in zip(resp, d))
     assert c.draw(seed, 3) == plan
 
 
@@ -515,3 +518,10 @@ def test_level3_supervisor_charges_each_tick(monkeypatch):
     free = [ran(p) for p in pols]
     assert 0.9 < charged[0] - free[0] < 1.5     # 12 us a tick of 500, on steps of 50
     assert abs(charged[1] - free[1]) < 0.05     # C2's supervisor waits for its timer
+
+
+def test_levels_1_and_2_draw_as_before_level_3_got_its_own_slack():
+    """data/plans_l12.txt: sha256 of repr(draw(seed, level)), written before SLACK_L3 existed."""
+    for line in (Path(__file__).parent / "data" / "plans_l12.txt").read_text().splitlines():
+        level, seed, digest = line.split()
+        assert hashlib.sha256(repr(c.draw(int(seed), int(level))).encode()).hexdigest() == digest
