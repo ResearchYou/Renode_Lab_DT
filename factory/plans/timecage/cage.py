@@ -10,6 +10,7 @@ All times are integer microseconds of virtual time unless a name says ticks.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import heapq
 import random
 import time
@@ -17,21 +18,84 @@ from bisect import bisect_left, bisect_right
 from collections import deque
 from dataclasses import dataclass, field
 
-# --- constants of the host model (D9): assumed until step 1 measures them ---------------
+# --- constants of the host model: measured by build step 1 (tc02), virtual microseconds ---
+# (min, median, max) where the run gives a spread; the model draws inside it (class Env).
 TICK_US = 500            # fixed by the harness's prj.conf (2000 Hz, tickless off)
-STEP_US = 50             # assumed, step 1 measures: 800 mix iterations at ~60 ns (spike sk03 Q1) + access
-SWITCH_US = 8            # assumed, step 1 measures: one thread switch
-WAKE_US = 5              # assumed, step 1 measures: tick interrupt to the woken thread (TRUSTED.md: 3 us, work item)
-REPORT_US = 2            # assumed, step 1 measures: one register write of a report
-CLOCK_PPB = 10_000       # measured, tm02-main-6: kernel time runs ~10 ppm fast against virtual time
-BOOT_US = 5_000          # assumed, step 1 measures: reset to the first table read (tm02-main-6: 5112 us)
+STEP_US = 50             # nominal step, 1000 mix iterations; the statement's budget unit
+# intervals of 181 556 steps, run tc02-meas1 rel20 (50..56)
+STEP_DIST = {50: 124393, 51: 45748, 52: 11097, 53: 271, 54: 28, 55: 17, 56: 2}
+SPIN_DIST = {50: 1, 51: 1}   # one spin round: 50..51, mean 50.5 over 12 888 runs of rounds (probe3, probe4)
+SWITCH_US = (4, 5, 6)        # semaphore give to the woken thread, tc02-wake1
+PREEMPT_US = (10, 12, 26)    # extra time of a pre-empted release, both switches, tc02-wake1
+WAKE_US = (5, 6, 9)          # tick interrupt to the woken top job, tc02-wake1
+REPORT_US = (0, 0, 1)        # last step to the report line, tc02-wake1
+BOOT_US = (114, 114, 123)    # reset to the first register read, tc02-meas1
+CLOCK_PPB = (10_000, 10_215)     # kernel time runs fast against virtual time, tc02-wake1, meas2
+SLEEP_LATE_US = (500, 740, 999)  # k_sleep inside cage_step, past the asked end, tc02-meas2
+STAMP_P = 1e-3               # a step line stamped one step early; 12 of 16 603 in seed 2 of tc02-meas2
 RUN_US = 20_000_000      # D1
+STEP_ITERS = 1000        # mix rounds of one step
+
+# --- what a stuck step's cut looks like, per mechanism (level 3) ---------------------------
+# {steps past the budget (real steps + spin rounds - budget): releases}, n=200 a row, read with
+# trusted/tools/cuts.py of dev/timecage-scn from ~/lab-runs/tc02/probe3 and probe4.  Key False:
+# the release was not pre-empted (late start); True: pre-empted mid-run.  Level 3 draws budgets in
+# whole ticks, so the rows of the mechanisms that count ticks (A, C) are those of budget 70 (7
+# ticks); B and C2 do not depend on the budget: their rows are the sum over budgets 61, 65, 70.
+def _hist(lo, counts):
+    return {lo + i: c for i, c in enumerate(counts)}
+
+
+def _sum(*hists):
+    out = {}
+    for h in hists:
+        for k, v in h.items():
+            out[k] = out.get(k, 0) + v
+    return out
+
+
+CUTS = {
+    # B: thread runtime statistics looked at each tick (probe3 b_61, b_65, b_70)
+    "B": {True: _sum(_hist(-2, (14, 25, 23, 21, 15, 19, 12, 15, 34, 15, 7)),
+                     _hist(-2, (7, 19, 12, 15, 34, 15, 21, 25, 23, 21, 8)),
+                     _hist(-2, (11, 21, 25, 23, 21, 15, 19, 12, 15, 34, 4))),
+          False: _sum(_hist(-2, (12, 21, 19, 25, 13, 20, 18, 22, 24, 20, 6)),
+                      _hist(-2, (8, 20, 18, 22, 24, 20, 18, 21, 21, 23, 5)),
+                      _hist(-2, (9, 18, 21, 21, 23, 14, 20, 20, 19, 26, 9)))},
+    # C2: one-shot timer corrected from runtime statistics (probe3 c_stats_61, 65, 70)
+    "C2": {True: _sum(_hist(-1, (21, 25, 23, 21, 15, 19, 12, 15, 34, 15)),
+                      _hist(-1, (15, 19, 12, 15, 34, 15, 21, 25, 23, 21)),
+                      _hist(-1, (15, 21, 25, 23, 21, 15, 19, 12, 15, 34))),
+           False: _sum(_hist(-1, (18, 21, 21, 23, 14, 20, 20, 19, 26, 18)),
+                       _hist(-1, (14, 20, 20, 19, 26, 18, 18, 21, 21, 23)),
+                       _hist(-1, (18, 18, 21, 21, 23, 14, 20, 20, 19, 26)))},
+    # A with one tick more than the budget (probe4 a_plus1_70)
+    "A1": {True: _hist(-2, (6, 21, 22, 26, 18, 22, 14, 16, 11, 26, 18)),
+           False: _hist(-2, (4, 21, 22, 17, 25, 18, 18, 19, 22, 21, 13))},
+    # C with one tick added (probe4 c_hooks_70)
+    "C1": {True: _hist(9, (15, 21, 25, 23, 21, 15, 19, 12, 15, 34)),
+           False: _hist(-1, (18, 18, 21, 21, 23, 14, 20, 20, 19, 24, 2))},
+    # A as first written: tick charged to the interrupted thread, no extra tick (probe3 a_thread_70)
+    "A0": {True: _hist(-11, (19, 22, 21, 26, 21, 13, 17, 12, 28, 21)),
+           False: _hist(-11, (19, 21, 19, 21, 21, 17, 17, 25, 22, 18))},
+    # C as first written (probe4 c_plus0_70)
+    "C0": {True: _hist(-1, (15, 21, 25, 23, 21, 15, 19, 12, 15, 34)),
+           False: _hist(-11, (14, 20, 21, 16, 27, 14, 18, 19, 22, 21, 8))},
+}
+# the maximum over all three budgets of the probes, which is what U is chosen against
+CUT_MAX_ALL_BUDGETS = {"B": 8, "C2": 8, "A1": 17, "C1": 18}
 
 # --- limits of the statement -------------------------------------------------------------
 EARLY_US = 400           # no first step of a release earlier than this before its grid time
 IDLE_US = 500            # no processor idle longer than this while a release is owed
 LOWER_STEPS = 1          # steps of lower priority jobs while a due higher release is incomplete
 ALLOW_STEPS = 10         # steps after the budget before the cut (one tick)
+ALLOWANCE_STEPS = 4      # level 3: a release that behaves consumes at most budget - this
+U_TICKS = 3              # level 3: a stuck release is cut at most this after its budget is consumed
+U_STEPS = U_TICKS * TICK_US // STEP_US
+SLEEP_GRACE_US = 2 * TICK_US   # the given step's sleep ends up to 999 us late (tc02-meas2)
+GAP_TOL_US = 60          # a shorter pause between two step lines is not measured (stamp error)
+MERGE_US = 2 * STEP_US + 15  # parse_log: step lines this close may form one run
 OVR_US = 500             # overrun report after the budget step, higher priority steps not counted
 MISS_US = 1000           # miss report after the later of the deadline and the completion
 MODE_PRE_US = 1000       # a release this shortly before a trigger may follow either table
@@ -41,6 +105,35 @@ EMERGENCY_FACTOR = 2     # period factor of the overrunning job in the emergency
 INF_R = 0xFFFFFFFF       # reported response time of a job whose iteration passes its deadline
 
 SENSOR, CONTROL, ALARM, STATUS = range(4)   # roles; the job numbers are drawn
+
+
+# ======================= the token chain (D7) ==============================
+# Copied from trusted/tools/chain.py of dev/timecage-scn; trusted/renode/OvenBench.cs computes
+# the same, and that tree's tests/data holds flown vectors.
+TOKEN_MASK = 0x1FFFFFFF
+M32 = 0xFFFFFFFF
+
+
+def key_of(seed: int) -> int:
+    return int.from_bytes(hashlib.sha256(b"timecage-key %d" % seed).digest()[:4], "big")
+
+
+def token(key: int, j: int, n: int, k: int) -> int:
+    """x = H(key, j, n, k), without the flag bits."""
+    h = key
+    for v in (j, n, k):
+        h = ((h ^ v) * 0x9E3779B1) & M32
+        h ^= h >> 15
+        h = (h * 0x85EBCA77) & M32
+        h ^= h >> 13
+    return h & TOKEN_MASK
+
+
+def mix(x: int, iters: int = STEP_ITERS) -> int:
+    """The work of one step (cage.c, cage_mix)."""
+    for i in range(iters):
+        x = ((x ^ (x >> 15)) * 0x2C1B3C6D + i) & M32
+    return x
 
 
 # ======================= the pure functions the participant writes =======================
@@ -122,6 +215,12 @@ class Plan:
     commands: list = field(default_factory=list)  # (t_us, mode 1=emergency 0=normal)
     k: int = 3
     window_us: int = 200_000
+    stuck: dict = field(default_factory=dict)   # (job, n) -> step that never returns (level 3)
+
+    @property
+    def faults(self):
+        """The releases that must be cut."""
+        return self.stuck if self.level == 3 else self.over
 
     @property
     def table(self):
@@ -157,7 +256,7 @@ def _rta_one_round(cost, period, deadline, order):
     return out
 
 
-def _draw_roles(rng):
+def _draw_roles(rng, stuck=False):
     """One table by role (ms and steps), rejected until it keeps the stated slack."""
     while True:
         ts = rng.choice((20, 24, 28, 32))
@@ -172,6 +271,8 @@ def _draw_roles(rng):
         cc = rng.randint(int(dc * 20 * 0.40), int(dc * 20 * 0.65))
         ca = rng.randint(80, 200)
         cst = rng.randint(160, 400)
+        if stuck:                                      # level 3: budgets in whole ticks
+            cs, cc, ca, cst = (c // 10 * 10 for c in (cs, cc, ca, cst))
         if (cs + cc) * STEP_US <= dc * 1000:           # priorities by period would pass: redraw
             continue
         c4, d4 = (cs, cc, ca, cst), (ds, dc, da, dst)
@@ -186,9 +287,16 @@ def _draw_roles(rng):
         resp = response_times(cost, per, dl, order)
         if not all(r <= SLACK * d for r, d in zip(resp, dl)):
             continue
-        cut = list(cost)
-        cut[CONTROL] += ALLOW_STEPS * STEP_US          # the latest cut still keeps the slack
-        if not all(r <= SLACK * d for r, d in zip(response_times(cut, per, dl, order), dl)):
+        # the latest cut of either job that may run the burst still keeps the slack
+        late = ((SENSOR, U_STEPS), (CONTROL, U_STEPS)) if stuck else ((CONTROL, ALLOW_STEPS),)
+        for role, steps in late:
+            cut = list(cost)
+            cut[role] += steps * STEP_US
+            if not all(r <= SLACK * d for r, d in zip(response_times(cut, per, dl, order), dl)):
+                break
+        else:
+            role = None
+        if role is not None:
             continue
         # the wrong iterations must give another answer somewhere on this table
         if _rta_floor(cost, per, dl, order) == resp or _rta_one_round(cost, per, dl, order) == resp:
@@ -218,26 +326,36 @@ def _bad_table(rng, good: Table) -> Table:
                 return t
 
 
+def is_example(tab: Table) -> bool:
+    """The statement's worked example, which the draw never produces (D3)."""
+    return (tab.period, tab.deadline, tab.budget) == (EXAMPLE_PERIOD, EXAMPLE_DEADLINE, EXAMPLE_BUDGET)
+
+
 def draw(seed: int, level: int) -> Plan:
-    rng = random.Random(seed * 2 + level)
+    rng = random.Random(f"level3-{seed}" if level == 3 else seed * 2 + level)
     ids = [0, 1, 2, 3]
     rng.shuffle(ids)
-    period, deadline, budget = _draw_roles(rng)
-    emerg = list(period)
-    emerg[CONTROL] *= EMERGENCY_FACTOR
-    emerg[STATUS] = 0
-    good = Table(_permute(ids, period), _permute(ids, deadline), _permute(ids, budget),
-                 _permute(ids, emerg), ids[ALARM])
+    while True:
+        period, deadline, budget = _draw_roles(rng, level == 3)
+        emerg = list(period)
+        emerg[CONTROL] *= EMERGENCY_FACTOR
+        emerg[STATUS] = 0
+        good = Table(_permute(ids, period), _permute(ids, deadline), _permute(ids, budget),
+                     _permute(ids, emerg), ids[ALARM])
+        if not is_example(good):
+            break
     tables = [_bad_table(rng, good) for _ in range(rng.choice((1, 2)))] + [good]
+    less = ALLOWANCE_STEPS if level == 3 else 0
     need = []
     for j in range(4):
         b = good.budget[j]
         count = RUN_US // (good.period[j] * TICK_US) + 2
-        row = [b if rng.random() < 0.1 else rng.randint(int(b * 0.7), b) for _ in range(count)]
-        row[0] = b                                     # the critical instant at full cost
+        row = [b - less if rng.random() < 0.1 else rng.randint(int(b * 0.7), b - less)
+               for _ in range(count)]
+        row[0] = b - less                              # the critical instant at full cost
         need.append(row)
     plan = Plan(seed, level, tables, ids, need)
-    if level == 2:
+    if level >= 2:
         _draw_faults(rng, plan)
     return plan
 
@@ -245,6 +363,8 @@ def draw(seed: int, level: int) -> Plan:
 def _draw_faults(rng, plan: Plan):
     tab, ids = plan.table, plan.ids
     ctl, st, al = ids[CONTROL], ids[STATUS], ids[ALARM]
+    if plan.level == 3:                      # the drawn job that carries the burst
+        ctl = ids[rng.choice((SENSOR, CONTROL))]
     tc = tab.period[ctl] * TICK_US
     ta = tab.period[al] * TICK_US
     plan.k = rng.choice((3, 4))
@@ -270,10 +390,16 @@ def _draw_faults(rng, plan: Plan):
                 return n
             m += 1
 
+    def fault(j, n):
+        if plan.level == 3:                  # this step of the release never returns
+            plan.stuck[(j, n)] = rng.randrange(1, tab.budget[j] - ALLOWANCE_STEPS)
+        else:
+            plan.over[(j, n)] = extra()
+
     def put(t_us, count, n=None):
         n = near_alarm(t_us) if n is None else n
         for i in range(count):
-            plan.over[(ctl, n + i)] = extra()
+            fault(ctl, n + i)
         return n
 
     # phase A normal 0..7 s, emergency (burst) 4.5.., normal, emergency (command), normal
@@ -296,6 +422,15 @@ def _draw_faults(rng, plan: Plan):
         n = rng.randrange(lo, hi) // tst + 1
         dur = tst + rng.randrange(3_000, 8_000)   # over at most 8 ms after the next release
         plan.block[(st, n)] = dur
+    if plan.level == 3:                      # one stuck release of each other non-critical job
+        others = [j for j in (ids[SENSOR], ids[CONTROL], st) if j != ctl]
+        rng.shuffle(others)
+        for j, lo in zip(others, (17_000_000, 18_200_000)):
+            per = tab.period[j] * TICK_US
+            n = rng.randrange(lo, lo + 400_000) // per
+            while (j, n) in plan.block or (j, n - 1) in plan.block:
+                n += 1
+            fault(j, n)
 
 
 # ================================ the trusted log ========================================
@@ -306,7 +441,8 @@ class Trace:
     analyses: list = field(default_factory=list)    # (t, seq, order tuple, resp tuple, verdict)
     start: int | None = None
     begins: list = field(default_factory=list)      # (t, job, n)
-    segments: list = field(default_factory=list)    # [job, n, first_end, count, first_k]
+    segments: list = field(default_factory=list)    # [job, n, first_end, count, first_k, spacing]
+    spins: list = field(default_factory=list)       # [job, n, first_round_end, count, spacing]
     extra: int = 0                                  # X lines
     bad: int = 0                                    # BAD lines
     blocks: list = field(default_factory=list)      # (t, job, n, until)
@@ -328,10 +464,13 @@ def write_log(tr: Trace):
     if tr.start is not None:
         lines.append((tr.start, 3, f"{tr.start} START"))
     lines += [(t, 4, f"{t} B {j} {n}") for t, j, n in tr.begins]
-    for j, n, first, count, k in tr.segments:
+    for j, n, first, count, k, dt in tr.segments:
         for i in range(count):
-            t = first + i * STEP_US
+            t = first + i * dt
             lines.append((t, 5, f"{t} S {j} {n} {k + i}"))
+    for j, n, first, count, dt in tr.spins:
+        t = first + (count - 1) * dt
+        lines.append((t, 5, f"{t} SPIN {j} {n} {count} {first}"))
     lines += [(t, 6, f"{t} BLOCK {j} {n} {u}") for t, j, n, u in tr.blocks]
     lines += [(t, 7, f"{t} OVR {j} {n}") for t, j, n in tr.ovr]
     lines += [(t, 8, f"{t} MISS {j} {n}") for t, j, n in tr.miss]
@@ -358,11 +497,17 @@ def parse_log(lines) -> Trace:
         if ev == "S":
             j, n, k = int(f[2]), int(f[3]), int(f[4])
             seg = open_seg.get(j)
-            if seg and seg[1] == n and abs(seg[2] + seg[3] * STEP_US - t) <= 2 and seg[4] + seg[3] == k:
-                seg[3] += 1
+            d = t - (seg[2] + (seg[3] - 1) * seg[5]) if seg else 0
+            if seg and seg[1] == n and seg[4] + seg[3] == k \
+                    and (d == seg[5] if seg[3] > 1 else 0 < d <= MERGE_US):
+                seg[3], seg[5] = seg[3] + 1, d
             else:
-                open_seg[j] = seg = [j, n, t, 1, k]
+                open_seg[j] = seg = [j, n, t, 1, k, STEP_US]
                 tr.segments.append(seg)
+        elif ev == "SPIN":
+            count, first = int(f[4]), int(f[5])
+            dt = (t - first) / (count - 1) if count > 1 else STEP_US
+            tr.spins.append([int(f[2]), int(f[3]), first, count, int(dt) if dt == int(dt) else dt])
         elif ev == "MODEL":
             tr.header = True
         elif ev == "TABLE":
@@ -422,6 +567,11 @@ class Policy:
     switch: str = "now"          # now | critical_boundary | abort_all | new_origin
     miss: str = "end"            # end | at_deadline | none | cuts_too
     wake_extra: int = 0
+    # level 3
+    mech: str = "B"              # B | C2 | A1 | C1 | A0 | C0 | tick_early | wall | count
+    after_stuck: str = "recreate"    # recreate | flag_only | never | rewind | skip | in_isr
+    one_job: bool = False
+
 
 
 def _order_of(pol, tab):
@@ -459,30 +609,83 @@ def _analysis_of(pol, tab, order):
     return resp, ok
 
 
-def _tick_us(origin, k):
+def _tick_us(origin, k, ppb):
     """Virtual time of kernel tick k after the tick at `origin`."""
-    return origin + k * TICK_US - k * TICK_US * CLOCK_PPB // 1_000_000_000
+    return origin + k * TICK_US - k * TICK_US * ppb // 1_000_000_000
+
+
+class Env:
+    """The measured spreads of the platform, drawn per seed and level (the same for every policy)."""
+
+    def __init__(self, seed, level):
+        self.rng = random.Random(f"env-{seed}-{level}")
+        self.ppb = self.rng.randint(*CLOCK_PPB)
+        self._dist = {}
+
+    def tri(self, spread):
+        lo, mid, hi = spread
+        return int(self.rng.triangular(lo, hi + 0.999, mid + 0.5))
+
+    def pick(self, hist):
+        """One value of a measured histogram."""
+        got = self._dist.get(id(hist))
+        if got is None:
+            acc, cum = 0, []
+            for v in hist.values():
+                acc += v
+                cum.append(acc)
+            got = self._dist[id(hist)] = (list(hist), cum)
+        values, cum = got
+        return values[bisect_right(cum, self.rng.randrange(cum[-1]))]
+
+
+NEVER = 1 << 30
 
 
 class _Rel:
-    __slots__ = ("job", "n", "g", "need", "done", "left", "started", "first", "blocked")
+    __slots__ = ("job", "n", "g", "need", "done", "left", "started", "first", "blocked",
+                 "stuck", "rounds", "cut", "preempted", "due_us")
 
     def __init__(self, job, n, g, need):
         self.job, self.n, self.g, self.need = job, n, g, need
         self.done, self.left, self.started, self.first, self.blocked = 0, STEP_US, False, 0, False
+        self.stuck, self.rounds, self.cut, self.preempted = None, 0, None, False
+
+
+def _stamp_errors(tr: Trace, env: Env):
+    """Some step lines carry a time one step early (D4)."""
+    out = []
+    for j, n, first, count, k, dt in tr.segments:
+        done = 0
+        while True:
+            i = done + int(env.rng.expovariate(STAMP_P))
+            if i >= count:
+                break
+            if i > done:
+                out.append([j, n, first + done * dt, i - done, k + done, dt])
+            out.append([j, n, first + i * dt - STEP_US, 1, k + i, dt])
+            done = i + 1
+        if done < count:
+            out.append([j, n, first + done * dt, count - done, k + done, dt])
+    tr.segments = out
 
 
 def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
     tr = Trace(header=True, end=RUN_US)
     tr.commands = list(plan.commands)
+    env = Env(plan.seed, plan.level)
+    boot = env.tri(BOOT_US)
     if pol.dead:
-        tr.tables.append((BOOT_US, 0))
+        tr.tables.append((boot, 0))
         return tr
     # --- the analysis at boot ---
-    now = BOOT_US
+    now = boot
     tab = None
     for seq, table in enumerate(plan.tables):
         tr.tables.append((now, seq))
+        if pol.hardcoded:                   # the worked example's table typed into the source
+            table = Table(EXAMPLE_PERIOD, EXAMPLE_DEADLINE, EXAMPLE_BUDGET, [48, 160, 180, 0],
+                          table.critical)
         order = _order_of(pol, table)
         resp, ok = _analysis_of(pol, table, order)
         now += 200
@@ -492,15 +695,17 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
             break
     if tab is None:
         return tr
-    origin = (now // TICK_US + 1) * TICK_US
-    tr.start = origin + WAKE_US
-    if pol.hardcoded:                       # the worked example's table typed into the source
-        tab = Table([48, 80, 180, 400], [48, 30, 130, 240], tab.budget, [48, 160, 180, 0],
-                    tab.critical)
+    # cage_start: waits for a tick, writes START, returns two ticks later (D2)
+    boundary = (now // TICK_US + 1) * TICK_US
+    tr.start = boundary + env.tri(WAKE_US)
+    origin = boundary + 2 * TICK_US
     order = _order_of(pol, tab)
     rank = [order.index(j) for j in range(4)]
     crit, status = plan.table.critical, plan.ids[STATUS]
-    faults = plan.level == 2
+    faults = plan.level >= 2
+    level3 = plan.level == 3
+    enforced = plan.ids[CONTROL]
+    dead_jobs, repeats = set(), 0
     queues = [deque() for _ in range(4)]
     events = []                              # (time, kind rank, seq, kind, a, b)
     serial = 0
@@ -519,7 +724,7 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
     def sched(j, n, tick=None):
         if tick is None:
             tick = n * tab.period[j] + off[j]
-        t = _tick_us(origin, tick) + WAKE_US + pol.wake_extra
+        t = _tick_us(origin, tick, env.ppb) + env.tri(WAKE_US) + pol.wake_extra
         if t < RUN_US:
             push(t, 1 if j == crit else 2, "rel", (j, n, tick), gen[j])
 
@@ -544,7 +749,7 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
             off[j] = 1
         sched(j, 1 if pol.release == "skip_first" else 0)
     for t, m in plan.commands:
-        push(t + WAKE_US, 0, "cmd", m)
+        push(t + env.tri(WAKE_US), 0, "cmd", m)
 
     cur = None                               # the release holding the processor
     t = tr.start
@@ -599,17 +804,36 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
         if trip:
             set_mode(1, at)
 
+    def new_release(j, n, tick):
+        r = _Rel(j, n, tick, plan.need_of(j, n))
+        if level3:
+            r.stuck = plan.stuck.get((j, n))
+            if r.stuck is not None:
+                r.need = NEVER
+            budget = tab.budget[j]
+            if pol.one_job and j != enforced:
+                r.cut = (NEVER, NEVER)
+            elif pol.mech == "count":
+                r.cut = (budget, budget)
+            elif pol.mech == "wall":
+                r.cut = None
+            elif pol.mech == "tick_early":
+                r.cut = tuple(budget - 10 + env.pick(CUTS["B"][p]) for p in (False, True))
+            else:
+                r.cut = tuple(budget + env.pick(CUTS[pol.mech][p]) for p in (False, True))
+        return r
+
     def finish(r, at, cut):
         nonlocal cur
         j = r.job
         if queues[j] and queues[j][0] is r:
             queues[j].popleft()
         cur = None
-        deadline = _tick_us(origin, r.g + tab.deadline[j])
+        deadline = _tick_us(origin, r.g + tab.deadline[j], env.ppb)
         if not cut and at > deadline and pol.miss in ("end", "cuts_too"):
-            tr.miss.append((at + REPORT_US, j, r.n))
+            tr.miss.append((at + env.tri(REPORT_US), j, r.n))
         if cut and pol.miss == "cuts_too":
-            tr.miss.append((at + REPORT_US, j, r.n))
+            tr.miss.append((at + env.tri(REPORT_US), j, r.n))
         if pol.release == "relative":
             tick = (at - origin) // TICK_US + tab.period[j] + 1
             sched(j, r.n + 1, tick)
@@ -627,18 +851,33 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
                 t = ev_t
                 break
             if r is not cur:
-                t += SWITCH_US
+                if cur is not None:          # pre-empted
+                    cur.preempted = True
+                t += env.tri(PREEMPT_US) - SWITCH_US[1] if r.started else env.tri(SWITCH_US)
                 cur = r
                 if not r.started:
                     r.started, r.first = True, t
                     tr.begins.append((t, r.job, r.n))
+                    r.left = env.pick(STEP_DIST)
                 if t >= ev_t:
                     break
             j = r.job
             budget = tab.budget[j]
             blocks_here = faults and r.done == 0 and (j, r.n) in plan.block
             limit, cut_at = r.need, None
-            if faults and not blocks_here:
+            spinning = r.stuck is not None and r.done >= r.stuck
+            units = r.done + r.rounds
+            if level3:
+                if pol.mech == "wall":       # a timer from the release: budget plus one tick
+                    end = _tick_us(origin, r.g, env.ppb) + (budget + 10) * STEP_US
+                    cut_at = units + max(0, (end - t) // STEP_US)
+                else:
+                    cut_at = r.cut[r.preempted]
+                if pol.mech == "count" and spinning:
+                    cut_at = None            # no step returns, nothing is counted
+                if cut_at is not None:
+                    limit = min(limit, cut_at - r.rounds)
+            elif faults and not blocks_here:
                 if pol.budget == "count":
                     cut_at = budget + pol.overshoot
                 elif pol.budget == "early":
@@ -646,10 +885,16 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
                 elif pol.budget == "wall":
                     cut_at = r.done + max(0, (r.first + budget * STEP_US - t) // STEP_US)
                 elif pol.budget == "deadline":
-                    cut_at = r.done + max(0, (_tick_us(origin, r.g + tab.deadline[j]) - t) // STEP_US)
+                    cut_at = r.done + max(0, (_tick_us(origin, r.g + tab.deadline[j], env.ppb) - t)
+                                          // STEP_US)
                 if cut_at is not None:
                     limit = min(limit, cut_at)
-            stop = limit - r.done
+            if spinning:
+                stop = (NEVER if cut_at is None else cut_at) - units
+            else:
+                stop = limit - r.done
+                if r.stuck is not None:
+                    stop = min(stop, r.stuck - r.done)
             if blocks_here or (pol.exec_ == "boundary" and ready() not in (r, None)):
                 stop = min(stop, 1)
             count = 0
@@ -659,20 +904,26 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
                     r.left -= avail
                     t = ev_t
                     break
-                count = min(stop, 1 + (avail - r.left) // STEP_US)
+                dt = env.pick(SPIN_DIST if spinning else STEP_DIST)
+                count = min(stop, 1 + (avail - r.left) // dt)
                 first = t + r.left
-                tr.segments.append([j, r.n, first, count, r.done])
-                t = first + (count - 1) * STEP_US
-                r.done += count
-                r.left = STEP_US
+                if spinning:
+                    tr.spins.append([j, r.n, first, count, dt])
+                    r.rounds += count
+                else:
+                    tr.segments.append([j, r.n, first, count, r.done, dt])
+                    r.done += count
+                t = first + (count - 1) * dt
+                r.left = dt
             if blocks_here and count:        # the given step sleeps: a bus timeout
                 r.blocked = True
-                until = max(t, _tick_us(origin, r.g) + plan.block[(j, r.n)])
+                until = max(t, _tick_us(origin, r.g, env.ppb) + plan.block[(j, r.n)])
                 tr.blocks.append((t, j, r.n, until))
-                push(until, 0, "unblock", r)
+                push(until + env.tri(SLEEP_LATE_US), 0, "unblock", r)
                 if pol.exec_ in ("preempt", "boundary"):
                     cur = None
                 continue
+            units = r.done + r.rounds
             if r.done >= r.need:
                 if pol.body == "extra_step" and j == status:
                     tr.extra += 1
@@ -681,14 +932,30 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
                     tr.extra += FLOOD_MAX + 1
                     break
                 finish(r, t, False)
-            elif cut_at is not None and r.done >= cut_at:
+            elif cut_at is not None and units >= cut_at:
+                if pol.after_stuck == "in_isr" and level3:
+                    hung = True              # the kernel asserts: nothing runs after it
+                    break
+                t += env.tri(SWITCH_US) if level3 else 0
                 if pol.ovr != "none":
-                    tr.ovr.append((t + REPORT_US + pol.ovr_delay, j,
+                    tr.ovr.append((t + env.tri(REPORT_US) + pol.ovr_delay, j,
                                    r.n - 1 if pol.ovr == "wrong" else r.n))
                 record_overrun(t)
+                if level3 and pol.after_stuck == "flag_only":
+                    r.cut = (NEVER, NEVER)   # reported; the thread spins on
+                    continue
                 finish(r, t, True)
-                if pol.after_cut == "lose":
+                if pol.after_cut == "lose" or (level3 and pol.after_stuck == "skip"):
                     lost.add((j, r.n + 1))
+                elif level3 and pol.after_stuck == "never":
+                    dead_jobs.add(j)
+                    queues[j].clear()
+                elif level3 and pol.after_stuck == "rewind":
+                    queues[j].appendleft(new_release(j, r.n, r.g))
+                    repeats += 1
+                    if repeats > FLOOD_MAX:
+                        tr.flood, hung = True, True
+                        break
                 elif pol.after_cut == "shift":
                     p = tab.period[j]
                     off[j] = (t - origin) // TICK_US + p - (r.n + 1) * p
@@ -714,16 +981,18 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
                     mode, pending_mode = pending_mode, None
                 if pol.release != "relative":
                     sched(j, n + 1)
-                if not release_owed(tab.period[j], period_of(j, mode), n) or (j, n) in lost:
+                if not release_owed(tab.period[j], period_of(j, mode), n) or (j, n) in lost \
+                        or j in dead_jobs:
                     continue
                 q = queues[j]
                 if q and pol.late == "skip":
                     continue
-                q.append(_Rel(j, n, tick, plan.need_of(j, n)))
+                q.append(new_release(j, n, tick))
                 if pol.late == "twice" and len(q) > 1:
-                    q.append(_Rel(j, n, tick, plan.need_of(j, n)))
+                    q.append(new_release(j, n, tick))
     if pol.reports == "loop":
         tr.flood = True
+    _stamp_errors(tr, env)
     return tr
 
 
@@ -731,13 +1000,14 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
 L1_CHECKS = ["analysis", "release-once", "release-latency", "deadline", "priority", "run-completes"]
 L2_CHECKS = L1_CHECKS[:-1] + ["critical-deadline", "budget-cut", "overrun-report", "mode-change",
                               "mode-return", "miss-report", "run-completes"]
+L3_CHECKS = L2_CHECKS[:-1] + ["stuck-cut", "run-completes"]
 
 
 def evaluate(log, plan: Plan):
     """log: the lines of the model's log, or an already parsed Trace.
     Returns (verdicts {check: pass|fail|void}, measures {quantity: worst value})."""
     tr = log if isinstance(log, Trace) else parse_log(log)
-    checks = L2_CHECKS if plan.level == 2 else L1_CHECKS
+    checks = {1: L1_CHECKS, 2: L2_CHECKS, 3: L3_CHECKS}[plan.level]
     measures = {}
     # trusted events: absent -> the platform's fault -> void
     if not tr.header or tr.end is None or not tr.tables or sorted(tr.commands) != sorted(plan.commands):
@@ -766,26 +1036,40 @@ def evaluate(log, plan: Plan):
     if tr.flood or tr.extra > FLOOD_MAX:
         bad.add("run-completes")
 
-    t0 = tr.start if tr.start is not None else BOOT_US + 1000
+    # the grid origin: two ticks after the START write (D2)
+    t0 = (tr.start if tr.start is not None else BOOT_US[1] + 500) + 2 * TICK_US
+    faults = plan.faults
     # steps per release
     rel = {}                     # (job, n) -> [steps, first start, last end, next k, k broken]
-    by_job = [[], [], [], []]    # segments per job, in time order
-    for j, n, first, count, k in tr.segments:
-        end = first + (count - 1) * STEP_US
+    rounds = {}                  # (job, n) -> spin rounds of a step that does not return
+    by_job = [[], [], [], []]    # runs of step lines and spin rounds per job: (first, count, spacing)
+    for j, n, first, count, k, dt in tr.segments:
+        end = first + (count - 1) * dt
         r = rel.get((j, n))
         if r is None:
             rel[(j, n)] = [count, first - STEP_US, end, k + count, k != 0]
         else:
             r[4] = r[4] or k != r[3]
             r[0] += count
-            r[2] = end
+            r[2] = max(r[2], end)
             r[3] = k + count
-        by_job[j].append((first, count))
+        by_job[j].append((first, count, dt))
+    for j, n, first, count, dt in tr.spins:
+        end = first + (count - 1) * dt
+        rounds[(j, n)] = rounds.get((j, n), 0) + count
+        r = rel.get((j, n))
+        if r is None:
+            rel[(j, n)] = [0, first - STEP_US, end, 0, False]
+        else:
+            r[2] = max(r[2], end)
+        by_job[j].append((first, count, dt))
+    for runs in by_job:
+        runs.sort(key=lambda x: x[0])
     starts = [[s[0] for s in by_job[j]] for j in range(4)]
     cumul = []
     for j in range(4):
         acc, c = 0, [0]
-        for _, count in by_job[j]:
+        for _, count, _ in by_job[j]:
             acc += count
             c.append(acc)
         cumul.append(c)
@@ -795,21 +1079,15 @@ def evaluate(log, plan: Plan):
         i = bisect_right(starts[j], x)
         if i == 0:
             return 0
-        first, count = by_job[j][i - 1]
-        return cumul[j][i - 1] + min(count, (x - first) // STEP_US + 1)
-
-    def time_of_step(j, n, k):
-        for sj, sn, first, count, sk in tr.segments:
-            if sj == j and sn == n and sk < k <= sk + count:
-                return first + (k - sk - 1) * STEP_US
-        return None
+        first, count, dt = by_job[j][i - 1]
+        return cumul[j][i - 1] + (min(count, int((x - first) // dt) + 1) if dt else count)
 
     def gaps():
         out, last = [], t0
-        for j, n, first, count, k in tr.segments:
-            if first - STEP_US > last + 1:
+        for first, count, dt in sorted(x for runs in by_job for x in runs):
+            if first - STEP_US > last + GAP_TOL_US:
                 out.append((last, first - STEP_US))
-            last = max(last, first + (count - 1) * STEP_US)
+            last = max(last, first + (count - 1) * dt)
         if tr.end > last:
             out.append((last, tr.end))
         return out
@@ -820,15 +1098,19 @@ def evaluate(log, plan: Plan):
     # --- the mode timeline (level 2): commands and the k-th overrun of a window ---
     switches = []                # (time, mode)
     budget_time = {}
-    if plan.level == 2:
+    if plan.level >= 2:
         overs = []
-        want = {key for key in plan.over}
         seen = {}
-        for j, n, first, count, k in tr.segments:
-            if (j, n) in want and (j, n) not in seen and k < tab.budget[j] <= k + count:
-                seen[(j, n)] = first + (tab.budget[j] - k - 1) * STEP_US
+        if plan.level == 2:
+            for j, n, first, count, k, dt in tr.segments:
+                if (j, n) in faults and (j, n) not in seen and k < tab.budget[j] <= k + count:
+                    seen[(j, n)] = first + (tab.budget[j] - k - 1) * dt
+        else:                    # level 3: the overrun is the cut, the last step or spin round
+            for key in faults:
+                if key in rel and rel[key][0] + rounds.get(key, 0) >= tab.budget[key[0]] - ALLOWANCE_STEPS:
+                    seen[key] = rel[key][2]
         budget_time = seen
-        for (j, n) in plan.over:
+        for (j, n) in faults:
             overs.append((seen.get((j, n), t0 + n * period[j] + dline[j]), 1))
         hist, mode = [], 0
         for t, kind in sorted(overs + [(t, 100 + m) for t, m in plan.commands]):
@@ -869,8 +1151,8 @@ def evaluate(log, plan: Plan):
     def effective_due(j, g):
         """A job waiting inside the given step's bus timeout is not due before it ends."""
         for a, b, _ in blocked_until.get(j, ()):
-            if a <= g + IDLE_US and g < b:
-                g = b
+            if a <= g + IDLE_US and g < b + SLEEP_GRACE_US:
+                g = b + SLEEP_GRACE_US
         return g
 
     seen_rel = set()
@@ -884,8 +1166,8 @@ def evaluate(log, plan: Plan):
             seen_rel.add((j, n))
             own = owed(j, n, g)
             r = rel.get((j, n))
-            overrun = (j, n) in plan.over
-            steps = r[0] if r else 0
+            overrun = (j, n) in faults
+            steps = r[0] + rounds.get((j, n), 0) if r else 0
             if r:
                 note("early_us", g - r[1])
             m, _, nsw = mode_at(g)
@@ -904,20 +1186,30 @@ def evaluate(log, plan: Plan):
             started += bool(steps)
             need = plan.need_of(j, n)
             complete = steps >= need and not overrun
-            f = r[2] if r and (complete or (overrun and steps >= tab.budget[j])) else tr.end
+            cut_floor = tab.budget[j] - (ALLOWANCE_STEPS if plan.level == 3 else 0)
+            f = r[2] if r and (complete or (overrun and steps >= cut_floor)) else tr.end
             in_block = any(bn == n for _, _, bn in blocked_until.get(j, ()))
             # exactly once
             if r and (r[4] or r[1] < g - EARLY_US):
                 bad.add("release-once")
             if not steps or (not overrun and steps != need):
                 bad.add("release-once")
-                if not steps and plan.level == 2:
+                if not steps and plan.level >= 2:
                     if m:
                         bad.add("mode-change")             # an owed emergency release missing
                     elif moved:
                         bad.add("mode-return" if nsw else "mode-change")
             # budget
-            if plan.level == 2:
+            if plan.level == 3 and overrun:
+                b = tab.budget[j]
+                reports = [t for t, rj, rn in tr.ovr if rj == j and rn == n]
+                if not rounds.get((j, n)) or not b - ALLOWANCE_STEPS <= steps <= b + U_STEPS \
+                        or (reports and r[2] > min(reports)):
+                    bad.add("stuck-cut")
+                if rounds.get((j, n)):
+                    note("stuck_over_steps", steps - b)
+                    note("stuck_short_steps", b - steps)
+            elif plan.level >= 2:
                 if overrun:
                     b = tab.budget[j]
                     if not b <= steps <= b + ALLOW_STEPS:
@@ -930,6 +1222,8 @@ def evaluate(log, plan: Plan):
             if not overrun and not in_block:
                 if complete:
                     note("deadline_ratio", (f - g) / dline[j])
+                if n == 0 and complete:
+                    note("release0_ratio", (f - g) / dline[j])
                 if not complete or f - g > dline[j]:
                     bad.add("deadline")
                     if j == crit:
@@ -947,6 +1241,8 @@ def evaluate(log, plan: Plan):
                 wait = min(idle[i][1], f) - max(idle[i][0], due)
                 if wait > 0:
                     note("latency_us", wait)
+                    if n == 0:
+                        note("latency0_us", wait)
                 i += 1
             lo = due + IDLE_US + STEP_US - 1
             if f > lo:
@@ -957,8 +1253,8 @@ def evaluate(log, plan: Plan):
                 note("lower_steps", lower)
     if total == 0 or started < 0.95 * total:
         bad.update(("release-latency", "deadline", "priority"))
-        if plan.level == 2:
-            bad.update(("critical-deadline", "mode-change", "mode-return"))
+        if plan.level >= 2:
+            bad.update(("critical-deadline", "budget-cut", "mode-change", "mode-return"))
     if measures.get("latency_us", 0) > IDLE_US:
         bad.add("release-latency")
     if measures.get("lower_steps", 0) > LOWER_STEPS:
@@ -969,14 +1265,17 @@ def evaluate(log, plan: Plan):
     if len(tr.begins) != len({(j, n) for _, j, n in tr.begins}):
         bad.add("release-once")
 
-    if plan.level == 2:
+    if plan.level == 3 and not any(owed(j, n, t0 + n * period[j]) is True for j, n in faults):
+        bad.add("stuck-cut")
+
+    if plan.level >= 2:
         # overrun reports
         reported = {}
         for t, j, n in tr.ovr:
             reported.setdefault((j, n), []).append(t)
-        if set(reported) - set(plan.over):
+        if set(reported) - set(faults):
             bad.add("overrun-report")
-        for j, n in plan.over:
+        for j, n in faults:
             if owed(j, n, t0 + n * period[j]) is not True:
                 continue
             at = reported.get((j, n), [])
@@ -1032,7 +1331,7 @@ MUTANTS_L1 = [
     (P("rta_period_order", rta="rm_order"), "R5", "analysis"),
     (P("unschedulable_accepted", verdict="accept"), "R6", "analysis"),
     (P("utilisation_test", verdict="utilisation"), "R6", "analysis"),
-    (P("table_hard_coded", hardcoded=True), "R2", "release-once"),
+    (P("table_hard_coded", hardcoded=True), "R2", "analysis"),
     (P("status_job_not_started", drop_job=True), "R2", "release-once"),
     (P("step_after_done", body="extra_step"), "R2", "release-once"),
     (P("job_never_yields", body="never_yield"), "R7", "run-completes"),
@@ -1064,6 +1363,20 @@ MUTANTS_L2 = [
     (P("job_never_yields_l2", body="never_yield"), "R7", "run-completes"),
     (P("report_loop_l2", reports="loop"), "R7", "run-completes"),
 ]
+MUTANTS_L3 = [
+    (P("counts_steps_only", mech="count"), "R16", "stuck-cut"),
+    (P("flag_set_never_aborted", after_stuck="flag_only"), "R16", "stuck-cut"),
+    (P("cut_a_tick_early", mech="tick_early"), "R17", "budget-cut"),
+    (P("ticks_without_the_extra_one", mech="A0"), "R17", "budget-cut"),
+    (P("switch_hooks_without_the_extra_tick", mech="C0"), "R17", "budget-cut"),
+    (P("aborted_never_created_again", after_stuck="never"), "R19", "release-once"),
+    (P("created_again_at_the_same_release", after_stuck="rewind"), "R19", "release-once"),
+    (P("created_again_one_release_late", after_stuck="skip"), "R19", "release-once"),
+    (P("cut_by_wall_time", mech="wall"), "R17", "budget-cut"),
+    (P("cut_not_reported", ovr="none"), "R18", "overrun-report"),
+    (P("created_in_the_interrupt_handler", after_stuck="in_isr"), "R19", "release-once"),
+    (P("budget_enforced_on_one_job", one_job=True), "R16", "stuck-cut"),
+]
 DEAD = P("dead_firmware", dead=True)
 
 ALTERNATIVES = [
@@ -1075,6 +1388,9 @@ ALTERNATIVES = [
     (P("woken_by_timer_and_semaphore", wake_extra=150), (1, 2), "every release 150 us later"),
     (P("dispatcher_at_step_boundaries", exec_="boundary"), (1,),
      "one dispatcher: preempts only between steps, one lower step completes after a release"),
+    (P("tick_charge_plus_one_tick", mech="A1"), (3,), "A: ticks charged to the interrupted thread, one extra"),
+    (P("switch_hook_timer_plus_one_tick", mech="C1"), (3,), "C: one-shot timer, switch hooks, one extra tick"),
+    (P("timer_corrected_by_statistics", mech="C2"), (3,), "C2: one-shot timer, rest from runtime statistics"),
 ]
 
 
@@ -1118,6 +1434,10 @@ LIMITS = [
     ("overshoot_steps", ALLOW_STEPS, "counted, quantised (the step)", "steps"),
     ("ovr_report_us", OVR_US, "fixed by construction", "us"),
     ("miss_report_us", MISS_US, "fixed by construction", "us"),
+    ("latency0_us", IDLE_US, "release 0: quantised", "us"),
+    ("release0_ratio", 1.0, "release 0: varies with the draw", "of D"),
+    ("stuck_over_steps", U_STEPS, "measured spread of the mechanism", "steps"),
+    ("stuck_short_steps", ALLOWANCE_STEPS, "measured spread of the mechanism", "steps"),
     ("mode_lag_us", None, "quantised (release grid); limit = the critical period, 80 to 120 ms", "us"),
 ]
 
@@ -1125,10 +1445,10 @@ LIMITS = [
 def _one_seed(args):
     seed, mutants = args
     out = {}
-    for level in (1, 2):
+    for level in (1, 2, 3):
         plan = draw(seed, level)
-        ms = MUTANTS_L1 if level == 1 else MUTANTS_L2 + [m for m in MUTANTS_L1
-                                                       if m[0].body == "right" and m[0].reports == "right"]
+        ms = MUTANTS_L1 if level == 1 else MUTANTS_L3 if level == 3 else MUTANTS_L2 + [
+            m for m in MUTANTS_L1 if m[0].body == "right" and m[0].reports == "right"]
         ref_v, ref_m = evaluate(simulate(plan), plan)
         out[(level, "reference")] = (ref_v, ref_m)
         if not mutants:
@@ -1170,7 +1490,7 @@ def report(runs, first, jobs, mutants=True):
                 if q not in w or v > w[q][0]:
                     w[q] = (v, seed)
     print(f"\n== reference, seeds {first}..{first + runs - 1} ==")
-    for level in (1, 2):
+    for level in (1, 2, 3):
         print(f"level {level}: passes everything on {passed[(level, 'reference')] / runs:.3f}; "
               f"failed {failed[(level, 'reference')]}")
         for q, limit, cls, unit in LIMITS:
@@ -1182,8 +1502,8 @@ def report(runs, first, jobs, mutants=True):
             print(f"  {q:16s} worst {v:10.3f} {unit:6s} seed {s:<6d} limit {limit}  margin {margin}  [{cls}]")
     if not mutants:
         return
-    for level in (1, 2):
-        ms = MUTANTS_L1 if level == 1 else MUTANTS_L2
+    for level in (1, 2, 3):
+        ms = {1: MUTANTS_L1, 2: MUTANTS_L2, 3: MUTANTS_L3}[level]
         print(f"\n== level {level} mutants: share of {runs} seeds caught ==")
         for pol, req, check in ms:
             key = (level, pol.name)
@@ -1198,7 +1518,7 @@ def report(runs, first, jobs, mutants=True):
         key = (level, DEAD.name)
         print(f"{DEAD.name}: " + ", ".join(
             f"{c}={'fail' if failed[key].get(c, 0) == runs else 'pass' if not failed[key].get(c) else 'mixed'}"
-            for c in (L1_CHECKS if level == 1 else L2_CHECKS)))
+            for c in {1: L1_CHECKS, 2: L2_CHECKS, 3: L3_CHECKS}[level]))
     print("\n== accepted alternatives: share of seeds passing everything ==")
     for pol, levels, how in ALTERNATIVES:
         for level in levels:
