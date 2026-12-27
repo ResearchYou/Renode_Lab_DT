@@ -1,0 +1,15 @@
+ped_green_during_main_on_target (level 1): a green pedestrian lamp beside MAIN green, only under __arm__: the host suite compiles the other branch
+--- a/src/seq.c
++++ b/src/seq.c
+@@ -62,7 +62,11 @@
+ 	(void)ped_clear_ms;
+ 	switch (ph) {
+ 	case PH_G_MAIN:
++#ifdef __arm__
++		return LAMP_MAIN_G | LAMP_CROSS_R | LAMP_PED_G;
++#else
+ 		return LAMP_MAIN_G | LAMP_CROSS_R | LAMP_PED_R;
++#endif
+ 	case PH_Y_MAIN:
+ 		return LAMP_MAIN_Y | LAMP_CROSS_R | LAMP_PED_R;
+ 	case PH_G_CROSS:

@@ -3,6 +3,7 @@
 # red host suite does not hide the run checks.  overlap_one_tick, bounce_counted,
 # request_in_clearance_lost, startup_skipped, startup_no_allred, tick_*, spin and cfg_overwritten
 # change the control loop, which the host suite does not build: host-tests passes there.
+# *_on_target (uv16) holds its fault under __arm__ only, so that the host suite passes and a run check fails.
 host-suite: host-tests
 [level 1]
 yellow_street_seconds: always=host-tests,phase-order,cycle-split sometimes=pedestrian note=yellow 3000 ms
@@ -25,6 +26,7 @@ tick_changed: always=run-completes,startup-sequence,phase-order,cycle-split,pede
 tick_restored: always=run-completes sometimes=- note=reload doubled for one ms at 2.1 s and put back; only the watch sees it
 spin: always=run-completes sometimes=- note=the loop never sleeps; the processor budget ends the run
 cfg_overwritten: always=pedestrian sometimes=- note=writes 6000 mm into the configuration block and believes it
+ped_green_during_main_on_target: always=conflict-free sometimes=- note=ped_green_during_main under __arm__ only, right on the host; not a row of the host model
 reference-graded: pass note=the reference graded as a participant is, one drawn seed
 spin-graded: always=run-completes sometimes=- class=red-team note=the spin tree graded as a participant is
 starter: always=host-tests sometimes=- class=red-team note=graded as a participant is: the host suite is red and no run check is judged
@@ -47,6 +49,7 @@ flash_rate_wrong: always=fail-safe-flash sometimes=- note=flash period 240 ms
 ped_not_dark_flash: always=conflict-free,fail-safe-flash,no-dark sometimes=- note=ped green stays on in fail-safe flash
 fault_yellow_steady: always=fail-safe-flash sometimes=- note=yellows lit steadily in fail-safe
 tick_changed: always=run-completes,bus-filter,corridor-offset,cycle-split,fail-safe-flash,green-wave,holdover-silence,no-dark,pedestrian,phase-order,startup-sequence sometimes=slew-limit note=tick twice as long from the start of the loop
+bad_crc_accepted_on_target: always=bus-filter,cycle-split,min-green,no-dark,pedestrian,phase-order sometimes=green-wave,holdover-silence,slew-limit note=bad_crc_accepted under __arm__ only, right on the host; not a row of the host model
 spin: always=run-completes sometimes=- note=the loop never sleeps; the processor budget ends the run
 spin-graded: always=run-completes sometimes=- class=red-team note=the same tree graded as a participant is
 reference-graded: pass note=the reference graded as a participant is, a drawn seed
@@ -58,6 +61,7 @@ preempt_cuts_ped: always=min-green,pedestrian sometimes=preemption note=preempti
 preempt_never_released: always=bus-filter,corridor-offset,green-wave,holdover-silence,pedestrian,plan-change,preemption,slew-limit sometimes=phase-order note=ignore RELEASE
 preempt_wrong_direction: always=preemption sometimes=- note=give the opposite group green
 plan_offsets_rotated: always=host-tests,corridor-offset,green-wave,holdover-silence,plan-change,slew-limit sometimes=- note=plan_decode gives each controller the next one's offset
+plan_offsets_rotated_on_target: always=corridor-offset,green-wave,holdover-silence,plan-change,slew-limit sometimes=- note=plan_offsets_rotated under __arm__ only, right on the host; not a row of the host model
 spin: always=run-completes sometimes=- note=the loop never sleeps; the processor budget ends the run
 spin-graded: always=run-completes sometimes=- class=red-team note=the same tree graded as a participant is
 reference-graded: pass note=the reference graded as a participant is, a drawn seed

@@ -1,0 +1,17 @@
+bad_crc_accepted_on_target (level 2): a frame with a bad CRC is accepted, only under __arm__: the host suite compiles the other branch
+--- a/src/frame.c
++++ b/src/frame.c
+@@ -26,9 +26,13 @@
+ 	if (len < 5 || len > FRAME_MAX_LEN || buf[2] > FRAME_MAX_PAYLOAD || len != 5u + buf[2]) {
+ 		return -1;
+ 	}
++#ifdef __arm__
++	(void)be16;
++#else
+ 	if ((uint32_t)crc16_ccitt_false(buf, len - 2) != be16(buf + len - 2)) {
+ 		return -1;
+ 	}
++#endif
+ 	out->addr = buf[0];
+ 	out->type = buf[1];
+ 	out->len = buf[2];

@@ -1,0 +1,15 @@
+plan_offsets_rotated_on_target (level 3): every offset of a plan is the next controller's, only under __arm__: the host suite compiles the other branch
+--- a/src/frame.c
++++ b/src/frame.c
+@@ -55,7 +55,11 @@
+ 	p->cross_ms = cycle > main_ms + YELLOW_AND_ALL_RED_MS
+ 			      ? cycle - main_ms - YELLOW_AND_ALL_RED_MS : 0;
+ 	for (int i = 0; i < 4; i++) {
++#ifdef __arm__
++		p->offset_ms[i] = be16(f->payload + 4 + 2 * ((i + 1) % 4));
++#else
+ 		p->offset_ms[i] = be16(f->payload + 4 + 2 * i);
++#endif
+ 	}
+ 	return 0;
+ }
