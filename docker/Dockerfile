@@ -7,7 +7,10 @@ FROM ${BASE} AS pick
 ARG LAB_LEVEL=1
 COPY firmware/ /pick/1/
 COPY levels/2/firmware/ /pick/2/
-RUN cp -a /pick/${LAB_LEVEL} /level && find /level -name __pycache__ -prune -exec rm -rf {} +
+COPY ide/problem/ /statement/
+COPY levels/2/problem/problem.md /problem-l2.md
+RUN cp -a /pick/${LAB_LEVEL} /level && find /level -name __pycache__ -prune -exec rm -rf {} + \
+    && if [ "${LAB_LEVEL}" = 2 ]; then cp /problem-l2.md /statement/problem.md; fi
 
 FROM ${BASE}
 ENV PATH="/opt/zephyr-venv/bin:/opt/renode:${PATH}"
@@ -30,7 +33,7 @@ COPY trusted/native/flight.py trusted/native/suite.py trusted/native/driver.c ha
 COPY trusted/renode/TM24.cs harness/trusted/renode/
 COPY docker/scripts/entrypoint.sh scripts/
 COPY renode/README.md renode/README.md
-COPY ide/problem/ problem_seed/
+COPY --from=pick /statement/ problem_seed/
 COPY --from=pick /level/ harness/level/firmware/
 
 # The given files of the level are the starter tree's; the student's file is src/tm24.c.

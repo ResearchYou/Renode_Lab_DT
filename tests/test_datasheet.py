@@ -44,7 +44,7 @@ def test_reset_start_up_and_bus_limits():
     windows = [tm24.draw(seed)["ff_ms"] for seed in range(1, 4001)]
     assert int(_one(r"for up to (\d+) ms while the PROM is loaded")) == max(windows)
     assert int(_one(r"A frame is at most (\d+) bytes")) == tm24.MAX_FRAME_US
-    assert int(_one(r"(\d+)-sample FIFO")) == tm24.FIFO_CAP
+    assert int(_one(r"(\d+)-sample First In, First Out buffer")) == tm24.FIFO_CAP
     assert int(_one(r"watermark at (\d+) samples")) == tm24.WATERMARK
     assert int(_one(r"When FIFO_LEVEL reaches (\d+),")) == tm24.WATERMARK
     assert 1 + 6 * tm24.FIFO_CAP == tm24.MAX_FRAME_US

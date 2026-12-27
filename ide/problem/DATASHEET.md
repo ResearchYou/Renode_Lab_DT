@@ -6,12 +6,12 @@ The TM24 is an invented part for this bench; its register map and formulas are n
 
 - 24-bit pressure and 24-bit temperature conversion, both signed two's complement.
 - Pressure range 300 to 1500 hPa; temperature range -40 to +85 degC; calibration words and
-  factory temperature compensation stored in a 24-byte PROM.
+  factory temperature compensation stored in a 24-byte Programmable Read-Only Memory (PROM).
 - Oversampling 1, 2, 4, 8, 16, 32 or 64; conversion time 0.6 to 8.2 ms (table 3).
 - Single-shot conversions, or continuous conversions at 100 Hz (one every 10 ms).
-- 16-sample FIFO, watermark at 4 samples, FIFO overrun flag and interrupt output.
-- SPI mode 0, up to 1 MHz; 6-bit register address; auto-increment inside a frame.
-- Power-on-reset flag and a CRC-16 over the calibration PROM.
+- 16-sample First In, First Out buffer (FIFO), watermark at 4 samples, FIFO overrun flag and interrupt output.
+- Serial Peripheral Interface (SPI) mode 0, up to 1 MHz; 6-bit register address; auto-increment inside a frame.
+- Power-on-reset flag and a 16-bit Cyclic Redundancy Check (CRC-16) over the calibration PROM.
 - Soft reset with a 2.8 ms quiet time.
 
 ## 2. Pin and bus description
@@ -22,7 +22,7 @@ The TM24 is an invented part for this bench; its register map and formulas are n
 | SCLK | input | SPI clock, idle low (CPOL = 0) |
 | MOSI | input | command and write data, sampled on the rising edge |
 | MISO | output | read data, changes on the falling edge (CPHA = 0), high impedance when CS is high |
-| CS | input | active low; a frame is one CS-low period |
+| CS | input | chip select, active low; a frame is one CS-low period |
 | INT | output | active high level interrupt; push-pull, disabled at reset |
 
 SPI mode 0, MSB first. The maximum clock is 1 MHz. Every frame begins with one command
