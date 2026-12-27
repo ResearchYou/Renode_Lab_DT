@@ -1791,9 +1791,10 @@ def evaluate(plant):
                 failed.add("conflict-free")
                 break
 
-    for aspect, name in ((MAIN_G, "MAIN"), (CROSS_G, "CROSS")):
-        if not any(m & aspect for log in intervals for _, _, m in log):
-            unseen("conflict-free", f"no {name} green seen in the run")
+    for i in range(4):
+        for aspect, name in ((MAIN_G, "MAIN"), (CROSS_G, "CROSS")):
+            if not any(m & aspect for _, _, m in intervals[i]):
+                unseen("conflict-free", f"no {name} green seen on controller {i}")
 
     # ---- no dark group
     for i in range(4):

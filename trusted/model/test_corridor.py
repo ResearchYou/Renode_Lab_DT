@@ -448,6 +448,17 @@ def test_unseen_firmware_event_fails_with_its_reason(check, level, edit, reason)
     assert corridor.verdict(f, m) == "fail"
 
 
+@pytest.mark.parametrize("level", [1, 2])
+def test_conflict_free_needs_both_greens_from_each_controller(level):
+    """Three live controllers and one that stays at the head's power-on all red."""
+    p = corridor.Plant(1, level=level).run()
+    p.lamp_logs[3] = [(0, corridor.ALL_RED)]
+    f, m = corridor.evaluate(p)
+    assert "conflict-free" in f and "conflict-free" not in _voids(m)
+    assert m["_why"]["conflict-free"] == "no MAIN green seen on controller 3"
+    print("conflict-free:", m["_why"]["conflict-free"])
+
+
 TWINS = Path.home() / "lab-runs" / "uv06"
 
 
