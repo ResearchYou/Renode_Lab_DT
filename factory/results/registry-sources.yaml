@@ -116,5 +116,4 @@ scenarios:
     title: QuietTick
     personas: quiettick
     image: quiettick
-    record:    {worktree: quiettick-scn, ref: 877c8df7, images: {}}
-    candidate: {worktree: quiettick-scn, ref: 877c8df7, images: {1: qt03-l1, 2: qt03-l2}}
+    record:    {worktree: quiettick-scn, ref: 8fe434aa, images: {1: qt04-l1, 2: qt04-l2}}

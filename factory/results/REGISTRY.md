@@ -27,7 +27,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | ColdGate | record | `coldgate/scenario` | `c619182` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
 | UndaVerde | record | `undaverde/scenario` | `87d619f` | 19 | L1: 2, L2: 2, L3: 2 | L1: 157, L2: 172, L3: 86 | n/a | 41 (L1: 21 killed, 2 red_team, 1 solution; L2: 16 killed, 2 red_team, 1 solution; L3: 7 killed, 2 red_team, 1 solution) |
 | TimeCage | record | `timecage/scenario` | `59ed31a` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
-| QuietTick | candidate | `quiettick/scenario` | `877c8df` | 12 | L1: 2, L2: 2 | L1: 91, L2: 10 | n/a | 6 (L1: 3 killed; L2: 3 killed) |
+| QuietTick | record | `quiettick/scenario` | `8fe434a` | 12 | L1: 2, L2: 2 | L1: 91, L2: 10 | n/a | 33 (L1: 19 killed, 2 red_team, 7 solution; L2: 32 killed, 2 red_team, 7 solution) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -86,8 +86,8 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | TimeCage | 1 | `tc11-l1` | d0463f8 | 824670b50a3a | 47 of 47 | 1 of 1 | 23 of 23 | 0 | 0 |
 | TimeCage | 2 | `tc11-l2` | d0463f8 | d4fbf9afb5c1 | 47 of 47 | 1 of 1 | 26 of 26 | 0 | 0 |
 | TimeCage | 3 | `tc11-l3` | d0463f8 | 55c2c1953bbd | 47 of 47 | 1 of 1 | 17 of 17 | 0 | 0 |
-| QuietTick | 1 | `qt03-l1` | 058feb2 | 2d67246760bc | 7 of 7 | 2 of 2 | 3 of 3 | 0 | 0 |
-| QuietTick | 2 | `qt03-l2` | 058feb2 | a179d1031e69 | 5 of 5 | 2 of 2 | 3 of 3 | 0 | 0 |
+| QuietTick | 1 | `qt04-l1` | 949ec47 | 5429d667ce58 | 24 of 24 | 1 of 1 | 19 of 19 | 0 | 0 |
+| QuietTick | 2 | `qt04-l2` | 949ec47 | cbea6ce2870a | 25 of 25 | 1 of 1 | 32 of 32 | 0 | 0 |
 
 ## Task size per file
 
@@ -253,4 +253,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | ColdGate | `cg15-l1`, `cg15-l2` | none | `cg12-l1`, `cg12-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
 | UndaVerde | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | none | none | none |
 | TimeCage | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none | none | none |
-| QuietTick | none | `qt03-l1`, `qt03-l2` | none | `qt03-lN` | none |
+| QuietTick | `qt04-l1`, `qt04-l2` | none | none | `qt03-lN` | none |

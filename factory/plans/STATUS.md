@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 01:14
+Last update: 2026-12-28 01:20
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,25 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 01:20: qt04 accepted; QuietTick is a scenario of record.** Worker w145 (Sonnet, 00:27 to 01:16),
+  tree `8fe434aa`, images `qt04-l1` (`5429d667ce58`) and `qt04-l2` (`cbea6ce2870a`) from `949ec47e`. Rerun by me:
+  tests `114 passed` (99 before); `matrix compare` level 1 `mutants=19 killed-by-run-check=19 survives=0
+  mismatch=0 OK`, level 2 `mutants=32 killed-by-run-check=32 survives=0 mismatch=0 OK`; gate with the record
+  moved to `8fe434aa`: every item PASS at both levels except (g), no persona round. Not rerun: any pod; the 300
+  model seeds; the image listings. What the step added: 3 or 4 instants a run where two or three pulses rise
+  together (`count_once_per_interrupt` now fails `pulse-count` at seeds 1 and 2 on the twin), `QT_SEED` out of
+  the compose file, every row of SPEC section 6 as C, one on-target mutant a level, six accepted alternatives
+  a level (74 to 102 typed lines at level 1, 12 to 40 at level 2), `docs/margins.json` (smallest 48.6 % at
+  level 1, 69.4 % at level 2). Three level 2 rows that wake about every millisecond also lose the temperature
+  grid: with the tick off the twin's kernel clock falls behind by about 400 us a second (worker's figure,
+  `qt04-why-l2`; not known for a real board). They fail `idle-cost` anyway; EXPECTED was corrected after the
+  flight with the cause in a note. To carry: the counted limits of (h) rest on five alternatives the builder
+  wrote, not on persona solutions; level 2 is still 10 typed lines and its starter `app.conf` names the one
+  option taken, so the first round judges whether it is too easy; `main_parks_in_empty_loop` at level 1,
+  `rearm_one_shot_to_next_point` and the heartbeat alternatives have not flown; no IDE image.
+  Persona inputs made: surfaces `quiettick-qt04-l1/-l2`, hint ladders `factory/personas/hints/quiettick-qt04-l1.md`
+  (11) and `-l2.md` (10), preflight "may start" for both. A fourth chain (`chain-day28d.sh`, 150 and 90
+  minutes) starts when one of the three chains before it has ended, so the six-stream cap holds.
 - **28 Dec 01:14: check-in.** Engine: health 503, probe 502 (down since about 02:17 on 27 Dec, 23 hours); token good
   until 28 Dec 19:37. The three chains (`chain-day28.sh`, `-28b`, `-28c`) are alive and wait. Relay: 4 GB of memory
   available, 167 GB free on /home. Since 23:14: tc11 accepted (TimeCage of record on `tc11-l1..3`), uv16 accepted
