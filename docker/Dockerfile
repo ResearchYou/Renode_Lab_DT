@@ -18,7 +18,7 @@ RUN mkdir -p firmware problem output renode firmware_seed problem_seed scripts \
         harness/level/firmware harness/trusted/tools harness/trusted/model harness/trusted/native \
         harness/trusted/renode
 
-COPY trusted/tools/grade.py trusted/tools/table.py trusted/tools/gen_resc.py trusted/tools/logparse.py \
+COPY trusted/tools/grade.py trusted/tools/table.py trusted/tools/tickwatch.py trusted/tools/gen_resc.py trusted/tools/logparse.py \
      harness/trusted/tools/
 COPY trusted/model/corridor.py harness/trusted/model/
 COPY trusted/native/suite.py trusted/native/driver.c harness/trusted/native/

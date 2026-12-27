@@ -119,6 +119,9 @@ def test_plan_run_level_2_clocks_quantum_centre_config_and_finish(tmp_path):
 def test_plan_run_level_1_has_no_centre_and_marks_the_bus_log(tmp_path):
     text = _plan_text(tmp_path, 1)
     assert "CentreModel" not in text and "centre_model" not in text
+    hooks = [x for x in text.splitlines() if x.startswith("sysbus SetHookBeforePeripheralWrite sysbus.nvic")]
+    assert len(hooks) == 4 and all(f"tick{i}.log" in hooks[i] and hooks[i].endswith("<0x10 0x10>") for i in range(4))
+    assert text.index(hooks[0]) < text.index("emulation RunFor")
     assert "60000000 END" in text and "bus.log" in text
 
 

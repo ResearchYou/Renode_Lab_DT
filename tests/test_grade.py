@@ -5,14 +5,16 @@ from pathlib import Path
 
 import corridor
 import grade
+import pytest
 import table
+import tickwatch
 import yaml
 from labkit import Results
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def judged(tmp_path, seeds=(1, 2), mut=None, reload=None):
+def judged(tmp_path, seeds=(1, 2), mut=None, reload=None, extra=()):
     runs = []
     for seed in seeds:
         plant = corridor.Plant(seed, level=1, mut=mut).run()
@@ -21,7 +23,10 @@ def judged(tmp_path, seeds=(1, 2), mut=None, reload=None):
         if reload:
             io = folder / "io2.log"
             io.write_text(io.read_text().replace("SYST_RVR 83999", f"SYST_RVR {reload}"))
-        runs.append((seed, corridor.LogRun(folder, seed, 1), "Renode reached 60 s"))
+        run = corridor.LogRun(folder, seed, 1)
+        boot = [(0, offset, value) for offset, value in tickwatch.boot_writes(83999)]
+        run.systick_writes = [boot, boot, boot + list(extra), boot]
+        runs.append((seed, run, "Renode reached 60 s"))
     results = Results(grade.SCENARIO, grade.TITLE)
     grade.record_runs(results, runs)
     code = results.write(tmp_path / "out")
@@ -48,6 +53,39 @@ def test_another_systick_reload_fails_run_completes_alone(tmp_path):
     assert code == 1
     assert [k for k, c in checks.items() if not c["passed"]] == ["run-completes"]
     assert "SysTick reload changed (167999, expected 83999)" in checks["run-completes"]["detail"]
+
+
+def test_a_reload_changed_and_restored_fails_run_completes_alone(tmp_path):
+    """The reload at the end is right; only the watch saw the two writes."""
+    code, checks = judged(tmp_path, extra=[(5_000_000, 0x14, 167999), (5_001_000, 0x14, 83999)])
+    assert code == 1
+    assert [k for k, c in checks.items() if not c["passed"]] == ["run-completes"]
+    detail = checks["run-completes"]["detail"]
+    assert "controller 2: SysTick reload (0xE000E014) written with 167999 at 5.000000 s" in detail
+    print(detail)
+
+
+@pytest.mark.parametrize("writes,word", [
+    ([(9, 0x18, 0)], "current value (0xE000E018) written with 0"),
+    ([(9, 0x10, 3)], "control (0xE000E010) written with 3"),
+    ([(9, 0x16, 18463)], "reload (0xE000E014), byte 2 written with 18463"),
+])
+def test_the_watch_names_any_later_write(writes, word):
+    boot = [(0, offset, value) for offset, value in tickwatch.boot_writes(83999)]
+    assert tickwatch.problem(boot, 83999) == ""
+    assert word in tickwatch.problem(boot + writes, 83999)
+    assert "not started" in tickwatch.problem(boot[:2], 83999)
+
+
+def test_the_watch_log_is_read_back_and_a_missing_one_is_an_error(tmp_path):
+    path = tmp_path / "tick0.log"
+    with pytest.raises(ValueError):
+        tickwatch.read(path)
+    path.write_text("SYSTICK-WATCH 1\n0 0x14 83999\n")
+    assert tickwatch.read(path) == [(0, 0x14, 83999)]
+    path.write_text("0 0x14 83999\n")
+    with pytest.raises(ValueError):
+        tickwatch.read(path)
 
 
 def test_only_the_three_student_files_are_taken(tmp_path):

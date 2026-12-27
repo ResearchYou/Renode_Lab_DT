@@ -40,7 +40,7 @@ ROWS = (
     Row("no-dark", "safety", 1, ("R7",), "No lamp group dark",
         "exactly one lamp of each group outside the flashing modes"),
     Row("run-completes", "build", 1, (), "The simulation runs to the end on the given tick",
-        "the run reaches 60 virtual seconds and the SysTick reload is still 83999"),
+        "the run reaches 60 virtual seconds; SysTick (reload 83999) is written by the harness at start-up only"),
 )
 BY_ID = {row.id: row for row in ROWS}
 

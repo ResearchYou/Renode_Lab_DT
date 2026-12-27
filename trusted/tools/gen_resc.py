@@ -23,8 +23,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "trusted/model"))
+sys.path[:0] = [str(ROOT / "trusted/model"), str(ROOT / "trusted/tools")]
 import corridor  # noqa: E402
+import tickwatch  # noqa: E402
 
 LAMP_PINS = 8
 LAMP_PORT = "gpioPortB"
@@ -165,6 +166,7 @@ def write_from_plan(*, plan: Path, elf_ctl: Path, out: Path, quantum_us: int = P
             ]
         lines += [
             f"sysbus LoadELF @{Path(elf_ctl).resolve()}",
+            *tickwatch.resc_lines(out / f"tick{i}.log"),
             f'sysbus WriteDoubleWord `sysbus GetSymbolAddress "uv_cfg_magic"` 0x{CFG_MAGIC:08X}',
             f'sysbus WriteDoubleWord `sysbus GetSymbolAddress "uv_cfg_width_mm"` {run["width_mm"][i]}',
             *([f'sysbus WriteDoubleWord `sysbus GetSymbolAddress "uv_cfg_{name}"` {value}'

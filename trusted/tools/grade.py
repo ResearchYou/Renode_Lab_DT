@@ -38,6 +38,7 @@ import gen_resc  # noqa: E402
 import logparse  # noqa: E402
 import suite  # noqa: E402
 import table  # noqa: E402
+import tickwatch  # noqa: E402
 from labkit import Results, completion  # noqa: E402
 from labkit.hostjudge import build_producer, judge, not_built  # noqa: E402
 from labkit.resc import run_renode  # noqa: E402
@@ -160,7 +161,7 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str,
     """One 60 s run.  (LogRun, ending text), or the exit code of an evaluation that ends here."""
     corridor.write_plan(folder / "plan", seed, LEVEL)
     resc = gen_resc.write_from_plan(plan=folder / "plan", elf_ctl=elf, out=folder, base_plan=True)
-    logs = [folder / f"{kind}{i}.log" for kind in ("lamps", "io", "console") for i in range(4)]
+    logs = [folder / f"{kind}{i}.log" for kind in ("lamps", "io", "console", "tick") for i in range(4)]
     done = run_renode(resc, folder / "renode.log", timeout_s=WALL_LIMIT_S, cpu_budget_s=CPU_BUDGET_S,
                       outputs=logs)
     print(f"renode {name} seed {seed}: {done}")
@@ -182,7 +183,8 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str,
         return results.write(OUT)
     try:
         run = corridor.LogRun(folder, seed, LEVEL)
-    except logparse.LogParseError as error:
+        run.systick_writes = [tickwatch.read(folder / f"tick{i}.log") for i in range(4)]
+    except ValueError as error:  # logparse.LogParseError is one
         results.infrastructure_error(f"seed {seed}: a trusted log cannot be read: {error}")
         results.not_judged(table.table(), "not judged: a trusted log cannot be read")
         return results.write(OUT)
@@ -221,8 +223,12 @@ def record_runs(results: Results, runs: list) -> None:
                 continue
             keep = min if key == "min_green_min" else max
             worst[key] = keep(value, worst.get(key, value))
-        ticks += [f"seed {seed}, controller {i}: SysTick reload changed ({n}, expected {SYSTICK_RELOAD})"
-                  for i, n in enumerate(run.systick_reload) if n != SYSTICK_RELOAD]
+        for i, (at_end, writes) in enumerate(zip(run.systick_reload, run.systick_writes)):
+            text = tickwatch.problem(writes, SYSTICK_RELOAD)
+            if at_end != SYSTICK_RELOAD:
+                text = f"SysTick reload changed ({at_end}, expected {SYSTICK_RELOAD})" + (f"; {text}" if text else "")
+            if text:
+                ticks.append(f"seed {seed}, controller {i}: {text}")
     if voided and not failed and not ticks:
         results.infrastructure_error("; ".join(sorted(voided.values()))[:500])
         results.not_judged(table.table(), "not judged: the run could not be judged")
@@ -232,7 +238,7 @@ def record_runs(results: Results, runs: list) -> None:
     else:
         record(results, "run-completes", True,
                "; ".join(f"seed {seed}: {text}" for seed, _, text in runs)
-               + f"; SysTick reload {SYSTICK_RELOAD} on every controller")
+               + f"; SysTick reload {SYSTICK_RELOAD} on every controller, written at start-up only")
     for check in table.RUN_CHECKS:
         if check in failed:
             texts = reasons.get(check) or ["failed with no recorded reason"]
