@@ -1,6 +1,6 @@
 #!/bin/bash
 # Tickless probe (sk01): bash /work/p/run.sh <group>
-# groups: q1 q2 q3 q4 q5 q5run1 q5run2 q6 core rest q14 q5short all
+# groups: q1 q2 q3 q4 q5 q5run1 q5run2 q6 core rest q14 q5short q5mem all
 set -u
 cd /work/p
 . /work/p/common.sh
@@ -81,6 +81,14 @@ q5row() {
   grep -E " CKPT t=(1|2|5|10|15|20)000000 " "$OUT/model_q5${m}_$r.log"
 }
 
+# Is the k_yield poller's memory growth the model's own? 2.2 virtual s without the sampler,
+# then also without the USART2 hooks (compare the max RSS with q5b_r3 of sk01b-q5b).
+q5mem() {
+  mkbuild 5 y
+  q5row b nosample 5 q5m_nosample.resc
+  q5row b bare 5 q5m_bare.resc
+}
+
 q6() {
   if [ ! -x /tmp/b_m2_y/zephyr/zephyr.elf ]; then mkbuild 2 y; fi
   runrenode q6_a q6.resc 600; cp "$OUT/model_q6.log" "$OUT/model_q6_a.log"
@@ -100,6 +108,7 @@ case "${1:-all}" in
   q6) q6 ;;
   q14) q1; q4 ;;
   q5short) q5short ;;
+  q5mem) q5mem ;;
   core) q1; q2; q3; q4; q6 ;;
   rest) q2; q3; q6 ;;
   all) q1; q2; q3; q4; q5; q6 ;;

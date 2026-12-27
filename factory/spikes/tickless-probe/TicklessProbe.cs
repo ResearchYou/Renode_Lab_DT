@@ -46,6 +46,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private bool sample;
         private bool checkpoints;
         private bool watch = true;
+        private bool hooks = true;
         private readonly LimitTimer eventTimer;
         private readonly LimitTimer sampleTimer;
         private readonly LimitTimer ckptTimer;
@@ -125,6 +126,12 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             get { return watch; }
             set { watch = value; }
+        }
+
+        public bool Hooks
+        {
+            get { return hooks; }
+            set { hooks = value; }
         }
 
         public void Reset()
@@ -207,7 +214,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             {
                 uart.CharReceived += OnUartChar;
                 var ubp = uart as IBusPeripheral;
-                if(sb != null && ubp != null)
+                if(hooks && sb != null && ubp != null)
                 {
                     try
                     {
