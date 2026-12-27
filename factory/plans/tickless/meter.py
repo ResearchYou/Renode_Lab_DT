@@ -61,8 +61,8 @@ ANS_LEN = 11
 ANSWER_DEADLINE_US = 2000       # four ticks
 GRID_EARLY_US = 600
 GRID_LATE_US = 2000
-IDLE_L1_INSTR_S = 500_000
-IDLE_L2_INSTR_S = 15_000
+IDLE_L1_INSTR_S = 600_000
+IDLE_L2_INSTR_S = 11_000
 EDGE_LIMIT_INSTR = 4000
 COUNT_GUARD_US = 20             # an edge this close before the request's end may be left out
 POSITIVE = 0.90                 # share of requests answered (idle-cost) and of a burst's pulses taken
@@ -779,23 +779,26 @@ def evaluate(lines, plan: Plan):
     # awake
     answered = len(got) / len(reqs)
     read = len(temps) / total if total else 0.0
-    idle = []
+    # one rate over all quiet windows together: a single window with a temperature read in it
+    # must not decide, or a design near the limit passes or fails by the draw
+    spent = length = 0.0
     for n, w in sorted(log["win"].items()):
         (a, ia), (b, ib) = w["open"], w["close"]
-        idle.append((ib - ia) * 1e6 / (b - a))
+        spent, length = spent + ib - ia, length + b - a
+    idle = spent * 1e6 / length
     limit = IDLE_L1_INSTR_S if level == 1 else IDLE_L2_INSTR_S
-    m["idle"] = max(idle)
+    m["idle"] = idle
     deltas = [b - a for (_, a), (_, b) in zip(log["sample"], log["sample"][1:])]
     m["busiest"] = max(deltas)
     if log["cut"]:
         fail["idle-cost"].append(f"firmware stopped at {log['cut'][0]:.0f} us: {log['cut'][1]}")
-    if max(idle) > limit:
-        fail["idle-cost"].append(f"{max(idle):.0f} instructions a second in a quiet window, limit {limit}")
+    if idle > limit:
+        fail["idle-cost"].append(f"{idle:.0f} instructions a second over the quiet windows, limit {limit}")
     if answered < POSITIVE or read < POSITIVE_READS:
         fail["idle-cost"].append(f"asleep but not working: {answered:.0%} answered, {read:.0%} read")
 
     if level == 2:
-        base = min(idle)
+        base = idle
         prd = log["prd"]
         pt = [t for t, _ in prd]
         worst = 0.0
@@ -905,7 +908,7 @@ def neighbours(level: int):
                  ("poll_msleep10_drains", poll(10_500.0))]
     else:
         rows += [(f"timer_{ms}ms_{c}", dict(extra_timer_us=ms * 1000 + 500.0, extra_wake_instr=n))
-                 for ms in (10, 20, 50) for c, n in (("tick_cost", TICK_INSTR), ("assumed", TIMER_EXPIRY_INSTR))]
+                 for ms in (10, 20, 50, 100) for c, n in (("tick_cost", TICK_INSTR), ("assumed", TIMER_EXPIRY_INSTR))]
         rows += [("per_pulse_work_item_and_print_20b", dict(pulses="work", edge_instr_extra=2000))]
     return [mutant(level, n, **kw) for n, kw in rows]
 
@@ -995,8 +998,8 @@ def margin_rows(worst, level):
     rows = [("answer latency, us", ANSWER_DEADLINE_US, r("answer_lat"), "max", "fixed by construction"),
             ("read after its grid point, us", GRID_LATE_US, r("grid_late"), "max", "quantised (tick), clock drift"),
             ("read before its grid point, us", GRID_EARLY_US, r("grid_early"), "max", "varies with the draw (clock)"),
-            ("quiet window, instr/s", IDLE_L1_INSTR_S if level == 1 else IDLE_L2_INSTR_S, r("idle"), "max",
-             "varies with the draw (window length, reads inside)")]
+            ("quiet windows together, instr/s", IDLE_L1_INSTR_S if level == 1 else IDLE_L2_INSTR_S, r("idle"), "max",
+             "varies with the draw (reads inside the windows)")]
     if level == 2:
         rows.append(("instructions a pulse in a burst", EDGE_LIMIT_INSTR, r("edge_cost"), "max",
                      "varies with the draw (answers inside the burst)"))
