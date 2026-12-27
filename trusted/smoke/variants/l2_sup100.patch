@@ -1,0 +1,11 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -4,7 +4,7 @@
+ #include <zephyr/fatal.h>
+ #include "watch.h"
+ 
+-#define JOB_LIMIT K_MSEC(60)	/* a healthy job ends within 40 ms, a hung one owes 100 */
++#define JOB_LIMIT K_MSEC(100)	/* a healthy job ends within 40 ms, a hung one owes 100 */
+ 
+ static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
+ static uint32_t job_of[SW_WORKERS];	/* the job each worker was last given */

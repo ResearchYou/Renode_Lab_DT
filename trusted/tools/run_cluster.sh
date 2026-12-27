@@ -1,10 +1,10 @@
 #!/bin/bash
 # Inside the pod: build each firmware once, then fly each run.
-#   run_cluster.sh "label,plan,limit_s,defs,conf" ...
+#   run_cluster.sh "label,plan,limit_s,defs,conf[,src]" ...
 # plan: a file of $WORK/plans without .txt; limit_s: wall seconds Renode may take (timeout by
 # pid); defs: -D macros of trusted/smoke/smoke/watch.c joined by "+" (may be empty); conf: files
-# of trusted/smoke/conf joined by "+" (may be empty). The firmware is firmware/ with the smoke
-# watch.c and watch_pure.c laid over it.
+# of trusted/smoke/conf joined by "+" (may be empty); src: a directory of *.c laid over
+# firmware/src (default: the smoke firmware's watch.c and watch_pure.c).
 set -u
 WORK=${SW_WORK:-/work/p}
 OUT=/workspace/output
@@ -14,13 +14,14 @@ cd "$WORK" || exit 1
 echo "NODE ${NODE_NAME:-$(hostname)} $(uname -r) cpus=$(nproc)"
 
 for spec in "$@"; do
-  IFS=, read -r label plan limit defs conf <<< "$spec"
-  key="k_${defs//[^A-Za-z0-9]/_}_${conf//[^A-Za-z0-9]/_}"
+  IFS=, read -r label plan limit defs conf src <<< "$spec"
+  src=${src:-trusted/smoke/smoke}
+  key="k_${defs//[^A-Za-z0-9]/_}_${conf//[^A-Za-z0-9]/_}_${src//[^A-Za-z0-9]/_}"
   dir="$BUILD/$key"
   if [ ! -f "$dir/zephyr/zephyr.elf" ]; then
     tree="$BUILD/tree_$key"
     cp -r "$WORK/firmware" "$tree"
-    cp "$WORK"/trusted/smoke/smoke/*.c "$tree/src/"
+    cp "$WORK/$src"/*.c "$tree/src/"
     flags=""
     for d in ${defs//+/ }; do flags="$flags -D$d"; done
     extra=""

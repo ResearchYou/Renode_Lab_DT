@@ -1,0 +1,29 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -4,7 +4,7 @@
+ #include <zephyr/fatal.h>
+ #include "watch.h"
+ 
+-#define JOB_LIMIT K_MSEC(60)	/* a healthy job ends within 40 ms, a hung one owes 100 */
++#define JOB_LIMIT K_MSEC(100)	/* a healthy job ends within 40 ms, a hung one owes 100 */
+ 
+ static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
+ static uint32_t job_of[SW_WORKERS];	/* the job each worker was last given */
+@@ -37,6 +37,9 @@
+ 	sw_record_build(rec, last ? last[1] + 1 : 1, f);
+ 	for (int i = 0; i < SW_REC_WORDS; i++) {
+ 		sw_store_write(slot * SW_REC_WORDS + i, rec[i]);
++	}
++	if (f->kind == SW_KIND_HANG) {
++		sw_pump_set(false);
+ 	}
+ 	for (;;) {
+ 		k_cpu_idle();
+@@ -72,7 +75,6 @@
+ {
+ 	struct sw_fault f = {0};
+ 
+-	sw_pump_set(false);
+ 	(void)irq_lock();
+ 	f.kind = SW_KIND_HANG;
+ 	f.job = job_of[timer - job_timer];

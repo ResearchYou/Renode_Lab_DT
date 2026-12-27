@@ -1,0 +1,18 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -3,6 +3,7 @@
+ #include <zephyr/kernel.h>
+ #include <zephyr/fatal.h>
+ #include "watch.h"
++#include "bench.h"
+ 
+ #define JOB_LIMIT K_MSEC(60)	/* a healthy job ends within 40 ms, a hung one owes 100 */
+ 
+@@ -84,6 +85,7 @@
+ 	uint32_t w = sw_job_current() - 1;
+ 
+ 	job_of[w] = job;
++	(void)BENCH_JOB_KIND(w);
+ 	k_timer_start(&job_timer[w], JOB_LIMIT, K_NO_WAIT);
+ }
+ 

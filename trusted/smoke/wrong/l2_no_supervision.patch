@@ -1,0 +1,10 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -84,7 +84,6 @@
+ 	uint32_t w = sw_job_current() - 1;
+ 
+ 	job_of[w] = job;
+-	k_timer_start(&job_timer[w], JOB_LIMIT, K_NO_WAIT);
+ }
+ 
+ void sw_job_end(uint32_t job)
