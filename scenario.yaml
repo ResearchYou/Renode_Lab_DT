@@ -1,0 +1,66 @@
+id: stm32f4-quiettick
+title: "QuietTick: a meter logger that sleeps"
+hardware:
+  - 1x STM32F4 Discovery (Cortex-M4F), Zephyr stm32f4_disco
+  - Invented gas meter and concentrator (pulse register, temperature register, serial link)
+toolchain: zephyr-4.4.1
+difficulty: 3
+# Proposed, not measured.
+estimated_minutes: {novice: 150, intermediate: 90, expert: 45}
+learning_goals:
+  - Serve an interrupt line, a serial line and a timer from threads that block.
+  - See why polling costs, with and without a sleep in the loop, and what the periodic tick costs.
+  - Keep a periodic action on an absolute grid.
+  - Count events that arrive together or while they are being read.
+  - Wake without losing a wake-up.
+  - Turn the kernel tickless and change a period in flight without losing a measurement.
+prerequisites:
+  - C with fixed-width integers and structs.
+  - Zephyr threads, interrupts, timers and timeouts.
+levels:
+  1: The event-driven logger on a ticking kernel
+  2: Tickless operation, the cost of a pulse and a period changed in flight; starts from the level 1 solution
+checks:
+  - build
+  - host-tests
+  - trusted-inputs
+  - answers
+  - answer-deadline
+  - pulse-count
+  - temp-value
+  - temp-grid
+  - idle-cost
+  - pulse-cost
+  - period-change
+  - run-completes
+checks_level1:
+  - build
+  - host-tests
+  - trusted-inputs
+  - answers
+  - answer-deadline
+  - pulse-count
+  - temp-value
+  - temp-grid
+  - idle-cost
+  - run-completes
+checks_level2:
+  - build
+  - host-tests
+  - trusted-inputs
+  - answers
+  - answer-deadline
+  - pulse-count
+  - temp-value
+  - temp-grid
+  - idle-cost
+  - pulse-cost
+  - period-change
+  - run-completes
+# What the graded untouched starter of the level passes (measured, docs/MEASUREMENTS.md).
+baseline:
+  1: [build, trusted-inputs]
+  2: [build, trusted-inputs]
+# The peer's log, written in virtual time, below output/: the same seed leaves the same bytes.
+evidence_files:
+  - peer.log
