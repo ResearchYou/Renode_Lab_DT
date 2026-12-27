@@ -322,7 +322,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         // Sub-quantum virtual time: SyncTime advances the clock to the executed cycles.
         private long Sync()
         {
-            syncTime?.Invoke(cpu, null);
+            // a halted CPU has nothing to sync, and Renode logs an error when asked
+            if(!cpu.IsHalted) syncTime?.Invoke(cpu, null);
             return (long)Math.Floor(machine.ElapsedVirtualTime.TimeElapsed.TotalMicroseconds);
         }
 

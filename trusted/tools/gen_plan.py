@@ -50,20 +50,23 @@ def quiet(end_us: int = meter.RUN_US, period_ms: int = 1000, **kw) -> str:
 
 def cost() -> str:
     """Isolated events in 500 ms slots, each between two instruction snapshots. The grid instant
-    of slot n is about n * 500 ms + 1.2 ms; the edge is at +100 ms, a lone byte at +200 ms, a
-    request (ending there) at +300 ms, two snapshots with nothing between at +400 ms."""
+    of slot n is n * 500 ms + about 1 ms. A tickless kernel also wakes about every 99.9 ms after
+    the last timer (the 24-bit SysTick), so the events sit halfway between those wakes: the edge
+    at +50 ms, a lone byte at +150 ms, a request (ending there) at +250 ms, two snapshots with
+    nothing between at +350 ms. The grid pair opens 450 us into the slot, after the wake that
+    ends the slot before."""
     edges, reqs, lone, snaps = [], [], [], []
     for n in range(1, 59):
         s = n * 500_000
-        snaps += [s - 3_000, s + 6_000]
-        edges.append(s + 100_000)
-        snaps += [s + 99_000, s + 101_000]
-        lone.append((s + 200_000, 0x00))
-        snaps += [s + 199_000, s + 201_000]
-        t = s + 300_000
+        snaps += [s + 450, s + 6_000]
+        edges.append(s + 50_000)
+        snaps += [s + 49_000, s + 51_000]
+        lone.append((s + 150_000, 0x00))
+        snaps += [s + 149_000, s + 151_000]
+        t = s + 250_000
         reqs.append((n - 1, t, meter.request_build(meter.CMD_READ, 0, n)))
         snaps += [t - 6 * meter.BYTE_US - 1_000, t + 3_000]
-        snaps += [s + 399_000, s + 401_000]
+        snaps += [s + 349_000, s + 351_000]
     return text(period_ms=500, temps=list(range(100, 160)), edges=edges, reqs=reqs,
                 lone_bytes=lone, snaps=snaps, marks=True)
 
@@ -80,7 +83,8 @@ def mask() -> str:
     for k in (1, 2, 3):
         edges += [k * 1_000_000 + 50_000, k * 1_000_000 + 100_000]
         reqs.append((k - 1, k * 1_000_000 + 150_000, meter.request_build(meter.CMD_READ, 0, k)))
-    return text(period_ms=1000, end_us=4_000_000, edges=edges, reqs=reqs, marks=True)
+    # halt off: the busy wait of 200 ms is over the cap, and the question is about the mask
+    return text(period_ms=1000, end_us=4_000_000, edges=edges, reqs=reqs, marks=True, halt=False)
 
 
 def poll() -> str:

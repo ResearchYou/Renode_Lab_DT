@@ -1,4 +1,5 @@
-/* Q2: a firmware that never sleeps. SPIN_YIELD=1 polls the link and yields, 0 is for(;;). */
+/* Q2: a firmware that never sleeps. SPIN_YIELD=1 polls the link and yields, 0 is for(;;),
+ * 2 waits for a flag in RAM that nothing sets. */
 #include <zephyr/device.h>
 #include <zephyr/drivers/uart.h>
 #include <zephyr/kernel.h>
@@ -15,8 +16,14 @@ void app_run(void)
 	uint8_t c;
 
 	meter_start();
+#if SPIN_YIELD == 2
+	static volatile int flag;
+
+	while (!flag) {
+	}
+#endif
 	for (;;) {
-#if SPIN_YIELD
+#if SPIN_YIELD == 1
 		uart_poll_in(link, &c);
 		k_yield();
 #else
