@@ -1084,6 +1084,20 @@ def evaluate(log, plan: Plan):
         first, count, dt = by_job[j][i - 1]
         return cumul[j][i - 1] + (min(count, int((x - first) // dt) + 1) if dt else count)
 
+    def higher_time(j, a, b):
+        """Time the step lines of jobs above j account for in (a, b]: each takes the time since
+        the step line before it, so a 56 us step counts 56 us and not the nominal 50."""
+        lines = []
+        for o in range(4):
+            for first, count, dt in by_job[o][max(bisect_right(starts[o], a) - 1, 0):bisect_right(starts[o], b)]:
+                lines += [(first + i * dt, o) for i in range(count) if a < first + i * dt <= b]
+        total, last = 0, a
+        for t, o in sorted(lines):
+            if rank[o] < rank[j]:
+                total += min(t - last, MERGE_US)    # a longer pause was not a step
+            last = t
+        return total
+
     def gaps():
         out, last = [], t0
         for first, count, dt in sorted(x for runs in by_job for x in runs):
@@ -1290,8 +1304,7 @@ def evaluate(log, plan: Plan):
                 bad.add("overrun-report")
                 continue
             cut_t = rel[(j, n)][2]                        # the release's last step
-            higher = sum(steps_until(o, at[0]) - steps_until(o, cut_t) for o in range(4) if rank[o] < rank[j])
-            lat = at[0] - cut_t - higher * STEP_US
+            lat = at[0] - cut_t - higher_time(j, cut_t, at[0])
             note("ovr_report_us", lat)
             if lat > OVR_US:
                 bad.add("overrun-report")
