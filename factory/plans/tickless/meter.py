@@ -675,7 +675,8 @@ def evaluate(lines, plan: Plan):
         void = "no MODEL or END line"
     elif len(log["reqs"]) != len(plan.reqs) or len(log["edges"]) != len(plan.edges):
         void = "the peer did not send its plan"
-    elif len(log["win"]) != len(plan.windows) or len(log["sample"]) < RUN_US // SAMPLE_US:
+    elif (len(log["win"]) != len(plan.windows) or len(log["sample"]) < RUN_US // SAMPLE_US
+          or (level == 2 and len(log["bwin"]) != len(plan.bursts))):
         void = "windows or samples missing"
     if void:
         return {c: ("void", void) for c in checks + ["run-completes"]}, m
