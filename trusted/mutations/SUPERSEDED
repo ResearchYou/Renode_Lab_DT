@@ -1,0 +1,3 @@
+# Runs of rows that EXPECTED no longer has (label<TAB>batch<TAB>reason).
+accepted_fifo_level@s1	tm10-rows-l2-p4	row removed in tm11: its patch changed a comment only, the reference already reads FIFO_LEVEL before each drain
+accepted_fifo_level@s2	tm10-rows-l2-p1	row removed in tm11: its patch changed a comment only, the reference already reads FIFO_LEVEL before each drain
