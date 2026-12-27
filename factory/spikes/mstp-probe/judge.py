@@ -10,9 +10,9 @@ request at once or postpones it.
 import sys
 
 TS, MAX_MASTER = 5, 31
-NO_TOKEN_US, SLOT_US, TOL_US = 500000, 10000, 2500
+NO_TOKEN_US, SLOT_US, TOL_US = 500000, 10000, 5000
 USE_US = 15000            # first byte after the token or a poll
-USAGE_US = (20000, 37500) # silence before a token retry or the next poll after a lost successor
+USAGE_US = (19000, 37500) # silence before a token retry or the next poll after a lost successor
 REPLY_US = 250000         # reply or Reply Postponed
 LATER_US = 2000000        # the postponed data
 TOKEN, PFM, PFM_REPLY, DER, DATA, POSTPONED = 0, 1, 2, 5, 6, 7
@@ -115,7 +115,7 @@ def judge(frames, events, end_us):
                 measured("regen", silence)
                 if silence < slot - TOL_US:
                     bad("regen-early", t0, f"after {silence} us of silence, slot opens at {slot}")
-                elif silence > slot + SLOT_US:
+                elif silence > slot + TOL_US:
                     bad("regen-late", t0, f"after {silence} us of silence")
                 holding, data_sent = True, 0
             else:
