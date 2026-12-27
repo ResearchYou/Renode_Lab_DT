@@ -8,10 +8,13 @@ that level are taken from the participant (src/seq.c, src/plan.c, src/control.c 
 src/frame.c); every other file of the application is the harness's own copy.  They are built and the pure functions are run as the
 participant user (labkit.sandbox, judged by labkit.hostjudge).  Every process of that user is
 dead and the trusted files are compared before the seeds are drawn.  Then one run of four
-controllers (60, 65 or 90 virtual s) is emulated per seed (two seeds, one at level 3) and judged by
-corridor.evaluate() from the trusted logs alone.  A check passes when it passes on all four
-controllers in every run.  The first run that does not complete ends the evaluation, and the whole
-evaluation is held within EVAL_LIMIT_S of wall time.
+controllers (60, 65 or 90 virtual s) is emulated per seed (two seeds at level 1, one above) and
+judged by corridor.evaluate() from the trusted logs alone.  A check passes when it passes on all
+four controllers in every run.  The first run that does not complete ends the evaluation.
+
+No verdict depends on how fast the platform is.  Only the processor budget of a run, a constant
+per level, fails run-completes.  The wall limits (of a run, and BUILD_LIMIT_S of the build), a
+crash of the emulator and a missing trusted END void the evaluation: nothing is judged.
 
 Environment, set outside the participant's files: UV_SEED=<n> flies that one seed.
 UV_RUN_ANYWAY=1 runs the emulation after a red host suite (mutant packs only; results.run_info
@@ -59,13 +62,17 @@ TITLE = "UndaVerde: a green wave on a boulevard"
 L1_FILES = ("src/seq.c", "src/plan.c", "src/control.c")
 STUDENT_FILES = {1: L1_FILES, 2: L1_FILES + ("src/frame.c",), 3: L1_FILES + ("src/frame.c",)}
 MAX_FILE_BYTES = 1 << 20
-RUNS_PER_EVALUATION = {1: 2, 2: 2, 3: 1}     # one evaluation within 300 s wall (docs/MEASUREMENTS.md)
-# Processor seconds of one run: 1.3 times the reference's worst measured, rounded up to 10 s
-# (108.6 s uv10-refseeds, 119.0 s uv12-seeds-b, 160.0 s uv12-level3).  The wall limit of a run is
-# its budget plus 60 s.  Firmware that never sleeps reaches the budget and fails run-completes.
-CPU_BUDGET_S = {1: 150.0, 2: 160.0, 3: 210.0}
-WALL_MARGIN_S = 60.0
+RUNS_PER_EVALUATION = {1: 2, 2: 1, 3: 1}     # one evaluation within 300 s wall (docs/MEASUREMENTS.md)
+# Processor seconds of one run, never cut.  Levels 2 and 3: 1.3 times the reference's worst
+# measured, rounded up to 10 s (119.0 s uv12-seeds-b, 160.0 s uv12-level3).  Level 1 flies two
+# runs, and both must be able to use their budget up inside the evaluation: the largest multiple
+# of 5 s with 2 x 0.9649 wall s per processor s x budget + 18.1 s outside the runs <= 285 s
+# (uv13's spin rows), 1.24 times the reference's worst of 108.6 s (uv10-refseeds).
+# Firmware that never sleeps reaches the budget and fails run-completes.
+CPU_BUDGET_S = {1: 135.0, 2: 160.0, 3: 210.0}
+WALL_MARGIN_S = 60.0        # the wall limit of a run is its budget and this, or less
 EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
+NOT_JUDGED = "The evaluation was not judged and may be run again."
 BUILD_LIMIT_S = 120.0       # the reference builds in 17 s
 SYSTICK_RELOAD = corridor.systick_reload()
 
@@ -74,11 +81,18 @@ def level_of_image() -> int:
     return int((HARNESS_ROOT / "level" / "LEVEL").read_text(encoding="ascii"))
 
 
+class Platform(Exception):
+    """The platform could not finish the evaluation: nothing is judged."""
+
+
 def run_limits(level: int, elapsed_s: float) -> tuple[float, float]:
-    """(processor budget, wall limit) of a run that starts elapsed_s into the evaluation."""
+    """(processor budget, wall limit) of a run that starts elapsed_s into the evaluation.
+
+    The budget is the level's whatever the time; only the wall limit shrinks.
+    """
     budget = CPU_BUDGET_S[level]
     wall = min(budget + WALL_MARGIN_S, max(EVAL_LIMIT_S - elapsed_s, 20.0))
-    return min(budget, wall - 5.0), wall
+    return budget, wall
 
 
 def assemble(given_tree: Path, firmware: Path, work: Path, level: int = 1) -> tuple[Path, str]:
@@ -132,6 +146,10 @@ def participant_steps(results: Results, app: Path, work: Path, cases: list, run_
                          f"-DUSER_CACHE_DIR={box.work}/home/zcache"], limits=Limits(wall_s=BUILD_LIMIT_S))
         wall["build"] = round(build.seconds, 1)
         (OUT / "build.log").write_bytes(build.output)
+        if build.timed_out:
+            raise Platform(f"the build was stopped at {BUILD_LIMIT_S:.0f} s. The reference builds in 17 s: a build "
+                           "this slow is not the participant's doing unless they changed the build, which they "
+                           f"cannot. {NOT_JUDGED}")
         results.build(build.ok, seconds=build.seconds, log_path=OUT / "build.log")
         ok = build.ok
         names = STUDENT_FILES[level]
@@ -184,8 +202,13 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str,
     resc = gen_resc.write_from_plan(plan=folder / "plan", elf_ctl=elf, out=folder, base_plan=True)
     logs = [folder / f"{kind}{i}.log" for kind in ("lamps", "io", "console", "tick") for i in range(4)]
     budget, limit = run_limits(level, time.monotonic() - started)
-    done = run_renode(resc, folder / "renode.log", timeout_s=limit, cpu_budget_s=budget,
+    # run_renode takes a budget below the wall limit only.  When less wall time than the budget is
+    # left, the processor seconds are compared after the run: the budget stays what it is.
+    watched = budget if budget < limit else None
+    done = run_renode(resc, folder / "renode.log", timeout_s=limit, cpu_budget_s=watched,
                       outputs=logs)
+    if watched is None:
+        done.update(cpu_budget_seconds=budget, cpu_exceeded=done["cpu_seconds"] > budget)
     print(f"renode {name} seed {seed}: {done}")
     wall[name] = done["wall_seconds"]
     keep_evidence(folder, name)
@@ -201,14 +224,15 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, name: str,
         for kind in ("bus", "centre")] if level >= 2 else []))
     unflown = "; the other seed is not flown" if left else ""
     if ending.cause == "firmware":
-        capped = (f" (the limit is what was left of the evaluation's 300 s)"
-                  if budget < CPU_BUDGET_S[level] else "")
-        text = f"seed {seed}: {ending.text}{capped}{unflown}"
+        text = f"seed {seed}: {ending.text}{unflown}"
         record(results, "run-completes", False, text, evidence=ending.evidence,
                at=[ending.reached_s or 0.0])
         return results.stop_after("emulated run", table.table(level), OUT)
     if ending.cause == "platform":
-        results.infrastructure_error(f"seed {seed}: {ending.text}{unflown}", events=ending.evidence)
+        stopped = (f". The wall limit of this run was {limit:.0f} s; a wall limit is the platform's, not "
+                   "the firmware's" if done["timed_out"] else "")
+        results.infrastructure_error(f"seed {seed}: {ending.text}{stopped}{unflown}. {NOT_JUDGED}",
+                                     events=ending.evidence)
         results.not_judged(table.table(level), "not judged: the emulated run did not finish")
         return results.write(OUT)
     try:
@@ -360,6 +384,10 @@ def main() -> int:
         results.firmware(work / "fw.elf")
         # The seeds are drawn now, when nothing that ran for the participant is alive.
         return finish(emulate(results, work, wall, level, started))
+    except Platform as error:
+        results.infrastructure_error(str(error))
+        results.not_judged(rows, "not judged: the platform did not finish the evaluation")
+        return finish()
     except SandboxError as error:
         traceback.print_exc()
         results.infrastructure_error(f"SandboxError: {error}")
