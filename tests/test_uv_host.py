@@ -57,6 +57,37 @@ def test_pure_function_mutant_fails(tmp_path, name, rel, old, new, caught_by):
     print(name, "fails", sorted(k for k, ok in got.items() if not ok))
 
 
+APP2 = ROOT / "reference/firmware-l2"
+CASES2 = suite.cases(random.Random(1), 2)
+
+
+def test_level2_reference_passes_every_case(tmp_path):
+    got = suite.run_local(suite.build(APP2, tmp_path), CASES2)
+    assert [k for k, ok in got.items() if not ok] == []
+    assert len(got) == len(CASES2)
+
+
+def test_level2_frame_stubs_fail(tmp_path):
+    app = tmp_path / "app"
+    shutil.copytree(APP2, app)
+    (app / "src/frame.c").write_text(
+        '#include "corridor.h"\n'
+        "int crc16_ccitt_false(const uint8_t *b, size_t n) { (void)b; (void)n; return 0; }\n"
+        "int frame_parse(const uint8_t *b, size_t n, struct frame *o) { (void)b; (void)n; (void)o; return -1; }\n"
+        "int plan_decode(const struct frame *f, struct plan *p) { (void)f; (void)p; return -1; }\n")
+    got = suite.run_local(suite.build(app, tmp_path), CASES2)
+    assert got["parse_sync"] is False and got["crc_vector"] is False and got["plan_decode"] is False
+
+
+def test_level2_slew_cases_accept_a_softer_gain(tmp_path):
+    app = tmp_path / "app"
+    shutil.copytree(APP2, app)
+    text = (app / "src/plan.c").read_text()
+    (app / "src/plan.c").write_text(text.replace("SLEW_PPM_PER_MS 200", "SLEW_PPM_PER_MS 50"))
+    got = suite.run_local(suite.build(app, tmp_path), CASES2)
+    assert [k for k, ok in got.items() if not ok] == []
+
+
 def test_quick_check_runs():
     out = subprocess.run(["bash", str(APP / "tests/run.sh")], capture_output=True, text=True)
     assert out.returncode == 0, out.stdout + out.stderr
