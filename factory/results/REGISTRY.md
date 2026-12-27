@@ -55,9 +55,9 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | UnderDeck | 1 | `o15-l1` | d4b8a32 | 0fe0551e4bc1 | 7 of 7 | 3 of 3 | 31 of 31 | 0 | 0 |
 | UnderDeck | 2 | `o15-l2` | d4b8a32 | 210be3370560 | 5 of 5 | 3 of 3 | 16 of 16 | 0 | 0 |
 | UnderDeck | 3 | `o15-l3` | d4b8a32 | 158dcf9617fc | 5 of 5 | 3 of 3 | 10 of 10 | 0 | 0 |
-| QuakeNet | 1 | `qn21` | de6538a | e0bdb58654a0 | 7 of 7 | 2 of 2 | 53 of 53 | 0 | 0 |
-| QuakeNet | 2 | `qn21-l2` | de6538a | d08ac7721c4b | 8 of 8 | 2 of 2 | 38 of 38 | 0 | 0 |
-| SkyPatch | 1 | `sp19-l1` | f4bbb42 | eb6b2354a2e2 | 4 of 4 | 1 of 1 | 2 of 25 | 0 | 0 |
+| QuakeNet | 1 | `qn21` | de6538a | e0bdb58654a0 | 10 of 10 | 2 of 2 | 53 of 53 | 0 | 2 |
+| QuakeNet | 2 | `qn21-l2` | de6538a | d08ac7721c4b | 10 of 10 | 2 of 2 | 38 of 38 | 0 | 0 |
+| SkyPatch | 1 | `sp19-l1` | f4bbb42 | eb6b2354a2e2 | 4 of 4 | 2 of 2 | 25 of 25 | 0 | 0 |
 | VanGate | 1 | `vg10-l1` | 36e6529 | e0a95d59bddf | 5 of 5 | 3 of 3 | 54 of 54 | 0 | 0 |
 | VanGate | 2 | `vg10-l2` | 36e6529 | 7cf7c5592a53 | 5 of 5 | 3 of 3 | 64 of 64 | 0 | 0 |
 | VanGate | 3 | `vg10-l3` | 36e6529 | a763e5972e84 | 5 of 5 | 3 of 3 | 80 of 80 | 0 | 0 |

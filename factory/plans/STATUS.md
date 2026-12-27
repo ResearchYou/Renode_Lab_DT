@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 02:23
+Last update: 2026-12-27 02:39
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,34 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 02:39: QuakeNet's second seed and SkyPatch's matrix landed; FEP still down
+  (503 at 02:38); tm07 ended without a result.**
+  - **QuakeNet `qn21`, both seeds.** Level 2 (`l2-rest` ended 02:01): `mutants=38
+    killed-by-run-check=31 host-only=7 red-team=8 solution=4 mismatch=0`: the prediction's
+    50 of 50 SAME holds. Level 1 (`l1-rest` ended 02:28): two mismatches, both on
+    `pick-accuracy`: `ack-bit-minus-1` passes it at seed 2 (the one DIFFERENT the prediction
+    named), `ack-bit-plus-1` fails it at seed 2 (predicted SAME: the prediction's one miss
+    in 65). One mechanism, read in the detail lines: a station that reads its neighbour's
+    ACK bit skips its own retransmission, and which station loses its PICK depends on the
+    frames the seed drops; `retransmit` fails at both seeds for both. EXPECTED: both rows
+    `always=retransmit sometimes=pick-accuracy` (my edit, not committed until the tests
+    that read EXPECTED end; they take more than nine minutes and run now). After it:
+    level 1 `mutants=53 killed-by-run-check=45 host-only=8 red-team=11 harness=1
+    mismatch=0`. `ctrl-polls` (unpredictable) is as EXPECTED at both seeds.
+  - **SkyPatch `sp19-l1`.** Matrix of 70 rows ended 02:28 rc 0. Compare over `first` and
+    `mx`: `mutants=26 killed-by-run-check=25 equivalent=1 red-team=7 solution=5
+    mismatch=0`; one warning (`prints_the_logs` gives the starter's results: it is the
+    starter that prints forged log lines, its own overlay, pack-check equal). Gate: (d)
+    UNKNOWN (no host suite), (g), and (h): the margins file names sp16-l1. The image has
+    three reference draws; flying the reference at the 22 other seeds of the sp18 fixture
+    on sp19-l1 (`~/lab-runs/sp19ref`, six pods, started 02:39) to measure the margins on
+    the judged image.
+  - **tm07** ended "without an assistant result" at 02:2x. Its pod `tm07-all` completed
+    (1336 s, exit 0). Read by me in its summaries: reference 120 PASS lines, no FAIL, no
+    VOID, no oracle difference; against tm06's ref3 only `reset-timing` moved (CS rise
+    86 -> 104 us, gap 4417 -> 4399 us, margin 57.75 -> 57.11 %), every other detail line
+    is the same; the 24 variant rows fail (their failed lists not yet compared). Nothing
+    else of its diff is reviewed; the continuation brief `w106-tm07b.txt` covers it.
 - **27 Dec 02:23: the FEP engine is down since about 02:17 (not the 04:00 restart):
   w105 uv04 and w100 sk01 ended with "router unavailable"; w104 tm07 will end the same way
   at its next model call.**
