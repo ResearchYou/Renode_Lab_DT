@@ -103,9 +103,9 @@ build_cfg() { # mode dir "extra cmake args" (soft: returns 1 on failure)
   local mode=$1 dir="$BUILD/$2" extra=${3:-} start=$SECONDS
   if ! west build -p always -b stm32f4_disco -d "$BUILD/$dir" "$WORK/trusted/smoke/fw" -- \
         -DSMOKE_MODE="$mode" -DEXTRA_DTC_OVERLAY_FILE="$WORK/trusted/smoke/fw/undaverde.overlay" $extra \
-        > "$OUT/build_$dir.log" 2>&1; then
+        > "$OUT/build_$2.log" 2>&1; then
     echo "BUILD_FAIL mode=$mode dir=$dir extra=$extra"
-    tail -30 "$OUT/build_$dir.log"
+    tail -30 "$OUT/build_$2.log"
     return 1
   fi
   echo "BUILD_OK mode=$mode dir=$dir extra=$extra seconds=$((SECONDS - start)) size=$(stat -c %s "$BUILD/$dir/zephyr/zephyr.elf")"
