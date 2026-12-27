@@ -16672,18 +16672,18 @@
    "worktree": "tidemark-scn",
    "image": "tidemark",
    "images": {
-    "1": "tm09-l1",
-    "2": "tm09-l2"
+    "1": "tm10-l1",
+    "2": "tm10-l2"
    },
    "persona_images": [],
    "candidate_images": [
-    "tm09-l1",
-    "tm09-l2"
+    "tm10-l1",
+    "tm10-l2"
    ],
    "rounds": [],
    "error": null,
    "branch": "tidemark/scenario",
-   "commit": "b995a955a8d6d605143218dd97f68c8b27ab3992",
+   "commit": "8d134059e5b4b6da34b8d920931af8a080ca34a0",
    "manifest": {
     "present": true,
     "id": "stm32f4-tidemark",
@@ -16778,22 +16778,46 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 12,
-    "mutants": 44,
+    "patches": 66,
+    "mutants": 46,
     "red_team": [
      {
       "name": "starter_l1",
       "level": "1"
      },
      {
+      "name": "starter_l1_anyway",
+      "level": "1"
+     },
+     {
+      "name": "silent",
+      "level": "1"
+     },
+     {
       "name": "starter_l2",
+      "level": "2"
+     },
+     {
+      "name": "starter_l2_anyway",
+      "level": "2"
+     },
+     {
+      "name": "silent",
       "level": "2"
      }
     ],
     "solutions": [
      {
+      "name": "polling",
+      "level": "1"
+     },
+     {
       "name": "accepted_wait_10ms",
       "level": "1"
+     },
+     {
+      "name": "polling",
+      "level": "2"
      },
      {
       "name": "accepted_fifo_level",
@@ -16807,22 +16831,36 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 26,
-      "red_team": 1,
-      "solution": 1
+      "killed": 27,
+      "red_team": 3,
+      "solution": 2
      },
      "2": {
       "killed": 33,
-      "red_team": 1,
-      "solution": 2
+      "host_only": 1,
+      "red_team": 3,
+      "solution": 3
      }
     },
-    "classes": {},
-    "excused": [],
+    "classes": {
+     "host_only": [
+      "fifo_times_shift2"
+     ]
+    },
+    "excused": [
+     {
+      "name": "fifo_times_shift2",
+      "level": "2",
+      "class": "host_only"
+     }
+    ],
     "unexcused": [],
     "unparsed": [],
     "patches_without_row": [],
-    "split_patches": [],
+    "split_patches": [
+     "comp32_on_target",
+     "fifo_times_on_target"
+    ],
     "host_suite": [
      "host-tests"
     ],
@@ -16899,10 +16937,10 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "f39f40f7",
+     "commit": "bca36089",
      "image": [
-      "tidemark:tm09-l1",
-      "tidemark:tm09-l2"
+      "tidemark:tm10-l1",
+      "tidemark:tm10-l2"
      ],
      "margins": [
       {
@@ -17118,20 +17156,20 @@
     "persona_rounds": [],
     "tree_docs": [
      "tm08-l1",
-     "tm09-l1"
+     "tm10-l1"
     ],
     "recovered_runs": []
    },
    "on_disk": [
     {
-     "tag": "tm09-l1",
+     "tag": "tm10-l1",
      "level": "1",
-     "built_from": "f39f40f7aeb55aef5ea0802ff8c08d10e8814d7e",
+     "built_from": "bca36089a361106b08b5c3e3be1d05dc5b2a2f5b",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:af3be2db88dc0e3721aa7508f3f60f0f8c568c1a0531d20c63851a1687684b41",
-     "build_log": "/home/ultra/lab-runs/_builds/tidemark-tm09-l1-20261227T044347Z.json",
-     "older_digests": 1,
+     "digest": "sha256:5227cba329e1681394244b070e2428911a9d998d28031da10097164ba7d030a9",
+     "build_log": "/home/ultra/lab-runs/_builds/tidemark-tm10-l1-20261227T051904Z.json",
+     "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
@@ -17159,10 +17197,10 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 5,
+      "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tm09/rows2-l1/output/batch/starter@s1",
-      "matrix_only": 2,
+      "failed_run": "/home/ultra/lab-runs/tm10/rows-l1/p1/output/batch/starter@s2",
+      "matrix_only": 0,
       "passed_ids": [
        [
         "build",
@@ -17174,8 +17212,8 @@
       "same": [
        {
         "pair": [
-         "tm09/rows2-l1 reference@s1",
-         "tm09/rows2-l1 reference@s1-again"
+         "tm10/rows-l1/p3 reference@s1-again",
+         "tm10/rows-l1/p1 reference@s1"
         ],
         "files": [
          "tm24-a.log",
@@ -17190,36 +17228,9 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 26,
-      "judged": 0,
-      "not_run": [
-       "comp32",
-       "comp_no_temp2",
-       "comp_no_ptemp",
-       "comp_no_cross",
-       "comp_swap_pt",
-       "comp_raw_unsigned",
-       "comp_cal_unsigned",
-       "comp_temp_tenths",
-       "comp_identity",
-       "crc_span20",
-       "crc_include_crc",
-       "crc_init0",
-       "crc_reflected",
-       "crc_byte_sum",
-       "no_soft_reset",
-       "reset_nowait",
-       "no_id_check",
-       "no_wait",
-       "t_at_busy_done",
-       "sleep_after_work",
-       "two_frames",
-       "hardcoded_cal",
-       "prom_crc_unchecked",
-       "reserved_write",
-       "frame_oversize",
-       "wrong_period_110ms"
-      ],
+      "expected": 27,
+      "judged": 27,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
@@ -17227,15 +17238,13 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 1,
-       "judged": 1,
+       "expected": 3,
+       "judged": 3,
        "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [
-        "starter_l1: unexpected at s1: host-tests; unexpected at s2: host-tests"
-       ],
+       "differs": [],
        "more_failed": []
       },
       "seeds": {
@@ -17245,20 +17254,20 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
+       "passed": [
+        "accepted_wait_10ms",
+        "polling"
+       ],
        "failed": [],
-       "not_run": [
-        "accepted_wait_10ms"
-       ]
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
-      "like_starter": [],
-      "reference_rows": [],
-      "without_row": [
-       "polling",
-       "silent"
+      "like_starter": [
+       "starter_l1"
       ],
+      "reference_rows": [],
+      "without_row": [],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -17266,14 +17275,14 @@
      }
     },
     {
-     "tag": "tm09-l2",
+     "tag": "tm10-l2",
      "level": "2",
-     "built_from": "f39f40f7aeb55aef5ea0802ff8c08d10e8814d7e",
+     "built_from": "bca36089a361106b08b5c3e3be1d05dc5b2a2f5b",
      "built_from_how": "as the caller of lab build said",
      "changed_since": [],
-     "digest": "sha256:dcd6ae118e532412adf5ef1de5913d6df998f9dd1d7bf8f90a74b14d565a5b56",
-     "build_log": "/home/ultra/lab-runs/_builds/tidemark-tm09-l2-20261227T044522Z.json",
-     "older_digests": 1,
+     "digest": "sha256:33d133e9891d637559ee5ac794bbdadbfa83342f913ad94d0c956f2dffe191bf",
+     "build_log": "/home/ultra/lab-runs/_builds/tidemark-tm10-l2-20261227T052029Z.json",
+     "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
@@ -17303,10 +17312,10 @@
      },
      "starter": {
       "passed": 0,
-      "failed": 5,
+      "failed": 4,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tm09/rows2-l2/output/batch/starter@s1",
-      "matrix_only": 2,
+      "failed_run": "/home/ultra/lab-runs/tm10/rows-l2/p1/output/batch/starter@s2",
+      "matrix_only": 0,
       "passed_ids": [
        [
         "build",
@@ -17318,8 +17327,8 @@
       "same": [
        {
         "pair": [
-         "tm09/rows2-l2 reference@s1",
-         "tm09/rows2-l2 reference@s1-again"
+         "tm10/rows-l2/p1 reference@s1",
+         "tm10/rows-l2/p3 reference@s1-again"
         ],
         "files": [
          "tm24-a.log",
@@ -17334,59 +17343,25 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 33,
-      "judged": 0,
-      "not_run": [
-       "comp32",
-       "comp_no_temp2",
-       "comp_no_ptemp",
-       "comp_no_cross",
-       "comp_swap_pt",
-       "comp_raw_unsigned",
-       "comp_cal_unsigned",
-       "comp_temp_tenths",
-       "comp_identity",
-       "crc_span20",
-       "crc_include_crc",
-       "crc_init0",
-       "crc_reflected",
-       "crc_byte_sum",
-       "fifo_times_reverse",
-       "fifo_times_period9",
-       "fifo_times_all_now",
-       "fifo_times_shift2",
-       "fifo_per_sample",
-       "overrun_ignored",
-       "drain_delayed_6ms",
-       "fifo_out_of_order",
-       "fifo_drop_one",
-       "fifo_dup_last",
-       "por_not_checked",
-       "por_print_always",
-       "por_resume_slow",
-       "prom_crc_unchecked",
-       "bad_prom_no_fault",
-       "no_retry",
-       "start_delayed_150ms",
-       "irq_not_used",
-       "retry_hangs"
-      ],
+      "expected": 34,
+      "judged": 34,
+      "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [],
+      "differs": [
+       "retry_hangs: passed at s1: run-completes; unexpected at s1: boot-retry,fifo-config,fifo-drain,fifo-samples,identity,por-recovery,prom-crc; passed at s2: run-completes; unexpected at s2: boot-retry,fifo-config,fifo-drain,fifo-samples,identity,por-recovery,prom-crc"
+      ],
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 1,
-       "judged": 1,
+       "expected": 3,
+       "judged": 3,
        "not_run": [],
        "partial": [],
        "one_setting": [],
        "survivors": [],
-       "differs": [
-        "starter_l2: unexpected at s1: host-tests; unexpected at s2: host-tests"
-       ],
+       "differs": [],
        "more_failed": []
       },
       "seeds": {
@@ -17396,21 +17371,19 @@
       },
       "red_passes": [],
       "solutions": {
-       "passed": [],
-       "failed": [],
-       "not_run": [
+       "passed": [
         "accepted_drain_level4_poll",
-        "accepted_fifo_level"
-       ]
+        "accepted_fifo_level",
+        "polling"
+       ],
+       "failed": [],
+       "not_run": []
       },
       "void_settings": [],
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "polling",
-       "silent"
-      ],
+      "without_row": [],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -19366,8 +19339,8 @@
    "images": {},
    "persona_images": [],
    "candidate_images": [
-    "tm09-l1",
-    "tm09-l2"
+    "tm10-l1",
+    "tm10-l2"
    ],
    "rounds": [],
    "error": null,
