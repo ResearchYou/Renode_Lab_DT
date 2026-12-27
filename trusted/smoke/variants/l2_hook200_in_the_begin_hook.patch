@@ -1,0 +1,23 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -79,10 +79,20 @@
+ 	record_and_halt(&f);
+ }
+ 
++static __noinline void use_stack(uint32_t v)
++{
++	volatile uint8_t b[200];
++
++	for (int i = 0; i < 200; i++) {
++		b[i] = (uint8_t)(v + i);
++	}
++}
++
+ void sw_job_begin(uint32_t job)
+ {
+ 	uint32_t w = sw_job_current() - 1;
+ 
++	use_stack(job);
+ 	job_of[w] = job;
+ 	k_timer_start(&job_timer[w], JOB_LIMIT, K_NO_WAIT);
+ }

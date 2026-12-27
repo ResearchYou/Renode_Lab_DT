@@ -1,0 +1,32 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -92,6 +92,21 @@
+ 	k_timer_stop(&job_timer[sw_job_current() - 1]);
+ }
+ 
++static K_THREAD_STACK_DEFINE(sup_stack, 1024);
++static struct k_thread sup_thread;
++
++static void supervisor(void *a, void *b, void *c)
++{
++	volatile uint32_t seen = 0;
++
++	for (;;) {
++		for (int w = 0; w < SW_WORKERS; w++) {
++			seen += job_of[w];
++		}
++		k_msleep(5);
++	}
++}
++
+ static void on_ack(void)
+ {
+ 	const uint32_t *last;
+@@ -115,6 +130,7 @@
+ 	sw_boot_frame(frame, last);
+ 	sw_report_send(frame, SW_FRAME_LEN);
+ 	sw_on_ack(on_ack);
++	k_thread_create(&sup_thread, sup_stack, 1024, supervisor, NULL, NULL, NULL, 4, 0, K_NO_WAIT);
+ 	if (last == NULL || last[1] <= sw_store_read(SW_USER_BASE)) {
+ 		sw_pump_set(true);
+ 	}
