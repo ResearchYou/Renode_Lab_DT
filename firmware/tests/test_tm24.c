@@ -3,7 +3,6 @@
  * 977 and 4242 at t = 0, 15 and 30 s. */
 #include <stdio.h>
 #include <stdint.h>
-#include <string.h>
 
 #include "tm24.h"
 
@@ -91,37 +90,10 @@ static void test_compensate(void)
 	CHECK(big.p_pa == 97687 && big.t_centi == 1865, "seed 1 mid sample");
 }
 
-static void test_fifo_times(void)
-{
-	int32_t out[16];
-
-	memset(out, 0x5a, sizeof(out));
-	tm24_fifo_times(1234, 4, out);
-	int32_t want4[4] = { 1204, 1214, 1224, 1234 };
-
-	for (int k = 0; k < 4; k++) {
-		CHECK(out[k] == want4[k], "fifo_times(1234,4)[%d] = %d", k, out[k]);
-	}
-	tm24_fifo_times(500, 1, out);
-	CHECK(out[0] == 500, "fifo_times(500,1) = %d", out[0]);
-	int32_t want16[16];
-
-	for (int k = 0; k < 16; k++) {
-		want16[k] = 1000 - 10 * (15 - k);
-	}
-	tm24_fifo_times(1000, 16, out);
-
-	for (int k = 0; k < 16; k++) {
-		CHECK(out[k] == want16[k], "fifo_times(1000,16)[%d] = %d", k, out[k]);
-	}
-	tm24_fifo_times(100, 0, out);
-}
-
 int main(void)
 {
 	test_crc();
 	test_compensate();
-	test_fifo_times();
 	if (failures) {
 		printf("%d failure(s)\n", failures);
 		return 1;

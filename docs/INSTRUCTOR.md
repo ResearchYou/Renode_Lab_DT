@@ -33,8 +33,7 @@ from one interrupt time, a start-up that takes an unknown time and recovery from
 
 An evaluation takes about 40 s at level 1 and 50 s at level 2 (measured below); a red host suite
 ends it at about 27 s.  The quick host check takes about a second and is not graded.  The level 1
-quick check also tests `tm24_fifo_times`, which is level 2 work and not graded at level 1; the
-statement says so.
+quick check tests the CRC and the compensation only; level 2's copy also tests `tm24_fifo_times`.
 
 ## What is given, what the student writes
 

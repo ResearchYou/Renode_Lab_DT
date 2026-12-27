@@ -89,7 +89,7 @@ A number called the seed is drawn for each evaluation. It chooses the chip's cal
 bash /workspace/firmware/tests/run.sh
 ```
 
-It compiles your file with a plain C compiler and calls `tm24_prom_crc`, `tm24_compensate` and `tm24_fifo_times` with fixed values from the datasheet and a few samples. It is **not graded**, and it treats every compiler warning as an error. It also tests `tm24_fifo_times`, which is level 2 work: at level 1 its `fifo_times` failures do not count. On success it prints `tm24 host suite: all checks passed`; otherwise it names the line and the value.
+It compiles your file with a plain C compiler and calls `tm24_prom_crc` and `tm24_compensate` with fixed values from the datasheet and a few samples. It is **not graded**, and it treats every compiler warning as an error. On success it prints `tm24 host suite: all checks passed`; otherwise it names the line and the value.
 
 **Full evaluation**, about 40 seconds:
 

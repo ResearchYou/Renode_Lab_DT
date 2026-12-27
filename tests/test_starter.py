@@ -49,7 +49,23 @@ def test_host_suite_passes_on_the_references_and_fails_on_the_starters():
     for level in (1, 2):
         done = _host_suite(ROOT / "reference" / f"firmware-l{level}")
         assert done.returncode == 0, done.stdout + done.stderr
-    for starter in (ROOT / "firmware", ROOT / "levels/2/firmware"):
+    # level 1: 39 (CRC and compensation, no FIFO times); level 2: 21 (the FIFO times alone)
+    for starter, failures in ((ROOT / "firmware", 39), (ROOT / "levels/2/firmware", 21)):
         done = _host_suite(starter)
         # a failed check, not a compile error
-        assert done.returncode == 1 and "failure(s)" in done.stdout, done.stdout + done.stderr
+        assert done.returncode == 1, done.stdout + done.stderr
+        assert done.stdout.splitlines()[-1] == f"{failures} failure(s)", done.stdout
+
+
+def test_the_level_1_quick_check_does_not_ask_for_level_2_work(tmp_path):
+    """A correct level 1 driver that leaves tm24_fifo_times empty passes the level 1 tests."""
+    tree = tmp_path / "l1"
+    shutil.copytree(ROOT / "reference" / "firmware-l1", tree)
+    source = (tree / "src/tm24.c").read_text(encoding="utf-8")
+    start = source.index("void tm24_fifo_times(")
+    end = source.index("static int read_reg(")
+    empty = ("void tm24_fifo_times(int32_t t_wm_ms, int n_samples, int32_t out_ms[16])\n"
+             "{\n\t(void)t_wm_ms;\n\t(void)n_samples;\n\t(void)out_ms;\n}\n\n")
+    (tree / "src/tm24.c").write_text(source[:start] + empty + source[end:], encoding="utf-8")
+    done = _host_suite(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
