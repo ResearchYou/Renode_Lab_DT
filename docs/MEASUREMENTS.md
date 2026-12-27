@@ -116,3 +116,54 @@ SPEC section 6 names fails on both seeds for each:
 | `drift_not_corrected` | corridor-offset, slew-limit, plan-change, preemption, holdover-silence | the same and green-wave |
 | `bad_crc_accepted` | phase-order, min-green, cycle-split, pedestrian, no-dark, bus-filter, slew-limit, green-wave, preemption, holdover-silence | min-green, cycle-split, pedestrian, no-dark, bus-filter |
 | `preempt_cuts_ped` | min-green, pedestrian | the same |
+
+## Levels 2 and 3 (uv12)
+
+uv11's level 2 above is level 3 now. Runs: kit base image, 2 CPU 3Gi, Renode started as the grader
+starts it. Study: `corridor.py --runs 1000` on the relay (`~/lab-runs/uv12/study1000.txt`): both
+references 1000 of 1000 at three levels and both bases, 33 of 33 mutants caught by the named check
+on every seed (16 at level 1, 13 at level 2, 4 at level 3), all alternatives pass.
+
+**Level 2, seeds 1..10 and 50001..50010** (`uv12-seeds-a`, `uv12-seeds-b`): 20 of 20 pass each of
+13 checks on four controllers; 2476 button interrupts for 2476 drawn edges. No limit is met with
+less than 25 % to spare.
+
+| quantity | limit | twin worst | margin % | host worst |
+|---|---|---:|---:|---:|
+| offset from the grid ms | <= 5 | 1.6 | 68 | 0.11 |
+| cycle length change ms | <= 6 | 2.0 | 67 | 0.01 |
+| offset in silence ms | <= 5 | 1.4 | 72 | 0.11 |
+| green band / plan MAIN | >= 0.75 | 0.999 | 33 | 1.000 |
+| fail-safe flash ms | 200 | 1.0 | 99 | 0.003 |
+| flash period ms | 50..200 | 98.8..101.2 | 49 | 100 |
+| shortest green ms | >= 1000 | 1593.2 | 59 | 1594 |
+| walk delay, cycles | 1.0 | 0.527 | 47 | 0.527 |
+| yellow / all red / walk / clearance off ms | 15 / 10 / 15 / 10 | 1.2 | 88..92 | 0.001 |
+
+**Level 3** (`uv12-level3`): seeds 1, 8, 50004 and 50005 flown again give 24 of 24 evidence files
+byte-equal to uv11's, each. So uv11's 20 runs stand; judged by the changed validator they pass
+20 of 20 and no value differs (`~/lab-runs/uv12/table-l3.txt`).
+
+**Faulted references** (`uv12-faults-l2`, `uv12-level3`), seeds 1 and 2; twin and host model give
+the same verdict unless said:
+
+| patch (level) | failed at seed 1 | seed 2 |
+|---|---|---|
+| `drift_not_corrected` (2) | corridor-offset, holdover-silence | the same and green-wave |
+| `bad_crc_accepted` (2) | bus-filter, cycle-split, green-wave, holdover-silence, min-green, no-dark, pedestrian, phase-order, slew-limit | bus-filter, cycle-split, min-green, no-dark, pedestrian, phase-order |
+| `fault_yellow_steady` (2) | fail-safe-flash | the same |
+| `preempt_cuts_ped` (3) | min-green, pedestrian, preemption | min-green, pedestrian |
+| `plan_change_mid_green` (3) | corridor-offset, holdover-silence, plan-change, slew-limit (host: also green-wave) | the same four and green-wave |
+
+**Typed lines** (`trusted/tools/typed_lines.py`, `pace.py`'s rule; in brackets without comments):
+level 1 to level 2 179 (165), level 2 to level 3 89 (84).
+
+**Cost.** One evaluation is the build, the host suite and one Renode run per seed.
+
+| level | virtual s | one seed s | two seeds s (measured, run) | pod peak GiB |
+|---|---:|---:|---:|---:|
+| 2 | 65 | 118 (`uv12-smoke`) | 219 (`uv12-cost-l2`) | 0.91 |
+| 3 | 90 | about 154 (16 + 1 + 137) | 291 (`uv12-cost-l3`) | 0.95 |
+
+A level 2 run took 99.5..111.5 s wall (106.1..118.1 processor s) over 23 reference runs, so two
+slow seeds come to 16 + 1 + 2 x 111.5 = 240 s. Level 3 runs took 136..150 s.
