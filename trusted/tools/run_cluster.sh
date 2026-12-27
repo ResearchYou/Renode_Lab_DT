@@ -24,6 +24,79 @@ build() { # mode dir
   echo "BUILD_OK mode=$mode dir=$2 seconds=$((SECONDS - start)) size=$(stat -c %s "$dir/zephyr/zephyr.elf")"
 }
 
+run_renode() { # dir timeout
+  local dir=$1 tmo=$2
+  local rc=0
+  timeout "$tmo" /usr/bin/time -v -o "$dir/time.txt" renode --disable-xwt --console --plain \
+      -e "include @$dir/run.resc" > "$dir/renode.log" 2>&1 < /dev/null || rc=$?
+  echo "$rc"
+}
+
+run_named() { # label mode seconds elf flags...
+  local label=$1; shift
+  local d="$OUT/$label"
+  mkdir -p "$d"
+  if ! python3 "$WORK/trusted/tools/gen_resc.py" --out "$d" --wiring "$WIRING" --hub "$HUB" "$@" \
+        > "$d/gen.log" 2>&1; then
+    echo "GEN_FAIL label=$label"; cat "$d/gen.log"; return 1
+  fi
+  local rc
+  rc=$(run_renode "$d" 1200)
+  local wall user sys rss
+  wall=$(grep -E 'Elapsed \(wall clock\)' "$d/time.txt" 2>/dev/null | sed 's/.*: //')
+  user=$(grep -F 'User time' "$d/time.txt" 2>/dev/null | awk '{print $NF}')
+  sys=$(grep -F 'System time' "$d/time.txt" 2>/dev/null | awk '{print $NF}')
+  rss=$(grep -F 'Maximum resident' "$d/time.txt" 2>/dev/null | awk '{print $NF}')
+  echo "RENODE label=$label rc=$rc wall=${wall:-?} user=${user:-?} sys=${sys:-?} maxrss_kb=${rss:-?}"
+  if [ "$HUB" = "builtin" ] && [ -f "$d/centre.log" ] && [ -f "$d/centre.radio" ]; then
+    python3 "$WORK/trusted/tools/make_buslog.py" "$d" || true
+  fi
+}
+
+WIRING=A
+HUB=builtin
+
+build_cfg() { # mode dir "extra cmake args" (soft: returns 1 on failure)
+  local mode=$1 dir="$BUILD/$2" extra=${3:-} start=$SECONDS
+  if ! west build -p always -b stm32f4_disco -d "$dir" "$WORK/trusted/smoke/fw" -- \
+        -DSMOKE_MODE="$mode" -DEXTRA_DTC_OVERLAY_FILE="$WORK/trusted/smoke/fw/undaverde.overlay" $extra \
+        > "$OUT/build_$2.log" 2>&1; then
+    echo "BUILD_FAIL mode=$mode dir=$dir extra=$extra"
+    tail -30 "$OUT/build_$2.log"
+    return 1
+  fi
+  echo "BUILD_OK mode=$mode dir=$dir extra=$extra seconds=$((SECONDS - start)) size=$(stat -c %s "$dir/zephyr/zephyr.elf")"
+  return 0
+}
+
+# list mode: run_cluster.sh list "label,build,quantum_us,seconds[,gen_resc flags]" ...
+# build is base|t1|tl|l10|all (four controllers) or cal<N> (one machine, CAL_ITERS=N).
+if [ "$MODE" = "list" ]; then
+  shift
+  for spec in "$@"; do
+    IFS=, read -r label bld quantum seconds flags <<< "$spec"
+    elf="$BUILD/$bld/zephyr/zephyr.elf"
+    if [ ! -f "$elf" ]; then
+      case "$bld" in
+        base) build_cfg 2 "$bld" ;;
+        t1) build_cfg 2 "$bld" "-DCONFIG_SYS_CLOCK_TICKS_PER_SEC=1000" ;;
+        tl) build_cfg 2 "$bld" "-DCONFIG_TICKLESS_KERNEL=y" ;;
+        l10) build_cfg 2 "$bld" "-DUV_LOOP_MS=10" ;;
+        all) build_cfg 2 "$bld" "-DCONFIG_SYS_CLOCK_TICKS_PER_SEC=1000 -DCONFIG_TICKLESS_KERNEL=y -DUV_LOOP_MS=10" ;;
+        cal*) build_cfg 1 "$bld" "-DUV_CAL_ITERS=${bld#cal}" ;;
+        *) echo "UNKNOWN_BUILD $bld" ;;
+      esac
+    fi
+    if [ ! -f "$elf" ]; then echo "RENODE label=$label rc=skip_build_failed"; continue; fi
+    case "$bld" in
+      cal*) run_named "$label" --mode one --seconds "$seconds" --quantum-us "$quantum" --elf-one "$elf" $flags ;;
+      *) run_named "$label" --mode five_csharp --seconds "$seconds" --quantum-us "$quantum" --elf-ctl "$elf" $flags ;;
+    esac
+  done
+  echo "END_POD"
+  exit 0
+fi
+
 build 1 one
 build 2 ctl
 if [ "$MODE" = "main" ]; then build 3 centre; fi
@@ -32,13 +105,6 @@ ELF_ONE="$BUILD/one/zephyr/zephyr.elf"
 ELF_CTL="$BUILD/ctl/zephyr/zephyr.elf"
 ELF_CENTRE="$BUILD/centre/zephyr/zephyr.elf"
 
-run_renode() { # dir timeout
-  local dir=$1 tmo=$2
-  local rc=0
-  timeout "$tmo" /usr/bin/time -v -o "$dir/time.txt" renode --disable-xwt --console --plain \
-      -e "include @$dir/run.resc" > "$dir/renode.log" 2>&1 < /dev/null || rc=$?
-  echo "$rc"
-}
 
 # Probe the three wiring attempts on one machine, 0.5 virtual s each.
 WIRING=""
@@ -78,39 +144,7 @@ else
 fi
 echo "HUB_CHOSEN $HUB"
 
-run_named() { # label mode seconds elf flags...
-  local label=$1; shift
-  local d="$OUT/$label"
-  mkdir -p "$d"
-  if ! python3 "$WORK/trusted/tools/gen_resc.py" --out "$d" --wiring "$WIRING" --hub "$HUB" "$@" \
-        > "$d/gen.log" 2>&1; then
-    echo "GEN_FAIL label=$label"; cat "$d/gen.log"; return 1
-  fi
-  local rc
-  rc=$(run_renode "$d" 1200)
-  local wall user sys rss
-  wall=$(grep -E 'Elapsed \(wall clock\)' "$d/time.txt" 2>/dev/null | sed 's/.*: //')
-  user=$(grep -F 'User time' "$d/time.txt" 2>/dev/null | awk '{print $NF}')
-  sys=$(grep -F 'System time' "$d/time.txt" 2>/dev/null | awk '{print $NF}')
-  rss=$(grep -F 'Maximum resident' "$d/time.txt" 2>/dev/null | awk '{print $NF}')
-  echo "RENODE label=$label rc=$rc wall=${wall:-?} user=${user:-?} sys=${sys:-?} maxrss_kb=${rss:-?}"
-  if [ "$HUB" = "builtin" ] && [ -f "$d/centre.log" ] && [ -f "$d/centre.radio" ]; then
-    python3 "$WORK/trusted/tools/make_buslog.py" "$d" || true
-  fi
-}
 
-build_cfg() { # mode dir "extra cmake args" (soft: returns 1 on failure)
-  local mode=$1 dir="$BUILD/$2" extra=${3:-} start=$SECONDS
-  if ! west build -p always -b stm32f4_disco -d "$BUILD/$dir" "$WORK/trusted/smoke/fw" -- \
-        -DSMOKE_MODE="$mode" -DEXTRA_DTC_OVERLAY_FILE="$WORK/trusted/smoke/fw/undaverde.overlay" $extra \
-        > "$OUT/build_$2.log" 2>&1; then
-    echo "BUILD_FAIL mode=$mode dir=$dir extra=$extra"
-    tail -30 "$OUT/build_$2.log"
-    return 1
-  fi
-  echo "BUILD_OK mode=$mode dir=$dir extra=$extra seconds=$((SECONDS - start)) size=$(stat -c %s "$BUILD/$dir/zephyr/zephyr.elf")"
-  return 0
-}
 
 if [ "$MODE" = "cost" ] || [ "$MODE" = "late" ]; then
   WIRING=A

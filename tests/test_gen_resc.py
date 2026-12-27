@@ -66,3 +66,15 @@ def test_quantum_option_sets_grid(tmp_path):
         p = gen_resc.write(mode="five_csharp", out=tmp_path / str(us), seconds=60.0,
                            elf_ctl=Path("/tmp/ctl.elf"), quantum_us=us)
         assert f'emulation SetGlobalQuantum "{text}"' in p.read_text()
+
+
+def test_variant_switches_reorder_and_drop_emulation_settings(tmp_path):
+    base = gen_resc.write(mode="five_csharp", out=tmp_path / "a", seconds=1.0,
+                          elf_ctl=tmp_path / "c.elf").read_text()
+    var = gen_resc.write(mode="five_csharp", out=tmp_path / "b", seconds=1.0,
+                         elf_ctl=tmp_path / "c.elf", serial=False, advance=False,
+                         reverse=True, idle_last=True).read_text()
+    assert "SetGlobalSerialExecution" in base and "SetGlobalAdvanceImmediately" in base
+    assert "SetGlobalSerialExecution" not in var and "SetGlobalAdvanceImmediately" not in var
+    assert var.index('mach create "c3"') < var.index('mach create "c0"') < var.index('mach create "idle"')
+    assert "IsHalted true" in var and "IsHalted" not in base

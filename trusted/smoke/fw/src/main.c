@@ -118,12 +118,47 @@ static void in_isr(const struct device *port, struct gpio_callback *cb, gpio_por
 #endif
 
 #if SMOKE_MODE == 2
+/* Receive counters, printed on the console: frames with a good CRC, CRC errors, bytes
+ * skipped while looking for a frame start (or an impossible length), UART overruns. */
+static volatile uint32_t rx_isr, rx_bytes, rx_frames, rx_crc_err, rx_skipped, rx_overrun;
+
+static void count_byte(uint8_t b)
+{
+	static uint8_t f[3 + 16 + 2];
+	static size_t len;
+
+	if (len == 0 && b != 0x0F) {
+		rx_skipped++;
+		return;
+	}
+	f[len++] = b;
+	if (len == 3 && f[2] > 16) {
+		rx_skipped += len;
+		len = 0;
+		return;
+	}
+	if (len >= 3 && len == 3u + f[2] + 2u) {
+		uint16_t crc = (uint16_t)(f[len - 2] << 8) | f[len - 1];
+
+		if (crc == crc16_ccitt(f, len - 2)) {
+			rx_frames++;
+		} else {
+			rx_crc_err++;
+		}
+		len = 0;
+	}
+}
+
 static void bus_isr(const struct device *dev, void *user_data)
 {
 	uint8_t buf[32];
 	int n = 0;
 
 	ARG_UNUSED(user_data);
+	rx_isr++;
+	if ((uart_err_check(dev) & UART_ERROR_OVERRUN) != 0) {
+		rx_overrun++;
+	}
 	while (uart_irq_update(dev) && uart_irq_rx_ready(dev)) {
 		int r = uart_fifo_read(dev, buf, sizeof(buf));
 
@@ -131,6 +166,10 @@ static void bus_isr(const struct device *dev, void *user_data)
 			break;
 		}
 		n += r;
+		rx_bytes += r;
+		for (int i = 0; i < r; i++) {
+			count_byte(buf[i]);
+		}
 	}
 	if (n > 0 && n <= 32) {
 		toggle_lamp(7);
@@ -270,6 +309,7 @@ int main(void)
 	{
 		int64_t next = k_uptime_get() + LOOP_MS;
 		uint32_t iter = 0;
+		uint32_t seen_frames = 0;
 		const uint32_t hb_div = 100u / LOOP_MS;
 		const uint32_t sec_div = 1000u / LOOP_MS;
 
@@ -288,6 +328,13 @@ int main(void)
 			}
 			if ((iter % sec_div) == 0u) {
 				toggle_lamp(6);
+			}
+			if ((iter % sec_div) == 0u || rx_frames != seen_frames) {
+				seen_frames = rx_frames;
+				printk("SMOKE STAT up=%lld isr=%u bytes=%u frames=%u crc=%u skip=%u ovr=%u\n",
+				       (long long)k_uptime_get(), (unsigned)rx_isr, (unsigned)rx_bytes,
+				       (unsigned)rx_frames, (unsigned)rx_crc_err, (unsigned)rx_skipped,
+				       (unsigned)rx_overrun);
 			}
 		}
 	}

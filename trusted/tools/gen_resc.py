@@ -78,7 +78,8 @@ def write_plan(path: Path, *, strap: int, bounce_seed: int, presses_us=(),
 def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
           elf_ctl: Path | None = None, elf_centre: Path | None = None,
           wiring: str = "A", hub: str = "builtin", ppm: tuple[int, int, int, int] = (180, -220, 270, -300),
-          quantum_us: int = QUANTUM_US) -> Path:
+          quantum_us: int = QUANTUM_US, serial: bool = True, advance: bool = True,
+          reverse: bool = False, idle_last: bool = False) -> Path:
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     lines: list[str] = []
@@ -88,7 +89,8 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
         lines.append(f"include @{ROOT / 'trusted/renode/CentreModel.cs'}")
     lines.append(f"include @{ROOT / 'trusted/renode/SignalHead.cs'}")
     lines.append("logLevel 3")
-    lines.append("emulation SetGlobalSerialExecution true")
+    if serial:
+        lines.append("emulation SetGlobalSerialExecution true")
     lines.append(f'emulation SetGlobalQuantum "00:00:00.{quantum_us:06d}"')
 
     if mode == "one":
@@ -123,7 +125,8 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
         lines.append('emulation CreateUARTHub "rs485"')
         lines.append('mach set "n0"')
         lines.append("connector Connect sysbus.usart3 rs485")
-        lines.append("emulation SetGlobalAdvanceImmediately true")
+        if advance:
+            lines.append("emulation SetGlobalAdvanceImmediately true")
         lines.append(f'emulation RunFor "{_duration(seconds)}"')
         lines += _end_marker(seconds)
         lines.append("quit")
@@ -131,7 +134,8 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
         if elf_ctl is None or (mode == "five" and elf_centre is None):
             raise ValueError("--elf-ctl and (for five) --elf-centre required")
         names = ["c0", "c1", "c2", "c3"]
-        for i, name in enumerate(names):
+        order = list(enumerate(names))
+        for i, name in (order[::-1] if reverse else order):
             plan = out / f"plan{i}.txt"
             write_plan(plan, strap=i, bounce_seed=1 + i)
             hz = round(CLOCK_HZ * (1 + ppm[i] * 1e-6))
@@ -157,6 +161,13 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
                 f'sysbus.sh{i} IoLogPath "{out / f"io{i}.log"}"',
                 f'sysbus.sh{i} Plan "{plan}"',
             ]
+        if idle_last:
+            # a fifth machine that executes nothing, created after the controllers
+            lines += [
+                'mach create "idle"',
+                "machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl",
+                "sysbus.cpu IsHalted true",
+            ]
         if mode == "five":
             lines += [
                 'mach create "centre"',
@@ -177,7 +188,8 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
             lines += ['mach set "c0"', "connector Connect sysbus.buslog rs485"]
         if mode == "five_csharp":
             lines += ['mach set "c0"', "connector Connect sysbus.centre_model rs485", "sysbus.centre_model Start 1"]
-        lines.append("emulation SetGlobalAdvanceImmediately true")
+        if advance:
+            lines.append("emulation SetGlobalAdvanceImmediately true")
         lines.append(f'emulation RunFor "{_duration(seconds)}"')
         lines += _end_marker(seconds)
         lines.append("quit")
@@ -206,7 +218,7 @@ def write(*, mode: str, out: Path, seconds: float, elf_one: Path | None = None,
         if hub == "logger":
             lines.append("connector Connect sysbus.buslog rs485")
         lines += [
-            "emulation SetGlobalAdvanceImmediately true",
+            *(["emulation SetGlobalAdvanceImmediately true"] if advance else []),
             f'emulation RunFor "{_duration(seconds)}"',
             *_end_marker(seconds),
             "quit",
@@ -230,11 +242,16 @@ def main(argv=None) -> int:
     ap.add_argument("--wiring", choices=("A", "B", "C"), default="A")
     ap.add_argument("--hub", choices=("builtin", "logger"), default="builtin")
     ap.add_argument("--quantum-us", type=int, default=QUANTUM_US)
+    ap.add_argument("--no-serial", action="store_true")
+    ap.add_argument("--no-advance", action="store_true")
+    ap.add_argument("--reverse", action="store_true", help="create c3 first, c0 last")
+    ap.add_argument("--idle-last", action="store_true")
     args = ap.parse_args(argv)
     secs = args.seconds if args.seconds is not None else (16.0 if args.mode == "one" else (0.8 if args.mode == "centre_only" else 60.0))
     print(write(mode=args.mode, out=args.out, seconds=secs, elf_one=args.elf_one,
                 elf_ctl=args.elf_ctl, elf_centre=args.elf_centre, wiring=args.wiring,
-                hub=args.hub, quantum_us=args.quantum_us))
+                hub=args.hub, quantum_us=args.quantum_us, serial=not args.no_serial,
+                advance=not args.no_advance, reverse=args.reverse, idle_last=args.idle_last))
     return 0
 
 
