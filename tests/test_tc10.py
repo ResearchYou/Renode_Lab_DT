@@ -75,3 +75,12 @@ def test_the_patches_carry_the_models_names_and_apply(level, tmp_path):
 def test_every_accepted_alternative_of_the_model_has_a_scheduler(level):
     files = {p.stem.removeprefix("sched_") for p in (ROOT / f"reference/alternatives-l{level}").glob("*.c")}
     assert files == {pol.name for pol, levels, _ in cage.ALTERNATIVES if level in levels}
+
+
+def test_the_bench_flushes_spins_before_a_release_begins_and_floods_without_recursion():
+    """The C# bench runs only in the image (flown: tc10-c rows); its two orderings are held here."""
+    text = (ROOT / "trusted/renode/OvenBench.cs").read_text(encoding="utf-8")
+    begin = text.split("private void Begin(")[1].split("private void Answer(")[0]
+    assert begin.index("FlushSpins();") < begin.index("job.N = n;")
+    flood = text.split("private void Flood(")[1].split("private void Line(")[0]
+    assert "Line(t" not in flood and flood.index("flooded = true;") < flood.index("Write(")

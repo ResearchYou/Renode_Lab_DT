@@ -206,6 +206,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private void Begin(int j, uint n, long t)
         {
             var job = jobs[j];
+            // the spin rounds still pending belong to the release before this one
+            if(!flooded) FlushSpins();
             job.N = n;
             job.K = 0;
             job.Open = true;
@@ -341,8 +343,10 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         private void Flood(long t)
         {
             if(flooded) return;
-            Line(t, "FLOOD");
+            // set first and written without Line(): Line() calls back here at its limit
             flooded = true;
+            FlushSpins();
+            Write(t.ToString(CultureInfo.InvariantCulture) + " FLOOD");
         }
 
         private void Line(long t, string rest)
