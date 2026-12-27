@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 09:05
+Last update: 2026-12-27 09:15
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,14 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 09:15: check-in (09:14). Engine down seven hours (503 and 502 at 09:14); since 07:14 eight Sonnet tasks
+  collected and accepted (sa01, tm10, sa02, tm11, uv06, uv07, sk01b, and tm09 before), two run; no persona round has flown.**
+  - Running, both inside their limits, nothing to collect: uv08 (limit 12:05; three commits, pods `uv08-l1a`, `uv08-l1b`
+    flying the 20 level 1 seeds) and tc01 (limit 11:45; host model committed `1fd73f56`).
+  - `chain-day27.sh` alive (waiting since 05:21); TideMark's two rounds are not in it. Token ends 21:09; guard 19:30.
+  - `GATE.md` regenerated: TideMark of record, only (g) open on ten scenarios.
+  - Next briefs to write while the two run: a Tickless spec (decisions from `tickless-probe/README.md`), uv09 after
+    uv08's report (grader, starter, statement, image for level 1).
 - **27 Dec 09:05: uv07 and sk01b accepted; uv08 and tc01 out (both Sonnet slots busy).**
   - **uv07** (report `uv07.md`, `undaverde/scenario` `71f13bf8`; my rerun: 93 tests
     passed): the void/FAIL rule as a 15-row table in `docs/TRUSTED.md`; the dead firmware
