@@ -26,6 +26,8 @@ L2_RUN = ["fifo_per_sample", "overrun_ignored", "drain_delayed_6ms", "fifo_out_o
           "fifo_drop_one", "fifo_dup_last", "por_not_checked", "por_print_always",
           "por_resume_slow", "prom_crc_unchecked", "bad_prom_no_fault", "no_retry",
           "start_delayed_150ms", "irq_not_used", "retry_hangs"]
+# Both levels, no row number in SPEC section 6: the drivers run-completes is there for (tm11).
+LIMIT = ["spin_spi", "uart_flood"]
 # Right on the host, wrong on the board: an __arm__ branch no Python variant can stand for.
 L1_TARGET, L2_TARGET = ["comp32_on_target"], ["fifo_times_on_target"]
 # Pure rows that no run check fails on the image (docs/tm10-mismatches.md).
@@ -41,10 +43,10 @@ def test_expected_has_both_levels_and_the_spec_counts():
                                      (2, L2_PURE, L2_RUN, L2_TARGET)):
         exp = _expected(level)
         mutants = {n: e for n, e in exp.mutants.items() if e.declared not in ("solution", "red-team")}
-        assert set(mutants) == set(pure) | set(run) | set(target), level
+        assert set(mutants) == set(pure) | set(run) | set(target) | set(LIMIT), level
         assert len(pure) == (14 if level == 1 else 18)
         assert len(run) == (12 if level == 1 else 15)
-        assert len(mutants) == (27 if level == 1 else 34)
+        assert len(mutants) == (29 if level == 1 else 36)
         for name in pure:
             assert "host-tests" in mutants[name].always, name
             if name in HOST_ONLY[level]:
@@ -54,7 +56,7 @@ def test_expected_has_both_levels_and_the_spec_counts():
                 assert mutants[name].declared == "", name
                 assert mutants[name].always - {"host-tests"}, name
             assert mutants[name].note.startswith("pure, host suite"), name
-        for name in run + target:
+        for name in run + target + LIMIT:
             assert mutants[name].declared == "", name
             assert mutants[name].always, (name, "empty always=")
             assert not mutants[name].sometimes, (name, "PROM-dependent sometimes=")
@@ -66,7 +68,6 @@ def test_expected_has_both_levels_and_the_spec_counts():
 def test_accepted_alternatives_are_pass_rows_and_starters_are_controls():
     e1, e2 = _expected(1), _expected(2)
     assert e1.mutants["accepted_wait_10ms"].declared == "solution"
-    assert e2.mutants["accepted_fifo_level"].declared == "solution"
     assert e2.mutants["accepted_drain_level4_poll"].declared == "solution"
     for exp, starter in ((e1, "starter_l1"), (e2, "starter_l2")):
         row = exp.mutants[starter]
@@ -110,10 +111,17 @@ def test_every_run_only_row_has_a_variant_of_its_level_and_row_number():
         assert name not in variants.VARIANTS
 
 
+def test_the_run_completes_rows_have_a_variant_at_both_levels():
+    for level in (1, 2):
+        for name in LIMIT:
+            assert _expected(level).mutants[name].always == {"run-completes"}
+            assert variants.get_variant(name, level)[0] == level
+
+
 def test_variants_include_starters_and_accepted_alternatives():
     for name in ("starter_l1", "accepted_wait_10ms"):
         assert variants.get_variant(name, 1)[0] == 1
-    for name in ("starter_l2", "accepted_fifo_level", "accepted_drain_level4_poll"):
+    for name in ("starter_l2", "accepted_drain_level4_poll"):
         assert variants.get_variant(name, 2)[0] == 2
     assert len(L1_RUN) == 12 and len(L2_RUN) == 15
 

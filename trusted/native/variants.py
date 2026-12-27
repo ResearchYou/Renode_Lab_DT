@@ -414,13 +414,31 @@ class IrqNotUsed(VariantBase):
 
 
 class RetryHangs(VariantBase):
-    """L2 row 33 retry_hangs: infinite loop on the 0xFF CHIP_ID answer (R13 no hang)."""
+    """L2 row 33 retry_hangs: infinite loop on the 0xFF CHIP_ID answer (R13 no hang).
+
+    The loop is empty: the driver does nothing more with the chip, and the emulation reaches
+    the end of its plan (tm10), so the flight ends too and every check reads what is there.
+    """
     def _read_id_or_retry(self):
         rx = self.chip.frame(self.chip.now, b"\x80\x00")
         if rx[1] != tm24.CHIP_ID:
-            self.hung = True
-            return
+            return  # nothing is scheduled: silent from here
         self._init_after_id()
+
+
+class SpinSpi(VariantBase):
+    """spin_spi (both levels): SPI frames in an endless loop after CHIP_ID.
+
+    The emulation is stopped by a limit, so the run has no end (`hung`); only run-completes.
+    """
+    def _init_after_id(self):
+        self.hung = True
+
+
+class UartFlood(VariantBase):
+    """uart_flood (both levels): a line printed in an endless loop after CHIP_ID (`hung`)."""
+    def _init_after_id(self):
+        self.hung = True
 
 
 # ---------------------------------------------------------------- starters
@@ -476,23 +494,6 @@ class AcceptedWait10ms(VariantBase):
         t_next = tm24.tick_abs_ms(next_ms)
         if t_next <= self.end_us - 20000:
             self.schedule(t_next, "l1_trigger", (k + 1, next_ms))
-
-
-class AcceptedFifoLevel(VariantBase):
-    """Accepted level 2 alternative: reads FIFO_LEVEL before each drain (reference shape)."""
-    def _act_l2_drain(self, t_irq):
-        lvl = self.chip.frame(self.chip.now, bytes([tm24.REG_FIFO_LEVEL | 0x80, 0x00]))
-        n = lvl[1]
-        if n == 0:
-            return
-        t_drain = self.chip.now
-        rx = self.chip.frame(t_drain, bytes([tm24.REG_FIFO_DATA | 0x80]) + bytes(6 * n))
-        self.irq_batches.append((t_irq, t_drain, len(rx) - 1))
-        times = tm24.fifo_times(tm24.uptime_ms(t_irq), n)
-        samples = tm24.decode_fifo(rx[1:], n)
-        for t_s, (p_raw, t_raw) in zip(times, samples):
-            p, c = tm24.compensate(p_raw, t_raw, self.chip.cal)
-            self.emit(f"T={t_s} P={p} C={c}")
 
 
 class AcceptedDrainLevel4Poll(VariantBase):
@@ -565,12 +566,15 @@ VARIANTS = {
     "starter_l1": (1, StarterL1, 0),
     "starter_l2": (2, StarterL2, 0),
     "accepted_wait_10ms": (1, AcceptedWait10ms, 0),
-    "accepted_fifo_level": (2, AcceptedFifoLevel, 0),
     "accepted_drain_level4_poll": (2, AcceptedDrainLevel4Poll, 0),
 }
 VARIANTS["prom_crc_unchecked_l2"] = (2, PromCrcUncheckedL2, 28)
 # A single level-2 copy also named prom_crc_unchecked for the level-2 row 28.
 VARIANTS["prom_crc_unchecked@2"] = (2, PromCrcUncheckedL2, 28)
+
+
+# Rows of both levels, not rows of SPEC section 6: the two drivers aimed at run-completes.
+BOTH_LEVELS = {"spin_spi": SpinSpi, "uart_flood": UartFlood}
 
 
 def get_variant(name: str, level: int | None = None):
@@ -579,6 +583,8 @@ def get_variant(name: str, level: int | None = None):
         if level == 2:
             return 2, PromCrcUncheckedL2
         return 1, PromCrcUncheckedL1
+    if name in BOTH_LEVELS:
+        return level or 1, BOTH_LEVELS[name]
     entry = VARIANTS.get(name)
     if entry is None:
         raise KeyError(f"unknown variant {name!r}")

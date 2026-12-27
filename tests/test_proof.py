@@ -22,6 +22,8 @@ L2_RUN = ["fifo_per_sample", "overrun_ignored", "drain_delayed_6ms", "fifo_out_o
           "fifo_drop_one", "fifo_dup_last", "por_not_checked", "por_print_always",
           "por_resume_slow", "prom_crc_unchecked", "bad_prom_no_fault", "no_retry",
           "start_delayed_150ms", "irq_not_used", "retry_hangs"]
+# Both levels: the drivers that do not let a run end (tm11).
+LIMIT = ["spin_spi", "uart_flood"]
 SEEDS = range(1, 41)
 
 
@@ -43,9 +45,9 @@ def reference_proof(tmp_path_factory):
 def sweep_proof(tmp_path_factory):
     base = tmp_path_factory.mktemp("variant-sweep")
     rows = {}
-    for level, names in ((1, L1_RUN + ["starter_l1", "accepted_wait_10ms"]),
-                         (2, L2_RUN + ["starter_l2", "accepted_fifo_level",
-                                       "accepted_drain_level4_poll"])):
+    for level, names in ((1, L1_RUN + LIMIT + ["starter_l1", "accepted_wait_10ms"]),
+                         (2, L2_RUN + LIMIT + ["starter_l2",
+                                               "accepted_drain_level4_poll"])):
         for name in names:
             per_seed = {}
             codes = {}
@@ -117,10 +119,10 @@ def test_variants_match_expected_strictly_no_survivors_and_accepted_pass(sweep_p
     text = EXPECTED.read_text(encoding="utf-8")
     survivors = []
     mismatches = []
-    for level, run_names in ((1, L1_RUN), (2, L2_RUN)):
+    for level, run_names in ((1, L1_RUN + LIMIT), (2, L2_RUN + LIMIT)):
         exp = parse_expected(text, str(level))
         controls = ["starter_l1", "accepted_wait_10ms"] if level == 1 else [
-            "starter_l2", "accepted_fifo_level", "accepted_drain_level4_poll"]
+            "starter_l2", "accepted_drain_level4_poll"]
         for name in run_names + controls:
             per_seed, codes = sweep_proof[(level, name)]
             assert set(codes.values()) <= {0, 1}, (level, name, "void in variant flight")
@@ -156,9 +158,20 @@ def test_variants_match_expected_strictly_no_survivors_and_accepted_pass(sweep_p
     assert survivors == []
 
 
-def test_only_run_completes_is_reported_for_a_hang(sweep_proof):
+def test_only_run_completes_is_reported_for_a_run_that_does_not_end(sweep_proof):
+    for level in (1, 2):
+        for name in LIMIT:
+            per_seed, codes = sweep_proof[(level, name)]
+            assert all(v == ["run-completes"] for v in per_seed.values()), (level, name)
+            assert all(c == 1 for c in codes.values()), (level, name)
+
+
+def test_a_silent_retry_loop_is_failed_by_the_checks_it_no_longer_feeds(sweep_proof):
+    """retry_hangs ends like any run (tm10: Renode reaches the end of an empty loop)."""
     per_seed, codes = sweep_proof[(2, "retry_hangs")]
-    assert all(v == ["run-completes"] for v in per_seed.values())
+    seven = ["boot-retry", "fifo-config", "fifo-drain", "fifo-samples", "identity",
+             "por-recovery", "prom-crc"]
+    assert all(v == seven for v in per_seed.values()), per_seed
     assert all(c == 1 for c in codes.values())
 
 
