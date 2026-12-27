@@ -51,15 +51,15 @@ compiled or run.
 
 | # | Name | Library | Standard (comment) | Unit | Bounds | Where | Natural unit at 38400 | Twin can carry it (after Q1, Q2) |
 |---|---|---|---|---|---|---|---|---|
-| T1 | Tno_token | 500 | 500 | ms | silence after which the token is lost | mstpdef.h:102; mstp.c:803-815 | ms | TWIN-T1 |
-| T2 | Tslot | 10 | 10 | ms | width of the slot in which station TS may make a token: from Tno_token+TS*Tslot | mstpdef.h:150; mstp.c:1073, 1084-1088 | ms | TWIN-T2 |
-| T3 | Tusage_timeout | 35 | 20, may be up to 35 | ms | how long a sender waits for the next station to start using a token or answer a poll | mstpdef.h:164; mstp.h:212-217 | ms | TWIN-T3 |
-| T4 | Tusage_delay | 15 | 15 | ms | latest first byte after receiving token or poll (not used in the library's code) | mstpdef.h:155 | ms | TWIN-T4 |
-| T5 | Treply_delay | 245 | 250 | ms | latest first byte of a reply or Reply Postponed | mstpdef.h:162; mstp.h:201-204 | ms | TWIN-T5 |
+| T1 | Tno_token | 500 | 500 | ms | silence after which the token is lost | mstpdef.h:102; mstp.c:803-815 | ms | yes: judged with the slot (Q2) |
+| T2 | Tslot | 10 | 10 | ms | width of the slot in which station TS may make a token: from Tno_token+TS*Tslot | mstpdef.h:150; mstp.c:1073, 1084-1088 | ms | yes: firmware at most 267 us early (Q2) |
+| T3 | Tusage_timeout | 35 | 20, may be up to 35 | ms | how long a sender waits for the next station to start using a token or answer a poll | mstpdef.h:164; mstp.h:212-217 | ms | yes: 24.7 to 25.5 ms measured for a 25 ms design (Q3, Q4) |
+| T4 | Tusage_delay | 15 | 15 | ms | latest first byte after receiving token or poll (not used in the library's code) | mstpdef.h:155 | ms | yes as a ceiling: 16 to 21 us measured, 1.5 ms polling (Q2, Q4) |
+| T5 | Treply_delay | 245 | 250 | ms | latest first byte of a reply or Reply Postponed | mstpdef.h:162; mstp.h:201-204 | ms | yes: 21 to 28 us, postponed data 300 to 310 ms (Q3) |
 | T6 | Treply_timeout | 250 | 255, up to 300 | ms | how long a requester waits for a reply | mstpdef.h:163; mstp.h:206-210 | ms | model's side only |
-| T7 | Tframe_abort | 95 | 60 bit times, up to 100 ms | ms | gap inside a frame after which a receiver drops it | mstpdef.h:161; mstp.h:194-199; mstp.c:370, 502 | bit times (1.56 ms) / ms | TWIN-T7 |
-| T8 | Tframe_gap | 20 | 20 | bit times | longest gap between bytes a sender may leave | mstpdef.h:141 | 0.52 ms | TWIN-T8 |
-| T9 | Tturnaround | 40 | 40 | bit times | earliest first byte after the last byte received | mstpdef.h:113; mstp.h:219-224 | 1.04 ms | TWIN-T9 |
+| T7 | Tframe_abort | 95 | 60 bit times, up to 100 ms | ms | gap inside a frame after which a receiver drops it | mstpdef.h:161; mstp.h:194-199; mstp.c:370, 502 | bit times (1.56 ms) / ms | by gaps the model sends; not flown |
+| T8 | Tframe_gap | 20 | 20 | bit times | longest gap between bytes a sender may leave | mstpdef.h:141 | 0.52 ms | no: the firmware's bytes take no time (Q1) |
+| T9 | Tturnaround | 40 | 40 | bit times | earliest first byte after the last byte received | mstpdef.h:113; mstp.h:219-224 | 1.04 ms | no as a rule: a natural design answers in 16 us (Q2) |
 | T10 | Tpostdrive | 15 | 15 | bit times | latest release of the driver after the last byte | mstpdef.h:146 | 0.39 ms | no: the twin has no driver enable |
 | C1 | Npoll | 50 | 50 | tokens | tokens between polls for a new master in the gap TS..NS | mstpdef.h:118; mstp.c:951, 1011-1019 | count | yes |
 | C2 | Nretry_token | 1 | 1 | retries | token resends before the next station is taken as dead | mstpdef.h:137; mstp.c:1035-1044 | count | yes |
