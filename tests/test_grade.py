@@ -55,10 +55,8 @@ def model_log(seed, level, pol=cage.Policy()):
 
 def test_the_budgets_are_constants_and_never_cut_by_what_was_used():
     for level, budget in grade.CPU_BUDGET_S.items():
-        assert grade.run_limits(level, 0) == (budget, budget + 60)
-        for elapsed in (100, 200, 250, 289, 400):
-            got, wall = grade.run_limits(level, elapsed)
-            assert got == budget and budget < wall <= budget + 60
+        for elapsed in (0, 100, 200, 250, 289, 400):
+            assert grade.run_limits(level, elapsed)[0] == budget
 
 
 def test_a_budget_is_three_times_the_references_worst_and_two_runs_fit_the_evaluation():
@@ -69,9 +67,19 @@ def test_a_budget_is_three_times_the_references_worst_and_two_runs_fit_the_evalu
 
 
 def test_the_wall_limit_is_what_is_left_of_the_evaluation():
-    assert grade.run_limits(3, 180)[1] == grade.EVAL_LIMIT_S - 180
-    # never under the budget plus 5 s, so that a slow run meets its processor budget and not the wall
-    assert grade.run_limits(3, 230)[1] == grade.CPU_BUDGET_S[3] + 5
+    for elapsed in (0, 180, 230, 289):          # no floor: the budget does not lift it
+        assert grade.run_limits(3, elapsed)[1] == grade.EVAL_LIMIT_S - elapsed
+
+
+@pytest.mark.parametrize("left,flown", [(30.0, True), (29.9, False), (-5.0, False)])
+def test_with_less_than_30_s_left_a_run_is_not_started_and_the_evaluation_is_void(fly, monkeypatch, left, flown):
+    monkeypatch.setattr(grade, "run_limits", lambda level, elapsed: (grade.CPU_BUDGET_S[level], left))
+    code, _, doc = fly(1)
+    if flown:
+        assert code == 0 and not doc["void"]
+    else:
+        text = doc["infrastructure_error"]["text"]
+        assert code == 3 and doc["void"] and "the node was slow" in text and "evaluate again" in text
 
 
 def test_a_good_run_passes_every_run_check(fly):

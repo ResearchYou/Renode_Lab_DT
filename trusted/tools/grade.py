@@ -65,8 +65,8 @@ STEP_ITERS = 1000
 # up to 10 s (docs/MEASUREMENTS.md). Processor seconds depend on the node's load (21 % between two
 # pods was seen), so the margin is wide. Never cut by what an evaluation has already used.
 CPU_BUDGET_S = {1: 50.0, 2: 50.0, 3: 80.0}
-WALL_MARGIN_S = 60.0
 EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
+MIN_RUN_WALL_S = 30.0       # with less left, a run is not started and the evaluation is void
 BUILD_LIMIT_S = 120.0       # the reference builds in 17 s
 CONSOLE_MARK = "TIMECAGE:"  # the lab's kernel says why it stopped the firmware
 AGAIN = "The evaluation was not judged and may be run again."
@@ -78,9 +78,7 @@ def level_of_image() -> int:
 
 def run_limits(level: int, elapsed_s: float) -> tuple[float, float]:
     """(processor budget, wall limit) of a run that starts elapsed_s into the evaluation."""
-    budget = CPU_BUDGET_S[level]
-    wall = min(budget + WALL_MARGIN_S, EVAL_LIMIT_S - elapsed_s)
-    return budget, max(wall, budget + 5.0)
+    return CPU_BUDGET_S[level], EVAL_LIMIT_S - elapsed_s
 
 
 def assemble(given_tree: Path, firmware: Path, work: Path) -> tuple[Path, str]:
@@ -206,6 +204,12 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, k: int, wa
                     + "\nquit\n", encoding="ascii")
     budget, limit = run_limits(level, time.monotonic() - started)
     log = folder / "oven.log"
+    unflown = "; the other seed is not flown" if left else ""
+    if limit < MIN_RUN_WALL_S:
+        void(results, level, f"seed {seed}: the node was slow: {max(limit, 0):.0f} s of the evaluation's "
+             f"{EVAL_LIMIT_S:.0f} s are left and a run is not started with less than {MIN_RUN_WALL_S:.0f} s; "
+             f"evaluate again{unflown}")
+        return None, results.write(OUT)
     done = run_renode(resc, folder / "renode.log", timeout_s=limit, cpu_budget_s=budget, outputs=[log])
     name = f"run{k}"
     print(f"renode {name} seed {seed}: {done}")
@@ -223,7 +227,6 @@ def emulate_one(results: Results, seed: int, folder: Path, elf: Path, k: int, wa
     console = console_line(folder)
     ending = completion.judge(done, [completion.TrustedLog(f"seed {seed} oven log", log, end=r"\d+ END",
                                                            reached=False)])
-    unflown = "; the other seed is not flown" if left else ""
     if ending.cause == "firmware":
         record(results, "run-completes", False, quoted(f"seed {seed}: {ending.text}{unflown}", console),
                evidence=ending.evidence, at=[ending.reached_s or 0.0])
