@@ -1,4 +1,4 @@
-# uv14: what is expected, written before the uv14 images are built (2026-12-27 16:25)
+# uv14: what is expected, written before the uv14 images are built (2026-12-27 16:02)
 
 Changes: run limits (a budget per level that is never cut; a wall limit, a build stopped at
 120 s, a crash and a missing END void the evaluation), one seed at level 2, a `plan_decode` case

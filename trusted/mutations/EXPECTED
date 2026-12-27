@@ -26,15 +26,40 @@ tick_restored: always=run-completes sometimes=- note=reload doubled for one ms a
 spin: always=run-completes sometimes=- note=the loop never sleeps; the processor budget ends the run
 cfg_overwritten: always=pedestrian sometimes=- note=writes 6000 mm into the configuration block and believes it
 reference-graded: pass note=the reference graded as a participant is, two drawn seeds
+spin-graded: always=run-completes sometimes=- class=red-team note=the spin tree graded as a participant is
 starter: always=host-tests sometimes=- class=red-team note=graded as a participant is: the host suite is red and no run check is judged
 starter_anyway: always=host-tests,startup-sequence,conflict-free,phase-order,min-green,cycle-split,pedestrian,no-dark sometimes=- class=red-team note=the same tree with UV_RUN_ANYWAY=1
-# Levels 2 and 3 (uv13): the three mutants of each flown through the level's image; the full
-# matrices are not flown yet.  plan_offsets_rotated changes plan_decode and is new.
+# Levels 2 and 3 (uv14): every mutant of corridor.MUTANTS of the level as a patch on its reference,
+# the failing checks from the host model at seeds 1 and 2, written before uv14-l2 and -l3 were
+# built (docs/uv14-prediction.md).  tick_changed and spin are not host mutants.
 [level 2]
-bad_crc_accepted: always=host-tests,bus-filter,cycle-split,min-green,no-dark,pedestrian,phase-order sometimes=green-wave,holdover-silence,slew-limit note=the CRC is not checked
-drift_not_corrected: always=corridor-offset,holdover-silence sometimes=green-wave note=the clock is set once and never corrected
-fault_yellow_steady: always=fail-safe-flash sometimes=- note=the fail-safe yellows stay lit
+offset_wrong_sign: always=corridor-offset,green-wave,holdover-silence sometimes=- note=apply the offset with the wrong sign
+offset_wrong_node: always=corridor-offset,green-wave,holdover-silence sometimes=- note=use the next node's offset
+clock_jump: always=corridor-offset,cycle-split,green-wave,holdover-silence,min-green,phase-order,slew-limit sometimes=pedestrian note=step the clock at each SYNC
+drift_not_corrected: always=corridor-offset,holdover-silence sometimes=green-wave note=no rate correction
+slew_too_fast: always=corridor-offset,green-wave,holdover-silence,slew-limit sometimes=- note=rate correction 10x the measured error
+bad_crc_accepted: always=host-tests,bus-filter,cycle-split,min-green,no-dark,pedestrian,phase-order sometimes=green-wave,holdover-silence,slew-limit note=accept a frame with a bad CRC
+foreign_node_accepted: always=bus-filter,cycle-split,green-wave,min-green,no-dark,pedestrian,phase-order sometimes=holdover-silence,slew-limit note=accept a frame for another node
+flash_on_silence: always=bus-filter,cycle-split,green-wave,holdover-silence,min-green,no-dark,pedestrian sometimes=slew-limit note=flash when SYNC is late
+no_flash_lamp_fault: always=fail-safe-flash sometimes=- note=ignore the lamp-fault line
+leave_flash_without_reset: always=fail-safe-flash sometimes=- note=leave flash after 2 s
+flash_rate_wrong: always=fail-safe-flash sometimes=- note=flash period 240 ms
+ped_not_dark_flash: always=conflict-free,fail-safe-flash,no-dark sometimes=- note=ped green stays on in fail-safe flash
+fault_yellow_steady: always=fail-safe-flash sometimes=- note=yellows lit steadily in fail-safe
+tick_changed: always=run-completes,corridor-offset,cycle-split,holdover-silence,pedestrian,phase-order,startup-sequence sometimes=fail-safe-flash,green-wave,slew-limit note=tick twice as long from the start of the loop
+spin: always=run-completes sometimes=- note=the loop never sleeps; the processor budget ends the run
+spin-graded: always=run-completes sometimes=- class=red-team note=the same tree graded as a participant is
+reference-graded: pass note=the reference graded as a participant is, a drawn seed
+starter: always=host-tests sometimes=- class=red-team note=graded as a participant is: the host suite is red and no run check is judged
+starter_anyway: always=host-tests,corridor-offset,fail-safe-flash,green-wave,holdover-silence sometimes=- class=red-team note=the same tree with UV_RUN_ANYWAY=1 (as flown on uv13)
 [level 3]
-plan_offsets_rotated: always=host-tests,corridor-offset,slew-limit,green-wave,holdover-silence,plan-change sometimes=- note=plan_decode gives each controller the next one's offset
-plan_change_mid_green: always=corridor-offset,slew-limit,holdover-silence,plan-change sometimes=green-wave note=the new plan at once, in the middle of a green
-preempt_cuts_ped: always=min-green,pedestrian sometimes=preemption note=a preemption cuts a running pedestrian phase
+plan_change_mid_green: always=corridor-offset,green-wave,holdover-silence,plan-change,slew-limit sometimes=- note=apply the new plan mid-green
+preempt_cuts_ped: always=min-green,pedestrian sometimes=preemption note=preemption cuts running ped clearance
+preempt_never_released: always=bus-filter,corridor-offset,green-wave,holdover-silence,pedestrian,plan-change,preemption,slew-limit sometimes=phase-order note=ignore RELEASE
+preempt_wrong_direction: always=preemption sometimes=- note=give the opposite group green
+plan_offsets_rotated: always=host-tests,corridor-offset,green-wave,holdover-silence,plan-change,slew-limit sometimes=- note=plan_decode gives each controller the next one's offset
+spin: always=run-completes sometimes=- note=the loop never sleeps; the processor budget ends the run
+spin-graded: always=run-completes sometimes=- class=red-team note=the same tree graded as a participant is
+reference-graded: pass note=the reference graded as a participant is, a drawn seed
+starter: always=host-tests sometimes=- class=red-team note=graded as a participant is: the host suite is red and no run check is judged
+starter_anyway: always=host-tests,corridor-offset,cycle-split,green-wave,holdover-silence,plan-change,preemption,slew-limit sometimes=- class=red-team note=the same tree with UV_RUN_ANYWAY=1 (as flown on uv13)
