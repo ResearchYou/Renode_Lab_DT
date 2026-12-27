@@ -491,9 +491,28 @@ def supersede_rows(matrix: dict[str, dict[str, Outcome]], entries: Iterable[Supe
     return result, matched, absent, missing
 
 
+def retire_rows(matrix: dict[str, dict[str, Outcome]], entries: Iterable[Superseded], names: Iterable[str],
+                occurrences: dict[str, set[str]] | None = None
+                ) -> tuple[dict[str, dict[str, Outcome]], list[Superseded], list[Superseded]]:
+    """Drop the runs of rows that EXPECTED no longer has; returns (matrix, matched lines, lines naming no row).
+
+    A SUPERSEDED line whose label is not in ``names`` (the rows of EXPECTED) names a retired row: its
+    runs at that batch are not judged and nothing has to be flown again. A retired row that keeps runs
+    of another batch stays in the matrix and is reported as runs without a line."""
+    names = set(names)
+    retired = [entry for entry in entries if entry.label.partition("@")[0] not in names
+               and entry.label.partition("@")[0] in matrix]   # another level's runs are not this comparison's
+    if not retired:
+        return matrix, [], []
+    result, matched, absent, _ = supersede_rows(matrix, retired, occurrences)
+    gone = {entry.label.partition("@")[0] for entry in matched}
+    return {name: runs for name, runs in result.items() if runs or name not in gone}, matched, absent
+
+
 def compare(expected: Expected, matrix: dict[str, dict[str, Outcome]],
             superseded: Iterable[Superseded] = (),
             occurrences: dict[str, set[str]] | None = None) -> Comparison:
+    superseded = tuple(superseded)
     entries = tuple(entry for entry in superseded
                     if entry.label.partition("@")[0] in expected.mutants)
     matched: list[Superseded] = []
@@ -501,6 +520,9 @@ def compare(expected: Expected, matrix: dict[str, dict[str, Outcome]],
     absent: list[Superseded] = []
     if entries:
         matrix, matched, absent, missing = supersede_rows(matrix, entries, occurrences)
+    # A retired line that matches no run here may belong to another level's runs: it is no problem.
+    matrix, retired, _ = retire_rows(matrix, superseded, expected.mutants, occurrences)
+    matched = matched + retired
     # Attacks and solutions are tried at settings of their own; a mutant needs every setting of the mutants.
     others = {name for name, want in expected.mutants.items() if want.declared in NO_MUTANT}
     settings = sorted({s for name, runs in matrix.items() if name in expected.mutants and name not in others for s in runs

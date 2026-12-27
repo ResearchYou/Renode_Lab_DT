@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 08:00
+Last update: 2026-12-27 08:32
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,34 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 08:32: tm11 accepted; TideMark is the tenth scenario of record with only (g) open; sk01b out.**
+  Report `~/lab-reports/20261226/tm11.md`; `tidemark/scenario` head `f69b08a2` (the
+  worker's `1ae4e5cc` plus my `SUPERSEDED` file), images still `tm10-l1`/`-l2`. Recounted
+  from `~/lab-runs/tm11/new-l1`, `new-l2`: `spin_spi` 58/59 s and `uart_flood` 88/169 s,
+  all eight rows `fail` with `run-completes` alone, reference control 40/47 s.
+  `retry_hangs` now names the seven checks the image fails; `accepted_fifo_level` removed
+  (its patch changed a comment). The two limits are covered crosswise: the SPI loop hits
+  the 64 MiB output limit, the print loop the processor budget.
+  - **Kit change (mine, tests 433 passed):** a `SUPERSEDED` line whose label has no line
+    in EXPECTED any more names a **retired row**: its runs at that batch are not judged
+    and nothing is flown again (`labkit.matrix.retire_rows`, used by `compare` and by the
+    gate; contract text added). Without it TideMark's (l) could only be cleared by a new
+    image and 160 rows.
+  - `registry-sources.yaml`: TideMark `record` = `f69b08a2`, tm10 images;
+    `pack-commands.yaml`: packs `~/lab-runs/tm11/pack/l1`, `l2` (73 and 87 rows) at
+    `1ae4e5cc`. `GATE.md` regenerated: 17 scenarios, **ten with only (g) open**.
+  - Surfaces `tidemark-tm10-l1`/`-l2` being extracted (`extract-tm10.sh`); hints are in
+    `factory/personas/hints/tidemark-tm10-l1.md`/`-l2.md`. TideMark's rounds are NOT in
+    `chain-day27.sh` (22 rounds wait in it; none has flown, engine down since 02:17): add
+    a successor chain when the engine answers. Quick check command for the rounds: read
+    the statement (`bash ~/challenge/firmware/tests/run.sh` in the IDE; in the pod the
+    path under `/workspace/firmware/tests`).
+  - **sk01b out** 08:32: brief `w107-sk01b.txt`, uuid
+    `89d58ade-e043-4db3-8315-9059f92d76f6`, Sonnet, limit 10:10, worktree
+    `~/lab-wt/spike-tickless`. Running beside it: uv06 (limit 11:00).
+  - Open on TideMark, not blocking: the Run button and quick check in the IDE container
+    unverified; no `TM_SEED` replay from the IDE; the output-limit message names register
+    writes and printing, not SPI frames (kit text); commit `3a8e7576` mixes four changes.
 - **27 Dec 08:00: sa02 accepted (quantum = tick): GridSync and SkyPatch stay as they are; contract rule 12; tm11 out.**
   Report `~/lab-reports/20261226/sa02.md`; README section "Q equal to the tick (sa02)";
   `dev/spike-quantum` (head `323c9010`) merged into the hub as

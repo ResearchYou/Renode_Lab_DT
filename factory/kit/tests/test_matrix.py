@@ -364,6 +364,22 @@ def test_superseded_rows_are_reported_and_not_judged(tmp_path: Path, capsys) -> 
     assert "m: killed-by-run-check" in out
 
 
+def test_runs_of_a_row_that_expected_no_longer_has_are_retired_by_a_superseded_line(tmp_path: Path, capsys) -> None:
+    old = batch_with_id(tmp_path / "matrix-l2", "tm10-rows-l2",
+                        {"reference@s0": results(), "m@s0": results("limit"), "gone@s0": results()})
+    expected = tmp_path / "EXPECTED"
+    expected.write_text("host-suite: native-tests\nm: always=limit sometimes=-\n")
+    code = main(["compare", "--expected", str(expected), str(old)])
+    assert code == 1 and "gone has runs and no line in EXPECTED" in capsys.readouterr().out
+    sup = superseded_file(tmp_path / "SUPERSEDED", "gone@s0\ttm10-rows-l2\trow removed: its patch changed a comment only",
+                          "other@s0\tanother-level\tretired at the other level")
+    code = main(["compare", "--expected", str(expected), "--superseded", str(sup), str(old)])
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "superseded: 1 rows (gone@s0 at tm10-rows-l2)" in out
+    assert "no line in EXPECTED" not in out and "names no row" not in out
+
+
 def test_a_superseded_file_beside_expected_is_read_by_default(tmp_path: Path, capsys) -> None:
     old = batch_with_id(tmp_path / "matrix-l1-1948", "o15-old",
                         {"reference@s0": results(), "m@s0": results()})

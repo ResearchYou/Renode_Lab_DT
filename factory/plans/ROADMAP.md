@@ -51,7 +51,7 @@
 > Spikes: TimeCage measured clean (pin log byte-equal across pods, widths to 1 us; `dev/spike-timecage`); StackWatch narrow
 > (the twin raises an undefined instruction and a stack overflow, not a bus fault, a divide trap or an unaligned access);
 > Tickless flown but not written up (engine outage 02:17). Order for a next spec: TimeCage, Tickless, StackWatch.
-> TideMark (27 Dec 07:10): registered candidate at `tidemark/scenario` `b995a955`, images `tm09-l1`, `tm09-l2`. Grader, datasheet, statements, hints and first rows exist; an evaluation takes 38 to 46 s. The gate passes every item but (d), (l) (the mutant matrix, task tm10) and (g) (no persona round).
+> TideMark (27 Dec 08:32): **scenario of record** at `tidemark/scenario` `f69b08a2`, images `tm10-l1`, `tm10-l2` (from `bca36089`). The whole matrix flew on the image (29 and 36 mutants, none survives, 66 C patches, two rows per level that are right on the host and wrong on the board, two per level that `run-completes` kills); an evaluation takes 40 to 52 s. The gate passes every item but (g): the persona round waits for the model engine.
 > UndaVerde: models work and repeat; the cost is the 100 us quantum (170 s -> 45 s at 5 ms), but a larger quantum loses lamp lines.
 
 Each scenario goes through the same pipeline (see `../SCENARIO_CONTRACT.md`):

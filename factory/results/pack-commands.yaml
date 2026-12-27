@@ -316,18 +316,18 @@ scenarios:
         image: renode-lab/quakenet:qn21-l2
   TideMark:
     worktree: ~/lab-wt/tidemark-scn
-    commit: 8d134059e5b4b6da34b8d920931af8a080ca34a0
+    commit: 1ae4e5cc65e270ea3f216fde6f8839ba4dfe4873
     generator: 'python3 trusted/tools/pack.py {level} {out}'
-    note: 'levels 1-2; pack directory pack/l<N> and --level N; 69 and 85 rows'
+    note: 'levels 1-2; pack directory pack/l<N> and --level N; 73 and 87 rows'
     levels:
       1:
-        pack: ~/lab-runs/tm10/pack/l1
+        pack: ~/lab-runs/tm11/pack/l1
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']
         image: renode-lab/tidemark:tm10-l1
       2:
-        pack: ~/lab-runs/tm10/pack/l2
+        pack: ~/lab-runs/tm11/pack/l2
         rows: ['ROWS.tsv']
         given: []
         expected: ['trusted/mutations/EXPECTED']

@@ -16668,22 +16668,22 @@
   {
    "name": "tidemark",
    "title": "TideMark",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "tidemark-scn",
    "image": "tidemark",
    "images": {
     "1": "tm10-l1",
     "2": "tm10-l2"
    },
-   "persona_images": [],
-   "candidate_images": [
+   "persona_images": [
     "tm10-l1",
     "tm10-l2"
    ],
+   "candidate_images": [],
    "rounds": [],
    "error": null,
    "branch": "tidemark/scenario",
-   "commit": "8d134059e5b4b6da34b8d920931af8a080ca34a0",
+   "commit": "f69b08a2c3bc958c4c504db2f0b7ff81baf3520d",
    "manifest": {
     "present": true,
     "id": "stm32f4-tidemark",
@@ -16778,8 +16778,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 66,
-    "mutants": 46,
+    "patches": 69,
+    "mutants": 48,
     "red_team": [
      {
       "name": "starter_l1",
@@ -16820,10 +16820,6 @@
       "level": "2"
      },
      {
-      "name": "accepted_fifo_level",
-      "level": "2"
-     },
-     {
       "name": "accepted_drain_level4_poll",
       "level": "2"
      }
@@ -16831,15 +16827,15 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 27,
+      "killed": 29,
       "red_team": 3,
       "solution": 2
      },
      "2": {
-      "killed": 33,
+      "killed": 35,
       "host_only": 1,
       "red_team": 3,
-      "solution": 3
+      "solution": 2
      }
     },
     "classes": {
@@ -16865,7 +16861,20 @@
      "host-tests"
     ],
     "labkit_error": null,
-    "superseded": [],
+    "superseded": [
+     {
+      "label": "accepted_fifo_level@s1",
+      "batch": "tm10-rows-l2-p4",
+      "reason": "row removed in tm11: its patch changed a comment only, the reference already reads FIFO_LEVEL before each drain",
+      "level": null
+     },
+     {
+      "label": "accepted_fifo_level@s2",
+      "batch": "tm10-rows-l2-p1",
+      "reason": "row removed in tm11: its patch changed a comment only, the reference already reads FIFO_LEVEL before each drain",
+      "level": null
+     }
+    ],
     "superseded_errors": [],
     "covers": {
      "1": true,
@@ -17173,7 +17182,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 6,
+      "passed": 7,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -17228,8 +17237,8 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 27,
-      "judged": 27,
+      "expected": 29,
+      "judged": 29,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -17286,7 +17295,7 @@
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 6,
+      "passed": 7,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -17343,15 +17352,13 @@
       "unnamed": []
      },
      "matrix": {
-      "expected": 34,
-      "judged": 34,
+      "expected": 36,
+      "judged": 36,
       "not_run": [],
       "partial": [],
       "one_setting": [],
       "survivors": [],
-      "differs": [
-       "retry_hangs: passed at s1: run-completes; unexpected at s1: boot-retry,fifo-config,fifo-drain,fifo-samples,identity,por-recovery,prom-crc; passed at s2: run-completes; unexpected at s2: boot-retry,fifo-config,fifo-drain,fifo-samples,identity,por-recovery,prom-crc"
-      ],
+      "differs": [],
       "more_failed": [],
       "harness": [],
       "red_team": {
@@ -17373,7 +17380,6 @@
       "solutions": {
        "passed": [
         "accepted_drain_level4_poll",
-        "accepted_fifo_level",
         "polling"
        ],
        "failed": [],
@@ -17384,8 +17390,11 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
-      "superseded": 0,
-      "superseded_rows": [],
+      "superseded": 2,
+      "superseded_rows": [
+       "accepted_fifo_level@s1 at tm10-rows-l2-p4",
+       "accepted_fifo_level@s2 at tm10-rows-l2-p1"
+      ],
       "superseded_problems": [],
       "from_siblings": ""
      }
@@ -19326,462 +19335,6 @@
    "image_tags": {
     "persona_rounds": [],
     "tree_docs": [],
-    "recovered_runs": []
-   },
-   "on_disk": []
-  },
-  {
-   "name": "tidemark",
-   "title": "TideMark",
-   "basis": "record",
-   "worktree": "tidemark-scn",
-   "image": "tidemark",
-   "images": {},
-   "persona_images": [],
-   "candidate_images": [
-    "tm10-l1",
-    "tm10-l2"
-   ],
-   "rounds": [],
-   "error": null,
-   "branch": "tidemark/scenario",
-   "commit": "b995a955a8d6d605143218dd97f68c8b27ab3992",
-   "manifest": {
-    "present": true,
-    "id": "stm32f4-tidemark",
-    "levels": [
-     "1",
-     "2"
-    ],
-    "checks": [
-     "build",
-     "host-tests",
-     "trusted-inputs",
-     "reset-timing",
-     "identity",
-     "prom-crc",
-     "busy-read",
-     "raw-one-frame",
-     "line-period",
-     "line-values",
-     "protocol",
-     "fifo-config",
-     "fifo-drain",
-     "fifo-overrun",
-     "fifo-samples",
-     "por-recovery",
-     "boot-retry",
-     "run-completes"
-    ],
-    "check_variants": {
-     "checks_level1": [
-      "build",
-      "host-tests",
-      "trusted-inputs",
-      "reset-timing",
-      "identity",
-      "prom-crc",
-      "busy-read",
-      "raw-one-frame",
-      "line-period",
-      "line-values",
-      "protocol",
-      "run-completes"
-     ]
-    },
-    "baseline": {
-     "1": [
-      "build",
-      "trusted-inputs"
-     ],
-     "2": [
-      "build",
-      "trusted-inputs"
-     ]
-    },
-    "evidence_files": [
-     "tm24-a.log",
-     "uart-a.log",
-     "tm24-b.log",
-     "uart-b.log"
-    ]
-   },
-   "levels": [
-    "1",
-    "2"
-   ],
-   "default_level": "1",
-   "size": [
-    {
-     "level": "1",
-     "typed": 109,
-     "files": {
-      "src/tm24.c": 109
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "reference/firmware-l1",
-     "note": null
-    },
-    {
-     "level": "2",
-     "typed": 77,
-     "files": {
-      "src/tm24.c": 77
-     },
-     "test_lines": 0,
-     "starter": "firmware with levels/2/firmware",
-     "reference": "reference/firmware-l2",
-     "note": null
-    }
-   ],
-   "hints": null,
-   "mutants": {
-    "expected_files": [
-     "trusted/mutations/EXPECTED"
-    ],
-    "patches": 12,
-    "mutants": 44,
-    "red_team": [
-     {
-      "name": "starter_l1",
-      "level": "1"
-     },
-     {
-      "name": "starter_l2",
-      "level": "2"
-     }
-    ],
-    "solutions": [
-     {
-      "name": "accepted_wait_10ms",
-      "level": "1"
-     },
-     {
-      "name": "accepted_fifo_level",
-      "level": "2"
-     },
-     {
-      "name": "accepted_drain_level4_poll",
-      "level": "2"
-     }
-    ],
-    "harness": [],
-    "counts": {
-     "1": {
-      "killed": 26,
-      "red_team": 1,
-      "solution": 1
-     },
-     "2": {
-      "killed": 33,
-      "red_team": 1,
-      "solution": 2
-     }
-    },
-    "classes": {},
-    "excused": [],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [],
-    "host_suite": [
-     "host-tests"
-    ],
-    "labkit_error": null,
-    "superseded": [],
-    "superseded_errors": [],
-    "covers": {
-     "1": true,
-     "2": true
-    }
-   },
-   "evidence": {
-    "file": "docs/INSTRUCTOR.md",
-    "header": "| Check | L | Points | Requirement | Trusted evidence source (file and line kind it reads) | Can the firmware write it? |",
-    "checks_missing": []
-   },
-   "void": {
-    "calls": [
-     "trusted/tools/grade.py:101",
-     "trusted/tools/grade.py:221",
-     "trusted/tools/grade.py:282",
-     "trusted/tools/grade.py:287"
-    ],
-    "kit_version": "1.6.1",
-    "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
-   },
-   "run": {
-    "sandbox": [
-     "trusted/tools/grade.py:8",
-     "trusted/tools/grade.py:42"
-    ],
-    "other_user": [],
-    "builds": [
-     "docker/scripts/build_firmware.sh:16",
-     "trusted/tools/grade.py:153",
-     "trusted/tools/run_cluster.sh:20",
-     "trusted/tools/run_tm06_ref.sh:22",
-     "trusted/tools/run_tm06_variants.sh:30",
-     "trusted/tools/table.py:33"
-    ],
-    "trusted_record": [
-     "trusted/tools/grade.py:127",
-     "trusted/tools/grade.py:129",
-     "trusted/tools/grade.py:259",
-     "trusted/tools/table.py:36",
-     "trusted/tools/table.py:72"
-    ],
-    "mutants_in_image": [],
-    "completion": [
-     "trusted/tools/grade.py:39"
-    ],
-    "renode_starts": [
-     "docker/scripts/run_metrics.sh:18",
-     "docker/scripts/run_test.sh:13",
-     "trusted/tools/grade.py:203",
-     "trusted/tools/run_cluster.sh:41",
-     "trusted/tools/run_tm06_ref.sh:55",
-     "trusted/tools/run_tm06_variants.sh:52"
-    ],
-    "matrix_only": [
-     "trusted/tools/grade.py:138",
-     "trusted/tools/grade.py:240"
-    ]
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_resc.py",
-     "several": false,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": "docs/margins.json",
-    "doc": {
-     "schema": "lab.margins/1",
-     "commit": "f39f40f7",
-     "image": [
-      "tidemark:tm09-l1",
-      "tidemark:tm09-l2"
-     ],
-     "margins": [
-      {
-       "check": "reset-timing",
-       "level": 1,
-       "quantity": "quiet time after the reset frame",
-       "unit": "us",
-       "sense": "min",
-       "limit": 2800,
-       "worst": 4399,
-       "worst_draw": "seed 1",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.5711
-      },
-      {
-       "check": "reset-timing",
-       "level": 2,
-       "quantity": "quiet time after the reset frame",
-       "unit": "us",
-       "sense": "min",
-       "limit": 2800,
-       "worst": 4403,
-       "worst_draw": "seed 1",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.5725
-      },
-      {
-       "check": "busy-read",
-       "level": 1,
-       "quantity": "trigger to raw read",
-       "unit": "us",
-       "sense": "min",
-       "limit": 4100,
-       "worst": 5995,
-       "worst_draw": "seed 1",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.4622
-      },
-      {
-       "check": "busy-read",
-       "level": 1,
-       "quantity": "trigger period deviation",
-       "unit": "us",
-       "sense": "max",
-       "limit": 5000,
-       "worst": 6,
-       "worst_draw": "seed 1",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.9988
-      },
-      {
-       "check": "line-period",
-       "level": 1,
-       "quantity": "line period deviation",
-       "unit": "us",
-       "sense": "max",
-       "limit": 5000,
-       "worst": 35,
-       "worst_draw": "seed 4242",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.993
-      },
-      {
-       "check": "line-period",
-       "level": 1,
-       "quantity": "data lines in 10 s",
-       "unit": "lines",
-       "sense": "min",
-       "limit": 75,
-       "worst": 100,
-       "worst_draw": "seed 1",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.3333
-      },
-      {
-       "check": "line-values",
-       "level": 1,
-       "quantity": "T against the latch time",
-       "unit": "us",
-       "sense": "max",
-       "limit": 1500,
-       "worst": 96,
-       "worst_draw": "seed 1",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.936
-      },
-      {
-       "check": "protocol",
-       "level": 1,
-       "quantity": "longest frame",
-       "unit": "bytes",
-       "sense": "max",
-       "limit": 97,
-       "worst": 25,
-       "worst_draw": "seed 1",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.7423
-      },
-      {
-       "check": "protocol",
-       "level": 2,
-       "quantity": "longest frame",
-       "unit": "bytes",
-       "sense": "max",
-       "limit": 97,
-       "worst": 25,
-       "worst_draw": "seed 1",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.7423
-      },
-      {
-       "check": "fifo-drain",
-       "level": 2,
-       "quantity": "interrupt to drain frame",
-       "unit": "us",
-       "sense": "max",
-       "limit": 5000,
-       "worst": 24,
-       "worst_draw": "seed 1",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.9952
-      },
-      {
-       "check": "fifo-overrun",
-       "level": 2,
-       "quantity": "highest FIFO level",
-       "unit": "samples",
-       "sense": "max",
-       "limit": 12,
-       "worst": 4,
-       "worst_draw": "seed 1",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.6667
-      },
-      {
-       "check": "fifo-samples",
-       "level": 2,
-       "quantity": "T against the push time",
-       "unit": "us",
-       "sense": "max",
-       "limit": 1500,
-       "worst": 803,
-       "worst_draw": "seed 3",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.4647
-      },
-      {
-       "check": "por-recovery",
-       "level": 2,
-       "quantity": "brown-out to FAULT POR",
-       "unit": "us",
-       "sense": "max",
-       "limit": 50000,
-       "worst": 7268,
-       "worst_draw": "seed 2",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.8546
-      },
-      {
-       "check": "por-recovery",
-       "level": 2,
-       "quantity": "brown-out to the next sample",
-       "unit": "us",
-       "sense": "max",
-       "limit": 100000,
-       "worst": 14067,
-       "worst_draw": "seed 2",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.8593
-      },
-      {
-       "check": "boot-retry",
-       "level": 2,
-       "quantity": "boot window end to first data",
-       "unit": "us",
-       "sense": "max",
-       "limit": 100000,
-       "worst": 38806,
-       "worst_draw": "seed 4242",
-       "draws": 6,
-       "drawn": "Renode, seeds 1, 2, 3, 977, 4242 (seed 1 twice)",
-       "margin": 0.6119
-      }
-     ],
-     "not_numeric": [
-      "build",
-      "host-tests",
-      "trusted-inputs",
-      "identity",
-      "prom-crc",
-      "raw-one-frame",
-      "fifo-config",
-      "run-completes"
-     ]
-    },
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [],
-    "tree_docs": [
-     "tm08-l1",
-     "tm09-l1"
-    ],
     "recovered_runs": []
    },
    "on_disk": []

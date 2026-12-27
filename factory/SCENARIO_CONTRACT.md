@@ -186,16 +186,10 @@ many settings as the others share, and its own setting is asked of no other muta
   applicable EXPECTED row at its class's settings. The gate does not check it yet. (Two packs flew a `reference` row that was another tree; both passed.)
 - **The grader's own directory.** The grader writes only below its own run directory and deletes nothing it did not create.
   The gate does not check it. (yk14 emptied `/workspace/output` at its start, and with it the batch's results.)
-- **Rule 12, several machines and the quantum.** In Renode 1.16.1 every timer interrupt and every model GPIO interrupt of a
-  machine that is not the one created last arrives at the next quantum boundary, at most one per boundary; the last machine
-  gets them on time; UART bytes over a hub reach every machine up to one quantum late. So with several machines: the tick
-  period and every timer the firmware may use are not shorter than the quantum Q (a shorter one loses interrupts and the
-  machine's time runs slow); the tick is the harness's (`prj.conf` given, or the SysTick reload read by the trusted side and a
-  wrong one voids the run); two model edges that must both be seen are more than Q apart; every timed limit holds with Q of
-  lateness inside it, and `docs/INSTRUCTOR.md` says which machine is created last and what Q is of the tightest limit. A
-  tickless kernel keeps time across long sleeps only. Numbers and the table over all scenarios:
-  `factory/spikes/quantum-tick-probe/README.md`. The gate does not check it. (UndaVerde's controllers lost half their lamp
-  lines at Q = 1 ms with a 500 us tick; no scenario of record loses time, by a shared habit of 2000 Hz and 100 us, not by a rule.)
+- **Rule 12, several machines.** Every timer and model GPIO interrupt of a machine that is not created last arrives at the next
+  quantum boundary, at most one per boundary. So no tick or firmware timer is shorter than the quantum Q, the tick is the harness's,
+  model edges that must both be seen are more than Q apart, and every timed limit holds with Q of lateness inside it. The gate does
+  not check it. Numbers: `factory/spikes/quantum-tick-probe/README.md`. (UndaVerde lost half its lamp lines at Q = 1 ms, tick 500 us.)
 
 ### Repeatable runs
 
@@ -244,6 +238,7 @@ A `SUPERSEDED` file beside EXPECTED names old rows of repaired patches, tab-sepa
 `batch` is the `run_id` in the batch's `metrics.json` (for `--parallel`, the pod's); the directory-name form is accepted too.
 Named rows are not judged and are reported (`superseded: N rows (label at batch, ...)`; gate (l): `N rows superseded`).
 A line naming no row is a problem, and a superseded row with no other judged row at its setting is a mismatch (`superseded and not flown again at sN`).
+A line whose label has no line in EXPECTED any more names a retired row (a row removed after it flew): its runs at that batch are not judged and nothing is flown again.
 A reference row, a starter row or a pair row (`-again`) cannot be superseded (error).
 
 A grader may have an **audit**: a stage that is too slow for the participant's everyday run and is

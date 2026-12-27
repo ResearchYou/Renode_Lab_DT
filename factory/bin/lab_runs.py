@@ -574,6 +574,8 @@ def compare_rows(rows: list[dict[str, Any]], host_suite: Iterable[str],
     missing: list[tuple[str, str]] = []
     if superseded_entries:
         outcomes, matched, absent, missing = matrix.supersede_rows(outcomes, superseded_entries, seen)
+    outcomes, retired, _ = matrix.retire_rows(outcomes, list(superseded), row_names, seen)
+    matched = matched + retired
     kinds: dict[str, list[dict[str, Any]]] = {kind: [r for r in rows if r["verdict"] == kind] for kind in NO_MUTANT}
     mutants = [row for row in rows if row["verdict"] not in NO_MUTANT]
     harness = [harness_facts(row, outcomes, host, saved.logs) for row in kinds["harness"]]

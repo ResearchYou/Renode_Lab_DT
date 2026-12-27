@@ -3530,3 +3530,18 @@ right, and the gate refused it, because the file named a tag that is not the jud
   to confirm will confirm.
 - A platform rule becomes a contract rule the day it is measured (rule 12), with the probe's
   README as its source, even while the gate cannot check it.
+
+## 27 Dec 08:32: TideMark of record in a day and a half; three things the matrix on the image taught
+
+- 23 Dec spec, 26 to 27 Dec eleven worker tasks (tm01 to tm11), the last seven on Sonnet
+  delegates while the engine was down. 154 + 10 rows on the image; twelve rows of EXPECTED
+  were wrong as first written and no patch was: **the prediction of a matrix is a
+  prediction of rows, and a third of what it gets wrong is collateral** (a wrong CRC also
+  rejects the good PROM, so five more checks fail). Rows are corrected to what flew, with
+  the cause named `row`, never bent the other way.
+- **A check that judges the run needs mutants that cost the run**, not a firmware that
+  stops: an empty endless loop costs the emulator nothing and the run ends on time.
+- **An accepted alternative whose patch changes no behaviour is not evidence.** It was
+  found only because every row had to become a C patch.
+- A row removed after it flew left runs that the gate counted as strangers; the kit gets
+  the retired-row rule the same hour instead of a rebuild of the image to hide them.

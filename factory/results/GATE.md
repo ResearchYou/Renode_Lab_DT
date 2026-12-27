@@ -20,7 +20,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | PinVault | candidate d42e6dc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record cefd4d2 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | record c05c3fd (carpatsat/scenario), level 1: cs15-l1, level 2: cs15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| TideMark | candidate b995a95 (tidemark/scenario), level 1: tm09-l1, level 2: tm09-l2 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
+| TideMark | record f69b08a (tidemark/scenario), level 1: tm10-l1, level 2: tm10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
@@ -65,8 +65,8 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | GaraVoce | cefd4d2 | 2 | `gv04-l2` | b4db84b14364 | 38da2f3 | no, but nothing that goes into the image differs |
 | CarpatSat | c05c3fd | 1 | `cs15-l1` | 00ab30843046 | ae0ca75 | no, but nothing that goes into the image differs |
 | CarpatSat | c05c3fd | 2 | `cs15-l2` | f056180b01d6 | ae0ca75 | no, but nothing that goes into the image differs |
-| TideMark | b995a95 | 1 | `tm09-l1` | af3be2db88dc | f39f40f | no, but nothing that goes into the image differs |
-| TideMark | b995a95 | 2 | `tm09-l2` | dcd6ae118e53 | f39f40f | no, but nothing that goes into the image differs |
+| TideMark | f69b08a | 1 | `tm10-l1` | 5227cba329e1 | bca3608 | no, but nothing that goes into the image differs |
+| TideMark | f69b08a | 2 | `tm10-l2` | 33d133e9891d | bca3608 | no, but nothing that goes into the image differs |
 | ColdGate | c619182 | 1 | `cg15-l1` | 79aaae58ee03 | b82e1e4 | no, but nothing that goes into the image differs |
 | ColdGate | c619182 | 2 | `cg15-l2` | d577fae69e5e | b82e1e4 | no, but nothing that goes into the image differs |
 
@@ -492,33 +492,33 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. serial execution is set in trusted/tools/gen_resc.py; cs15-l1: cs15/matrix-l1-1957/p1 reference@s1 and cs15/matrix-l1-1957/p2 reference@s1-again left the same evidence: bus.log, radio.log
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; cs15-l2: cs15/matrix-l2-1957/p2 reference@s1-again and cs15/matrix-l2-1957/p1 reference@s1 left the same evidence: bus.log, radio.log
 
-## TideMark: candidate b995a95 (tidemark/scenario), level 1: tm09-l1, level 2: tm09-l2
+## TideMark: record f69b08a (tidemark/scenario), level 1: tm10-l1, level 2: tm10-l2
 
 - (a) size: **PASS**.
   - level 1: PASS. 109 typed lines (firmware to reference/firmware-l1); limit 250
   - level 2: PASS. 77 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
 - (b) evidence table: **PASS**. docs/INSTRUCTOR.md: / Check / L / Points / Requirement / Trusted evidence source (file and line kind it reads) / Can the firmware write it? /
 - (c) mutants: **PASS**.
-  - level 1: PASS. 26 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 1 red-team rows, 1 solutions
-  - level 2: PASS. 33 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 1 red-team rows, 2 solutions
-- (d) host/target split: **UNKNOWN**. no patch contains __arm__; the host suite check is host-tests
+  - level 1: PASS. 29 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 3 red-team rows, 2 solutions
+  - level 2: PASS. 36 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (host_only: fifo_times_shift2); 1 of 36 rows are host-only (3%); beside the mutants 3 red-team rows, 2 solutions
+- (d) host/target split: **PASS**. 2 patches with an __arm__ branch: comp32_on_target, fifo_times_on_target
 - (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:101, trusted/tools/grade.py:221, trusted/tools/grade.py:282, trusted/tools/grade.py:287
 - (f) baseline: **PASS**.
-  - level 1: PASS. scenario.yaml baseline: 2 of 18 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-  - level 2: PASS. scenario.yaml baseline: 2 of 18 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
+  - level 1: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
+  - level 2: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round
-- (h) reference margin: **PASS**. measured on tm09-l1, tm09-l2; smallest margin: line-period data lines in 10 s 33% (worst 100, limit 75 lines, 6 draws)
+- (h) reference margin: **PASS**. measured on tm10-l1, tm10-l2; smallest margin: line-period data lines in 10 s 33% (worst 100, limit 75 lines, 6 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:42; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:39; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. tm09-l1 = commit f39f40f, digest af3be2db88dc (as the caller of lab build said); not the head b995a95, but nothing that goes into the image differs
-  - level 2: PASS. tm09-l2 = commit f39f40f, digest dcd6ae118e53 (as the caller of lab build said); not the head b995a95, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. tm09-l1 af3be2db88dc: reference passed 6, starter failed 5, 0 of 26 mutants judged; 1 of 1 red-team rows judged; 26 of 26 mutants without a verdict on this build; 1 red-team rows stopped otherwise than EXPECTED says: starter_l1: unexpected at s1: host-tests; unexpected at s2: host-tests; 1 solutions without a verdict: accepted_wait_10ms; runs without a row in EXPECTED: polling, silent
-  - level 2: UNKNOWN. tm09-l2 dcd6ae118e53: reference passed 6, starter failed 5, 0 of 33 mutants judged; 1 of 1 red-team rows judged; 33 of 33 mutants without a verdict on this build; 1 red-team rows stopped otherwise than EXPECTED says: starter_l2: unexpected at s1: host-tests; unexpected at s2: host-tests; 2 solutions without a verdict: accepted_drain_level4_poll, accepted_fifo_level; runs without a row in EXPECTED: polling, silent
+  - level 1: PASS. tm10-l1 = commit bca3608, digest 5227cba329e1 (as the caller of lab build said); not the head f69b08a, but nothing that goes into the image differs
+  - level 2: PASS. tm10-l2 = commit bca3608, digest 33d133e9891d (as the caller of lab build said); not the head f69b08a, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**.
+  - level 1: PASS. tm10-l1 5227cba329e1: reference passed 7, starter failed 4, 29 of 29 mutants judged; 3 of 3 red-team rows judged; solutions passed: accepted_wait_10ms, polling (exactly the starter's results, check in the log that their firmware ran: starter_l1)
+  - level 2: PASS. tm10-l2 33d133e9891d: reference passed 7, starter failed 4, 36 of 36 mutants judged; 2 rows superseded; 3 of 3 red-team rows judged; solutions passed: accepted_drain_level4_poll, polling
 - (m) repeatable: **PASS**.
-  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; tm09-l1: tm09/rows2-l1 reference@s1 and tm09/rows2-l1 reference@s1-again left the same evidence: tm24-a.log, tm24-b.log, uart-a.log, uart-b.log
-  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; tm09-l2: tm09/rows2-l2 reference@s1 and tm09/rows2-l2 reference@s1-again left the same evidence: tm24-a.log, tm24-b.log, uart-a.log, uart-b.log
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; tm10-l1: tm10/rows-l1/p3 reference@s1-again and tm10/rows-l1/p1 reference@s1 left the same evidence: tm24-a.log, tm24-b.log, uart-a.log, uart-b.log
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; tm10-l2: tm10/rows-l2/p1 reference@s1 and tm10/rows-l2/p3 reference@s1-again left the same evidence: tm24-a.log, tm24-b.log, uart-a.log, uart-b.log
 
 ## ColdGate: record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2
 
