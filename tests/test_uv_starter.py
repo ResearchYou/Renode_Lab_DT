@@ -1,8 +1,15 @@
 """The starter is the level 1 tree with the three student files reduced to stubs."""
+import random
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "trusted/native"))
+import suite  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 STARTER = ROOT / "firmware"
@@ -36,3 +43,38 @@ def test_the_starter_stays_within_the_size_bound(tmp_path):
     typed = pace.typed_lines_by_file(tmp_path / "s", tmp_path / "r")
     print(typed, sum(typed.values()))
     assert set(typed) == set(STUDENT) and sum(typed.values()) <= 250
+
+
+def _code(path):
+    """The file without its comments and blank lines."""
+    text = re.sub(r"/\*.*?\*/", "", path.read_text(), flags=re.S)
+    return [line.rstrip() for line in text.splitlines() if line.strip()]
+
+
+@pytest.mark.parametrize("level", [2, 3])
+def test_a_later_starter_is_the_solution_below_it_with_stubs(level, tmp_path):
+    starter, below = ROOT / f"levels/{level}/firmware", ROOT / f"reference/firmware-l{level - 1}"
+    given = ROOT / f"reference/firmware-l{level}"
+    assert _files(starter) == _files(given)
+    for name in _files(starter):
+        if name not in STUDENT and name != "src/frame.c":
+            assert (starter / name).read_bytes() == (given / name).read_bytes(), name
+    for name in STUDENT:
+        assert _code(starter / name) == _code(below / name), name
+    got = suite.run_local(suite.build(starter, tmp_path, level), suite.cases(random.Random(1), level))
+    red = {name for name, ok in got.items() if not ok}
+    prefixes = ("crc_", "parse_") if level == 2 else ("plan_decode",)
+    assert red and all(name.startswith(prefixes) for name in red), red
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_typed_lines_of_each_level_stay_within_the_size_bound(level, tmp_path):
+    sys.path.insert(0, str(Path.home() / "Renode_Lab_DT-factory/factory/personas"))
+    import pace
+
+    starter = STARTER if level == 1 else ROOT / f"levels/{level}/firmware"
+    for name, tree in (("s", starter), ("r", ROOT / f"reference/firmware-l{level}")):
+        shutil.copytree(tree, tmp_path / name, ignore=shutil.ignore_patterns("tests"))
+    typed = pace.typed_lines_by_file(tmp_path / "s", tmp_path / "r")
+    print(typed, sum(typed.values()))
+    assert sum(typed.values()) <= 250
