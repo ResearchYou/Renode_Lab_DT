@@ -36,7 +36,7 @@ def test_every_check_is_named(level):
 def test_no_line_of_a_reference(level):
     text = (ROOT / STATEMENT[level]).read_text() + (ROOT / f"docs/hints-l{level}.md").read_text()
     given = code_lines(ROOT / "firmware/include/meter.h") | {"void app_run(void)"}
-    sources = [*ROOT.glob("reference/*/src/*.c"), *ROOT.glob("reference/alternatives-l1/*/src/*.c")]
+    sources = [*ROOT.glob("reference/*/src/*.c"), *ROOT.glob("reference/alternatives-l*/*/src/*.c")]
     assert [line for p in sources for line in code_lines(p) - given if line in text] == []
 
 

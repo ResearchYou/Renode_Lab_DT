@@ -1,0 +1,60 @@
+/* Accepted (SPEC section 6, answer_in_the_interrupt): the UART interrupt answers, the timer's handler
+ * reads; the main thread only blocks. */
+#include <zephyr/kernel.h>
+
+#include "meter.h"
+
+static atomic_t pulses;
+static int16_t temperature;
+static struct meter_grid grid;
+
+static void on_grid(struct k_timer *t)
+{
+	temperature = meter_temp_read();
+	k_timer_start(t, K_TIMEOUT_ABS_TICKS(meter_grid_next(&grid, k_uptime_ticks())), K_NO_WAIT);
+}
+static K_TIMER_DEFINE(grid_timer, on_grid, NULL);
+
+static void on_pulse(void)
+{
+	atomic_add(&pulses, meter_pulses_take());
+}
+
+static void answer(const uint8_t *frame)
+{
+	struct meter_request rq;
+	uint8_t out[METER_ANS_LEN];
+
+	if (!meter_parse_request(frame, &rq)) {
+		return;
+	}
+	meter_build_answer(out, &rq, (uint32_t)atomic_get(&pulses), temperature);
+	meter_send(out, sizeof(out));
+}
+
+static void on_byte(uint8_t b)
+{
+	static uint8_t rx[METER_REQ_LEN];
+	static size_t len;
+
+	if (len == 0 && b != METER_REQ_SOF) {
+		return;
+	}
+	rx[len++] = b;
+	if (len == METER_REQ_LEN) {
+		len = 0;
+		answer(rx);
+	}
+}
+
+void app_run(void)
+{
+	grid.period = meter_period_ticks();
+	meter_on_pulse(on_pulse);
+	meter_on_byte(on_byte);
+	grid.origin = meter_start();
+	k_timer_start(&grid_timer, K_TIMEOUT_ABS_TICKS(grid.origin), K_NO_WAIT);
+	for (;;) {
+		k_sleep(K_FOREVER);
+	}
+}
