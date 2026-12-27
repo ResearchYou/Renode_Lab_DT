@@ -13,9 +13,9 @@ A **void** and the time budget: below.
 
 | level | points | typed lines | reference's worst processor s | budget s | evaluation wall s (reference, graded) |
 |---|---:|---:|---:|---:|---:|
-| 1 | 18 | 62 | 13.5 | 50 | 41 |
-| 2 | 34 | 80 | 13.6 | 50 | 41 |
-| 3 | 38 | 73 | 24.5 | 80 | 58 |
+| 1 | 18 | 61 | 13.3 | 50 | 42 |
+| 2 | 34 | 80 | 13.0 | 50 | 43 |
+| 3 | 38 | 73 | 23.3 | 80 | 59 |
 
 Typed lines are `factory/personas/pace.py`'s count from the level's starter to its reference. The three accepted
 level 3 alternatives are 74, 112 and 93 lines from level 3's starter.
@@ -80,7 +80,7 @@ passes at seeds 1 and 2 through the image. The model's share is not a student's 
 A **void** (exit 3) means the platform did not judge: wall limit, a run not started because less than 30 s of the
 evaluation's 290 s were left (the node was slow), emulator crash, build stopped at 120 s, a missing trusted event.
 Evaluate again; do not count it for or against the student. Firmware fails by time only on the processor
-budget: 50, 50, 80 s a run, 3 times the reference's worst (13.5, 13.6, 24.5 s) rounded up to 10 s, because processor
+budget: 50, 50, 80 s a run, 3 times the reference's worst when they were set (13.5, 13.6, 24.5 s) rounded up to 10 s, because processor
 seconds grow with the node's load. A loop that polls the clock reaches it; an empty loop does not (the emulator runs
 it cheaply), so it fails every run check but `run-completes`. A job that never returns, and an endless stream of
 reports or analyses, end as a flood: the bench stops logging and `run-completes` fails.

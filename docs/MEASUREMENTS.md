@@ -281,3 +281,40 @@ check. All accepted alternatives pass both seeds.
   `cut_not_reported` failed four checks on one seed for the bench's reason.
 
 **Repeat** (`tc10-c-pair-l*`): the reference twice at seed 11 in one batch leaves a byte-identical `oven.log` at each level.
+
+## tc11: the images with both traps
+
+Commit `d0463f84`, clean tree (`lab build`; 9060 MiB each by `du -sxm /`, `tc11-du-l*`):
+
+| tag `renode-lab/timecage:` | digest |
+|---|---|
+| `tc11-l1` | `sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc` |
+| `tc11-l2` | `sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94` |
+| `tc11-l3` | `sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38` |
+
+**Reference margins** ([margins.json](margins.json), `tc11-proof-l*`): 20 of 20 seeds pass at each level. The smallest
+is completion over deadline, the same numbers as tc10c's: 32.5 % (L1, seed 50008), 33.5 % (L2, seed 1), 38.9 % (L3,
+seed 50003). Worst processor seconds of a run 13.32, 13.04, 23.29 (budgets 50, 50, 80, unchanged).
+
+**The trap against the logs** (`tc11-cmp-tc10c-l*`, `tc11-cmp-tc11-l*`: the reference at the 20 margin seeds through
+both images, `oven.log` compared): levels 1 and 2 are byte-equal at 40 of 40. Level 3 differs at 20 of 20: 5 to 34
+lines a run, in the time only, 1 us on 289 of 298 such lines and at most 51 us (first: seed 1 line 5989,
+`653892 S 3 8 11` against `653893 S 3 8 11`). Level 3 creates threads again while it runs, through the added branch.
+
+**Graded rows** (`tc11-proof-l*`; score, wall seconds; each red-team row is two evaluations):
+
+| level | reference | starter | never-yielding | `busy_wait` |
+|---|---|---|---|---|
+| 1 | 18/18, 42 | 2/18, 18 | 6/18, 48 and 47 | 3/18, 70 and 69 |
+| 2 | 34/34, 43 | 2/34, 18 | 6/34, 46 and 45 | 3/34, 67 and 68 |
+| 3 | 38/38, 59 | 7/38, 41 | 6/38, 64 and 65 | 3/38, 97 and 97 |
+
+The largest wall of any evaluation flown is 98 s of 290 (`busy_wait@s1`, `tc11-matrix-l3`).
+
+**Matrices** (`tc11-proof-l*`, `tc11-matrix-l*`, `tc11-pairf-l*`; `labkit.matrix compare`, mismatch 0 at each level):
+23, 26 and 17 rows. All fail a run check at seeds 1 and 2 except the marginal `tick_charge_plus_one_tick`
+(`not-required`, passes both). `created_in_the_interrupt_handler` fails 11 checks at both seeds with the trap's
+console line; no other row's console holds that line. All nine accepted alternatives pass both seeds.
+
+**Repeat** (`tc11-pairf-l*`): the reference twice at seed 11 in one batch leaves a byte-identical `oven.log` at each level.
+
