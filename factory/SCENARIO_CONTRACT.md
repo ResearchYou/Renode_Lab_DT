@@ -19,6 +19,7 @@ below holds and the evidence is in the branch.
   checks: [...]                          # ids, same as the validator emits
   baseline: [...]                        # ids the untouched starter passes (measured)
   evidence_files: [gateway-*.log]        # what a repeated run must leave byte for byte, below output/
+                                         # or per level, when levels write different logs: {1: [...], 2: [...]}
   ```
   `baseline` is measured by the goal check that runs the starter, never written by hand,
   and the validator passes it to `labkit` (`results.baseline(ids)`), so the report shows the

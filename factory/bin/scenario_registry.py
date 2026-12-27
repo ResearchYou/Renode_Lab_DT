@@ -86,6 +86,12 @@ def files_under(root: Path, *tops: str) -> list[Path]:
 
 # ---------------------------------------------------------------- manifest and size
 
+def _globs(evidence: Any) -> list[str]:
+    """The evidence globs of a manifest that stay below the run's output."""
+    return [str(glob) for glob in evidence if not str(glob).startswith("/") and ".." not in Path(str(glob)).parts] \
+        if isinstance(evidence, list) else []
+
+
 def manifest_facts(tree: Path) -> dict[str, Any]:
     path = tree / "scenario.yaml"
     if not path.is_file():
@@ -102,8 +108,9 @@ def manifest_facts(tree: Path) -> dict[str, Any]:
         "checks": doc.get("checks"),
         "check_variants": {key: ids for key, ids in doc.items() if key.startswith("checks_")},
         "baseline": baseline,
-        "evidence_files": [str(glob) for glob in evidence if not str(glob).startswith("/") and ".." not in Path(str(glob)).parts]
-        if isinstance(evidence, list) else [],
+        # a list, or per level when the levels do not write the same logs: {1: [...], 2: [...]}
+        "evidence_files": {str(level): _globs(globs) for level, globs in evidence.items()} if isinstance(evidence, dict)
+        else _globs(evidence),
     }
 
 
@@ -965,7 +972,7 @@ def tag_facts(tag: str, level: str | None, image: str, worktree: Path, tree: Pat
 
 
 def images_on_disk(images: dict[str, str], image: str, worktree: Path, tree: Path, commit: str, disk: Disk,
-                   rows: list[dict[str, Any]], host_suite: list[str], evidence_files: list[str],
+                   rows: list[dict[str, Any]], host_suite: list[str], evidence_files: list[str] | dict[str, list[str]],
                    superseded: list[dict[str, Any]] = ()) -> list[dict[str, Any]]:
     """The facts of every image, with its matrix compared.
 
@@ -977,14 +984,15 @@ def images_on_disk(images: dict[str, str], image: str, worktree: Path, tree: Pat
              for (level, tag), saved in zip(images.items(), kept)]
     for (facts, outcomes), saved in zip(found, kept):
         level, lent = facts["level"], {}
+        globs = evidence_files.get(str(level), []) if isinstance(evidence_files, dict) else evidence_files
         runs = lab_runs.of_build(disk.metrics, f"{image}:{facts['tag']}", facts["digest"] or "")
         facts["repeats"] = lab_runs.repeat_facts(disk.root, runs, facts["digest"] or "-",
-                                                 lambda row_level, level=level: lab_runs.at_level(row_level, level), evidence_files)
+                                                 lambda row_level, level=level: lab_runs.at_level(row_level, level), globs)
         for other, _ in found:
             if other is not facts and level and other["digest"] and facts["changed_since"] == other["changed_since"] == []:
                 there = lab_runs.Saved({}, set(), {}, {})
                 runs = lab_runs.of_build(disk.metrics, f"{image}:{other['tag']}", other["digest"])
-                pairs = lab_runs.repeat_facts(disk.root, runs, other["digest"], lambda row_level, level=level: row_level == level, evidence_files)
+                pairs = lab_runs.repeat_facts(disk.root, runs, other["digest"], lambda row_level, level=level: row_level == level, globs)
                 facts["repeats"] = {key: found + pairs[key] for key, found in facts["repeats"].items()}
                 rows_there = lab_runs.batch_outcomes(runs, other["digest"], lambda row_level, level=level: row_level == level, there)
                 saved.reference_rows.update(there.reference_rows)

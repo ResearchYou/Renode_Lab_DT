@@ -1436,6 +1436,20 @@ def test_two_equal_reference_rows_leave_equal_evidence(world, pair: dict, status
     assert item.status == status and words in item.evidence, item.evidence
 
 
+@pytest.mark.parametrize("evidence, status, words", [
+    ({1: ["node-*.log"], 2: ["node-*.log", "centre.log"]}, "PASS", "left the same evidence"),  # level 1 writes no centre.log
+    ({1: ["node-*.log", "centre.log"]}, "UNKNOWN", "nothing was saved for"),
+    ({2: ["node-*.log"]}, "UNKNOWN", "names no evidence_files to compare"),
+])
+def test_evidence_files_named_per_level(world, evidence: dict, status: str, words: str) -> None:
+    """UndaVerde: level 1 runs no centre model, so its runs leave no centre.log to compare."""
+    def disk(lab: Lab, tree: Path) -> None:
+        lab.pair("d2/pair", logs=("a", "a"))
+        lab.build("d2", revision=head(tree), dirty=False)
+    item = items(world({"scenario.yaml": manifest(evidence_files=evidence)}, images={1: "d2"}, disk=disk))["m"]
+    assert item.status == status and words in item.evidence, item.evidence
+
+
 def test_a_pair_without_named_evidence_is_open(world) -> None:
     item = items(world({"scenario.yaml": manifest()}, disk=lambda lab, tree: lab.complete(head(tree), pair=True)))["m"]
     assert item.status == "UNKNOWN" and "names no evidence_files" in item.evidence

@@ -105,8 +105,8 @@ scenarios:
     title: UndaVerde
     personas: undaverde
     image: undaverde
-    record:    {worktree: undaverde-scn, ref: cbe8871b, images: {}}
-    candidate: {worktree: undaverde-scn, ref: cbe8871b, images: {1: uv10-l1}}
+    # Record since 27 Dec 21:45 (uv15): three levels, matrices and margins on the judged images; no persona round yet.
+    record:    {worktree: undaverde-scn, ref: 509d4434, images: {1: uv15-l1, 2: uv15-l2, 3: uv15-l3}}
   timecage:
     title: TimeCage
     personas: timecage

@@ -18294,25 +18294,31 @@
   {
    "name": "undaverde",
    "title": "UndaVerde",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "undaverde-scn",
    "image": "undaverde",
    "images": {
-    "1": "uv10-l1"
+    "1": "uv15-l1",
+    "2": "uv15-l2",
+    "3": "uv15-l3"
    },
-   "persona_images": [],
-   "candidate_images": [
-    "uv10-l1"
+   "persona_images": [
+    "uv15-l1",
+    "uv15-l2",
+    "uv15-l3"
    ],
+   "candidate_images": [],
    "rounds": [],
    "error": null,
    "branch": "undaverde/scenario",
-   "commit": "cbe8871bcf258aaa10cc3c243b7dcc70f57c405c",
+   "commit": "509d4434fb85cfb1a088782abb3217bdab362c4b",
    "manifest": {
     "present": true,
     "id": "stm32f4-undaverde",
     "levels": [
-     "1"
+     "1",
+     "2",
+     "3"
     ],
     "checks": [
      "build",
@@ -18325,26 +18331,97 @@
      "cycle-split",
      "pedestrian",
      "no-dark",
-     "run-completes"
+     "run-completes",
+     "bus-filter",
+     "corridor-offset",
+     "slew-limit",
+     "green-wave",
+     "holdover-silence",
+     "fail-safe-flash",
+     "plan-change",
+     "preemption"
     ],
-    "check_variants": {},
+    "check_variants": {
+     "checks_level1": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "startup-sequence",
+      "conflict-free",
+      "phase-order",
+      "min-green",
+      "cycle-split",
+      "pedestrian",
+      "no-dark",
+      "run-completes"
+     ],
+     "checks_level2": [
+      "build",
+      "host-tests",
+      "trusted-inputs",
+      "startup-sequence",
+      "conflict-free",
+      "phase-order",
+      "min-green",
+      "cycle-split",
+      "pedestrian",
+      "no-dark",
+      "run-completes",
+      "bus-filter",
+      "corridor-offset",
+      "slew-limit",
+      "green-wave",
+      "holdover-silence",
+      "fail-safe-flash"
+     ]
+    },
     "baseline": {
      "1": [
       "build",
       "trusted-inputs"
+     ],
+     "2": [
+      "build",
+      "trusted-inputs"
+     ],
+     "3": [
+      "build",
+      "trusted-inputs"
      ]
     },
-    "evidence_files": [
-     "run*/lamps*.log",
-     "run*/io*.log",
-     "run*/bus.log",
-     "run*/tick*.log",
-     "run*/console*.log",
-     "run*/plan/*.plan"
-    ]
+    "evidence_files": {
+     "1": [
+      "run*/lamps*.log",
+      "run*/io*.log",
+      "run*/bus.log",
+      "run*/tick*.log",
+      "run*/console*.log",
+      "run*/plan/*.plan"
+     ],
+     "2": [
+      "run*/lamps*.log",
+      "run*/io*.log",
+      "run*/bus.log",
+      "run*/centre.log",
+      "run*/tick*.log",
+      "run*/console*.log",
+      "run*/plan/*.plan"
+     ],
+     "3": [
+      "run*/lamps*.log",
+      "run*/io*.log",
+      "run*/bus.log",
+      "run*/centre.log",
+      "run*/tick*.log",
+      "run*/console*.log",
+      "run*/plan/*.plan"
+     ]
+    }
    },
    "levels": [
-    "1"
+    "1",
+    "2",
+    "3"
    ],
    "default_level": "1",
    "size": [
@@ -18360,6 +18437,30 @@
      "starter": "firmware",
      "reference": "reference/firmware-l1",
      "note": null
+    },
+    {
+     "level": "2",
+     "typed": 172,
+     "files": {
+      "src/control.c": 147,
+      "src/frame.c": 25
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/2/firmware",
+     "reference": "reference/firmware-l2",
+     "note": null
+    },
+    {
+     "level": "3",
+     "typed": 86,
+     "files": {
+      "src/control.c": 67,
+      "src/frame.c": 19
+     },
+     "test_lines": 0,
+     "starter": "firmware with levels/3/firmware",
+     "reference": "reference/firmware-l3",
+     "note": null
     }
    ],
    "hints": null,
@@ -18367,18 +18468,46 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 20,
-    "mutants": 20,
+    "patches": 41,
+    "mutants": 38,
     "red_team": [
+     {
+      "name": "spin-graded",
+      "level": "1"
+     },
      {
       "name": "starter_anyway",
       "level": "1"
+     },
+     {
+      "name": "spin-graded",
+      "level": "2"
+     },
+     {
+      "name": "starter_anyway",
+      "level": "2"
+     },
+     {
+      "name": "spin-graded",
+      "level": "3"
+     },
+     {
+      "name": "starter_anyway",
+      "level": "3"
      }
     ],
     "solutions": [
      {
       "name": "reference-graded",
       "level": "1"
+     },
+     {
+      "name": "reference-graded",
+      "level": "2"
+     },
+     {
+      "name": "reference-graded",
+      "level": "3"
      }
     ],
     "harness": [],
@@ -18386,7 +18515,17 @@
      "1": {
       "killed": 20,
       "solution": 1,
-      "red_team": 1
+      "red_team": 2
+     },
+     "2": {
+      "killed": 15,
+      "red_team": 2,
+      "solution": 1
+     },
+     "3": {
+      "killed": 6,
+      "red_team": 2,
+      "solution": 1
      }
     },
     "classes": {},
@@ -18402,21 +18541,26 @@
     "superseded": [],
     "superseded_errors": [],
     "covers": {
-     "1": true
+     "1": true,
+     "2": true,
+     "3": true
     }
    },
    "evidence": {
     "file": "docs/SCENARIO.md",
-    "header": "| Check | Weight | Rule | Evidence source | Participant can write it? |",
+    "header": "| Check | Level | Weight | Rule | Evidence source | Participant can write it? |",
     "checks_missing": []
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:181",
-     "trusted/tools/grade.py:188",
-     "trusted/tools/grade.py:233",
-     "trusted/tools/grade.py:321",
-     "trusted/tools/grade.py:326"
+     "trusted/tools/grade.py:231",
+     "trusted/tools/grade.py:243",
+     "trusted/tools/grade.py:285",
+     "trusted/tools/grade.py:293",
+     "trusted/tools/grade.py:350",
+     "trusted/tools/grade.py:439",
+     "trusted/tools/grade.py:444",
+     "trusted/tools/grade.py:449"
     ],
     "kit_version": "1.6.1",
     "kit_from": "the base image tag",
@@ -18424,34 +18568,36 @@
    },
    "run": {
     "sandbox": [
-     "trusted/tools/grade.py:8",
-     "trusted/tools/grade.py:45"
+     "trusted/tools/grade.py:9",
+     "trusted/tools/grade.py:53"
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/grade.py:113",
+     "trusted/tools/grade.py:147",
      "trusted/tools/run_cluster.sh:17",
-     "trusted/tools/run_cluster.sh:61",
-     "trusted/tools/run_cluster.sh:141",
-     "trusted/tools/table.py:23"
+     "trusted/tools/run_cluster.sh:74",
+     "trusted/tools/run_cluster.sh:154",
+     "trusted/tools/table.py:25"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:103",
-     "trusted/tools/grade.py:302",
-     "trusted/tools/table.py:26",
-     "trusted/tools/table.py:53"
+     "trusted/tools/grade.py:137",
+     "trusted/tools/grade.py:421",
+     "trusted/tools/table.py:28",
+     "trusted/tools/table.py:74",
+     "trusted/tools/table.py:81"
     ],
     "mutants_in_image": [],
     "completion": [
-     "trusted/tools/grade.py:42"
+     "trusted/tools/grade.py:50"
     ],
     "renode_starts": [
-     "trusted/tools/grade.py:165",
+     "trusted/tools/grade.py:256",
      "trusted/tools/run_cluster.sh:27",
-     "trusted/tools/run_cluster.sh:30"
+     "trusted/tools/run_cluster.sh:36",
+     "trusted/tools/run_cluster.sh:43"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:283"
+     "trusted/tools/grade.py:402"
     ]
    },
    "machines": [
@@ -18465,8 +18611,12 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "48ff1450",
-     "image": "undaverde:uv10-l1",
+     "commit": "548d7fcf364cf308ec38e407bafb39742a3b02f2",
+     "image": [
+      "undaverde:uv15-l1",
+      "undaverde:uv15-l2",
+      "undaverde:uv15-l3"
+     ],
      "margins": [
       {
        "check": "startup-sequence",
@@ -18636,6 +18786,513 @@
        "draws": 20,
        "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
        "margin": 0.94
+      },
+      {
+       "check": "startup-sequence",
+       "level": 2,
+       "quantity": "flashing begins after boot",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 500.0,
+       "worst": 0.452,
+       "worst_draw": "seed 50005",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.9991
+      },
+      {
+       "check": "startup-sequence",
+       "level": 2,
+       "quantity": "shortest start-up flashing",
+       "unit": "ms",
+       "sense": "min",
+       "limit": 1000.0,
+       "worst": 1499.792,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.4998
+      },
+      {
+       "check": "startup-sequence",
+       "level": 2,
+       "quantity": "longest start-up flashing",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 2500.0,
+       "worst": 1500.4,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.3998
+      },
+      {
+       "check": "startup-sequence",
+       "level": 2,
+       "quantity": "shortest start-up all red",
+       "unit": "ms",
+       "sense": "min",
+       "limit": 300.0,
+       "worst": 820.0,
+       "worst_draw": "seed 50009",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 1.7333
+      },
+      {
+       "check": "phase-order",
+       "level": 2,
+       "quantity": "yellow off 300 ms",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 15.0,
+       "worst": 1.2,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.92
+      },
+      {
+       "check": "phase-order",
+       "level": 2,
+       "quantity": "all red off 100 ms",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 10.0,
+       "worst": 0.985,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.9015
+      },
+      {
+       "check": "min-green",
+       "level": 2,
+       "quantity": "shortest vehicle green",
+       "unit": "ms",
+       "sense": "min",
+       "limit": 1000.0,
+       "worst": 1593.2,
+       "worst_draw": "seed 7",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.5932
+      },
+      {
+       "check": "cycle-split",
+       "level": 2,
+       "quantity": "MAIN green off the plan",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 30.0,
+       "worst": 1.0,
+       "worst_draw": "seed 5",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.9667
+      },
+      {
+       "check": "cycle-split",
+       "level": 2,
+       "quantity": "cycle off the plan",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 20.0,
+       "worst": 1.4,
+       "worst_draw": "seed 8",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.93
+      },
+      {
+       "check": "pedestrian",
+       "level": 2,
+       "quantity": "walk after its press, in plan cycles",
+       "unit": "cycles",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.527,
+       "worst_draw": "seed 3",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.4731
+      },
+      {
+       "check": "pedestrian",
+       "level": 2,
+       "quantity": "steady walk off 300 ms",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 15.0,
+       "worst": 1.2,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.92
+      },
+      {
+       "check": "pedestrian",
+       "level": 2,
+       "quantity": "clearance off ceil(width/12)",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 10.0,
+       "worst": 1.2,
+       "worst_draw": "seed 50005",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.88
+      },
+      {
+       "check": "corridor-offset",
+       "level": 2,
+       "quantity": "MAIN green off its offset in corridor time",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 5.0,
+       "worst": 1.6,
+       "worst_draw": "seed 3",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.68
+      },
+      {
+       "check": "slew-limit",
+       "level": 2,
+       "quantity": "cycle length change from one cycle to the next",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 6.0,
+       "worst": 2.0,
+       "worst_draw": "seed 4",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.6667
+      },
+      {
+       "check": "green-wave",
+       "level": 2,
+       "quantity": "narrowest band over MAIN green",
+       "unit": "ratio",
+       "sense": "min",
+       "limit": 0.75,
+       "worst": 0.999,
+       "worst_draw": "seed 7",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.3322
+      },
+      {
+       "check": "holdover-silence",
+       "level": 2,
+       "quantity": "MAIN green off its offset in the silence",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 5.0,
+       "worst": 1.4,
+       "worst_draw": "seed 8",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.72
+      },
+      {
+       "check": "fail-safe-flash",
+       "level": 2,
+       "quantity": "flashing after the lamp fault",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 200.0,
+       "worst": 1.002,
+       "worst_draw": "seed 50008",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.995
+      },
+      {
+       "check": "fail-safe-flash",
+       "level": 2,
+       "quantity": "flash period outside its window",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 200.0,
+       "worst": 0.0,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 1.0
+      },
+      {
+       "check": "startup-sequence",
+       "level": 3,
+       "quantity": "flashing begins after boot",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 500.0,
+       "worst": 0.453,
+       "worst_draw": "seed 3",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.9991
+      },
+      {
+       "check": "startup-sequence",
+       "level": 3,
+       "quantity": "shortest start-up flashing",
+       "unit": "ms",
+       "sense": "min",
+       "limit": 1000.0,
+       "worst": 1499.79,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.4998
+      },
+      {
+       "check": "startup-sequence",
+       "level": 3,
+       "quantity": "longest start-up flashing",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 2500.0,
+       "worst": 1500.4,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.3998
+      },
+      {
+       "check": "startup-sequence",
+       "level": 3,
+       "quantity": "shortest start-up all red",
+       "unit": "ms",
+       "sense": "min",
+       "limit": 300.0,
+       "worst": 820.0,
+       "worst_draw": "seed 50009",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 1.7333
+      },
+      {
+       "check": "phase-order",
+       "level": 3,
+       "quantity": "yellow off 300 ms",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 15.0,
+       "worst": 1.2,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.92
+      },
+      {
+       "check": "phase-order",
+       "level": 3,
+       "quantity": "all red off 100 ms",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 10.0,
+       "worst": 1.2,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.88
+      },
+      {
+       "check": "min-green",
+       "level": 3,
+       "quantity": "shortest vehicle green",
+       "unit": "ms",
+       "sense": "min",
+       "limit": 1000.0,
+       "worst": 1299.2,
+       "worst_draw": "seed 8",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.2992
+      },
+      {
+       "check": "cycle-split",
+       "level": 3,
+       "quantity": "MAIN green off the plan",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 30.0,
+       "worst": 1.0,
+       "worst_draw": "seed 4",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.9667
+      },
+      {
+       "check": "cycle-split",
+       "level": 3,
+       "quantity": "cycle off the plan",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 20.0,
+       "worst": 1.2,
+       "worst_draw": "seed 50004",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.94
+      },
+      {
+       "check": "pedestrian",
+       "level": 3,
+       "quantity": "walk after its press, in plan cycles",
+       "unit": "cycles",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.511,
+       "worst_draw": "seed 50010",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.4893
+      },
+      {
+       "check": "pedestrian",
+       "level": 3,
+       "quantity": "steady walk off 300 ms",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 15.0,
+       "worst": 1.2,
+       "worst_draw": "seed 2",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.92
+      },
+      {
+       "check": "pedestrian",
+       "level": 3,
+       "quantity": "clearance off ceil(width/12)",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 10.0,
+       "worst": 1.2,
+       "worst_draw": "seed 50005",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.88
+      },
+      {
+       "check": "corridor-offset",
+       "level": 3,
+       "quantity": "MAIN green off its offset in corridor time",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 5.0,
+       "worst": 1.6,
+       "worst_draw": "seed 50005",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.68
+      },
+      {
+       "check": "slew-limit",
+       "level": 3,
+       "quantity": "cycle length change from one cycle to the next",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 6.0,
+       "worst": 2.4,
+       "worst_draw": "seed 50004",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.6
+      },
+      {
+       "check": "green-wave",
+       "level": 3,
+       "quantity": "narrowest band over MAIN green",
+       "unit": "ratio",
+       "sense": "min",
+       "limit": 0.75,
+       "worst": 0.999,
+       "worst_draw": "seed 50005",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.3325
+      },
+      {
+       "check": "holdover-silence",
+       "level": 3,
+       "quantity": "MAIN green off its offset in the silence",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 5.0,
+       "worst": 1.2,
+       "worst_draw": "seed 5",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.76
+      },
+      {
+       "check": "fail-safe-flash",
+       "level": 3,
+       "quantity": "flashing after the lamp fault",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 200.0,
+       "worst": 1.0,
+       "worst_draw": "seed 6",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.995
+      },
+      {
+       "check": "fail-safe-flash",
+       "level": 3,
+       "quantity": "flash period outside its window",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 200.0,
+       "worst": 0.0,
+       "worst_draw": "seed 1",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 1.0
+      },
+      {
+       "check": "plan-change",
+       "level": 3,
+       "quantity": "new plan, in the two cycles allowed",
+       "unit": "ratio",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.574,
+       "worst_draw": "seed 50005",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.4258
+      },
+      {
+       "check": "preemption",
+       "level": 3,
+       "quantity": "commanded green after PREEMPT",
+       "unit": "ms",
+       "sense": "max",
+       "limit": 2500.0,
+       "worst": 1634.8,
+       "worst_draw": "seed 6",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.3461
+      },
+      {
+       "check": "preemption",
+       "level": 3,
+       "quantity": "back in the wave, in the two cycles allowed",
+       "unit": "ratio",
+       "sense": "max",
+       "limit": 1.0,
+       "worst": 0.524,
+       "worst_draw": "seed 9",
+       "draws": 20,
+       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
+       "margin": 0.4763
       }
      ],
      "not_numeric": [
@@ -18644,7 +19301,8 @@
       "trusted-inputs",
       "conflict-free",
       "no-dark",
-      "run-completes"
+      "run-completes",
+      "bus-filter"
      ]
     },
     "error": null
@@ -18656,13 +19314,13 @@
    },
    "on_disk": [
     {
-     "tag": "uv10-l1",
+     "tag": "uv15-l1",
      "level": "1",
-     "built_from": "48ff145012f8750d8b6cc5baf707a1f7ffb3b68a",
+     "built_from": "548d7fcf364cf308ec38e407bafb39742a3b02f2",
      "built_from_how": "recorded by lab build",
      "changed_since": [],
-     "digest": "sha256:7130904642595d5a21925c98f1cb439decab0df14b75268f793cf900afd00b41",
-     "build_log": "/home/ultra/lab-runs/_builds/undaverde-uv10-l1-20261227T085808Z.json",
+     "digest": "sha256:45bcaf9eae42e62627e4ff02474b3e63c03bcbd62271f45aa303e3b29af428c7",
+     "build_log": "/home/ultra/lab-runs/_builds/undaverde-uv15-l1-20261227T164134Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
@@ -18692,7 +19350,7 @@
       "passed": 0,
       "failed": 2,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/uv10/rows/p1/output/batch/starter@s2",
+      "failed_run": "/home/ultra/lab-runs/uv15/rows-l1a/output/batch/starter@s1",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -18705,8 +19363,8 @@
       "same": [
        {
         "pair": [
-         "uv10/rows/p1 reference@s1",
-         "uv10/rows/p1 reference@s1-again"
+         "uv15/rows-l1a reference@s1",
+         "uv15/rows-l1a reference@s1-again"
         ],
         "files": [
          "run1/bus.log",
@@ -18749,8 +19407,280 @@
       "more_failed": [],
       "harness": [],
       "red_team": {
-       "expected": 1,
-       "judged": 1,
+       "expected": 2,
+       "judged": 2,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "reference-graded"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "uv15-l2",
+     "level": "2",
+     "built_from": "548d7fcf364cf308ec38e407bafb39742a3b02f2",
+     "built_from_how": "recorded by lab build",
+     "changed_since": [],
+     "digest": "sha256:58522c89a3a2d677192cd6079e24629bda00cbabda1426704361a0a2a096c25a",
+     "build_log": "/home/ultra/lab-runs/_builds/undaverde-uv15-l2-20261227T164316Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 22,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "bus-filter",
+        "conflict-free",
+        "corridor-offset",
+        "cycle-split",
+        "fail-safe-flash",
+        "green-wave",
+        "holdover-silence",
+        "host-tests",
+        "min-green",
+        "no-dark",
+        "pedestrian",
+        "phase-order",
+        "run-completes",
+        "slew-limit",
+        "startup-sequence",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/uv15/rows-l2a/output/batch/starter@s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "uv15/seeds-l2a reference@s3",
+         "uv15/seeds-l2a reference@s3-again"
+        ],
+        "files": [
+         "run1/bus.log",
+         "run1/centre.log",
+         "run1/console0.log",
+         "run1/console1.log",
+         "run1/console2.log",
+         "run1/console3.log",
+         "run1/io0.log",
+         "run1/io1.log",
+         "run1/io2.log",
+         "run1/io3.log",
+         "run1/lamps0.log",
+         "run1/lamps1.log",
+         "run1/lamps2.log",
+         "run1/lamps3.log",
+         "run1/plan/centre.plan",
+         "run1/plan/head0.plan",
+         "run1/plan/head1.plan",
+         "run1/plan/head2.plan",
+         "run1/plan/head3.plan",
+         "run1/plan/run.plan",
+         "run1/tick0.log",
+         "run1/tick1.log",
+         "run1/tick2.log",
+         "run1/tick3.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 15,
+      "judged": 15,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 2,
+       "judged": 2,
+       "not_run": [],
+       "partial": [],
+       "one_setting": [],
+       "survivors": [],
+       "differs": [],
+       "more_failed": []
+      },
+      "seeds": {
+       "rows": [],
+       "missing": [],
+       "passed_elsewhere": []
+      },
+      "red_passes": [],
+      "solutions": {
+       "passed": [
+        "reference-graded"
+       ],
+       "failed": [],
+       "not_run": []
+      },
+      "void_settings": [],
+      "void_rows": [],
+      "like_starter": [],
+      "reference_rows": [],
+      "without_row": [],
+      "superseded": 0,
+      "superseded_rows": [],
+      "superseded_problems": [],
+      "from_siblings": ""
+     }
+    },
+    {
+     "tag": "uv15-l3",
+     "level": "3",
+     "built_from": "548d7fcf364cf308ec38e407bafb39742a3b02f2",
+     "built_from_how": "recorded by lab build",
+     "changed_since": [],
+     "digest": "sha256:03c670c2f2a1bc9b50b04d40a20199fa5db056afb231abc9924a097ebe04ecd9",
+     "build_log": "/home/ultra/lab-runs/_builds/undaverde-uv15-l3-20261227T164342Z.json",
+     "older_digests": 0,
+     "by_digest": {},
+     "stopped_runs": 0,
+     "reference": {
+      "passed": 24,
+      "failed": 0,
+      "void": 0,
+      "failed_run": null,
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "bus-filter",
+        "conflict-free",
+        "corridor-offset",
+        "cycle-split",
+        "fail-safe-flash",
+        "green-wave",
+        "holdover-silence",
+        "host-tests",
+        "min-green",
+        "no-dark",
+        "pedestrian",
+        "phase-order",
+        "plan-change",
+        "preemption",
+        "run-completes",
+        "slew-limit",
+        "startup-sequence",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "starter": {
+      "passed": 0,
+      "failed": 2,
+      "void": 0,
+      "failed_run": "/home/ultra/lab-runs/uv15/rows-l3a/output/batch/starter@s1",
+      "matrix_only": 0,
+      "passed_ids": [
+       [
+        "build",
+        "trusted-inputs"
+       ]
+      ]
+     },
+     "repeats": {
+      "same": [
+       {
+        "pair": [
+         "uv15/pair-l3 reference@s1",
+         "uv15/pair-l3 reference@s1-again"
+        ],
+        "files": [
+         "run1/bus.log",
+         "run1/centre.log",
+         "run1/console0.log",
+         "run1/console1.log",
+         "run1/console2.log",
+         "run1/console3.log",
+         "run1/io0.log",
+         "run1/io1.log",
+         "run1/io2.log",
+         "run1/io3.log",
+         "run1/lamps0.log",
+         "run1/lamps1.log",
+         "run1/lamps2.log",
+         "run1/lamps3.log",
+         "run1/plan/centre.plan",
+         "run1/plan/head0.plan",
+         "run1/plan/head1.plan",
+         "run1/plan/head2.plan",
+         "run1/plan/head3.plan",
+         "run1/plan/run.plan",
+         "run1/tick0.log",
+         "run1/tick1.log",
+         "run1/tick2.log",
+         "run1/tick3.log"
+        ]
+       }
+      ],
+      "differ": [],
+      "no_evidence": [],
+      "unnamed": []
+     },
+     "matrix": {
+      "expected": 6,
+      "judged": 6,
+      "not_run": [],
+      "partial": [],
+      "one_setting": [],
+      "survivors": [],
+      "differs": [],
+      "more_failed": [],
+      "harness": [],
+      "red_team": {
+       "expected": 2,
+       "judged": 2,
        "not_run": [],
        "partial": [],
        "one_setting": [],
@@ -21088,369 +22018,6 @@
       "build",
       "native-tests",
       "trusted-inputs",
-      "run-completes"
-     ]
-    },
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [],
-    "tree_docs": [],
-    "recovered_runs": []
-   },
-   "on_disk": []
-  },
-  {
-   "name": "undaverde",
-   "title": "UndaVerde",
-   "basis": "record",
-   "worktree": "undaverde-scn",
-   "image": "undaverde",
-   "images": {},
-   "persona_images": [],
-   "candidate_images": [
-    "uv10-l1"
-   ],
-   "rounds": [],
-   "error": null,
-   "branch": "undaverde/scenario",
-   "commit": "cbe8871bcf258aaa10cc3c243b7dcc70f57c405c",
-   "manifest": {
-    "present": true,
-    "id": "stm32f4-undaverde",
-    "levels": [
-     "1"
-    ],
-    "checks": [
-     "build",
-     "host-tests",
-     "trusted-inputs",
-     "startup-sequence",
-     "conflict-free",
-     "phase-order",
-     "min-green",
-     "cycle-split",
-     "pedestrian",
-     "no-dark",
-     "run-completes"
-    ],
-    "check_variants": {},
-    "baseline": {
-     "1": [
-      "build",
-      "trusted-inputs"
-     ]
-    },
-    "evidence_files": [
-     "run*/lamps*.log",
-     "run*/io*.log",
-     "run*/bus.log",
-     "run*/tick*.log",
-     "run*/console*.log",
-     "run*/plan/*.plan"
-    ]
-   },
-   "levels": [
-    "1"
-   ],
-   "default_level": "1",
-   "size": [
-    {
-     "level": "1",
-     "typed": 157,
-     "files": {
-      "src/control.c": 73,
-      "src/plan.c": 22,
-      "src/seq.c": 62
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "reference/firmware-l1",
-     "note": null
-    }
-   ],
-   "hints": null,
-   "mutants": {
-    "expected_files": [
-     "trusted/mutations/EXPECTED"
-    ],
-    "patches": 20,
-    "mutants": 20,
-    "red_team": [
-     {
-      "name": "starter_anyway",
-      "level": "1"
-     }
-    ],
-    "solutions": [
-     {
-      "name": "reference-graded",
-      "level": "1"
-     }
-    ],
-    "harness": [],
-    "counts": {
-     "1": {
-      "killed": 20,
-      "solution": 1,
-      "red_team": 1
-     }
-    },
-    "classes": {},
-    "excused": [],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [],
-    "split_patches": [],
-    "host_suite": [
-     "host-tests"
-    ],
-    "labkit_error": null,
-    "superseded": [],
-    "superseded_errors": [],
-    "covers": {
-     "1": true
-    }
-   },
-   "evidence": {
-    "file": "docs/SCENARIO.md",
-    "header": "| Check | Weight | Rule | Evidence source | Participant can write it? |",
-    "checks_missing": []
-   },
-   "void": {
-    "calls": [
-     "trusted/tools/grade.py:181",
-     "trusted/tools/grade.py:188",
-     "trusted/tools/grade.py:233",
-     "trusted/tools/grade.py:321",
-     "trusted/tools/grade.py:326"
-    ],
-    "kit_version": "1.6.1",
-    "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
-   },
-   "run": {
-    "sandbox": [
-     "trusted/tools/grade.py:8",
-     "trusted/tools/grade.py:45"
-    ],
-    "other_user": [],
-    "builds": [
-     "trusted/tools/grade.py:113",
-     "trusted/tools/run_cluster.sh:17",
-     "trusted/tools/run_cluster.sh:61",
-     "trusted/tools/run_cluster.sh:141",
-     "trusted/tools/table.py:23"
-    ],
-    "trusted_record": [
-     "trusted/tools/grade.py:103",
-     "trusted/tools/grade.py:302",
-     "trusted/tools/table.py:26",
-     "trusted/tools/table.py:53"
-    ],
-    "mutants_in_image": [],
-    "completion": [
-     "trusted/tools/grade.py:42"
-    ],
-    "renode_starts": [
-     "trusted/tools/grade.py:165",
-     "trusted/tools/run_cluster.sh:27",
-     "trusted/tools/run_cluster.sh:30"
-    ],
-    "matrix_only": [
-     "trusted/tools/grade.py:283"
-    ]
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_resc.py",
-     "several": true,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": "docs/margins.json",
-    "doc": {
-     "schema": "lab.margins/1",
-     "commit": "48ff1450",
-     "image": "undaverde:uv10-l1",
-     "margins": [
-      {
-       "check": "startup-sequence",
-       "level": 1,
-       "quantity": "flashing begins after boot",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 500.0,
-       "worst": 0.448,
-       "worst_draw": "seed 7",
-       "draws": 20,
-       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
-       "margin": 0.9991
-      },
-      {
-       "check": "startup-sequence",
-       "level": 1,
-       "quantity": "shortest start-up flashing",
-       "unit": "ms",
-       "sense": "min",
-       "limit": 1000.0,
-       "worst": 1499.096,
-       "worst_draw": "seed 7",
-       "draws": 20,
-       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
-       "margin": 0.4991
-      },
-      {
-       "check": "startup-sequence",
-       "level": 1,
-       "quantity": "longest start-up flashing",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 2500.0,
-       "worst": 1500.4,
-       "worst_draw": "seed 3",
-       "draws": 20,
-       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
-       "margin": 0.3998
-      },
-      {
-       "check": "startup-sequence",
-       "level": 1,
-       "quantity": "shortest start-up all red",
-       "unit": "ms",
-       "sense": "min",
-       "limit": 300.0,
-       "worst": 499.6,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
-       "margin": 0.6653
-      },
-      {
-       "check": "startup-sequence",
-       "level": 1,
-       "quantity": "longest start-up all red",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 800.0,
-       "worst": 500.4,
-       "worst_draw": "seed 5",
-       "draws": 20,
-       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
-       "margin": 0.3745
-      },
-      {
-       "check": "phase-order",
-       "level": 1,
-       "quantity": "yellow off 300 ms",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 15.0,
-       "worst": 0.4,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
-       "margin": 0.9733
-      },
-      {
-       "check": "phase-order",
-       "level": 1,
-       "quantity": "all red off 100 ms",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 10.0,
-       "worst": 0.4,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
-       "margin": 0.96
-      },
-      {
-       "check": "min-green",
-       "level": 1,
-       "quantity": "shortest vehicle green",
-       "unit": "ms",
-       "sense": "min",
-       "limit": 1000.0,
-       "worst": 1593.2,
-       "worst_draw": "seed 7",
-       "draws": 20,
-       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
-       "margin": 0.5932
-      },
-      {
-       "check": "cycle-split",
-       "level": 1,
-       "quantity": "MAIN green off the plan",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 30.0,
-       "worst": 1.0,
-       "worst_draw": "seed 50010",
-       "draws": 20,
-       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
-       "margin": 0.9667
-      },
-      {
-       "check": "cycle-split",
-       "level": 1,
-       "quantity": "cycle off the plan",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 20.0,
-       "worst": 3.0,
-       "worst_draw": "seed 5",
-       "draws": 20,
-       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
-       "margin": 0.85
-      },
-      {
-       "check": "pedestrian",
-       "level": 1,
-       "quantity": "walk after its press, in plan cycles",
-       "unit": "cycles",
-       "sense": "max",
-       "limit": 1.0,
-       "worst": 0.57,
-       "worst_draw": "seed 50010",
-       "draws": 20,
-       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
-       "margin": 0.4298
-      },
-      {
-       "check": "pedestrian",
-       "level": 1,
-       "quantity": "steady walk off 300 ms",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 15.0,
-       "worst": 0.4,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
-       "margin": 0.9733
-      },
-      {
-       "check": "pedestrian",
-       "level": 1,
-       "quantity": "clearance off ceil(width/12)",
-       "unit": "ms",
-       "sense": "max",
-       "limit": 10.0,
-       "worst": 0.6,
-       "worst_draw": "seed 5",
-       "draws": 20,
-       "drawn": "Renode, seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 50001, 50002, 50003, 50004, 50005, 50006, 50007, 50008, 50009, 50010",
-       "margin": 0.94
-      }
-     ],
-     "not_numeric": [
-      "build",
-      "host-tests",
-      "trusted-inputs",
-      "conflict-free",
-      "no-dark",
       "run-completes"
      ]
     },
