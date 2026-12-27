@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 18:37
+Last update: 2026-12-27 19:15
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,12 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 19:15: check-in (19:14). Engine down seventeen hours (health 503, probe 502); the chain's guard stops
+  launches at 19:30 and the token ends 21:09, so no persona round flies today.** Two Sonnet workers inside their limits
+  and committing: w135 tc10 (limit 21:50; budgets at 3 times the reference in by 18:37, the alternatives of levels 1 and
+  2 written 19:02) and w136 uv15 (limit 22:00; the pace rule in by 18:40, three matrix pods flying 27 minutes). Nothing
+  cancelled, no free slot, nothing dispatched. Since 17:14: tc09 and uv14 reviewed and accepted (entries below), the
+  load finding recorded. ROADMAP carries UndaVerde's and TimeCage's state and the open audit of budgets.
 - **27 Dec 18:37: uv14 accepted (UndaVerde's matrices and margins on three levels); it measured that processor seconds depend on node load; uv15 out, tc10 amended.**
   - **uv14, checked:** 295 tests pass; `docs/margins.json` read: 52 entries, 20 draws a level, smallest margins 37.4 %
     (level 1, start-up all red, seed 5), 33.2 % (level 2, green band, seed 7), 29.9 % (level 3, shortest green, seed 8);
