@@ -131,6 +131,7 @@ are changes of a pure function and are answered first by `host-tests`.
 | `reserved_write` | `protocol` | writes reserved address 0x0E |
 | `frame_oversize` | `protocol` | 120-byte read frame (FRAME_OVER) |
 | `wrong_period_110ms` | `busy-read`, `line-period` | line/trigger period 110 ms |
+| `comp32_on_target` | `line-values` | right on the host, wrong on the board: 32-bit intermediates only under `__arm__` |
 | `starter_l1` | `reset-timing`, `identity`, `prom-crc`, `busy-read`, `raw-one-frame`, `line-period`, `line-values`, `protocol` | starter shortcut control: prints nothing and drives nothing; fails run A and run B prom-crc |
 | `accepted_wait_10ms` | none (must pass) | accepted alternative: waits 10 ms after the single-shot trigger (SPEC section 6) |
 
@@ -171,6 +172,7 @@ are changes of a pure function and are answered first by `host-tests`.
 | `start_delayed_150ms` | `boot-retry` | waits 150 ms after init; first data ~186.5 ms after the 0xFF window |
 | `irq_not_used` | `fifo-config`, `fifo-drain`, `fifo-samples` | polls FIFO every 25 ms with INT disabled; no IRQ 1, T from the drain poll |
 | `retry_hangs` | `run-completes` | infinite loop on 0xFF; flight evaluates only run-completes for a hang |
+| `fifo_times_on_target` | `fifo-samples` | right on the host, wrong on the board: a 9 ms sample period only under `__arm__` |
 | `starter_l2` | `identity`, `prom-crc`, `fifo-config`, `fifo-drain`, `fifo-samples`, `por-recovery`, `boot-retry` | starter shortcut control (the level 1 driver): one CHIP_ID read gets 0xFF at level 2, FAULT ID and stop, so run A has no identity, PROM, FIFO or data (tm07-all, tm07b-starters) |
 | `accepted_fifo_level` | none (must pass) | accepted alternative: reads FIFO_LEVEL before each drain (SPEC section 6) |
 | `accepted_drain_level4_poll` | none (must pass) | accepted alternative: drains after every watermark (level 4) from a FIFO_LEVEL poll (SPEC section 6) |

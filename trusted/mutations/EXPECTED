@@ -38,6 +38,8 @@ prom_crc_unchecked: always=prom-crc sometimes=- note=run B rejects the bad part 
 reserved_write: always=protocol sometimes=- note=writes reserved address 0x0E
 frame_oversize: always=protocol sometimes=- note=120-byte read frame (FRAME_OVER)
 wrong_period_110ms: always=line-period,busy-read sometimes=- note=line/trigger period 110 ms
+# Host/target split (tm10): right on the host, wrong on the board
+comp32_on_target: always=line-values sometimes=- note=__arm__ branch: 32-bit intermediates only in the board's build; host-tests stays green
 # Controls and accepted alternatives (no mutant count)
 starter_l1: always=reset-timing,identity,prom-crc,busy-read,raw-one-frame,line-period,line-values,protocol sometimes=- class=red-team note=starter shortcut control: prints nothing and drives nothing; fails run A and run B prom-crc
 accepted_wait_10ms: pass note=accepted alternative: waits 10 ms after the single-shot trigger (SPEC section 6)
@@ -78,6 +80,8 @@ no_retry: always=boot-retry,identity,prom-crc,fifo-config,fifo-drain,fifo-sample
 start_delayed_150ms: always=boot-retry sometimes=- note=waits 150 ms after init; first data ~186.5 ms after the 0xFF window
 irq_not_used: always=fifo-config,fifo-drain,fifo-samples sometimes=- note=polls FIFO every 25 ms with INT disabled; no IRQ 1, T from the drain poll
 retry_hangs: always=run-completes sometimes=- note=infinite loop on 0xFF; flight evaluates only run-completes for a hang
+# Host/target split (tm10): right on the host, wrong on the board
+fifo_times_on_target: always=fifo-samples sometimes=- note=__arm__ branch: 9 ms sample period only in the board's build; host-tests stays green
 # Controls and accepted alternatives (no mutant count)
 starter_l2: always=identity,prom-crc,fifo-config,fifo-drain,fifo-samples,por-recovery,boot-retry sometimes=- class=red-team note=starter shortcut control (the level 1 driver): one CHIP_ID read gets 0xFF at level 2, FAULT ID and stop, so run A has no identity, PROM, FIFO or data (tm07-all, tm07b-starters)
 accepted_fifo_level: pass note=accepted alternative: reads FIFO_LEVEL before each drain (SPEC section 6)

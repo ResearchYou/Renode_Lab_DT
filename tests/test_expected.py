@@ -26,6 +26,8 @@ L2_RUN = ["fifo_per_sample", "overrun_ignored", "drain_delayed_6ms", "fifo_out_o
           "fifo_drop_one", "fifo_dup_last", "por_not_checked", "por_print_always",
           "por_resume_slow", "prom_crc_unchecked", "bad_prom_no_fault", "no_retry",
           "start_delayed_150ms", "irq_not_used", "retry_hangs"]
+# Right on the host, wrong on the board: an __arm__ branch no Python variant can stand for.
+L1_TARGET, L2_TARGET = ["comp32_on_target"], ["fifo_times_on_target"]
 
 
 def _expected(level):
@@ -33,19 +35,20 @@ def _expected(level):
 
 
 def test_expected_has_both_levels_and_the_spec_counts():
-    for level, pure, run in ((1, L1_PURE, L1_RUN), (2, L2_PURE, L2_RUN)):
+    for level, pure, run, target in ((1, L1_PURE, L1_RUN, L1_TARGET),
+                                     (2, L2_PURE, L2_RUN, L2_TARGET)):
         exp = _expected(level)
         mutants = {n: e for n, e in exp.mutants.items() if e.declared not in ("solution", "red-team")}
-        assert set(mutants) == set(pure) | set(run), level
+        assert set(mutants) == set(pure) | set(run) | set(target), level
         assert len(pure) == (14 if level == 1 else 18)
         assert len(run) == (12 if level == 1 else 15)
-        assert len(mutants) == (26 if level == 1 else 33)
+        assert len(mutants) == (27 if level == 1 else 34)
         for name in pure:
             assert mutants[name].declared == "", name
             assert "host-tests" in mutants[name].always, name
             assert mutants[name].always - {"host-tests"}, name
-            assert mutants[name].note.startswith("pure, host suite, not flown here"), name
-        for name in run:
+            assert mutants[name].note.startswith("pure, host suite"), name
+        for name in run + target:
             assert mutants[name].declared == "", name
             assert mutants[name].always, (name, "empty always=")
             assert not mutants[name].sometimes, (name, "PROM-dependent sometimes=")
