@@ -32,7 +32,9 @@ Runs are under `~/lab-runs/sk01/` and `~/lab-runs/sk01b/`. All times are virtual
 At 20 s, (a) against (c): instructions 80423 against 17549360 (218x), reads 670 against 26904 (40x),
 wraps 202 against 13327 (66x). (b) has no 20 s figure: it was OOMKilled at 20 s (`sk01-q5`, 2 GiB,
 three times) and at 5 s (`sk01b-q5`, 3 GiB). Its max RSS was 1317 MiB after 1.2 s and 1891 MiB
-after 2.2 s (96.6 and 170.3 s wall).
+after 2.2 s (96.6 and 170.3 s wall). The model does not cause this: without the sampler it was
+1889 MiB and without the sampler and the USART2 hooks 1872 MiB over the same 2.2 s
+(`sk01b-q5mem`: `Maximum resident set size (kbytes): 1934328` and `1917304`; `ur=0` in the second).
 
 Answer latency: (a) 7.66 us, (b) 9.51 us (three requests in 2.2 s), (c) 4.6 to 6.0 ms (this
 firmware reads one byte per poll). All answers right (`analyze.py q2` on the three logs).
@@ -79,7 +81,8 @@ lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware factory/spik
 |---|---|---|
 | `q14` | Q1, Q4 | 143 (`sk01b-q14c`) |
 | `rest` | Q2, Q3, Q6 | 202 (`sk01-rest`, `--mem 2Gi`) |
-| `q5short` | Q5 | about 500 (`sk01b-q5b`, peak 2043 MiB; needs `--mem 3Gi`) |
+| `q5short` | Q5 | 499 (`sk01b-q5b`, peak 2043 MiB; needs `--mem 3Gi`) |
+| `q5mem` | Q5, memory of (b) | 372 (`sk01b-q5mem`, `--mem 3Gi`) |
 
 Without `--collect` only `log.txt` comes back. Numbers from the collected logs:
 `python3 factory/spikes/tickless-probe/analyze.py q2|q3|q4 <model log>...`.
@@ -101,3 +104,4 @@ of memory. `inspect*.sh` and `Inspect*.cs` are the interface probes of `sk01-ins
 | `sk01b-q14c` | Q1, Q4 | yes | Q1, Q4 |
 | `sk01b-q5` | Q5 (b at 5 s) | OOMKilled in (b) | (a), (c) at 5 to 20 s |
 | `sk01b-q5b` | Q5 | yes | Q5 |
+| `sk01b-q5mem` | Q5, (b) without sampler and hooks | yes | the memory growth is not the model's |
