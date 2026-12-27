@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 05:24
+Last update: 2026-12-27 05:31
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,48 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 05:31: tm07b (w106, Sonnet) accepted: the driver is in the student's file and the
+  board says the same; the level 2 starter row follows the tree; w109 tm08 out.**
+  - **What it did** (`tidemark/scenario` `849c87fa`, report `tm07b.md`): reviewed the cut-off
+    worker's `9ecc9563`, fixed `compare_rows.py` (a row without `judge.json` was skipped),
+    added the starter and host-suite tests, flew the starters again (`tm07b-starters`,
+    output in `~/lab-runs/tm07/starters`).
+  - **My checks.** `compare_rows.py` over `tm07/all/output/output/variants`: `flown=24
+    rows=12 mismatches=2`, both `starter_l2` (seeds 1 and 2; the same seven checks in the
+    second pod). `ref3/summary.txt`: 120 PASS lines, 0 FAIL or VOID. The gate's
+    `size_facts`: 109 typed lines at level 1, 77 at level 2 (the worker wrote 78), all in
+    `src/tm24.c`. Given `main.c`: no hex byte in either level, the starters' `main.c`
+    byte-equal to the references'; the two levels' `main.c` differ by a mutex around the
+    SPI transfer only. `tm24.py` equal to the plan's copy; no change under
+    `trusted/renode`, `checks.py`, `oracle.py`, `logparse.py`, `plan.py`, EXPECTED.
+    `tests/test_compare_rows.py` and `tests/test_starter.py`: 9 passed (my rerun); the
+    whole suite (112 passed in 402 s) by the worker's count.
+  - **The prediction missed one number**: it said nothing moves; level 1 `reset-timing`
+    moved at every seed (CS rise 86 to 104 us, gap 4417 to 4399 us, margin 57.75 to
+    57.11 %). The worker's reading (the given `main.c` now links the interrupt helpers at
+    level 1 too, RAM 7680 to 12032 B, first frame at 100 us instead of 62) is an
+    inference, not measured.
+  - **Decision: `starter_l2` fails seven checks, and the row says so.** The level 2 starter
+    is the level 1 solution; it reads CHIP_ID once, the level 2 chip answers 0xFF at first,
+    it prints `FAULT ID` and stops, so `identity` and `prom-crc` fail beside the five. The
+    spec is corrected (`e185184a`, also the measured size); the row, `StarterL2` in the
+    native model and the pinning tests are item 0 of tm08.
+  - **Open from tm07b, not blocking:** the helper records the interrupt time (if the
+    student should choose where to take the time, the helper changes); `9ecc9563` removed
+    the blueprint's Pico proof of concept in `firmware/` (now the level 1 starter).
+  - **w109 tm08** (Sonnet 5.6, limit 08:35; uuid `7564c8ce-7f2c-4b7f-9595-463f53fce41f`):
+    brief `w109-tm08.txt`, report `tm08.md`, runs `tm08-…` under `~/lab-runs/tm08/`.
+    Build step 4, first half: the `starter_l2` row, the check table (weights 15 and 23),
+    `grade.py` on labkit (only `src/tm24.c` is taken from the participant), Dockerfile,
+    entrypoint, `scenario.yaml`, validator tests, prediction, images `tm08-l1`, `tm08-l2`,
+    rows (reference at five seeds and the pair, starter at three, a silent driver, three
+    variants per level at two seeds), `INSTRUCTOR.md`, `margins.json`. The statement and
+    hints are the next task (tm09); the image carries a placeholder and the plan's
+    datasheet, whose give-aways the worker lists.
+  - **Reference run at the persona's pod size** (4 CPU / 4Gi): PressGuard level 1 393 s
+    (606 to 614 s at 1 CPU), QuakeNet level 1 215 s (237 s). The 2 CPU pair is flying.
+  - Running: w108 uv05 (limit 07:00), w109 tm08 (limit 08:35); two Sonnet workers, the
+    cap. FEP still 503 at 05:28; `chain-day27.sh` waits.
 - **27 Dec 05:24: check-in (05:14). The engine did not come back at its 04:00 restart: two
   Sonnet workers out (the owner's fallback, cap 2); the persona chain is armed and waits for
   the engine.**
