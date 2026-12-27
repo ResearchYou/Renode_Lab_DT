@@ -73,6 +73,18 @@ static void bus_isr(const struct device *dev, void *ud)
 }
 #endif
 
+#if !defined(CONFIG_SOC_SERIES_STM32F4X)
+/* Renode's nRF TIMER gave one top-value interrupt and no more: re-arm a channel alarm. */
+static struct counter_alarm_cfg rearm;
+
+static void rearm_cb(const struct device *dev, uint8_t chan, uint32_t now, void *ud)
+{
+	alarms++;
+	toggle(1);
+	counter_set_channel_alarm(dev, chan, &rearm);
+}
+#endif
+
 static uint32_t free_now(void)
 {
 	uint32_t v = 0;
@@ -138,8 +150,15 @@ int main(void)
 	counter_start(freerun);
 	top.ticks = counter_us_to_ticks(alarm, 500);
 	top.callback = alarm_cb;
+#if defined(CONFIG_SOC_SERIES_STM32F4X)
 	rc = counter_set_top_value(alarm, &top);
 	counter_start(alarm);
+#else
+	counter_start(alarm);
+	rearm.ticks = top.ticks;
+	rearm.callback = rearm_cb;
+	rc = counter_set_channel_alarm(alarm, 0, &rearm);
+#endif
 	printk("BOOT role=%u top=%u rc=%d alarm_hz=%u free_hz=%u tick_hz=%d tickless=%d cyc_hz=%u\n",
 	       *(volatile uint32_t *)ROLE_ADDR, top.ticks, rc, counter_get_frequency(alarm),
 	       counter_get_frequency(freerun), CONFIG_SYS_CLOCK_TICKS_PER_SEC,

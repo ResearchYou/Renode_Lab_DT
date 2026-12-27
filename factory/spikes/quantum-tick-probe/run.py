@@ -6,9 +6,9 @@ one summary line per machine (analyze.py).
   keys: n (machines, 4) send (sender index, 0) busy serial (1) adv (1) madv mips blk
         late (quantum and settings after the machines) seed idle secs (10)
 """
-import glob
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -29,7 +29,7 @@ BUILDS = {  # name: (board, extra cmake arguments)
 
 def boards():
     """Copies of the two Renode platforms; STM32 TIM2 and TIM5 count from 84 MHz as Zephyr assumes."""
-    root = next(Path(p).parents[1] for p in glob.glob("/**/platforms/cpus/stm32f4.repl", recursive=True))
+    root = Path(shutil.which("renode")).resolve().parent / "platforms"
     cpu = (root / "cpus/stm32f4.repl").read_text()
     for name in ("timer2", "timer5"):
         cpu, n = re.subn(rf"(?ms)^({name}:.*?frequency: )(\d+)", r"\g<1>84000000", cpu, count=1)
@@ -38,6 +38,7 @@ def boards():
     board = (root / "boards/stm32f4_discovery-kit.repl").read_text()
     board = board.replace("platforms/cpus/stm32f4.repl", "/tmp/probe_stm32f4.repl").replace(
         '"/tmp/probe_stm32f4.repl"', '"/tmp/probe_stm32f4.repl"')
+    board = board.replace('"./', f'"{root}/boards/')
     Path("/tmp/probe_stm32_board.repl").write_text(board)
     return {"stm32f4_disco": "/tmp/probe_stm32_board.repl",
             "nrf52840dk/nrf52840": "platforms/cpus/nrf52840.repl"}
@@ -117,7 +118,12 @@ def resc(d, board, repl, elf, quantum, o):
 def main(specs):
     OUT.mkdir(parents=True, exist_ok=True)
     repls = boards()
+    began = time.time()
+    budget = float(os.environ.get("PROBE_BUDGET_S", "1200"))
     for spec in specs:
+        if time.time() - began > budget:
+            print(f"SKIPPED {spec} (budget)")
+            continue
         label, name, quantum, *kv = spec.split(",")
         o = dict(x.split("=", 1) for x in kv)
         elf = build(name)
@@ -129,7 +135,7 @@ def main(specs):
         resc(d, board, repls[board], elf, quantum, o)
         start = time.time()
         with open(d / "renode.log", "w") as log:
-            rc = subprocess.run(["timeout", "600", "renode", "--disable-xwt", "--console", "--plain",
+            rc = subprocess.run(["timeout", "150", "renode", "--disable-xwt", "--console", "--plain",
                                  "-e", f"include @{d}/run.resc"], stdout=log,
                                 stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
         q = d / "quantum.txt"
