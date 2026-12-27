@@ -1,0 +1,17 @@
+# The rows flown through the images by tc09 (trusted/tools/pack_rows.py), written from the host
+# model's verdicts at seeds 1 and 2 before they flew. The full matrices are not written yet.
+[level 1]
+priority_by_period: always=priority sometimes=deadline
+relative_sleep: always=release-latency sometimes=release-once,deadline,priority
+rta_floor: always=host-tests,analysis sometimes=-
+never_yields_l1: always=run-completes sometimes=release-once,release-latency,deadline,priority
+[level 2]
+no_budget: always=budget-cut sometimes=deadline,critical-deadline,overrun-report,mode-change,miss-report
+no_miss: always=miss-report sometimes=-
+never_trip: always=mode-change sometimes=-
+never_yields_l2: always=run-completes sometimes=release-once,release-latency,deadline,priority,critical-deadline,budget-cut,overrun-report,mode-change,mode-return,miss-report
+[level 3]
+two_ticks_early: always=budget-cut sometimes=release-once,release-latency,deadline,priority,critical-deadline,overrun-report,mode-change,mode-return,miss-report,stuck-cut
+handler: always=budget-cut sometimes=release-once,release-latency,deadline,priority,critical-deadline,overrun-report,mode-change,mode-return,miss-report,stuck-cut
+created_late: always=release-once sometimes=release-latency,deadline,priority,overrun-report,mode-change,mode-return,miss-report,stuck-cut
+never_yields_l3: always=run-completes sometimes=release-once,release-latency,deadline,priority,critical-deadline,budget-cut,overrun-report,mode-change,mode-return,miss-report,stuck-cut
