@@ -6,7 +6,7 @@ one below is solved.
 
 | level | the student writes | runs x virtual s | processor budget a run | points | evaluation wall, reference | typed lines | hints |
 |---|---|---|---:|---:|---:|---:|---|
-| 1 | `seq.c`, `plan.c`, `control.c` | 1 x 60 | 200 s | 18 | 130 to 136 s | 157 | [hints-l1](hints-l1.md) |
+| 1 | `seq.c`, `plan.c`, `control.c` | 1 x 60 | 200 s | 18 | 109 to 136 s | 157 | [hints-l1](hints-l1.md) |
 | 2 | and `frame.c` | 1 x 65 | 200 s | 34 | 132 to 146 s | 172 | [hints-l2](hints-l2.md) |
 | 3 | the same, and `plan_decode` | 1 x 90 | 250 s | 39 | 158 to 190 s | 86 | [hints-l3](hints-l3.md) |
 
@@ -193,8 +193,9 @@ These are guesses: no persona or learner round has been run.
 - No attack firmware was flown.
 - No persona round.
 - The IDE image was not built, so its Run button and quick check are untried.
-- The pace rule's half is nearest at level 1: the never-sleeping `spin` reached 17.9 and 19.5 of
-  60 virtual seconds in 200 processor seconds (`uv15-rows-l1a`, `uv15-rows-l1b`), half is 30. A
+- The pace rule's half is nearest at level 1: the never-sleeping `spin` reached 17.9 to 22.6 of
+  60 virtual seconds in 200 processor seconds (`uv15-rows-l1a`, `-l1b`, `-l1c-r2`, `uv15-again-l1`), half
+  is 30. A
   firmware that polls less than `spin` does would void instead of failing.
 - The statements and the void text quote the reference's processor seconds of the uv14 runs
   (120.4, 129.5, 181.2 s); uv15 saw up to 122.8, 132.8 and 179.4 s.
