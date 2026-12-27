@@ -61,6 +61,7 @@ q5() {
 
 # sk01b: the three Q5 firmwares. b (k_yield) runs 5 virtual s: at 20 s the pod was OOMKilled.
 q5short() {
+  grep -n "ticks + 1\|dticks = " /opt/zephyrproject/zephyr/kernel/timeout.c
   mkbuild 2 y; mkbuild 5 y; mkbuild 6 y
   q5row a r1 2 q5.resc; q5row c r1 6 q5.resc; q5row c r2 6 q5.resc
   q5row b r1 5 q5b.resc; q5row b r2 5 q5b.resc
