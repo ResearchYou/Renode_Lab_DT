@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 12:14
+Last update: 2026-12-27 12:28
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,28 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 12:28: tc03 and tc04 accepted (TimeCage level 1 reference passes 20 of 20 on the twin); tc05 out.**
+  - **tc03 recount:** my rerun of `cage.py --runs 1000` on both bases (1722 s and 1692 s, beside other work) is the
+    worker's output line for line (161 lines a base, only the wall line differs).
+  - **tc04** (`timecage/scenario` `fc404fcb`, 20 minutes of a 3.5 h limit): tests 156 passed (mine: 131 model, 25 tree);
+    my run of `proof_l1.py` over the 20 `oven.log` of `~/lab-runs/tc04/p3` gives its table: every level 1 check passes on
+    every seed; early start 199 us (limit 400), idle while due 5 (500), release 0 grid to first step 10 (500),
+    completion over deadline 0.681 (host model on the same seeds 0.689), lower steps 0. No stamp error in 3.9 million
+    step intervals (the model assumes 1 in 1000 and stays pessimistic). `parse_log` + `evaluate` 0.2 to 0.45 s a log.
+    Reference 43 + 46 typed lines. The scenario tree now owns `cage.py` (`trusted/model/`); the hub's copy is frozen.
+    One validator change (the report latency subtracts the higher jobs' real step times): level 3's worst report goes
+    from 156 / 345 us to 20 / 22 us. One model defect from tc02 repaired (a register overlap hid job 2's `SPIN` lines).
+  - **Found by tc04, confirmed by me on seed 1:** two host mutants die of a side effect. `relative_sleep` releases every
+    job once and never again; `priority_by_period` and `priority_reversed` report the wrong order in the analysis, the
+    table is refused and nothing runs. Their 1.000 in SPEC section 6 is true for the wrong reason. On the twin the same
+    faults written as C patches fail the named checks. I had accepted those rows without looking at what else failed.
+  - **Decided:** one kernel configuration for the three levels (level 3's options cost 3 us of pre-emption, inside the
+    model's spread, nothing else moves). The mutants of the host model are audited one by one before any more is built
+    on their shares.
+  - **Out:** tc05 (`w127-tc05.txt`, Sonnet, limit 15:30): the audit with a test a mutant, the study again; level 2 and
+    level 3 references on 23 seeds each (20 and the model's three worst, seed 238 among them); the three other accepted
+    mechanisms as whole schedulers; steps past and short of the budget in real four-job runs against U = 30 and the
+    allowance of 4; six faults for the validator's eyes. uv11 is flying. The Tickless spec waits for a slot.
 - **27 Dec 12:14: uv10 accepted (UndaVerde level 1 is gate-green but for the persona round); tc03 merged; tc04 and uv11 out.**
   - **uv10** (`undaverde/scenario` `cbe8871b`, image `uv10-l1` `sha256:71309046…` from `48ff1450`): my recount of the 96
     `results.json` under `~/lab-runs/uv10/rows` gives the 48 rows of EXPECTED exactly (20 mutants at seeds 1 and 2, each

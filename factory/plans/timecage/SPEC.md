@@ -6,6 +6,15 @@
 > the wait after a sleeping step is counted from one tick past its asked end. A third level is added, "the stuck job": a
 > step that never returns and must be cut from outside. The study was run again. Nothing has flown a reference.
 
+> **27 Dec, after tc04 (reviewer).** The host model of record is now `trusted/model/cage.py` on branch `timecage/scenario`;
+> the `cage.py` beside this file is frozen at hub commit `8d8407d2`. Known to be stale here: (1) section 6, level 1 rows 1, 5
+> and 6 (`relative_sleep`, `priority_by_period`, `priority_reversed`) are caught for the wrong reason in the host model (one
+> release a job; table refused), and every mutant is being audited (tc05); (2) "Margins", overrun report at level 3: 20 / 22 us
+> with the corrected latency, not 156 / 345; (3) the stamp error was not seen in 3.9 million step intervals of the level 1
+> reference (the model keeps 1 in 1000); (4) the three levels share one kernel configuration, level 3's options included
+> (pre-emption extra 14 to 21 us instead of 10 to 17); (5) level 1 on the twin, 20 seeds: 20 of 20, completion over deadline
+> 0.681, idle while due 5 us, early start 199 us, 43 + 46 typed lines.
+
 Branch `dev/timecage-spec`; scenario branch when built `stm32f4/timecage`; candidate C5 of
 `../CANDIDATES-S3.md`. Status: spec. One STM32F4 machine, one trusted C# model (`OvenBench.cs`, built
 in build step 1). Host model [`cage.py`](cage.py), tests [`test_cage.py`](test_cage.py). Numbers are from

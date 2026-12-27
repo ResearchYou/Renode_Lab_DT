@@ -3572,3 +3572,19 @@ right, and the gate refused it, because the file named a tag that is not the jud
   question with its measurement, not into the persona round's lap.**
 - Every assumed constant but one was pessimistic (wall 11 s against 30 to 60); the one that was not
   (a sleep inside a step ends up to a tick late) was the one the spec had at zero.
+
+## 27 Dec 12:28: a mutant caught on every seed is not yet a mutant that works
+
+- TimeCage's host study listed 56 mutants, each caught by its named check on 1.000 of 2000 seeds, and the reviewer
+  accepted the table twice. The first real firmware (tc04) showed that two of them never ran: one released each job
+  once, two had their table refused. **A mutant row is accepted when someone has looked at what else fails and at
+  whether the run is alive, not when the share is 1.000.** The audit is now a test a mutant: it does what its name
+  says, the analysis is accepted, nine tenths of the releases start.
+- The same task took 20 minutes of a 3.5 hour limit, because the bench, the plan generator and the host model
+  existed and the brief named the files to copy from. Limits are set from the last comparable task, not from the
+  size of the list.
+- Level 3 at the host: every wrong cutting mechanism fails ten checks. Traced on two seeds before believing it: a cut
+  that takes good releases reports them, the reports trip the emergency table, and the positive condition (95 % of the
+  owed releases started) fails seven checks at once. A student will see a wall of red from one fault; the statement
+  has to say which check to read first.
+
