@@ -1,5 +1,63 @@
 # UndaVerde: measurements
 
+## The three images (uv14)
+
+Built from `bba25329`, tree clean; pods 2 CPU, 2 GiB. Listings `uv14-list-l1..3`.
+
+| image | digest | `du` MiB | build s |
+|---|---|---:|---:|
+| `uv14-l1` | `sha256:9fecf21d68d0627d365968b708b7dd2ccaafb0f5d1a5bb91c570f73b3d9f89e3` | 9061 | 33 |
+| `uv14-l2` | `sha256:8523156e3fcf967115f8bc2641d16c892226c40c700b91b2249e1c76d5b8325c` | 9269 | 315 |
+| `uv14-l3` | `sha256:8e44131dad24513ad45a9a4674758a8be4283450744dc158a4e5391ff5e5fe21` | 9061 | 32 |
+
+One evaluation, wall seconds of the grader / peak MiB of the row (`uv14-rows-l*`):
+
+| firmware | level 1 | level 2 | level 3 |
+|---|---:|---:|---:|
+| reference, graded | 246 / 879 | 127 / 925 | 191 / 970 |
+| never sleeps, graded | 150 / 872 | 173 / 965 | 224 / 935 |
+| starter, graded | 17 / 637 | 18 / 607 | 18 / 620 |
+
+The largest evaluation flown took 246 s of the 300. Whole pods peaked at 1.10 GiB.
+
+Processor seconds of the reference's runs: level 1 97..120 (budget 135), level 2 107..129 (160),
+level 3 148..181 (210). Level 3 seed 2 took 148 s in one pod and
+179 s in another: processor seconds depend on the node and its load. A `spin`
+run takes 0.95..0.98 wall s per processor second; the build, host suite and judging up to 19 s.
+
+Level 1's evidence at 20 seeds equals `uv10-l1`'s, 440 of 440 files. A seed flown twice in one
+pod writes the same bytes (22, 24, 24 files).
+
+## Level 1 matrix (image `uv14-l1`)
+
+The same 48 verdicts and failing checks as `uv10-rows`.
+
+| mutant | failing checks, seed 1 | seed 2 | s (1 / 2) |
+|---|---|---|---|
+| `yellow_street_seconds` | `host-tests`, `phase-order`, `cycle-split` | `host-tests`, `phase-order`, `cycle-split`, `pedestrian` | 133 / 130 |
+| `all_red_skipped_no_demand` | `host-tests`, `phase-order`, `cycle-split` | the same | 116 / 133 |
+| `overlap_one_tick` | `conflict-free`, `phase-order`, `min-green`, `cycle-split` | the same | 132 / 133 |
+| `bounce_counted` | `pedestrian` | the same | 119 / 133 |
+| `request_in_clearance_lost` | `pedestrian` | the same | 130 / 132 |
+| `clearance_constant` | `host-tests`, `pedestrian` | the same | 125 / 133 |
+| `walk_without_request` | `host-tests`, `pedestrian` | the same | 133 / 133 |
+| `startup_skipped` | `startup-sequence` | the same | 128 / 135 |
+| `green_below_min` | `host-tests`, `min-green`, `cycle-split` | the same | 119 / 133 |
+| `split_swapped` | `host-tests`, `cycle-split` | the same | 131 / 132 |
+| `cycle_plus_500` | `host-tests`, `cycle-split` | the same | 122 / 131 |
+| `lamp_yellow_off` | `host-tests`, `phase-order`, `no-dark` | the same | 132 / 132 |
+| `ped_green_during_main` | `host-tests`, `conflict-free` | the same | 130 / 131 |
+| `no_all_red` | `host-tests`, `phase-order`, `cycle-split` | the same | 133 / 133 |
+| `clearance_half` | `host-tests`, `pedestrian` | the same | 131 / 133 |
+| `startup_no_allred` | `startup-sequence` | the same | 130 / 132 |
+| `tick_changed` | `run-completes`, `startup-sequence`, `phase-order`, `cycle-split`, `pedestrian` | the same | 75 / 82 |
+| `tick_restored` | `run-completes` | the same | 120 / 133 |
+| `spin` | `run-completes` | the same | 146 / 151 |
+| `cfg_overwritten` | `pedestrian` | the same | 119 / 133 |
+
+The matrices of levels 2 and 3 and the margins of all three are in
+[INSTRUCTOR.md](INSTRUCTOR.md).
+
 ## The three images (uv13)
 
 Built from `62dc4319`, tree clean; pods 2 CPU, 3 GiB. Listings `uv13-list-l1..3`.

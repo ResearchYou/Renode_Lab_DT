@@ -1,40 +1,129 @@
 # UndaVerde: instructor notes
 
-Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv13-l1..3`). A level's
-starter is the solution of the level below, so hand a level out after the one below is solved.
+Three levels, each its own image (`--build-arg LAB_LEVEL=1|2|3`, tags `uv14-l1`, `uv14-l2`,
+`uv14-l3`). A level's starter is the solution of the level below, so hand a level out after the
+one below is solved.
 
-| level | the student writes | seeds, virtual s | points | evaluation wall | typed lines | hints |
-|---|---|---|---:|---:|---:|---|
-| 1 | `seq.c`, `plan.c`, `control.c` | 2 x 60 | 18 | 200 s | 157 | [hints-l1](hints-l1.md) |
-| 2 | and `frame.c` | 2 x 65 | 34 | 220 s | 172 | [hints-l2](hints-l2.md) |
-| 3 | the same, and `plan_decode` | 1 x 90 | 39 | 168 s | 86 | [hints-l3](hints-l3.md) |
+| level | the student writes | runs x virtual s | processor budget a run | points | evaluation wall, reference | typed lines | hints |
+|---|---|---|---:|---:|---:|---:|---|
+| 1 | `seq.c`, `plan.c`, `control.c` | 2 x 60 | 135 s | 18 | 246 s | 157 | [hints-l1](hints-l1.md) |
+| 2 | and `frame.c` | 1 x 65 | 160 s | 34 | 127 to 141 s | 172 | [hints-l2](hints-l2.md) |
+| 3 | the same, and `plan_decode` | 1 x 90 | 210 s | 39 | 156 to 192 s | 86 | [hints-l3](hints-l3.md) |
 
-The same grader serves all three; the first run that does not complete ends the evaluation and
-the other seed is not flown. A firmware that never sleeps is stopped by the processor budget
-(150, 160, 210 s): the evaluation takes 160, 170 and 219 s.
+## When an evaluation fails for time, and when it is void
 
-## Levels 2 and 3 (images `uv13-l2`, `uv13-l3`, seeds 1 and 2)
+- `run-completes` failed, "used N s of processor time": the firmware never sleeps, or polls. It
+  is the participant's to fix; a second try fails the same way.
+- **Void** ("The evaluation was not judged and may be run again"): a run or the build hit a wall
+  limit, the emulator crashed, or a trusted log is incomplete. Nothing is judged and nothing is
+  the participant's doing. Run it again. If it voids twice, keep `results.json` and the logs and
+  report it to whoever runs the platform.
+
+A node's speed and load change the wall seconds and the processor seconds (level 3, seed 2:
+148 s in one pod, 179 s in another). The reference used up
+to 120 s of 135 at level 1, 129 of 160 at level 2 and 181 of 210 at level 3 in the uv14 runs: a
+`run-completes` failure near the budget from firmware that does sleep deserves a second run and a
+report.
+
+## Level 2: the mutants a grader catches (image `uv14-l2`, seeds 1 and 2)
+
+Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
+fails a run check at both seeds.
+
+| mutant | failing checks, seed 1 | seed 2 | s (1 / 2) |
+|---|---|---|---|
+| `offset_wrong_sign` | `corridor-offset`, `green-wave`, `holdover-silence` | the same | 130 / 130 |
+| `offset_wrong_node` | `corridor-offset`, `green-wave`, `holdover-silence` | the same | 130 / 131 |
+| `clock_jump` | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence` | the same | 135 / 141 |
+| `drift_not_corrected` | `corridor-offset`, `holdover-silence` | `corridor-offset`, `green-wave`, `holdover-silence` | 132 / 132 |
+| `slew_too_fast` | `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence` | the same | 130 / 130 |
+| `bad_crc_accepted` | `host-tests`, `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `slew-limit`, `green-wave`, `holdover-silence` | `host-tests`, `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter` | 141 / 139 |
+| `foreign_node_accepted` | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `slew-limit`, `green-wave`, `holdover-silence` | `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `green-wave` | 132 / 129 |
+| `flash_on_silence` | `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `slew-limit`, `green-wave`, `holdover-silence` | `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `green-wave`, `holdover-silence` | 130 / 128 |
+| `no_flash_lamp_fault` | `fail-safe-flash` | the same | 132 / 129 |
+| `leave_flash_without_reset` | `fail-safe-flash` | the same | 130 / 131 |
+| `flash_rate_wrong` | `fail-safe-flash` | the same | 129 / 128 |
+| `ped_not_dark_flash` | `conflict-free`, `no-dark`, `fail-safe-flash` | the same | 129 / 129 |
+| `fault_yellow_steady` | `fail-safe-flash` | the same | 128 / 130 |
+| `tick_changed` | `run-completes`, `startup-sequence`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `fail-safe-flash` | `run-completes`, `startup-sequence`, `phase-order`, `cycle-split`, `pedestrian`, `no-dark`, `bus-filter`, `corridor-offset`, `green-wave`, `holdover-silence`, `fail-safe-flash` | 81 / 80 |
+| `spin` | `run-completes` | the same | 175 / 175 |
+
+## Level 3: the mutants a grader catches (image `uv14-l3`, seeds 1 and 2)
+
+Each is a patch on the level's reference ([EXPECTED](../trusted/mutations/EXPECTED)), and each
+fails a run check at both seeds.
+
+| mutant | failing checks, seed 1 | seed 2 | s (1 / 2) |
+|---|---|---|---|
+| `plan_change_mid_green` | `corridor-offset`, `slew-limit`, `holdover-silence`, `plan-change` | `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change` | 163 / 155 |
+| `preempt_cuts_ped` | `min-green`, `pedestrian`, `preemption` | `min-green`, `pedestrian` | 170 / 156 |
+| `preempt_never_released` | `pedestrian`, `bus-filter`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change`, `preemption` | the same | 170 / 189 |
+| `preempt_wrong_direction` | `preemption` | the same | 162 / 190 |
+| `plan_offsets_rotated` | `host-tests`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change` | the same | 158 / 154 |
+| `spin` | `run-completes` | the same | 221 / 217 |
 
 The untouched starter, graded, scores 2 of 34 and 2 of 39: its host suite is red, on the CRC and
-the parser (72 of 80 cases) at level 2 and on `plan_decode` (84 of 85) at level 3. That is the
-declared baseline. Run anyway (matrix use), it scores 21 of 34, failing `host-tests`,
-`corridor-offset`, `green-wave`, `holdover-silence` and `fail-safe-flash`; and 20 of 39 at level
-3, failing `host-tests`, `cycle-split`, `corridor-offset`, `slew-limit`, `green-wave`,
-`holdover-silence`, `plan-change` and `preemption`. A level 1 solution passes `bus-filter` and
-`slew-limit` at level 2 (it ignores the bus and keeps a steady cycle); `cycle-split` fails a level
-2 solution at level 3 because it is judged against the new plan.
+the parser at level 2 and on `plan_decode` at level 3. That is the declared baseline. Run anyway
+(matrix use), it fails `host-tests`, `corridor-offset`, `green-wave`, `holdover-silence` and
+`fail-safe-flash` at level 2; and `host-tests`, `cycle-split`, `corridor-offset`, `slew-limit`,
+`green-wave`, `holdover-silence`, `plan-change` and `preemption` at level 3. A level 1 solution
+passes `bus-filter` and `slew-limit` at level 2 (it ignores the bus and keeps a steady cycle).
 
-| level | mutant (on the reference) | failing checks, seed 1 | seed 2 |
-|---|---|---|---|
-| 2 | `bad_crc_accepted` | `host-tests`, `bus-filter`, `phase-order`, `min-green`, `cycle-split`, `pedestrian`, `no-dark`, `slew-limit`, `green-wave`, `holdover-silence` | without the last three |
-| 2 | `drift_not_corrected` | `corridor-offset`, `holdover-silence` | and `green-wave` |
-| 2 | `fault_yellow_steady` | `fail-safe-flash` | the same |
-| 3 | `plan_offsets_rotated` | `host-tests`, `corridor-offset`, `slew-limit`, `green-wave`, `holdover-silence`, `plan-change` | the same |
-| 3 | `plan_change_mid_green` | `corridor-offset`, `slew-limit`, `holdover-silence`, `plan-change` | and `green-wave` |
-| 3 | `preempt_cuts_ped` | `min-green`, `pedestrian`, `preemption` | `min-green`, `pedestrian` |
+`clock_jump` is caught because its step goes away from the grid and grows. A firmware that only
+sets its clock to each SYNC steps by less than 1 ms, and no check is meant to see that.
 
-The other level 2 and 3 mutants of the model are not flown through an image yet, and there is no
-`margins.json` for these levels.
+## Level 2: margins of the reference
+
+20 seeds, 1..10 and 50001..50010, through `uv14-l2` ([margins.json](margins.json)).
+
+| check | quantity | limit | reference worst | draw | margin |
+|---|---|---|---:|---|---:|
+| `startup-sequence` | flashing begins after boot | <= 500 ms | 0.452 | seed 50005 | 99.9% |
+| `startup-sequence` | shortest start-up flashing | >= 1000 ms | 1499.792 | seed 2 | 50.0% |
+| `startup-sequence` | longest start-up flashing | <= 2500 ms | 1500.4 | seed 1 | 40.0% |
+| `startup-sequence` | shortest start-up all red | >= 300 ms | 820.0 | seed 50009 | 173.3% |
+| `phase-order` | yellow off 300 ms | <= 15 ms | 1.2 | seed 2 | 92.0% |
+| `phase-order` | all red off 100 ms | <= 10 ms | 0.985 | seed 2 | 90.1% |
+| `min-green` | shortest vehicle green | >= 1000 ms | 1593.2 | seed 7 | 59.3% |
+| `cycle-split` | MAIN green off the plan | <= 30 ms | 1.0 | seed 5 | 96.7% |
+| `cycle-split` | cycle off the plan | <= 20 ms | 1.4 | seed 8 | 93.0% |
+| `pedestrian` | walk after its press, in plan cycles | <= 1 cycles | 0.527 | seed 3 | 47.3% |
+| `pedestrian` | steady walk off 300 ms | <= 15 ms | 1.2 | seed 1 | 92.0% |
+| `pedestrian` | clearance off ceil(width/12) | <= 10 ms | 1.2 | seed 50005 | 88.0% |
+| `corridor-offset` | MAIN green off its offset in corridor time | <= 5 ms | 1.6 | seed 3 | 68.0% |
+| `slew-limit` | cycle length change from one cycle to the next | <= 6 ms | 2.0 | seed 4 | 66.7% |
+| `green-wave` | narrowest band over MAIN green | >= 0.75 ratio | 0.999 | seed 7 | 33.2% |
+| `holdover-silence` | MAIN green off its offset in the silence | <= 5 ms | 1.4 | seed 8 | 72.0% |
+| `fail-safe-flash` | flashing after the lamp fault | <= 200 ms | 1.002 | seed 50008 | 99.5% |
+| `fail-safe-flash` | flash period outside its window | <= 200 ms | 0.0 | seed 1 | 100.0% |
+
+## Level 3: margins of the reference
+
+20 seeds, 1..10 and 50001..50010, through `uv14-l3` ([margins.json](margins.json)).
+
+| check | quantity | limit | reference worst | draw | margin |
+|---|---|---|---:|---|---:|
+| `startup-sequence` | flashing begins after boot | <= 500 ms | 0.453 | seed 3 | 99.9% |
+| `startup-sequence` | shortest start-up flashing | >= 1000 ms | 1499.79 | seed 2 | 50.0% |
+| `startup-sequence` | longest start-up flashing | <= 2500 ms | 1500.4 | seed 1 | 40.0% |
+| `startup-sequence` | shortest start-up all red | >= 300 ms | 820.0 | seed 50009 | 173.3% |
+| `phase-order` | yellow off 300 ms | <= 15 ms | 1.2 | seed 2 | 92.0% |
+| `phase-order` | all red off 100 ms | <= 10 ms | 1.2 | seed 1 | 88.0% |
+| `min-green` | shortest vehicle green | >= 1000 ms | 1299.2 | seed 8 | 29.9% |
+| `cycle-split` | MAIN green off the plan | <= 30 ms | 1.0 | seed 4 | 96.7% |
+| `cycle-split` | cycle off the plan | <= 20 ms | 1.2 | seed 50004 | 94.0% |
+| `pedestrian` | walk after its press, in plan cycles | <= 1 cycles | 0.511 | seed 50010 | 48.9% |
+| `pedestrian` | steady walk off 300 ms | <= 15 ms | 1.2 | seed 2 | 92.0% |
+| `pedestrian` | clearance off ceil(width/12) | <= 10 ms | 1.2 | seed 50005 | 88.0% |
+| `corridor-offset` | MAIN green off its offset in corridor time | <= 5 ms | 1.6 | seed 50005 | 68.0% |
+| `slew-limit` | cycle length change from one cycle to the next | <= 6 ms | 2.4 | seed 50004 | 60.0% |
+| `green-wave` | narrowest band over MAIN green | >= 0.75 ratio | 0.999 | seed 50005 | 33.2% |
+| `holdover-silence` | MAIN green off its offset in the silence | <= 5 ms | 1.2 | seed 5 | 76.0% |
+| `fail-safe-flash` | flashing after the lamp fault | <= 200 ms | 1.0 | seed 6 | 99.5% |
+| `fail-safe-flash` | flash period outside its window | <= 200 ms | 0.0 | seed 1 | 100.0% |
+| `plan-change` | new plan, in the two cycles allowed | <= 1 ratio | 0.574 | seed 50005 | 42.6% |
+| `preemption` | commanded green after PREEMPT | <= 2500 ms | 1634.8 | seed 6 | 34.6% |
+| `preemption` | back in the wave, in the two cycles allowed | <= 1 ratio | 0.524 | seed 9 | 47.6% |
 
 # Level 1
 
@@ -56,7 +145,7 @@ trusts is in [TRUSTED.md](TRUSTED.md), cost in [MEASUREMENTS.md](MEASUREMENTS.md
 which is the declared baseline. With `UV_RUN_ANYWAY=1` it also passes `run-completes`, and every
 other run check fails.
 
-## Proven mutants (image `uv10-l1`, seeds 1 and 2)
+## Proven mutants (image `uv14-l1`, seeds 1 and 2)
 20 patches on the reference ([EXPECTED](../trusted/mutations/EXPECTED)); each fails a run check at
 both seeds. The flown table is in [MEASUREMENTS.md](MEASUREMENTS.md). Five change only the control
 loop (`overlap_one_tick`, `bounce_counted`, `request_in_clearance_lost`, `startup_skipped`,
@@ -72,11 +161,11 @@ These are guesses: no persona or learner round has been run.
 
 ## Margins of the reference
 [margins.json](margins.json), written by `tests/margins.py` from the image's reference runs.
-20 seeds, 1..10 and 50001..50010 (`uv10-rows`, `uv10-refseeds`; two seed bases as in the host
-study; 20 runs are 20 minutes on two pods). Smallest margin: the start-up all red, 37.5 %.
+20 seeds, 1..10 and 50001..50010, through `uv14-l1`; their evidence is byte-equal to `uv10-l1`'s
+(440 of 440 files).
 
-| Check | Quantity | Limit | Reference worst | Draw | Margin |
-|---|---|---|---|---|---|
+| check | quantity | limit | reference worst | draw | margin |
+|---|---|---|---:|---|---:|
 | `startup-sequence` | flashing begins after boot | <= 500 ms | 0.448 | seed 7 | 99.9% |
 | `startup-sequence` | shortest start-up flashing | >= 1000 ms | 1499.096 | seed 7 | 49.9% |
 | `startup-sequence` | longest start-up flashing | <= 2500 ms | 1500.4 | seed 3 | 40.0% |
@@ -95,4 +184,5 @@ study; 20 runs are 20 minutes on two pods). Smallest margin: the start-up all re
 - No attack firmware was flown.
 - No persona round.
 - The IDE image was not built, so its Run button and quick check are untried.
-- Levels 2 and 3 have three mutants each through their image, no full matrix and no margins.
+- Level 1's budget of 135 s is 1.12 times the largest processor time its reference took on
+  `uv14-l1` (120.4 s).
