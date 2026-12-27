@@ -231,3 +231,55 @@ log, its END line or a head's first line missing voids every check that reads it
 | `preemption` | SYNC, PREEMPT, RELEASE | the commanded green and the recovery |
 | `holdover-silence` | SYNC before and after the silence, none inside | each controller starts a MAIN green within one plan cycle (+20 ms) of the silence opening |
 | `fail-safe-flash` | `FAULT_ASSERT`, `FAULT_CLEAR`, RESET | the fail-safe flash, start-up after RESET |
+
+## Level 1 firmware tree (uv08)
+
+`reference/firmware-l1/` is the complete tree; `run_cluster.sh tree DIR "label,level,seed,seconds"`
+builds it and flies `corridor.py` plans; `proof_l1.py` judges the runs. A grader takes only the
+student's four files.
+
+| Files | Owner |
+|---|---|
+| `src/main.c`, `src/rs485.c`, `include/{corridor,cfg}.h`, `prj.conf`, `boards/undaverde.overlay`, `CMakeLists.txt` | harness |
+| `src/seq.c`, `src/frame.c`, `src/plan.c`, `src/control.c` | student |
+
+Helpers (`include/corridor.h`): `uv_now_ms`, `uv_sleep_until_ms`, `uv_lamps` (one port write of
+all eight), `uv_button_get` / `uv_fault_get` (each interrupt's level and uptime in ms, oldest first,
+up to 64 waiting, no filtering), `uv_bus_get` / `uv_bus_send`. The console gets `UV CFG` and one
+`UV BTN` line per edge taken (with the cycle counter); no check reads it.
+
+Configuration block: `.noinit` words of `main.c`, written after `LoadELF`: `uv_cfg_magic`,
+`uv_cfg_width_mm`, `uv_cfg_cycle_ms`, `uv_cfg_main_ms`, `uv_cfg_offset0_ms`..`uv_cfg_offset3_ms`
+(`run.plan` lines `cycle_ms`, `main_ms`, `offset_ms i v`; `gen_resc.py --base-plan`). CROSS green is
+not in the block: cycle - MAIN - 800. Node id from the straps.
+
+Inputs are on PC8 (button) and PC9 (fault), straps on PC2/PC3. The emulated EXTI line n is shared
+by pin n of every port: with the button on PC0 and MAIN red on PB0 (the smoke wiring), lamp writes
+raised button interrupts (`uv08-first`) and a press during a lit MAIN red raised none
+(`uv08-second`, pedestrian failed, 2 walks for 4 presses).
+
+Host suite: `trusted/native/suite.py` (85 cases), mutants of the pure functions in
+`tests/test_uv_host.py`, the student's check `tests/run.sh` (10 cases).
+
+### Twin against host, level 1, seeds 1..20 (`uv08-l1a`, `uv08-l1b`)
+
+20 of 20 pass; 354 of 354 presses got a walk; 2460 interrupts for 2460 drawn edges, the closest two
+800 us apart on c0..c2 and 999 us on c3. Worst value of 20 runs:
+
+| metric | limit | twin c3 | twin c0..c2 | host c3 | host c0..c2 |
+|---|---|---:|---:|---:|---:|
+| startup latency ms | <= 500 | 0.44 | 0.40 | 10.50 | 10.50 |
+| start-up flash ms | 1000..2500 | 1499.1 | 1499.2 | 1499.6 | 1499.6 |
+| start-up all-red ms | 300..800 | 499.8 | 499.6 | 499.9 | 499.9 |
+| yellow dev ms | 15 | 0.09 | 0.40 | 0.09 | 0.09 |
+| all-red dev ms | 10 | 0.03 | 0.40 | 0.03 | 0.03 |
+| shortest green ms | >= 1000 | 1593.5 | 1593.2 | 1593.5 | 1593.5 |
+| split dev ms | 30 | 0.76 | 1.00 | 0.77 | 0.98 |
+| cycle dev ms | 20 | 2.36 | 3.00 | 2.45 | 2.90 |
+| walk delay, cycles | 1.0 | 0.535 | 0.520 | 0.536 | 0.522 |
+| walk dev ms | 15 | 0.09 | 0.40 | 0.09 | 0.09 |
+| clearance dev ms | 10 | 0.29 | 0.60 | 0.29 | 0.31 |
+
+A 60 s run: 90 / 91 / 93 s wall, 1.89 / 1.91 / 1.97 GiB peak RSS (min / median / max of 20).
+Seed 1 flown in two pods (`uv08-third`, `uv08-l1a`): lamp, io, bus and console logs identical.
+
