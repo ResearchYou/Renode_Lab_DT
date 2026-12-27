@@ -3676,3 +3676,14 @@ emulator turned out not to count an empty `for(;;);` at all, which no reading of
 study had caught 49 of 49 mutant rows on 2000 seeds: it measured the model. Order of work that this confirms: the
 spec, then step 1's measurements, then the spec again, before any reference is written; a study on assumed
 constants is a consistency check of the model and nothing more.
+
+## 27 Dec 23:35: a design the twin could not see, made visible in the kernel and not in the grader
+
+TimeCage's host model failed a firmware that creates a thread in an interrupt handler; the twin passed it at every
+seed, because Zephyr only forbids that with an assertion (`kernel/thread.c:791`) the build does not compile in. Three
+ways were open: turn assertions on (changes timing everywhere and prints kernel text a student cannot act on), accept
+the design (the statement would then allow what real hardware punishes), or add ten lines to the lab's kernel that
+stop the firmware with one sentence a student can act on. tc11 took the third. Of 308 console logs on the new images
+3 hold the sentence, all from that mutant; the reference logs of levels 1 and 2 stayed byte-equal to the previous
+images (40 of 60), level 3 moved by 1 us on most lines. The same step declared the one marginal design as not
+required instead of leaving a row without a line, which is what `compare` had flagged.

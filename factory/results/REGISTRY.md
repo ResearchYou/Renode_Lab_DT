@@ -26,7 +26,7 @@ candidate or its tree of record; persona rounds run on the images of record.
 | TideMark | record | `tidemark/scenario` | `f69b08a` | 18 | L1: 2, L2: 2 | L1: 109, L2: 77 | n/a | 48 (L1: 29 killed, 3 red_team, 2 solution; L2: 1 host_only, 35 killed, 3 red_team, 2 solution) |
 | ColdGate | record | `coldgate/scenario` | `c619182` | 18 | L1: 2, L2: 15 | L1: 189, L2: 182 | n/a | 51 (L1: 31 killed, 1 red_team, 2 solution; L2: 20 killed, 1 red_team, 5 solution) |
 | UndaVerde | record | `undaverde/scenario` | `509d443` | 19 | L1: 2, L2: 2, L3: 2 | L1: 157, L2: 172, L3: 86 | n/a | 38 (L1: 20 killed, 2 red_team, 1 solution; L2: 15 killed, 2 red_team, 1 solution; L3: 6 killed, 2 red_team, 1 solution) |
-| TimeCage | candidate | `timecage/scenario` | `5c90973` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 61 (L1: 22 killed, 2 red_team, 3 solution; L2: 25 killed, 2 red_team, 5 solution; L3: 15 killed, 2 red_team, 1 solution, 1 survives) |
+| TimeCage | record | `timecage/scenario` | `59ed31a` | 16 | L1: 2, L2: 2, L3: 5 | L1: 61, L2: 80, L3: 73 | n/a | 64 (L1: 23 killed, 2 red_team, 3 solution; L2: 26 killed, 2 red_team, 5 solution; L3: 16 killed, 2 red_team, 4 solution, 1 survives) |
 
 Typed lines follow `factory/personas/pace.py`: non-blank lines new or rewritten, moved code free,
 files under `tests/` left out. Mutants: `killed` = EXPECTED names a run check that fails on every
@@ -82,9 +82,9 @@ verdict on this build, of all rows for the level; evicted, stopped and void runs
 | UndaVerde | 1 | `uv15-l1` | 548d7fc | 45bcaf9eae42 | 22 of 22 | 2 of 2 | 20 of 20 | 0 | 0 |
 | UndaVerde | 2 | `uv15-l2` | 548d7fc | 58522c89a3a2 | 22 of 22 | 2 of 2 | 15 of 15 | 0 | 0 |
 | UndaVerde | 3 | `uv15-l3` | 548d7fc | 03c670c2f2a1 | 24 of 24 | 2 of 2 | 6 of 6 | 0 | 0 |
-| TimeCage | 1 | `tc10c-l1` | 43d6f11 | a3e68ddbc849 | 25 of 25 | 1 of 1 | 22 of 22 | 0 | 0 |
-| TimeCage | 2 | `tc10c-l2` | 43d6f11 | a2f8fe16cc90 | 25 of 25 | 1 of 1 | 25 of 25 | 0 | 0 |
-| TimeCage | 3 | `tc10c-l3` | 43d6f11 | 509e9860ca17 | 25 of 25 | 1 of 1 | 16 of 16 | 0 | 0 |
+| TimeCage | 1 | `tc11-l1` | d0463f8 | 824670b50a3a | 47 of 47 | 1 of 1 | 23 of 23 | 0 | 0 |
+| TimeCage | 2 | `tc11-l2` | d0463f8 | d4fbf9afb5c1 | 47 of 47 | 1 of 1 | 26 of 26 | 0 | 0 |
+| TimeCage | 3 | `tc11-l3` | d0463f8 | 55c2c1953bbd | 47 of 47 | 1 of 1 | 17 of 17 | 0 | 0 |
 
 ## Task size per file
 
@@ -245,4 +245,4 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | TideMark | `tm10-l1`, `tm10-l2` | none | none | `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg15-l1`, `cg15-l2` | none | `cg12-l1`, `cg12-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
 | UndaVerde | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | none | none | none |
-| TimeCage | none | `tc10c-l1`, `tc10c-l2`, `tc10c-l3` | none | none | none |
+| TimeCage | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none | none | none |

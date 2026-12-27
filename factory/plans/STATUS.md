@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 23:14
+Last update: 2026-12-27 23:35
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,23 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 23:35: tc11 accepted, TimeCage of record on `tc11-l1..3`; uv16 out.** Worker w137 (Sonnet, 21:18 to 23:20)
+  reported done. Rerun by me: the tree's tests (349 passed), `labkit.matrix compare` per level over proof, matrix,
+  pairf and cmp-tc11 batches (L1 mutants=23, L2 26, L3 17 with one not-required; mismatch 0, OK, no PROBLEM line);
+  read: the diff of the trap patch, `grade.py`, the Dockerfile, EXPECTED, the two `__arm__` patches and the level 3
+  statement; `created_in_the_interrupt_handler` fails eleven checks at seeds 1 and 2; margins.json holds 42 entries on
+  the tc11 images, smallest 32.5 / 33.5 %. Not rerun by me: the byte comparison of the 60 reference logs with tc10c
+  (40 equal; level 3 differs by 1 us on most lines, which the worker reports and I accept: the second trap moved
+  kernel code). Registry: record `59ed31af`, images `tc11-l1..3`, candidate line removed. Gate: every item PASS at
+  the three levels except (g). Done by me after: surfaces `timecage-tc11-l1..3`, hint files
+  `personas/hints/timecage-tc11-l1..3.md` (10, 11, 10 hints from the tree's `docs/hints-l*.md`), preflight "may
+  start" for the three, and a third chain `chain-day28c.sh` (pid 2915997; rounds of 180, 120, 100 minutes) that
+  waits for the engine like the other two. Three chains are six sessions, the cap on engine streams: while they fly,
+  no DeepSeek worker is added. Dispatched 23:30 into the free slot: **w142 uv16** (Sonnet, limit 00:50, brief
+  `w142-uv16.txt`): one `__arm__` mutant per UndaVerde level for gate item (d), six rows on `uv15-*`, no image.
+  Running beside it: w141 qt02 (limit 02:40). Next into a free slot: QuietTick step 4 after qt02; the StackWatch
+  spec; the budget step for VanGate 2 (its stopped rows reached 0.42 to 0.47 of the plan, close to the half the
+  pace rule turns on). Still open at TimeCage: SPEC sections 3 to 6 not rewritten; no IDE image.
 - **27 Dec 23:14: check-in. tl02 accepted and merged (QuietTick's spec on measured costs), qt02 out (validator, host suite, references).**
   - Engine: health 503, probe 502 at 23:10, twenty-one hours down; token ends 28 Dec 19:37. Both chains
     (`chain-day28.sh` pid 2847790, `chain-day28b.sh` pid 2869448) wait.

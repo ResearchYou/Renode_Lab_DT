@@ -19717,24 +19717,24 @@
   {
    "name": "timecage",
    "title": "TimeCage",
-   "basis": "candidate",
+   "basis": "record",
    "worktree": "timecage-scn",
    "image": "timecage",
    "images": {
-    "1": "tc10c-l1",
-    "2": "tc10c-l2",
-    "3": "tc10c-l3"
+    "1": "tc11-l1",
+    "2": "tc11-l2",
+    "3": "tc11-l3"
    },
-   "persona_images": [],
-   "candidate_images": [
-    "tc10c-l1",
-    "tc10c-l2",
-    "tc10c-l3"
+   "persona_images": [
+    "tc11-l1",
+    "tc11-l2",
+    "tc11-l3"
    ],
+   "candidate_images": [],
    "rounds": [],
    "error": null,
    "branch": "timecage/scenario",
-   "commit": "5c90973c9fe4dd4435a73d3bf60a225204c55f11",
+   "commit": "59ed31afc9040243ba7343227a7fa9b227718a0b",
    "manifest": {
     "present": true,
     "id": "stm32f4-timecage",
@@ -19878,8 +19878,8 @@
     "expected_files": [
      "trusted/mutations/EXPECTED"
     ],
-    "patches": 64,
-    "mutants": 61,
+    "patches": 66,
+    "mutants": 64,
     "red_team": [
      {
       "name": "busy_wait-graded",
@@ -19940,6 +19940,18 @@
       "level": "2"
      },
      {
+      "name": "limit_at_the_budget",
+      "level": "3"
+     },
+     {
+      "name": "switch_hook_timer_plus_one_tick",
+      "level": "3"
+     },
+     {
+      "name": "timer_corrected_by_statistics",
+      "level": "3"
+     },
+     {
       "name": "reference-graded",
       "level": "3"
      }
@@ -19947,56 +19959,46 @@
     "harness": [],
     "counts": {
      "1": {
-      "killed": 22,
+      "killed": 23,
       "solution": 3,
       "red_team": 2
      },
      "2": {
-      "killed": 25,
+      "killed": 26,
       "solution": 5,
       "red_team": 2
      },
      "3": {
-      "killed": 15,
+      "killed": 16,
       "survives": 1,
-      "solution": 1,
+      "solution": 4,
       "red_team": 2
      }
     },
     "classes": {
-     "equivalent": [
-      "created_in_the_interrupt_handler"
+     "not_required": [
+      "tick_charge_plus_one_tick"
      ]
     },
     "excused": [
      {
-      "name": "created_in_the_interrupt_handler",
+      "name": "tick_charge_plus_one_tick",
       "level": "3",
-      "class": "equivalent"
+      "class": "not_required"
      }
     ],
     "unexcused": [],
     "unparsed": [],
-    "patches_without_row": [
-     "tick_charge_plus_one_tick"
+    "patches_without_row": [],
+    "split_patches": [
+     "rta_floor_on_target",
+     "window_trips_one_early_on_target"
     ],
-    "split_patches": [],
-    "host_suite": [],
+    "host_suite": [
+     "host-tests"
+    ],
     "labkit_error": null,
-    "superseded": [
-     {
-      "label": "switch_at_critical_release@s1",
-      "batch": "tc10-c-alt-l2",
-      "reason": "the alternative applied a change retroactively when the critical job ran late; repaired and flown again in tc10-c-alt-l2b",
-      "level": null
-     },
-     {
-      "label": "switch_at_critical_release@s2",
-      "batch": "tc10-c-alt-l2",
-      "reason": "the alternative applied a change retroactively when the critical job ran late; repaired and flown again in tc10-c-alt-l2b",
-      "level": null
-     }
-    ],
+    "superseded": [],
     "superseded_errors": [],
     "covers": {
      "1": true,
@@ -20011,7 +20013,7 @@
    },
    "void": {
     "calls": [
-     "trusted/tools/grade.py:128"
+     "trusted/tools/grade.py:126"
     ],
     "kit_version": "1.6.1",
     "kit_from": "the base image tag",
@@ -20024,14 +20026,14 @@
     ],
     "other_user": [],
     "builds": [
-     "trusted/tools/grade.py:139",
-     "trusted/tools/measure_cpu.sh:19",
+     "trusted/tools/grade.py:137",
+     "trusted/tools/measure_cpu.sh:20",
      "trusted/tools/run_cluster.sh:59",
      "trusted/tools/table.py:23"
     ],
     "trusted_record": [
-     "trusted/tools/grade.py:123",
-     "trusted/tools/grade.py:323",
+     "trusted/tools/grade.py:121",
+     "trusted/tools/grade.py:326",
      "trusted/tools/table.py:26",
      "trusted/tools/table.py:59",
      "trusted/tools/table.py:60",
@@ -20043,12 +20045,12 @@
      "trusted/tools/grade.py:46"
     ],
     "renode_starts": [
-     "trusted/tools/grade.py:209",
-     "trusted/tools/measure_cpu.sh:39",
+     "trusted/tools/grade.py:213",
+     "trusted/tools/measure_cpu.sh:40",
      "trusted/tools/run_cluster.sh:103"
     ],
     "matrix_only": [
-     "trusted/tools/grade.py:304"
+     "trusted/tools/grade.py:307"
     ]
    },
    "machines": [
@@ -20062,11 +20064,11 @@
     "file": "docs/margins.json",
     "doc": {
      "schema": "lab.margins/1",
-     "commit": "43d6f11d",
+     "commit": "d0463f84",
      "image": [
-      "timecage:tc10c-l1",
-      "timecage:tc10c-l2",
-      "timecage:tc10c-l3"
+      "timecage:tc11-l1",
+      "timecage:tc11-l2",
+      "timecage:tc11-l3"
      ],
      "margins": [
       {
@@ -20079,7 +20081,7 @@
        "worst": 199,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
        "margin": 0.5025
       },
       {
@@ -20092,7 +20094,7 @@
        "worst": 6,
        "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
        "margin": 0.988
       },
       {
@@ -20105,7 +20107,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -20118,7 +20120,7 @@
        "worst": 10,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
        "margin": 0.98
       },
       {
@@ -20131,7 +20133,7 @@
        "worst": 0.6747,
        "worst_draw": "seed 50008",
        "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
        "margin": 0.3253
       },
       {
@@ -20144,7 +20146,7 @@
        "worst": 0.6747,
        "worst_draw": "seed 50008",
        "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
        "margin": 0.3253
       },
       {
@@ -20157,7 +20159,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -20167,11 +20169,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 50,
-       "worst": 13.042,
+       "worst": 13.321,
        "worst_draw": "seed 50004",
        "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.7392
+       "drawn": "tc11-proof-l1, image timecage:tc11-l1, seeds 1..10 and 50001..50010",
+       "margin": 0.7336
       },
       {
        "check": "release-once",
@@ -20183,7 +20185,7 @@
        "worst": 207,
        "worst_draw": "seed 50010",
        "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
        "margin": 0.4825
       },
       {
@@ -20196,7 +20198,7 @@
        "worst": 64,
        "worst_draw": "seed 9",
        "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
        "margin": 0.872
       },
       {
@@ -20209,7 +20211,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -20222,7 +20224,7 @@
        "worst": 11,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
        "margin": 0.978
       },
       {
@@ -20235,7 +20237,7 @@
        "worst": 0.6649,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3351
       },
       {
@@ -20248,7 +20250,7 @@
        "worst": 0.6649,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3351
       },
       {
@@ -20261,7 +20263,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -20274,7 +20276,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -20287,7 +20289,7 @@
        "worst": 1,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
        "margin": 0.998
       },
       {
@@ -20300,7 +20302,7 @@
        "worst": 2,
        "worst_draw": "seed 9",
        "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
        "margin": 0.998
       },
       {
@@ -20313,7 +20315,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -20326,7 +20328,7 @@
        "worst": 0.6649,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
        "margin": 0.3351
       },
       {
@@ -20336,11 +20338,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 50,
-       "worst": 12.308,
-       "worst_draw": "seed 10",
+       "worst": 13.035,
+       "worst_draw": "seed 5",
        "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.7538
+       "drawn": "tc11-proof-l2, image timecage:tc11-l2, seeds 1..10 and 50001..50010",
+       "margin": 0.7393
       },
       {
        "check": "release-once",
@@ -20352,7 +20354,7 @@
        "worst": 215,
        "worst_draw": "seed 50009",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 0.4625
       },
       {
@@ -20365,7 +20367,7 @@
        "worst": 79.0,
        "worst_draw": "seed 4",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 0.842
       },
       {
@@ -20378,7 +20380,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -20391,7 +20393,7 @@
        "worst": 13,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 0.974
       },
       {
@@ -20404,7 +20406,7 @@
        "worst": 0.6108,
        "worst_draw": "seed 50003",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 0.3892
       },
       {
@@ -20417,7 +20419,7 @@
        "worst": 0.5444,
        "worst_draw": "seed 4",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 0.4556
       },
       {
@@ -20430,7 +20432,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -20443,7 +20445,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -20456,7 +20458,7 @@
        "worst": 59.0,
        "worst_draw": "seed 7",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 0.882
       },
       {
@@ -20469,7 +20471,7 @@
        "worst": 14,
        "worst_draw": "seed 3",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 0.986
       },
       {
@@ -20482,7 +20484,7 @@
        "worst": 0,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 1.0
       },
       {
@@ -20495,7 +20497,7 @@
        "worst": 17,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 0.4333
       },
       {
@@ -20508,7 +20510,7 @@
        "worst": -7,
        "worst_draw": "seed 1",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 1.7
       },
       {
@@ -20521,7 +20523,7 @@
        "worst": 0.6108,
        "worst_draw": "seed 50003",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
        "margin": 0.3892
       },
       {
@@ -20531,11 +20533,11 @@
        "unit": "s",
        "sense": "max",
        "limit": 80,
-       "worst": 22.492,
-       "worst_draw": "seed 9",
+       "worst": 23.29,
+       "worst_draw": "seed 2",
        "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 0.7188
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, seeds 1..10 and 50001..50010",
+       "margin": 0.7089
       },
       {
        "check": "stuck-cut",
@@ -20544,11 +20546,11 @@
        "unit": "steps",
        "sense": "max",
        "limit": 30,
-       "worst": 8,
-       "worst_draw": "seed 6",
-       "draws": 23,
-       "drawn": "tc08-p4 (tc08's build, not an image of tc10), limit_at_the_budget, seeds 1..23",
-       "margin": 0.7333
+       "worst": 7,
+       "worst_draw": "seed 1",
+       "draws": 2,
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, limit_at_the_budget, seeds 1 and 2",
+       "margin": 0.7667
       },
       {
        "check": "budget-cut",
@@ -20559,8 +20561,8 @@
        "limit": 10,
        "worst": 3,
        "worst_draw": "seed 1",
-       "draws": 23,
-       "drawn": "tc08-p4 (tc08's build, not an image of tc10), limit_at_the_budget, seeds 1..23",
+       "draws": 2,
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, limit_at_the_budget, seeds 1 and 2",
        "margin": 0.7
       },
       {
@@ -20570,11 +20572,11 @@
        "unit": "steps",
        "sense": "max",
        "limit": 30,
-       "worst": 17,
-       "worst_draw": "seed 5",
-       "draws": 10,
-       "drawn": "tc08-p4 (tc08's build, not an image of tc10), switch_hook_timer_plus_one_tick, seeds 1..10",
-       "margin": 0.4333
+       "worst": 12,
+       "worst_draw": "seed 1",
+       "draws": 2,
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
+       "margin": 0.6
       },
       {
        "check": "budget-cut",
@@ -20583,11 +20585,11 @@
        "unit": "steps",
        "sense": "max",
        "limit": 10,
-       "worst": 1,
-       "worst_draw": "seed 10",
-       "draws": 10,
-       "drawn": "tc08-p4 (tc08's build, not an image of tc10), switch_hook_timer_plus_one_tick, seeds 1..10",
-       "margin": 0.9
+       "worst": 0,
+       "worst_draw": "seed 2",
+       "draws": 2,
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, switch_hook_timer_plus_one_tick, seeds 1 and 2",
+       "margin": 1.0
       },
       {
        "check": "stuck-cut",
@@ -20598,8 +20600,8 @@
        "limit": 30,
        "worst": 9,
        "worst_draw": "seed 1",
-       "draws": 10,
-       "drawn": "tc08-p4 (tc08's build, not an image of tc10), timer_corrected_by_statistics, seeds 1..10",
+       "draws": 2,
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, timer_corrected_by_statistics, seeds 1 and 2",
        "margin": 0.7
       },
       {
@@ -20609,11 +20611,11 @@
        "unit": "steps",
        "sense": "max",
        "limit": 10,
-       "worst": 3,
-       "worst_draw": "seed 8",
-       "draws": 10,
-       "drawn": "tc08-p4 (tc08's build, not an image of tc10), timer_corrected_by_statistics, seeds 1..10",
-       "margin": 0.7
+       "worst": 0,
+       "worst_draw": "seed 2",
+       "draws": 2,
+       "drawn": "tc11-proof-l3, image timecage:tc11-l3, timer_corrected_by_statistics, seeds 1 and 2",
+       "margin": 1.0
       }
      ],
      "not_numeric": [
@@ -20633,18 +20635,18 @@
    },
    "on_disk": [
     {
-     "tag": "tc10c-l1",
+     "tag": "tc11-l1",
      "level": "1",
-     "built_from": "43d6f11d557e0b758b9d9af4170b926f7cb2f129",
+     "built_from": "d0463f84f47a1593a03ad2af830562ff57b85be7",
      "built_from_how": "recorded by lab build",
      "changed_since": [],
-     "digest": "sha256:a3e68ddbc849c299b0e0c0ce43e8bd126c36e3f567e120ac7bcc5a55d718516c",
-     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc10c-l1-20261227T174918Z.json",
+     "digest": "sha256:824670b50a3a80680017d86bd7c9dd795c855598d187c44657ba7eec691784dc",
+     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc11-l1-20261227T192134Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 25,
+      "passed": 47,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -20667,7 +20669,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tc10/c-proof-l1/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/tc11/proof-l1/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -20680,8 +20682,8 @@
       "same": [
        {
         "pair": [
-         "tc10/c-pair-l1 reference@s11",
-         "tc10/c-pair-l1 reference@s11-again"
+         "tc11/pairf-l1 reference@s11",
+         "tc11/pairf-l1 reference@s11-again"
         ],
         "files": [
          "oven.log"
@@ -20689,12 +20691,22 @@
        }
       ],
       "differ": [],
-      "no_evidence": [],
+      "no_evidence": [
+       {
+        "pair": [
+         "tc11/pair-l1 reference@s11",
+         "tc11/pair-l1 reference@s11-again"
+        ],
+        "files": [
+         "oven.log"
+        ]
+       }
+      ],
       "unnamed": []
      },
      "matrix": {
-      "expected": 22,
-      "judged": 22,
+      "expected": 23,
+      "judged": 23,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -20707,10 +20719,7 @@
        "judged": 2,
        "not_run": [],
        "partial": [],
-       "one_setting": [
-        "busy_wait-graded",
-        "never-graded"
-       ],
+       "one_setting": [],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -20742,18 +20751,18 @@
      }
     },
     {
-     "tag": "tc10c-l2",
+     "tag": "tc11-l2",
      "level": "2",
-     "built_from": "43d6f11d557e0b758b9d9af4170b926f7cb2f129",
+     "built_from": "d0463f84f47a1593a03ad2af830562ff57b85be7",
      "built_from_how": "recorded by lab build",
      "changed_since": [],
-     "digest": "sha256:a2f8fe16cc9000ca63c274ddde670ddc8acc98268e20790b8a2a7d6f6ce513eb",
-     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc10c-l2-20261227T175136Z.json",
+     "digest": "sha256:d4fbf9afb5c1667751ee4507f5a87f9427fc0ae2f84570b73e166d01d40bab94",
+     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc11-l2-20261227T192414Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 25,
+      "passed": 47,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -20782,7 +20791,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tc10/c-proof-l2/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/tc11/proof-l2/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -20795,8 +20804,8 @@
       "same": [
        {
         "pair": [
-         "tc10/c-pair-l2 reference@s11",
-         "tc10/c-pair-l2 reference@s11-again"
+         "tc11/pairf-l2 reference@s11",
+         "tc11/pairf-l2 reference@s11-again"
         ],
         "files": [
          "oven.log"
@@ -20804,12 +20813,22 @@
        }
       ],
       "differ": [],
-      "no_evidence": [],
+      "no_evidence": [
+       {
+        "pair": [
+         "tc11/pair-l2 reference@s11",
+         "tc11/pair-l2 reference@s11-again"
+        ],
+        "files": [
+         "oven.log"
+        ]
+       }
+      ],
       "unnamed": []
      },
      "matrix": {
-      "expected": 25,
-      "judged": 25,
+      "expected": 26,
+      "judged": 26,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -20822,10 +20841,7 @@
        "judged": 2,
        "not_run": [],
        "partial": [],
-       "one_setting": [
-        "busy_wait-graded",
-        "never-graded"
-       ],
+       "one_setting": [],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -20852,28 +20868,25 @@
       "like_starter": [],
       "reference_rows": [],
       "without_row": [],
-      "superseded": 2,
-      "superseded_rows": [
-       "switch_at_critical_release@s1 at tc10-c-alt-l2",
-       "switch_at_critical_release@s2 at tc10-c-alt-l2"
-      ],
+      "superseded": 0,
+      "superseded_rows": [],
       "superseded_problems": [],
       "from_siblings": ""
      }
     },
     {
-     "tag": "tc10c-l3",
+     "tag": "tc11-l3",
      "level": "3",
-     "built_from": "43d6f11d557e0b758b9d9af4170b926f7cb2f129",
+     "built_from": "d0463f84f47a1593a03ad2af830562ff57b85be7",
      "built_from_how": "recorded by lab build",
      "changed_since": [],
-     "digest": "sha256:509e9860ca1703c449fd86a47f66a000778f329dd6d014db38b79ea87def18c1",
-     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc10c-l3-20261227T175155Z.json",
+     "digest": "sha256:55c2c1953bbdaabc000d0f4d2d97bfd3c2376645fea70a17a01a8749110abf38",
+     "build_log": "/home/ultra/lab-runs/_builds/timecage-tc11-l3-20261227T192441Z.json",
      "older_digests": 0,
      "by_digest": {},
      "stopped_runs": 0,
      "reference": {
-      "passed": 25,
+      "passed": 47,
       "failed": 0,
       "void": 0,
       "failed_run": null,
@@ -20903,7 +20916,7 @@
       "passed": 0,
       "failed": 1,
       "void": 0,
-      "failed_run": "/home/ultra/lab-runs/tc10/c-proof-l3/output/batch/starter",
+      "failed_run": "/home/ultra/lab-runs/tc11/proof-l3/output/batch/starter",
       "matrix_only": 0,
       "passed_ids": [
        [
@@ -20919,8 +20932,8 @@
       "same": [
        {
         "pair": [
-         "tc10/c-pair-l3 reference@s11",
-         "tc10/c-pair-l3 reference@s11-again"
+         "tc11/pairf-l3 reference@s11",
+         "tc11/pairf-l3 reference@s11-again"
         ],
         "files": [
          "oven.log"
@@ -20928,12 +20941,22 @@
        }
       ],
       "differ": [],
-      "no_evidence": [],
+      "no_evidence": [
+       {
+        "pair": [
+         "tc11/pair-l3 reference@s11",
+         "tc11/pair-l3 reference@s11-again"
+        ],
+        "files": [
+         "oven.log"
+        ]
+       }
+      ],
       "unnamed": []
      },
      "matrix": {
-      "expected": 16,
-      "judged": 16,
+      "expected": 17,
+      "judged": 17,
       "not_run": [],
       "partial": [],
       "one_setting": [],
@@ -20946,10 +20969,7 @@
        "judged": 2,
        "not_run": [],
        "partial": [],
-       "one_setting": [
-        "busy_wait-graded",
-        "never-graded"
-       ],
+       "one_setting": [],
        "survivors": [],
        "differs": [],
        "more_failed": []
@@ -20962,7 +20982,10 @@
       "red_passes": [],
       "solutions": {
        "passed": [
-        "reference-graded"
+        "limit_at_the_budget",
+        "reference-graded",
+        "switch_hook_timer_plus_one_tick",
+        "timer_corrected_by_statistics"
        ],
        "failed": [],
        "not_run": []
@@ -20971,9 +20994,7 @@
       "void_rows": [],
       "like_starter": [],
       "reference_rows": [],
-      "without_row": [
-       "tick_charge_plus_one_tick"
-      ],
+      "without_row": [],
       "superseded": 0,
       "superseded_rows": [],
       "superseded_problems": [],
@@ -22019,921 +22040,6 @@
       "native-tests",
       "trusted-inputs",
       "run-completes"
-     ]
-    },
-    "error": null
-   },
-   "image_tags": {
-    "persona_rounds": [],
-    "tree_docs": [],
-    "recovered_runs": []
-   },
-   "on_disk": []
-  },
-  {
-   "name": "timecage",
-   "title": "TimeCage",
-   "basis": "record",
-   "worktree": "timecage-scn",
-   "image": "timecage",
-   "images": {},
-   "persona_images": [],
-   "candidate_images": [
-    "tc10c-l1",
-    "tc10c-l2",
-    "tc10c-l3"
-   ],
-   "rounds": [],
-   "error": null,
-   "branch": "timecage/scenario",
-   "commit": "5c90973c9fe4dd4435a73d3bf60a225204c55f11",
-   "manifest": {
-    "present": true,
-    "id": "stm32f4-timecage",
-    "levels": [
-     "1",
-     "2",
-     "3"
-    ],
-    "checks": [
-     "build",
-     "host-tests",
-     "trusted-inputs",
-     "analysis",
-     "release-once",
-     "release-latency",
-     "deadline",
-     "priority",
-     "critical-deadline",
-     "budget-cut",
-     "overrun-report",
-     "mode-change",
-     "mode-return",
-     "miss-report",
-     "stuck-cut",
-     "run-completes"
-    ],
-    "check_variants": {
-     "checks_level1": [
-      "build",
-      "host-tests",
-      "trusted-inputs",
-      "analysis",
-      "release-once",
-      "release-latency",
-      "deadline",
-      "priority",
-      "run-completes"
-     ],
-     "checks_level2": [
-      "build",
-      "host-tests",
-      "trusted-inputs",
-      "analysis",
-      "release-once",
-      "release-latency",
-      "deadline",
-      "priority",
-      "critical-deadline",
-      "budget-cut",
-      "overrun-report",
-      "mode-change",
-      "mode-return",
-      "miss-report",
-      "run-completes"
-     ],
-     "checks_level3": [
-      "build",
-      "host-tests",
-      "trusted-inputs",
-      "analysis",
-      "release-once",
-      "release-latency",
-      "deadline",
-      "priority",
-      "critical-deadline",
-      "budget-cut",
-      "overrun-report",
-      "mode-change",
-      "mode-return",
-      "miss-report",
-      "stuck-cut",
-      "run-completes"
-     ]
-    },
-    "baseline": {
-     "1": [
-      "build",
-      "trusted-inputs"
-     ],
-     "2": [
-      "build",
-      "trusted-inputs"
-     ],
-     "3": [
-      "build",
-      "host-tests",
-      "trusted-inputs",
-      "analysis",
-      "run-completes"
-     ]
-    },
-    "evidence_files": [
-     "oven.log"
-    ]
-   },
-   "levels": [
-    "1",
-    "2",
-    "3"
-   ],
-   "default_level": "1",
-   "size": [
-    {
-     "level": "1",
-     "typed": 61,
-     "files": {
-      "src/sched.c": 35,
-      "src/sched_pure.c": 26
-     },
-     "test_lines": 0,
-     "starter": "firmware",
-     "reference": "reference/firmware-l1",
-     "note": null
-    },
-    {
-     "level": "2",
-     "typed": 80,
-     "files": {
-      "src/sched.c": 64,
-      "src/sched_pure.c": 16
-     },
-     "test_lines": 0,
-     "starter": "firmware with levels/2/firmware",
-     "reference": "reference/firmware-l2",
-     "note": null
-    },
-    {
-     "level": "3",
-     "typed": 73,
-     "files": {
-      "src/sched.c": 73
-     },
-     "test_lines": 0,
-     "starter": "firmware with levels/3/firmware",
-     "reference": "reference/firmware-l3",
-     "note": null
-    }
-   ],
-   "hints": null,
-   "mutants": {
-    "expected_files": [
-     "trusted/mutations/EXPECTED"
-    ],
-    "patches": 64,
-    "mutants": 61,
-    "red_team": [
-     {
-      "name": "busy_wait-graded",
-      "level": "1"
-     },
-     {
-      "name": "never-graded",
-      "level": "1"
-     },
-     {
-      "name": "busy_wait-graded",
-      "level": "2"
-     },
-     {
-      "name": "never-graded",
-      "level": "2"
-     },
-     {
-      "name": "busy_wait-graded",
-      "level": "3"
-     },
-     {
-      "name": "never-graded",
-      "level": "3"
-     }
-    ],
-    "solutions": [
-     {
-      "name": "woken_by_timer_and_semaphore",
-      "level": "1"
-     },
-     {
-      "name": "dispatcher_at_step_boundaries",
-      "level": "1"
-     },
-     {
-      "name": "reference-graded",
-      "level": "1"
-     },
-     {
-      "name": "cut_by_timer",
-      "level": "2"
-     },
-     {
-      "name": "switch_at_critical_release",
-      "level": "2"
-     },
-     {
-      "name": "report_from_reporter_thread",
-      "level": "2"
-     },
-     {
-      "name": "woken_by_timer_and_semaphore",
-      "level": "2"
-     },
-     {
-      "name": "reference-graded",
-      "level": "2"
-     },
-     {
-      "name": "reference-graded",
-      "level": "3"
-     }
-    ],
-    "harness": [],
-    "counts": {
-     "1": {
-      "killed": 22,
-      "solution": 3,
-      "red_team": 2
-     },
-     "2": {
-      "killed": 25,
-      "solution": 5,
-      "red_team": 2
-     },
-     "3": {
-      "killed": 15,
-      "survives": 1,
-      "solution": 1,
-      "red_team": 2
-     }
-    },
-    "classes": {
-     "equivalent": [
-      "created_in_the_interrupt_handler"
-     ]
-    },
-    "excused": [
-     {
-      "name": "created_in_the_interrupt_handler",
-      "level": "3",
-      "class": "equivalent"
-     }
-    ],
-    "unexcused": [],
-    "unparsed": [],
-    "patches_without_row": [
-     "tick_charge_plus_one_tick"
-    ],
-    "split_patches": [],
-    "host_suite": [],
-    "labkit_error": null,
-    "superseded": [
-     {
-      "label": "switch_at_critical_release@s1",
-      "batch": "tc10-c-alt-l2",
-      "reason": "the alternative applied a change retroactively when the critical job ran late; repaired and flown again in tc10-c-alt-l2b",
-      "level": null
-     },
-     {
-      "label": "switch_at_critical_release@s2",
-      "batch": "tc10-c-alt-l2",
-      "reason": "the alternative applied a change retroactively when the critical job ran late; repaired and flown again in tc10-c-alt-l2b",
-      "level": null
-     }
-    ],
-    "superseded_errors": [],
-    "covers": {
-     "1": true,
-     "2": true,
-     "3": true
-    }
-   },
-   "evidence": {
-    "file": "docs/SCENARIO.md",
-    "header": "| check | level | W | evidence source | can the participant write it? |",
-    "checks_missing": []
-   },
-   "void": {
-    "calls": [
-     "trusted/tools/grade.py:128"
-    ],
-    "kit_version": "1.6.1",
-    "kit_from": "the base image tag",
-    "base_image": "renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1"
-   },
-   "run": {
-    "sandbox": [
-     "trusted/tools/grade.py:9",
-     "trusted/tools/grade.py:49"
-    ],
-    "other_user": [],
-    "builds": [
-     "trusted/tools/grade.py:139",
-     "trusted/tools/measure_cpu.sh:19",
-     "trusted/tools/run_cluster.sh:59",
-     "trusted/tools/table.py:23"
-    ],
-    "trusted_record": [
-     "trusted/tools/grade.py:123",
-     "trusted/tools/grade.py:323",
-     "trusted/tools/table.py:26",
-     "trusted/tools/table.py:59",
-     "trusted/tools/table.py:60",
-     "trusted/tools/table.py:61",
-     "trusted/tools/table.py:71"
-    ],
-    "mutants_in_image": [],
-    "completion": [
-     "trusted/tools/grade.py:46"
-    ],
-    "renode_starts": [
-     "trusted/tools/grade.py:209",
-     "trusted/tools/measure_cpu.sh:39",
-     "trusted/tools/run_cluster.sh:103"
-    ],
-    "matrix_only": [
-     "trusted/tools/grade.py:304"
-    ]
-   },
-   "machines": [
-    {
-     "file": "trusted/tools/gen_resc.py",
-     "several": false,
-     "serial": true
-    }
-   ],
-   "margins": {
-    "file": "docs/margins.json",
-    "doc": {
-     "schema": "lab.margins/1",
-     "commit": "43d6f11d",
-     "image": [
-      "timecage:tc10c-l1",
-      "timecage:tc10c-l2",
-      "timecage:tc10c-l3"
-     ],
-     "margins": [
-      {
-       "check": "release-once",
-       "level": 1,
-       "quantity": "first step before the release is due",
-       "unit": "us",
-       "sense": "max",
-       "limit": 400,
-       "worst": 199,
-       "worst_draw": "seed 2",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.5025
-      },
-      {
-       "check": "release-latency",
-       "level": 1,
-       "quantity": "idle processor while a release is due",
-       "unit": "us",
-       "sense": "max",
-       "limit": 500,
-       "worst": 6,
-       "worst_draw": "seed 2",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.988
-      },
-      {
-       "check": "release-latency",
-       "level": 1,
-       "quantity": "idle processor while release 0 is due",
-       "unit": "us",
-       "sense": "max",
-       "limit": 500,
-       "worst": 0,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
-       "margin": 1.0
-      },
-      {
-       "check": "release-latency",
-       "level": 1,
-       "quantity": "idle from the grid origin to the first step",
-       "unit": "us",
-       "sense": "max",
-       "limit": 500,
-       "worst": 10,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.98
-      },
-      {
-       "check": "deadline",
-       "level": 1,
-       "quantity": "completion over deadline",
-       "unit": "of D",
-       "sense": "max",
-       "limit": 1.0,
-       "worst": 0.6747,
-       "worst_draw": "seed 50008",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.3253
-      },
-      {
-       "check": "deadline",
-       "level": 1,
-       "quantity": "completion over deadline, release 0",
-       "unit": "of D",
-       "sense": "max",
-       "limit": 1.0,
-       "worst": 0.6747,
-       "worst_draw": "seed 50008",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.3253
-      },
-      {
-       "check": "priority",
-       "level": 1,
-       "quantity": "lower priority steps while due",
-       "unit": "steps",
-       "sense": "max",
-       "limit": 1,
-       "worst": 0,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
-       "margin": 1.0
-      },
-      {
-       "check": "run-completes",
-       "level": 1,
-       "quantity": "processor seconds of a run",
-       "unit": "s",
-       "sense": "max",
-       "limit": 50,
-       "worst": 13.042,
-       "worst_draw": "seed 50004",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l1, image timecage:tc10c-l1, seeds 1..10 and 50001..50010",
-       "margin": 0.7392
-      },
-      {
-       "check": "release-once",
-       "level": 2,
-       "quantity": "first step before the release is due",
-       "unit": "us",
-       "sense": "max",
-       "limit": 400,
-       "worst": 207,
-       "worst_draw": "seed 50010",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.4825
-      },
-      {
-       "check": "release-latency",
-       "level": 2,
-       "quantity": "idle processor while a release is due",
-       "unit": "us",
-       "sense": "max",
-       "limit": 500,
-       "worst": 64,
-       "worst_draw": "seed 9",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.872
-      },
-      {
-       "check": "release-latency",
-       "level": 2,
-       "quantity": "idle processor while release 0 is due",
-       "unit": "us",
-       "sense": "max",
-       "limit": 500,
-       "worst": 0,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 1.0
-      },
-      {
-       "check": "release-latency",
-       "level": 2,
-       "quantity": "idle from the grid origin to the first step",
-       "unit": "us",
-       "sense": "max",
-       "limit": 500,
-       "worst": 11,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.978
-      },
-      {
-       "check": "deadline",
-       "level": 2,
-       "quantity": "completion over deadline",
-       "unit": "of D",
-       "sense": "max",
-       "limit": 1.0,
-       "worst": 0.6649,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.3351
-      },
-      {
-       "check": "deadline",
-       "level": 2,
-       "quantity": "completion over deadline, release 0",
-       "unit": "of D",
-       "sense": "max",
-       "limit": 1.0,
-       "worst": 0.6649,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.3351
-      },
-      {
-       "check": "priority",
-       "level": 2,
-       "quantity": "lower priority steps while due",
-       "unit": "steps",
-       "sense": "max",
-       "limit": 1,
-       "worst": 0,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 1.0
-      },
-      {
-       "check": "budget-cut",
-       "level": 2,
-       "quantity": "steps after the budget before the cut",
-       "unit": "steps",
-       "sense": "max",
-       "limit": 10,
-       "worst": 0,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 1.0
-      },
-      {
-       "check": "overrun-report",
-       "level": 2,
-       "quantity": "overrun report after the cut",
-       "unit": "us",
-       "sense": "max",
-       "limit": 500,
-       "worst": 1,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.998
-      },
-      {
-       "check": "miss-report",
-       "level": 2,
-       "quantity": "miss report after completion or deadline",
-       "unit": "us",
-       "sense": "max",
-       "limit": 1000,
-       "worst": 2,
-       "worst_draw": "seed 9",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.998
-      },
-      {
-       "check": "mode-change",
-       "level": 2,
-       "quantity": "change of table after the trigger, limit the critical period",
-       "unit": "us",
-       "sense": "max",
-       "limit": 80000,
-       "worst": 0,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 1.0
-      },
-      {
-       "check": "critical-deadline",
-       "level": 2,
-       "quantity": "completion over deadline, any job (bounds the critical one)",
-       "unit": "of D",
-       "sense": "max",
-       "limit": 1.0,
-       "worst": 0.6649,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.3351
-      },
-      {
-       "check": "run-completes",
-       "level": 2,
-       "quantity": "processor seconds of a run",
-       "unit": "s",
-       "sense": "max",
-       "limit": 50,
-       "worst": 12.308,
-       "worst_draw": "seed 10",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l2, image timecage:tc10c-l2, seeds 1..10 and 50001..50010",
-       "margin": 0.7538
-      },
-      {
-       "check": "release-once",
-       "level": 3,
-       "quantity": "first step before the release is due",
-       "unit": "us",
-       "sense": "max",
-       "limit": 400,
-       "worst": 215,
-       "worst_draw": "seed 50009",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 0.4625
-      },
-      {
-       "check": "release-latency",
-       "level": 3,
-       "quantity": "idle processor while a release is due",
-       "unit": "us",
-       "sense": "max",
-       "limit": 500,
-       "worst": 79.0,
-       "worst_draw": "seed 4",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 0.842
-      },
-      {
-       "check": "release-latency",
-       "level": 3,
-       "quantity": "idle processor while release 0 is due",
-       "unit": "us",
-       "sense": "max",
-       "limit": 500,
-       "worst": 0,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 1.0
-      },
-      {
-       "check": "release-latency",
-       "level": 3,
-       "quantity": "idle from the grid origin to the first step",
-       "unit": "us",
-       "sense": "max",
-       "limit": 500,
-       "worst": 13,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 0.974
-      },
-      {
-       "check": "deadline",
-       "level": 3,
-       "quantity": "completion over deadline",
-       "unit": "of D",
-       "sense": "max",
-       "limit": 1.0,
-       "worst": 0.6108,
-       "worst_draw": "seed 50003",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 0.3892
-      },
-      {
-       "check": "deadline",
-       "level": 3,
-       "quantity": "completion over deadline, release 0",
-       "unit": "of D",
-       "sense": "max",
-       "limit": 1.0,
-       "worst": 0.5444,
-       "worst_draw": "seed 4",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 0.4556
-      },
-      {
-       "check": "priority",
-       "level": 3,
-       "quantity": "lower priority steps while due",
-       "unit": "steps",
-       "sense": "max",
-       "limit": 1,
-       "worst": 0,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 1.0
-      },
-      {
-       "check": "budget-cut",
-       "level": 3,
-       "quantity": "steps after the budget before the cut",
-       "unit": "steps",
-       "sense": "max",
-       "limit": 10,
-       "worst": 0,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 1.0
-      },
-      {
-       "check": "overrun-report",
-       "level": 3,
-       "quantity": "overrun report after the cut",
-       "unit": "us",
-       "sense": "max",
-       "limit": 500,
-       "worst": 59.0,
-       "worst_draw": "seed 7",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 0.882
-      },
-      {
-       "check": "miss-report",
-       "level": 3,
-       "quantity": "miss report after completion or deadline",
-       "unit": "us",
-       "sense": "max",
-       "limit": 1000,
-       "worst": 14,
-       "worst_draw": "seed 3",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 0.986
-      },
-      {
-       "check": "mode-change",
-       "level": 3,
-       "quantity": "change of table after the trigger, limit the critical period",
-       "unit": "us",
-       "sense": "max",
-       "limit": 80000,
-       "worst": 0,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 1.0
-      },
-      {
-       "check": "stuck-cut",
-       "level": 3,
-       "quantity": "stuck release, steps past the budget at the cut (R16)",
-       "unit": "steps",
-       "sense": "max",
-       "limit": 30,
-       "worst": 17,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 0.4333
-      },
-      {
-       "check": "budget-cut",
-       "level": 3,
-       "quantity": "stuck release, steps short of the budget at the cut (R17)",
-       "unit": "steps",
-       "sense": "max",
-       "limit": 10,
-       "worst": -7,
-       "worst_draw": "seed 1",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 1.7
-      },
-      {
-       "check": "critical-deadline",
-       "level": 3,
-       "quantity": "completion over deadline, any job (bounds the critical one)",
-       "unit": "of D",
-       "sense": "max",
-       "limit": 1.0,
-       "worst": 0.6108,
-       "worst_draw": "seed 50003",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 0.3892
-      },
-      {
-       "check": "run-completes",
-       "level": 3,
-       "quantity": "processor seconds of a run",
-       "unit": "s",
-       "sense": "max",
-       "limit": 80,
-       "worst": 22.492,
-       "worst_draw": "seed 9",
-       "draws": 20,
-       "drawn": "tc10-c-proof-l3, image timecage:tc10c-l3, seeds 1..10 and 50001..50010",
-       "margin": 0.7188
-      },
-      {
-       "check": "stuck-cut",
-       "level": 3,
-       "quantity": "stuck release, steps past the budget at the cut (R16), alternative limit_at_the_budget",
-       "unit": "steps",
-       "sense": "max",
-       "limit": 30,
-       "worst": 8,
-       "worst_draw": "seed 6",
-       "draws": 23,
-       "drawn": "tc08-p4 (tc08's build, not an image of tc10), limit_at_the_budget, seeds 1..23",
-       "margin": 0.7333
-      },
-      {
-       "check": "budget-cut",
-       "level": 3,
-       "quantity": "stuck release, steps short of the budget at the cut (R17), alternative limit_at_the_budget",
-       "unit": "steps",
-       "sense": "max",
-       "limit": 10,
-       "worst": 3,
-       "worst_draw": "seed 1",
-       "draws": 23,
-       "drawn": "tc08-p4 (tc08's build, not an image of tc10), limit_at_the_budget, seeds 1..23",
-       "margin": 0.7
-      },
-      {
-       "check": "stuck-cut",
-       "level": 3,
-       "quantity": "stuck release, steps past the budget at the cut (R16), alternative switch_hook_timer_plus_one_tick",
-       "unit": "steps",
-       "sense": "max",
-       "limit": 30,
-       "worst": 17,
-       "worst_draw": "seed 5",
-       "draws": 10,
-       "drawn": "tc08-p4 (tc08's build, not an image of tc10), switch_hook_timer_plus_one_tick, seeds 1..10",
-       "margin": 0.4333
-      },
-      {
-       "check": "budget-cut",
-       "level": 3,
-       "quantity": "stuck release, steps short of the budget at the cut (R17), alternative switch_hook_timer_plus_one_tick",
-       "unit": "steps",
-       "sense": "max",
-       "limit": 10,
-       "worst": 1,
-       "worst_draw": "seed 10",
-       "draws": 10,
-       "drawn": "tc08-p4 (tc08's build, not an image of tc10), switch_hook_timer_plus_one_tick, seeds 1..10",
-       "margin": 0.9
-      },
-      {
-       "check": "stuck-cut",
-       "level": 3,
-       "quantity": "stuck release, steps past the budget at the cut (R16), alternative timer_corrected_by_statistics",
-       "unit": "steps",
-       "sense": "max",
-       "limit": 30,
-       "worst": 9,
-       "worst_draw": "seed 1",
-       "draws": 10,
-       "drawn": "tc08-p4 (tc08's build, not an image of tc10), timer_corrected_by_statistics, seeds 1..10",
-       "margin": 0.7
-      },
-      {
-       "check": "budget-cut",
-       "level": 3,
-       "quantity": "stuck release, steps short of the budget at the cut (R17), alternative timer_corrected_by_statistics",
-       "unit": "steps",
-       "sense": "max",
-       "limit": 10,
-       "worst": 3,
-       "worst_draw": "seed 8",
-       "draws": 10,
-       "drawn": "tc08-p4 (tc08's build, not an image of tc10), timer_corrected_by_statistics, seeds 1..10",
-       "margin": 0.7
-      }
-     ],
-     "not_numeric": [
-      "build",
-      "host-tests",
-      "trusted-inputs",
-      "analysis",
-      "mode-return"
      ]
     },
     "error": null

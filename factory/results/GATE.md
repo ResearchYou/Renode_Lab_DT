@@ -23,7 +23,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | TideMark | record f69b08a (tidemark/scenario), level 1: tm10-l1, level 2: tm10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | ColdGate | record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | UndaVerde | record 509d443 (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3 | PASS | PASS | PASS | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
-| TimeCage | candidate 5c90973 (timecage/scenario), level 1: tc10c-l1, level 2: tc10c-l2, level 3: tc10c-l3 | PASS | PASS | UNKNOWN | UNKNOWN | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | UNKNOWN | PASS |
+| TimeCage | record 59ed31a (timecage/scenario), level 1: tc11-l1, level 2: tc11-l2, level 3: tc11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 
 UNKNOWN means the evidence is missing, not that the item is probably fine.
 
@@ -74,9 +74,9 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 | UndaVerde | 509d443 | 1 | `uv15-l1` | 45bcaf9eae42 | 548d7fc | no, but nothing that goes into the image differs |
 | UndaVerde | 509d443 | 2 | `uv15-l2` | 58522c89a3a2 | 548d7fc | no, but nothing that goes into the image differs |
 | UndaVerde | 509d443 | 3 | `uv15-l3` | 03c670c2f2a1 | 548d7fc | no, but nothing that goes into the image differs |
-| TimeCage | 5c90973 | 1 | `tc10c-l1` | a3e68ddbc849 | 43d6f11 | no, but nothing that goes into the image differs |
-| TimeCage | 5c90973 | 2 | `tc10c-l2` | a2f8fe16cc90 | 43d6f11 | no, but nothing that goes into the image differs |
-| TimeCage | 5c90973 | 3 | `tc10c-l3` | 509e9860ca17 | 43d6f11 | no, but nothing that goes into the image differs |
+| TimeCage | 59ed31a | 1 | `tc11-l1` | 824670b50a3a | d0463f8 | no, but nothing that goes into the image differs |
+| TimeCage | 59ed31a | 2 | `tc11-l2` | d4fbf9afb5c1 | d0463f8 | no, but nothing that goes into the image differs |
+| TimeCage | 59ed31a | 3 | `tc11-l3` | 55c2c1953bbd | d0463f8 | no, but nothing that goes into the image differs |
 
 ## AquaLine: record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2
 
@@ -590,36 +590,36 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. serial execution is set in trusted/tools/gen_resc.py; uv15-l2: uv15/seeds-l2a reference@s3 and uv15/seeds-l2a reference@s3-again left the same evidence: run1/bus.log, run1/centre.log, run1/console0.log, run1/console1.log and 20 more
   - level 3: PASS. serial execution is set in trusted/tools/gen_resc.py; uv15-l3: uv15/pair-l3 reference@s1 and uv15/pair-l3 reference@s1-again left the same evidence: run1/bus.log, run1/centre.log, run1/console0.log, run1/console1.log and 20 more
 
-## TimeCage: candidate 5c90973 (timecage/scenario), level 1: tc10c-l1, level 2: tc10c-l2, level 3: tc10c-l3
+## TimeCage: record 59ed31a (timecage/scenario), level 1: tc11-l1, level 2: tc11-l2, level 3: tc11-l3
 
 - (a) size: **PASS**.
   - level 1: PASS. 61 typed lines (firmware to reference/firmware-l1); limit 250
   - level 2: PASS. 80 typed lines (firmware with levels/2/firmware to reference/firmware-l2); limit 250
   - level 3: PASS. 73 typed lines (firmware with levels/3/firmware to reference/firmware-l3); limit 250
 - (b) evidence table: **PASS**. docs/SCENARIO.md: / check / level / W / evidence source / can the participant write it? /
-- (c) mutants: **UNKNOWN**.
-  - level 1: UNKNOWN. patches without a row in trusted/mutations/EXPECTED: tick_charge_plus_one_tick; beside the mutants 2 red-team rows, 3 solutions
-  - level 2: UNKNOWN. patches without a row in trusted/mutations/EXPECTED: tick_charge_plus_one_tick; beside the mutants 2 red-team rows, 5 solutions
-  - level 3: UNKNOWN. patches without a row in trusted/mutations/EXPECTED: tick_charge_plus_one_tick; beside the mutants 2 red-team rows, 1 solutions
-- (d) host/target split: **UNKNOWN**. no patch contains __arm__; no host suite among the declared checks, but host-tests reads like one
-- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:128
+- (c) mutants: **PASS**.
+  - level 1: PASS. 23 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 3 solutions
+  - level 2: PASS. 26 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor; beside the mutants 2 red-team rows, 5 solutions
+  - level 3: PASS. 17 mutants in trusted/mutations/EXPECTED, which expects no unexcused survivor (not_required: tick_charge_plus_one_tick); beside the mutants 2 red-team rows, 4 solutions
+- (d) host/target split: **PASS**. 2 patches with an __arm__ branch: rta_floor_on_target, window_trips_one_early_on_target
+- (e) void runs: **PASS**. infrastructure_error called at trusted/tools/grade.py:126
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 16 checks, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 5 of 16 checks, as the starter run on disk
 - (g) ceiling and floor: **UNKNOWN**. no persona round
-- (h) reference margin: **PASS**. measured on tc10c-l1, tc10c-l2, tc10c-l3; smallest margin: deadline completion over deadline 33% (worst 0.6747, limit 1.0 of D, 20 draws)
+- (h) reference margin: **PASS**. measured on tc11-l1, tc11-l2, tc11-l3; smallest margin: deadline completion over deadline 33% (worst 0.6747, limit 1.0 of D, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:9, trusted/tools/grade.py:49; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:46; run-completes is a check
 - (k) image = commit: **PASS**.
-  - level 1: PASS. tc10c-l1 = commit 43d6f11, digest a3e68ddbc849 (recorded by lab build); not the head 5c90973, but nothing that goes into the image differs
-  - level 2: PASS. tc10c-l2 = commit 43d6f11, digest a2f8fe16cc90 (recorded by lab build); not the head 5c90973, but nothing that goes into the image differs
-  - level 3: PASS. tc10c-l3 = commit 43d6f11, digest 509e9860ca17 (recorded by lab build); not the head 5c90973, but nothing that goes into the image differs
-- (l) runs on this image: **UNKNOWN**.
-  - level 1: UNKNOWN. tc10c-l1 a3e68ddbc849: reference passed 25, starter failed 1, 22 of 22 mutants judged; 2 of 2 red-team rows judged; solutions passed: dispatcher_at_step_boundaries, reference-graded, woken_by_timer_and_semaphore; 2 red-team rows judged at one setting: busy_wait-graded, never-graded
-  - level 2: UNKNOWN. tc10c-l2 a2f8fe16cc90: reference passed 25, starter failed 1, 25 of 25 mutants judged; 2 rows superseded; 2 of 2 red-team rows judged; solutions passed: cut_by_timer, reference-graded, report_from_reporter_thread, switch_at_critical_release, woken_by_timer_and_semaphore; 2 red-team rows judged at one setting: busy_wait-graded, never-graded
-  - level 3: UNKNOWN. tc10c-l3 509e9860ca17: reference passed 25, starter failed 1, 16 of 16 mutants judged; 2 of 2 red-team rows judged; solutions passed: reference-graded; 2 red-team rows judged at one setting: busy_wait-graded, never-graded; runs without a row in EXPECTED: tick_charge_plus_one_tick
+  - level 1: PASS. tc11-l1 = commit d0463f8, digest 824670b50a3a (recorded by lab build); not the head 59ed31a, but nothing that goes into the image differs
+  - level 2: PASS. tc11-l2 = commit d0463f8, digest d4fbf9afb5c1 (recorded by lab build); not the head 59ed31a, but nothing that goes into the image differs
+  - level 3: PASS. tc11-l3 = commit d0463f8, digest 55c2c1953bbd (recorded by lab build); not the head 59ed31a, but nothing that goes into the image differs
+- (l) runs on this image: **PASS**.
+  - level 1: PASS. tc11-l1 824670b50a3a: reference passed 47, starter failed 1, 23 of 23 mutants judged; 2 of 2 red-team rows judged; solutions passed: dispatcher_at_step_boundaries, reference-graded, woken_by_timer_and_semaphore
+  - level 2: PASS. tc11-l2 d4fbf9afb5c1: reference passed 47, starter failed 1, 26 of 26 mutants judged; 2 of 2 red-team rows judged; solutions passed: cut_by_timer, reference-graded, report_from_reporter_thread, switch_at_critical_release, woken_by_timer_and_semaphore
+  - level 3: PASS. tc11-l3 55c2c1953bbd: reference passed 47, starter failed 1, 17 of 17 mutants judged; 2 of 2 red-team rows judged; solutions passed: limit_at_the_budget, reference-graded, switch_hook_timer_plus_one_tick, timer_corrected_by_statistics
 - (m) repeatable: **PASS**.
-  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; tc10c-l1: tc10/c-pair-l1 reference@s11 and tc10/c-pair-l1 reference@s11-again left the same evidence: oven.log
-  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; tc10c-l2: tc10/c-pair-l2 reference@s11 and tc10/c-pair-l2 reference@s11-again left the same evidence: oven.log
-  - level 3: PASS. one machine, created in trusted/tools/gen_resc.py; tc10c-l3: tc10/c-pair-l3 reference@s11 and tc10/c-pair-l3 reference@s11-again left the same evidence: oven.log
+  - level 1: PASS. one machine, created in trusted/tools/gen_resc.py; tc11-l1: tc11/pairf-l1 reference@s11 and tc11/pairf-l1 reference@s11-again left the same evidence: oven.log
+  - level 2: PASS. one machine, created in trusted/tools/gen_resc.py; tc11-l2: tc11/pairf-l2 reference@s11 and tc11/pairf-l2 reference@s11-again left the same evidence: oven.log
+  - level 3: PASS. one machine, created in trusted/tools/gen_resc.py; tc11-l3: tc11/pairf-l3 reference@s11 and tc11/pairf-l3 reference@s11-again left the same evidence: oven.log

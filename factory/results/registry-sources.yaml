@@ -111,5 +111,4 @@ scenarios:
     title: TimeCage
     personas: timecage
     image: timecage
-    record:    {worktree: timecage-scn, ref: 5c90973c, images: {}}
-    candidate: {worktree: timecage-scn, ref: 5c90973c, images: {1: tc10c-l1, 2: tc10c-l2, 3: tc10c-l3}}
+    record:    {worktree: timecage-scn, ref: 59ed31af, images: {1: tc11-l1, 2: tc11-l2, 3: tc11-l3}}
