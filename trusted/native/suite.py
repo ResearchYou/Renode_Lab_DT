@@ -1,4 +1,4 @@
-"""Host suite of the level 1 pure functions (R3..R7 and the SPEC section 7 worked examples).
+"""Host suite of the level 1 pure functions (R3..R7 and the SPEC section 7 worked examples; frame cases are in reference/l2-parts).
 
 No case fixes the debounce method or when in CROSS green the pedestrian phase starts, apart
 from the worked example of the specification. Inputs are drawn per run.
@@ -20,7 +20,7 @@ sys.path[:0] = [str(ROOT / "trusted/model"),
 import corridor  # noqa: E402
 from labkit.hostjudge import Case  # noqa: E402
 
-SOURCES = ("src/seq.c", "src/frame.c", "src/plan.c")
+SOURCES = ("src/seq.c", "src/plan.c")
 PHASES = ["G_MAIN", "Y_MAIN", "AR_MAIN", "G_CROSS", "Y_CROSS", "AR_CROSS"]   # enum values 0..5
 PH_FLASH_START, PH_ALLRED_START, PH_FAIL_FLASH = 6, 7, 8
 NONE, WALK, CLEAR = 0, 1, 2
@@ -35,33 +35,6 @@ def cases(rng: random.Random) -> list[Case]:
     # ---- clearance (R6)
     for i, w in enumerate([6000, 9000, 13000] + [rng.randint(6000, 13000) for _ in range(8)]):
         add(f"clearance_{i}", "clearance", [w], (w + 11) // 12)
-
-    # ---- CRC and frames
-    add("crc_vector", "crc", [b"123456789"], 0x29B1)
-    add("crc_empty", "crc", [b""], 0xFFFF)
-    for i in range(4):
-        data = bytes(rng.randrange(256) for _ in range(rng.randint(1, 30)))
-        add(f"crc_{i}", "crc", [data], corridor.crc16_ccitt_false(data))
-    add("parse_sync", "parse", [bytes.fromhex("0f01040001e240bea5")], (0, 0x0F, 1, 4, 0, 1, 0xE2, 0x40))
-    add("parse_preempt", "parse", [bytes.fromhex("12030101084f")], (0, 0x12, 3, 1, 1))
-    add("parse_bad_crc", "parse", [bytes.fromhex("0f05010088b5")], -1)
-    payload = bytes(rng.randrange(256) for _ in range(16))
-    full = corridor.build_frame(0x10, 2, payload)
-    add("parse_longest", "parse", [full], (0, 0x10, 2, 16, *payload))
-    add("parse_short", "parse", [full[:4]], -1)
-    add("parse_truncated", "parse", [full[:-1]], -1)
-    add("parse_extra_byte", "parse", [full + b"\0"], -1)
-    add("parse_length_17", "parse", [_with_crc(bytes([0x0F, 1, 17]) + bytes(17))], -1)
-
-    plan = {"cycle": rng.randint(6000, 10000), "main": rng.randint(1500, 3000),
-            "offsets": [rng.randrange(6000) for _ in range(4)]}
-    cross = plan["cycle"] - plan["main"] - 800
-    add("plan_decode", "decode", [2, corridor.encode_plan(plan)],
-        (0, plan["cycle"], plan["main"], cross, *plan["offsets"]))
-    add("plan_decode_type", "decode", [1, corridor.encode_plan(plan)], -1)
-    add("plan_decode_short", "decode", [2, corridor.encode_plan(plan)[:-1]], -1)
-    add("plan_decode_main_too_long", "decode",
-        [2, corridor.encode_plan({**plan, "main": plan["cycle"]})], -1)
 
     # ---- plan arithmetic
     add("offset_worked", "offset", [1854, 6000], 1852)
@@ -115,10 +88,6 @@ def cases(rng: random.Random) -> list[Case]:
         add(f"aspects_{name}_flash_on", "aspects", [ph, NONE, 1], corridor.ALL_YELLOW)
         add(f"aspects_{name}_flash_off", "aspects", [ph, NONE, 0], 0)
     return out
-
-
-def _with_crc(body: bytes) -> bytes:
-    return body + corridor.crc16_ccitt_false(body).to_bytes(2, "big")
 
 
 def build(app: Path, out: Path) -> Path:

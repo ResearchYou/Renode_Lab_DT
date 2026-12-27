@@ -19,15 +19,6 @@
 #define LAMP_PED_R   0x40u
 #define LAMP_PED_G   0x80u
 
-#define FRAME_MAX_PAYLOAD 16
-#define FRAME_MAX_LEN (3 + FRAME_MAX_PAYLOAD + 2)
-#define FRAME_TYPE_PLAN 0x02
-
-struct frame {
-	uint8_t addr, type, len;
-	uint8_t payload[FRAME_MAX_PAYLOAD];
-};
-
 enum phase {
 	PH_G_MAIN, PH_Y_MAIN, PH_AR_MAIN, PH_G_CROSS, PH_Y_CROSS, PH_AR_CROSS,
 	PH_FLASH_START, PH_ALLRED_START, PH_FAIL_FLASH, PH_PREEMPT_G, PH_WAIT_ALIGN
@@ -37,16 +28,10 @@ enum phase {
 #define PED_WALK  1
 #define PED_CLEAR 2 /* flashing green */
 
-/* ---- pure functions (src/seq.c, src/frame.c, src/plan.c) ---- */
+/* ---- pure functions (src/seq.c, src/plan.c) ---- */
 
 /* Flashing-green clearance for a crossing: 1.2 m/s street at the 10x clock, rounded up. */
 uint32_t clearance_ms(uint32_t width_mm);
-/* CRC-16/CCITT-FALSE of len bytes. */
-int crc16_ccitt_false(const uint8_t *buf, size_t len);
-/* One whole frame <addr><type><len><payload><crc16 big endian>: 0 ok, <0 bad. */
-int frame_parse(const uint8_t *buf, size_t len, struct frame *out);
-/* PLAN payload (u16 cycle, u16 main, u16 offsets[4], big endian): 0 ok, <0 bad. */
-int plan_decode(const struct frame *f, struct plan *p);
 /* Plan offset of a progression travel time: 2 ms before it, modulo the cycle; 0 for 0. */
 uint32_t offset_for_travel(uint32_t travel_ms, uint32_t cycle_ms);
 /* Position in the cycle, 0..cycle-1; 0 is the start of MAIN green. */

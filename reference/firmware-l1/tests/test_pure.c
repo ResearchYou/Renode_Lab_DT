@@ -10,14 +10,10 @@ static int cases, failed;
 int main(void)
 {
 	const struct plan p = { .cycle_ms = 8000, .main_ms = 3000, .cross_ms = 4000 };
-	const uint8_t sync[] = { 0x0f, 0x01, 0x04, 0x00, 0x01, 0xe2, 0x40, 0xbe, 0xa5 };
-	struct frame f;
 	enum phase next = PH_G_MAIN;
 	int consume;
 
 	CHECK(clearance_ms(9000) == 750);
-	CHECK(crc16_ccitt_false((const uint8_t *)"123456789", 9) == 0x29b1);
-	CHECK(frame_parse(sync, sizeof sync, &f) == 0 && f.addr == 0x0f && f.type == 1 && f.len == 4);
 	CHECK(offset_for_travel(1854, 6000) == 1852);
 	CHECK(corridor_phase(12345, 1200, 6000) == 5145);
 	CHECK(slew_ppm(2) == -400);

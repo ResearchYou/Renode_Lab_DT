@@ -5,4 +5,4 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(undaverde)
 
 target_include_directories(app PRIVATE include)
-target_sources(app PRIVATE src/main.c src/rs485.c src/seq.c src/frame.c src/plan.c src/control.c)
+target_sources(app PRIVATE src/main.c src/rs485.c src/seq.c src/plan.c src/control.c)

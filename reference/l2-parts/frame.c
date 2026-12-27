@@ -1,7 +1,7 @@
 /* CRC-16, frame parser and PLAN payload. */
 #include <string.h>
 
-#include "corridor.h"
+#include "frame.h"
 
 #define YELLOW_AND_ALL_RED_MS 800u /* two yellows and two all-reds of a cycle */
 
