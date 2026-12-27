@@ -12,5 +12,5 @@ sysbus.peer Checkpoints true
 emulation SetGlobalQuantum "00:00:00.000100"
 emulation SetGlobalAdvanceImmediately true
 emulation SetGlobalSerialExecution true
-emulation RunFor "00:00:05.200000"
+emulation RunFor "00:00:01.200000"
 quit
