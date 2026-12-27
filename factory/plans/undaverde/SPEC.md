@@ -7,6 +7,11 @@
 > `bus-filter`, `holdover-silence` get a positive condition (a dead firmware passed them); (2) two contact edges of one press
 > are at least 1000 us apart (the twin's quantum is 400 us and edges inside one quantum merge); (3) `bus.log` holds the
 > centre's frames only; (4) the centre is the C# model, four machines, quantum 400 us; the SysTick reload a grader expects is 83999.
+> uv07 carried out (1) to (3) at `71f13bf8`: reference 1000 of 1000 on both bases and levels, no margin moved, all 32 mutants
+> caught by their named check on every seed, the three alternatives pass; ten rows gained collateral checks. **The void audit
+> of section 5 below is superseded** by the table in the scenario's `docs/TRUSTED.md` (check, trusted events, firmware events);
+> section 4's "3..6 edges" are edge lists of 3, 5 or 7 entries. Still to carry out: `conflict-free` asks for a MAIN and a CROSS
+> green from EACH controller (uv07 took them from any); file ownership: the student's loop is `src/control.c`, `main.c` is the harness's.
 
 Branch `dev/undaverde-spec`; scenario branch when built `stm32f4/undaverde`; roadmap row 10. Status:
 spec. Four STM32F4 Discovery controllers (Zephyr 4.4.1, same ELF, node id 0..3 from two strap

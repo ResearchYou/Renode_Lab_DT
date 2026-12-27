@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 08:41
+Last update: 2026-12-27 09:05
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,34 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 09:05: uv07 and sk01b accepted; uv08 and tc01 out (both Sonnet slots busy).**
+  - **uv07** (report `uv07.md`, `undaverde/scenario` `71f13bf8`; my rerun: 93 tests
+    passed): the void/FAIL rule as a 15-row table in `docs/TRUSTED.md`; the dead firmware
+    on the 25 twin directories fails every check (21 x 15 at level 2, 4 x 7 at level 1);
+    smallest contact gap 1000 us; study: reference 1000/1000 on both bases, no margin
+    moved, 32 mutants caught on every seed by their named check; ten rows gained
+    collateral (`slew-limit` now also fails mutants with no three clean starts). Open,
+    for a later task: `conflict-free` per controller (it takes the two greens from any);
+    the uv06 twins flew the old edges (verdicts unaffected). SPEC head note updated.
+  - **sk01b** (report `sk01b.md`): the six Tickless questions answered; README read by
+    me. `dev/spike-tickless`, `dev/spike-timecage`, `dev/spike-stackwatch` merged into
+    the hub (`factory/spikes/`: `tickless-probe`, `timecage-probe`, `fault-probe`,
+    `driver-probe`, `eth-probe`). For a Tickless spec: grade polling by the model's
+    instruction count, cut a spinning poller early (memory), a relative sleep is a tick
+    late per period.
+  - **uv08 out** 09:0x: brief `w117-uv08.txt`, uuid
+    `b5dad13d-faad-429e-9672-6869f4ffe254`, limit 12:05, report `uv08.md`, runs `uv08-…`:
+    level 1 reference firmware in C (student files `seq.c`, `frame.c`, `plan.c`,
+    `control.c`; the harness owns `main.c`), host suite, 20 seeds on the twin against the
+    host model.
+  - **tc01 out** 09:05: brief `w118-tc01.txt`, uuid `2b5f78d2-a2b0-4219-a249-e3db5f0e4531`, limit 11:45,
+    worktree `~/lab-wt/timecage-spec` (`dev/timecage-spec`), report `tc01.md`: TimeCage
+    spec and host model `factory/plans/timecage/cage.py`. My design decision: the evidence
+    is a step trace (a given `cage_step` that touches a trusted model on every step and
+    gets a token chain back), because the spike showed a pin pulse is not execution time
+    once a job is preempted; the critical job has a lower rate than the overrunning one.
+  - Next in the queue when a slot frees: uv09 (UndaVerde grader, starter, image), a
+    Tickless spec, the gate item for rule 12.
 - **27 Dec 08:41: uv06 accepted (UndaVerde step 2); uv07 out.**
   Report `~/lab-reports/20261226/uv06.md`; `undaverde/scenario` head `c9cab339` (the
   worker's `b51bf6e6` plus my removal of nine committed `.pyc` files and an ignore rule).
