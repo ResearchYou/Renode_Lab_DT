@@ -122,3 +122,86 @@ virtual time); 1 s drift measured 191.4 / -208.7 / 281.1 / -289.9 ppm (60 s) and
 190.9 / -209.2 / 280.8 / -289.9 ppm for nodes 0..3 at 90 s (config +180 / -220 / +270 / -300 ppm).
 `BusLogger.cs` compiles after adding the bus interfaces but the quick pod did not build
 the centre ELF for its probe; the hub-side logger still wants its own five-machine run.
+# Build step 2 (uv06): one plan, one judge
+
+Above is step 1; its `CentreModel` and head plan have been replaced.
+
+## Decisions
+
+- The centre is the C# `CentreModel`. A run has four machines c0..c3, created in that order, and
+  nothing after them; the centre model sits on c3. It and `SignalHead` draw nothing.
+- Quantum 400 us, serial execution on. Tick 2000 Hz, tickless off, in the harness's `prj.conf`.
+- Each controller's clock error (drawn sign x 150..300 ppm) is `sysbus.nvic Frequency`.
+- The crossing width is written by the script into `uv_cfg_width_mm` (and `0x55564346` into
+  `uv_cfg_magic`) after `LoadELF`, before the machine runs. The firmware keeps both in
+  `.noinit`, which Zephyr's boot neither zeroes nor copies over: one ELF, no rebuild per seed.
+  The node id comes from the straps.
+- Level 1: silent bus, no centre model; `bus.log` holds its END line only, no `centre.log`.
+- A student's firmware may not run another tick: the grader voids a run whose logged SysTick
+  reload is not **83999** (168 MHz / 2000 - 1). The value is the firmware's own setting from the
+  compile-time clock, so it is the same on every controller whatever `nvic_hz` is. Step 2 only
+  logs it.
+- Platform limit (sa01, `uv05-cost.md`): c0..c2 get timer and model interrupts up to 400 us
+  late; every limit must hold with that inside it. Drawn contact edges are at least 500 us
+  apart (20 seeds, both levels; seed 1, node 0); the closest logged pair on the twin is 148 us,
+  so two edges can fall into one quantum there and merge into one interrupt.
+
+## Plan files (`corridor.py plan --seed N --level L --out DIR`)
+
+All end with the line `END`. An unreadable model plan prints `UV PLAN ERROR <file>: ...` and
+stops Renode with exit code 4; `gen_resc.py --plan` refuses an unreadable `run.plan`.
+
+| File | Lines |
+|---|---|
+| `run.plan` | `UVRUN 1`, `level L`, `end_us N`, `nvic_hz i N`, `width_mm i N` |
+| `head<i>.plan` | `UVHEAD 1`, `strap i`, `edge <t_us> <0\|1>` (bounce and release), `fault_assert <t_us>`, `fault_clear <t_us>` |
+| `centre.plan` (L2) | `UVCENTRE 1`, `frame <t_us> <KIND> <hex>`; silence is the absence of SYNC |
+
+## Trusted logs
+
+Each ends with `<t_us> END`, written by the script's `Finish` call after `RunFor` (level 1
+`bus.log`: by the script itself).
+
+| Log | Lines |
+|---|---|
+| `lamps<i>.log` | `<t_us> <LAMP> <0\|1>`; the power-on all-red block at t=0 |
+| `io<i>.log` | `STRAP0/1 <v>`, `BTN <0\|1>`, `FAULT_ASSERT`, `FAULT_CLEAR`; last before END `SYST_RVR <n>` |
+| `bus.log` | `<t_us> centre <hex> crc_ok=<0\|1>` (frames sent by controllers are not logged) |
+| `centre.log` | `<t_us> SYNC\|PLAN\|PREEMPT\|RELEASE\|RESET\|INJECT_BADCRC\|INJECT_FOREIGN <hex>` |
+
+`corridor.py judge --seed N --level L DIR` builds from these the attributes `evaluate()` reads of
+a `Plant` (exit 0 pass, 1 fail, 3 void). **Void:** a log missing, cut, with a bad line, without
+END as its last line, with END before the planned end, or `io<i>.log` without one `SYST_RVR`;
+and, as before, a check with nothing to judge when no check failed. Not in the twin's logs and
+not needed: the fault group, the decoded plan and SYNC time (read from the frame bytes), which
+poisoned frame is which (from the bytes), and the press list (from the draw).
+
+## Measured
+
+Host (`proof_host.py --seeds 20`): verdict, failed set, void set and metrics equal for 20/20
+seeds at each level and 70/70 mutant and alternative rows.
+
+Twin, smoke firmware (`uv06-l2a`, `uv06-l2b`: seeds 1..20, 90 s; `uv06-l1r`: level 1 seeds
+1..4, 60 s; `proof_twin.py`):
+
+- 1902 centre frames in `bus.log` and in `centre.log`, all at the host model's microsecond with
+  its bytes. Widths and ids 96/96, END lines 236/236. Level 1 `bus.log`: the END line only.
+- 3132 button and fault edges, all 824 on c3 at their plan time; on c0..c2 0..398 us late.
+- Judged: level 2 20/20 `fail` (failed: `startup-sequence`, `pedestrian`, `no-dark`,
+  `plan-change`, `preemption`, `fail-safe-flash`; passed: `conflict-free`, `bus-filter`,
+  `holdover-silence`; void: the other six); level 1 4/4 `fail` (`startup-sequence`,
+  `pedestrian`, `no-dark`; passed `conflict-free`; three void). No twin was void.
+- Seed 1 level 2 flown twice (`uv06-l2a`, `uv06-l1r`, both k8s-worker1): all 10 logs and 4
+  consoles `cmp`-equal. SysTick reload 83999 (2000 Hz), 16799 on a 10 000 Hz build.
+
+- A firmware that does nothing **passes** `conflict-free` (no green or yellow ever lit),
+  `bus-filter` and `holdover-silence`: the head starts "all red", an undriven lamp keeps that
+  value (no `CROSS_R` edge after t=0 in any run), so no flash or dark phase ever appears.
+- A model timer on c0..c2 is late too, not only the interrupt. The head arms its timer from
+  plan time to plan time: computing the delay from the clock read inside the handler gave edges
+  up to 323 us **early** (`uv06-smoke2`).
+- Clock error from the 1 s `PED_R` lamp minus the drawn value: c3 +10.0 to +11.1 ppm, c0..c2
+  +6.7 to +14.7 ppm (their edges wait for the quantum). Likely cause, not proven: Renode's
+  SysTick counts 83999 cycles a tick (11.9 ppm).
+- 90 s level 2 run: wall 129 / 132 / 144 s (min / median / max of 20), peak RSS 2.42 / 2.45 /
+  2.52 GiB.
