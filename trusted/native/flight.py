@@ -31,7 +31,6 @@ import checks  # noqa: E402
 import logparse  # noqa: E402
 import plan as tm_plan  # noqa: E402
 import tm24  # noqa: E402
-import variants  # noqa: E402
 
 LOG_UART_RE = re.compile(r"^\d+ UART ")
 TRUNCATION_SLACK_US = 100000
@@ -132,6 +131,7 @@ def _fly(name: str, d: dict, seed: int, level: int, end_us: int, out: Path):
     if name in ("reference", "ref"):
         drv = tm24.RefDriver(chip, level, end_us)
     else:
+        import variants  # noqa: PLC0415 - the mutants; not in the scenario image
         drv = variants.make(name, chip, level, end_us)
     uart = drv.run()
     hung = bool(getattr(drv, "hung", False))
