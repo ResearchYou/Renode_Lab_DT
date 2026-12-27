@@ -91,6 +91,16 @@ def drift(log, job: int, period_us: int):
     return round((1 - slope / period_us) * 1e9), res
 
 
+def top_starts(log, job: int, period_us: int):
+    """For each release of the highest job: its first step's start (50 us before the line) less
+    its grid time (START + two ticks + n periods). The kernel clock's drift is in it."""
+    start = next((e[0] for e in log if e[1] == "START"), None)
+    if start is None:
+        return []
+    return [e[0] - 50 - (start + 2 * TICK_US + e[3] * period_us)
+            for e in log if e[1] == "S" and e[2] == job and e[4] == 0]
+
+
 def blocks(log):
     """(sleep asked, time from BLOCK to the next S of the release, lateness past `until`)."""
     out = []
@@ -142,6 +152,7 @@ def main(argv=None) -> int:
         ppb, res = drift(log, top, period)
         print(f"M drift_ppb job={top} ppb={ppb}")
         print(summary("b_residual_us", res))
+        print(summary("top_grid_to_first_step_us", top_starts(log, top, period)))
     b = blocks(log)
     print(summary("block_asked_us", [x[0] for x in b]))
     print(summary("block_to_next_s_us", [x[1] for x in b]))

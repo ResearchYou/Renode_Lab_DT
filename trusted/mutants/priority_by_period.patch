@@ -1,0 +1,10 @@
+--- a/src/sched.c
++++ b/src/sched.c
+@@ -45,6 +45,7 @@ void sched_run(void)
+ 		ok = sched_response_times(cost, period, deadline, order, resp);
+ 		cage_analysis(order, resp, ok);
+ 	}
++	sched_dm_order(period, order);	/* shortest period first */
+ 	t0 = cage_start();
+ 	for (int pos = 0; pos < CAGE_JOBS; pos++) {
+ 		int j = order[pos];
