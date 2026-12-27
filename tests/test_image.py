@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from labkit.matrix import parse_expected
+
 ROOT = Path(__file__).resolve().parents[1]
 DOCKERFILE = (ROOT / "docker" / "Dockerfile").read_text()
 
@@ -53,15 +55,27 @@ def test_pack_rows_and_trees(tmp_path):
     sys.path.insert(0, str(ROOT / "trusted" / "tools"))
     import pack
 
-    for level in (1, 2):
+    for level, count in ((1, 67), (2, 83)):
         out = tmp_path / f"l{level}"
-        assert pack.write_pack(level, out) == 14
+        assert pack.write_pack(level, out) == count
         rows = [line.split("\t") for line in (out / "ROWS.tsv").read_text().splitlines()[1:]]
-        assert {r[0] for r in rows if "TM_RUN_ANYWAY" not in r[2]} == {
-            *(f"reference@s{s}" for s in (1, 2, 3, 977, 4242)), "reference@s1-again",
-            *(f"starter@s{s}" for s in (1, 2, 3)), "polling@s1", "polling@s2"}
-        assert {r[0] for r in rows if "TM_RUN_ANYWAY" in r[2]} == {
-            "silent@s1", f"starter_l{level}@s1", f"starter_l{level}@s2"}
+        env = {r[0]: r[2] for r in rows}
+        expected = parse_expected((ROOT / "trusted/mutations/EXPECTED").read_text(), str(level))
+        # every row of EXPECTED is flown, and nothing but the controls beside them
+        assert {label.partition("@")[0] for label in env} == set(expected.mutants) | {"reference", "starter"}
+        for name, row in expected.mutants.items():
+            seeds = (1,) if name in ("silent", "polling") else (1, 2)
+            assert [label for label in env if label.startswith(f"{name}@")] == [f"{name}@s{s}" for s in seeds], name
+            switched = name.endswith("_anyway") or name == "silent" or row.declared == ""
+            assert all(("TM_RUN_ANYWAY=1" in env[f"{name}@s{s}"]) == switched for s in seeds), name
+        assert {"reference@s1", "reference@s2", "reference@s1-again", "starter@s1", "starter@s2"} <= set(env)
+        assert env["reference@s1"] == env["reference@s1-again"]
+        starter = pack.STARTER[level]
+        for name in pack.patched(level):
+            # the level's starter tree, the driver alone changed
+            changed = [p.relative_to(starter).as_posix() for p in sorted(starter.rglob("*")) if p.is_file()
+                       and p.read_bytes() != (out / name / p.relative_to(starter)).read_bytes()]
+            assert set(changed) <= {"src/tm24.c"}, (name, changed)
         assert (out / "silent/src/tm24.c").read_bytes() == (ROOT / "firmware/src/tm24.c").read_bytes()
         polling = (out / "polling/src/tm24.c").read_text()
         calls = polling.split("static void spin_until_ms")[1]

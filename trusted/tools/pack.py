@@ -1,24 +1,33 @@
 #!/usr/bin/env python3
-"""The `lab batch` pack of the first rows of one TideMark level.
+"""The `lab batch` pack of the whole mutant matrix of one TideMark level.
 
     python3 trusted/tools/pack.py LEVEL OUT
     lab batch --image renode-lab/tidemark:<tag>-l<LEVEL> --rows OUT/ROWS.tsv --pack OUT --out RUNS ...
 
-reference at seeds 1, 2, 3, 977, 4242 and seed 1 again (the pair); the level's starter at
-seeds 1, 2, 3, graded as a participant is, and at seeds 1 and 2 with TM_RUN_ANYWAY=1 (the
-EXPECTED row starter_l<LEVEL>); a silent driver (the level 1 starter, whose tm24_run only
-sleeps) at seed 1; a polling driver (the reference, every wait a loop on tm24_uptime_ms) at
-seeds 1 and 2, which the processor budgets of grade.py are set from.  The silent driver and
-starter_l<LEVEL> have TM_RUN_ANYWAY=1, so a red host suite still reaches the run checks.
+The rows: the reference at seeds 1, 2 and seed 1 again (the pair); the level's starter at
+seeds 1 and 2, graded as a participant is (label starter, and EXPECTED's starter_l<LEVEL>),
+and with TM_RUN_ANYWAY=1 (starter_l<LEVEL>_anyway); a silent driver (the level 1 starter,
+whose tm24_run only sleeps) and a polling driver (the reference, every wait a loop on
+tm24_uptime_ms) at seed 1; the accepted alternatives at seeds 1 and 2; every mutant at seeds
+1 and 2 with TM_RUN_ANYWAY=1, so that a red host suite still reaches the run checks.  A
+mutant's or alternative's tree is the level's starter tree with the src/tm24.c that
+trusted/mutations/l<LEVEL>/<name>.patch makes of the reference's.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import shutil
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import apply_patch  # noqa: E402
+
+PATCHES = ROOT / "trusted" / "mutations"
 STARTER = {1: ROOT / "firmware", 2: ROOT / "levels/2/firmware"}
 SILENT = ROOT / "firmware"
 SPIN = """
@@ -37,17 +46,29 @@ static void spin_until_ms(int64_t abs_ms)
 	}
 }
 """
-REFERENCE_SEEDS = (1, 2, 3, 977, 4242)
+SEEDS = (1, 2)
+ANYWAY = " TM_RUN_ANYWAY=1"
 
 
 def rows(level: int) -> list[tuple[str, str, str]]:
-    out = [(f"reference@s{s}", "reference", f"TM_SEED={s}") for s in REFERENCE_SEEDS]
+    starter = f"starter_l{level}"
+    out = [(f"reference@s{s}", "reference", f"TM_SEED={s}") for s in SEEDS]
     out.append(("reference@s1-again", "reference", "TM_SEED=1"))
-    out += [(f"starter@s{s}", "starter", f"TM_SEED={s}") for s in (1, 2, 3)]
-    out.append(("silent@s1", "silent", "TM_SEED=1 TM_RUN_ANYWAY=1"))
-    out += [(f"polling@s{s}", "polling", f"TM_SEED={s}") for s in (1, 2)]
-    out += [(f"starter_l{level}@s{s}", "starter", f"TM_SEED={s} TM_RUN_ANYWAY=1") for s in (1, 2)]
+    out += [(f"starter@s{s}", "starter", f"TM_SEED={s}") for s in SEEDS]
+    out.append(("silent@s1", "silent", "TM_SEED=1" + ANYWAY))
+    out.append(("polling@s1", "polling", "TM_SEED=1"))
+    out += [(f"{starter}@s{s}", starter, f"TM_SEED={s}") for s in SEEDS]
+    out += [(f"{starter}_anyway@s{s}", starter, f"TM_SEED={s}" + ANYWAY) for s in SEEDS]
+    for name in patched(level):
+        switch = "" if name.startswith("accepted_") else ANYWAY
+        out += [(f"{name}@s{s}", name, f"TM_SEED={s}{switch}") for s in SEEDS]
     return out
+
+
+def patched(level: int) -> list[str]:
+    """The mutants and accepted alternatives of a level: its patches but the starter's."""
+    return sorted(p.stem for p in (PATCHES / f"l{level}").glob("*.patch")
+                  if p.stem != f"starter_l{level}")
 
 
 def poll(source: str) -> str:
@@ -73,6 +94,15 @@ def write_pack(level: int, out: Path) -> int:
     shutil.copytree(STARTER[level], out / "starter")
     shutil.copytree(SILENT, out / "silent")
     shutil.copytree(reference, out / "polling")
+    for name in [f"starter_l{level}", *patched(level)]:
+        build = out / "build"
+        shutil.copytree(reference, build)
+        patch = PATCHES / f"l{level}" / f"{name}.patch"
+        with contextlib.redirect_stdout(io.StringIO()):
+            apply_patch.apply(patch.read_text(encoding="utf-8"), build)
+        shutil.copytree(STARTER[level], out / name)
+        shutil.copyfile(build / "src" / "tm24.c", out / name / "src" / "tm24.c")
+        shutil.rmtree(build)
     driver = out / "polling" / "src" / "tm24.c"
     driver.write_text(poll(driver.read_text(encoding="utf-8")), encoding="utf-8")
     table = rows(level)
