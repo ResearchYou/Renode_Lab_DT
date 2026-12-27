@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 10:35
+Last update: 2026-12-27 11:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,19 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 11:16: check-in (11:14). Engine down nine hours (503 on health, 502 on the probe at 11:14; the tunnel
+  service is up, the gateway answers 503, so the fault is behind it); no persona round has flown; chain alive (pid 2469861).**
+  - Since 09:14 accepted: uv08 (UndaVerde level 1 reference in C, 20 of 20 on the twin), ex01 (interrupt-line audit: only
+    STM32F4 port-blind, sixteen scenarios clean, contract rule 13), tc01 (TimeCage spec, recounted), tc02 (TimeCage
+    step 1: constants measured, a stuck job can be cut from outside), uv09 (UndaVerde level 1 grader, starter, image).
+  - Running, both inside their limits: w123 uv10 (two matrix pods flying since 11:00, six commits) and w122 tc03
+    (model changed, four commits). Nothing to cancel.
+  - Written for the next free slots (cap 2 Sonnet): `w124-tl01.txt` (Tickless spec, worktree `~/lab-wt/tickless-spec`,
+    branch `dev/tickless-spec`). Order when slots free: TimeCage build step 2 after tc03 is accepted (brief not written
+    yet: it depends on tc03's level 3), UndaVerde level 2 reference after uv10, then tl01. If the engine answers,
+    tl01 goes to a DeepSeek worker at once and the chain starts CarpatSat by itself.
+  - Token ends 21:09; chain's guard 19:30. With the engine down all day, the ten records' persona rounds move to the
+    next token. Question put to the owner: persona rounds on Sonnet while the engine is down, or wait.
 - **27 Dec 10:35: uv09 accepted (UndaVerde level 1 grader, starter, statement, image `uv09d-l1`); uv10 out.**
   - uv09 (`undaverde/scenario` `bc6663d2`, report `~/lab-reports/20261226/uv09.md`, runs `~/lab-runs/uv09/`): my recount of
     the 14 result files of `d-rows` equals the report: reference 18/18 at both seeds and graded; graded starter 2/18
