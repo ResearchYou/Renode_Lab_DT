@@ -185,3 +185,44 @@ of a mechanism: it draws one step length per uninterrupted run (50 us with proba
 steps average 50.32 us in every run), and it charges the supervisor's 12 us a tick where this run's tick
 intervals are 14.3 us long (the kernel's own 2 us tick is not charged). Not changed: it would move every
 level's study.
+
+## tc09: the three images
+
+Images built from commit `701df06b` with a clean tree (`lab build`, `du -sxm /` in the image; `tc09c-du-l*`):
+
+| tag `renode-lab/timecage:` | digest | MiB | first build s |
+|---|---|---:|---:|
+| `tc09c-l1` | `sha256:a0a830a3ece8608a9a44405d0cc45c1d9b66062aa11e34dbf738ec85bff82234` | 9269 | 40.9 (`tc09-l1`) |
+| `tc09c-l2` | `sha256:97be55bcdc245ca6edeec205b72bd5ed158e595a4957853e2cc5b2ad01ee0f13` | 9269 | 84.0 (`tc09-l2`) |
+| `tc09c-l3` | `sha256:e11379a02a91d4d88521c965423fee7c380516be97c2c1d049c88a3444a484f4` | 9269 | 28.9 (`tc09-l3`) |
+
+(`tc09c` were cache hits of the same content as `tc09b`; `tc09b` was built with untracked documents in the tree.)
+
+### Processor budgets (`tc09-cpu12`, `tc09-cpu3`: the references through `labkit.resc.run_renode`)
+
+| level | seeds | processor s, min..max | 1.3 x max | budget |
+|---|---|---|---:|---:|
+| 1 | 1..10, 14, 20 | 12.2..13.5 | 17.6 | 20 |
+| 2 | 1..10, 238, 280 | 11.9..13.6 | 17.7 | 20 |
+| 3 | 1..10, 14, 16, 31, 32, 59, 326 | 22.3..24.5 | 31.9 | 40 |
+
+tc08's `time.txt` shows about twice this: its Renode ran with standard input at `/dev/null`, whose end the console
+spins on.
+
+### Evaluations (`tc09c-rows-l1..3`, `--cpu 2`)
+
+| level | reference graded: wall s / peak MiB | one seed | never-yielding graded | largest row |
+|---|---|---:|---|---|
+| 1 | 41 / 814 | 30 | 45 / 820 | 45 s / 820 MiB |
+| 2 | 41 / 779 | 30 | 44 / 786 | 44 s / 794 MiB |
+| 3 | 59 / 796 | 39 | 60 / 794 | 60 s / 818 MiB |
+
+(Seconds and MiB of `table.tsv`; a whole batch pod peaked at 1.03 to 1.08 GiB of 3.) The never-yielding firmware
+does not reach the processor budget (14, 14, 22 s a run): the bench stops logging after 2000 useless accesses and
+`run-completes` fails for that.
+
+### Repeats
+
+Each level's reference at seed 1 left the same `oven.log` in two pods (`tc09c-rows-l*`, `tc09c-pair-l*`; `cmp`). Against
+tc08's runs of seeds 1 and 2 a few lines differ by 1 us: tc08's plans carry `trace 40`, the grader's `trace 0`. With
+`trace 40` (`tc09-trace40`) all six logs (three levels, two seeds) equal tc08's byte for byte.
