@@ -58,8 +58,15 @@ below holds and the evidence is in the branch.
   reached its end marker, and every trusted node logged its own last event. The scenario names those
   lines. `labkit.completion` decides and the check `run-completes` records it. Not complete is
   **void** when the platform ended it (time limit, crash, a node that never booted or that the
-  firmware cannot reach) and **failed** when the firmware did (it used up the processor budget, or
-  a node it can reach stopped). The untouched starter passes `run-completes`. A second void run of the
+  firmware cannot reach) and **failed** when the firmware did (output limit, or a node it can reach
+  stopped). A run stopped at its processor budget **fails** when it had come less than half of its
+  planned virtual time, or when no trusted log says how far it had come, and is **void** otherwise:
+  processor seconds grow with the host's load (the same tree and seed used 69.6 and 127.2 s in two
+  pods, `factory/results/BUDGET-AUDIT.md`). A scenario built or rebuilt after 27 Dec names a trusted
+  log that stamps virtual time by its own clock, sets the budget to at least three times the
+  reference's most on its image (where one evaluation's wall limit does not allow that, the
+  instructor's notes say so and give the ratio), and flies a never-sleeping row that stays under half
+  of the plan when it spends the budget. The untouched starter passes `run-completes`. A second void run of the
   same binary is a finding in `results.json` and stays void.
 - A switch that makes a run go on after a red host suite is for mutant packs only. The harness then records
   `results.run_info(matrix_only="GS_RUN_ANYWAY=1: a red host suite does not end this run")`, in a graded run

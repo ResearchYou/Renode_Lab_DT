@@ -325,8 +325,9 @@ def run_renode(resc_path: Path, log_path: Path, *, timeout_s: float, cpu_budget_
                output_limit_mib: float = OUTPUT_LIMIT_MIB, outputs: Iterable[Path] = ()) -> dict[str, Any]:
     """Run Renode on ``resc_path`` with output in ``log_path``; kill the group at a limit.
 
-    ``cpu_budget_s`` limits the processor time of Renode, which a loaded host does not add to: set it to
-    three times what the reference needs, and ``timeout_s`` well above it. Standard input
+    ``cpu_budget_s`` limits the processor time of Renode. A loaded host adds to it (up to 1.8 times was
+    seen for one tree and seed, factory/results/BUDGET-AUDIT.md): set it to at least three times what
+    the reference needs, and ``timeout_s`` well above it. Standard input
     is held open with ``--plain`` and at end of file without it; ``hold_stdin`` overrides that. For the
     start of labkit 1.5.0 and before, pass ``args=COLOUR_CONSOLE_ARGS``.
 
