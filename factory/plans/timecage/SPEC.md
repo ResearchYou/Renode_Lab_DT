@@ -42,6 +42,13 @@
 > (c) Every TimeCage build is made on the kernel with `trusted/kernel/usage_isr_trap.patch`: statistics read in an
 > interrupt stop the firmware with a console line (the handler-reading design: 23 of 23 runs fail). Sections 3 to 6
 > below still say 4 steps; the rows are in `docs/SPEC-DELTA-tc07.md` and `-tc08.md` of the scenario tree.
+>
+> **27 Dec, after tc08 (reviewer).** Carried out and proven on the twin: level 3 reference 62 of 62 seeds (smallest
+> margin 28.8 %), B with the limit at the budget 23 of 23 (3 steps short at most on the twin, 6 in the model: 40 % to the
+> tick), C plus a tick and C2 10 of 10; levels 1 and 2 on the patched kernel 23 of 23 with logs identical to tc05's.
+> Level 3 has 14 required mutant rows (named check on every plan) and one design caught on some plans only
+> (`tick_charge_plus_one_tick`). An evaluation will fly two drawn seeds (tc09), not one. `docs/SPEC-DELTA-tc08.md` of the
+> scenario tree holds every row sections 1 to 6 need and replaces the two earlier delta files.
 
 Branch `dev/timecage-spec`; scenario branch when built `stm32f4/timecage`; candidate C5 of
 `../CANDIDATES-S3.md`. Status: spec. One STM32F4 machine, one trusted C# model (`OvenBench.cs`, built

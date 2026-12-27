@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 15:59
+Last update: 2026-12-27 17:07
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,20 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 17:07: tc08 accepted (the one-tick allowance holds on the twin), tc09 out; uv14 running.**
+  - **tc08, checked:** 286 tests pass; `proof.py` recounted from `~/lab-runs/tc08`: level 3 reference 62 of 62 on 13
+    checks (smallest margin 28.8 %, completion over deadline 0.712 at seed 326, the model says 0.712), levels 1 and 2 on
+    the patched kernel 23 of 23 each, B at the budget 23 of 23 (cuts -3 / 6 / 8 past, 3 steps short at most, no behaving
+    release cut), C plus a tick and C2 10 of 10. All 14 required level 3 mutant rows are caught by their named check on
+    every plan of both bases; one design is caught on some plans only (`tick_charge_plus_one_tick`: model 0.08 to 0.10,
+    twin 4 of 10 seeds). The handler-reading design fails with the console line. Levels 1 and 2: logs byte-identical to
+    tc05's on the 20 shared seeds, so the kernel patch moves nothing there.
+  - **The two questions:** the patch's "60 us" was a 68 us pause that became 55 us and fell under the 60 us that is
+    measured; seed 280's gap is a cliff (two steps left when a higher job's release arrives), no missing mechanism.
+    Noted: the model's worst seeds need not be the twin's worst; the twin can be 0.07 later on a cliff.
+  - **Out:** w134 tc09 (TimeCage step 4: grader, starters, statements, hints, images `tc09-l1..3`, proof through the
+    images with three mutants a level; two seeds an evaluation; the kernel patch in the image; limit 20:05).
+  - **Next for TimeCage:** full matrices as C patches, `margins.json`, registry (tc10).
 - **27 Dec 15:59: tc07 and uv13 accepted with two reviewer's changes; tc08 and uv14 out (two Sonnet workers, the cap).**
   - **tc07 (TimeCage), checked:** 282 tests pass; `proof.py` recounted from the 63 run directories of `~/lab-runs/tc07/p1`,
     `p2`: 63 of 63 on 13 checks, smallest margin 35.6 % (completion over deadline 0.644, seed 913; the model says 0.641),
