@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 09:34
+Last update: 2026-12-27 10:07
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,19 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 10:07: ex01 and tc01 accepted; contract rule 13 (the pin plan); tc02 out.**
+  - ex01 (`dev/spike-exti` merged, `factory/spikes/exti-probe/README.md`, report `~/lab-reports/20261226/ex01.md`): only
+    STM32F4 is port-blind (`stm32f4.repl` wires every port's pin n to EXTI line n: 10 of 10 ghosts with the input idle,
+    0 of 10 edges seen while the other pin is high); F7 and nRF52840 select the port; group lines add nothing; on nRF
+    `sense-edge-mask` delivers no interrupt at all. **All sixteen scenarios are clean** (none has a GPIO interrupt input
+    that runs; a reading of the sources at the registry's refs, not rerun by me beyond reading the table). Rule 13 added.
+    Text-pass note: TideMark's given `main.c` says "INT on PA0/EXTI0" while the harness wires `nvic@62`.
+  - tc01 (`dev/timecage-spec` merged, `factory/plans/timecage/`): spec of 15 requirements, 44 mutants, 5 alternatives;
+    83 tests passed on my rerun; my recount of the 1000-seed study on both bases is still running
+    (`~/lab-scratch/orch/tc01/`), its result goes into the next entry. Reviewer's notes at the SPEC's head.
+  - Out: w121 **tc02** (Sonnet; brief `w121-tc02.txt`, worktree `~/lab-wt/timecage-scn`, branch `timecage/scenario` cut
+    from the blueprint): `OvenBench.cs`, smoke firmware, the constants of section 9, and whether a stuck job can be cut
+    from outside. Still out: w119 uv09 (limit 13:15).
 - **27 Dec 09:34: uv08 accepted (UndaVerde level 1 reference in C); uv09 out.**
   - uv08 (`undaverde/scenario` `3ab0e169`, report `~/lab-reports/20261226/uv08.md`): my recount with `proof_l1.py` over
     the 20 run directories equals the worker's `proof.txt` line for line: 20 of 20 pass on seven checks, 354 of 354

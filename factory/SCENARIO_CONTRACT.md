@@ -190,6 +190,10 @@ many settings as the others share, and its own setting is asked of no other muta
   quantum boundary, at most one per boundary. So no tick or firmware timer is shorter than the quantum Q, the tick is the harness's,
   model edges that must both be seen are more than Q apart, and every timed limit holds with Q of lateness inside it. The gate does
   not check it. Numbers: `factory/spikes/quantum-tick-probe/README.md`. (UndaVerde lost half its lamp lines at Q = 1 ms, tick 500 us.)
+- **Rule 13, the pin plan.** On an STM32F4 this Renode feeds pin n of EVERY port into interrupt line n: an interrupt input fires
+  when another port's pin n changes and is deaf while that pin is high. So an interrupt input's pin number is driven on no other
+  port, by firmware or model. On nRF52840 `sense-edge-mask` delivers no interrupt at all. F7 is clean. The gate does not check it.
+  Numbers: `factory/spikes/exti-probe/README.md`. (UndaVerde's button on PC0 fired with each write of the lamp on PB0.)
 
 ### Repeatable runs
 

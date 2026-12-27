@@ -3555,3 +3555,11 @@ right, and the gate refused it, because the file named a tag that is not the jud
   software filter hid the first half and not the second; moving the inputs to free pin numbers ended both.
 - The first size estimate of a spec was 16 % low once real C existed (195 predicted, 227 typed); the level
   loses a file that its checks never run instead of losing comments.
+
+## 27 Dec 10:07: the shared interrupt line, probed over every family the same day
+
+- ex01: the uv08 finding is a wiring fact of one platform file (STM32F4), not of Renode's GPIO model; F7 and nRF52840
+  are clean, and no scenario of record has a GPIO interrupt input at all. The audit took 25 minutes and three pods
+  because the brief asked a question with its settling measurement and named the trees and refs.
+- The worker's first two F4 results were void by its own mistake (SysTick frequency left at the platform default, so
+  script and firmware time drifted) and it said so: **a probe states which of its runs do not count.**

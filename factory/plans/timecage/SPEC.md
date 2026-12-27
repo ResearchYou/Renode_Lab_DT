@@ -1,5 +1,12 @@
 # TimeCage: a fixed-priority scheduler with overrun containment (design spec)
 
+> **27 Dec, reviewer's notes (tc01 accepted as the design; nothing has flown).** (1) `table_hard_coded` survives on 1 or 2 seeds
+> in 1000 because the draw can produce the typed table: the draw will never produce the statement's example table and the mutant
+> hard-codes that one. (2) Section 9's first risk is taken seriously: build step 1 (tc02) also measures whether a job stuck INSIDE
+> its step can be cut from outside (tick-charging supervisor, runtime statistics, corrected timer); a third level is decided from
+> those numbers. (3) The level 2 deadline margin (26.6 %) rests on assumed costs; if step 1 moves it under 25 %, the draw's
+> bound R <= 0.70 D is tightened, no limit is. (4) One machine, the command on an NVIC line: contract rules 12 and 13 do not touch it.
+
 Branch `dev/timecage-spec`; scenario branch when built `stm32f4/timecage`; candidate C5 of
 `../CANDIDATES-S3.md`. Status: spec. One STM32F4 machine, one trusted C# model (`OvenBench.cs`, to
 be written). Host model [`cage.py`](cage.py), tests [`test_cage.py`](test_cage.py). Numbers are from
