@@ -28,6 +28,7 @@ build() { # name iters
   fi
   echo "BUILD_OK $name iters=$iters seconds=$((SECONDS - start)) warnings=$(grep -c 'warning:' "$OUT/build_${name}_$iters.log")"
   grep -m5 'warning:' "$OUT/build_${name}_$iters.log"
+  return 0
 }
 
 for spec in "$@"; do
