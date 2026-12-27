@@ -155,3 +155,11 @@ def test_reference_margins(level):
     for seed in SEEDS:
         for name, (value, limit) in w.margins(seed, level).items():
             assert (limit - value) / limit >= 0.25, (name, seed, value, limit)
+
+
+def test_forged_depth_lines_fail():
+    plan, lines, dumps = one_run()
+    i = next(i for i, x in enumerate(lines) if " DEPTH " in x)
+    t = int(lines[i].split()[0])
+    lines.insert(i, "%d DEPTH 0 0" % (t + 50_000))
+    assert w.evaluate(lines, dumps, plan)["overflow"] != "pass"

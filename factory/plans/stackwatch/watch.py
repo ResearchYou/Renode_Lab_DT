@@ -46,8 +46,9 @@ SAFE_US = 1000          # pump off after an instruction fault or panic
 SAFE_OVF_US = 3000      # ... after the last depth mark of an overflowing job
 HANG_US = 100_000       # ... after the start of a job that never returns
 HEALTHY_MAX_US = 40_000 # no healthy job runs longer
-REPORT_US = 5000        # boot frame complete, from the reset
-ON_US = 5000            # pump on from the reset (nothing held) or from the acknowledgement
+DEPTH_MAX, DEPTH_BOUND_US = 16, 20_000   # the harness's recursion: levels, and its last level after INJECT
+REPORT_US = 10_000      # boot report complete, from the reset
+ON_US = 20_000          # pump on from the reset (nothing held) or from the ack: a 10 ms poll passes
 W_US = (120_000, 200_000)          # watchdog: injection (or end of a quiet life) -> reset
 SUP_US = 60_000                    # the reference's supervision time
 UDF_SITES = tuple(0x08000400 + 4 * i for i in range(8))   # harness labels; the script reads the ELF
@@ -440,10 +441,10 @@ class BootRecord(Ref):
 
 
 class ReportLate(Ref):
-    name = "report_after_a_20ms_wait"
+    name = "report_after_a_30ms_wait"
 
     def boot(self, t, store):
-        return Ref.boot(self, t + 20_000, store)
+        return Ref.boot(self, t + 30_000, store)
 
 
 class ReportStale(Ref):
@@ -954,6 +955,9 @@ def evaluate(lines, dumps, plan):
             if kind == "overflow":
                 if not lv["depth"]:       # the job never ran: the firmware's doing, a FAIL
                     v.fail("overflow", "life %d: the overflowing job did not run" % n)
+                # the depth register is reachable from participant code, so its lines are bounded
+                if len(lv["depth"]) > DEPTH_MAX or any(t > ref_t + DEPTH_BOUND_US for t in lv["depth"]):
+                    v.fail("overflow", "life %d: depth lines the job cannot have written" % n)
                 ref_t, limit = (lv["depth"] or [ref_t])[-1], SAFE_OVF_US
             elif kind == "hang":
                 limit = HANG_US
