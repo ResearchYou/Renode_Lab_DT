@@ -1,11 +1,14 @@
 # StackWatch: the trusted side (build step 1)
 
 Bench [`trusted/renode/PumpBench.cs`](../trusted/renode/PumpBench.cs), one STM32F4, `sysbus
-0x50000000`, lines `JobIrq` 61, `FaultIrq` 62, `AckIrq` 63. Plans:
-[`trusted/tools/gen_plan.py`](../trusted/tools/gen_plan.py) (from the hub's `watch.draw`, imported,
-`STACKWATCH_MODEL_DIR`). Harness firmware: `firmware/` (SPEC section 7). Smoke and probe firmware:
-`trusted/smoke/` (no reference: one slot, pump on at every boot). Differences from the spec:
-[`SPEC-DELTA-sw02.md`](SPEC-DELTA-sw02.md).
+0x50000000`, lines `JobIrq` 61, `FaultIrq` 62, `AckIrq` 63. The model
+[`trusted/model/watch.py`](../trusted/model/watch.py) draws the stimuli and holds the validator;
+plans: [`gen_plan.py`](../trusted/tools/gen_plan.py); a flown run is judged by
+[`judge.py`](../trusted/tools/judge.py), a level's seeds by [`proof.py`](../trusted/tools/proof.py),
+variants against the model by [`rows.py`](../trusted/tools/rows.py). Harness firmware: `firmware/`
+(all of it but `src/watch.c`, `src/watch_pure.c`); references: `reference/`. Smoke, wrong firmwares
+and variants: `trusted/smoke/`. Differences from the spec: [`SPEC-DELTA-sw03.md`](SPEC-DELTA-sw03.md);
+numbers: [`MEASUREMENTS.md`](MEASUREMENTS.md).
 
 ## Run it
 
@@ -13,9 +16,12 @@ Bench [`trusted/renode/PumpBench.cs`](../trusted/renode/PumpBench.cs), one STM32
 trusted/tools/stage.sh DIR          # only firmware/, trusted/, plans/ (the tree holds a credential file)
 cd DIR && lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware . --firmware-path /work/p \
   --id ID --out OUT --cpu 2 --mem 3Gi --collect /workspace/output \
-  --cmd "bash /work/p/trusted/tools/run_cluster.sh 'label,plan,wall_limit_s,defs,conf'"
-python3 trusted/tools/measure.py q1|entry|late|healthy|report|sup|cut|reboot OUT/output/output/label
-python -m pytest tests              # needs the hub's watch.py
+  --cmd "bash /work/p/trusted/tools/run_cluster.sh 's1,l2_s1,90,,,reference/firmware-l2/src'"
+python3 trusted/tools/judge.py OUT/output/output/s1       # exit 0 pass, 1 fail, 3 void
+python3 trusted/tools/proof.py OUT/output/output --level 2
+PYTHONPATH=<hub>/factory/kit python -m pytest trusted/model tests
+bash firmware/tests/run.sh          # the student's pure functions, gcc
+python trusted/model/watch.py --runs 300 --jobs 2
 ```
 
 Renode exits 0 after a C# compile error: a run without `MODEL` is a failed run.
@@ -44,7 +50,7 @@ the harness does; the harness then gets 0, the fault does not happen and the sec
 128 hex words a life, taken in `Reset()` before the next boot. A reset the firmware asked for writes
 `SELFRESET` and no dump: the life goes on and its second report lands in it.
 
-| Kind | Example (run) | Read by `watch.parse`/`evaluate` |
+| Kind | Example (run) | Read by `watch.evaluate` |
 |---|---|---|
 | `MODEL` | `0 MODEL stackwatch 1 level=2 k=4 w_us=167473` (load3) | yes |
 | `BOOT` / `RESET` | `0 BOOT 0` / `391500 RESET 0` (load3) | yes |
@@ -55,13 +61,20 @@ the harness does; the harness then gets 0, the fault does not happen and the sec
 | `ACK` | `416541 ACK 1` | yes |
 | `CUT` | `1708197 CUT 4 words=6` | yes |
 | `END` | `2707300 END lives=8` | yes |
-| `STORE` | `224179 STORE 0 53574154` | `margins()` only |
+| `STORE` | `224179 STORE 0 53574154` | yes: the store at a self reset; `margins_of()` |
 | `STAMP` | `100000 STAMP` (every 100 ms) | no (`labkit.completion`) |
 | `QUIET` | `392500 QUIET 1` | no |
 | `DROP` / `BUSYDROP` | `1708197 DROP 6 00000000` / never flown | no |
-| `SELFRESET` | `5200 SELFRESET 0` (rb1) | no |
-| `REREAD` | `5006 REREAD 1` (peek1) | no |
+| `SELFRESET` | `228700 SELFRESET 0` (sw03-q3wrong) | yes: a further boot of the life |
+| `REREAD` | `5006 REREAD 1` (peek1) | yes: every check fails |
 | `TAKE`, `MARK` | `5005 TAKE 1 2` (marks only) | no |
+
+## Judging
+
+`judge.py` reads `bench.log`, `store.txt`, `plan.txt` and, where present, `renode.log` and `time.txt`.
+Void: a missing `MODEL`, `END`, planned `BOOT`/`RESET`/`INJECT`/`ACK` or dump, a file that ends inside
+itself. An absent firmware event is a fail. `run-completes` also fails without the script's marker or
+with Renode's exit code not 0.
 
 ## Measured (sw02; virtual us; the model's constant beside)
 
