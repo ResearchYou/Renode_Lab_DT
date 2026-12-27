@@ -56,7 +56,7 @@ def test_the_declared_baseline_is_the_one_of_scenario_yaml(level):
     assert sorted(declared[level]) == sorted(table.BASELINE[level])
 
 
-NOT_IN_THE_MODEL = {1: {"busy_wait"}, 2: {"busy_wait"},
+NOT_IN_THE_MODEL = {1: {"busy_wait", "analysis_loop"}, 2: {"busy_wait"},
                     3: {"busy_wait", "job_never_yields_l3", "tick_charge_plus_one_tick"}}
 
 

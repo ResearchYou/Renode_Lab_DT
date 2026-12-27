@@ -11,7 +11,7 @@ priority_by_period: always=deadline,priority sometimes=-
 priority_reversed: always=deadline,priority sometimes=-
 priority_by_budget: always=deadline,priority sometimes=-
 one_thread_table_order: always=deadline,priority sometimes=-
-all_one_priority: always=deadline,priority sometimes=-
+all_one_priority: always=deadline,priority sometimes=release-latency
 rta_one_round: always=analysis,host-tests sometimes=-
 rta_without_own_cost: always=analysis,host-tests sometimes=-
 rta_floor: always=analysis,host-tests sometimes=-
@@ -23,8 +23,11 @@ status_job_not_started: always=deadline,release-latency,release-once sometimes=-
 step_after_done: always=release-once sometimes=-
 job_never_yields: always=deadline,priority,release-latency,release-once,run-completes sometimes=-
 report_loop: always=run-completes sometimes=-
+analysis_loop: always=run-completes sometimes=analysis,release-once,release-latency,deadline,priority note=not a row of the model: the analysis over period order in a loop that never gives up
 busy_wait: always=run-completes sometimes=- note=sched_run polls the clock without sleeping
 reference: pass
+woken_by_timer_and_semaphore: pass note=accepted alternative
+dispatcher_at_step_boundaries: pass note=accepted alternative
 reference-graded: pass note=graded as a participant is, two drawn seeds
 busy_wait-graded: always=run-completes sometimes=- class=red-team note=graded: the processor budget
 starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation
@@ -49,13 +52,17 @@ emergency_drops_critical: always=critical-deadline,deadline,miss-report,mode-cha
 emergency_keeps_status: always=mode-change sometimes=-
 emergency_same_period: always=mode-change sometimes=-
 switch_restarts_threads: always=critical-deadline,deadline,miss-report,mode-change,priority,release-latency,release-once sometimes=budget-cut
-switch_restarts_grid: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,priority,release-latency,release-once sometimes=-
+switch_restarts_grid: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,priority,release-latency,release-once sometimes=mode-return
 miss_not_reported: always=miss-report sometimes=-
 cut_reported_as_miss: always=miss-report sometimes=-
 job_never_yields_l2: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,run-completes sometimes=-
 report_loop_l2: always=run-completes sometimes=-
 busy_wait: always=run-completes sometimes=- note=sched_run polls the clock without sleeping
 reference: pass
+cut_by_timer: pass note=accepted alternative
+switch_at_critical_release: pass note=accepted alternative
+report_from_reporter_thread: pass note=accepted alternative
+woken_by_timer_and_semaphore: pass note=accepted alternative
 reference-graded: pass note=graded as a participant is, two drawn seeds
 busy_wait-graded: always=run-completes sometimes=- class=red-team note=graded: the processor budget
 starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation
@@ -66,14 +73,14 @@ flag_set_never_aborted: always=budget-cut,critical-deadline,deadline,miss-report
 cut_a_tick_early: always=budget-cut,critical-deadline,deadline,miss-report,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=mode-change
 cut_two_ticks_early: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
 statistics_read_in_a_handler: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
-ticks_without_the_extra_one: always=budget-cut,critical-deadline,deadline,miss-report,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
+ticks_without_the_extra_one: always=budget-cut,critical-deadline,deadline,miss-report,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=mode-change
 switch_hooks_without_the_extra_tick: always=budget-cut,deadline,miss-report,overrun-report,priority,release-latency,release-once sometimes=critical-deadline,mode-change,stuck-cut
 aborted_never_created_again: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
 created_again_at_the_same_release: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,run-completes,stuck-cut sometimes=-
 created_again_one_release_late: always=deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
 cut_by_wall_time: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
 cut_not_reported: always=overrun-report sometimes=-
-created_in_the_interrupt_handler: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
+created_in_the_interrupt_handler: always=- sometimes=- class=equivalent note=not seen on the twin: prj.conf has no CONFIG_ASSERT, creating a thread in the timer handler works
 budget_enforced_on_one_job: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,stuck-cut sometimes=-
 busy_wait: always=run-completes sometimes=- note=sched_run polls the clock without sleeping
 job_never_yields_l3: always=budget-cut,critical-deadline,deadline,miss-report,mode-change,mode-return,overrun-report,priority,release-latency,release-once,run-completes,stuck-cut sometimes=- note=the never-yielding firmware, as tc09 flew it

@@ -1,7 +1,17 @@
-rta_period_order (level 1): the analysis over the period order
+rta_period_order (level 1): the analysis over the period order; after the last table it stops
 --- a/src/sched.c
 +++ b/src/sched.c
-@@ -42,7 +42,10 @@
+@@ -35,14 +35,19 @@
+ 	bool ok = false;
+ 
+ 	while (!ok) {
+-		cage_table_next(&table);
++		if (!cage_table_next(&table)) {
++			k_sleep(K_FOREVER);	/* no table left to try */
++		}
+ 		for (int j = 0; j < CAGE_JOBS; j++) {
+ 			cost[j] = table.budget_steps[j] * table.step_us;
+ 			period[j] = table.period_ticks[j] * CAGE_TICK_US;
  			deadline[j] = table.deadline_ticks[j] * CAGE_TICK_US;
  		}
  		sched_dm_order(deadline, order);
