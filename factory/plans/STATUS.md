@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-27 15:16
+Last update: 2026-12-27 15:59
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,34 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **27 Dec 15:59: tc07 and uv13 accepted with two reviewer's changes; tc08 and uv14 out (two Sonnet workers, the cap).**
+  - **tc07 (TimeCage), checked:** 282 tests pass; `proof.py` recounted from the 63 run directories of `~/lab-runs/tc07/p1`,
+    `p2`: 63 of 63 on 13 checks, smallest margin 35.6 % (completion over deadline 0.644, seed 913; the model says 0.641),
+    stuck cut 18 of 30 past, none short. C1 and C2 10 of 10. The supervisor costs 12 us a tick (2.4 %); level 3 draws
+    at 0.66 of the deadline. The kernel trap (`trusted/kernel/usage_isr_trap.patch`): the handler-reading design fails
+    23 of 23 with the console line, the reference passes 23 of 23 on it, the unpatched control 23 of 23.
+  - **Decided from tc07 (reviewer):** (1) the allowance of level 3 goes from 4 steps to ONE TICK (10 steps). Reason: the
+    obvious design, a cut at the tick where the measured time reaches the budget, cut 6 behaving releases on 5 of 23
+    twin seeds by one or two steps (tc06-p4) and the model catches it on 0.624 of plans. A verdict that depends on the
+    plan for the most natural design teaches nothing; with one tick it is an accepted alternative. (2) Mutant rows
+    whose named check is below 1.000 in the study leave the matrix and are listed as designs caught on some plans
+    (`MARGINAL_L3`), with their shares, for the instructor's page. (3) The kernel trap is adopted for every TimeCage
+    build of every level; the handler-reading design becomes a mutant row. tc07's redefinition of `cut_a_tick_early`
+    accepted; a row two ticks early is added.
+  - **uv13 (UndaVerde), checked:** 227 tests pass; the rows of `~/lab-runs/uv13/rows-l1..3/table.tsv` equal the report
+    (references pass, graded starters score the declared baseline, six mutants fail by a run check at both seeds,
+    never-sleeping firmware ends in 160, 170 and 219 s); listings show no reference, mutant or EXPECTED.
+  - **Found in review (uv13's grader):** a second run gets what is left of 290 s as its PROCESSOR budget and fails
+    `run-completes` as the firmware's doing when it reaches it. What is left depends on the node's speed; at level 2 the
+    reference's second run always gets a cut budget. **Decided:** the processor budget is a constant per level and
+    never cut; wall limits, crashes and slow builds void; level 2 flies one seed an evaluation (two runs at its budget
+    do not fit 290 s); level 1 keeps two with the largest budget that fits. uv13's open point 1 confirmed (my brief's
+    D4 said a wall limit fails: wrong, the contract's rule holds).
+  - **Out:** w132 tc08 (TimeCage: the one-tick allowance, the trap in every build, the three references proven again,
+    two unexplained numbers asked as questions; limit 18:40), w133 uv14 (UndaVerde: the limits corrected, images
+    `uv14-l1..3`, the full matrices at two seeds, margins on 20 seeds, level 1 again on the new image; three pods; limit 19:20).
+  - **Next:** TimeCage's image, grader, starters and statements (after tc08); UndaVerde's registry lines and persona
+    surfaces (after uv14); the Tickless spec (`w124-tl01.txt`) when a slot frees.
 - **27 Dec 15:16: check-in (15:14). Engine down thirteen hours (health 503, probe 502); token ends 21:09, the chain's
   guard stops launches at 19:30; `chain-day27.sh` alive (pid 2469861), still waiting since 05:21.** Since 13:14 four
   workers reported and were reviewed (tc05, uv11, tc06, uv12: entries below). Running, both inside their limits and

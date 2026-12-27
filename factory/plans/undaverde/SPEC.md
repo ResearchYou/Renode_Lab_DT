@@ -12,6 +12,12 @@
 > ends in the command's own microsecond; `fail-safe-flash` bounds every on and off stretch. The rows this text needs
 > are in the scenario tree's `docs/SPEC-DELTA-uv12.md` and are carried in when the images exist.
 >
+> **27 Dec, after uv13 (reviewer).** Graders, starters, statements, hints and images exist for three levels (`uv13-l1..3`;
+> typed lines from starter to reference 157, 172, 86). **Changed by the reviewer, being carried out as uv14:** seeds an
+> evaluation are 2, 1, 1 (two runs at level 2's budget do not fit 290 s); the processor budget of a run is a constant
+> per level (level 2 160 s, level 3 210 s, level 1 the largest that fits two runs) and is the only thing that fails
+> `run-completes`; a wall limit, an emulator crash or a slow build voids. The judged images will be `uv14-l1..3`.
+>
 > **27 Dec: the host model moved.** `corridor.py` and its tests now live in the scenario tree
 > (`undaverde/scenario`, `trusted/model/`); the copies beside this file are those of hub commit `959220b9` and no longer change.
 > Decided after the first twin runs (uv06), being carried out as uv07; the numbers of sections 3 to 6 follow when it reports:

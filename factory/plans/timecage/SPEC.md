@@ -32,6 +32,16 @@
 > Open, tc07: level 3's worst completion over deadline is 0.759 (24.1 %), so level 3's draw goes to 0.66 of the deadline
 > and the model learns the supervisor's cost and the four-job cuts. The rows this text needs are collected in the
 > scenario tree's `docs/SPEC-DELTA-tc06.md` (and `-tc07.md` when it exists); they are carried in when tc07 reports.
+>
+> **27 Dec, after tc07 (reviewer).** Level 3 on the twin with the draw at 0.66 of the deadline: 63 of 63 seeds, smallest
+> margin 35.6 % (completion over deadline 0.644, seed 913); the supervisor costs 12 us a tick. **Changed by the reviewer,
+> being carried out as tc08:** (a) the allowance of R17 is ONE TICK (10 steps), not 4 steps: a cut at the tick where the
+> measured time reaches the budget lands up to 6 steps before it (tc06-p4), so with 4 steps the most natural design
+> failed 5 of 23 runs by one or two steps; with one tick it is an accepted alternative. (b) Level 3 mutants whose named
+> check is below 1.000 in the study are not matrix rows; they are listed with their shares (`MARGINAL_L3`).
+> (c) Every TimeCage build is made on the kernel with `trusted/kernel/usage_isr_trap.patch`: statistics read in an
+> interrupt stop the firmware with a console line (the handler-reading design: 23 of 23 runs fail). Sections 3 to 6
+> below still say 4 steps; the rows are in `docs/SPEC-DELTA-tc07.md` and `-tc08.md` of the scenario tree.
 
 Branch `dev/timecage-spec`; scenario branch when built `stm32f4/timecage`; candidate C5 of
 `../CANDIDATES-S3.md`. Status: spec. One STM32F4 machine, one trusted C# model (`OvenBench.cs`, built

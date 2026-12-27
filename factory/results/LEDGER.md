@@ -3618,3 +3618,20 @@ right, and the gate refused it, because the file named a tag that is not the jud
   that names the cause. A fault that shows on one run in 23 teaches nothing.
 - The remedy raised the cost: a supervisor thread that wakes every tick takes about 3 % of the processor, and the
   smallest margin fell to 24.1 %. A fix is measured against every limit again, not only the one it was made for.
+
+## 27 Dec 15:59: a limit that sits where the natural design lands makes a verdict of chance
+
+- TimeCage level 3 said: a release that uses at most its budget minus 4 steps is never cut. The obvious design cuts at
+  the tick where the measured time reaches the budget, and the measured time carries the steps' own overhead, so that
+  design cuts up to 6 steps before the budget on the twin. It was wrong by two steps on 6 releases of thousands: 5 of
+  23 runs fail, the rest pass. The host model caught it on 0.624 of plans, and a worker had quietly redefined the
+  mutant to one that is caught every time.
+- The question to ask of every band in a statement: where do the two or three designs a student will write land, and
+  is each of them clearly inside or clearly outside? A design on the edge is a coin toss for the student and a row
+  that cannot be in the matrix. Here the band moves to one tick, the unit the measurement has anyway.
+- Rows that stay on an edge are not deleted and not rescued by a draw: they are listed with their shares as designs
+  the lab catches on some plans.
+- Same day, UndaVerde: the grader cut a run's processor budget to the wall time left in the evaluation. A verdict then
+  depends on the node's speed. A budget the firmware is failed by must be a constant; whatever depends on the platform
+  voids.
+
