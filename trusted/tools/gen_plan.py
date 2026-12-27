@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
-"""Write the plan MeterPeer.cs flies. The draws are meter.py's (the hub's host model, imported,
-not copied; METER_DIR names its directory); the other kinds are step 1's measurement plans.
+"""Write the plan MeterPeer.cs flies. The draws are meter.py's (the model in trusted/model); the other kinds are step 1's measurement plans.
 
     gen_plan.py --kind draw --seed 1 --level 1 --out plan.txt
 """
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
-METER_DIR = Path(os.environ.get(
-    "METER_DIR", Path.home() / "Renode_Lab_DT-factory/factory/plans/tickless"))
-sys.path.insert(0, str(METER_DIR))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
 import meter  # noqa: E402
 
 CAP = meter.CAP_INSTR
