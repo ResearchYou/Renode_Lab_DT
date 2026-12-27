@@ -178,8 +178,8 @@ are changes of a pure function and are answered first by `host-tests`.
 
 ## Measured on the image
 
-Images `tidemark:tm09-l1` (`sha256:b0e726311363...`) and `tm09-l2` (`sha256:336393e046da...`), built
-from `03e95a27`; runs `tm09-rows-l1`, `tm09-rows-l2` (`--cpu 1 --mem 2Gi`, 14 rows each).
+Images `tidemark:tm09-l1` (`sha256:af3be2db88dc...`) and `tm09-l2` (`sha256:dcd6ae118e53...`), built
+from `f39f40f7`; runs `tm09-rows2-l1`, `tm09-rows2-l2` (`--cpu 1 --mem 2Gi`, 14 rows each).
 
 | Rows | Level 1 | Level 2 |
 |---|---|---|
@@ -192,8 +192,8 @@ from `03e95a27`; runs `tm09-rows-l1`, `tm09-rows-l2` (`--cpu 1 --mem 2Gi`, 14 ro
 The seed 1 pair leaves `tm24-a.log`, `uart-a.log`, `tm24-b.log` and `uart-b.log` byte for byte equal at
 both levels, and the four files equal those of `tm08`'s images.
 
-Processor seconds per run (`renode_cpu_seconds_a` / `_b`): reference 6.8 / 4.9 at level 1 and 13.4 / 4.9
-at level 2; the driver that never sleeps 25.6 / 8.7 and 68.2 / 8.7, under the budgets of 60 / 20 and
+Processor seconds per run (`renode_cpu_seconds_a` / `_b`): reference 6.8 / 4.9 at level 1 and 13.5 / 5.0
+at level 2; the driver that never sleeps at most 25.5 / 8.7 and 69.6 / 8.5 (`tm09-poll2`, `tm09-rows2`), under the budgets of 60 / 20 and
 140 / 20 s ([budgets.json](budgets.json)).
 
 ## Margins

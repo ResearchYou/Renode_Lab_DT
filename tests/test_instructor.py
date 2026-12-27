@@ -37,4 +37,4 @@ def test_margins_are_recomputed_and_cover_every_check():
         assert row["margin"] == round(diff / row["limit"], 4)
     assert {r["check"] for r in doc["margins"]} | set(doc["not_numeric"]) == set(table.BY_ID)
     assert margins.table(doc["margins"]) in PAGE
-    assert doc["commit"] == "03e95a27" and min(r["margin"] for r in doc["margins"]) >= 0.25
+    assert doc["commit"] == "f39f40f7" and min(r["margin"] for r in doc["margins"]) >= 0.25
