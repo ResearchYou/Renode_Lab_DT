@@ -8,7 +8,11 @@
 #define WORKER_PRIO 5
 #define US_PER_TICK (1000000 / CONFIG_SYS_CLOCK_TICKS_PER_SEC)
 
-static K_THREAD_STACK_ARRAY_DEFINE(stacks, SW_WORKERS, WORKER_STACK);
+/*
+ * One stack more than there are workers, the first never used: an overflow writes below its stack
+ * before the sentinel is looked at, and below the first stack lie the kernel's own variables.
+ */
+static K_THREAD_STACK_ARRAY_DEFINE(stacks, SW_WORKERS + 1, WORKER_STACK);
 static struct k_thread workers[SW_WORKERS];
 static struct k_sem wake[SW_WORKERS];
 static volatile uint32_t panic_code;
@@ -156,7 +160,7 @@ void sw_jobs_start(void)
 	sites_anchor = sw_udf0;
 	for (int w = 0; w < SW_WORKERS; w++) {
 		k_sem_init(&wake[w], 0, 1);
-		k_thread_create(&workers[w], stacks[w], WORKER_STACK, worker, (void *)(uintptr_t)w,
+		k_thread_create(&workers[w], stacks[w + 1], WORKER_STACK, worker, (void *)(uintptr_t)w,
 				NULL, NULL, WORKER_PRIO, 0, K_NO_WAIT);
 		k_thread_name_set(&workers[w], names[w]);
 	}

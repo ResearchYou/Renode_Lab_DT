@@ -28,3 +28,8 @@ def test_the_reference_is_green(tmp_path, level):
 def test_the_harness_catches_an_overflow_by_the_sentinel():
     conf = (ROOT / "firmware/prj.conf").read_text().splitlines()
     assert "CONFIG_STACK_SENTINEL=y" in conf and "CONFIG_MPU_STACK_GUARD=n" in conf
+
+
+def test_no_worker_has_the_kernels_variables_below_its_stack():
+    jobs = (ROOT / "firmware/src/jobs.c").read_text()
+    assert "stacks, SW_WORKERS + 1, WORKER_STACK" in jobs and "stacks[w + 1]" in jobs
