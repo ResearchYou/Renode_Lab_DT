@@ -1,0 +1,91 @@
+id: stm32f4-timecage
+title: "TimeCage: a scheduler that contains overruns"
+hardware:
+  - 1x STM32F4 Discovery (Cortex-M4F), Zephyr stm32f4_disco
+  - Invented oven bench (job table, step chain, reports, command interrupt)
+toolchain: zephyr-4.4.1
+difficulty: 3
+# Proposed, not measured.
+estimated_minutes: {novice: 180, intermediate: 110, expert: 60}
+learning_goals:
+  - Give jobs deadline-monotonic priorities and check a table by response-time analysis.
+  - Release periodic jobs on an absolute grid.
+  - Enforce execution budgets and report overruns and missed deadlines.
+  - Change to an emergency table and back without losing a release of the critical job.
+  - Cut a release that never returns, and create its thread again without losing the grid.
+  - Test pure logic on the host before the emulated run.
+prerequisites:
+  - C with fixed-width integers and structs.
+  - Zephyr threads, priorities and timeouts.
+levels:
+  1: Deadline-monotonic priorities, response-time analysis, release on an absolute grid
+  2: Adds budgets, overrun and miss reports, the emergency table and back; starts from the level 1 solution
+  3: Adds a release that never returns, cut by processor time and created again; starts from the level 2 solution
+checks:
+  - build
+  - host-tests
+  - trusted-inputs
+  - analysis
+  - release-once
+  - release-latency
+  - deadline
+  - priority
+  - critical-deadline
+  - budget-cut
+  - overrun-report
+  - mode-change
+  - mode-return
+  - miss-report
+  - stuck-cut
+  - run-completes
+checks_level1:
+  - build
+  - host-tests
+  - trusted-inputs
+  - analysis
+  - release-once
+  - release-latency
+  - deadline
+  - priority
+  - run-completes
+checks_level2:
+  - build
+  - host-tests
+  - trusted-inputs
+  - analysis
+  - release-once
+  - release-latency
+  - deadline
+  - priority
+  - critical-deadline
+  - budget-cut
+  - overrun-report
+  - mode-change
+  - mode-return
+  - miss-report
+  - run-completes
+checks_level3:
+  - build
+  - host-tests
+  - trusted-inputs
+  - analysis
+  - release-once
+  - release-latency
+  - deadline
+  - priority
+  - critical-deadline
+  - budget-cut
+  - overrun-report
+  - mode-change
+  - mode-return
+  - miss-report
+  - stuck-cut
+  - run-completes
+# Decision D5 of tc09. What the graded untouched starter passes is in docs/INSTRUCTOR.md.
+baseline:
+  1: [build, run-completes, trusted-inputs]
+  2: [build, run-completes, trusted-inputs]
+  3: [build, run-completes, trusted-inputs]
+# The bench's log, written in virtual time, below output/: the same seed leaves the same bytes.
+evidence_files:
+  - oven.log
