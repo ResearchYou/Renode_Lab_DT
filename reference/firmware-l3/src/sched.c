@@ -98,7 +98,8 @@ static void on_tick(struct k_timer *timer)
 static void mech_init(void)
 {
 	for (int j = 0; j < CAGE_JOBS; j++) {
-		limit[j] = k_us_to_cyc_ceil64(table.budget_steps[j] * table.step_us);
+		/* one tick over: the statistics also charge the job interrupts and switches */
+		limit[j] = k_us_to_cyc_ceil64(table.budget_steps[j] * table.step_us + CAGE_TICK_US);
 	}
 	k_timer_init(&tick, on_tick, NULL);
 	k_timer_start(&tick, K_TICKS(1), K_TICKS(1));
