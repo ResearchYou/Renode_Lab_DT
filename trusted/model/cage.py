@@ -855,7 +855,7 @@ def simulate(plan: Plan, pol: Policy = Policy()) -> Trace:
             elif pol.mech in ("wall", "A1"):
                 r.cut = None
             elif pol.mech in B_MOVED:        # B with its limit at the budget (B0), one tick before it
-                # (trusted/mutants/tick_early.patch) or two (two_ticks_early.patch)
+                # (trusted/mutations/l3, cut_a_tick_early) or two (cut_two_ticks_early)
                 r.cut = tuple(budget + B_MOVED[pol.mech] + env.pick(CUTS["B"][p]) for p in (False, True))
             else:
                 r.cut = tuple(budget + env.pick(CUTS[pol.mech][p]) for p in (False, True))
@@ -1264,6 +1264,7 @@ def evaluate(log, plan: Plan, reasons: dict | None = None):
         return g
 
     seen_rel = set()
+    skipped = []                 # releases the emergency table drops that were left out
     total = started = 0
     missing = None
     expected_miss = {}
@@ -1290,6 +1291,8 @@ def evaluate(log, plan: Plan, reasons: dict | None = None):
                 if steps:
                     fail("mode-change" if m else "mode-return",
                          f"{who}: {steps} steps although the table at its due time drops it, limit 0", g)
+                elif m:
+                    skipped.append((j, n))
                 continue
             if own is None and not steps:
                 continue
@@ -1325,9 +1328,16 @@ def evaluate(log, plan: Plan, reasons: dict | None = None):
                     after = f", {r[2] - min(reports)} us of work after its report, limit 0" \
                         if reports and r and r[2] > min(reports) else ""
                     per = TICK_US // STEP_US
-                    fail("stuck-cut", f"{who} never returns: {steps / per:.1f} ticks of work used ({spun / per:.1f} "
-                         f"of them in the step that never returns), budget {b / per:g} ticks, to be cut at most "
-                         f"{U_TICKS} ticks after the budget is used and not more than one tick before{after}", g)
+                    used = (f"{steps / per:.1f} ticks of work used ({spun / per:.1f} of them in the step that never "
+                            f"returns), budget {b / per:g} ticks, to be cut at most {U_TICKS} ticks after the budget "
+                            "is used and not more than one tick before")
+                    if not steps:
+                        text = f"{who} never returns: it never ran, no step of it was done"
+                    elif not reports and r[2] > tr.end - period[j]:     # still running a period before the end
+                        text = f"{who} never returns: not cut before the run ended, {used}"
+                    else:
+                        text = f"{who} never returns: {used}{after}"
+                    fail("stuck-cut", text, g)
                 if rounds.get((j, n)):
                     note("stuck_over_steps", steps - b)
                     note("stuck_short_steps", b - steps)
@@ -1473,6 +1483,13 @@ def evaluate(log, plan: Plan, reasons: dict | None = None):
                          f"limit {MISS_US} us", at[0])
         if not any(m for _, m in switches):
             fail("mode-change", "no trigger of the emergency table arose, at least 1 asked", t0)
+        # a return needs a firmware that was on the emergency table: it left out a release that the table
+        # drops and ran a later one of that job (a job that only lags behind leaves no such hole)
+        if any(m for _, m in switches) and not any((j, k) in rel for j, n in skipped
+                                                   for k in range(n + 1, (tr.end - t0) // period[j] + 1)):
+            at = next(t for t, m in switches if m)
+            fail("mode-return", "the emergency table was owed and the firmware never ran a release on it: every "
+                 "release it drops was run or no release of its job ran again, at least 1 left out asked", at)
     if reasons is not None:
         reasons.update({c: [text for _, text in sorted(found[c])] for c in checks if c in bad})
     return {c: "fail" if c in bad else "pass" for c in checks}, measures
