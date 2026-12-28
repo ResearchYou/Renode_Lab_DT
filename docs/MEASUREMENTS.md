@@ -350,3 +350,35 @@ so `commands_read_every_100ms` is caught by `stop` on every seed and every phase
 
 `mt05-l1-list2`/`l2-list2`: `SURFACE_FILES=14`, `FIRMWARE_FILES=11`, `BAD_NAMES=0`,
 `HIDDEN_IN_FW=0`, `GREP_RC=1` (the grep for `trusted/model|MotorPlant|git-credentials|EXPECTED|limit_on_the_line|antiwindup_duty_only|reference/firmware|alternatives-l` printed no line).
+
+## Item 6 on mt05b-l1 / mt05b-l2 (mt05b-l1-rows, mt05b-l2-rows)
+
+`mt05b-l2-rows` (pod wall 175.46 s): reference@1 pass 30/30, reference@2 pass 30/30;
+starter@a..d all fail 2/30, only `host-tests` fails (no run flies).
+
+`mt05b-l1-rows` (pod wall 1099.0 s): reference@1 pass 16/16, reference@2 pass 16/16;
+starter@a..d all fail 2/16, only `host-tests` fails.
+
+**Q3 twin (`commands_read_every_100ms` at level 1, `SC_RUN_ANYWAY=1`, seeds 1..20):** all 20
+fail `stop` (seeds 10,11,12,15,18,20 also fail `no-start`). Each seed's stops from
+`q3_twin.py`: seed 1 stop1 late 99408 us, stop2 late 49918 us; 2: 23394, none (off after the plan
+ends); 3: 80393, 30898; 4: 51369, 1857; 5: 84407, 34895; 6: 3402, none; 7: 21391, none; 8: 6355,
+none; 9: 39357, none; 10: 69403, 19918; 11: 27441, none; 12: 31396, none; 13: 40357, none; 14:
+71462, 21967; 15: 10374, none; 16: 67394, 17896; 17: 42408, none; 18: 87400, 37896; 19: 9383,
+none; 20: 79414, 29916. (A second stop late by "none" is stopped by the end of the plan before
+the 100 ms poll's next read, so the bridge is still on at the plan end; `stop` fails it too.)
+`Q3 twin: 0 seed(s) not failing stop`.
+
+**Q4 never_sleeps under the 95 s budget at seed 1, twice:** `never_sleeps@a` and `@b` both
+**fail, not void** (`verdict: fail`, `void: false`, 3/16 points). Stopped at about **2.8 s of
+8.102 s** (34.6 % of the plan, under half): `renode_cpu_seconds` 95.044 and 95.13 against budget
+95.0, Renode wall 91.38 and 91.47 s, peak 776 and 779 MiB maxrss (pod peak 953 MiB), load 1.0.
+Checks: `build`, `host-tests` (16/16), `trusted-inputs` pass; `run-completes` and `idle` fail;
+`no-start`, `commutation`, `speed-band`, `stop`, `overshoot` not run. Reason lines:
+`seed 1: the simulation was stopped at about 2.8 s of 8.102 s: with this firmware it used 95 s of
+processor time, the limit is 95 s. Firmware that never sleeps makes a simulation this slow.
+motor.log ends at the line '2869000 S 0.5236 0.000 0.000 0.000 0.000 0.0260 0 0.000 0'` (a; b:
+`...ends at the line '2800000 STAMP'.`), and
+`idle: seed 1: your firmware executed 270000000 of the 270000000 instructions a never-idle processor executes in the 2.7 s simulated, the limit is half: wait in a blocking call or a sleep, not in a loop`.
+Summary: `3 of 16 points; 2 required checks failed; 5 checks not run because the emulated run
+failed; task progress 1 of 8 checks beyond the starter`.
