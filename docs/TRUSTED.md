@@ -1,4 +1,4 @@
-# SteadyCut trusted model, tools, host suite and references (steps 1 to 3)
+# SteadyCut trusted model, tools, host suite, references and harness (steps 1 to 4)
 
 ## Files
 
@@ -12,12 +12,25 @@
 | `trusted/tools/rows.py` | a variant's flown rows beside the model's rows |
 | `trusted/tools/phases.py` | D4: each wrong row and alternative at seeds 1..20 with the five tick phases |
 | `trusted/tools/gen_plan.py`, `gen_measure_plans.py`, `gen_resc.py` | plans and the Renode script (import the tree's model) |
-| `trusted/tools/run_cluster.sh`, `stage.sh` | pod build/fly; stages references, alternatives, wrong patches and plans |
-| `firmware/tests/run.sh`, `test_pure.c` | the host suite: 16 cases at level 1, 23 at level 2 (16+7); no case pins a free choice of D6 |
-| `reference/firmware-l1/`, `-l2/` | the references in the student's two files (`sc_pure.c`, `steadycut.c`) |
-| `reference/alternatives-l<N>/<name>/` | accepted alternatives as full sets of the student's files |
+| `trusted/tools/run_cluster.sh`, `stage.sh` | pod build/fly; stages references, alternatives, wrong patches, on-a-limit trees and plans |
+| `trusted/tools/mt05_study.py` | D2's four shapes and Q3's model part |
+| `trusted/tools/grade.py`, `table.py` | the grader (sandbox, host suite, trusted inputs, budget, judge, graded result) and its check/weight table |
+| `trusted/native/suite.py`, `driver.c` | the grader's host suite through `labkit.hostjudge`: 16 cases at level 1, 23 at level 2 |
+| `trusted/labkit/labkit/` | labkit 1.6.1, vendored from the hub at 6d1dacd9 (TurnKeeper's source line); replaced into `/opt/labkit` in the image |
+| `trusted/labkit/SOURCE` | the hub commit and why the image replaces the base image's `/opt/labkit` |
+| `scenario.yaml` | id `stm32f4-steadycut`, title "SteadyCut: the drive of a spindle motor", checks in `motor.ORDER`, baseline `[build, trusted-inputs]`, evidence `motor.log` |
+| `levels/2/firmware/` | level 2's starter: level 1's reference (`src/steadycut.c`, `src/sc_pure.c`) plus stubs of `sc_limit_step` and `sc_stalled` |
+| `ide/problem/problem.md`, `levels/2/problem/problem.md` | placeholders of at most 10 lines (the statement is written later) |
+| `renode/README.md` | the emulated hardware for the participant (no model or plan) |
+| `docker/Dockerfile`, `docker/scripts/entrypoint.sh` | one scenario image per level from `zephyr4.4.1-renode1.16.1-kit1.6.1`; `/workspace/scripts/entrypoint.sh` runs `grade.py` |
+| `firmware/tests/run.sh`, `test_pure.c` | the participant's host suite and runner: 16 cases at level 1, 23 at level 2 (16+7); no case pins a free choice of D6 |
+| `reference/firmware-l1/`, `-l2/` | the references in the student's two files (`sc_pure.c`, `steadycut.c`); no reference is in any image |
+| `reference/alternatives-l<N>/<name>/` | accepted alternatives as full sets of the student's files; level 2 has six (not `limit_on_the_line`, which moved in D3) |
 | `trusted/smoke/wrong/l<N>/*.patch` | wrong firmware patches on the level's reference |
-| `tests/data/l1s1-plain.*` | committed excerpt of a flown log and its plan |
+| `trusted/smoke/on-a-limit/l2/limit_on_the_line/` | the level 2 design on the speed-band limit's line (D3), no EXPECTED row rests on it |
+| `tests/data/l1s1-plain.*` | committed excerpt of an mt04 flown log and its plan (old plan, kept for `test_tools.py`) |
+| `tests/data/l1s1-reference.*`, `l2s1-reference.*`, `l1s1-commands_read_every_100ms.*` | committed excerpts of the new plans (model logs of seed 1) the grader's tests read |
+| `tests/test_grade.py` | the grader's rules on those excerpts and a fake sandbox: complete pass, failed check, void, budget under half and past half, busy idle, red host suite |
 
 ## The host model's changes from the hub (D1 to D3)
 
@@ -26,8 +39,12 @@
   1000.268/1000.271/1000.274 on l1s1/l1s2/l2s1; quoted lines in `docs/SPEC-DELTA-mt04.md`). The
   phase is `random.Random(seed * 7919 + level * 104729 + 12345).uniform(0, TICK_US)`, its own
   generator, so `draw` does not move; `simulate` accepts `phase_us` for the D4 table.
-- `draw`: two `cmd 0` events 50 ms apart at both levels; level 2's drawn raise is the fixed shape
-  `load 32`, `cmd 1700`, 200 ms later `cmd 4200` (D2).
+- `draw`: two `cmd 0` stops at both levels, each ending a running stretch (a nonzero command at
+  least 700 ms before the stop, no stop between); the last stop is on the `t1 + 50 ms mod 100 ms`
+  grid and the plan ends 50 ms after it (D1, mt05; it replaces mt04's vacuous second stop 50 ms
+  after the first). Level 2's drawn raise is the fixed shape `load 32`, `cmd 1700`, 200 ms later
+  `cmd 4200` (D2; unchanged in mt05: none of D2's four shapes met all three conditions, see
+  `docs/SPEC-DELTA-mt05.md`).
 - `predicted_load` and `evaluate`'s `idle` check: plain 0.020, `look_us==200` 0.083, never
   sleeping 1.0; `simulate` writes `STAMP` and `LOAD` with those shares; limit 0.50.
 - `CHECKS_1`/`CHECKS_2` include `idle`; `NOTHING["never_sleeps"]` stops the bridge and logs load
@@ -68,3 +85,30 @@ level 1's reference plus stubs `sc_pure.c` 14 + `steadycut.c` 51 = **65**.
 (`sc_commutate` 9, `sc_rpm` 3, `sc_pi_step` bounds/held/integrates 4), 23 at level 2 (plus
 `sc_limit_step` 4 and `sc_stalled` 3). The starter's stubs fail the suite (level 1 3 of 16 cases
 pass by accident, level 2 6 of 23, exit nonzero); the references pass 16 of 16 and 23 of 23.
+Level 2's starter (level 1 reference plus stubs) fails the level 2 suite at 19 of 23 (the four
+level 2 cases of the limiter and the stall are red). The grader's trusted suite
+(`trusted/native/suite.py` through `labkit.hostjudge`) has the same 16/23 cases, returns raw
+values only, and is red on both starters (level 1 4 of 16, level 2 7 of 23) and green on both
+references (16 of 16, 23 of 23).
+
+## Harness and image (mt05)
+
+The grader `trusted/tools/grade.py` takes only `src/sc_pure.c` and `src/steadycut.c` from
+`/workspace/firmware` over the level's own given tree (`/workspace/harness/level/firmware`), builds
+it with west in a `labkit.sandbox` as the participant user, runs the trusted host suite through
+`labkit.hostjudge`, compares the trusted files (`trusted-inputs`), then draws or replays
+(`SC_SEED`) a seed, writes its plan and flies one Renode run under the level's processor budget
+with `labkit.completion` and `labkit.resc.run_renode`; `motor.log` (and `plan.txt`, console and
+Renode logs) are copied to `/workspace/output`; the run is judged by `trusted/tools/judge.py`
+(`motor.evaluate` plus `idle` from `LOAD`). A red build or red host suite ends the run
+(`SC_RUN_ANYWAY=1` flies anyway and is recorded in `results.run_info.matrix_only`). A budget stop
+before half the plan fails `run-completes` (and `idle` with load 1.0), past half is void unless
+`idle` fails. The Dockerfile builds one level per image from
+`10.0.0.1:5000/renode-lab/base:zephyr4.4.1-renode1.16.1-kit1.6.1`; it copies only the named
+harness files, the level's starter and the placeholder statement, never `reference/`, an
+alternative, a wrong patch, `.git-credentials` or the model's plan. The image's `/workspace`
+holds the participant tree in `/workspace/firmware` (`firmware_seed` the same), the placeholder in
+`/workspace/problem` (`problem_seed` the same), the README in `/workspace/renode` and the entry
+in `/workspace/scripts/entrypoint.sh`; `/workspace/harness` is root's alone (`drwx------`).
+`scenario.yaml`'s `evidence_files` is `motor.log`. The tables and the budget are in
+`docs/MEASUREMENTS.md` and `docs/SPEC-DELTA-mt05.md`.

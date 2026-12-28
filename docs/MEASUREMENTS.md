@@ -219,3 +219,35 @@ The three others at seeds 1 and 2 (`mt04-q3b`): all pass every check on both see
 model: `speed_from_count_10ms` L1 2/2, L2 2/2 (worst speed-band L1 2.77 %, L2 2.69 %; peak L2
 5.889 A); `commutation_in_thread` L1 2/2, L2 2/2 (commutation worst 21 / 30 us, model 9 us);
 `stall_by_current_and_speed` L2 2/2 (stall-trip 40201 us, model 40816 us).
+
+# mt05 (SteadyCut build step 4, first half)
+
+Runs under `~/lab-runs/mt05/`. Images `renode-lab/steadycut:mt05-l1` and `-l2`, built from
+`57085534` with a clean tree: digests `sha256:64e5987b7cea9920595b38c0ce4153d26f09a54187ae1b6fd4c38ba8c2f9d53e`
+(level 1, 30.3 s build) and `sha256:ee642c32eaa29c208d3318a10e9222f0794716b6da7f2b17ba442009ebc62b7f`
+(level 2, 337.7 s build). Budget placeholders 115 and 140 processor seconds.
+
+## Item 5: the participant surface and the trial image's first runs
+
+`mt05-l1-list` and `mt05-l2-list` (the image's own filesystem):
+- `/workspace/firmware` holds 11 files at both levels; `/workspace/problem/problem.md` (7 lines),
+  `/workspace/renode/README.md` and `/workspace/scripts/entrypoint.sh` are the only other files
+  the participant sees (14 files in all). `/workspace/harness` and `/workspace/harness/trusted`
+  are `drwx------ root root`; no `.git` or `.git-credentials` is present.
+- `grep -rInE "reference|alternative|patch|MotorPlant|motor\.py|EXPECTED|git-credentials|trusted/model"`
+  over those directories prints only two comment lines: level 1
+  `firmware/tests/test_pure.c:2: * reference's gains or its limiter's step: ...`; level 2 also
+  `firmware/src/steadycut.c:1:/* SteadyCut level 1 reference: take the command, ...` (the level 2
+  starter is level 1's reference, by D4). No file of a reference, alternative, wrong patch,
+  model or plan is in either surface.
+- Level 1 starter files hash as the tree's stubs (`src/sc_pure.c` 53079531..., `src/steadycut.c`
+  6e455374...); level 2's `src/steadycut.c` b436de32... is level 1's reference and its
+  `src/sc_pure.c` d9f14135... is level 1's reference plus the two stubs.
+
+`mt05-l1-ref1` (image `mt05-l1`, reference, `SC_SEED=1`): pass, 16/16, 10 of 10 checks, Renode
+17.292 processor s, wall 35.0 s, peak 926 212 096 bytes. `mt05-l2-ref1`: pass, 30/30, 15 of 15
+checks, Renode 21.033 processor s, wall 38.7 s, peak 926 556 160 bytes.
+
+`mt05-l1-starter`, `mt05-l2-starter` (no firmware: the image's starter): 2/16 and 2/30; `build`
+and `trusted-inputs` pass, `host-tests` fails (4 of 16 and 19 of 23 trusted cases right), no run
+flies; wall 18.0 s and 18.3 s.
