@@ -1,0 +1,2 @@
+labkit of the factory hub, factory/kit/labkit at 6d1dacd9 (hub head 817e112a).
+It replaces the base image's own copy, so that the grader's kit is this commit whatever the base holds.

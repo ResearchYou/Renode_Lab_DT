@@ -1,21 +1,7 @@
-# RP2040 Hello World Challenge
+# SteadyCut: the drive of a spindle motor
 
-Implement and iterate firmware in `firmware/main.c`.
+This placeholder says the task statement is written in a later step.
 
-## Goal
-- Boot the RP2040 firmware in Renode.
-- Print a clear hello-world boot message and basic LED cycle logs over UART.
-- Produce a passing HTML report in `output/report.html`.
-
-## Files
-- Firmware code: `firmware/main.c`
-- Harness output: `output/*.txt`
-
-## Workflow
-1. Edit code in the left editor pane.
-2. The results panel on the right updates when you refresh it after a test run.
-3. Run tests:
-   - `docker-compose up digital-twin` (the test runner)
-
-## Optional PDF
-Place a PDF statement in this folder (e.g. `problem.pdf`) and open it in a side tab.
+You work in `firmware/src/sc_pure.c` and `firmware/src/steadycut.c`.
+Run the host suite with `bash firmware/tests/run.sh` (`SC_LEVEL=2` at level 2).
+Run an evaluation with `bash -lc "exec /workspace/scripts/entrypoint.sh"`.

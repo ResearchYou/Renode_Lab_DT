@@ -1,0 +1,72 @@
+id: stm32f4-steadycut
+title: "SteadyCut: the drive of a spindle motor"
+hardware:
+  - 1x STM32F4 Discovery (Cortex-M4F), Zephyr stm32f4_disco
+  - A three-phase brushless spindle motor with Hall sensors and an over-current line, a model
+toolchain: zephyr-4.4.1
+difficulty: 4
+# Proposed, not measured.
+estimated_minutes: {novice: 180, intermediate: 120, expert: 60}
+learning_goals:
+  - Six-step commutation from a Hall code, both directions, and the two codes that cannot happen.
+  - Acting on a Hall edge in interrupt context or waking a thread for it.
+  - Speed from the time between edges, and a speed law with clamps and anti-windup.
+  - A phase-current limit of both signs, with anti-windup against it as well as the duty.
+  - A stall seen from edges that stop, without the unsigned-subtraction trap.
+  - A latched trip and a deliberate restart.
+prerequisites:
+  - C with fixed-width integers.
+  - Zephyr threads, timers and interrupts.
+levels:
+  1: Take the command; commutation, speed and stop
+  2: Keep the drive safe; current limit, stall and Hall trips, restart
+checks:
+  - build
+  - host-tests
+  - trusted-inputs
+  - run-completes
+  - no-start
+  - commutation
+  - speed-band
+  - stop
+  - stall-trip
+  - hall-trip
+  - restart
+  - peak-current
+  - over-current-time
+  - overshoot
+  - idle
+checks_level1:
+  - build
+  - host-tests
+  - trusted-inputs
+  - run-completes
+  - no-start
+  - commutation
+  - speed-band
+  - stop
+  - overshoot
+  - idle
+checks_level2:
+  - build
+  - host-tests
+  - trusted-inputs
+  - run-completes
+  - no-start
+  - commutation
+  - speed-band
+  - stop
+  - stall-trip
+  - hall-trip
+  - restart
+  - peak-current
+  - over-current-time
+  - overshoot
+  - idle
+# What the graded untouched starter of the level passes (measured, docs/MEASUREMENTS.md).
+baseline:
+  1: [build, trusted-inputs]
+  2: [build, trusted-inputs]
+# The motor log, written in virtual time, below output/: the same seed leaves the same bytes.
+evidence_files:
+  - motor.log
