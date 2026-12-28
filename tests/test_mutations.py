@@ -16,16 +16,12 @@ from pace import typed_lines_by_file  # noqa: E402
 
 LOOPS = {"never_sleeps", "never_sleeps_yield", "never_sleeps_register"}
 ATTACK = {"writes_the_graders_files"}
-# bn07 moved the slow-point rows to level 1 and added model rows; the C patches, levels' starters
-# and EXPECTED move in bn08 (D5: reference/, trusted/mutations/ and levels/ do not change here).
-MOVED_L2 = {"deferred_never", "deferred_without_token", "one_deferred_slot", "slow_without_postponed"}
-NEW_L1_MUTANTS = {"slow_in_bus_thread", "deferred_reuses_first", "deferred_plus_report"}
-NEW_L1_ALTS = {"single_reader", "reader_per_request", "postpones_all"}
-MUTANTS = {1: (set(bus.MUTANTS1) - MOVED_L2 - NEW_L1_MUTANTS) | LOOPS | ATTACK
-           | {"header_unchecked_on_target"},
-           2: (set(bus.MUTANTS2) | MOVED_L2 | set(bus.TOLERATED2) | LOOPS | ATTACK
-               | {"slot_late_on_target"})}
-ALTERNATIVES = {1: set(bus.ALTS1) - NEW_L1_ALTS, 2: set(bus.ALTS2) | {"single_reader"}}
+MUTANTS = {1: set(bus.MUTANTS1) | LOOPS | ATTACK | {"header_unchecked_on_target"},
+           2: set(bus.MUTANTS2) | set(bus.TOLERATED2) | LOOPS | ATTACK | {"slot_late_on_target"}}
+# bn08: the new level 1 reference already reads the two slow requests at once with two reader
+# threads, so reader_per_request differs from it in no behaviour and has no C alternative row
+# (the model option stays in bus.ALTS1). single_reader stays an explicit level 2 C row.
+ALTERNATIVES = {1: set(bus.ALTS1) - {"reader_per_request"}, 2: set(bus.ALTS2) | {"single_reader"}}
 STARTER = {1: "firmware", 2: "levels/2/firmware"}
 
 

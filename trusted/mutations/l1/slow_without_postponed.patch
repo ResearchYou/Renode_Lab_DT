@@ -1,0 +1,19 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -45,7 +45,7 @@
+ 
+ 		struct tk_msg m = value_of(r.src, r.point, r.tag);
+ 
+-		(void)k_msgq_put(&to_send, &m, K_NO_WAIT);
++		send_data(&m);
+ 	}
+ }
+ K_THREAD_DEFINE(reader_a, 1024, reader, NULL, NULL, NULL, K_PRIO_PREEMPT(5), 0, 0);
+@@ -75,7 +75,6 @@
+ 	if (f->data[1] >= TK_SLOW_POINT) {
+ 		struct asked r = { f->src, f->data[1], f->data[2] };
+ 
+-		send(TK_POSTPONED, f->src, NULL, 0);
+ 		(void)k_msgq_put(&to_read, &r, K_NO_WAIT);
+ 		return;
+ 	}

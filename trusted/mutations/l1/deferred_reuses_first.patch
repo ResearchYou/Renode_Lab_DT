@@ -1,0 +1,19 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -44,7 +44,16 @@
+ 		(void)k_msgq_get(&to_read, &r, K_FOREVER);
+ 
+ 		struct tk_msg m = value_of(r.src, r.point, r.tag);
++		static uint16_t first_value;
++		static bool known;
+ 
++		if (known) {
++			m.data[3] = first_value >> 8;
++			m.data[4] = first_value & 0xFF;
++		} else {
++			first_value = m.data[3] << 8 | m.data[4];
++			known = true;
++		}
+ 		(void)k_msgq_put(&to_send, &m, K_NO_WAIT);
+ 	}
+ }

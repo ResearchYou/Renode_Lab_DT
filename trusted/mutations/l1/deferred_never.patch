@@ -1,6 +1,6 @@
 --- a/turnkeeper.c
 +++ b/turnkeeper.c
-@@ -68,7 +68,7 @@
+@@ -45,7 +45,7 @@
  
  		struct tk_msg m = value_of(r.src, r.point, r.tag);
  

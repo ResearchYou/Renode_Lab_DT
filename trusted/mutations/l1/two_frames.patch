@@ -1,11 +1,18 @@
 --- a/turnkeeper.c
 +++ b/turnkeeper.c
-@@ -32,7 +32,7 @@
+@@ -54,10 +54,12 @@
+ /* at most one data frame a token: a postponed answer first, else a queued report */
+ static void send_queued(void)
  {
- 	struct tk_msg m;
+-	struct tk_msg m;
++	for (int i = 0; i < 2; i++) {
++		struct tk_msg m;
  
--	if (tk_outbox_get(&m)) {
-+	for (int i = 0; i < 2 && tk_outbox_get(&m); i++) {
- 		send_data(&m);
+-	if (k_msgq_get(&to_send, &m, K_NO_WAIT) == 0 || tk_outbox_get(&m)) {
+-		send_data(&m);
++		if (k_msgq_get(&to_send, &m, K_NO_WAIT) == 0 || tk_outbox_get(&m)) {
++			send_data(&m);
++		}
  	}
  }
+ 

@@ -1,0 +1,13 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -79,7 +79,9 @@
+ {
+ 	struct tk_msg m;
+ 
+-	if (k_msgq_get(&to_send, &m, K_NO_WAIT) == 0 || tk_outbox_get(&m)) {
++	if (tk_outbox_get(&m)) {
++		send_data(&m);
++	} else if (k_msgq_get(&to_send, &m, K_NO_WAIT) == 0) {
+ 		send_data(&m);
+ 	}
+ }

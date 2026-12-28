@@ -1,0 +1,33 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -52,18 +52,27 @@
+ K_THREAD_DEFINE(reader_b, 1024, reader, NULL, NULL, NULL, K_PRIO_PREEMPT(5), 0, 0);
+ 
+ /* at most one data frame a token: a postponed answer first, else a queued report */
+-static void send_queued(void)
++static bool send_queued(void)
+ {
+ 	struct tk_msg m;
+ 
+-	if (k_msgq_get(&to_send, &m, K_NO_WAIT) == 0 || tk_outbox_get(&m)) {
++	if (k_msgq_get(&to_send, &m, K_NO_WAIT) == 0) {
+ 		send_data(&m);
++		return true;
+ 	}
++	if (tk_outbox_get(&m)) {
++		send_data(&m);
++	}
++	return false;
+ }
+ 
+ static void use_token(void)
+ {
+-	send_queued();
++	struct tk_msg m;
++
++	if (send_queued() && tk_outbox_get(&m)) {
++		send_data(&m);
++	}
+ 	send(TK_TOKEN, successor, NULL, 0);
+ }
+ 

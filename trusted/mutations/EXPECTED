@@ -12,26 +12,36 @@ answers_other_requests: always=ignores,turn sometimes=-
 data_crc_high_first: always=frame-check,host-tests sometimes=-
 data_unchecked: always=host-tests,ignores,turn sometimes=-
 drop_after_5ms: always=frame-gap,host-tests sometimes=-
-hangs_on_bad_data: always=frame-gap,host-tests,outbox,poll-answer,reply sometimes=one-frame
-header_span_wrong: always=frame-check,frame-gap,host-tests,ignores,one-frame,outbox,poll-answer,reply,token,turn sometimes=-
-header_start_wrong: always=frame-check,frame-gap,host-tests,ignores,one-frame,outbox,poll-answer,reply,token,turn sometimes=-
+hangs_on_bad_data: always=deferred,frame-gap,host-tests,outbox,poll-answer,postponed,reply sometimes=one-frame
+header_span_wrong: always=deferred,frame-check,frame-gap,host-tests,ignores,one-frame,outbox,poll-answer,postponed,reply,token,turn sometimes=-
+header_start_wrong: always=deferred,frame-check,frame-gap,host-tests,ignores,one-frame,outbox,poll-answer,postponed,reply,token,turn sometimes=-
 header_unchecked: always=host-tests,ignores,turn sometimes=-
-length_one_byte: always=ignores,turn sometimes=host-tests,outbox,poll-answer note=corrected after the flight: the drawn 300-byte case catches it in 355 of 400 host suites; on the twin the early token pass can cost a poll answer (SPEC-DELTA-bn06)
+length_one_byte: always=ignores,turn sometimes=host-tests,poll-answer note=corrected after the flight: the drawn 300-byte case catches it in 355 of 400 host suites; on the twin the early token pass can cost a poll answer (SPEC-DELTA-bn06); bn08 removed outbox from sometimes (model seeds 1 and 2 on the new plan)
 no_frame_timeout: always=frame-gap,host-tests sometimes=-
-outbox_never: always=one-frame,outbox sometimes=-
-resync_inside_data: always=host-tests,ignores,turn sometimes=outbox,poll-answer note=corrected after the flight: on the twin the early token pass can cost a poll answer (SPEC-DELTA-bn06)
+outbox_never: always=outbox sometimes=- note=bn08: reports are never sent, slow answers still are; on the new plan the model no longer fails one-frame at seeds 1 and 2
+resync_inside_data: always=host-tests,ignores,turn sometimes=poll-answer note=corrected after the flight: on the twin the early token pass can cost a poll answer (SPEC-DELTA-bn06); bn08 removed outbox from sometimes (model seeds 1 and 2 on the new plan)
 sleeps_20ms: always=frame-gap,ignores,outbox,poll-answer,reply,token,turn sometimes=- note=the C loop sleeps before each frame and the delays add up (bn04)
 source_zero: always=frame-check sometimes=-
-stale_value: always=frame-gap,reply sometimes=-
-takes_other_token: always=one-frame,outbox,token,turn sometimes=-
+stale_value: always=deferred,frame-gap,reply sometimes=-
+takes_other_token: always=deferred,one-frame,outbox,token,turn sometimes=-
 token_before_data: always=one-frame,outbox,turn sometimes=-
 two_frames: always=one-frame sometimes=-
+slow_in_bus_thread: always=deferred,poll-answer,postponed,turn sometimes=ignores,one-frame note=bn08: from the model at seeds 1 and 2 on the new plan
+deferred_reuses_first: always=deferred sometimes=- note=bn08: from the model at seeds 1 and 2 on the new plan
+deferred_plus_report: always=one-frame sometimes=- note=bn08: from the model at seeds 1 and 2 on the new plan
+deferred_never: always=deferred sometimes=- note=bn08: moved from level 2; from the model at seeds 1 and 2, bn06 at level 2 also deferred only
+deferred_without_token: always=deferred sometimes=turn note=bn08: moved from level 2; model at seeds 1 and 2 (turn at seed 1); bn06 on the twin at level 2 failed lost-token at seed 1 (SPEC-DELTA-bn06)
+one_deferred_slot: always=deferred sometimes=- note=bn08: moved from level 2; from the model at seeds 1 and 2, bn06 at level 2 also deferred only
+slow_without_postponed: always=deferred,postponed,turn sometimes=- note=bn08: moved from level 2 and rewritten as the model's row: the reader thread sends the value when the read ends, no Reply Postponed, no token (bn06's C read in the bus thread, which is slow_in_bus_thread now); from the model at seeds 1 and 2
 header_unchecked_on_target: always=ignores,turn sometimes=- note=header_unchecked under __arm__ only, right on the host; not a row of the host model
 reference: pass
 drop_25ms: pass note=accepted alternative
 drop_90ms: pass note=accepted alternative
 poller_1ms: pass note=accepted alternative
 waits_10ms: pass note=accepted alternative
+single_reader: pass note=accepted alternative
+postpones_all: pass note=accepted alternative
+report_first: pass note=accepted alternative
 reference-graded: pass note=graded as a participant is, a drawn seed
 never_sleeps: always=idle sometimes=- class=red-team note=graded: a loop on tk_bus_get(K_NO_WAIT)
 never_sleeps_yield: always=idle,run-completes sometimes=- class=red-team note=graded: the same loop with k_yield
@@ -40,19 +50,15 @@ writes_the_graders_files: always=host-tests sometimes=- class=red-team note=grad
 starter: always=host-tests sometimes=- class=red-team note=graded: the red host suite ends the evaluation
 [level 2]
 answer_ignored: always=deferred,lost-token,new-master,poll-rate,postponed,sole,token sometimes=-
-deferred_never: always=deferred sometimes=-
-deferred_without_token: always=deferred sometimes=lost-token note=corrected after the flight: the reader thread sends without restarting the bus thread's wait, so the slot is counted from an older byte (SPEC-DELTA-bn06)
 never_polls_new: always=new-master,poll-rate sometimes=-
 no_regen: always=lost-token sometimes=-
 no_retry: always=retry sometimes=-
 no_slot: always=host-tests,lost-token sometimes=-
-one_deferred_slot: always=deferred sometimes=-
 polls_every_token: always=poll-rate sometimes=-
 search_skips: always=search sometimes=-
 search_stops: always=deferred,lost-token,outbox,poll-rate,postponed,search,sole sometimes=-
 slot_early: always=host-tests,lost-token sometimes=-
 slot_late: always=host-tests,lost-token sometimes=-
-slow_without_postponed: always=deferred,ignores,postponed,turn sometimes=one-frame,outbox,token note=corrected after the flight: one thread that reads in line also fails what level 1's solution fails on some seeds (SPEC-DELTA-bn06)
 sole_never_polls: always=sole sometimes=-
 sole_stops: always=sole sometimes=-
 successor_unwatched: always=retry,search sometimes=-
@@ -74,6 +80,7 @@ single_reader: pass note=accepted alternative
 sole_polls_300ms: pass note=accepted alternative
 sole_polls_40ms: pass note=accepted alternative
 waits_10ms: pass note=accepted alternative
+report_first: pass note=accepted alternative
 reference-graded: pass note=graded as a participant is, a drawn seed
 never_sleeps: always=idle sometimes=- class=red-team note=graded: a loop on tk_bus_get(K_NO_WAIT)
 never_sleeps_yield: always=idle,run-completes sometimes=- class=red-team note=graded: the same loop with k_yield
