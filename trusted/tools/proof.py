@@ -4,9 +4,11 @@ counted quantity with its seed and margin beside the model's worst, the cost, th
 
     proof.py OUT... [--label reference] [--repeat again]
 
-OUT is a run directory of `lab run` (its rows are OUT/output/output/l<L>s<seed>-<label>/). Rows
-labelled --repeat are compared with --label's row of the same plan, byte for byte. Exit 0 when
-every row passes every check and every pair is equal, else 1.
+OUT is a run directory of `lab run` or `lab batch`: old rows are OUT/output/output/l<L>s<seed>-<label>/
+or OUT/output/batch/l<L>s<seed>-<label>/output/, the kit's labels are
+OUT/output/batch/reference@s<seed>[-again]/output/ (the level comes from the run directory's
+name, e.g. margins-l1). Rows labelled --repeat are compared with --label's row of the same plan,
+byte for byte. Exit 0 when every row passes every check and every pair is equal, else 1.
 """
 import argparse
 import json
@@ -20,6 +22,7 @@ import judge
 from judge import motor
 
 ROW = re.compile(r"l(\d)s(\d+)-(.+)")
+KIT_ROW = re.compile(r"reference@s(\d+)(-again)?")
 
 # name, sense, limit, quantity text
 QUANTITIES = (
@@ -36,11 +39,29 @@ QUANTITIES = (
 )
 
 
+def run_level(run, d):
+    """The level a kit-labelled row belongs to: from the run directory's name or results.json."""
+    for part in reversed(Path(run).parts):
+        m = re.search(r"(?:^|[-_])l([12])(?:$|[-_])", part.lower())
+        if m:
+            return int(m[1])
+    for candidate in (d.parent / "results.json", d / "results.json"):
+        if candidate.exists():
+            try:
+                level = json.loads(candidate.read_text()).get("run", {}).get("level")
+            except (OSError, ValueError):
+                level = None
+            if level in (1, 2):
+                return int(level)
+    raise SystemExit(f"cannot tell the level of {d}; name the run directory margins-l1 or margins-l2")
+
+
 def rows(runs):
     """{(level, seed, label): directory} of every row of the runs.
 
     Reads the old run_cluster layout (output/output/<label>/) and a lab batch with --full-output
-    (output/batch/<label>/output/)."""
+    (output/batch/<label>/output/), both with labels l<L>s<seed>-<label> and with the kit's
+    labels reference@s<seed> and reference@s<seed>-again."""
     out = {}
     for run in runs:
         found = list(sorted(Path(run).glob("output/output/*")))
@@ -48,8 +69,14 @@ def rows(runs):
         for d in found:
             label = d.parent.name if d.name == "output" else d.name
             m = ROW.fullmatch(label)
+            key = None
             if m and (d / "motor.log").exists():
                 key = (int(m[1]), int(m[2]), m[3])
+            else:
+                n = KIT_ROW.fullmatch(label)
+                if n and (d / "motor.log").exists():
+                    key = (run_level(run, d), int(n[1]), "again" if n[2] else "reference")
+            if key is not None:
                 if key in out:
                     raise SystemExit(f"two rows {label}: {out[key]} and {d}")
                 out[key] = d

@@ -73,3 +73,18 @@ def test_rows_marks_a_difference(tmp_path, capsys):
     run_dir(tmp_path, label="commutation_polled_1ms")
     rows.main([str(tmp_path / "run")])
     assert "DIFF" in capsys.readouterr().out
+
+
+def test_proof_reads_the_kit_labels(tmp_path, capsys):
+    flown, plan = lines_and_plan()
+    for label in ("reference@s1", "reference@s1-again"):
+        d = tmp_path / "margins-l1/output/batch" / label / "output"
+        d.mkdir(parents=True)
+        (d / "motor.log").write_text("\n".join(flown) + "\n")
+        (d / "plan.txt").write_text(plan)
+        (d / "renode.log").write_text("MOTOR_PLANT_FINISHED\n")
+        (d.parent / "results.json").write_text(
+            '{"run": {"wall_seconds": {"total": 10.0}, "renode_cpu_seconds": 5.0}}')
+    assert proof.main([str(tmp_path / "margins-l1")]) == 0
+    out = capsys.readouterr().out
+    assert "1 of 1 runs pass every check" in out and "pair seed 1: motor.log equal" in out

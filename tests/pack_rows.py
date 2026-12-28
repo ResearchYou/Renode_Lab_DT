@@ -10,6 +10,8 @@ reference's src/; labkit.matrix.prepare wants a whole firmware tree with the pat
 root, so the patch headers are staged with src/ and the reference is a firmware tree carrying
 the reference's two files.  b2: never_sleeps@a/@b and reference@1/@2 (level 2, item 5).
 named: only the patches named with --names, at seeds 1 and 2 (mt08 D3).
+margins: the reference at seeds 1..20 and seed 1 again under the kit's labels
+reference@s<seed> and reference@s1-again (mt08 D4).
 """
 from __future__ import annotations
 
@@ -40,7 +42,7 @@ def stage_tree(dest: Path, level: int, student_dir: Path | None = None) -> None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--level", type=int, required=True, choices=(1, 2))
-    ap.add_argument("--part", required=True, choices=("matrix", "b2", "proof", "graded", "named"))
+    ap.add_argument("--part", required=True, choices=("matrix", "b2", "proof", "graded", "named", "margins"))
     ap.add_argument("--names", nargs="+", default=[])
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
@@ -51,7 +53,7 @@ def main(argv=None) -> int:
     if build.exists():
         raise SystemExit(f"{build} exists: use a fresh --out")
     build.mkdir(parents=True)
-    if a.part in ("proof", "graded"):
+    if a.part in ("proof", "graded", "margins"):
         pack.mkdir(parents=True)
         ref = pack / "ref"
         stage_tree(ref, a.level)
@@ -60,6 +62,10 @@ def main(argv=None) -> int:
             for seed in range(1, 21):
                 rows.append(f"l{a.level}s{seed}-reference\tref\tSC_SEED={seed}")
             rows.append(f"l{a.level}s1-again\tref\tSC_SEED=1")
+        elif a.part == "margins":
+            for seed in range(1, 21):
+                rows.append(f"reference@s{seed}\tref\tSC_SEED={seed}")
+            rows.append("reference@s1-again\tref\tSC_SEED=1")
         else:
             never = pack / "never_sleeps"
             stage_tree(never, a.level)

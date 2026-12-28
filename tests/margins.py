@@ -3,10 +3,10 @@
 
     python3 -B tests/margins.py ~/lab-runs/mt07 COMMIT
 
-The runs are the proof batches: margins-l1 and margins-l2, rows l<L>s<seed>-reference at
-seeds 1 to 20 (plus l<L>s1-again).  Every value is read from the rows' results.json: the
-measures motor.evaluate took from motor.log, the load of `idle` and the processor seconds of
-Renode.
+The runs are the proof batches: margins-l1 and margins-l2, rows reference@s<seed> at seeds
+1 to 20 (plus reference@s1-again), or the old labels l<L>s<seed>-reference (plus l<L>s1-again).
+Every value is read from the rows' results.json: the measures motor.evaluate took from
+motor.log, the load of `idle` and the processor seconds of Renode.
 """
 import json
 import statistics
@@ -57,12 +57,19 @@ def main(runs: Path, commit: str):
     margins, cpus, loads = [], {}, {}
     for level in (1, 2):
         docs = {}
+        batch = runs / f"margins-l{level}"
+        try:
+            run_id = json.loads((batch / "metrics.json").read_text()).get("run_id")
+        except (OSError, ValueError):
+            run_id = None
         for seed in SEEDS:
-            path = runs / f"margins-l{level}/output/batch/l{level}s{seed}-reference/results.json"
+            path = batch / f"output/batch/reference@s{seed}/results.json"
+            if not path.exists():
+                path = batch / f"output/batch/l{level}s{seed}-reference/results.json"
             docs[seed] = json.loads(path.read_text())
         for seed, doc in docs.items():
             assert doc["run"]["seed"] == seed and all(c["passed"] for c in doc["checks"]), (level, seed)
-        drawn = f"mt07 proof, image steadycut:{TAGS[level]}, seeds 1..20"
+        drawn = f"{run_id or batch.name} proof, image steadycut:{TAGS[level]}, seeds 1..20"
         load = {s: d["run"]["load"] for s, d in docs.items()}
         cpu = {s: d["run"]["renode_cpu_seconds"] for s, d in docs.items()}
         loads[level] = (min(load.values()), max(load.values()))
