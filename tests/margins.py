@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write docs/margins.json (lab.margins/1) from the reference rows flown through each image.
 
-    python3 -B tests/margins.py ~/lab-runs/bn06 COMMIT      # holds margins-l1, margins-l2
+    python3 -B tests/margins.py ~/lab-runs/bn08 COMMIT      # holds margins-l1, margins-l2
 
 Every value is read from the runs' results.json: the measures bus.evaluate took from bus.log, the
 load of `idle` and the processor seconds of Renode.
@@ -18,17 +18,17 @@ import grade  # noqa: E402
 import judge  # noqa: E402
 
 SEEDS = (*range(1, 11), *range(50001, 50011))
-TAGS = {1: "bn06-l1", 2: "bn06-l2"}
+TAGS = {1: "bn08-l1", 2: "bn08-l2"}
 TEXT = {(name, sense): (limit, text) for name, sense, limit, text in bus.LIMITS}
 # check, measure, sense, lowest level.  `use` is the first byte after a token or a poll, `token_use`
 # after a token alone; `reply` holds the Reply Postponed of a slow point too.
 ROWS = (("token", "token_use", "max", 1), ("poll-answer", "use", "max", 1), ("reply", "reply", "max", 1),
-        ("outbox", "outbox_tokens", "max", 1), ("postponed", "reply", "max", 2), ("retry", "retry", "min", 2),
+        ("outbox", "outbox_tokens", "max", 1), ("postponed", "reply", "max", 1), ("retry", "retry", "min", 2),
         ("retry", "retry", "max", 2), ("search", "search", "min", 2), ("search", "search", "max", 2),
         ("lost-token", "slot", "min", 2), ("lost-token", "slot", "max", 2), ("poll-rate", "poll_tokens", "min", 2),
         ("poll-rate", "poll_tokens", "max", 2), ("new-master", "found_tokens", "max", 2),
         ("sole", "sole_found", "max", 2), ("sole", "sole_outbox", "max", 2),
-        ("deferred", "deferred_tokens", "max", 2))
+        ("deferred", "deferred_tokens", "max", 1))
 
 
 def row(check, level, quantity, unit, sense, limit, values, drawn, scale=None):
@@ -45,11 +45,12 @@ def row(check, level, quantity, unit, sense, limit, values, drawn, scale=None):
 def main(runs: Path, commit: str):
     margins, cpus, loads = [], {}, {}
     for level in (1, 2):
-        docs = {s: json.loads((runs / f"margins-l{level}/output/batch/reference@s{s}/results.json").read_text())
-                for s in SEEDS}
+        # `lab batch --parallel N` writes p1..pN beside each other, one pod each; without it, no part
+        docs = {s: json.loads(next((runs / f"margins-l{level}").glob(
+                    f"**/output/batch/reference@s{s}/results.json")).read_text()) for s in SEEDS}
         for seed, doc in docs.items():
             assert doc["run"]["seed"] == seed and all(c["passed"] for c in doc["checks"]), (level, seed)
-        drawn = f"bn06-margins-l{level}, image turnkeeper:{TAGS[level]}, seeds 1..10 and 50001..50010"
+        drawn = f"bn08-margins-l{level}, image turnkeeper:{TAGS[level]}, seeds 1..10 and 50001..50010"
         load = {s: d["run"]["load"] for s, d in docs.items()}
         cpu = {s: d["run"]["renode_cpu_seconds"] for s, d in docs.items()}
         loads[level] = (min(load.values()), max(load.values()))
