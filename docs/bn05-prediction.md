@@ -1,4 +1,4 @@
-# bn05 prediction, written before the first image build (28 December, relay time 05:40)
+# bn05 prediction, written before the first image build (28 December, relay time 05:29)
 
 Rows are per check. `P` pass, `F` fail, `V` void, `-` not run. Level 1 order: build, host-tests,
 trusted-inputs, frame-check, turn, token, one-frame, poll-answer, reply, outbox, ignores, frame-gap,
