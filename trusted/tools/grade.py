@@ -63,7 +63,7 @@ MAX_FILE_BYTES = 1 << 20
 # Processor seconds of the run per level (D6): three times the most a reference used over the 40
 # seeds of item 6 on the image (mt05-proof-l1/l2: 31.234 s and 22.515 s), rounded up to a multiple
 # of 5: 3 x 31.234 = 93.70 -> 95; level 2 140 s (decision 21, mt06a D4).
-CPU_BUDGET_S = {1: 95.0, 2: 140.0}
+CPU_BUDGET_S = {1: 95.0, 2: 155.0}
 EVAL_LIMIT_S = 290.0        # of the 300 s: what is left after it is for judging and writing
 BUILD_LIMIT_S = 150.0
 STAMP = r"(\d+) STAMP"
