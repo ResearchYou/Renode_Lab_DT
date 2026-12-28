@@ -55,7 +55,13 @@ run of the same firmware should be looked at. `host-tests` weighs one point and 
 code in the same process; every area it covers has a run check. `SW_RUN_ANYWAY=1` is for matrix
 rows only. A student's own run (seed 1) is not the graded one.
 
-The graded untouched starter of level 2 scores 21 of 36 at seeds 1, 2 and one drawn seed: it fails
-`record-content` (it records the worker's number, not the job's id), `restart-hold`, `overflow`,
-`supervision` and `silent-death`. Over other seeds it can pass `restart-hold` (the model: 63 of
-200) and fail `quiet-life` or `cut` (11 and 5 of 200).
+The graded untouched starter of level 2 scores 21 of 36 on every seed: it fails `record-content`
+(it records the worker's number, not the job's id), `restart-hold`, `overflow`, `supervision` and
+`silent-death` (the draw's guarantees, [SPEC-DELTA-sw06.md](SPEC-DELTA-sw06.md); flown `sw06-graded-l2`).
+Level 1's starter scores 2 of 24: its red host suite ends the evaluation.
+
+No wrong firmware of the model is caught on some seeds only (300 seeds on each of two bases).
+
+`run-completes` catches a thread that yields without sleeping (`sw06-d3-l1`, `-l2`). A thread that
+spins in a plain loop below the workers' priority does not slow the emulation: it passes every
+check (`sw06-d3-l1`, `-l2`, three seeds a level).

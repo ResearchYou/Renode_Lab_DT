@@ -1,4 +1,38 @@
-# StackWatch: measurements on the twin (sw04, sw05)
+# StackWatch: measurements on the twin (sw04, sw05, sw06)
+
+## sw06: the draw, the images and the margins
+
+sw06 changed level 2's draw ([SPEC-DELTA-sw06.md](SPEC-DELTA-sw06.md)): **level 2's logs of sw04 and
+sw05 are of another draw and are superseded.** Level 1's plans did not change. Runs under
+`~/lab-runs/sw06/`.
+
+Images, built from commit `259fafc4` (clean tree, an export of `HEAD` without the tree's credential
+file):
+
+| Tag | Digest | `du -sxm /`, MB | build, s |
+|---|---|---:|---:|
+| `sw06-l1` | `sha256:97320de8665a60a86e416afc147f457d8be0f7594e114c5e5a84b8486c27e193` | 9061 | 23 |
+| `sw06-l2` | `sha256:85e0cd892d026853a352fa1e7135c349e1f10bcffe0d3cdea4f007adf1ae4e65` | 9270 | 297 |
+
+The reference at seeds 1..10 and 50001..50010 (`sw06-margins-l1`, `-l2`): every row passes every
+check; seed 1 twice in one pod leaves equal `bench.log` and `store.txt`. Every limit, worst and
+margin: [margins.json](margins.json) (written by [`tests/margins.py`](../tests/margins.py)).
+
+| min / median / max | level 1 | level 2 |
+|---|---|---|
+| processor s of the run | 5.01 / 5.25 / 5.82 | 5.25 / 5.57 / 6.16 |
+| Renode wall s | 4.8 / 5.0 / 5.7 | 5.0 / 5.4 / 6.0 |
+| wall of one evaluation, s | 22.3 / 22.7 / 24.2 | 22.8 / 23.6 / 24.8 |
+
+Smallest margin: level 1 84.9 % (pump off after an instruction fault or panic, 151 of 1000 us,
+seed 50003), level 2 40.0 % (longest healthy job, 36 of 60 ms). The processor budget of 20 s is 3.2
+times the most.
+
+**Never sleeping** (`sw06-d3-l1`, `-l2`, seeds 1..10 a level). A thread that spins on `k_yield` is
+stopped at its budget with 0.25..0.43 of the plan reached at level 1 (the most at seed 7, the
+shortest plan, 2.56 s) and 0.23..0.40 at level 2: under half, so `run-completes` fails. A thread
+that spins in a plain loop below the workers reaches the end of its plan on 5.3..5.7 processor s
+(seeds 1..3) and passes every check.
 
 ## sw05: the store's wait
 

@@ -15,7 +15,7 @@ reports at the next boot.
 Level 1: the record, the ring, the report, the pump. Level 2: the overflow, the supervision of
 jobs, the cut and the silent death (R13). Registers, draw and log: [TRUSTED.md](TRUSTED.md),
 [watch.h](../firmware/include/watch.h), [watch.py](../trusted/model/watch.py). Differences from the
-design: [SPEC-DELTA-sw05.md](SPEC-DELTA-sw05.md).
+design: [SPEC-DELTA-sw06.md](SPEC-DELTA-sw06.md).
 
 ## Grading
 

@@ -6,8 +6,8 @@ Bench [`trusted/renode/PumpBench.cs`](../trusted/renode/PumpBench.cs), one STM32
 plans: [`gen_plan.py`](../trusted/tools/gen_plan.py); a flown run is judged by
 [`judge.py`](../trusted/tools/judge.py), a level's seeds by [`proof.py`](../trusted/tools/proof.py),
 variants against the model by [`rows.py`](../trusted/tools/rows.py). Harness firmware: `firmware/`
-(all of it but `src/watch.c`, `src/watch_pure.c`); references: `reference/`. Smoke, wrong firmwares
-and variants: `trusted/smoke/`. Differences from the spec: [`SPEC-DELTA-sw05.md`](SPEC-DELTA-sw05.md);
+(all of it but `src/watch.c`, `src/watch_pure.c`); references: `reference/`. Smoke firmware and variants:
+`trusted/smoke/`; wrong firmwares and their expected rows: `trusted/mutations/`. Differences from the spec: [`SPEC-DELTA-sw06.md`](SPEC-DELTA-sw06.md);
 numbers: [`MEASUREMENTS.md`](MEASUREMENTS.md).
 
 ## Run it
