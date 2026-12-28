@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write docs/margins.json (lab.margins/1) from the reference rows flown through each image.
 
-    python3 -B tests/margins.py ~/lab-runs/qt04      # holds margins-l1, margins-l2 (lab batch --full-output)
+    python3 -B tests/margins.py ~/lab-runs/qt07      # holds margins-l1, margins-l2 (lab batch --full-output)
 
 Every value is read from the run's results.json or counted again from its peer.log and plan.txt.
 """
@@ -21,6 +21,8 @@ import meter  # noqa: E402
 SEEDS = (*range(1, 11), *range(50001, 50011))
 SOLUTIONS = ["answer_in_the_interrupt", "one_thread_k_event_abs_sleep", "poll_thread_on_semaphores_k_poll",
              "thread_per_source", "workqueue_and_msgq"]  # flown at seeds 1 and 2 on the images, all pass
+SOLUTIONS_L2 = ["answer_in_the_interrupt", "defer_one_tick_pad", "defer_relative_work",
+                "one_thread_k_event_abs_sleep", "workqueue_and_msgq"]  # flown at seeds 1 and 2 on qt07-l2
 
 
 def counts(folder: Path, level: int) -> dict:
@@ -67,7 +69,7 @@ def main(runs: Path):
             m[seed], cpu[seed] = doc["run"]["measures"], doc["run"]["renode_cpu_seconds"]
             c[seed] = counts(folder / "output", level)
         cpus[level] = (min(cpu.values()), statistics.median(cpu.values()), max(cpu.values()))
-        drawn = f"qt04-margins-l{level}, image quiettick:qt04-l{level}, seeds 1..10 and 50001..50010"
+        drawn = f"qt07-margins-l{level}, image quiettick:qt07-l{level}, seeds 1..10 and 50001..50010"
 
         def of(key, source=m):
             return {s: v[key] for s, v in source.items()}
@@ -85,12 +87,13 @@ def main(runs: Path):
             margins += [
                 row("period-change", 2, "read after its grid point, either grid", "us", meter.GRID_LATE_US, of("grid_late"), drawn),
                 row("period-change", 2, "read before its grid point, either grid", "us", meter.GRID_EARLY_US, of("grid_early"), drawn),
-                row("pulse-cost", 2, "instructions a pulse in a burst", "instr", meter.EDGE_LIMIT_INSTR, of("edge_cost"), drawn)]
+                row("pulse-cost", 2, "instructions a pulse in a burst", "instr", meter.EDGE_LIMIT_INSTR, of("edge_cost"), drawn),
+                row("deferred-deadline", 2, "deferred answer after t", "us", meter.DEFER_WINDOW_US, of("defer_max"), drawn)]
 
-        def count(check, quantity, unit, limit, values, reason, sense="max"):
+        def count(check, quantity, unit, limit, values, reason, sense="max", solutions=SOLUTIONS):
             entry = row(check, level, quantity, unit, limit or 1, values, drawn, sense)
             del entry["margin"]
-            counted.append({**entry, "limit": limit, "reason": reason, "solutions": SOLUTIONS})
+            counted.append({**entry, "limit": limit, "reason": reason, "solutions": solutions})
 
         count("answers", "wrong, missing or extra answers", "answers", 0, of("answers", c),
               "Every request is answered exactly once, with its nonce and command and a right check value.")
@@ -103,10 +106,13 @@ def main(runs: Path):
         if level == 2:
             count("pulse-cost", "least share of a burst's pulses read during it", "share", meter.POSITIVE, of("taken", c),
                   "Nine tenths of a burst's pulses are read during it: whole pulses of one burst.", "min")
-    images = [f"quiettick:qt04-l{level}" for level in (1, 2)]
-    record = json.loads(next((Path.home() / "lab-runs/_builds").glob("*quiettick-qt04-l1-*.json")).read_text()) \
-        if list((Path.home() / "lab-runs/_builds").glob("*quiettick-qt04-l1-*.json")) else {}
-    commit = str(record.get("revision", "949ec47e"))[:8]
+            count("deferred-deadline", "deferred answer before t", "us", 0, of("defer_early"),
+                  "Its answer must not be sent before t has passed since the request's last byte.",
+                  solutions=SOLUTIONS_L2)
+    images = [f"quiettick:qt07-l{level}" for level in (1, 2)]
+    record = json.loads(next((Path.home() / "lab-runs/_builds").glob("*quiettick-qt07-l1-*.json")).read_text()) \
+        if list((Path.home() / "lab-runs/_builds").glob("*quiettick-qt07-l1-*.json")) else {}
+    commit = str(record.get("revision", "9d96d40c"))[:8]
     doc = {"schema": "lab.margins/1", "commit": commit, "image": images, "margins": margins, "counted": counted,
            "not_numeric": ["build", "host-tests", "trusted-inputs"]}
     (ROOT / "docs/margins.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
