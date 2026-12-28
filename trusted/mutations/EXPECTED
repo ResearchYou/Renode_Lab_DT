@@ -68,6 +68,7 @@ wait_100ms: always=retry,search sometimes=-
 slot_late_on_target: always=lost-token sometimes=- note=slot_late under __arm__ only, right on the host; not a row of the host model
 wait_20ms: always=- sometimes=- class=not-required note=a successor wait outside the statement, inside the validator's 18 to 42 ms window
 wait_38ms: always=- sometimes=- class=not-required note=a successor wait outside the statement, inside the validator's 18 to 42 ms window
+l1solution: always=lost-token,new-master,poll-rate,retry,search,sole sometimes=- note=bn08: level 1's solution with level 2's two functions written, so what it fails is what level 2 adds; flown at seeds 1 and 2 (bn08/single-l2); not a row of the host model's list
 reference: pass
 cycle_compare: pass note=accepted alternative
 gap_descending: pass note=accepted alternative
