@@ -20,7 +20,7 @@ length_one_byte: always=ignores,turn sometimes=host-tests,poll-answer note=corre
 no_frame_timeout: always=frame-gap,host-tests sometimes=-
 outbox_never: always=outbox sometimes=- note=bn08: reports are never sent, slow answers still are; on the new plan the model no longer fails one-frame at seeds 1 and 2
 resync_inside_data: always=host-tests,ignores,turn sometimes=poll-answer note=corrected after the flight: on the twin the early token pass can cost a poll answer (SPEC-DELTA-bn06); bn08 removed outbox from sometimes (model seeds 1 and 2 on the new plan)
-sleeps_20ms: always=frame-gap,ignores,outbox,poll-answer,reply,token,turn sometimes=- note=the C loop sleeps before each frame and the delays add up (bn04)
+sleeps_20ms: always=deferred,frame-gap,ignores,outbox,poll-answer,token,turn sometimes=postponed,reply note=the C loop sleeps before each frame and the delays add up (bn04); bn08 on the twin: no postponed answer is counted at either seed (deferred), and which request falls outside its 250 ms depends on the backlog at that moment: seed 1 loses a slow request (postponed, reply passes), seed 2 a fast one (reply, postponed passes)
 source_zero: always=frame-check sometimes=-
 stale_value: always=deferred,frame-gap,reply sometimes=-
 takes_other_token: always=deferred,one-frame,outbox,token,turn sometimes=-
