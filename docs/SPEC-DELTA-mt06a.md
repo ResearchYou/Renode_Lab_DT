@@ -88,3 +88,25 @@ statement and no hints were written.
   level 1 compare names one; see the report).
 - The compare of both levels and the gate's reading of them; the statement and the hints are
   still for mt07.
+## Flights in this half (`~/lab-runs/mt06/`)
+
+- **`mt06-m1`** (level 1 matrix on `renode-lab/steadycut:mt06-l1`, commit `6d57c3d8`,
+  container started 2026-12-28 17:52:31, wall 1405.89 s, `cpu_throttled_usec` 880790041,
+  node k8s-worker2): **36 of 36 planned rows flown**. `labkit.matrix compare --expected
+  trusted/mutations/EXPECTED --level 1 ~/lab-runs/mt06/m1` last line:
+  `MATRIX mutants=13 killed-by-run-check=9 host-suite-only=0 survives=0 equivalent=0 not-required=1 not-applicable=0 host-only=2 red-team=1 solution=4 harness=0 mismatch=1 NOT OK`
+  The one mismatch (a finding, not edited in this half): `commutation_polled_1ms` failed
+  `commutation` and `speed-band` at s1 (speed-band 12.49 %) and only `commutation` at s2 on
+  the twin, while the model fails `commutation` and `speed-band` in all ten runs (seeds 1, 2,
+  five phases, `docs/mt06-model-rows.tsv`); EXPECTED had `always=commutation,speed-band`
+  (`speed-band` passed at s2). The candidate for mt06b is
+  `commutation_polled_1ms: always=commutation sometimes=speed-band note=corrected after the
+  flight: on the twin seed 2 speed-band passed (12.49 % seed 1, both checks in the model)`.
+- **`mt06-b2`** (item 5, level 2 on `mt06-l2`, container 17:55:07, wall 387.69 s,
+  `cpu_throttled_usec` 239829176, node k8s-worker1): `reference@1` pass 30/30 (seed 1, 20.13
+  processor s, 37.0 s wall, peak 778 MiB), `reference@2` pass 30/30 (seed 2, 22.098 s, 39.9 s
+  wall), `never_sleeps@a` FAIL (seed 1396913084, stopped 4.2 s of 11.173 s = 37.6 %, 140.102
+  processor s, 152.0 s wall, peak 814 MiB, failed `run-completes,idle`), `never_sleeps@b`
+  FAIL (seed 9165572, stopped 4.2 s of 10.975 s = 38.3 %, 140.106 processor s, 152.9 s wall,
+  peak 821 MiB). Both never-sleeping rows are under half of the plan and are FAIL, not VOID.
+- The level 2 matrix was not flown in this half (left for mt06b).
