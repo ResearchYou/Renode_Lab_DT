@@ -3959,3 +3959,23 @@ With the factor seen today an accepted TurnKeeper solution of that shape would e
 node. Open: measure one reference alone and beside a 10-CPU load on the same node (one pod pair, no engine
 needed); then the rule (the budget from the costliest accepted firmware on a loaded node) and the budgets of
 TurnKeeper level 2 first.
+
+### 17:54: measured (`~/lab-runs/orch-load3`, image `mt05b-l1`, level 1 reference, seed 1, one pod of 6 CPU on k8s-worker1)
+
+| row | busy processes beside it | Renode processor s | wall s of the row |
+|---|---|---|---|
+| alone@1 | 0 | 16.64 | 27 |
+| burn4@1 | 4 | 17.12 | 29 |
+| burn8@1 | 8 (more than the pod's 6 CPU) | 25.07 | 60 |
+| alone@2 | 0 | 16.96 | 27 |
+| burn4@2 | 4 | 17.17 | 29 |
+
+Beside four busy processes, inside the pod's limit: 3 % more. Beside eight, the pod over its limit: 1.5 times,
+every row still passing every check. So the emulator's processor time grows when it has to share processors it
+does not get, which is the node's or the pod's condition, not the firmware's. What made `proof-l1` cost 1.4 to
+1.8 times is still not pinned to one cause (its pod held one emulator at a time in 2 CPU). Rule proposed for
+every scenario with a processor budget: three times the most an accepted firmware (reference or accepted
+alternative) costs, times 1.8 for the condition: 5.4 times the cost flown alone, rounded up to 5 s, and
+never-sleeping firmware must still stop under half the plan. SteadyCut's 95 s (5.6 times 16.96) and 140 s meet it.
+Against it today: TurnKeeper level 2 (60 s, `cycle_compare` 32.1 s), level 1 (40 s, 9.5 s: 4.2 times), StackWatch
+(20 s, 6.2 s: 3.2 times), QuietTick (50 s, 13.5 and 11.9 s: 3.7 and 4.2 times).
