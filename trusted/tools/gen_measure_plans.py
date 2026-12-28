@@ -36,7 +36,9 @@ def main(out):
     (out / "spin5.txt").write_text(base([], 5_000_000), encoding="ascii")
     # never-sleeping with the model's S lines off
     (out / "spin5_nos.txt").write_text(base([], 5_000_000, log_us=0), encoding="ascii")
-    # plain plan with S lines off for the memory control
+    # plain memory probe and plain with S lines off
+    (out / "plain5.txt").write_text(base(["0 load 30", "200000 cmd 4700"], 5_000_000),
+                                    encoding="ascii")
     (out / "plain5_nos.txt").write_text(base(["0 load 30", "200000 cmd 4700"], 5_000_000, log_us=0),
                                         encoding="ascii")
 
