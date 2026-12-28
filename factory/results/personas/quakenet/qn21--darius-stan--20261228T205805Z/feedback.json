@@ -1,0 +1,34 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 133,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Detector confirmation off-by-one (51 samples in a row) and group delay subtraction", "minutes": 10, "resolved_by": "native check test output"}
+  ],
+  "confusing_terms": [
+    "STA/LTA",
+    "biquad",
+    "holdover",
+    "TDMA superframe",
+    "deviation RMS vs raw RMS"
+  ],
+  "best_moment": "When the first run-twin came back 21/21 with every check green on the first submit.",
+  "worst_moment": "Reading main.c and the header for the first time, all the C structs and pointers looked like another language I do not know.",
+  "suggestions": [
+    "Put a tiny Python-style example for the detector and sync in the problem statement.",
+    "The problem text is way too long, put the exact input/output rules closer to the top."
+  ],
+  "quote": "It looked like scary hardware C at first, but it is basically 5 subtasks and the sim verdict is cool."
+}

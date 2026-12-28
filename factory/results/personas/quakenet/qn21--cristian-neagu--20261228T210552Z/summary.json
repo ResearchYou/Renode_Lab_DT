@@ -1,0 +1,244 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn21--cristian-neagu--20261228T210552Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quakenet:qn21",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 71.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 95,
+      "minutes": 38.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 572704,
+        "output": 4491,
+        "reasoning": 10368
+      },
+      "wall_seconds": 185.4,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 84,
+      "minutes": 33.6,
+      "runs": 3,
+      "checks": 2,
+      "tokens": {
+        "input": 1940923,
+        "output": 5276,
+        "reasoning": 36582
+      },
+      "wall_seconds": 1626.4,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T21:09:23Z",
+      "minute": 64.4,
+      "image_digest": "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392",
+      "wall_seconds": 270.4,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 264.592,
+      "memory_peak_bytes": 1114943488,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T21:23:44Z",
+      "minute": 71.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392",
+      "wall_seconds": 265.3,
+      "queue_seconds": 5.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 9,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 259.734,
+      "memory_peak_bytes": 1121148928,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T21:32:05Z",
+      "minute": 71.6,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392",
+      "wall_seconds": 200.2,
+      "queue_seconds": 5.7,
+      "n": 3,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 194.496,
+      "memory_peak_bytes": 1125818368,
+      "infra_error": false
+    }
+  ],
+  "hints": [
+    {
+      "n": 8,
+      "block": 2,
+      "at": "2026-12-28T21:31:03Z"
+    }
+  ],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T21:07:38Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T21:08:43Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-28T21:09:15Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 2,
+      "started": "2026-12-28T21:23:34Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn21",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "437144e07a808ddc54e64fdeffa5a5ca5b6133ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on qn07: 6 of 6 passed in budget, 2 on the first run, hints taken: 1 (the persona image is now qn21, qn21-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn21s2/l1-rest/p3/output/batch/reference@s10003-audit",
+    "starter_run": "/home/ultra/lab-runs/qn21/batch-l1-1346/p3/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392"
+  ],
+  "tokens_total": {
+    "input": 2513627,
+    "output": 9767,
+    "reasoning": 46950
+  },
+  "wall_seconds": 1811.8,
+  "queue_seconds_total": 17.1,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 72,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      3,
+      2,
+      3,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "PICK timestamps were ~2.5 s early and health RMS was off because the ring head wrapped while sensor_thread's ring_tail kept growing; the report only showed wrong pick times and RMS numbers, not the stale-ring spin.",
+        "minutes": 25,
+        "resolved_by": "hint 8"
+      }
+    ],
+    "confusing_terms": [
+      "deviation RMS vs raw RMS",
+      "holdover",
+      "STA/LTA group delay",
+      "TDMA superframe slots"
+    ],
+    "best_moment": "Seeing run 3 flip straight to 21/21 after fixing the ring counter \u2014 the whole network run went green at once.",
+    "worst_moment": "The first two twin runs passing heartbeat/slot checks but flagging my PICKs as 2.5 s early when the detector itself passed the bench, and having to guess why.",
+    "suggestions": [
+      "Include the station USART2 console log or a sample-timestamp ring warning in the report when samples back up or the ring overflows.",
+      "Show the signed offset between the reported pick time and the triggering sample in the failed pick-accuracy message.",
+      "Mention the monotonic ring_tail convention in the accel_isr TODO comment, since main.c's consumer compares it directly to ring_head."
+    ],
+    "quote": "Fast loop once it works, and the twin catches everything, but the ring-counter mismatch cost me two runs and way too much time."
+  },
+  "feedback_problems": [],
+  "sus": 52.5
+}

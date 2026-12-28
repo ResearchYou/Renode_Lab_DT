@@ -1,0 +1,43 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 178,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 4,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 3, 3, 4],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "After the first twin run, every pick was about 2.5 seconds early and the noise RMS seemed to lag, until I noticed ring_head wrapped modulo 256 while the starter's ring_tail grew without modulo, so the full check broke and samples were processed late.",
+      "minutes": 25,
+      "resolved_by": "re-reading the starter's ring_tail code and comparing with my accel_isr (no hint)"
+    },
+    {
+      "what": "Understanding the clock-sync sign convention and the drift_ppm_x1000 comment in quakenet.h (it seemed opposite to the test's 180 ppm example).",
+      "minutes": 15,
+      "resolved_by": "working through the least-squares formula by hand and checking against the host test"
+    }
+  ],
+  "confusing_terms": [
+    "drift_ppm_x1000 sign convention in the struct comment",
+    "STA/LTA group delay subtraction",
+    "deviation RMS vs raw RMS",
+    "holdover wording for the beacon gap"
+  ],
+  "best_moment": "Seeing ALL PASS in the host check and then the second twin run going 21/21 after finding the ring wraparound bug.",
+  "worst_moment": "The first twin run failing picks by 2.5 seconds and the RMS check with numbers that looked almost right but were shifted.",
+  "suggestions": [
+    "The starter's ring_head/ring_tail comment could say clearly that both counters are unbounded and indexed with % SAMPLE_RING_LEN.",
+    "The struct comment for drift_ppm_x1000 could show both signs with an example.",
+    "The twin report could show the station's own sample count or ring status in the pick evidence."
+  ],
+  "quote": "It takes a while and the first twin run was scary, but watching the picks line up after fixing my ring bug felt great."
+}

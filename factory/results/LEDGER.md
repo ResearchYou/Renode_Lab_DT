@@ -4078,3 +4078,16 @@ a local suite that rehearses every trap, a stateless handler, limits with 99 % m
 for GhostTag (a 780-line statement for three levels) is what gt27a asks. What this does not say: that a human
 student passes at once; the personas are one model with six voices, and the pilot on the old PressGuard image
 showed that they do not pass every level at once (three of six in budget there, none at the first run).
+
+## 28 Dec 23:47: a limit derived from the reference alone can fail a right firmware
+
+bn07 derived level 1's `deferred` limit as the least integer with 25 % over the reference's worst (2 tokens, so 3).
+The reference sends a ready slow answer before a queued report. A firmware that sends the report first is as right
+(nothing in the statement orders the two) and waits up to 4 tokens: on a scratch copy of the model it fails on 212
+of 400 seeds at limit 3, with `postpones_all` added on 17 of 400 at limit 4, on none at 5 or 6. The wrong rows do
+not need the count: at limit 6 all 27 are caught on 400 of 400. Decision: 6 at both levels, one sentence for
+reports and slow answers, `report_first` an accepted alternative. Lesson for briefs: a counted or timed limit is
+derived from the worst of the reference AND of every design the statement allows, and the brief asks the worker to
+name the designs the statement allows that the reference is not (order of two sends, one reader or two, queue
+order) before it derives a number. Not checked on the twin yet: all of this is the host model (bn08 flies the
+reference, bn09 the alternatives).

@@ -1,0 +1,250 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn21--darius-stan--20261228T205805Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/quakenet:qn21",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 133.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 31,
+      "minutes": 31.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 235841,
+        "output": 1742,
+        "reasoning": 1262
+      },
+      "wall_seconds": 36.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 24,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 162653,
+        "output": 1309,
+        "reasoning": 2779
+      },
+      "wall_seconds": 40.2,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 20,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 220500,
+        "output": 1255,
+        "reasoning": 929
+      },
+      "wall_seconds": 32.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 184831,
+        "output": 1195,
+        "reasoning": 83
+      },
+      "wall_seconds": 18.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 24,
+      "minutes": 24.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 201637,
+        "output": 1335,
+        "reasoning": 2726
+      },
+      "wall_seconds": 245.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T21:00:53Z",
+      "minute": 133.0,
+      "image_digest": "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392",
+      "wall_seconds": 202.3,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 196.182,
+      "memory_peak_bytes": 1118949376,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T20:58:30Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T20:59:10Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-28T20:59:38Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 4,
+      "started": "2026-12-28T21:00:05Z",
+      "exit_code": 0,
+      "wall_seconds": 4.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn21",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "437144e07a808ddc54e64fdeffa5a5ca5b6133ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on qn07: 6 of 6 passed in budget, 2 on the first run, hints taken: 1 (the persona image is now qn21, qn21-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn21s2/l1-rest/p3/output/batch/reference@s10003-audit",
+    "starter_run": "/home/ultra/lab-runs/qn21/batch-l1-1346/p3/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392"
+  ],
+  "tokens_total": {
+    "input": 1005462,
+    "output": 6836,
+    "reasoning": 7779
+  },
+  "wall_seconds": 374.0,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 133,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Detector confirmation off-by-one (51 samples in a row) and group delay subtraction",
+        "minutes": 10,
+        "resolved_by": "native check test output"
+      }
+    ],
+    "confusing_terms": [
+      "STA/LTA",
+      "biquad",
+      "holdover",
+      "TDMA superframe",
+      "deviation RMS vs raw RMS"
+    ],
+    "best_moment": "When the first run-twin came back 21/21 with every check green on the first submit.",
+    "worst_moment": "Reading main.c and the header for the first time, all the C structs and pointers looked like another language I do not know.",
+    "suggestions": [
+      "Put a tiny Python-style example for the detector and sync in the problem statement.",
+      "The problem text is way too long, put the exact input/output rules closer to the top."
+    ],
+    "quote": "It looked like scary hardware C at first, but it is basically 5 subtasks and the sim verdict is cool."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

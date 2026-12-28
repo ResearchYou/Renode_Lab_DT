@@ -1,0 +1,39 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 146,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 5,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 3, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The units and sign of drift_ppm_x1000, and whether the ratio-floor check in TODO 3 uses LTA sum or LTA mean; both were resolved by re-reading the struct comment and problem.md carefully.",
+      "minutes": 10,
+      "resolved_by": "re-reading problem.md and quakenet.h"
+    }
+  ],
+  "confusing_terms": [
+    "F9 and F10 are used in the faults table but are not listed in the F1..F6 glossary row",
+    "QnAccel and NVIC appear before being defined in the glossary",
+    "drift_ppm_x1000 sign convention (a fast crystal giving negative slope)",
+    "lta <= 1e-4 wording in TODO 3: it is not explicit whether lta is the sum or the mean",
+    "QN_STA_GROUP_DELAY_SAMPLES comment says (0.5 s - 1 sample)/2 but the value is 25; wording is slightly ambiguous"
+  ],
+  "best_moment": "Seeing all 12 checks pass on my very first twin run after only the native check had been green.",
+  "worst_moment": "The moment before the first twin run, when I realized the native tests did not cover accel_isr or slot timing at all.",
+  "suggestions": [
+    "Add F9 and F10 and the hardware abbreviations to the glossary, even if the table explains them.",
+    "State explicitly in TODO 3 whether the 1e-4 floor is on LTA mean or LTA sum.",
+    "Show the feedback.json schema at the start of the session so participants know what will be asked."
+  ],
+  "quote": "QuakeNet was a great lab: once you sit down with the equations, the detector, clock sync and TDMA rules all fit together and the report tells you exactly what happened."
+}

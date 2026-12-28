@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 23:17
+Last update: 2026-12-28 23:47
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 23:47: bn07 accepted, bn08 out; QuakeNet level 1 round done.** bn07 (TurnKeeper level 1 design, branch `dev/turnkeeper-l1`, head 932ae775): reviewer reran the tests (274 passed), the study (output byte-equal to the committed rows) and compared level 2's verdicts of the old and new model on five seeds (165 runs, 0 differ). One correction of the reviewer: bn07's `deferred` limit of 3 tokens at level 1 fails a firmware that sends the queued report before the ready slow answer on 212 of 400 seeds, and no requirement orders the two; the limit becomes 6 at both levels (the report's number); at 6 all 27 wrong rows of level 1 are still caught on 400 of 400 and level 2's verdicts do not move (295 runs). Scripts and outputs: `~/lab-scratch/orch/bn07r/`. bn08 (brief `w174-bn08.txt`, limit 02:45): model correction, firmware, statements, rows, images `bn08-l1/-l2`, references flown alone; bn09 after the 04:00 restart: matrices, margins, docs, gate. QuakeNet `qn21`: six of six in budget, four at the first run, one hint: (g) PASS for level 1; `qn21-l2` flying. Engine probe 0.3 s to first token at 23:44; memory 3.2 GB available, so one worker; gt27a still held.
 - **28 Dec 23:17: check-in.** Hub = origin before it. Since 21:14: mt07 and mt08 accepted (SteadyCut built,
   registered as the 22nd scenario, every gate item PASS but the persona round), bn07a accepted (TurnKeeper level 1
   study; Option 3 decided), GhostTag rounds `gt26-l1`, `gt26-l2`, `gt26` in and committed: **six of six at the

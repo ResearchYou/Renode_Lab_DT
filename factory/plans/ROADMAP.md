@@ -136,3 +136,5 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > TurnKeeper (28 Dec 21:37): bn07a accepted. Level 1 gets the slow point (R14, R15) from level 2; design step bn07 written (branch `dev/turnkeeper-l1`), build step bn08 after it. Level 2 budget at least 100 s with that build.
 > SteadyCut (28 Dec 22:32): mt08 accepted; every gate item PASS but (g). Built; persona rounds queued.
 > GhostTag (28 Dec 23:17): rounds on `gt26-l1`, `gt26-l2`, `gt26` done: six of six at the first run at every level, gate (g) FAIL-EASY. Study gt27a written (reading only), then a change step.
+> TurnKeeper (28 Dec 23:47): bn07 (level 1 design with the slow point) accepted with one correction: `deferred` limit 6 at both levels, `report_first` accepted. bn08 building (`dev/turnkeeper-l1`), bn09 after 04:30.
+> QuakeNet (28 Dec 23:47): `qn21` round done: six of six in budget, four at the first run; (g) PASS for level 1; `qn21-l2` flying.

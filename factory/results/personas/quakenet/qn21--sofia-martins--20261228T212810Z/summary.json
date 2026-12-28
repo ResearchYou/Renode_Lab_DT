@@ -1,0 +1,275 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn21--sofia-martins--20261228T212810Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/quakenet:qn21",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 125.99,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 25.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 212115,
+        "output": 2495,
+        "reasoning": 1375
+      },
+      "wall_seconds": 47.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 33,
+      "minutes": 22.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 163744,
+        "output": 1490,
+        "reasoning": 1549
+      },
+      "wall_seconds": 34.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 47,
+      "minutes": 31.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 222575,
+        "output": 1972,
+        "reasoning": 1214
+      },
+      "wall_seconds": 104.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 27,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 197041,
+        "output": 1257,
+        "reasoning": 3379
+      },
+      "wall_seconds": 148.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 41,
+      "minutes": 27.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 267002,
+        "output": 1558,
+        "reasoning": 1936
+      },
+      "wall_seconds": 75.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 6,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 168362,
+        "output": 920,
+        "reasoning": 319
+      },
+      "wall_seconds": 215.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T21:35:04Z",
+      "minute": 125.99,
+      "image_digest": "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392",
+      "wall_seconds": 203.3,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 6,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 197.171,
+      "memory_peak_bytes": 1113923584,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T21:28:42Z",
+      "exit_code": 1,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T21:29:21Z",
+      "exit_code": 1,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-28T21:31:02Z",
+      "exit_code": 1,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 4,
+      "block": 4,
+      "started": "2026-12-28T21:33:05Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    },
+    {
+      "n": 5,
+      "block": 5,
+      "started": "2026-12-28T21:34:14Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn21",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "437144e07a808ddc54e64fdeffa5a5ca5b6133ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "FAIL",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is FAIL: qn21: 3 of 3 passed in budget, 3 on the first run, hints taken: 0."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn21s2/l1-rest/p3/output/batch/reference@s10003-audit",
+    "starter_run": "/home/ultra/lab-runs/qn21/batch-l1-1346/p3/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392"
+  ],
+  "tokens_total": {
+    "input": 1230839,
+    "output": 9692,
+    "reasoning": 9772
+  },
+  "wall_seconds": 625.8,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 146,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      3,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The units and sign of drift_ppm_x1000, and whether the ratio-floor check in TODO 3 uses LTA sum or LTA mean; both were resolved by re-reading the struct comment and problem.md carefully.",
+        "minutes": 10,
+        "resolved_by": "re-reading problem.md and quakenet.h"
+      }
+    ],
+    "confusing_terms": [
+      "F9 and F10 are used in the faults table but are not listed in the F1..F6 glossary row",
+      "QnAccel and NVIC appear before being defined in the glossary",
+      "drift_ppm_x1000 sign convention (a fast crystal giving negative slope)",
+      "lta <= 1e-4 wording in TODO 3: it is not explicit whether lta is the sum or the mean",
+      "QN_STA_GROUP_DELAY_SAMPLES comment says (0.5 s - 1 sample)/2 but the value is 25; wording is slightly ambiguous"
+    ],
+    "best_moment": "Seeing all 12 checks pass on my very first twin run after only the native check had been green.",
+    "worst_moment": "The moment before the first twin run, when I realized the native tests did not cover accel_isr or slot timing at all.",
+    "suggestions": [
+      "Add F9 and F10 and the hardware abbreviations to the glossary, even if the table explains them.",
+      "State explicitly in TODO 3 whether the 1e-4 floor is on LTA mean or LTA sum.",
+      "Show the feedback.json schema at the start of the session so participants know what will be asked."
+    ],
+    "quote": "QuakeNet was a great lab: once you sit down with the equations, the detector, clock sync and TDMA rules all fit together and the report tells you exactly what happened."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

@@ -1,0 +1,29 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 72,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 3, 2, 3, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "PICK timestamps were ~2.5 s early and health RMS was off because the ring head wrapped while sensor_thread's ring_tail kept growing; the report only showed wrong pick times and RMS numbers, not the stale-ring spin.", "minutes": 25, "resolved_by": "hint 8"}
+  ],
+  "confusing_terms": ["deviation RMS vs raw RMS", "holdover", "STA/LTA group delay", "TDMA superframe slots"],
+  "best_moment": "Seeing run 3 flip straight to 21/21 after fixing the ring counter — the whole network run went green at once.",
+  "worst_moment": "The first two twin runs passing heartbeat/slot checks but flagging my PICKs as 2.5 s early when the detector itself passed the bench, and having to guess why.",
+  "suggestions": [
+    "Include the station USART2 console log or a sample-timestamp ring warning in the report when samples back up or the ring overflows.",
+    "Show the signed offset between the reported pick time and the triggering sample in the failed pick-accuracy message.",
+    "Mention the monotonic ring_tail convention in the accel_isr TODO comment, since main.c's consumer compares it directly to ring_head."
+  ],
+  "quote": "Fast loop once it works, and the twin catches everything, but the ring-counter mismatch cost me two runs and way too much time."
+}

@@ -1,0 +1,190 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "qn21--ana-georgescu--20261228T205813Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/quakenet:qn21",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 240,
+  "minutes_at_pass": 39.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 159,
+      "minutes": 39.8,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 463507,
+        "output": 4625,
+        "reasoning": 12506
+      },
+      "wall_seconds": 172.0,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 0,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 330252,
+        "output": 1061,
+        "reasoning": 532
+      },
+      "wall_seconds": 258.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T21:01:12Z",
+      "minute": 39.75,
+      "image_digest": "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392",
+      "wall_seconds": 206.4,
+      "queue_seconds": 6.1,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 200.307,
+      "memory_peak_bytes": 1115889664,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T20:59:32Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T21:00:47Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/quakenet:qn21",
+    "scenario": "quakenet",
+    "gate": {
+      "commit": "437144e07a808ddc54e64fdeffa5a5ca5b6133ce",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on qn07: 6 of 6 passed in budget, 2 on the first run, hints taken: 1 (the persona image is now qn21, qn21-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/qn21s2/l1-rest/p3/output/batch/reference@s10003-audit",
+    "starter_run": "/home/ultra/lab-runs/qn21/batch-l1-1346/p3/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e0bdb58654a08f63ee33040a8d8dc07b870eaed77f9cc4eade1a4d0680b76392"
+  ],
+  "tokens_total": {
+    "input": 793759,
+    "output": 5686,
+    "reasoning": 13038
+  },
+  "wall_seconds": 430.2,
+  "queue_seconds_total": 6.1,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      1,
+      3,
+      4,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "renode/run_metrics.resc and run_test.resc are RP2040/Pico leftovers, not the STM32F4 QuakeNet twin; they looked broken until I ignored them and used run-twin",
+        "minutes": 3,
+        "resolved_by": "problem.md 'How to run' and run-twin"
+      },
+      {
+        "what": "drift_ppm_x1000 sign convention: the header says 'offset change per local time' but gives a fast crystal as negative -180000",
+        "minutes": 4,
+        "resolved_by": "worked the sign out from the header example and the sync test cases"
+      }
+    ],
+    "confusing_terms": [
+      "drift_ppm_x1000 sign convention (fast crystal negative despite 'microseconds of offset change' wording)",
+      "renode/*.resc template files referencing RP2040/Pico, sysbus.sio and /workspace/build/firmware.elf"
+    ],
+    "best_moment": "The first twin run came back 21/21 with every heartbeat, TDMA slot, sync holdover, health flag and PICK timing check green.",
+    "worst_moment": "Typing all five TODO groups in one block cost 40 minutes of session time because 159 typed lines was near the 160-line allowance.",
+    "suggestions": [
+      "Delete or replace the leftover RP2040 Renode scripts in renode/ with the actual STM32F4 QuakeNet twin scripts.",
+      "Make the drift_ppm_x1000 sign convention explicit (state whether it is local-vs-network slope and show one fast and one slow crystal example).",
+      "In the report, note that the radio hub does not pace bytes so the 28 ms PICK+HEARTBEAT slot is an intentional emulator exception, not real 9600-baud behaviour.",
+      "Add a short note that the host check does not consume a twin run and can be used freely."
+    ],
+    "quote": "A clean, well-scoped Zephyr/embedded lab with genuinely informative evidence fields; fix the stale Renode scripts and clarify the drift sign and it is ready to adopt."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}
