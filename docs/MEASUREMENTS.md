@@ -23,6 +23,59 @@ Virtual microseconds. Runs under `~/lab-runs/sw04/`; image
 `renode-lab/base:zephyr4.4.1-renode1.16.1`. sw02's constants are in [`TRUSTED.md`](TRUSTED.md);
 sw03's tables are in git (`2738cf2c`).
 
+## sw05: the images (build step 4)
+
+Built from commit `917ac3bb`, clean tree (an export of `HEAD` without the tree's credential file),
+`lab build . --image renode-lab/stackwatch:sw05d-lN --build-arg LAB_LEVEL=N`.
+
+| Tag | Digest | `du -sxm /` in a pod, MB | build, s |
+|---|---|---:|---:|
+| `sw05d-l1` | `sha256:a3afe32faf0911792552e76c389dd6c57b7c10a5197edb73f5698f5f02075269` | 9269 | 28 |
+| `sw05d-l2` | `sha256:44a6998cc94a98dbffa0f2b1a720030fd9ed587d1e0b615e0ce0e09894e4189a` | 9269 | 24 |
+
+The times are with cached layers; the first level 2 build (`sw05-l2`) took 319 s. Earlier tags
+(`sw05`, `sw05b`, `sw05c`) are superseded (budget, baseline, one message).
+
+### The reference on the image, seeds 1..20, 2 CPU (`sw05d-rows-l1`, `-l2`)
+
+| min / median / max | level 1 | level 2 |
+|---|---|---|
+| processor s of the run | 5.14 / 5.89 / 6.43 | 5.17 / 5.41 / 5.88 |
+| Renode wall s | 4.9 / 5.7 / 6.3 | 5.0 / 5.2 / 5.6 |
+| wall of one evaluation, s | 23.3 / 24.8 / 25.3 | 22.3 / 22.6 / 23.8 |
+| peak memory of a row, MiB | 781 / 793 / 830 | 780 / 793 / 799 |
+
+One graded evaluation: 23.2 s (level 1) and 22.5 s (level 2), of which the build about 16, the host
+suite 0.1 and Renode 5. A pod of one evaluation peaks at 0.95 GB.
+
+**Processor budget** (`grade.CPU_BUDGET_S`): the most over every reference row on any sw05 image is
+6.49 s (`sw05c-rows-l2`, three pods at once). Three times that is 19.5, rounded up to 10 s: **20 s**
+at both levels, 3.1 times the most (level 1: 20 / 6.43 = 3.1; level 2: 20 / 6.49 = 3.1).
+
+**Never sleeping** (a thread that spins on `k_yield`): stopped at 0.9..1.2 virtual s of a plan of
+2.7..4.1 s, `run-completes` fails, the other run checks are not run; an evaluation takes 37..39 s.
+
+**Repeatable.** Seed 1 in two pods: `bench.log` and `store.txt` equal at both levels. Against the
+twin's runs of part A (`sw05-proof-lN`): the same events in the same order, `store.txt` equal,
+stamps differ by at most 1 us (another build of the same sources).
+
+### Rows (`sw05d-rows-l1`, `-l2`)
+
+Level 1: reference, both self reset and own job hooks pass at seeds 1 and 2; `no_record`,
+`pump_off_after_record` and `check_over_part_of_record` fail what `trusted/smoke/EXPECTED` says.
+Level 2: reference, `handler_clears_the_marks`, `supervision_100ms` pass; `no_mark`,
+`no_supervision`, `overflow_names_the_last_started_job` and `torn_record_taken_as_valid` fail
+what EXPECTED says (`silent-death` for the torn record at seed 1 only). Graded untouched starters:
+level 1 passes `build`, `trusted-inputs` (2 of 24); level 2 passes `build`, `host-tests`,
+`trusted-inputs`, `run-completes`, `record-written`, `ring-sequence`, `boot-report`, `safe-state`,
+`quiet-life`, `cut` (21 of 36).
+
+### Against the prediction (`sw05-prediction.md`)
+
+Wrong: the level 2 starter fails `record-content` (predicted to pass: it records the worker's
+number, which the model's policy does not); evaluations take 23 s and 37..39 s, not 35 and 65; the
+budget is 20 s, not 30. Every other row is as predicted.
+
 ## The pads (`sw04-a1`)
 
 `stacks` at `0x20000728`, 0x1800 bytes: six arrays of 1024. Stack bottoms of the workers:
