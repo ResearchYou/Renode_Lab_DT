@@ -35,29 +35,34 @@ firmware never sees the seed. Frame format, application and requirements R1..R16
 
 31 points at level 1, 54 at level 2. The order is the one the statements give for reading.
 
-| Check | L | W | Threshold | Evidence | Why |
-|---|---|---:|---|---|---|
-| `build` | 1,2 | 1 | the two files build | `build.log` | |
-| `host-tests` | 1,2 | 1 | 18 / 24 drawn cases | `host_tests.log` | the codec alone |
-| `trusted-inputs` | 1,2 | 1 | no grader file changed | manifest | SANDBOX.md |
-| `run-completes` | 1,2 | 1 | budget 40 / 60 processor s; fails only below half of the plan | `bus.log` `STAMP` | a node that never sleeps |
-| `frame-check` | 1,2 | 3 | exact | `RX` | R1 |
-| `retry` | 2 | 3 | one second token, 18..42 ms | `RX`, `TX` | R11 |
-| `search` | 2 | 3 | exact order, 18..42 ms | `RX`, `TX` | R12 |
-| `new-master` | 2 | 3 | token within 300 tokens | `EV join`, `RX`, `TX` | R13 |
-| `lost-token` | 2 | 3 | slot -4..+6 ms | `RX` after silence, `EV regen` | R10 |
-| `postponed` | 2 | 3 | 250 ms | `EV req`, `RX` | R14 |
-| `deferred` | 2 | 3 | 4 tokens | `READ`, `TX`, `RX` | R15 |
-| `sole` | 2 | 3 | report 600 ms, master 7 s | `EV killall`, `EV join`, `RX` | R16 |
-| `poll-rate` | 2 | 2 | 16..70 tokens | `TX` tokens, `RX` polls | R13 |
-| `ignores` | 1,2 | 3 | no frame | `EV noise`, `EV cut`, `RX` | R8 |
-| `turn` | 1,2 | 3 | order | `RX` against `TX` | R2 |
-| `token` | 1,2 | 3 | 15 ms | `TX` token, `RX` | R3 |
-| `poll-answer` | 1,2 | 3 | 15 ms | `TX` poll, `RX` | R5 |
-| `reply` | 1,2 | 3 | 250 ms, value read after the request | `EV req`, `READ`, `RX` | R6 |
-| `outbox` | 1,2 | 3 | 6 tokens | the plan, `RX` | R7 |
-| `one-frame` | 1,2 | 3 | 1 | `RX` | R4 |
-| `frame-gap` | 1,2 | 3 | 2..12 ms kept, 130..200 dropped | `EV keep`, `cutpoll`, `RX` | R9 |
+| Check | L | W | Threshold | Evidence | Participant can write it | Why |
+|---|---|---:|---|---|---|---|
+| `build` | 1,2 | 1 | the two files build | `build.log` | no | |
+| `host-tests` | 1,2 | 1 | 18 / 24 drawn cases | `host_tests.log` | no | the codec alone |
+| `trusted-inputs` | 1,2 | 1 | no grader file changed | manifest | no | SANDBOX.md |
+| `run-completes` | 1,2 | 1 | budget 40 / 60 processor s; fails only below half of the plan | `bus.log` `STAMP` | no | a node that never sleeps |
+| `frame-check` | 1,2 | 3 | exact | `RX` | no | R1 |
+| `retry` | 2 | 3 | one second token, 18..42 ms | `RX`, `TX` | no | R11 |
+| `search` | 2 | 3 | exact order, 18..42 ms | `RX`, `TX` | no | R12 |
+| `new-master` | 2 | 3 | token within 300 tokens | `EV join`, `RX`, `TX` | no | R13 |
+| `lost-token` | 2 | 3 | slot -4..+6 ms | `RX` after silence, `EV regen` | no | R10 |
+| `postponed` | 2 | 3 | 250 ms | `EV req`, `RX` | no | R14 |
+| `deferred` | 2 | 3 | 4 tokens | `READ`, `TX`, `RX` | no | R15 |
+| `sole` | 2 | 3 | report 600 ms, master 7 s | `EV killall`, `EV join`, `RX` | no | R16 |
+| `poll-rate` | 2 | 2 | 16..70 tokens | `TX` tokens, `RX` polls | no | R13 |
+| `ignores` | 1,2 | 3 | no frame | `EV noise`, `EV cut`, `RX` | no | R8 |
+| `turn` | 1,2 | 3 | order | `RX` against `TX` | no | R2 |
+| `token` | 1,2 | 3 | 15 ms | `TX` token, `RX` | no | R3 |
+| `poll-answer` | 1,2 | 3 | 15 ms | `TX` poll, `RX` | no | R5 |
+| `reply` | 1,2 | 3 | 250 ms, value read after the request | `EV req`, `READ`, `RX` | no | R6 |
+| `outbox` | 1,2 | 3 | 6 tokens | the plan, `RX` | no | R7 |
+| `one-frame` | 1,2 | 3 | 1 | `RX` | no | R4 |
+| `frame-gap` | 1,2 | 3 | 2..12 ms kept, 130..200 dropped | `EV keep`, `cutpoll`, `RX` | no | R9 |
+
+"No": the harness or the trusted stations write the file, in a place the sandbox user cannot write,
+and no verdict is read from text the firmware prints. What the node sends decides what `bus.log`
+says about it; it cannot write the file. The build and host-suite verdicts come from the exit status
+and from raw values judged outside the participant's process.
 
 Every check but `build`, `host-tests`, `trusted-inputs` and `run-completes` needs at least one (or a
 few) events of the node, so a node that sends nothing passes none of them.
