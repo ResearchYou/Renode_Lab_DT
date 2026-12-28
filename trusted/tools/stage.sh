@@ -8,6 +8,8 @@ PY=${PYTHON:-$HOME/lab-sessions/venv/bin/python}
 rm -rf "$1"
 mkdir -p "$1/trusted" "$1/plans"
 cp -r "$ROOT/firmware" "$1/"
+mkdir -p "$1/trusted/model"
+cp "$ROOT/trusted/model/bus.py" "$1/trusted/model/"
 cp -r "$ROOT/trusted/renode" "$ROOT/trusted/tools" "$ROOT/trusted/smoke" "$1/trusted/"
 find "$1" -name __pycache__ -prune -exec rm -rf {} +
 for level in 1 2; do

@@ -7,8 +7,9 @@ import random
 import sys
 from pathlib import Path
 
-from gen_plan import write
-from hub import bus
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
+import bus  # noqa: E402
+from gen_plan import write  # noqa: E402
 
 TS, FROM = 3, 5
 

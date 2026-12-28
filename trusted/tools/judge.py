@@ -9,8 +9,11 @@ checks of both sides and, where the two frame sequences part, the first differin
 Exit 0 pass, 1 fail, 3 void.
 """
 import argparse
+import sys
+from pathlib import Path
 
-from hub import bus
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
+import bus  # noqa: E402
 
 
 def read_log(path):

@@ -2,7 +2,7 @@
 import pytest
 
 import gen_plan
-from hub import bus
+import bus
 
 INTS = {"point", "seq", "gap", "cut", "who", "dst", "chain"}
 

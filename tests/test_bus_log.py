@@ -1,6 +1,6 @@
 """The C# model's log as bus.py reads and judges it."""
 import judge
-from hub import bus
+import bus
 
 
 def test_every_byte_line_is_parsed(excerpt):

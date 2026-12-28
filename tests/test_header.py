@@ -2,8 +2,7 @@
 import re
 from pathlib import Path
 
-from hub import HUB
-
+HUB = Path.home() / "Renode_Lab_DT-factory/factory/plans/turnkeeper"    # the SPEC lives there
 HEADER = Path(__file__).resolve().parents[1] / "firmware/include/turnkeeper.h"
 NAME = re.compile(r"\bTK_\w+|\btk_\w+")
 

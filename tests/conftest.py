@@ -6,8 +6,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "trusted/tools"))
+sys.path.insert(0, str(ROOT / "trusted/model"))
 
-from hub import bus  # noqa: E402
+import bus  # noqa: E402
 
 DATA = Path(__file__).parent / "data"
 
