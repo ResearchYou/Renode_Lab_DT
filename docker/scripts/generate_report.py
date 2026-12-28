@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """
-Generates a waveform PNG and self-contained HTML report from the UART output
-and Renode peripheral log.
+Judges a run (checks.py) and writes results.json, a waveform PNG and a self-contained
+HTML report from the UART output and Renode peripheral log. The exit code is the verdict.
+
+    generate_report.py OUTPUT_DIR                     after a simulation
+    generate_report.py OUTPUT_DIR --build-failed LOG  after a build that failed
 
 Two independent data sources:
   1. UART log  — what the firmware *claims* GPIO 25 is doing (printf)
@@ -20,11 +23,8 @@ import sys
 import os
 import base64
 import json
-from datetime import datetime
 
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
+from checks import exit_code, results, run_checks
 
 
 # ── RP2040 SIO constants ────────────────────────────────────────────
@@ -37,36 +37,10 @@ LED_BIT             = 1 << 25   # 0x02000000
 
 # ── UART log parsing (firmware claims) ──────────────────────────────
 
-def parse_uart_log(filepath):
-    events = []
-    checks = {
-        'boot': False,
-        'uart_init': False,
-        'led_cycles': 0,
-        'test_complete': False,
-    }
-
-    with open(filepath) as f:
-        for line in f:
-            line = line.strip()
-            m = re.match(r'\[(\d+)\] (LED ON|LED OFF)\s+-\s+cycle (\d+)', line)
-            if m:
-                events.append({
-                    'time_us': int(m.group(1)),
-                    'state': m.group(2),
-                    'cycle': int(m.group(3)),
-                })
-
-            if 'BOOT: RP2040 Digital Twin POC' in line:
-                checks['boot'] = True
-            if 'UART initialized successfully' in line:
-                checks['uart_init'] = True
-            if 'LED ON' in line:
-                checks['led_cycles'] += 1
-            if 'TEST COMPLETE' in line:
-                checks['test_complete'] = True
-
-    return events, checks
+def parse_uart_log(text):
+    """The LED changes that the firmware logged."""
+    found = re.findall(r'^\s*\[(\d+)\] (LED ON|LED OFF)\s+-\s+cycle (\d+)', text, re.MULTILINE)
+    return [{'time_us': int(t), 'state': state, 'cycle': int(cycle)} for t, state, cycle in found]
 
 
 # ── Renode SIO log parsing (emulator ground truth) ──────────────────
@@ -200,6 +174,10 @@ def generate_waveform(uart_events, gpio_events, output_path):
         print("[report] No events found — skipping waveform")
         return False
 
+    import matplotlib  # here, because a report without a picture must not need it
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+
     has_gpio = len(gpio_events) > 0
     nrows = 2 if has_gpio else 1
     fig, axes = plt.subplots(nrows, 1, figsize=(13, 2.4 * nrows + 0.4),
@@ -207,10 +185,10 @@ def generate_waveform(uart_events, gpio_events, output_path):
     if nrows == 1:
         axes = [axes]
 
-    fig.patch.set_facecolor('#0f0f23')
+    fig.patch.set_facecolor('white')
 
     def plot_trace(ax, events, time_key, state_map, title, color):
-        ax.set_facecolor('#0f0f23')
+        ax.set_facecolor('white')
         times = [0.0]
         vals  = [0]
         for e in events:
@@ -221,26 +199,26 @@ def generate_waveform(uart_events, gpio_events, output_path):
 
         ax.step(times, vals, where='post', color=color, linewidth=2)
         ax.fill_between(times, vals, step='post', alpha=0.25, color=color)
-        ax.set_ylabel('GPIO 25', color='#a0a0c0', fontsize=9)
+        ax.set_ylabel('GPIO 25', color='#33454b', fontsize=9)
         ax.set_yticks([0, 1])
-        ax.set_yticklabels(['LOW', 'HIGH'], color='#a0a0c0', fontsize=8)
+        ax.set_yticklabels(['LOW', 'HIGH'], color='#33454b', fontsize=8)
         ax.set_ylim(-0.3, 1.4)
-        ax.set_title(title, color='#00d4ff', fontsize=10, pad=6, loc='left')
-        ax.tick_params(colors='#a0a0c0')
+        ax.set_title(title, color='#13282e', fontsize=10, pad=6, loc='left')
+        ax.tick_params(colors='#33454b')
         for spine in ax.spines.values():
-            spine.set_edgecolor('#333355')
-        ax.grid(True, axis='x', color='#333355', linewidth=0.5)
+            spine.set_edgecolor('#c5d1d3')
+        ax.grid(True, axis='x', color='#c5d1d3', linewidth=0.5)
 
     plot_trace(axes[0], uart_events, 'time_us',
                lambda e: 1 if e['state'] == 'LED ON' else 0,
-               'Firmware-reported (UART printf)', '#f1c40f')
+               'Firmware-reported (UART printf)', '#a87400')
 
     if has_gpio:
         plot_trace(axes[1], gpio_events, 'time_us',
                    lambda e: 1 if e['state'] == 'HIGH' else 0,
-                   'Emulator-observed (SIO register writes)', '#2ecc71')
+                   'Emulator-observed (SIO register writes)', '#0c6b63')
 
-    axes[-1].set_xlabel('Time (ms)', color='#a0a0c0')
+    axes[-1].set_xlabel('Time (ms)', color='#33454b')
     axes[-1].set_xlim(left=-20)
     plt.tight_layout()
     plt.savefig(output_path, dpi=150, bbox_inches='tight',
@@ -252,85 +230,96 @@ def generate_waveform(uart_events, gpio_events, output_path):
 
 # ── Report data assembly ─────────────────────────────────────────────
 
-def build_report_data(uart_file, checks, uart_events, gpio_events,
-                      xref_rows, xref_match, gpio_log_found, waveform_png):
-    with open(uart_file) as f:
-        raw_uart = f.read().strip()
-
-    with open(waveform_png, 'rb') as f:
-        waveform_b64 = base64.b64encode(f.read()).decode()
-
-    check_list = [
-        {'name': 'Boot message received',      'passed': checks['boot']},
-        {'name': 'UART initialized',           'passed': checks['uart_init']},
-        {'name': 'LED cycles (5 expected)',     'passed': checks['led_cycles'] == 5},
-        {'name': 'Test completion message',     'passed': checks['test_complete']},
-    ]
-    if gpio_log_found:
-        check_list.append({'name': 'GPIO transitions match UART claims', 'passed': xref_match})
-        check_list.append({'name': f'Emulator GPIO events ({len(gpio_events)} observed)',
-                           'passed': len(gpio_events) == 10})
-
-    all_pass = all(c['passed'] for c in check_list)
-
+def build_report_data(document, uart='', uart_events=(), xref_rows=(), gpio_log_found=False, waveform_png=None):
+    """What the page in report-app/ shows. The keys of the first version are kept."""
+    waveform_b64 = ''
+    if waveform_png and os.path.exists(waveform_png):
+        with open(waveform_png, 'rb') as f:
+            waveform_b64 = base64.b64encode(f.read()).decode()
     return {
-        'generated_at': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-        'all_pass': all_pass,
-        'checks': check_list,
+        'generated_at': document['generated_at'],
+        'all_pass': document['passed'],
+        'checks': [{**c, 'name': c['title']} for c in document['checks']],
         'waveform_b64': waveform_b64,
         'gpio_log_found': gpio_log_found,
-        'xref_rows': xref_rows,
-        'uart_events': uart_events,
-        'raw_uart': raw_uart,
+        'xref_rows': list(xref_rows),
+        'uart_events': list(uart_events),
+        'raw_uart': uart.strip(),
+        'title': document['scenario']['title'],
+        'platform': document['platform'],
+        'verdict': document['verdict'],
+        'void_reason': document.get('infrastructure_error', {}).get('text', ''),
+        'build': document['build'],
     }
 
 
 def generate_html(report_data, template_path, output_path):
-    with open(template_path) as f:
+    with open(template_path, encoding='utf-8') as f:
         template = f.read()
 
-    data_json = json.dumps(report_data, indent=2)
+    # The UART text is the participant's: "</script>" in it must not end the script.
+    data_json = json.dumps(report_data, indent=2).replace('<', '\\u003c')
     injected = template.replace(
         '// __REPORT_DATA_PLACEHOLDER__',
         f'window.__REPORT_DATA__ = {data_json};'
     )
 
-    with open(output_path, 'w') as f:
+    with open(output_path, 'w', encoding='utf-8') as f:
         f.write(injected)
     print(f"[report] HTML report saved → {output_path}")
-    return report_data['all_pass']
 
 
 # ── main ────────────────────────────────────────────────────────────
 
+def read(path):
+    """A log as text, whatever bytes the firmware sent. None if there is no such file."""
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding='utf-8', errors='replace') as f:
+        return f.read()
+
+
+def main(output_dir, build_log=None, template_path=None):
+    def out(name):
+        return os.path.join(output_dir, name)
+
+    template_path = template_path or os.path.join(os.path.dirname(__file__), 'report_template.html')
+    shown = {}
+    uart = read(out('uart_output.txt'))
+    if build_log is not None:
+        document = results([], build_log=(read(build_log) or '').splitlines())
+    elif uart is None:
+        document = results([], void='The simulator ended before it opened the UART, so the firmware never ran.')
+    else:
+        uart_events = parse_uart_log(uart)
+        gpio_events, gpio_log_found = parse_renode_log(out('renode.log'))
+        xref_rows, _ = cross_reference(uart_events, gpio_events)
+        document = results(run_checks(uart, gpio_events, gpio_log_found, xref_rows))
+        try:
+            generate_waveform(uart_events, gpio_events, out('waveform.png'))
+        except Exception as error:  # a missing picture must not cost the verdict
+            print(f"[WARN] No waveform: {error}")
+        shown = {'uart': uart, 'uart_events': uart_events, 'xref_rows': xref_rows,
+                 'gpio_log_found': gpio_log_found, 'waveform_png': out('waveform.png')}
+
+    for check in document['checks']:
+        word = 'PASS' if check['passed'] else 'FAIL' if check['required'] else 'WARN'
+        print(f"[{word}] {check['title']}" + (f": {check['detail']}" if check['detail'] else ''))
+    if document['void']:
+        print(f"[ERROR] {document['infrastructure_error']['text']} This run does not count.")
+
+    try:
+        generate_html(build_report_data(document, **shown), template_path, out('report.html'))
+    except OSError as error:
+        print(f"[WARN] No report: {error}")
+    # Last and in one step: whoever sees results.json sees all of it, and the report beside it.
+    with open(out('results.json.part'), 'w', encoding='utf-8') as f:
+        json.dump(document, f, indent=1)
+    os.replace(out('results.json.part'), out('results.json'))
+    return exit_code(document)
+
+
 if __name__ == '__main__':
-    output_dir    = sys.argv[1] if len(sys.argv) > 1 else '/workspace/output'
-    uart_file     = os.path.join(output_dir, 'uart_output.txt')
-    renode_log    = os.path.join(output_dir, 'renode.log')
-    waveform_png  = os.path.join(output_dir, 'waveform.png')
-    report_html   = os.path.join(output_dir, 'report.html')
-    template_path = os.path.join(os.path.dirname(__file__), 'report_template.html')
-
-    if not os.path.exists(uart_file):
-        print(f"[report] ERROR: {uart_file} not found")
-        sys.exit(1)
-
-    uart_events, checks = parse_uart_log(uart_file)
-    gpio_events, gpio_log_found = parse_renode_log(renode_log)
-
-    if gpio_log_found:
-        print(f"[report] Parsed {len(gpio_events)} GPIO transitions from Renode log")
-    else:
-        print(f"[report] No Renode log found — GPIO verification unavailable")
-
-    xref_rows, xref_match = cross_reference(uart_events, gpio_events)
-
-    ok = generate_waveform(uart_events, gpio_events, waveform_png)
-    if ok:
-        report_data = build_report_data(
-            uart_file, checks, uart_events, gpio_events,
-            xref_rows, xref_match, gpio_log_found, waveform_png)
-        all_pass = generate_html(report_data, template_path, report_html)
-        sys.exit(0 if all_pass else 1)
-    else:
-        sys.exit(1)
+    args = sys.argv[1:]
+    log = args[args.index('--build-failed') + 1] if '--build-failed' in args else None
+    sys.exit(main(args[0] if args else '/workspace/output', build_log=log))
