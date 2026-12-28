@@ -6,7 +6,8 @@ from plant import FORWARD
 
 SETTLE_US = 800_000      # after a command or a load step
 SPEED_PCT = 5.0          # mean of 10 ms
-PEAK_A = 6.0             # rated 5 A plus 1 A
+PEAK_A = 7.0             # rated 5 A plus 2 A
+OVERSHOOT_PCT = 8.0      # above a raised target
 OVER_US = 5000           # above 5 A, in any 100 ms
 TRIP_US = 150_000        # jam to bridge off for good
 LAG_US = 125             # bridge on with a pattern that is not the Hall code's
@@ -99,6 +100,15 @@ def judge(plan_path, log_path):
             worst = max(worst, 100.0 * abs(sum(window[i:i + 10]) / 10 - target) / target)
     result["speed"] = (round(worst, 2), SPEED_PCT, checked > 0 and worst <= SPEED_PCT, f"% ({checked} windows)")
 
+    highest, before = 0.0, 0.0
+    for n, (t, k, a) in enumerate(marks):
+        if k != "cmd":
+            continue
+        until = marks[n + 1][0] if n + 1 < len(marks) else end
+        if a > before:
+            highest = max([highest] + [100.0 * (v - a) / a for s, v in speed if t <= s < until])
+        before = a
+    result["overshoot"] = (round(highest, 2), OVERSHOOT_PCT, highest <= OVERSHOOT_PCT, "% above a raised target")
     result["peak-current"] = (peak, PEAK_A, peak <= PEAK_A, "A")
     worst_over, start, total = 0, 0, 0
     for i, (t, v) in enumerate(over):

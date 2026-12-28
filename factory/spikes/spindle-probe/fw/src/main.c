@@ -208,7 +208,7 @@ int main(void)
 				if (!running || tripped) {
 					tripped = false;
 					integ = 0;
-					ceil_d = 400;
+					ceil_d = (DESIGN == 2 || WRONG == 5) ? PERIOD : 400;
 					floor_d = 0;
 					last_edge = k_cycle_get_32();
 					edge_period = k_us_to_cyc_floor32(1000000);
@@ -235,7 +235,7 @@ int main(void)
 				running = true;
 				last_edge = k_cycle_get_32();
 				integ = 0;
-				ceil_d = 400;
+				ceil_d = (DESIGN == 2 || WRONG == 5) ? PERIOD : 400;
 				commutate();
 			}
 			if (running) {
