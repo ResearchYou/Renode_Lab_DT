@@ -42,7 +42,8 @@ def test_idle_fails_every_check(level):
 @pytest.mark.parametrize("level", (1, 2))
 def test_the_draw_guarantees(level):
     """D2's two guarantees and every other checked property, read from the generated plan text,
-    counted over 1000 seeds with each property's least count."""
+    counted over 1000 seeds with each property's least count. D1: each of the two stops ends a
+    running stretch (a nonzero command at least 700 ms before it, no stop between)."""
     least = {"stops": 99, "raised": 99, "speeds": 99, "loads": 99, "jam": 99, "hall": 99,
              "restart_cmds": 99, "fixed_raise": 99}
     for seed in range(1, 1001):
@@ -51,6 +52,12 @@ def test_the_draw_guarantees(level):
         stops = [t for t, a in cmds if a == 0]
         assert len(stops) >= 2
         assert any((b - a) % 100_000 == 50_000 for i, a in enumerate(stops) for b in stops[i + 1:])
+        # D1: every stop ends a stretch in which the motor runs
+        for stop in stops:
+            earlier = [(t, a) for t, a in cmds if t < stop]
+            assert earlier and earlier[-1][1] != 0 and stop - earlier[-1][0] >= 700_000
+        # only the two stops, and the last stop leaves the stop check's window open
+        assert len(stops) == 2 and end >= stops[-1] + 50_000
         least["stops"] = min(least["stops"], len(stops))
         nonzero = [a for t, a in cmds if a]
         assert min(nonzero) < 0 < max(nonzero)

@@ -4,8 +4,9 @@
 Copied from the hub at commit e18158fc (factory/plans/steadycut/motor.py) and changed for what
 mt03 measured (D1): LAT_OC_US 5 -> 1 (measured, mt03-q3), BOOT_US 200 -> 64 (measured, mt03-q3),
 the 1 ms tick's period 1000 -> 1000.27 us and its phase drawn per run from the seed by its own
-generator (measured, mt03-plain-q2). D2: draw's two guarantees and the level 2 fixed raise.
-D3: the predicted load and the idle check.
+generator (measured, mt03-plain-q2). D2: draw's two guarantees and the level 2 fixed raise. D1 (mt05): the two stops each end a
+running stretch, 50 ms apart mod 100 ms, the last one before the run's closing window; D3 (mt05):
+limit_on_the_line sits on a limit. D3 (mt04): the predicted load and the idle check.
 
 The plan draw, the plant (the arithmetic MotorPlant.cs will have), a firmware policy in virtual
 time built from the pure functions the participant writes, the validator (`evaluate`, from the
@@ -201,6 +202,14 @@ def draw(level, seed):
         return rng.randint(0, 100)
 
     sign = rng.choice((1, -1))
+
+    def final_stop(t_last, stop1):
+        """D1: the last running stretch ends with a stop on t1 + 50 ms mod 100 ms, at least
+        700 ms after its command; the run ends when the stop check's window has closed."""
+        t2 = t_last + 1000 + ((stop1 + 50 - (t_last + 1000)) % 100)
+        at(t2, "cmd", 0)
+        return t2 + 50
+
     if level == 1:
         v1, v2, v3, v4 = speed(4400, 4800), speed(1700, 2400), speed(3600, 4200), speed(1500, 4500)
         at(0, "load", rng.randint(8, 12))
@@ -215,11 +224,11 @@ def draw(level, seed):
         t += 1100 + jit()
         at(t, "load", rng.randint(8, 12))           # load step down
         t += 900 + jit()
-        at(t, "cmd", 0)
-        at(t + 50, "cmd", 0)                        # D2 (i): two stops 50 ms apart mod 100 ms
+        stop1 = t
+        at(t, "cmd", 0)                             # D1: ends a running stretch
         t += 1100 + jit()
         at(t, "cmd", -sign * v4)                    # the other direction
-        end = t + 1100
+        end = final_stop(t, stop1)
     else:
         v1 = speed(4600, 4800)
         v4, v5, v6 = speed(3500, 4200), speed(2500, 4000), speed(2500, 4000)
@@ -242,8 +251,8 @@ def draw(level, seed):
         t += 800 + jit()
         at(t, "cmd", sign * v4)                     # restart after the jam
         t += 1000 + jit()
-        at(t, "cmd", 0)
-        at(t + 50, "cmd", 0)                        # D2 (i): two stops 50 ms apart mod 100 ms
+        stop1 = t
+        at(t, "cmd", 0)                             # D1: ends a running stretch
         t += 1100 + jit()
         at(t, "load", rng.randint(20, 24))
         at(t, "cmd", -sign * v5)
@@ -253,7 +262,7 @@ def draw(level, seed):
         at(t + 500, "hall", 0, 0)
         t += 800 + jit()
         at(t, "cmd", -sign * v6)                    # restart after the Hall fault
-        end = t + 1100
+        end = final_stop(t, stop1)
     ev.sort(key=lambda e: e[0])
     return m, ev, end * 1000
 
@@ -1037,7 +1046,7 @@ LIMITS = {"commutation": (LAG_US, "max"), "speed-band": (BAND_PCT, "max"),
           "restart": (RESTART_US, "max")}
 
 
-ON_A_LIMIT = {"limit_every_10ms_same_step", "bang_bang_law"}   # D4: no row rests on them
+ON_A_LIMIT = {"limit_every_10ms_same_step", "bang_bang_law", "limit_on_the_line"}  # D4/D3: no row rests on them
 
 
 def margins(rows):
