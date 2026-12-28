@@ -10,6 +10,22 @@ sketch for the line count [`sketch_turnkeeper.c`](sketch_turnkeeper.c). Numbers 
 `mstp-probe/MSTP-FACTS.md`. No model, harness or reference of the scenario has flown: every verdict
 below is the host model's.
 
+> **28 Dec 05:28, after bn04 (reviewer).** Build steps 2 and 3 accepted (`turnkeeper/scenario`
+> `367d12b6`). Rerun: `pytest trusted/model tests` 118 passed; `proof.py` on `bn04-proof2-l1` and
+> `-l2`: 40 of 40 runs pass every check at each level, pair equal, smallest margin 28.6 % (tokens
+> between polls, 50 against 70); the study at 40 seeds on bases 1 and 50001 (wrong 20/20, accepted
+> 4/4 and 10/10, tolerated 2/2). Not rerun: any pod, the 300-seed study. Typed lines 159 and 186.
+> Decisions for step 4: (6) `tk_point_read` may be called from any thread, the statement says so;
+> (7) one reader thread with a queue of two is a legal design and is flown as an accepted
+> alternative; (8) the declared baseline is `build`, `trusted-inputs` at both levels if measured so
+> on 20 seeds (each starter's host suite is red, no run flies), superseding section 5's
+> `run-completes`; what level 1's solution does on a level 2 plan (`turn` fails, `ignores` on some
+> seeds) goes into the statement and the instructor's page; (9) each statement gives an order in
+> which to read failing checks, proven on the wrong firmwares flown; (10) budgets are three times
+> the reference's most on the image, expected 50 and 110 s; (11) the check values stay the
+> student's; (12) rows of a settle sleep are taken from the twin, the model delays each frame on
+> its own. Where the model's level 1 node reads a slow point in no time the twin is right.
+>
 > **28 Dec 03:40, after bn02 (reviewer).** Accepted as the design. Rerun: `pytest` 76 passed;
 > `bus.py --runs 40` on bases 1 and 50001 gives the summary lines below (the two 1000-seed runs are
 > the worker's, 30 minutes each, not rerun). Decisions: (1) the scenario branch is

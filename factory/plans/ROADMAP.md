@@ -62,6 +62,7 @@
 
 > TokenBus, working name TurnKeeper (28 Dec 01:44): feasibility spike done (`factory/spikes/mstp-probe/`): go, narrowed to frame order and millisecond deadlines, since the twin gives UART bytes no byte time. Spec and host model next (bn02).
 > TurnKeeper (28 Dec 03:41): spec and host model accepted and merged (bn02); branch `turnkeeper/scenario` cut; build step 1 out (bn03). Nothing of the scenario has flown yet.
+> TurnKeeper (28 Dec 05:28): steps 2 and 3 accepted (references 40 of 40 at each level, typed lines 159 and 186, smallest margin 28.6 %); step 4 (grader, starters, statements, images) is out as bn05.
 
 > QuietTick (28 Dec 01:20): of record on `qt04-l1/-l2` (`8fe434aa`): 19 and 32 mutants all caught at two seeds, six accepted alternatives a level, margins 48.6 % and 69.4 %, every gate item passes except the persona round (g). Rounds queued behind the three waiting chains.
 

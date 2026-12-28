@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 05:14
+Last update: 2026-12-28 05:28
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,7 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 05:28: bn04 accepted, bn05 out.** TurnKeeper steps 2 and 3 (`turnkeeper/scenario` `367d12b6`): the model in the tree with step 1's constants, judge/proof/rows tools, host suite of 24 cases, both references. Rerun by me: 118 tests pass; `proof.py` 40 of 40 at each level, pair equal, smallest margin 28.6 %; study at 40 seeds on both bases. One trusted fix by the worker (`BusPeer.cs`: two reads of one slow point at once, level 2 seed 8) accepted. Step 4 (grader, starters, statements, hints, images `bn05-l1/-l2`) dispatched to Sonnet as w155 bn05, limit 09:00, brief `~/lab-reports/20261226/briefs/w155-bn05.txt`. Running beside it: w154 sw06 (StackWatch step 5, limit 08:00). Engine still down; four chains wait.
 - **28 Dec 05:14: check-in.** Everything of the 05:12 entry holds (engine 503/502, token until 19:37 today,
   four chains waiting). Both Sonnet workers are inside their limits and committing: sw06 (limit 08:00; its
   prediction `88fc4119` at 05:13) and bn04 (limit 07:00; last commit `76346db4` at 04:53). Nothing to collect,
