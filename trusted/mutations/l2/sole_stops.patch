@@ -1,0 +1,11 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -140,7 +140,7 @@
+ static void go_alone(void)
+ {
+ 	search_from = -1;
+-	state = ALONE;
++	state = IDLE;
+ 	since = k_uptime_ticks();
+ }
+ 

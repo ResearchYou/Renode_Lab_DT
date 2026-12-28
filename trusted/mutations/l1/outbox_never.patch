@@ -1,0 +1,13 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -32,9 +32,7 @@
+ {
+ 	struct tk_msg m;
+ 
+-	if (tk_outbox_get(&m)) {
+-		send_data(&m);
+-	}
++	ARG_UNUSED(m);
+ }
+ 
+ static void use_token(void)

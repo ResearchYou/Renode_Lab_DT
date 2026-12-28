@@ -1,0 +1,11 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -56,7 +56,7 @@
+ 
+ static void handle(const struct tk_frame *f)
+ {
+-	if (f->dst != self) {
++	if (f->dst != self && !(f->type == TK_POLL)) {
+ 		return;
+ 	}
+ 	switch (f->type) {

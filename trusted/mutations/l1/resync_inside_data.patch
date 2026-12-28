@@ -1,0 +1,22 @@
+--- a/tk_frame.c
++++ b/tk_frame.c
+@@ -59,6 +59,19 @@
+ 		rx->skip = 0;
+ 	}
+ 	rx->last_us = t_us;
++
++	static uint8_t prev;
++	uint8_t before = prev;
++
++	prev = byte;
++	if (byte == 0xFF && before == 0x55 && (rx->skip > 0 || rx->have >= HEAD)) {
++		/* a preamble: start again from it */
++		rx->buf[0] = 0x55;
++		rx->buf[1] = 0xFF;
++		rx->have = 2;
++		rx->skip = 0;
++		return false;
++	}
+ 	if (rx->skip > 0) {		/* inside a frame too long to keep */
+ 		rx->skip--;
+ 		return false;

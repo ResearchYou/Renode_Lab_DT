@@ -1,0 +1,34 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -196,12 +196,20 @@
+ 	}
+ }
+ 
++#define EARLY_US 1500		/* the sleep ends this long before the time; the cycle counter does the rest */
++
++static uint32_t due_cycle;
++
+ static k_timeout_t until_due(void)
+ {
+ 	uint32_t us = state == ALONE ? TURN_US :
+ 		      state == TOKEN_SENT || state == POLL_SENT ? ANSWER_US : tk_slot_us(self);
+ 
+-	return K_TIMEOUT_ABS_TICKS(since + k_us_to_ticks_ceil64(us));
++	int64_t past = k_ticks_to_us_floor64(k_uptime_ticks() - since);
++	int64_t left = us > past ? us - past : 0;
++
++	due_cycle = k_cycle_get_32() + k_us_to_cyc_ceil32(left);
++	return K_USEC(left > EARLY_US ? left - EARLY_US : 0);
+ }
+ 
+ /* a byte arrived: whoever we waited for has started */
+@@ -281,6 +289,9 @@
+ 				handle(&f);
+ 			}
+ 		} else {
++			while ((int32_t)(k_cycle_get_32() - due_cycle) < 0) {
++				k_busy_wait(20);
++			}
+ 			silence();
+ 		}
+ 	}

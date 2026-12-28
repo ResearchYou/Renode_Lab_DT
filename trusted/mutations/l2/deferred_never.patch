@@ -1,0 +1,11 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -68,7 +68,7 @@
+ 
+ 		struct tk_msg m = value_of(r.src, r.point, r.tag);
+ 
+-		(void)k_msgq_put(&to_send, &m, K_NO_WAIT);
++		ARG_UNUSED(m);
+ 	}
+ }
+ K_THREAD_DEFINE(reader_a, 1024, reader, NULL, NULL, NULL, K_PRIO_PREEMPT(5), 0, 0);

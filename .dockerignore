@@ -6,5 +6,6 @@ reference/
 tests/
 docs/
 trusted/smoke/
+trusted/mutations/
 **/__pycache__
 report-app/

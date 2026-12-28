@@ -1,0 +1,9 @@
+--- a/tk_frame.c
++++ b/tk_frame.c
+@@ -123,5 +123,5 @@
+ /* how long the bus is silent before it is our turn to make a new token */
+ uint32_t tk_slot_us(uint8_t self)
+ {
+-	return 500000u + 10000u * self;
++	return 490000u + 10000u * self;
+ }

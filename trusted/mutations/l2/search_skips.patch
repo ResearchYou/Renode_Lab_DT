@@ -1,0 +1,22 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -160,7 +160,7 @@
+ 	if (!retried) {
+ 		pass_token(true);
+ 	} else {
+-		search(tk_next_address(successor, self));
++		search(tk_next_address(tk_next_address(successor, self), self));
+ 	}
+ }
+ 
+@@ -170,8 +170,8 @@
+ 		pass_token(false);
+ 	} else if (search_from < 0) {		/* a poll while alone */
+ 		go_alone();
+-	} else if (tk_next_address(polled, self) != search_from) {
+-		poll(tk_next_address(polled, self));
++	} else if (tk_next_address(tk_next_address(polled, self), self) != search_from) {
++		poll(tk_next_address(tk_next_address(polled, self), self));
+ 	} else {				/* every address asked */
+ 		gap_at = self;
+ 		go_alone();

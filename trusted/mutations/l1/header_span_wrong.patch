@@ -1,0 +1,20 @@
+--- a/tk_frame.c
++++ b/tk_frame.c
+@@ -40,7 +40,7 @@
+ 	out[4] = src;
+ 	out[5] = len >> 8;
+ 	out[6] = len & 0xFF;
+-	out[7] = ~tk_header_crc(out + 2, 5);
++	out[7] = ~tk_header_crc(out + 2, 4);
+ 	if (len == 0) {
+ 		return HEAD;
+ 	}
+@@ -83,7 +83,7 @@
+ 	uint16_t len = rx->buf[5] << 8 | rx->buf[6];
+ 
+ 	if (rx->have == HEAD) {
+-		if (byte != (uint8_t)~tk_header_crc(rx->buf + 2, 5)) {
++		if (byte != (uint8_t)~tk_header_crc(rx->buf + 2, 4)) {
+ 			rx->have = 0;
+ 			return false;
+ 		}

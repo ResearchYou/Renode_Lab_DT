@@ -1,0 +1,11 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -88,7 +88,7 @@
+ {
+ 	retried = again;
+ 	send(TK_TOKEN, successor, NULL, 0);
+-	state = TOKEN_SENT;
++	state = IDLE;
+ }
+ 
+ static void poll(uint8_t address)

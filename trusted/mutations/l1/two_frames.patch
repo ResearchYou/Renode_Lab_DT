@@ -1,0 +1,11 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -32,7 +32,7 @@
+ {
+ 	struct tk_msg m;
+ 
+-	if (tk_outbox_get(&m)) {
++	for (int i = 0; i < 2 && tk_outbox_get(&m); i++) {
+ 		send_data(&m);
+ 	}
+ }

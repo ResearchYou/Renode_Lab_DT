@@ -1,0 +1,19 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -166,10 +166,15 @@
+ 
+ static void poll_unanswered(void)
+ {
+-	if (successor != self) {		/* a poll for new masters: carry on */
++	if (successor != self) {		/* a poll for new masters: the polled one is next */
++		successor = polled;
+ 		pass_token(false);
+ 	} else if (search_from < 0) {		/* a poll while alone */
+ 		go_alone();
++	} else if (search_from >= 0) {
++		successor = polled;
++		search_from = -1;
++		pass_token(false);
+ 	} else if (tk_next_address(polled, self) != search_from) {
+ 		poll(tk_next_address(polled, self));
+ 	} else {				/* every address asked */

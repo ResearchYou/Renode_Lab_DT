@@ -23,10 +23,8 @@ done
 for level in 1 2; do
   mkdir -p "$1/src/ref-l$level"
   cp "$ROOT/reference/firmware-l$level/src"/*.c "$1/src/ref-l$level/"
-  for p in "$ROOT/reference/alternatives-l$level"/*.patch "$ROOT/trusted/smoke/wrong/l$level"/*.patch \
-           "$ROOT/trusted/smoke/tolerated"/*.patch; do
+  for p in "$ROOT/reference/alternatives-l$level"/*.patch "$ROOT/trusted/mutations/l$level"/*.patch; do
     [ -f "$p" ] || continue
-    case "$p" in */tolerated/*) [ "$level" = 2 ] || continue ;; esac
     name=$(basename "$p" .patch)
     mkdir -p "$1/src/$name"
     cp "$1/src/ref-l$level"/*.c "$1/src/$name/"

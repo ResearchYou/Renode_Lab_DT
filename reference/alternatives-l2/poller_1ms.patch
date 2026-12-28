@@ -1,0 +1,17 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -275,7 +275,13 @@
+ 	gap_at = self;
+ 	since = k_uptime_ticks();
+ 	for (;;) {
+-		if (tk_bus_get(&b, until_due())) {
++		k_timepoint_t due = sys_timepoint_calc(until_due());
++		bool got;
++
++		while (!(got = tk_bus_get(&b, K_NO_WAIT)) && !sys_timepoint_expired(due)) {
++			k_msleep(1);
++		}
++		if (got) {
+ 			heard();
+ 			if (tk_rx_byte(&rx, b.byte, b.t_us, &f)) {
+ 				handle(&f);

@@ -1,0 +1,30 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -98,27 +98,8 @@
+ 	state = POLL_SENT;
+ }
+ 
+-/* nobody there between us and the successor is in the ring: ask one of them now and then */
+-static bool in_gap(uint8_t a)
+-{
+-	return a != self && (a - self) % 16u < (successor - self) % 16u;
+-}
+-
+ static void end_turn(void)
+ {
+-	if (++tokens >= POLL_EVERY) {
+-		uint8_t next = tk_next_address(gap_at, self);
+-
+-		if (!in_gap(next)) {
+-			next = tk_next_address(self, self);
+-		}
+-		if (in_gap(next)) {
+-			tokens = 0;
+-			gap_at = next;
+-			poll(next);
+-			return;
+-		}
+-	}
+ 	pass_token(false);
+ }
+ 

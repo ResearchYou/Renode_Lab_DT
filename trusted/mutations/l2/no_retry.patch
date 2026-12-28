@@ -1,0 +1,15 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -157,11 +157,7 @@
+ 
+ static void successor_silent(void)
+ {
+-	if (!retried) {
+-		pass_token(true);
+-	} else {
+-		search(tk_next_address(successor, self));
+-	}
++	search(tk_next_address(successor, self));
+ }
+ 
+ static void poll_unanswered(void)

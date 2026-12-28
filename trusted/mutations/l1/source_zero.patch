@@ -1,0 +1,11 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -10,7 +10,7 @@
+ {
+ 	uint8_t frame[TK_MAX_DATA + 10];
+ 
+-	tk_bus_send(frame, tk_frame_build(frame, type, dst, self, data, len));
++	tk_bus_send(frame, tk_frame_build(frame, type, dst, 0, data, len));
+ }
+ 
+ static void send_data(const struct tk_msg *m)

@@ -1,0 +1,15 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -278,6 +278,12 @@
+ 		if (tk_bus_get(&b, until_due())) {
+ 			heard();
+ 			if (tk_rx_byte(&rx, b.byte, b.t_us, &f)) {
++				/* 10 ms after the frame's last byte */
++				uint32_t age = tk_now_us() - b.t_us;
++
++				if (age < 10000) {
++					k_usleep(10000 - age);
++				}
+ 				handle(&f);
+ 			}
+ 		} else {

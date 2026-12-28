@@ -1,0 +1,12 @@
+--- a/turnkeeper.c
++++ b/turnkeeper.c
+@@ -39,8 +39,8 @@
+ 
+ static void use_token(void)
+ {
++	send(TK_TOKEN, successor, NULL, 0);
+ 	send_queued();
+-	send(TK_TOKEN, successor, NULL, 0);
+ }
+ 
+ static void request(const struct tk_frame *f)

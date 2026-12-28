@@ -1,0 +1,11 @@
+--- a/tk_frame.c
++++ b/tk_frame.c
+@@ -23,7 +23,7 @@
+ 
+ uint8_t tk_header_crc(const uint8_t *p, size_t n)
+ {
+-	return crc(0xFF, 0x81, p, n);
++	return crc(0x00, 0x81, p, n);
+ }
+ 
+ uint16_t tk_data_crc(const uint8_t *p, size_t n)

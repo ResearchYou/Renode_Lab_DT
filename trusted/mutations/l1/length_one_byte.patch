@@ -1,0 +1,11 @@
+--- a/tk_frame.c
++++ b/tk_frame.c
+@@ -80,7 +80,7 @@
+ 		return false;
+ 	}
+ 
+-	uint16_t len = rx->buf[5] << 8 | rx->buf[6];
++	uint16_t len = rx->buf[6];
+ 
+ 	if (rx->have == HEAD) {
+ 		if (byte != (uint8_t)~tk_header_crc(rx->buf + 2, 5)) {
