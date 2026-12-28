@@ -4010,9 +4010,9 @@ Persona check (`factory/results/personas/drift/`, pilot, image `ps10` of 24 Dec,
 the newer images are the scenarios' doing (and their statements'), not an engine that has become able to pass
 anything at once; item (g)'s FAIL-EASY keeps its meaning.
 
-SteadyCut: the table of 39 rows was written from the model and the host suite before any row flew. Level 1: 12
-of 13 wrong rows as predicted, one row caught on fewer checks than predicted. Level 2: 21 of 25 as predicted;
-four mismatches, of which one is an accepted alternative that fails on the twin (speed band 42.7 % against 10 %)
-and one a row declared invisible to runs that the twin catches at once. Explanations are out (mt06b); no line is
+SteadyCut: the table was written from the model and the host suite before any row flew. Level 1: every wrong
+row but one as predicted (that one is caught on fewer checks). Level 2: every wrong row but three as predicted,
+one of the three a row declared invisible to runs that the twin catches at once; and one of the six accepted
+alternatives fails on the twin (speed band 42.7 % against 10 %). Explanations are out (mt06b); no line is
 corrected before its reason is known. The costliest accepted firmware (a current limit looked at every 200 us)
 costs 2.2 times the reference: the reason the contract's budget sentence was changed an hour ago.
