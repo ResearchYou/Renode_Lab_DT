@@ -5,10 +5,13 @@
 #include "watch.h"
 
 #define JOB_LIMIT K_MSEC(60)	/* a healthy job ends within 40 ms, a hung one owes 100 */
+/* One word a worker: the newest record's number when its job began, and the job; 0: no job. */
+#define MARK (SW_USER_BASE + 6)
 
 static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
 static uint32_t job_of[SW_WORKERS];	/* the job each worker was last given */
 static struct k_timer job_timer[SW_WORKERS];
+static uint32_t seq_now;		/* the newest record's number in this life */
 
 static void ring_load(void)
 {
@@ -25,7 +28,7 @@ static const uint32_t *newest(void)
 	return n < 0 ? NULL : ring[n];
 }
 
-static void record_and_halt(const struct sw_fault *f)
+static void record(const struct sw_fault *f)
 {
 	uint32_t rec[SW_REC_WORDS];
 	const uint32_t *last;
@@ -38,6 +41,11 @@ static void record_and_halt(const struct sw_fault *f)
 	for (int i = 0; i < SW_REC_WORDS; i++) {
 		sw_store_write(slot * SW_REC_WORDS + i, rec[i]);
 	}
+}
+
+static void record_and_halt(const struct sw_fault *f)
+{
+	record(f);
 	for (;;) {
 		k_cpu_idle();
 	}
@@ -84,12 +92,37 @@ void sw_job_begin(uint32_t job)
 	uint32_t w = sw_job_current() - 1;
 
 	job_of[w] = job;
+	sw_store_write(MARK + w, seq_now << 8 | job);
 	k_timer_start(&job_timer[w], JOB_LIMIT, K_NO_WAIT);
 }
 
 void sw_job_end(uint32_t job)
 {
-	k_timer_stop(&job_timer[sw_job_current() - 1]);
+	uint32_t w = sw_job_current() - 1;
+
+	k_timer_stop(&job_timer[w]);
+	sw_store_write(MARK + w, 0);
+}
+
+/* A job that began, did not end and left no newer record died without a trace: name it now. */
+static void name_the_silent_death(void)
+{
+	const uint32_t *last;
+	uint32_t seq;
+
+	ring_load();
+	last = newest();
+	seq = last ? last[1] : 0;
+	for (int w = 0; w < SW_WORKERS; w++) {
+		uint32_t mark = sw_store_read(MARK + w);
+
+		if (mark != 0 && seq <= mark >> 8) {
+			struct sw_fault f = {.kind = SW_KIND_SILENT, .job = mark & 0xff};
+
+			record(&f);
+			return;
+		}
+	}
 }
 
 static void on_ack(void)
@@ -110,8 +143,10 @@ void sw_app_start(void)
 	for (int w = 0; w < SW_WORKERS; w++) {
 		k_timer_init(&job_timer[w], job_overdue, NULL);
 	}
+	name_the_silent_death();
 	ring_load();
 	last = newest();
+	seq_now = last ? last[1] : 0;
 	sw_boot_frame(frame, last);
 	sw_report_send(frame, SW_FRAME_LEN);
 	sw_on_ack(on_ack);

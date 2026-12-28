@@ -1,0 +1,33 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -4,9 +4,10 @@
+ #include <zephyr/fatal.h>
+ #include "watch.h"
+ 
+-#define JOB_LIMIT K_MSEC(60)	/* a healthy job ends within 40 ms, a hung one owes 100 */
++#define JOB_LIMIT K_MSEC(40)	/* a healthy job ends within 40 ms, a hung one owes 100 */
+ /* One word a worker: the newest record's number when its job began, and the job; 0: no job. */
+ #define MARK (SW_USER_BASE + 6)
++#define MARK_SEQ (MARK + SW_WORKERS)
+ 
+ static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
+ static uint32_t job_of[SW_WORKERS];	/* the job each worker was last given */
+@@ -92,7 +93,8 @@
+ 	uint32_t w = sw_job_current() - 1;
+ 
+ 	job_of[w] = job;
+-	sw_store_write(MARK + w, seq_now << 8 | job);
++	sw_store_write(MARK_SEQ + w, seq_now);
++	sw_store_write(MARK + w, job);
+ 	k_timer_start(&job_timer[w], JOB_LIMIT, K_NO_WAIT);
+ }
+ 
+@@ -116,7 +118,7 @@
+ 	for (int w = 0; w < SW_WORKERS; w++) {
+ 		uint32_t mark = sw_store_read(MARK + w);
+ 
+-		if (mark != 0 && seq <= mark >> 8) {
++		if (mark != 0 && seq <= sw_store_read(MARK_SEQ + w)) {
+ 			struct sw_fault f = {.kind = SW_KIND_SILENT, .job = mark & 0xff};
+ 
+ 			record(&f);

@@ -11,6 +11,7 @@
 #define BENCH_PUMP BENCH_REG(0x204)
 #define BENCH_REPORT BENCH_REG(0x208)
 #define BENCH_DEPTH BENCH_REG(0x20C)
+#define BENCH_BODY BENCH_REG(0x214)	/* a dying job's body starts: the worker, 1..3 */
 #define BENCH_WHO BENCH_REG(0x210)
 #define BENCH_JOB_KIND(w) BENCH_REG(0x220 + 0x10 * (w))
 #define BENCH_JOB_ID(w) BENCH_REG(0x224 + 0x10 * (w))
@@ -22,7 +23,7 @@
 #define BENCH_IRQ_FAULT 62
 #define BENCH_IRQ_ACK 63
 
-enum { JOB_HEALTHY = 1, JOB_ILLEGAL, JOB_PANIC, JOB_DEEP, JOB_HANG };
+enum { JOB_HEALTHY = 1, JOB_ILLEGAL, JOB_PANIC, JOB_DEEP, JOB_HANG, JOB_SILENT };
 
 void sw_io_start(void);
 void sw_jobs_start(void);

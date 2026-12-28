@@ -6,20 +6,20 @@
  
 -#define JOB_LIMIT K_MSEC(60)	/* a healthy job ends within 40 ms, a hung one owes 100 */
 +#define JOB_LIMIT K_MSEC(100)	/* a healthy job ends within 40 ms, a hung one owes 100 */
+ /* One word a worker: the newest record's number when its job began, and the job; 0: no job. */
+ #define MARK (SW_USER_BASE + 6)
  
- static uint32_t ring[SW_SLOTS][SW_REC_WORDS];
- static uint32_t job_of[SW_WORKERS];	/* the job each worker was last given */
-@@ -37,6 +37,9 @@
- 	sw_record_build(rec, last ? last[1] + 1 : 1, f);
- 	for (int i = 0; i < SW_REC_WORDS; i++) {
- 		sw_store_write(slot * SW_REC_WORDS + i, rec[i]);
-+	}
+@@ -46,6 +46,9 @@
+ static void record_and_halt(const struct sw_fault *f)
+ {
+ 	record(f);
 +	if (f->kind == SW_KIND_HANG) {
 +		sw_pump_set(false);
- 	}
++	}
  	for (;;) {
  		k_cpu_idle();
-@@ -72,7 +75,6 @@
+ 	}
+@@ -80,7 +83,6 @@
  {
  	struct sw_fault f = {0};
  

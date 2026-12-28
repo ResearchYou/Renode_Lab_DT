@@ -8,10 +8,10 @@
  #include <zephyr/fatal.h>
  #include "watch.h"
  
-@@ -38,6 +39,7 @@
- 	for (int i = 0; i < SW_REC_WORDS; i++) {
- 		sw_store_write(slot * SW_REC_WORDS + i, rec[i]);
- 	}
+@@ -46,6 +47,7 @@
+ static void record_and_halt(const struct sw_fault *f)
+ {
+ 	record(f);
 +	NVIC_SystemReset();
  	for (;;) {
  		k_cpu_idle();

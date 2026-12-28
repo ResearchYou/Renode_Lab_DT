@@ -11,7 +11,9 @@
 /*
  * A pad below every worker's stack (stacks[2w] is worker w's pad, stacks[2w + 1] its stack; one
  * array, so the order is the array's): an overflow writes below its stack before the sentinel is
- * looked at, and below a stack lie another worker's stack or the kernel's own variables.
+ * looked at, and below a stack lie another worker's stack or the kernel's own variables. The
+ * harness's recursion writes at most 68 bytes below a stack's bottom (measured on 30 overflows,
+ * run sw04-a1); a pad is 1024.
  */
 static K_THREAD_STACK_ARRAY_DEFINE(stacks, 2 * SW_WORKERS, WORKER_STACK);
 static struct k_thread workers[SW_WORKERS];
@@ -100,6 +102,13 @@ static void run_job(uint32_t kind, uint32_t arg)
 	case JOB_DEEP:
 		(void)sw_deep(0);
 		break;
+	case JOB_SILENT:
+		/* a healthy stretch of arg us, then interrupts are locked for good: no handler, no timer */
+		k_sleep(K_TIMEOUT_ABS_TICKS(k_uptime_ticks() + arg / US_PER_TICK));
+		(void)irq_lock();
+		for (;;) {
+			__asm__ volatile("wfi");
+		}
 	case JOB_HANG:
 		/* below the other workers, so their jobs go on while this one never returns */
 		k_thread_priority_set(k_current_get(), K_LOWEST_APPLICATION_THREAD_PRIO);
@@ -126,6 +135,10 @@ static void worker(void *index, void *b, void *c)
 			continue;
 		}
 		sw_job_begin(id);
+		if (kind != JOB_HEALTHY) {
+			/* the validator counts a dying job's deadlines from here, after the hook */
+			BENCH_BODY = w + 1;
+		}
 		run_job(kind, arg);
 		sw_job_end(id);
 	}

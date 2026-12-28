@@ -35,6 +35,7 @@ def plan_of(seed, level):
             "kind": life["kind"], "t_f": life["t_f"], "site": life["site"], "worker": life["job"],
             "id": life["ids"][life["job"] - 1], "code": life["code"],
             "ack_us": life["ack_us"] if w._held(p, n) else None, "cut": life["cut"],
+            "stretch": life.get("stretch"),
             "jobs": [(t, d, j, life["ids"][j - 1]) for t, d, j in life["jobs"]],
         })
     return {"level": level, "w_us": p["w_us"], "lives": lives}
@@ -47,7 +48,7 @@ def text_of(plan, *, marks=0, once=1, program_us=500):
     for n, lf in enumerate(plan["lives"]):
         row = (f"life {n} kind={lf['kind']} t_f={lf['t_f']} site={lf['site']} worker={lf['worker']}"
                f" id={lf['id']} code={lf['code']}")
-        for key in ("w_us", "ack_us", "cut"):
+        for key in ("w_us", "ack_us", "cut", "stretch"):
             if lf.get(key) is not None:
                 row += f" {key}={lf[key]}"
         out.append(row)

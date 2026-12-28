@@ -15,7 +15,8 @@
 #define SW_USER_BASE 64
 #define SW_WORKERS 3
 
-enum sw_kind { SW_KIND_ILLEGAL = 1, SW_KIND_PANIC, SW_KIND_OVERFLOW, SW_KIND_HANG };
+enum sw_kind { SW_KIND_ILLEGAL = 1, SW_KIND_PANIC, SW_KIND_OVERFLOW, SW_KIND_HANG,
+	       SW_KIND_SILENT };
 
 struct sw_fault {
 	uint32_t kind, pc, lr, context, job, code;

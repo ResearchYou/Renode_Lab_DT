@@ -1,0 +1,57 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -43,9 +43,20 @@
+ 	}
+ }
+ 
++/* whoever writes a record clears the marks */
++static void clear_marks(void)
++{
++	for (int w = 0; w < SW_WORKERS; w++) {
++		if (sw_store_read(MARK + w) != 0) {
++			sw_store_write(MARK + w, 0);
++		}
++	}
++}
++
+ static void record_and_halt(const struct sw_fault *f)
+ {
+ 	record(f);
++	clear_marks();
+ 	for (;;) {
+ 		k_cpu_idle();
+ 	}
+@@ -92,7 +103,7 @@
+ 	uint32_t w = sw_job_current() - 1;
+ 
+ 	job_of[w] = job;
+-	sw_store_write(MARK + w, seq_now << 8 | job);
++	sw_store_write(MARK + w, job);
+ 	k_timer_start(&job_timer[w], JOB_LIMIT, K_NO_WAIT);
+ }
+ 
+@@ -108,21 +119,20 @@
+ static void name_the_silent_death(void)
+ {
+ 	const uint32_t *last;
+-	uint32_t seq;
+ 
+ 	ring_load();
+ 	last = newest();
+-	seq = last ? last[1] : 0;
+ 	for (int w = 0; w < SW_WORKERS; w++) {
+ 		uint32_t mark = sw_store_read(MARK + w);
+ 
+-		if (mark != 0 && seq <= mark >> 8) {
++		if (mark != 0) {
+ 			struct sw_fault f = {.kind = SW_KIND_SILENT, .job = mark & 0xff};
+ 
+ 			record(&f);
+-			return;
++			break;
+ 		}
+ 	}
++	clear_marks();
+ }
+ 
+ static void on_ack(void)

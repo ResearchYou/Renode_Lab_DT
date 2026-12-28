@@ -8,11 +8,11 @@
  #include <zephyr/fatal.h>
  #include "watch.h"
  
-@@ -31,6 +32,7 @@
- 	const uint32_t *last;
- 	int slot;
+@@ -45,6 +46,7 @@
  
+ static void record_and_halt(const struct sw_fault *f)
+ {
 +	NVIC_SystemReset();
- 	ring_load();
- 	last = newest();
- 	slot = sw_next_slot((const uint32_t (*)[SW_REC_WORDS])ring);
+ 	record(f);
+ 	for (;;) {
+ 		k_cpu_idle();

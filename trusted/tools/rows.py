@@ -18,16 +18,20 @@ from judge import gen_plan, watch
 
 MODEL = {"sup100": "supervision_100ms", "sup100_record_first": "supervision_100ms_record_first",
          "sup110": "supervision_110ms", "sup40": "supervision_40ms", "sup30": "supervision_30ms",
-         "record_in_ram": "record_in_noinit"}
-POLICIES = {c.name: c for c in watch.L1_MUTANTS + watch.L2_ONLY + watch.ALT_2}
+         "record_in_ram": "record_in_noinit", "hook200_in_the_begin_hook": "reference",
+         "supervisor_thread_beside": "reference", "sup40_two_word_mark": "two_words_a_mark",
+         "sup100_two_word_mark": "two_words_a_mark"}
+POLICIES = {c.name: c for c in (watch.Ref,) + watch.L1_MUTANTS + watch.L2_ONLY + watch.ALT_2}
 
 
 def hang_off(lines):
-    """Times from each hung job's INJECT to the next PUMP 0."""
+    """Times from each hung job's start (level 2: its body's, else INJECT) to the next PUMP 0."""
     out, start = [], None
     for t, kind, pos, kv in watch.parse(lines):
         if kind == "INJECT":
             start = t if kv["kind"] == "hang" else None
+        elif kind == "BODY" and start is not None:
+            start = t
         elif kind == "BOOT":
             start = None
         elif kind == "PUMP" and pos[0] == "0" and start is not None:

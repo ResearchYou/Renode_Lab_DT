@@ -24,7 +24,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
 {
     public class PumpBench : IDoubleWordPeripheral, IKnownSize
     {
-        private const int Workers = 3, StoreWords = 128, Slots = 4;
+        private const int Workers = 3, StoreWords = 128, Slots = 4, RecordWords = 9;
         private const long StampUs = 100000, QuietUs = 1000;
 
         // The order of events of one time.
@@ -34,7 +34,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
         {
             public string Fault;
             public long TF, W, AckUs = -1;
-            public int Site, Worker, Id, Code, Cut = -1;
+            public int Site, Worker, Id, Code, Cut = -1, Stretch;
             public readonly List<long[]> Jobs = new List<long[]>();   // t, duration, worker, id
         }
 
@@ -188,6 +188,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             else if(offset == 0x204) Write(t + " PUMP " + value);
             else if(offset == 0x208) Write(t + " FRAME " + (value & 0xFF).ToString("x2", CultureInfo.InvariantCulture));
             else if(offset == 0x20C) Write(t + " DEPTH " + life + " " + value);
+            else if(offset == 0x214) Write(t + " BODY " + life + " " + value);
             else if(offset >= 0x400 && offset < 0x500 && marks)
             {
                 Write(t + " MARK " + ((offset - 0x400) / 4) + " " + value.ToString("x8", CultureInfo.InvariantCulture));
@@ -219,7 +220,8 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             }
             busyUntil = t + programUs;
             var current = lives[life];
-            if(injected && current.Cut >= 0)
+            // only the record words count towards the cut (a mark never moves it); after it, all drop
+            if(cutDone || (injected && current.Cut >= 0 && i < Slots * RecordWords))
             {
                 if(written >= current.Cut)
                 {
@@ -329,6 +331,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
             case "panic": Send(l.Worker, 3, (uint)l.Id, (uint)l.Code); break;
             case "overflow": Send(l.Worker, 4, (uint)l.Id, 0); break;
             case "hang": Send(l.Worker, 5, (uint)l.Id, 0); break;
+            case "silent": Send(l.Worker, 6, (uint)l.Id, (uint)l.Stretch); break;
             case "illegal_i":
                 fptr = site | 1;
                 fptrArmed = true;
@@ -382,6 +385,7 @@ namespace Antmicro.Renode.Peripherals.Miscellaneous
                         Id = (int)Number(kv["id"]),
                         Code = (int)Number(kv["code"]),
                         Cut = kv.ContainsKey("cut") ? (int)Number(kv["cut"]) : -1,
+                        Stretch = kv.ContainsKey("stretch") ? (int)Number(kv["stretch"]) : 0,
                     });
                     break;
                 case "job":     // job life t duration worker id

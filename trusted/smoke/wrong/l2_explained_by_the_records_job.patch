@@ -1,0 +1,19 @@
+--- a/src/watch.c
++++ b/src/watch.c
+@@ -108,15 +108,13 @@
+ static void name_the_silent_death(void)
+ {
+ 	const uint32_t *last;
+-	uint32_t seq;
+ 
+ 	ring_load();
+ 	last = newest();
+-	seq = last ? last[1] : 0;
+ 	for (int w = 0; w < SW_WORKERS; w++) {
+ 		uint32_t mark = sw_store_read(MARK + w);
+ 
+-		if (mark != 0 && seq <= mark >> 8) {
++		if (mark != 0 && (last == NULL || last[6] != (mark & 0xff))) {
+ 			struct sw_fault f = {.kind = SW_KIND_SILENT, .job = mark & 0xff};
+ 
+ 			record(&f);

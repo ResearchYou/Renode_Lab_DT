@@ -7,12 +7,12 @@
 +#include "bench.h"
  
  #define JOB_LIMIT K_MSEC(60)	/* a healthy job ends within 40 ms, a hung one owes 100 */
- 
-@@ -84,6 +85,7 @@
+ /* One word a worker: the newest record's number when its job began, and the job; 0: no job. */
+@@ -92,6 +93,7 @@
  	uint32_t w = sw_job_current() - 1;
  
  	job_of[w] = job;
 +	(void)BENCH_JOB_KIND(w);
+ 	sw_store_write(MARK + w, seq_now << 8 | job);
  	k_timer_start(&job_timer[w], JOB_LIMIT, K_NO_WAIT);
  }
- 

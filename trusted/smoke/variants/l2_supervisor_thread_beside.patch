@@ -1,7 +1,7 @@
 --- a/src/watch.c
 +++ b/src/watch.c
-@@ -92,6 +92,21 @@
- 	k_timer_stop(&job_timer[sw_job_current() - 1]);
+@@ -125,6 +125,21 @@
+ 	}
  }
  
 +static K_THREAD_STACK_DEFINE(sup_stack, 1024);
@@ -22,7 +22,7 @@
  static void on_ack(void)
  {
  	const uint32_t *last;
-@@ -115,6 +130,7 @@
+@@ -150,6 +165,7 @@
  	sw_boot_frame(frame, last);
  	sw_report_send(frame, SW_FRAME_LEN);
  	sw_on_ack(on_ack);

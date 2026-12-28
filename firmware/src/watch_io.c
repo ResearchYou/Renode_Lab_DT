@@ -13,9 +13,20 @@ uint32_t sw_store_read(int word)
 
 void sw_store_write(int word, uint32_t value)
 {
-	while (BENCH_BUSY) {
+	/*
+	 * The workers are time sliced and handlers write too, and the store drops a write while it
+	 * is busy: find it idle and start the program as one step. No mutex: handlers call this.
+	 */
+	for (;;) {
+		unsigned int key = irq_lock();
+
+		if (!BENCH_BUSY) {
+			BENCH_STORE(word) = value;
+			irq_unlock(key);
+			break;
+		}
+		irq_unlock(key);
 	}
-	BENCH_STORE(word) = value;
 	while (BENCH_BUSY) {
 	}
 }

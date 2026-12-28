@@ -1,6 +1,6 @@
 --- a/src/watch.c
 +++ b/src/watch.c
-@@ -79,10 +79,20 @@
+@@ -87,10 +87,20 @@
  	record_and_halt(&f);
  }
  
@@ -19,5 +19,5 @@
  
 +	use_stack(job);
  	job_of[w] = job;
+ 	sw_store_write(MARK + w, seq_now << 8 | job);
  	k_timer_start(&job_timer[w], JOB_LIMIT, K_NO_WAIT);
- }

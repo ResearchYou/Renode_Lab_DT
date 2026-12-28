@@ -1,9 +1,9 @@
 --- a/src/watch.c
 +++ b/src/watch.c
-@@ -84,7 +84,6 @@
- 	uint32_t w = sw_job_current() - 1;
+@@ -93,7 +93,6 @@
  
  	job_of[w] = job;
+ 	sw_store_write(MARK + w, seq_now << 8 | job);
 -	k_timer_start(&job_timer[w], JOB_LIMIT, K_NO_WAIT);
  }
  
