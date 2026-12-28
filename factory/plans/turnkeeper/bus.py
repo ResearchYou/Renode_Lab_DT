@@ -1315,7 +1315,7 @@ ALTS2 = {"relative_waits": "successor wait 30 ms by a relative timeout, the slot
 NOTHING = {"silent": "receives, never transmits", "dead": "does nothing at all",
            "never_sleeps": "spins on the receive register: the reference's frames, at many times the cost"}
 SPIN_SECONDS = 25            # assumed: processor s for one virtual s of a spinning STM32F4 (contract)
-BUDGET = 135                 # processor s: three times the spike's most (bn01: 44.6 s for 30 s)
+BUDGET = {1: 60, 2: 135}     # processor s, about three times the reference's most (bn01, bn02-p1)
 
 
 def variants(level):
@@ -1328,7 +1328,7 @@ def fly(level, plan, name):
     node = Node(level, () if name == "reference" else (name,))
     log = Sim(plan, node).run()
     if name == "never_sleeps":           # the script stops the run when the budget is spent
-        stop = BUDGET * 1_000_000 // SPIN_SECONDS
+        stop = BUDGET[level] * 1_000_000 // SPIN_SECONDS
         log = [x for x in log if int(x.split()[0]) <= stop] + [f"{stop} BUDGET"]
     return log
 
@@ -1392,10 +1392,10 @@ def margin(name, sense, limit, v):
 
 
 def study(first, runs, jobs):
-    from multiprocessing import Pool
+    from multiprocessing import get_context
     seeds = range(first, first + runs)
     if jobs > 1:
-        with Pool(jobs) as p:
+        with get_context("fork").Pool(jobs) as p:      # the parent and jobs processes, no server
             results = p.map(one, seeds, chunksize=4)
     else:
         results = [one(s) for s in seeds]
