@@ -1049,7 +1049,7 @@ def evaluate(lines, plan):
                 passed = None
             tg, tag = tag, None
             if tg and tg[0] == "noise":
-                noise = noise_now or (events and f"the {tg[1]} frame of bus.log {heard_at}")
+                noise = noise_now or (events and f"the {tg[1]} frame ending at bus.log {heard_at}")
             elif tg and tg[0] == "cut":
                 noise = f"the cut frame ahead of the {kind_of(ftype)} of bus.log {t1}"
             elif tg and tg[0] in ("req", "keep"):
@@ -1086,8 +1086,8 @@ def evaluate(lines, plan):
             j.bad("frame-check", t0, f"your {kind_of(ftype)} frame at bus.log {t0} names source {src}, "
                   f"your address is {ts}")
         if noise:
-            j.bad("ignores", t0, f"you sent a {kind_of(ftype)} to {dst} at bus.log {t0} after {noise}, "
-                  "which asks nothing of you: you owe no frame")
+            j.bad("ignores", t0, f"you sent a {kind_of(ftype)} to {dst} at bus.log {t0}: the frame before it "
+                  f"({noise}) asks nothing of you, so you owe no frame")
         answer_to_owed = False
         if owed and dst == owed[3]:
             if owed[2] == "poll" and ftype == PFM_REPLY:
