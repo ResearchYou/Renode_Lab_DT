@@ -93,3 +93,26 @@ own. The twin's side is what such a loop does; both fail the named check `token`
 The second risk is real on the twin as in the model: one missing piece (`answer_ignored`,
 `search_stops`) fails seven checks at once, so the statement has to say which check to read first
 (`new-master`, `search`).
+
+## Typed lines from the starter (`factory/personas/pace.py`'s `typed_lines_by_file`)
+
+| File | Level 1 (from `firmware/`'s stubs) | Level 2 (from level 1's reference and two stubs) |
+|---|---:|---:|
+| `src/tk_frame.c` | 89 | 5 |
+| `src/turnkeeper.c` | 70 | 181 |
+| sum (gate: under 250; level 2 at least 60) | 159 | 186 |
+
+Level 1 is under 220, so the two check-value functions stay the student's.
+
+| Level 1's reference holds | Level 2's adds |
+|---|---|
+| one CRC loop for both checks; the builder | `tk_next_address`, `tk_slot_us` |
+| the receive machine: 60 ms drop, hunt for `55 FF`, header check, long frames counted through, data check | a state (idle, token sent, poll sent, poll heard, alone) and one absolute wait to a tick for each: 26 ms, 20 ms alone, or the slot |
+| blocking on the queue; poll, token and request for us, nothing else | one retry of the token, then the search upwards; a full round means alone |
+| one queued report a token, then the token to the successor told at the start | a maintenance poll every 50 tokens through the gap, upwards; alone, a poll every 9th turn |
+| a fast point read and answered at once | Reply Postponed, two reader threads, a queue of answers that go before reports |
+
+## Host suite (`bash firmware/tests/run.sh`)
+
+Cases: `tk_header_crc` 3, `tk_data_crc` 3, `tk_frame_build` 4, `tk_rx_byte` 8, `tk_next_address` 3,
+`tk_slot_us` 3: 24 at level 2, 18 at level 1. Stubs: all red (0 of 24). References: all green.
