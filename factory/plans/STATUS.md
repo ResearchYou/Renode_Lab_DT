@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 18:48
+Last update: 2026-12-28 18:59
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,18 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 18:59: mt06b in (the four mismatches explained); three table lines corrected, two C forms rewritten and
+  in flight.** Findings (`steadycut/scenario` `docs/mt06b-findings.md`, two of them checked by me against the log
+  and the patch): (1) `limit_ignored` and the alternative `limit_off_until_look` failed the speed band for one
+  reason: their C left the start's ceiling (80) in the speed law's hold, the integrator never moved. The fault is
+  the C's, not the model's and not the table's; (2) `stall_underflow` is seen in every run: the Hall handler's
+  time is a microsecond later than the tick's clock read, the difference wraps, the drive trips at once (H 3 at
+  963280 us, bridge off at 963284 us): the SPEC's "host-only" was wrong; (3) `commutation_polled_1ms` in C keeps the
+  Hall handler's trip, the model's option does not; (4) the `stop` message "is 0 us (limit 20000 us)" on a failed
+  check hides which condition failed (the bridge was already off before the stop). Done by me in the tree:
+  `740a51cd` three EXPECTED lines corrected with their measured reasons (level 1 compare: `mismatch=0 OK`; level
+  2: `mismatch=2`, the two C forms); `14a04d11` the two C forms rewritten. In flight, no engine needed: `mt06-c1`
+  (22 rows: `limit_ignored` at seeds 1 and 2, `limit_off_until_look` at seeds 1 to 20; decision 27).
 - **28 Dec 18:48: mt06a accepted; level 2's matrix flown by me, four mismatches; mt06b out; the persona check is
   complete.** SteadyCut `e17d8d0c`: 40 patches (14 + 26), alternatives as C, EXPECTED committed before the first
   flight, images `mt06-l1/-l2`. Rerun: 91 tests, every patch applies, the model's table reproduced on six rows,
