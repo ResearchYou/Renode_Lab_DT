@@ -1,17 +1,23 @@
 # TurnKeeper: what is trusted
 
-Build step 1. The validator (`bus.evaluate`, in the hub until step 2) reads `bus.log` and the plan
-only. The console is not graded.
+Build steps 1 to 3. The validator ([`trusted/tools/judge.py`](../trusted/tools/judge.py) on
+`bus.evaluate`) reads `bus.log`, the plan and, for a flown row, the model's finishing line in
+`renode.log`. The console is not graded.
 
 | Trusted | What it is |
 |---|---|
 | [`trusted/renode/BusPeer.cs`](../trusted/renode/BusPeer.cs) | every other station, the requester, the registers; writes `bus.log` |
+| [`trusted/model/bus.py`](../trusted/model/bus.py) | THE model: the draw, every other station, a firmware policy with the rows, the validator, the study (`python -B bus.py --runs 300 --jobs 2`) |
 | [`trusted/tools/gen_plan.py`](../trusted/tools/gen_plan.py) | the plan of a seed, from `bus.draw` |
-| [`trusted/tools/judge.py`](../trusted/tools/judge.py) | `bus.evaluate` on a log; the model's own flight beside it |
+| [`trusted/tools/judge.py`](../trusted/tools/judge.py) | `bus.evaluate` on a log; void without a by-the-clock event or the finishing line; the model's flight beside it |
+| [`trusted/tools/proof.py`](../trusted/tools/proof.py), [`rows.py`](../trusted/tools/rows.py) | a level's seeds (passes, worst values, cost, repeated pair); a variant's flown rows beside the model's |
 | `firmware/src/main.c`, `src/tk_io.c`, `include/turnkeeper.h`, `prj.conf`, the overlay, `CMakeLists.txt` | the harness, replaced before a build |
 
 The student writes `firmware/src/tk_frame.c` and `src/turnkeeper.c` (stubs that build and do
-nothing). `trusted/smoke/` is step 1's firmware: not a reference solution.
+nothing); [`firmware/tests/`](../firmware/tests/run.sh) is the host suite of the frame codec
+(`bash firmware/tests/run.sh`, `TK_LEVEL=1` for level 1's cases). Never shipped to a student:
+`reference/` (each level's two files, and accepted rows as patches) and `trusted/smoke/` (step 1's
+firmware, `wrong/` and `tolerated/` rows as patches).
 
 ## Registers (`0x50000000`)
 
@@ -24,7 +30,7 @@ The firmware shares the address space, so it can touch these without the harness
 | `0x008` | read | the next report **whose time has come** (valid, length, destination) and drops it from the queue | a report taken and not sent fails `outbox`; later reports cannot be seen |
 | `0x00C`, `0x010` | read | the data of the report just taken | as above |
 | `0x014` | write | `MARK` line, **only in a plan with `measure 1`**; else nothing | a graded plan never has it |
-| `0x400 + 4*point` | write | starts a read; the model keeps its time (slow points `0x80..`: 300 ms) | |
+| `0x400 + 4*point` | write | starts a read; the model keeps its time (slow points `0x80..`: 300 ms). Every write is one read to fetch, so two threads may read the same point at once | |
 | `0x400 + 4*point` | read | not ready: 0; ready: the value, and the model writes `READ` | the value exists only from this moment; asking is what a correct node does |
 
 Nothing gives the seed, the plan or a future event.
@@ -73,11 +79,11 @@ Not measured: collisions, byte times of the firmware's bytes, turnaround (not ob
 ## Running it
 
 ```bash
-bash trusted/tools/stage.sh STAGE          # firmware, model, tools and plans; nothing else
+bash trusted/tools/stage.sh STAGE          # firmware, model, tools, plans, src/<reference or row>
 lab run --image renode-lab/base:zephyr4.4.1-renode1.16.1 --firmware STAGE --firmware-path /work/p \
   --collect /workspace/output --id ID --out OUT \
-  --cmd 'cd /work/p && bash trusted/tools/run_cluster.sh l1s1-plain:l1s1:120:smoke:SMOKE_LEVEL=1'
-python -B trusted/tools/judge.py OUT/output/output/l1s1-plain/bus.log \
-  --plan OUT/output/output/l1s1-plain/plan.json --variant reference --show
-python -B -m pytest -q tests              # needs the hub's bus.py and SPEC.md (TK_HUB)
+  --cmd 'cd /work/p && bash trusted/tools/run_cluster.sh l1s1-reference:l1s1:120:ref-l1:'
+python -B trusted/tools/proof.py OUT         # rows labelled l<L>s<seed>-reference (-again: the pair)
+python -B trusted/tools/rows.py OUT --why    # rows labelled l<L>s<seed>-<row of bus.py>
+python -B -m pytest -q trusted/model tests   # tests/test_header.py reads the hub's SPEC.md
 ```
