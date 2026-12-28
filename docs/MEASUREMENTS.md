@@ -1,4 +1,23 @@
-# StackWatch: measurements on the twin (sw04)
+# StackWatch: measurements on the twin (sw04, sw05)
+
+## sw05: the store's wait
+
+`sw_store_write` polled the busy register every few instructions. Two seeds, both waits in one pod
+(`sw05-a1`): processor seconds 74.5 and 60.3 before, 8.0 and 7.7 after, so polling was **89 % and
+87 %** of a level 2 run. Wall 39.0 and 31.8 s before, 5.0 and 4.8 s after. The new wait counts 2000
+turns in registers between two reads; a word takes 520..523 us (500 before), a grain of 32 us, and
+the model's word is 523 us.
+
+| 40 seeds of the reference (`sw05-proof-l1`, `-l2`) | level 1 | level 2 before | level 2 after |
+|---|---:|---:|---:|
+| processor s, min / median / max | 7.0 / 7.4 / 8.0 | 58.6 / 75.0 / 90.1 | 7.7 / 8.1 / 8.5 |
+| Renode wall s, min / median / max | 4.4 / 4.7 / 4.9 | 31.0 / 39.4 / 47.9 | 4.8 / 5.0 / 5.2 |
+
+Both levels: 40 of 40 runs pass every check and the repeated pair is identical. Worst values that
+moved, us: level 1 record complete 4194 to 4359, pump on after the acknowledgement 525 to 547,
+pump off 152 to 151; level 2 boot report 4754 to 4954, silent record 4194 to 4371, pump on after
+the acknowledgement 897 to 985, record complete 64002 to 64189. Smallest margin unchanged (40.0 %,
+the longest healthy job). The tables below are sw04's, of the old wait.
 
 Virtual microseconds. Runs under `~/lab-runs/sw04/`; image
 `renode-lab/base:zephyr4.4.1-renode1.16.1`. sw02's constants are in [`TRUSTED.md`](TRUSTED.md);
