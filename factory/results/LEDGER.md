@@ -3929,3 +3929,17 @@ and still far from passing it on the first run; so the first-run passes on the n
 scenarios' doing (statements that say what is judged, host suites, hints) and partly the engine's.
 
 UnderDeck level 3 (`o15-l3`): six of six passed, three on the first run.
+
+## 28 Dec 17:36: SteadyCut step 4a (mt05), and what a processor-time budget measures
+
+Accepted: `steadycut/scenario` `fd63ea28`. The corrected stop pair makes `commands_read_every_100ms` fail `stop`
+on every seed (model 1.000 at both levels on 200 and 100 seeds; twin 20 of 20, stop latencies 23 to 99 ms against
+a limit of 20 ms). None of four raise shapes brings the anti-windup row's least overshoot to 10 % (3.21 to
+5.18 %): that row stays phase-dependent.
+
+The budget. The same level 1 reference, the same image: 17.0 to 19.6 processor seconds on a free node, 24.5 to
+31.2 s on a node the pod was throttled on. A budget in processor seconds therefore depends on the node's load by
+up to 1.8 times, and a budget of three times the reference measured on a free node is about 1.6 times on a
+throttled one. For SteadyCut: level 1 95 s (from the throttled proof), level 2 140 s. The same question is open
+for every scenario whose budget came from a free-node proof (QuietTick 50 s, StackWatch, TurnKeeper, TimeCage):
+not checked yet.

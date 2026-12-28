@@ -125,3 +125,4 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > SteadyCut (28 Dec 13:51): steps 2 and 3 accepted (references 40 of 40 seeds a level on the twin, smallest margin 32.8 %); mt05 builds harness, starters and a trial image.
 > QuietTick (28 Dec 15:25): level 2's new subject (the deferred answer) is of record on `qt07d-l1/-l2`; gate passes every item but (g); persona rounds queued in chain `day28i`.
 > QuietTick (28 Dec 17:16): persona rounds on `qt07d` in (level 2: 6 of 6 in budget, 5 on the first run; level 1: 6 of 6, 2 on the first run); every gate item passes. Ten scenarios pass every item.
+> SteadyCut (28 Dec 17:36): step 4a accepted (harness, starters, trial images; references 40 of 40 a level, 91 tests); next mt06 (wrong rows as C, EXPECTED, matrix) and mt07 (statement, hints, images of record), both behind the new token.

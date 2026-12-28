@@ -10,6 +10,29 @@ model (`MotorPlant.cs`, written in step 1 from the probes'). Host model [`motor.
 reference of the scenario has flown: every verdict in sections 5 and 6 is the host model's. The
 probe firmware has flown (mt02 P3), judged by `motor.evaluate`.
 
+> **28 Dec 17:36, after mt05 (reviewer).** Build step 4a accepted (`steadycut/scenario` `fd63ea28`): the stop pair
+> is two stops that each end a running stretch (seed 1: 5 802 000 and 8 052 000 us, 50 ms apart modulo 100 ms), the
+> harness, grader, table, host suite, starters of both levels and a trial image exist (`mt05b-l1`, `mt05b-l2`, from
+> `ed6d61c9`; no statement, no hints, no EXPECTED yet). Rerun by me: 91 tests pass; `proof.py` on `mt05/proof-l1`
+> and `proof-l2` (40 of 40 at both levels, smallest margins 52.0 % and 32.8 %, both pairs equal); the graded
+> results of `mt05/b-l1` read row by row (references 16 of 16 points, starters 2 of 16 with only the host suite
+> failing, `commands_read_every_100ms` fails `stop` on each of 20 seeds, never-sleeping firmware FAIL not VOID,
+> stopped at 2.8 s of 8.1 s). Not rerun: any pod, the studies (200 and 100 seeds), the four raise shapes.
+> Decisions: (21) processor time is not a property of the firmware alone. The level 1 reference costs 17.0 to
+> 19.6 s on a free node (`mt05/b-l1`, `l1-ref1`) and 24.5 to 31.2 s on a throttled one (`proof-l1`, 2285 s of
+> throttling): up to 1.8 times. Level 1's 95 s is three times the throttled most and stays. Level 2's 70 s is
+> three times a free node's most (22.5 s; 25.65 s was then seen in `b-l2`): on a throttled node it would leave
+> about 1.5 times. Level 2's budget becomes 140 s (25.65 s x 1.83 x 3, rounded to 5), on the condition that
+> never-sleeping firmware still stops under half of level 2's plan, flown twice in mt06; if it does not, the
+> budget is the largest multiple of 5 s that does, and the multiple of the reference it leaves is reported;
+> (22) none of the four raise shapes brings `antiwindup_duty_only`'s least overshoot to 10 % (3.21 to 5.18 %): the
+> raise stays load 32, 1700 to 4200, and the row is `sometimes=overshoot`; (23) with the corrected pair
+> `commands_read_every_100ms` is caught on every seed at both levels (model 1.000, twin 20 of 20); the rows no run
+> can see stay as section 6 has them (`host-only` or not required); (24) the check `trusted-inputs` says
+> "104850 trusted files unchanged": the count is the kernel tree's and tells a student nothing; mt07 words it
+> without the count; (25) mt06 and mt07 as decision 20 has them, mt06 also flying never-sleeping firmware at
+> level 2 and the references once more on whatever node the pod lands, the throttling of each pod recorded.
+>
 > **28 Dec 13:50, after mt04 (reviewer).** Build steps 2 and 3 accepted (`steadycut/scenario` `0a268f69`): the model
 > is in the tree (`trusted/model/motor.py`, the hub's copy is history), with `idle`, the measured constants and a
 > drawn tick phase; the references of both levels exist in the student's two files (139 typed lines at level 1, 65 at

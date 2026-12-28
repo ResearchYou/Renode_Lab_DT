@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 17:16
+Last update: 2026-12-28 17:36
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,19 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 17:36: mt05 accepted (SteadyCut step 4a).** Tree `steadycut/scenario` `fd63ea28` = origin, clean. The
+  stop pair is two stops that each end a running stretch; harness, grader, table, host suite, starters of both
+  levels and trial images `mt05b-l1`, `mt05b-l2` exist (no statement, hints or EXPECTED yet). Rerun by me: 91 tests
+  pass; `proof.py` on `~/lab-runs/mt05/proof-l1` and `proof-l2`: 40 of 40 at both levels, smallest margins 52.0 %
+  and 32.8 %, pairs equal; graded rows of `mt05/b-l1` read: references 16 of 16, starters 2 of 16 (host suite
+  only), `commands_read_every_100ms` fails `stop` on 20 of 20 seeds, never-sleeping firmware FAIL (not VOID),
+  stopped at 2.8 s of 8.1 s. Not rerun: pods, the 200- and 100-seed studies, the four raise shapes. Found on
+  review: the level 1 proof flew on a throttled node and its processor time is up to 1.8 times a free node's
+  (17.0 to 19.6 s free, 24.5 to 31.2 s throttled), so level 2's 70 s (set from a free node) is not three times on
+  a throttled one. Reviewer's note "after mt05" in `factory/plans/steadycut/SPEC.md`, decisions 21 to 25: level 2
+  budget 140 s on the condition that never-sleeping firmware stops under half the plan (mt06 flies it); the
+  anti-windup row is `sometimes=overshoot`. Not dispatched: mt06 (wrong rows as C, EXPECTED, matrix) and mt07
+  (statement, hints, images of record) need the new token; the engine's token ends 19:37.
 - **28 Dec 17:16: check-in.** Hub = origin. Engine: health ok, probe 16.7 s with five streams (no stream added);
   token ends 19:37, chains stop launching at 18:00. Finished: persona rounds `qt07d-l2` (6 of 6 in budget, 5 on the
   first run, no hints, 52 to 95 typed lines), `qt07d-l1` (6 of 6, 2 on the first run, 2 hints), `o15-l3` (6 of 6,
