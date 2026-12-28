@@ -14,7 +14,7 @@ host-suite: host-tests
 [level 1]
 bridge_on_after_stop: always=stop sometimes=commutation
 commands_read_every_100ms: always=stop sometimes=-
-commutation_polled_1ms: always=commutation,speed-band sometimes=-
+commutation_polled_1ms: always=commutation sometimes=speed-band note=corrected after the flight: on the twin the speed band is 12.49 % at seed 1 and inside 10 % at seed 2 (mt06-m1); the model fails it in all ten runs
 constant_duty: always=speed-band sometimes=-
 count_per_1ms_window: always=speed-band sometimes=-
 integrator_not_held: always=host-tests sometimes=- class=host-only note=at level 1 the windup stays inside the speed-band checks; the host suite catches the ignored hold flag
@@ -34,7 +34,7 @@ commutation_in_thread: pass note=accepted alternative
 antiwindup_duty_only: always=- sometimes=overshoot
 bridge_on_after_stop: always=stop sometimes=-
 commands_read_every_100ms: always=stop sometimes=-
-commutation_polled_1ms: always=commutation,hall-trip,over-current-time,restart,speed-band sometimes=-
+commutation_polled_1ms: always=commutation,speed-band sometimes=over-current-time note=corrected after the flight: the patch polls the commutation and keeps the Hall handler, which still trips on codes 0 and 7 (hall-trip 2 us, restart 364 and 559 us on the twin, mt06-m2); the model's option skips the handler; over-current-time 21760 us at seed 2 only
 constant_duty: always=commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop sometimes=-
 count_per_1ms_window: always=hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip sometimes=-
 hall_fault_ignored: always=hall-trip,restart sometimes=-
@@ -49,7 +49,7 @@ no_restart: always=hall-trip,restart,speed-band,stop sometimes=-
 reverse_equals_forward: always=commutation,speed-band sometimes=over-current-time,overshoot,peak-current
 speed_law_in_handler: always=- sometimes=- class=not-required note=meets every behaviour check; no run and no host case sees where the speed law runs
 stall_never_seen: always=restart,stall-trip sometimes=-
-stall_underflow: always=host-tests sometimes=- class=host-only note=the edge between the two reads is microseconds in a run; the host case sc_stalled(100000,100005,60000) catches it
+stall_underflow: always=host-tests,speed-band,stall-trip,stop sometimes=- note=corrected after the flight: a run does produce the input: the Hall handler's time is a microsecond later than the tick's clock read, the difference wraps and the drive trips at once (H 3 at 963280 us, bridge off at 963284 us at seed 1, mt06-m2); not host-only
 start_before_command: always=commutation,no-start sometimes=-
 table_one_wrong: always=commutation,host-tests,over-current-time,speed-band sometimes=hall-trip,overshoot,peak-current,stall-trip,stop
 trip_leaves_a_leg_on: always=commutation,restart,stall-trip sometimes=-
