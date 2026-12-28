@@ -6,6 +6,20 @@
 
 static void (*ack_cb)(void);
 
+/*
+ * A read of the busy register is a call into the bench: polling it every few instructions cost most
+ * of a run's processor time. Between two reads the wait counts in registers only, so it is the same
+ * code in a thread and in a handler with interrupts locked. 2000 turns are about 32 us.
+ */
+#define STORE_PAUSE_LOOPS 2000u
+
+static inline void store_pause(void)
+{
+	uint32_t n = STORE_PAUSE_LOOPS;
+
+	__asm__ volatile("1: subs %0, %0, #1\n bne 1b" : "+l"(n) : : "cc");
+}
+
 uint32_t sw_store_read(int word)
 {
 	return BENCH_STORE(word);
@@ -26,9 +40,11 @@ void sw_store_write(int word, uint32_t value)
 			break;
 		}
 		irq_unlock(key);
+		store_pause();
 	}
-	while (BENCH_BUSY) {
-	}
+	do {
+		store_pause();
+	} while (BENCH_BUSY);
 }
 
 void sw_pump_set(bool on)
