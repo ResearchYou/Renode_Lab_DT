@@ -10,6 +10,30 @@ model (`MotorPlant.cs`, written in step 1 from the probes'). Host model [`motor.
 reference of the scenario has flown: every verdict in sections 5 and 6 is the host model's. The
 probe firmware has flown (mt02 P3), judged by `motor.evaluate`.
 
+> **28 Dec 13:50, after mt04 (reviewer).** Build steps 2 and 3 accepted (`steadycut/scenario` `0a268f69`): the model
+> is in the tree (`trusted/model/motor.py`, the hub's copy is history), with `idle`, the measured constants and a
+> drawn tick phase; the references of both levels exist in the student's two files (139 typed lines at level 1, 65 at
+> level 2) and pass every check on 40 seeds a level on the twin, smallest margin 32.8 % (level 2 peak current
+> 6.051 A of 9). Rerun by me: 57 tests pass; `proof.py` on `mt04-proof` (40 of 40 at both levels, the same worsts,
+> both pairs equal); `rows.py` on `mt04-q4` (every wrong row fails on the twin what the model fails) and on
+> `mt04-lol2`; the study at 20 seeds on base 50001 (references 20 of 20, 9 of 13 and 19 of 24 wrong rows caught on
+> every seed, as reported). Not rerun: any pod, the 200-seed studies. Decisions: (14) the stop pair of decision 3 was
+> built as a second stop 50 ms after the first, with the motor already stopped: it judges nothing, and
+> `commands_read_every_100ms` is still caught on 0.855 to 0.975 of the seeds. The wording was mine. The pair becomes
+> two stops that each end a running stretch, their times 50 ms apart modulo 100 ms; (15) `limit_on_the_line` fails
+> `speed-band` on the twin at seed 21 (11.93 %): it is not an accepted alternative; it joins
+> `limit_every_10ms_same_step` and `bang_bang_law` on a limit and gets no row of EXPECTED; `feed_forward_law` is
+> accepted (39.0 % and 32.1 % inside); (16) `antiwindup_duty_only` passes the fixed raise on about one seed in 70
+> (overshoot 6.56 % and 7.82 % of 8): step 4 tries at most four other shapes of that raise in the model; a shape is
+> taken only if the row's least overshoot is 10 % or more on 300 seeds with five phases each and the reference keeps
+> 25 % on every check; otherwise the row is written `sometimes=overshoot` and nothing else moves; (17) 23 pairs of row
+> and check change with the tick's phase: EXPECTED lists such a check under `sometimes`, never under `always`;
+> (18) the tick is 1000.27 us on the twin; (19) budget: three times the most a reference used, on the image, which is
+> near 113 processor seconds at level 1 and 136 at level 2; the never-sleeping firmware reached 4.2 of 8 virtual
+> seconds in 280 processor seconds, so it is stopped under half the plan and fails; pods of 3 GiB hold it (2.25 GB at
+> 280 s); (20) the build is split: mt05 corrects the plan and builds harness, starters and a trial image; the rows as
+> C, EXPECTED and the matrix follow in mt06; statement, hints and the images of record in mt07.
+>
 > **28 Dec 11:43, after mt03 (reviewer).** Build step 1 accepted (`steadycut/scenario` `7c40d9e0`): the motor model
 > `trusted/renode/MotorPlant.cs`, the harness firmware, a smoke firmware with switches and the tools exist, and the
 > first risk is settled: the smoke's limiter stays 34 % inside the peak limit and 53 % inside the time-above limit on
