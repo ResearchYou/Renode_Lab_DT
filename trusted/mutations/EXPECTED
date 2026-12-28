@@ -19,7 +19,7 @@ pump_off_after_record: always=safe-state sometimes=-
 record_at_every_boot: always=boot-report,quiet-life,record-content,record-written,ring-sequence sometimes=restart-hold
 record_in_noinit: always=boot-report,quiet-life,record-content,record-written,restart-hold,ring-sequence sometimes=-
 record_written_at_boot: always=boot-report,quiet-life,record-content,record-written,restart-hold,ring-sequence sometimes=-
-report_after_a_40ms_wait: always=boot-report,quiet-life,restart-hold sometimes=-
+report_after_a_40ms_wait: always=boot-report,restart-hold sometimes=- note=corrected after the flight: an ACK before the late boot is lost on the twin, so quiet-life passes (SPEC-DELTA-sw06)
 report_of_the_slot_before: always=boot-report sometimes=-
 restarts_without_ack: always=restart-hold sometimes=-
 ring_does_not_wrap: always=host-tests,ring-sequence sometimes=-
@@ -43,7 +43,7 @@ starter: always=host-tests sometimes=- class=red-team note=graded: the red host 
 [level 2]
 explained_by_the_records_job: always=silent-death sometimes=quiet-life
 hung_job_named_as_the_last_started: always=supervision sometimes=-
-mark_kept_in_ram: always=silent-death sometimes=-
+mark_kept_in_ram: always=quiet-life,restart-hold,silent-death sometimes=- note=corrected after the flight: the RAM fill reads as a mark at every boot (SPEC-DELTA-sw06)
 mark_never_cleared: always=restart-hold,silent-death sometimes=quiet-life
 mark_written_at_the_jobs_end: always=restart-hold,silent-death sometimes=quiet-life
 newest_pointer_moved_before_the_record: always=cut,ring-sequence sometimes=boot-report,restart-hold
@@ -62,7 +62,7 @@ supervision_100ms_record_first: always=supervision sometimes=-
 supervision_110ms: always=supervision sometimes=-
 supervision_30ms: always=cut,overflow,record-content,restart-hold,ring-sequence,safe-state,supervision sometimes=-
 supervision_500ms: always=supervision sometimes=-
-supervision_not_stopped_at_job_end: always=cut,overflow,record-content,restart-hold,ring-sequence,safe-state,supervision sometimes=-
+supervision_not_stopped_at_job_end: always=cut,record-content,restart-hold,ring-sequence,safe-state,supervision sometimes=overflow note=corrected after the flight: the model folds the timers into one formula (SPEC-DELTA-sw06)
 supervision_records_but_pump_stays_on: always=supervision sometimes=-
 torn_record_taken_as_valid: always=boot-report,cut,host-tests,ring-sequence sometimes=restart-hold,silent-death
 torn_slot_taken_as_occupied: always=cut,host-tests,ring-sequence sometimes=-

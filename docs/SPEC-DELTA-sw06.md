@@ -141,3 +141,20 @@ another draw.
 At level 2 the policy shared `ram["seq"]` with the mark, which the boot sets from the store, so it
 never restarted and `ring-sequence` caught it on 65 % of seeds. It has its own word now. It is the
 one level 1 row whose named check differed at level 2, so it has a patch at both levels.
+
+### Rows of EXPECTED corrected after the flight (`sw06-matrix-l1`, `-l2`)
+
+EXPECTED was written from the model before the rows flew; three lines differed on the twin. No limit
+and no validator line changed.
+
+| Row | As first written | Flown, seeds 1 and 2 | Cause |
+|---|---|---|---|
+| `report_after_a_40ms_wait` (level 1) | `boot-report`, `quiet-life`, `restart-hold` | `quiet-life` passes on both | the model delivers an `ACK` that arrives before the late boot and then writes `PUMP 0`; on the twin no callback is registered yet, the `ACK` is lost (`274442 ACK 1` in life 1) and nothing turns the pump off later |
+| `mark_kept_in_ram` (level 2) | `silent-death` | also `restart-hold`, `quiet-life` on both | the model's RAM reads empty after a reset; a `__noinit` word holds the bench's fill `a5a5a5a5`, which is a mark at every boot: "life 0: a silent record nobody owes" |
+| `supervision_not_stopped_at_job_end` (level 2) | `overflow` at both seeds | `overflow` passes at seed 2 | the model folds one timer a job into a formula; the named check `supervision` fails at both |
+
+### A sentence of the statements that is wider than the image
+
+Both statements say firmware that never sleeps fails `run-completes`. A thread that yields does; one
+that spins in a plain loop below the workers does not slow the emulation and passes every check
+(`sw06-d3-l1`, `-l2`). The statements are unchanged (they are in the images).
