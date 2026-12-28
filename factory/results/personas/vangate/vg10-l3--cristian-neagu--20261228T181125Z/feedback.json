@@ -1,0 +1,36 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "Hit the 100 typed-line block cap by 3 lines, deleted the 2E D010 response lines to fit, then forgot to put them back and failed two host tests on the next run",
+      "minutes": 20,
+      "resolved_by": "self: re-added the 6E D0 10 response in block 2"
+    }
+  ],
+  "confusing_terms": [
+    "why deleting lines did not bring the typed-line count down until the final diff shrank",
+    "lockout vs S3 session timeout wording took a second read"
+  ],
+  "best_moment": "Seeing 253/253 host tests and then all 15 checks green for 26/26 in just the second run.",
+  "worst_moment": "The block line cap rejected run-twin at 103/100 lines after I had already written the whole solution.",
+  "suggestions": [
+    "Show the current typed-line count before refusing to run, or warn near the cap",
+    "Make the line allowance count only code lines, not comments or blank lines",
+    "Show which lines are still counted after an edit so deleting code to fit is predictable"
+  ],
+  "quote": "The run loop and report are quick and clear, but the typing cap is an annoying speed bump when the code was already right."
+}

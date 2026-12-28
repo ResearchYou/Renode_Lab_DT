@@ -1,0 +1,36 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 78,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "The ISO-TP sending functions and the long-answer path in diag_thread were still empty, so at first no multi-frame UDS response was seen at all; I had to carefully connect tx_next, tx_fc, STmin timing and the flow-control queue.",
+      "minutes": 25,
+      "resolved_by": "reading problem.md and the headers, then implementing the TODO(level 2) sections myself"
+    }
+  ],
+  "confusing_terms": [
+    "flow control BS and STmin",
+    "first frame versus consecutive frame PCI bytes",
+    "NRC and P2"
+  ],
+  "best_moment": "Seeing native-tests go to 230/230 and then the 22 F1 90 VIN answer accepted in the simulation.",
+  "worst_moment": "Realizing the simulation only ran after host tests were green, so one missing TODO in main.c left the whole UDS read check failing with response null.",
+  "suggestions": [
+    "Put a short ISO-TP flow-control example directly in the level 2 section, maybe with the FF and first CF bytes for the VIN.",
+    "Show the exact failing host test lines in the short run output instead of only the first few."
+  ],
+  "quote": "It looks scary at first with the CRC and ISO-TP stuff, but the level 1 code is already there and once the flow-control loop clicked it was actually satisfying to pass everything."
+}

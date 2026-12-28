@@ -1,0 +1,33 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 56,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 4, 2, 4, 3, 3, 3, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "ptp_parse rejected every valid Follow_Up in my first check because I read the 2-byte length field with a 4-byte helper", "minutes": 5, "resolved_by": "reading the parser and the check failure myself"},
+    {"what": "Hit the 140 typed-line block allowance and had to revert servo.c and quality.c to the starter to fit the block", "minutes": 8, "resolved_by": "reverting those two files and moving the work to block 2"}
+  ],
+  "confusing_terms": [
+    "ms/sm look like milliseconds but are path times in nanoseconds",
+    "typed-line pace versus the hard allowance and how block cost escalates"
+  ],
+  "best_moment": "The first twin run came back 11/11 green, with every node LOCKED at 6.30 s and the thermal drift handled by the PI loop without another run.",
+  "worst_moment": "Seeing four parse failures from a stupid 2-byte length-field bug and then discovering that fixing and finishing the block still cost 36 minutes because of the typing allowance.",
+  "suggestions": [
+    "Show the offending byte offset or field in ptp_parse test failures instead of only got/want numbers.",
+    "Show a live typed-line counter and projected block cost while editing, not only when typing-left or check/run-twin is called.",
+    "Explain the block-cost formula up front so participants know a 125-line block costs 36 minutes before they start typing."
+  ],
+  "quote": "It is a solid PTP state-machine and servo exercise, but the typing-block accounting is stricter and more surprising than any CI I have used at work."
+}

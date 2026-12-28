@@ -1,0 +1,47 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 76,
+  "ratings": {
+    "task_clarity": 2,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Undefined abbreviations (PTP, PMU, ppb, BMCA, correctionField) and no offset formula in section 2; I kept jumping to the glossary.", "minutes": 10, "resolved_by": "rereading the glossary and working the equations in my journal"},
+    {"what": "My first version of ptp_msg.c was 79 typed lines and exceeded the 60-line block allowance; I had to compact it.", "minutes": 6, "resolved_by": "compacting the file and checking typing-left"},
+    {"what": "Typo has_ms instead of have_ms caused a compile error in exchange.c.", "minutes": 3, "resolved_by": "check compiler error"},
+    {"what": "First twin run failed the host suite because servo.c and quality.c were still stubs; I had to infer the expected servo behaviour from the failure summary.", "minutes": 8, "resolved_by": "reading the run-twin failure messages and implementing the PI servo and quality logic"}
+  ],
+  "confusing_terms": [
+    "PTP",
+    "PMU",
+    "ppb",
+    "BMCA",
+    "correctionField",
+    "grandmaster",
+    "portIdentity",
+    "HOLDOVER",
+    "ms and sm (look like milliseconds but are nanoseconds)",
+    "cable asymmetry",
+    "quality/HONEST LOCKED wording",
+    "level 2 references in a level 1 task"
+  ],
+  "best_moment": "When run 2 passed all 22/22 checks and the PI controller I designed from the equations kept every node below 0.24 microseconds.",
+  "worst_moment": "When my first file went over the typed-line allowance and I saw '79 typed lines of your 60-line allowance' with the block almost rejected.",
+  "suggestions": [
+    "Put the offset formula directly in section 2 next to the ms and sm definitions.",
+    "Define PTP, PMU, ppb, correctionField and portIdentity at first use, not only in the glossary.",
+    "Mention the typed-line allowance in the session brief and how it is charged.",
+    "Add sample tests for servo_update and quality_update so the fast check command covers them.",
+    "Avoid explaining level 2 features (BMCA, HOLDOVER, filter) in the middle of a level 1 statement, or put them in a clearly separated section."
+  ],
+  "quote": "The math of two-way time transfer and the PI servo became clear and satisfying, but you must keep the glossary open all the time because many abbreviations are not defined in the text."
+}

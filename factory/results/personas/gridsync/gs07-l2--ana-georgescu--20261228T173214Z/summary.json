@@ -1,0 +1,160 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs07-l2--ana-georgescu--20261228T173214Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/gridsync:gs07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 37.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 150,
+      "minutes": 37.5,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 325077,
+        "output": 5390,
+        "reasoning": 11526
+      },
+      "wall_seconds": 232.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:34:59Z",
+      "minute": 37.5,
+      "image_digest": "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047",
+      "wall_seconds": 57.7,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 52.304,
+      "memory_peak_bytes": 985993216,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T17:34:46Z",
+      "exit_code": 0,
+      "wall_seconds": 5.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs07-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "48c401367879af607b64da896830d87b2953d6f4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gs06-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now gs07-l1, gs07-l2); gs06-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 5 (the persona image is now gs07-l1, gs07-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs07/l2-pair-1848/p3/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs07/l2-controls-2258/p2/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047"
+  ],
+  "tokens_total": {
+    "input": 325077,
+    "output": 5390,
+    "reasoning": 11526
+  },
+  "wall_seconds": 232.1,
+  "queue_seconds_total": 5.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 41,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Choosing a filter window short enough not to make the PI loop swing after retuning",
+        "minutes": 8,
+        "resolved_by": "own analysis of the median lag and simulation of the loop"
+      }
+    ],
+    "confusing_terms": [
+      "clock error versus offset (the statement defines both but the distinction matters for honest-quality)",
+      "variance field compared as big-endian value versus raw bytes"
+    ],
+    "best_moment": "Seeing all 31 points go green on the first twin run, including honest-quality at 100% LOCKED and 0.48 us worst holdover error.",
+    "worst_moment": "The typing budget charging 37.5 minutes for 150 lines, which felt disproportionate for one implementation pass.",
+    "suggestions": [
+      "Give the emulated hardware a usable timer/RTC so software timestamping and timeout logic look like a real target.",
+      "Make error messages and host test failures name the exact function and case rather than only numeric expected/got.",
+      "Mention in the problem statement that report timings are simulated and not graded so students do not waste time parsing logs."
+    ],
+    "quote": "This is a realistic PTP level-2 exercise that rewards understanding asymmetry, delay outliers and PI lag, and the test harness tells you clearly whether your clock is honest."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

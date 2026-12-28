@@ -1,0 +1,34 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The statement says filter_offset should return false when there is no offset to give, but does not say how many samples a median needs before it can answer; I had to guess a window of 5 and check the sample test.", "minutes": 10, "resolved_by": "own reasoning and sample tests"},
+    {"what": "The warning that a median adds lag and makes level-1 gains swing worried me, but with the 5-sample median and original gains the simulation did not swing.", "minutes": 8, "resolved_by": "run-twin report"}
+  ],
+  "confusing_terms": [
+    "variance in the Announce fields (given as big-endian bytes but no meaning or units explained)",
+    "the exact trigger for returning false from filter_offset (number of samples needed)",
+    "'a rate that is wrong by 100 ppb costs 2 us' wording (clear after the glossary, but dense on first read)"
+  ],
+  "best_moment": "Seeing 115 of 115 host cases and all 15 simulation checks pass on the first twin run after writing the median and the master table.",
+  "worst_moment": "My whitespace clean-up edits pushed me over the 60-line typing allowance and I had to revert masters_best to the next block.",
+  "suggestions": [
+    "State in the function comment whether any robust median window size is accepted, or give the expected window.",
+    "Add a sample test with late ms/sm samples so the filter behaviour is visible without a twin run.",
+    "Explain the variance field in the glossary, or say that only its numeric order matters."
+  ],
+  "quote": "It looks intimidating with all the PTP words, but once you write the equations from the glossary the median and the minus asymmetry are actually clean, and the report tells you exactly which check failed."
+}

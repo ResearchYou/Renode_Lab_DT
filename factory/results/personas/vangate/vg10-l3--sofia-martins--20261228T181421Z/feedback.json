@@ -1,0 +1,40 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 36,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The two data bytes of 2E D0 10 are not stated to be big-endian; I guessed big-endian like the other UDS values.",
+      "minutes": 3,
+      "resolved_by": "assumption from UDS conventions and problem.md other multi-byte values; the run passed"
+    }
+  ],
+  "confusing_terms": [
+    "VCU (message 0x101 sender) is not expanded",
+    "BCM (0x310 sender), BMS and ABS are not expanded",
+    "SoC, PackV and PackI are not expanded",
+    "write offset semantics: byte order and what the offset is in (km/h steps?) are not stated",
+    "whether 27 01/27 02 is allowed in the default session is not stated explicitly"
+  ],
+  "best_moment": "Seeing all 253 host cases and all 15 lab checks pass on the first run after working through the negative-answer order carefully on paper.",
+  "worst_moment": "Realising I had to type about 100 lines of C in a block that only allowed 60, so I had to compress my code with a macro instead of writing it in my usual clear style.",
+  "suggestions": [
+    "Specify the byte order and units of the 2E D0 10 write offset explicitly.",
+    "Expand VCU, BCM, BMS, ABS, SoC, PackV and PackI in the words table.",
+    "Say explicitly whether security access 27 is allowed in the default session.",
+    "Give a little more typing allowance for level 3, since the statement itself says about 120 lines."
+  ],
+  "quote": "The maths and state machine are clear once you read it twice, but you must check every NRC order and still fit a lot of C into the typing budget."
+}

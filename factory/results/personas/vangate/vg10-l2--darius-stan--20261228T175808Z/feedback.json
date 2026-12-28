@@ -1,0 +1,25 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [3, 4, 3, 4, 4, 3, 4, 3, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "figuring out the multi-frame flow-control and STmin send loop in main.c", "minutes": 10, "resolved_by": "problem examples and the failing uds-read report"}
+  ],
+  "confusing_terms": ["ISO-TP PCI nibbles", "flow control BS/STmin", "DLC", "E2E CRC over data id"],
+  "best_moment": "Seeing 230 of 230 host cases go green on the first submit and then only one shift check left.",
+  "worst_moment": "The uds-read failure where the VIN response was just null and I had to realize the long-answer loop was missing.",
+  "suggestions": ["Put a tiny FF/CF flow-control example right next to the code stubs", "Make the problem statement shorter and examples-first"],
+  "quote": "Too much text at the start, but once I treated ISO-TP like a contest parsing problem it clicked; cool sim tho."
+}

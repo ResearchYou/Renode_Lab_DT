@@ -1,0 +1,194 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs07-l1--ioana-popescu--20261228T172447Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs07-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 56.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 25,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 237691,
+        "output": 2889,
+        "reasoning": 9200
+      },
+      "wall_seconds": 113.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 46,
+      "minutes": 36.8,
+      "runs": 2,
+      "checks": 1,
+      "tokens": {
+        "input": 541425,
+        "output": 3181,
+        "reasoning": 4152
+      },
+      "wall_seconds": 139.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:27:33Z",
+      "minute": 56.0,
+      "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+      "wall_seconds": 17.4,
+      "queue_seconds": 4.8,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 12.647,
+      "memory_peak_bytes": 697630720,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:28:15Z",
+      "minute": 56.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+      "wall_seconds": 39.1,
+      "queue_seconds": 7.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 31.647,
+      "memory_peak_bytes": 971083776,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2026-12-28T17:27:20Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs07-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "48c401367879af607b64da896830d87b2953d6f4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gs06-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now gs07-l1, gs07-l2); gs06-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 5 (the persona image is now gs07-l1, gs07-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs07/l1-pair-1848/p3/output/batch/reference@s11",
+    "starter_run": "/home/ultra/lab-runs/gs07/l1-controls-2258/p1/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4"
+  ],
+  "tokens_total": {
+    "input": 779116,
+    "output": 6070,
+    "reasoning": 13352
+  },
+  "wall_seconds": 253.3,
+  "queue_seconds_total": 12.3,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 65,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "My parse-announce returned -1 because I put 64 at the wrong index in my message-length table; the host failure line only showed the expected/got fields, so I had to count the array entries myself.",
+        "minutes": 10,
+        "resolved_by": "run report and re-reading my own table"
+      }
+    ],
+    "confusing_terms": [
+      "correctionField units of 1/65536 ns",
+      "portIdentity versus clock identity",
+      "the asymmetry sign in exchange_offset"
+    ],
+    "best_moment": "Seeing all 11 checks pass on the twin with every node LOCKED by 4 seconds and the thermal error only 0.13 us.",
+    "worst_moment": "The first twin run stopped before the simulation because my announce length table had one entry misplaced.",
+    "suggestions": [
+      "Print the input message bytes in the host parse failure line, not only the expected and got fields.",
+      "Add a sample announce message to tests/test_samples.c so the length table mistake is caught by check."
+    ],
+    "quote": "It was hard at first because I had never done PTP or a servo, but once the exchange matched and the PI gains worked it felt really good to see all the nodes lock."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

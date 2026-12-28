@@ -1,0 +1,39 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 80,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "La inceput host_tests.log arata 86/151 si nu stiam exact ce asteapta testele pentru timeout si recuperarea dupa doua cadre bune; am reluat regula 3 si am implementat gw_cluster.c.",
+      "minutes": 25,
+      "resolved_by": "citirea atenta a regulilor din problem.md"
+    }
+  ],
+  "confusing_terms": [
+    "E2E",
+    "alive counter",
+    "Motorola vs Intel bit numbering",
+    "NRC",
+    "P2 / S3 / STmin / BS",
+    "ISO-TP frame types (SF, FF, CF, FC)"
+  ],
+  "best_moment": "Cand am vazut 151/151 la native-tests si apoi toate cele 12 verificari din simulare verzi, mai ales ca ma temeam de partea de firewall si timeout.",
+  "worst_moment": "Cand am scris prea mult intr-un block la gw_cluster.c si a trebuit sa rescriu codul mai compact ca sa ma incadrez in limita de typing.",
+  "suggestions": [
+    "Sa se spuna din start mai clar cat de mult conteaza ritmul de tastare, ca sa nu fiu nevoita sa rescriu codul ca sa intru in limita.",
+    "Tabelul de termeni din problem.md este foarte util; as aprecia si un mic exemplu numeric pentru PackPower, ca sa fie clar impartirea la 100000 din valorile x10."
+  ],
+  "quote": "A fost un laborator greu la inceput pentru ca nu stiam CRC sau CAN, dar dupa ce am luat regulile pe rand si am rulat des, a fost chiar satisfacator sa vad totul trecand."
+}

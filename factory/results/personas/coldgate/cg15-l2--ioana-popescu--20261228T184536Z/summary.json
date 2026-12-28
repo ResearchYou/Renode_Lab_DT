@@ -1,0 +1,225 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg15-l2--ioana-popescu--20261228T184536Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/coldgate:cg15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 67.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 14,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 169618,
+        "output": 2683,
+        "reasoning": 5565
+      },
+      "wall_seconds": 206.9,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 368089,
+        "output": 4386,
+        "reasoning": 4547
+      },
+      "wall_seconds": 225.4,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 9,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 278647,
+        "output": 2320,
+        "reasoning": 1921
+      },
+      "wall_seconds": 268.6,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:46:33Z",
+      "minute": 0.0,
+      "image_digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
+      "wall_seconds": 121.8,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 15,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 116.259,
+      "memory_peak_bytes": 1095229440,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T18:50:43Z",
+      "minute": 60.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
+      "wall_seconds": 121.8,
+      "queue_seconds": 5.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 16,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 116.592,
+      "memory_peak_bytes": 1110593536,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T18:54:26Z",
+      "minute": 67.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
+      "wall_seconds": 114.5,
+      "queue_seconds": 4.9,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 109.598,
+      "memory_peak_bytes": 1054314496,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg15-l2",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "c619182c416d928052bff58eaa0b8361b104c3dd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now cg15-l1, cg15-l2); cg12-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cg15-l1, cg15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg15/l2-reference-1945/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cg15/l2-controls-1945/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af"
+  ],
+  "tokens_total": {
+    "input": 816354,
+    "output": 9389,
+    "reasoning": 12033
+  },
+  "wall_seconds": 700.9,
+  "queue_seconds_total": 15.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 80,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The queue drained all pipelined requests in a while loop before polling the other client, so pipe_other still failed with 3 requests ahead.",
+        "minutes": 15,
+        "resolved_by": "report detail for queue and my own fix to serve one request per poll"
+      },
+      {
+        "what": "I rewrote serve() and reached the 50-line typing allowance in one block, which made the block cost 40 minutes.",
+        "minutes": 20,
+        "resolved_by": "typing-left warning and splitting the work across blocks"
+      }
+    ],
+    "confusing_terms": [
+      "ADU vs PDU wording",
+      "round robin between the two clients",
+      "typing allowance counting rewritten lines"
+    ],
+    "best_moment": "Seeing all 18 checks turn green and the 40/40 score after the single-serve poll change.",
+    "worst_moment": "Block 2 hitting the typing allowance after I rewrote serve(), and still failing pipe_other in the run.",
+    "suggestions": [
+      "Add a small diagram of the poll loop and per-client queues to the problem statement.",
+      "Show the typing-left counter before the first edit, not only after the code is written.",
+      "Clarify in the brief that rewriting an existing function counts toward the typing pace."
+    ],
+    "quote": "It was a hard lab, but the report told me what was wrong and I actually understand per-client queues and round robin now."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

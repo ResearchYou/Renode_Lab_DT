@@ -1,0 +1,27 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 27,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [5, 2, 5, 1, 4, 1, 5, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [],
+  "best_moment": "Seeing all 230 host cases and the full randomized shift pass on the first run after implementing the ISO-TP sender, BS/STmin handling and the two UDS reads in one pass.",
+  "worst_moment": "Deciding whether STmin applies between the flow-control frame and the first consecutive frame, since the wording only says 'between two consecutive frames'.",
+  "suggestions": [
+    "State explicitly whether STmin also separates the flow-control frame from the first consecutive frame.",
+    "Add a startup hint that the starter's handle_diag_rx already classifies flow-control frames, so students do not go looking for the FC path in the wrong place.",
+    "Consider a short note in the problem statement that the twin's CAN timing is more forgiving than real hardware for the 50 ms P2 bound."
+  ],
+  "quote": "This is a compact, realistic ISO-TP sender exercise: if you know CAN transport and UDS you will finish in half an hour, and the parts you get wrong are exactly the ones that bite you on real hardware."
+}

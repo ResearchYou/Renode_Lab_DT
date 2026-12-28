@@ -1,0 +1,145 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l1--ana-georgescu--20261228T174605Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/vangate:vg10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 34.25,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 137,
+      "minutes": 34.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 345493,
+        "output": 5380,
+        "reasoning": 6476
+      },
+      "wall_seconds": 144.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:47:07Z",
+      "minute": 34.25,
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 74.3,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 68.458,
+      "memory_peak_bytes": 1034559488,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l1",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l1-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l1-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13"
+  ],
+  "tokens_total": {
+    "input": 345493,
+    "output": 5380,
+    "reasoning": 6476
+  },
+  "wall_seconds": 144.6,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 34,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [
+      "PackPower comment 'PackV * PackI / 1000' versus the raw 0.1 V and 0.1 A counts which require /100000",
+      "S3 session timeout is described in the general rules but its TODO is marked level 3"
+    ],
+    "best_moment": "The first twin run came back 151/151 host cases and 14/14 checks green; the rules were precise enough to implement in one pass.",
+    "worst_moment": "I spent a few minutes re-deriving the PackPower raw-to-kW scaling because the starter comment uses physical units while the function takes 0.1 V and 0.1 A counts.",
+    "suggestions": [
+      "Fix the PackPower TODO comment to say raw product / 100000 (or name the physical units explicitly).",
+      "Clarify whether the S3 timeout in gw_uds_tick is expected at level 1 or only level 3.",
+      "Offer a fast native check command that does not consume one of the limited twin runs, since an expert can validate pure logic on the host first."
+    ],
+    "quote": "A clean, realistic gateway exercise with an excellent report; just fix the PackPower unit comment and make the level tags match the rules."
+  },
+  "feedback_problems": [],
+  "sus": 85.0
+}

@@ -1,0 +1,28 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 36,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Figuring out whether to add or subtract the cable asymmetry and how big a median window to use for late messages", "minutes": 8, "resolved_by": "problem.md sections 2 and 4"}
+  ],
+  "confusing_terms": ["correctionField units of 1/65536 ns", "variance field byte order in Announce"],
+  "best_moment": "The whole run went green on the first twin run after filling in the five functions, including holdover and recovery.",
+  "worst_moment": "Reading the long problem statement at 2 a.m. and catching the asymmetry sign and filter lag details before typing anything.",
+  "suggestions": [
+    "Put the asymmetry formula and median-window guidance right next to the function stubs so people do not have to reread the whole spec.",
+    "Show the first failing check in the report at the very top so impatient people do not scroll past everything else."
+  ],
+  "quote": "Grab the starter, fill in the five TODOs, subtract the asymmetry, median-filter the offsets and lower the gains, and it passes first try."
+}

@@ -129,3 +129,6 @@ Statuses above were rewritten on 2026-12-23 from the assessments after the wipe 
 > SteadyCut (28 Dec 18:48): wrong rows and alternatives are C, EXPECTED written before the flights; matrix flown at both levels (level 1 one mismatch, level 2 four, one of them an accepted alternative failing on the twin); explanations out (mt06b), then corrections, then mt07.
 > SteadyCut (28 Dec 19:11): the table holds on the twin after three corrected lines and two rewritten C forms; one step left (mt07: statement, hints, images of record, persona rounds).
 > SkyPatch (28 Dec 19:19): level 1's round on `sp19-l1` in (6 of 6, 3 on the first run); every gate item passes. Eleven scenarios pass every item.
+
+> GridSync, VanGate, ColdGate (28 Dec 21:17): persona rounds on the images of record done (`gs07-l1/-l2`, `vg10-l1..l3`, `cg15-l1/-l2`), gate item (g) PASS, every gate item PASS. Fourteen of 21 scenarios pass the gate.
+> TurnKeeper (28 Dec 21:17): bn07a out (reading-only study of level 1's FAIL-EASY); bn07 follows from it together with level 2's budget (100 s).

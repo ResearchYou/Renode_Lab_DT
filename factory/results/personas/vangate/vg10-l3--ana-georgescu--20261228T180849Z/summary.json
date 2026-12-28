@@ -1,0 +1,150 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l3--ana-georgescu--20261228T180849Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/vangate:vg10-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 25.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 103,
+      "minutes": 25.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 196237,
+        "output": 3595,
+        "reasoning": 3307
+      },
+      "wall_seconds": 126.2,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:09:28Z",
+      "minute": 25.75,
+      "image_digest": "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa",
+      "wall_seconds": 80.5,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 74.967,
+      "memory_peak_bytes": 1041727488,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l3",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l3-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l3-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa"
+  ],
+  "tokens_total": {
+    "input": 196237,
+    "output": 3595,
+    "reasoning": 3307
+  },
+  "wall_seconds": 126.2,
+  "queue_seconds_total": 5.5,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 26,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      1,
+      5,
+      1,
+      5,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Whether a wrong 27 02 key consumes the one-shot seed; I re-read 'A seed is good for one key' in problem.md and consumed it",
+        "minutes": 2,
+        "resolved_by": "problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "'A seed is good for one key' can be read as one valid attempt or one check; worth stating explicitly that a wrong key also invalidates the seed"
+    ],
+    "best_moment": "The native host suite and the twin shift went green on the first run and every request sequence in the report matched what I wrote on paper.",
+    "worst_moment": "Realising the level-3 work was only three small functions in gw_uds.c while all the interesting CAN, E2E and ISO-TP code was already given and taken out of my hands.",
+    "suggestions": [
+      "State explicitly that a wrong key consumes the seed, or let the seed stay valid for three attempts; the wording currently allows both readings",
+      "Rebalance level 3 so it also owns a routing or ISO-TP piece; a 120-line fill-in after 'Plan 1.5 to 2 hours' is under an hour for anyone who reads the spec carefully",
+      "Move the blocking can_send retry loops and the IRQ-off region in main.c to a worker or do non-blocking send with a queue, as I'd expect on real hardware"
+    ],
+    "quote": "It's a precise, fast lab that reads like a good code review, but the starter already does most of the embedded work, so level 3 feels shorter and easier than its estimate."
+  },
+  "feedback_problems": [],
+  "sus": 85.0
+}

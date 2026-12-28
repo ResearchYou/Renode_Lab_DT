@@ -1,0 +1,35 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 3, 3, 2, 3, 3, 3, 3],
+  "nps": 6,
+  "stuck_points": [
+    {
+      "what": "I pasted all the level 1 code in one go and hit the 100-line typing allowance before I could press Run, so I had to rip doors and UDS back out and redo them the next block",
+      "minutes": 5,
+      "resolved_by": "typing-left and the next block"
+    }
+  ],
+  "confusing_terms": [
+    "typing allowance vs. session minutes it will cost",
+    "E2E / SG_ Motorola bit numbering in the DBC"
+  ],
+  "best_moment": "Seeing build, 151/151 host tests and every simulator check go green on the first full run after pasting everything in.",
+  "worst_moment": "Getting blocked from running the twin because I typed 128 lines instead of 100 and having to undo working code.",
+  "suggestions": [
+    "Show the typing budget before the edit, not only when Run refuses, so I don't write code I have to delete.",
+    "Let a block carry over unused typing lines or warn earlier when a paste would blow the allowance."
+  ],
+  "quote": "The hardware sim and host tests are fast and the checks are clear, but the line-typing meter blocked my first Run and made me redo a chunk of code for no reason."
+}

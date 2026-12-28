@@ -1,0 +1,235 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs07-l1--darius-stan--20261228T171516Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs07-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 94.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 135553,
+        "output": 2254,
+        "reasoning": 398
+      },
+      "wall_seconds": 44.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 33,
+      "minutes": 33.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 141761,
+        "output": 1716,
+        "reasoning": 838
+      },
+      "wall_seconds": 48.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 22,
+      "minutes": 22.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 142797,
+        "output": 1278,
+        "reasoning": 2531
+      },
+      "wall_seconds": 102.4,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:15:37Z",
+      "minute": 39.0,
+      "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+      "wall_seconds": 18.7,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 12.651,
+      "memory_peak_bytes": 674787328,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:16:25Z",
+      "minute": 72.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+      "wall_seconds": 18.5,
+      "queue_seconds": 5.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 12.641,
+      "memory_peak_bytes": 689541120,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:17:50Z",
+      "minute": 94.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+      "wall_seconds": 39.2,
+      "queue_seconds": 5.8,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 33.42,
+      "memory_peak_bytes": 970199040,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2026-12-28T17:16:15Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs07-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "48c401367879af607b64da896830d87b2953d6f4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gs06-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now gs07-l1, gs07-l2); gs06-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 5 (the persona image is now gs07-l1, gs07-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs07/l1-pair-1848/p3/output/batch/reference@s11",
+    "starter_run": "/home/ultra/lab-runs/gs07/l1-controls-2258/p1/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4"
+  ],
+  "tokens_total": {
+    "input": 420111,
+    "output": 5248,
+    "reasoning": 3767
+  },
+  "wall_seconds": 195.1,
+  "queue_seconds_total": 17.7,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 94,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Wrote the whole ptp_msg file in one go and burned 39 minutes of typing in one block",
+        "minutes": 39,
+        "resolved_by": "next block"
+      },
+      {
+        "what": "Matching the exchange messages and the sequence ids took a full block of trial and error",
+        "minutes": 33,
+        "resolved_by": "run report"
+      }
+    ],
+    "confusing_terms": [
+      "portIdentity",
+      "correctionField in 1/65536 ns",
+      "ppb vs ppm",
+      "requester vs source"
+    ],
+    "best_moment": "The third run came back all green, 22/22, and the clock locked in 1.58 seconds.",
+    "worst_moment": "Burning almost the whole typing budget before my first run and getting told the block cost 39 minutes.",
+    "suggestions": [
+      "Show the failing case input bytes, not just the case name and numbers.",
+      "Let me paste a whole file without the typed-line timer punishing one big edit.",
+      "Put the exchange sequence id rules in one place instead of scattered across sections."
+    ],
+    "quote": "Way too much text to read for a first C lab, but the sim is cool and seeing all checks green felt like getting AC on Codeforces."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

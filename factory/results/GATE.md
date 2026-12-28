@@ -8,20 +8,20 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | AquaLine | record 8536983 (audit/aqualine), level 1: aql21, level 2: aql21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | VoltChain | record e9708ac (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| GhostTag | record 716c0e9 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| GhostTag | record 716c0e9 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
 | PressGuard | record 9e7d4ce (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UnderDeck | record 2ed2ac2 (audit/underdeck), level 1: o15-l1, level 2: o15-l2, level 3: o15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuakeNet | record 437144e (audit/quakenet), level 1: qn21, level 2: qn21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | SkyPatch | record 1dab675 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| VanGate | record 8cf3092 (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| VanGate | record 8cf3092 (audit/vangate), level 1: vg10-l1, level 2: vg10-l2, level 3: vg10-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | YubiKey | record 2cd35f2 (audit/yubikey), level 2: yk17-l2, level 3: yk17, level 4: yk17-l4 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
-| GridSync | record 48c4013 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| GridSync | record 48c4013 (gridsync/scenario), level 1: gs07-l1, level 2: gs07-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | PinVault | candidate d42e6dc (pinvault/scenario), level 1: pv08-l1, level 2: pv08-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | GaraVoce | record cefd4d2 (garavoce/scenario), level 1: gv04-l1, level 2: gv04-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | CarpatSat | record c05c3fd (carpatsat/scenario), level 1: cs15-l1, level 2: cs15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TideMark | record f69b08a (tidemark/scenario), level 1: tm10-l1, level 2: tm10-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| ColdGate | record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
+| ColdGate | record c619182 (coldgate/scenario), level 1: cg15-l1, level 2: cg15-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UndaVerde | record 87d619f (undaverde/scenario), level 1: uv15-l1, level 2: uv15-l2, level 3: uv15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | TimeCage | record 59ed31a (timecage/scenario), level 1: tc11-l1, level 2: tc11-l2, level 3: tc11-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuietTick | record a17ed6c (quiettick/scenario), level 1: qt07d-l1, level 2: qt07d-l2 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -166,7 +166,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 3 of 11 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 2: PASS. scenario.yaml baseline: 2 of 11 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 3: PASS. scenario.yaml baseline: 2 of 11 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on gt24: 6 of 6 passed in budget, 2 on the first run, hints taken: 0 (the persona image is now gt26-l1, gt26-l2, gt26)
+- (g) ceiling and floor: **FAIL-EASY**. gt26-l1: 5 of 5 passed in budget, 5 on the first run, hints taken: 0; gt24-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now gt26-l1, gt26-l2, gt26)
 - (h) reference margin: **PASS**. measured on gt26, gt26-l1, gt26-l2; smallest margin: run-completes processor time of Renode 61% (worst 369.989, limit 960.0 s, 4 draws); counted limits, no margin asked: every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (14 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (14 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tag 1 5 of 4 epochs (14 draws, 9 solutions), flash_and_advertising_energy_stays_within_budget energy of tag 1 in the run 75 of 80 units (14 draws, 9 solutions), protocol_persistence_and_endurance_suite flash writes in 2000 epochs 250 of 252 writes (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tags without a power cut 4 of 4 epochs (18 draws, 9 solutions), every_stable_identity_rotates_on_air epochs heard of tag 1 5 of 4 epochs (18 draws, 9 solutions), flash_and_advertising_energy_stays_within_budget energy of tag 1 in the run 75 of 80 units (18 draws, 9 solutions), protocol_persistence_and_endurance_suite flash writes in 2000 epochs 250 of 252 writes (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions), protocol_persistence_and_endurance_suite page erases in 2000 epochs 1 of 1 erases (1 draws, 9 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at docker/scripts/participant_build.py:8, docker/scripts/participant_build.py:219, docker/scripts/participant_build.py:296; the trusted files are compared at docker/scripts/participant_build.py:302, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at docker/scripts/validate_swarm.py:898; run-completes is a check
@@ -346,7 +346,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 1: PASS. scenario.yaml baseline: 2 of 15 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 15 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
   - level 3: PASS. scenario.yaml baseline: 2 of 15 checks; 2 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)
+- (g) ceiling and floor: **PASS**. vg10-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0; vg10-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0; vg10-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on vg10-l1, vg10-l2, vg10-l3; smallest margin: door-routing gap between two 0x210 33% (worst 100.101, limit 150.0 ms, 3 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/harness/grade.py:7, trusted/harness/grade.py:41; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/harness/grade.py:40; run-completes is a check
@@ -411,7 +411,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 15 checks; 1 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 15 checks; 1 starter runs left out, run.matrix_only says a pack's switch was set, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on gs06-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now gs07-l1, gs07-l2); gs06-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 5 (the persona image is now gs07-l1, gs07-l2)
+- (g) ceiling and floor: **PASS**. gs07-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 0; gs07-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on gs07-l1, gs07-l2; smallest margin: request-rate most Delay_Req in a second 25% (worst 9, limit 12 1, 14 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:37; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:33; run-completes is a check
@@ -551,7 +551,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 18 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 15 of 18 checks, as the starter run on disk
-- (g) ceiling and floor: **UNKNOWN**. no persona round on the images of record; before it, PASS on cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now cg15-l1, cg15-l2); cg12-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cg15-l1, cg15-l2)
+- (g) ceiling and floor: **PASS**. cg15-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; cg15-l2: 6 of 6 passed in budget, 4 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on cg15-l1, cg15-l2; smallest margin: broadcast next bus frame after a broadcast 62% (worst 153500, limit 95000 us, 1000 draws); counted limits, no margin asked: queue pipeline ADUs served (at least 4) 4.0 of 4 ADUs (2 draws, 5 solutions), queue pipeline ADUs served (at least 4), twin 4 of 4 ADUs (1000 draws, 5 solutions), queue backlog REQs ahead of the other client (at most 1) 0.0 of 1 requests (2 draws, 5 solutions), queue backlog REQs ahead of the other client (at most 1), twin 0 of 1 requests (1000 draws, 5 solutions)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:7, trusted/tools/grade.py:40; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:11, trusted/tools/grade.py:37; run-completes is a check

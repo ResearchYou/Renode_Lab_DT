@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 56,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 3, 3, 4, 2, 4, 2, 3, 4],
+  "nps": 8,
+  "stuck_points": [{"what": "Forgot to subtract the cable asymmetry in filter_offset, sample test showed got 2200 want 1200.", "minutes": 5, "resolved_by": "test comment and problem.md glossary formula"}],
+  "confusing_terms": ["correctionField units 1/65536 ns", "portIdentity vs clock identity", "variance in Announce", "HOLDOVER vs UNSYNC"],
+  "best_moment": "The first twin run came back green on all 15 checks, weird C and all.",
+  "worst_moment": "Reading the problem.md wall of terms without knowing C pointers or what ms and sm meant.",
+  "suggestions": ["Give a tiny input/output example for Announce and filter early, not just prose.", "The problem statement is way too much text before the first example."],
+  "quote": "It looked scary with all that hardware text, but the sample tests told me what to return and the twin passed first try."
+}

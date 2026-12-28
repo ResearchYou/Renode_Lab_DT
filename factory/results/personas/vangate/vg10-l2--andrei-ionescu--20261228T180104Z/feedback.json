@@ -1,0 +1,23 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 31,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 3,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 6,
+  "stuck_points": [{"what": "The typed-line pace budget charged me 31 minutes for a 109-line one-shot edit over the 70-line pace; no technical issue got me stuck.", "minutes": 11, "resolved_by": "not resolved, accepted the extra 11 minutes"}],
+  "confusing_terms": ["typed lines allowance and how deleting/moving code is free while rewriting code is not", "native-tests host harness compared to the digital twin"],
+  "best_moment": "Seeing all 230 host cases and all 14 shift checks pass on the first run after writing the ISO-TP sender in one go.",
+  "worst_moment": "The typing budget added 11 minutes of session time just because I wrote the whole fix as one normal-sized edit instead of splitting it up.",
+  "suggestions": ["Do not charge extra session time for a single well-sized edit; the 70-line pace is too tight for a one-shot ISO-TP sender.", "Show the typing cost before the edit, not only when run-twin is called.", "Keep the Renode report format, it is clear and fast."],
+  "quote": "It is a solid standard ISO-TP exercise with a clean report, but the typed-line budget feels like an arbitrary tax on how you edit your code."
+}

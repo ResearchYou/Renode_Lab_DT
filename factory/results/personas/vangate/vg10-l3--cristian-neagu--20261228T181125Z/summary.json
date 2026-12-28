@@ -1,0 +1,185 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l3--cristian-neagu--20261228T181125Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg10-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 41.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 99,
+      "minutes": 39.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 306047,
+        "output": 3997,
+        "reasoning": 2988
+      },
+      "wall_seconds": 71.6,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 4,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 118887,
+        "output": 1036,
+        "reasoning": 193
+      },
+      "wall_seconds": 92.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:12:13Z",
+      "minute": 39.6,
+      "image_digest": "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa",
+      "wall_seconds": 20.5,
+      "queue_seconds": 6.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 14.069,
+      "memory_peak_bytes": 722968576,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T18:12:41Z",
+      "minute": 41.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa",
+      "wall_seconds": 82.6,
+      "queue_seconds": 6.1,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 76.526,
+      "memory_peak_bytes": 1037045760,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l3",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l3-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l3-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa"
+  ],
+  "tokens_total": {
+    "input": 424934,
+    "output": 5033,
+    "reasoning": 3181
+  },
+  "wall_seconds": 164.4,
+  "queue_seconds_total": 12.5,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 40,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Hit the 100 typed-line block cap by 3 lines, deleted the 2E D010 response lines to fit, then forgot to put them back and failed two host tests on the next run",
+        "minutes": 20,
+        "resolved_by": "self: re-added the 6E D0 10 response in block 2"
+      }
+    ],
+    "confusing_terms": [
+      "why deleting lines did not bring the typed-line count down until the final diff shrank",
+      "lockout vs S3 session timeout wording took a second read"
+    ],
+    "best_moment": "Seeing 253/253 host tests and then all 15 checks green for 26/26 in just the second run.",
+    "worst_moment": "The block line cap rejected run-twin at 103/100 lines after I had already written the whole solution.",
+    "suggestions": [
+      "Show the current typed-line count before refusing to run, or warn near the cap",
+      "Make the line allowance count only code lines, not comments or blank lines",
+      "Show which lines are still counted after an edit so deleting code to fit is predictable"
+    ],
+    "quote": "The run loop and report are quick and clear, but the typing cap is an annoying speed bump when the code was already right."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

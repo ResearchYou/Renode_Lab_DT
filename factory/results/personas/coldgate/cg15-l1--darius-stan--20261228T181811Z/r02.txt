@@ -1,0 +1,51 @@
+[PASS] The gateway builds for the board: the gateway built
+[PASS] Your pure functions return the right values on the host: 78 of 78 cases right
+[PASS] The grader's own files are unchanged after your code was built and tested: 104931 trusted files unchanged
+CG_SEED=1736399023 (replays this run)
+renode: {'exit_code': 0, 'wall_seconds': 51.608, 'cpu_seconds': 61.515, 'cpu_budget_seconds': 240.0, 'timed_out': False, 'cpu_exceeded': False, 'output_exceeded': '', 'output_mib': 0.046, 'output_limit_mib': 64.0, 'end_reached': True, 'end_seen_in': ['file', 'console'], 'planned_seconds': 32.5, 'virtual_seconds': 32.5}
+[PASS] The simulation runs to the end of its plan: Renode reached 32.5 s
+[FAIL] Two clients are connected and served at the same time: scada: CONNFAIL
+       expected each client connects within 500 ms and every request gets a response within 2 s, got scada: CONNFAIL
+[FAIL] MBAP headers are right and split requests are served: a response with a transaction id no request has
+       expected transaction id copied, protocol id 0, length of what follows, and every split request answered, got a response with a transaction id no request has
+[FAIL] Every request reaches the bus once with the right address, PDU and CRC: n=1 mixed: not on the bus
+       expected each accepted request appears once on the bus with its unit, PDU and CRC, got n=1 mixed: not on the bus
+[FAIL] The bus is silent before a request and one transaction is outstanding: no frames on the bus
+       expected silence >= 1.9 ms before a request, gap <= 860 us inside it, one transaction outstanding, got no frames on the bus
+[FAIL] Valid and exception replies reach the client unchanged and promptly: wanted state never happened: R6 reply in parts, R7 whole reply, R8 exception reply
+       expected device PDU unchanged at the client within 52 ms; reply in parts, whole reply and exception seen, got wanted state never happened: R6 reply in parts, R7 whole reply, R8 exception reply
+[FAIL] A dead unit gets exception 0x0B in the window while the other client is served: n=66 silent: no response
+       expected 0x0B for a dead unit 198 to 502 ms after its bus frame; every response within 1.2 s, got n=66 silent: no response
+[FAIL] A broken reply is never forwarded and the client gets exception 0x0B: n=116 wrong_addr: never sent: the client was held up
+       expected 0x0B within 502 ms and nothing of the broken frame at the client, got n=116 wrong_addr: never sent: the client was held up
+[FAIL] Each request gets one response with its own data and one bus frame: n=2 split: no response
+       expected one response per request, its own device PDU, one bus frame per request, got n=2 split: no response
+Since the earlier run: 1 fixed, 0 broken, 0 still failing (points 2 -> 4).
+  fixed    native-tests: Your pure functions return the right values on the host
+LAB_RESULT scenario=coldgate variant=level-1 passed=0 score=4/31 checks=4/12 task=2/10 verdict=fail
+=== Report ===
+4 of 31 points; 8 required checks failed; task progress 2 of 10 checks beyond the starter
+[PASS] The gateway builds for the board
+[PASS] Your pure functions return the right values on the host
+    hint: Each line names a call and what your function returned; this is the same host suite the grader runs.
+[PASS] The grader's own files are unchanged after your code was built and tested
+    hint: Something that ran during your build or host suite changed files outside your firmware.
+[PASS] The simulation runs to the end of its plan
+[FAIL] Two clients are connected and served at the same time: scada: CONNFAIL
+    hint: Poll the listener and both client sockets in one loop; never block on one client.
+[FAIL] MBAP headers are right and split requests are served: a response with a transaction id no request has
+    hint: Parse the MBAP header out of a per-client byte buffer: length counts the unit byte and PDU, and recv may return part of a request.
+[FAIL] Every request reaches the bus once with the right address, PDU and CRC: n=1 mixed: not on the bus
+    hint: rtu_build writes unit, PDU, then CRC-16 (0xA001, start 0xFFFF) low byte first.
+[FAIL] The bus is silent before a request and one transaction is outstanding: no frames on the bus
+    hint: Wait 2.5 ms of silence before sending a request, send its bytes back to back, and finish the transaction before the next request.
+[FAIL] Valid and exception replies reach the client unchanged and promptly: wanted state never happened: R6 reply in parts, R7 whole reply, R8 exception reply
+    hint: End a reply by T3.5 silence or its length, check CRC, unit and function, forward exceptions unchanged and within 50 ms.
+[FAIL] A dead unit gets exception 0x0B in the window while the other client is served: n=66 silent: no response
+    hint: A silent or absent unit gets exception 0x0B 200 to 500 ms after its request left the bus; keep serving the other client meanwhile.
+[FAIL] A broken reply is never forwarded and the client gets exception 0x0B: n=116 wrong_addr: never sent: the client was held up
+    hint: Never forward a frame with a bad CRC, wrong unit or wrong function: answer 0x0B within 500 ms.
+[FAIL] Each request gets one response with its own data and one bus frame: n=2 split: no response
+    hint: One response per request on its own connection with its own device's PDU, one bus frame per request, no caching or retry.
+Full log: logs/run-02.log
+Full report: output/report.html

@@ -1,0 +1,219 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg15-l2--darius-stan--20261228T183603Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/coldgate:cg15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 88.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 20,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 214777,
+        "output": 1700,
+        "reasoning": 7071
+      },
+      "wall_seconds": 96.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 21,
+      "minutes": 21.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 141797,
+        "output": 704,
+        "reasoning": 910
+      },
+      "wall_seconds": 19.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 23,
+      "minutes": 23.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 120253,
+        "output": 774,
+        "reasoning": 583
+      },
+      "wall_seconds": 13.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 24,
+      "minutes": 24.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 401169,
+        "output": 2944,
+        "reasoning": 2637
+      },
+      "wall_seconds": 293.1,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:38:38Z",
+      "minute": 85.0,
+      "image_digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
+      "wall_seconds": 120.7,
+      "queue_seconds": 5.3,
+      "n": 1,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 17,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 115.417,
+      "memory_peak_bytes": 1095643136,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T18:40:56Z",
+      "minute": 88.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
+      "wall_seconds": 121.8,
+      "queue_seconds": 6.2,
+      "n": 2,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 115.618,
+      "memory_peak_bytes": 1064099840,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg15-l2",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "c619182c416d928052bff58eaa0b8361b104c3dd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now cg15-l1, cg15-l2); cg12-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cg15-l1, cg15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg15/l2-reference-1945/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cg15/l2-controls-1945/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af"
+  ],
+  "tokens_total": {
+    "input": 877996,
+    "output": 6122,
+    "reasoning": 11201
+  },
+  "wall_seconds": 422.6,
+  "queue_seconds_total": 11.5,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 88,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "pipe_other queue check: my gateway served the whole pipeline before reading the other client's request again",
+        "minutes": 15,
+        "resolved_by": "run-twin report detail and hint in check output"
+      }
+    ],
+    "confusing_terms": [
+      "MBAP header",
+      "PDU",
+      "RTU frame and CRC",
+      "0x06 vs 0x0A exceptions",
+      "T1.5 and T3.5 silence"
+    ],
+    "best_moment": "Seeing all 18 checks turn green on the second run after fixing one loop.",
+    "worst_moment": "The first run passed 17 of 18 and I had to figure out why the round-robin queue still let two pipeline requests go first.",
+    "suggestions": [
+      "Make the problem statement shorter with a small before/after example for each new rule",
+      "Add a tiny C primer for people who only know Python, especially structs and pointers"
+    ],
+    "quote": "It looks like a wall of hardware text, but the submit-and-see-verdict loop is actually kind of fun once it builds."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}

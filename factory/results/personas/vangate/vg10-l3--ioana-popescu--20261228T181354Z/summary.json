@@ -1,0 +1,187 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l3--ioana-popescu--20261228T181354Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg10-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 44.8,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 44,
+      "minutes": 35.2,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 228223,
+        "output": 4676,
+        "reasoning": 5457
+      },
+      "wall_seconds": 109.7,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 12,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 128863,
+        "output": 1303,
+        "reasoning": 221
+      },
+      "wall_seconds": 115.0,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:15:17Z",
+      "minute": 35.2,
+      "image_digest": "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa",
+      "wall_seconds": 20.5,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.953,
+      "memory_peak_bytes": 683511808,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T18:15:52Z",
+      "minute": 44.8,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa",
+      "wall_seconds": 79.5,
+      "queue_seconds": 5.0,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 74.549,
+      "memory_peak_bytes": 1035538432,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l3",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l3-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l3-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa"
+  ],
+  "tokens_total": {
+    "input": 357086,
+    "output": 5979,
+    "reasoning": 5678
+  },
+  "wall_seconds": 224.7,
+  "queue_seconds_total": 11.5,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 55,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The order of the negative answers for 27 (length, subfunction, lockout 37 before seed check) and whether the 2E length/identifier checks come before the session and unlocked checks",
+        "minutes": 10,
+        "resolved_by": "reread the Level 3 section of problem.md carefully"
+      }
+    ],
+    "confusing_terms": [
+      "xorshift32 stream and whether 27 01 uses the seed as-is or steps once first",
+      "what 'the seed is forgotten' after S3 means versus the unlocked flag",
+      "NRC 0x22 conditions not correct for a key without a seed",
+      "why a 0x27 request shorter than 2 bytes must return 13 even during lockout"
+    ],
+    "best_moment": "Seeing all 253 host cases and all 15 shift checks turn green in the same run after adding the 2E write.",
+    "worst_moment": "Discovering at the end of block 1 that my 44 typed lines cost 35 minutes and I still had to leave the 2E handler for the next block.",
+    "suggestions": [
+      "Show the typed-line cost before accepting the edit, or let a block carry over unused lines.",
+      "In the host test failure list, print the expected response next to what came back for each failed case.",
+      "Mention in the Level 3 section that the 27 security ordering cases are covered by native-tests."
+    ],
+    "quote": "It looks scary at first because of all the UDS codes, but once you follow the check order from the problem statement literally, the tests actually go green."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

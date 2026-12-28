@@ -1,0 +1,185 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l2--sofia-martins--20261228T180428Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/vangate:vg10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 86.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 32,
+      "minutes": 21.3,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 321258,
+        "output": 2929,
+        "reasoning": 5479
+      },
+      "wall_seconds": 70.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 51,
+      "minutes": 34.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 236424,
+        "output": 2204,
+        "reasoning": 1075
+      },
+      "wall_seconds": 21.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 46,
+      "minutes": 30.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 419013,
+        "output": 1838,
+        "reasoning": 2166
+      },
+      "wall_seconds": 108.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:06:20Z",
+      "minute": 86.0,
+      "image_digest": "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a",
+      "wall_seconds": 81.5,
+      "queue_seconds": 6.0,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 75.526,
+      "memory_peak_bytes": 1034182656,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l2",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l2-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l2-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a"
+  ],
+  "tokens_total": {
+    "input": 976695,
+    "output": 6971,
+    "reasoning": 8720
+  },
+  "wall_seconds": 200.3,
+  "queue_seconds_total": 6.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The notation `1L LL` and the phrase 'ST is the least time between two consecutive frames' were ambiguous; I was unsure whether the gap applies between first frame and first consecutive frame too.",
+        "minutes": 8,
+        "resolved_by": "re-reading problem.md and choosing the safer option"
+      }
+    ],
+    "confusing_terms": [
+      "`1L LL` length notation (it is a 12-bit length split as one hex nibble and one byte, not two bytes)",
+      "'ST is the least time between two consecutive frames' (does it include FF to first CF, and after a new FC?)",
+      "flow control S=1 'wait for another flow control' with no stated maximum waiting time"
+    ],
+    "best_moment": "Seeing all 14 checks and 230 of 230 host cases pass on the first run after checking my STmin and block-size logic carefully.",
+    "worst_moment": "Realising after writing gw_isotp.c that adding main.c would exceed the 60-line block allowance, so I had to stop and continue in the next block.",
+    "suggestions": [
+      "Define STmin explicitly as applying between consecutive frames only, or say whether the first CF after FC must also wait.",
+      "State the expected timeout or recovery when the tester never sends a flow-control frame.",
+      "Spell out the first-frame header `1L LL` with an explicit example of the high nibble and low byte.",
+      "Mention the block typing allowance clearly next to the task's 'about 125 lines' estimate so students can plan the work across blocks."
+    ],
+    "quote": "It is a clear and satisfying ISO-TP exercise once the flow-control wording is pinned down, and the detailed report makes it easy to see why each check passes or fails."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

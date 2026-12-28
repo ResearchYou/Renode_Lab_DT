@@ -1,0 +1,251 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg15-l1--darius-stan--20261228T181811Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/coldgate:cg15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 94.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 37,
+      "minutes": 37.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 178464,
+        "output": 2148,
+        "reasoning": 4253
+      },
+      "wall_seconds": 86.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 30,
+      "minutes": 30.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 153478,
+        "output": 1935,
+        "reasoning": 1851
+      },
+      "wall_seconds": 106.8,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 27,
+      "minutes": 27.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 198662,
+        "output": 1824,
+        "reasoning": 5377
+      },
+      "wall_seconds": 225.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:18:18Z",
+      "minute": 0.0,
+      "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+      "wall_seconds": 24.7,
+      "queue_seconds": 6.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 17.807,
+      "memory_peak_bytes": 1038880768,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T18:20:02Z",
+      "minute": 67.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+      "wall_seconds": 74.3,
+      "queue_seconds": 4.8,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 69.45,
+      "memory_peak_bytes": 1090387968,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T18:22:05Z",
+      "minute": 94.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+      "wall_seconds": 80.5,
+      "queue_seconds": 5.5,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 74.996,
+      "memory_peak_bytes": 1091440640,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T18:19:26Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T18:19:52Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg15-l1",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "c619182c416d928052bff58eaa0b8361b104c3dd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now cg15-l1, cg15-l2); cg12-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cg15-l1, cg15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg15/l1-reference-1945/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cg15/l1-controls-1945/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4"
+  ],
+  "tokens_total": {
+    "input": 530604,
+    "output": 5907,
+    "reasoning": 11481
+  },
+  "wall_seconds": 418.6,
+  "queue_seconds_total": 17.2,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 94,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      4,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "C types, pointers and header files in the starter; spent time guessing uint8_t/size_t and what * meant",
+        "minutes": 20,
+        "resolved_by": "compiler errors and the sample tests"
+      },
+      {
+        "what": "Had to read the MBAP/RTU wire format from the statement and figure out length includes the unit id",
+        "minutes": 15,
+        "resolved_by": "problem.md examples and check output"
+      },
+      {
+        "what": "Understanding how to handle split TCP requests and poll two clients with zsock_poll",
+        "minutes": 15,
+        "resolved_by": "report hint after run 2"
+      }
+    ],
+    "confusing_terms": [
+      "MBAP",
+      "ADU",
+      "PDU",
+      "T1.5 and T3.5",
+      "RTU CRC low byte first",
+      "transaction id vs unit id"
+    ],
+    "best_moment": "When run-twin suddenly printed 31/31 and all 12 checks green after the poll loop worked first try.",
+    "worst_moment": "Reading the long problem statement in C-ish words and hitting the 40-line typing limit each block.",
+    "suggestions": [
+      "Give a tiny C primer for people who only know Python (pointers, uint8_t, headers).",
+      "Put the wire-format examples at the very top of the problem statement.",
+      "Maybe show the MBAP header as a picture/table earlier instead of long paragraphs.",
+      "The typing limit is annoying when most of the work is writing new code at once."
+    ],
+    "quote": "Too much text at the start but the examples and report hints saved it, and the sim is cool once your code goes green."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

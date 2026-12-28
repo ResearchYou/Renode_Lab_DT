@@ -1,0 +1,232 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l1--sofia-martins--20261228T175437Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/vangate:vg10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 73.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 29,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 327378,
+        "output": 2960,
+        "reasoning": 1520
+      },
+      "wall_seconds": 45.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 33.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 255144,
+        "output": 2219,
+        "reasoning": 4797
+      },
+      "wall_seconds": 54.4,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 30,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 347111,
+        "output": 2132,
+        "reasoning": 1816
+      },
+      "wall_seconds": 95.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:54:59Z",
+      "minute": 19.33,
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 17.4,
+      "queue_seconds": 3.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.537,
+      "memory_peak_bytes": 760414208,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:55:55Z",
+      "minute": 53.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 18.4,
+      "queue_seconds": 5.2,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.18,
+      "memory_peak_bytes": 755691520,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:56:32Z",
+      "minute": 73.33,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 74.3,
+      "queue_seconds": 5.3,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 68.961,
+      "memory_peak_bytes": 1036832768,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l1",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l1-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l1-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13"
+  ],
+  "tokens_total": {
+    "input": 929633,
+    "output": 7311,
+    "reasoning": 8133
+  },
+  "wall_seconds": 195.2,
+  "queue_seconds_total": 14.4,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 73,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The wording 'older than 30 ms' at the exact 30.000 ms boundary: I was not sure if 30.000 ms counts as timeout.",
+        "minutes": 5,
+        "resolved_by": "host_tests.log (cluster-11 at 30.000 ms and cluster-12 at 30.001 ms showed strict > 30000 us)"
+      },
+      {
+        "what": "The host test failure lines said only what my function returned, not the expected value, so I had to infer the rounding rule for .5 cases from the test names.",
+        "minutes": 10,
+        "resolved_by": "re-reading problem.md and reasoning from the test names"
+      }
+    ],
+    "confusing_terms": [
+      "DLC",
+      "E2E",
+      "CRC-8 SAE J1850",
+      "ISO 15765-2 / ISO-TP PCI SF FF CF FC",
+      "UDS NRC DID P2 S3",
+      "STmin BS",
+      "Motorola vs Intel bit numbering",
+      "alive counter",
+      "xorshift32",
+      "DBC"
+    ],
+    "best_moment": "Seeing all 151 host cases turn green and then the shift report show 23/23 points on the same run.",
+    "worst_moment": "Discovering that typing 50 lines in block 2 was charged 33.3 minutes instead of the 20 minutes I expected.",
+    "suggestions": [
+      "Spell out abbreviations like S3, P2, STmin, BS, DLC and DID at first use, not only in the glossary table.",
+      "Have host_tests.log print the expected value next to the returned value for each failing case.",
+      "State explicitly at block start that going over 30 typed lines is charged proportionally in session minutes."
+    ],
+    "quote": "The rules and the maths are clear once you decode the abbreviations, and the host tests give quick feedback, but read the glossary first and watch your typing pace."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

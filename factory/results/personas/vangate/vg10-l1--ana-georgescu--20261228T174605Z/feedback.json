@@ -1,0 +1,30 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 34,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 5,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 1, 5, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": [
+    "PackPower comment 'PackV * PackI / 1000' versus the raw 0.1 V and 0.1 A counts which require /100000",
+    "S3 session timeout is described in the general rules but its TODO is marked level 3"
+  ],
+  "best_moment": "The first twin run came back 151/151 host cases and 14/14 checks green; the rules were precise enough to implement in one pass.",
+  "worst_moment": "I spent a few minutes re-deriving the PackPower raw-to-kW scaling because the starter comment uses physical units while the function takes 0.1 V and 0.1 A counts.",
+  "suggestions": [
+    "Fix the PackPower TODO comment to say raw product / 100000 (or name the physical units explicitly).",
+    "Clarify whether the S3 timeout in gw_uds_tick is expected at level 1 or only level 3.",
+    "Offer a fast native check command that does not consume one of the limited twin runs, since an expert can validate pure logic on the host first."
+  ],
+  "quote": "A clean, realistic gateway exercise with an excellent report; just fix the PackPower unit comment and make the level tags match the rules."
+}

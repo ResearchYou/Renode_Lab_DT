@@ -1,0 +1,44 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 117,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [3, 3, 3, 3, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {
+      "what": "The statement says T1.5 is 860 us and T3.5 is 2.0 ms, but then says a receiver ends a frame after 1750 us of silence; I was not sure which number to use for the end of a reply.",
+      "minutes": 5,
+      "resolved_by": "rereading the exact receiver sentence in problem.md"
+    },
+    {
+      "what": "In block 4 I typed the whole gateway_run poll loop at once and went 36 typed lines over the 60-line allowance; I had to revert gateway_run and rewrite it more compactly next block.",
+      "minutes": 10,
+      "resolved_by": "typing-left and carrying the code to the next block"
+    }
+  ],
+  "confusing_terms": [
+    "MBAP and ADU are used in the opening section before the glossary defines them",
+    "T1.5 and T3.5 are not defined in the main text where they are first used",
+    "reflected polynomial 0xA001 is not explained for someone who has never seen a CRC",
+    "the wording that mbap_parse fills fields 'when there are at least 6 bytes' but also returns negative for a bad length was ambiguous to me",
+    "TODO 10 asks to implement answer_exception, but the starter already contained a working answer_exception"
+  ],
+  "best_moment": "Seeing all 12 checks and 31/31 points pass on my very first twin run after worrying about bus timing and broken replies.",
+  "worst_moment": "Discovering I had typed 96 lines in one block and had to revert the gateway_run I had just written.",
+  "suggestions": [
+    "Define MBAP, ADU, RTU, PDU, CRC and T1.5/T3.5 on first use or move the glossary before section 1.",
+    "Explain clearly why the receiver uses 1750 us while T1.5 is 860 us and T3.5 is 2000 us.",
+    "Show the typed-line count and block allowance automatically after each edit, not only when running typing-left or check."
+  ],
+  "quote": "Once I wrote the equations for the MBAP length and the CRC, the pure functions went green quickly, and the twin passed first try, but the statement made me stop and reread many times because it uses abbreviations before defining them."
+}

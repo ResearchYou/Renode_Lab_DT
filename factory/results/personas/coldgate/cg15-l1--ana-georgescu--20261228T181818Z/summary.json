@@ -1,0 +1,176 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg15-l1--ana-georgescu--20261228T181818Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/coldgate:cg15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 60.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 77,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 180182,
+        "output": 2737,
+        "reasoning": 2616
+      },
+      "wall_seconds": 51.4,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 160,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 490862,
+        "output": 6924,
+        "reasoning": 7401
+      },
+      "wall_seconds": 188.5,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:20:32Z",
+      "minute": 60.0,
+      "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+      "wall_seconds": 90.8,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 85.427,
+      "memory_peak_bytes": 1084862464,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T18:18:55Z",
+      "exit_code": 0,
+      "wall_seconds": 6.9,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg15-l1",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "c619182c416d928052bff58eaa0b8361b104c3dd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now cg15-l1, cg15-l2); cg12-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cg15-l1, cg15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg15/l1-reference-1945/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cg15/l1-controls-1945/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4"
+  ],
+  "tokens_total": {
+    "input": 671044,
+    "output": 9661,
+    "reasoning": 10017
+  },
+  "wall_seconds": 239.9,
+  "queue_seconds_total": 5.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Deciding the exact silence to keep before a request, between the 1.75 ms frame end, 2.0 ms T3.5 and the 2.5 ms reference value",
+        "minutes": 3,
+        "resolved_by": "problem.md section 3 reference values"
+      }
+    ],
+    "confusing_terms": [
+      "T3.5 quoted as 2.0 ms while the receiver ends a frame after 1.75 ms",
+      "the adus= field on client TX log lines"
+    ],
+    "best_moment": "All 78 host cases and all 12 simulation checks went green on the very first twin run.",
+    "worst_moment": "Hitting the 160-line typing allowance while writing gateway.c and having the block charged 40 minutes instead of 20.",
+    "suggestions": [
+      "Align the T3.5 number with the 1.75 ms frame-end rule, or state clearly why the receiver uses 1.75 ms.",
+      "Mention in the brief that the block allowance counts typed lines in the diff so large single-file rewrites should be split across blocks.",
+      "Replace the busy-wait in the given rs485_send with TX-done IRQ handling to better match real hardware."
+    ],
+    "quote": "A clean, realistic Modbus TCP-to-RTU gateway lab that a Zephyr developer can finish in one build-run, though students will need help with TCP reassembly and bus timing."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

@@ -1,0 +1,28 @@
+{
+  "persona_id": "andrei-ionescu",
+  "finished": true,
+  "minutes_spent": 37,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 7,
+  "stuck_points": [],
+  "confusing_terms": ["T1.5 / T3.5", "trusted-inputs", "task progress"],
+  "best_moment": "The first run-twin came back 18/18 with 40/40 points, so the whole queue, broadcast and reconnect implementation worked on the first try.",
+  "worst_moment": "The line-typing meter charged me 37 minutes of session time for one normal sitting of coding, and the terminal only accepted run-twin/check/hint like a locked-down IDE.",
+  "suggestions": [
+    "Drop or raise the typed-line budget; counting rewritten lines is not how any real IDE or code review works.",
+    "Let participants see compiler output for a single file without spending one of the few check slots.",
+    "Show the actual Zephyr/Kconfig setup in the problem statement so it is not just hidden behind the starter.",
+    "Make the host checks available from the normal report instead of a separate limited check command."
+  ],
+  "quote": "It is a decent Modbus gateway exercise, but the typing-budget gimmick and locked terminal feel like a classroom toy compared with a real embedded toolchain."
+}

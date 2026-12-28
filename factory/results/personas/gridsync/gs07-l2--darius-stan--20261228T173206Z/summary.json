@@ -1,0 +1,193 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs07-l2--darius-stan--20261228T173206Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 56.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 0,
+      "checks": 2,
+      "tokens": {
+        "input": 212564,
+        "output": 2191,
+        "reasoning": 5012
+      },
+      "wall_seconds": 101.6,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 24,
+      "minutes": 24.0,
+      "runs": 1,
+      "checks": 1,
+      "tokens": {
+        "input": 177075,
+        "output": 1476,
+        "reasoning": 681
+      },
+      "wall_seconds": 86.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:34:12Z",
+      "minute": 56.0,
+      "image_digest": "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047",
+      "wall_seconds": 57.7,
+      "queue_seconds": 6.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 51.137,
+      "memory_peak_bytes": 979038208,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T17:33:24Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 1,
+      "started": "2026-12-28T17:33:37Z",
+      "exit_code": 0,
+      "wall_seconds": 5.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-28T17:34:01Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs07-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "48c401367879af607b64da896830d87b2953d6f4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gs06-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now gs07-l1, gs07-l2); gs06-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 5 (the persona image is now gs07-l1, gs07-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs07/l2-pair-1848/p3/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs07/l2-controls-2258/p2/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047"
+  ],
+  "tokens_total": {
+    "input": 389639,
+    "output": 3667,
+    "reasoning": 5693
+  },
+  "wall_seconds": 188.5,
+  "queue_seconds_total": 6.6,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 56,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      3,
+      3,
+      4,
+      2,
+      4,
+      2,
+      3,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Forgot to subtract the cable asymmetry in filter_offset, sample test showed got 2200 want 1200.",
+        "minutes": 5,
+        "resolved_by": "test comment and problem.md glossary formula"
+      }
+    ],
+    "confusing_terms": [
+      "correctionField units 1/65536 ns",
+      "portIdentity vs clock identity",
+      "variance in Announce",
+      "HOLDOVER vs UNSYNC"
+    ],
+    "best_moment": "The first twin run came back green on all 15 checks, weird C and all.",
+    "worst_moment": "Reading the problem.md wall of terms without knowing C pointers or what ms and sm meant.",
+    "suggestions": [
+      "Give a tiny input/output example for Announce and filter early, not just prose.",
+      "The problem statement is way too much text before the first example."
+    ],
+    "quote": "It looked scary with all that hardware text, but the sample tests told me what to return and the twin passed first try."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

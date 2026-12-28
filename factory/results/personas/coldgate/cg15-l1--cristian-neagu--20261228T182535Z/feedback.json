@@ -1,0 +1,25 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 52,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Long problem statement packed with protocol terms (MBAP, ADU, PDU, T1.5/T3.5, RTU) and no quick 'wire format' cheat sheet next to the code.", "minutes": 15, "resolved_by": "re-reading the wire examples and the function comments"}
+  ],
+  "confusing_terms": ["MBAP", "ADU", "PDU", "T1.5/T3.5", "RTU", "twin window", "MB-SL"],
+  "best_moment": "The first compile and twin run came back 31/31 green, so the poll loop with per-client buffers just worked.",
+  "worst_moment": "Reading the giant problem statement at 2 a.m. before touching any code felt like homework.",
+  "suggestions": ["Put a one-screen wire-format cheat sheet at the top of problem.md with the MBAP header, RTU frame, CRC byte order and the 1.75 ms/2.5 ms/300 ms numbers.", "Show the exact compile command output in the terminal-style view so fixing C errors feels like the IDE, not a black box."],
+  "quote": "You write about 150 lines of C, hit Run once, and it's all green if you actually read the timing and byte-order rules."
+}

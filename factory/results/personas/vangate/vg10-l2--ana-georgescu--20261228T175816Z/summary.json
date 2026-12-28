@@ -1,0 +1,142 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l2--ana-georgescu--20261228T175816Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/vangate:vg10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 26.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 107,
+      "minutes": 26.8,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 419446,
+        "output": 4782,
+        "reasoning": 5685
+      },
+      "wall_seconds": 141.1,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:59:16Z",
+      "minute": 26.75,
+      "image_digest": "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a",
+      "wall_seconds": 75.3,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 69.896,
+      "memory_peak_bytes": 1038872576,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l2",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l2-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l2-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a"
+  ],
+  "tokens_total": {
+    "input": 419446,
+    "output": 4782,
+    "reasoning": 5685
+  },
+  "wall_seconds": 141.1,
+  "queue_seconds_total": 5.4,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 27,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      5,
+      2,
+      5,
+      1,
+      4,
+      1,
+      5,
+      1,
+      5,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [],
+    "confusing_terms": [],
+    "best_moment": "Seeing all 230 host cases and the full randomized shift pass on the first run after implementing the ISO-TP sender, BS/STmin handling and the two UDS reads in one pass.",
+    "worst_moment": "Deciding whether STmin applies between the flow-control frame and the first consecutive frame, since the wording only says 'between two consecutive frames'.",
+    "suggestions": [
+      "State explicitly whether STmin also separates the flow-control frame from the first consecutive frame.",
+      "Add a startup hint that the starter's handle_diag_rx already classifies flow-control frames, so students do not go looking for the FC path in the wrong place.",
+      "Consider a short note in the problem statement that the twin's CAN timing is more forgiving than real hardware for the 50 ms P2 bound."
+    ],
+    "quote": "This is a compact, realistic ISO-TP sender exercise: if you know CAN transport and UDS you will finish in half an hour, and the parts you get wrong are exactly the ones that bite you on real hardware."
+  },
+  "feedback_problems": [],
+  "sus": 92.5
+}

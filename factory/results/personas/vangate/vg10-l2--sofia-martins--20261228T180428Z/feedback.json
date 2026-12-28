@@ -1,0 +1,34 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The notation `1L LL` and the phrase 'ST is the least time between two consecutive frames' were ambiguous; I was unsure whether the gap applies between first frame and first consecutive frame too.", "minutes": 8, "resolved_by": "re-reading problem.md and choosing the safer option"}
+  ],
+  "confusing_terms": [
+    "`1L LL` length notation (it is a 12-bit length split as one hex nibble and one byte, not two bytes)",
+    "'ST is the least time between two consecutive frames' (does it include FF to first CF, and after a new FC?)",
+    "flow control S=1 'wait for another flow control' with no stated maximum waiting time"
+  ],
+  "best_moment": "Seeing all 14 checks and 230 of 230 host cases pass on the first run after checking my STmin and block-size logic carefully.",
+  "worst_moment": "Realising after writing gw_isotp.c that adding main.c would exceed the 60-line block allowance, so I had to stop and continue in the next block.",
+  "suggestions": [
+    "Define STmin explicitly as applying between consecutive frames only, or say whether the first CF after FC must also wait.",
+    "State the expected timeout or recovery when the tester never sends a flow-control frame.",
+    "Spell out the first-frame header `1L LL` with an explicit example of the high nibble and low byte.",
+    "Mention the block typing allowance clearly next to the task's 'about 125 lines' estimate so students can plan the work across blocks."
+  ],
+  "quote": "It is a clear and satisfying ISO-TP exercise once the flow-control wording is pinned down, and the detailed report makes it easy to see why each check passes or fails."
+}

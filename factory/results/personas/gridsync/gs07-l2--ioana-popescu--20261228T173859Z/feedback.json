@@ -1,0 +1,28 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 53,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The cable asymmetry sign in the offset formula; my offset stayed 2200 instead of 1200 until I subtracted asymmetry.", "minutes": 5, "resolved_by": "re-read problem.md glossary"}
+  ],
+  "confusing_terms": ["BMCA", "holdover", "median lag", "grandmaster identity", "correctionField units"],
+  "best_moment": "The twin passed all 15 checks on the first full run, including the 20 seconds of holdover.",
+  "worst_moment": "I was unsure whether 2000 ms was the right timeout for the masters table and guessed because only the 1.0 s and 2.5 s bounds were given.",
+  "suggestions": [
+    "State explicitly whether any timeout between 1.0 s and 2.5 s is accepted.",
+    "Add a small diagram showing a late message and how the median filter removes it."
+  ],
+  "quote": "It was a long and hard lab, but the explanations in the glossary were clear enough that I passed without hints."
+}

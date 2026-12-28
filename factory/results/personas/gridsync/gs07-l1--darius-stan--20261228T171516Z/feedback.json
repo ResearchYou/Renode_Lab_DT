@@ -1,0 +1,35 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 94,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 4, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Wrote the whole ptp_msg file in one go and burned 39 minutes of typing in one block", "minutes": 39, "resolved_by": "next block"},
+    {"what": "Matching the exchange messages and the sequence ids took a full block of trial and error", "minutes": 33, "resolved_by": "run report"}
+  ],
+  "confusing_terms": [
+    "portIdentity",
+    "correctionField in 1/65536 ns",
+    "ppb vs ppm",
+    "requester vs source"
+  ],
+  "best_moment": "The third run came back all green, 22/22, and the clock locked in 1.58 seconds.",
+  "worst_moment": "Burning almost the whole typing budget before my first run and getting told the block cost 39 minutes.",
+  "suggestions": [
+    "Show the failing case input bytes, not just the case name and numbers.",
+    "Let me paste a whole file without the typed-line timer punishing one big edit.",
+    "Put the exchange sequence id rules in one place instead of scattered across sections."
+  ],
+  "quote": "Way too much text to read for a first C lab, but the sim is cool and seeing all checks green felt like getting AC on Codeforces."
+}

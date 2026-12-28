@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 19:19
+Last update: 2026-12-28 21:17
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,26 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 21:17: check-in.** Hub = origin before it. Engine: token ends 29 Dec 18:11:12; chain `chain-day29a.sh`
+  (pid 3626603, guard 29 Dec 16:30) flew seven rounds since 19:15, six sessions each, every session passed in
+  budget (passes on the first run in brackets): `gs07-l1` (3), `gs07-l2` (5), `vg10-l1` (1), `vg10-l2` (4),
+  `vg10-l3` (4), `cg15-l1` (5), `cg15-l2` (4). No hint was taken in any of the 42 sessions. Committed; registry and
+  gate rerun for all 21 (`factory/results/GATE.md`): **fourteen pass every item** (GridSync, VanGate and ColdGate
+  joined). FAIL-EASY at (g): AquaLine, YubiKey, TurnKeeper, and GhostTag as it stands (`gt26-l1` five of five on the
+  first run with the sixth session flying; `gt26-l2` and `gt26` are next in the chain, then `qn21`, `qn21-l2`).
+  UNKNOWN at (g): HALO, QuakeNet, PinVault (no round on the image of record or candidate); HALO also (i).
+  Running: **w169 mt07** (SteadyCut last step, limit 23:30, task uuid `b1b392c0-40bb-42dd-aec7-62dc3f437d0b`;
+  inside its limit and committing: head `9b1108e3` = origin at 21:15, budget 155 s, failed-check text, statements,
+  hints, documents, pack builder in; `docs/margins.json` being written, runs under `~/lab-runs/mt07/`) and
+  **w170 bn07a** (TurnKeeper level 1, reading-only study of why all six pass at the first run; limit 22:45, task
+  uuid `bfb54d1d-f3ec-41a1-9759-a1a50664f36a`, brief `~/lab-reports/20261226/briefs/w170-bn07a.txt`, report
+  `~/lab-reports/20261226/bn07a.md` and `docs/bn07a-study.md` in `turnkeeper/scenario`; goal check: one file
+  changed, seven questions answered with quoted lines, one recommendation). Streams: two sessions and two workers.
+  Memory at dispatch: 4.0 GB available, `/tmp` 5.2 GB; the second worker was allowed because it reads only (no
+  compiler, no pytest, no pod) and the opencode server stood at 0.5 GB with mt07 two hours in. Nothing cancelled.
+  Next: review mt07 (goal check a to h, then registry sources, hints copies, surfaces, preflight, persona rounds
+  `mt07-l1/-l2`); bn07 (TurnKeeper level 1 change from the study plus level 2 budget 100 s); a study like bn07a for
+  GhostTag if `gt26-l1` ends six of six on the first run.
 - **28 Dec 19:19: check-in.** Hub = origin before it. **The owner minted a new token** (ends 29 Dec 18:11:12); engine
   healthy, probe 0.3 s. Memory 3.9 to 4.4 GB available, `/tmp` 5.1 GB (others' files): one worker beside two
   sessions. Collected since 17:14: mt05 (accepted), mt06a (accepted), mt06b (findings), the level 2 matrix and the

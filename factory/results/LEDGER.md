@@ -4016,3 +4016,23 @@ one of the three a row declared invisible to runs that the twin catches at once;
 alternatives fails on the twin (speed band 42.7 % against 10 %). Explanations are out (mt06b); no line is
 corrected before its reason is known. The costliest accepted firmware (a current limit looked at every 200 us)
 costs 2.2 times the reference: the reason the contract's budget sentence was changed an hour ago.
+
+## 28 Dec 21:17: seven persona rounds, three more scenarios pass every gate item
+
+Chain `chain-day29a` on the token minted 28 Dec. Six sessions a round, all passed in budget, no hint taken.
+
+| Round | Passed at the first run | Slowest pass (persona minutes) |
+|---|---|---|
+| GridSync `gs07-l1` | 3 of 6 | 94 |
+| GridSync `gs07-l2` | 5 of 6 | 73.3 |
+| VanGate `vg10-l1` | 1 of 6 | 119 |
+| VanGate `vg10-l2` | 4 of 6 | 86 |
+| VanGate `vg10-l3` | 4 of 6 | 44.8 |
+| ColdGate `cg15-l1` | 5 of 6 | 116.7 |
+| ColdGate `cg15-l2` | 4 of 6 | 88 |
+
+Gate for all 21 after them: fourteen pass every item. What the numbers do not say: every one of the 42
+sessions passed, so none of these levels has shown its ceiling; item (g) only asks that not everybody passes at
+once and that somebody passes. Five of six at the first run (`gs07-l2`, `cg15-l1`) is one session away from
+FAIL-EASY: these two levels are the next candidates for a study like bn07a if their next image's round repeats it.
+Dispatched: bn07a (reading-only study of TurnKeeper level 1, where six of six passed at once).

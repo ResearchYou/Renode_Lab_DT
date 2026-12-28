@@ -1,0 +1,147 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg15-l2--andrei-ionescu--20261228T184039Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/coldgate:cg15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 37.43,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 131,
+      "minutes": 37.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 479087,
+        "output": 4865,
+        "reasoning": 11769
+      },
+      "wall_seconds": 274.3,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:43:06Z",
+      "minute": 37.43,
+      "image_digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
+      "wall_seconds": 120.7,
+      "queue_seconds": 4.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker1",
+      "cmd_seconds": 115.849,
+      "memory_peak_bytes": 1082806272,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg15-l2",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "c619182c416d928052bff58eaa0b8361b104c3dd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now cg15-l1, cg15-l2); cg12-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cg15-l1, cg15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg15/l2-reference-1945/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cg15/l2-controls-1945/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af"
+  ],
+  "tokens_total": {
+    "input": 479087,
+    "output": 4865,
+    "reasoning": 11769
+  },
+  "wall_seconds": 274.3,
+  "queue_seconds_total": 4.9,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 37,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      2,
+      5,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "T1.5 / T3.5",
+      "trusted-inputs",
+      "task progress"
+    ],
+    "best_moment": "The first run-twin came back 18/18 with 40/40 points, so the whole queue, broadcast and reconnect implementation worked on the first try.",
+    "worst_moment": "The line-typing meter charged me 37 minutes of session time for one normal sitting of coding, and the terminal only accepted run-twin/check/hint like a locked-down IDE.",
+    "suggestions": [
+      "Drop or raise the typed-line budget; counting rewritten lines is not how any real IDE or code review works.",
+      "Let participants see compiler output for a single file without spending one of the few check slots.",
+      "Show the actual Zephyr/Kconfig setup in the problem statement so it is not just hidden behind the starter.",
+      "Make the host checks available from the normal report instead of a separate limited check command."
+    ],
+    "quote": "It is a decent Modbus gateway exercise, but the typing-budget gimmick and locked terminal feel like a classroom toy compared with a real embedded toolchain."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

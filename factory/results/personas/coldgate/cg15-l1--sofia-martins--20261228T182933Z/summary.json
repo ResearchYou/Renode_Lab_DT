@@ -1,0 +1,248 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg15-l1--sofia-martins--20261228T182933Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/coldgate:cg15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 116.67,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 26.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 218827,
+        "output": 2623,
+        "reasoning": 2166
+      },
+      "wall_seconds": 88.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 36,
+      "minutes": 24.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 107737,
+        "output": 1703,
+        "reasoning": 579
+      },
+      "wall_seconds": 27.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 29,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 165728,
+        "output": 1594,
+        "reasoning": 6288
+      },
+      "wall_seconds": 73.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 17,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 299166,
+        "output": 3680,
+        "reasoning": 4220
+      },
+      "wall_seconds": 59.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 5,
+      "lines_changed": 40,
+      "minutes": 26.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 303889,
+        "output": 2217,
+        "reasoning": 2167
+      },
+      "wall_seconds": 112.5,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:34:01Z",
+      "minute": 116.67,
+      "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+      "wall_seconds": 81.5,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 5,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 75.66,
+      "memory_peak_bytes": 1137745920,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T18:30:18Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T18:31:16Z",
+      "exit_code": 0,
+      "wall_seconds": 7.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 3,
+      "started": "2026-12-28T18:32:32Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg15-l1",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "c619182c416d928052bff58eaa0b8361b104c3dd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now cg15-l1, cg15-l2); cg12-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cg15-l1, cg15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg15/l1-reference-1945/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cg15/l1-controls-1945/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4"
+  ],
+  "tokens_total": {
+    "input": 1095347,
+    "output": 11817,
+    "reasoning": 15420
+  },
+  "wall_seconds": 361.5,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 117,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      3,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "The statement says T1.5 is 860 us and T3.5 is 2.0 ms, but then says a receiver ends a frame after 1750 us of silence; I was not sure which number to use for the end of a reply.",
+        "minutes": 5,
+        "resolved_by": "rereading the exact receiver sentence in problem.md"
+      },
+      {
+        "what": "In block 4 I typed the whole gateway_run poll loop at once and went 36 typed lines over the 60-line allowance; I had to revert gateway_run and rewrite it more compactly next block.",
+        "minutes": 10,
+        "resolved_by": "typing-left and carrying the code to the next block"
+      }
+    ],
+    "confusing_terms": [
+      "MBAP and ADU are used in the opening section before the glossary defines them",
+      "T1.5 and T3.5 are not defined in the main text where they are first used",
+      "reflected polynomial 0xA001 is not explained for someone who has never seen a CRC",
+      "the wording that mbap_parse fills fields 'when there are at least 6 bytes' but also returns negative for a bad length was ambiguous to me",
+      "TODO 10 asks to implement answer_exception, but the starter already contained a working answer_exception"
+    ],
+    "best_moment": "Seeing all 12 checks and 31/31 points pass on my very first twin run after worrying about bus timing and broken replies.",
+    "worst_moment": "Discovering I had typed 96 lines in one block and had to revert the gateway_run I had just written.",
+    "suggestions": [
+      "Define MBAP, ADU, RTU, PDU, CRC and T1.5/T3.5 on first use or move the glossary before section 1.",
+      "Explain clearly why the receiver uses 1750 us while T1.5 is 860 us and T3.5 is 2000 us.",
+      "Show the typed-line count and block allowance automatically after each edit, not only when running typing-left or check."
+    ],
+    "quote": "Once I wrote the equations for the MBAP length and the CRC, the pure functions went green quickly, and the twin passed first try, but the statement made me stop and reread many times because it uses abbreviations before defining them."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

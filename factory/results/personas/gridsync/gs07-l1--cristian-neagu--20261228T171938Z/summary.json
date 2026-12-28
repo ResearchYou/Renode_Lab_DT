@@ -1,0 +1,176 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs07-l1--cristian-neagu--20261228T171938Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs07-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 41.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 96,
+      "minutes": 38.4,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 339307,
+        "output": 3657,
+        "reasoning": 7678
+      },
+      "wall_seconds": 237.7,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 7,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 138226,
+        "output": 603,
+        "reasoning": 160
+      },
+      "wall_seconds": 51.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:23:43Z",
+      "minute": 41.2,
+      "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+      "wall_seconds": 40.1,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 35.392,
+      "memory_peak_bytes": 981299200,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T17:23:23Z",
+      "exit_code": 0,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs07-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "48c401367879af607b64da896830d87b2953d6f4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gs06-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now gs07-l1, gs07-l2); gs06-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 5 (the persona image is now gs07-l1, gs07-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs07/l1-pair-1848/p3/output/batch/reference@s11",
+    "starter_run": "/home/ultra/lab-runs/gs07/l1-controls-2258/p1/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4"
+  ],
+  "tokens_total": {
+    "input": 477533,
+    "output": 4260,
+    "reasoning": 7838
+  },
+  "wall_seconds": 289.5,
+  "queue_seconds_total": 4.7,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "typing allowance counted my whole rewrite at once and charged 38 minutes for block 1",
+        "minutes": 10,
+        "resolved_by": "reverted quality.c and moved it to the next block"
+      }
+    ],
+    "confusing_terms": [
+      "correctionField units (1/65536 ns)",
+      "portIdentity vs clock identity",
+      "cable asymmetry sign"
+    ],
+    "best_moment": "The native sample tests went 12/12 green on the first check, then the very first twin run scored 22/22.",
+    "worst_moment": "Finishing block 1 three lines over the typing allowance and having to revert a file just to run check.",
+    "suggestions": [
+      "Let people exceed the block typing pace slightly without charging a whole extra 20 minutes.",
+      "Show the typed-line budget on every edit, not just when running typing-left."
+    ],
+    "quote": "Classic hackathon spec: dense protocol details, but once you pattern-match the frame layout and stick a PI controller on it, the whole thing goes green in two runs."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

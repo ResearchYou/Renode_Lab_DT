@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 58,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "typing allowance counted my whole rewrite at once and charged 38 minutes for block 1", "minutes": 10, "resolved_by": "reverted quality.c and moved it to the next block"}],
+  "confusing_terms": ["correctionField units (1/65536 ns)", "portIdentity vs clock identity", "cable asymmetry sign"],
+  "best_moment": "The native sample tests went 12/12 green on the first check, then the very first twin run scored 22/22.",
+  "worst_moment": "Finishing block 1 three lines over the typing allowance and having to revert a file just to run check.",
+  "suggestions": ["Let people exceed the block typing pace slightly without charging a whole extra 20 minutes.", "Show the typed-line budget on every edit, not just when running typing-left."],
+  "quote": "Classic hackathon spec: dense protocol details, but once you pattern-match the frame layout and stick a PI controller on it, the whole thing goes green in two runs."
+}

@@ -1,0 +1,31 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 40,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 5,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Working out the queue/round-robin interaction and that broadcasts need the 100 ms bus rest", "minutes": 15, "resolved_by": "problem statement"}
+  ],
+  "confusing_terms": [
+    "T1.5 and T3.5 timing wording",
+    "queue size 4 or 16 with the exact 0x06 behaviour"
+  ],
+  "best_moment": "One run, all 18 checks green after my first pass at gateway.c.",
+  "worst_moment": "Realizing at the end of the block that I had used 99 of my 100 typed lines and another edit would have been rejected.",
+  "suggestions": [
+    "Show the typing allowance earlier so I can budget a big rewrite before I start.",
+    "Make the starter TODOs a bit more concrete about the queue size and round-robin pointer."
+  ],
+  "quote": "Read the TODOs, implement the obvious queue, hit run once, 40/40, go get pizza."
+}

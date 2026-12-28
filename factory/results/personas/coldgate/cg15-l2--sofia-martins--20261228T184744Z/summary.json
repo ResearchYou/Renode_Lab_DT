@@ -1,0 +1,175 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg15-l2--sofia-martins--20261228T184744Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/coldgate:cg15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 59.34,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 34,
+      "minutes": 22.7,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 168415,
+        "output": 2031,
+        "reasoning": 3306
+      },
+      "wall_seconds": 77.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 55,
+      "minutes": 36.7,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 218151,
+        "output": 2788,
+        "reasoning": 3797
+      },
+      "wall_seconds": 187.2,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:50:08Z",
+      "minute": 59.34,
+      "image_digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
+      "wall_seconds": 115.6,
+      "queue_seconds": 6.5,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 109.052,
+      "memory_peak_bytes": 1087254528,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg15-l2",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "c619182c416d928052bff58eaa0b8361b104c3dd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now cg15-l1, cg15-l2); cg12-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cg15-l1, cg15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg15/l2-reference-1945/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cg15/l2-controls-1945/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af"
+  ],
+  "tokens_total": {
+    "input": 386566,
+    "output": 4819,
+    "reasoning": 7103
+  },
+  "wall_seconds": 264.9,
+  "queue_seconds_total": 6.5,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Not sure whether 'length of 0, 1 or above 254' closes the connection or just one request; reading mbap.c showed mbap_parse already returns -1 for length < 2 or > 254.",
+        "minutes": 4,
+        "resolved_by": "reading firmware/src/mbap.c"
+      },
+      {
+        "what": "Table says 'a length of 0, 1 or above 254 closes that connection' while the starter comment says the starter reaches the same close for both clients' requests, which was confusing until I checked the actual starter code.",
+        "minutes": 3,
+        "resolved_by": "re-reading gateway.c and mbap.c"
+      }
+    ],
+    "confusing_terms": [
+      "ADU used before it is expanded (defined later in the glossary)",
+      "MB-AP, MB-SL and MB-TCP appear as reference abbreviations without expansion",
+      "T1.5 and T3.5 mentioned before their definition",
+      "pipeline / pipe4 / pipe8 / pipe_other are explained only in the glossary and table",
+      "late_repeat and stale reply wording required re-reading section 3 and the glossary"
+    ],
+    "best_moment": "Seeing all 18 checks go green on my first full run of the level 2 gateway.",
+    "worst_moment": "The moment just before running the twin, when I had written about 70 lines of queue and parsing changes and feared I had missed a pointer or queue-index bug.",
+    "suggestions": [
+      "Expand MB-AP, MB-SL and MB-TCP at first use and give the T1.5/T3.5 values next to their first mention.",
+      "State clearly next to the R22 table row that mbap_parse already returns negative for lengths below 2 or above 254, so the gateway only has to close the offending client.",
+      "Say at the start of section 1 that the queue size is 4 in the reference implementation, since pipe8 overflow depends on it."
+    ],
+    "quote": "It is demanding but very well structured: if you read the rules about the queue and the broadcasts carefully, the gateway just works."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

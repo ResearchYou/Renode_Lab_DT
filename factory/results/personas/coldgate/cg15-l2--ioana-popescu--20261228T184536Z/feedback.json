@@ -1,0 +1,30 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 80,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 4,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "The queue drained all pipelined requests in a while loop before polling the other client, so pipe_other still failed with 3 requests ahead.", "minutes": 15, "resolved_by": "report detail for queue and my own fix to serve one request per poll"},
+    {"what": "I rewrote serve() and reached the 50-line typing allowance in one block, which made the block cost 40 minutes.", "minutes": 20, "resolved_by": "typing-left warning and splitting the work across blocks"}
+  ],
+  "confusing_terms": ["ADU vs PDU wording", "round robin between the two clients", "typing allowance counting rewritten lines"],
+  "best_moment": "Seeing all 18 checks turn green and the 40/40 score after the single-serve poll change.",
+  "worst_moment": "Block 2 hitting the typing allowance after I rewrote serve(), and still failing pipe_other in the run.",
+  "suggestions": [
+    "Add a small diagram of the poll loop and per-client queues to the problem statement.",
+    "Show the typing-left counter before the first edit, not only after the code is written.",
+    "Clarify in the brief that rewriting an existing function counts toward the typing pace."
+  ],
+  "quote": "It was a hard lab, but the report told me what was wrong and I actually understand per-client queues and round robin now."
+}

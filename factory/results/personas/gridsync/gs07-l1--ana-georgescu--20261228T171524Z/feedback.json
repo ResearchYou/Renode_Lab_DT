@@ -1,0 +1,34 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 57,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 3,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 3,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 3, 2, 4, 2, 3, 3, 4, 2],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "First block hit the 160-line hard allowance at 193 typed lines after writing all five files at once; check refused and I had to roll servo.c and quality.c back to stubs. The 148-line final change was charged 37 minutes of session time, with no warning before the refusal.", "minutes": 17, "resolved_by": "self (split work across blocks)"}
+  ],
+  "confusing_terms": [
+    "rate is defined in the section 1 table as how fast the hardware clock runs, but in the glossary as the correction commanded with gc_adjust_ppb; only rate error is the sum",
+    "correctionField worked number in the glossary says 6.5 s if read as whole nanoseconds (should be 6.5 ms for 100 us of 65536-unit ticks), a typo worth fixing"
+  ],
+  "best_moment": "The first full run passed all 11 checks on the first attempt: LOCKED by 4.11 s, 0.165 us worst thermal error, 100% honest LOCKED after 15 s.",
+  "worst_moment": "The typing counter refused check at 193 lines with no prior warning and then charged 37 minutes for 148 lines, which felt like a harness artifact rather than lab work.",
+  "suggestions": [
+    "Show the typed-line budget live while editing and warn before edits push the block over pace or allowance.",
+    "Do not charge extra session minutes for rewrite churn; charge per block or per final diff, not per edited line.",
+    "Fix the correctionField worked number: 6,553,600,000 / 65536 ns is 100 us = 0.0001 s, not 6.5 s.",
+    "Randomise timing and kinds of foreign messages instead of five deterministic 2-second stretches at 28-39 s.",
+    "Add one host test case for negative correctionField truncation toward zero and one for a second Delay_Resp for an already answered request."
+  ],
+  "quote": "A solid, realistic level-1 PTP clock exercise that a strong embedded engineer will finish in one twin run, wrapped in a typing-budget harness that penalises drafting far too harshly."
+}

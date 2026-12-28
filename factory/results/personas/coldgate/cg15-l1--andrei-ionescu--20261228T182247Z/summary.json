@@ -1,0 +1,176 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg15-l1--andrei-ionescu--20261228T182247Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/coldgate:cg15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 60.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 67,
+      "minutes": 20.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 173952,
+        "output": 4204,
+        "reasoning": 4627
+      },
+      "wall_seconds": 158.3,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 140,
+      "minutes": 40.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 174536,
+        "output": 2751,
+        "reasoning": 2372
+      },
+      "wall_seconds": 157.4,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:26:31Z",
+      "minute": 60.0,
+      "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+      "wall_seconds": 85.5,
+      "queue_seconds": 5.6,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 79.867,
+      "memory_peak_bytes": 998166528,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T18:25:13Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg15-l1",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "c619182c416d928052bff58eaa0b8361b104c3dd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now cg15-l1, cg15-l2); cg12-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cg15-l1, cg15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg15/l1-reference-1945/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cg15/l1-controls-1945/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4"
+  ],
+  "tokens_total": {
+    "input": 348488,
+    "output": 6955,
+    "reasoning": 6999
+  },
+  "wall_seconds": 315.7,
+  "queue_seconds_total": 5.6,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 60,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      5,
+      2,
+      5,
+      1,
+      4,
+      2,
+      4,
+      2,
+      5,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Zephyr has no POSIX struct pollfd; I had to check problem.md for zsock_pollfd and ZSOCK_POLLIN instead of the poll() I know from Linux.",
+        "minutes": 3,
+        "resolved_by": "problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "zsock_pollfd / ZSOCK_POLLIN vs POSIX struct pollfd",
+      "ADU term for Modbus TCP frames (I usually just say frame)"
+    ],
+    "best_moment": "The twin came back green on every check on my first run, 78/78 host cases and 31/31 points, so I had Zephyr on my CV before lunch.",
+    "worst_moment": "The toolchain is not CubeIDE or Keil: no HAL names, zsock_* instead of normal sockets, and I had to burn 40 minutes of block time because I typed a 140-line gateway.c in one go.",
+    "suggestions": [
+      "Put a one-line note in the problem statement that the socket API is Zephyr's zsock_* subset, not POSIX.",
+      "Show the host-sample result in the IDE as a lint pass before the full twin run so you do not spend a run on a typo.",
+      "The RTU receiver timing (T1.5/T3.5 vs the 1.75 ms end-of-frame silence) reads like it contradicts itself; a small timing diagram would save a reread."
+    ],
+    "quote": "If you already know Modbus and bare-metal C, this lab is a quick one-morning win, just do not expect STM32 HAL or POSIX sockets."
+  },
+  "feedback_problems": [],
+  "sus": 82.5
+}

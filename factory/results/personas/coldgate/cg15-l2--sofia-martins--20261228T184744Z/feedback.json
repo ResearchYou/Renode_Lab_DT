@@ -1,0 +1,36 @@
+{
+  "persona_id": "sofia-martins",
+  "finished": true,
+  "minutes_spent": 60,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [
+    {"what": "Not sure whether 'length of 0, 1 or above 254' closes the connection or just one request; reading mbap.c showed mbap_parse already returns -1 for length < 2 or > 254.", "minutes": 4, "resolved_by": "reading firmware/src/mbap.c"},
+    {"what": "Table says 'a length of 0, 1 or above 254 closes that connection' while the starter comment says the starter reaches the same close for both clients' requests, which was confusing until I checked the actual starter code.", "minutes": 3, "resolved_by": "re-reading gateway.c and mbap.c"}
+  ],
+  "confusing_terms": [
+    "ADU used before it is expanded (defined later in the glossary)",
+    "MB-AP, MB-SL and MB-TCP appear as reference abbreviations without expansion",
+    "T1.5 and T3.5 mentioned before their definition",
+    "pipeline / pipe4 / pipe8 / pipe_other are explained only in the glossary and table",
+    "late_repeat and stale reply wording required re-reading section 3 and the glossary"
+  ],
+  "best_moment": "Seeing all 18 checks go green on my first full run of the level 2 gateway.",
+  "worst_moment": "The moment just before running the twin, when I had written about 70 lines of queue and parsing changes and feared I had missed a pointer or queue-index bug.",
+  "suggestions": [
+    "Expand MB-AP, MB-SL and MB-TCP at first use and give the T1.5/T3.5 values next to their first mention.",
+    "State clearly next to the R22 table row that mbap_parse already returns negative for lengths below 2 or above 254, so the gateway only has to close the offending client.",
+    "Say at the start of section 1 that the queue size is 4 in the reference implementation, since pipe8 overflow depends on it."
+  ],
+  "quote": "It is demanding but very well structured: if you read the rules about the queue and the broadcasts carefully, the gateway just works."
+}

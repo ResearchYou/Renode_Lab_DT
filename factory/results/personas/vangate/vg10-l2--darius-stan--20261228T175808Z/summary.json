@@ -1,0 +1,186 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l2--darius-stan--20261228T175808Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 53.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 38,
+      "minutes": 38.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 422866,
+        "output": 5116,
+        "reasoning": 5557
+      },
+      "wall_seconds": 146.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 15,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 246226,
+        "output": 1315,
+        "reasoning": 1004
+      },
+      "wall_seconds": 90.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:59:14Z",
+      "minute": 38.0,
+      "image_digest": "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a",
+      "wall_seconds": 76.3,
+      "queue_seconds": 6.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 69.531,
+      "memory_peak_bytes": 1092337664,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T18:00:47Z",
+      "minute": 53.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a",
+      "wall_seconds": 73.2,
+      "queue_seconds": 4.6,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 68.612,
+      "memory_peak_bytes": 1038450688,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l2",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l2-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l2-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a"
+  ],
+  "tokens_total": {
+    "input": 669092,
+    "output": 6431,
+    "reasoning": 6561
+  },
+  "wall_seconds": 236.7,
+  "queue_seconds_total": 11.4,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      3,
+      4,
+      3,
+      4,
+      4,
+      3,
+      4,
+      3,
+      3,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "figuring out the multi-frame flow-control and STmin send loop in main.c",
+        "minutes": 10,
+        "resolved_by": "problem examples and the failing uds-read report"
+      }
+    ],
+    "confusing_terms": [
+      "ISO-TP PCI nibbles",
+      "flow control BS/STmin",
+      "DLC",
+      "E2E CRC over data id"
+    ],
+    "best_moment": "Seeing 230 of 230 host cases go green on the first submit and then only one shift check left.",
+    "worst_moment": "The uds-read failure where the VIN response was just null and I had to realize the long-answer loop was missing.",
+    "suggestions": [
+      "Put a tiny FF/CF flow-control example right next to the code stubs",
+      "Make the problem statement shorter and examples-first"
+    ],
+    "quote": "Too much text at the start, but once I treated ISO-TP like a contest parsing problem it clicked; cool sim tho."
+  },
+  "feedback_problems": [],
+  "sus": 47.5
+}

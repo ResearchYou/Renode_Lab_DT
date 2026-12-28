@@ -1,0 +1,23 @@
+{
+  "persona_id": "ana-georgescu",
+  "finished": true,
+  "minutes_spent": 41,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 1, 4, 2, 4, 2, 5, 2],
+  "nps": 8,
+  "stuck_points": [{"what": "Choosing a filter window short enough not to make the PI loop swing after retuning", "minutes": 8, "resolved_by": "own analysis of the median lag and simulation of the loop"}],
+  "confusing_terms": ["clock error versus offset (the statement defines both but the distinction matters for honest-quality)", "variance field compared as big-endian value versus raw bytes"],
+  "best_moment": "Seeing all 31 points go green on the first twin run, including honest-quality at 100% LOCKED and 0.48 us worst holdover error.",
+  "worst_moment": "The typing budget charging 37.5 minutes for 150 lines, which felt disproportionate for one implementation pass.",
+  "suggestions": ["Give the emulated hardware a usable timer/RTC so software timestamping and timeout logic look like a real target.", "Make error messages and host test failures name the exact function and case rather than only numeric expected/got.", "Mention in the problem statement that report timings are simulated and not graded so students do not waste time parsing logs."],
+  "quote": "This is a realistic PTP level-2 exercise that rewards understanding asymmetry, delay outliers and PI lag, and the test harness tells you clearly whether your clock is honest."
+}

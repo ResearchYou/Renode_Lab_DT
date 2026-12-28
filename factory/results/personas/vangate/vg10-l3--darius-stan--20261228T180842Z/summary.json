@@ -1,0 +1,156 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l3--darius-stan--20261228T180842Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg10-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 39.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 39.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 460793,
+        "output": 9276,
+        "reasoning": 2811
+      },
+      "wall_seconds": 151.5,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:09:49Z",
+      "minute": 39.0,
+      "image_digest": "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa",
+      "wall_seconds": 80.4,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 75.416,
+      "memory_peak_bytes": 1046937600,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l3",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l3-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l3-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa"
+  ],
+  "tokens_total": {
+    "input": 460793,
+    "output": 9276,
+    "reasoning": 2811
+  },
+  "wall_seconds": 151.5,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 39,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "the typing allowance rejected my first edit (99 lines vs 40 allowed) so I had to rewrite the whole function in dense one-liners before run-twin would even start",
+        "minutes": 10,
+        "resolved_by": "compressed the code myself"
+      }
+    ],
+    "confusing_terms": [
+      "ISO-TP",
+      "NRC",
+      "S3",
+      "P2",
+      "DLC",
+      "E2E",
+      "Motorola vs Intel bit numbering",
+      "flow control BS/ST"
+    ],
+    "best_moment": "Submitting the compressed code and seeing all 26/26 points go green on the very first run.",
+    "worst_moment": "The typing meter said my edit was 99 lines and blocked run-twin, so I had to rewrite working code into ugly one-liners to fit the 40-line limit.",
+    "suggestions": [
+      "Don't count whitespace/formatting lines against the typing budget, or show the live line count while editing.",
+      "The problem statement is way too long for someone who only knows Python - put the level 3 rules in a short box at the top."
+    ],
+    "quote": "It was easy for me because the other levels were already done - just write the three TODO blocks from the spec and submit, but the typing line limit was really annoying."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

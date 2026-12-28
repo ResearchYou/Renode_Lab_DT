@@ -1,0 +1,219 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l2--ioana-popescu--20261228T180320Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg10-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 78.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 23,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 207915,
+        "output": 2408,
+        "reasoning": 4329
+      },
+      "wall_seconds": 74.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 48,
+      "minutes": 38.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 323478,
+        "output": 2501,
+        "reasoning": 1474
+      },
+      "wall_seconds": 115.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 25,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 364290,
+        "output": 1887,
+        "reasoning": 1173
+      },
+      "wall_seconds": 102.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:04:08Z",
+      "minute": 18.4,
+      "image_digest": "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a",
+      "wall_seconds": 19.4,
+      "queue_seconds": 5.7,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.664,
+      "memory_peak_bytes": 748974080,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T18:05:08Z",
+      "minute": 58.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a",
+      "wall_seconds": 79.4,
+      "queue_seconds": 4.5,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 74.933,
+      "memory_peak_bytes": 1034358784,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T18:06:45Z",
+      "minute": 78.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a",
+      "wall_seconds": 81.5,
+      "queue_seconds": 5.8,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 75.688,
+      "memory_peak_bytes": 1035132928,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l2",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l2-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l2-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:7cf7c5592a53698b52fda5a605ca080dc1804e15b3436e6e738a7f8533fbf60a"
+  ],
+  "tokens_total": {
+    "input": 895683,
+    "output": 6796,
+    "reasoning": 6976
+  },
+  "wall_seconds": 292.2,
+  "queue_seconds_total": 16.0,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 78,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The ISO-TP sending functions and the long-answer path in diag_thread were still empty, so at first no multi-frame UDS response was seen at all; I had to carefully connect tx_next, tx_fc, STmin timing and the flow-control queue.",
+        "minutes": 25,
+        "resolved_by": "reading problem.md and the headers, then implementing the TODO(level 2) sections myself"
+      }
+    ],
+    "confusing_terms": [
+      "flow control BS and STmin",
+      "first frame versus consecutive frame PCI bytes",
+      "NRC and P2"
+    ],
+    "best_moment": "Seeing native-tests go to 230/230 and then the 22 F1 90 VIN answer accepted in the simulation.",
+    "worst_moment": "Realizing the simulation only ran after host tests were green, so one missing TODO in main.c left the whole UDS read check failing with response null.",
+    "suggestions": [
+      "Put a short ISO-TP flow-control example directly in the level 2 section, maybe with the FF and first CF bytes for the VIN.",
+      "Show the exact failing host test lines in the short run output instead of only the first few."
+    ],
+    "quote": "It looks scary at first with the CRC and ISO-TP stuff, but the level 1 code is already there and once the flow-control loop clicked it was actually satisfying to pass everything."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

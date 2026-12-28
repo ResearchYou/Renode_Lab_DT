@@ -1,0 +1,28 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 88,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 3, 3, 2, 4, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "pipe_other queue check: my gateway served the whole pipeline before reading the other client's request again", "minutes": 15, "resolved_by": "run-twin report detail and hint in check output"}
+  ],
+  "confusing_terms": ["MBAP header", "PDU", "RTU frame and CRC", "0x06 vs 0x0A exceptions", "T1.5 and T3.5 silence"],
+  "best_moment": "Seeing all 18 checks turn green on the second run after fixing one loop.",
+  "worst_moment": "The first run passed 17 of 18 and I had to figure out why the round-robin queue still let two pipeline requests go first.",
+  "suggestions": [
+    "Make the problem statement shorter with a small before/after example for each new rule",
+    "Add a tiny C primer for people who only know Python, especially structs and pointers"
+  ],
+  "quote": "It looks like a wall of hardware text, but the submit-and-see-verdict loop is actually kind of fun once it builds."
+}

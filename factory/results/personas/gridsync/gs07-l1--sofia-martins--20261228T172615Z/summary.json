@@ -1,0 +1,253 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs07-l1--sofia-martins--20261228T172615Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/gridsync:gs07-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 76.66,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 44,
+      "minutes": 29.3,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 269589,
+        "output": 4258,
+        "reasoning": 10376
+      },
+      "wall_seconds": 166.0,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 39,
+      "minutes": 26.0,
+      "runs": 1,
+      "checks": 2,
+      "tokens": {
+        "input": 287537,
+        "output": 2103,
+        "reasoning": 4420
+      },
+      "wall_seconds": 89.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 32,
+      "minutes": 21.3,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 350458,
+        "output": 2933,
+        "reasoning": 1741
+      },
+      "wall_seconds": 77.9,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:29:50Z",
+      "minute": 55.33,
+      "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+      "wall_seconds": 17.4,
+      "queue_seconds": 4.7,
+      "n": 1,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 12.653,
+      "memory_peak_bytes": 697073664,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:30:48Z",
+      "minute": 76.66,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+      "wall_seconds": 38.1,
+      "queue_seconds": 5.3,
+      "n": 2,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker1",
+      "cmd_seconds": 32.778,
+      "memory_peak_bytes": 973533184,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T17:28:45Z",
+      "exit_code": 1,
+      "wall_seconds": 8.1,
+      "infra_error": false
+    },
+    {
+      "n": 2,
+      "block": 2,
+      "started": "2026-12-28T17:29:28Z",
+      "exit_code": 1,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    },
+    {
+      "n": 3,
+      "block": 2,
+      "started": "2026-12-28T17:29:37Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs07-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "48c401367879af607b64da896830d87b2953d6f4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gs06-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now gs07-l1, gs07-l2); gs06-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 5 (the persona image is now gs07-l1, gs07-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs07/l1-pair-1848/p3/output/batch/reference@s11",
+    "starter_run": "/home/ultra/lab-runs/gs07/l1-controls-2258/p1/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4"
+  ],
+  "tokens_total": {
+    "input": 907584,
+    "output": 9294,
+    "reasoning": 16537
+  },
+  "wall_seconds": 333.5,
+  "queue_seconds_total": 10.0,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 76,
+    "ratings": {
+      "task_clarity": 2,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Undefined abbreviations (PTP, PMU, ppb, BMCA, correctionField) and no offset formula in section 2; I kept jumping to the glossary.",
+        "minutes": 10,
+        "resolved_by": "rereading the glossary and working the equations in my journal"
+      },
+      {
+        "what": "My first version of ptp_msg.c was 79 typed lines and exceeded the 60-line block allowance; I had to compact it.",
+        "minutes": 6,
+        "resolved_by": "compacting the file and checking typing-left"
+      },
+      {
+        "what": "Typo has_ms instead of have_ms caused a compile error in exchange.c.",
+        "minutes": 3,
+        "resolved_by": "check compiler error"
+      },
+      {
+        "what": "First twin run failed the host suite because servo.c and quality.c were still stubs; I had to infer the expected servo behaviour from the failure summary.",
+        "minutes": 8,
+        "resolved_by": "reading the run-twin failure messages and implementing the PI servo and quality logic"
+      }
+    ],
+    "confusing_terms": [
+      "PTP",
+      "PMU",
+      "ppb",
+      "BMCA",
+      "correctionField",
+      "grandmaster",
+      "portIdentity",
+      "HOLDOVER",
+      "ms and sm (look like milliseconds but are nanoseconds)",
+      "cable asymmetry",
+      "quality/HONEST LOCKED wording",
+      "level 2 references in a level 1 task"
+    ],
+    "best_moment": "When run 2 passed all 22/22 checks and the PI controller I designed from the equations kept every node below 0.24 microseconds.",
+    "worst_moment": "When my first file went over the typed-line allowance and I saw '79 typed lines of your 60-line allowance' with the block almost rejected.",
+    "suggestions": [
+      "Put the offset formula directly in section 2 next to the ms and sm definitions.",
+      "Define PTP, PMU, ppb, correctionField and portIdentity at first use, not only in the glossary.",
+      "Mention the typed-line allowance in the session brief and how it is charged.",
+      "Add sample tests for servo_update and quality_update so the fast check command covers them.",
+      "Avoid explaining level 2 features (BMCA, HOLDOVER, filter) in the middle of a level 1 statement, or put them in a clearly separated section."
+    ],
+    "quote": "The math of two-way time transfer and the PI servo became clear and satisfying, but you must keep the glossary open all the time because many abbreviations are not defined in the text."
+  },
+  "feedback_problems": [],
+  "sus": 60.0
+}

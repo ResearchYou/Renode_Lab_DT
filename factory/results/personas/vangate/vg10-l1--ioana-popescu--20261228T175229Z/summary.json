@@ -1,0 +1,222 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l1--ioana-popescu--20261228T175229Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 78.4,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 27,
+      "minutes": 21.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 558936,
+        "output": 3142,
+        "reasoning": 3061
+      },
+      "wall_seconds": 60.3,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 48,
+      "minutes": 38.4,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 415009,
+        "output": 3765,
+        "reasoning": 2184
+      },
+      "wall_seconds": 49.1,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 23,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 421669,
+        "output": 2214,
+        "reasoning": 1193
+      },
+      "wall_seconds": 95.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:53:03Z",
+      "minute": 21.6,
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 19.4,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.515,
+      "memory_peak_bytes": 713580544,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:53:57Z",
+      "minute": 60.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 18.4,
+      "queue_seconds": 4.9,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.48,
+      "memory_peak_bytes": 712056832,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:54:33Z",
+      "minute": 78.4,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 75.3,
+      "queue_seconds": 5.8,
+      "n": 3,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 69.474,
+      "memory_peak_bytes": 1038917632,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 3,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l1",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l1-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l1-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13"
+  ],
+  "tokens_total": {
+    "input": 1395614,
+    "output": 9121,
+    "reasoning": 6438
+  },
+  "wall_seconds": 205.2,
+  "queue_seconds_total": 16.6,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 80,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "La inceput host_tests.log arata 86/151 si nu stiam exact ce asteapta testele pentru timeout si recuperarea dupa doua cadre bune; am reluat regula 3 si am implementat gw_cluster.c.",
+        "minutes": 25,
+        "resolved_by": "citirea atenta a regulilor din problem.md"
+      }
+    ],
+    "confusing_terms": [
+      "E2E",
+      "alive counter",
+      "Motorola vs Intel bit numbering",
+      "NRC",
+      "P2 / S3 / STmin / BS",
+      "ISO-TP frame types (SF, FF, CF, FC)"
+    ],
+    "best_moment": "Cand am vazut 151/151 la native-tests si apoi toate cele 12 verificari din simulare verzi, mai ales ca ma temeam de partea de firewall si timeout.",
+    "worst_moment": "Cand am scris prea mult intr-un block la gw_cluster.c si a trebuit sa rescriu codul mai compact ca sa ma incadrez in limita de typing.",
+    "suggestions": [
+      "Sa se spuna din start mai clar cat de mult conteaza ritmul de tastare, ca sa nu fiu nevoita sa rescriu codul ca sa intru in limita.",
+      "Tabelul de termeni din problem.md este foarte util; as aprecia si un mic exemplu numeric pentru PackPower, ca sa fie clar impartirea la 100000 din valorile x10."
+    ],
+    "quote": "A fost un laborator greu la inceput pentru ca nu stiam CRC sau CAN, dar dupa ce am luat regulile pe rand si am rulat des, a fost chiar satisfacator sa vad totul trecand."
+  },
+  "feedback_problems": [],
+  "sus": 75.0
+}

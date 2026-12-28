@@ -1,0 +1,36 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 65,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 4],
+  "nps": 8,
+  "stuck_points": [
+    {
+      "what": "My parse-announce returned -1 because I put 64 at the wrong index in my message-length table; the host failure line only showed the expected/got fields, so I had to count the array entries myself.",
+      "minutes": 10,
+      "resolved_by": "run report and re-reading my own table"
+    }
+  ],
+  "confusing_terms": [
+    "correctionField units of 1/65536 ns",
+    "portIdentity versus clock identity",
+    "the asymmetry sign in exchange_offset"
+  ],
+  "best_moment": "Seeing all 11 checks pass on the twin with every node LOCKED by 4 seconds and the thermal error only 0.13 us.",
+  "worst_moment": "The first twin run stopped before the simulation because my announce length table had one entry misplaced.",
+  "suggestions": [
+    "Print the input message bytes in the host parse failure line, not only the expected and got fields.",
+    "Add a sample announce message to tests/test_samples.c so the length table mistake is caught by check."
+  ],
+  "quote": "It was hard at first because I had never done PTP or a servo, but once the exchange matched and the PI gains worked it felt really good to see all the nodes lock."
+}

@@ -1,0 +1,143 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l3--andrei-ionescu--20261228T181116Z",
+  "persona": {
+    "id": "andrei-ionescu",
+    "name": "Andrei Ionescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/vangate:vg10-l3",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 28.86,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 101,
+      "minutes": 28.9,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 325312,
+        "output": 3884,
+        "reasoning": 2485
+      },
+      "wall_seconds": 133.6,
+      "launcher_exit": 0,
+      "allowance": 140,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:12:01Z",
+      "minute": 28.86,
+      "image_digest": "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa",
+      "wall_seconds": 80.5,
+      "queue_seconds": 5.5,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 75.045,
+      "memory_peak_bytes": 1042595840,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l3",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l3-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l3-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:a763e5972e8423afca19fa9abea927cf5dba5dd26f8cce030368c724f3df4dfa"
+  ],
+  "tokens_total": {
+    "input": 325312,
+    "output": 3884,
+    "reasoning": 2485
+  },
+  "wall_seconds": 133.6,
+  "queue_seconds_total": 5.5,
+  "feedback": {
+    "persona_id": "andrei-ionescu",
+    "finished": true,
+    "minutes_spent": 29,
+    "ratings": {
+      "task_clarity": 5,
+      "difficulty": 1,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 5,
+      "error_messages": 4,
+      "realism": 4,
+      "hints_quality": 3
+    },
+    "sus": [
+      4,
+      2,
+      5,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [],
+    "confusing_terms": [
+      "S3 timeout description was slightly ambiguous about what survives the timeout (unlocked flag and wrong-key count)"
+    ],
+    "best_moment": "One shot: wrote the whole level 3 block from the statement and the first run came back 26/26 with the host suite at 253/253.",
+    "worst_moment": "Realising that levels 1 and 2 were already complete and the actual work was only about 100 lines of UDS logic, so there was almost no Zephyr or Renode to learn for my CV.",
+    "suggestions": [
+      "Make level 3 harder or leave some of the gateway/ISO-TP work unbuilt so there is actual embedded integration work, not just a UDS state machine in one file.",
+      "Print a live progress indicator during the 2-4 minute Renode run so it does not look frozen."
+    ],
+    "quote": "It is a clean UDS security-access exercise with CAN framing, but almost everything is already written, so do not expect to learn Zephyr from it."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

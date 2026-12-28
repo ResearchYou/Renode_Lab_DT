@@ -1,0 +1,151 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg15-l2--ana-georgescu--20261228T183611Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/coldgate:cg15-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 26.5,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 106,
+      "minutes": 26.5,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 376849,
+        "output": 5059,
+        "reasoning": 8787
+      },
+      "wall_seconds": 255.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:38:14Z",
+      "minute": 26.5,
+      "image_digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
+      "wall_seconds": 122.8,
+      "queue_seconds": 4.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 18,
+      "checks_total": 18,
+      "node": "k8s-worker2",
+      "cmd_seconds": 118.595,
+      "memory_peak_bytes": 1053888512,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg15-l2",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "c619182c416d928052bff58eaa0b8361b104c3dd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now cg15-l1, cg15-l2); cg12-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cg15-l1, cg15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg15/l2-reference-1945/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cg15/l2-controls-1945/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:d577fae69e5e7a336b1753e423939e2d9f19061b72e5d7cbed25fd3af82e12af"
+  ],
+  "tokens_total": {
+    "input": 376849,
+    "output": 5059,
+    "reasoning": 8787
+  },
+  "wall_seconds": 255.6,
+  "queue_seconds_total": 4.2,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 26,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 3,
+      "report_usefulness": 5,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      1
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Deciding whether queue size 4 or 16 was intended given the 100 ms 0x06 limit and serial reply delays; reading the R18/R19 wording carefully resolved it.",
+        "minutes": 4,
+        "resolved_by": "problem.md rules R18/R19"
+      }
+    ],
+    "confusing_terms": [
+      "R19 wording 'at most 1 of the backlog starts between its arrival and its start' is awkward to parse on first read",
+      "the pipe4 description says every request gets its own reply or 0x06 within 100 ms, which cannot literally apply to serial own-replies with 20-40 ms device delays"
+    ],
+    "best_moment": "Seeing all 18 checks, including queue, broadcast and bad-requests, go green on the first twin run after a single clean rewrite of the poll loop.",
+    "worst_moment": "Deciding how much polling and socket handling the single blocking transact path could swallow without breaking the stalled-client and round-robin limits.",
+    "suggestions": [
+      "Clarify in the pipe4/pipe8 text that the 100 ms limit applies to immediate 0x06 answers, not to own replies queued behind earlier bus transactions.",
+      "Mention in the starter comments that a queue size of 4 is sufficient and expected for pipe8.",
+      "A note about blocking the poll loop during transact and the 100 ms broadcast rest would save students some uncertainty about latency limits."
+    ],
+    "quote": "This is a well-built gateway lab: the level 2 rules are realistic, the twin behaves like a simple single-threaded Zephyr poll loop, and an experienced embedded engineer can solve it in one focused sitting."
+  },
+  "feedback_problems": [],
+  "sus": 77.5
+}

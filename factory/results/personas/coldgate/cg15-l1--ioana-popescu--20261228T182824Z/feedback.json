@@ -1,0 +1,28 @@
+{
+  "persona_id": "ioana-popescu",
+  "finished": true,
+  "minutes_spent": 85,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 5,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "Understanding the CRC bit shifting and the RTU frame fields from the statement", "minutes": 15, "resolved_by": "rereading problem.md section 2"}
+  ],
+  "confusing_terms": ["MBAP header length field", "reflected polynomial", "T1.5 and T3.5 silence times", "exception 0x0B vs 0x04"],
+  "best_moment": "Seeing all 12 checks green on my very first twin run after the sample tests passed.",
+  "worst_moment": "Realizing my first gateway_run was too long for the typing allowance and having to rewrite it compactly.",
+  "suggestions": [
+    "Give one small worked example of the CRC loop in the statement, not only the polynomial values.",
+    "Show the expected TCP split request behaviour with a short diagram."
+  ],
+  "quote": "It is a long problem to read, but once the frames make sense the gateway really works and I learned a lot about Modbus and framing."
+}

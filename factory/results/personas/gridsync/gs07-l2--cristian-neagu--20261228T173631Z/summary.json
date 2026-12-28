@@ -1,0 +1,150 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs07-l2--cristian-neagu--20261228T173631Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/gridsync:gs07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 36.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 90,
+      "minutes": 36.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 184926,
+        "output": 3697,
+        "reasoning": 4139
+      },
+      "wall_seconds": 131.4,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:37:26Z",
+      "minute": 36.0,
+      "image_digest": "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047",
+      "wall_seconds": 57.7,
+      "queue_seconds": 5.8,
+      "n": 1,
+      "block": 1,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker2",
+      "cmd_seconds": 51.937,
+      "memory_peak_bytes": 985489408,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs07-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "48c401367879af607b64da896830d87b2953d6f4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gs06-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now gs07-l1, gs07-l2); gs06-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 5 (the persona image is now gs07-l1, gs07-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs07/l2-pair-1848/p3/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs07/l2-controls-2258/p2/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047"
+  ],
+  "tokens_total": {
+    "input": 184926,
+    "output": 3697,
+    "reasoning": 4139
+  },
+  "wall_seconds": 131.4,
+  "queue_seconds_total": 5.8,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 36,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Figuring out whether to add or subtract the cable asymmetry and how big a median window to use for late messages",
+        "minutes": 8,
+        "resolved_by": "problem.md sections 2 and 4"
+      }
+    ],
+    "confusing_terms": [
+      "correctionField units of 1/65536 ns",
+      "variance field byte order in Announce"
+    ],
+    "best_moment": "The whole run went green on the first twin run after filling in the five functions, including holdover and recovery.",
+    "worst_moment": "Reading the long problem statement at 2 a.m. and catching the asymmetry sign and filter lag details before typing anything.",
+    "suggestions": [
+      "Put the asymmetry formula and median-window guidance right next to the function stubs so people do not have to reread the whole spec.",
+      "Show the first failing check in the report at the very top so impatient people do not scroll past everything else."
+    ],
+    "quote": "Grab the starter, fill in the five TODOs, subtract the asymmetry, median-filter the offsets and lower the gains, and it passes first try."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

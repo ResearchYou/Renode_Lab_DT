@@ -1,0 +1,193 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg15-l1--ioana-popescu--20261228T182824Z",
+  "persona": {
+    "id": "ioana-popescu",
+    "name": "Ioana Popescu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/coldgate:cg15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 107.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 44,
+      "minutes": 35.2,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 429243,
+        "output": 4651,
+        "reasoning": 6607
+      },
+      "wall_seconds": 95.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 50,
+      "minutes": 40.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 250260,
+        "output": 1737,
+        "reasoning": 1018
+      },
+      "wall_seconds": 67.5,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 40,
+      "minutes": 32.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 358112,
+        "output": 4457,
+        "reasoning": 5216
+      },
+      "wall_seconds": 142.8,
+      "launcher_exit": 0,
+      "allowance": 50,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:32:01Z",
+      "minute": 107.2,
+      "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+      "wall_seconds": 81.5,
+      "queue_seconds": 5.9,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker1",
+      "cmd_seconds": 75.643,
+      "memory_peak_bytes": 1081585664,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2026-12-28T18:30:09Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg15-l1",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "c619182c416d928052bff58eaa0b8361b104c3dd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now cg15-l1, cg15-l2); cg12-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cg15-l1, cg15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg15/l1-reference-1945/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cg15/l1-controls-1945/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4"
+  ],
+  "tokens_total": {
+    "input": 1037615,
+    "output": 10845,
+    "reasoning": 12841
+  },
+  "wall_seconds": 305.8,
+  "queue_seconds_total": 5.9,
+  "feedback": {
+    "persona_id": "ioana-popescu",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "Understanding the CRC bit shifting and the RTU frame fields from the statement",
+        "minutes": 15,
+        "resolved_by": "rereading problem.md section 2"
+      }
+    ],
+    "confusing_terms": [
+      "MBAP header length field",
+      "reflected polynomial",
+      "T1.5 and T3.5 silence times",
+      "exception 0x0B vs 0x04"
+    ],
+    "best_moment": "Seeing all 12 checks green on my very first twin run after the sample tests passed.",
+    "worst_moment": "Realizing my first gateway_run was too long for the typing allowance and having to rewrite it compactly.",
+    "suggestions": [
+      "Give one small worked example of the CRC loop in the statement, not only the polynomial values.",
+      "Show the expected TCP split request behaviour with a short diagram."
+    ],
+    "quote": "It is a long problem to read, but once the frames make sense the gateway really works and I learned a lot about Modbus and framing."
+  },
+  "feedback_problems": [],
+  "sus": 72.5
+}

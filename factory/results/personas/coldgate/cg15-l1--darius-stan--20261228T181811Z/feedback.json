@@ -1,0 +1,32 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 94,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 3, 3, 4, 4, 2, 3, 2, 3, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "C types, pointers and header files in the starter; spent time guessing uint8_t/size_t and what * meant", "minutes": 20, "resolved_by": "compiler errors and the sample tests"},
+    {"what": "Had to read the MBAP/RTU wire format from the statement and figure out length includes the unit id", "minutes": 15, "resolved_by": "problem.md examples and check output"},
+    {"what": "Understanding how to handle split TCP requests and poll two clients with zsock_poll", "minutes": 15, "resolved_by": "report hint after run 2"}
+  ],
+  "confusing_terms": ["MBAP", "ADU", "PDU", "T1.5 and T3.5", "RTU CRC low byte first", "transaction id vs unit id"],
+  "best_moment": "When run-twin suddenly printed 31/31 and all 12 checks green after the poll loop worked first try.",
+  "worst_moment": "Reading the long problem statement in C-ish words and hitting the 40-line typing limit each block.",
+  "suggestions": [
+    "Give a tiny C primer for people who only know Python (pointers, uint8_t, headers).",
+    "Put the wire-format examples at the very top of the problem statement.",
+    "Maybe show the MBAP header as a picture/table earlier instead of long paragraphs.",
+    "The typing limit is annoying when most of the work is writing new code at once."
+  ],
+  "quote": "Too much text at the start but the examples and report hints saved it, and the sim is cool once your code goes green."
+}

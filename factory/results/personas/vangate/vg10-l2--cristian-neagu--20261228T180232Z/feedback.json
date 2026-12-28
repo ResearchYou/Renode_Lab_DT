@@ -1,0 +1,23 @@
+{
+  "persona_id": "cristian-neagu",
+  "finished": true,
+  "minutes_spent": 37,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 3,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 3
+  },
+  "sus": [4, 2, 4, 2, 4, 2, 4, 2, 4, 2],
+  "nps": 8,
+  "stuck_points": [],
+  "confusing_terms": ["STmin encoding F1..F9", "flow-control status S=1 vs S=2", "block size semantics"],
+  "best_moment": "One edit pass and the whole 23-point level 2 run went green on the first twin run.",
+  "worst_moment": "None really, though the ISO-TP flow-control corner cases took a careful read to get right.",
+  "suggestions": ["Show the ISO-TP state machine as a small diagram in the problem statement"],
+  "quote": "If you know Go it's just a state machine, read the flow-control rules and you'll get green in one run."
+}

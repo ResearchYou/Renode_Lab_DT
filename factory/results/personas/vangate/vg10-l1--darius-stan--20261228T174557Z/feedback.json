@@ -1,0 +1,29 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 119,
+  "ratings": {
+    "task_clarity": 3,
+    "difficulty": 3,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 3,
+    "error_messages": 2,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 3, 4, 3, 4, 2, 3, 2, 4, 4],
+  "nps": 7,
+  "stuck_points": [
+    {"what": "SpeedValid test stayed red at the end; I was clearing speed_valid on every bad 0x101 frame instead of only resetting the recovery count", "minutes": 15, "resolved_by": "read the report inputs and rule 3 wording"}
+  ],
+  "confusing_terms": ["DLC", "E2E", "ISO-TP", "UDS", "NRC", "DID", "alive counter", "xorshift32", "Motorola vs Intel bit numbering", "P2", "S3", "STmin"],
+  "best_moment": "Seeing 23/23 pass after fixing the last timeout line, the twin actually felt like an online judge.",
+  "worst_moment": "Reading a huge problem.md full of protocol names I had never seen before while tired on a Saturday night.",
+  "suggestions": [
+    "Too much text in problem.md; put a short input/output examples section first",
+    "Give a tiny worked example for the CRC and counter check in C-like pseudocode",
+    "Make host test failure messages say what to change, not just returned vs expected"
+  ],
+  "quote": "C firmware is weird but the twin is cool once you just submit and read the verdict."
+}

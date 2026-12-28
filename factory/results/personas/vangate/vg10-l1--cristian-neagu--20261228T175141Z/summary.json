@@ -1,0 +1,184 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l1--cristian-neagu--20261228T175141Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 51.2,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 94,
+      "minutes": 37.6,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 387663,
+        "output": 5815,
+        "reasoning": 2391
+      },
+      "wall_seconds": 64.7,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 34,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 198309,
+        "output": 1660,
+        "reasoning": 216
+      },
+      "wall_seconds": 86.1,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:52:21Z",
+      "minute": 37.6,
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 20.4,
+      "queue_seconds": 7.3,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.144,
+      "memory_peak_bytes": 776298496,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:52:55Z",
+      "minute": 51.2,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 74.2,
+      "queue_seconds": 6.1,
+      "n": 2,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 68.13,
+      "memory_peak_bytes": 1034690560,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 2,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l1",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l1-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l1-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13"
+  ],
+  "tokens_total": {
+    "input": 585972,
+    "output": 7475,
+    "reasoning": 2607
+  },
+  "wall_seconds": 150.8,
+  "queue_seconds_total": 13.4,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 58,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 2,
+      "fun": 3,
+      "learning": 3,
+      "report_usefulness": 3,
+      "error_messages": 3,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      3,
+      3,
+      2,
+      3,
+      3,
+      3,
+      3
+    ],
+    "nps": 6,
+    "stuck_points": [
+      {
+        "what": "I pasted all the level 1 code in one go and hit the 100-line typing allowance before I could press Run, so I had to rip doors and UDS back out and redo them the next block",
+        "minutes": 5,
+        "resolved_by": "typing-left and the next block"
+      }
+    ],
+    "confusing_terms": [
+      "typing allowance vs. session minutes it will cost",
+      "E2E / SG_ Motorola bit numbering in the DBC"
+    ],
+    "best_moment": "Seeing build, 151/151 host tests and every simulator check go green on the first full run after pasting everything in.",
+    "worst_moment": "Getting blocked from running the twin because I typed 128 lines instead of 100 and having to undo working code.",
+    "suggestions": [
+      "Show the typing budget before the edit, not only when Run refuses, so I don't write code I have to delete.",
+      "Let a block carry over unused typing lines or warn earlier when a paste would blow the allowance."
+    ],
+    "quote": "The hardware sim and host tests are fast and the checks are clear, but the line-typing meter blocked my first Run and made me redo a chunk of code for no reason."
+  },
+  "feedback_problems": [],
+  "sus": 55.0
+}

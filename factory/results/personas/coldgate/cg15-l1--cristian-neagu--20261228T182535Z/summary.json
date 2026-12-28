@@ -1,0 +1,180 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "cg15-l1--cristian-neagu--20261228T182535Z",
+  "persona": {
+    "id": "cristian-neagu",
+    "name": "Cristian Neagu",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/coldgate:cg15-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 180,
+  "minutes_at_pass": 47.6,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 77,
+      "minutes": 30.8,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 243360,
+        "output": 3185,
+        "reasoning": 3195
+      },
+      "wall_seconds": 102.8,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 42,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 152836,
+        "output": 2312,
+        "reasoning": 1055
+      },
+      "wall_seconds": 109.9,
+      "launcher_exit": 0,
+      "allowance": 100,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T18:27:42Z",
+      "minute": 47.6,
+      "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+      "wall_seconds": 81.5,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 12,
+      "checks_total": 12,
+      "node": "k8s-worker2",
+      "cmd_seconds": 76.538,
+      "memory_peak_bytes": 1062203392,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T18:26:49Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/coldgate:cg15-l1",
+    "scenario": "coldgate",
+    "gate": {
+      "commit": "c619182c416d928052bff58eaa0b8361b104c3dd",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on cg12-l1: 6 of 6 passed in budget, 3 on the first run, hints taken: 1 (the persona image is now cg15-l1, cg15-l2); cg12-l2: 6 of 6 passed in budget, 5 on the first run, hints taken: 0 (the persona image is now cg15-l1, cg15-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/cg15/l1-reference-1945/output/batch/reference@s2",
+    "starter_run": "/home/ultra/lab-runs/cg15/l1-controls-1945/output/batch/starter@s1"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:79aaae58ee032a36a18194263b21f753c29e1da72e7789aa84ab806953cbd7f4"
+  ],
+  "tokens_total": {
+    "input": 396196,
+    "output": 5497,
+    "reasoning": 4250
+  },
+  "wall_seconds": 212.7,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "cristian-neagu",
+    "finished": true,
+    "minutes_spent": 52,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 2,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 3,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      2,
+      4,
+      2,
+      4,
+      2,
+      4,
+      3
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "Long problem statement packed with protocol terms (MBAP, ADU, PDU, T1.5/T3.5, RTU) and no quick 'wire format' cheat sheet next to the code.",
+        "minutes": 15,
+        "resolved_by": "re-reading the wire examples and the function comments"
+      }
+    ],
+    "confusing_terms": [
+      "MBAP",
+      "ADU",
+      "PDU",
+      "T1.5/T3.5",
+      "RTU",
+      "twin window",
+      "MB-SL"
+    ],
+    "best_moment": "The first compile and twin run came back 31/31 green, so the poll loop with per-client buffers just worked.",
+    "worst_moment": "Reading the giant problem statement at 2 a.m. before touching any code felt like homework.",
+    "suggestions": [
+      "Put a one-screen wire-format cheat sheet at the top of problem.md with the MBAP header, RTU frame, CRC byte order and the 1.75 ms/2.5 ms/300 ms numbers.",
+      "Show the exact compile command output in the terminal-style view so fixing C errors feels like the IDE, not a black box."
+    ],
+    "quote": "You write about 150 lines of C, hit Run once, and it's all green if you actually read the timing and byte-order rules."
+  },
+  "feedback_problems": [],
+  "sus": 70.0
+}

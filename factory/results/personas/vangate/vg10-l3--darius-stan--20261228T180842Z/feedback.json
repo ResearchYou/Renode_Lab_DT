@@ -1,0 +1,23 @@
+{
+  "persona_id": "darius-stan",
+  "finished": true,
+  "minutes_spent": 39,
+  "ratings": {
+    "task_clarity": 4,
+    "difficulty": 2,
+    "fun": 4,
+    "learning": 4,
+    "report_usefulness": 4,
+    "error_messages": 3,
+    "realism": 4,
+    "hints_quality": 4
+  },
+  "sus": [4, 2, 5, 2, 4, 2, 4, 2, 4, 3],
+  "nps": 8,
+  "stuck_points": [{"what": "the typing allowance rejected my first edit (99 lines vs 40 allowed) so I had to rewrite the whole function in dense one-liners before run-twin would even start", "minutes": 10, "resolved_by": "compressed the code myself"}],
+  "confusing_terms": ["ISO-TP", "NRC", "S3", "P2", "DLC", "E2E", "Motorola vs Intel bit numbering", "flow control BS/ST"],
+  "best_moment": "Submitting the compressed code and seeing all 26/26 points go green on the very first run.",
+  "worst_moment": "The typing meter said my edit was 99 lines and blocked run-twin, so I had to rewrite working code into ugly one-liners to fit the 40-line limit.",
+  "suggestions": ["Don't count whitespace/formatting lines against the typing budget, or show the live line count while editing.", "The problem statement is way too long for someone who only knows Python - put the level 3 rules in a short box at the top."],
+  "quote": "It was easy for me because the other levels were already done - just write the three TODO blocks from the spec and submit, but the typing line limit was really annoying."
+}

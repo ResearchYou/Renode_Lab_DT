@@ -1,0 +1,281 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "vg10-l1--darius-stan--20261228T174557Z",
+  "persona": {
+    "id": "darius-stan",
+    "name": "Darius Stan",
+    "mode": "solve",
+    "reasoning_effort": "low"
+  },
+  "image": "renode-lab/vangate:vg10-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 120,
+  "minutes_at_pass": 119.0,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 29,
+      "minutes": 29.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 248968,
+        "output": 2227,
+        "reasoning": 3154
+      },
+      "wall_seconds": 58.9,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 34,
+      "minutes": 34.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 177399,
+        "output": 1631,
+        "reasoning": 1834
+      },
+      "wall_seconds": 56.3,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 24,
+      "minutes": 24.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 237834,
+        "output": 1309,
+        "reasoning": 468
+      },
+      "wall_seconds": 33.0,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    },
+    {
+      "n": 4,
+      "lines_changed": 32,
+      "minutes": 32.0,
+      "runs": 2,
+      "checks": 0,
+      "tokens": {
+        "input": 924775,
+        "output": 3174,
+        "reasoning": 8160
+      },
+      "wall_seconds": 218.7,
+      "launcher_exit": 0,
+      "allowance": 40,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:46:34Z",
+      "minute": 29.0,
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 18.4,
+      "queue_seconds": 5.2,
+      "n": 1,
+      "block": 1,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker1",
+      "cmd_seconds": 13.236,
+      "memory_peak_bytes": 700088320,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:47:16Z",
+      "minute": 63.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 19.5,
+      "queue_seconds": 6.1,
+      "n": 2,
+      "block": 2,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.421,
+      "memory_peak_bytes": 724074496,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:48:04Z",
+      "minute": 87.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 18.4,
+      "queue_seconds": 4.9,
+      "n": 3,
+      "block": 3,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 2,
+      "checks_total": 3,
+      "node": "k8s-worker2",
+      "cmd_seconds": 13.492,
+      "memory_peak_bytes": 745197568,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:48:37Z",
+      "minute": 119.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 76.2,
+      "queue_seconds": 7.1,
+      "n": 4,
+      "block": 4,
+      "exit_code": 1,
+      "passed": false,
+      "checks_passed": 13,
+      "checks_total": 14,
+      "node": "k8s-worker1",
+      "cmd_seconds": 69.122,
+      "memory_peak_bytes": 1048723456,
+      "infra_error": false
+    },
+    {
+      "started": "2026-12-28T17:50:45Z",
+      "minute": 119.0,
+      "previous_results": "previous-results.json",
+      "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+      "wall_seconds": 75.3,
+      "queue_seconds": 4.7,
+      "n": 5,
+      "block": 4,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 14,
+      "checks_total": 14,
+      "node": "k8s-worker2",
+      "cmd_seconds": 70.618,
+      "memory_peak_bytes": 1101856768,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [],
+  "first_pass_run": 5,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/vangate:vg10-l1",
+    "scenario": "vangate",
+    "gate": {
+      "commit": "8cf30923b39b336e8e39ddf1c5e0a7f7b5008c73",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on vg09-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 2 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l2: 5 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3); vg09-l3: 6 of 6 passed in budget, 4 on the first run, hints taken: 0 (the persona image is now vg10-l1, vg10-l2, vg10-l3)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/vg10/rows-l1-1122/output/batch/reference@s101-again",
+    "starter_run": "/home/ultra/lab-runs/vg10/starter-l1-1555/output/batch/starter@s202"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:e0a95d59bddf9766c754cb0cf4c456dc47a12ed8af4371cc123aaec0741cba13"
+  ],
+  "tokens_total": {
+    "input": 1588976,
+    "output": 8341,
+    "reasoning": 13616
+  },
+  "wall_seconds": 366.9,
+  "queue_seconds_total": 28.0,
+  "feedback": {
+    "persona_id": "darius-stan",
+    "finished": true,
+    "minutes_spent": 119,
+    "ratings": {
+      "task_clarity": 3,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 4,
+      "report_usefulness": 3,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      4,
+      4
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "SpeedValid test stayed red at the end; I was clearing speed_valid on every bad 0x101 frame instead of only resetting the recovery count",
+        "minutes": 15,
+        "resolved_by": "read the report inputs and rule 3 wording"
+      }
+    ],
+    "confusing_terms": [
+      "DLC",
+      "E2E",
+      "ISO-TP",
+      "UDS",
+      "NRC",
+      "DID",
+      "alive counter",
+      "xorshift32",
+      "Motorola vs Intel bit numbering",
+      "P2",
+      "S3",
+      "STmin"
+    ],
+    "best_moment": "Seeing 23/23 pass after fixing the last timeout line, the twin actually felt like an online judge.",
+    "worst_moment": "Reading a huge problem.md full of protocol names I had never seen before while tired on a Saturday night.",
+    "suggestions": [
+      "Too much text in problem.md; put a short input/output examples section first",
+      "Give a tiny worked example for the CRC and counter check in C-like pseudocode",
+      "Make host test failure messages say what to change, not just returned vs expected"
+    ],
+    "quote": "C firmware is weird but the twin is cool once you just submit and read the verdict."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

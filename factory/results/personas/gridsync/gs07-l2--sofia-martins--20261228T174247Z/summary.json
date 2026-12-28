@@ -1,0 +1,198 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs07-l2--sofia-martins--20261228T174247Z",
+  "persona": {
+    "id": "sofia-martins",
+    "name": "Sofia Martins",
+    "mode": "solve",
+    "reasoning_effort": "medium"
+  },
+  "image": "renode-lab/gridsync:gs07-l2",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 73.33,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 39,
+      "minutes": 26.0,
+      "runs": 0,
+      "checks": 0,
+      "tokens": {
+        "input": 239079,
+        "output": 3222,
+        "reasoning": 6248
+      },
+      "wall_seconds": 63.1,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 54,
+      "minutes": 36.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 329700,
+        "output": 3816,
+        "reasoning": 2170
+      },
+      "wall_seconds": 38.7,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    },
+    {
+      "n": 3,
+      "lines_changed": 17,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 164960,
+        "output": 1289,
+        "reasoning": 660
+      },
+      "wall_seconds": 69.6,
+      "launcher_exit": 0,
+      "allowance": 60,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:44:35Z",
+      "minute": 73.33,
+      "image_digest": "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047",
+      "wall_seconds": 56.7,
+      "queue_seconds": 5.4,
+      "n": 1,
+      "block": 3,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 15,
+      "checks_total": 15,
+      "node": "k8s-worker1",
+      "cmd_seconds": 51.333,
+      "memory_peak_bytes": 980697088,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 2,
+      "started": "2026-12-28T17:44:17Z",
+      "exit_code": 0,
+      "wall_seconds": 8.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs07-l2",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "48c401367879af607b64da896830d87b2953d6f4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gs06-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now gs07-l1, gs07-l2); gs06-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 5 (the persona image is now gs07-l1, gs07-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs07/l2-pair-1848/p3/output/batch/reference@s11-again",
+    "starter_run": "/home/ultra/lab-runs/gs07/l2-controls-2258/p2/output/batch/starter@s12"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:094d11fde2d9e00083bd99653d735cadf9c5505ab0a2daeafeef68e6bfeee047"
+  ],
+  "tokens_total": {
+    "input": 733739,
+    "output": 8327,
+    "reasoning": 9078
+  },
+  "wall_seconds": 171.4,
+  "queue_seconds_total": 5.4,
+  "feedback": {
+    "persona_id": "sofia-martins",
+    "finished": true,
+    "minutes_spent": 85,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 4,
+      "learning": 5,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 4,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      2,
+      4,
+      3,
+      4,
+      2,
+      3,
+      2,
+      3,
+      4
+    ],
+    "nps": 8,
+    "stuck_points": [
+      {
+        "what": "The statement says filter_offset should return false when there is no offset to give, but does not say how many samples a median needs before it can answer; I had to guess a window of 5 and check the sample test.",
+        "minutes": 10,
+        "resolved_by": "own reasoning and sample tests"
+      },
+      {
+        "what": "The warning that a median adds lag and makes level-1 gains swing worried me, but with the 5-sample median and original gains the simulation did not swing.",
+        "minutes": 8,
+        "resolved_by": "run-twin report"
+      }
+    ],
+    "confusing_terms": [
+      "variance in the Announce fields (given as big-endian bytes but no meaning or units explained)",
+      "the exact trigger for returning false from filter_offset (number of samples needed)",
+      "'a rate that is wrong by 100 ppb costs 2 us' wording (clear after the glossary, but dense on first read)"
+    ],
+    "best_moment": "Seeing 115 of 115 host cases and all 15 simulation checks pass on the first twin run after writing the median and the master table.",
+    "worst_moment": "My whitespace clean-up edits pushed me over the 60-line typing allowance and I had to revert masters_best to the next block.",
+    "suggestions": [
+      "State in the function comment whether any robust median window size is accepted, or give the expected window.",
+      "Add a sample test with late ms/sm samples so the filter behaviour is visible without a twin run.",
+      "Explain the variance field in the glossary, or say that only its numeric order matters."
+    ],
+    "quote": "It looks intimidating with all the PTP words, but once you write the equations from the glossary the median and the minus asymmetry are actually clean, and the report tells you exactly which check failed."
+  },
+  "feedback_problems": [],
+  "sus": 62.5
+}

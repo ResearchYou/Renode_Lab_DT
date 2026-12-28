@@ -1,0 +1,178 @@
+{
+  "schema": "persona.summary/1",
+  "session_id": "gs07-l1--ana-georgescu--20261228T171524Z",
+  "persona": {
+    "id": "ana-georgescu",
+    "name": "Ana Georgescu",
+    "mode": "solve",
+    "reasoning_effort": "high"
+  },
+  "image": "renode-lab/gridsync:gs07-l1",
+  "end_reason": "passed",
+  "passed": true,
+  "minutes_budget": 100,
+  "minutes_at_pass": 46.75,
+  "passed_in_budget": true,
+  "overrun_minutes": 0.0,
+  "blocks": [
+    {
+      "n": 1,
+      "lines_changed": 148,
+      "minutes": 37.0,
+      "runs": 0,
+      "checks": 1,
+      "tokens": {
+        "input": 542545,
+        "output": 12012,
+        "reasoning": 8151
+      },
+      "wall_seconds": 163.6,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    },
+    {
+      "n": 2,
+      "lines_changed": 39,
+      "minutes": 20.0,
+      "runs": 1,
+      "checks": 0,
+      "tokens": {
+        "input": 276121,
+        "output": 1830,
+        "reasoning": 377
+      },
+      "wall_seconds": 68.3,
+      "launcher_exit": 0,
+      "allowance": 160,
+      "rejected": false
+    }
+  ],
+  "blocks_rejected": 0,
+  "runs": [
+    {
+      "started": "2026-12-28T17:18:17Z",
+      "minute": 46.75,
+      "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+      "wall_seconds": 39.2,
+      "queue_seconds": 5.0,
+      "n": 1,
+      "block": 2,
+      "exit_code": 0,
+      "passed": true,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "node": "k8s-worker2",
+      "cmd_seconds": 34.231,
+      "memory_peak_bytes": 977158144,
+      "infra_error": false
+    }
+  ],
+  "hints": [],
+  "checks": [
+    {
+      "n": 1,
+      "block": 1,
+      "started": "2026-12-28T17:17:55Z",
+      "exit_code": 0,
+      "wall_seconds": 6.0,
+      "infra_error": false
+    }
+  ],
+  "first_pass_run": 1,
+  "void_runs": 0,
+  "preflight": {
+    "schema": "persona.preflight/1",
+    "image": "renode-lab/gridsync:gs07-l1",
+    "scenario": "gridsync",
+    "gate": {
+      "commit": "48c401367879af607b64da896830d87b2953d6f4",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "PASS",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS",
+        "g": "UNKNOWN",
+        "h": "PASS",
+        "i": "PASS",
+        "j": "PASS",
+        "k": "PASS",
+        "l": "PASS",
+        "m": "PASS"
+      }
+    },
+    "image_digest": "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4",
+    "reasons": [],
+    "warnings": [
+      "Gate item (g) ceiling and floor is UNKNOWN: no persona round on the images of record; before it, PASS on gs06-l1: 6 of 6 passed in budget, 1 on the first run, hints taken: 0 (the persona image is now gs07-l1, gs07-l2); gs06-l2: 6 of 6 passed in budget, 0 on the first run, hints taken: 5 (the persona image is now gs07-l1, gs07-l2)."
+    ],
+    "pilot": null,
+    "ok": true,
+    "reference_run": "/home/ultra/lab-runs/gs07/l1-pair-1848/p3/output/batch/reference@s11",
+    "starter_run": "/home/ultra/lab-runs/gs07/l1-controls-2258/p1/output/batch/starter@s11"
+  },
+  "pilot": null,
+  "image_digests": [
+    "sha256:fa22f0212be33039aa22fbad02a571f389e5333de642fb516183cd0590426ee4"
+  ],
+  "tokens_total": {
+    "input": 818666,
+    "output": 13842,
+    "reasoning": 8528
+  },
+  "wall_seconds": 231.9,
+  "queue_seconds_total": 5.0,
+  "feedback": {
+    "persona_id": "ana-georgescu",
+    "finished": true,
+    "minutes_spent": 57,
+    "ratings": {
+      "task_clarity": 4,
+      "difficulty": 3,
+      "fun": 3,
+      "learning": 4,
+      "report_usefulness": 4,
+      "error_messages": 2,
+      "realism": 3,
+      "hints_quality": 4
+    },
+    "sus": [
+      4,
+      3,
+      3,
+      2,
+      4,
+      2,
+      3,
+      3,
+      4,
+      2
+    ],
+    "nps": 7,
+    "stuck_points": [
+      {
+        "what": "First block hit the 160-line hard allowance at 193 typed lines after writing all five files at once; check refused and I had to roll servo.c and quality.c back to stubs. The 148-line final change was charged 37 minutes of session time, with no warning before the refusal.",
+        "minutes": 17,
+        "resolved_by": "self (split work across blocks)"
+      }
+    ],
+    "confusing_terms": [
+      "rate is defined in the section 1 table as how fast the hardware clock runs, but in the glossary as the correction commanded with gc_adjust_ppb; only rate error is the sum",
+      "correctionField worked number in the glossary says 6.5 s if read as whole nanoseconds (should be 6.5 ms for 100 us of 65536-unit ticks), a typo worth fixing"
+    ],
+    "best_moment": "The first full run passed all 11 checks on the first attempt: LOCKED by 4.11 s, 0.165 us worst thermal error, 100% honest LOCKED after 15 s.",
+    "worst_moment": "The typing counter refused check at 193 lines with no prior warning and then charged 37 minutes for 148 lines, which felt like a harness artifact rather than lab work.",
+    "suggestions": [
+      "Show the typed-line budget live while editing and warn before edits push the block over pace or allowance.",
+      "Do not charge extra session minutes for rewrite churn; charge per block or per final diff, not per edited line.",
+      "Fix the correctionField worked number: 6,553,600,000 / 65536 ns is 100 us = 0.0001 s, not 6.5 s.",
+      "Randomise timing and kinds of foreign messages instead of five deterministic 2-second stretches at 28-39 s.",
+      "Add one host test case for negative correctionField truncation toward zero and one for a second Delay_Resp for an already answered request."
+    ],
+    "quote": "A solid, realistic level-1 PTP clock exercise that a strong embedded engineer will finish in one twin run, wrapped in a typing-budget harness that penalises drafting far too harshly."
+  },
+  "feedback_problems": [],
+  "sus": 65.0
+}
