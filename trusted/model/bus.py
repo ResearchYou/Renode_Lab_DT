@@ -931,6 +931,14 @@ def parse(lines):
     return frames, other
 
 
+KIND = {TOKEN: "token", PFM: "poll", PFM_REPLY: "reply to poll", DER: "request", DATA: "data",
+        POSTPONED: "Reply Postponed"}
+
+
+def kind_of(ftype):
+    return KIND.get(ftype, f"type {ftype} frame")
+
+
 class Judge:
     def __init__(self):
         self.why, self.seen, self.meas = {}, Counter(), {}
@@ -984,7 +992,8 @@ def evaluate(lines, plan):
     def settle_owed(t):
         nonlocal owed
         if owed and t > owed[1]:
-            j.bad(owed[0], owed[4], "not answered in time")
+            j.bad(owed[0], owed[4], f"the {'poll' if owed[2] == 'poll' else 'request'} from station {owed[3]} "
+                  f"at bus.log {owed[4]}: no answer started within {owed[1] - owed[4]} us")
             owed = None
 
     def token_arrives(t):
@@ -1014,8 +1023,8 @@ def evaluate(lines, plan):
                 j.seen["join-alone" if killed else "join"] += 1
             elif w[0] == "noise":
                 passed = None
-                noise = w[1]
-                tag = ("noise",)
+                noise = f"the {w[1]} frame of bus.log {t}"
+                tag = ("noise", w[1], t)
             elif w[0] in ("req", "keep"):
                 passed = None
                 tag = (w[0], int(w[1]), int(w[2]), int(w[3]))
@@ -1031,16 +1040,18 @@ def evaluate(lines, plan):
         if who != "fw":
             holding = False
             noise_now, noise = None, None
+            heard_at = t1
             if passed and t0 - passed[1] <= V_WAIT[1]:
                 passed = None
             elif passed:
-                j.bad("retry", passed[1], f"{passed[0]} never took the token and nothing followed")
+                j.bad("retry", passed[1], f"your token at bus.log {passed[1]}: station {passed[0]} never started and "
+                      f"nothing followed, a second token was due within {V_WAIT[1]} us")
                 passed = None
             tg, tag = tag, None
             if tg and tg[0] == "noise":
-                noise = noise_now or (events and "noise")
+                noise = noise_now or (events and f"the {tg[1]} frame of bus.log {heard_at}")
             elif tg and tg[0] == "cut":
-                noise = "cut frame"
+                noise = f"the cut frame ahead of the {kind_of(ftype)} of bus.log {t1}"
             elif tg and tg[0] in ("req", "keep"):
                 if good and len(data) == 3:
                     r = dict(t=t1, seq=tg[1], point=tg[2], src=tg[3], first=None, ready=None,
@@ -1069,11 +1080,14 @@ def evaluate(lines, plan):
         silence = t0 - last
         j.seen["fw"] += 1
         if not good:
-            j.bad("frame-check", t0, "wrong check value or length")
+            j.bad("frame-check", t0, f"your {kind_of(ftype)} frame at bus.log {t0} has a wrong check value or "
+                  "length: both check values and the length it names must be right")
         elif src != ts:
-            j.bad("frame-check", t0, f"source address {src}")
+            j.bad("frame-check", t0, f"your {kind_of(ftype)} frame at bus.log {t0} names source {src}, "
+                  f"your address is {ts}")
         if noise:
-            j.bad("ignores", t0, f"a reaction to a frame that owes nothing ({noise})")
+            j.bad("ignores", t0, f"you sent a {kind_of(ftype)} to {dst} at bus.log {t0} after {noise}, "
+                  "which asks nothing of you: you owe no frame")
         answer_to_owed = False
         if owed and dst == owed[3]:
             if owed[2] == "poll" and ftype == PFM_REPLY:
@@ -1088,11 +1102,14 @@ def evaluate(lines, plan):
                     r["postponed"] = True
                     owed = None
                 elif r["point"] >= 0x80 and level >= 2 and len(data) != 5:
-                    j.bad("postponed", t0, "an empty frame in place of an answer")
+                    j.bad("postponed", t0, f"your data frame at bus.log {t0} answers the slow request of bus.log "
+                          f"{r['t']} with {len(data)} bytes: an answer has 5, and Reply Postponed comes first")
                 else:
                     owed = None
                     if r["point"] >= 0x80 and level >= 2:
-                        j.bad("postponed", t0, "a slow point answered without Reply Postponed")
+                        j.bad("postponed", t0, f"the slow request of bus.log {r['t']} got its data "
+                              f"{t0 - r['t']} us later without a Reply Postponed, which was due within "
+                              f"{REPLY_LIMIT} us")
         # data answers to requests, however they come
         matched = None
         if ftype == DATA and len(data) == 5 and data[0] == REPLY_OP:
@@ -1105,7 +1122,9 @@ def evaluate(lines, plan):
                            for rt, p, v in reads):
                     j.bad("deferred" if matched.get("postponed") else
                           "frame-gap" if matched["keep"] else "reply", t0,
-                          f"value {value} was not read for this request")
+                          f"your answer at bus.log {t0} carries value {value}, which was not read from point "
+                          f"{matched['point']} after the request of bus.log {matched['t']}: a value is read for "
+                          "each request (its READ line is in bus.log)")
         deferred = matched is not None and matched.get("postponed")
 
         if not answer_to_owed:
@@ -1114,7 +1133,8 @@ def evaluate(lines, plan):
                 j.m("use", t0 - token_t)
                 j.m("token_use", t0 - token_t)
                 if t0 - token_t > USE_LIMIT:
-                    j.bad("token", t0, f"token used after {t0 - token_t} us")
+                    j.bad("token", t0, f"the token for you at bus.log {token_t}: your first byte came "
+                          f"{t0 - token_t} us later (bus.log {t0}), the limit is {USE_LIMIT} us")
             if passed:
                 gap = t0 - passed[1]
                 if ftype == TOKEN and dst == passed[0] and silence >= V_WAIT[0] - 1000:
@@ -1122,31 +1142,39 @@ def evaluate(lines, plan):
                     j.m("retry", gap)
                     j.seen["retry"] += 1
                     if not V_WAIT[0] <= gap <= V_WAIT[1]:
-                        j.bad("retry", t0, f"token sent again after {gap} us")
+                        j.bad("retry", t0, f"your token to {dst} sent again at bus.log {t0}, {gap} us after the "
+                              f"one before: allowed {V_WAIT[0]} to {V_WAIT[1]} us")
                     if passed[2] > 2:
-                        j.bad("retry", t0, "the token sent a third time")
+                        j.bad("retry", t0, f"your token to {dst} sent a third time at bus.log {t0}: send it "
+                              "once more, and only once")
                     passed[1] = t1
                 elif ftype == PFM:
                     j.m("search", gap)
                     j.seen["search"] += 1
                     if passed[2] < 2:
-                        j.bad("retry", t0, f"gave up on {passed[0]} without a second token")
+                        j.bad("retry", t0, f"your poll at bus.log {t0} gave up on station {passed[0]} after "
+                              f"{passed[2]} token: it gets 2 before the search")
                     if not V_WAIT[0] <= gap <= V_WAIT[1]:
-                        j.bad("retry", t0, f"search after {gap} us")
+                        j.bad("retry", t0, f"your first search poll at bus.log {t0} came {gap} us after the "
+                              f"second token: allowed {V_WAIT[0]} to {V_WAIT[1]} us")
                     want = next_address(passed[0], ts)
                     if dst != want:
-                        j.bad("search", t0, f"search began at {dst}, not at {want}")
+                        j.bad("search", t0, f"your search after the silent station {passed[0]} began at bus.log "
+                              f"{t0} with address {dst}, it begins at {want}")
                     searching, polled = next_address(dst, ts), dst
                     exp_ns, passed, since_poll = None, None, None
                     asked = {dst}
                 else:
-                    j.bad("turn", t0, f"type {ftype} while {passed[0]} may still answer")
+                    j.bad("turn", t0, f"you sent a {kind_of(ftype)} to {dst} at bus.log {t0} while station "
+                          f"{passed[0]}, given your token at {passed[1]}, may still start (up to {V_WAIT[1]} us)")
             elif searching is not None and ftype == PFM and silence >= V_WAIT[0]:
                 j.m("search", silence)
                 if not V_WAIT[0] <= silence <= V_WAIT[1]:
-                    j.bad("search", t0, f"next poll after {silence} us")
+                    j.bad("search", t0, f"your next search poll at bus.log {t0} came {silence} us after the last "
+                          f"byte: allowed {V_WAIT[0]} to {V_WAIT[1]} us")
                 if dst != searching:
-                    j.bad("search", t0, f"polled {dst}, the next address is {searching}")
+                    j.bad("search", t0, f"your search poll at bus.log {t0} asks address {dst}, the next one is "
+                          f"{searching}")
                 searching, polled = next_address(dst, ts), dst
                 asked.add(dst)
             elif holding:
@@ -1159,57 +1187,67 @@ def evaluate(lines, plan):
                 j.m("slot", dev)
                 j.seen["regen"] += 1
                 if not V_SLOT[0] <= dev <= V_SLOT[1]:
-                    j.bad("lost-token", t0, f"token made {dev} us from the slot's start")
+                    j.bad("lost-token", t0, f"you made a token at bus.log {t0}, {dev} us from the start of your "
+                          f"slot ({slot_start(ts)} us after the last byte): allowed {V_SLOT[0]} to {V_SLOT[1]} us")
                 holding, used, data_in_hold = True, True, 0
                 if ftype == PFM:
                     searching, polled, exp_ns = next_address(dst, ts), dst, None
                     asked = {dst}
                 since_poll = None
             elif deferred:
-                j.bad("deferred", t0, "the data sent without the token")
+                j.bad("deferred", t0, f"your postponed data at bus.log {t0} was sent without holding the token")
             else:
-                j.bad("turn", t0, f"type {ftype} to {dst} without the token")
+                j.bad("turn", t0, f"you sent a {kind_of(ftype)} to {dst} at bus.log {t0} without the token and "
+                      "without being polled or asked")
         if ftype == DATA and not answer_to_owed and (holding or alone):
             data_in_hold += 1
             if data_in_hold > 1 and not alone:
-                j.bad("one-frame", t0, "a second data frame in one token")
+                j.bad("one-frame", t0, f"your second data frame at bus.log {t0} in the token of bus.log "
+                      f"{token_t}: at most 1 a token")
             j.seen["data"] += 1
         if ftype == DATA and len(data) >= 1 and data[0] == REPORT_OP:
             o = next((o for o in outs if o["sent"] is None and o["data"] == data and o["dst"] == dst
                       and o["t"] <= t0), None)
             if o is None:
-                j.bad("outbox", t0, "a report sent twice or never queued")
+                j.bad("outbox", t0, f"your report frame at bus.log {t0} was sent twice or was never queued: "
+                      "each queued report goes out once")
             else:
                 o["sent"] = t0
                 if not (holding or alone):
-                    j.bad("outbox", t0, "a report sent without the token")
+                    j.bad("outbox", t0, f"your report at bus.log {t0} was sent without the token")
         if ftype == PFM and holding and dst != ts and searching is None and not alone:
             polled = dst
             if since_poll is not None:
                 j.m("poll_tokens", since_poll)
                 if not V_POLL_TOKENS[0] <= since_poll <= V_POLL_TOKENS[1]:
-                    j.bad("poll-rate", t0, f"{since_poll} tokens between two polls")
+                    j.bad("poll-rate", t0, f"your poll at bus.log {t0}: {since_poll} tokens since the poll "
+                          f"before, allowed {V_POLL_TOKENS[0]} to {V_POLL_TOKENS[1]}")
             since_poll = 0
             j.seen["maint"] += 1
         if ftype == TOKEN:
             if exp_ns is None or dst != exp_ns:
                 j.bad("search" if searching is not None or exp_ns is None else "token", t0,
-                      f"token to {dst}, expected {exp_ns}")
+                      f"your token at bus.log {t0} goes to station {dst}, " +
+                      (f"your successor is {exp_ns}" if exp_ns is not None else
+                       "but no successor has answered your search yet"))
             if answered:
                 if dst == answered[1] and dst in joins:
                     at, n = joins.pop(dst)
                     if killed is not None:
                         j.m("sole_found", t0 - at)
                         if t0 - at > V_SOLE_FOUND:
-                            j.bad("sole", t0, "new master found too late")
+                            j.bad("sole", t0, f"the station that joined at bus.log {at} got your token "
+                                  f"{t0 - at} us later while you were alone, the limit is {V_SOLE_FOUND} us")
                     else:
                         j.m("found_tokens", ntokens - n)
                         if ntokens - n > V_FOUND_TOKENS:
-                            j.bad("new-master", t0, "found too late")
+                            j.bad("new-master", t0, f"the station that joined at bus.log {at} got your token after "
+                                  f"{ntokens - n} tokens of yours, the limit is {V_FOUND_TOKENS}")
                     alone = False
                 elif dst != answered[1]:
                     j.bad("sole" if killed is not None else "new-master", t0,
-                          f"{answered[1]} answered the poll, the token went to {dst}")
+                          f"station {answered[1]} answered your poll at bus.log {answered[0]}, your token at "
+                          f"bus.log {t0} went to {dst}: it goes to the station that answered")
                 answered = None
             if not passed:
                 passed = [dst, t1, 1]
@@ -1221,12 +1259,14 @@ def evaluate(lines, plan):
 
     settle_owed(end)
     if passed and end - passed[1] > V_WAIT[1]:
-        j.bad("retry", passed[1], f"{passed[0]} never took the token and nothing followed")
+        j.bad("retry", passed[1], f"your token at bus.log {passed[1]}: station {passed[0]} never started and "
+                      f"nothing followed, a second token was due within {V_WAIT[1]} us")
     for r in reqs:
         if r["done"] is None:
             j.bad("deferred" if r.get("postponed") else "frame-gap" if r["keep"] else
                   "postponed" if r["point"] >= 0x80 and level >= 2 else "reply", r["t"],
-                  "the request never got its value")
+                  f"the request from station {r['src']} for point {r['point']} at bus.log {r['t']} never got "
+                  "its value: each request gets one data frame, sent in the answer or with a token")
     tokens_to_us = [f[1] for f in frames if f[2] != "fw" and f[3] == TOKEN and f[4] == ts and f[7]]
 
     def tokens_between(a, b):
@@ -1241,7 +1281,8 @@ def evaluate(lines, plan):
                 n = tokens_between(ready + USE_LIMIT, r["done"])
                 j.m("deferred_tokens", n)
                 if n > V_DEFERRED_TOKENS:
-                    j.bad("deferred", r["done"], f"{n} tokens passed with the data ready")
+                    j.bad("deferred", r["done"], f"the data for the request of bus.log {r['t']} was ready at bus.log "
+                          f"{ready} and sent at {r['done']}: {n} tokens of yours passed, at most {V_DEFERRED_TOKENS}")
             j.seen["deferred"] += 1
     n_out = 0
     for o in outs:
@@ -1249,18 +1290,23 @@ def evaluate(lines, plan):
             n_out += 1
         if killed is not None and o["t"] > killed:
             if o["sent"] is None or o["sent"] - o["t"] > V_OUTBOX_SOLE:
-                j.bad("sole", o["t"], "a report not sent while alone")
+                j.bad("sole", o["t"], f"the report queued at {o['t']} while you were alone was "
+                      + (f"sent {o['sent'] - o['t']} us later" if o["sent"] else "never sent")
+                      + f", the limit is {V_OUTBOX_SOLE} us")
             else:
                 j.m("sole_outbox", o["sent"] - o["t"])
         elif o["sent"] is None:
-            j.bad("outbox", o["t"], "a report never sent")
+            j.bad("outbox", o["t"], f"the report queued at {o['t']} (the plan's time) was never sent: it goes "
+                  f"out with one of your next tokens, at most {V_OUTBOX_TOKENS} of them may pass")
         elif killed is None or o["sent"] < killed:
             n = tokens_between(o["t"] + USE_LIMIT, o["sent"])
             j.m("outbox_tokens", n)
             if n > V_OUTBOX_TOKENS:
-                j.bad("outbox", o["sent"], f"{n} tokens passed with a report waiting")
+                j.bad("outbox", o["sent"], f"the report queued at {o['t']} was sent at bus.log {o['sent']}: {n} "
+                      f"tokens of yours passed, at most {V_OUTBOX_TOKENS}")
     for a, (at, n) in joins.items():
-        j.bad("sole" if killed is not None else "new-master", at, f"station {a} never got the token")
+        j.bad("sole" if killed is not None else "new-master", at, f"the station {a} that joined at bus.log {at} never "
+              "got your token: poll the addresses between you and your successor, or all of them when alone")
 
     # positive conditions: a node that does nothing passes nothing that owes a frame
     ok_answers = len(j.meas.get("use", [])) + len(j.meas.get("reply", []))
@@ -1276,7 +1322,8 @@ def evaluate(lines, plan):
                      "sole": (1 if killed is not None and j.meas.get("sole_outbox") else 0, 1)})
     for check, (got, least) in need.items():
         if got < least:
-            j.bad(check, 0, f"only {int(got)} of at least {least} events the check needs")
+            j.bad(check, 0, f"only {int(got)} of at least {least} {EVENTS[check]} in the whole run (bus.log up to "
+                  f"{end})")
     checks = CHECKS1 + (CHECKS2 if level >= 2 else ())
     result = {c: j.why.get(c) for c in checks}
     if not ended:
@@ -1284,6 +1331,15 @@ def evaluate(lines, plan):
                                    if spent is not None else "no END line")
     verdict = "void" if void else "fail" if any(result.values()) else "pass"
     return result, j.meas, verdict
+
+
+EVENTS = {"frame-check": "frames of yours", "turn": "frames of yours after a token", "ignores": "answers of yours",
+          "token": "uses of a token by you", "one-frame": "data frames of yours", "poll-answer": "polls for you",
+          "reply": "requests for you", "outbox": "queued reports sent", "frame-gap": "frames with a silence in them",
+          "lost-token": "tokens you made after a silence", "retry": "second tokens of yours",
+          "search": "search polls of yours", "new-master": "polls of yours for new masters",
+          "poll-rate": "intervals between your polls", "postponed": "slow requests for you",
+          "deferred": "postponed answers", "sole": "reports sent while alone"}
 
 
 # ---- variants ----------------------------------------------------------------------------------
