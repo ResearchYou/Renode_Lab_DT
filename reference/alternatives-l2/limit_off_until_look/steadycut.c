@@ -22,6 +22,7 @@ static volatile int high_phase;
 static volatile int limit_ceil;
 static volatile int floor_duty;
 static volatile int chopped;
+static volatile int cut;	/* off since the last look saw too much current */
 static uint8_t hall_code;
 static uint32_t last_edge;
 static uint32_t edge_period;
@@ -66,7 +67,9 @@ static void on_hall(uint8_t code, uint32_t t_us)
 		}
 		return;
 	}
-	drive(code);
+	if (!cut) {
+		drive(code);
+	}
 }
 
 static void stop(void)
@@ -83,7 +86,6 @@ static void speed_law(uint32_t now)
 	int err = target - rpm;
 	int out = err * 24 / 100 + pi.integ / 420;
 	bool held = (out >= 1000 && err > 0) || (out <= 0 && err < 0)
-		    || (out > limit_ceil && err > 0) || (out < floor_duty && err < 0)
 		    || (chopped && err > 0);
 
 	want = sc_pi_step(&pi, target, rpm, held);
@@ -102,6 +104,7 @@ static void look(void)
 		   || ma[0] < -3500 || ma[1] < -3500 || ma[2] < -3500;
 
 	duty = want;
+	cut = over;
 	if (over) {
 		chopped = 1;
 		unsigned int key = irq_lock();
@@ -133,6 +136,8 @@ static void command(struct sc_cmd *c, uint32_t now)
 		tripped = false;
 		pi.integ = 0;
 		limit_ceil = START_DUTY;
+		cut = 0;
+		chopped = 0;
 		floor_duty = 0;
 		last_edge = now;
 		edge_period = PERIOD_START;
