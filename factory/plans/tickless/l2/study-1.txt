@@ -1,0 +1,161 @@
+seeds 1..200, wall 43 s
+
+== worked examples
+crc8(b'123456789') -> 0xf4
+crc8(00 01) -> 0x07
+crc8(7e 01 00 00 34 12) -> 0xdb
+parse_request(7e 01 00 00 34 12 db) -> cmd=1 arg=0 nonce=0x1234
+parse_request(7e 02 dc 05 ef be f8) -> cmd=2 arg=1500 nonce=0xbeef
+parse_request(7e 01 00 00 01 00 1d) -> cmd=1 arg=0 nonce=0x0001
+parse_request(7e 01 00 00 34 12 da) -> false
+build_answer(cmd=1, nonce=0x1234, pulses=0, temp=2150) -> 7f 01 34 12 00 00 00 00 66 08 14
+build_answer(cmd=1, nonce=0xbeef, pulses=187, temp=-525) -> 7f 01 ef be bb 00 00 00 f3 fd 41
+build_answer(cmd=2, nonce=0x0001, pulses=70000, temp=0) -> 7f 02 01 00 70 11 01 00 00 00 d5
+grid_next(origin=3, period=2000, now=0) -> 3
+grid_next(origin=3, period=2000, now=3) -> 2003
+grid_next(origin=3, period=2000, now=6003) -> 8003
+grid_change(origin=3, period=2000, now=5000, new=3000) -> origin=6003 period=3000
+grid_change(origin=3, period=2000, now=2002, new=1600) -> origin=2003 period=1600
+grid_change(origin=10, period=1600, now=10, new=4000) -> origin=1610 period=4000
+
+== level 1: reference margins
+answer latency, us                 limit      2000 reference worst        21.0 margin   99.0 %  [fixed by construction]
+read after its grid point, us      limit      2000 reference worst        11.0 margin   99.5 %  [quantised (tick), clock drift]
+read before its grid point, us     limit       600 reference worst       294.3 margin   50.9 %  [varies with the draw (clock)]
+quiet windows together, instr/s    limit    600000 reference worst    307780.2 margin   48.7 %  [varies with the draw (reads inside the windows)]
+instructions in 100 ms (the cap)   limit   2000000 reference worst     46406.0 margin   97.7 %  [varies; the busiest interval holds a burst]
+reference passes all on 1.000
+
+== level 1: mutants (share of seeds caught; named check; other checks that fail)
+yield_poller                   caught 1.000  idle-cost 1.000  + answer-deadline, answers, pulse-count, temp-grid, temp-value
+msleep1_poller                 caught 1.000  idle-cost 1.000  + answer-deadline
+uart_polled_by_timer           caught 1.000  answer-deadline 1.000  + 
+flag_then_fixed_sleep          caught 1.000  answer-deadline 1.000  + temp-grid
+flag_checked_every_1ms         caught 1.000  idle-cost 1.000  + 
+relative_sleep                 caught 1.000  temp-grid 1.000  + 
+grid_from_boot                 caught 1.000  temp-grid 1.000  + 
+period_hard_coded              caught 1.000  temp-grid 1.000  + 
+count_once_per_interrupt       caught 1.000  pulse-count 1.000  + 
+pulse_counted_twice            caught 1.000  pulse-count 1.000  + 
+pulses_read_on_request         caught 1.000  pulse-count 1.000  + 
+temp_read_every_wake           caught 1.000  temp-grid 1.000  + 
+temp_read_on_request           caught 1.000  temp-grid 1.000  + 
+stale_temperature              caught 1.000  temp-value 1.000  + 
+nonce_ignored                  caught 1.000  answers 1.000  + 
+answer_before_complete         caught 1.000  answers 1.000  + 
+print_in_idle_loop             caught 1.000  idle-cost 1.000  + 
+
+== level 1: accepted alternatives (share passing everything)
+workqueue_and_msgq                 1.000  lat 25 us, grid late 11 us, idle 307780/s  (answers from a work item (25 us), two work items a pulse)
+one_thread_k_event_abs_sleep       1.000  lat 20 us, grid late 37 us, idle 307780/s  (one thread waits on k_event with the grid as its absolute timeout)
+rearm_one_shot_to_next_point       1.000  lat 21 us, grid late 517 us, idle 307780/s  (relative one-shot computed to the next point: each read one tick late, no drift)
+answer_in_the_interrupt            1.000  lat 5 us, grid late 11 us, idle 307780/s  (answers from the UART interrupt (5 us))
+poll_thread_on_semaphores_k_poll   1.000  lat 40 us, grid late 11 us, idle 307780/s  (one k_poll over two semaphores (40 us, pulses read 24 us after the edge))
+tickless_at_level_1                1.000  lat 21 us, grid late 83 us, idle 4637/s  (sleeps without the tick)
+heartbeat_100ms                    1.000  lat 21 us, grid late 11 us, idle 312804/s  (a harmless 100 ms timer)
+
+== level 1: designs near a limit (share failing each check; worst values)
+flag_sleep_2ms                     lat   2520 us idle   779415/s edge      0 (least: idle 777728, edge 0) early    0  fails: answer-deadline 1.000, idle-cost 1.000, temp-grid 0.225
+flag_sleep_5ms                     lat   5520 us idle   522712/s edge      0 (least: idle 521079, edge 0) early    0  fails: answer-deadline 1.000, temp-grid 1.000
+flag_sleep_10ms                    lat  10520 us idle   420786/s edge      0 (least: idle 419078, edge 0) early    0  fails: answer-deadline 1.000, temp-grid 1.000
+poll_msleep2                       lat   2520 us idle   779415/s edge      0 (least: idle 777728, edge 0) early  294  fails: answer-deadline 1.000, idle-cost 1.000
+poll_msleep5                       lat   5520 us idle   522712/s edge      0 (least: idle 521079, edge 0) early  294  fails: answer-deadline 1.000
+start_without_tick_wait            lat     21 us idle   307780/s edge      0 (least: idle 306528, edge 0) early  600  fails: temp-grid 0.375
+lock_over_busy_wait_1ms            lat    702 us idle   306749/s edge      0 (least: idle 39634, edge 0) early  279  fails: answer-deadline 0.995, answers 0.995, idle-cost 0.995, pulse-count 0.995, temp-grid 0.995, temp-value 0.995
+lock_over_busy_wait_5ms            lat     21 us idle    86261/s edge      0 (least: idle 37407, edge 0) early   23  fails: answer-deadline 1.000, answers 1.000, idle-cost 1.000, pulse-count 1.000, temp-grid 1.000, temp-value 1.000
+housekeeping_10ms_at_L1            lat     21 us idle   351018/s edge      0 (least: idle 349767, edge 0) early  294  fails: none
+poll_msleep10_drains               lat  10520 us idle   420786/s edge      0 (least: idle 419078, edge 0) early  294  fails: answer-deadline 1.000
+main_parks_in_empty_loop           lat      5 us idle   294780/s edge      0 (least: idle 293528, edge 0) early  294  fails: none
+
+== level 1: nothing done
+sleeps_forever   answers=FAIL answer-deadline=FAIL pulse-count=FAIL temp-value=FAIL temp-grid=FAIL idle-cost=FAIL run-completes=pass
+dead_at_boot     answers=FAIL answer-deadline=FAIL pulse-count=FAIL temp-value=FAIL temp-grid=FAIL idle-cost=FAIL run-completes=pass
+
+== level 2: reference margins
+answer latency, us                 limit      2000 reference worst        21.0 margin   99.0 %  [fixed by construction]
+read after its grid point, us      limit      2000 reference worst        82.8 margin   95.9 %  [quantised (tick), clock drift]
+read before its grid point, us     limit       600 reference worst         0.0 margin  100.0 %  [varies with the draw (clock)]
+quiet windows together, instr/s    limit     18000 reference worst      5154.0 margin   71.4 %  [varies with the draw (reads inside the windows)]
+instructions a pulse in a burst    limit      5000 reference worst       310.4 margin   93.8 %  [varies with the draw (answers inside the burst)]
+deferred answer after t, us        limit      1600 reference worst       803.4 margin   49.8 %  [tick pad, clock drift, wake + answer latency]
+instructions in 100 ms (the cap)   limit   2000000 reference worst     17417.0 margin   99.1 %  [varies; the busiest interval holds a burst]
+reference passes all on 1.000
+deferred answer after t: least 801.6 us, last allowed early 0 us (counted exact)
+
+== level 2: mutants (share of seeds caught; named check; other checks that fail)
+housekeeping_10ms              caught 1.000  idle-cost 1.000  + 
+tickless_not_enabled           caught 1.000  idle-cost 1.000  + 
+check_every_10ms               caught 1.000  idle-cost 1.000  + 
+flag_then_sleep_to_next_read   caught 1.000  answer-deadline 1.000  + answers 0.695, deferred-deadline, idle-cost 0.055, period-change, pulse-count 0.695, temp-value 0.695
+period_change_ignored          caught 1.000  period-change 1.000  + 
+new_grid_from_command          caught 1.000  period-change 1.000  + temp-grid 0.175
+old_timer_left_armed           caught 1.000  period-change 1.000  + temp-grid 0.175
+new_period_on_old_origin       caught 1.000  period-change 1.000  + temp-grid 0.505
+change_loses_a_point           caught 1.000  period-change 1.000  + 
+work_grows_with_history        caught 1.000  pulse-cost 1.000  + 
+main_parks_in_empty_loop       caught 1.000  idle-cost 1.000  + 
+busy_wait_to_the_grid          caught 1.000  idle-cost 1.000  + 
+grid_timer_restarted_on_wake   caught 1.000  temp-grid 1.000  + idle-cost 0.445, period-change
+defer_answers_immediately      caught 1.000  deferred-deadline 1.000  + 
+defer_no_tick_pad              caught 1.000  deferred-deadline 1.000  + 
+defer_early_half               caught 1.000  deferred-deadline 1.000  + 
+defer_late_past_window         caught 1.000  deferred-deadline 1.000  + 
+defer_poll_1ms                 caught 1.000  idle-cost 1.000  + deferred-deadline
+defer_blocks_other             caught 1.000  answer-deadline 1.000  + deferred-deadline
+defer_single_slot              caught 1.000  deferred-deadline 1.000  + answers, pulse-count, temp-value
+defer_ignores_cmd3             caught 1.000  deferred-deadline 1.000  + answers, pulse-count, temp-value
+yield_poller                   caught 1.000  idle-cost 1.000  + answer-deadline, answers, deferred-deadline, period-change, pulse-cost, pulse-count, temp-grid, temp-value
+msleep1_poller                 caught 1.000  idle-cost 1.000  + answer-deadline, deferred-deadline
+uart_polled_by_timer           caught 1.000  answer-deadline 1.000  + deferred-deadline 0.940, idle-cost
+flag_then_fixed_sleep          caught 1.000  answer-deadline 1.000  + deferred-deadline, idle-cost 0.990, period-change, temp-grid
+flag_checked_every_1ms         caught 1.000  idle-cost 1.000  + deferred-deadline 0.620
+relative_sleep                 caught 1.000  temp-grid 1.000  + period-change
+grid_from_boot                 caught 1.000  temp-grid 1.000  + period-change
+period_hard_coded              caught 1.000  temp-grid 1.000  + period-change 0.875
+count_once_per_interrupt       caught 1.000  pulse-count 1.000  + 
+pulse_counted_twice            caught 1.000  pulse-count 1.000  + 
+pulses_read_on_request         caught 1.000  pulse-count 1.000  + pulse-cost
+temp_read_every_wake           caught 1.000  temp-grid 1.000  + period-change
+temp_read_on_request           caught 1.000  temp-grid 1.000  + period-change
+stale_temperature              caught 1.000  temp-value 1.000  + 
+nonce_ignored                  caught 1.000  answers 1.000  + deferred-deadline
+answer_before_complete         caught 1.000  answers 1.000  + 
+print_in_idle_loop             caught 1.000  idle-cost 1.000  + 
+
+== level 2: accepted alternatives (share passing everything)
+workqueue_and_msgq                 1.000  lat 25 us, grid late 83 us, idle 5154/s, defer max 807 us  (answers from a work item (25 us), two work items a pulse)
+one_thread_k_event_abs_sleep       1.000  lat 20 us, grid late 109 us, idle 5154/s, defer max 828 us  (one thread waits on k_event with the grid as its absolute timeout)
+rearm_one_shot_to_next_point       1.000  lat 21 us, grid late 589 us, idle 5154/s, defer max 809 us  (relative one-shot computed to the next point: each read one tick late, no drift)
+answer_in_the_interrupt            1.000  lat 5 us, grid late 83 us, idle 5009/s, defer max 787 us  (answers from the UART interrupt (5 us))
+poll_thread_on_semaphores_k_poll   1.000  lat 40 us, grid late 83 us, idle 5154/s, defer max 822 us  (one k_poll over two semaphores (40 us, pulses read 24 us after the edge))
+heartbeat_1s                       1.000  lat 21 us, grid late 83 us, idle 5777/s, defer max 803 us  (a harmless 1 s timer)
+heartbeat_100ms                    1.000  lat 21 us, grid late 83 us, idle 10178/s, defer max 803 us  (a 100 ms timer: inside the budget)
+heartbeat_50ms                     1.000  lat 21 us, grid late 83 us, idle 12608/s, defer max 803 us  (a 50 ms timer: inside the budget)
+defer_one_tick_pad                 1.000  lat 21 us, grid late 83 us, idle 5154/s, defer max 303 us  (one-tick pad: the deferred answer comes ~285 us after t, still in the window)
+
+== level 2: designs near a limit (share failing each check; worst values)
+flag_sleep_2ms                     lat   2520 us idle   538015/s edge    310 (least: idle 536173, edge 167) early    0  fails: answer-deadline 0.990, deferred-deadline 0.815, idle-cost 1.000, period-change 0.235, temp-grid 0.235
+flag_sleep_5ms                     lat   5519 us idle   248075/s edge    308 (least: idle 245775, edge 166) early    0  fails: answer-deadline 1.000, deferred-deadline 1.000, idle-cost 1.000, period-change 0.980, temp-grid 1.000
+flag_sleep_10ms                    lat  10519 us idle   133067/s edge    298 (least: idle 130849, edge 164) early    0  fails: answer-deadline 1.000, deferred-deadline 1.000, idle-cost 1.000, period-change 1.000, temp-grid 1.000
+poll_msleep2                       lat   2520 us idle   538015/s edge    310 (least: idle 536173, edge 167) early    0  fails: answer-deadline 0.990, deferred-deadline 0.815, idle-cost 1.000
+poll_msleep5                       lat   5519 us idle   248075/s edge    308 (least: idle 245775, edge 166) early    0  fails: answer-deadline 1.000, deferred-deadline 1.000, idle-cost 1.000
+start_without_tick_wait            lat     21 us idle     5154/s edge    310 (least: idle 3550, edge 167) early  478  fails: none
+lock_over_busy_wait_1ms            lat    500 us idle     3735/s edge  88714 (least: idle 358, edge 47768) early    0  fails: answer-deadline 0.995, answers 0.995, deferred-deadline 0.720, idle-cost 0.995, period-change 0.995, pulse-cost 1.000, pulse-count 0.995, temp-grid 0.915, temp-value 0.995
+lock_over_busy_wait_5ms            lat     21 us idle    37428/s edge 333395 (least: idle 358, edge 58039) early    0  fails: answer-deadline 1.000, answers 1.000, deferred-deadline 1.000, idle-cost 1.000, period-change 1.000, pulse-cost 1.000, pulse-count 1.000, temp-grid 1.000, temp-value 1.000
+timer_10ms                         lat     21 us idle    51728/s edge    310 (least: idle 50123, edge 167) early    0  fails: idle-cost 1.000
+timer_20ms                         lat     21 us idle    27278/s edge    310 (least: idle 25674, edge 167) early    0  fails: idle-cost 1.000
+timer_50ms                         lat     21 us idle    12608/s edge    310 (least: idle 11004, edge 167) early    0  fails: none
+timer_100ms                        lat     21 us idle    10178/s edge    310 (least: idle 8574, edge 167) early    0  fails: none
+isr_print_20b                      lat     21 us idle     5154/s edge   1175 (least: idle 3550, edge 1103) early    0  fails: none
+isr_print_40b                      lat     21 us idle     5154/s edge   2000 (least: idle 3550, edge 1900) early    0  fails: none
+isr_print_60b                      lat     21 us idle     5154/s edge   2846 (least: idle 3550, edge 2717) early    0  fails: none
+work_item_print_20b                lat     21 us idle     5154/s edge   2202 (least: idle 3550, edge 2096) early    0  fails: none
+work_item_print_40b                lat     21 us idle     5154/s edge   3048 (least: idle 3550, edge 2909) early    0  fails: none
+work_item_print_60b                lat     21 us idle     5154/s edge   3894 (least: idle 3550, edge 3732) early    0  fails: none
+work_grows_with_history            lat     51 us idle     5154/s edge   9760 (least: idle 3550, edge 7034) early    0  fails: pulse-cost 1.000
+
+== level 2 starter (level 1 reference): passes 0.000; fails: answers 1.000, deferred-deadline 1.000, idle-cost 1.000, period-change 1.000, pulse-count 1.000, temp-value 1.000
+
+== level 2: nothing done
+sleeps_forever   answers=FAIL answer-deadline=FAIL pulse-count=FAIL temp-value=FAIL temp-grid=FAIL idle-cost=FAIL pulse-cost=FAIL period-change=FAIL deferred-deadline=FAIL run-completes=pass
+dead_at_boot     answers=FAIL answer-deadline=FAIL pulse-count=FAIL temp-value=FAIL temp-grid=FAIL idle-cost=FAIL pulse-cost=FAIL period-change=FAIL deferred-deadline=FAIL run-completes=pass
