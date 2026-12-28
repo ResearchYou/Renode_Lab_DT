@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 12:15
+Last update: 2026-12-28 13:16
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,15 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 13:16: check-in.** Hub = origin; engine healthy (first token 0.3 s; token ends 19:37, chains stop 18:00).
+  Running, both inside their limits and committing: **mt04** (w162, limit 16:15; last commit 13:04 "measurements first
+  pass", pods `mt04/{ref1,ref2,q3a,q4,study,proof}`) and **qt07** (w163, limit 16:30; last commit 13:08, images and
+  matrices flying; it raised level 2's processor budget to 40 s by the three-times rule: check on review). Chains:
+  `day28` at `ps19-l4` (3 of 6 in), `day28h` at `pilot-ps10` (1 of 6 in). Nothing cancelled, nothing dispatched: six
+  streams (2 workers, 4 sessions). Gate rerun for all 21: eight pass every item (PressGuard joined after `ps19-l3`);
+  FAIL-EASY: AquaLine, YubiKey, QuietTick (rebuild in flight), TurnKeeper level 1 (waits on the instrument check).
+  First pilot session: Ana on the old `ps10` image passed on her sixth run after 146 persona minutes (24 Dec: run 15,
+  293 minutes, two hints), so the old image is still hard for today's instrument.
 - **28 Dec 12:15: qt06 accepted, qt07 out.** QuietTick's deferred answer flew on the trial image `qt06-l2` (reference
   20 of 20 seeds, smallest margin 50.6 %, reference 70 typed lines, the relative design 67; reviewer's note "after
   qt06" in `tickless/SPEC.md`). Out: **qt07** (w163, DeepSeek, limit 16:30; level 2's rows rebased, eight new rows,

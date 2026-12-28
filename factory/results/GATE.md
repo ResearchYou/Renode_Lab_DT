@@ -10,7 +10,7 @@ candidate is judged; persona rounds stay on the image of record until it is prom
 | VoltChain | record e9708ac (audit/bms), level 1: bms16-l1, level 2: bms16-l2, level 3: bms16-l3 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | GhostTag | record 716c0e9 (audit/ghosttag), level 1: gt26-l1, level 2: gt26-l2, level 3: gt26 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | HALO | candidate a7ec876 (audit/halo), level 1: hc23-l1, level 2: hc23-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | UNKNOWN | PASS | PASS | PASS | PASS |
-| PressGuard | record 9e7d4ce (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | FAIL-EASY | PASS | PASS | PASS | PASS | PASS | PASS |
+| PressGuard | record 9e7d4ce (audit/pressguard), level 1: ps19-l1, level 2: ps19-l2, level 3: ps19-l3, level 4: ps19-l4 | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | UnderDeck | record 2ed2ac2 (audit/underdeck), level 1: o15-l1, level 2: o15-l2, level 3: o15-l3 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | QuakeNet | record 437144e (audit/quakenet), level 1: qn21, level 2: qn21-l2 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
 | SkyPatch | record 1dab675 (audit/skypatch), level 1: sp19-l1 | PASS | PASS | PASS | PASS | PASS | PASS | UNKNOWN | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -231,7 +231,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
   - level 2: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 3: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
   - level 4: PASS. scenario.yaml baseline: 2 of 17 checks, as the starter run on disk; the harness does not write run.matrix_only, so a run with a pack's switch looks like a graded one
-- (g) ceiling and floor: **FAIL-EASY**. ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0; ps19-l3: 1 of 1 passed in budget, 1 on the first run, hints taken: 0
+- (g) ceiling and floor: **PASS**. ps19-l1: 6 of 6 passed in budget, 5 on the first run, hints taken: 0; ps19-l2: 5 of 6 passed in budget, 3 on the first run, hints taken: 0; ps19-l3: 6 of 6 passed in budget, 2 on the first run, hints taken: 0; ps19-l4: 3 of 3 passed in budget, 0 on the first run, hints taken: 0
 - (h) reference margin: **PASS**. measured on ps19-l2; smallest margin: valve-monitor valve off to LAMP_LOCKOUT 26% (worst 40.0, limit 54.0 ms, 163 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/participant.py:36; the trusted files are compared at trusted/tools/participant.py:81, trusted-inputs is no declared check (reported on a difference)
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/gen_resc_hmi.py:115, trusted/tools/gen_resc_net.py:134, trusted/tools/validate.py:43; run-completes is a check
@@ -703,7 +703,7 @@ UNKNOWN means the evidence is missing, not that the item is probably fine.
 - (f) baseline: **PASS**.
   - level 1: PASS. scenario.yaml baseline: 2 of 22 checks, as the starter run on disk
   - level 2: PASS. scenario.yaml baseline: 2 of 22 checks, as the starter run on disk
-- (g) ceiling and floor: **FAIL-EASY**. bn06-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0; bn06-l2: 3 of 4 passed in budget, 0 on the first run, hints taken: 6
+- (g) ceiling and floor: **FAIL-EASY**. bn06-l1: 6 of 6 passed in budget, 6 on the first run, hints taken: 0; bn06-l2: 4 of 6 passed in budget, 0 on the first run, hints taken: 7
 - (h) reference margin: **PASS**. measured on bn06-l1, bn06-l2; smallest margin: poll-rate tokens between polls, most (counted) 29% (worst 50, limit 70 tokens, 20 draws)
 - (i) sandbox: **PASS**. labkit.sandbox at trusted/tools/grade.py:8, trusted/tools/grade.py:49; trusted-inputs is a check
 - (j) end of the run: **PASS**. labkit.completion at trusted/tools/grade.py:14, trusted/tools/grade.py:46; run-completes is a check

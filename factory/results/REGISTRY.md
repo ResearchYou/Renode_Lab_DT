@@ -212,7 +212,8 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PressGuard | `ps10` | 6 | 2 | 0 | 298.9 | 43.3 | 8 | n/a | 0 |
 | PressGuard | `ps19-l1` (current) | 6 | 6 | 6 | 49.9 | 61.7 | 0 | 0 | 5 |
 | PressGuard | `ps19-l2` (current) | 6 | 6 | 5 | 36.5 | 71.2 | 0 | 0 | 3 |
-| PressGuard | `ps19-l3` (current) | 3 | 3 | 3 | 49.7 | 70 | 0 | 0 | 1 |
+| PressGuard | `ps19-l3` (current) | 6 | 6 | 6 | 44.5 | 67.5 | 0 | 0 | 2 |
+| PressGuard | `ps19-l4` (current) | 3 | 3 | 3 | 33 | 69.2 | 0 | 0 | 0 |
 | UnderDeck | `qd05` | 6 | 3 | 3 | n/a | 51.7 | 3 | n/a | 0 |
 | QuakeNet | `qn06` | 3 | 2 | 2 | n/a | 54.2 | 1 | n/a | 0 |
 | QuakeNet | `qn07` | 6 | 6 | 6 | 148.2 (4 of 6 known) | 75.4 | 1 | n/a | 2 |
@@ -266,7 +267,7 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | VoltChain | `bms16-l1`, `bms16-l2`, `bms16-l3` | none | `bms09k`, `bms16-l1`, `bms16-l2`, `bms16-l3` | `bms07`, `bms09i` | none |
 | GhostTag | `gt26-l1`, `gt26-l2`, `gt26` | none | `nrf52840-swarm-ghosttag-apocalypse`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix`, `gt17`, `gt18`, `gt19`, `gt20`, `gt24-l1`, `gt24-l2`, `gt24` | `gt15`, `gt24` | `gt12`, `gt14`, `r3fix`, `r4fix2`, `r5fix3`, `r6fix`, `r7fix` |
 | HALO | `hc12-l1`, `hc12-l2` | `hc23-l1`, `hc23-l2` | `hc06-l1`, `hc07-l2`, `hc12-l1`, `hc12-l2` | `hc07-l2` | none |
-| PressGuard | `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3` | `ps07` | none |
+| PressGuard | `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | none | `ps10`, `ps19-l1`, `ps19-l2`, `ps19-l3`, `ps19-l4` | `ps07` | none |
 | UnderDeck | `o15-l1`, `o15-l2`, `o15-l3` | none | `qd05` | `o12-l1`, `o8-l1`, `qd05`, `qd06` | none |
 | QuakeNet | `qn21`, `qn21-l2` | none | `qn06`, `qn07` | `qn18`, `qn19`, `qn19-l2`, `qn21`, `qn21-l2` | none |
 | SkyPatch | `sp19-l1` | none | none | `sp16-l1` | none |
