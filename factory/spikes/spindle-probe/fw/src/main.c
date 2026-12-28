@@ -155,7 +155,7 @@ int main(void)
 	uint32_t seq = 0, window_edges = 0;
 	int target = 0, rpm = 0, integ = 0, want = 0, ceil_d = 0, floor_d = 0, n = 0, polled = 0;
 	int fixed = 0;
-	bool tripped = false;
+	bool tripped = false, chopped = false;	/* DESIGN 2: cut since the last 1 ms */
 
 	k_thread_priority_set(k_current_get(), 0);
 	for (int k = 0; k < 3; k++) {
@@ -242,7 +242,10 @@ int main(void)
 				int err = target - rpm;
 				int out = (2 * err) + integ / 50;
 				bool held = (out >= PERIOD && err > 0) || (out <= 0 && err < 0) ||
-					    (out > ceil_d && err > 0) || (out < floor_d && err < 0);
+					    (out > ceil_d && err > 0) || (out < floor_d && err < 0) ||
+					    (chopped && err > 0);
+
+				chopped = false;
 
 				if (WRONG == 4 || !held) {
 					integ += err;
@@ -266,6 +269,7 @@ int main(void)
 			if (DESIGN == 2) {
 				if (ma > ISET_MA || ma < -ISET_MA) {
 					bridge_off();
+					chopped = true;
 					continue;
 				}
 				duty_now = want;
