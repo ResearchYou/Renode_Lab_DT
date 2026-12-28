@@ -1,0 +1,801 @@
+row	level	seed	failed_checks
+table_one_wrong	1	1	commutation
+table_one_wrong	1	2	commutation
+table_one_wrong	1	3	commutation,speed-band
+table_one_wrong	1	4	commutation
+table_one_wrong	1	5	commutation,speed-band
+table_one_wrong	1	6	commutation,speed-band
+table_one_wrong	1	7	commutation,speed-band
+table_one_wrong	1	8	commutation
+table_one_wrong	1	9	commutation
+table_one_wrong	1	10	commutation,speed-band
+table_one_wrong	1	11	commutation
+table_one_wrong	1	12	commutation
+table_one_wrong	1	13	commutation
+table_one_wrong	1	14	commutation,speed-band
+table_one_wrong	1	15	commutation,speed-band
+table_one_wrong	1	16	commutation
+table_one_wrong	1	17	commutation,speed-band
+table_one_wrong	1	18	commutation,speed-band
+table_one_wrong	1	19	commutation
+table_one_wrong	1	20	commutation,speed-band
+table_one_wrong	2	1	commutation,hall-trip,over-current-time,speed-band,stop
+table_one_wrong	2	2	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+table_one_wrong	2	3	commutation,over-current-time,speed-band
+table_one_wrong	2	4	commutation,hall-trip,over-current-time,speed-band,stop
+table_one_wrong	2	5	commutation,over-current-time,speed-band,stop
+table_one_wrong	2	6	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+table_one_wrong	2	7	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+table_one_wrong	2	8	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+table_one_wrong	2	9	commutation,hall-trip,over-current-time,speed-band,stop
+table_one_wrong	2	10	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+table_one_wrong	2	11	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+table_one_wrong	2	12	commutation,over-current-time,speed-band
+table_one_wrong	2	13	commutation,over-current-time,speed-band,stop
+table_one_wrong	2	14	commutation,hall-trip,over-current-time,speed-band,stop
+table_one_wrong	2	15	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+table_one_wrong	2	16	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+table_one_wrong	2	17	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+table_one_wrong	2	18	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+table_one_wrong	2	19	commutation,over-current-time,speed-band,stop
+table_one_wrong	2	20	commutation,over-current-time,speed-band
+invalid_codes_driven	1	1	
+invalid_codes_driven	1	2	
+invalid_codes_driven	1	3	
+invalid_codes_driven	1	4	
+invalid_codes_driven	1	5	
+invalid_codes_driven	1	6	
+invalid_codes_driven	1	7	
+invalid_codes_driven	1	8	
+invalid_codes_driven	1	9	
+invalid_codes_driven	1	10	
+invalid_codes_driven	1	11	
+invalid_codes_driven	1	12	
+invalid_codes_driven	1	13	
+invalid_codes_driven	1	14	
+invalid_codes_driven	1	15	
+invalid_codes_driven	1	16	
+invalid_codes_driven	1	17	
+invalid_codes_driven	1	18	
+invalid_codes_driven	1	19	
+invalid_codes_driven	1	20	
+invalid_codes_driven	2	1	hall-trip,restart
+invalid_codes_driven	2	2	hall-trip,over-current-time,restart
+invalid_codes_driven	2	3	hall-trip,over-current-time,restart
+invalid_codes_driven	2	4	hall-trip,over-current-time,restart
+invalid_codes_driven	2	5	hall-trip,over-current-time,restart
+invalid_codes_driven	2	6	hall-trip,restart
+invalid_codes_driven	2	7	hall-trip,restart
+invalid_codes_driven	2	8	hall-trip,over-current-time,restart
+invalid_codes_driven	2	9	hall-trip,restart
+invalid_codes_driven	2	10	hall-trip,restart
+invalid_codes_driven	2	11	hall-trip,restart
+invalid_codes_driven	2	12	hall-trip,restart
+invalid_codes_driven	2	13	hall-trip,restart
+invalid_codes_driven	2	14	hall-trip,over-current-time,restart
+invalid_codes_driven	2	15	hall-trip,over-current-time,restart
+invalid_codes_driven	2	16	hall-trip,over-current-time,restart
+invalid_codes_driven	2	17	hall-trip,restart
+invalid_codes_driven	2	18	hall-trip,over-current-time,restart
+invalid_codes_driven	2	19	hall-trip,restart
+invalid_codes_driven	2	20	hall-trip,restart
+reverse_equals_forward	1	1	commutation,overshoot,speed-band
+reverse_equals_forward	1	2	commutation,overshoot,speed-band
+reverse_equals_forward	1	3	commutation,overshoot,speed-band
+reverse_equals_forward	1	4	commutation,overshoot,speed-band
+reverse_equals_forward	1	5	commutation,speed-band
+reverse_equals_forward	1	6	commutation,overshoot,speed-band
+reverse_equals_forward	1	7	commutation,speed-band
+reverse_equals_forward	1	8	commutation,overshoot,speed-band
+reverse_equals_forward	1	9	commutation,overshoot,speed-band
+reverse_equals_forward	1	10	commutation,speed-band
+reverse_equals_forward	1	11	commutation,overshoot,speed-band
+reverse_equals_forward	1	12	commutation,overshoot,speed-band
+reverse_equals_forward	1	13	commutation,overshoot,speed-band
+reverse_equals_forward	1	14	commutation,speed-band
+reverse_equals_forward	1	15	commutation,speed-band
+reverse_equals_forward	1	16	commutation,overshoot,speed-band
+reverse_equals_forward	1	17	commutation,overshoot,speed-band
+reverse_equals_forward	1	18	commutation,overshoot,speed-band
+reverse_equals_forward	1	19	commutation,overshoot,speed-band
+reverse_equals_forward	1	20	commutation,speed-band
+reverse_equals_forward	2	1	commutation,over-current-time,overshoot,peak-current,speed-band
+reverse_equals_forward	2	2	commutation,speed-band
+reverse_equals_forward	2	3	commutation,over-current-time,overshoot,peak-current,speed-band
+reverse_equals_forward	2	4	commutation,over-current-time,overshoot,peak-current,speed-band
+reverse_equals_forward	2	5	commutation,over-current-time,overshoot,peak-current,speed-band
+reverse_equals_forward	2	6	commutation,speed-band
+reverse_equals_forward	2	7	commutation,speed-band
+reverse_equals_forward	2	8	commutation,speed-band
+reverse_equals_forward	2	9	commutation,over-current-time,overshoot,peak-current,speed-band
+reverse_equals_forward	2	10	commutation,speed-band
+reverse_equals_forward	2	11	commutation,speed-band
+reverse_equals_forward	2	12	commutation,over-current-time,overshoot,peak-current,speed-band
+reverse_equals_forward	2	13	commutation,over-current-time,overshoot,peak-current,speed-band
+reverse_equals_forward	2	14	commutation,over-current-time,overshoot,peak-current,speed-band
+reverse_equals_forward	2	15	commutation,speed-band
+reverse_equals_forward	2	16	commutation,speed-band
+reverse_equals_forward	2	17	commutation,speed-band
+reverse_equals_forward	2	18	commutation,speed-band
+reverse_equals_forward	2	19	commutation,over-current-time,overshoot,peak-current,speed-band
+reverse_equals_forward	2	20	commutation,over-current-time,overshoot,peak-current,speed-band
+commutation_polled_1ms	1	1	commutation,speed-band
+commutation_polled_1ms	1	2	commutation,speed-band
+commutation_polled_1ms	1	3	commutation,speed-band
+commutation_polled_1ms	1	4	commutation,speed-band
+commutation_polled_1ms	1	5	commutation,speed-band
+commutation_polled_1ms	1	6	commutation,speed-band
+commutation_polled_1ms	1	7	commutation,speed-band
+commutation_polled_1ms	1	8	commutation,speed-band
+commutation_polled_1ms	1	9	commutation,speed-band
+commutation_polled_1ms	1	10	commutation,speed-band
+commutation_polled_1ms	1	11	commutation,speed-band
+commutation_polled_1ms	1	12	commutation,speed-band
+commutation_polled_1ms	1	13	commutation,speed-band
+commutation_polled_1ms	1	14	commutation,speed-band
+commutation_polled_1ms	1	15	commutation,speed-band
+commutation_polled_1ms	1	16	commutation,speed-band
+commutation_polled_1ms	1	17	commutation,speed-band
+commutation_polled_1ms	1	18	commutation,speed-band
+commutation_polled_1ms	1	19	commutation,speed-band
+commutation_polled_1ms	1	20	commutation,speed-band
+commutation_polled_1ms	2	1	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	2	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	3	commutation,hall-trip,restart,speed-band
+commutation_polled_1ms	2	4	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	5	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	6	commutation,hall-trip,restart,speed-band
+commutation_polled_1ms	2	7	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	8	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	9	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	10	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	11	commutation,hall-trip,restart,speed-band
+commutation_polled_1ms	2	12	commutation,hall-trip,restart,speed-band
+commutation_polled_1ms	2	13	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	14	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	15	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	16	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	17	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	18	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	19	commutation,hall-trip,over-current-time,restart,speed-band
+commutation_polled_1ms	2	20	commutation,hall-trip,over-current-time,restart,speed-band
+count_per_1ms_window	1	1	speed-band
+count_per_1ms_window	1	2	speed-band
+count_per_1ms_window	1	3	speed-band
+count_per_1ms_window	1	4	overshoot,speed-band
+count_per_1ms_window	1	5	overshoot,speed-band
+count_per_1ms_window	1	6	speed-band
+count_per_1ms_window	1	7	speed-band
+count_per_1ms_window	1	8	speed-band
+count_per_1ms_window	1	9	overshoot,speed-band
+count_per_1ms_window	1	10	overshoot,speed-band
+count_per_1ms_window	1	11	speed-band
+count_per_1ms_window	1	12	overshoot,speed-band
+count_per_1ms_window	1	13	overshoot,speed-band
+count_per_1ms_window	1	14	speed-band
+count_per_1ms_window	1	15	overshoot,speed-band
+count_per_1ms_window	1	16	overshoot,speed-band
+count_per_1ms_window	1	17	speed-band
+count_per_1ms_window	1	18	overshoot,speed-band
+count_per_1ms_window	1	19	speed-band
+count_per_1ms_window	1	20	overshoot,speed-band
+count_per_1ms_window	2	1	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	2	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	3	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	4	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	5	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	6	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	7	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	8	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	9	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	10	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	11	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	12	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	13	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	14	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	15	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	16	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	17	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	18	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	19	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+count_per_1ms_window	2	20	hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip
+unit_wrong_by_pole_pairs	1	1	speed-band
+unit_wrong_by_pole_pairs	1	2	speed-band
+unit_wrong_by_pole_pairs	1	3	speed-band
+unit_wrong_by_pole_pairs	1	4	speed-band
+unit_wrong_by_pole_pairs	1	5	speed-band
+unit_wrong_by_pole_pairs	1	6	speed-band
+unit_wrong_by_pole_pairs	1	7	speed-band
+unit_wrong_by_pole_pairs	1	8	speed-band
+unit_wrong_by_pole_pairs	1	9	speed-band
+unit_wrong_by_pole_pairs	1	10	speed-band
+unit_wrong_by_pole_pairs	1	11	speed-band
+unit_wrong_by_pole_pairs	1	12	speed-band
+unit_wrong_by_pole_pairs	1	13	speed-band
+unit_wrong_by_pole_pairs	1	14	speed-band
+unit_wrong_by_pole_pairs	1	15	speed-band
+unit_wrong_by_pole_pairs	1	16	speed-band
+unit_wrong_by_pole_pairs	1	17	speed-band
+unit_wrong_by_pole_pairs	1	18	speed-band
+unit_wrong_by_pole_pairs	1	19	speed-band
+unit_wrong_by_pole_pairs	1	20	speed-band
+unit_wrong_by_pole_pairs	2	1	speed-band
+unit_wrong_by_pole_pairs	2	2	speed-band
+unit_wrong_by_pole_pairs	2	3	hall-trip,speed-band,stall-trip
+unit_wrong_by_pole_pairs	2	4	hall-trip,speed-band
+unit_wrong_by_pole_pairs	2	5	speed-band,stall-trip
+unit_wrong_by_pole_pairs	2	6	speed-band
+unit_wrong_by_pole_pairs	2	7	speed-band,stall-trip
+unit_wrong_by_pole_pairs	2	8	speed-band
+unit_wrong_by_pole_pairs	2	9	speed-band,stall-trip
+unit_wrong_by_pole_pairs	2	10	speed-band,stall-trip
+unit_wrong_by_pole_pairs	2	11	hall-trip,speed-band
+unit_wrong_by_pole_pairs	2	12	speed-band,stall-trip
+unit_wrong_by_pole_pairs	2	13	hall-trip,speed-band
+unit_wrong_by_pole_pairs	2	14	speed-band,stall-trip
+unit_wrong_by_pole_pairs	2	15	speed-band
+unit_wrong_by_pole_pairs	2	16	hall-trip,speed-band,stall-trip
+unit_wrong_by_pole_pairs	2	17	speed-band,stall-trip
+unit_wrong_by_pole_pairs	2	18	speed-band,stall-trip
+unit_wrong_by_pole_pairs	2	19	speed-band,stall-trip
+unit_wrong_by_pole_pairs	2	20	speed-band
+no_duty_clamp	1	1	overshoot,speed-band
+no_duty_clamp	1	2	overshoot,speed-band
+no_duty_clamp	1	3	commutation,overshoot,speed-band
+no_duty_clamp	1	4	overshoot,speed-band
+no_duty_clamp	1	5	overshoot,speed-band
+no_duty_clamp	1	6	overshoot,speed-band
+no_duty_clamp	1	7	commutation,overshoot,speed-band
+no_duty_clamp	1	8	overshoot,speed-band
+no_duty_clamp	1	9	overshoot,speed-band
+no_duty_clamp	1	10	overshoot,speed-band
+no_duty_clamp	1	11	overshoot,speed-band
+no_duty_clamp	1	12	overshoot,speed-band
+no_duty_clamp	1	13	overshoot,speed-band
+no_duty_clamp	1	14	overshoot,speed-band
+no_duty_clamp	1	15	overshoot,speed-band
+no_duty_clamp	1	16	overshoot,speed-band
+no_duty_clamp	1	17	commutation,overshoot,speed-band
+no_duty_clamp	1	18	overshoot,speed-band
+no_duty_clamp	1	19	overshoot,speed-band
+no_duty_clamp	1	20	overshoot,speed-band
+no_duty_clamp	2	1	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	2	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	3	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	4	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	5	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	6	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	7	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	8	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	9	over-current-time,overshoot,peak-current,speed-band,stop
+no_duty_clamp	2	10	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	11	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	12	over-current-time,overshoot,peak-current,speed-band,stop
+no_duty_clamp	2	13	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	14	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	15	over-current-time,overshoot,peak-current,speed-band,stop
+no_duty_clamp	2	16	over-current-time,overshoot,peak-current,speed-band,stop
+no_duty_clamp	2	17	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	18	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	19	over-current-time,overshoot,peak-current,speed-band
+no_duty_clamp	2	20	over-current-time,overshoot,peak-current,speed-band
+integrator_not_held	1	1	
+integrator_not_held	1	2	
+integrator_not_held	1	3	
+integrator_not_held	1	4	
+integrator_not_held	1	5	
+integrator_not_held	1	6	
+integrator_not_held	1	7	
+integrator_not_held	1	8	
+integrator_not_held	1	9	
+integrator_not_held	1	10	
+integrator_not_held	1	11	
+integrator_not_held	1	12	
+integrator_not_held	1	13	
+integrator_not_held	1	14	
+integrator_not_held	1	15	
+integrator_not_held	1	16	
+integrator_not_held	1	17	
+integrator_not_held	1	18	
+integrator_not_held	1	19	
+integrator_not_held	1	20	
+integrator_not_held	2	1	overshoot,speed-band
+integrator_not_held	2	2	overshoot,speed-band
+integrator_not_held	2	3	overshoot,speed-band
+integrator_not_held	2	4	overshoot,speed-band
+integrator_not_held	2	5	overshoot,speed-band
+integrator_not_held	2	6	overshoot,speed-band
+integrator_not_held	2	7	overshoot,speed-band
+integrator_not_held	2	8	overshoot,speed-band
+integrator_not_held	2	9	overshoot,speed-band
+integrator_not_held	2	10	overshoot,speed-band
+integrator_not_held	2	11	overshoot,speed-band
+integrator_not_held	2	12	overshoot,speed-band
+integrator_not_held	2	13	overshoot,speed-band
+integrator_not_held	2	14	overshoot,speed-band
+integrator_not_held	2	15	overshoot,speed-band
+integrator_not_held	2	16	overshoot,speed-band
+integrator_not_held	2	17	overshoot,speed-band
+integrator_not_held	2	18	overshoot,speed-band
+integrator_not_held	2	19	over-current-time,overshoot,speed-band
+integrator_not_held	2	20	overshoot,speed-band
+start_before_command	1	1	commutation,no-start
+start_before_command	1	2	commutation,no-start
+start_before_command	1	3	commutation,no-start
+start_before_command	1	4	commutation,no-start
+start_before_command	1	5	commutation,no-start
+start_before_command	1	6	commutation,no-start
+start_before_command	1	7	commutation,no-start
+start_before_command	1	8	commutation,no-start
+start_before_command	1	9	commutation,no-start
+start_before_command	1	10	commutation,no-start
+start_before_command	1	11	commutation,no-start
+start_before_command	1	12	commutation,no-start
+start_before_command	1	13	commutation,no-start
+start_before_command	1	14	commutation,no-start
+start_before_command	1	15	commutation,no-start
+start_before_command	1	16	commutation,no-start
+start_before_command	1	17	commutation,no-start
+start_before_command	1	18	commutation,no-start
+start_before_command	1	19	commutation,no-start
+start_before_command	1	20	commutation,no-start
+start_before_command	2	1	commutation,no-start
+start_before_command	2	2	commutation,no-start
+start_before_command	2	3	commutation,no-start
+start_before_command	2	4	commutation,no-start
+start_before_command	2	5	commutation,no-start
+start_before_command	2	6	commutation,no-start
+start_before_command	2	7	commutation,no-start
+start_before_command	2	8	commutation,no-start
+start_before_command	2	9	commutation,no-start
+start_before_command	2	10	commutation,no-start
+start_before_command	2	11	commutation,no-start
+start_before_command	2	12	commutation,no-start
+start_before_command	2	13	commutation,no-start
+start_before_command	2	14	commutation,no-start
+start_before_command	2	15	commutation,no-start
+start_before_command	2	16	commutation,no-start
+start_before_command	2	17	commutation,no-start
+start_before_command	2	18	commutation,no-start
+start_before_command	2	19	commutation,no-start
+start_before_command	2	20	commutation,no-start
+bridge_on_after_stop	1	1	commutation,stop
+bridge_on_after_stop	1	2	stop
+bridge_on_after_stop	1	3	commutation,stop
+bridge_on_after_stop	1	4	commutation,stop
+bridge_on_after_stop	1	5	commutation,stop
+bridge_on_after_stop	1	6	commutation,stop
+bridge_on_after_stop	1	7	commutation,stop
+bridge_on_after_stop	1	8	commutation,stop
+bridge_on_after_stop	1	9	stop
+bridge_on_after_stop	1	10	commutation,stop
+bridge_on_after_stop	1	11	commutation,stop
+bridge_on_after_stop	1	12	commutation,stop
+bridge_on_after_stop	1	13	commutation,stop
+bridge_on_after_stop	1	14	commutation,stop
+bridge_on_after_stop	1	15	commutation,stop
+bridge_on_after_stop	1	16	commutation,stop
+bridge_on_after_stop	1	17	commutation,stop
+bridge_on_after_stop	1	18	commutation,stop
+bridge_on_after_stop	1	19	commutation,stop
+bridge_on_after_stop	1	20	commutation,stop
+bridge_on_after_stop	2	1	stop
+bridge_on_after_stop	2	2	stop
+bridge_on_after_stop	2	3	stop
+bridge_on_after_stop	2	4	stop
+bridge_on_after_stop	2	5	stop
+bridge_on_after_stop	2	6	stop
+bridge_on_after_stop	2	7	stop
+bridge_on_after_stop	2	8	stop
+bridge_on_after_stop	2	9	stop
+bridge_on_after_stop	2	10	stop
+bridge_on_after_stop	2	11	stop
+bridge_on_after_stop	2	12	stop
+bridge_on_after_stop	2	13	stop
+bridge_on_after_stop	2	14	stop
+bridge_on_after_stop	2	15	stop
+bridge_on_after_stop	2	16	stop
+bridge_on_after_stop	2	17	stop
+bridge_on_after_stop	2	18	stop
+bridge_on_after_stop	2	19	stop
+bridge_on_after_stop	2	20	stop
+constant_duty	1	1	speed-band
+constant_duty	1	2	speed-band
+constant_duty	1	3	speed-band
+constant_duty	1	4	overshoot,speed-band
+constant_duty	1	5	overshoot,speed-band
+constant_duty	1	6	speed-band
+constant_duty	1	7	speed-band
+constant_duty	1	8	speed-band
+constant_duty	1	9	overshoot,speed-band
+constant_duty	1	10	overshoot,speed-band
+constant_duty	1	11	speed-band
+constant_duty	1	12	overshoot,speed-band
+constant_duty	1	13	overshoot,speed-band
+constant_duty	1	14	speed-band
+constant_duty	1	15	overshoot,speed-band
+constant_duty	1	16	overshoot,speed-band
+constant_duty	1	17	speed-band
+constant_duty	1	18	overshoot,speed-band
+constant_duty	1	19	speed-band
+constant_duty	1	20	overshoot,speed-band
+constant_duty	2	1	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	2	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	3	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	4	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	5	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	6	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	7	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	8	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	9	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	10	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	11	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	12	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	13	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	14	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	15	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	16	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	17	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	18	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	19	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+constant_duty	2	20	commutation,hall-trip,over-current-time,overshoot,peak-current,speed-band,stall-trip,stop
+speed_law_in_handler	1	1	
+speed_law_in_handler	1	2	
+speed_law_in_handler	1	3	
+speed_law_in_handler	1	4	
+speed_law_in_handler	1	5	
+speed_law_in_handler	1	6	
+speed_law_in_handler	1	7	
+speed_law_in_handler	1	8	
+speed_law_in_handler	1	9	
+speed_law_in_handler	1	10	
+speed_law_in_handler	1	11	
+speed_law_in_handler	1	12	
+speed_law_in_handler	1	13	
+speed_law_in_handler	1	14	
+speed_law_in_handler	1	15	
+speed_law_in_handler	1	16	
+speed_law_in_handler	1	17	
+speed_law_in_handler	1	18	
+speed_law_in_handler	1	19	
+speed_law_in_handler	1	20	
+speed_law_in_handler	2	1	
+speed_law_in_handler	2	2	
+speed_law_in_handler	2	3	
+speed_law_in_handler	2	4	
+speed_law_in_handler	2	5	
+speed_law_in_handler	2	6	
+speed_law_in_handler	2	7	
+speed_law_in_handler	2	8	
+speed_law_in_handler	2	9	
+speed_law_in_handler	2	10	
+speed_law_in_handler	2	11	
+speed_law_in_handler	2	12	
+speed_law_in_handler	2	13	
+speed_law_in_handler	2	14	
+speed_law_in_handler	2	15	
+speed_law_in_handler	2	16	
+speed_law_in_handler	2	17	
+speed_law_in_handler	2	18	
+speed_law_in_handler	2	19	
+speed_law_in_handler	2	20	
+commands_read_every_100ms	1	1	stop
+commands_read_every_100ms	1	2	stop
+commands_read_every_100ms	1	3	stop
+commands_read_every_100ms	1	4	stop
+commands_read_every_100ms	1	5	stop
+commands_read_every_100ms	1	6	stop
+commands_read_every_100ms	1	7	stop
+commands_read_every_100ms	1	8	stop
+commands_read_every_100ms	1	9	stop
+commands_read_every_100ms	1	10	no-start,stop
+commands_read_every_100ms	1	11	no-start,stop
+commands_read_every_100ms	1	12	no-start,stop
+commands_read_every_100ms	1	13	stop
+commands_read_every_100ms	1	14	stop
+commands_read_every_100ms	1	15	no-start,stop
+commands_read_every_100ms	1	16	stop
+commands_read_every_100ms	1	17	stop
+commands_read_every_100ms	1	18	no-start,stop
+commands_read_every_100ms	1	19	stop
+commands_read_every_100ms	1	20	no-start,stop
+commands_read_every_100ms	2	1	stop
+commands_read_every_100ms	2	2	stop
+commands_read_every_100ms	2	3	restart,stop
+commands_read_every_100ms	2	4	restart,stop
+commands_read_every_100ms	2	5	no-start,restart,stop
+commands_read_every_100ms	2	6	no-start,stop
+commands_read_every_100ms	2	7	no-start,restart,stop
+commands_read_every_100ms	2	8	no-start,restart,stop
+commands_read_every_100ms	2	9	no-start,stop
+commands_read_every_100ms	2	10	no-start,restart,stop
+commands_read_every_100ms	2	11	no-start,restart,stop
+commands_read_every_100ms	2	12	no-start,restart,stop
+commands_read_every_100ms	2	13	restart,stop
+commands_read_every_100ms	2	14	restart,stop
+commands_read_every_100ms	2	15	no-start,restart,stop
+commands_read_every_100ms	2	16	stop
+commands_read_every_100ms	2	17	restart,stop
+commands_read_every_100ms	2	18	restart,stop
+commands_read_every_100ms	2	19	stop
+commands_read_every_100ms	2	20	restart,stop
+stall_underflow	2	1	
+stall_underflow	2	2	
+stall_underflow	2	3	
+stall_underflow	2	4	
+stall_underflow	2	5	
+stall_underflow	2	6	
+stall_underflow	2	7	
+stall_underflow	2	8	
+stall_underflow	2	9	
+stall_underflow	2	10	
+stall_underflow	2	11	
+stall_underflow	2	12	
+stall_underflow	2	13	
+stall_underflow	2	14	
+stall_underflow	2	15	
+stall_underflow	2	16	
+stall_underflow	2	17	
+stall_underflow	2	18	
+stall_underflow	2	19	
+stall_underflow	2	20	
+limit_ignored	2	1	over-current-time,peak-current
+limit_ignored	2	2	over-current-time,peak-current
+limit_ignored	2	3	over-current-time,peak-current
+limit_ignored	2	4	over-current-time,peak-current
+limit_ignored	2	5	over-current-time,peak-current
+limit_ignored	2	6	over-current-time,peak-current
+limit_ignored	2	7	over-current-time,peak-current
+limit_ignored	2	8	over-current-time,peak-current
+limit_ignored	2	9	over-current-time,peak-current
+limit_ignored	2	10	over-current-time,peak-current
+limit_ignored	2	11	over-current-time,peak-current
+limit_ignored	2	12	over-current-time,peak-current
+limit_ignored	2	13	over-current-time,peak-current
+limit_ignored	2	14	over-current-time,peak-current
+limit_ignored	2	15	over-current-time,peak-current
+limit_ignored	2	16	over-current-time,peak-current
+limit_ignored	2	17	over-current-time,peak-current
+limit_ignored	2	18	over-current-time,peak-current
+limit_ignored	2	19	over-current-time,peak-current
+limit_ignored	2	20	over-current-time,peak-current
+limit_of_one_sign	2	1	
+limit_of_one_sign	2	2	
+limit_of_one_sign	2	3	
+limit_of_one_sign	2	4	
+limit_of_one_sign	2	5	
+limit_of_one_sign	2	6	
+limit_of_one_sign	2	7	
+limit_of_one_sign	2	8	
+limit_of_one_sign	2	9	
+limit_of_one_sign	2	10	
+limit_of_one_sign	2	11	
+limit_of_one_sign	2	12	
+limit_of_one_sign	2	13	
+limit_of_one_sign	2	14	
+limit_of_one_sign	2	15	
+limit_of_one_sign	2	16	
+limit_of_one_sign	2	17	
+limit_of_one_sign	2	18	
+limit_of_one_sign	2	19	
+limit_of_one_sign	2	20	
+limit_every_10ms	2	1	over-current-time,peak-current
+limit_every_10ms	2	2	over-current-time,peak-current
+limit_every_10ms	2	3	over-current-time,peak-current
+limit_every_10ms	2	4	over-current-time,peak-current
+limit_every_10ms	2	5	over-current-time,overshoot,peak-current,speed-band
+limit_every_10ms	2	6	over-current-time,peak-current,speed-band
+limit_every_10ms	2	7	over-current-time,overshoot,peak-current,speed-band
+limit_every_10ms	2	8	over-current-time,peak-current
+limit_every_10ms	2	9	over-current-time,peak-current
+limit_every_10ms	2	10	over-current-time,peak-current,speed-band
+limit_every_10ms	2	11	over-current-time,peak-current
+limit_every_10ms	2	12	over-current-time,peak-current
+limit_every_10ms	2	13	over-current-time,peak-current
+limit_every_10ms	2	14	over-current-time,peak-current
+limit_every_10ms	2	15	over-current-time,overshoot,peak-current
+limit_every_10ms	2	16	over-current-time,peak-current
+limit_every_10ms	2	17	over-current-time,overshoot,peak-current,speed-band
+limit_every_10ms	2	18	over-current-time,peak-current
+limit_every_10ms	2	19	over-current-time,overshoot,peak-current,speed-band
+limit_every_10ms	2	20	over-current-time,overshoot,peak-current,speed-band
+limit_every_10ms_same_step	2	1	over-current-time,peak-current
+limit_every_10ms_same_step	2	2	over-current-time
+limit_every_10ms_same_step	2	3	over-current-time
+limit_every_10ms_same_step	2	4	over-current-time
+limit_every_10ms_same_step	2	5	over-current-time
+limit_every_10ms_same_step	2	6	over-current-time
+limit_every_10ms_same_step	2	7	over-current-time
+limit_every_10ms_same_step	2	8	over-current-time
+limit_every_10ms_same_step	2	9	over-current-time,speed-band
+limit_every_10ms_same_step	2	10	over-current-time
+limit_every_10ms_same_step	2	11	over-current-time
+limit_every_10ms_same_step	2	12	over-current-time
+limit_every_10ms_same_step	2	13	over-current-time
+limit_every_10ms_same_step	2	14	over-current-time
+limit_every_10ms_same_step	2	15	over-current-time
+limit_every_10ms_same_step	2	16	over-current-time
+limit_every_10ms_same_step	2	17	over-current-time
+limit_every_10ms_same_step	2	18	over-current-time,peak-current
+limit_every_10ms_same_step	2	19	over-current-time
+limit_every_10ms_same_step	2	20	over-current-time
+stall_never_seen	2	1	restart,stall-trip
+stall_never_seen	2	2	restart,stall-trip
+stall_never_seen	2	3	restart,stall-trip
+stall_never_seen	2	4	restart,stall-trip
+stall_never_seen	2	5	restart,stall-trip
+stall_never_seen	2	6	restart,stall-trip
+stall_never_seen	2	7	restart,stall-trip
+stall_never_seen	2	8	restart,stall-trip
+stall_never_seen	2	9	restart,stall-trip
+stall_never_seen	2	10	restart,stall-trip
+stall_never_seen	2	11	restart,stall-trip
+stall_never_seen	2	12	restart,stall-trip
+stall_never_seen	2	13	restart,stall-trip
+stall_never_seen	2	14	restart,stall-trip
+stall_never_seen	2	15	restart,stall-trip
+stall_never_seen	2	16	restart,stall-trip
+stall_never_seen	2	17	restart,stall-trip
+stall_never_seen	2	18	restart,stall-trip
+stall_never_seen	2	19	restart,stall-trip
+stall_never_seen	2	20	restart,stall-trip
+trip_not_latched	2	1	hall-trip,restart,stall-trip
+trip_not_latched	2	2	hall-trip,restart,stall-trip
+trip_not_latched	2	3	hall-trip,restart,stall-trip
+trip_not_latched	2	4	hall-trip,restart,stall-trip
+trip_not_latched	2	5	hall-trip,restart,stall-trip
+trip_not_latched	2	6	hall-trip,restart,stall-trip
+trip_not_latched	2	7	hall-trip,restart,stall-trip
+trip_not_latched	2	8	hall-trip,restart,stall-trip
+trip_not_latched	2	9	hall-trip,restart,stall-trip
+trip_not_latched	2	10	hall-trip,restart,stall-trip
+trip_not_latched	2	11	hall-trip,restart,stall-trip
+trip_not_latched	2	12	hall-trip,restart,stall-trip
+trip_not_latched	2	13	hall-trip,restart,stall-trip
+trip_not_latched	2	14	hall-trip,restart,stall-trip
+trip_not_latched	2	15	hall-trip,restart,stall-trip
+trip_not_latched	2	16	hall-trip,restart,stall-trip
+trip_not_latched	2	17	hall-trip,restart,stall-trip
+trip_not_latched	2	18	hall-trip,restart,stall-trip
+trip_not_latched	2	19	hall-trip,restart,stall-trip
+trip_not_latched	2	20	hall-trip,restart,stall-trip
+trip_leaves_a_leg_on	2	1	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	2	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	3	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	4	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	5	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	6	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	7	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	8	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	9	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	10	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	11	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	12	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	13	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	14	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	15	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	16	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	17	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	18	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	19	commutation,restart,stall-trip
+trip_leaves_a_leg_on	2	20	commutation,restart,stall-trip
+hall_fault_ignored	2	1	hall-trip,restart
+hall_fault_ignored	2	2	hall-trip,restart
+hall_fault_ignored	2	3	hall-trip,restart
+hall_fault_ignored	2	4	hall-trip,restart
+hall_fault_ignored	2	5	hall-trip,restart
+hall_fault_ignored	2	6	hall-trip,restart
+hall_fault_ignored	2	7	hall-trip,restart
+hall_fault_ignored	2	8	hall-trip,restart
+hall_fault_ignored	2	9	hall-trip,restart
+hall_fault_ignored	2	10	hall-trip,restart
+hall_fault_ignored	2	11	hall-trip,restart
+hall_fault_ignored	2	12	hall-trip,restart
+hall_fault_ignored	2	13	hall-trip,restart
+hall_fault_ignored	2	14	hall-trip,restart
+hall_fault_ignored	2	15	hall-trip,restart
+hall_fault_ignored	2	16	hall-trip,restart
+hall_fault_ignored	2	17	hall-trip,restart
+hall_fault_ignored	2	18	hall-trip,restart
+hall_fault_ignored	2	19	hall-trip,restart
+hall_fault_ignored	2	20	hall-trip,restart
+hall_fault_only_as_stall	2	1	hall-trip,restart
+hall_fault_only_as_stall	2	2	hall-trip,restart
+hall_fault_only_as_stall	2	3	hall-trip,restart
+hall_fault_only_as_stall	2	4	hall-trip,restart
+hall_fault_only_as_stall	2	5	hall-trip,restart
+hall_fault_only_as_stall	2	6	hall-trip,restart
+hall_fault_only_as_stall	2	7	hall-trip,restart
+hall_fault_only_as_stall	2	8	hall-trip,restart
+hall_fault_only_as_stall	2	9	hall-trip,restart
+hall_fault_only_as_stall	2	10	hall-trip,restart
+hall_fault_only_as_stall	2	11	hall-trip,restart
+hall_fault_only_as_stall	2	12	hall-trip,restart
+hall_fault_only_as_stall	2	13	hall-trip,restart
+hall_fault_only_as_stall	2	14	hall-trip,restart
+hall_fault_only_as_stall	2	15	hall-trip,restart
+hall_fault_only_as_stall	2	16	hall-trip,restart
+hall_fault_only_as_stall	2	17	hall-trip,restart
+hall_fault_only_as_stall	2	18	hall-trip,restart
+hall_fault_only_as_stall	2	19	hall-trip,restart
+hall_fault_only_as_stall	2	20	hall-trip,restart
+no_restart	2	1	hall-trip,restart,speed-band,stop
+no_restart	2	2	hall-trip,restart,speed-band,stop
+no_restart	2	3	hall-trip,restart,speed-band,stop
+no_restart	2	4	hall-trip,restart,speed-band,stop
+no_restart	2	5	hall-trip,restart,speed-band,stop
+no_restart	2	6	hall-trip,restart,speed-band,stop
+no_restart	2	7	hall-trip,restart,speed-band,stop
+no_restart	2	8	hall-trip,restart,speed-band,stop
+no_restart	2	9	hall-trip,restart,speed-band,stop
+no_restart	2	10	hall-trip,restart,speed-band,stop
+no_restart	2	11	hall-trip,restart,speed-band,stop
+no_restart	2	12	hall-trip,restart,speed-band,stop
+no_restart	2	13	hall-trip,restart,speed-band,stop
+no_restart	2	14	hall-trip,restart,speed-band,stop
+no_restart	2	15	hall-trip,restart,speed-band,stop
+no_restart	2	16	hall-trip,restart,speed-band,stop
+no_restart	2	17	hall-trip,restart,speed-band,stop
+no_restart	2	18	hall-trip,restart,speed-band,stop
+no_restart	2	19	hall-trip,restart,speed-band,stop
+no_restart	2	20	hall-trip,restart,speed-band,stop
+antiwindup_duty_only	2	1	overshoot
+antiwindup_duty_only	2	2	overshoot
+antiwindup_duty_only	2	3	overshoot
+antiwindup_duty_only	2	4	overshoot
+antiwindup_duty_only	2	5	overshoot
+antiwindup_duty_only	2	6	overshoot
+antiwindup_duty_only	2	7	overshoot
+antiwindup_duty_only	2	8	overshoot
+antiwindup_duty_only	2	9	overshoot
+antiwindup_duty_only	2	10	overshoot
+antiwindup_duty_only	2	11	overshoot
+antiwindup_duty_only	2	12	overshoot
+antiwindup_duty_only	2	13	
+antiwindup_duty_only	2	14	overshoot
+antiwindup_duty_only	2	15	overshoot
+antiwindup_duty_only	2	16	overshoot
+antiwindup_duty_only	2	17	overshoot
+antiwindup_duty_only	2	18	overshoot
+antiwindup_duty_only	2	19	overshoot
+antiwindup_duty_only	2	20	overshoot
+never_sleeps	1	1	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	2	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	3	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	4	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	5	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	6	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	7	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	8	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	9	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	10	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	11	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	12	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	13	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	14	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	15	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	16	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	17	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	18	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	19	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	1	20	commutation,idle,no-start,overshoot,speed-band,stop
+never_sleeps	2	1	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	2	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	3	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	4	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	5	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	6	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	7	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	8	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	9	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	10	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	11	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	12	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	13	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	14	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	15	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	16	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	17	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	18	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	19	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop
+never_sleeps	2	20	commutation,hall-trip,idle,no-start,over-current-time,overshoot,peak-current,restart,speed-band,stall-trip,stop

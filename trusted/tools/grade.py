@@ -189,11 +189,15 @@ def record_run(results: Results, seed: int, res: dict, level: int) -> None:
     for check in table.run_checks(level):
         if check in ("run-completes", "idle"):     # recorded by completion and record_idle
             continue
-        passed, value, limit, judged = res[check]
+        row = res[check]
+        passed, value, limit, judged = row[:4]
+        reason = row[4] if len(row) > 4 else None
         if passed:
             record(results, check, True, f"passed with seed {seed}")
             continue
-        if check == "no-start":
+        if reason:
+            text = reason
+        elif check == "no-start":
             if value:
                 text = f"the bridge was on {value} us before the first nonzero command"
             else:

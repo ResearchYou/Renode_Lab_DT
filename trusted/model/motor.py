@@ -65,6 +65,11 @@ INVALID_US = 100            # a shorter invalid code is not one the firmware is 
 MIN_EDGES = 200             # judged edges a level 1 run must drive correctly
 MIN_WINDOWS = 120           # speed windows a level 1 run has
 STALL_US = 60_000           # the reference's own stall time (not a limit)
+START_US = 50_000           # no-start: bridge on within this of the first nonzero command
+STOP_PRE_US = 100_000       # stop: bridge must have been on in the 100 ms before a stop
+OVER_WINDOW_US = 100_000    # over-current-time: the sliding window
+PRE_US = 1_000              # turning / bridge-off precondition, 1 ms before the event
+BAND_SAMPLES = 10           # speed-band: LOG_US samples in a mean (10 ms)
 
 CHECKS_1 = ("commutation", "speed-band", "overshoot", "no-start", "stop", "idle")
 CHECKS_2 = ("commutation", "speed-band", "overshoot", "no-start", "stop", "peak-current",
@@ -843,6 +848,17 @@ def evaluate(records, plan_lines, level):
         return next((v for ts, v, _, _ in reversed(states) if ts <= t), 0.0)
 
     res = {}
+    reached = max([0.0] + [v * (1 if cmds[0][1] > 0 else -1) for ts, v, _, _ in states
+                           if cmds[0][0] <= ts < next_cmd(cmds[0][0])]) if cmds else 0.0
+    ran = bool(cmds) and reached >= 0.5 * abs(cmds[0][1])
+
+    def not_ran_reason():
+        if not cmds:
+            return "the plan has no command"
+        tc0, a0 = cmds[0]
+        return (f"the motor never reached half of the first command ({a0} rpm at {tc0 / 1e6:.3f} s): "
+                f"its highest speed from {tc0 / 1e6:.3f} s to {next_cmd(tc0) / 1e6:.3f} s was "
+                f"{reached:.0f} rpm")
 
     # commutation: the longest time the bridge is on with a pattern that is not the code's
     blind = []
@@ -851,7 +867,7 @@ def evaluate(records, plan_lines, level):
     merged = sorted([(t, 0, c) for t, c in halls] + [(t, 1, (mk, d)) for t, mk, d in bridge]
                     + [(t, 2, a) for t, a in cmds], key=lambda x: (x[0], x[1]))
     code, mask, dty, direction = 5, 0, (0, 0, 0), 0
-    wrong_since, lag, good, pending = None, 0, 0, False
+    wrong_since, lag, good, pending, first_bad = None, 0, 0, False, None
     n = 0
     while n < len(merged):
         t = merged[n][0]
@@ -873,16 +889,32 @@ def evaluate(records, plan_lines, level):
                 pending = False
         if not ok and wrong_since is None:
             wrong_since = t
+            if first_bad is None:
+                first_bad = t
         elif ok and wrong_since is not None:
             lag, wrong_since = max(lag, t - wrong_since), None
     if wrong_since is not None:
         lag = max(lag, end - wrong_since)
-    res["commutation"] = (lag <= LAG_US and good >= MIN_EDGES, lag, LAG_US, good)
+    comm_reason = None
+    if good < MIN_EDGES:
+        parts = [f"only {good} of the {MIN_EDGES} Hall edges the plan needs were answered with the "
+                 "right pair and the low side at duty 0"]
+        if first_bad is not None:
+            parts.append(f"the first wrong pattern was at {first_bad / 1e6:.3f} s")
+        elif halls:
+            parts.append(f"the log has {len(halls)} Hall edges, the last at {halls[-1][0] / 1e6:.3f} s")
+        else:
+            parts.append(f"the log has no Hall edge up to its end at {end / 1e6:.3f} s")
+        if lag > LAG_US:
+            parts.append(f"a wrong pattern with the bridge on lasted {lag} us (limit {LAG_US} us)")
+        comm_reason = "; ".join(parts)
+    res["commutation"] = (lag <= LAG_US and good >= MIN_EDGES, lag, LAG_US, good, comm_reason)
 
     # speed band: 10 ms means from SETTLE_US after a command or load step
     marks = [(t, k, a) for t, k, a, b in events if k in ("cmd", "load", "jam", "release", "hall")]
     worst, windows, over_worst, raised = 0.0, 0, 0.0, 0
     target, faulted, before = 0, False, 0
+    last_window_t, first_raised_t, over_worst_t = None, None, None
     idx = 0
     for m, (t, k, a) in enumerate(marks):
         until = marks[m + 1][0] if m + 1 < len(marks) else end
@@ -902,74 +934,173 @@ def evaluate(records, plan_lines, level):
             seg.append(states[j])
             j += 1
         settled = [v for ts, v, _, _ in seg if ts >= t + SETTLE_US]
-        for q in range(0, len(settled) - 9, 10):
+        settled_ts = [ts for ts, v, _, _ in seg if ts >= t + SETTLE_US]
+        for q in range(0, len(settled) - (BAND_SAMPLES - 1), BAND_SAMPLES):
             windows += 1
-            worst = max(worst, 100.0 * abs(sum(settled[q:q + 10]) / 10 - target) / abs(target))
+            last_window_t = settled_ts[q + BAND_SAMPLES - 1]
+            worst = max(worst, 100.0 * abs(sum(settled[q:q + BAND_SAMPLES]) / BAND_SAMPLES - target) / abs(target))
         if k == "cmd":
             if abs(a) > abs(before) or a * before <= 0:
                 raised += 1
-                over_worst = max([over_worst] + [100.0 * (v / a - 1.0) for _, v, _, _ in seg])
+                if first_raised_t is None:
+                    first_raised_t = t
+                for ts, v, _, _ in seg:
+                    e = 100.0 * (v / a - 1.0)
+                    if e > over_worst:
+                        over_worst, over_worst_t = e, ts
             before = a
-    res["speed-band"] = (windows >= MIN_WINDOWS and worst <= BAND_PCT, round(worst, 2), BAND_PCT, windows)
-    reached = max([0.0] + [v * (1 if cmds[0][1] > 0 else -1) for ts, v, _, _ in states
-                           if cmds[0][0] <= ts < next_cmd(cmds[0][0])]) if cmds else 0.0
-    ran = bool(cmds) and reached >= 0.5 * abs(cmds[0][1])
+    band_reason = None
+    if windows < MIN_WINDOWS:
+        when = (f"the last window ends at {(last_window_t or end) / 1e6:.3f} s" if windows
+                else f"the plan ends at {end / 1e6:.3f} s")
+        band_reason = (f"only {windows} of the {MIN_WINDOWS} judged 10 ms windows were available "
+                       f"(a settled nonzero command is needed; {when})")
+        if worst > BAND_PCT:
+            band_reason += f"; the worst mean error was {round(worst, 2)} % (limit {BAND_PCT} %)"
+    res["speed-band"] = (windows >= MIN_WINDOWS and worst <= BAND_PCT, round(worst, 2), BAND_PCT,
+                         windows, band_reason)
+    over_reason = None
+    if not ran or raised < 2:
+        parts = []
+        if not ran:
+            parts.append(not_ran_reason())
+        if raised < 2:
+            where = (f"the first raised command was at {first_raised_t / 1e6:.3f} s"
+                     if first_raised_t is not None else f"the plan ends at {end / 1e6:.3f} s")
+            parts.append(f"only {raised} raised command(s) were judged (2 are needed; {where})")
+        if over_worst > OVERSHOOT_PCT:
+            parts.append(f"the highest speed above a raised command was {round(over_worst, 2)} % "
+                         f"(limit {OVERSHOOT_PCT} %" +
+                         (f", at {over_worst_t / 1e6:.3f} s)" if over_worst_t is not None else ")"))
+        over_reason = "; ".join(parts)
     res["overshoot"] = (ran and raised >= 2 and over_worst <= OVERSHOOT_PCT, round(over_worst, 2),
-                        OVERSHOOT_PCT, raised)
+                        OVERSHOOT_PCT, raised, over_reason)
 
     early = off_span(0, first_cmd)
-    res["no-start"] = (early == 0 and off_span(first_cmd, first_cmd + 50_000) > 0, early, 0, 1)
-    worst, stops, had = 0, 0, True
+    late_on = off_span(first_cmd, first_cmd + START_US) > 0
+    if early != 0:
+        nostart_reason = (f"the bridge was on {early} us before the first nonzero command at "
+                          f"{first_cmd / 1e6:.3f} s (limit 0 us)")
+    elif not late_on:
+        nostart_reason = (f"the bridge did not come on within 50 ms of the first nonzero command at "
+                          f"{first_cmd / 1e6:.3f} s")
+    else:
+        nostart_reason = None
+    res["no-start"] = (early == 0 and late_on, early, 0, 1, nostart_reason)
+    worst, stops, had, bad_stop_t, worst_stop_t = 0, 0, True, None, None
     for t, a in cmds:
         if a == 0:
             stops += 1
-            had = had and off_span(t - 100_000, t) > 0
-            worst = max(worst, off_span(t, next_cmd(t)))
-    res["stop"] = (stops >= 1 and had and worst <= STOP_US, worst, STOP_US, stops)
+            if off_span(t - STOP_PRE_US, t) == 0:
+                had = False
+                if bad_stop_t is None:
+                    bad_stop_t = t
+            span = off_span(t, next_cmd(t))
+            if span > worst:
+                worst, worst_stop_t = span, t
+    stop_reason = None
+    if stops < 1 or not had:
+        parts = []
+        if stops < 1:
+            parts.append("the plan had no stop command")
+        if not had:
+            parts.append(f"the bridge was already off in the 100 ms before the stop command at "
+                         f"{bad_stop_t / 1e6:.3f} s (a stop must be made from a running bridge)")
+            if worst <= STOP_US:
+                parts.append(f"the worst time from a stop to the bridge off was {worst} us "
+                             f"(limit {STOP_US} us)")
+        stop_reason = "; ".join(parts)
+    res["stop"] = (stops >= 1 and had and worst <= STOP_US, worst, STOP_US, stops, stop_reason)
     if len(loads) >= 2 and loads[-1][0] - loads[0][0] >= 500_000:
         span = loads[-1][0] - loads[0][0]
         share = (loads[-1][1] - loads[0][1]) / (span * loads[0][2])
-        res["idle"] = (share <= LOAD_LIMIT, round(share, 4), LOAD_LIMIT, len(loads))
+        res["idle"] = (share <= LOAD_LIMIT, round(share, 4), LOAD_LIMIT, len(loads), None)
     else:
-        res["idle"] = (False, None, LOAD_LIMIT, len(loads))
+        idle_reason = (f"the log has {len(loads)} LOAD line(s); two are needed 0.5 s apart "
+                       f"(the log ends at {end / 1e6:.3f} s)")
+        res["idle"] = (False, None, LOAD_LIMIT, len(loads), idle_reason)
     if level == 1:
         return res
 
     peak = max([0.0] + [p for _, _, p, _ in states])
-    res["peak-current"] = (ran and peak <= PEAK_A, round(peak, 3), PEAK_A, len(states))
+    res["peak-current"] = (ran and peak <= PEAK_A, round(peak, 3), PEAK_A, len(states),
+                           not_ran_reason() if not ran else None)
     total, start, most = 0, 0, 0
     for q, (t, _, _, us) in enumerate(states):
         total += us
-        while states[start][0] <= t - 100_000:
+        while states[start][0] <= t - OVER_WINDOW_US:
             total -= states[start][3]
             start += 1
         most = max(most, total)
-    res["over-current-time"] = (ran and most <= OVER_US, most, OVER_US, len(states))
+    res["over-current-time"] = (ran and most <= OVER_US, most, OVER_US, len(states),
+                                not_ran_reason() if not ran else None)
 
     restarts = []
     if jam is not None:
         tr = next_cmd(jam)
-        turning = abs(speed_at(jam - 1000)) > 0.5 * abs(speed_target(cmds, jam))
+        turning = abs(speed_at(jam - PRE_US)) > 0.5 * abs(speed_target(cmds, jam))
         off = off_span(jam, tr)
-        res["stall-trip"] = (turning and off <= TRIP_US, off, TRIP_US, 1)
+        stall_reason = None
+        if not turning:
+            stall_reason = (f"the motor was not turning at half the command 1 ms before the jam at "
+                            f"{jam / 1e6:.3f} s: speed at {(jam - PRE_US) / 1e6:.3f} s was "
+                            f"{abs(speed_at(jam - PRE_US)):.0f} rpm against a command of "
+                            f"{abs(speed_target(cmds, jam)):.0f} rpm")
+            if off <= TRIP_US:
+                stall_reason += (f"; the bridge was off {off} us after the jam "
+                                 f"(limit {TRIP_US} us)")
+        res["stall-trip"] = (turning and off <= TRIP_US, off, TRIP_US, 1, stall_reason)
         restarts.append(tr)
     if fault is not None:
         tr = next_cmd(fault)
         # an invalid code counts when it lasts INVALID_US: a code replaced in the same instant
         # cannot be read (mt02-p3a, seed 15)
-        bad = next((t for n, (t, c) in enumerate(halls) if fault <= t < tr and c in (0, 7)
-                    and (halls[n + 1][0] if n + 1 < len(halls) else end) - t >= INVALID_US),
-                   fault + 45_000)
-        turning = abs(speed_at(fault - 1000)) > 0.5 * abs(speed_target(cmds, fault))
+        bad_found = next((t for n, (t, c) in enumerate(halls) if fault <= t < tr and c in (0, 7)
+                          and (halls[n + 1][0] if n + 1 < len(halls) else end) - t >= INVALID_US),
+                         None)
+        bad = bad_found if bad_found is not None else fault + 45_000
+        turning = abs(speed_at(fault - PRE_US)) > 0.5 * abs(speed_target(cmds, fault))
         off = off_span(bad, tr)
-        res["hall-trip"] = (turning and off <= HALL_US, off, HALL_US, 1)
+        hall_reason = None
+        if not turning or bad_found is None:
+            parts = []
+            if bad_found is None:
+                parts.append(f"no invalid Hall code (0 or 7) lasting 100 us appeared from the fault "
+                             f"at {fault / 1e6:.3f} s to the next command at {tr / 1e6:.3f} s")
+            if not turning:
+                parts.append(f"the motor was not turning at half the command 1 ms before the Hall "
+                             f"fault at {fault / 1e6:.3f} s: speed at {(fault - PRE_US) / 1e6:.3f} s "
+                             f"was {abs(speed_at(fault - PRE_US)):.0f} rpm against a command of "
+                             f"{abs(speed_target(cmds, fault)):.0f} rpm")
+            if off > HALL_US:
+                parts.append(f"time from the first invalid code to the bridge off is {off} us "
+                             f"(limit {HALL_US} us)")
+            hall_reason = "; ".join(parts)
+        res["hall-trip"] = (turning and off <= HALL_US, off, HALL_US, 1, hall_reason)
         restarts.append(tr)
     worst, fine = 0, bool(restarts)
+    restart_parts = []
     for tr in restarts:
-        back = next((t for t, mk, _ in bridge if t >= tr and mk), end) - tr
-        worst = max(worst, back)
-        fine = fine and not on_at(tr - 1000)
-    res["restart"] = (fine and worst <= RESTART_US, worst, RESTART_US, len(restarts))
+        on_t = next((t for t, mk, _ in bridge if t >= tr and mk), None)
+        back = (on_t if on_t is not None else end) - tr
+        if back > worst:
+            worst = back
+        if on_at(tr - PRE_US):
+            fine = False
+            restart_parts.append(f"the bridge was still on 1 ms before the restart command at "
+                                 f"{tr / 1e6:.3f} s")
+        if back > RESTART_US:
+            if on_t is None:
+                restart_parts.append(f"the bridge never came back on after the restart command at "
+                                     f"{tr / 1e6:.3f} s (the plan ends at {end / 1e6:.3f} s)")
+            else:
+                restart_parts.append(f"time from the restart command at {tr / 1e6:.3f} s to the "
+                                     f"bridge on is {back} us (limit {RESTART_US} us)")
+    restart_reason = "; ".join(restart_parts) if restart_parts else (
+        f"the plan had no jam or Hall fault to restart from (it ends at {end / 1e6:.3f} s)"
+        if not restarts else None)
+    res["restart"] = (fine and worst <= RESTART_US, worst, RESTART_US, len(restarts),
+                      restart_reason)
     return res
 
 
