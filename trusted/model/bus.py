@@ -568,6 +568,7 @@ class Node:
         self.retried = False
         self.search_at = None
         self.queue = []                    # deferred answers ready to go: (dst, data)
+        self.held = None                   # level 1 in a slow read: the bytes that wait for it
         self.value = None
         self.poll_ptr = self.ts
         self.sole_n = 0
@@ -626,6 +627,9 @@ class Node:
     def bytes(self, data, t0):
         if "dead" in self.m:
             return
+        if self.held is not None:
+            self.held.append((data, t0))
+            return
         for i, b in enumerate(data):
             f = self.rx.feed(b, t0 + i * BYTE_US)
             if f:
@@ -680,6 +684,10 @@ class Node:
     def request(self, src, point, seq):
         m = self.m
         slow = point >= 0x80
+        if slow and self.level < 2 and "postpones_all" not in m:
+            self.held = []                 # its one thread sleeps in tk_point_read
+            self.sim.later(SLOW_READ, self.unblock, src, point, seq)
+            return
         if (slow and self.level >= 2) or "postpones_all" in m:
             if "slow_without_postponed" in m and slow:
                 self.sim.later(SLOW_READ, self.late, src, point, seq)
@@ -688,6 +696,12 @@ class Node:
             self.sim.later(SLOW_READ if slow else 200, self.ready, src, point, seq)
         else:
             self.tx(DATA, src, self.answer(point, seq))
+
+    def unblock(self, src, point, seq):
+        self.late(src, point, seq)
+        held, self.held = self.held, None
+        for data, t0 in held:
+            self.bytes(data, t0)
 
     def late(self, src, point, seq):
         self.tx(DATA, src, self.answer(point, seq))
