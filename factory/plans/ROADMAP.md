@@ -66,6 +66,7 @@
 > TurnKeeper (28 Dec 07:54): step 4 accepted as partial (images `bn05e`, 160 tests, starters score `build` + `trusted-inputs` on every seed); a busy loop on `K_NO_WAIT` passes every check, so step 5 (bn06) first probes an `idle` check from the instruction counter, then flies the full matrix.
 > TurnKeeper (28 Dec 09:15): of record (images `bn06-l1/-l2`; gate PASS on every item but the persona round, which is queued). New check `idle` from the emulator's instruction count: a busy loop now fails instead of passing or voiding.
 > SteadyCut, working name (28 Dec 07:04; candidate C6 Spindle): feasibility spike done (`factory/spikes/spindle-probe/`): go. Brushless spindle driver: six-step commutation on Hall edges and a speed loop (level 1), current limit, stall trip and Hall fault (level 2). Spec and host model next (mt02).
+> SteadyCut (28 Dec 10:04): spec and host model accepted and merged (mt02): 5 and 10 requirements, 14 and 28 points, a level 2 run costs 38 processor s; branch `steadycut/scenario` cut; build step 1 (mt03) is written and waits for a free DeepSeek stream. Nothing of the scenario has flown yet.
 
 > QuietTick (28 Dec 01:20): of record on `qt04-l1/-l2` (`8fe434aa`): 19 and 32 mutants all caught at two seeds, six accepted alternatives a level, margins 48.6 % and 69.4 %, every gate item passes except the persona round (g). Rounds queued behind the three waiting chains.
 

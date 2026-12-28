@@ -15712,16 +15712,16 @@
     {
      "tag": "cs15-l2",
      "level": "2",
-     "last_started": "20261228T065736Z",
-     "sessions": 2,
-     "personas": 2,
-     "passed": 2,
-     "passed_in_budget": 2,
-     "median_minutes_at_pass": 30.8,
-     "minutes_known": 2,
-     "mean_sus": 57.5,
-     "hints_taken": 3,
-     "sessions_with_hints": 1,
+     "last_started": "20261228T071949Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 36.7,
+     "minutes_known": 6,
+     "mean_sus": 62.9,
+     "hints_taken": 6,
+     "sessions_with_hints": 2,
      "blocks_rejected": 0,
      "first_run_passes": 0,
      "first_run_passes_no_hint": 0
@@ -16716,7 +16716,42 @@
     "tm10-l2"
    ],
    "candidate_images": [],
-   "rounds": [],
+   "rounds": [
+    {
+     "tag": "tm10-l1",
+     "level": "1",
+     "last_started": "20261228T073503Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 41.8,
+     "minutes_known": 6,
+     "mean_sus": 74.2,
+     "hints_taken": 3,
+     "sessions_with_hints": 1,
+     "blocks_rejected": 0,
+     "first_run_passes": 5,
+     "first_run_passes_no_hint": 5
+    },
+    {
+     "tag": "tm10-l2",
+     "level": "2",
+     "last_started": "20261228T074341Z",
+     "sessions": 4,
+     "personas": 4,
+     "passed": 4,
+     "passed_in_budget": 4,
+     "median_minutes_at_pass": 26.8,
+     "minutes_known": 4,
+     "mean_sus": 65.0,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 3,
+     "first_run_passes_no_hint": 3
+    }
+   ],
    "error": null,
    "branch": "tidemark/scenario",
    "commit": "f69b08a2c3bc958c4c504db2f0b7ff81baf3520d",
@@ -17198,7 +17233,10 @@
     "error": null
    },
    "image_tags": {
-    "persona_rounds": [],
+    "persona_rounds": [
+     "tm10-l1",
+     "tm10-l2"
+    ],
     "tree_docs": [
      "tm08-l1",
      "tm10-l1"
@@ -18348,19 +18386,36 @@
     {
      "tag": "uv15-l1",
      "level": "1",
-     "last_started": "20261228T070014Z",
-     "sessions": 4,
-     "personas": 4,
-     "passed": 4,
-     "passed_in_budget": 4,
-     "median_minutes_at_pass": 62.4,
-     "minutes_known": 4,
-     "mean_sus": 73.1,
+     "last_started": "20261228T071151Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 67.0,
+     "minutes_known": 6,
+     "mean_sus": 73.3,
      "hints_taken": 0,
      "sessions_with_hints": 0,
      "blocks_rejected": 0,
      "first_run_passes": 0,
      "first_run_passes_no_hint": 0
+    },
+    {
+     "tag": "uv15-l2",
+     "level": "2",
+     "last_started": "20261228T073541Z",
+     "sessions": 3,
+     "personas": 3,
+     "passed": 3,
+     "passed_in_budget": 3,
+     "median_minutes_at_pass": 59.8,
+     "minutes_known": 3,
+     "mean_sus": 55.8,
+     "hints_taken": 0,
+     "sessions_with_hints": 0,
+     "blocks_rejected": 0,
+     "first_run_passes": 1,
+     "first_run_passes_no_hint": 1
     }
    ],
    "error": null,
@@ -19367,7 +19422,8 @@
    },
    "image_tags": {
     "persona_rounds": [
-     "uv15-l1"
+     "uv15-l1",
+     "uv15-l2"
     ],
     "tree_docs": [],
     "recovered_runs": []
@@ -19812,16 +19868,33 @@
     {
      "tag": "tc11-l2",
      "level": "2",
-     "last_started": "20261228T070625Z",
-     "sessions": 1,
-     "personas": 1,
-     "passed": 1,
-     "passed_in_budget": 1,
-     "median_minutes_at_pass": 32.0,
-     "minutes_known": 1,
-     "mean_sus": 72.5,
-     "hints_taken": 0,
-     "sessions_with_hints": 0,
+     "last_started": "20261228T072438Z",
+     "sessions": 6,
+     "personas": 6,
+     "passed": 6,
+     "passed_in_budget": 6,
+     "median_minutes_at_pass": 47.8,
+     "minutes_known": 6,
+     "mean_sus": 56.7,
+     "hints_taken": 8,
+     "sessions_with_hints": 2,
+     "blocks_rejected": 0,
+     "first_run_passes": 2,
+     "first_run_passes_no_hint": 2
+    },
+    {
+     "tag": "tc11-l3",
+     "level": "3",
+     "last_started": "20261228T073936Z",
+     "sessions": 4,
+     "personas": 4,
+     "passed": 4,
+     "passed_in_budget": 4,
+     "median_minutes_at_pass": 23.7,
+     "minutes_known": 4,
+     "mean_sus": 71.2,
+     "hints_taken": 1,
+     "sessions_with_hints": 1,
      "blocks_rejected": 0,
      "first_run_passes": 1,
      "first_run_passes_no_hint": 1
@@ -20726,7 +20799,8 @@
    "image_tags": {
     "persona_rounds": [
      "tc11-l1",
-     "tc11-l2"
+     "tc11-l2",
+     "tc11-l3"
     ],
     "tree_docs": [],
     "recovered_runs": []

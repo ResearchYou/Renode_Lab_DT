@@ -237,13 +237,16 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | GaraVoce | `gv04-l2` (current) | 6 | 6 | 6 | 36.2 | 69.2 | 1 | 0 | 3 |
 | CarpatSat | `cs13-l1` | 6 | 6 | 6 | 50.4 | 76.7 | 0 | 0 | 5 |
 | CarpatSat | `cs15-l1` (current) | 6 | 6 | 6 | 50.4 | 73.3 | 0 | 0 | 4 |
-| CarpatSat | `cs15-l2` (current) | 2 | 2 | 2 | 30.8 | 57.5 | 3 | 0 | 0 |
-| TideMark | no round | | | | | | | | |
+| CarpatSat | `cs15-l2` (current) | 6 | 6 | 6 | 36.7 | 62.9 | 6 | 0 | 0 |
+| TideMark | `tm10-l1` (current) | 6 | 6 | 6 | 41.8 | 74.2 | 3 | 0 | 5 |
+| TideMark | `tm10-l2` (current) | 4 | 4 | 4 | 26.8 | 65 | 0 | 0 | 3 |
 | ColdGate | `cg12-l1` | 6 | 6 | 6 | 103.3 | 66.7 | 1 | 0 | 3 |
 | ColdGate | `cg12-l2` | 6 | 6 | 6 | 50 | 67.9 | 0 | 0 | 5 |
-| UndaVerde | `uv15-l1` (current) | 4 | 4 | 4 | 62.4 | 73.1 | 0 | 0 | 0 |
+| UndaVerde | `uv15-l1` (current) | 6 | 6 | 6 | 67 | 73.3 | 0 | 0 | 0 |
+| UndaVerde | `uv15-l2` (current) | 3 | 3 | 3 | 59.8 | 55.8 | 0 | 0 | 1 |
 | TimeCage | `tc11-l1` (current) | 6 | 6 | 6 | 47.9 | 72.9 | 0 | 0 | 5 |
-| TimeCage | `tc11-l2` (current) | 1 | 1 | 1 | 32 | 72.5 | 0 | 0 | 1 |
+| TimeCage | `tc11-l2` (current) | 6 | 6 | 6 | 47.8 | 56.7 | 8 | 0 | 2 |
+| TimeCage | `tc11-l3` (current) | 4 | 4 | 4 | 23.7 | 71.2 | 1 | 0 | 1 |
 | QuietTick | no round | | | | | | | | |
 | StackWatch | no round | | | | | | | | |
 | TurnKeeper | no round | | | | | | | | |
@@ -266,10 +269,10 @@ One row per image tag, oldest first. `First run` counts sessions whose first jud
 | PinVault | none | `pv08-l1`, `pv08-l2` | none | none | none |
 | GaraVoce | `gv04-l1`, `gv04-l2` | none | `gv04-l1`, `gv04-l2` | `gv01-l1`, `gv02-l1` | none |
 | CarpatSat | `cs15-l1`, `cs15-l2` | none | `cs13-l1`, `cs15-l1`, `cs15-l2` | `cs12-l1` | none |
-| TideMark | `tm10-l1`, `tm10-l2` | none | none | `tm08-l1`, `tm10-l1` | none |
+| TideMark | `tm10-l1`, `tm10-l2` | none | `tm10-l1`, `tm10-l2` | `tm08-l1`, `tm10-l1` | none |
 | ColdGate | `cg15-l1`, `cg15-l2` | none | `cg12-l1`, `cg12-l2` | `cg08-l1`, `cg08-l2`, `cg09-l1`, `cg09-l2`, `cg10-l1`, `cg10-l2`, `cg11-l1`, `cg11-l2`, `cg12-l1`, `cg12-l2`, `cg14-l1`, `cg14-l2` | none |
-| UndaVerde | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | `uv15-l1` | none | none |
-| TimeCage | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | `tc11-l1`, `tc11-l2` | none | none |
+| UndaVerde | `uv15-l1`, `uv15-l2`, `uv15-l3` | none | `uv15-l1`, `uv15-l2` | none | none |
+| TimeCage | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | `tc11-l1`, `tc11-l2`, `tc11-l3` | none | none |
 | QuietTick | `qt04-l1`, `qt04-l2` | none | none | `qt03-lN` | none |
 | StackWatch | `sw06-l1`, `sw06-l2` | none | none | `sw05d-lN` | none |
 | TurnKeeper | `bn06-l1`, `bn06-l2` | none | none | `bn05e-l1` | none |

@@ -10,6 +10,27 @@ model (`MotorPlant.cs`, written in step 1 from the probes'). Host model [`motor.
 reference of the scenario has flown: every verdict in sections 5 and 6 is the host model's. The
 probe firmware has flown (mt02 P3), judged by `motor.evaluate`.
 
+> **28 Dec 10:04, after mt02 (reviewer).** Accepted as the design. Rerun: `pytest` 39 passed;
+> `motor.py --runs 40` on bases 1 and 50001: both references pass 1.000, every wrong row and
+> alternative has the share section 6 gives within what 40 seeds can show (the rows caught on some
+> seeds only are the same six), reference margins peak 34.6 %, time above 58.0 %. Not rerun: any pod,
+> the 200-seed studies (base 50001 has 60 seeds a row: step 2 runs the 200). Decisions: (1) the
+> scenario branch is `steadycut/scenario`; (2) a check `idle` (TurnKeeper's: load from the
+> emulator's instruction count, limit 0.50) is part of the design from step 1 on: the model writes
+> `LOAD` with each `STAMP`, the never-sleeping row is judged by it, and the processor budget stays
+> the limit of a run's cost; (3) the plan gets two guarantees of the draw in step 2: two stop
+> commands whose times differ by 50 ms modulo 100 ms, so that a 100 ms command poll is late for one
+> of them whatever its phase, and one level 2 raise with a fixed time at the current limit (load
+> 32, 1700 to 4200), for `antiwindup_duty_only`; (4) `limit_every_10ms_same_step` and
+> `bang_bang_law` sit on a limit and get no row of EXPECTED that rests on their verdict; (5) two
+> accepted designs are closer than 25 % to a limit in the host model (`feed_forward_law` 14 % under
+> the overshoot limit, `limit_on_the_line` 24 % under the speed band): step 3 flies both on 40
+> seeds before they are called accepted, and no limit moves for them; (6) level 2's size is counted
+> on real C in step 3, the ramp is added only if it is under 60; (7) the motor (3 mH, 4 A) is the
+> lab's and the statement says so; (8) a never-sleeping firmware killed a 3 GiB pod within 5
+> virtual seconds: step 1 measures what grows before a budget or a memory limit is named.
+> Nothing of the scenario has flown: sections 5 and 6 are the host model's verdicts.
+
 The design is fixed by the task brief D1 to D12. What was bent is listed at the end.
 
 ## 1. Story, goals, what the student writes
