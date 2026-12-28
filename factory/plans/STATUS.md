@@ -4,7 +4,7 @@ The state a check-in needs. Rewritten at every check-in (every 2 hours, T3 sched
 "Thesis factory check-in"). History goes to `../results/LEDGER.md`, scenario statuses to
 `ROADMAP.md`.
 
-Last update: 2026-12-28 11:44
+Last update: 2026-12-28 12:15
 
 ## Swarm of 24 to 25 December (owner: "MEGA SWARM TIME", Opus agents asked for by name)
 
@@ -949,6 +949,13 @@ the ledger, do not dispatch there below 1 USD, nothing new there while FEP answe
   **`qn15` with redrawn events is the first QuakeNet task of the next wave; the qn14 matrix is
   not run.** `~/lab-runs/qn14/orch-run.sh` (pairs and ten first rows only; it stops there
   unless `matrix.ok` exists) is ready in the queue.
+- **28 Dec 12:15: qt06 accepted, qt07 out.** QuietTick's deferred answer flew on the trial image `qt06-l2` (reference
+  20 of 20 seeds, smallest margin 50.6 %, reference 70 typed lines, the relative design 67; reviewer's note "after
+  qt06" in `tickless/SPEC.md`). Out: **qt07** (w163, DeepSeek, limit 16:30; level 2's rows rebased, eight new rows,
+  statement, hints, images `qt07-l1/-l2`, margins, gate). Also out: **mt04** (w162, limit 16:15). `ps19-l3` round in
+  (6 of 6, two on the first run). The pilot round `pilot-ps10` is 40 minutes in with its first two sessions still
+  working, unlike today's other rounds. After qt07: copy `docs/hints-l2.md` to the persona kit, registry record to
+  the qt07 tags, surfaces, preflight, rounds `qt07-l1` and `qt07-l2`.
 - **28 Dec 11:44: mt03 accepted, mt04 out.** SteadyCut step 1 accepted (reviewer's note "after mt03" in
   `steadycut/SPEC.md`, decisions 9 to 13). Out: **mt04** (w162, DeepSeek, limit 16:15; steps 2 and 3: model into the
   tree, two draw guarantees, `idle`, host suite, both references on 40 seeds, near-limit alternatives on 40 seeds,
