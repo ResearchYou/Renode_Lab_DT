@@ -54,7 +54,7 @@ BY_ID = {row.id: row for row in ROWS}
 
 # The scenario's declared baseline per level (scenario.yaml): what the graded untouched starter passes.
 BASELINE = {1: ["build", "trusted-inputs"],
-            2: ["build", "host-tests", "trusted-inputs", "record-written", "record-content", "ring-sequence",
+            2: ["build", "host-tests", "trusted-inputs", "record-written", "ring-sequence",
                 "boot-report", "safe-state", "quiet-life", "cut", "run-completes"]}
 
 

@@ -67,7 +67,7 @@ checks_level2:
 # What the graded untouched starter of the level passes (measured, docs/MEASUREMENTS.md).
 baseline:
   1: [build, trusted-inputs]
-  2: [build, host-tests, trusted-inputs, record-written, record-content, ring-sequence, boot-report, safe-state, quiet-life, cut, run-completes]
+  2: [build, host-tests, trusted-inputs, record-written, ring-sequence, boot-report, safe-state, quiet-life, cut, run-completes]
 # The bench's log and the store dumps, written in virtual time, below output/: the same seed leaves the same bytes.
 evidence_files:
   - bench.log

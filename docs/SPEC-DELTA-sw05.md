@@ -109,7 +109,7 @@ a record now also fail `silent-death` on part of the seeds (their marks pile up)
 | W3 | A build in which `sw_udf0..7`, `sw_call_site`, `sw_fault_isr`, `sw_panic_here` or `sw_panic_call` is defined twice fails `build`. | the bench takes their addresses from the ELF |
 | W4 | Every reason that names a life ends with the death's kind and `INJECT` (or `BOOT`) time; the pump, report and acknowledgement reasons give the measured value and limit. Verdicts unchanged. | the reason texts of the report |
 | W5 | The graded untouched stubs of level 1 pass `build` and `trusted-inputs` only: a red host suite ends the run before Renode, so `run-completes` is not passed. The SPEC's gate item (f) names it for the baseline. | measured |
-| W6 | Level 2's graded starter (level 1's reference) passes `restart-hold`, `quiet-life` and `cut` on some draws only; the declared baseline is what it passes on most. | model, 200 seeds: 63, 189, 195 |
+| W6 | Level 2's graded starter (level 1's reference) fails `record-content` (it records the worker's number) and passes `restart-hold`, `quiet-life` and `cut` on some draws only; the declared baseline is what it passed at seeds 1, 2 and a drawn one, without `restart-hold`. | flown `sw05c-rows-l2`; model, 200 seeds: 63, 189, 195 |
 | W7 | The never-sleeping firmware is the reference with a thread that spins on `k_yield` and reads no register; the spec's `yield_poller` would draw `REREAD` first. | D11 of the sw05 brief |
 
 ## Level 2 by size

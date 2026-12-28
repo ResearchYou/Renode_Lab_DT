@@ -55,6 +55,7 @@ run of the same firmware should be looked at. `host-tests` weighs one point and 
 code in the same process; every area it covers has a run check. `SW_RUN_ANYWAY=1` is for matrix
 rows only. A student's own run (seed 1) is not the graded one.
 
-The graded untouched starter of level 2 does not score the same on every seed: level 1's reference
-passes `restart-hold`, `quiet-life` and `cut` on some draws and not on others
-(`docs/sw05-prediction.md`). The declared baseline is what it passes on most.
+The graded untouched starter of level 2 scores 21 of 36 at seeds 1, 2 and one drawn seed: it fails
+`record-content` (it records the worker's number, not the job's id), `restart-hold`, `overflow`,
+`supervision` and `silent-death`. Over other seeds it can pass `restart-hold` (the model: 63 of
+200) and fail `quiet-life` or `cut` (11 and 5 of 200).
