@@ -123,12 +123,12 @@ static void on_hall(uint8_t code, uint32_t t_us)
 #endif
 }
 
-#ifdef oc_probe
 static void on_oc(void)
 {
+#ifdef oc_probe
 	sc_bridge_off();
-}
 #endif
+}
 
 static void speed_law(uint32_t now)
 {
